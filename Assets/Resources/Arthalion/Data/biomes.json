@@ -1,0 +1,1117 @@
+[
+ {
+  "id": "plains",
+  "name": "Równiny",
+  "ground": {
+   "grass": 5,
+   "grass_lush": 2,
+   "dirt": 0.5
+  },
+  "features": {
+   "tree_oak": 3,
+   "bush": 3,
+   "tree_birch": 1,
+   "rock": 0.5
+  },
+  "featureDensity": 0.05,
+  "monsters": {
+   "wolf": 2,
+   "boar": 2,
+   "deer": 2,
+   "bandit": 1,
+   "orox": 0.3
+  },
+  "nightMonsters": {
+   "wolf": 0.6
+  },
+  "water": "water_shallow",
+  "deepWater": "water_deep",
+  "road": "dirt_road",
+  "wall": "rock_wall",
+  "plantDensity": 0.012,
+  "snowInWinter": true,
+  "hot": false,
+  "cold": false,
+  "danger": 1,
+  "ambient": "#ffffff"
+ },
+ {
+  "id": "forest",
+  "name": "Las liściasty",
+  "ground": {
+   "grass": 3,
+   "leaf_litter": 4,
+   "moss": 1
+  },
+  "features": {
+   "tree_oak": 5,
+   "tree_birch": 2,
+   "bush": 3,
+   "tree_pine": 1,
+   "rock": 0.3
+  },
+  "featureDensity": 0.32,
+  "monsters": {
+   "wolf": 3,
+   "boar": 2,
+   "deer": 2,
+   "bear": 1,
+   "forest_troll": 0.4,
+   "lisciopior": 0.3,
+   "giant_spider": 0.6
+  },
+  "nightMonsters": {
+   "wolf": 0.7,
+   "bies": 0.2
+  },
+  "water": "water_shallow",
+  "deepWater": "water_deep",
+  "road": "dirt_road",
+  "wall": "rock_wall",
+  "plantDensity": 0.012,
+  "snowInWinter": true,
+  "hot": false,
+  "cold": false,
+  "danger": 1,
+  "ambient": "#ffffff"
+ },
+ {
+  "id": "deep_forest",
+  "name": "Puszcza",
+  "ground": {
+   "leaf_litter": 4,
+   "moss": 3,
+   "grass": 1
+  },
+  "features": {
+   "tree_oak": 5,
+   "tree_pine": 3,
+   "bush": 3,
+   "mushroom_giant": 0.2
+  },
+  "featureDensity": 0.42,
+  "monsters": {
+   "wolf": 2,
+   "bear": 1.5,
+   "forest_troll": 1,
+   "giant_spider": 1.5,
+   "lisciopior": 0.5,
+   "drenir": 0.6
+  },
+  "nightMonsters": {
+   "wolf": 0.8,
+   "bies": 0.3
+  },
+  "water": "water_shallow",
+  "deepWater": "water_deep",
+  "road": "dirt_road",
+  "wall": "rock_wall",
+  "plantDensity": 0.012,
+  "snowInWinter": true,
+  "hot": false,
+  "cold": false,
+  "danger": 2,
+  "ambient": "#ffffff"
+ },
+ {
+  "id": "pine_forest",
+  "name": "Bór",
+  "ground": {
+   "leaf_litter": 3,
+   "grass": 2,
+   "moss": 2
+  },
+  "features": {
+   "tree_pine": 6,
+   "bush": 2,
+   "rock": 1,
+   "tree_birch": 1
+  },
+  "featureDensity": 0.36,
+  "monsters": {
+   "wolf": 4,
+   "bear": 1.5,
+   "boar": 1,
+   "forest_troll": 0.5
+  },
+  "nightMonsters": {
+   "wolf": 1.0,
+   "bies": 0.2
+  },
+  "water": "water_shallow",
+  "deepWater": "water_deep",
+  "road": "dirt_road",
+  "wall": "rock_wall",
+  "plantDensity": 0.012,
+  "snowInWinter": true,
+  "hot": false,
+  "cold": false,
+  "danger": 2,
+  "ambient": "#ffffff"
+ },
+ {
+  "id": "stone_forest",
+  "name": "Kamienne Ostępy",
+  "ground": {
+   "moss": 3,
+   "leaf_litter": 3,
+   "rock_floor": 1
+  },
+  "features": {
+   "tree_oak": 4,
+   "tree_pine": 2,
+   "boulder": 2,
+   "rock": 2
+  },
+  "featureDensity": 0.38,
+  "monsters": {
+   "skamielec": 3,
+   "drenir": 1,
+   "wolf": 1,
+   "bear": 0.5
+  },
+  "nightMonsters": {
+   "skamielec": 0.6
+  },
+  "water": "water_shallow",
+  "deepWater": "water_deep",
+  "road": "dirt_road",
+  "wall": "rock_wall",
+  "plantDensity": 0.012,
+  "snowInWinter": true,
+  "hot": false,
+  "cold": false,
+  "danger": 3,
+  "ambient": "#ffffff"
+ },
+ {
+  "id": "golden_forest",
+  "name": "Złota Knieja",
+  "ground": {
+   "gold_leaves": 5,
+   "grass": 1
+  },
+  "features": {
+   "tree_gold": 6,
+   "bush": 2,
+   "tree_oak": 1
+  },
+  "featureDensity": 0.34,
+  "monsters": {
+   "deer": 2,
+   "boar": 2,
+   "wolf": 1.5,
+   "lisciopior": 0.6,
+   "bandit": 0.8
+  },
+  "nightMonsters": {
+   "wolf": 0.5
+  },
+  "water": "water_shallow",
+  "deepWater": "water_deep",
+  "road": "dirt_road",
+  "wall": "rock_wall",
+  "plantDensity": 0.012,
+  "snowInWinter": true,
+  "hot": false,
+  "cold": false,
+  "danger": 1,
+  "ambient": "#ffffff"
+ },
+ {
+  "id": "swamp",
+  "name": "Bagna",
+  "ground": {
+   "mud": 4,
+   "grass_lush": 2,
+   "peat": 2
+  },
+  "features": {
+   "reeds": 5,
+   "tree_willow": 3,
+   "tree_dead": 2,
+   "bush": 1
+  },
+  "featureDensity": 0.22,
+  "monsters": {
+   "torfun": 1.5,
+   "migotnik": 2,
+   "wrzatnik": 1,
+   "giant_spider": 0.4,
+   "bog_leech": 2
+  },
+  "nightMonsters": {
+   "topielica": 0.9,
+   "migotnik": 1
+  },
+  "water": "swamp_water",
+  "deepWater": "black_water",
+  "road": "dirt_road",
+  "wall": "rock_wall",
+  "plantDensity": 0.012,
+  "snowInWinter": false,
+  "hot": false,
+  "cold": false,
+  "danger": 2,
+  "ambient": "#ffffff"
+ },
+ {
+  "id": "ebony_swamp",
+  "name": "Hebanowe Moczary",
+  "ground": {
+   "peat": 4,
+   "mud": 3
+  },
+  "features": {
+   "tree_ebony": 4,
+   "reeds": 4,
+   "tree_dead": 3
+  },
+  "featureDensity": 0.26,
+  "monsters": {
+   "torfun": 2.5,
+   "migotnik": 2,
+   "bog_leech": 2,
+   "wrzatnik": 0.8
+  },
+  "nightMonsters": {
+   "topielica": 1.0,
+   "migotnik": 1
+  },
+  "water": "swamp_water",
+  "deepWater": "black_water",
+  "road": "dirt_road",
+  "wall": "rock_wall",
+  "plantDensity": 0.012,
+  "snowInWinter": false,
+  "hot": false,
+  "cold": false,
+  "danger": 3,
+  "ambient": "#c8c8b8"
+ },
+ {
+  "id": "marsh",
+  "name": "Rozlewiska",
+  "ground": {
+   "grass_lush": 3,
+   "mud": 2,
+   "sand": 1
+  },
+  "features": {
+   "reeds": 6,
+   "tree_willow": 2,
+   "bush": 1
+  },
+  "featureDensity": 0.2,
+  "monsters": {
+   "migotnik": 2,
+   "wrzatnik": 1.5,
+   "bog_leech": 1.5,
+   "szronica": 0.5
+  },
+  "nightMonsters": {
+   "topielica": 0.8
+  },
+  "water": "water_shallow",
+  "deepWater": "water_deep",
+  "road": "dirt_road",
+  "wall": "rock_wall",
+  "plantDensity": 0.012,
+  "snowInWinter": false,
+  "hot": false,
+  "cold": false,
+  "danger": 1,
+  "ambient": "#ffffff"
+ },
+ {
+  "id": "hills",
+  "name": "Wzgórza",
+  "ground": {
+   "grass": 4,
+   "dry_grass": 1,
+   "rock_floor": 0.5
+  },
+  "features": {
+   "rock": 3,
+   "bush": 2,
+   "tree_oak": 1,
+   "boulder": 1
+  },
+  "featureDensity": 0.12,
+  "monsters": {
+   "wolf": 2,
+   "boar": 1,
+   "deer": 1,
+   "bandit": 1
+  },
+  "nightMonsters": {
+   "wolf": 0.6
+  },
+  "water": "water_shallow",
+  "deepWater": "water_deep",
+  "road": "dirt_road",
+  "wall": "rock_wall",
+  "plantDensity": 0.012,
+  "snowInWinter": true,
+  "hot": false,
+  "cold": false,
+  "danger": 1,
+  "ambient": "#ffffff"
+ },
+ {
+  "id": "blue_hills",
+  "name": "Modre Wzgórza",
+  "ground": {
+   "grass": 5,
+   "grass_lush": 2
+  },
+  "features": {
+   "flowers_blue": 6,
+   "rock": 1,
+   "bush": 1,
+   "tree_birch": 1
+  },
+  "featureDensity": 0.18,
+  "monsters": {
+   "deer": 2,
+   "wolf": 1,
+   "boar": 1
+  },
+  "nightMonsters": {
+   "wolf": 0.4
+  },
+  "water": "water_shallow",
+  "deepWater": "water_deep",
+  "road": "dirt_road",
+  "wall": "rock_wall",
+  "plantDensity": 0.012,
+  "snowInWinter": true,
+  "hot": false,
+  "cold": false,
+  "danger": 1,
+  "ambient": "#ffffff"
+ },
+ {
+  "id": "mountains",
+  "name": "Góry",
+  "ground": {
+   "rock_floor": 4,
+   "tundra": 1,
+   "snow": 1
+  },
+  "features": {
+   "boulder": 3,
+   "rock": 3,
+   "tree_pine": 1
+  },
+  "featureDensity": 0.12,
+  "monsters": {
+   "mountain_troll": 0.8,
+   "wolf": 2,
+   "rogodziob": 0.4,
+   "rock_snail": 0.6,
+   "bear": 0.8
+  },
+  "nightMonsters": {
+   "wolf": 0.8
+  },
+  "water": "water_shallow",
+  "deepWater": "water_deep",
+  "road": "rock_floor",
+  "wall": "mountain_wall",
+  "plantDensity": 0.012,
+  "snowInWinter": true,
+  "hot": false,
+  "cold": true,
+  "danger": 3,
+  "ambient": "#ffffff"
+ },
+ {
+  "id": "eagle_mountains",
+  "name": "Orle Góry",
+  "ground": {
+   "snow": 3,
+   "rock_floor": 3,
+   "ice": 0.5
+  },
+  "features": {
+   "boulder": 3,
+   "rock": 2,
+   "tree_snow": 1
+  },
+  "featureDensity": 0.1,
+  "monsters": {
+   "hasai": 2,
+   "mountain_troll": 1,
+   "rogodziob": 0.8,
+   "wolf": 1
+  },
+  "nightMonsters": {
+   "hasai": 0.5
+  },
+  "water": "water_shallow",
+  "deepWater": "water_deep",
+  "road": "rock_floor",
+  "wall": "mountain_wall",
+  "plantDensity": 0.012,
+  "snowInWinter": true,
+  "hot": false,
+  "cold": true,
+  "danger": 4,
+  "ambient": "#ffffff"
+ },
+ {
+  "id": "tundra",
+  "name": "Północne pustkowia",
+  "ground": {
+   "snow": 4,
+   "tundra": 3,
+   "rock_floor": 1
+  },
+  "features": {
+   "rock": 2,
+   "tree_snow": 2,
+   "boulder": 1
+  },
+  "featureDensity": 0.08,
+  "monsters": {
+   "mammoth": 1,
+   "woolly_rhino": 1,
+   "wolf": 2,
+   "drimhar_warrior": 1
+  },
+  "nightMonsters": {
+   "wolf": 0.8
+  },
+  "water": "water_shallow",
+  "deepWater": "water_deep",
+  "road": "tundra",
+  "wall": "mountain_wall",
+  "plantDensity": 0.012,
+  "snowInWinter": true,
+  "hot": false,
+  "cold": true,
+  "danger": 3,
+  "ambient": "#ffffff"
+ },
+ {
+  "id": "steppe",
+  "name": "Step",
+  "ground": {
+   "dry_grass": 5,
+   "grass": 1,
+   "cracked_earth": 1
+  },
+  "features": {
+   "bush": 2,
+   "rock": 2,
+   "cactus": 0.3
+  },
+  "featureDensity": 0.05,
+  "monsters": {
+   "orox": 1.5,
+   "goblin": 2,
+   "kurhaniec": 1,
+   "murahin": 1,
+   "giant_scorpion": 0.5,
+   "bandit": 1
+  },
+  "nightMonsters": {
+   "goblin": 0.6
+  },
+  "water": "water_shallow",
+  "deepWater": "water_deep",
+  "road": "dirt_road",
+  "wall": "rock_wall",
+  "plantDensity": 0.012,
+  "snowInWinter": false,
+  "hot": true,
+  "cold": false,
+  "danger": 2,
+  "ambient": "#ffffff"
+ },
+ {
+  "id": "savanna",
+  "name": "Spękane Równiny",
+  "ground": {
+   "dry_grass": 4,
+   "cracked_earth": 2,
+   "red_sand": 1
+  },
+  "features": {
+   "rock": 3,
+   "boulder": 2,
+   "bush": 1,
+   "tree_palm": 0.3
+  },
+  "featureDensity": 0.08,
+  "monsters": {
+   "kurhaniec": 2,
+   "goblin": 2,
+   "krwawe_piora_rider": 1,
+   "orox": 0.8
+  },
+  "nightMonsters": {
+   "goblin": 0.6
+  },
+  "water": "water_shallow",
+  "deepWater": "water_deep",
+  "road": "dirt_road",
+  "wall": "rock_wall",
+  "plantDensity": 0.012,
+  "snowInWinter": false,
+  "hot": true,
+  "cold": false,
+  "danger": 2,
+  "ambient": "#ffffff"
+ },
+ {
+  "id": "desert",
+  "name": "Pustynia",
+  "ground": {
+   "desert_sand": 6,
+   "red_sand": 1
+  },
+  "features": {
+   "dune": 4,
+   "rock": 1,
+   "cactus": 0.5,
+   "bones": 0.5
+  },
+  "featureDensity": 0.08,
+  "monsters": {
+   "piaskun": 1.5,
+   "kurhaniec": 2,
+   "giant_scorpion": 2,
+   "tarczogrzbiet": 1
+  },
+  "nightMonsters": {
+   "giant_scorpion": 0.8
+  },
+  "water": "water_shallow",
+  "deepWater": "water_deep",
+  "road": "dirt_road",
+  "wall": "rock_wall",
+  "plantDensity": 0.012,
+  "snowInWinter": false,
+  "hot": true,
+  "cold": false,
+  "danger": 3,
+  "ambient": "#fff4e0"
+ },
+ {
+  "id": "jungle",
+  "name": "Smocze Lasy",
+  "ground": {
+   "moss": 3,
+   "grass_lush": 3,
+   "leaf_litter": 1
+  },
+  "features": {
+   "tree_jungle": 6,
+   "bush": 3,
+   "reeds": 1,
+   "tree_palm": 1
+  },
+  "featureDensity": 0.42,
+  "monsters": {
+   "zmijorosl": 1,
+   "giant_spider": 1.5,
+   "peszak": 1,
+   "blyskolot": 1,
+   "bandit": 0.5,
+   "forest_troll": 0.5
+  },
+  "nightMonsters": {
+   "blyskolot": 1,
+   "giant_spider": 0.5
+  },
+  "water": "water_shallow",
+  "deepWater": "water_deep",
+  "road": "dirt_road",
+  "wall": "rock_wall",
+  "plantDensity": 0.012,
+  "snowInWinter": false,
+  "hot": true,
+  "cold": false,
+  "danger": 3,
+  "ambient": "#ffffff"
+ },
+ {
+  "id": "rainforest",
+  "name": "Płaczący Las",
+  "ground": {
+   "moss": 4,
+   "mud": 2,
+   "grass_lush": 2
+  },
+  "features": {
+   "tree_jungle": 5,
+   "bush": 3,
+   "reeds": 1
+  },
+  "featureDensity": 0.4,
+  "monsters": {
+   "peszak": 2,
+   "giant_spider": 1,
+   "zmijorosl": 1,
+   "blyskolot": 1
+  },
+  "nightMonsters": {
+   "blyskolot": 1
+  },
+  "water": "water_shallow",
+  "deepWater": "water_deep",
+  "road": "dirt_road",
+  "wall": "rock_wall",
+  "plantDensity": 0.012,
+  "snowInWinter": false,
+  "hot": true,
+  "cold": false,
+  "danger": 2,
+  "ambient": "#ffffff"
+ },
+ {
+  "id": "coast",
+  "name": "Wybrzeże",
+  "ground": {
+   "sand": 4,
+   "grass": 2
+  },
+  "features": {
+   "rock": 2,
+   "bush": 1,
+   "tree_palm": 0.5
+  },
+  "featureDensity": 0.06,
+  "monsters": {
+   "szronica": 1,
+   "bandit": 1,
+   "wild_dog": 1
+  },
+  "nightMonsters": {
+   "topielica": 0.3
+  },
+  "water": "water_shallow",
+  "deepWater": "water_deep",
+  "road": "dirt_road",
+  "wall": "rock_wall",
+  "plantDensity": 0.012,
+  "snowInWinter": true,
+  "hot": false,
+  "cold": false,
+  "danger": 1,
+  "ambient": "#ffffff"
+ },
+ {
+  "id": "volcanic",
+  "name": "Ziemia wulkaniczna",
+  "ground": {
+   "basalt_floor": 3,
+   "ash": 3,
+   "rock_floor": 1
+  },
+  "features": {
+   "rock": 3,
+   "boulder": 2,
+   "obsidian": 1
+  },
+  "featureDensity": 0.1,
+  "monsters": {
+   "czerwiec_swarm": 1,
+   "rock_snail": 1,
+   "morgras": 0.5
+  },
+  "nightMonsters": {},
+  "water": "lava",
+  "deepWater": "lava",
+  "road": "ash",
+  "wall": "basalt_wall",
+  "plantDensity": 0.012,
+  "snowInWinter": false,
+  "hot": true,
+  "cold": false,
+  "danger": 3,
+  "ambient": "#ffffff"
+ },
+ {
+  "id": "ashfields",
+  "name": "Pola Popielne",
+  "ground": {
+   "ash": 4,
+   "cracked_earth": 2,
+   "dry_grass": 1
+  },
+  "features": {
+   "tree_dead": 3,
+   "rock": 2,
+   "bones": 1
+  },
+  "featureDensity": 0.08,
+  "monsters": {
+   "wild_dog": 1,
+   "bandit": 1,
+   "bies": 0.6,
+   "skeleton": 0.5
+  },
+  "nightMonsters": {
+   "bies": 0.6
+  },
+  "water": "water_shallow",
+  "deepWater": "water_deep",
+  "road": "dirt_road",
+  "wall": "rock_wall",
+  "plantDensity": 0.012,
+  "snowInWinter": false,
+  "hot": false,
+  "cold": false,
+  "danger": 2,
+  "ambient": "#d8d0c8"
+ },
+ {
+  "id": "corrupted",
+  "name": "Rubieże Umarłych",
+  "ground": {
+   "ash_dark": 4,
+   "ash": 2,
+   "cracked_earth": 1
+  },
+  "features": {
+   "tree_dead": 4,
+   "bones": 2,
+   "gravestone": 0.5,
+   "rock": 1
+  },
+  "featureDensity": 0.1,
+  "monsters": {
+   "skeleton": 3,
+   "ghoul": 2,
+   "plague_troll": 0.8,
+   "kainer_cultist": 1,
+   "wraith": 0.8
+  },
+  "nightMonsters": {
+   "skeleton": 1,
+   "wraith": 0.8
+  },
+  "water": "black_water",
+  "deepWater": "black_water",
+  "road": "ash",
+  "wall": "rock_wall",
+  "plantDensity": 0.012,
+  "snowInWinter": false,
+  "hot": false,
+  "cold": false,
+  "danger": 5,
+  "ambient": "#b0a8c0"
+ },
+ {
+  "id": "bone_valley",
+  "name": "Dolina Kości",
+  "ground": {
+   "cracked_earth": 3,
+   "bone_field": 2,
+   "desert_sand": 1
+  },
+  "features": {
+   "bones": 4,
+   "dragon_skull": 0.5,
+   "rock": 2
+  },
+  "featureDensity": 0.1,
+  "monsters": {
+   "piaskun": 1,
+   "kurhaniec": 1.5,
+   "skeleton": 1,
+   "wraith": 0.4
+  },
+  "nightMonsters": {
+   "wraith": 0.6
+  },
+  "water": "water_shallow",
+  "deepWater": "water_deep",
+  "road": "dirt_road",
+  "wall": "rock_wall",
+  "plantDensity": 0.012,
+  "snowInWinter": false,
+  "hot": true,
+  "cold": false,
+  "danger": 4,
+  "ambient": "#ffffff"
+ },
+ {
+  "id": "highlands",
+  "name": "Płaskowyż",
+  "ground": {
+   "tundra": 3,
+   "dry_grass": 2,
+   "rock_floor": 2
+  },
+  "features": {
+   "rock": 3,
+   "boulder": 2,
+   "bush": 1
+  },
+  "featureDensity": 0.08,
+  "monsters": {
+   "wolf": 2,
+   "murahin": 1,
+   "rogodziob": 0.5,
+   "giant_spider": 0.6
+  },
+  "nightMonsters": {
+   "wolf": 0.6
+  },
+  "water": "water_shallow",
+  "deepWater": "water_deep",
+  "road": "dirt_road",
+  "wall": "rock_wall",
+  "plantDensity": 0.012,
+  "snowInWinter": true,
+  "hot": false,
+  "cold": true,
+  "danger": 2,
+  "ambient": "#ffffff"
+ },
+ {
+  "id": "heath",
+  "name": "Wrzosowiska",
+  "ground": {
+   "grass": 3,
+   "dry_grass": 2,
+   "moss": 1
+  },
+  "features": {
+   "bush": 4,
+   "rock": 2,
+   "tree_birch": 0.5
+  },
+  "featureDensity": 0.1,
+  "monsters": {
+   "wolf": 2,
+   "bies": 0.5,
+   "deer": 1
+  },
+  "nightMonsters": {
+   "bies": 0.6
+  },
+  "water": "water_shallow",
+  "deepWater": "water_deep",
+  "road": "dirt_road",
+  "wall": "rock_wall",
+  "plantDensity": 0.012,
+  "snowInWinter": true,
+  "hot": false,
+  "cold": false,
+  "danger": 2,
+  "ambient": "#ffffff"
+ },
+ {
+  "id": "dungeon_cave",
+  "name": "Jaskinia",
+  "ground": {
+   "cave_floor": 5
+  },
+  "features": {},
+  "featureDensity": 0,
+  "monsters": {
+   "cave_bat": 2,
+   "rock_snail": 1.5,
+   "giant_spider": 1.5,
+   "cave_troll": 0.5,
+   "wargul": 0.5
+  },
+  "nightMonsters": {},
+  "water": "water_shallow",
+  "deepWater": "water_deep",
+  "road": "dirt_road",
+  "wall": "rock_wall",
+  "plantDensity": 0.012,
+  "snowInWinter": true,
+  "hot": false,
+  "cold": false,
+  "danger": 2,
+  "ambient": "#ffffff"
+ },
+ {
+  "id": "dungeon_mine",
+  "name": "Kopalnia",
+  "ground": {
+   "cave_floor": 5
+  },
+  "features": {},
+  "featureDensity": 0,
+  "monsters": {
+   "cave_bat": 1,
+   "rock_snail": 1,
+   "czerwiec_swarm": 1.5,
+   "morgras": 1,
+   "wargul": 0.6
+  },
+  "nightMonsters": {},
+  "water": "water_shallow",
+  "deepWater": "water_deep",
+  "road": "dirt_road",
+  "wall": "rock_wall",
+  "plantDensity": 0.012,
+  "snowInWinter": true,
+  "hot": false,
+  "cold": false,
+  "danger": 2,
+  "ambient": "#ffffff"
+ },
+ {
+  "id": "dungeon_crypt",
+  "name": "Krypta",
+  "ground": {
+   "crypt_floor": 5
+  },
+  "features": {},
+  "featureDensity": 0,
+  "monsters": {
+   "skeleton": 3,
+   "ghoul": 1.5,
+   "wraith": 0.8,
+   "bies": 0.5
+  },
+  "nightMonsters": {},
+  "water": "water_shallow",
+  "deepWater": "water_deep",
+  "road": "dirt_road",
+  "wall": "rock_wall",
+  "plantDensity": 0.012,
+  "snowInWinter": true,
+  "hot": false,
+  "cold": false,
+  "danger": 3,
+  "ambient": "#ffffff"
+ },
+ {
+  "id": "dungeon_ruins",
+  "name": "Ruiny",
+  "ground": {
+   "sandstone_floor": 5
+  },
+  "features": {},
+  "featureDensity": 0,
+  "monsters": {
+   "skeleton": 1,
+   "piaskun": 1,
+   "giant_scorpion": 1.5,
+   "cave_bat": 1
+  },
+  "nightMonsters": {},
+  "water": "water_shallow",
+  "deepWater": "water_deep",
+  "road": "dirt_road",
+  "wall": "rock_wall",
+  "plantDensity": 0.012,
+  "snowInWinter": true,
+  "hot": false,
+  "cold": false,
+  "danger": 3,
+  "ambient": "#ffffff"
+ },
+ {
+  "id": "dungeon_lanar",
+  "name": "Ruiny Lanarów",
+  "ground": {
+   "sandstone_floor": 5
+  },
+  "features": {},
+  "featureDensity": 0,
+  "monsters": {
+   "lanar_guardian": 1.5,
+   "piaskun": 1,
+   "giant_scorpion": 1,
+   "wraith": 0.5
+  },
+  "nightMonsters": {},
+  "water": "water_shallow",
+  "deepWater": "water_deep",
+  "road": "dirt_road",
+  "wall": "rock_wall",
+  "plantDensity": 0.012,
+  "snowInWinter": true,
+  "hot": false,
+  "cold": false,
+  "danger": 4,
+  "ambient": "#ffffff"
+ },
+ {
+  "id": "dungeon_ice",
+  "name": "Lodowe groty",
+  "ground": {
+   "ice_floor": 5
+  },
+  "features": {},
+  "featureDensity": 0,
+  "monsters": {
+   "hasai": 1.5,
+   "ice_wraith": 1,
+   "cave_bat": 1
+  },
+  "nightMonsters": {},
+  "water": "water_shallow",
+  "deepWater": "water_deep",
+  "road": "dirt_road",
+  "wall": "rock_wall",
+  "plantDensity": 0.012,
+  "snowInWinter": true,
+  "hot": false,
+  "cold": false,
+  "danger": 4,
+  "ambient": "#ffffff"
+ },
+ {
+  "id": "dungeon_volcano",
+  "name": "Wnętrze wulkanu",
+  "ground": {
+   "basalt_floor": 5
+  },
+  "features": {},
+  "featureDensity": 0,
+  "monsters": {
+   "czerwiec_swarm": 2,
+   "wargul": 1,
+   "morgras": 1.5
+  },
+  "nightMonsters": {},
+  "water": "water_shallow",
+  "deepWater": "water_deep",
+  "road": "dirt_road",
+  "wall": "rock_wall",
+  "plantDensity": 0.012,
+  "snowInWinter": true,
+  "hot": false,
+  "cold": false,
+  "danger": 4,
+  "ambient": "#ffffff"
+ },
+ {
+  "id": "death_realm",
+  "name": "Wymiar Umarłych",
+  "ground": {
+   "ash_dark": 6,
+   "ash": 1
+  },
+  "features": {
+   "tree_dead": 3,
+   "bones": 2,
+   "gravestone": 1
+  },
+  "featureDensity": 0.08,
+  "monsters": {},
+  "nightMonsters": {},
+  "water": "water_shallow",
+  "deepWater": "water_deep",
+  "road": "dirt_road",
+  "wall": "rock_wall",
+  "plantDensity": 0.012,
+  "snowInWinter": false,
+  "hot": false,
+  "cold": false,
+  "danger": 0,
+  "ambient": "#7a7090"
+ }
+]

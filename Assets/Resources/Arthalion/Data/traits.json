@@ -1,0 +1,295 @@
+[
+ {
+  "id": "human_versatile",
+  "name": "Wszechstronność",
+  "desc": "Ludzie uczą się szybciej (+10% PD) i łatwiej się dogadują.",
+  "mods": {
+   "xp": 0.1,
+   "skill_trade": 5
+  }
+ },
+ {
+  "id": "elf_sight",
+  "name": "Elfi wzrok",
+  "desc": "Lepsze widzenie w mroku i celność.",
+  "mods": {
+   "darkvision": 2,
+   "sight": 1,
+   "acc": 3
+  }
+ },
+ {
+  "id": "elf_grace",
+  "name": "Elfia gracja",
+  "desc": "Lekkość ruchów (+unik).",
+  "mods": {
+   "evasion": 3
+  }
+ },
+ {
+  "id": "halfelf_worlds",
+  "name": "Dziecko dwóch światów",
+  "desc": "Rozumie różne perspektywy: lepsze ceny, szybsza nauka.",
+  "mods": {
+   "trade": 0.05,
+   "xp": 0.05,
+   "darkvision": 1
+  }
+ },
+ {
+  "id": "dwarf_dark",
+  "name": "Widzenie w ciemności",
+  "desc": "Krasnoludy widzą w podziemiach.",
+  "mods": {
+   "darkvision": 3
+  }
+ },
+ {
+  "id": "dwarf_tough",
+  "name": "Krasnoludzka wytrwałość",
+  "desc": "Odporność na trucizny i ogłuszenie.",
+  "mods": {
+   "resist_poison": 0.25,
+   "stun_resist": 0.2,
+   "carry": 10
+  }
+ },
+ {
+  "id": "gnome_wit",
+  "name": "Gnomia pomysłowość",
+  "desc": "Talent do alchemii i handlu.",
+  "mods": {
+   "skill_alchemy": 10,
+   "skill_trade": 5
+  }
+ },
+ {
+  "id": "gnome_small",
+  "name": "Drobna postura",
+  "desc": "Trudniej trafić, mniej się udźwignie.",
+  "mods": {
+   "evasion": 4,
+   "carry": -8
+  }
+ },
+ {
+  "id": "drimhar_giant",
+  "name": "Olbrzym",
+  "desc": "3-4 metry wzrostu: ogromny udźwig i siła, ale trudno się ukryć. Żaden koń cię nie uniesie.",
+  "mods": {
+   "carry": 40,
+   "hp": 20,
+   "evasion": -4,
+   "skill_stealth": -25
+  }
+ },
+ {
+  "id": "drimhar_frost",
+  "name": "Dziecko mrozu",
+  "desc": "Drimharowie znoszą lód Gór Północnych.",
+  "mods": {
+   "resist_ice": 0.35
+  }
+ },
+ {
+  "id": "strain_fire_1",
+  "name": "Żar pod skórą",
+  "desc": "Ogień Tigarusa grzeje cię od środka – rany goją się wolniej.",
+  "mods": {
+   "regen": -0.5
+  }
+ },
+ {
+  "id": "strain_fire_2",
+  "name": "Płonąca skóra",
+  "desc": "Skóra pokrywa się bąblami i bliznami. Ból rozprasza.",
+  "mods": {
+   "regen": -1.0,
+   "acc": -5,
+   "oglada": -1
+  }
+ },
+ {
+  "id": "strain_ice_1",
+  "name": "Zimne dłonie",
+  "desc": "Palce sztywnieją, ruchy zwalniają.",
+  "mods": {
+   "speed": -8,
+   "zrecznosc": -1
+  }
+ },
+ {
+  "id": "strain_ice_2",
+  "name": "Lód w kościach",
+  "desc": "Przenikliwe zimno drętwi ciało.",
+  "mods": {
+   "speed": -20,
+   "zrecznosc": -2,
+   "evasion": -5
+  }
+ },
+ {
+  "id": "strain_earth_1",
+  "name": "Ciężkie członki",
+  "desc": "Ciało staje się ociężałe, skóra twardnieje.",
+  "mods": {
+   "speed": -8,
+   "armor": 2
+  }
+ },
+ {
+  "id": "strain_earth_2",
+  "name": "Skamieniała skóra",
+  "desc": "Ciało zmienia się w skalną skorupę, a gdzieniegdzie obumiera.",
+  "mods": {
+   "speed": -20,
+   "armor": 4,
+   "zrecznosc": -1
+  }
+ },
+ {
+  "id": "strain_water_1",
+  "name": "Obrzęki",
+  "desc": "Płyny w ciele tracą równowagę.",
+  "mods": {
+   "energy_regen": -0.4
+  }
+ },
+ {
+  "id": "strain_water_2",
+  "name": "Woda w płucach",
+  "desc": "Duszności jak u topielca, sine usta.",
+  "mods": {
+   "energy_regen": -0.8,
+   "kondycja": -1,
+   "energy_pct": -0.2
+  }
+ },
+ {
+  "id": "strain_air_1",
+  "name": "Rozproszenie",
+  "desc": "Zawroty głowy, brakuje tchu.",
+  "mods": {
+   "acc": -5
+  }
+ },
+ {
+  "id": "strain_air_2",
+  "name": "Rozwiany umysł",
+  "desc": "Bezsenność i chwile delirium.",
+  "mods": {
+   "acc": -12,
+   "wola": -1,
+   "evasion": -5
+  }
+ },
+ {
+  "id": "scar_fire",
+  "name": "Blizny Tigarusa",
+  "desc": "Ciało trwale naznaczone ogniem: odporność na żar i silniejsza magia ognia, ale budzisz odrazę.",
+  "mods": {
+   "resist_fire": 0.25,
+   "spell_fire": 0.1,
+   "oglada": -1,
+   "hp": -5
+  }
+ },
+ {
+  "id": "scar_ice",
+  "name": "Lodowa krew",
+  "desc": "Trwale wychłodzone ciało: odporność na mróz, silniejsza magia lodu, wolniejsze ruchy.",
+  "mods": {
+   "resist_ice": 0.3,
+   "spell_ice": 0.1,
+   "speed": -5
+  }
+ },
+ {
+  "id": "scar_earth",
+  "name": "Skalna skóra",
+  "desc": "Fragmenty skóry zamieniły się w kamień.",
+  "mods": {
+   "armor": 2,
+   "spell_earth": 0.1,
+   "speed": -8,
+   "zrecznosc": -1
+  }
+ },
+ {
+  "id": "scar_water",
+  "name": "Topielcze płuca",
+  "desc": "Oddychasz jakby przez wodę.",
+  "mods": {
+   "resist_water": 0.3,
+   "spell_water": 0.1,
+   "kondycja": -1
+  }
+ },
+ {
+  "id": "scar_air",
+  "name": "Wiatr w głowie",
+  "desc": "Ciało jest nienaturalnie lekkie, umysł rozwiany.",
+  "mods": {
+   "evasion": 4,
+   "spell_air": 0.1,
+   "wola": -1
+  }
+ },
+ {
+  "id": "hungry",
+  "name": "Głód",
+  "desc": "Burczy ci w brzuchu.",
+  "mods": {
+   "regen": -0.5,
+   "acc": -3
+  }
+ },
+ {
+  "id": "starving",
+  "name": "Wygłodzenie",
+  "desc": "Głód wyniszcza ciało.",
+  "mods": {
+   "regen": -1.0,
+   "acc": -10,
+   "sila": -1
+  }
+ },
+ {
+  "id": "tired",
+  "name": "Zmęczenie",
+  "desc": "Przydałby się sen.",
+  "mods": {
+   "acc": -5,
+   "energy_regen": -0.3
+  }
+ },
+ {
+  "id": "exhausted",
+  "name": "Wyczerpanie",
+  "desc": "Ledwo stoisz na nogach.",
+  "mods": {
+   "acc": -12,
+   "speed": -10,
+   "energy_regen": -0.6
+  }
+ },
+ {
+  "id": "overloaded",
+  "name": "Przeciążenie",
+  "desc": "Niesiesz za dużo.",
+  "mods": {
+   "speed": -35,
+   "evasion": -10
+  }
+ },
+ {
+  "id": "kainer_mark",
+  "name": "Piętno Kainera",
+  "desc": "Bóg Śmierci naznaczył twoją duszę.",
+  "mods": {
+   "hp": -5,
+   "resist_death": -0.1,
+   "oglada": -1
+  }
+ }
+]

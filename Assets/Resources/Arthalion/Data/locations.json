@@ -1,0 +1,3131 @@
+[
+ {
+  "id": "kaldorn",
+  "name": "Kaldorn",
+  "type": "capital",
+  "kingdom": "ligort",
+  "biome": "plains",
+  "x": 1265,
+  "y": 1498,
+  "size": 3,
+  "danger": 0,
+  "features": [
+   "temple:pansus",
+   "temple:orillan",
+   "inn",
+   "smith",
+   "alchemist",
+   "market",
+   "stable",
+   "guild",
+   "notice",
+   "barracks",
+   "book:lit_wierzba",
+   "book:lit_rowni"
+  ],
+  "npcs": [
+   {
+    "npc": "ladrigal",
+    "building": "castle",
+    "count": 1
+   },
+   {
+    "npc": "high_priest_pansus",
+    "building": "temple",
+    "count": 1
+   },
+   {
+    "npc": "inquisitor_marek",
+    "role": "guard",
+    "count": 1
+   }
+  ],
+  "monsters": {},
+  "desc": "Stolica Ligortu, w miejscu, gdzie Nawa i Ishana splatają się w jedną arterię. Według legend rosła tu niegdyś Złota Wierzba – boskie drzewo Pansusa.",
+  "wiki": "Kaldorn",
+  "races": [
+   "human",
+   "human",
+   "elf",
+   "gnome"
+  ],
+  "god": "pansus",
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "przylesie",
+  "name": "Przylesie",
+  "type": "village",
+  "kingdom": "ligort",
+  "biome": "forest",
+  "x": 951,
+  "y": 1110,
+  "size": 1,
+  "danger": 0,
+  "features": [
+   "inn",
+   "temple:pansus",
+   "smith",
+   "notice",
+   "herbalist"
+  ],
+  "npcs": [
+   {
+    "npc": "courier",
+    "building": "inn",
+    "count": 1
+   },
+   {
+    "npc": "soltys_przylesie",
+    "role": "villager",
+    "count": 1
+   }
+  ],
+  "monsters": {},
+  "desc": "Niewielka, lecz ruchliwa wieś na skraju lasu, na północny wschód od Hebanowych Moczarów. Leśnictwo, węglarstwo i karczma pełna podróżnych.",
+  "wiki": "Przylesie",
+  "races": [
+   "human",
+   "human",
+   "elf",
+   "gnome"
+  ],
+  "god": "pansus",
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "marwen",
+  "name": "Marwen",
+  "type": "village",
+  "kingdom": "ligort",
+  "biome": "plains",
+  "x": 1140,
+  "y": 1307,
+  "size": 1,
+  "danger": 0,
+  "features": [
+   "inn",
+   "smith",
+   "market",
+   "stable",
+   "notice"
+  ],
+  "npcs": [],
+  "monsters": {},
+  "desc": "Duża wieś nad Nawą, na jednym z najważniejszych skrzyżowań dróg północnego Ligortu. Żyzne, wilgotne pola i młyny.",
+  "wiki": "Marwen",
+  "races": [
+   "human",
+   "human",
+   "elf"
+  ],
+  "god": "pansus",
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "ankandil",
+  "name": "Ankandil",
+  "type": "village",
+  "kingdom": "ligort",
+  "biome": "blue_hills",
+  "x": 586,
+  "y": 816,
+  "size": 1,
+  "danger": 0,
+  "features": [
+   "inn",
+   "herbalist",
+   "market",
+   "notice",
+   "temple:pansus"
+  ],
+  "npcs": [
+   {
+    "npc": "beekeeper_pim",
+    "building": "shop",
+    "count": 1
+   }
+  ],
+  "monsters": {},
+  "desc": "Największa pszczelarska osada północnego Ligortu, u podnóża Modrych Wzgórz – kamienne ule w wapiennych szczelinach i słynny miód pitny Błękitnik.",
+  "wiki": "Ankandil",
+  "races": [
+   "gnome",
+   "gnome",
+   "gnome",
+   "human"
+  ],
+  "god": "pansus",
+  "hidden": false,
+  "plants": [
+   "modrzenica"
+  ],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "modre_wzgorza",
+  "name": "Modre Wzgórza",
+  "type": "wild",
+  "kingdom": "ligort",
+  "biome": "blue_hills",
+  "x": 599,
+  "y": 755,
+  "size": 1,
+  "danger": 1,
+  "features": [
+   "camp"
+  ],
+  "npcs": [],
+  "monsters": {
+   "deer": 2,
+   "wolf": 1.5,
+   "boar": 1
+  },
+  "desc": "Pas kwiecistych wzgórz, których zbocza wiosną toną w błękicie modrzenicy ligortańskiej.",
+  "wiki": "Modre Wzgórza",
+  "races": [],
+  "hidden": false,
+  "plants": [
+   "modrzenica",
+   "szarzyca"
+  ],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "grassdren",
+  "name": "Grassdren",
+  "type": "village",
+  "kingdom": "ligort",
+  "biome": "stone_forest",
+  "x": 402,
+  "y": 808,
+  "size": 0,
+  "danger": 1,
+  "features": [
+   "inn",
+   "smith",
+   "notice"
+  ],
+  "npcs": [
+   {
+    "npc": "druid_fenwick",
+    "role": "druid",
+    "count": 1
+   }
+  ],
+  "monsters": {},
+  "desc": "Surowa osada drwali głęboko w Kamiennych Ostępach, nad Farną. Ludzie tu wiedzą, gdzie kończą się menhiry.",
+  "wiki": "Grassdren",
+  "races": [
+   "dwarf",
+   "gnome",
+   "human"
+  ],
+  "god": "pansus",
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "kamienne_ostepy",
+  "name": "Kamienne Ostępy",
+  "type": "wild",
+  "kingdom": "ligort",
+  "biome": "stone_forest",
+  "x": 333,
+  "y": 954,
+  "size": 2,
+  "danger": 3,
+  "features": [
+   "menhirs",
+   "shrine:pansus"
+  ],
+  "npcs": [],
+  "monsters": {
+   "skamielec": 3,
+   "drenir": 1.5,
+   "pokutnik": 1,
+   "wolf": 1
+  },
+  "dungeon": {
+   "id": "ostepy_cave",
+   "name": "Jaskinia pod Menhirem",
+   "theme": "cave",
+   "levels": 2,
+   "monsters": {
+    "skamielec": 3,
+    "drenir": 1,
+    "rock_snail": 1
+   },
+   "boss": "skamienialy_drwal",
+   "danger": 3,
+   "treasure": [
+    {
+     "item": "skamielec_crystal",
+     "chance": 1,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "item": "tome_stone_skin",
+     "chance": 0.6,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item": "stone_tiara",
+     "chance": 0,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "desc": "Las, który budzi niepokój i respekt. Poza obszarem wyznaczonym przez święte menhiry magia ziemi przemienia ludzi w Skamielce.",
+  "wiki": "Kamienne Ostępy",
+  "races": [],
+  "hidden": false,
+  "plants": [
+   "skalokorzen",
+   "zastojnica"
+  ],
+  "port": false,
+  "bosses": [
+   "rowny_earth"
+  ]
+ },
+ {
+  "id": "jondur",
+  "name": "Jondur",
+  "type": "town",
+  "kingdom": "ligort",
+  "biome": "mountains",
+  "x": 438,
+  "y": 605,
+  "size": 1,
+  "danger": 1,
+  "features": [
+   "inn",
+   "smith",
+   "market",
+   "temple:orillan",
+   "notice",
+   "mine_ore"
+  ],
+  "npcs": [],
+  "monsters": {},
+  "dungeon": {
+   "id": "jondur_mine",
+   "name": "Złote sztolnie Jonduru",
+   "theme": "mine",
+   "levels": 2,
+   "monsters": {
+    "cave_bat": 1,
+    "rock_snail": 1,
+    "morgras": 2,
+    "wargul": 1
+   },
+   "boss": "morgras_chieftain",
+   "danger": 3,
+   "treasure": [
+    {
+     "item": "gold",
+     "chance": 1,
+     "min": 60,
+     "max": 140
+    },
+    {
+     "item": "morgras_sword",
+     "chance": 0.7,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "desc": "Górskie miasto krasnoludów przy źródłach Farny – wydobycie złota.",
+  "wiki": "Jondur",
+  "races": [
+   "dwarf",
+   "dwarf",
+   "dwarf",
+   "gnome",
+   "human"
+  ],
+  "god": "orillan",
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "czarne_lustro",
+  "name": "Czarne Lustro",
+  "type": "wild",
+  "kingdom": "ligort",
+  "biome": "pine_forest",
+  "x": 818,
+  "y": 782,
+  "size": 1,
+  "danger": 2,
+  "features": [
+   "lake"
+  ],
+  "npcs": [],
+  "monsters": {
+   "wolf": 2,
+   "bear": 1,
+   "topielica": 0.5
+  },
+  "desc": "Ciemne jezioro na granicy Wilczych Borów – jego tafla pochłania niemal całe światło.",
+  "wiki": "Czarne Lustro",
+  "races": [],
+  "hidden": false,
+  "plants": [
+   "czarna_szelma"
+  ],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "wilcze_bory",
+  "name": "Wilcze Bory",
+  "type": "wild",
+  "kingdom": "ligort",
+  "biome": "pine_forest",
+  "x": 1032,
+  "y": 888,
+  "size": 2,
+  "danger": 3,
+  "features": [
+   "camp"
+  ],
+  "npcs": [],
+  "monsters": {
+   "wolf": 4,
+   "bear": 1.5,
+   "forest_troll": 1
+  },
+  "desc": "Gęste bory u podnóża Gór Północnych. Watahy wilków i ślady leśnych krasnoludów.",
+  "wiki": "Wilcze Bory",
+  "races": [],
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": [
+   "rowny_ice"
+  ]
+ },
+ {
+  "id": "blizniacze_skaly",
+  "name": "Bliźniacze Skały",
+  "type": "town",
+  "kingdom": "ligort",
+  "biome": "pine_forest",
+  "x": 1143,
+  "y": 827,
+  "size": 1,
+  "danger": 1,
+  "features": [
+   "inn",
+   "smith",
+   "market",
+   "stable",
+   "notice"
+  ],
+  "npcs": [],
+  "monsters": {},
+  "desc": "Ukryte miasto Leśnych Krasnoludów wykute we wnętrzu dwóch strzelistych skał w głębi Wilczych Borów.",
+  "wiki": "Bliźniacze Skały",
+  "races": [
+   "dwarf"
+  ],
+  "god": "orillan",
+  "hidden": true,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "hondfell",
+  "name": "Hondfell",
+  "type": "village",
+  "kingdom": "ligort",
+  "biome": "hills",
+  "x": 1315,
+  "y": 952,
+  "size": 0,
+  "danger": 1,
+  "features": [
+   "inn",
+   "stable",
+   "notice"
+  ],
+  "npcs": [],
+  "monsters": {},
+  "desc": "Graniczna osada u wejścia na Mglistą Przełęcz.",
+  "wiki": "Hondfell",
+  "races": [
+   "human",
+   "human",
+   "human",
+   "dwarf",
+   "gnome",
+   "elf"
+  ],
+  "god": "pansus",
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "hebanowe_moczary",
+  "name": "Hebanowe Moczary",
+  "type": "wild",
+  "kingdom": "ligort",
+  "biome": "ebony_swamp",
+  "x": 821,
+  "y": 1185,
+  "size": 2,
+  "danger": 3,
+  "features": [
+   "camp",
+   "book:lit_usmiech"
+  ],
+  "npcs": [
+   {
+    "npc": "bagniarz_olek",
+    "role": "hunter",
+    "count": 1
+   }
+  ],
+  "monsters": {
+   "torfun": 3,
+   "migotnik": 2,
+   "bog_leech": 2,
+   "wrzatnik": 1
+  },
+  "desc": "Rozległe bagna centralnego Ligortu – gęste mgły, czarna woda i gleba. Bagniarze wydobywają tu torf. I tu polują torfuny.",
+  "wiki": "Hebanowe Moczary",
+  "races": [],
+  "hidden": false,
+  "plants": [
+   "zastojnica",
+   "czarna_szelma"
+  ],
+  "port": false,
+  "bosses": [
+   "rowny_water"
+  ]
+ },
+ {
+  "id": "szepczace_rozlewisko",
+  "name": "Szepczące Rozlewisko",
+  "type": "wild",
+  "kingdom": "ligort",
+  "biome": "marsh",
+  "x": 388,
+  "y": 1143,
+  "size": 2,
+  "danger": 2,
+  "features": [
+   "camp"
+  ],
+  "npcs": [],
+  "monsters": {
+   "migotnik": 2,
+   "wrzatnik": 2,
+   "bog_leech": 1
+  },
+  "desc": "Delta Maury i Farny – mozaika jezior, trzcinowisk i okresowo zalewanych wysp.",
+  "wiki": "Szepczące Rozlewisko",
+  "races": [],
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "zlota_przystan",
+  "name": "Złota Przystań",
+  "type": "port",
+  "kingdom": "ligort",
+  "biome": "coast",
+  "x": 297,
+  "y": 1212,
+  "size": 1,
+  "danger": 0,
+  "features": [
+   "inn",
+   "market",
+   "smith",
+   "notice",
+   "port",
+   "warehouse",
+   "book:lit_grzbiet"
+  ],
+  "npcs": [],
+  "monsters": {},
+  "desc": "Port u ujścia Farny – przeładunek złota z Jonduru, drewna i rud.",
+  "wiki": "Złota Przystań",
+  "races": [
+   "human",
+   "human",
+   "human",
+   "dwarf",
+   "gnome",
+   "elf"
+  ],
+  "god": "vinri",
+  "hidden": false,
+  "plants": [],
+  "port": true,
+  "bosses": []
+ },
+ {
+  "id": "bezkresna_puszcza",
+  "name": "Bezkresna Puszcza",
+  "type": "wild",
+  "kingdom": "ligort",
+  "biome": "deep_forest",
+  "x": 866,
+  "y": 1476,
+  "size": 3,
+  "danger": 3,
+  "features": [
+   "camp",
+   "river"
+  ],
+  "npcs": [],
+  "monsters": {
+   "wolf": 2,
+   "bear": 1.5,
+   "forest_troll": 1,
+   "giant_spider": 1.5,
+   "lisciopior": 0.6,
+   "drenir": 0.6,
+   "bandit": 1
+  },
+  "dungeon": {
+   "id": "rowni_cave",
+   "name": "Jaskinia Równych",
+   "theme": "cave",
+   "levels": 2,
+   "monsters": {
+    "wraith": 2,
+    "skeleton": 2,
+    "bies": 1
+   },
+   "boss": "rowny_fire",
+   "danger": 4,
+   "treasure": [
+    {
+     "item": "gold",
+     "chance": 1,
+     "min": 80,
+     "max": 160
+    },
+    {
+     "item": "lanar_fragment",
+     "chance": 0.5,
+     "min": 1,
+     "max": 1
+    }
+   ],
+   "reqFlag": "know_rowni_cave"
+  },
+  "desc": "Największy zwarty las Starego Kontynentu. Im dalej od ludzi, tym rzadsze są drogi.",
+  "wiki": "Bezkresna Puszcza",
+  "races": [],
+  "hidden": false,
+  "plants": [
+   "zludokwiat",
+   "zastojnica",
+   "szarzyca"
+  ],
+  "port": false,
+  "bosses": [
+   "poacher",
+   "poacher",
+   "bandit_leader"
+  ]
+ },
+ {
+  "id": "zielona_gran",
+  "name": "Zielona Grań",
+  "type": "village",
+  "kingdom": "ligort",
+  "biome": "deep_forest",
+  "x": 943,
+  "y": 1687,
+  "size": 1,
+  "danger": 1,
+  "features": [
+   "inn",
+   "shop",
+   "notice",
+   "temple:orillan"
+  ],
+  "npcs": [
+   {
+    "npc": "matron_aelira",
+    "role": "noble",
+    "count": 1,
+    "race": "elf"
+   }
+  ],
+  "monsters": {},
+  "desc": "Osada leśnych elfów na skraju Bezkresnej Puszczy – łuki, strzały i skóry.",
+  "wiki": "Zielona Grań",
+  "races": [
+   "elf"
+  ],
+  "god": "orillan",
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "walendorn",
+  "name": "Walendorn",
+  "type": "city",
+  "kingdom": "ligort",
+  "biome": "coast",
+  "x": 1176,
+  "y": 1698,
+  "size": 2,
+  "danger": 0,
+  "features": [
+   "inn",
+   "smith",
+   "market",
+   "notice",
+   "port",
+   "temple:vinri",
+   "warehouse",
+   "stable"
+  ],
+  "npcs": [],
+  "monsters": {},
+  "desc": "Jeden z najważniejszych portów Ligortu u ujścia Nawy do Zatoki Cichych Wód.",
+  "wiki": "Walendorn",
+  "races": [
+   "dwarf",
+   "dwarf",
+   "human",
+   "gnome",
+   "elf"
+  ],
+  "god": "vinri",
+  "hidden": false,
+  "plants": [],
+  "port": true,
+  "bosses": []
+ },
+ {
+  "id": "vindil",
+  "name": "Vindil",
+  "type": "village",
+  "kingdom": "ligort",
+  "biome": "coast",
+  "x": 865,
+  "y": 1775,
+  "size": 0,
+  "danger": 0,
+  "features": [
+   "inn",
+   "notice",
+   "port"
+  ],
+  "npcs": [],
+  "monsters": {},
+  "desc": "Osada rybacka u ujścia Yulsai – wędzenie i solenie ryb.",
+  "wiki": "Vindil",
+  "races": [
+   "elf",
+   "elf",
+   "human"
+  ],
+  "god": "vinri",
+  "hidden": false,
+  "plants": [],
+  "port": true,
+  "bosses": []
+ },
+ {
+  "id": "niltharen",
+  "name": "Niltharen",
+  "type": "port",
+  "kingdom": "ligort",
+  "biome": "coast",
+  "x": 1026,
+  "y": 1870,
+  "size": 2,
+  "danger": 0,
+  "features": [
+   "inn",
+   "market",
+   "smith",
+   "notice",
+   "port",
+   "temple:vinri"
+  ],
+  "npcs": [],
+  "monsters": {},
+  "desc": "Elfickie miasto portowe na zachodnim brzegu Zatoki Cichych Wód – nawigacja i handel drewnem.",
+  "wiki": "Niltharen",
+  "races": [
+   "elf"
+  ],
+  "god": "vinri",
+  "hidden": false,
+  "plants": [],
+  "port": true,
+  "bosses": []
+ },
+ {
+  "id": "evankan",
+  "name": "Evankan",
+  "type": "village",
+  "kingdom": "ligort",
+  "biome": "plains",
+  "x": 1403,
+  "y": 1471,
+  "size": 1,
+  "danger": 0,
+  "features": [
+   "inn",
+   "market",
+   "stable",
+   "notice"
+  ],
+  "npcs": [],
+  "monsters": {},
+  "desc": "Duża wieś rolnicza – zboża i młyny na wschód od Kaldornu.",
+  "wiki": "Evankan",
+  "races": [
+   "human",
+   "gnome"
+  ],
+  "god": "pansus",
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "arkwell",
+  "name": "Arkwell",
+  "type": "village",
+  "kingdom": "ligort",
+  "biome": "plains",
+  "x": 1487,
+  "y": 1576,
+  "size": 0,
+  "danger": 1,
+  "features": [
+   "inn",
+   "notice"
+  ],
+  "npcs": [],
+  "monsters": {},
+  "desc": "Dolina Mgły – wieś spowita niemal nieustanną mgłą nad Ishaną.",
+  "wiki": "Arkwell",
+  "races": [
+   "human"
+  ],
+  "god": "pansus",
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "jesionowy_dwor",
+  "name": "Jesionowy Dwór",
+  "type": "village",
+  "kingdom": "ligort",
+  "biome": "golden_forest",
+  "x": 1392,
+  "y": 1654,
+  "size": 0,
+  "danger": 1,
+  "features": [
+   "inn"
+  ],
+  "npcs": [],
+  "monsters": {},
+  "dungeon": {
+   "id": "jesion_cellar",
+   "name": "Piwnice dawnego dworu",
+   "theme": "crypt",
+   "levels": 1,
+   "monsters": {
+    "skeleton": 2,
+    "cave_bat": 1,
+    "giant_spider": 1
+   },
+   "boss": "bandit_leader",
+   "danger": 2,
+   "treasure": [
+    {
+     "item": "gold",
+     "chance": 1,
+     "min": 30,
+     "max": 80
+    },
+    {
+     "item": "steel_sword",
+     "chance": 0.4,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "desc": "Podupadła osada przy leśnym trakcie – fundamenty i piwnice dawnego dworu lorda.",
+  "wiki": "Jesionowy Dwór",
+  "races": [
+   "human"
+  ],
+  "god": "orillan",
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "atelborn",
+  "name": "Atelborn",
+  "type": "city",
+  "kingdom": "ligort",
+  "biome": "coast",
+  "x": 1620,
+  "y": 1360,
+  "size": 2,
+  "danger": 0,
+  "features": [
+   "inn",
+   "smith",
+   "market",
+   "notice",
+   "port",
+   "temple:vinri",
+   "warehouse",
+   "guild"
+  ],
+  "npcs": [
+   {
+    "npc": "smuggler_ren",
+    "role": "merchant",
+    "count": 1,
+    "shop": "smuggler"
+   }
+  ],
+  "monsters": {},
+  "desc": "Największy port handlowy wschodniego Ligortu.",
+  "wiki": "Atelborn",
+  "races": [
+   "human",
+   "human",
+   "elf",
+   "dwarf",
+   "gnome"
+  ],
+  "god": "vinri",
+  "hidden": false,
+  "plants": [],
+  "port": true,
+  "bosses": []
+ },
+ {
+  "id": "wrzosowe_wzgorza",
+  "name": "Wrzosowe Wzgórza",
+  "type": "wild",
+  "kingdom": "ligort",
+  "biome": "heath",
+  "x": 466,
+  "y": 1620,
+  "size": 1,
+  "danger": 2,
+  "features": [
+   "graves"
+  ],
+  "npcs": [],
+  "monsters": {
+   "wolf": 2,
+   "bies": 1,
+   "deer": 1
+  },
+  "desc": "Wrzosowiska na zachodnim krańcu Ligortu.",
+  "wiki": "Wrzosowe Wzgórza",
+  "races": [],
+  "hidden": true,
+  "plants": [
+   "zlamaniec"
+  ],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "durvan",
+  "name": "Durvan",
+  "type": "capital",
+  "kingdom": "galithia",
+  "biome": "mountains",
+  "x": 1714,
+  "y": 1171,
+  "size": 3,
+  "danger": 0,
+  "features": [
+   "temple:vinri",
+   "temple:orillan",
+   "temple:tigarus",
+   "inn",
+   "smith",
+   "alchemist",
+   "market",
+   "stable",
+   "guild",
+   "notice",
+   "port",
+   "barracks"
+  ],
+  "npcs": [
+   {
+    "npc": "falham",
+    "building": "castle",
+    "count": 1
+   },
+   {
+    "npc": "archivist_thoren",
+    "building": "guild",
+    "count": 1
+   },
+   {
+    "npc": "harbor_master_gunnar",
+    "role": "captain",
+    "count": 1
+   }
+  ],
+  "monsters": {},
+  "desc": "Stolica Galithii założona przez Ostilgara – majestatyczne miasto krasnoludów nad Morzem Śródziemnym. Wciąż niezdobyte, główny ośrodek oporu przeciw sługom Kainera.",
+  "wiki": "Durvan",
+  "races": [
+   "dwarf",
+   "dwarf",
+   "dwarf",
+   "gnome",
+   "human"
+  ],
+  "god": "vinri",
+  "hidden": false,
+  "plants": [],
+  "port": true,
+  "bosses": []
+ },
+ {
+  "id": "walenhall",
+  "name": "Walenhall",
+  "type": "port",
+  "kingdom": "galithia",
+  "biome": "coast",
+  "x": 2108,
+  "y": 1401,
+  "size": 1,
+  "danger": 0,
+  "features": [
+   "inn",
+   "smith",
+   "market",
+   "notice",
+   "port",
+   "temple:vinri"
+  ],
+  "npcs": [
+   {
+    "npc": "courier",
+    "building": "inn",
+    "count": 1
+   },
+   {
+    "npc": "kasztelan_walenhall",
+    "role": "noble",
+    "count": 1,
+    "race": "dwarf"
+   }
+  ],
+  "monsters": {},
+  "desc": "Port na skrajnym południu Galithii. Obsługa statków, rybołówstwo i coraz więcej uchodźców ze wschodu.",
+  "wiki": "Walenhall",
+  "races": [
+   "dwarf",
+   "elf",
+   "human"
+  ],
+  "god": "vinri",
+  "hidden": false,
+  "plants": [],
+  "port": true,
+  "bosses": []
+ },
+ {
+  "id": "wiedzmie_torfowiska",
+  "name": "Wiedźmie Torfowiska",
+  "type": "wild",
+  "kingdom": "galithia",
+  "biome": "swamp",
+  "x": 2247,
+  "y": 1401,
+  "size": 2,
+  "danger": 2,
+  "features": [
+   "camp",
+   "shrine:vinri"
+  ],
+  "npcs": [
+   {
+    "npc": "bagniarka_wiesna",
+    "role": "herbalist",
+    "count": 1,
+    "shop": "herbalist"
+   }
+  ],
+  "monsters": {
+   "bog_leech": 2,
+   "migotnik": 2,
+   "torfun": 1,
+   "topielica": 0.5,
+   "wrzatnik": 1
+  },
+  "desc": "Mokradła, torfowiska i wrzosowiska południowej Galithii. Bagniarze zbierają tu zioła i sprzedają lekarstwa.",
+  "wiki": "Wiedźmie Torfowiska",
+  "races": [],
+  "hidden": false,
+  "plants": [
+   "zlamaniec",
+   "noctus",
+   "zimnica"
+  ],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "las_ostatniej_piesni",
+  "name": "Las Ostatniej Pieśni",
+  "type": "wild",
+  "kingdom": "galithia",
+  "biome": "forest",
+  "x": 2314,
+  "y": 1254,
+  "size": 2,
+  "danger": 4,
+  "features": [
+   "menhirs"
+  ],
+  "npcs": [],
+  "monsters": {
+   "drenir": 2,
+   "bies": 1.5,
+   "wraith": 1,
+   "skeleton": 1,
+   "ghoul": 1
+  },
+  "dungeon": {
+   "id": "arenda_grove",
+   "name": "Serce Lasu",
+   "theme": "cave",
+   "levels": 2,
+   "monsters": {
+    "drenir": 2,
+    "bies": 1,
+    "wraith": 1
+   },
+   "boss": "corrupted_drenir",
+   "danger": 4,
+   "treasure": [
+    {
+     "item": "stone_tiara",
+     "chance": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item": "pokutnik_resin",
+     "chance": 1,
+     "min": 2,
+     "max": 4
+    }
+   ]
+  },
+  "desc": "Ponury las na terenach skażonych po otwarciu Wrót Wymiarów. Dawniej strzegła go druidka Arenda Szarokora.",
+  "wiki": "Las Ostatniej Pieśni",
+  "races": [],
+  "hidden": false,
+  "plants": [
+   "zastojnica",
+   "noctus"
+  ],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "vanzir",
+  "name": "Vanzir",
+  "type": "town",
+  "kingdom": "galithia",
+  "biome": "plains",
+  "x": 2147,
+  "y": 1163,
+  "size": 1,
+  "danger": 1,
+  "features": [
+   "inn",
+   "smith",
+   "notice",
+   "port",
+   "barracks"
+  ],
+  "npcs": [],
+  "monsters": {},
+  "desc": "Ostatnie większe miasto przed spustoszonym wschodem – pełne żołnierzy i uchodźców.",
+  "wiki": "Vanzir",
+  "races": [
+   "dwarf",
+   "dwarf",
+   "dwarf",
+   "gnome",
+   "human"
+  ],
+  "god": "vinri",
+  "hidden": false,
+  "plants": [],
+  "port": true,
+  "bosses": []
+ },
+ {
+  "id": "lipowy_gaj",
+  "name": "Lipowy Gaj",
+  "type": "village",
+  "kingdom": "galithia",
+  "biome": "forest",
+  "x": 2386,
+  "y": 1158,
+  "size": 0,
+  "danger": 2,
+  "features": [
+   "inn",
+   "notice",
+   "walls"
+  ],
+  "npcs": [],
+  "monsters": {},
+  "desc": "Wieś nad Kalveth, otoczona świeżą palisadą. Noce są tu coraz dłuższe.",
+  "wiki": "Lipowy Gaj",
+  "races": [
+   "human",
+   "dwarf"
+  ],
+  "god": "orillan",
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "wzgorza_sierot",
+  "name": "Wzgórza Sierot",
+  "type": "wild",
+  "kingdom": "galithia",
+  "biome": "heath",
+  "x": 2624,
+  "y": 1110,
+  "size": 1,
+  "danger": 4,
+  "features": [
+   "graves"
+  ],
+  "npcs": [],
+  "monsters": {
+   "skeleton": 2,
+   "ghoul": 1.5,
+   "wraith": 1,
+   "bies": 1
+  },
+  "desc": "Wrzosowe wzgórza – ciche pole ofiarne na granicy spaczonych ziem.",
+  "wiki": "Wzgórza Sierot",
+  "races": [],
+  "hidden": false,
+  "plants": [
+   "zlamaniec"
+  ],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "slonogrod",
+  "name": "Słonogród",
+  "type": "ruin",
+  "kingdom": "galithia",
+  "biome": "corrupted",
+  "x": 1933,
+  "y": 830,
+  "size": 2,
+  "danger": 4,
+  "features": [
+   "graves",
+   "bones"
+  ],
+  "npcs": [],
+  "monsters": {
+   "skeleton": 3,
+   "ghoul": 2,
+   "plague_troll": 0.6,
+   "kainer_cultist": 1
+  },
+  "dungeon": {
+   "id": "slono_harbor",
+   "name": "Zatopione doki Słonogrodu",
+   "theme": "crypt",
+   "levels": 2,
+   "monsters": {
+    "skeleton": 3,
+    "ghoul": 2,
+    "szronica": 0.5
+   },
+   "boss": "plague_troll_boss",
+   "danger": 4,
+   "treasure": [
+    {
+     "item": "gold",
+     "chance": 1,
+     "min": 100,
+     "max": 200
+    },
+    {
+     "item": "szronica_heart",
+     "chance": 0.8,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item": "red_steel_shield",
+     "chance": 0.5,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "desc": "Krasnoludzki port u ujścia Corkal – słynny z połowów i polowań na wieloryby. Upadł w 1033 roku III Ery.",
+  "wiki": "Słonogród",
+  "races": [],
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "gravefell",
+  "name": "Gravefell",
+  "type": "ruin",
+  "kingdom": "galithia",
+  "biome": "corrupted",
+  "x": 2247,
+  "y": 955,
+  "size": 1,
+  "danger": 5,
+  "features": [
+   "kainer_altar",
+   "bones"
+  ],
+  "npcs": [],
+  "monsters": {
+   "wraith": 2,
+   "skeleton": 2,
+   "kainer_cultist": 2
+  },
+  "dungeon": {
+   "id": "gravefell_tower",
+   "name": "Wieża Duchów",
+   "theme": "crypt",
+   "levels": 2,
+   "monsters": {
+    "wraith": 2,
+    "skeleton": 2,
+    "kainer_cultist": 1
+   },
+   "boss": "lich",
+   "danger": 5,
+   "treasure": [
+    {
+     "item": "lich_orders",
+     "chance": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item": "tome_frost_nova",
+     "chance": 0.5,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "desc": "Strażnica nad Rubieżami Umarłych – dziś siedziba sług Kainera.",
+  "wiki": "Gravefell",
+  "races": [],
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "rubieze_umarlych",
+  "name": "Rubieże Umarłych",
+  "type": "wild",
+  "kingdom": "galithia",
+  "biome": "corrupted",
+  "x": 2414,
+  "y": 1005,
+  "size": 3,
+  "danger": 5,
+  "features": [
+   "kainer_altar",
+   "bones",
+   "graves"
+  ],
+  "npcs": [],
+  "monsters": {
+   "skeleton": 3,
+   "ghoul": 2,
+   "wraith": 1.5,
+   "plague_troll": 1,
+   "kainer_cultist": 1.5
+  },
+  "desc": "Spustoszony wschód Galithii – martwa ziemia, po której chodzą umarli.",
+  "wiki": "Rubieże Umarłych",
+  "races": [],
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "wrota_wymiarow",
+  "name": "Wrota Wymiarów",
+  "type": "special",
+  "kingdom": "galithia",
+  "biome": "corrupted",
+  "x": 2580,
+  "y": 766,
+  "size": 2,
+  "danger": 6,
+  "features": [
+   "kainer_altar",
+   "bones"
+  ],
+  "npcs": [],
+  "monsters": {
+   "skeleton": 3,
+   "wraith": 2,
+   "ghoul": 2,
+   "plague_troll": 1
+  },
+  "dungeon": {
+   "id": "wrota_halls",
+   "name": "U stóp Wrót",
+   "theme": "crypt",
+   "levels": 3,
+   "monsters": {
+    "skeleton": 3,
+    "wraith": 2,
+    "ghoul": 2,
+    "plague_troll": 1,
+    "lich": 0.5
+   },
+   "boss": "lich_lord",
+   "danger": 6,
+   "treasure": [],
+   "bossScript": "dialogue:dlg_gates"
+  },
+  "desc": "Monumentalne kamienne przejście stworzone przez bogów w czasie Wojny Smoków. W 989 roku III Ery otwarto je ponownie – i wpływ Kainera wrócił na świat.",
+  "wiki": "Wrota Wymiarów",
+  "races": [],
+  "hidden": true,
+  "reqFlag": "know_gates",
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "mglista_przelecz",
+  "name": "Mglista Przełęcz",
+  "type": "pass",
+  "kingdom": "galithia",
+  "biome": "mountains",
+  "x": 1442,
+  "y": 910,
+  "size": 1,
+  "danger": 2,
+  "features": [
+   "road"
+  ],
+  "npcs": [],
+  "monsters": {
+   "wolf": 2,
+   "mountain_troll": 0.6,
+   "rogodziob": 0.3
+  },
+  "desc": "Najważniejsze przejście przez Góry Północne między Ligortem a Galithią. Gęsta mgła niemal nie ustępuje.",
+  "wiki": "Mglista Przełęcz",
+  "races": [],
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "zelazny_fort",
+  "name": "Żelazny Fort",
+  "type": "fort",
+  "kingdom": "galithia",
+  "biome": "mountains",
+  "x": 1481,
+  "y": 971,
+  "size": 1,
+  "danger": 1,
+  "features": [
+   "inn",
+   "smith",
+   "barracks",
+   "notice"
+  ],
+  "npcs": [],
+  "monsters": {},
+  "desc": "Potężna twierdza graniczna w środkowej części Mglistej Przełęczy.",
+  "wiki": "Żelazny Fort",
+  "races": [
+   "dwarf",
+   "dwarf",
+   "human"
+  ],
+  "god": "orillan",
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "kazallach",
+  "name": "Kazallach",
+  "type": "wild",
+  "kingdom": "galithia",
+  "biome": "volcanic",
+  "x": 1736,
+  "y": 1060,
+  "size": 2,
+  "danger": 3,
+  "features": [
+   "mine_ore"
+  ],
+  "npcs": [],
+  "monsters": {
+   "czerwiec_swarm": 2,
+   "rock_snail": 1,
+   "morgras": 1.5,
+   "wargul": 1
+  },
+  "dungeon": {
+   "id": "kazallach_mine",
+   "name": "Wnętrze Żelaznego Wulkanu",
+   "theme": "volcano",
+   "levels": 3,
+   "monsters": {
+    "czerwiec_swarm": 2,
+    "morgras": 2,
+    "wargul": 1.5
+   },
+   "boss": "morgras_chieftain",
+   "danger": 4,
+   "treasure": [
+    {
+     "item": "red_ore",
+     "chance": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "item": "red_steel_ingot",
+     "chance": 0.6,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  },
+  "desc": "Żelazny Wulkan na północ od Durvanu – źródło rudy Czerwonej Stali. Czerwce w szczelinach wskazują najbogatsze żyły.",
+  "wiki": "Kazallach",
+  "races": [],
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "grody_drimharow",
+  "name": "Grody Drimharów",
+  "type": "village",
+  "kingdom": "galithia",
+  "biome": "tundra",
+  "x": 1415,
+  "y": 477,
+  "size": 1,
+  "danger": 2,
+  "features": [
+   "inn",
+   "notice"
+  ],
+  "npcs": [
+   {
+    "npc": "skadra",
+    "role": "noble",
+    "count": 1,
+    "race": "drimhar"
+   }
+  ],
+  "monsters": {
+   "mammoth": 1,
+   "woolly_rhino": 1
+  },
+  "desc": "Twierdze z lodu, kości i kamienia na północnych krańcach – klany olbrzymów.",
+  "wiki": "Grody Drimharów",
+  "races": [
+   "drimhar"
+  ],
+  "hidden": true,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "elonhall",
+  "name": "Elonhall",
+  "type": "capital",
+  "kingdom": "antryian",
+  "biome": "plains",
+  "x": 1609,
+  "y": 1957,
+  "size": 3,
+  "danger": 0,
+  "features": [
+   "temple:orillan",
+   "temple:vinri",
+   "inn",
+   "smith",
+   "alchemist",
+   "market",
+   "stable",
+   "guild",
+   "notice",
+   "barracks",
+   "book:lit_grzbiet"
+  ],
+  "npcs": [
+   {
+    "npc": "eldric",
+    "building": "castle",
+    "count": 1
+   },
+   {
+    "npc": "magistra_ilse",
+    "building": "guild",
+    "count": 1
+   },
+   {
+    "npc": "priest_uspienie",
+    "building": "temple",
+    "count": 1,
+    "god": "orillan"
+   }
+  ],
+  "monsters": {},
+  "dungeon": {
+   "id": "elonhall_crypts",
+   "name": "Krypty Uśpionych",
+   "theme": "crypt",
+   "levels": 2,
+   "monsters": {
+    "skeleton": 2,
+    "kainer_cultist": 2,
+    "ghoul": 1
+   },
+   "boss": "cult_leader",
+   "danger": 3,
+   "treasure": [
+    {
+     "item": "gold",
+     "chance": 1,
+     "min": 80,
+     "max": 150
+    },
+    {
+     "item": "tome_ice_shard",
+     "chance": 0.6,
+     "min": 1,
+     "max": 1
+    }
+   ],
+   "reqFlag": "crypt_open"
+  },
+  "desc": "Stolica Ant-Ryianu nad Valorą, siedziba Rady Złotych Pierścieni i Wysokiej Akademii. Okupowana przez Murahinów aż do Powstania Czarnej Gwiazdy.",
+  "wiki": "Elonhall",
+  "races": [
+   "human",
+   "dwarf",
+   "gnome",
+   "elf"
+  ],
+  "god": "orillan",
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "graven",
+  "name": "Graven",
+  "type": "city",
+  "kingdom": "antryian",
+  "biome": "savanna",
+  "x": 1252,
+  "y": 1964,
+  "size": 2,
+  "danger": 0,
+  "features": [
+   "inn",
+   "smith",
+   "market",
+   "notice",
+   "port",
+   "temple:vinri",
+   "stable"
+  ],
+  "npcs": [],
+  "monsters": {},
+  "desc": "Miasto Valoran w delcie Valory – handel rzeczny i morski.",
+  "wiki": "Graven",
+  "races": [
+   "human"
+  ],
+  "god": "vinri",
+  "hidden": false,
+  "plants": [],
+  "port": true,
+  "bosses": []
+ },
+ {
+  "id": "cienista_skala",
+  "name": "Cienista Skała",
+  "type": "town",
+  "kingdom": "antryian",
+  "biome": "savanna",
+  "x": 1365,
+  "y": 2047,
+  "size": 1,
+  "danger": 1,
+  "features": [
+   "inn",
+   "smith",
+   "market",
+   "stable",
+   "notice",
+   "temple:buaan"
+  ],
+  "npcs": [
+   {
+    "npc": "courier",
+    "building": "inn",
+    "count": 1
+   },
+   {
+    "npc": "abbot_milczacy",
+    "role": "priest",
+    "building": "temple",
+    "count": 1,
+    "god": "buaan"
+   }
+  ],
+  "monsters": {},
+  "desc": "Miasto karawan na Spękanych Równinach. Na szczycie skały stoi lanaryjski Klasztor Milczącego Gromu.",
+  "wiki": "Cienista Skała",
+  "races": [
+   "human",
+   "human",
+   "elf"
+  ],
+  "god": "buaan",
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "spekane_rowniny",
+  "name": "Spękane Równiny",
+  "type": "wild",
+  "kingdom": "antryian",
+  "biome": "savanna",
+  "x": 1208,
+  "y": 2106,
+  "size": 2,
+  "danger": 2,
+  "features": [
+   "camp"
+  ],
+  "npcs": [],
+  "monsters": {
+   "kurhaniec": 2,
+   "goblin": 2,
+   "krwawe_piora_rider": 1,
+   "orox": 1
+  },
+  "desc": "Sawanna ze skalnymi ostrogami na północny zachód od Barin-Amal.",
+  "wiki": "Spękane Równiny",
+  "races": [],
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "wzgorza_kurhanow",
+  "name": "Wzgórza Kurhanów",
+  "type": "wild",
+  "kingdom": "antryian",
+  "biome": "savanna",
+  "x": 1075,
+  "y": 2156,
+  "size": 1,
+  "danger": 3,
+  "features": [
+   "graves",
+   "book:lit_burza"
+  ],
+  "npcs": [],
+  "monsters": {
+   "wraith": 1,
+   "skeleton": 1.5,
+   "kurhaniec": 1
+  },
+  "desc": "Święta nekropolia Valoran.",
+  "wiki": "Wzgórza Kurhanów",
+  "races": [],
+  "hidden": false,
+  "plants": [
+   "zlamaniec"
+  ],
+  "port": false,
+  "bosses": [
+   "mykari_host"
+  ]
+ },
+ {
+  "id": "krwawe_piora",
+  "name": "Obóz Krwawych Piór",
+  "type": "camp",
+  "kingdom": "antryian",
+  "biome": "savanna",
+  "x": 1208,
+  "y": 2184,
+  "size": 1,
+  "danger": 3,
+  "features": [],
+  "npcs": [],
+  "monsters": {
+   "goblin": 3,
+   "krwawe_piora_rider": 2,
+   "goblin_archer": 1.5
+  },
+  "desc": "Goblińskie plemię, jedyne, które ujeżdża kurhańce.",
+  "wiki": "Obóz Krwawych Piór",
+  "races": [],
+  "hidden": true,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "brama_wisielcow",
+  "name": "Brama Wisielców",
+  "type": "wild",
+  "kingdom": "antryian",
+  "biome": "savanna",
+  "x": 1158,
+  "y": 2258,
+  "size": 1,
+  "danger": 3,
+  "features": [
+   "bones",
+   "road"
+  ],
+  "npcs": [],
+  "monsters": {
+   "goblin": 2,
+   "krwawe_piora_rider": 1,
+   "kurhaniec": 1
+  },
+  "desc": "Naturalny kamienny łuk na szlaku z Cienistej Skały do Kazalfell, na pograniczu ziem Krwawych Piór.",
+  "wiki": "Brama Wisielców",
+  "races": [],
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "martwe_kotliny",
+  "name": "Martwe Kotliny",
+  "type": "ruin",
+  "kingdom": "antryian",
+  "biome": "desert",
+  "x": 1381,
+  "y": 2200,
+  "size": 2,
+  "danger": 4,
+  "features": [
+   "bones"
+  ],
+  "npcs": [],
+  "monsters": {
+   "piaskun": 2,
+   "giant_scorpion": 2,
+   "kurhaniec": 1
+  },
+  "dungeon": {
+   "id": "kotliny_vault",
+   "name": "Podpiaskowe miasto Lanarów",
+   "theme": "lanar",
+   "levels": 3,
+   "monsters": {
+    "lanar_guardian": 2,
+    "piaskun": 1.5,
+    "giant_scorpion": 1,
+    "wraith": 0.5
+   },
+   "boss": "lanar_colossus",
+   "danger": 4,
+   "treasure": [
+    {
+     "item": "lanar_star_map",
+     "chance": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item": "lanar_fragment",
+     "chance": 1,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "item": "lanar_staff",
+     "chance": 0.4,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "desc": "Miejsce dawnego miasta Lanarów zniszczonego w Wojnie Smoków. Piaskuny zdradzają, że pod wydmami kryją się ruiny.",
+  "wiki": "Martwe Kotliny",
+  "races": [],
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "ashdath",
+  "name": "Ashdath",
+  "type": "town",
+  "kingdom": "antryian",
+  "biome": "desert",
+  "x": 1517,
+  "y": 2228,
+  "size": 1,
+  "danger": 1,
+  "features": [
+   "inn",
+   "market",
+   "notice",
+   "temple:buaan"
+  ],
+  "npcs": [
+   {
+    "npc": "ashdath_elder",
+    "role": "noble",
+    "count": 1,
+    "race": "elf"
+   }
+  ],
+  "monsters": {},
+  "desc": "Miasto-oaza Pustynnych Elfów na wschodzie Barin-Amal – ochrona karawan i handel.",
+  "wiki": "Ashdath",
+  "races": [
+   "elf"
+  ],
+  "god": "buaan",
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "barin_amal",
+  "name": "Pustynia Barin-Amal",
+  "type": "wild",
+  "kingdom": "antryian",
+  "biome": "desert",
+  "x": 1406,
+  "y": 2304,
+  "size": 3,
+  "danger": 4,
+  "features": [
+   "bones"
+  ],
+  "npcs": [],
+  "monsters": {
+   "piaskun": 2,
+   "giant_scorpion": 2,
+   "kurhaniec": 1.5,
+   "tarczogrzbiet": 1
+  },
+  "desc": "Gorejące Morze. Według niepewnych źródeł pod jej piaskami pogrzebano Twierdzę Arthal.",
+  "wiki": "Pustynia Barin-Amal",
+  "races": [],
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "dolina_kosci",
+  "name": "Dolina Kości",
+  "type": "wild",
+  "kingdom": "antryian",
+  "biome": "bone_valley",
+  "x": 902,
+  "y": 2283,
+  "size": 2,
+  "danger": 4,
+  "features": [
+   "dragon_bones"
+  ],
+  "npcs": [],
+  "monsters": {
+   "piaskun": 1,
+   "kurhaniec": 1.5,
+   "wraith": 1,
+   "skeleton": 1
+  },
+  "dungeon": {
+   "id": "drakdorn",
+   "name": "Ruiny Drakdornu",
+   "theme": "lanar",
+   "levels": 2,
+   "monsters": {
+    "lanar_guardian": 2,
+    "wraith": 1.5,
+    "skeleton": 1
+   },
+   "boss": "lanar_colossus",
+   "danger": 5,
+   "treasure": [
+    {
+     "item": "lanar_fragment",
+     "chance": 1,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "item": "lanar_robe",
+     "chance": 0.3,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item": "gold",
+     "chance": 1,
+     "min": 100,
+     "max": 250
+    }
+   ]
+  },
+  "desc": "Nekropolia smoków – miejsce największej bitwy Wojny Smoków. Tu leżał Drakdorn, stolica Lanarów.",
+  "wiki": "Dolina Kości",
+  "races": [],
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "veymark",
+  "name": "Veymark",
+  "type": "town",
+  "kingdom": "antryian",
+  "biome": "savanna",
+  "x": 1075,
+  "y": 2371,
+  "size": 0,
+  "danger": 1,
+  "features": [
+   "inn",
+   "smith",
+   "notice",
+   "barracks"
+  ],
+  "npcs": [],
+  "monsters": {},
+  "desc": "Miasto-forteca wokół kamiennego mostu na ważnym trakcie.",
+  "wiki": "Veymark",
+  "races": [
+   "human",
+   "gnome"
+  ],
+  "god": "buaan",
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "winna_przystan",
+  "name": "Winna Przystań",
+  "type": "port",
+  "kingdom": "antryian",
+  "biome": "savanna",
+  "x": 1062,
+  "y": 2407,
+  "size": 0,
+  "danger": 0,
+  "features": [
+   "inn",
+   "market",
+   "port",
+   "notice"
+  ],
+  "npcs": [],
+  "monsters": {},
+  "desc": "Port Kazalfell – wina z Winnych Stopni płyną stąd w świat.",
+  "wiki": "Winna Przystań",
+  "races": [
+   "human",
+   "gnome"
+  ],
+  "god": "vinri",
+  "hidden": false,
+  "plants": [],
+  "port": true,
+  "bosses": []
+ },
+ {
+  "id": "kazalfell",
+  "name": "Kazalfell",
+  "type": "city",
+  "kingdom": "antryian",
+  "biome": "volcanic",
+  "x": 951,
+  "y": 2437,
+  "size": 2,
+  "danger": 0,
+  "features": [
+   "inn",
+   "smith",
+   "alchemist",
+   "market",
+   "notice",
+   "guild",
+   "temple:buaan",
+   "warehouse"
+  ],
+  "npcs": [
+   {
+    "npc": "vexra",
+    "building": "guild",
+    "count": 1
+   },
+   {
+    "npc": "born",
+    "building": "smith",
+    "count": 1
+   },
+   {
+    "npc": "filipus",
+    "building": "shop",
+    "count": 1
+   },
+   {
+    "npc": "thorgar",
+    "role": "noble",
+    "count": 1,
+    "race": "dwarf"
+   }
+  ],
+  "monsters": {},
+  "desc": "Surowe miasto-twierdza u podnóża Trzech Gardeł – obsydian, bazalt, rudy i proch. Rządzi nim Rada Siedmiu Pieczęci, a Gildia Alchemików budzi postrach.",
+  "wiki": "Kazalfell",
+  "races": [
+   "gnome",
+   "gnome",
+   "human",
+   "dwarf"
+  ],
+  "god": "buaan",
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "wieze_pansusa",
+  "name": "Wieże Pansusa",
+  "type": "wild",
+  "kingdom": "antryian",
+  "biome": "volcanic",
+  "x": 794,
+  "y": 2377,
+  "size": 1,
+  "danger": 2,
+  "features": [
+   "shrine:pansus"
+  ],
+  "npcs": [],
+  "monsters": {
+   "rock_snail": 1,
+   "czerwiec_swarm": 1,
+   "giant_scorpion": 1
+  },
+  "desc": "Strzeliste powulkaniczne iglice skalne przy Trzech Gardłach.",
+  "wiki": "Wieże Pansusa",
+  "races": [],
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "trzy_gardla",
+  "name": "Trzy Gardła",
+  "type": "wild",
+  "kingdom": "antryian",
+  "biome": "volcanic",
+  "x": 885,
+  "y": 2523,
+  "size": 2,
+  "danger": 4,
+  "features": [],
+  "npcs": [],
+  "monsters": {
+   "czerwiec_swarm": 2,
+   "morgras": 2,
+   "wargul": 1
+  },
+  "dungeon": {
+   "id": "gardla_depths",
+   "name": "Głębie Trzech Gardeł",
+   "theme": "volcano",
+   "levels": 2,
+   "monsters": {
+    "morgras": 2,
+    "wargul": 1.5,
+    "czerwiec_swarm": 1
+   },
+   "boss": "morgras_chieftain",
+   "danger": 4,
+   "treasure": [
+    {
+     "item": "obsidian_shard",
+     "chance": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "item": "morgras_sword",
+     "chance": 0.8,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "desc": "Okresowo aktywny wulkan z trzema kraterami. W głębi – tunele Morgrasów.",
+  "wiki": "Trzy Gardła",
+  "races": [],
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "bastion_sepow",
+  "name": "Bastion Sępów",
+  "type": "camp",
+  "kingdom": "antryian",
+  "biome": "desert",
+  "x": 1323,
+  "y": 2407,
+  "size": 2,
+  "danger": 4,
+  "features": [],
+  "npcs": [],
+  "monsters": {
+   "goblin": 3,
+   "goblin_archer": 2,
+   "krwawe_piora_rider": 1
+  },
+  "dungeon": {
+   "id": "bastion_dungeon",
+   "name": "Lochy Bastionu",
+   "theme": "ruins",
+   "levels": 1,
+   "monsters": {
+    "goblin": 3,
+    "goblin_archer": 1
+   },
+   "boss": "goblin_warlord",
+   "danger": 3,
+   "treasure": [
+    {
+     "item": "born_stone",
+     "chance": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item": "gold",
+     "chance": 1,
+     "min": 60,
+     "max": 140
+    }
+   ]
+  },
+  "desc": "Dawna elficka twierdza, dziś gniazdo goblinów – łupiestwo i niewolnictwo.",
+  "wiki": "Bastion Sępów",
+  "races": [],
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "szary_jezyk",
+  "name": "Szary Język",
+  "type": "wild",
+  "kingdom": "antryian",
+  "biome": "coast",
+  "x": 1298,
+  "y": 2586,
+  "size": 1,
+  "danger": 2,
+  "features": [
+   "bones",
+   "book:lit_szary"
+  ],
+  "npcs": [],
+  "monsters": {
+   "bandit": 2,
+   "wild_dog": 1,
+   "szronica": 1
+  },
+  "desc": "Półwysep, na którym na początku II Ery wylądował Hrothmir Szary Język na Białej Arce.",
+  "wiki": "Szary Język",
+  "races": [],
+  "hidden": false,
+  "plants": [],
+  "port": true,
+  "bosses": []
+ },
+ {
+  "id": "wyspy_przekletych",
+  "name": "Wyspy Przeklętych",
+  "type": "wild",
+  "kingdom": "antryian",
+  "biome": "coast",
+  "x": 1431,
+  "y": 2696,
+  "size": 1,
+  "danger": 4,
+  "features": [
+   "graves"
+  ],
+  "npcs": [],
+  "monsters": {
+   "wraith": 1,
+   "skeleton": 1.5,
+   "ghoul": 1
+  },
+  "desc": "Najdalej wysunięty na południe archipelag – odludny i zdradliwy.",
+  "wiki": "Wyspy Przeklętych",
+  "races": [],
+  "hidden": true,
+  "plants": [],
+  "port": true,
+  "bosses": []
+ },
+ {
+  "id": "czarny_brod",
+  "name": "Czarny Bród",
+  "type": "town",
+  "kingdom": "antryian",
+  "biome": "plains",
+  "x": 1794,
+  "y": 2048,
+  "size": 1,
+  "danger": 1,
+  "features": [
+   "inn",
+   "smith",
+   "notice",
+   "barracks",
+   "port"
+  ],
+  "npcs": [],
+  "monsters": {},
+  "desc": "Ufortyfikowane miasto nad Atherą – handel rzeczny pod nadzorem garnizonu.",
+  "wiki": "Czarny Bród",
+  "races": [
+   "human",
+   "elf"
+  ],
+  "god": "orillan",
+  "hidden": false,
+  "plants": [],
+  "port": true,
+  "bosses": []
+ },
+ {
+  "id": "aethren",
+  "name": "Aethren",
+  "type": "town",
+  "kingdom": "antryian",
+  "biome": "mountains",
+  "x": 1836,
+  "y": 2245,
+  "size": 2,
+  "danger": 1,
+  "features": [
+   "inn",
+   "market",
+   "notice",
+   "temple:buaan",
+   "temple:orillan"
+  ],
+  "npcs": [
+   {
+    "npc": "bormfar",
+    "building": "inn",
+    "count": 1
+   }
+  ],
+  "monsters": {},
+  "desc": "Brama Niebios – elfickie miasto wysoko w Wichrowych Grzbietach, nad Atherą.",
+  "wiki": "Aethren",
+  "races": [
+   "elf"
+  ],
+  "god": "buaan",
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "wichrowe_grzbiety",
+  "name": "Wichrowe Grzbiety",
+  "type": "wild",
+  "kingdom": "antryian",
+  "biome": "mountains",
+  "x": 1935,
+  "y": 2366,
+  "size": 2,
+  "danger": 5,
+  "features": [],
+  "npcs": [],
+  "monsters": {
+   "rogodziob": 1.5,
+   "mountain_troll": 1,
+   "wolf": 1
+  },
+  "dungeon": {
+   "id": "dragon_lair",
+   "name": "Leże w Wichrowych Grzbietach",
+   "theme": "ice",
+   "levels": 3,
+   "monsters": {
+    "rogodziob": 1,
+    "ice_wraith": 1,
+    "mountain_troll": 1
+   },
+   "boss": "blue_dragon",
+   "danger": 6,
+   "treasure": [],
+   "reqFlag": "know_lair",
+   "bossScript": "dialogue:dlg_dragon"
+  },
+  "desc": "Góry nieustających wiatrów i burz. Tutaj Bormfar Szalony spotkał smoka – i przeżył.",
+  "wiki": "Wichrowe Grzbiety",
+  "races": [],
+  "hidden": true,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "tharwern",
+  "name": "Tharwern",
+  "type": "town",
+  "kingdom": "antryian",
+  "biome": "jungle",
+  "x": 2042,
+  "y": 2013,
+  "size": 1,
+  "danger": 1,
+  "features": [
+   "inn",
+   "smith",
+   "market",
+   "notice"
+  ],
+  "npcs": [],
+  "monsters": {},
+  "desc": "Elfickie miasto nad Kentrą, na styku Smoczych Lasów i Orlich Gór – żelazo i srebro.",
+  "wiki": "Tharwern",
+  "races": [
+   "elf",
+   "gnome"
+  ],
+  "god": "buaan",
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "korytarz_bogow",
+  "name": "Korytarz Bogów",
+  "type": "pass",
+  "kingdom": "antryian",
+  "biome": "eagle_mountains",
+  "x": 2009,
+  "y": 1914,
+  "size": 1,
+  "danger": 3,
+  "features": [
+   "road"
+  ],
+  "npcs": [],
+  "monsters": {
+   "hasai": 1.5,
+   "rogodziob": 0.6,
+   "murahin": 1
+  },
+  "desc": "Jedyne dogodne przejście przez Orle Góry – naturalny korytarz między stromymi ścianami.",
+  "wiki": "Korytarz Bogów",
+  "races": [],
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "orle_gory",
+  "name": "Orle Góry",
+  "type": "wild",
+  "kingdom": "antryian",
+  "biome": "eagle_mountains",
+  "x": 1786,
+  "y": 1729,
+  "size": 2,
+  "danger": 4,
+  "features": [],
+  "npcs": [],
+  "monsters": {
+   "hasai": 2,
+   "mountain_troll": 1,
+   "rogodziob": 1
+  },
+  "desc": "Najwyższe pasmo kontynentu. Pod nimi – według morgrasów – mieszka Biała Pani.",
+  "wiki": "Orle Góry",
+  "races": [],
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": [
+   "mountain_troll"
+  ]
+ },
+ {
+  "id": "skrzydlata_twierdza",
+  "name": "Skrzydlata Twierdza",
+  "type": "ruin",
+  "kingdom": "antryian",
+  "biome": "eagle_mountains",
+  "x": 1960,
+  "y": 1825,
+  "size": 1,
+  "danger": 5,
+  "features": [
+   "bones"
+  ],
+  "npcs": [],
+  "monsters": {
+   "hasai": 2,
+   "ice_wraith": 1
+  },
+  "dungeon": {
+   "id": "winged_fortress",
+   "name": "Lodowe hale Lanarów",
+   "theme": "ice",
+   "levels": 3,
+   "monsters": {
+    "ice_wraith": 2,
+    "hasai": 1.5,
+    "giant_spider": 1.5,
+    "lanar_guardian": 1
+   },
+   "boss": "biala_pani",
+   "danger": 5,
+   "treasure": [
+    {
+     "item": "lodowy_kat",
+     "chance": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item": "lanar_eye",
+     "chance": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item": "lanar_fragment",
+     "chance": 1,
+     "min": 1,
+     "max": 2
+    }
+   ],
+   "bossScript": "lore:Na lodowej ścianie płoną lanarskie glify: «Klucz Płonącego Oka powierzyliśmy ostatniemu z Burzowych. Niech czeka na tego, kto nosi Oko.»;flag:read_glyphs"
+  },
+  "desc": "Pogrzebana pod lodem twierdza Lanarów pod Strzelistym Wierchem – siedziba Zakonu Tchnienia Orillana.",
+  "wiki": "Skrzydlata Twierdza",
+  "races": [],
+  "hidden": true,
+  "reqFlag": "know_fortress",
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "plemiona_murahinow",
+  "name": "Plemiona Murahinów",
+  "type": "camp",
+  "kingdom": "antryian",
+  "biome": "steppe",
+  "x": 1852,
+  "y": 1957,
+  "size": 1,
+  "danger": 4,
+  "features": [
+   "book:lit_proba"
+  ],
+  "npcs": [],
+  "monsters": {
+   "murahin": 3,
+   "spider_rider": 1.5,
+   "scorpion_rider": 1
+  },
+  "desc": "Jurty barbarzyńców Wielkiego Stepu u podnóża Orlich Gór.",
+  "wiki": "Plemiona Murahinów",
+  "races": [],
+  "hidden": true,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "plaskowyz_cieni",
+  "name": "Płaskowyż Cieni",
+  "type": "wild",
+  "kingdom": "antryian",
+  "biome": "highlands",
+  "x": 1976,
+  "y": 1696,
+  "size": 2,
+  "danger": 3,
+  "features": [],
+  "npcs": [],
+  "monsters": {
+   "wolf": 2,
+   "giant_spider": 1,
+   "rogodziob": 0.5
+  },
+  "desc": "Chłodna kraina po wschodniej stronie Orlich Gór – góry zasłaniają tu słońce przez większość dnia.",
+  "wiki": "Płaskowyż Cieni",
+  "races": [],
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "zlota_knieja",
+  "name": "Złota Knieja",
+  "type": "wild",
+  "kingdom": "ligort",
+  "biome": "golden_forest",
+  "x": 1522,
+  "y": 1837,
+  "size": 2,
+  "danger": 2,
+  "features": [
+   "willow_stump",
+   "camp"
+  ],
+  "npcs": [],
+  "monsters": {
+   "deer": 2,
+   "boar": 2,
+   "wolf": 1.5,
+   "lisciopior": 0.8,
+   "bandit": 1
+  },
+  "desc": "Las, którego liście nawet poza jesienią mienią się złotem i bursztynem.",
+  "wiki": "Złota Knieja",
+  "races": [],
+  "hidden": false,
+  "plants": [
+   "szarzyca",
+   "zludokwiat"
+  ],
+  "port": false,
+  "bosses": [
+   "rowny_air"
+  ]
+ },
+ {
+  "id": "argent",
+  "name": "Argent",
+  "type": "city",
+  "kingdom": "ligort",
+  "biome": "mountains",
+  "x": 1444,
+  "y": 1782,
+  "size": 2,
+  "danger": 0,
+  "features": [
+   "inn",
+   "smith",
+   "market",
+   "notice",
+   "guild",
+   "temple:pansus"
+  ],
+  "npcs": [],
+  "monsters": {},
+  "desc": "Wiszące miasto Krasnoludów ze Szczeliny w Przełomie Gniewu – Czerwona Stal, solaryt i lustra.",
+  "wiki": "Argent",
+  "races": [
+   "dwarf",
+   "dwarf",
+   "gnome"
+  ],
+  "god": "pansus",
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "kentrahs",
+  "name": "Kentrahs",
+  "type": "capital",
+  "kingdom": "mardania",
+  "biome": "plains",
+  "x": 2489,
+  "y": 2047,
+  "size": 3,
+  "danger": 0,
+  "features": [
+   "temple:tigarus",
+   "temple:buaan",
+   "inn",
+   "smith",
+   "alchemist",
+   "market",
+   "stable",
+   "guild",
+   "notice",
+   "port",
+   "barracks"
+  ],
+  "npcs": [
+   {
+    "npc": "keldaros",
+    "building": "castle",
+    "count": 1
+   },
+   {
+    "npc": "lenna",
+    "building": "castle",
+    "count": 1
+   },
+   {
+    "npc": "high_priest_tigarus",
+    "building": "temple",
+    "count": 1,
+    "god": "tigarus"
+   }
+  ],
+  "monsters": {},
+  "desc": "Stolica Mardanii nad rzeką Kentrą („nadzieja”) – założona przez Etherlina. Łuk Etherlina łączy Dzielnicę Portową z Rzemieślniczą.",
+  "wiki": "Kentrahs",
+  "races": [
+   "elf",
+   "elf",
+   "human",
+   "halfelf"
+  ],
+  "god": "tigarus",
+  "hidden": false,
+  "plants": [],
+  "port": true,
+  "bosses": []
+ },
+ {
+  "id": "granndil",
+  "name": "Granndil",
+  "type": "village",
+  "kingdom": "mardania",
+  "biome": "jungle",
+  "x": 2398,
+  "y": 2080,
+  "size": 1,
+  "danger": 1,
+  "features": [
+   "inn",
+   "smith",
+   "notice",
+   "herbalist",
+   "temple:tigarus"
+  ],
+  "npcs": [
+   {
+    "npc": "courier",
+    "building": "inn",
+    "count": 1
+   },
+   {
+    "npc": "granndil_headman",
+    "role": "villager",
+    "count": 1
+   }
+  ],
+  "monsters": {},
+  "desc": "Granica-wieś na skraju Smoczych Lasów, nad dziką Tessel. Rolnictwo i handel.",
+  "wiki": "Granndil",
+  "races": [
+   "human",
+   "elf"
+  ],
+  "god": "tigarus",
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "smocze_lasy",
+  "name": "Smocze Lasy",
+  "type": "wild",
+  "kingdom": "mardania",
+  "biome": "jungle",
+  "x": 2167,
+  "y": 2151,
+  "size": 3,
+  "danger": 3,
+  "features": [
+   "camp"
+  ],
+  "npcs": [],
+  "monsters": {
+   "zmijorosl": 1.5,
+   "giant_spider": 1.5,
+   "peszak": 1,
+   "blyskolot": 1,
+   "forest_troll": 0.6,
+   "bandit": 0.6
+  },
+  "desc": "Tropikalne lasy na granicy Ant-Ryianu i Mardanii – ojczyzna elfów Etherlina i terytorium Łowców Smoków.",
+  "wiki": "Smocze Lasy",
+  "races": [],
+  "hidden": false,
+  "plants": [
+   "zludokwiat"
+  ],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "amalren",
+  "name": "Amalren",
+  "type": "port",
+  "kingdom": "mardania",
+  "biome": "coast",
+  "x": 2501,
+  "y": 1870,
+  "size": 2,
+  "danger": 0,
+  "features": [
+   "inn",
+   "smith",
+   "market",
+   "notice",
+   "port",
+   "temple:vinri",
+   "barracks"
+  ],
+  "npcs": [],
+  "monsters": {},
+  "desc": "Największy port Mardanii – flota wojenna i handel morski.",
+  "wiki": "Amalren",
+  "races": [
+   "elf",
+   "elf",
+   "human",
+   "human",
+   "halfelf",
+   "gnome"
+  ],
+  "god": "vinri",
+  "hidden": false,
+  "plants": [],
+  "port": true,
+  "bosses": []
+ },
+ {
+  "id": "wzgorza_uciekinierow",
+  "name": "Wzgórza Uciekinierów",
+  "type": "village",
+  "kingdom": "mardania",
+  "biome": "hills",
+  "x": 2663,
+  "y": 2040,
+  "size": 0,
+  "danger": 1,
+  "features": [
+   "inn",
+   "notice",
+   "stable"
+  ],
+  "npcs": [],
+  "monsters": {},
+  "desc": "Dawny teren ucieczek Mardanów – dziś rolnicze zaplecze kraju.",
+  "wiki": "Wzgórza Uciekinierów",
+  "races": [
+   "human",
+   "human",
+   "halfelf"
+  ],
+  "god": "tigarus",
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "xulvan",
+  "name": "Xulvan",
+  "type": "port",
+  "kingdom": "mardania",
+  "biome": "coast",
+  "x": 2869,
+  "y": 2068,
+  "size": 2,
+  "danger": 0,
+  "features": [
+   "inn",
+   "smith",
+   "market",
+   "notice",
+   "port",
+   "alchemist"
+  ],
+  "npcs": [],
+  "monsters": {},
+  "desc": "Port wschodniej Mardanii u ujścia Kentry nad Błękitną Zatoką.",
+  "wiki": "Xulvan",
+  "races": [
+   "gnome",
+   "human",
+   "elf"
+  ],
+  "god": "vinri",
+  "hidden": false,
+  "plants": [],
+  "port": true,
+  "bosses": []
+ },
+ {
+  "id": "pola_popielne",
+  "name": "Pola Popielne",
+  "type": "wild",
+  "kingdom": "mardania",
+  "biome": "ashfields",
+  "x": 2919,
+  "y": 2013,
+  "size": 1,
+  "danger": 3,
+  "features": [
+   "battlefield"
+  ],
+  "npcs": [],
+  "monsters": {
+   "bies": 2,
+   "skeleton": 1,
+   "wild_dog": 1,
+   "bandit": 1
+  },
+  "desc": "Pole dawnych bitew elfów z Mardanami, wypalone magią ognia. Wielu podróżnych wciąż je omija.",
+  "wiki": "Pola Popielne",
+  "races": [],
+  "hidden": false,
+  "plants": [
+   "zlamaniec"
+  ],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "placzacy_las",
+  "name": "Płaczący Las",
+  "type": "wild",
+  "kingdom": "mardania",
+  "biome": "rainforest",
+  "x": 3150,
+  "y": 1898,
+  "size": 2,
+  "danger": 2,
+  "features": [],
+  "npcs": [],
+  "monsters": {
+   "peszak": 2,
+   "giant_spider": 1,
+   "zmijorosl": 1,
+   "blyskolot": 1.5
+  },
+  "desc": "Wilgotny las na wschodnim krańcu Mardanii, gdzie deszcz niemal nie ustaje.",
+  "wiki": "Płaczący Las",
+  "races": [],
+  "hidden": false,
+  "plants": [
+   "noctus"
+  ],
+  "port": false,
+  "bosses": [
+   "thought_thief"
+  ]
+ },
+ {
+  "id": "wietrzne_pustkowia",
+  "name": "Wietrzne Pustkowia",
+  "type": "wild",
+  "kingdom": "mardania",
+  "biome": "steppe",
+  "x": 2712,
+  "y": 1891,
+  "size": 2,
+  "danger": 2,
+  "features": [],
+  "npcs": [],
+  "monsters": {
+   "kurhaniec": 1,
+   "wild_dog": 2,
+   "bandit": 1,
+   "orox": 1
+  },
+  "desc": "Suchy obszar na północnym wschodzie Mardanii.",
+  "wiki": "Wietrzne Pustkowia",
+  "races": [],
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "gory_wschodnie",
+  "name": "Góry Wschodnie",
+  "type": "wild",
+  "kingdom": "mardania",
+  "biome": "mountains",
+  "x": 3109,
+  "y": 1792,
+  "size": 1,
+  "danger": 3,
+  "features": [],
+  "npcs": [],
+  "monsters": {
+   "rogodziob": 1,
+   "mountain_troll": 1,
+   "wolf": 1
+  },
+  "desc": "Niewielkie, skaliste pasmo na końcu Półwyspu Mardańskiego.",
+  "wiki": "Góry Wschodnie",
+  "races": [],
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
+  "id": "wyspa_thadwen",
+  "name": "Wyspa Thadwen",
+  "type": "village",
+  "kingdom": "mardania",
+  "biome": "coast",
+  "x": 3393,
+  "y": 1941,
+  "size": 1,
+  "danger": 1,
+  "features": [
+   "inn",
+   "market",
+   "alchemist",
+   "port",
+   "notice"
+  ],
+  "npcs": [],
+  "monsters": {
+   "tarczogrzbiet": 2
+  },
+  "desc": "Słoneczna Wyspa – autonomiczna enklawa gnomów. Żyją tu złociste tarczogrzbiety.",
+  "wiki": "Wyspa Thadwen",
+  "races": [
+   "gnome"
+  ],
+  "god": "tigarus",
+  "hidden": false,
+  "plants": [],
+  "port": true,
+  "bosses": []
+ }
+]

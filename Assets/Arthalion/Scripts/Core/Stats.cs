@@ -1,0 +1,154 @@
+// Arthalion RPG - obliczanie statystyk pochodnych postaci gracza.
+// Modyfikatory pochodzą z: rasy (cechy), ekwipunku, statusów, blizn żywiołów, poziomu Piętna, głodu/zmęczenia, talentów pasywnych.
+using System;
+using System.Collections.Generic;
+
+namespace Arthalion
+{
+    public class Stats
+    {
+        readonly GameDB db;
+        readonly GameState gs;
+        CharacterData c => gs.pc;
+        public Dictionary<string, float> mods = new Dictionary<string, float>();
+        public List<string> activeConditions = new List<string>();   // cechy wynikające ze stanu (głód, piętno)
+
+        public Stats(GameDB db, GameState gs) { this.db = db; this.gs = gs; Recalc(); }
+
+        public void Recalc()
+        {
+            mods.Clear();
+            activeConditions.Clear();
+            var race = Race;
+            if (race != null) foreach (var t in race.traits) AddTrait(t);
+            foreach (var s in c.scars) AddTrait(s);
+            foreach (var kv in c.equip)
+            {
+                var it = db.Item(kv.Value?.id);
+                if (it == null) continue;
+                foreach (var m in it.mods) U.Add(mods, m.Key, m.Value);
+                if (it.armor != null)
+                {
+                    U.Add(mods, "armor", it.armor.armor);
+                    U.Add(mods, "block", it.armor.block);
+                    U.Add(mods, "evasion", -it.armor.evasionPenalty);
+                    foreach (var r in it.armor.resist) U.Add(mods, "resist_" + r.Key, r.Value);
+                }
+                if (it.light > 0) mods["light"] = Math.Max(U.GetOr(mods, "light"), it.light);
+            }
+            foreach (var s in c.statuses)
+            {
+                var sd = db.Status(s.id);
+                if (sd == null) continue;
+                foreach (var m in sd.mods) U.Add(mods, m.Key, m.Value * Math.Max(1, sd.stack ? s.power : 1));
+            }
+            foreach (var a in c.abilities)
+            {
+                var ad = db.Ability(a);
+                if (ad != null && ad.kind == "passive") foreach (var m in ad.passive) U.Add(mods, m.Key, m.Value);
+            }
+            // Piętno żywiołów
+            foreach (var el in GameDB.Elements)
+            {
+                float v = U.GetOr(c.strain, el);
+                if (v >= 70) Cond("strain_" + el + "_2");
+                else if (v >= 40) Cond("strain_" + el + "_1");
+            }
+            // głód i zmęczenie
+            if (c.food <= 0) Cond("starving"); else if (c.food < 20) Cond("hungry");
+            if (c.fatigue >= 95) Cond("exhausted"); else if (c.fatigue >= 75) Cond("tired");
+            // przeciążenie
+            if (CarryWeight() > CarryCapacity()) Cond("overloaded");
+            if (c.kainerMarks > 0) for (int i = 0; i < c.kainerMarks; i++) AddTrait("kainer_mark");
+        }
+
+        void Cond(string traitId) { activeConditions.Add(traitId); AddTrait(traitId); }
+
+        void AddTrait(string id)
+        {
+            if (db.traits.TryGetValue(id, out var t)) foreach (var m in t.mods) U.Add(mods, m.Key, m.Value);
+        }
+
+        public RaceDef Race => db.races.TryGetValue(c.race, out var r) ? r : null;
+        public ProfessionDef Prof => db.professions.TryGetValue(c.profession, out var p) ? p : null;
+        public float Mod(string k) => U.GetOr(mods, k);
+
+        public int Attr(string a) => U.GetOr(c.attrs, a) + (int)Math.Round(Mod(a));
+        public float Skill(string s) => U.GetOr(c.skills, s) + Mod("skill_" + s);
+
+        public int MaxHp => Math.Max(5, (int)(20 + Attr("kondycja") * 5 + (c.level - 1) * 5 + (Race?.hpBonus ?? 0) + Mod("hp")));
+        public int MaxEnergy => Math.Max(5, (int)((15 + Attr("wola") * 3 + Attr("kondycja") + (c.level - 1) * 2 + Mod("energy")) * (1 + Mod("energy_pct"))));
+        public int Armor => Math.Max(0, (int)Mod("armor"));
+        public int Block => U.Clamp((int)Mod("block"), 0, 75);
+
+        public ItemDef Weapon => db.Item(c.equip.TryGetValue("weapon", out var w) ? w?.id : null);
+        public WeaponStats WeaponStats => Weapon?.weapon ?? Unarmed;
+        static readonly WeaponStats Unarmed = new WeaponStats { min = 1, max = 3, type = "blunt", cls = "fist", range = 1 };
+        public bool RangedWeapon => WeaponStats.range > 1;
+
+        public int Accuracy(bool ranged)
+        {
+            float a = 68 + (Attr("zrecznosc") - 5) * 3 + Skill(ranged ? "ranged" : "melee") * 0.25f + WeaponStats.acc + Mod("acc");
+            return (int)a;
+        }
+        public int Evasion => Math.Max(0, (int)(5 + (Attr("zrecznosc") - 5) * 2 + (Attr("percepcja") - 5) + Mod("evasion") + Skill("stealth") * 0.05f));
+        public int Crit => U.Clamp((int)(3 + (Attr("percepcja") - 5) * 1.5f + WeaponStats.crit + Mod("crit")), 0, 60);
+        public float MeleeMult => Math.Max(0.3f, 1 + (Attr("sila") - 5) * 0.06f + Skill("melee") * 0.003f + Mod("dmg"));
+        public float RangedMult => Math.Max(0.3f, 1 + (Attr("zrecznosc") - 5) * 0.05f + Skill("ranged") * 0.003f + Mod("dmg") + Mod("dmg_ranged"));
+        public float SpellPower(string element)
+        {
+            float p = 1 + (Attr("wola") - 5) * 0.07f + Skill("magic") * 0.004f + Mod("spell") + Mod("spell_" + element);
+            if (Calendar.SeasonGodId(gs.time) == GodOfElement(element)) p += 0.25f;
+            if (element == "air" && Calendar.FullMoon(gs.time)) p += 0.15f;   // Księżyc to Wymiar Powietrza
+            return Math.Max(0.2f, p);
+        }
+        public static string GodOfElement(string el)
+        {
+            switch (el) { case "fire": return "tigarus"; case "ice": return "orillan"; case "water": return "vinri"; case "earth": return "pansus"; case "air": return "buaan"; case "death": return "kainer"; }
+            return "";
+        }
+        public static string ElementOfGod(string god)
+        {
+            switch (god) { case "tigarus": return "fire"; case "orillan": return "ice"; case "vinri": return "water"; case "pansus": return "earth"; case "buaan": return "air"; case "kainer": return "death"; }
+            return "";
+        }
+        public float StrainMult(string element)
+        {
+            float m = 1 - (Attr("kondycja") - 5) * 0.03f - (Attr("wola") - 5) * 0.03f - Mod("strain_resist");
+            if (Calendar.SeasonGodId(gs.time) == GodOfElement(element)) m *= 0.75f;
+            return Math.Max(0.2f, m);
+        }
+        public float Resist(string type) => U.Clamp(Mod("resist_" + type), -1f, 0.8f);
+        public int Speed => Math.Max(30, (int)(100 + Mod("speed")));
+
+        public int Sight(float daylight, bool dark)
+        {
+            int full = (int)(8 + (Attr("percepcja") - 5) / 2f + Mod("sight"));
+            float amb = dark ? 0 : daylight;
+            int nightSight = (int)(2 + Mod("darkvision"));
+            int light = (int)Mod("light");
+            int s = (int)Math.Round(nightSight + (full - nightSight) * amb);
+            s = Math.Max(s, light);
+            return U.Clamp(s, 1, 14);
+        }
+
+        public float CarryCapacity() => 30 + Attr("sila") * 4 + Mod("carry");
+        public float CarryWeight()
+        {
+            float w = 0;
+            foreach (var s in c.inventory) { var d = db.Item(s.id); if (d != null) w += d.weight * s.count; }
+            foreach (var kv in c.equip) { var d = db.Item(kv.Value?.id); if (d != null) w += d.weight * 0.5f; }
+            return w;
+        }
+
+        /// <summary>Mnożnik cen kupna (sprzedaż = odwrotność).</summary>
+        public float PriceFactor()
+        {
+            float f = (Race?.priceMod ?? 1f) * (1.15f - (Attr("oglada") - 5) * 0.03f - Skill("trade") * 0.003f - Mod("trade"));
+            return Math.Max(0.6f, f);
+        }
+
+        public int HpRegenPer100Turns => Math.Max(0, (int)((2 + Attr("kondycja") * 0.6f) * (1 + Mod("regen"))));
+        public int EnergyRegenPer100Turns => Math.Max(1, (int)((8 + Attr("wola") * 1.5f) * (1 + Mod("energy_regen"))));
+    }
+}

@@ -1,0 +1,4119 @@
+[
+ {
+  "id": "wolf",
+  "name": "Wilk",
+  "desc": "Watahy wilków przemierzają bory Ligortu i Gór Północnych.",
+  "level": 2,
+  "hp": 21,
+  "attack": {
+   "min": 3,
+   "max": 8,
+   "type": "cut"
+  },
+  "acc": 77,
+  "evasion": 12,
+  "armor": 0,
+  "speed": 125,
+  "sight": 8,
+  "ai": "aggressive",
+  "tags": [
+   "beast",
+   "pack"
+  ],
+  "loot": [
+   {
+    "item": "wolf_pelt",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "raw_meat",
+    "chance": 0.7,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 15,
+  "resist": {},
+  "abilities": [
+   "m_howl"
+  ],
+  "abilityChance": 0.1,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0
+ },
+ {
+  "id": "wild_dog",
+  "name": "Zdziczały pies",
+  "desc": "",
+  "level": 1,
+  "hp": 14,
+  "attack": {
+   "min": 3,
+   "max": 6,
+   "type": "cut"
+  },
+  "acc": 73,
+  "evasion": 10,
+  "armor": 0,
+  "speed": 120,
+  "sight": 7,
+  "ai": "aggressive",
+  "tags": [
+   "beast",
+   "pack"
+  ],
+  "loot": [
+   {
+    "item": "raw_meat",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 9,
+  "resist": {},
+  "abilities": [],
+  "abilityChance": 0.25,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0
+ },
+ {
+  "id": "boar",
+  "name": "Dzik",
+  "desc": "",
+  "level": 2,
+  "hp": 26,
+  "attack": {
+   "min": 5,
+   "max": 9,
+   "type": "pierce"
+  },
+  "acc": 73,
+  "evasion": 6,
+  "armor": 1,
+  "speed": 110,
+  "sight": 6,
+  "ai": "aggressive",
+  "tags": [
+   "beast"
+  ],
+  "loot": [
+   {
+    "item": "raw_meat",
+    "chance": 1,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "leather_scraps",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 16,
+  "resist": {},
+  "abilities": [
+   "m_charge"
+  ],
+  "abilityChance": 0.15,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0
+ },
+ {
+  "id": "deer",
+  "name": "Jeleń",
+  "desc": "",
+  "level": 1,
+  "hp": 16,
+  "attack": {
+   "min": 2,
+   "max": 5,
+   "type": "blunt"
+  },
+  "acc": 65,
+  "evasion": 15,
+  "armor": 0,
+  "speed": 140,
+  "sight": 9,
+  "ai": "critter",
+  "tags": [
+   "beast",
+   "critter"
+  ],
+  "loot": [
+   {
+    "item": "raw_meat",
+    "chance": 1,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "leather",
+    "chance": 0.7,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 6,
+  "resist": {},
+  "abilities": [],
+  "abilityChance": 0.25,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0
+ },
+ {
+  "id": "bear",
+  "name": "Niedźwiedź",
+  "desc": "",
+  "level": 5,
+  "hp": 62,
+  "attack": {
+   "min": 8,
+   "max": 17,
+   "type": "cut"
+  },
+  "acc": 77,
+  "evasion": 4,
+  "armor": 2,
+  "speed": 105,
+  "sight": 7,
+  "ai": "aggressive",
+  "tags": [
+   "beast",
+   "solitary"
+  ],
+  "loot": [
+   {
+    "item": "bear_pelt",
+    "chance": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "raw_meat",
+    "chance": 1,
+    "min": 2,
+    "max": 3
+   }
+  ],
+  "xp": 56,
+  "resist": {},
+  "abilities": [
+   "m_bleed_claws"
+  ],
+  "abilityChance": 0.2,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0
+ },
+ {
+  "id": "cave_bat",
+  "name": "Nietoperz jaskiniowy",
+  "desc": "",
+  "level": 1,
+  "hp": 9,
+  "attack": {
+   "min": 2,
+   "max": 5,
+   "type": "pierce"
+  },
+  "acc": 75,
+  "evasion": 22,
+  "armor": 0,
+  "speed": 150,
+  "sight": 6,
+  "ai": "aggressive",
+  "tags": [
+   "beast",
+   "flying",
+   "darkvision",
+   "pack"
+  ],
+  "loot": [
+   {
+    "item": "bat_eye",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 9,
+  "resist": {},
+  "abilities": [],
+  "abilityChance": 0.25,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0
+ },
+ {
+  "id": "giant_spider",
+  "name": "Olbrzymi pająk",
+  "desc": "Czai się w pajęczynach – jego jad jest cennym składnikiem alchemicznym.",
+  "level": 3,
+  "hp": 26,
+  "attack": {
+   "min": 5,
+   "max": 9,
+   "type": "pierce"
+  },
+  "acc": 77,
+  "evasion": 10,
+  "armor": 1,
+  "speed": 115,
+  "sight": 7,
+  "ai": "aggressive",
+  "tags": [
+   "beast",
+   "darkvision"
+  ],
+  "loot": [
+   {
+    "item": "spider_venom_gland",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "spider_silk_gland",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "spider_hemolymph",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "silk",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 24,
+  "resist": {},
+  "abilities": [
+   "m_web"
+  ],
+  "abilityChance": 0.25,
+  "onHit": [
+   {
+    "status": "poison",
+    "duration": 4,
+    "chance": 0.4,
+    "power": 1
+   }
+  ],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0
+ },
+ {
+  "id": "giant_scorpion",
+  "name": "Olbrzymi skorpion",
+  "desc": "Jego jad to jedna z najsilniejszych znanych trucizn.",
+  "level": 5,
+  "hp": 44,
+  "attack": {
+   "min": 6,
+   "max": 14,
+   "type": "pierce"
+  },
+  "acc": 77,
+  "evasion": 6,
+  "armor": 4,
+  "speed": 100,
+  "sight": 6,
+  "ai": "aggressive",
+  "tags": [
+   "beast"
+  ],
+  "loot": [
+   {
+    "item": "scorpion_gland",
+    "chance": 0.7,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 53,
+  "resist": {
+   "fire": 0.2
+  },
+  "abilities": [],
+  "abilityChance": 0.25,
+  "onHit": [
+   {
+    "status": "venom",
+    "duration": 4,
+    "chance": 0.35,
+    "power": 1
+   }
+  ],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0
+ },
+ {
+  "id": "bog_leech",
+  "name": "Pijawka bagienna",
+  "desc": "",
+  "level": 1,
+  "hp": 16,
+  "attack": {
+   "min": 2,
+   "max": 5,
+   "type": "pierce"
+  },
+  "acc": 75,
+  "evasion": 4,
+  "armor": 0,
+  "speed": 80,
+  "sight": 5,
+  "ai": "aggressive",
+  "tags": [
+   "beast",
+   "aquatic"
+  ],
+  "loot": [
+   {
+    "item": "blood_vial",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 10,
+  "resist": {},
+  "abilities": [],
+  "abilityChance": 0.25,
+  "onHit": [
+   {
+    "status": "bleed",
+    "duration": 3,
+    "chance": 0.5,
+    "power": 1
+   }
+  ],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0
+ },
+ {
+  "id": "orox",
+  "name": "Orox",
+  "desc": "Potężny roślinożerca o zawiniętych rogach – mieszanka bizona i tura. Groźny, gdy się go sprowokuje.",
+  "level": 6,
+  "hp": 91,
+  "attack": {
+   "min": 11,
+   "max": 20,
+   "type": "pierce"
+  },
+  "acc": 75,
+  "evasion": 4,
+  "armor": 4,
+  "speed": 110,
+  "sight": 7,
+  "ai": "passive",
+  "tags": [
+   "beast"
+  ],
+  "loot": [
+   {
+    "item": "orox_horn",
+    "chance": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "raw_meat",
+    "chance": 1,
+    "min": 2,
+    "max": 4
+   },
+   {
+    "item": "leather",
+    "chance": 1,
+    "min": 1,
+    "max": 2
+   }
+  ],
+  "xp": 78,
+  "resist": {},
+  "abilities": [
+   "m_charge"
+  ],
+  "abilityChance": 0.3,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Orox"
+ },
+ {
+  "id": "mammoth",
+  "name": "Mamut",
+  "desc": "",
+  "level": 10,
+  "hp": 182,
+  "attack": {
+   "min": 19,
+   "max": 34,
+   "type": "blunt"
+  },
+  "acc": 75,
+  "evasion": 2,
+  "armor": 6,
+  "speed": 95,
+  "sight": 7,
+  "ai": "passive",
+  "tags": [
+   "beast"
+  ],
+  "loot": [
+   {
+    "item": "mammoth_fur",
+    "chance": 1,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "mammoth_tusk",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "raw_meat",
+    "chance": 1,
+    "min": 3,
+    "max": 5
+   }
+  ],
+  "xp": 196,
+  "resist": {
+   "ice": 0.5
+  },
+  "abilities": [
+   "m_stomp"
+  ],
+  "abilityChance": 0.3,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.6,
+  "light": 0,
+  "wiki": "Mamut"
+ },
+ {
+  "id": "woolly_rhino",
+  "name": "Nosorożec włochaty",
+  "desc": "",
+  "level": 8,
+  "hp": 124,
+  "attack": {
+   "min": 14,
+   "max": 25,
+   "type": "pierce"
+  },
+  "acc": 75,
+  "evasion": 3,
+  "armor": 7,
+  "speed": 105,
+  "sight": 6,
+  "ai": "passive",
+  "tags": [
+   "beast"
+  ],
+  "loot": [
+   {
+    "item": "rhino_horn",
+    "chance": 0.7,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "raw_meat",
+    "chance": 1,
+    "min": 2,
+    "max": 3
+   }
+  ],
+  "xp": 129,
+  "resist": {
+   "ice": 0.4
+  },
+  "abilities": [
+   "m_charge"
+  ],
+  "abilityChance": 0.35,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.3,
+  "light": 0,
+  "wiki": "Nosorożec Włochaty"
+ },
+ {
+  "id": "bies",
+  "name": "Bies",
+  "desc": "Zdeformowany humanoid o wydłużonych kończynach i szponach – fragment woli człowieka, który umarł owładnięty jednym zamiarem.",
+  "level": 5,
+  "hp": 44,
+  "attack": {
+   "min": 8,
+   "max": 14,
+   "type": "cut"
+  },
+  "acc": 81,
+  "evasion": 12,
+  "armor": 1,
+  "speed": 120,
+  "sight": 8,
+  "ai": "aggressive",
+  "tags": [
+   "demonic"
+  ],
+  "loot": [
+   {
+    "item": "bone_dust",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 53,
+  "resist": {
+   "holy": -0.3,
+   "poison": 0.5
+  },
+  "abilities": [
+   "m_bleed_claws"
+  ],
+  "abilityChance": 0.3,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Bies"
+ },
+ {
+  "id": "blyskolot",
+  "name": "Błyskolot",
+  "desc": "Nadrzewny płaz szybujący między drzewami i świecący w nocy.",
+  "level": 1,
+  "hp": 6,
+  "attack": {
+   "min": 2,
+   "max": 2,
+   "type": "pierce"
+  },
+  "acc": 55,
+  "evasion": 25,
+  "armor": 0,
+  "speed": 130,
+  "sight": 6,
+  "ai": "critter",
+  "tags": [
+   "critter",
+   "flying"
+  ],
+  "loot": [
+   {
+    "item": "blyskolot_glands",
+    "chance": 0.8,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 4,
+  "resist": {},
+  "abilities": [],
+  "abilityChance": 0.25,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 2,
+  "wiki": "Błyskolot"
+ },
+ {
+  "id": "migotnik",
+  "name": "Migotnik",
+  "desc": "Półprzezroczyste stworzenie unoszące się nad bagnami – źródło legend o błędnych ognikach.",
+  "level": 1,
+  "hp": 8,
+  "attack": {
+   "min": 2,
+   "max": 3,
+   "type": "fire"
+  },
+  "acc": 55,
+  "evasion": 20,
+  "armor": 0,
+  "speed": 90,
+  "sight": 6,
+  "ai": "critter",
+  "tags": [
+   "critter",
+   "flying"
+  ],
+  "loot": [
+   {
+    "item": "migotnik_bladder",
+    "chance": 0.7,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "migotnik_organ",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 4,
+  "resist": {},
+  "abilities": [],
+  "abilityChance": 0.25,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 3,
+  "wiki": "Migotnik"
+ },
+ {
+  "id": "peszak",
+  "name": "Peszak",
+  "desc": "Rudy, puszysty nocny ssak o wielkich bursztynowych oczach. Jego spojrzenie wykrzywia los.",
+  "level": 1,
+  "hp": 8,
+  "attack": {
+   "min": 2,
+   "max": 3,
+   "type": "cut"
+  },
+  "acc": 55,
+  "evasion": 30,
+  "armor": 0,
+  "speed": 140,
+  "sight": 8,
+  "ai": "critter",
+  "tags": [
+   "critter"
+  ],
+  "loot": [
+   {
+    "item": "peszak_whisker",
+    "chance": 0.7,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 8,
+  "resist": {},
+  "abilities": [],
+  "abilityChance": 0.25,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Peszak"
+ },
+ {
+  "id": "lisciopior",
+  "name": "Liściopiór",
+  "desc": "Drapieżny ptak o piórach jak liście. Święte zwierzę Pansusa – zabicie go to ciężkie tabu.",
+  "level": 3,
+  "hp": 20,
+  "attack": {
+   "min": 3,
+   "max": 8,
+   "type": "cut"
+  },
+  "acc": 80,
+  "evasion": 25,
+  "armor": 0,
+  "speed": 140,
+  "sight": 10,
+  "ai": "neutral",
+  "tags": [
+   "beast",
+   "flying",
+   "sacred"
+  ],
+  "loot": [
+   {
+    "item": "lisciopior_feather",
+    "chance": 1,
+    "min": 1,
+    "max": 2
+   }
+  ],
+  "xp": 23,
+  "resist": {},
+  "abilities": [],
+  "abilityChance": 0.25,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": true,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Liściopiór"
+ },
+ {
+  "id": "hasai",
+  "name": "Hasai",
+  "desc": "Dwugłowy wąż o śnieżnobiałej łusce. Porusza się pod śniegiem i paraliżuje ofiary jadem.",
+  "level": 8,
+  "hp": 68,
+  "attack": {
+   "min": 9,
+   "max": 17,
+   "type": "pierce"
+  },
+  "acc": 83,
+  "evasion": 12,
+  "armor": 3,
+  "speed": 115,
+  "sight": 7,
+  "ai": "ambush",
+  "tags": [
+   "beast"
+  ],
+  "loot": [
+   {
+    "item": "hasai_gland",
+    "chance": 0.7,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "hasai_saliva",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 119,
+  "resist": {
+   "ice": 0.4
+  },
+  "abilities": [
+   "m_paralyze_bite"
+  ],
+  "abilityChance": 0.3,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": true,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Hasai"
+ },
+ {
+  "id": "kurhaniec",
+  "name": "Kurhaniec",
+  "desc": "Padlinożerny ptak-nielot wielkości trzech metrów – skrzyżowanie strusia i sępa.",
+  "level": 4,
+  "hp": 39,
+  "attack": {
+   "min": 6,
+   "max": 12,
+   "type": "cut"
+  },
+  "acc": 77,
+  "evasion": 8,
+  "armor": 1,
+  "speed": 135,
+  "sight": 9,
+  "ai": "aggressive",
+  "tags": [
+   "beast"
+  ],
+  "loot": [
+   {
+    "item": "kurhaniec_fat",
+    "chance": 0.7,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "kurhaniec_bile",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "kurhaniec_feathers",
+    "chance": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "raw_meat",
+    "chance": 0.8,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 38,
+  "resist": {},
+  "abilities": [
+   "m_bleed_claws"
+  ],
+  "abilityChance": 0.15,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Kurhaniec"
+ },
+ {
+  "id": "szronica",
+  "name": "Szronica",
+  "desc": "Ryba podobna do płaszczki o łuskach jak kryształki lodu. Zakopuje się w mule.",
+  "level": 3,
+  "hp": 26,
+  "attack": {
+   "min": 5,
+   "max": 9,
+   "type": "pierce"
+  },
+  "acc": 77,
+  "evasion": 10,
+  "armor": 1,
+  "speed": 100,
+  "sight": 5,
+  "ai": "ambush",
+  "tags": [
+   "beast",
+   "aquatic"
+  ],
+  "loot": [
+   {
+    "item": "szronica_heart",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "szronica_scale",
+    "chance": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "szronica_fin",
+    "chance": 0.7,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 24,
+  "resist": {
+   "ice": 0.5
+  },
+  "abilities": [],
+  "abilityChance": 0.25,
+  "onHit": [
+   {
+    "status": "chill",
+    "duration": 3,
+    "chance": 0.5,
+    "power": 1
+   }
+  ],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": true,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Szronica"
+ },
+ {
+  "id": "wargul",
+  "name": "Wargul",
+  "desc": "Ślepy czworonożny kopacz wielkości konia, oswojony przez morgrasów.",
+  "level": 7,
+  "hp": 81,
+  "attack": {
+   "min": 11,
+   "max": 20,
+   "type": "cut"
+  },
+  "acc": 77,
+  "evasion": 4,
+  "armor": 4,
+  "speed": 100,
+  "sight": 8,
+  "ai": "aggressive",
+  "tags": [
+   "beast",
+   "darkvision"
+  ],
+  "loot": [
+   {
+    "item": "wargul_acid",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "wargul_milk",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "wargul_nose",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 97,
+  "resist": {},
+  "abilities": [
+   "m_charge"
+  ],
+  "abilityChance": 0.2,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Wargul"
+ },
+ {
+  "id": "wrzatnik",
+  "name": "Wrzątnik",
+  "desc": "Masywny roślinożerca z bagien. W razie zagrożenia tryska parzącą pianą z gruczołów szyjnych.",
+  "level": 6,
+  "hp": 75,
+  "attack": {
+   "min": 6,
+   "max": 12,
+   "type": "blunt"
+  },
+  "acc": 70,
+  "evasion": 2,
+  "armor": 5,
+  "speed": 85,
+  "sight": 6,
+  "ai": "passive",
+  "tags": [
+   "beast"
+  ],
+  "loot": [
+   {
+    "item": "wrzatnik_glands",
+    "chance": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "raw_meat",
+    "chance": 1,
+    "min": 2,
+    "max": 3
+   }
+  ],
+  "xp": 76,
+  "resist": {},
+  "abilities": [
+   "m_scald"
+  ],
+  "abilityChance": 0.4,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Wrzątnik"
+ },
+ {
+  "id": "tarczogrzbiet",
+  "name": "Tarczogrzbiet",
+  "desc": "Skrzyżowanie pancernika i kangura – pancerz odbija światło słońca.",
+  "level": 5,
+  "hp": 52,
+  "attack": {
+   "min": 6,
+   "max": 12,
+   "type": "blunt"
+  },
+  "acc": 75,
+  "evasion": 6,
+  "armor": 8,
+  "speed": 115,
+  "sight": 6,
+  "ai": "passive",
+  "tags": [
+   "beast"
+  ],
+  "loot": [
+   {
+    "item": "tarczogrzbiet_plate",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "tarczogrzbiet_powder",
+    "chance": 0.8,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 54,
+  "resist": {
+   "fire": 0.3
+  },
+  "abilities": [
+   "m_shell"
+  ],
+  "abilityChance": 0.3,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Tarczogrzbiet"
+ },
+ {
+  "id": "rock_snail",
+  "name": "Ślimak skalny",
+  "desc": "Drapieżny mięczak udający stalaktyt. Chwyta ofiary czułkami.",
+  "level": 4,
+  "hp": 42,
+  "attack": {
+   "min": 5,
+   "max": 11,
+   "type": "blunt"
+  },
+  "acc": 75,
+  "evasion": 2,
+  "armor": 6,
+  "speed": 50,
+  "sight": 5,
+  "ai": "ambush",
+  "tags": [
+   "beast",
+   "darkvision"
+  ],
+  "loot": [
+   {
+    "item": "snail_slime",
+    "chance": 0.9,
+    "min": 1,
+    "max": 2
+   }
+  ],
+  "xp": 38,
+  "resist": {},
+  "abilities": [],
+  "abilityChance": 0.25,
+  "onHit": [
+   {
+    "status": "root",
+    "duration": 2,
+    "chance": 0.4,
+    "power": 1
+   }
+  ],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": true,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Ślimak skalny"
+ },
+ {
+  "id": "czerwiec_swarm",
+  "name": "Rój czerwców",
+  "desc": "Chmara rdzawoczerwonych chrząszczy z Kazallachu.",
+  "level": 2,
+  "hp": 16,
+  "attack": {
+   "min": 3,
+   "max": 6,
+   "type": "pierce"
+  },
+  "acc": 80,
+  "evasion": 18,
+  "armor": 2,
+  "speed": 110,
+  "sight": 5,
+  "ai": "aggressive",
+  "tags": [
+   "beast",
+   "pack",
+   "darkvision"
+  ],
+  "loot": [
+   {
+    "item": "czerwiec_powder",
+    "chance": 0.7,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 15,
+  "resist": {
+   "fire": 0.5
+  },
+  "abilities": [],
+  "abilityChance": 0.25,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Czerwiec"
+ },
+ {
+  "id": "zmijorosl",
+  "name": "Żmijorośl",
+  "desc": "Drapieżna roślina z olbrzymim kwiatem – biały, gdy głodny, krwistoczerwony po posiłku.",
+  "level": 6,
+  "hp": 65,
+  "attack": {
+   "min": 8,
+   "max": 16,
+   "type": "pierce"
+  },
+  "acc": 83,
+  "evasion": 0,
+  "armor": 3,
+  "speed": 100,
+  "sight": 3,
+  "ai": "ambush",
+  "tags": [
+   "plant",
+   "static"
+  ],
+  "loot": [
+   {
+    "item": "zmijorosl_petal",
+    "chance": 0.8,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "zmijorosl_nectar",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "zmijorosl_seeds",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "zmijorosl_fibers",
+    "chance": 0.7,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 74,
+  "resist": {
+   "fire": -0.5,
+   "poison": 0.5
+  },
+  "abilities": [],
+  "abilityChance": 0.25,
+  "onHit": [
+   {
+    "status": "root",
+    "duration": 2,
+    "chance": 0.6,
+    "power": 1
+   },
+   {
+    "status": "bleed",
+    "duration": 3,
+    "chance": 0.4,
+    "power": 1
+   }
+  ],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": true,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Żmijorośl"
+ },
+ {
+  "id": "torfun",
+  "name": "Torfun",
+  "desc": "Trzymetrowy, przygarbiony stwór spleciony z korzeni, oblepiony mchem, z kilkunastoma oczami. Czeka nieruchomo w bagnie.",
+  "level": 6,
+  "hp": 65,
+  "attack": {
+   "min": 9,
+   "max": 17,
+   "type": "blunt"
+  },
+  "acc": 80,
+  "evasion": 6,
+  "armor": 3,
+  "speed": 95,
+  "sight": 9,
+  "ai": "ambush",
+  "tags": [
+   "monster"
+  ],
+  "loot": [
+   {
+    "item": "resin",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "skalokorzen_fibers",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 74,
+  "resist": {
+   "fire": -0.3
+  },
+  "abilities": [
+   "m_root_grasp"
+  ],
+  "abilityChance": 0.3,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": true,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Torfun"
+ },
+ {
+  "id": "topielica",
+  "name": "Topielica",
+  "desc": "Czarnoskóra istota o bladych oczach bez źrenic. Wynurza się nocą, zwykle przy pełni. Kto spojrzy jej w oczy, zapomina, kim jest.",
+  "level": 7,
+  "hp": 60,
+  "attack": {
+   "min": 9,
+   "max": 17,
+   "type": "cut"
+  },
+  "acc": 83,
+  "evasion": 14,
+  "armor": 1,
+  "speed": 100,
+  "sight": 8,
+  "ai": "aggressive",
+  "tags": [
+   "monster",
+   "aquatic"
+  ],
+  "loot": [],
+  "xp": 94,
+  "resist": {
+   "water": 0.8,
+   "fire": -0.3
+  },
+  "abilities": [
+   "m_gaze"
+  ],
+  "abilityChance": 0.35,
+  "onHit": [
+   {
+    "status": "drown",
+    "duration": 3,
+    "chance": 0.3,
+    "power": 1
+   }
+  ],
+  "gold": 0,
+  "nightOnly": true,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Topielica"
+ },
+ {
+  "id": "forest_troll",
+  "name": "Troll leśny",
+  "desc": "Porośnięty mchem i pnączami – z daleka łatwo pomylić go z pniem.",
+  "level": 7,
+  "hp": 91,
+  "attack": {
+   "min": 11,
+   "max": 20,
+   "type": "blunt"
+  },
+  "acc": 75,
+  "evasion": 4,
+  "armor": 3,
+  "speed": 95,
+  "sight": 7,
+  "ai": "ambush",
+  "tags": [
+   "monster",
+   "solitary"
+  ],
+  "loot": [
+   {
+    "item": "troll_hide",
+    "chance": 0.7,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "resin",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 99,
+  "resist": {
+   "fire": -0.4
+  },
+  "abilities": [
+   "m_regrow"
+  ],
+  "abilityChance": 0.2,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": true,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Troll"
+ },
+ {
+  "id": "mountain_troll",
+  "name": "Troll górski",
+  "desc": "Szarego trolla trudno odróżnić od głazu.",
+  "level": 9,
+  "hp": 117,
+  "attack": {
+   "min": 14,
+   "max": 25,
+   "type": "blunt"
+  },
+  "acc": 75,
+  "evasion": 3,
+  "armor": 6,
+  "speed": 95,
+  "sight": 7,
+  "ai": "ambush",
+  "tags": [
+   "monster",
+   "solitary"
+  ],
+  "loot": [
+   {
+    "item": "troll_hide",
+    "chance": 0.8,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 155,
+  "resist": {
+   "ice": 0.3
+  },
+  "abilities": [
+   "m_regrow",
+   "m_stomp"
+  ],
+  "abilityChance": 0.25,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": true,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Troll"
+ },
+ {
+  "id": "cave_troll",
+  "name": "Troll jaskiniowy",
+  "desc": "",
+  "level": 8,
+  "hp": 104,
+  "attack": {
+   "min": 12,
+   "max": 23,
+   "type": "blunt"
+  },
+  "acc": 75,
+  "evasion": 3,
+  "armor": 5,
+  "speed": 95,
+  "sight": 6,
+  "ai": "aggressive",
+  "tags": [
+   "monster",
+   "darkvision"
+  ],
+  "loot": [
+   {
+    "item": "troll_hide",
+    "chance": 0.7,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 125,
+  "resist": {},
+  "abilities": [
+   "m_regrow"
+  ],
+  "abilityChance": 0.2,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0
+ },
+ {
+  "id": "plague_troll",
+  "name": "Plugawy troll",
+  "desc": "Troll zmutowany mocą Kainera na Rubieżach Umarłych.",
+  "level": 11,
+  "hp": 156,
+  "attack": {
+   "min": 16,
+   "max": 28,
+   "type": "blunt"
+  },
+  "acc": 77,
+  "evasion": 3,
+  "armor": 5,
+  "speed": 100,
+  "sight": 7,
+  "ai": "aggressive",
+  "tags": [
+   "monster",
+   "undead_touched"
+  ],
+  "loot": [
+   {
+    "item": "troll_hide",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "cultist_sigil",
+    "chance": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 225,
+  "resist": {
+   "poison": 0.8,
+   "holy": -0.3
+  },
+  "abilities": [
+   "m_regrow"
+  ],
+  "abilityChance": 0.25,
+  "onHit": [
+   {
+    "status": "poison",
+    "duration": 5,
+    "chance": 0.5,
+    "power": 2
+   }
+  ],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Troll"
+ },
+ {
+  "id": "drenir",
+  "name": "Drenir",
+  "desc": "Ożywiona istota drzewna z kory, drewna i korzeni.",
+  "level": 8,
+  "hp": 104,
+  "attack": {
+   "min": 11,
+   "max": 20,
+   "type": "blunt"
+  },
+  "acc": 75,
+  "evasion": 2,
+  "armor": 6,
+  "speed": 85,
+  "sight": 7,
+  "ai": "neutral",
+  "tags": [
+   "plant"
+  ],
+  "loot": [
+   {
+    "item": "drenir_heartwood",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "resin",
+    "chance": 1,
+    "min": 1,
+    "max": 2
+   }
+  ],
+  "xp": 125,
+  "resist": {
+   "fire": -0.5,
+   "earth": 0.5,
+   "pierce": 0.4
+  },
+  "abilities": [
+   "m_root_grasp"
+  ],
+  "abilityChance": 0.3,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Drenirowie"
+ },
+ {
+  "id": "pokutnik",
+  "name": "Pokutnik",
+  "desc": "Drenir powstały z ukaranego przez druidów skazańca – strzeże świętych miejsc.",
+  "level": 9,
+  "hp": 117,
+  "attack": {
+   "min": 12,
+   "max": 22,
+   "type": "blunt"
+  },
+  "acc": 77,
+  "evasion": 2,
+  "armor": 7,
+  "speed": 85,
+  "sight": 8,
+  "ai": "neutral",
+  "tags": [
+   "plant"
+  ],
+  "loot": [
+   {
+    "item": "pokutnik_resin",
+    "chance": 0.8,
+    "min": 1,
+    "max": 2
+   }
+  ],
+  "xp": 155,
+  "resist": {
+   "fire": -0.4,
+   "earth": 0.6,
+   "pierce": 0.4
+  },
+  "abilities": [
+   "m_root_grasp"
+  ],
+  "abilityChance": 0.35,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Pokutnik"
+ },
+ {
+  "id": "skamielec",
+  "name": "Skamielec",
+  "desc": "Istota przemieniona przez nieokiełznaną magię ziemi – na wpół kamień, na wpół roślina.",
+  "level": 6,
+  "hp": 72,
+  "attack": {
+   "min": 9,
+   "max": 17,
+   "type": "blunt"
+  },
+  "acc": 75,
+  "evasion": 2,
+  "armor": 7,
+  "speed": 85,
+  "sight": 7,
+  "ai": "aggressive",
+  "tags": [
+   "plant",
+   "elemental"
+  ],
+  "loot": [
+   {
+    "item": "skamielec_crystal",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "skalokorzen_powder",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 75,
+  "resist": {
+   "earth": 0.6,
+   "pierce": 0.5,
+   "cut": 0.3,
+   "blunt": -0.2
+  },
+  "abilities": [
+   "m_earth_burst"
+  ],
+  "abilityChance": 0.15,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Skamielec"
+ },
+ {
+  "id": "piaskun",
+  "name": "Piaskun",
+  "desc": "Żywiołak z wirującego piasku – broń fizyczna niewiele mu robi, ale woda go skleja.",
+  "level": 8,
+  "hp": 78,
+  "attack": {
+   "min": 11,
+   "max": 19,
+   "type": "earth"
+  },
+  "acc": 79,
+  "evasion": 10,
+  "armor": 0,
+  "speed": 105,
+  "sight": 8,
+  "ai": "aggressive",
+  "tags": [
+   "elemental"
+  ],
+  "loot": [
+   {
+    "item": "piaskun_sand",
+    "chance": 0.8,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "elemental_core",
+    "chance": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 121,
+  "resist": {
+   "cut": 0.6,
+   "pierce": 0.7,
+   "blunt": 0.5,
+   "earth": 0.8,
+   "air": 0.3,
+   "water": -0.75,
+   "poison": 1.0
+  },
+  "abilities": [
+   "m_sandstorm"
+  ],
+  "abilityChance": 0.3,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Piaskun"
+ },
+ {
+  "id": "thought_thief",
+  "name": "Złodziej Myśli",
+  "desc": "Purpurowe połączenie kota i nietoperza. Kradnie wspomnienia patrzącym mu w oczy.",
+  "level": 7,
+  "hp": 39,
+  "attack": {
+   "min": 5,
+   "max": 9,
+   "type": "cut"
+  },
+  "acc": 85,
+  "evasion": 25,
+  "armor": 0,
+  "speed": 140,
+  "sight": 9,
+  "ai": "coward",
+  "tags": [
+   "magical",
+   "flying"
+  ],
+  "loot": [
+   {
+    "item": "thief_brain",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "thief_wing",
+    "chance": 0.8,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 90,
+  "resist": {},
+  "abilities": [
+   "m_thought_steal"
+  ],
+  "abilityChance": 0.5,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Złodziej Myśli"
+ },
+ {
+  "id": "rogodziob",
+  "name": "Rogodziób",
+  "desc": "Smoczy Ptak – ogromny latający drapieżnik o rogowej narośli na czaszce.",
+  "level": 10,
+  "hp": 124,
+  "attack": {
+   "min": 16,
+   "max": 28,
+   "type": "pierce"
+  },
+  "acc": 81,
+  "evasion": 12,
+  "armor": 4,
+  "speed": 125,
+  "sight": 10,
+  "ai": "aggressive",
+  "tags": [
+   "beast",
+   "flying",
+   "solitary"
+  ],
+  "loot": [
+   {
+    "item": "rogodziob_horn",
+    "chance": 0.7,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "raw_meat",
+    "chance": 1,
+    "min": 2,
+    "max": 3
+   }
+  ],
+  "xp": 186,
+  "resist": {},
+  "abilities": [
+   "m_charge",
+   "m_bleed_claws"
+  ],
+  "abilityChance": 0.3,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.4,
+  "light": 0,
+  "wiki": "Rogodziób"
+ },
+ {
+  "id": "bandit",
+  "name": "Zbój",
+  "desc": "Rabuś z leśnych traktów.",
+  "level": 2,
+  "hp": 29,
+  "attack": {
+   "min": 5,
+   "max": 11,
+   "type": "cut"
+  },
+  "acc": 75,
+  "evasion": 8,
+  "armor": 2,
+  "speed": 100,
+  "sight": 8,
+  "ai": "aggressive",
+  "tags": [
+   "humanoid",
+   "bandit"
+  ],
+  "loot": [
+   {
+    "item": "ration",
+    "chance": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "bandage",
+    "chance": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "iron_dagger",
+    "chance": 0.1,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "lockpick",
+    "chance": 0.15,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 17,
+  "resist": {},
+  "abilities": [],
+  "abilityChance": 0.25,
+  "onHit": [],
+  "gold": 18,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0
+ },
+ {
+  "id": "bandit_archer",
+  "name": "Zbój z łukiem",
+  "desc": "",
+  "level": 3,
+  "hp": 23,
+  "attack": {
+   "min": 5,
+   "max": 9,
+   "type": "pierce"
+  },
+  "acc": 79,
+  "evasion": 8,
+  "armor": 1,
+  "speed": 100,
+  "sight": 9,
+  "ai": "aggressive",
+  "tags": [
+   "humanoid",
+   "bandit"
+  ],
+  "loot": [
+   {
+    "item": "arrows",
+    "chance": 0.6,
+    "min": 4,
+    "max": 10
+   }
+  ],
+  "xp": 24,
+  "resist": {},
+  "abilities": [],
+  "abilityChance": 0.25,
+  "onHit": [],
+  "gold": 15,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 6,
+  "projectile": "arrow",
+  "summons": [],
+  "scale": 1.0,
+  "light": 0
+ },
+ {
+  "id": "bandit_leader",
+  "name": "Herszt zbójców",
+  "desc": "",
+  "level": 6,
+  "hp": 72,
+  "attack": {
+   "min": 9,
+   "max": 17,
+   "type": "cut"
+  },
+  "acc": 81,
+  "evasion": 10,
+  "armor": 4,
+  "speed": 100,
+  "sight": 8,
+  "ai": "aggressive",
+  "tags": [
+   "humanoid",
+   "bandit",
+   "unique"
+  ],
+  "loot": [
+   {
+    "item": "steel_sword",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "studded_leather",
+    "chance": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 75,
+  "resist": {},
+  "abilities": [
+   "power_strike"
+  ],
+  "abilityChance": 0.3,
+  "onHit": [],
+  "gold": 80,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0
+ },
+ {
+  "id": "poacher",
+  "name": "Kłusownik",
+  "desc": "",
+  "level": 3,
+  "hp": 31,
+  "attack": {
+   "min": 5,
+   "max": 11,
+   "type": "pierce"
+  },
+  "acc": 79,
+  "evasion": 10,
+  "armor": 1,
+  "speed": 100,
+  "sight": 9,
+  "ai": "aggressive",
+  "tags": [
+   "humanoid",
+   "bandit"
+  ],
+  "loot": [
+   {
+    "item": "lisciopior_feather",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "arrows",
+    "chance": 0.6,
+    "min": 4,
+    "max": 10
+   }
+  ],
+  "xp": 25,
+  "resist": {},
+  "abilities": [],
+  "abilityChance": 0.25,
+  "onHit": [],
+  "gold": 20,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 7,
+  "projectile": "arrow",
+  "summons": [],
+  "scale": 1.0,
+  "light": 0
+ },
+ {
+  "id": "goblin",
+  "name": "Goblin",
+  "desc": "Drobny, przebiegły i podły – gobliny potrafią współpracować, gdy czują zysk lub krew.",
+  "level": 1,
+  "hp": 17,
+  "attack": {
+   "min": 3,
+   "max": 8,
+   "type": "cut"
+  },
+  "acc": 71,
+  "evasion": 10,
+  "armor": 1,
+  "speed": 110,
+  "sight": 7,
+  "ai": "coward",
+  "tags": [
+   "humanoid",
+   "bandit",
+   "pack"
+  ],
+  "loot": [
+   {
+    "item": "goblin_trinket",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 10,
+  "resist": {},
+  "abilities": [],
+  "abilityChance": 0.25,
+  "onHit": [],
+  "gold": 8,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0
+ },
+ {
+  "id": "goblin_archer",
+  "name": "Goblin łucznik",
+  "desc": "",
+  "level": 2,
+  "hp": 14,
+  "attack": {
+   "min": 3,
+   "max": 8,
+   "type": "pierce"
+  },
+  "acc": 75,
+  "evasion": 12,
+  "armor": 0,
+  "speed": 110,
+  "sight": 8,
+  "ai": "aggressive",
+  "tags": [
+   "humanoid",
+   "bandit"
+  ],
+  "loot": [
+   {
+    "item": "arrows",
+    "chance": 0.5,
+    "min": 3,
+    "max": 8
+   }
+  ],
+  "xp": 14,
+  "resist": {},
+  "abilities": [],
+  "abilityChance": 0.25,
+  "onHit": [],
+  "gold": 6,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 6,
+  "projectile": "arrow",
+  "summons": [],
+  "scale": 1.0,
+  "light": 0
+ },
+ {
+  "id": "goblin_warlord",
+  "name": "Goblini wódz z Bastionu",
+  "desc": "",
+  "level": 8,
+  "hp": 85,
+  "attack": {
+   "min": 10,
+   "max": 18,
+   "type": "cut"
+  },
+  "acc": 76,
+  "evasion": 10,
+  "armor": 5,
+  "speed": 100,
+  "sight": 8,
+  "ai": "aggressive",
+  "tags": [
+   "humanoid",
+   "bandit",
+   "boss",
+   "unique"
+  ],
+  "loot": [],
+  "xp": 122,
+  "resist": {},
+  "abilities": [
+   "m_howl",
+   "power_strike"
+  ],
+  "abilityChance": 0.3,
+  "onHit": [],
+  "gold": 120,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0
+ },
+ {
+  "id": "krwawe_piora_rider",
+  "name": "Jeździec Krwawych Piór",
+  "desc": "Goblin dosiadający kurhańca – postrach Spękanych Równin.",
+  "level": 5,
+  "hp": 52,
+  "attack": {
+   "min": 8,
+   "max": 14,
+   "type": "pierce"
+  },
+  "acc": 79,
+  "evasion": 12,
+  "armor": 2,
+  "speed": 140,
+  "sight": 9,
+  "ai": "aggressive",
+  "tags": [
+   "humanoid",
+   "bandit"
+  ],
+  "loot": [
+   {
+    "item": "kurhaniec_feathers",
+    "chance": 0.8,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 54,
+  "resist": {},
+  "abilities": [
+   "m_charge"
+  ],
+  "abilityChance": 0.25,
+  "onHit": [],
+  "gold": 20,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Krwawe Pióra"
+ },
+ {
+  "id": "murahin",
+  "name": "Murahin",
+  "desc": "Barbarzyńca z Wielkiego Stepu.",
+  "level": 5,
+  "hp": 49,
+  "attack": {
+   "min": 8,
+   "max": 16,
+   "type": "cut"
+  },
+  "acc": 79,
+  "evasion": 8,
+  "armor": 3,
+  "speed": 105,
+  "sight": 8,
+  "ai": "aggressive",
+  "tags": [
+   "humanoid",
+   "bandit"
+  ],
+  "loot": [],
+  "xp": 54,
+  "resist": {},
+  "abilities": [],
+  "abilityChance": 0.25,
+  "onHit": [],
+  "gold": 15,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Murahini"
+ },
+ {
+  "id": "spider_rider",
+  "name": "Pajęczy Jeździec",
+  "desc": "Elitarny wojownik Murahinów na gigantycznym pająku.",
+  "level": 9,
+  "hp": 104,
+  "attack": {
+   "min": 12,
+   "max": 22,
+   "type": "pierce"
+  },
+  "acc": 83,
+  "evasion": 10,
+  "armor": 4,
+  "speed": 120,
+  "sight": 8,
+  "ai": "aggressive",
+  "tags": [
+   "humanoid",
+   "bandit"
+  ],
+  "loot": [
+   {
+    "item": "spider_venom_gland",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "silk",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 152,
+  "resist": {},
+  "abilities": [
+   "m_web"
+  ],
+  "abilityChance": 0.3,
+  "onHit": [
+   {
+    "status": "poison",
+    "duration": 4,
+    "chance": 0.4,
+    "power": 1
+   }
+  ],
+  "gold": 40,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Pajęczy Jeźdźcy"
+ },
+ {
+  "id": "scorpion_rider",
+  "name": "Skorpioni Jeździec",
+  "desc": "Elitarny wojownik Murahinów na olbrzymim skorpionie.",
+  "level": 10,
+  "hp": 117,
+  "attack": {
+   "min": 14,
+   "max": 23,
+   "type": "pierce"
+  },
+  "acc": 83,
+  "evasion": 8,
+  "armor": 6,
+  "speed": 110,
+  "sight": 8,
+  "ai": "aggressive",
+  "tags": [
+   "humanoid",
+   "bandit"
+  ],
+  "loot": [
+   {
+    "item": "scorpion_gland",
+    "chance": 0.7,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 185,
+  "resist": {},
+  "abilities": [],
+  "abilityChance": 0.25,
+  "onHit": [
+   {
+    "status": "venom",
+    "duration": 4,
+    "chance": 0.4,
+    "power": 1
+   }
+  ],
+  "gold": 45,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Skorpioni Jeźdźcy"
+ },
+ {
+  "id": "morgras",
+  "name": "Morgras",
+  "desc": "Szaroskóry wojownik podziemi z ogonem zakończonym kostną buławą. Nie czci bogów i gardzi magią.",
+  "level": 7,
+  "hp": 81,
+  "attack": {
+   "min": 11,
+   "max": 19,
+   "type": "cut"
+  },
+  "acc": 80,
+  "evasion": 6,
+  "armor": 5,
+  "speed": 100,
+  "sight": 7,
+  "ai": "aggressive",
+  "tags": [
+   "humanoid",
+   "darkvision"
+  ],
+  "loot": [
+   {
+    "item": "obsidian_shard",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "morgras_sword",
+    "chance": 0.08,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 97,
+  "resist": {
+   "earth": 0.2
+  },
+  "abilities": [
+   "m_tail_sweep"
+  ],
+  "abilityChance": 0.2,
+  "onHit": [],
+  "gold": 25,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Morgrasi"
+ },
+ {
+  "id": "morgras_chieftain",
+  "name": "Wódz Morgrasów",
+  "desc": "Jego ogon zakończony jest trzema potężnymi buławami.",
+  "level": 12,
+  "hp": 160,
+  "attack": {
+   "min": 14,
+   "max": 24,
+   "type": "cut"
+  },
+  "acc": 80,
+  "evasion": 6,
+  "armor": 8,
+  "speed": 100,
+  "sight": 8,
+  "ai": "aggressive",
+  "tags": [
+   "humanoid",
+   "boss",
+   "darkvision"
+  ],
+  "loot": [
+   {
+    "item": "morgras_sword",
+    "chance": 1,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "obsidian_shard",
+    "chance": 1,
+    "min": 2,
+    "max": 4
+   }
+  ],
+  "xp": 263,
+  "resist": {},
+  "abilities": [
+   "m_tail_sweep",
+   "m_charge"
+  ],
+  "abilityChance": 0.35,
+  "onHit": [],
+  "gold": 150,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.3,
+  "light": 0,
+  "wiki": "Morgrasi"
+ },
+ {
+  "id": "drimhar_warrior",
+  "name": "Wojownik Drimharów",
+  "desc": "Olbrzym w mamucich futrach. Śmierć w bitwie to dla niego zaszczyt.",
+  "level": 10,
+  "hp": 156,
+  "attack": {
+   "min": 17,
+   "max": 31,
+   "type": "blunt"
+  },
+  "acc": 79,
+  "evasion": 4,
+  "armor": 5,
+  "speed": 100,
+  "sight": 8,
+  "ai": "aggressive",
+  "tags": [
+   "humanoid",
+   "giant"
+  ],
+  "loot": [
+   {
+    "item": "mammoth_fur",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "giant_club",
+    "chance": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "drimhar_furs",
+    "chance": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 192,
+  "resist": {
+   "ice": 0.4
+  },
+  "abilities": [
+   "m_stomp"
+  ],
+  "abilityChance": 0.2,
+  "onHit": [],
+  "gold": 30,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.5,
+  "light": 0,
+  "wiki": "Drimharowie"
+ },
+ {
+  "id": "kainer_cultist",
+  "name": "Kultysta Kainera",
+  "desc": "Wyznawca zakazanego kultu śmierci.",
+  "level": 6,
+  "hp": 52,
+  "attack": {
+   "min": 8,
+   "max": 14,
+   "type": "cut"
+  },
+  "acc": 79,
+  "evasion": 8,
+  "armor": 2,
+  "speed": 100,
+  "sight": 8,
+  "ai": "aggressive",
+  "tags": [
+   "humanoid",
+   "cultist"
+  ],
+  "loot": [
+   {
+    "item": "cultist_sigil",
+    "chance": 0.7,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "blood_vial",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 72,
+  "resist": {
+   "death": 0.4
+  },
+  "abilities": [
+   "m_death_bolt"
+  ],
+  "abilityChance": 0.3,
+  "onHit": [],
+  "gold": 30,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0
+ },
+ {
+  "id": "cult_leader",
+  "name": "Arcykapłan kultu śmierci",
+  "desc": "Ukrywał się pod krypty Elonhall, czekając na przebudzenie Uśpionych – po swojemu.",
+  "level": 10,
+  "hp": 110,
+  "attack": {
+   "min": 10,
+   "max": 18,
+   "type": "cut"
+  },
+  "acc": 78,
+  "evasion": 8,
+  "armor": 4,
+  "speed": 100,
+  "sight": 8,
+  "ai": "aggressive",
+  "tags": [
+   "humanoid",
+   "cultist",
+   "boss",
+   "unique"
+  ],
+  "loot": [
+   {
+    "item": "cultist_sigil",
+    "chance": 1,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "tome_drown",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 184,
+  "resist": {
+   "death": 0.6
+  },
+  "abilities": [
+   "m_death_bolt",
+   "m_drain_life"
+  ],
+  "abilityChance": 0.4,
+  "onHit": [],
+  "gold": 120,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [
+   "skeleton"
+  ],
+  "scale": 1.0,
+  "light": 0
+ },
+ {
+  "id": "inquisitor",
+  "name": "Inkwizytor",
+  "desc": "Łowca heretyków i dzikich magów.",
+  "level": 8,
+  "hp": 91,
+  "attack": {
+   "min": 11,
+   "max": 19,
+   "type": "cut"
+  },
+  "acc": 85,
+  "evasion": 8,
+  "armor": 6,
+  "speed": 100,
+  "sight": 9,
+  "ai": "aggressive",
+  "tags": [
+   "humanoid"
+  ],
+  "loot": [],
+  "xp": 123,
+  "resist": {
+   "fire": 0.2,
+   "ice": 0.2,
+   "water": 0.2,
+   "earth": 0.2,
+   "air": 0.2
+  },
+  "abilities": [
+   "exorcism",
+   "power_strike"
+  ],
+  "abilityChance": 0.35,
+  "onHit": [],
+  "gold": 40,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0
+ },
+ {
+  "id": "mykari_host",
+  "name": "Nosiciel Mykari",
+  "desc": "Ciało przejęte przez grzybnię. Zarodniki wylatują z każdej rany.",
+  "level": 9,
+  "hp": 104,
+  "attack": {
+   "min": 11,
+   "max": 20,
+   "type": "blunt"
+  },
+  "acc": 75,
+  "evasion": 4,
+  "armor": 3,
+  "speed": 90,
+  "sight": 7,
+  "ai": "aggressive",
+  "tags": [
+   "monster"
+  ],
+  "loot": [
+   {
+    "item": "mykari_spores",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "mykari_mycelium",
+    "chance": 0.7,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 152,
+  "resist": {
+   "fire": -0.6,
+   "poison": 0.8
+  },
+  "abilities": [
+   "m_spores"
+  ],
+  "abilityChance": 0.35,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Mykari"
+ },
+ {
+  "id": "skeleton",
+  "name": "Szkielet",
+  "desc": "Kości ożywione wolą Kainera.",
+  "level": 3,
+  "hp": 31,
+  "attack": {
+   "min": 5,
+   "max": 11,
+   "type": "cut"
+  },
+  "acc": 75,
+  "evasion": 6,
+  "armor": 2,
+  "speed": 95,
+  "sight": 8,
+  "ai": "aggressive",
+  "tags": [
+   "undead",
+   "darkvision"
+  ],
+  "loot": [
+   {
+    "item": "bone_dust",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "bone_shards",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 25,
+  "resist": {
+   "poison": 1.0,
+   "holy": -0.5,
+   "fire": -0.25,
+   "death": 0.8,
+   "pierce": 0.3
+  },
+  "abilities": [],
+  "abilityChance": 0.25,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0
+ },
+ {
+  "id": "skeleton_archer",
+  "name": "Szkielet łucznik",
+  "desc": "",
+  "level": 4,
+  "hp": 26,
+  "attack": {
+   "min": 5,
+   "max": 11,
+   "type": "pierce"
+  },
+  "acc": 79,
+  "evasion": 8,
+  "armor": 1,
+  "speed": 95,
+  "sight": 9,
+  "ai": "aggressive",
+  "tags": [
+   "undead",
+   "darkvision"
+  ],
+  "loot": [
+   {
+    "item": "arrows",
+    "chance": 0.5,
+    "min": 3,
+    "max": 8
+   },
+   {
+    "item": "bone_dust",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 35,
+  "resist": {
+   "poison": 1.0,
+   "holy": -0.5,
+   "fire": -0.25,
+   "death": 0.8,
+   "pierce": 0.3
+  },
+  "abilities": [],
+  "abilityChance": 0.25,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 7,
+  "projectile": "arrow",
+  "summons": [],
+  "scale": 1.0,
+  "light": 0
+ },
+ {
+  "id": "ghoul",
+  "name": "Ghul",
+  "desc": "Pożeracz trupów z Rubieży.",
+  "level": 6,
+  "hp": 60,
+  "attack": {
+   "min": 8,
+   "max": 16,
+   "type": "cut"
+  },
+  "acc": 79,
+  "evasion": 8,
+  "armor": 2,
+  "speed": 110,
+  "sight": 8,
+  "ai": "aggressive",
+  "tags": [
+   "undead",
+   "darkvision"
+  ],
+  "loot": [
+   {
+    "item": "bone_dust",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 73,
+  "resist": {
+   "poison": 1.0,
+   "holy": -0.5,
+   "fire": -0.25,
+   "death": 0.8,
+   "pierce": 0.3
+  },
+  "abilities": [],
+  "abilityChance": 0.25,
+  "onHit": [
+   {
+    "status": "poison",
+    "duration": 4,
+    "chance": 0.4,
+    "power": 1
+   },
+   {
+    "status": "paralyze",
+    "duration": 1,
+    "chance": 0.1,
+    "power": 1
+   }
+  ],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0
+ },
+ {
+  "id": "wraith",
+  "name": "Upiór",
+  "desc": "Dusza, która zbłądziła w Ostatniej Podróży – albo sługa Kainera podszywający się pod zmarłego.",
+  "level": 8,
+  "hp": 62,
+  "attack": {
+   "min": 9,
+   "max": 19,
+   "type": "death"
+  },
+  "acc": 83,
+  "evasion": 16,
+  "armor": 0,
+  "speed": 110,
+  "sight": 9,
+  "ai": "aggressive",
+  "tags": [
+   "undead",
+   "flying",
+   "darkvision"
+  ],
+  "loot": [],
+  "xp": 118,
+  "resist": {
+   "cut": 0.5,
+   "pierce": 0.6,
+   "blunt": 0.4,
+   "poison": 1.0,
+   "death": 0.9,
+   "holy": -0.6,
+   "fire": -0.2
+  },
+  "abilities": [
+   "m_drain_life"
+  ],
+  "abilityChance": 0.25,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 1
+ },
+ {
+  "id": "ice_wraith",
+  "name": "Lodowy upiór",
+  "desc": "Duch Lanara zamarznięty w chwili katastrofy.",
+  "level": 10,
+  "hp": 78,
+  "attack": {
+   "min": 11,
+   "max": 20,
+   "type": "ice"
+  },
+  "acc": 83,
+  "evasion": 14,
+  "armor": 0,
+  "speed": 105,
+  "sight": 9,
+  "ai": "aggressive",
+  "tags": [
+   "undead",
+   "flying",
+   "darkvision"
+  ],
+  "loot": [],
+  "xp": 179,
+  "resist": {
+   "cut": 0.5,
+   "pierce": 0.6,
+   "ice": 0.9,
+   "poison": 1.0,
+   "fire": -0.5,
+   "holy": -0.4
+  },
+  "abilities": [
+   "m_frost_breath"
+  ],
+  "abilityChance": 0.25,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0
+ },
+ {
+  "id": "lich",
+  "name": "Licz",
+  "desc": "Czarnoksiężnik, który oddał duszę Kainerowi. Prowadzi armie umarłych przez Galithię.",
+  "level": 14,
+  "hp": 160,
+  "attack": {
+   "min": 10,
+   "max": 18,
+   "type": "death"
+  },
+  "acc": 82,
+  "evasion": 10,
+  "armor": 5,
+  "speed": 100,
+  "sight": 9,
+  "ai": "aggressive",
+  "tags": [
+   "undead",
+   "boss",
+   "darkvision"
+  ],
+  "loot": [
+   {
+    "item": "lich_phylactery",
+    "chance": 1,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "tome_blizzard",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "lich_orders",
+    "chance": 1,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 346,
+  "resist": {
+   "poison": 1.0,
+   "death": 0.9,
+   "ice": 0.4,
+   "holy": -0.5,
+   "fire": -0.3
+  },
+  "abilities": [
+   "m_death_bolt",
+   "m_drain_life",
+   "frost_nova"
+  ],
+  "abilityChance": 0.5,
+  "onHit": [],
+  "gold": 200,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [
+   "skeleton",
+   "skeleton_archer"
+  ],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Licz"
+ },
+ {
+  "id": "lich_lord",
+  "name": "Morvath, Licz-Wódz",
+  "desc": "Pierwszy z liczów, którzy przeszli przez Wrota. Strzeże przejścia, przez które wpływ Kainera wraca na świat.",
+  "level": 20,
+  "hp": 420,
+  "attack": {
+   "min": 15,
+   "max": 28,
+   "type": "death"
+  },
+  "acc": 86,
+  "evasion": 12,
+  "armor": 8,
+  "speed": 100,
+  "sight": 10,
+  "ai": "aggressive",
+  "tags": [
+   "undead",
+   "boss",
+   "unique",
+   "darkvision"
+  ],
+  "loot": [
+   {
+    "item": "lich_phylactery",
+    "chance": 1,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "lanar_staff",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 716,
+  "resist": {
+   "poison": 1.0,
+   "death": 0.95,
+   "ice": 0.4,
+   "holy": -0.4,
+   "fire": -0.2
+  },
+  "abilities": [
+   "m_death_bolt",
+   "m_drain_life",
+   "blizzard",
+   "m_frost_breath"
+  ],
+  "abilityChance": 0.55,
+  "onHit": [],
+  "gold": 600,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [
+   "skeleton",
+   "wraith",
+   "ghoul"
+  ],
+  "scale": 1.3,
+  "deathScript": "flag:lich_lord_dead",
+  "light": 0
+ },
+ {
+  "id": "plague_troll_boss",
+  "name": "Utopiec z doków",
+  "desc": "Ogromny plugawy troll, który zagnieździł się w zatopionych dokach Słonogrodu.",
+  "level": 12,
+  "hp": 190,
+  "attack": {
+   "min": 14,
+   "max": 24,
+   "type": "blunt"
+  },
+  "acc": 74,
+  "evasion": 3,
+  "armor": 6,
+  "speed": 100,
+  "sight": 7,
+  "ai": "aggressive",
+  "tags": [
+   "monster",
+   "boss",
+   "unique"
+  ],
+  "loot": [],
+  "xp": 268,
+  "resist": {
+   "poison": 0.8,
+   "holy": -0.3
+  },
+  "abilities": [
+   "m_regrow",
+   "m_stomp"
+  ],
+  "abilityChance": 0.3,
+  "onHit": [
+   {
+    "status": "poison",
+    "duration": 5,
+    "chance": 0.6,
+    "power": 2
+   }
+  ],
+  "gold": 150,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.4,
+  "deathScript": "flag:slonogrod_cleared",
+  "light": 0
+ },
+ {
+  "id": "shade_of_kainer",
+  "name": "Cień Kainera",
+  "desc": "Sługa Boga Śmierci na granicy Wymiaru Umarłych. Nie da się go zranić – można tylko uciec.",
+  "level": 1,
+  "hp": 999,
+  "attack": {
+   "min": 1,
+   "max": 1,
+   "type": "death"
+  },
+  "acc": 100,
+  "evasion": 0,
+  "armor": 99,
+  "speed": 72,
+  "sight": 6,
+  "ai": "aggressive",
+  "tags": [
+   "undead",
+   "darkvision"
+  ],
+  "loot": [],
+  "xp": 0,
+  "resist": {
+   "cut": 1,
+   "pierce": 1,
+   "blunt": 1,
+   "fire": 1,
+   "ice": 1,
+   "water": 1,
+   "earth": 1,
+   "air": 1,
+   "poison": 1,
+   "death": 1,
+   "holy": 1,
+   "acid": 1
+  },
+  "abilities": [],
+  "abilityChance": 0.25,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0
+ },
+ {
+  "id": "lanar_guardian",
+  "name": "Lanarski strażnik",
+  "desc": "Błękitny kamienny posąg ożywiony magią Lanarów.",
+  "level": 9,
+  "hp": 110,
+  "attack": {
+   "min": 12,
+   "max": 22,
+   "type": "blunt"
+  },
+  "acc": 80,
+  "evasion": 4,
+  "armor": 9,
+  "speed": 90,
+  "sight": 8,
+  "ai": "aggressive",
+  "tags": [
+   "construct",
+   "darkvision"
+  ],
+  "loot": [
+   {
+    "item": "lanar_fragment",
+    "chance": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "elemental_core",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 153,
+  "resist": {
+   "poison": 1.0,
+   "pierce": 0.5,
+   "cut": 0.3,
+   "blunt": -0.2
+  },
+  "abilities": [
+   "m_earth_burst"
+  ],
+  "abilityChance": 0.2,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0
+ },
+ {
+  "id": "lanar_colossus",
+  "name": "Kolos Lanarów",
+  "desc": "Strażnik skarbca Lanarów, wykuty z piaskowca i błękitnego kryształu.",
+  "level": 13,
+  "hp": 220,
+  "attack": {
+   "min": 15,
+   "max": 25,
+   "type": "blunt"
+  },
+  "acc": 78,
+  "evasion": 4,
+  "armor": 10,
+  "speed": 90,
+  "sight": 9,
+  "ai": "aggressive",
+  "tags": [
+   "construct",
+   "boss",
+   "darkvision"
+  ],
+  "loot": [
+   {
+    "item": "elemental_core",
+    "chance": 1,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "lanar_fragment",
+    "chance": 1,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 313,
+  "resist": {
+   "poison": 1.0,
+   "pierce": 0.5,
+   "cut": 0.3,
+   "fire": 0.4
+  },
+  "abilities": [
+   "m_stomp",
+   "m_earth_burst"
+  ],
+  "abilityChance": 0.4,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.5,
+  "deathScript": "flag:colossus_dead",
+  "light": 0
+ },
+ {
+  "id": "skamienialy_drwal",
+  "name": "Skamieniały Drwal",
+  "desc": "Drwal z Grassdren, który przekroczył linię menhirów. Dziś to niemal sam kamień – i wciąż pamięta swoją siekierę.",
+  "level": 9,
+  "hp": 130,
+  "attack": {
+   "min": 11,
+   "max": 20,
+   "type": "cut"
+  },
+  "acc": 76,
+  "evasion": 3,
+  "armor": 9,
+  "speed": 85,
+  "sight": 8,
+  "ai": "aggressive",
+  "tags": [
+   "plant",
+   "elemental",
+   "boss",
+   "unique"
+  ],
+  "loot": [
+   {
+    "item": "skamielec_crystal",
+    "chance": 1,
+    "min": 2,
+    "max": 3
+   },
+   {
+    "item": "menhir_shard",
+    "chance": 1,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 157,
+  "resist": {
+   "earth": 0.7,
+   "pierce": 0.5,
+   "cut": 0.3,
+   "blunt": -0.2
+  },
+  "abilities": [
+   "m_earth_burst",
+   "m_stomp"
+  ],
+  "abilityChance": 0.35,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.3,
+  "deathScript": "flag:drwal_dead",
+  "light": 0
+ },
+ {
+  "id": "corrupted_drenir",
+  "name": "Spaczony Drenir",
+  "desc": "Strażnik Lasu Ostatniej Pieśni skażony mocą Kainera.",
+  "level": 12,
+  "hp": 180,
+  "attack": {
+   "min": 12,
+   "max": 21,
+   "type": "blunt"
+  },
+  "acc": 76,
+  "evasion": 2,
+  "armor": 8,
+  "speed": 85,
+  "sight": 8,
+  "ai": "aggressive",
+  "tags": [
+   "plant",
+   "boss",
+   "unique"
+  ],
+  "loot": [],
+  "xp": 266,
+  "resist": {
+   "fire": -0.4,
+   "earth": 0.6,
+   "pierce": 0.4,
+   "death": 0.4
+  },
+  "abilities": [
+   "m_root_grasp",
+   "m_drain_life"
+  ],
+  "abilityChance": 0.4,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [
+   "drenir"
+  ],
+  "scale": 1.4,
+  "deathScript": "flag:arenda_grove_cleansed",
+  "light": 0
+ },
+ {
+  "id": "biala_pani",
+  "name": "Biała Pani",
+  "desc": "Lanarka, która zdradziła swój lud dla Kainera. W miejscu trzeciego oka ma bliznę – i dziesiątki nowych oczu na całym ciele. Teraz to olbrzymi biały pająk.",
+  "level": 17,
+  "hp": 360,
+  "attack": {
+   "min": 14,
+   "max": 25,
+   "type": "pierce"
+  },
+  "acc": 84,
+  "evasion": 14,
+  "armor": 7,
+  "speed": 110,
+  "sight": 10,
+  "ai": "aggressive",
+  "tags": [
+   "undead_touched",
+   "boss",
+   "unique",
+   "darkvision"
+  ],
+  "loot": [
+   {
+    "item": "white_lady_silk",
+    "chance": 1,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 528,
+  "resist": {
+   "poison": 0.9,
+   "ice": 0.5,
+   "death": 0.7,
+   "fire": -0.3,
+   "holy": -0.3
+  },
+  "abilities": [
+   "m_web",
+   "m_paralyze_bite",
+   "m_death_bolt",
+   "m_thought_steal"
+  ],
+  "abilityChance": 0.5,
+  "onHit": [
+   {
+    "status": "venom",
+    "duration": 4,
+    "chance": 0.5,
+    "power": 2
+   }
+  ],
+  "gold": 300,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [
+   "giant_spider"
+  ],
+  "scale": 1.6,
+  "deathScript": "flag:white_lady_dead",
+  "light": 0,
+  "wiki": "Biała Pani"
+ },
+ {
+  "id": "blue_dragon",
+  "name": "Niebieski smok",
+  "desc": "Ostatni smok Wichrowych Grzbietów, ten sam, którego spotkał Bormfar Szalony. Lanarowie powierzyli mu coś, czego strzegł przez trzy ery.",
+  "level": 22,
+  "hp": 620,
+  "attack": {
+   "min": 18,
+   "max": 32,
+   "type": "pierce"
+  },
+  "acc": 86,
+  "evasion": 10,
+  "armor": 12,
+  "speed": 110,
+  "sight": 12,
+  "ai": "neutral",
+  "tags": [
+   "dragon",
+   "boss",
+   "unique",
+   "flying"
+  ],
+  "loot": [
+   {
+    "item": "blue_dragon_scale",
+    "chance": 1,
+    "min": 2,
+    "max": 4
+   },
+   {
+    "item": "blue_dragon_blood",
+    "chance": 1,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "blue_dragon_organ",
+    "chance": 1,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "sapphire_heart",
+    "chance": 1,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "tigarus_key",
+    "chance": 1,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 883,
+  "resist": {
+   "air": 0.9,
+   "pierce": 0.3,
+   "cut": 0.3,
+   "earth": -0.2,
+   "poison": 0.5
+  },
+  "abilities": [
+   "m_lightning",
+   "m_tail_sweep",
+   "storm",
+   "m_charge"
+  ],
+  "abilityChance": 0.5,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 2.0,
+  "deathScript": "flag:dragon_slain",
+  "light": 0,
+  "wiki": "Smoki"
+ },
+ {
+  "id": "rowny_fire",
+  "name": "Równy Żywiołom – miecz ognia",
+  "desc": "Upiór w czarnym, poszarpanym płaszczu. Pod kapturem – pustka. Niegdyś paladyn króla Erwina Żelaznorękiego, dziś przeklęty.",
+  "level": 12,
+  "hp": 150,
+  "attack": {
+   "min": 11,
+   "max": 19,
+   "type": "fire"
+  },
+  "acc": 82,
+  "evasion": 12,
+  "armor": 6,
+  "speed": 105,
+  "sight": 9,
+  "ai": "aggressive",
+  "tags": [
+   "undead",
+   "boss",
+   "unique",
+   "rowni"
+  ],
+  "loot": [
+   {
+    "item": "rowny_sword_fire",
+    "chance": 1,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "gold",
+    "chance": 1,
+    "min": 50,
+    "max": 120
+   }
+  ],
+  "xp": 261,
+  "resist": {
+   "cut": 0.4,
+   "pierce": 0.4,
+   "blunt": 0.3,
+   "poison": 1.0,
+   "death": 0.7,
+   "holy": -0.5,
+   "fire": 0.9
+  },
+  "abilities": [
+   "fire_bolt",
+   "fire_ring"
+  ],
+  "abilityChance": 0.4,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "deathScript": "var:rowni_slain+=1",
+  "light": 0,
+  "wiki": "Równi Żywiołom"
+ },
+ {
+  "id": "rowny_ice",
+  "name": "Równy Żywiołom – miecz lodu",
+  "desc": "Upiór w czarnym, poszarpanym płaszczu. Pod kapturem – pustka. Niegdyś paladyn króla Erwina Żelaznorękiego, dziś przeklęty.",
+  "level": 12,
+  "hp": 150,
+  "attack": {
+   "min": 10,
+   "max": 18,
+   "type": "ice"
+  },
+  "acc": 82,
+  "evasion": 12,
+  "armor": 6,
+  "speed": 105,
+  "sight": 9,
+  "ai": "aggressive",
+  "tags": [
+   "undead",
+   "boss",
+   "unique",
+   "rowni"
+  ],
+  "loot": [
+   {
+    "item": "rowny_sword_ice",
+    "chance": 1,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "gold",
+    "chance": 1,
+    "min": 50,
+    "max": 120
+   }
+  ],
+  "xp": 261,
+  "resist": {
+   "cut": 0.4,
+   "pierce": 0.4,
+   "blunt": 0.3,
+   "poison": 1.0,
+   "death": 0.7,
+   "holy": -0.5,
+   "ice": 0.9
+  },
+  "abilities": [
+   "ice_shard",
+   "frost_nova"
+  ],
+  "abilityChance": 0.4,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "deathScript": "var:rowni_slain+=1",
+  "light": 0,
+  "wiki": "Równi Żywiołom"
+ },
+ {
+  "id": "rowny_water",
+  "name": "Równy Żywiołom – miecz wody",
+  "desc": "Upiór w czarnym, poszarpanym płaszczu. Pod kapturem – pustka. Niegdyś paladyn króla Erwina Żelaznorękiego, dziś przeklęty.",
+  "level": 12,
+  "hp": 150,
+  "attack": {
+   "min": 10,
+   "max": 18,
+   "type": "water"
+  },
+  "acc": 82,
+  "evasion": 12,
+  "armor": 6,
+  "speed": 105,
+  "sight": 9,
+  "ai": "aggressive",
+  "tags": [
+   "undead",
+   "boss",
+   "unique",
+   "rowni"
+  ],
+  "loot": [
+   {
+    "item": "rowny_sword_water",
+    "chance": 1,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "gold",
+    "chance": 1,
+    "min": 50,
+    "max": 120
+   }
+  ],
+  "xp": 261,
+  "resist": {
+   "cut": 0.4,
+   "pierce": 0.4,
+   "blunt": 0.3,
+   "poison": 1.0,
+   "death": 0.7,
+   "holy": -0.5,
+   "water": 0.9
+  },
+  "abilities": [
+   "water_whip",
+   "drown"
+  ],
+  "abilityChance": 0.4,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "deathScript": "var:rowni_slain+=1",
+  "light": 0,
+  "wiki": "Równi Żywiołom"
+ },
+ {
+  "id": "rowny_earth",
+  "name": "Równy Żywiołom – miecz ziemi",
+  "desc": "Upiór w czarnym, poszarpanym płaszczu. Pod kapturem – pustka. Niegdyś paladyn króla Erwina Żelaznorękiego, dziś przeklęty.",
+  "level": 12,
+  "hp": 150,
+  "attack": {
+   "min": 11,
+   "max": 19,
+   "type": "earth"
+  },
+  "acc": 82,
+  "evasion": 12,
+  "armor": 6,
+  "speed": 105,
+  "sight": 9,
+  "ai": "aggressive",
+  "tags": [
+   "undead",
+   "boss",
+   "unique",
+   "rowni"
+  ],
+  "loot": [
+   {
+    "item": "rowny_sword_earth",
+    "chance": 1,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "gold",
+    "chance": 1,
+    "min": 50,
+    "max": 120
+   }
+  ],
+  "xp": 261,
+  "resist": {
+   "cut": 0.4,
+   "pierce": 0.4,
+   "blunt": 0.3,
+   "poison": 1.0,
+   "death": 0.7,
+   "holy": -0.5,
+   "earth": 0.9
+  },
+  "abilities": [
+   "earth_spike",
+   "entangle"
+  ],
+  "abilityChance": 0.4,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "deathScript": "var:rowni_slain+=1",
+  "light": 0,
+  "wiki": "Równi Żywiołom"
+ },
+ {
+  "id": "rowny_air",
+  "name": "Równy Żywiołom – miecz powietrza",
+  "desc": "Upiór w czarnym, poszarpanym płaszczu. Pod kapturem – pustka. Niegdyś paladyn króla Erwina Żelaznorękiego, dziś przeklęty.",
+  "level": 12,
+  "hp": 150,
+  "attack": {
+   "min": 10,
+   "max": 19,
+   "type": "air"
+  },
+  "acc": 82,
+  "evasion": 12,
+  "armor": 6,
+  "speed": 105,
+  "sight": 9,
+  "ai": "aggressive",
+  "tags": [
+   "undead",
+   "boss",
+   "unique",
+   "rowni"
+  ],
+  "loot": [
+   {
+    "item": "rowny_sword_air",
+    "chance": 1,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "gold",
+    "chance": 1,
+    "min": 50,
+    "max": 120
+   }
+  ],
+  "xp": 261,
+  "resist": {
+   "cut": 0.4,
+   "pierce": 0.4,
+   "blunt": 0.3,
+   "poison": 1.0,
+   "death": 0.7,
+   "holy": -0.5,
+   "air": 0.9
+  },
+  "abilities": [
+   "lightning",
+   "gust"
+  ],
+  "abilityChance": 0.4,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "deathScript": "var:rowni_slain+=1",
+  "light": 0,
+  "wiki": "Równi Żywiołom"
+ }
+]

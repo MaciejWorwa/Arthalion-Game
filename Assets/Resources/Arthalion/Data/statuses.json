@@ -1,0 +1,1073 @@
+[
+ {
+  "id": "bleed",
+  "name": "Krwawienie",
+  "desc": "Traci krew co turę.",
+  "color": "#c02020",
+  "good": false,
+  "dot": 2,
+  "dotType": "bleed",
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {},
+  "stack": true
+ },
+ {
+  "id": "poison",
+  "name": "Zatrucie",
+  "desc": "Trucizna sączy się w żyłach.",
+  "color": "#7ac040",
+  "good": false,
+  "dot": 2,
+  "dotType": "poison",
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {},
+  "stack": true
+ },
+ {
+  "id": "venom",
+  "name": "Jad",
+  "desc": "Silny jad – szybko odbiera siły.",
+  "color": "#40a020",
+  "good": false,
+  "dot": 4,
+  "dotType": "poison",
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {},
+  "stack": true
+ },
+ {
+  "id": "burning",
+  "name": "Podpalenie",
+  "desc": "Płonie!",
+  "color": "#ff7a20",
+  "good": false,
+  "dot": 3,
+  "dotType": "fire",
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {},
+  "stack": false
+ },
+ {
+  "id": "chill",
+  "name": "Szron",
+  "desc": "Ruchy spowalnia chłód.",
+  "color": "#a0e0ff",
+  "good": false,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "speed": -20
+  },
+  "stack": false
+ },
+ {
+  "id": "frozen",
+  "name": "Wychłodzenie",
+  "desc": "Zesztywniałe od mrozu ciało.",
+  "color": "#80d0ff",
+  "good": false,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "speed": -40,
+   "evasion": -6
+  },
+  "stack": false
+ },
+ {
+  "id": "stun",
+  "name": "Ogłuszenie",
+  "desc": "Traci turę.",
+  "color": "#ffff80",
+  "good": false,
+  "dot": 0,
+  "hot": 0,
+  "stun": true,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {},
+  "stack": false
+ },
+ {
+  "id": "paralyze",
+  "name": "Paraliż",
+  "desc": "Nie może się ruszać ani działać.",
+  "color": "#e0e0ff",
+  "good": false,
+  "dot": 0,
+  "hot": 0,
+  "stun": true,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {},
+  "stack": false
+ },
+ {
+  "id": "sleep",
+  "name": "Sen",
+  "desc": "Śpi głęboko. Obrażenia budzą.",
+  "color": "#9090ff",
+  "good": false,
+  "dot": 0,
+  "hot": 0,
+  "stun": true,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {},
+  "stack": false
+ },
+ {
+  "id": "root",
+  "name": "Unieruchomienie",
+  "desc": "Nie może się przemieszczać.",
+  "color": "#a07040",
+  "good": false,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": true,
+  "stealth": false,
+  "fear": false,
+  "mods": {},
+  "stack": false
+ },
+ {
+  "id": "slow",
+  "name": "Spowolnienie",
+  "desc": "Porusza się wolniej.",
+  "color": "#a0a0c0",
+  "good": false,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "speed": -30
+  },
+  "stack": false
+ },
+ {
+  "id": "weakened",
+  "name": "Osłabienie",
+  "desc": "Dusza wróciła z Ostatniej Podróży, ale ciało jest słabe.",
+  "color": "#a090b0",
+  "good": false,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "dmg": -0.25,
+   "acc": -10,
+   "evasion": -5
+  },
+  "stack": false
+ },
+ {
+  "id": "fear",
+  "name": "Strach",
+  "desc": "Drży ze strachu.",
+  "color": "#c0a0ff",
+  "good": false,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": true,
+  "mods": {
+   "acc": -15,
+   "dmg": -0.15
+  },
+  "stack": false
+ },
+ {
+  "id": "blind",
+  "name": "Oślepienie",
+  "desc": "Prawie nic nie widzi.",
+  "color": "#e0e0e0",
+  "good": false,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "acc": -30,
+   "sight": -5
+  },
+  "stack": false
+ },
+ {
+  "id": "drown",
+  "name": "Topiel",
+  "desc": "Woda wypełnia płuca.",
+  "color": "#3070e0",
+  "good": false,
+  "dot": 3,
+  "dotType": "water",
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "speed": -10
+  },
+  "stack": false
+ },
+ {
+  "id": "shocked",
+  "name": "Porażenie",
+  "desc": "Mięśnie drgają od wyładowań.",
+  "color": "#ffff40",
+  "good": false,
+  "dot": 1,
+  "dotType": "air",
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "acc": -10,
+   "evasion": -5
+  },
+  "stack": false
+ },
+ {
+  "id": "corroded",
+  "name": "Korozja",
+  "desc": "Pancerz przeżarty kwasem.",
+  "color": "#a0a040",
+  "good": false,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "armor": -4
+  },
+  "stack": false
+ },
+ {
+  "id": "confused",
+  "name": "Dezorientacja",
+  "desc": "Świat wiruje.",
+  "color": "#d080ff",
+  "good": false,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "acc": -12,
+   "evasion": -10
+  },
+  "stack": false
+ },
+ {
+  "id": "hallucination",
+  "name": "Halucynacje",
+  "desc": "Widzi rzeczy, których nie ma.",
+  "color": "#ff80ff",
+  "good": false,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "acc": -10,
+   "sight": -2,
+   "wola": -1
+  },
+  "stack": false
+ },
+ {
+  "id": "spores",
+  "name": "Zarodniki",
+  "desc": "Zarodniki Mykari kiełkują w ciele.",
+  "color": "#80a060",
+  "good": false,
+  "dot": 1,
+  "dotType": "poison",
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {},
+  "stack": true
+ },
+ {
+  "id": "cursed",
+  "name": "Klątwa",
+  "desc": "Ciąży nad nim złe przeznaczenie.",
+  "color": "#8040a0",
+  "good": false,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "dmg": -0.15,
+   "resist_death": -0.2
+  },
+  "stack": false
+ },
+ {
+  "id": "marked",
+  "name": "Oznaczony",
+  "desc": "Łowca zna każdy jego krok.",
+  "color": "#ff4040",
+  "good": false,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "evasion": -12,
+   "armor": -2
+  },
+  "stack": false
+ },
+ {
+  "id": "stealth",
+  "name": "Skradanie",
+  "desc": "Poruszasz się w cieniu. Wrogowie widzą cię z mniejszej odległości.",
+  "color": "#606080",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": true,
+  "fear": false,
+  "mods": {},
+  "stack": false
+ },
+ {
+  "id": "blessing_vinri",
+  "name": "Łaska Vinriego",
+  "desc": "Spokój głębin: szybsza regeneracja energii, odporność na wodę.",
+  "color": "#4aa3ff",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "resist_water": 0.2,
+   "energy_regen": 0.5,
+   "spell_water": 0.1
+  },
+  "stack": false
+ },
+ {
+  "id": "blessing_tigarus",
+  "name": "Łaska Tigarusa",
+  "desc": "Ogień walki: większe obrażenia, odporność na ogień.",
+  "color": "#ff8a3d",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "dmg": 0.1,
+   "resist_fire": 0.2,
+   "spell_fire": 0.1
+  },
+  "stack": false
+ },
+ {
+  "id": "blessing_pansus",
+  "name": "Łaska Pansusa",
+  "desc": "Upór ziemi: twardsza skóra, odporność na trucizny, spryt w handlu.",
+  "color": "#c49a5a",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "armor": 2,
+   "resist_poison": 0.2,
+   "trade": 0.05,
+   "spell_earth": 0.1
+  },
+  "stack": false
+ },
+ {
+  "id": "blessing_buaan",
+  "name": "Łaska Buaana",
+  "desc": "Lekkość wiatru: zwinność i szybkość.",
+  "color": "#f4f4a0",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "evasion": 6,
+   "speed": 10,
+   "spell_air": 0.1
+  },
+  "stack": false
+ },
+ {
+  "id": "blessing_orillan",
+  "name": "Łaska Orillana",
+  "desc": "Wytrwałość mrozu: odporność na zimno, więcej zdrowia.",
+  "color": "#c8f0ff",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "resist_ice": 0.3,
+   "hp": 10,
+   "spell_ice": 0.1
+  },
+  "stack": false
+ },
+ {
+  "id": "stoneskin",
+  "name": "Kamienna skóra",
+  "desc": "Skóra twarda jak skała.",
+  "color": "#b8894a",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "armor": 6,
+   "speed": -5
+  },
+  "stack": false
+ },
+ {
+  "id": "ice_armor",
+  "name": "Lodowy pancerz",
+  "desc": "Warstwa lodu chroni ciało.",
+  "color": "#aeeeff",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "armor": 4,
+   "resist_fire": 0.2,
+   "resist_ice": 0.3
+  },
+  "stack": false
+ },
+ {
+  "id": "haste",
+  "name": "Wicher",
+  "desc": "Wiatr niesie twoje kroki.",
+  "color": "#f4f4a0",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "speed": 35,
+   "evasion": 5
+  },
+  "stack": false
+ },
+ {
+  "id": "regeneration",
+  "name": "Regeneracja",
+  "desc": "Rany zasklepiają się szybciej.",
+  "color": "#7dff7d",
+  "good": true,
+  "dot": 0,
+  "hot": 2,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {},
+  "stack": false
+ },
+ {
+  "id": "healing_slow",
+  "name": "Gojenie",
+  "desc": "Powolne leczenie.",
+  "color": "#7dff7d",
+  "good": true,
+  "dot": 0,
+  "hot": 1,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {},
+  "stack": false
+ },
+ {
+  "id": "awareness",
+  "name": "Uważność",
+  "desc": "Wyostrzone zmysły.",
+  "color": "#ffffa0",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "sight": 2,
+   "crit": 5,
+   "acc": 5
+  },
+  "stack": false
+ },
+ {
+  "id": "night_vision",
+  "name": "Esencja Nocy",
+  "desc": "Widzisz w niemal całkowitych ciemnościach.",
+  "color": "#a0a0ff",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "darkvision": 7
+  },
+  "stack": false
+ },
+ {
+  "id": "battle_fury",
+  "name": "Zapał bojowy",
+  "desc": "Krew wrze przed walką.",
+  "color": "#ff6040",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "dmg": 0.2,
+   "acc": 5
+  },
+  "stack": false
+ },
+ {
+  "id": "defensive",
+  "name": "Postawa obronna",
+  "desc": "Osłaniasz się przed ciosami.",
+  "color": "#9fc5ff",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "block": 25,
+   "evasion": 6,
+   "armor": 2,
+   "speed": -15
+  },
+  "stack": false
+ },
+ {
+  "id": "coat_burning",
+  "name": "Płonąca broń",
+  "desc": "Ostrze trawi ogień Tigarusa.",
+  "color": "#ff7a20",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {},
+  "stack": false
+ },
+ {
+  "id": "coat_poison",
+  "name": "Zatruta broń",
+  "desc": "Na ostrzu lśni trucizna.",
+  "color": "#7ac040",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {},
+  "stack": false
+ },
+ {
+  "id": "coat_venom",
+  "name": "Jad na ostrzu",
+  "desc": "Ostrze pokrywa silny jad.",
+  "color": "#40a020",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {},
+  "stack": false
+ },
+ {
+  "id": "coat_bleed",
+  "name": "Krwawa Maść",
+  "desc": "Rany od broni nie chcą krzepnąć.",
+  "color": "#c02020",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {},
+  "stack": false
+ },
+ {
+  "id": "coat_paralyze",
+  "name": "Jad Hasai na ostrzu",
+  "desc": "Trafiony może zostać sparaliżowany.",
+  "color": "#e0e0ff",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {},
+  "stack": false
+ },
+ {
+  "id": "coat_shocked",
+  "name": "Olej Gromowy",
+  "desc": "Broń trzeszczy od wyładowań.",
+  "color": "#ffff40",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {},
+  "stack": false
+ },
+ {
+  "id": "luck",
+  "name": "Szczęście",
+  "desc": "Los ci sprzyja.",
+  "color": "#ffd700",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "crit": 8,
+   "acc": 5,
+   "evasion": 3,
+   "alchemy_luck": 0.1
+  },
+  "stack": false
+ },
+ {
+  "id": "warmth",
+  "name": "Rozgrzanie",
+  "desc": "Ciepło rozlewa się po ciele.",
+  "color": "#ffb070",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "resist_ice": 0.25
+  },
+  "stack": false
+ },
+ {
+  "id": "calm",
+  "name": "Spokojna głowa",
+  "desc": "Strach nie ma do ciebie dostępu.",
+  "color": "#c0e0c0",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "stun_resist": 0.4,
+   "wola": 1
+  },
+  "stack": false
+ },
+ {
+  "id": "stimulant",
+  "name": "Pobudzenie",
+  "desc": "Serce bije szybciej, zmęczenie znika.",
+  "color": "#ff5050",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "speed": 10,
+   "acc": 5
+  },
+  "stack": false
+ },
+ {
+  "id": "fireproof",
+  "name": "Ognioodporność",
+  "desc": "Skóra wytrzymuje żar.",
+  "color": "#ff9050",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "resist_fire": 0.5
+  },
+  "stack": false
+ },
+ {
+  "id": "acidproof",
+  "name": "Kwasoodporność",
+  "desc": "Skóra chroniona przed kwasem.",
+  "color": "#c0c040",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "resist_acid": 0.6,
+   "resist_poison": 0.3
+  },
+  "stack": false
+ },
+ {
+  "id": "coldproof",
+  "name": "Ochrona przed mrozem",
+  "desc": "Maść chroni przed odmrożeniami.",
+  "color": "#c8f0ff",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "resist_ice": 0.45
+  },
+  "stack": false
+ },
+ {
+  "id": "insulated",
+  "name": "Izolacja",
+  "desc": "Wyładowania spływają po skórze.",
+  "color": "#ffff90",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "resist_air": 0.5
+  },
+  "stack": false
+ },
+ {
+  "id": "sun_ward",
+  "name": "Maść Lustrzana",
+  "desc": "Odbija światło i żar.",
+  "color": "#fff0a0",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "resist_fire": 0.25
+  },
+  "stack": false
+ },
+ {
+  "id": "stone_skin_salve",
+  "name": "Maść Kamiennej Skóry",
+  "desc": "Skóra tymczasowo twardnieje.",
+  "color": "#a09080",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "armor": 5
+  },
+  "stack": false
+ },
+ {
+  "id": "focused",
+  "name": "Skupienie",
+  "desc": "Błogosławiony eliksir wzmacnia zaklęcia.",
+  "color": "#c0a0ff",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "spell": 0.25
+  },
+  "stack": false
+ },
+ {
+  "id": "surge",
+  "name": "Dziki przypływ",
+  "desc": "Żywioł płynie przez ciebie bez kontroli.",
+  "color": "#ff80ff",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "spell": 0.35,
+   "strain_resist": -0.2
+  },
+  "stack": false
+ },
+ {
+  "id": "elemental_ward",
+  "name": "Osłona żywiołów",
+  "desc": "Bariera przed żywiołami.",
+  "color": "#80ffff",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "resist_fire": 0.25,
+   "resist_ice": 0.25,
+   "resist_water": 0.25,
+   "resist_earth": 0.25,
+   "resist_air": 0.25
+  },
+  "stack": false
+ },
+ {
+  "id": "drunk",
+  "name": "Upojenie",
+  "desc": "Świat jest weselszy, ręka mniej pewna.",
+  "color": "#e0a040",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "acc": -8,
+   "stun_resist": 0.2,
+   "oglada": 1
+  },
+  "stack": false
+ },
+ {
+  "id": "mist_veil",
+  "name": "Zasłona mgły",
+  "desc": "Mgła Vinriego otula cię.",
+  "color": "#c0d0e0",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": true,
+  "fear": false,
+  "mods": {
+   "evasion": 15
+  },
+  "stack": false
+ },
+ {
+  "id": "sanctified",
+  "name": "Uświęcenie",
+  "desc": "Moc bogów chroni przed śmiercią.",
+  "color": "#ffffc0",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "armor": 3,
+   "resist_death": 0.4
+  },
+  "stack": false
+ },
+ {
+  "id": "summoned",
+  "name": "Przywołanie",
+  "desc": "Istota przywołana – zniknie po czasie.",
+  "color": "#ffffff",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {},
+  "stack": false
+ },
+ {
+  "id": "strength",
+  "name": "Siła wargula",
+  "desc": "Kaloryczne mleko daje moc.",
+  "color": "#e0c0a0",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "sila": 1,
+   "regen": 0.5
+  },
+  "stack": false
+ },
+ {
+  "id": "hibernation",
+  "name": "Hibernacja",
+  "desc": "Metabolizm zwolniony – głód i zimno niestraszne.",
+  "color": "#b0e0ff",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "resist_ice": 0.4,
+   "speed": -10
+  },
+  "stack": false
+ }
+]

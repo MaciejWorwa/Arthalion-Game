@@ -1,0 +1,399 @@
+[
+ {
+  "id": "mercenary",
+  "name": "Najemnik",
+  "desc": "Miecz do wynajęcia. W czasach, gdy armie Ant-Ryianu nie wychodzą zza murów, a Galithia płonie, dobry wojownik nigdy nie zostaje bez pracy. Ciężkie pancerze, tarcze i siła ramienia.",
+  "attrs": {
+   "sila": 2,
+   "kondycja": 1
+  },
+  "skills": {
+   "melee": 20,
+   "survival": 5
+  },
+  "startEquip": {
+   "weapon": "iron_sword",
+   "offhand": "wooden_shield",
+   "body": "gambeson",
+   "legs": "leather_trousers"
+  },
+  "startItems": [
+   {
+    "item": "ration",
+    "min": 5
+   },
+   {
+    "item": "bandage",
+    "min": 3
+   },
+   {
+    "item": "healing_potion",
+    "min": 1
+   },
+   {
+    "item": "torch",
+    "min": 2
+   }
+  ],
+  "startAbilities": [
+   "power_strike"
+  ],
+  "talents": [
+   "shield_bash",
+   "defensive_stance",
+   "charge",
+   "battle_cry",
+   "second_wind",
+   "whirlwind",
+   "executioner",
+   "iron_skin",
+   "weapon_master"
+  ],
+  "startGold": 35,
+  "outfitColor": "#7a3a2a",
+  "startRecipes": [],
+  "needsGod": false,
+  "wildMage": false
+ },
+ {
+  "id": "hunter",
+  "name": "Tropiciel",
+  "desc": "Łowca i przewodnik, który zna szlaki Bezkresnej Puszczy i stepów Ant-Ryianu. Łuk, kamuflaż i wiedza o bestiach – oraz o tym, które z nich są święte.",
+  "attrs": {
+   "zrecznosc": 2,
+   "percepcja": 1
+  },
+  "skills": {
+   "ranged": 20,
+   "survival": 15,
+   "herbalism": 10,
+   "stealth": 5
+  },
+  "startEquip": {
+   "weapon": "hunting_bow",
+   "body": "leather_jacket",
+   "legs": "leather_trousers",
+   "cloak": "travel_cloak"
+  },
+  "startItems": [
+   {
+    "item": "arrows",
+    "min": 50
+   },
+   {
+    "item": "iron_dagger",
+    "min": 1
+   },
+   {
+    "item": "ration",
+    "min": 6
+   },
+   {
+    "item": "bandage",
+    "min": 2
+   }
+  ],
+  "startAbilities": [
+   "aimed_shot"
+  ],
+  "talents": [
+   "pinning_shot",
+   "hunters_mark",
+   "double_shot",
+   "camouflage",
+   "poison_arrow",
+   "volley",
+   "trailblazer",
+   "skinner",
+   "eagle_eye"
+  ],
+  "startGold": 25,
+  "outfitColor": "#3a5a2a",
+  "startRecipes": [],
+  "needsGod": false,
+  "wildMage": false
+ },
+ {
+  "id": "priest",
+  "name": "Kapłan Żywiołu",
+  "desc": "Wyświęcony sługa jednego z pięciu bogów, noszący Znamię na lewym przedramieniu. Jako jedyny może legalnie władać magią – ale tylko żywiołem swojego boga. Każde zaklęcie zostawia Piętno na ciele.",
+  "attrs": {
+   "wola": 2,
+   "oglada": 1
+  },
+  "skills": {
+   "magic": 20,
+   "herbalism": 5
+  },
+  "startEquip": {
+   "weapon": "oak_staff",
+   "body": "priest_robe",
+   "legs": "linen_trousers"
+  },
+  "startItems": [
+   {
+    "item": "healing_potion",
+    "min": 2
+   },
+   {
+    "item": "ration",
+    "min": 4
+   },
+   {
+    "item": "candle",
+    "min": 2
+   },
+   {
+    "item": "holy_water",
+    "min": 2
+   }
+  ],
+  "startAbilities": [
+   "prayer_heal"
+  ],
+  "talents": [
+   "exorcism",
+   "sanctify",
+   "divine_light",
+   "devotion",
+   "iron_will"
+  ],
+  "startGold": 30,
+  "outfitColor": "#c0b080",
+  "startRecipes": [],
+  "needsGod": true,
+  "wildMage": false
+ },
+ {
+  "id": "wildmage",
+  "name": "Dziki Mag",
+  "desc": "Dar objawił się poza świątynią. Bez Znamienia każde publiczne czarowanie to herezja, za którą grozi stos – ale dziki mag może sięgnąć po więcej niż jeden żywioł. Zaklęć uczy się z lanarskich fragmentów.",
+  "attrs": {
+   "wola": 2,
+   "percepcja": 1
+  },
+  "skills": {
+   "magic": 25,
+   "stealth": 10
+  },
+  "startEquip": {
+   "weapon": "ash_staff",
+   "body": "hooded_robe",
+   "cloak": "dark_cloak"
+  },
+  "startItems": [
+   {
+    "item": "ration",
+    "min": 4
+   },
+   {
+    "item": "healing_potion",
+    "min": 1
+   },
+   {
+    "item": "lanar_fragment",
+    "min": 1
+   }
+  ],
+  "startAbilities": [],
+  "talents": [
+   "wild_surge",
+   "elemental_ward",
+   "strain_mastery",
+   "focus_mind",
+   "shadow_caster",
+   "iron_will"
+  ],
+  "startGold": 20,
+  "outfitColor": "#3a3050",
+  "startRecipes": [],
+  "needsGod": false,
+  "wildMage": true
+ },
+ {
+  "id": "alchemist",
+  "name": "Alchemik",
+  "desc": "Uczeń gnomich mistrzów z Kazalfell. Zna składniki z całego kontynentu i receptury – od mikstur leczniczych po Ogień Alchemiczny. W walce rzuca fiolkami.",
+  "attrs": {
+   "percepcja": 2,
+   "wola": 1
+  },
+  "skills": {
+   "alchemy": 25,
+   "herbalism": 20,
+   "trade": 5
+  },
+  "startEquip": {
+   "weapon": "iron_dagger",
+   "body": "leather_jacket",
+   "legs": "leather_trousers"
+  },
+  "startItems": [
+   {
+    "item": "alchemy_kit",
+    "min": 1
+   },
+   {
+    "item": "alchemical_fire",
+    "min": 3
+   },
+   {
+    "item": "paralyzing_gas",
+    "min": 2
+   },
+   {
+    "item": "healing_potion",
+    "min": 2
+   },
+   {
+    "item": "antidote",
+    "min": 1
+   },
+   {
+    "item": "milk_root",
+    "min": 3
+   },
+   {
+    "item": "bone_dust",
+    "min": 2
+   },
+   {
+    "item": "water",
+    "min": 3
+   },
+   {
+    "item": "animal_fat",
+    "min": 2
+   },
+   {
+    "item": "alcohol",
+    "min": 2
+   },
+   {
+    "item": "honey",
+    "min": 1
+   },
+   {
+    "item": "resin",
+    "min": 1
+   }
+  ],
+  "startAbilities": [
+   "acid_flask"
+  ],
+  "talents": [
+   "long_throw",
+   "potent_brews",
+   "venom_tolerance",
+   "field_medic",
+   "herb_sense"
+  ],
+  "startGold": 40,
+  "outfitColor": "#5a6a3a",
+  "startRecipes": [
+   "healing_potion",
+   "healing_ointment",
+   "szarzyca_tea",
+   "szarzyca_ointment",
+   "zimnica_tea",
+   "zmijorosl_ointment",
+   "antidote",
+   "sleep_elixir",
+   "sleep_tea",
+   "elixir_awareness",
+   "night_essence",
+   "szelma_draught",
+   "paralyzing_gas",
+   "spider_venom",
+   "hasai_venom",
+   "scorpion_venom",
+   "last_breath",
+   "blood_salve",
+   "acid_all",
+   "rust_ointment",
+   "alchemical_fire",
+   "blessed_elixir"
+  ],
+  "needsGod": false,
+  "wildMage": false
+ },
+ {
+  "id": "smuggler",
+  "name": "Przemytnik",
+  "desc": "Ktoś musi przewozić towary, których nie lubią celnicy – i fałszywe Znamiona, których nie lubią kapłani. Zwinny, wygadany, groźny z ukrycia.",
+  "attrs": {
+   "zrecznosc": 2,
+   "oglada": 1
+  },
+  "skills": {
+   "stealth": 20,
+   "trade": 15,
+   "melee": 10
+  },
+  "startEquip": {
+   "weapon": "iron_dagger",
+   "body": "leather_jacket",
+   "legs": "leather_trousers",
+   "cloak": "dark_cloak"
+  },
+  "startItems": [
+   {
+    "item": "lockpick",
+    "min": 5
+   },
+   {
+    "item": "wolf_poison",
+    "min": 1
+   },
+   {
+    "item": "ration",
+    "min": 3
+   },
+   {
+    "item": "throwing_knives",
+    "min": 6
+   }
+  ],
+  "startAbilities": [
+   "backstab"
+  ],
+  "talents": [
+   "dirty_trick",
+   "poisoned_blade",
+   "vanish",
+   "evasion_master",
+   "haggler"
+  ],
+  "startGold": 60,
+  "outfitColor": "#2a2a3a",
+  "startRecipes": [],
+  "needsGod": false,
+  "wildMage": false
+ },
+ {
+  "id": "general",
+  "name": "(ogólne)",
+  "desc": "Talenty dostępne dla każdego.",
+  "attrs": {},
+  "skills": {},
+  "startEquip": {},
+  "startItems": [],
+  "startAbilities": [],
+  "talents": [
+   "tough",
+   "quick_learner",
+   "survivalist",
+   "herbal_lore",
+   "iron_will",
+   "mule",
+   "keen_eye",
+   "silver_tongue",
+   "mountain_born"
+  ],
+  "startGold": 0,
+  "outfitColor": "#000000",
+  "startRecipes": [],
+  "needsGod": false,
+  "wildMage": false
+ }
+]

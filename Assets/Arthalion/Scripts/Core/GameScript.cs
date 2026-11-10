@@ -1,0 +1,751 @@
+// Arthalion RPG - mini-język warunków i akcji (używany w dialogach, zadaniach, zdarzeniach i lokacjach),
+// system zadań (etapy, cele), dialogi z NPC oraz kontrakty z tablic ogłoszeń.
+//
+// WARUNKI (oddzielone ';' – wszystkie muszą być spełnione):
+//   flag:X  !flag:X  var:X>=N  quest:Q  quest:Q=etap  !quest:Q  questdone:Q  !questdone:Q  item:ID>=N  gold>=N  level>=N
+//   race:R  prof:P  god:G  !god:G  licence:EL  home:H  rep:K>=N  faith>=N  heresy>=N  season:G  night  day  chance:0.5  loc:L
+// AKCJE (oddzielone ';'):
+//   flag:X  unflag:X  var:X=N  var:X+=N  give:ID:N  take:ID:N  gold:N  xp:N  quest:Q  stage:Q:S  complete:Q  fail:Q
+//   rep:K:N  faith:N  heresy:N  shop  shop:ID  inn:CENA  train  initiate:BÓG  heal  heal:N  teach:ZDOLNOŚĆ  recipe:R
+//   msg:tekst  lore:tekst  journal:tekst  spawn:POTWÓR:N  discover:LOK  contracts  horse:CENA  cure  bless  teleport:LOK
+//   end  endgame:ID  alchemy  setgod:BÓG  licence:EL  sethome  mark:LOK  removeitem:ID
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+
+namespace Arthalion
+{
+    public class DialogueSession
+    {
+        public DialogueDef def;
+        public DialogueNode node;
+        public NpcActor npc;
+        public List<DialogueOption> options = new List<DialogueOption>();
+        public string text;
+        public string speaker;
+        public bool ended;
+    }
+
+    public partial class Game
+    {
+        public DialogueSession dialogue;
+        public NpcActor currentNpc;
+
+        // ================================================================= warunki
+        public bool CheckCond(string cond)
+        {
+            if (string.IsNullOrWhiteSpace(cond)) return true;
+            foreach (var raw in cond.Split(';'))
+            {
+                string c = raw.Trim();
+                if (c.Length == 0) continue;
+                if (!CheckOne(c)) return false;
+            }
+            return true;
+        }
+
+        bool CheckOne(string c)
+        {
+            bool neg = c.StartsWith("!");
+            if (neg) c = c.Substring(1);
+            bool r = EvalOne(c);
+            return neg ? !r : r;
+        }
+
+        static bool Compare(float a, string op, float b)
+        {
+            switch (op)
+            {
+                case ">=": return a >= b; case "<=": return a <= b; case ">": return a > b; case "<": return a < b;
+                case "=": case "==": return Math.Abs(a - b) < 0.0001f; case "!=": return Math.Abs(a - b) >= 0.0001f;
+            }
+            return false;
+        }
+
+        static bool SplitOp(string s, out string left, out string op, out float right)
+        {
+            foreach (var o in new[] { ">=", "<=", "!=", "==", ">", "<", "=" })
+            {
+                int i = s.IndexOf(o, StringComparison.Ordinal);
+                if (i > 0)
+                {
+                    left = s.Substring(0, i); op = o;
+                    float.TryParse(s.Substring(i + o.Length), NumberStyles.Float, CultureInfo.InvariantCulture, out right);
+                    return true;
+                }
+            }
+            left = s; op = null; right = 0; return false;
+        }
+
+        bool EvalOne(string c)
+        {
+            string key = c, arg = "";
+            int colon = c.IndexOf(':');
+            if (colon > 0) { key = c.Substring(0, colon); arg = c.Substring(colon + 1); }
+            var pc = state.pc;
+            switch (key)
+            {
+                case "flag": return Var(arg) != 0;
+                case "var": { if (SplitOp(arg, out var l, out var op, out var r)) return Compare(Var(l), op, r); return Var(arg) != 0; }
+                case "quest":
+                    {
+                        string q = arg, st = null;
+                        int eq = arg.IndexOf('=');
+                        if (eq > 0) { q = arg.Substring(0, eq); st = arg.Substring(eq + 1); }
+                        if (!state.quests.TryGetValue(q, out var qs) || qs.done || qs.failed) return false;
+                        return st == null || qs.stage == st;
+                    }
+                case "questdone": return state.quests.TryGetValue(arg, out var qd) && qd.done;
+                case "queststarted": return state.quests.ContainsKey(arg);
+                case "item": { if (SplitOp(arg, out var l, out var op, out var r)) return Compare(CountItem(l), op, r); return CountItem(arg) > 0; }
+                case "race": return pc.race == arg;
+                case "prof": return pc.profession == arg;
+                case "god": return pc.god == arg;
+                case "nogod": return string.IsNullOrEmpty(pc.god);
+                case "licence": return pc.licences.Contains(arg);
+                case "home": return pc.homeland == arg;
+                case "rep": { if (SplitOp(arg, out var l, out var op, out var r)) return Compare(U.GetOr(state.reputation, l), op, r); return false; }
+                case "season": return Calendar.SeasonGodId(state.time) == arg;
+                case "night": return Calendar.IsNight(state.time);
+                case "day": return !Calendar.IsNight(state.time);
+                case "fullmoon": return Calendar.FullMoon(state.time);
+                case "chance": { float.TryParse(arg, NumberStyles.Float, CultureInfo.InvariantCulture, out var p); return rng.Chance(p); }
+                case "loc": return state.location == arg;
+                case "ability": return pc.abilities.Contains(arg);
+                case "recipe": return pc.recipes.Contains(arg);
+                case "horse": return pc.horse;
+                case "hardcore": return state.hardcore;
+                case "marks": { if (SplitOp("m" + arg, out var l, out var op, out var r)) return Compare(pc.kainerMarks, op, r); return pc.kainerMarks > 0; }
+                case "contract": return HasCompletableContract(arg);
+                case "nolicence": return pc.licences.Count == 0;
+                case "npclicence": { var g = db.God(currentNpc?.god); return g != null && pc.licences.Contains(g.element); }
+                case "wanted": { var l = db.Location(state.location); return l != null && l.kingdom != null && Var("wanted_" + l.kingdom) > 0; }
+                case "killed": return U.GetOr(pc.killsByType, arg) > 0;
+                case "dead": return Var("dead_" + arg) > 0;
+            }
+            // formy z operatorem: gold>=N, level>=N, faith>=N, heresy>=N
+            if (SplitOp(c, out var left, out var op2, out var right))
+            {
+                switch (left)
+                {
+                    case "gold": return Compare(pc.gold, op2, right);
+                    case "level": return Compare(pc.level, op2, right);
+                    case "faith": return Compare(pc.faith, op2, right);
+                    case "heresy": return Compare(pc.heresy, op2, right);
+                    case "day": return Compare(state.time.day, op2, right);
+                    case "marks": return Compare(pc.kainerMarks, op2, right);
+                    default:
+                        if (Array.IndexOf(GameDB.Attributes, left) >= 0) return Compare(stats.Attr(left), op2, right);
+                        if (Array.IndexOf(GameDB.Skills, left) >= 0) return Compare(stats.Skill(left), op2, right);
+                        break;
+                }
+            }
+            return false;
+        }
+
+        // ================================================================= akcje
+        public void RunScript(string script, NpcActor npc)
+        {
+            if (string.IsNullOrWhiteSpace(script)) return;
+            foreach (var raw in SplitActions(script))
+            {
+                string a = raw.Trim();
+                if (a.Length == 0) continue;
+                try { RunOne(a, npc); }
+                catch (Exception e) { Msg("Błąd skryptu '" + a + "': " + e.Message, MsgType.System); }
+            }
+        }
+
+        /// <summary>Dzieli po ';' ale nie wewnątrz tekstu akcji msg/lore/journal (te biorą resztę do końca segmentu).</summary>
+        static List<string> SplitActions(string s)
+        {
+            var res = new List<string>();
+            foreach (var part in s.Split(';')) res.Add(part);
+            return res;
+        }
+
+        static int ParseInt(string s, int def = 0) { return int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out var v) ? v : def; }
+        static float ParseFloat(string s, float def = 0) { return float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out var v) ? v : def; }
+
+        void RunOne(string a, NpcActor npc)
+        {
+            string key = a, arg = "";
+            int colon = a.IndexOf(':');
+            if (colon > 0) { key = a.Substring(0, colon); arg = a.Substring(colon + 1); }
+            var args = arg.Split(':');
+            var pc = state.pc;
+            switch (key)
+            {
+                case "flag": SetVar(arg, 1); OnFlagHook(); break;
+                case "unflag": SetVar(arg, 0); break;
+                case "var":
+                    {
+                        int pi = arg.IndexOf("+="), mi = arg.IndexOf("-="), ei = arg.IndexOf('=');
+                        if (pi > 0) SetVar(arg.Substring(0, pi), Var(arg.Substring(0, pi)) + ParseInt(arg.Substring(pi + 2)));
+                        else if (mi > 0) SetVar(arg.Substring(0, mi), Var(arg.Substring(0, mi)) - ParseInt(arg.Substring(mi + 2)));
+                        else if (ei > 0) SetVar(arg.Substring(0, ei), ParseInt(arg.Substring(ei + 1)));
+                        OnFlagHook();
+                        break;
+                    }
+                case "give": AddItem(args[0], args.Length > 1 ? ParseInt(args[1], 1) : 1, true); break;
+                case "take": case "removeitem":
+                    {
+                        int n = args.Length > 1 ? ParseInt(args[1], 1) : 1;
+                        if (RemoveItem(args[0], n)) Msg("Oddajesz: " + db.ItemName(args[0]) + (n > 1 ? " ×" + n : "") + ".", MsgType.Info);
+                        break;
+                    }
+                case "gold":
+                    {
+                        int g = ParseInt(arg);
+                        pc.gold = Math.Max(0, pc.gold + g);
+                        Msg(g >= 0 ? "Otrzymujesz " + g + " " + db.config.currencyShort + "." : "Płacisz " + (-g) + " " + db.config.currencyShort + ".", g >= 0 ? MsgType.Loot : MsgType.Info);
+                        break;
+                    }
+                case "xp": GainXp(ParseInt(arg), "zadanie"); break;
+                case "quest": StartQuest(arg, true); break;
+                case "stage": SetQuestStage(args[0], args.Length > 1 ? args[1] : null); break;
+                case "complete": CompleteQuest(arg); break;
+                case "fail": FailQuest(arg); break;
+                case "rep": U.Add(state.reputation, args[0], args.Length > 1 ? ParseInt(args[1]) : 1); Msg("Reputacja (" + KingdomName(args[0]) + "): " + U.GetOr(state.reputation, args[0]), MsgType.Info); break;
+                case "faith": ChangeFaith(ParseFloat(arg)); break;
+                case "heresy": pc.heresy = U.Clamp(pc.heresy + ParseFloat(arg), 0, 100); break;
+                case "shop": OnOpenShop?.Invoke(string.IsNullOrEmpty(arg) ? npc?.shop : arg, npc); EndDialogue(); break;
+                case "inn": RestAtInn(ParseInt(arg, 10)); EndDialogue(); break;
+                case "train": OnOpenScreen?.Invoke("train"); EndDialogue(); break;
+                case "alchemy": OnOpenScreen?.Invoke("alchemy"); EndDialogue(); break;
+                case "contracts": OnOpenScreen?.Invoke("contracts"); EndDialogue(); break;
+                case "initiate": Initiate(arg == "@npc" || arg == "" ? npc?.god : arg); break;
+                case "setgod":
+                    {
+                        string g = arg == "@npc" ? npc?.god : arg;
+                        if (string.IsNullOrEmpty(g)) break;
+                        pc.god = g; Msg("Twoim patronem zostaje " + (db.God(g)?.name ?? g) + ".", MsgType.Good); break;
+                    }
+                case "licence": if (!pc.licences.Contains(arg)) pc.licences.Add(arg); break;
+                case "heal":
+                    if (string.IsNullOrEmpty(arg)) { pc.hp = stats.MaxHp; Msg("Twoje rany zostają opatrzone.", MsgType.Good); }
+                    else Heal(player, ParseInt(arg));
+                    break;
+                case "cure":
+                    player.statuses.RemoveAll(s => { var sd = db.Status(s.id); return sd != null && !sd.good; });
+                    foreach (var el in GameDB.Elements) pc.strain[el] = Math.Max(0, U.GetOr(pc.strain, el) - 30);
+                    Msg("Czujesz się oczyszczony.", MsgType.Good); stats.Recalc();
+                    break;
+                case "teach": LearnAbility(arg, true); break;
+                case "recipe":
+                    if (!pc.recipes.Contains(arg)) { pc.recipes.Add(arg); Msg("Poznajesz recepturę: " + (db.recipes.TryGetValue(arg, out var rr) ? rr.name : arg) + ".", MsgType.Good); }
+                    break;
+                case "msg": Msg(Substitute(arg), MsgType.Info); break;
+                case "lore": Msg(Substitute(arg), MsgType.Lore); break;
+                case "journal": Journal(Substitute(arg)); break;
+                case "payfine":
+                    {
+                        var l = db.Location(state.location);
+                        if (l == null || l.kingdom == null) break;
+                        int fine = Math.Max(20, Var("wanted_" + l.kingdom) * 2);
+                        if (pc.gold < fine) { Msg("Grzywna wynosi " + fine + " " + db.config.currencyShort + ". Nie masz tyle.", MsgType.Bad); break; }
+                        pc.gold -= fine; SetVar("wanted_" + l.kingdom, 0);
+                        if (level != null) foreach (var a2 in level.actors) if (a2 is NpcActor n2 && n2.faction == Faction.Town) n2.hostile = false;
+                        Msg("Płacisz grzywnę (" + fine + " " + db.config.currencyShort + "). Twoje imię jest czyste.", MsgType.Good);
+                        break;
+                    }
+                case "despawn":
+                    if (level != null) foreach (var a2 in level.actors) if (a2 is MonsterActor m2 && m2.def.id == arg && !m2.dead)
+                        {
+                            m2.dead = true;
+                            var ls = CurrentLevelState();
+                            if (m2.spawnId >= 0) { if (!ls.deadSpawns.Contains(m2.spawnId)) ls.deadSpawns.Add(m2.spawnId); ls.respawnDay[m2.spawnId] = int.MaxValue; }
+                        }
+                    break;
+                case "provoke":
+                    if (level != null) foreach (var a2 in level.actors) if (a2 is MonsterActor m2 && m2.def.id == arg) { m2.provoked = true; m2.aware = true; m2.lastSeen = player.Pos; }
+                    break;
+                case "dialogue": StartScriptDialogue(arg); break;
+                case "spawn":
+                    {
+                        int n = args.Length > 1 ? ParseInt(args[1], 1) : 1;
+                        for (int i = 0; i < n && level != null; i++) { var m = SpawnMonster(args[0], player.x + rng.Range(-5, 5), player.y + rng.Range(-5, 5), true); if (m != null) { m.aware = true; m.lastSeen = player.Pos; } }
+                        break;
+                    }
+                case "discover":
+                    if (db.locations.ContainsKey(arg) && !Loc(arg).discovered) { Loc(arg).discovered = true; Msg("Na mapie pojawia się nowe miejsce: " + LocName(arg) + ".", MsgType.Quest); }
+                    break;
+                case "horse": BuyHorse(ParseInt(arg, 120)); break;
+                case "bless": if (!string.IsNullOrEmpty(pc.god)) { var g = db.God(pc.god); if (g != null && g.blessing != null) AddStatus(player, g.blessing, 900); } break;
+                case "teleport": EndDialogue(); EnterLocation(args[0], args.Length > 1 ? args[1] : "start"); break;
+                case "end": EndDialogue(); break;
+                case "endgame": EndDialogue(); Victory(arg); break;
+                case "sethome": if (level != null) state.lastShrine = level.locationId; break;
+                case "kill_npc": if (npc != null) { npc.dead = true; } break;
+                case "hostile": if (npc != null) { npc.hostile = true; npc.faction = Faction.Bandit; } EndDialogue(); break;
+                case "leave": if (npc != null) { SetVar("gone_" + (npc.npcId ?? npc.name), 1); npc.dead = true; } break;
+                case "strain": if (args.Length > 1) pc.strain[args[0]] = Math.Max(0, U.GetOr(pc.strain, args[0]) + ParseFloat(args[1])); break;
+                case "attr": if (args.Length > 1) { pc.attrs[args[0]] = U.GetOr(pc.attrs, args[0]) + ParseInt(args[1]); stats.Recalc(); Msg(GameDB.AttrName(args[0]) + " +" + args[1], MsgType.Good); } break;
+                case "skill": if (args.Length > 1) TrainSkill(args[0], ParseFloat(args[1])); break;
+                case "time": Calendar.AddMinutes(state.time, ParseInt(arg)); break;
+                case "dungeon": ChangeDepth(ParseInt(arg, 1), "stairs_up"); break;
+                case "screen": OnOpenScreen?.Invoke(arg); break;
+                default: Msg("Nieznana akcja: " + key, MsgType.System); break;
+            }
+        }
+
+        public string KingdomName(string k)
+        {
+            switch (k) { case "ligort": return "Ligort"; case "galithia": return "Galithia"; case "antryian": return "Ant-Ryian"; case "mardania": return "Mardania"; }
+            return k;
+        }
+
+        void Victory(string id)
+        {
+            victoryText = db.Text("ending_" + id, "Koniec.");
+            Journal("Zakończenie: " + id);
+            OnOpenScreen?.Invoke("victory");
+        }
+
+        // ================================================================= religia: inicjacja kapłańska
+        void Initiate(string god)
+        {
+            var pc = state.pc;
+            var g = db.God(god);
+            if (g == null) return;
+            if (pc.licences.Count > 0 && !pc.licences.Contains(g.element)) { Msg("Masz już Znamię innego boga. Żaden kult nie przyjmie sługi dwóch panów.", MsgType.Bad); return; }
+            if (pc.licences.Contains(g.element)) { Msg("Już nosisz Znamię " + g.name + ".", MsgType.Info); return; }
+            pc.licences.Add(g.element);
+            pc.god = god;
+            pc.faith = Math.Max(pc.faith, 45);
+            pc.heresy = Math.Max(0, pc.heresy - 30);
+            Msg("Przechodzisz Próbę Żywiołu i otrzymujesz Znamię " + g.name + " na lewym przedramieniu. Możesz legalnie władać magią: " + GameDB.ElementName(g.element) + ".", MsgType.Good);
+            Journal("Zostałem wyświęcony na kapłana " + g.name + ".");
+            if (g.spells.Count > 0 && !pc.abilities.Contains(g.spells[0])) LearnAbility(g.spells[0], true);
+            // zaklęcia innych żywiołów stają się bezużyteczne dla kapłana
+            GainXp(100, "inicjacja");
+            OnFlagHook();
+        }
+
+        void RestAtInn(int price)
+        {
+            var pc = state.pc;
+            if (pc.gold < price) { Msg("Nie stać cię na nocleg (" + price + " " + db.config.currencyShort + ").", MsgType.Bad); return; }
+            pc.gold -= price;
+            pc.food = Math.Min(100, pc.food + 35);
+            Msg("Płacisz za nocleg i ciepły posiłek.", MsgType.Info);
+            int minutes = 8 * 60;
+            // sen w karczmie przesuwa czas bez tur walki
+            int turns = minutes * 60 / db.config.secondsPerTurn;
+            for (int i = 0; i < turns && !gameOver; i++) EndPlayerAction(100);
+            pc.fatigue = 0;
+            pc.hp = stats.MaxHp; pc.energy = stats.MaxEnergy;
+            foreach (var el in GameDB.Elements) pc.strain[el] = Math.Max(0, U.GetOr(pc.strain, el) - 15);
+            if (level != null) state.lastShrine = state.lastShrine ?? level.locationId;
+            Msg("Budzisz się wypoczęty. " + Calendar.ClockString(state.time) + ", " + Calendar.DateString(state.time) + ".", MsgType.Good);
+            stats.Recalc();
+        }
+
+        void BuyHorse(int price)
+        {
+            var pc = state.pc;
+            if (pc.race == "drimhar") { Msg("Żaden koń nie udźwignie olbrzyma.", MsgType.Bad); return; }
+            if (pc.horse) { Msg("Masz już konia.", MsgType.Info); return; }
+            int p = (int)(price * stats.PriceFactor());
+            if (pc.gold < p) { Msg("Koń kosztuje " + p + " " + db.config.currencyShort + ". Nie masz tyle.", MsgType.Bad); return; }
+            pc.gold -= p;
+            pc.horse = true;
+            pc.horseName = rng.Pick(new[] { "Siwek", "Kasztan", "Wicher", "Bury", "Gniady", "Kara", "Iskra", "Mroźny" });
+            Msg("Kupujesz konia. Wabi się " + pc.horseName + ". Podróże konno są dwa razy szybsze.", MsgType.Good);
+            AddItem("horse_feed", 3, true);
+        }
+
+        // ================================================================= zadania
+        public void StartQuest(string id, bool announce = true)
+        {
+            var q = db.Quest(id);
+            if (q == null || state.quests.ContainsKey(id)) return;
+            var qs = new QuestState { id = id, stage = q.stages.Count > 0 ? q.stages[0].id : null, startDay = state.time.day };
+            state.quests[id] = qs;
+            if (announce) Msg("Nowe zadanie: " + q.name, MsgType.Quest);
+            if (q.stages.Count > 0) qs.log.Add(q.stages[0].text);
+            CheckQuestProgress(qs);
+        }
+
+        public QuestStage CurrentStage(QuestState qs)
+        {
+            var q = db.Quest(qs.id);
+            if (q == null) return null;
+            foreach (var s in q.stages) if (s.id == qs.stage) return s;
+            return null;
+        }
+
+        void SetQuestStage(string id, string stage)
+        {
+            if (!state.quests.TryGetValue(id, out var qs)) { StartQuest(id, true); qs = state.quests[id]; }
+            qs.stage = stage;
+            qs.progress.Clear();
+            var st = CurrentStage(qs);
+            if (st != null) { qs.log.Add(st.text); Msg("Zadanie zaktualizowane: " + db.Quest(id).name, MsgType.Quest); }
+            CheckQuestProgress(qs);
+        }
+
+        void CompleteQuest(string id)
+        {
+            if (!state.quests.TryGetValue(id, out var qs) || qs.done) return;
+            var q = db.Quest(id);
+            qs.done = true;
+            Msg("Zadanie ukończone: " + q.name, MsgType.Quest);
+            if (q.xp > 0) GainXp(q.xp, q.name);
+            if (q.gold > 0) { state.pc.gold += q.gold; Msg("Nagroda: " + q.gold + " " + db.config.currencyShort + ".", MsgType.Loot); }
+            foreach (var r in q.rewards) AddItem(r.item, Math.Max(1, r.min), true);
+            if (!string.IsNullOrEmpty(q.onComplete)) RunScript(q.onComplete, null);
+            Journal("Ukończono: " + q.name + ".");
+        }
+
+        void FailQuest(string id)
+        {
+            if (!state.quests.TryGetValue(id, out var qs) || qs.done) return;
+            qs.failed = true;
+            Msg("Zadanie nieudane: " + db.Quest(id)?.name, MsgType.Bad);
+        }
+
+        public string ObjectiveText(QuestState qs, QuestObjective o, int idx)
+        {
+            int prog = U.GetOr(qs.progress, idx.ToString());
+            string t = !string.IsNullOrEmpty(o.text) ? o.text : o.type + " " + o.target;
+            if (o.type == "collect") prog = Math.Min(o.count, CountItem(o.target));
+            if (o.count > 1 || o.type == "kill" || o.type == "collect") t += " (" + Math.Min(prog, o.count) + "/" + o.count + ")";
+            return t;
+        }
+
+        bool ObjectiveDone(QuestState qs, QuestObjective o, int idx)
+        {
+            switch (o.type)
+            {
+                case "collect": return CountItem(o.target) >= o.count;
+                case "flag": return CheckCond(o.target);
+                default: return U.GetOr(qs.progress, idx.ToString()) >= o.count;
+            }
+        }
+
+        void CheckQuestProgress(QuestState qs)
+        {
+            int guard = 0;
+            while (!qs.done && !qs.failed && guard++ < 20)
+            {
+                var st = CurrentStage(qs);
+                if (st == null) return;
+                if (st.objectives.Count == 0) return;
+                bool all = true;
+                for (int i = 0; i < st.objectives.Count; i++) if (!ObjectiveDone(qs, st.objectives[i], i)) { all = false; break; }
+                if (!all) return;
+                // etap ukończony
+                string before = qs.stage;
+                if (!string.IsNullOrEmpty(st.onComplete)) RunScript(st.onComplete, currentNpc);
+                if (qs.done || qs.failed) return;
+                if (qs.stage != before) continue;   // skrypt sam zmienił etap
+                if (string.IsNullOrEmpty(st.next)) { CompleteQuest(qs.id); return; }
+                qs.stage = st.next; qs.progress.Clear();
+                var ns = CurrentStage(qs);
+                if (ns != null) { qs.log.Add(ns.text); Msg("Zadanie: " + db.Quest(qs.id).name + " – " + ns.text, MsgType.Quest); }
+            }
+        }
+
+        void ForEachActiveQuest(Action<QuestState, QuestStage> f)
+        {
+            foreach (var qs in new List<QuestState>(state.quests.Values))
+            {
+                if (qs.done || qs.failed) continue;
+                var st = CurrentStage(qs);
+                if (st != null) f(qs, st);
+            }
+        }
+
+        void OnKillHook(MonsterDef md)
+        {
+            ForEachActiveQuest((qs, st) =>
+            {
+                for (int i = 0; i < st.objectives.Count; i++)
+                {
+                    var o = st.objectives[i];
+                    if (o.type != "kill") continue;
+                    bool match = (!string.IsNullOrEmpty(o.tag) && md.tags.Contains(o.tag)) || o.target == md.id;
+                    if (!match) continue;
+                    if (!string.IsNullOrEmpty(o.location) && state.location != o.location) continue;
+                    U.Add(qs.progress, i.ToString(), 1);
+                }
+                CheckQuestProgress(qs);
+            });
+            foreach (var c in state.contracts)
+                if (c.accepted && !c.done && c.type == "hunt" && c.target == md.id) { c.progress++; if (c.progress >= c.count) Msg("Kontrakt wypełniony: " + c.title + ". Wróć po zapłatę do " + LocName(c.giverLocation) + ".", MsgType.Quest); }
+        }
+
+        void OnTalkHook(string npcId)
+        {
+            if (string.IsNullOrEmpty(npcId)) return;
+            ForEachActiveQuest((qs, st) =>
+            {
+                for (int i = 0; i < st.objectives.Count; i++)
+                    if (st.objectives[i].type == "talk" && st.objectives[i].target == npcId) U.Add(qs.progress, i.ToString(), 1);
+                CheckQuestProgress(qs);
+            });
+        }
+
+        void OnReachHook(string locId)
+        {
+            ForEachActiveQuest((qs, st) =>
+            {
+                for (int i = 0; i < st.objectives.Count; i++)
+                    if (st.objectives[i].type == "reach" && st.objectives[i].target == locId) U.Add(qs.progress, i.ToString(), 1);
+                CheckQuestProgress(qs);
+            });
+            foreach (var c in state.contracts)
+                if (c.accepted && !c.done && c.type == "deliver" && c.destLocation == locId && CountItem("parcel") > 0)
+                {
+                    RemoveItem("parcel", 1);
+                    c.done = true;
+                    state.pc.gold += c.reward;
+                    GainXp(c.xp, "dostawa");
+                    Msg("Dostarczasz przesyłkę do " + LocName(locId) + ". Zapłata: " + c.reward + " " + db.config.currencyShort + ".", MsgType.Quest);
+                }
+        }
+
+        public void OnCollectHook() { if (state != null) ForEachActiveQuest((qs, st) => CheckQuestProgress(qs)); }
+        public void OnFlagHook() { if (state != null) ForEachActiveQuest((qs, st) => CheckQuestProgress(qs)); }
+
+        // ================================================================= dialogi
+        public void StartDialogue(NpcActor npc)
+        {
+            if (npc == null || npc.hostile) return;
+            currentNpc = npc;
+            OnTalkHook(npc.npcId);
+            string did = npc.dialogue;
+            if (string.IsNullOrEmpty(did) || !db.dialogues.ContainsKey(did)) did = "role_" + (npc.role ?? "villager");
+            if (!db.dialogues.ContainsKey(did)) did = "role_villager";
+            if (!db.dialogues.TryGetValue(did, out var def)) { Msg(npc.name + " nie ma nic do powiedzenia.", MsgType.Info); return; }
+            if (state.pc.heresy >= 30 && (npc.role == "priest" || npc.role == "guard") && !state.pc.licences.Contains("x"))
+            {
+                Msg(npc.name + " patrzy na ciebie podejrzliwie. „Słyszałem, co o tobie mówią, heretyku.”", MsgType.Bad);
+            }
+            dialogue = new DialogueSession { def = def, npc = npc };
+            GotoNode(def.start);
+        }
+
+        /// <summary>Dialog bez NPC (np. napis w lochu, smok, Wrota).</summary>
+        public void StartScriptDialogue(string id)
+        {
+            if (!db.dialogues.TryGetValue(id ?? "", out var def)) return;
+            currentNpc = null;
+            dialogue = new DialogueSession { def = def, npc = null };
+            GotoNode(def.start);
+        }
+
+        public void GotoNode(string id)
+        {
+            if (dialogue == null) return;
+            if (id == "end" || string.IsNullOrEmpty(id)) { EndDialogue(); return; }
+            DialogueNode node = null;
+            foreach (var n in dialogue.def.nodes) if (n.id == id) { node = n; break; }
+            if (node == null && id.StartsWith("@"))
+            {
+                // przeskok do innego dialogu: @dialog/węzeł
+                var parts = id.Substring(1).Split('/');
+                if (db.dialogues.TryGetValue(parts[0], out var other)) { dialogue.def = other; GotoNode(parts.Length > 1 ? parts[1] : other.start); return; }
+            }
+            if (node == null) { EndDialogue(); return; }
+            dialogue.node = node;
+            dialogue.speaker = node.speaker ?? dialogue.npc?.name;
+            dialogue.text = Substitute(node.text);
+            if (!string.IsNullOrEmpty(node.act)) RunScript(node.act, dialogue.npc);
+            if (dialogue == null) return;
+            dialogue.options.Clear();
+            foreach (var o in node.options)
+            {
+                if (o.once && Var("dlgonce_" + dialogue.def.id + "_" + node.id + "_" + Rng.Hash(o.text)) > 0) continue;
+                if (CheckCond(o.cond)) dialogue.options.Add(o);
+            }
+            // dynamiczne opcje
+            InjectDynamicOptions(node);
+            if (dialogue.options.Count == 0) dialogue.options.Add(new DialogueOption { text = "[Odejdź]", next = "end" });
+            OnDialogue?.Invoke(dialogue);
+        }
+
+        void InjectDynamicOptions(DialogueNode node)
+        {
+            if (node.id != dialogue.def.start || dialogue.npc == null) return;
+            var n = dialogue.npc;
+            // zadania „porozmawiaj z” dla postaci nazwanych – obsługiwane przez dialogi; tu: handel/trening
+            bool hasShop = !string.IsNullOrEmpty(n.shop) && db.shops.ContainsKey(n.shop);
+            bool already = false;
+            foreach (var o in dialogue.options) if (o.act != null && o.act.StartsWith("shop")) already = true;
+            if (hasShop && !already) dialogue.options.Insert(0, new DialogueOption { text = "[Handel] Pokaż, co masz na sprzedaż.", next = "end", act = "shop" });
+            if (n.def != null && n.def.teaches.Count > 0) dialogue.options.Insert(0, new DialogueOption { text = "[Nauka] Czego możesz mnie nauczyć?", next = "end", act = "train" });
+            bool hasLeave = false; foreach (var o in dialogue.options) if (o.next == "end" && o.act == null) hasLeave = true;
+            if (!hasLeave) dialogue.options.Add(new DialogueOption { text = "Bywaj.", next = "end" });
+        }
+
+        public void ChooseOption(int i)
+        {
+            if (dialogue == null || i < 0 || i >= dialogue.options.Count) return;
+            var o = dialogue.options[i];
+            if (o.once) SetVar("dlgonce_" + dialogue.def.id + "_" + dialogue.node.id + "_" + Rng.Hash(o.text), 1);
+            var npc = dialogue.npc;
+            string next = o.next;
+            if (!string.IsNullOrEmpty(o.act)) RunScript(o.act, npc);
+            if (dialogue == null) return;
+            if (string.IsNullOrEmpty(next)) next = dialogue.node.id;
+            GotoNode(next);
+        }
+
+        public void EndDialogue()
+        {
+            if (dialogue != null) dialogue.ended = true;
+            dialogue = null;
+            OnDialogue?.Invoke(null);
+        }
+
+        /// <summary>Podstawienia w tekstach dialogów: {name} {race} {npc} {loc} {god} {season} {date} {rumor}.</summary>
+        public string Substitute(string t)
+        {
+            if (string.IsNullOrEmpty(t)) return t;
+            var pc = state.pc;
+            if (t.Contains("{name}")) t = t.Replace("{name}", pc.name);
+            if (t.Contains("{race}")) t = t.Replace("{race}", db.races.TryGetValue(pc.race, out var r) ? r.name.ToLower() : pc.race);
+            if (t.Contains("{npc}")) t = t.Replace("{npc}", dialogue?.npc?.name ?? "");
+            if (t.Contains("{loc}")) t = t.Replace("{loc}", LocName(state.location));
+            if (t.Contains("{god}")) t = t.Replace("{god}", db.God(pc.god)?.name ?? "bogowie");
+            if (t.Contains("{npcgod}")) t = t.Replace("{npcgod}", db.God(dialogue?.npc?.god ?? db.Location(state.location)?.god)?.name ?? "Pansus");
+            if (t.Contains("{season}")) t = t.Replace("{season}", Calendar.Season(state.time));
+            if (t.Contains("{date}")) t = t.Replace("{date}", Calendar.DateString(state.time));
+            if (t.Contains("{rumor}")) t = t.Replace("{rumor}", Rumor());
+            if (t.Contains("{greeting}")) t = t.Replace("{greeting}", Greeting());
+            if (t.Contains("{currency}")) t = t.Replace("{currency}", db.config.currency);
+            if (t.Contains("{locdesc}")) { var ld = db.Location(state.location); t = t.Replace("{locdesc}", ld != null && !string.IsNullOrEmpty(ld.desc) ? ld.desc : "Zwyczajne miejsce, jak wiele innych."); }
+            if (t.Contains("{npcgoddesc}")) { var g = db.God(dialogue?.npc?.god ?? db.Location(state.location)?.god); t = t.Replace("{npcgoddesc}", g != null ? g.desc + (g.tenets.Count > 0 ? " Mówimy: „" + string.Join(" ", g.tenets) + "”" : "") : ""); }
+            return t;
+        }
+
+        string Greeting()
+        {
+            var opts = new List<string>();
+            var n = dialogue?.npc;
+            string race = n?.race ?? "human";
+            for (int i = 1; i <= 6; i++) { string k = "greet_" + race + "_" + i; if (db.texts.ContainsKey(k)) opts.Add(db.texts[k]); }
+            for (int i = 1; i <= 8; i++) { string k = "greet_" + i; if (db.texts.ContainsKey(k)) opts.Add(db.texts[k]); }
+            if (Calendar.IsNight(state.time) && db.texts.ContainsKey("greet_night")) opts.Add(db.texts["greet_night"]);
+            return opts.Count > 0 ? Substitute(rng.Pick(opts)) : "Witaj, wędrowcze.";
+        }
+
+        /// <summary>Plotki – fragmenty wiedzy z wiki dopasowane do miejsca i królestwa.</summary>
+        public string Rumor()
+        {
+            var opts = new List<string>();
+            var ld = db.Location(state.location);
+            void Collect(string prefix) { for (int i = 1; i <= 12; i++) { if (db.texts.TryGetValue(prefix + i, out var t)) opts.Add(t); } }
+            if (ld != null) { Collect("rumor_" + ld.id + "_"); Collect("rumor_" + ld.kingdom + "_"); }
+            Collect("rumor_any_");
+            string season = Calendar.SeasonGodId(state.time);
+            Collect("rumor_season_" + season + "_");
+            if (opts.Count == 0) return "Nic ciekawego nie słyszałem.";
+            return rng.Pick(opts);
+        }
+
+        // ================================================================= kontrakty
+        public List<ContractState> BoardContracts(string locId)
+        {
+            var res = new List<ContractState>();
+            int week = state.time.day / 7;
+            string key = "board_" + locId + "_" + week;
+            if (Var(key) == 0)
+            {
+                SetVar(key, 1);
+                GenerateContracts(locId, 3);
+            }
+            foreach (var c in state.contracts) if (c.giverLocation == locId && !c.done && (c.accepted || c.deadlineDay >= state.time.day)) res.Add(c);
+            return res;
+        }
+
+        void GenerateContracts(string locId, int n)
+        {
+            var ld = db.Location(locId);
+            if (ld == null) return;
+            var r = new Rng(state.seed + Rng.Hash(locId) + state.time.day / 7 * 101);
+            var templates = new List<ContractTemplate>();
+            foreach (var t in db.contracts.Values) if ((t.kingdoms.Count == 0 || t.kingdoms.Contains(ld.kingdom)) && t.minLevel <= state.pc.level + 2) templates.Add(t);
+            if (templates.Count == 0) return;
+            for (int i = 0; i < n; i++)
+            {
+                var t = r.Pick(templates);
+                var c = new ContractState { id = "c" + (++state.contractCounter), template = t.id, type = t.type, giverLocation = locId, xp = t.xp };
+                c.count = r.Range(t.minCount, t.maxCount);
+                if (t.type == "deliver")
+                {
+                    var dests = new List<string>();
+                    foreach (var l in db.locations.Values) if (l.id != locId && (l.type == "village" || l.type == "town" || l.type == "city" || l.type == "capital" || l.type == "port") && !l.hidden && Math.Abs(l.x - ld.x) + Math.Abs(l.y - ld.y) < 900) dests.Add(l.id);
+                    if (dests.Count == 0) continue;
+                    c.destLocation = r.Pick(dests); c.target = c.destLocation; c.count = 1;
+                    float dist = (Math.Abs(db.locations[c.destLocation].x - ld.x) + Math.Abs(db.locations[c.destLocation].y - ld.y)) * db.config.kmPerPixel;
+                    c.reward = (int)(t.rewardPer + dist * 0.25f);
+                    c.deadlineDay = state.time.day + 8 + (int)(dist / 20);
+                }
+                else
+                {
+                    c.target = r.Pick(t.targets);
+                    c.reward = t.rewardPer * c.count;
+                    c.deadlineDay = state.time.day + 14;
+                }
+                c.title = Substitute(t.title.Replace("{target}", TargetName(c)).Replace("{count}", c.count.ToString()).Replace("{dest}", LocName(c.destLocation)));
+                c.text = Substitute(t.text.Replace("{target}", TargetName(c)).Replace("{count}", c.count.ToString()).Replace("{dest}", LocName(c.destLocation)).Replace("{reward}", c.reward.ToString()));
+                state.contracts.Add(c);
+            }
+        }
+
+        string TargetName(ContractState c)
+        {
+            if (c.type == "hunt") return db.Monster(c.target)?.name ?? c.target;
+            if (c.type == "gather") return db.ItemName(c.target);
+            return LocName(c.destLocation);
+        }
+
+        public void AcceptContract(ContractState c)
+        {
+            if (c.accepted) return;
+            int active = 0; foreach (var x in state.contracts) if (x.accepted && !x.done) active++;
+            if (active >= 5) { Msg("Masz już zbyt wiele kontraktów.", MsgType.Bad); return; }
+            c.accepted = true;
+            c.deadlineDay = Math.Max(c.deadlineDay, state.time.day + 7);
+            if (c.type == "deliver") AddItem("parcel", 1, true);
+            Msg("Przyjmujesz kontrakt: " + c.title, MsgType.Quest);
+        }
+
+        public bool CanTurnIn(ContractState c)
+        {
+            if (!c.accepted || c.done) return false;
+            if (c.type == "hunt") return c.progress >= c.count;
+            if (c.type == "gather") return CountItem(c.target) >= c.count;
+            return false;
+        }
+
+        bool HasCompletableContract(string loc) { foreach (var c in state.contracts) if (c.giverLocation == loc && CanTurnIn(c)) return true; return false; }
+
+        public void TurnInContract(ContractState c)
+        {
+            if (!CanTurnIn(c)) return;
+            if (c.type == "gather") RemoveItem(c.target, c.count);
+            c.done = true;
+            state.pc.gold += c.reward;
+            GainXp(c.xp, "kontrakt");
+            var ld = db.Location(c.giverLocation);
+            if (ld != null && ld.kingdom != null) U.Add(state.reputation, ld.kingdom, 1);
+            Msg("Kontrakt rozliczony: " + c.title + " (+" + c.reward + " " + db.config.currencyShort + ").", MsgType.Quest);
+        }
+
+        void CheckContractsDeadline()
+        {
+            foreach (var c in state.contracts)
+                if (c.accepted && !c.done && state.time.day > c.deadlineDay)
+                {
+                    c.done = true;
+                    Msg("Kontrakt przepadł (minął termin): " + c.title, MsgType.Bad);
+                    if (c.type == "deliver") RemoveItem("parcel", 1);
+                }
+            state.contracts.RemoveAll(c => c.done && state.time.day - c.deadlineDay > 30);
+        }
+    }
+}

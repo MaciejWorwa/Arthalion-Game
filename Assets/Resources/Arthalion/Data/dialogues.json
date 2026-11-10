@@ -1,0 +1,3247 @@
+[
+ {
+  "id": "role_villager",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "{greeting}",
+    "options": [
+     {
+      "text": "Co słychać w okolicy?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Opowiedz o tym miejscu.",
+      "next": "about",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "about",
+    "text": "{locdesc}",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "role_refugee",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Uciekamy ze wschodu… Umarli idą przez Galithię. Masz może coś do jedzenia?",
+    "options": [
+     {
+      "text": "Weź rację podróżną.",
+      "next": "thanks",
+      "cond": "item:ration",
+      "act": "take:ration:1;faith:1;rep:galithia:1;xp:5",
+      "once": false
+     },
+     {
+      "text": "Skąd uciekasz?",
+      "next": "story",
+      "once": false
+     },
+     {
+      "text": "Przykro mi.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "thanks",
+    "text": "Niech Vinri ci to wynagrodzi, dobry człowieku.",
+    "options": [
+     {
+      "text": "Trzymaj się.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "story",
+    "text": "Z okolic Słonogrodu. Port upadł w trzydziestym trzecim, od tamtej pory żyliśmy w Lipowym Gaju. Ale noce robią się coraz dłuższe, a palisada niewiele daje na to, co wychodzi z Rubieży.",
+    "options": [
+     {
+      "text": "A Wrota Wymiarów?",
+      "next": "gates",
+      "once": false
+     },
+     {
+      "text": "Rozumiem.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "gates",
+    "text": "Nikt, kto tam poszedł, nie wrócił. Mówią, że od czterdziestu lat stoją otworem, odkąd w osiemdziesiątym dziewiątym pojawiły się pierwsze stwory.",
+    "options": [
+     {
+      "text": "Dziękuję.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "role_innkeeper",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "{greeting} Czego ci trzeba?",
+    "options": [
+     {
+      "text": "Pokój na noc i ciepła strawa. (10 koron)",
+      "next": "end",
+      "cond": "gold>=10",
+      "act": "inn:10",
+      "once": false
+     },
+     {
+      "text": "Co słychać w okolicy?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Opowiedz o tej okolicy.",
+      "next": "about",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "about",
+    "text": "{locdesc}",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "role_smith",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "{greeting} Potrzebujesz ostrza czy pancerza?",
+    "options": [
+     {
+      "text": "Czy mogę skorzystać z twojej kuźni?",
+      "next": "forge",
+      "once": false
+     },
+     {
+      "text": "Co słychać w okolicy?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "forge",
+    "text": "Kowadło stoi przy palenisku. Masz materiały – kuj. Tylko nie spal mi warsztatu.",
+    "options": [
+     {
+      "text": "[Kuźnia] Do roboty.",
+      "next": "end",
+      "act": "screen:forge",
+      "once": false
+     },
+     {
+      "text": "Może później.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "role_merchant",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "{greeting} Najlepsze towary w okolicy!",
+    "options": [
+     {
+      "text": "Co słychać w okolicy?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "role_alchemist",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "{greeting} Uważaj, co dotykasz – połowa tych fiolek wybucha.",
+    "options": [
+     {
+      "text": "Mogę skorzystać z twojego stołu alchemicznego?",
+      "next": "table",
+      "once": false
+     },
+     {
+      "text": "Skąd brać składniki?",
+      "next": "ingredients",
+      "once": false
+     },
+     {
+      "text": "Co słychać w okolicy?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "table",
+    "text": "Proszę bardzo. Tylko sprzątnij po sobie.",
+    "options": [
+     {
+      "text": "[Alchemia] Do pracy.",
+      "next": "end",
+      "act": "alchemy",
+      "once": false
+     },
+     {
+      "text": "Później.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "ingredients",
+    "text": "Zioła rosną w dziczy – mlecznik i zimnica prawie wszędzie, szarzyca w chłodnych dolinach, a złamaniec tylko tam, gdzie ziemia napiła się krwi. Części zwierząt bierz z upolowanych bestii. A jeśli połączysz składniki, których receptury nie znasz… cóż, czasem coś z tego wychodzi.",
+    "options": [
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "role_herbalist",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "{greeting} Zioła, maści, napary – czego szukasz?",
+    "options": [
+     {
+      "text": "Czego unikać w dziczy?",
+      "next": "danger",
+      "once": false
+     },
+     {
+      "text": "Co słychać w okolicy?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "danger",
+    "text": "Złudokwiatu nie wąchaj, bo zobaczysz rzeczy, których nie ma. Zastojnicy nie depcz, bo zarodniki są ciężkie jak ołów i wpychają się w płuca. A liściopióra nie zabijaj – Pansus nie wybacza.",
+    "options": [
+     {
+      "text": "Zapamiętam.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "role_guard",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "{greeting} Trzymaj broń w pochwie, a nie będzie kłopotów.",
+    "options": [
+     {
+      "text": "[Grzywna] Chcę zapłacić grzywnę i oczyścić swoje imię.",
+      "next": "end",
+      "cond": "wanted",
+      "act": "payfine",
+      "once": false
+     },
+     {
+      "text": "Jakie są tu prawa?",
+      "next": "laws",
+      "once": false
+     },
+     {
+      "text": "Co słychać w okolicy?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "laws",
+    "text": "Magię wolno publicznie rzucać tylko kapłanom ze Znamieniem. Widzę czarownika bez tatuażu – wołam straż świątynną. Kradniesz – idziesz do lochu. Zabijasz – wisisz.",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "role_priest",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Niech {npcgod} ma cię w opiece. W czym mogę pomóc, wędrowcze?",
+    "options": [
+     {
+      "text": "Ulecz moje rany. (15 koron)",
+      "next": "healed",
+      "cond": "gold>=15",
+      "act": "gold:-15;heal",
+      "once": false
+     },
+     {
+      "text": "Oczyść mnie z Piętna żywiołów. (30 koron)",
+      "next": "cleansed",
+      "cond": "gold>=30",
+      "act": "gold:-30;cure",
+      "once": false
+     },
+     {
+      "text": "Chcę obrać {npcgod} za swojego patrona.",
+      "next": "patron",
+      "cond": "nogod",
+      "once": false
+     },
+     {
+      "text": "Chcę przejść Próbę Żywiołu i przyjąć Znamię.",
+      "next": "initiation",
+      "cond": "nolicence",
+      "once": false
+     },
+     {
+      "text": "Naucz mnie inkantacji twojego boga.",
+      "next": "end",
+      "cond": "npclicence",
+      "act": "train",
+      "once": false
+     },
+     {
+      "text": "Wyznaję winy – oskarżają mnie o herezję. (Pokuta: 50 koron)",
+      "next": "penance",
+      "cond": "heresy>=20;gold>=50",
+      "act": "gold:-50;heresy:-40",
+      "once": false
+     },
+     {
+      "text": "Opowiedz o swoim bogu.",
+      "next": "lore",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "healed",
+    "text": "Rany się zasklepiają. Idź w pokoju.",
+    "options": [
+     {
+      "text": "Dziękuję.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "penance",
+    "text": "Kapłan kreśli nad tobą znak żywiołu. „Bogowie widzą skruchę. Ludzie zapomną szybciej, niż myślisz – o ile nie dasz im nowego powodu.”",
+    "options": [
+     {
+      "text": "Dziękuję.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "cleansed",
+    "text": "Pozwól, że zmyję z ciebie żywioł… Ciało pamięta, ale już nie płonie. Pamiętaj: magia zawsze ma swoją cenę.",
+    "options": [
+     {
+      "text": "Dziękuję.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "patron",
+    "text": "Uklęknij. Od dziś twoja dusza będzie zmierzać ku domenie {npcgod} – o ile wiara będzie silna. Módl się przy ołtarzach, a gdy przyjdzie Ostatnia Podróż, światło twojego boga będzie bliżej.",
+    "options": [
+     {
+      "text": "Przysięgam.",
+      "next": "start",
+      "act": "setgod:@npc;faith:15",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "lore",
+    "text": "{npcgoddesc}",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "initiation",
+    "text": "Próba Żywiołu jest bolesna: ogień, woda, ziemia albo mróz sprawdzą, czy twoje ciało i dusza zniosą dotyk boga. Potem przysięga i Znamię na lewym przedramieniu. Od tej chwili wolno ci czarować – ale tylko mocą {npcgod}. Inne żywioły staną się dla ciebie zakazane. Kult przyjmuje ofiarę w wysokości stu koron i wymaga doświadczenia (poziom 3).",
+    "options": [
+     {
+      "text": "Jestem gotów. (100 koron)",
+      "next": "initiated",
+      "cond": "level>=3;gold>=100;heresy<40",
+      "act": "gold:-100;initiate:@npc",
+      "once": false
+     },
+     {
+      "text": "Jeszcze nie teraz.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "initiated",
+    "text": "Wstań, kapłanie. Twoje Znamię jeszcze krwawi, ale już nikt nie nazwie cię heretykiem – dopóki władasz tylko naszym żywiołem.",
+    "options": [
+     {
+      "text": "Dziękuję.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "role_stablemaster",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "{greeting} Konie, obrok, siodła – wszystko u mnie.",
+    "options": [
+     {
+      "text": "Ile za konia?",
+      "next": "price",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "price",
+    "text": "Dobry wierzchowiec to sto pięćdziesiąt koron, z siodłem. Konno pojedziesz dwa razy szybciej niż na piechotę. Pamiętaj tylko o obroku – zimą i na pustyni koń nie znajdzie trawy.",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "role_captain",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "{greeting} Statki płyną do każdego większego portu – Durvan, Atelborn, Amalren, Graven. Rejs opłacasz, wybierając trasę na mapie świata.",
+    "options": [
+     {
+      "text": "A pora burz?",
+      "next": "storms",
+      "once": false
+     },
+     {
+      "text": "Co słychać w okolicy?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "storms",
+    "text": "W porze Buaana lepiej siedzieć w porcie. Sztormy zatapiają co trzeci statek… no, może co dziesiąty. Ale spóźnienia murowane.",
+    "options": [
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "role_trainer",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "{greeting} Uczę tych, którzy płacą. Pięćdziesiąt koron za lekcję.",
+    "options": [
+     {
+      "text": "Trening walki wręcz. (50 koron)",
+      "next": "done",
+      "cond": "gold>=50",
+      "act": "gold:-50;skill:melee:4;time:120",
+      "once": false
+     },
+     {
+      "text": "Trening strzelectwa. (50 koron)",
+      "next": "done",
+      "cond": "gold>=50",
+      "act": "gold:-50;skill:ranged:4;time:120",
+      "once": false
+     },
+     {
+      "text": "Nauka przetrwania. (50 koron)",
+      "next": "done",
+      "cond": "gold>=50",
+      "act": "gold:-50;skill:survival:4;time:120",
+      "once": false
+     },
+     {
+      "text": "Lekcja handlu i targowania. (50 koron)",
+      "next": "done",
+      "cond": "gold>=50",
+      "act": "gold:-50;skill:trade:4;time:120",
+      "once": false
+     },
+     {
+      "text": "Nauka skradania. (50 koron)",
+      "next": "done",
+      "cond": "gold>=50",
+      "act": "gold:-50;skill:stealth:4;time:120",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "done",
+    "text": "Dobrze. Wróć, gdy będziesz chciał więcej.",
+    "options": [
+     {
+      "text": "Dziękuję.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "role_noble",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "{greeting}",
+    "options": [
+     {
+      "text": "Co słychać w okolicy?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "role_hunter",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "{greeting} Tropię zwierzynę, czasem coś gorszego.",
+    "options": [
+     {
+      "text": "Co słychać w okolicy?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "role_druid",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Ziemia słyszy twoje kroki, wędrowcze.",
+    "options": [
+     {
+      "text": "Co słychać w okolicy?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "role_king",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Czego chcesz od korony?",
+    "options": [
+     {
+      "text": "Co słychać w okolicy?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Wybacz, panie.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "role_bandit",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Czego?",
+    "options": [
+     {
+      "text": "Niczego.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "role_miner",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "{greeting}",
+    "options": [
+     {
+      "text": "Co słychać w okolicy?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "role_fisher",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "{greeting}",
+    "options": [
+     {
+      "text": "Co słychać w okolicy?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_courier",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Krasnolud leży na ławie przy ogniu. Bandaż na jego boku jest czarny od krwi, a skóra wokół rany szara jak popiół.\n„Ty… nie wyglądasz na kogoś z Rady… ale nie mam już czasu wybierać.”",
+    "options": [
+     {
+      "text": "Kim jesteś? Co ci się stało?",
+      "next": "who",
+      "once": false
+     },
+     {
+      "text": "Mogę jakoś pomóc?",
+      "next": "help",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "who",
+    "text": "„Hadrik. Kurier archiwisty Thorena z Durvanu. Ostrze nieumarłego… one nie goją się jak zwykłe rany.” Kaszle. „Licze… szukają piątego klucza. Klucza Lanarów. Znaleźliśmy ich zapiski w Gravefell.”",
+    "options": [
+     {
+      "text": "Piąty klucz? Do Twierdzy Arthal?",
+      "next": "key",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "text": "„Nie mnie. Weź list.” Wciska ci w dłoń zakrwawiony pergamin z pieczęcią Durvanu.",
+    "options": [
+     {
+      "text": "Co mam z nim zrobić?",
+      "next": "key",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "key",
+    "text": "„Cztery klucze mają królowie. Piąty zaginął z Lanarami. Jeśli słudzy Kainera go znajdą… «Gdy bóg śmierci znów postawi stopę na ziemi, serce świata zostanie otwarte». Zanieś list do króla. Któregokolwiek. A potem… do Akademii w Elonhall. Thoren mówił, że tam wiedzą o Lanarach najwięcej.”",
+    "options": [
+     {
+      "text": "Zrobię to. Odpoczywaj.",
+      "next": "dying",
+      "act": "give:courier_letter;flag:got_letter",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "dying",
+    "text": "Hadrik zamyka oczy. Jego oddech cichnie… i po chwili ustaje. Ktoś w karczmie szepcze modlitwę do Vinriego.\n\n(Zadanie: zanieś list do władcy – w Kaldornie, Durvanie, Elonhall albo Kentrahs.)",
+    "options": [
+     {
+      "text": "[Zamknij mu oczy]",
+      "next": "end",
+      "act": "leave;journal:Kurier Hadrik zmarł, przekazując mi list. Licze szukają piątego klucza.",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_ladrigal",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Król Ligortu siedzi na tronie ze zmęczoną twarzą. „Mów krótko. Mam na głowie rody, gildie i kapłanów – a teraz jeszcze ciebie.”",
+    "options": [
+     {
+      "text": "[Główny wątek] Niosę list z Durvanu. Licze szukają piątego klucza.",
+      "next": "capital",
+      "cond": "quest:main=capital;item:courier_letter",
+      "once": false
+     },
+     {
+      "text": "Słyszałem legendę o Równych Żywiołom…",
+      "next": "rowni",
+      "cond": "!queststarted:sq_rowni",
+      "once": false
+     },
+     {
+      "text": "[Równi Żywiołom] Wszyscy pięciu nie żyją.",
+      "next": "rowni_done",
+      "cond": "quest:sq_rowni;var:rowni_slain>=5",
+      "once": false
+     },
+     {
+      "text": "Jak sobie radzi Ligort?",
+      "next": "realm",
+      "once": false
+     },
+     {
+      "text": "Wybacz, panie.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "capital",
+    "text": "Ladrigal czyta długo. „Mój przodek, Erwin Żelaznoręki, mówił, że korona to klucz, nie miecz. Teraz rozumiem.” Podaje ci glejt z królewską pieczęcią. „Klucz Pansusa jest bezpieczny w Kaldornie. Ale piąty… Jedź do Elonhall, do Wysokiej Akademii. Magistra Varn zna ruiny Lanarów lepiej niż ktokolwiek. Weź też to – na drogę.”",
+    "options": [
+     {
+      "text": "Ruszam natychmiast.",
+      "next": "end",
+      "act": "take:courier_letter;give:kaldorn_seal;gold:120;flag:capital_done;rep:ligort:10",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "realm",
+    "text": "„Ligort jest wielki, ale nie silny. Lasy, bagna i ambicje możnych. Gdy Galithia płonie, każdy lord liczy, ile zarobi na zbożu dla uchodźców.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rowni",
+    "text": "„Pięciu paladynów Erwina. Ogłosili się Równymi Żywiołom i zostali wygnani. Znaleźli w puszczy jaskinię… i wyszli z niej jako upiory. Do dziś błąkają się po Ligorcie: w Wilczych Borach, Hebanowych Moczarach, Kamiennych Ostępach, Złotej Kniei. Piąty – ten od ognia – podobno nie opuszcza jaskini w sercu Bezkresnej Puszczy. Zakończ tę legendę, a korona ci tego nie zapomni.”",
+    "options": [
+     {
+      "text": "Przyjmuję to zadanie.",
+      "next": "end",
+      "act": "quest:sq_rowni;flag:know_rowni_cave",
+      "once": false
+     },
+     {
+      "text": "Może później.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rowni_done",
+    "text": "Król wstaje z tronu – pierwszy raz od twojego przybycia. „Pięć mieczy… Długo czekał Ligort na ten dzień.”",
+    "options": [
+     {
+      "text": "Dla Ligortu.",
+      "next": "end",
+      "act": "complete:sq_rowni",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_falham",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Król Galithii, krasnolud o siwej brodzie zaplecionej w warkocze, stoi nad mapą pełną czarnych znaków. „Kolejny ochotnik? Mów.”",
+    "options": [
+     {
+      "text": "[Główny wątek] Niosę list Thorena. Kurier Hadrik nie żyje.",
+      "next": "capital",
+      "cond": "quest:main=capital;item:courier_letter",
+      "once": false
+     },
+     {
+      "text": "[Główny wątek] Mam Klucz Tigarusa. Idę do Wrót.",
+      "next": "gates",
+      "cond": "quest:main=gates",
+      "once": false
+     },
+     {
+      "text": "Jak wygląda wojna?",
+      "next": "war",
+      "once": false
+     },
+     {
+      "text": "Wybacz, panie.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "capital",
+    "text": "Falham czyta i zaciska pięść. „Hadrik był dobrym kurierem.” Przez chwilę milczy. „Przysięgałem przed Młotem Ostilgara, że Durvan nie upadnie. Ale Durvan to nie wszystko. Jedź do Elonhall – Akademia ma zapiski o Lanarach. Weź ten glejt i złoto. I… dziękuję.”",
+    "options": [
+     {
+      "text": "Ruszam.",
+      "next": "end",
+      "act": "take:courier_letter;give:kaldorn_seal;gold:120;flag:capital_done;rep:galithia:10",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "war",
+    "text": "„Wschód i część północnego zachodu – stracone. Słonogród upadł w trzydziestym trzecim. Durvan stoi, Żelazny Fort trzyma przełęcz. Ale umarli nie śpią, nie jedzą i nie dezerterują.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "gates",
+    "text": "Falham patrzy na ciebie długo. „Klucz Vinriego noszę od dnia koronacji i nigdy nie czułem, żeby grzał. Twój… pulsuje.” Kładzie dłoń na twoim ramieniu. „Galithia da ci ludzi do Lipowego Gaju. Dalej idziesz sam. Niech Vinri prowadzi twoją duszę.”",
+    "options": [
+     {
+      "text": "Dziękuję, panie.",
+      "next": "end",
+      "act": "gold:200;give:healing_potion:3;rep:galithia:10",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_eldric",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Eldric XIX w ciężkiej koronie siedzi otoczony doradcami z Rady Złotych Pierścieni. „Witaj w Elonhall. Mów, zanim Rada znów zacznie się kłócić.”",
+    "options": [
+     {
+      "text": "[Główny wątek] Niosę list z Durvanu. Licze szukają piątego klucza.",
+      "next": "capital",
+      "cond": "quest:main=capital;item:courier_letter",
+      "once": false
+     },
+     {
+      "text": "Jak rządzi się Ant-Ryianem?",
+      "next": "realm",
+      "once": false
+     },
+     {
+      "text": "Wybacz, panie.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "capital",
+    "text": "Król czyta, a doradcy szepczą. „Rada nie da wojska – nasza armia nie wychodzi za mury. Ale Akademia jest tuż obok. Idź do Magistry Varn. I weź to, nim Rada zmieni zdanie.”",
+    "options": [
+     {
+      "text": "Dziękuję.",
+      "next": "end",
+      "act": "take:courier_letter;give:kaldorn_seal;gold:100;flag:capital_done;rep:antryian:10",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "realm",
+    "text": "„Formalnie – ja. W praktyce – Rada Złotych Pierścieni i ci, którzy płacą za eskortę karawan. Poza murami rządzą gobliny i Murahini.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_keldaros",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Młodo wyglądający półelf o zimnych, zielonych oczach. „Przybywasz z daleka. Czego chcesz od Mardanii?”",
+    "options": [
+     {
+      "text": "[Główny wątek] Niosę list z Durvanu. Licze szukają piątego klucza.",
+      "next": "capital",
+      "cond": "quest:main=capital;item:courier_letter",
+      "once": false
+     },
+     {
+      "text": "Jak żyje się elfom i Mardanom?",
+      "next": "realm",
+      "once": false
+     },
+     {
+      "text": "Wybacz, panie.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "capital",
+    "text": "Keldaros czyta bez wyrazu. „Klucz Tigarusa… Tigarus był bogiem Lanarów i opiekunem tych ziem. Jeśli ktoś ma prawo go szukać, to Mardania.” Uśmiecha się chłodno. „Ale ja jestem królem, nie poszukiwaczem. Jedź do Elonhall, do Akademii. I wróć, gdy będziesz wiedział więcej.”",
+    "options": [
+     {
+      "text": "Tak zrobię.",
+      "next": "end",
+      "act": "take:courier_letter;give:kaldorn_seal;gold:120;flag:capital_done;rep:mardania:10",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "realm",
+    "text": "„Przymierze Świtu trzyma. Ja jestem jego dowodem – i dlatego obie strony patrzą na mnie z nieufnością.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_lenna",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Elficka królowa matka, z włosami białymi jak len. „Mój syn ma ciężkie serce. Ty też wyglądasz na kogoś, kto niesie za dużo.”",
+    "options": [
+     {
+      "text": "Co słychać w okolicy?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Bywaj, pani.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_magistra_ilse",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Gnomka w okularach z grubego szkła, otoczona stosami zwojów. „Tylko niczego nie dotykaj! Te fragmenty pamiętają I Erę.”",
+    "options": [
+     {
+      "text": "[Główny wątek] Przysłał mnie król. Licze szukają piątego klucza.",
+      "next": "brief",
+      "cond": "quest:main=academy",
+      "once": false
+     },
+     {
+      "text": "[Główny wątek] Mam gwiezdną mapę Lanarów.",
+      "next": "map",
+      "cond": "quest:main=map_return;item:lanar_star_map",
+      "once": false
+     },
+     {
+      "text": "[Główny wątek] Biała Pani nie żyje. Na ścianie Twierdzy był napis o smoku.",
+      "next": "bormfar_hint",
+      "cond": "quest:main=bormfar",
+      "once": false
+     },
+     {
+      "text": "[Główny wątek] Mam Klucz Tigarusa.",
+      "next": "key",
+      "cond": "quest:main=return_key;item:tigarus_key",
+      "once": false
+     },
+     {
+      "text": "Opowiedz o Lanarach.",
+      "next": "lanars",
+      "once": false
+     },
+     {
+      "text": "Opowiedz o Twierdzy Arthal.",
+      "next": "arthal",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "brief",
+    "text": "Ilse zdejmuje okulary. „Więc to prawda… W Gravefell. Lanarowie dostali klucz od Tigarusa i zaginęli z nim pod koniec I Ery. Ich miasta leżą pod piaskami Barin-Amal. Pod Martwymi Kotlinami jest jedno z nich – piaskuny krążą tam od stuleci, a to znak, że magia wciąż żyje. Lanarowie zapisywali ważne miejsca na gwiezdnych mapach – układach Wymiarów. Przynieś mi taką mapę.”",
+    "options": [
+     {
+      "text": "Ruszam do Martwych Kotlin.",
+      "next": "end",
+      "act": "flag:ilse_briefed;discover:martwe_kotliny;discover:ashdath",
+      "once": false
+     },
+     {
+      "text": "Jak przetrwać na pustyni?",
+      "next": "desert",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "desert",
+    "text": "„Woda. Dużo wody. Pustynne Elfy z Ashdath sprzedają bukłaki i chusty. W porze Tigarusa nawet nie myśl o wyprawie bez nich. A na piaskuny – woda też działa.”",
+    "options": [
+     {
+      "text": "Dzięki.",
+      "next": "brief",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "map",
+    "text": "Ilse rozkłada kamienną płytę na stole. Jej palce drżą. „Słońce – Wymiar Ognia… a obok płonące oko Tigarusa wyryte nad Orlimi Górami. Strzelisty Wierch. Skrzydlata Twierdza! Zakon Tchnienia Orillana… Lanarowie zanieśli klucz do ostatniego bastionu.” Milknie. „Wejście ma być pod zachodnią ścianą Wierchu, przez Korytarz Bogów. Ale uważaj – morgrasy mówią, że pod Orlimi Górami mieszka Biała Pani.”",
+    "options": [
+     {
+      "text": "Kim jest Biała Pani?",
+      "next": "whitelady",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "whitelady",
+    "text": "„Lanarka, która zdradziła swój lud dla Kainera. Wycięto jej trzecie oko – Kainer dał jej dziesiątki nowych. Jeśli przetrwała… to ona będzie szukać klucza tak samo jak licze.”",
+    "options": [
+     {
+      "text": "Wyruszam do Skrzydlatej Twierdzy.",
+      "next": "end",
+      "act": "take:lanar_star_map;flag:map_read;flag:know_fortress;discover:skrzydlata_twierdza;discover:korytarz_bogow;xp:200",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "bormfar_hint",
+    "text": "„Smok? Ostatni smok?” Ilse siada ciężko. „W Aethren pije Bormfar Szalony – jedyny człowiek, który przeżył spotkanie ze smokiem. W Wichrowych Grzbietach. Jeśli ktoś wie, gdzie jest leże, to on.” Patrzy na kryształ na twojej szyi. „A to… Oko Lanara. Lanarowie rozmawiali ze smokami przez trzecie oko. Może ty też zdołasz.”",
+    "options": [
+     {
+      "text": "Idę do Aethren.",
+      "next": "end",
+      "act": "discover:aethren",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "key",
+    "text": "Ilse długo nie może wydobyć głosu. „Piąty Klucz…” Wreszcie wyciąga z szuflady zwój. „Lanarskie zapiski o Wrotach Wymiarów. Bogowie zbudowali je, by opuścić świat. Klucz to fragment mocy Kirgona – osadzony w pieczęci Wrót mógłby je zamknąć. Na jakiś czas. Albo…” Urywa. „Albo możesz zatrzymać go dla królów. Z pięcioma kluczami Twierdzę Arthal da się otworzyć. Nie wiem, co jest gorsze.”",
+    "options": [
+     {
+      "text": "Ruszam do Wrót Wymiarów.",
+      "next": "end",
+      "act": "flag:ilse_key;flag:know_gates;discover:wrota_wymiarow;discover:rubieze_umarlych;give:wrota_seal;xp:300",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "lanars",
+    "text": "„Niebieskawa, gadzia skóra i trzecie oko pośrodku czoła – widzieli przepływy energii i rozmawiali ze smokami. Władali wszystkimi pięcioma żywiołami naraz, jako jedyni w dziejach. Ich smoczy jeźdźcy powstrzymali armie Kainera w Wojnie Smoków – i zginęli co do jednego. Prawie wszystkie zaklęcia, których uczą dziś świątynie, to ich formuły.”",
+    "options": [
+     {
+      "text": "Fascynujące.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "arthal",
+    "text": "„Siedziba Kirgona, serce mechanizmu świata. Pogrzebana pod skałami i piaskiem – podobno pod Barin-Amal. Pięć kluczy, po jednym dla każdego boga. Cztery noszą dziś królowie jako insygnia. Piąty… no właśnie.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_bormfar",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Brodaty mężczyzna z blizną przez pół twarzy siedzi nad pustym kuflem. „Kolejny, który chce słuchać o smoku? Opowieść kosztuje kufel. Najlepiej Błękitnika.”",
+    "options": [
+     {
+      "text": "[Główny wątek] Postawię ci Błękitnik. Gdzie jest leże?",
+      "next": "story",
+      "cond": "quest:main=bormfar;item:blekitnik",
+      "act": "take:blekitnik:1",
+      "once": false
+     },
+     {
+      "text": "[Główny wątek] Nie mam Błękitnika. Weź 60 koron.",
+      "next": "story",
+      "cond": "quest:main=bormfar;gold>=60",
+      "act": "gold:-60",
+      "once": false
+     },
+     {
+      "text": "Opowiedz o Łowcach Smoków.",
+      "next": "hunters",
+      "once": false
+     },
+     {
+      "text": "Nie dziś.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "story",
+    "text": "Bormfar pije i patrzy w ogień. „Wichrowe Grzbiety. Trzy doliny na południe od Aethren, tam gdzie wiatr wyje jak potępieniec. Jaskinia w lodzie. Widziałem go – niebieski jak błyskawica, wielki jak katedra Pansusa. Nie zaatakował mnie. Patrzył. Jakby… szukał czegoś na moim czole.” Śmieje się gorzko. „Wszyscy mówią, że zwariowałem. Ale żyję.”",
+    "options": [
+     {
+      "text": "Na czole… trzeciego oka. Dziękuję, Bormfar.",
+      "next": "end",
+      "act": "flag:bormfar_told;flag:know_lair;discover:wichrowe_grzbiety;give:bormfar_journal",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "hunters",
+    "text": "„To nie zakon z pieśni. Banda szaleńców, którzy zbierają smocze kości i łuski w Dolinie Kości i Smoczych Lasach. Nikt w znanej historii nie zabił smoka. Nikt.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_dragon",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Smok podnosi łeb. Łuski trzeszczą od wyładowań, a powietrze pachnie burzą. Ogromne oczy skupiają się na tobie – a potem na twoim czole.",
+    "options": [
+     {
+      "text": "[Oko Lanara] Dotknij kryształu i przemów myślą.",
+      "next": "speak",
+      "cond": "item:lanar_eye",
+      "once": false
+     },
+     {
+      "text": "Wyciągnij broń.",
+      "next": "fight",
+      "once": false
+     },
+     {
+      "text": "Wycofaj się powoli.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "speak",
+    "text": "Kryształ rozgrzewa się. W twojej głowie rozbrzmiewa głos jak grom w oddali:\n„TRZY ERY CZEKAŁEM NA KOGOŚ Z OKIEM. LANAROWIE ODESZLI. SMOKI ODESZŁY. ZOSTAŁEM TYLKO JA – I TO, CO MI POWIERZYLI.”\nSpod jego skrzydła wysuwa się metal rozżarzony do czerwoności.",
+    "options": [
+     {
+      "text": "Przysięgam, że klucz nie trafi do Kainera.",
+      "next": "gift",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "gift",
+    "text": "„PRZYSIĘGI ŚMIERTELNYCH SĄ KRÓTKIE JAK ICH ŻYCIE. ALE TWOJE OKO NIE KŁAMIE.” Smok kładzie klucz przed tobą. „ZAMKNIJ WROTA ALBO OTWÓRZ SERCE ŚWIATA. WYBÓR NALEŻY DO ŻYWYCH.”\nPotem rozpościera skrzydła i odlatuje przez szczelinę w lodzie, w burzę.",
+    "options": [
+     {
+      "text": "[Weź Klucz Tigarusa]",
+      "next": "end",
+      "act": "give:tigarus_key;flag:dragon_peace;despawn:blue_dragon;xp:1500;journal:Ostatni smok powierzył mi Klucz Tigarusa i odleciał w burzę.",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "fight",
+    "text": "Smok wydaje grzmiący ryk. Z jego paszczy sypią się iskry – nie odda tego, czego strzeże.",
+    "options": [
+     {
+      "text": "Do walki!",
+      "next": "end",
+      "act": "provoke:blue_dragon",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_gates",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Wrota Wymiarów wznoszą się nad tobą – kamień, którego nie da się objąć wzrokiem. Za nimi pulsuje czarna pustka Wymiaru Umarłych. Klucz Tigarusa w twojej dłoni płonie żarem Słońca.",
+    "options": [
+     {
+      "text": "Osadź Klucz w Pieczęci Wrót i zamknij przejście.",
+      "next": "seal",
+      "cond": "item:tigarus_key;item:wrota_seal",
+      "once": false
+     },
+     {
+      "text": "Zachowaj Klucz. Zaniosę go czterem królom – razem otworzymy Twierdzę Arthal.",
+      "next": "keep",
+      "cond": "item:tigarus_key",
+      "once": false
+     },
+     {
+      "text": "Usłysz szept zza Wrót…",
+      "next": "dark",
+      "cond": "item:tigarus_key",
+      "once": false
+     },
+     {
+      "text": "Jeszcze nie teraz.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "seal",
+    "text": "Wkładasz klucz w pieczęć. Ogień Tigarusa rozlewa się po kamieniu jak złota lawa. Wrota drżą – i z hukiem, który słychać aż w Durvanie, zatrzaskują się.",
+    "options": [
+     {
+      "text": "[Zakończ]",
+      "next": "end",
+      "act": "take:tigarus_key;flag:ending_chosen;endgame:seal",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "keep",
+    "text": "Odwracasz się od Wrót. Pustka za nimi szepcze twoje imię, ale klucz pozostaje w twojej dłoni. Cztery klucze królów. Piąty u ciebie.",
+    "options": [
+     {
+      "text": "[Zakończ]",
+      "next": "end",
+      "act": "flag:ending_chosen;endgame:keep",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "dark",
+    "text": "„Oddaj go mnie” – głos jest zimny jak lód Orillana i łagodny jak sen. „Uwolnię cię od starości. Od strachu. Od Ostatniej Podróży.”",
+    "options": [
+     {
+      "text": "[Oddaj klucz Kainerowi]",
+      "next": "end",
+      "act": "take:tigarus_key;flag:ending_chosen;endgame:dark",
+      "once": false
+     },
+     {
+      "text": "Nie!",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_archivist_thoren",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Krasnolud w okularach z mosiądzu. „Hadrik… nie dotarł?” Jego głos łamie się, gdy słyszy twoją opowieść. „Zapiski z Gravefell wskazują, że licze szukają klucza w ruinach Lanarów. Akademia w Elonhall ma resztę wiedzy.”",
+    "options": [
+     {
+      "text": "Co słychać w okolicy?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_soltys_przylesie",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "„Witaj w Przylesiu. Mam nadzieję, że przyszedłeś w pokoju, bo kłopotów mamy aż nadto.”",
+    "options": [
+     {
+      "text": "Jakie kłopoty?",
+      "next": "torfun",
+      "cond": "!queststarted:sq_torfun",
+      "once": false
+     },
+     {
+      "text": "[Torfuny] Zabiłem je.",
+      "next": "done",
+      "cond": "quest:sq_torfun=report",
+      "once": false
+     },
+     {
+      "text": "Co słychać w okolicy?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "torfun",
+    "text": "„Torfuny. W Hebanowych Moczarach zginęło trzech bagniarzy w tym miesiącu. Stoją w bagnie jak pnie oblepione mchem i czekają. Ubij trzy, a zapłacę z kasy wsi – sto dwadzieścia koron.”",
+    "options": [
+     {
+      "text": "Zajmę się tym.",
+      "next": "end",
+      "act": "quest:sq_torfun",
+      "once": false
+     },
+     {
+      "text": "Nie teraz.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "done",
+    "text": "„Bogowie, dzięki ci! Bagniarze wrócą do pracy.”",
+    "options": [
+     {
+      "text": "Proszę bardzo.",
+      "next": "end",
+      "act": "complete:sq_torfun",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_bagniarz_olek",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "„Uważaj, gdzie stawiasz stopy. Torfun ma kilkanaście oczu i widzi każdy ruch. Najlepiej podejść cicho – albo spalić go ogniem, bo mokre korzenie i tak się palą.”",
+    "options": [
+     {
+      "text": "Co słychać w okolicy?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_beekeeper_pim",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Gnom w pszczelarskim kapeluszu. „Błękitnik, miód, wosk! A może… przyszedłeś pomóc?”",
+    "options": [
+     {
+      "text": "W czym pomóc?",
+      "next": "q",
+      "cond": "!queststarted:sq_honey",
+      "once": false
+     },
+     {
+      "text": "[Miód] Mam płatki modrzenicy.",
+      "next": "done",
+      "cond": "quest:sq_honey;item:modrzenica_petals>=6",
+      "act": "take:modrzenica_petals:6",
+      "once": false
+     },
+     {
+      "text": "Co słychać w okolicy?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "q",
+    "text": "„Pszczoły padają tej wiosny, a bez nektaru modrzenicy nie będzie Błękitnika. Potrzebuję sześciu płatków z Modrych Wzgórz – zrobię z nich pyłek do nowych uli. Kwitnie wiosną i wczesnym latem.”",
+    "options": [
+     {
+      "text": "Przyniosę.",
+      "next": "end",
+      "act": "quest:sq_honey",
+      "once": false
+     },
+     {
+      "text": "Nie teraz.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "done",
+    "text": "„Cudowne! Pszczoły będą zachwycone. Masz – trzy butelki najlepszego Błękitnika i moja receptura na Esencję Nocy.”",
+    "options": [
+     {
+      "text": "Dziękuję.",
+      "next": "end",
+      "act": "complete:sq_honey",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_druid_fenwick",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Gnom z brodą zielonkawą od mchu. „Słyszysz? Ziemia tu oddycha. Nie przekraczaj menhirów, jeśli nie chcesz zostać kamieniem.”",
+    "options": [
+     {
+      "text": "Co się dzieje za menhirami?",
+      "next": "q",
+      "cond": "!queststarted:sq_menhir",
+      "once": false
+     },
+     {
+      "text": "[Menhir] Mam odłamek menhiru.",
+      "next": "done",
+      "cond": "quest:sq_menhir;item:menhir_shard",
+      "act": "take:menhir_shard:1",
+      "once": false
+     },
+     {
+      "text": "Opowiedz o druidach.",
+      "next": "druids",
+      "once": false
+     },
+     {
+      "text": "Co słychać w okolicy?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "q",
+    "text": "„Drwal z Grassdren, Wojsław, przekroczył linię menhirów i nie wrócił. Teraz jest Skamielcem – największym, jakiego widziałem. Zabrał ze sobą odłamek świętego kamienia z kręgu. Bez niego magia w Ostępach rozlewa się dalej. Znajdź go w jaskini pod menhirem i odzyskaj odłamek.”",
+    "options": [
+     {
+      "text": "Odzyskam go.",
+      "next": "end",
+      "act": "quest:sq_menhir",
+      "once": false
+     },
+     {
+      "text": "Nie teraz.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "done",
+    "text": "Fenwick przyciska odłamek do piersi. „Ziemia już się uspokaja. Nauczę cię czegoś – i weź tę księgę.”",
+    "options": [
+     {
+      "text": "Dziękuję.",
+      "next": "end",
+      "act": "complete:sq_menhir",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "druids",
+    "text": "„Czcimy Pansusa nie w świątyniach, lecz żyjąc z ziemią. Nikt nie powinien górować nad przyrodą – tylko w niej współistnieć. A tych, którzy zdradzą ziemię, czeka los Pokutnika.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_matron_aelira",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Wysoka elfka z łukiem przez plecy. „Zielona Grań wita gości, którzy szanują las.”",
+    "options": [
+     {
+      "text": "Czy las potrzebuje pomocy?",
+      "next": "q",
+      "cond": "!queststarted:sq_lisciopior;!killed:lisciopior",
+      "once": false
+     },
+     {
+      "text": "Czy las potrzebuje pomocy?",
+      "next": "refuse",
+      "cond": "!queststarted:sq_lisciopior;killed:lisciopior",
+      "once": false
+     },
+     {
+      "text": "[Kłusownicy] Kłusownicy nie żyją.",
+      "next": "done",
+      "cond": "quest:sq_lisciopior=report",
+      "once": false
+     },
+     {
+      "text": "Co słychać w okolicy?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "q",
+    "text": "„Kłusownicy w Bezkresnej Puszczy zabijają liściopióry – święte ptaki Pansusa – dla piór. Alchemicy płacą za nie fortunę. Ich herszt rozbił obóz w głębi puszczy. Skończ to.”",
+    "options": [
+     {
+      "text": "Zajmę się nimi.",
+      "next": "end",
+      "act": "quest:sq_lisciopior",
+      "once": false
+     },
+     {
+      "text": "Nie teraz.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "refuse",
+    "text": "Elfka mruży oczy. „Czuję na tobie krew liściopióra. Odejdź, zanim zapomnę o gościnności.”",
+    "options": [
+     {
+      "text": "…",
+      "next": "end",
+      "act": "rep:ligort:-2",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "done",
+    "text": "„Las ci dziękuje. Weź ten płaszcz – tkały go nasze matki.”",
+    "options": [
+     {
+      "text": "Dziękuję.",
+      "next": "end",
+      "act": "complete:sq_lisciopior",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_vexra",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Gnomka z mosiężną protezą zamiast lewej dłoni. „Szybko, czas to proch. Kupujesz, sprzedajesz, czy masz coś ciekawego?”",
+    "options": [
+     {
+      "text": "Szukasz czegoś?",
+      "next": "q",
+      "cond": "!queststarted:sq_vexra",
+      "once": false
+     },
+     {
+      "text": "[Iskra] Mam gruczoły i pęcherze.",
+      "next": "done",
+      "cond": "quest:sq_vexra;item:wrzatnik_glands>=3;item:migotnik_bladder>=3",
+      "act": "take:wrzatnik_glands:3;take:migotnik_bladder:3",
+      "once": false
+     },
+     {
+      "text": "Co sądzisz o Thorgarze?",
+      "next": "council",
+      "once": false
+     },
+     {
+      "text": "Co słychać w okolicy?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "q",
+    "text": "„Owszem. Pracuję nad kapsułką, która wybucha z opóźnieniem. Potrzebuję trzech gruczołów szyjnych wrzątnika i trzech pęcherzy gazowych migotnika. Bagna Ligortu albo Galithii – tam ich pełno.”",
+    "options": [
+     {
+      "text": "Przyniosę.",
+      "next": "end",
+      "act": "quest:sq_vexra",
+      "once": false
+     },
+     {
+      "text": "Nie teraz.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "done",
+    "text": "„Doskonałe! Masz tu moje notatki i coś na drogę. I… nikomu ani słowa, zwłaszcza Thorgarowi.”",
+    "options": [
+     {
+      "text": "Moje usta milczą.",
+      "next": "end",
+      "act": "complete:sq_vexra",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "council",
+    "text": "„Thorgar? Stary kret. Blokuje każdy nowy wykop, bo boi się, że coś wybuchnie. A wybuchnie! Ale taki jest postęp.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_born",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Potężny krasnolud w skórzanym fartuchu. „Interesy czy pogaduszki? Interesy są lepsze.”",
+    "options": [
+     {
+      "text": "Słyszałem, że masz kłopot.",
+      "next": "q",
+      "cond": "!queststarted:sq_born",
+      "once": false
+     },
+     {
+      "text": "[Kamień Przodków] Odzyskałem go.",
+      "next": "done",
+      "cond": "quest:sq_born;item:born_stone",
+      "act": "take:born_stone:1",
+      "once": false
+     },
+     {
+      "text": "Jak się robi Czerwoną Stal?",
+      "next": "steel",
+      "once": false
+     },
+     {
+      "text": "Co słychać w okolicy?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "q",
+    "text": "Born pochmurnieje. „Gobliny z Bastionu Sępów napadły na karawanę mojego brata. Zabrały Kamień Przodków naszego rodu. Wiesz, co to znaczy? Jeśli go rozbiją, dusza dziada trafi prosto do Kainera.”",
+    "options": [
+     {
+      "text": "Odzyskam go.",
+      "next": "end",
+      "act": "quest:sq_born",
+      "once": false
+     },
+     {
+      "text": "Nie teraz.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "done",
+    "text": "Krasnolud bierze kamień w obie dłonie i milczy długo. „Dziadku…” Potem chrząka. „Dług honorowy. Nauczę cię wytopu Czerwonej Stali – a to jest tajemnica Durvanu, więc gęba na kłódkę. I weź ten miecz.”",
+    "options": [
+     {
+      "text": "Dziękuję, mistrzu.",
+      "next": "end",
+      "act": "complete:sq_born",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "steel",
+    "text": "„Ruda z Kazallachu, węgiel i… sproszkowany pancerz czerwca. Czerwce jedzą rdzawniki na najbogatszych żyłach. Ale reszty ci nie powiem.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_filipus",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Gnom w jedwabiach, pachnący perfumami tak mocno, że zagłusza siarkę. „Wino z Winnych Stopni rozwiąże każdy spór – sprawdzałem.”",
+    "options": [
+     {
+      "text": "Co słychać w okolicy?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_thorgar",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Stary krasnolud z mapą tuneli. „Alchemicy kiedyś wysadzą to miasto w powietrze. Pamiętaj, że cię ostrzegałem.”",
+    "options": [
+     {
+      "text": "Co słychać w okolicy?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_bagniarka_wiesna",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Kobieta w ubłoconym płaszczu, z koszykiem pełnym ziół. „Zioła, maści, lekarstwa… i rady za darmo.”",
+    "options": [
+     {
+      "text": "Potrzebujesz czegoś?",
+      "next": "q",
+      "cond": "!queststarted:sq_topielica",
+      "once": false
+     },
+     {
+      "text": "[Topielica] Nie żyje.",
+      "next": "done",
+      "cond": "quest:sq_topielica=report",
+      "once": false
+     },
+     {
+      "text": "Co słychać w okolicy?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "q",
+    "text": "„Przy pełni z rozlewiska wychodzi topielica. Moja siostra poszła za jej śmiechem i już nie wróciła. Kto spojrzy jej w oczy, zapomina, kim jest. Zabij ją – przyjdź nocą, gdy księżyc będzie pełny.”",
+    "options": [
+     {
+      "text": "Zrobię to.",
+      "next": "end",
+      "act": "quest:sq_topielica",
+      "once": false
+     },
+     {
+      "text": "Nie teraz.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "done",
+    "text": "Wiesna płacze cicho. „Dziękuję. Weź Noctusa – kwitnie tylko tutaj i w Płaczącym Lesie.”",
+    "options": [
+     {
+      "text": "Przykro mi z powodu siostry.",
+      "next": "end",
+      "act": "complete:sq_topielica",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_harbor_master_gunnar",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Krasnolud o rękach pokrytych bliznami od harpunów. „Słonogród… byłem tam zarządcą portu. Teraz zarządzam cudzym.”",
+    "options": [
+     {
+      "text": "Co się stało w Słonogrodzie?",
+      "next": "q",
+      "cond": "!queststarted:sq_slonogrod",
+      "once": false
+     },
+     {
+      "text": "[Słonogród] Doki są czyste.",
+      "next": "done",
+      "cond": "quest:sq_slonogrod;flag:slonogrod_cleared",
+      "once": false
+     },
+     {
+      "text": "Co słychać w okolicy?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "q",
+    "text": "„Upadł w trzydziestym trzecim. Umarli przyszli od strony Gravefell. W zatopionych dokach zagnieździł się plugawy troll – największy, jakiego widziałem. Póki on tam jest, nikt nie odzyska nawet łodzi. Zabij go.”",
+    "options": [
+     {
+      "text": "Zabiję go.",
+      "next": "end",
+      "act": "quest:sq_slonogrod",
+      "once": false
+     },
+     {
+      "text": "Nie teraz.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "done",
+    "text": "„Na brodę Ostilgara! Galithia tego nie zapomni.”",
+    "options": [
+     {
+      "text": "Dla Galithii.",
+      "next": "end",
+      "act": "complete:sq_slonogrod",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_priest_uspienie",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Kapłan w szarej szacie z lodowym pióropuszem na piersi. „Tu, pod świątynią, śpią Uśpieni – arcykapłani zachowani w lodzie Orillana do dnia przebudzenia.”",
+    "options": [
+     {
+      "text": "Coś cię trapi.",
+      "next": "q",
+      "cond": "!queststarted:sq_uspieni",
+      "once": false
+     },
+     {
+      "text": "[Uśpieni] Krypty są czyste.",
+      "next": "done",
+      "cond": "quest:sq_uspieni=report",
+      "once": false
+     },
+     {
+      "text": "Opowiedz o Kulcie Wstrzymanego Oddechu.",
+      "next": "cult",
+      "once": false
+     },
+     {
+      "text": "[Kapłan] Chcę ulec Uśpieniu… żartuję.",
+      "next": "end",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "q",
+    "text": "„Ktoś schodzi nocą do krypt. Znaleźliśmy ślady czarnych świec i krwi. Kultyści Kainera chcą przebudzić Uśpionych – po swojemu. Zejdź tam i to zakończ.”",
+    "options": [
+     {
+      "text": "Zejdę do krypt.",
+      "next": "end",
+      "act": "quest:sq_uspieni;flag:crypt_open",
+      "once": false
+     },
+     {
+      "text": "Nie teraz.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "done",
+    "text": "„Orillan widzi twoje czyny. Uśpieni śpią spokojnie.”",
+    "options": [
+     {
+      "text": "Niech śpią.",
+      "next": "end",
+      "act": "complete:sq_uspieni",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "cult",
+    "text": "„Wierzymy, że śmierć nie zawsze jest końcem. Ciało można zachować, aż nadejdzie czas przebudzenia. Kainer twierdzi, że śmierć należy do niego – my twierdzimy, że lód ją wstrzymuje.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_abbot_milczacy",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Elf w lekkich szatach, którymi szarpie wiatr. „Klasztor Milczącego Gromu słucha Buaana w ciszy między uderzeniami pioruna.”",
+    "options": [
+     {
+      "text": "Czy mogę wam pomóc?",
+      "next": "q",
+      "cond": "!queststarted:sq_monastery",
+      "once": false
+     },
+     {
+      "text": "[Grom] Przyniosłem piasek z piaskunów.",
+      "next": "done",
+      "cond": "quest:sq_monastery;item:piaskun_sand>=3",
+      "act": "take:piaskun_sand:3",
+      "once": false
+     },
+     {
+      "text": "Ulecz moje rany. (15 koron)",
+      "next": "end",
+      "cond": "gold>=15",
+      "act": "gold:-15;heal",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "q",
+    "text": "„Lanarowie zbudowali ten klasztor dla Buaana. Jego szczeliny zestrojone są z wiatrem – ale piasek z pustyni je zatyka. Piasek z ciała piaskuna jest katalizatorem ziemi i powietrza; z trzech garści oczyścimy kanały. Przynieś je.”",
+    "options": [
+     {
+      "text": "Przyniosę.",
+      "next": "end",
+      "act": "quest:sq_monastery",
+      "once": false
+     },
+     {
+      "text": "Nie teraz.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "done",
+    "text": "„Słuchaj…” Przez klasztor przechodzi czysty, wysoki dźwięk wiatru. „Buaan znów śpiewa. Przyjmij jego błogosławieństwo.”",
+    "options": [
+     {
+      "text": "Dziękuję.",
+      "next": "end",
+      "act": "complete:sq_monastery",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_granndil_headman",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "„Granndil – granica i koniec. Witaj na skraju Smoczych Lasów.”",
+    "options": [
+     {
+      "text": "Macie jakieś kłopoty?",
+      "next": "q",
+      "cond": "!queststarted:sq_zmijorosl",
+      "once": false
+     },
+     {
+      "text": "[Żmijorośl] Zniszczyłem je.",
+      "next": "done",
+      "cond": "quest:sq_zmijorosl=report",
+      "once": false
+     },
+     {
+      "text": "Co słychać w okolicy?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "q",
+    "text": "„Żmijorośl rozrasta się przy ścieżkach. Wielkie białe kwiaty, kolczaste pnącza – wciągają dzieci i kozy. Gdy kwiat czerwienieje, wiemy, że znowu się najadł. Wytęp trzy.”",
+    "options": [
+     {
+      "text": "Zajmę się tym.",
+      "next": "end",
+      "act": "quest:sq_zmijorosl",
+      "once": false
+     },
+     {
+      "text": "Nie teraz.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "done",
+    "text": "„Dziękujemy! Weź te maści – z płatków żmijorośli, na ironię.”",
+    "options": [
+     {
+      "text": "Proszę bardzo.",
+      "next": "end",
+      "act": "complete:sq_zmijorosl",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_kasztelan_walenhall",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Krasnolud w zbroi pokrytej solą morską. „Walenhall trzyma się, póki statki płyną. Czego chcesz?”",
+    "options": [
+     {
+      "text": "Słyszałem o Lesie Ostatniej Pieśni.",
+      "next": "q",
+      "cond": "!queststarted:sq_tiara",
+      "once": false
+     },
+     {
+      "text": "[Las] Serce Lasu jest oczyszczone.",
+      "next": "done",
+      "cond": "quest:sq_tiara;flag:arenda_grove_cleansed",
+      "once": false
+     },
+     {
+      "text": "Co słychać w okolicy?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "q",
+    "text": "„Kiedyś strzegła go druidka, Arenda Szarokora. Po otwarciu Wrót drzewa zaczęły śpiewać po nocach – a ci, którzy poszli słuchać, wracali jako coś innego. W sercu lasu siedzi coś, co kiedyś było strażnikiem. Spacz zabił las, zabije i Walenhall.”",
+    "options": [
+     {
+      "text": "Oczyszczę las.",
+      "next": "end",
+      "act": "quest:sq_tiara",
+      "once": false
+     },
+     {
+      "text": "Nie teraz.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "done",
+    "text": "„Drzewa ucichły. Dziękuję ci, wędrowcze.”",
+    "options": [
+     {
+      "text": "Dla Galithii.",
+      "next": "end",
+      "act": "complete:sq_tiara",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_skadra",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Olbrzymka o bladoniebieskiej skórze, w futrze mamuta, z warkoczami spiętymi kośćmi. „Mały człowiek w moich grodach. Odważny albo głupi.”",
+    "options": [
+     {
+      "text": "Przyszedłem zdobyć szacunek Drimharów.",
+      "next": "q",
+      "cond": "!queststarted:sq_skadra",
+      "once": false
+     },
+     {
+      "text": "[Pojedynek] Pokonałem twojego czempiona.",
+      "next": "done",
+      "cond": "quest:sq_skadra=report",
+      "once": false
+     },
+     {
+      "text": "Opowiedz o Hrothmirze.",
+      "next": "hrothmir",
+      "once": false
+     },
+     {
+      "text": "Odchodzę.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "q",
+    "text": "„Szacunek zdobywa się siłą. Mój czempion czeka na ciebie przed grodem. Pokonaj go – albo zgiń z honorem.”",
+    "options": [
+     {
+      "text": "Walczmy!",
+      "next": "end",
+      "act": "quest:sq_skadra;spawn:drimhar_warrior:1",
+      "once": false
+     },
+     {
+      "text": "Nie dziś.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "done",
+    "text": "Skadra śmieje się tak, że drżą kości w jej warkoczach. „Mały człowiek o wielkim sercu! Weź to – i powiedz w swoich grodach, że Burza Północy cię szanuje.”",
+    "options": [
+     {
+      "text": "To zaszczyt.",
+      "next": "end",
+      "act": "complete:sq_skadra",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "hrothmir",
+    "text": "„Duch Lodu. Wy, z południa, nazywacie go Orillanem. Bóg gór, mrozu i walki. Śmierć w bitwie zanosi duszę prosto do niego.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_ashdath_elder",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Elfka w pustynnej chuście, z zakrzywionym ostrzem u pasa. „Strażnicy Wydm pilnują wody i honoru. Szanuj jedno i drugie, a przejdziesz przez Barin-Amal.”",
+    "options": [
+     {
+      "text": "Jak przetrwać na pustyni?",
+      "next": "desert",
+      "once": false
+     },
+     {
+      "text": "Co słychać w okolicy?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "desert",
+    "text": "„W porze Tigarusa piasek zabija szybciej niż skorpion. Woda, chusta, maść na słońce. Na piaskuny – woda. A w Martwych Kotlinach… tam nawet my nie chodzimy.”",
+    "options": [
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_smuggler_ren",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Półelf o miłym uśmiechu i czujnych oczach. „Szukasz czegoś, czego nie sprzedają świątynie? Dobrze trafiłeś.”",
+    "options": [
+     {
+      "text": "[Fałszywe Znamię] Słyszałem, że… pomagasz czarownikom bez tatuażu.",
+      "next": "mark",
+      "cond": "!flag:fake_mark",
+      "once": false
+     },
+     {
+      "text": "Co słychać w okolicy?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "mark",
+    "text": "„Pomagam? Ja tylko rysuję. Znak wygląda jak prawdziwy, świadkowie się mylą… o połowę rzadziej. Dwieście koron.” Pochyla się. „Kapłani mówią, że fałszywy znak sprowadza przekleństwo. Ale kapłani dużo mówią.”",
+    "options": [
+     {
+      "text": "Biorę. (200 koron)",
+      "next": "end",
+      "cond": "gold>=200",
+      "act": "gold:-200;flag:fake_mark;msg:Ren tatuuje ci na przedramieniu znak żywiołu. Wygląda jak prawdziwy…;heresy:5",
+      "once": false
+     },
+     {
+      "text": "Nie, dziękuję.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_high_priest_pansus",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "„Pansus zna każde kłamstwo, bo sam je wymyślił – mówią ci, którzy go nie rozumieją. My mówimy: Pansus zna przetrwanie.”",
+    "options": [
+     {
+      "text": "[Kapłan] Chcę rozmawiać o wierze.",
+      "next": "@role_priest",
+      "once": false
+     },
+     {
+      "text": "Co słychać w okolicy?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_high_priest_tigarus",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "„Płomień oczyszcza, wędrowcze. Tigarus był bogiem Lanarów i smoków – i wciąż patrzy na Mardanię.”",
+    "options": [
+     {
+      "text": "Co słychać w okolicy?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_inquisitor_marek",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Mężczyzna w szarym płaszczu z symbolami pięciu żywiołów. „Pokaż przedramię.” Patrzy długo. „…Idź.”",
+    "options": [
+     {
+      "text": "[Grzywna] Chcę zapłacić grzywnę i oczyścić swoje imię.",
+      "next": "end",
+      "cond": "wanted",
+      "act": "payfine",
+      "once": false
+     },
+     {
+      "text": "Kogo ścigasz?",
+      "next": "who",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "who",
+    "text": "„Dzikich magów. Fałszerzy Znamion. Wyznawców Kainera. Magia bez kultu to świętokradztwo – a magia śmierci to wyrok dla całego królestwa.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_thorgar_dummy",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "…",
+    "options": [
+     {
+      "text": "…",
+      "next": "end",
+      "once": false
+     }
+    ]
+   }
+  ]
+ }
+]

@@ -1,0 +1,116 @@
+// Arthalion RPG - wygląd interfejsu (IMGUI): panele, przyciski, czcionki, kolory, paski.
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Arthalion.UnityGame
+{
+    public static class UIStyle
+    {
+        public static GUIStyle panel, panelDark, button, buttonSmall, buttonSel, label, labelSmall, labelBold, title, header, wrap, wrapSmall, slot, tooltip, center, centerBig, textField, log, toggle;
+        public static Color gold = new Color(0.95f, 0.82f, 0.45f);
+        public static Color parchment = new Color(0.93f, 0.88f, 0.76f);
+        public static Color dim = new Color(0.65f, 0.62f, 0.56f);
+        public static Color good = new Color(0.55f, 0.9f, 0.5f);
+        public static Color bad = new Color(1f, 0.45f, 0.4f);
+        public static Color magic = new Color(0.7f, 0.65f, 1f);
+        static bool ready;
+        static int builtFor = -1;
+
+        static Texture2D T(string name, Color fallback)
+        {
+            var t = SpriteLib.Tex("ui", name);
+            if (t != null) return t;
+            var nt = new Texture2D(4, 4, TextureFormat.RGBA32, false);
+            var px = new Color[16];
+            for (int i = 0; i < 16; i++) px[i] = fallback;
+            // ramka
+            for (int i = 0; i < 4; i++) { px[i] = px[12 + i] = px[i * 4] = px[i * 4 + 3] = new Color(fallback.r * 0.5f, fallback.g * 0.5f, fallback.b * 0.5f, fallback.a); }
+            nt.SetPixels(px); nt.Apply();
+            nt.filterMode = FilterMode.Point;
+            return nt;
+        }
+
+        public static void Init()
+        {
+            if (ready && builtFor == (GUI.skin != null ? GUI.skin.GetInstanceID() : 0)) return;
+            ready = true;
+            builtFor = GUI.skin != null ? GUI.skin.GetInstanceID() : 0;
+            var font = GUI.skin.font;
+            panel = new GUIStyle(GUI.skin.box) { normal = { background = T("panel", new Color(0.13f, 0.11f, 0.09f, 0.94f)), textColor = parchment }, border = new RectOffset(10, 10, 10, 10), padding = new RectOffset(12, 12, 10, 10) };
+            panelDark = new GUIStyle(panel) { normal = { background = T("panel_dark", new Color(0.07f, 0.06f, 0.05f, 0.92f)), textColor = parchment } };
+            button = new GUIStyle(GUI.skin.button) { fontSize = 15, alignment = TextAnchor.MiddleCenter, border = new RectOffset(6, 6, 6, 6), padding = new RectOffset(8, 8, 4, 4) };
+            button.normal.background = T("button", new Color(0.32f, 0.24f, 0.15f, 1)); button.normal.textColor = parchment;
+            button.hover.background = T("button_hover", new Color(0.45f, 0.34f, 0.2f, 1)); button.hover.textColor = Color.white;
+            button.active.background = T("button_active", new Color(0.22f, 0.17f, 0.1f, 1)); button.active.textColor = gold;
+            button.focused.background = button.normal.background; button.focused.textColor = parchment;
+            buttonSmall = new GUIStyle(button) { fontSize = 13, padding = new RectOffset(4, 4, 2, 2) };
+            buttonSel = new GUIStyle(button);
+            buttonSel.normal.background = T("button_sel", new Color(0.55f, 0.4f, 0.15f, 1)); buttonSel.normal.textColor = Color.white;
+            buttonSel.hover.background = buttonSel.normal.background;
+            label = new GUIStyle(GUI.skin.label) { fontSize = 15, normal = { textColor = parchment }, wordWrap = false, richText = true };
+            labelSmall = new GUIStyle(label) { fontSize = 13 };
+            labelBold = new GUIStyle(label) { fontStyle = FontStyle.Bold };
+            title = new GUIStyle(label) { fontSize = 40, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, normal = { textColor = gold } };
+            header = new GUIStyle(label) { fontSize = 20, fontStyle = FontStyle.Bold, normal = { textColor = gold } };
+            wrap = new GUIStyle(label) { wordWrap = true };
+            wrapSmall = new GUIStyle(labelSmall) { wordWrap = true };
+            slot = new GUIStyle(GUI.skin.box) { normal = { background = T("slot", new Color(0.18f, 0.15f, 0.12f, 1)) }, border = new RectOffset(4, 4, 4, 4), padding = new RectOffset(2, 2, 2, 2) };
+            tooltip = new GUIStyle(panelDark) { fontSize = 13, wordWrap = true, richText = true, padding = new RectOffset(8, 8, 6, 6), normal = { background = T("panel_dark", new Color(0.05f, 0.05f, 0.04f, 0.95f)), textColor = parchment } };
+            center = new GUIStyle(label) { alignment = TextAnchor.MiddleCenter, wordWrap = true };
+            centerBig = new GUIStyle(center) { fontSize = 22 };
+            textField = new GUIStyle(GUI.skin.textField) { fontSize = 18, normal = { textColor = Color.white }, focused = { textColor = Color.white } };
+            log = new GUIStyle(labelSmall) { wordWrap = true, richText = true };
+            toggle = new GUIStyle(GUI.skin.toggle) { fontSize = 15, normal = { textColor = parchment }, onNormal = { textColor = gold } };
+        }
+
+        public static void Bar(Rect r, float v, Color c, string text = null)
+        {
+            GUI.color = new Color(0, 0, 0, 0.75f);
+            GUI.DrawTexture(r, SpriteLib.White);
+            GUI.color = c;
+            GUI.DrawTexture(new Rect(r.x + 1, r.y + 1, Mathf.Max(0, (r.width - 2) * Mathf.Clamp01(v)), r.height - 2), SpriteLib.White);
+            GUI.color = Color.white;
+            if (text != null) GUI.Label(r, text, new GUIStyle(labelSmall) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.Min(13, (int)r.height - 2) });
+        }
+
+        public static void Icon(Rect r, Sprite s, Color? tint = null)
+        {
+            if (s == null || s.texture == null) return;
+            var tr = s.textureRect;
+            var tex = s.texture;
+            var uv = new Rect(tr.x / tex.width, tr.y / tex.height, tr.width / tex.width, tr.height / tex.height);
+            // zachowaj proporcje (wysokie sprite'y)
+            float aspect = tr.width / tr.height;
+            Rect dr = r;
+            if (aspect < 1) { float w = r.height * aspect; dr = new Rect(r.x + (r.width - w) / 2, r.y, w, r.height); }
+            if (tint.HasValue) GUI.color = tint.Value;
+            GUI.DrawTextureWithTexCoords(dr, tex, uv);
+            GUI.color = Color.white;
+        }
+
+        public static string Col(string text, Color c) => "<color=#" + ColorUtility.ToHtmlStringRGB(c) + ">" + text + "</color>";
+
+        public static Color MsgColor(MsgType t)
+        {
+            switch (t)
+            {
+                case MsgType.Good: return good;
+                case MsgType.Bad: return bad;
+                case MsgType.Damage: return new Color(1f, 0.55f, 0.45f);
+                case MsgType.Combat: return new Color(0.95f, 0.85f, 0.7f);
+                case MsgType.Loot: return new Color(0.95f, 0.85f, 0.4f);
+                case MsgType.Quest: return new Color(0.5f, 0.85f, 1f);
+                case MsgType.Lore: return new Color(0.85f, 0.75f, 1f);
+                case MsgType.Magic: return magic;
+                case MsgType.System: return new Color(0.7f, 0.7f, 0.7f);
+            }
+            return parchment;
+        }
+
+        public static Color RarityColor(string r)
+        {
+            switch (r) { case "uncommon": return new Color(0.5f, 0.9f, 0.5f); case "rare": return new Color(0.45f, 0.65f, 1f); case "legendary": return new Color(1f, 0.6f, 0.2f); }
+            return parchment;
+        }
+    }
+}

@@ -1,0 +1,237 @@
+// Arthalion RPG - mapa lokalna: siatka kafli, obiekty interaktywne, istoty i przedmioty na ziemi.
+using System;
+using System.Collections.Generic;
+
+namespace Arthalion
+{
+    public class MapGrid
+    {
+        public readonly int w, h;
+        public readonly ushort[] ground;
+        public readonly ushort[] feature;
+        public readonly byte[] variant;     // wariant graficzny
+        public readonly bool[] explored;
+        public readonly bool[] visible;
+        public readonly byte[] zone;        // 0 = dzicz, 1 = osada (świadkowie herezji), 2 = wnętrze budynku
+        public GameDB db;
+
+        public MapGrid(GameDB db, int w, int h)
+        {
+            this.db = db; this.w = w; this.h = h;
+            ground = new ushort[w * h]; feature = new ushort[w * h]; variant = new byte[w * h];
+            explored = new bool[w * h]; visible = new bool[w * h]; zone = new byte[w * h];
+        }
+        public bool In(int x, int y) => x >= 0 && y >= 0 && x < w && y < h;
+        public bool In(P2 p) => In(p.x, p.y);
+        public int I(int x, int y) => y * w + x;
+
+        public TileDef G(int x, int y) => db.TileDefOf(ground[I(x, y)]);
+        public TileDef F(int x, int y) => db.TileDefOf(feature[I(x, y)]);
+        public void SetG(int x, int y, string t) { if (In(x, y)) ground[I(x, y)] = db.Tile(t); }
+        public void SetF(int x, int y, string t) { if (In(x, y)) feature[I(x, y)] = t == null ? (ushort)0 : db.Tile(t); }
+        public string GId(int x, int y) => In(x, y) ? db.TileDefOf(ground[I(x, y)]).id : null;
+        public string FId(int x, int y) => In(x, y) ? db.TileDefOf(feature[I(x, y)]).id : null;
+        public bool HasF(int x, int y) => In(x, y) && feature[I(x, y)] != 0;
+
+        public bool TileWalkable(int x, int y)
+        {
+            if (!In(x, y)) return false;
+            var g = G(x, y);
+            if (!g.walk || g.deep) return false;
+            if (feature[I(x, y)] != 0 && !F(x, y).walk) return false;
+            return true;
+        }
+        public bool TileOpaque(int x, int y)
+        {
+            if (!In(x, y)) return true;
+            if (G(x, y).opaque) return true;
+            if (feature[I(x, y)] != 0 && F(x, y).opaque) return true;
+            return false;
+        }
+        public float MoveCost(int x, int y)
+        {
+            float c = G(x, y).moveCost;
+            if (feature[I(x, y)] != 0) c = Math.Max(c, F(x, y).moveCost);
+            return c;
+        }
+    }
+
+    public class MapObject
+    {
+        public int id;
+        public string kind;      // door, chest, stairs_down, stairs_up, exit, plant, station, altar, notice, bed, sign, portal, corpse, well, lever, campfire
+        public int x, y;
+        public string sprite;
+        public bool blocks, opaque;
+        public bool open, used;
+        public string data;      // np. id rośliny, id boga, cel wyjścia
+        public string data2;
+        public List<ItemStack> items = new List<ItemStack>();
+        public int regrowDay = -1;
+        public string name;
+        public bool locked;
+        public int lockLevel;
+        public string script;
+    }
+
+    public class GroundItem
+    {
+        public int x, y;
+        public ItemStack stack;
+    }
+
+    public enum Faction { Player, Town, Beast, Monster, Undead, Bandit, Neutral, Critter }
+
+    public abstract class Actor
+    {
+        public int uid;
+        public string name;
+        public int x, y;
+        public int hp, maxHp;
+        public long nextTime;
+        public Faction faction;
+        public List<StatusInstance> statuses = new List<StatusInstance>();
+        public bool dead;
+        public bool flipX;
+        public P2 Pos => new P2(x, y);
+        public abstract string Sprite { get; }
+        public virtual int Speed => 100;
+        public virtual int Level => 1;
+        public bool Has(string status) { foreach (var s in statuses) if (s.id == status) return true; return false; }
+        public StatusInstance GetStatus(string status) { foreach (var s in statuses) if (s.id == status) return s; return null; }
+    }
+
+    public class PlayerActor : Actor
+    {
+        public CharacterData data;
+        public override string Sprite => "pc";
+        public override int Level => data.level;
+    }
+
+    public class MonsterActor : Actor
+    {
+        public MonsterDef def;
+        public int spawnId = -1;
+        public bool aware;
+        public P2 home;
+        public P2 lastSeen;
+        public int lostTurns;
+        public int abilityCd;
+        public bool summoned;
+        public bool fleeing;
+        public bool provoked;   // neutralne istoty atakują dopiero sprowokowane
+        public override string Sprite => def.sprite;
+        public override int Speed => def.speed;
+        public override int Level => def.level;
+    }
+
+    public class NpcActor : Actor
+    {
+        public string npcId;      // definicja nazwana (opcjonalna)
+        public NpcDef def;
+        public string role;
+        public string race;
+        public string shop;
+        public string dialogue;
+        public string god;
+        public bool hostile;
+        public bool generic;
+        public P2 home;
+        public int wanderRadius = 4;
+        public string outfit;
+        public int level = 3;
+        public override string Sprite => def != null && !string.IsNullOrEmpty(def.sprite) ? def.sprite : "npc_" + (race ?? "human") + "_" + (role ?? "villager");
+        public override int Level => level;
+        public string Title => def != null ? def.title : RoleName(role);
+        public static string RoleName(string role)
+        {
+            switch (role)
+            {
+                case "innkeeper": return "Karczmarz";
+                case "smith": return "Kowal";
+                case "merchant": return "Kupiec";
+                case "priest": return "Kapłan";
+                case "alchemist": return "Alchemik";
+                case "guard": return "Strażnik";
+                case "king": return "Władca";
+                case "stablemaster": return "Stajenny";
+                case "captain": return "Kapitan portu";
+                case "herbalist": return "Zielarka";
+                case "trainer": return "Nauczyciel";
+                case "noble": return "Szlachcic";
+                case "refugee": return "Uchodźca";
+                case "hunter": return "Myśliwy";
+                case "druid": return "Druid";
+                case "miner": return "Górnik";
+                case "fisher": return "Rybak";
+                default: return "Mieszkaniec";
+            }
+        }
+    }
+
+    public class Level
+    {
+        public string locationId;
+        public int depth;
+        public MapGrid map;
+        public List<Actor> actors = new List<Actor>();
+        public List<MapObject> objects = new List<MapObject>();
+        public List<GroundItem> items = new List<GroundItem>();
+        public List<SpawnPoint> spawns = new List<SpawnPoint>();
+        public Dictionary<string, P2> entries = new Dictionary<string, P2>();   // punkty wejścia: "edge_n", "gate", "stairs_up"...
+        public string biome;
+        public bool dark;           // loch – zawsze ciemno
+        public bool settlement;     // osada – obowiązuje prawo
+        public string name;
+        public bool isEncounter;
+        public bool isDeathRealm;
+        public string ambient;
+        public int nextObjectId = 1;
+        public List<PendingNpc> pendingNpcs = new List<PendingNpc>();
+
+        public MapObject ObjectAt(int x, int y)
+        {
+            foreach (var o in objects) if (o.x == x && o.y == y) return o;
+            return null;
+        }
+        public Actor ActorAt(int x, int y)
+        {
+            foreach (var a in actors) if (!a.dead && a.x == x && a.y == y) return a;
+            return null;
+        }
+        public bool Blocked(int x, int y)
+        {
+            if (!map.TileWalkable(x, y)) return true;
+            var o = ObjectAt(x, y);
+            if (o != null && o.blocks && !(o.kind == "door" && o.open)) return true;
+            return false;
+        }
+        public bool Opaque(int x, int y)
+        {
+            if (map.TileOpaque(x, y)) return true;
+            var o = ObjectAt(x, y);
+            if (o != null && o.opaque && !(o.kind == "door" && o.open)) return true;
+            return false;
+        }
+        public MapObject AddObject(string kind, int x, int y, string sprite, bool blocks = false, bool opaque = false)
+        {
+            var o = new MapObject { id = nextObjectId++, kind = kind, x = x, y = y, sprite = sprite, blocks = blocks, opaque = opaque };
+            objects.Add(o);
+            return o;
+        }
+    }
+
+    public class PendingNpc
+    {
+        public string npc, role, race, shop, dialogue, god, name, outfit, reqVar;
+        public int x, y;
+    }
+
+    public class SpawnPoint
+    {
+        public int id;
+        public int x, y;
+        public string monster;
+        public bool night;
+    }
+}

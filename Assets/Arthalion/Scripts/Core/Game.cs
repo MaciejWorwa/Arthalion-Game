@@ -1,0 +1,428 @@
+// Arthalion RPG - główny kontroler rozgrywki (rdzeń niezależny od Unity).
+// Podzielony na pliki częściowe: Game.cs (pętla tur), GameCombat.cs, GameActions.cs, GameWorld.cs,
+// GameScript.cs (warunki/akcje/zadania/dialogi), GameEconomy.cs (handel, alchemia), GameAI.cs.
+using System;
+using System.Collections.Generic;
+
+namespace Arthalion
+{
+    public enum MsgType { Info, Good, Bad, Combat, Loot, Quest, System, Lore, Magic, Damage }
+
+    public class LogMsg { public string text; public MsgType type; public int day, minute; }
+
+    public class VisualEvent
+    {
+        public string kind;         // dmg, heal, miss, projectile, spell, death, text, levelup, block
+        public P2 from, to;
+        public string text;
+        public string color = "#ffffff";
+        public int radius;
+        public string sprite;
+    }
+
+    public partial class Game
+    {
+        public GameDB db;
+        public GameState state;
+        public Level level;
+        public PlayerActor player;
+        public Stats stats;
+        public Rng rng;
+        public List<LogMsg> log = new List<LogMsg>();
+        public Queue<VisualEvent> fx = new Queue<VisualEvent>();
+        public long now;                 // licznik ticków w bieżącej lokacji (100 = 1 tura)
+        int uidCounter = 1;
+        public bool gameOver;
+        public string gameOverText;
+        public string victoryText;
+
+        // zdarzenia dla interfejsu
+        public event Action<LogMsg> OnMessage;
+        public event Action OnLevelChanged;
+        public event Action<DialogueSession> OnDialogue;
+        public event Action<string, NpcActor> OnOpenShop;      // id sklepu, sprzedawca
+        public event Action<string> OnOpenScreen;               // "alchemy", "train", "contracts", "inn", "stable", "world", "levelup"
+        public event Action OnPlayerDied;
+        public event Action<TravelEventInfo> OnTravelEvent;
+        public event Action<string> OnGameOver;
+
+        public bool InWorldMap => state != null && state.mode == "world";
+
+        public Game(GameDB db) { this.db = db; rng = new Rng(Environment.TickCount); }
+
+        // -------------------------------------------------- komunikaty
+        public void Msg(string text, MsgType type = MsgType.Info)
+        {
+            var m = new LogMsg { text = text, type = type, day = state?.time.day ?? 0, minute = state?.time.minute ?? 0 };
+            log.Add(m);
+            if (log.Count > 400) log.RemoveRange(0, 100);
+            OnMessage?.Invoke(m);
+        }
+        public void Fx(string kind, P2 from, P2 to, string text = null, string color = "#ffffff", int radius = 0, string sprite = null)
+        {
+            fx.Enqueue(new VisualEvent { kind = kind, from = from, to = to, text = text, color = color, radius = radius, sprite = sprite });
+            while (fx.Count > 200) fx.Dequeue();
+        }
+        public void Journal(string text)
+        {
+            state.journal.Add(Calendar.DateString(state.time) + ": " + text);
+            Msg(text, MsgType.Quest);
+        }
+
+        public int NewUid() => uidCounter++;
+
+        // -------------------------------------------------- nowa gra
+        public class NewGameOptions
+        {
+            public string name = "Wędrowiec", race = "human", profession = "mercenary", god = "", homeland = "ligort", gender = "m";
+            public Dictionary<string, int> attrs = new Dictionary<string, int>();
+            public int skin, hair;
+            public bool hardcore;
+            public long seed;
+            public string startElement;  // dziki mag – pierwszy żywioł
+        }
+
+        public void NewGame(NewGameOptions o)
+        {
+            state = new GameState();
+            state.seed = o.seed != 0 ? o.seed : Environment.TickCount;
+            rng = new Rng(state.seed * 31 + 7);
+            state.hardcore = o.hardcore;
+            state.time.year = db.config.startYear;
+            state.time.dayOfYearStart = db.config.startDayOfYear;
+            state.time.minute = db.config.startMinute;
+            var c = state.pc;
+            c.name = string.IsNullOrWhiteSpace(o.name) ? "Wędrowiec" : o.name.Trim();
+            c.race = o.race; c.profession = o.profession; c.god = o.god ?? ""; c.homeland = o.homeland; c.gender = o.gender;
+            c.skin = o.skin; c.hair = o.hair;
+            var race = db.races[o.race];
+            var prof = db.professions[o.profession];
+            foreach (var a in GameDB.Attributes)
+            {
+                int v = 5 + U.GetOr(o.attrs, a) + U.GetOr(race.attrs, a) + U.GetOr(prof.attrs, a);
+                c.attrs[a] = Math.Max(1, v);
+            }
+            foreach (var s in GameDB.Skills) c.skills[s] = U.GetOr(prof.skills, s);
+            foreach (var el in GameDB.Elements) c.strain[el] = 0;
+            c.gold = prof.startGold;
+            foreach (var li in prof.startItems) AddItem(li.item, Math.Max(1, li.min), false);
+            foreach (var kv in prof.startEquip) c.equip[kv.Key] = new ItemStack(kv.Value);
+            foreach (var a in prof.startAbilities) LearnAbility(a, false);
+            foreach (var r in prof.startRecipes) if (!c.recipes.Contains(r)) c.recipes.Add(r);
+            c.faith = string.IsNullOrEmpty(c.god) ? 0 : 20;
+            if (prof.needsGod && !string.IsNullOrEmpty(c.god))
+            {
+                var g = db.God(c.god);
+                if (g != null)
+                {
+                    c.licences.Add(g.element);
+                    c.faith = 50;
+                    // kapłan zna pierwsze zaklęcie swojego boga
+                    if (g.spells.Count > 0) LearnAbility(g.spells[0], false);
+                }
+            }
+            if (prof.wildMage && !string.IsNullOrEmpty(o.startElement))
+            {
+                foreach (var g in db.gods.Values)
+                    if (g.element == o.startElement && g.spells.Count > 0) { LearnAbility(g.spells[0], false); break; }
+            }
+            // kapłan ma tatuaż – reszta wie o tym od razu
+            var home = db.homelands.TryGetValue(o.homeland, out var hd) ? hd : null;
+            if (home != null) state.reputation[home.kingdom] = 10;
+            foreach (var k in new[] { "ligort", "galithia", "antryian", "mardania" }) if (!state.reputation.ContainsKey(k)) state.reputation[k] = 0;
+            player = new PlayerActor { uid = NewUid(), name = c.name, faction = Faction.Player, data = c };
+            player.statuses = c.statuses;
+            stats = new Stats(db, state);
+            c.hp = stats.MaxHp; c.energy = stats.MaxEnergy;
+            c.food = 80; c.fatigue = 10;
+            // pasek szybkiego dostępu
+            c.hotbar.Clear();
+            foreach (var a in c.abilities) { var ad = db.Ability(a); if (ad != null && ad.kind != "passive") c.hotbar.Add("a:" + a); }
+            foreach (var s in c.inventory) { var d = db.Item(s.id); if (d != null && d.use != null && c.hotbar.Count < 10 && (d.type == "consumable")) c.hotbar.Add("i:" + s.id); }
+            while (c.hotbar.Count < 10) c.hotbar.Add("");
+            string start = home?.startLocation ?? "przylesie";
+            state.lastShrine = start;
+            foreach (var l in db.locations.Values)
+                if (!l.hidden && (l.type == "capital" || l.type == "city")) Loc(l.id).discovered = true;
+            Loc(start).discovered = true;
+            state.worldNode = start;
+            Msg("Witaj w Arthalionie, " + c.name + ". " + Calendar.DateString(state.time) + ", " + Calendar.Season(state.time) + ".", MsgType.System);
+            StartQuest("main", false);
+            EnterLocation(start, "start");
+            RunScript("journal:Wyruszyłeś w drogę z miejsca, które zwiesz domem – " + db.locations[start].name + ".", null);
+        }
+
+        // -------------------------------------------------- pomocnicze dostępy
+        public LocationState Loc(string id)
+        {
+            if (!state.locations.TryGetValue(id, out var s)) { s = new LocationState(); state.locations[id] = s; }
+            return s;
+        }
+        public int Var(string k) => U.GetOr(state.vars, k);
+        public void SetVar(string k, int v) { state.vars[k] = v; }
+        public CharacterData PC => state.pc;
+
+        // -------------------------------------------------- pętla tur
+        public const int TurnTicks = 100;
+        long lastTurnTick;
+
+        public bool PlayerCanAct => !gameOver && level != null && !player.dead && state.mode == "local";
+
+        /// <summary>Kończy akcję gracza kosztującą 'cost' (100 = jedna tura przy normalnej szybkości).</summary>
+        public void EndPlayerAction(int cost = 100)
+        {
+            if (gameOver) return;
+            int spd = stats.Speed;
+            player.nextTime = now + Math.Max(10, cost * 100 / spd);
+            RunUntilPlayer();
+        }
+
+        void RunUntilPlayer()
+        {
+            int guard = 0;
+            while (!gameOver && level != null && !player.dead && guard++ < 5000)
+            {
+                Actor next = null;
+                foreach (var a in level.actors)
+                    if (!a.dead && (next == null || a.nextTime < next.nextTime || (a.nextTime == next.nextTime && a == player))) next = a;
+                if (next == null) break;
+                AdvanceTo(next.nextTime);
+                if (gameOver || player.dead) break;
+                if (next == player)
+                {
+                    if (player.Has("stun") || player.Has("paralyze") || player.Has("sleep"))
+                    {
+                        Msg("Nie możesz się ruszyć!", MsgType.Bad);
+                        player.nextTime = now + 100;
+                        continue;
+                    }
+                    break;
+                }
+                if (next.dead) continue;
+                int cost = ActorTakeTurn(next);
+                next.nextTime = now + Math.Max(10, cost * 100 / Math.Max(20, ActorSpeed(next)));
+            }
+            level?.actors.RemoveAll(a => a.dead && a != player);
+            UpdateVisibility();
+        }
+
+        void AdvanceTo(long t)
+        {
+            if (t <= now) return;
+            now = t;
+            while (now - lastTurnTick >= TurnTicks)
+            {
+                lastTurnTick += TurnTicks;
+                TurnTick();
+                if (gameOver || player.dead) return;
+            }
+        }
+
+        /// <summary>Raz na turę: czas, statusy, regeneracja, głód.</summary>
+        void TurnTick()
+        {
+            int prevDay = state.time.day;
+            int prevHour = Calendar.Hour(state.time);
+            Calendar.AddSeconds(state.time, db.config.secondsPerTurn);
+            var c = state.pc;
+            // statusy wszystkich istot
+            foreach (var a in level.actors.ToArray())
+            {
+                if (a.dead) continue;
+                TickStatuses(a);
+            }
+            if (player.dead) return;
+            // cooldowny
+            var keys = new List<string>(c.cooldowns.Keys);
+            foreach (var k in keys) { c.cooldowns[k]--; if (c.cooldowns[k] <= 0) c.cooldowns.Remove(k); }
+            // regeneracja (co turę ułamek)
+            regenAcc += stats.HpRegenPer100Turns / 100f * (InCombat ? 0.25f : 1f);
+            energyAcc += stats.EnergyRegenPer100Turns / 100f;
+            if (regenAcc >= 1) { int r = (int)regenAcc; regenAcc -= r; c.hp = Math.Min(stats.MaxHp, c.hp + r); }
+            if (energyAcc >= 1) { int r = (int)energyAcc; energyAcc -= r; c.energy = Math.Min(stats.MaxEnergy, c.energy + r); }
+            // głód i zmęczenie (na sekundę gry)
+            float hours = db.config.secondsPerTurn / 3600f;
+            c.food = Math.Max(0, c.food - 2.5f * hours);
+            c.fatigue = Math.Min(100, c.fatigue + 3.0f * hours);
+            if (c.food <= 0 && rng.Chance(0.02)) { DamagePlayerRaw(1, "głód"); }
+            // piętno żywiołów słabnie z czasem
+            foreach (var el in GameDB.Elements)
+            {
+                float v = U.GetOr(c.strain, el);
+                if (v > 0) c.strain[el] = Math.Max(0, v - 0.04f);
+            }
+            // efekty ciężkiego piętna ognia
+            if (U.GetOr(c.strain, "fire") >= 70 && rng.Chance(0.05)) { DamagePlayerRaw(1, "wewnętrzny żar"); Msg("Żar Tigarusa pali cię od środka.", MsgType.Bad); }
+            if (U.GetOr(c.strain, "air") >= 70 && rng.Chance(0.03)) { Msg("Kręci ci się w głowie – brakuje tchu.", MsgType.Bad); }
+            stats.Recalc();
+            if (c.hp > stats.MaxHp) c.hp = stats.MaxHp;
+            if (c.energy > stats.MaxEnergy) c.energy = stats.MaxEnergy;
+            if (state.time.day != prevDay) OnNewDay();
+            if (Calendar.Hour(state.time) != prevHour) OnNewHour();
+        }
+        float regenAcc, energyAcc;
+
+        public bool InCombat
+        {
+            get
+            {
+                if (level == null) return false;
+                foreach (var a in level.actors)
+                    if (!a.dead && a != player && IsHostileToPlayer(a) && P2.Cheb(a.Pos, player.Pos) <= 8 && level.map.visible[level.map.I(a.x, a.y)]) return true;
+                return false;
+            }
+        }
+
+        void OnNewHour()
+        {
+            // noc – pojawiają się nocne stworzenia
+            if (level != null && !level.isEncounter && !level.isDeathRealm) SpawnNightCreatures();
+        }
+
+        void OnNewDay()
+        {
+            var c = state.pc;
+            c.heresy = Math.Max(0, c.heresy - 2f);
+            foreach (var k in new List<string>(state.vars.Keys))
+                if (k.StartsWith("wanted_")) { state.vars[k] = Math.Max(0, state.vars[k] - 20); }
+            CheckFestival();
+            CheckContractsDeadline();
+        }
+
+        void CheckFestival()
+        {
+            foreach (var f in db.festivals)
+            {
+                if (f.month >= 0 && Calendar.Month(state.time) != f.month) continue;
+                int d = Calendar.DayOfMonth(state.time);
+                if (d == f.dayFrom) Msg("Rozpoczyna się " + f.name + ". " + f.desc, MsgType.Lore);
+            }
+        }
+
+        public FestivalDef CurrentFestival()
+        {
+            foreach (var f in db.festivals)
+            {
+                if (f.month >= 0 && Calendar.Month(state.time) != f.month) continue;
+                int d = Calendar.DayOfMonth(state.time);
+                if (d >= f.dayFrom && d <= f.dayTo) return f;
+            }
+            return null;
+        }
+
+        public int ActorSpeed(Actor a)
+        {
+            if (a == player) return stats.Speed;
+            int s = a.Speed;
+            foreach (var st in a.statuses)
+            {
+                var sd = db.Status(st.id);
+                if (sd != null) s += (int)U.GetOr(sd.mods, "speed");
+            }
+            return Math.Max(20, s);
+        }
+
+        // -------------------------------------------------- widoczność
+        public int CurrentSight()
+        {
+            float day = Calendar.Daylight(state.time);
+            return stats.Sight(day, level != null && level.dark);
+        }
+
+        public void UpdateVisibility()
+        {
+            if (level == null) return;
+            var m = level.map;
+            int r = CurrentSight();
+            Fov.Compute(level, player.x, player.y, r + 1, m.visible);
+            for (int i = 0; i < m.visible.Length; i++) if (m.visible[i]) m.explored[i] = true;
+            // monstra z kamuflażem widoczne tylko z bliska
+            foreach (var a in level.actors)
+            {
+                if (a is MonsterActor ma && ma.def.camouflage && !ma.aware && P2.Cheb(a.Pos, player.Pos) > 2 + (int)(stats.Attr("percepcja") / 4))
+                    m.visible[m.I(a.x, a.y)] = m.visible[m.I(a.x, a.y)] && false;
+            }
+        }
+
+        public bool CanSee(Actor a) => level != null && level.map.In(a.x, a.y) && level.map.visible[level.map.I(a.x, a.y)] && !(a is MonsterActor ma && ma.def.camouflage && !ma.aware && P2.Cheb(a.Pos, player.Pos) > 2 + stats.Attr("percepcja") / 4);
+
+        // -------------------------------------------------- doświadczenie
+        public int XpForLevel(int lvl) => (int)(80 * Math.Pow(lvl, 1.55));
+
+        public void GainXp(int amount, string reason = null)
+        {
+            if (amount <= 0) return;
+            var c = state.pc;
+            float mult = 1 + stats.Mod("xp");
+            amount = (int)Math.Round(amount * mult);
+            c.xp += amount;
+            if (reason != null) Msg("+" + amount + " PD (" + reason + ")", MsgType.Good);
+            while (c.level < db.config.maxLevel && c.xp >= XpForLevel(c.level))
+            {
+                c.xp -= XpForLevel(c.level);
+                c.level++;
+                c.attrPoints += 1;
+                c.talentPoints += 1;
+                stats.Recalc();
+                c.hp = stats.MaxHp; c.energy = stats.MaxEnergy;
+                Msg("Awans! Osiągasz poziom " + c.level + ". Otrzymujesz punkt atrybutu i punkt talentu.", MsgType.Good);
+                Fx("levelup", player.Pos, player.Pos, "POZIOM " + c.level, "#ffd700");
+                OnOpenScreen?.Invoke("levelup");
+            }
+        }
+
+        /// <summary>Nauka przez praktykę – umiejętności rosną z użyciem.</summary>
+        public void TrainSkill(string skill, float amount)
+        {
+            var c = state.pc;
+            float v = U.GetOr(c.skills, skill);
+            if (v >= 100) return;
+            float gain = amount * (1.2f - v / 100f) * (1 + stats.Mod("learn"));
+            float nv = Math.Min(100, v + gain);
+            c.skills[skill] = nv;
+            if ((int)nv / 10 > (int)v / 10) Msg("Twoja umiejętność „" + GameDB.SkillName(skill) + "” wzrasta do " + (int)nv + ".", MsgType.Good);
+        }
+
+        // -------------------------------------------------- zapis/odczyt
+        public string SaveToJson()
+        {
+            SaveLevelState();
+            return JsonMapper.ToJson(state, false);
+        }
+
+        public void LoadFromJson(string json)
+        {
+            state = JsonMapper.FromJson<GameState>(json);
+            gameOver = false;
+            rng = new Rng(state.seed + state.time.day * 1000 + state.time.minute);
+            player = new PlayerActor { uid = NewUid(), name = state.pc.name, faction = Faction.Player, data = state.pc };
+            player.statuses = state.pc.statuses;
+            stats = new Stats(db, state);
+            log.Clear();
+            if (state.mode == "world")
+            {
+                level = null;
+                OnLevelChanged?.Invoke();
+                Msg("Wczytano grę. Jesteś w drodze – " + LocName(state.worldNode) + ".", MsgType.System);
+            }
+            else
+            {
+                int px = state.px, py = state.py;
+                LoadLevel(state.location, state.depth, null);
+                if (level.map.In(px, py) && !level.Blocked(px, py)) { player.x = px; player.y = py; }
+                UpdateVisibility();
+                OnLevelChanged?.Invoke();
+                Msg("Wczytano grę: " + LocName(state.location) + ".", MsgType.System);
+            }
+        }
+
+        public string LocName(string id) => db.Location(id)?.name ?? id;
+
+        public void TriggerGameOver(string text)
+        {
+            gameOver = true;
+            gameOverText = text;
+            OnGameOver?.Invoke(text);
+        }
+    }
+}

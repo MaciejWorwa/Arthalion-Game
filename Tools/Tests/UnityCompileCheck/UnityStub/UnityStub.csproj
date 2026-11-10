@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>UnityEngine</AssemblyName>
+    <Nullable>disable</Nullable><LangVersion>latest</LangVersion>
+    <NoWarn>CS0067;CS0649;CS0169;CS0414;CS1998;CS0108</NoWarn>
+  </PropertyGroup>
+</Project>

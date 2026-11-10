@@ -1,0 +1,514 @@
+# Arthalion – obiekty interaktywne (ołtarze, skrzynie, drzwi, rośliny, schody…).
+import math
+import numpy as np
+from core import *
+import features as F
+
+GODS = {'vinri': '#4aa3ff', 'tigarus': '#ff7a2a', 'pansus': '#c49a5a', 'buaan': '#e8e8a0', 'orillan': '#bfefff', 'kainer': '#9a5cff'}
+
+
+def stone_block(c, x0, y0, x1, y1, base, top_h=4):
+    pal = ramp(base, 5, 0.3)
+    c.rect(x0, y0, x1, y0 + top_h, pal[4]); c.hline(x0, x1, y0, mix(pal[4], (255, 255, 255, 255), 0.2))
+    c.rect(x0, y0 + top_h + 1, x1, y1, pal[2])
+    c.vline(x1, y0 + top_h + 1, y1, pal[1]); c.vline(x0, y0 + top_h + 1, y1, pal[3])
+    c.hline(x0, x1, y1, pal[0])
+    return pal
+
+
+def glyph(c, god, cx, cy, col):
+    """Symbole bogów wg wiki: Vinri – krąg z kroplą, Tigarus – płonące oko, Pansus – runa skały, Buaan – tornado, Orillan – lodowy pióropusz."""
+    if god == 'vinri':
+        for a in range(16):
+            ang = a / 16 * math.tau
+            c.px(cx + math.cos(ang) * 4, cy + math.sin(ang) * 4, col)
+        c.px(cx, cy - 2, col); c.px(cx - 1, cy, col); c.px(cx, cy, col); c.px(cx + 1, cy, col); c.px(cx, cy + 1, col); c.px(cx, cy - 1, col)
+    elif god == 'tigarus':
+        c.ellipse(cx, cy + 1, 4, 2, col); c.px(cx, cy + 1, (40, 20, 10, 255))
+        for dx in (-2, 0, 2):
+            c.px(cx + dx, cy - 2, col); c.px(cx + dx // 2, cy - 3, col)
+        c.px(cx, cy - 4, col)
+    elif god == 'pansus':
+        c.line(cx - 3, cy + 3, cx, cy - 3, col); c.line(cx, cy - 3, cx + 3, cy + 3, col); c.hline(cx - 2, cx + 2, cy + 1, col); c.vline(cx, cy - 1, cy + 3, col)
+    elif god == 'buaan':
+        for i, w in enumerate((4, 3, 2, 1)):
+            c.hline(cx - w + (i % 2), cx + w + (i % 2), cy - 3 + i * 2, col)
+    elif god == 'orillan':
+        c.vline(cx, cy - 4, cy + 3, col)
+        for k in range(4):
+            c.px(cx - 1 - k // 2, cy - 3 + k, col); c.px(cx + 1 + k // 2, cy - 3 + k, col)
+    elif god == 'kainer':
+        c.ellipse(cx, cy - 1, 3, 3, col); c.px(cx - 1, cy - 1, (20, 10, 20, 255)); c.px(cx + 1, cy - 1, (20, 10, 20, 255)); c.hline(cx - 1, cx + 1, cy + 3, col)
+
+
+def altar(god):
+    col = hx(GODS[god])
+    c = Canvas(32, 48)
+    c.shadow(16, 44, 13, 3, 80)
+    if god == 'kainer':
+        base = (40, 34, 40, 255)
+        pal = stone_block(c, 4, 26, 27, 44, base, 4)
+        # kości i krew
+        for x in range(6, 26, 4):
+            c.px(x, 26, (220, 210, 190, 255)); c.px(x + 1, 25, (200, 190, 170, 255))
+        c.rect(10, 30, 21, 31, (110, 20, 30, 255)); c.vline(14, 31, 36, (110, 20, 30, 255))
+        c.poly([(8, 25), (16, 6), (24, 25)], (30, 26, 34, 255))
+        c.poly([(11, 25), (16, 12), (17, 25)], (50, 44, 56, 255))
+        glyph(c, 'kainer', 16, 20, col)
+        c.ellipse(16, 4, 3, 2, (150, 90, 255, 160))
+    else:
+        base = {'vinri': (150, 160, 175, 255), 'tigarus': (140, 100, 90, 255), 'pansus': (150, 130, 100, 255), 'buaan': (190, 185, 170, 255), 'orillan': (190, 210, 225, 255)}[god]
+        pal = stone_block(c, 5, 28, 26, 44, base, 4)
+        # stela z symbolem
+        sp = stone_block(c, 9, 8, 22, 28, mul(base, 1.08), 2)
+        glyph(c, god, 15, 18, col)
+        glyph(c, god, 16, 18, mul(col, 0.7))
+        glyph(c, god, 15, 18, col)
+        # dary
+        if god == 'tigarus':
+            for (x, y) in ((7, 27), (24, 27)):
+                c.px(x, y - 1, (255, 220, 120, 255)); c.px(x, y - 2, (255, 160, 60, 255)); c.vline(x, y, y + 1, (230, 220, 190, 255))
+        elif god == 'vinri':
+            c.ellipse(16, 30, 5, 1.5, (80, 160, 230, 255)); c.hline(13, 15, 30, (180, 220, 255, 255))
+        elif god == 'pansus':
+            c.px(8, 27, (90, 140, 60, 255)); c.px(9, 26, (110, 160, 70, 255)); c.px(23, 27, (90, 140, 60, 255))
+        elif god == 'buaan':
+            c.line(7, 26, 10, 22, (240, 240, 240, 200)); c.line(25, 26, 22, 22, (240, 240, 240, 200))
+        elif god == 'orillan':
+            for x in (7, 24):
+                c.vline(x, 22, 27, (220, 245, 255, 255)); c.vline(x + 1, 24, 27, (170, 210, 235, 255))
+    c.outline(k=0.35)
+    return c
+
+
+def lectern():
+    c = Canvas(32, 32)
+    p = F.wood_pal('#6a4a2a')
+    c.shadow(16, 28, 7, 2, 70)
+    c.rect(14, 16, 18, 28, p[2]); c.vline(18, 16, 28, p[0]); c.rect(11, 27, 21, 28, p[1])
+    c.poly([(7, 15), (25, 12), (26, 17), (8, 20)], p[3])
+    c.poly([(9, 14), (16, 13), (16, 17), (9, 18)], (236, 226, 196, 255)); c.poly([(16, 13), (23, 12), (23, 16), (16, 17)], (220, 208, 176, 255))
+    for y in (14, 15, 16):
+        c.hline(10, 14, y, (120, 100, 80, 255)); c.hline(18, 22, y - 1, (120, 100, 80, 255))
+    c.outline(k=0.4)
+    return c
+
+
+def campfire():
+    c = Canvas(32, 32)
+    rng = R('campfire')
+    c.ellipse(16, 25, 9, 3, (60, 50, 45, 255))
+    for a in range(8):
+        ang = a / 8 * math.tau
+        c.blob(16 + math.cos(ang) * 8, 25 + math.sin(ang) * 3, 2, 1.5, ramp((120, 115, 110, 255), 4, 0.35))
+    log = ramp((110, 75, 45, 255), 4, 0.3)
+    c.thick(10, 26, 22, 22, log[1], 2); c.thick(10, 22, 22, 26, log[2], 2)
+    fire = [(255, 245, 190, 255), (255, 190, 60, 255), (240, 100, 20, 255), (170, 40, 10, 255)]
+    for y in range(8, 25):
+        for x in range(9, 24):
+            d = abs(x - 16) / (6.5 - (24 - y) * 0.15) + (24 - y) / 17 + rng.uniform(-0.12, 0.12)
+            if d < 1 and (24 - y) < 16:
+                c.px(x, y, fire[0] if d < 0.3 else fire[1] if d < 0.6 else fire[2] if d < 0.85 else fire[3])
+    c.outline(k=0.5)
+    return c
+
+
+def chest(open_=False):
+    c = Canvas(32, 32)
+    p = F.wood_pal('#7a4a22')
+    iron = (90, 90, 96, 255); gold = (220, 180, 70, 255)
+    c.shadow(16, 28, 12, 3, 80)
+    c.rect(5, 15, 26, 27, p[2]); c.hline(5, 26, 27, p[0]); c.vline(26, 15, 27, p[1]); c.vline(5, 15, 27, p[3])
+    if open_:
+        c.rect(6, 13, 25, 16, (30, 20, 15, 255))
+        c.rect(5, 4, 26, 12, p[3]); c.hline(5, 26, 4, p[4]); c.rect(7, 6, 24, 11, p[1])
+        for x in range(8, 24, 3):
+            c.px(x, 15, gold); c.px(x + 1, 14, (255, 230, 130, 255))
+    else:
+        c.rect(5, 9, 26, 15, p[3]); c.hline(5, 26, 9, p[4])
+        c.hline(5, 26, 15, p[0])
+        c.rect(14, 14, 17, 18, gold); c.px(15, 16, (60, 40, 20, 255))
+    for x in (8, 23):
+        c.vline(x, 9 if not open_ else 15, 27, iron)
+    c.outline(k=0.4)
+    return c
+
+
+def door(stone=False, open_=False):
+    c = Canvas(32, 48)
+    frame = ramp((120, 115, 110, 255) if stone else (90, 62, 38, 255), 4, 0.3)
+    c.rect(4, 6, 27, 47, frame[2]); c.hline(4, 27, 6, frame[3])
+    c.rect(4, 2, 27, 6, frame[3])
+    if open_:
+        c.rect(7, 9, 24, 47, (24, 18, 14, 255))
+        c.rect(7, 9, 9, 47, (60, 40, 25, 255))
+    else:
+        p = F.wood_pal('#7a5230' if not stone else '#5a4a3a')
+        for x in range(7, 25):
+            k = (x - 7) % 6
+            for y in range(9, 48):
+                c.px(x, y, p[3] if k == 0 else p[2] if k < 4 else p[1])
+        for y in (14, 38):
+            c.hline(7, 24, y, (70, 70, 76, 255)); c.hline(7, 24, y + 1, (50, 50, 56, 255))
+        c.rect(20, 26, 21, 28, (200, 170, 70, 255))
+    return c
+
+
+def ore_vein(used=False):
+    c = Canvas(32, 32)
+    rng = R('ore')
+    c.shadow(16, 27, 12, 3, 80)
+    m = c.ellipse_mask(16, 20, 12, 9) | c.ellipse_mask(10, 22, 6, 5)
+    c.shaded(m, ramp((95, 88, 82, 255), 5, 0.4), 15, 19, 12, 9)
+    ys, xs = np.nonzero(m)
+    if not used:
+        for _ in range(9):
+            j = rng.randrange(len(xs)); x, y = xs[j], ys[j]
+            c.px(x, y, (200, 120, 70, 255)); c.px(x + 1, y, (240, 170, 100, 255)); c.px(x, y + 1, (150, 80, 50, 255))
+        for _ in range(3):
+            j = rng.randrange(len(xs)); c.px(xs[j], ys[j], (230, 230, 240, 255))
+    else:
+        for _ in range(6):
+            j = rng.randrange(len(xs)); c.px(xs[j], ys[j], (50, 45, 42, 255))
+    c.outline(k=0.4)
+    return c
+
+
+def notice_board():
+    c = Canvas(32, 48)
+    p = F.wood_pal('#6a4a2a')
+    c.shadow(16, 44, 11, 2, 70)
+    c.rect(6, 22, 8, 45, p[2]); c.rect(23, 22, 25, 45, p[1])
+    c.rect(3, 8, 28, 28, p[2]); c.rect(5, 10, 26, 26, p[1])
+    c.poly([(2, 9), (16, 2), (29, 9)], p[3])
+    papers = [(7, 12, 6, 7), (15, 11, 5, 6), (21, 13, 4, 8), (9, 20, 7, 5), (18, 20, 6, 5)]
+    for x, y, w, h in papers:
+        c.rect(x, y, x + w, y + h, (232, 222, 196, 255)); c.hline(x + 1, x + w - 1, y + 2, (140, 120, 100, 255)); c.hline(x + 1, x + w - 2, y + 4, (140, 120, 100, 255))
+        c.px(x + w // 2, y, (180, 40, 40, 255))
+    c.outline(k=0.4)
+    return c
+
+
+def well():
+    c = Canvas(32, 48)
+    stone = ramp((130, 125, 118, 255), 5, 0.3)
+    c.shadow(16, 44, 13, 3, 80)
+    c.ellipse(16, 30, 12, 5, stone[3])
+    c.ellipse(16, 30, 9, 3, (30, 50, 70, 255))
+    c.rect(4, 30, 27, 42, stone[2])
+    for y in range(31, 42, 4):
+        for x in range(4 + (y // 4 % 2) * 3, 28, 6):
+            c.vline(x, y, y + 3, stone[0])
+        c.hline(4, 27, y, stone[1])
+    c.ellipse(16, 42, 12, 2, stone[1])
+    w = F.wood_pal('#6a4a2a')
+    c.vline(5, 6, 30, w[2]); c.vline(26, 6, 30, w[1])
+    c.poly([(2, 10), (16, 2), (30, 10), (30, 12), (16, 5), (2, 12)], (140, 60, 40, 255))
+    c.hline(5, 26, 14, w[3]); c.vline(16, 14, 22, (180, 170, 140, 255)); c.rect(14, 22, 18, 25, w[2])
+    c.outline(k=0.4)
+    return c
+
+
+def bed():
+    c = Canvas(32, 32)
+    p = F.wood_pal('#6a4a2a')
+    c.shadow(16, 29, 12, 2, 60)
+    c.rect(6, 4, 25, 28, p[1]); c.rect(6, 4, 25, 7, p[3])
+    c.rect(8, 8, 23, 26, (220, 214, 200, 255))
+    c.rect(9, 9, 22, 13, (245, 242, 235, 255))
+    c.rect(8, 15, 23, 26, (150, 50, 45, 255)); c.hline(8, 23, 15, (190, 80, 70, 255))
+    for y in range(17, 26, 3):
+        c.hline(8, 23, y, (130, 40, 40, 255))
+    c.outline(k=0.4)
+    return c
+
+
+def anvil():
+    c = Canvas(32, 32)
+    iron = ramp((90, 90, 98, 255), 5, 0.4)
+    c.shadow(16, 28, 11, 2, 80)
+    w = F.wood_pal('#5a3a20')
+    c.rect(10, 21, 22, 28, w[2]); c.vline(22, 21, 28, w[0])
+    c.rect(12, 16, 20, 20, iron[1])
+    c.poly([(4, 10), (26, 10), (27, 15), (8, 16)], iron[3]); c.hline(5, 26, 10, iron[4])
+    c.poly([(26, 10), (31, 12), (27, 14)], iron[2])
+    c.line(7, 9, 12, 5, (130, 100, 70, 255)); c.rect(11, 3, 15, 6, iron[2])  # młot
+    c.outline(k=0.4)
+    return c
+
+
+def alchemy_table():
+    c = Canvas(32, 32)
+    p = F.wood_pal('#5a3a20')
+    c.shadow(16, 29, 13, 2, 70)
+    c.rect(2, 14, 29, 19, p[3]); c.hline(2, 29, 14, p[4]); c.rect(3, 20, 5, 29, p[1]); c.rect(26, 20, 28, 29, p[0])
+    # alembik, fiolki, moździerz
+    c.ellipse(9, 10, 4, 4, (150, 220, 160, 200)); c.vline(9, 3, 7, (200, 220, 230, 255)); c.line(10, 4, 15, 2, (200, 220, 230, 255))
+    c.ellipse(8, 9, 1, 1, (240, 255, 240, 255))
+    for x, col in ((17, (200, 60, 60, 255)), (20, (70, 110, 220, 255)), (23, (220, 190, 60, 255))):
+        c.rect(x, 9, x + 1, 13, col); c.px(x, 8, (220, 220, 230, 255)); c.px(x, 9, mix(col, (255, 255, 255, 255), 0.4))
+    c.rect(25, 11, 28, 13, (140, 140, 130, 255)); c.px(27, 10, (120, 90, 60, 255))
+    c.ellipse(9, 13.5, 4, 1, (80, 70, 60, 255))
+    c.outline(k=0.4)
+    return c
+
+
+def soul_light(god):
+    col = hx(GODS.get(god, '#fff6d0')) if god != 'none' else (255, 246, 208, 255)
+    c = Canvas(32, 48)
+    for r in range(14, 0, -1):
+        a = int(30 + (14 - r) * 14)
+        cc = mix(col, (255, 255, 255, 255), (14 - r) / 18)
+        c.ellipse(16, 24, r * 0.75, r, cc[:3] + (min(255, a),))
+    c.ellipse(16, 24, 3, 5, (255, 255, 255, 255))
+    for k in range(6):
+        ang = k / 6 * math.tau
+        c.line(16 + math.cos(ang) * 6, 24 + math.sin(ang) * 8, 16 + math.cos(ang) * 13, 24 + math.sin(ang) * 18, col[:3] + (120,))
+    return c
+
+
+def lanar_sigil():
+    c = Canvas(32, 32)
+    blue = (110, 220, 255, 255)
+    for a in range(28):
+        ang = a / 28 * math.tau
+        c.px(16 + math.cos(ang) * 12, 16 + math.sin(ang) * 7, blue)
+        c.px(16 + math.cos(ang) * 8, 16 + math.sin(ang) * 4.5, (70, 160, 220, 255))
+    for k in range(3):
+        ang = k / 3 * math.tau - math.pi / 2
+        c.line(16, 16, 16 + math.cos(ang) * 11, 16 + math.sin(ang) * 6.5, (160, 235, 255, 255))
+    c.ellipse(16, 16, 2, 1.5, (230, 250, 255, 255))
+    return c
+
+
+def stairs(kind):
+    c = Canvas(32, 32)
+    if kind == 'down':
+        stone = ramp((100, 96, 92, 255), 5, 0.3)
+        c.rect(3, 3, 28, 28, stone[3])
+        for i in range(5):
+            y = 6 + i * 4
+            col = stone[max(0, 3 - i)]
+            c.rect(5 + i, y, 26 - i, y + 3, mul(col, 1 - i * 0.1))
+            c.hline(5 + i, 26 - i, y, stone[4] if i < 2 else stone[2])
+        c.rect(10, 26, 21, 28, (10, 8, 8, 255))
+        c.outline(k=0.4)
+    elif kind in ('up', 'out'):
+        stone = ramp((120, 116, 110, 255), 5, 0.3)
+        for i in range(5):
+            y = 26 - i * 4
+            c.rect(4 + i, y - 3, 27 - i, y, stone[2 + (i % 2)])
+            c.hline(4 + i, 27 - i, y - 3, stone[4])
+        if kind == 'out':
+            for y in range(1, 9):
+                c.hline(12, 20, y, (255, 245, 200, int(40 + y * 18)))
+        c.outline(k=0.4)
+    return c
+
+
+def entrance(kind):
+    c = Canvas(32, 48)
+    if kind == 'cave':
+        rock = ramp((100, 92, 84, 255), 6, 0.42)
+        m = c.ellipse_mask(16, 32, 16, 20)
+        m[46:, :] = False
+        c.shaded(m, rock, 16, 26, 16, 18)
+        c.ellipse(16, 38, 8, 9, (14, 10, 10, 255)); c.rect(8, 38, 24, 46, (14, 10, 10, 255))
+        c.outline(k=0.4)
+    elif kind == 'crypt':
+        st = ramp((90, 86, 96, 255), 5, 0.3)
+        c.rect(3, 16, 28, 46, st[2]); c.poly([(1, 17), (16, 4), (30, 17)], st[3]); c.hline(1, 30, 17, st[4])
+        c.rect(9, 24, 22, 46, (12, 10, 14, 255)); c.ellipse(15.5, 24, 6.5, 4, (12, 10, 14, 255))
+        c.vline(3, 16, 46, st[3]); c.vline(28, 16, 46, st[0])
+        glyph(c, 'kainer', 16, 11, (60, 56, 70, 255))
+        c.outline(k=0.4)
+    else:
+        st = ramp((160, 150, 128, 255), 5, 0.3)
+        c.rect(2, 12, 7, 46, st[3]); c.rect(24, 12, 29, 46, st[1]); c.rect(2, 8, 29, 14, st[2]); c.hline(2, 29, 8, st[4])
+        c.rect(8, 15, 23, 46, (16, 14, 14, 255))
+        for i in range(4):
+            c.hline(9 + i, 22 - i, 40 - i * 4, (60, 56, 52, 255))
+        c.px(15, 10, (110, 220, 255, 255)); c.px(16, 10, (110, 220, 255, 255))
+        rng = R('ruin_ent')
+        for x in range(2, 30):
+            if rng.random() < 0.3:
+                c.a[8, x] = (0, 0, 0, 0)
+        c.outline(k=0.4)
+    return c
+
+
+def trap():
+    c = Canvas(32, 32)
+    iron = ramp((110, 110, 115, 255), 4, 0.3)
+    c.rect(6, 12, 25, 25, (50, 46, 44, 255))
+    for x in range(8, 25, 3):
+        for y in (15, 21):
+            c.px(x, y, iron[3]); c.px(x, y + 1, iron[2]); c.px(x, y + 2, iron[1])
+    c.outline(k=0.5)
+    return c
+
+
+# ------------------------------------------------------------------ rośliny zbieralne
+def herb(c, rng, leaf, flower=None, petals=4, h=12, n=5, drooping=False):
+    # liściasta kępa + łodygi z kwiatami (dobrze widoczna z daleka)
+    F.foliage(c, [(16, 23, 8, 4.5), (11, 22, 4, 3.5), (21, 22, 4, 3.5)], leaf, rng, texture=True)
+    st = mul(leaf, 0.75)
+    for i in range(n):
+        x = 16 + int((i - (n - 1) / 2) * 3) + rng.randint(-1, 1)
+        hh = h + rng.randint(-2, 2)
+        top = 25 - hh
+        for y in range(top, 22):
+            c.px(x + (1 if drooping and y < top + 3 else 0), y, st)
+        for k in range(2):
+            ly = rng.randint(top + 2, 21); d = rng.choice([-1, 1])
+            c.px(x + d, ly, mul(leaf, 1.15)); c.px(x + 2 * d, ly - 1, mul(leaf, 1.3))
+        if flower:
+            fy = top
+            c.px(x, fy - 1, mix(flower, (255, 255, 255, 255), 0.3))
+            if petals >= 4:
+                c.px(x - 1, fy, flower); c.px(x + 1, fy, mul(flower, 0.85)); c.px(x, fy + 1, mul(flower, 0.7))
+                c.px(x, fy, mix(flower, (255, 230, 120, 255), 0.6))
+            else:
+                c.px(x, fy, flower); c.px(x, fy + 1, mul(flower, 0.7))
+
+
+def mushroom(c, rng, cap, stem=(220, 210, 190, 255), n=4, big=False):
+    for i in range(n):
+        x = 16 + rng.randint(-8, 8); y = 26 + rng.randint(-4, 2)
+        r = rng.uniform(3.5, 5.5) if big else rng.uniform(2.6, 4.2)
+        c.rect(x - 1, y - int(r), x, y, stem); c.vline(x, y - int(r), y, mul(stem, 0.8))
+        c.blob(x, y - r - 0.5, r, r * 0.65, ramp(cap, 4, 0.35))
+
+
+def plant(pid, used=False):
+    rng = R('plant' + pid)
+    c = Canvas(32, 32)
+    c.ellipse(16, 27, 9, 2.5, (0, 0, 0, 60))
+    if used:
+        # ścięte łodyżki
+        leaf = (90, 110, 60, 255)
+        for i in range(5):
+            x = 16 + rng.randint(-6, 6)
+            c.vline(x, 24, 27, leaf); c.px(x, 23, (120, 100, 60, 255))
+        c.outline(k=0.4)
+        return c
+    P = {
+        'mlecznik': lambda: herb(c, rng, (110, 160, 80, 255), (250, 250, 240, 255), n=6),
+        'zimnica': lambda: herb(c, rng, (90, 150, 140, 255), (190, 230, 255, 255), n=5),
+        'szarzyca': lambda: F.foliage(c, [(16, 22, 8, 5), (10, 23, 4, 3), (22, 23, 4, 3), (16, 18, 4, 3)], (175, 185, 175, 255), rng),
+        'wilczy_kwiat': lambda: herb(c, rng, (70, 110, 60, 255), (150, 60, 160, 255), n=4, h=14),
+        'gadzi_jezyk': lambda: herb(c, rng, (90, 140, 50, 255), (200, 60, 50, 255), petals=1, n=7, h=10),
+        'modrzenica': lambda: herb(c, rng, (70, 120, 70, 255), (60, 100, 240, 255), n=6, h=9),
+        'zastojnica': lambda: mushroom(c, rng, (120, 120, 130, 255)),
+        'zastojnica_cave': lambda: mushroom(c, rng, (110, 110, 125, 255), n=5),
+        'czarna_szelma': lambda: herb(c, rng, (40, 50, 40, 255), (30, 20, 30, 255), n=5, h=13),
+        'zlamaniec': lambda: zlamaniec(c, rng),
+        'rdzawnik': lambda: mushroom(c, rng, (170, 80, 40, 255), n=6),
+        'rdzawnik_surface': lambda: mushroom(c, rng, (160, 90, 50, 255), n=5),
+        'zludokwiat': lambda: herb(c, rng, (60, 90, 80, 255), (90, 60, 190, 255), n=3, h=15),
+        'skalokorzen': lambda: roots(c, rng, (130, 95, 60, 255)),
+        'skalokorzen_surface': lambda: roots(c, rng, (140, 105, 70, 255)),
+        'noctus': lambda: herb(c, rng, (50, 90, 80, 255), (200, 230, 255, 255), n=3, h=14),
+        'sulfur_vent': lambda: sulfur(c, rng),
+        'sulfur_vent_cave': lambda: sulfur(c, rng),
+        'wild_hive': lambda: hive(c, rng),
+        'resin_pine': lambda: resin(c, rng),
+        'salt_crust': lambda: [c.blob(16 + rng.randint(-8, 8), 24 + rng.randint(-3, 3), 3, 2, ramp((235, 235, 230, 255), 4, 0.2)) for _ in range(6)],
+        'berries': lambda: berries(c, rng),
+        'date_palm': lambda: dates(c, rng),
+    }
+    P.get(pid, lambda: herb(c, rng, (90, 150, 70, 255), (230, 230, 120, 255)))()
+    if pid == 'noctus':
+        for _ in range(4):
+            x, y = rng.randint(8, 24), rng.randint(8, 20)
+            c.px(x, y, (220, 240, 255, 160))
+    c.outline(k=0.4)
+    return c
+
+
+def zlamaniec(c, rng):
+    for i in range(7):
+        x = 10 + i * 2 + rng.randint(-1, 1); y = 27
+        for seg in range(3):
+            nx = x + rng.choice([-3, -2, 2, 3]); ny = y - rng.randint(3, 5)
+            c.thick(x, y, nx, ny, (110, 60, 130, 255) if seg % 2 == 0 else (70, 35, 85, 255), 1)
+            x, y = nx, ny
+        c.px(x, y, (160, 100, 190, 255))
+
+
+def roots(c, rng, col):
+    c.blob(16, 24, 7, 3, ramp((110, 104, 98, 255), 4, 0.3))
+    for i in range(8):
+        x0 = 16 + rng.randint(-6, 6)
+        x, y = x0, 25
+        for k in range(rng.randint(5, 9)):
+            c.px(x, y, col); c.px(x + 1, y, mul(col, 0.7))
+            x += rng.choice([-1, 0, 1]); y -= 1
+
+
+def sulfur(c, rng):
+    c.ellipse(16, 25, 9, 3, (70, 60, 50, 255)); c.ellipse(16, 25, 3, 1, (30, 20, 20, 255))
+    for _ in range(14):
+        x, y = 16 + rng.randint(-8, 8), 25 + rng.randint(-3, 2)
+        c.px(x, y, (230, 210, 60, 255)); c.px(x + 1, y, (200, 180, 40, 255))
+    for k in range(3):
+        c.px(16 + k - 1, 20 - k * 2, (220, 220, 200, 120))
+
+
+def hive(c, rng):
+    w = F.wood_pal('#5a3e26')
+    c.rect(14, 2, 18, 27, w[2]); c.vline(18, 2, 27, w[0])
+    c.blob(17, 15, 5, 6, ramp((200, 160, 70, 255), 4, 0.35))
+    c.ellipse(17, 16, 1.2, 1.2, (40, 30, 20, 255))
+    for _ in range(4):
+        c.px(17 + rng.randint(-8, 8), 15 + rng.randint(-8, 8), (240, 200, 40, 255))
+
+
+def resin(c, rng):
+    w = F.wood_pal('#5a3e26')
+    c.rect(11, 2, 21, 28, w[2]); c.vline(21, 2, 28, w[0]); c.vline(11, 2, 28, w[3])
+    for y in range(4, 26, 3):
+        c.hline(12, 20, y, w[1])
+    for x, y in ((14, 10), (18, 16)):
+        c.vline(x, y, y + 4, (220, 150, 40, 255)); c.px(x, y + 5, (250, 190, 70, 255)); c.px(x + 1, y + 1, (250, 200, 90, 255))
+
+
+def berries(c, rng):
+    c.blob(16, 21, 9, 6, ramp((60, 110, 50, 255), 4, 0.35))
+    for _ in range(10):
+        x, y = 16 + rng.randint(-7, 7), 21 + rng.randint(-4, 4)
+        c.px(x, y, (60, 50, 140, 255)); c.px(x + 1, y, (100, 80, 190, 255))
+
+
+def dates(c, rng):
+    c.rect(15, 10, 17, 27, (130, 100, 60, 255))
+    for a in range(6):
+        ang = a / 6 * math.tau
+        c.line(16, 10, 16 + math.cos(ang) * 10, 10 + math.sin(ang) * 5 + 2, (80, 140, 60, 255))
+    for k in range(5):
+        c.px(14 + k, 13 + (k % 2), (160, 90, 40, 255))
+
+
+def build(db_plants):
+    n = 0
+    for g in GODS:
+        altar(g).save('objects', 'altar_' + g); n += 1
+    lectern().save('objects', 'lectern'); campfire().save('objects', 'campfire')
+    chest().save('objects', 'chest'); chest(True).save('objects', 'chest_open')
+    door().save('objects', 'door_wood'); door(open_=True).save('objects', 'door_wood_open')
+    door(True).save('objects', 'door_stone'); door(True, True).save('objects', 'door_stone_open')
+    ore_vein().save('objects', 'ore_vein'); ore_vein(True).save('objects', 'ore_vein_used')
+    notice_board().save('objects', 'notice_board'); well().save('objects', 'well'); bed().save('objects', 'bed')
+    anvil().save('objects', 'anvil'); alchemy_table().save('objects', 'alchemy_table')
+    for g in list(GODS) + ['none']:
+        soul_light(g).save('objects', 'soul_light_' + g); n += 1
+    lanar_sigil().save('objects', 'lanar_sigil')
+    stairs('down').save('objects', 'stairs_down'); stairs('up').save('objects', 'stairs_up'); stairs('out').save('objects', 'stairs_out')
+    entrance('cave').save('objects', 'cave_entrance'); entrance('crypt').save('objects', 'crypt_entrance'); entrance('ruin').save('objects', 'ruin_entrance')
+    trap().save('objects', 'trap_hidden')
+    F.statue('statue', '#9a9a9a').save('objects', 'statue')
+    n += 24
+    for p in db_plants:
+        spr = p.get('sprite') or 'plant_' + p['id']
+        plant(p['id']).save('objects', spr); plant(p['id'], True).save('objects', spr + '_used'); n += 2
+    return n

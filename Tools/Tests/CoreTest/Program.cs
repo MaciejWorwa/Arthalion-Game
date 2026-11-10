@@ -1,0 +1,217 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+using Arthalion;
+class Program {
+  static GameDB LoadDB() {
+    var db = new GameDB();
+    // szuka folderu z danymi w górę od miejsca uruchomienia
+    string dir = null;
+    for (var d = new DirectoryInfo(AppContext.BaseDirectory); d != null; d = d.Parent)
+    {
+      var cand = Path.Combine(d.FullName, "Assets", "Resources", "Arthalion", "Data");
+      if (Directory.Exists(cand)) { dir = cand; break; }
+    }
+    if (dir == null) throw new Exception("Nie znaleziono Assets/Resources/Arthalion/Data");
+    var files = Directory.GetFiles(dir, "*.json").Select(f => new KeyValuePair<string,string>(Path.GetFileNameWithoutExtension(f), File.ReadAllText(f)));
+    db.Load(files);
+    return db;
+  }
+  static int fails = 0;
+  static void Check(bool c, string msg) { if (!c) { fails++; Console.WriteLine("FAIL: " + msg); } }
+
+  static bool Reachable(Level lv, P2 a, P2 b) {
+    var m = lv.map; var seen = new bool[m.w*m.h]; var q = new Queue<P2>(); q.Enqueue(a); seen[m.I(a.x,a.y)] = true;
+    while (q.Count>0) { var c=q.Dequeue(); if (P2.Cheb(c,b)<=1) return true;
+      foreach (var d in P2.Dirs8) { var n=c+d; if(!m.In(n)||seen[m.I(n.x,n.y)]) continue; var o=lv.ObjectAt(n.x,n.y);
+        bool door = o!=null && o.kind=="door"; if (lv.Blocked(n.x,n.y) && !door) continue; seen[m.I(n.x,n.y)]=true; q.Enqueue(n);} }
+    return false;
+  }
+
+  static int Main(string[] args) {
+    var db = LoadDB();
+    Console.WriteLine("validate: " + db.Validate().Count);
+    var gen = new MapGenerator(db);
+    // 1. generowanie wszystkich lokacji
+    int lvls = 0; var sw = System.Diagnostics.Stopwatch.StartNew();
+    foreach (var l in db.locations.Values) {
+      for (int depth = 0; depth <= (l.dungeon?.levels ?? 0); depth++) {
+        Level lv = null;
+        try { lv = gen.Generate(l, depth, 12345 + depth, false); lvls++; }
+        catch (Exception e) { Check(false, $"gen {l.id}/{depth}: {e.Message}\n{e.StackTrace}"); continue; }
+        P2 start = lv.entries.ContainsKey("start") ? lv.entries["start"] : (lv.entries.ContainsKey("stairs_up") ? lv.entries["stairs_up"] : new P2(1,1));
+        // dojście do schodów w dół
+        var down = lv.objects.FirstOrDefault(o => o.kind=="stairs_down");
+        if (depth>0 && depth < l.dungeon.levels) Check(down!=null && Reachable(lv, start, new P2(down.x,down.y)), $"{l.id}/{depth}: schody w dół nieosiągalne");
+        if (depth==0 && l.dungeon!=null) Check(down!=null, $"{l.id}: brak wejścia do lochu");
+        if (depth==0 && down!=null) Check(Reachable(lv, start, new P2(down.x,down.y)), $"{l.id}: wejście do lochu nieosiągalne");
+        // NPC osiągalni
+        foreach (var n in lv.pendingNpcs) if (!string.IsNullOrEmpty(n.npc)) Check(Reachable(lv, start, new P2(n.x,n.y)), $"{l.id}: NPC {n.npc} nieosiągalny ({n.x},{n.y})");
+        if (depth>0 && depth==l.dungeon.levels) { var sp = lv.spawns.FirstOrDefault(s=>s.id>=9000); if (l.dungeon.boss!=null) Check(sp!=null && Reachable(lv,start,new P2(sp.x,sp.y)), $"{l.id}/{depth}: boss nieosiągalny"); }
+        // krawędź osiągalna (wyjście)
+        if (depth==0) { bool edge=false; var m=lv.map; for(int x=0;x<m.w&&!edge;x++) foreach(int y in new[]{0,m.h-1}) if(!lv.Blocked(x,y)&&Reachable(lv,start,new P2(x,y))){edge=true;break;}
+          for(int y=0;y<m.h&&!edge;y++) foreach(int x in new[]{0,m.w-1}) if(!lv.Blocked(x,y)&&Reachable(lv,start,new P2(x,y))){edge=true;break;}
+          Check(edge, $"{l.id}: brak wyjścia przez krawędź"); }
+      }
+    }
+    Console.WriteLine($"wygenerowano {lvls} poziomów w {sw.ElapsedMilliseconds} ms");
+    // 2. nowa gra dla każdej kombinacji
+    var game = new Game(db);
+    foreach (var h in db.homelands.Values) foreach (var p in db.professions.Values.Where(x=>x.id!="general")) foreach (var r in db.races.Values.Where(x=>x.playable)) {
+      try {
+        var o = new Game.NewGameOptions { name="Test", race=r.id, profession=p.id, homeland=h.id, god = p.needsGod ? "tigarus" : "", seed = 42, startElement = "fire" };
+        game = new Game(db); game.NewGame(o);
+        Check(game.level != null && game.player != null, "brak poziomu po NewGame");
+        Check(game.state.quests.ContainsKey("main"), "brak głównego zadania");
+      } catch (Exception e) { Check(false, $"NewGame {h.id}/{p.id}/{r.id}: {e}"); }
+    }
+    // 3. losowa rozgrywka
+    var rnd = new Random(7);
+    game = new Game(db);
+    game.OnPlayerDied += () => { game.BeginLastJourney(); };
+    game.NewGame(new Game.NewGameOptions { name="Bot", race="human", profession="mercenary", homeland="ligort", seed=99 });
+    int actions = 0;
+    try {
+      foreach (var locId in new[]{"przylesie","hebanowe_moczary","kamienne_ostepy","kaldorn","martwe_kotliny","rubieze_umarlych","durvan","smocze_lasy"}) {
+        game.EnterLocation(locId, "edge");
+        for (int i=0;i<400;i++) {
+          if (game.gameOver) break;
+          if (game.state.mode!="local") { game.EnterLocation(locId,"edge"); }
+          game.state.pc.hp = Math.Max(game.state.pc.hp, 10);
+          int k = rnd.Next(10);
+          if (k<6) game.TryMove(rnd.Next(3)-1, rnd.Next(3)-1);
+          else if (k<7) game.Wait();
+          else if (k<8) { var t = game.level.actors.FirstOrDefault(a=>a!=game.player && !a.dead && game.IsHostileToPlayer(a)); if (t!=null) game.UseAbility("power_strike", t.Pos); }
+          else if (k<9) game.InteractHere();
+          else game.PickUp();
+          actions++;
+        }
+        if (game.dialogue != null) game.EndDialogue();
+      }
+      // loch
+      game.EnterLocation("kamienne_ostepy","edge");
+      game.ChangeDepth(1,"stairs_up"); Check(game.level.depth==1, "zejście do lochu");
+      for (int i=0;i<200;i++){ game.state.pc.hp = Math.Max(game.state.pc.hp, 20); game.TryMove(rnd.Next(3)-1, rnd.Next(3)-1); }
+      game.ChangeDepth(0,"stairs_down");
+    } catch (Exception e) { Check(false, "rozgrywka: " + e); }
+    Console.WriteLine($"akcje: {actions}, dzień {game.state.time.day}, poziom {game.state.pc.level}, zabite {game.state.pc.kills}, zgony {game.state.deaths}");
+    // 4. zapis/odczyt
+    try {
+      string json = game.SaveToJson();
+      var g2 = new Game(db); g2.LoadFromJson(json);
+      Check(g2.state.pc.name == game.state.pc.name && g2.state.pc.level == game.state.pc.level, "zapis/odczyt postaci");
+      Check(g2.level != null, "poziom po wczytaniu");
+      Console.WriteLine("zapis: " + json.Length/1024 + " KB");
+    } catch (Exception e) { Check(false, "zapis: " + e); }
+    // 5. podróże
+    try {
+      game = new Game(db);
+      game.NewGame(new Game.NewGameOptions { name="Wędrowiec", race="elf", profession="hunter", homeland="ligort", seed=5 });
+      game.AddItem("ration", 40, false); game.state.pc.gold = 2000;
+      game.LeaveToWorld();
+      foreach (var dest in new[]{"elonhall","durvan","kentrahs","kazalfell","martwe_kotliny","walenhall","przylesie"}) {
+        var plan = game.PlanTravel(dest, "foot");
+        Check(plan.error == null, $"plan do {dest}: {plan.error}");
+        if (plan.error != null) continue;
+        Console.WriteLine($"  {game.state.worldNode} -> {dest}: {plan.legs.Count} odc., {plan.km:F0} km, {plan.days:F1} dni, koszt {plan.cost}, " + string.Join(",", plan.legs.Select(l=>l.mode).Distinct()));
+        game.StartTravel(plan);
+        int guard = 0;
+        while (game.Traveling && guard++ < 500) {
+          var st = game.TravelStep();
+          if (st == TravelStatus.Event) {
+            var ev = game.pendingEvent;
+            game.ResolveTravelEvent(0);
+            if (game.state.mode == "local") { // walka – wygraj szybko
+              foreach (var a in game.level.actors.ToArray()) if (a != game.player) a.dead = true;
+              game.level.actors.RemoveAll(a=>a.dead && a!=game.player);
+              game.LeaveToWorld();
+            }
+            if (game.dialogue != null) game.EndDialogue();
+          }
+          if (st == TravelStatus.Arrived) break;
+          if (game.gameOver) break;
+          game.state.pc.hp = Math.Max(game.state.pc.hp, 30);
+        }
+        Check(game.state.location == dest || game.state.worldNode == dest, $"nie dotarto do {dest} (jest {game.state.worldNode})");
+        if (game.state.mode == "local") game.LeaveToWorld();
+      }
+      Console.WriteLine($"  podróże: dzień {game.state.time.day} ({Calendar.DateString(game.state.time)}), racje {game.CountItem("ration")}");
+    } catch (Exception e) { Check(false, "podróż: " + e); }
+    // 6. Ostatnia Podróż
+    try {
+      game = new Game(db);
+      bool died = false; game.OnPlayerDied += () => died = true;
+      game.NewGame(new Game.NewGameOptions { name="Duch", race="dwarf", profession="priest", god="pansus", homeland="galithia", seed=8 });
+      game.DamagePlayerRaw(9999, "test");
+      Check(died, "śmierć nie wywołała zdarzenia");
+      game.BeginLastJourney();
+      Check(game.level.isDeathRealm, "brak Wymiaru Umarłych");
+      var portal = game.level.objects.First(o=>o.kind=="portal");
+      var path = PathFinder.Find(game.level, game.player.Pos, new P2(portal.x, portal.y), 20000, true);
+      Check(path != null, "brak drogi do światła");
+      int steps=0; while (game.level != null && game.level.isDeathRealm && steps++ < 300) { var p = PathFinder.Find(game.level, game.player.Pos, new P2(portal.x,portal.y), 20000, true); if (p==null||p.Count==0) break; game.TryMove(p[0].x-game.player.x, p[0].y-game.player.y); }
+      Console.WriteLine($"  Ostatnia Podróż: kroki {steps}, piętna {game.state.pc.kainerMarks}, lokacja {game.state.location}, poziom null? {game.level==null}");
+      Check(game.level != null && !game.level.isDeathRealm, "nie wrócono z Wymiaru Umarłych");
+    } catch (Exception e) { Check(false, "ostatnia podróż: " + e); }
+    // 7. główny wątek przez skrypty
+    try {
+      game = new Game(db);
+      game.NewGame(new Game.NewGameOptions { name="Bohater", race="human", profession="wildmage", homeland="ligort", seed=3, startElement="air" });
+      int idx0; var courier = game.level.actors.OfType<NpcActor>().FirstOrDefault(n=>n.npcId=="courier");
+      Check(courier != null, "brak kuriera w Przylesiu");
+      game.StartDialogue(courier);
+      Check(game.dialogue != null, "dialog kuriera");
+      // przejdź dialog: opcja 0 do końca
+      int g=0; while (game.dialogue != null && g++<10) game.ChooseOption(0);
+      Check(game.CountItem("courier_letter")==1, "list kuriera");
+      Check(game.state.quests["main"].stage=="capital", "etap capital, jest " + game.state.quests["main"].stage);
+      game.EnterLocation("kaldorn","gate");
+      var king = game.level.actors.OfType<NpcActor>().FirstOrDefault(n=>n.npcId=="ladrigal");
+      Check(king != null, "brak króla w Kaldornie");
+      game.StartDialogue(king); game.ChooseOption(0); g=0; while (game.dialogue != null && g++<10) game.ChooseOption(0);
+      Check(game.state.quests["main"].stage=="academy", "etap academy, jest " + game.state.quests["main"].stage);
+      game.EnterLocation("elonhall","gate");
+      var ilse = game.level.actors.OfType<NpcActor>().FirstOrDefault(n=>n.npcId=="magistra_ilse");
+      Check(ilse != null, "brak Ilse w Elonhall");
+      game.StartDialogue(ilse); idx0 = game.dialogue.options.FindIndex(o=>o.text.Contains("Przysłał mnie")); game.ChooseOption(idx0); g=0; while (game.dialogue != null && g++<10) game.ChooseOption(0);
+      Check(game.state.quests["main"].stage=="star_map", "etap star_map, jest " + game.state.quests["main"].stage);
+      Check(game.Loc("martwe_kotliny").discovered, "odkrycie Martwych Kotlin");
+      game.AddItem("lanar_star_map");
+      Check(game.state.quests["main"].stage=="map_return", "etap map_return");
+      game.StartDialogue(ilse); 
+      int idx = game.dialogue.options.FindIndex(o=>o.text.Contains("gwiezdną mapę")); game.ChooseOption(idx); g=0; while (game.dialogue != null && g++<10) game.ChooseOption(0);
+      Check(game.state.quests["main"].stage=="fortress", "etap fortress, jest " + game.state.quests["main"].stage);
+      game.RunScript("flag:white_lady_dead", null);
+      Check(game.state.quests["main"].stage=="bormfar", "etap bormfar");
+      game.EnterLocation("aethren","gate");
+      var bf = game.level.actors.OfType<NpcActor>().FirstOrDefault(n=>n.npcId=="bormfar");
+      Check(bf != null, "brak Bormfara");
+      game.state.pc.gold += 100;
+      game.StartDialogue(bf); idx = game.dialogue.options.FindIndex(o=>o.text.Contains("60 koron")); game.ChooseOption(idx); g=0; while (game.dialogue != null && g++<10) game.ChooseOption(0);
+      Check(game.state.quests["main"].stage=="dragon", "etap dragon, jest " + game.state.quests["main"].stage);
+      Check(game.Var("know_lair")==1, "know_lair");
+      // leże smoka
+      game.EnterLocation("wichrowe_grzbiety","edge");
+      game.ChangeDepth(1,"stairs_up"); game.ChangeDepth(2,"stairs_up"); game.ChangeDepth(3,"stairs_up");
+      Check(game.level.depth==3, "leże poziom 3, jest " + game.level.depth);
+      var dragon = game.level.actors.OfType<MonsterActor>().FirstOrDefault(m=>m.def.id=="blue_dragon");
+      Check(dragon != null, "brak smoka");
+      game.AddItem("lanar_eye");
+      game.StartScriptDialogue("dlg_dragon"); game.ChooseOption(0); g=0; while (game.dialogue != null && g++<10) game.ChooseOption(0);
+      Check(game.CountItem("tigarus_key")==1, "klucz od smoka");
+      Check(game.state.quests["main"].stage=="return_key", "etap return_key, jest " + game.state.quests["main"].stage);
+      Check(dragon.dead, "smok odleciał");
+      game.EnterLocation("elonhall","gate"); ilse = game.level.actors.OfType<NpcActor>().First(n=>n.npcId=="magistra_ilse");
+      game.StartDialogue(ilse); idx = game.dialogue.options.FindIndex(o=>o.text.Contains("Klucz Tigarusa")); game.ChooseOption(idx); g=0; while (game.dialogue != null && g++<10) game.ChooseOption(0);
+      Check(game.state.quests["main"].stage=="gates", "etap gates");
+      Check(game.EnterLocation("wrota_wymiarow","edge"), "wejście do Wrót");
+      game.RunScript("flag:lich_lord_dead", null);
+      game.StartScriptDialogue("dlg_gates"); game.ChooseOption(0); g=0; while (game.dialogue != null && g++<10) game.ChooseOption(0);
+      Check(game.state.quests["main"].done, "główny wątek ukończony");
+      Console.WriteLine("  główny wątek: OK, poziom " + game.state.pc.level + ", PD " + game.state.pc.xp);
+    } catch (Exception e) { Check(false, "wątek główny: " + e); }
+    Console.WriteLine(fails == 0 ? "WSZYSTKIE TESTY OK" : ("BŁĘDY: " + fails));
+    return fails;
+  }
+}

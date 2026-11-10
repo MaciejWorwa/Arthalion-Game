@@ -1,0 +1,187 @@
+// Arthalion RPG - widok mapy świata: mapa z wiki jako tło, węzły lokacji, trasy (trakty, ścieżki, rzeki, morze), znacznik gracza.
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Arthalion.UnityGame
+{
+    public class WorldMapView
+    {
+        readonly GameRoot root;
+        Game game => root.game;
+        public GameObject go;
+        SpriteRenderer mapSr;
+        readonly Dictionary<string, SpriteRenderer> nodes = new Dictionary<string, SpriteRenderer>();
+        readonly List<LineRenderer> lines = new List<LineRenderer>();
+        SpriteRenderer marker, destMarker;
+        LineRenderer planLine;
+        public float mapW, mapH;
+        bool built;
+
+        public WorldMapView(GameRoot root)
+        {
+            this.root = root;
+            go = new GameObject("WorldMapView");
+            go.transform.position = new Vector3(10000, 10000, 0);   // z dala od mapy lokalnej
+        }
+
+        public Vector3 W(float x, float y) => go.transform.position + new Vector3(x, -y, 0);
+
+        void Build()
+        {
+            built = true;
+            var cfg = game.db.config;
+            mapW = cfg.worldMapWidth; mapH = cfg.worldMapHeight;
+            var tex = Resources.Load<Texture2D>("Arthalion/Sprites/world/" + cfg.worldMapTexture);
+            var mg = new GameObject("Map");
+            mg.transform.SetParent(go.transform, false);
+            mapSr = mg.AddComponent<SpriteRenderer>();
+            if (SpriteLib.SpriteMaterial != null) mapSr.sharedMaterial = SpriteLib.SpriteMaterial;
+            if (tex != null)
+            {
+                tex.filterMode = FilterMode.Bilinear;
+                float ppu = tex.width / mapW;
+                mapSr.sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0, 1), ppu);
+            }
+            else
+            {
+                mapSr.sprite = SpriteLib.Square;
+                mapSr.color = new Color(0.2f, 0.35f, 0.45f);
+                mg.transform.localScale = new Vector3(mapW, mapH, 1);
+                mg.transform.localPosition = new Vector3(mapW / 2, -mapH / 2, 0);
+            }
+            mapSr.sortingOrder = -100;
+            // trasy
+            foreach (var r in game.db.routes)
+            {
+                var a = game.db.Location(r.a); var b = game.db.Location(r.b);
+                if (a == null || b == null) continue;
+                var lg = new GameObject("route");
+                lg.transform.SetParent(go.transform, false);
+                var lr = lg.AddComponent<LineRenderer>();
+                if (SpriteLib.SpriteMaterial != null) lr.sharedMaterial = SpriteLib.SpriteMaterial;
+                lr.useWorldSpace = true;
+                var pts = new List<Vector3> { W(a.x, a.y) };
+                foreach (var p in r.path) pts.Add(W(p.x, p.y));
+                pts.Add(W(b.x, b.y));
+                lr.positionCount = pts.Count;
+                lr.SetPositions(pts.ToArray());
+                Color c = r.type == "road" ? new Color(0.45f, 0.3f, 0.15f, 0.75f) : r.type == "trail" ? new Color(0.5f, 0.42f, 0.25f, 0.6f) : r.type == "river" ? new Color(0.2f, 0.45f, 0.8f, 0.7f) : r.type == "sea" ? new Color(0.9f, 0.95f, 1f, 0.45f) : r.type == "pass" ? new Color(0.85f, 0.85f, 0.9f, 0.7f) : new Color(0.35f, 0.25f, 0.15f, 0.45f);
+                lr.startColor = lr.endColor = c;
+                lr.widthMultiplier = r.type == "road" ? 3.2f : r.type == "sea" ? 2.2f : 2.4f;
+                lr.sortingOrder = -50;
+                lr.numCapVertices = 2;
+                lines.Add(lr);
+                lg.name = r.a + "|" + r.b;
+            }
+            // węzły
+            foreach (var l in game.db.locations.Values)
+            {
+                var ng = new GameObject("node_" + l.id);
+                ng.transform.SetParent(go.transform, false);
+                ng.transform.position = W(l.x, l.y);
+                var sr = ng.AddComponent<SpriteRenderer>();
+                if (SpriteLib.SpriteMaterial != null) sr.sharedMaterial = SpriteLib.SpriteMaterial;
+                sr.sprite = SpriteLib.Get("world", "node_" + NodeKind(l));
+                sr.sortingOrder = 10;
+                nodes[l.id] = sr;
+            }
+            var mk = new GameObject("marker"); mk.transform.SetParent(go.transform, false);
+            marker = mk.AddComponent<SpriteRenderer>(); marker.sprite = SpriteLib.Get("world", "marker_player"); marker.sortingOrder = 20;
+            if (SpriteLib.SpriteMaterial != null) marker.sharedMaterial = SpriteLib.SpriteMaterial;
+            var dm = new GameObject("dest"); dm.transform.SetParent(go.transform, false);
+            destMarker = dm.AddComponent<SpriteRenderer>(); destMarker.sprite = SpriteLib.Get("world", "marker_dest"); destMarker.sortingOrder = 19;
+            if (SpriteLib.SpriteMaterial != null) destMarker.sharedMaterial = SpriteLib.SpriteMaterial;
+            var pl = new GameObject("plan"); pl.transform.SetParent(go.transform, false);
+            planLine = pl.AddComponent<LineRenderer>();
+            if (SpriteLib.SpriteMaterial != null) planLine.sharedMaterial = SpriteLib.SpriteMaterial;
+            planLine.startColor = planLine.endColor = new Color(1f, 0.85f, 0.2f, 0.9f);
+            planLine.widthMultiplier = 5f;
+            planLine.sortingOrder = -40;
+            planLine.positionCount = 0;
+        }
+
+        public static string NodeKind(LocationDef l)
+        {
+            switch (l.type)
+            {
+                case "capital": return "capital";
+                case "city": return "city";
+                case "town": case "fort": return l.type == "fort" ? "fort" : "town";
+                case "village": return "village";
+                case "port": return "port";
+                case "ruin": return "ruin";
+                case "camp": return "camp";
+                case "pass": return "pass";
+                case "special": return "special";
+                default: return l.dungeon != null ? "dungeon" : "wild";
+            }
+        }
+
+        public void Refresh()
+        {
+            if (!built) Build();
+            foreach (var kv in nodes)
+            {
+                var ls = game.Loc(kv.Key);
+                var l = game.db.locations[kv.Key];
+                bool show = ls.discovered || !l.hidden;
+                kv.Value.enabled = show;
+                float s = l.type == "capital" ? 1.6f : l.type == "city" ? 1.3f : 1f;
+                s *= root.mapIconScale;
+                kv.Value.transform.localScale = new Vector3(s, s, 1);
+                kv.Value.color = ls.visited ? Color.white : ls.discovered ? new Color(0.95f, 0.9f, 0.8f) : new Color(0.8f, 0.8f, 0.8f, 0.75f);
+            }
+            foreach (var lr in lines)
+            {
+                var parts = lr.gameObject.name.Split('|');
+                bool show = game.Loc(parts[0]).discovered || !game.db.locations[parts[0]].hidden;
+                show &= game.Loc(parts[1]).discovered || !game.db.locations[parts[1]].hidden;
+                lr.enabled = show;
+                lr.widthMultiplier = (lr.widthMultiplier > 0 ? 1 : 1) * Mathf.Max(1.6f, 3f * root.mapIconScale);
+            }
+            game.TravelPosition(out float px, out float py);
+            marker.transform.position = W(px, py) + new Vector3(0, 0, -1);
+            marker.transform.localScale = Vector3.one * root.mapIconScale * 1.2f;
+        }
+
+        public void ShowPlan(TravelPlan plan)
+        {
+            if (!built) return;
+            if (plan == null || plan.legs.Count == 0) { planLine.positionCount = 0; destMarker.enabled = false; return; }
+            var pts = new List<Vector3>();
+            var start = game.db.Location(plan.legs[0].from);
+            pts.Add(W(start.x, start.y));
+            foreach (var leg in plan.legs)
+            {
+                var mid = new List<P2>(leg.route.path);
+                if (leg.route.a != leg.from) mid.Reverse();
+                foreach (var p in mid) pts.Add(W(p.x, p.y));
+                var t = game.db.Location(leg.to);
+                pts.Add(W(t.x, t.y));
+            }
+            planLine.positionCount = pts.Count;
+            planLine.SetPositions(pts.ToArray());
+            planLine.widthMultiplier = 4f * root.mapIconScale;
+            var d = game.db.Location(plan.legs[plan.legs.Count - 1].to);
+            destMarker.enabled = true;
+            destMarker.transform.position = W(d.x, d.y);
+            destMarker.transform.localScale = Vector3.one * root.mapIconScale * 1.3f;
+        }
+
+        /// <summary>Najbliższy widoczny węzeł pod kursorem (w pikselach mapy).</summary>
+        public string NodeAt(Vector3 world, float radius)
+        {
+            string best = null; float bd = radius * radius;
+            foreach (var l in game.db.locations.Values)
+            {
+                if (l.hidden && !game.Loc(l.id).discovered) continue;
+                var p = W(l.x, l.y);
+                float d = (p - world).sqrMagnitude;
+                if (d < bd) { bd = d; best = l.id; }
+            }
+            return best;
+        }
+
+        public Vector3 NodePos(string id) { var l = game.db.Location(id); return l == null ? go.transform.position : W(l.x, l.y); }
+    }
+}

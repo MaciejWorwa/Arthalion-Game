@@ -1,0 +1,724 @@
+[
+ {
+  "id": "mlecznik",
+  "name": "Mlecznik",
+  "desc": "Podstawowe zioło lecznicze.",
+  "biomes": [
+   "plains",
+   "forest",
+   "hills",
+   "blue_hills",
+   "golden_forest",
+   "heath"
+  ],
+  "yields": [
+   {
+    "item": "milk_root",
+    "chance": 1,
+    "min": 1,
+    "max": 2
+   }
+  ],
+  "rarity": 3,
+  "skill": 0,
+  "regrowDays": 7,
+  "seasonMonths": [],
+  "locations": [],
+  "underground": false
+ },
+ {
+  "id": "zimnica",
+  "name": "Zimnica",
+  "desc": "Obniża gorączkę i wzmacnia odporność.",
+  "biomes": [
+   "forest",
+   "pine_forest",
+   "mountains",
+   "tundra",
+   "highlands",
+   "swamp"
+  ],
+  "yields": [
+   {
+    "item": "zimnica_leaf",
+    "chance": 1,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "zimnica_root",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "rarity": 2.5,
+  "skill": 0,
+  "regrowDays": 7,
+  "seasonMonths": [],
+  "locations": [],
+  "underground": false
+ },
+ {
+  "id": "szarzyca",
+  "name": "Szarzyca",
+  "desc": "Miękka, omszała roślina o srebrzystoszarych liściach – rośnie w chłodnych dolinach i u podnóża gór.",
+  "biomes": [
+   "mountains",
+   "hills",
+   "pine_forest",
+   "stone_forest",
+   "highlands",
+   "eagle_mountains"
+  ],
+  "yields": [
+   {
+    "item": "szarzyca_leaf",
+    "chance": 1,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "szarzyca_root",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "szarzyca_oil",
+    "chance": 0.15,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "rarity": 2.5,
+  "skill": 0,
+  "regrowDays": 7,
+  "seasonMonths": [],
+  "locations": [],
+  "underground": false,
+  "wiki": "Szarzyca"
+ },
+ {
+  "id": "wilczy_kwiat",
+  "name": "Wilczy Kwiat",
+  "desc": "Trujący kwiat.",
+  "biomes": [
+   "forest",
+   "deep_forest",
+   "heath",
+   "pine_forest"
+  ],
+  "yields": [
+   {
+    "item": "wolfflower_petals",
+    "chance": 1,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "wolfflower_pollen",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "wolfflower_sap",
+    "chance": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "rarity": 1.5,
+  "skill": 0,
+  "regrowDays": 7,
+  "seasonMonths": [],
+  "locations": [],
+  "dangerStatus": "poison",
+  "underground": false
+ },
+ {
+  "id": "gadzi_jezyk",
+  "name": "Gadzi Język",
+  "desc": "Uspokajające ziele bagien.",
+  "biomes": [
+   "swamp",
+   "marsh",
+   "jungle",
+   "ebony_swamp",
+   "rainforest"
+  ],
+  "yields": [
+   {
+    "item": "viper_tongue_leaf",
+    "chance": 1,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "viper_tongue_root",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "viper_tongue_sap",
+    "chance": 0.25,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "rarity": 2,
+  "skill": 0,
+  "regrowDays": 7,
+  "seasonMonths": [],
+  "locations": [],
+  "underground": false
+ },
+ {
+  "id": "modrzenica",
+  "name": "Modrzenica ligortańska",
+  "desc": "Niska bylina o intensywnie niebieskich płatkach. Jej nektar pochłania i zatrzymuje światło.",
+  "biomes": [
+   "blue_hills"
+  ],
+  "yields": [
+   {
+    "item": "modrzenica_petals",
+    "chance": 1,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "modrzenica_pollen",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "rarity": 4,
+  "skill": 0,
+  "regrowDays": 7,
+  "seasonMonths": [
+   1,
+   2,
+   3
+  ],
+  "locations": [],
+  "underground": false,
+  "wiki": "Modrzenica ligortańska"
+ },
+ {
+  "id": "zastojnica",
+  "name": "Zastojnica (Ołowianka)",
+  "desc": "Ołowiany grzyb o ciężkich zarodnikach – cieniste lasy, jaskinie i ruiny.",
+  "biomes": [
+   "deep_forest",
+   "stone_forest",
+   "dungeon_cave",
+   "dungeon_ruins",
+   "dungeon_crypt"
+  ],
+  "yields": [
+   {
+    "item": "zastojnica_spores",
+    "chance": 1,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "zastojnica_skin",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "rarity": 1,
+  "skill": 10,
+  "regrowDays": 7,
+  "seasonMonths": [],
+  "locations": [],
+  "dangerStatus": "slow",
+  "underground": false,
+  "wiki": "Zastojnica"
+ },
+ {
+  "id": "zastojnica_cave",
+  "name": "Zastojnica (Ołowianka)",
+  "desc": "Grzyb jaskiniowy.",
+  "biomes": [
+   "dungeon_cave",
+   "dungeon_ruins",
+   "dungeon_crypt",
+   "dungeon_mine"
+  ],
+  "yields": [
+   {
+    "item": "zastojnica_spores",
+    "chance": 1,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "zastojnica_skin",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "rarity": 1,
+  "skill": 10,
+  "regrowDays": 7,
+  "seasonMonths": [],
+  "locations": [],
+  "dangerStatus": "slow",
+  "underground": true
+ },
+ {
+  "id": "czarna_szelma",
+  "name": "Czarna Szelma",
+  "desc": "Silny narkotyk – rośnie tylko nad brzegami Maury.",
+  "biomes": [],
+  "yields": [
+   {
+    "item": "szelma_extract",
+    "chance": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "szelma_root",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "rarity": 2,
+  "skill": 15,
+  "regrowDays": 7,
+  "seasonMonths": [],
+  "locations": [
+   "czarne_lustro",
+   "hebanowe_moczary",
+   "szepczace_rozlewisko",
+   "ankandil"
+  ],
+  "dangerStatus": "hallucination",
+  "underground": false,
+  "wiki": "Czarna Szelma"
+ },
+ {
+  "id": "zlamaniec",
+  "name": "Złamaniec",
+  "desc": "Fioletowoczarne łodygi połamane pod dziwnymi kątami – rośnie tylko tam, gdzie ziemia przesiąkła krwią.",
+  "biomes": [
+   "corrupted",
+   "ashfields",
+   "heath",
+   "bone_valley"
+  ],
+  "yields": [
+   {
+    "item": "zlamaniec_leaf",
+    "chance": 1,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "zlamaniec_powder",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "rarity": 1.5,
+  "skill": 15,
+  "regrowDays": 7,
+  "seasonMonths": [],
+  "locations": [],
+  "dangerStatus": "bleed",
+  "underground": false,
+  "wiki": "Złamaniec"
+ },
+ {
+  "id": "rdzawnik",
+  "name": "Rdzawnik",
+  "desc": "Pasożytniczy grzyb rozkładający żelazo – wygląda jak narośl z utlenionego metalu.",
+  "biomes": [
+   "dungeon_mine",
+   "dungeon_crypt"
+  ],
+  "yields": [
+   {
+    "item": "rdzawnik_sap",
+    "chance": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "rdzawnik_spores",
+    "chance": 1,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "rdzawnik_silver",
+    "chance": 0.15,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "rarity": 1.5,
+  "skill": 15,
+  "regrowDays": 7,
+  "seasonMonths": [],
+  "locations": [],
+  "underground": true,
+  "wiki": "Rdzawnik"
+ },
+ {
+  "id": "rdzawnik_surface",
+  "name": "Rdzawnik",
+  "desc": "Grzyb na dawnych polach bitew i opuszczonych zbrojowniach.",
+  "biomes": [
+   "ashfields",
+   "corrupted",
+   "volcanic"
+  ],
+  "yields": [
+   {
+    "item": "rdzawnik_sap",
+    "chance": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "rdzawnik_spores",
+    "chance": 1,
+    "min": 1,
+    "max": 2
+   }
+  ],
+  "rarity": 1,
+  "skill": 15,
+  "regrowDays": 7,
+  "seasonMonths": [],
+  "locations": [],
+  "underground": false
+ },
+ {
+  "id": "zludokwiat",
+  "name": "Złudokwiat",
+  "desc": "Rzadki pasożyt najstarszych borów – fioletowo-granatowy kielich zagina percepcję.",
+  "biomes": [
+   "deep_forest",
+   "golden_forest",
+   "rainforest"
+  ],
+  "yields": [
+   {
+    "item": "zludokwiat_nectar",
+    "chance": 0.7,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "zludokwiat_petals",
+    "chance": 0.8,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "zludokwiat_stamens",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "rarity": 0.4,
+  "skill": 25,
+  "regrowDays": 14,
+  "seasonMonths": [],
+  "locations": [],
+  "dangerStatus": "hallucination",
+  "underground": false,
+  "wiki": "Złudokwiat"
+ },
+ {
+  "id": "skalokorzen",
+  "name": "Skałokorzeń",
+  "desc": "Poskręcane korzenie wrastające w skałę jaskiń i kopalń.",
+  "biomes": [
+   "dungeon_cave",
+   "dungeon_mine",
+   "dungeon_volcano",
+   "dungeon_ice"
+  ],
+  "yields": [
+   {
+    "item": "skalokorzen_fibers",
+    "chance": 1,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "skalokorzen_powder",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "rarity": 2,
+  "skill": 0,
+  "regrowDays": 7,
+  "seasonMonths": [],
+  "locations": [],
+  "underground": true,
+  "wiki": "Skałokorzeń"
+ },
+ {
+  "id": "skalokorzen_surface",
+  "name": "Skałokorzeń",
+  "desc": "Korzenie w szczelinach skalnych.",
+  "biomes": [
+   "stone_forest",
+   "mountains",
+   "volcanic"
+  ],
+  "yields": [
+   {
+    "item": "skalokorzen_fibers",
+    "chance": 1,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "skalokorzen_powder",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "rarity": 1,
+  "skill": 0,
+  "regrowDays": 7,
+  "seasonMonths": [],
+  "locations": [],
+  "underground": false
+ },
+ {
+  "id": "noctus",
+  "name": "Noctus",
+  "desc": "Kwiat-katalizator magii, którego moc zależy od fazy księżyca.",
+  "biomes": [
+   "swamp",
+   "rainforest",
+   "ebony_swamp",
+   "marsh"
+  ],
+  "yields": [
+   {
+    "item": "noctus_flower",
+    "chance": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "noctus_nectar",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "rarity": 0.5,
+  "skill": 20,
+  "regrowDays": 14,
+  "seasonMonths": [],
+  "locations": [],
+  "underground": false,
+  "wiki": "Noctus"
+ },
+ {
+  "id": "sulfur_vent",
+  "name": "Złoże siarki",
+  "desc": "Żółty osad przy szczelinie wulkanicznej.",
+  "biomes": [
+   "volcanic",
+   "dungeon_volcano",
+   "ashfields"
+  ],
+  "yields": [
+   {
+    "item": "sulfur",
+    "chance": 1,
+    "min": 1,
+    "max": 3
+   }
+  ],
+  "rarity": 2,
+  "skill": 0,
+  "regrowDays": 7,
+  "seasonMonths": [],
+  "locations": [],
+  "underground": false
+ },
+ {
+  "id": "sulfur_vent_cave",
+  "name": "Złoże siarki",
+  "desc": "Osad siarki.",
+  "biomes": [
+   "dungeon_volcano",
+   "dungeon_mine"
+  ],
+  "yields": [
+   {
+    "item": "sulfur",
+    "chance": 1,
+    "min": 1,
+    "max": 3
+   }
+  ],
+  "rarity": 1.5,
+  "skill": 0,
+  "regrowDays": 7,
+  "seasonMonths": [],
+  "locations": [],
+  "underground": true
+ },
+ {
+  "id": "wild_hive",
+  "name": "Dziki ul",
+  "desc": "Barć dzikich pszczół.",
+  "biomes": [
+   "forest",
+   "deep_forest",
+   "blue_hills",
+   "golden_forest",
+   "hills"
+  ],
+  "yields": [
+   {
+    "item": "honey",
+    "chance": 1,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "wax",
+    "chance": 0.8,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "rarity": 0.8,
+  "skill": 0,
+  "regrowDays": 7,
+  "seasonMonths": [],
+  "locations": [],
+  "dangerStatus": "poison",
+  "underground": false
+ },
+ {
+  "id": "resin_pine",
+  "name": "Żywiczna sosna",
+  "desc": "Spływająca żywica.",
+  "biomes": [
+   "pine_forest",
+   "forest",
+   "mountains",
+   "stone_forest"
+  ],
+  "yields": [
+   {
+    "item": "resin",
+    "chance": 1,
+    "min": 1,
+    "max": 2
+   }
+  ],
+  "rarity": 1.2,
+  "skill": 0,
+  "regrowDays": 7,
+  "seasonMonths": [],
+  "locations": [],
+  "underground": false
+ },
+ {
+  "id": "salt_crust",
+  "name": "Solna skorupa",
+  "desc": "",
+  "biomes": [
+   "desert",
+   "coast",
+   "bone_valley"
+  ],
+  "yields": [
+   {
+    "item": "salt",
+    "chance": 1,
+    "min": 1,
+    "max": 3
+   }
+  ],
+  "rarity": 1.5,
+  "skill": 0,
+  "regrowDays": 7,
+  "seasonMonths": [],
+  "locations": [],
+  "underground": false
+ },
+ {
+  "id": "berries",
+  "name": "Krzew owocowy",
+  "desc": "Dzikie owoce.",
+  "biomes": [
+   "forest",
+   "plains",
+   "hills",
+   "golden_forest",
+   "jungle"
+  ],
+  "yields": [
+   {
+    "item": "apple",
+    "chance": 1,
+    "min": 1,
+    "max": 3
+   }
+  ],
+  "rarity": 1.5,
+  "skill": 0,
+  "regrowDays": 7,
+  "seasonMonths": [
+   3,
+   4,
+   5,
+   6
+  ],
+  "locations": [],
+  "underground": false
+ },
+ {
+  "id": "date_palm",
+  "name": "Daktylowiec",
+  "desc": "",
+  "biomes": [
+   "desert",
+   "savanna"
+  ],
+  "yields": [
+   {
+    "item": "dates",
+    "chance": 1,
+    "min": 1,
+    "max": 3
+   }
+  ],
+  "rarity": 0.8,
+  "skill": 0,
+  "regrowDays": 7,
+  "seasonMonths": [],
+  "locations": [],
+  "underground": false
+ }
+]

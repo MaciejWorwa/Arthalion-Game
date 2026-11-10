@@ -1,0 +1,2421 @@
+[
+ {
+  "id": "healing_potion",
+  "name": "Mikstura Lecząca",
+  "product": "healing_potion",
+  "ingredients": [
+   [
+    "milk_root"
+   ],
+   [
+    "bone_dust"
+   ],
+   [
+    "water"
+   ]
+  ],
+  "skill": 0,
+  "known": true,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 8,
+  "forbidden": false
+ },
+ {
+  "id": "healing_ointment",
+  "name": "Maść Lecząca",
+  "product": "healing_ointment",
+  "ingredients": [
+   [
+    "milk_root"
+   ],
+   [
+    "animal_fat"
+   ]
+  ],
+  "skill": 0,
+  "known": true,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 8,
+  "forbidden": false
+ },
+ {
+  "id": "szarzyca_tea",
+  "name": "Napar z Szarzycy",
+  "product": "szarzyca_tea",
+  "ingredients": [
+   [
+    "szarzyca_leaf"
+   ],
+   [
+    "water"
+   ]
+  ],
+  "skill": 0,
+  "known": true,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 8,
+  "forbidden": false
+ },
+ {
+  "id": "szarzyca_ointment",
+  "name": "Maść z Szarzycy",
+  "product": "szarzyca_ointment",
+  "ingredients": [
+   [
+    "szarzyca_leaf",
+    "szarzyca_oil"
+   ],
+   [
+    "animal_fat"
+   ]
+  ],
+  "skill": 0,
+  "known": true,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 8,
+  "forbidden": false
+ },
+ {
+  "id": "zimnica_tea",
+  "name": "Napar z Zimnicy",
+  "product": "zimnica_tea",
+  "ingredients": [
+   [
+    "zimnica_leaf"
+   ],
+   [
+    "water"
+   ]
+  ],
+  "skill": 0,
+  "known": true,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 8,
+  "forbidden": false
+ },
+ {
+  "id": "szarzyca_balm",
+  "name": "Balsam z Szarzycy",
+  "product": "szarzyca_balm",
+  "ingredients": [
+   [
+    "szarzyca_oil"
+   ],
+   [
+    "animal_fat"
+   ],
+   [
+    "wax"
+   ]
+  ],
+  "skill": 20,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 14,
+  "forbidden": false
+ },
+ {
+  "id": "regen_potion",
+  "name": "Mikstura Regeneracji",
+  "product": "regen_potion",
+  "ingredients": [
+   [
+    "pokutnik_resin"
+   ],
+   [
+    "milk_root"
+   ],
+   [
+    "honey"
+   ],
+   [
+    "water"
+   ]
+  ],
+  "skill": 30,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 18,
+  "forbidden": false
+ },
+ {
+  "id": "miners_sleep",
+  "name": "Sen Górnika",
+  "product": "miners_sleep",
+  "ingredients": [
+   [
+    "wargul_milk"
+   ],
+   [
+    "skalokorzen_powder"
+   ],
+   [
+    "honey"
+   ],
+   [
+    "salt"
+   ]
+  ],
+  "skill": 25,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 16,
+  "forbidden": false
+ },
+ {
+  "id": "hydration_gel",
+  "name": "Żel Nawadniający",
+  "product": "hydration_gel",
+  "ingredients": [
+   [
+    "skalokorzen_fibers"
+   ],
+   [
+    "honey"
+   ],
+   [
+    "salt"
+   ],
+   [
+    "water"
+   ]
+  ],
+  "skill": 15,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 13,
+  "forbidden": false
+ },
+ {
+  "id": "zmijorosl_ointment",
+  "name": "Maść ze Żmijorośli",
+  "product": "zmijorosl_ointment",
+  "ingredients": [
+   [
+    "zmijorosl_petal"
+   ],
+   [
+    "animal_fat"
+   ]
+  ],
+  "skill": 5,
+  "known": true,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 9,
+  "forbidden": false
+ },
+ {
+  "id": "antidote",
+  "name": "Odtrutka",
+  "product": "antidote",
+  "ingredients": [
+   [
+    "zimnica_leaf",
+    "zimnica_root"
+   ],
+   [
+    "milk_root"
+   ],
+   [
+    "alcohol"
+   ],
+   [
+    "blood_vial"
+   ]
+  ],
+  "skill": 5,
+  "known": true,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 9,
+  "forbidden": false
+ },
+ {
+  "id": "hasai_antitoxin",
+  "name": "Antytoksyna z Hasai",
+  "product": "hasai_antitoxin",
+  "ingredients": [
+   [
+    "hasai_saliva"
+   ],
+   [
+    "zimnica_root"
+   ],
+   [
+    "water",
+    "alcohol"
+   ]
+  ],
+  "skill": 30,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 18,
+  "forbidden": false
+ },
+ {
+  "id": "spider_antitoxin",
+  "name": "Antytoksyna z Ogromnego Pajęcza",
+  "product": "spider_antitoxin",
+  "ingredients": [
+   [
+    "spider_hemolymph"
+   ],
+   [
+    "zimnica_leaf"
+   ],
+   [
+    "water"
+   ],
+   [
+    "honey"
+   ]
+  ],
+  "skill": 15,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 13,
+  "forbidden": false
+ },
+ {
+  "id": "innkeeper_grace",
+  "name": "Łaska Karczmarza",
+  "product": "innkeeper_grace",
+  "ingredients": [
+   [
+    "kurhaniec_bile"
+   ],
+   [
+    "zimnica_leaf"
+   ],
+   [
+    "honey"
+   ],
+   [
+    "water"
+   ]
+  ],
+  "skill": 15,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 13,
+  "forbidden": false
+ },
+ {
+  "id": "last_chance",
+  "name": "Ostatnia Szansa",
+  "product": "last_chance",
+  "ingredients": [
+   [
+    "green_dragon_bile"
+   ],
+   [
+    "hasai_saliva",
+    "spider_hemolymph"
+   ],
+   [
+    "zimnica_root"
+   ],
+   [
+    "alcohol"
+   ],
+   [
+    "blood_vial"
+   ]
+  ],
+  "skill": 60,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 28,
+  "forbidden": false
+ },
+ {
+  "id": "sleep_elixir",
+  "name": "Eliksir Nasenny",
+  "product": "sleep_elixir",
+  "ingredients": [
+   [
+    "wolfflower_petals"
+   ],
+   [
+    "viper_tongue_leaf",
+    "viper_tongue_root"
+   ],
+   [
+    "honey"
+   ],
+   [
+    "water"
+   ]
+  ],
+  "skill": 5,
+  "known": true,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 9,
+  "forbidden": false
+ },
+ {
+  "id": "sleep_tea",
+  "name": "Wywar Nasenny",
+  "product": "sleep_tea",
+  "ingredients": [
+   [
+    "viper_tongue_leaf",
+    "viper_tongue_root"
+   ],
+   [
+    "water"
+   ]
+  ],
+  "skill": 0,
+  "known": true,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 8,
+  "forbidden": false
+ },
+ {
+  "id": "sleep_powder",
+  "name": "Proszek Nasenny",
+  "product": "sleep_powder",
+  "ingredients": [
+   [
+    "wolfflower_pollen"
+   ],
+   [
+    "viper_tongue_root"
+   ],
+   [
+    "ash_powder"
+   ]
+  ],
+  "skill": 20,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 14,
+  "forbidden": false
+ },
+ {
+  "id": "calm_elixir",
+  "name": "Eliksir Spokojnej Głowy",
+  "product": "calm_elixir",
+  "ingredients": [
+   [
+    "viper_tongue_leaf"
+   ],
+   [
+    "szarzyca_root"
+   ],
+   [
+    "honey"
+   ],
+   [
+    "water"
+   ]
+  ],
+  "skill": 15,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 13,
+  "forbidden": false
+ },
+ {
+  "id": "dream_gate",
+  "name": "Brama Snów",
+  "product": "dream_gate",
+  "ingredients": [
+   [
+    "thief_wing"
+   ],
+   [
+    "viper_tongue_leaf"
+   ],
+   [
+    "honey"
+   ],
+   [
+    "water"
+   ]
+  ],
+  "skill": 45,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 23,
+  "forbidden": false
+ },
+ {
+  "id": "echo_past",
+  "name": "Echo Przeszłości",
+  "product": "echo_past",
+  "ingredients": [
+   [
+    "thief_brain"
+   ],
+   [
+    "noctus_nectar"
+   ],
+   [
+    "honey"
+   ],
+   [
+    "water"
+   ]
+  ],
+  "skill": 50,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 24,
+  "forbidden": false
+ },
+ {
+  "id": "prophetic_dream",
+  "name": "Proroczy Sen",
+  "product": "prophetic_dream",
+  "ingredients": [
+   [
+    "thief_brain",
+    "thief_wing"
+   ],
+   [
+    "zludokwiat_nectar"
+   ],
+   [
+    "noctus_nectar"
+   ],
+   [
+    "honey"
+   ]
+  ],
+  "skill": 60,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 28,
+  "forbidden": false
+ },
+ {
+  "id": "elixir_awareness",
+  "name": "Eliksir Uważności",
+  "product": "elixir_awareness",
+  "ingredients": [
+   [
+    "lisciopior_feather"
+   ],
+   [
+    "resin"
+   ],
+   [
+    "alcohol"
+   ]
+  ],
+  "skill": 15,
+  "known": true,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 13,
+  "forbidden": false
+ },
+ {
+  "id": "night_essence",
+  "name": "Esencja Nocy",
+  "product": "night_essence",
+  "ingredients": [
+   [
+    "modrzenica_pollen"
+   ],
+   [
+    "bat_eye"
+   ],
+   [
+    "honey"
+   ]
+  ],
+  "skill": 10,
+  "known": true,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 11,
+  "forbidden": false
+ },
+ {
+  "id": "vigilance_elixir",
+  "name": "Eliksir Czujności",
+  "product": "vigilance_elixir",
+  "ingredients": [
+   [
+    "czerwiec_powder"
+   ],
+   [
+    "lisciopior_feather"
+   ],
+   [
+    "honey"
+   ],
+   [
+    "water",
+    "alcohol"
+   ]
+  ],
+  "skill": 30,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 18,
+  "forbidden": false
+ },
+ {
+  "id": "tracker_elixir",
+  "name": "Tropiciel",
+  "product": "tracker_elixir",
+  "ingredients": [
+   [
+    "wargul_nose"
+   ],
+   [
+    "alcohol"
+   ],
+   [
+    "honey"
+   ],
+   [
+    "water"
+   ]
+  ],
+  "skill": 20,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 14,
+  "forbidden": false
+ },
+ {
+  "id": "glow_paint",
+  "name": "Świetlista Farba",
+  "product": "glow_paint",
+  "ingredients": [
+   [
+    "modrzenica_petals",
+    "blyskolot_glands"
+   ],
+   [
+    "alcohol"
+   ],
+   [
+    "resin"
+   ]
+  ],
+  "skill": 10,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 11,
+  "forbidden": false
+ },
+ {
+  "id": "glow_ink",
+  "name": "Atrament Świetlny",
+  "product": "glow_ink",
+  "ingredients": [
+   [
+    "migotnik_organ",
+    "modrzenica_pollen"
+   ],
+   [
+    "alcohol"
+   ],
+   [
+    "water"
+   ]
+  ],
+  "skill": 10,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 11,
+  "forbidden": false
+ },
+ {
+  "id": "szelma_draught",
+  "name": "Napój z Czarnej Szelmy",
+  "product": "szelma_draught",
+  "ingredients": [
+   [
+    "szelma_extract"
+   ],
+   [
+    "honey"
+   ],
+   [
+    "water"
+   ]
+  ],
+  "skill": 10,
+  "known": true,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 11,
+  "forbidden": false
+ },
+ {
+  "id": "illusion_smoke",
+  "name": "Dym Złudzeń",
+  "product": "illusion_smoke",
+  "ingredients": [
+   [
+    "zludokwiat_stamens"
+   ],
+   [
+    "ash_powder"
+   ],
+   [
+    "resin"
+   ]
+  ],
+  "skill": 25,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 16,
+  "forbidden": false
+ },
+ {
+  "id": "illusion_elixir",
+  "name": "Eliksir Iluzji",
+  "product": "illusion_elixir",
+  "ingredients": [
+   [
+    "zludokwiat_nectar"
+   ],
+   [
+    "szelma_extract"
+   ],
+   [
+    "honey"
+   ],
+   [
+    "alcohol"
+   ]
+  ],
+  "skill": 35,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 19,
+  "forbidden": false
+ },
+ {
+  "id": "masking_ink",
+  "name": "Atrament Maskujący",
+  "product": "masking_ink",
+  "ingredients": [
+   [
+    "zludokwiat_petals"
+   ],
+   [
+    "alcohol"
+   ],
+   [
+    "resin"
+   ]
+  ],
+  "skill": 25,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 16,
+  "forbidden": false
+ },
+ {
+  "id": "false_memories",
+  "name": "Eliksir Fałszywych Wspomnień",
+  "product": "false_memories",
+  "ingredients": [
+   [
+    "thief_wing"
+   ],
+   [
+    "zludokwiat_stamens"
+   ],
+   [
+    "szelma_extract"
+   ],
+   [
+    "honey"
+   ]
+  ],
+  "skill": 55,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 26,
+  "forbidden": false
+ },
+ {
+  "id": "paralyzing_gas",
+  "name": "Gaz Paraliżujący",
+  "product": "paralyzing_gas",
+  "ingredients": [
+   [
+    "zastojnica_spores"
+   ],
+   [
+    "ash_powder"
+   ],
+   [
+    "bone_dust"
+   ]
+  ],
+  "skill": 10,
+  "known": true,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 11,
+  "forbidden": false
+ },
+ {
+  "id": "paralyzing_capsule",
+  "name": "Kapsułka Paraliżująca",
+  "product": "paralyzing_capsule",
+  "ingredients": [
+   [
+    "zastojnica_spores"
+   ],
+   [
+    "zastojnica_skin"
+   ],
+   [
+    "wax"
+   ],
+   [
+    "resin"
+   ]
+  ],
+  "skill": 30,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 18,
+  "forbidden": false
+ },
+ {
+  "id": "spider_venom",
+  "name": "Jad Olbrzymiego Pająka",
+  "product": "spider_venom",
+  "ingredients": [
+   [
+    "spider_venom_gland"
+   ],
+   [
+    "resin"
+   ],
+   [
+    "water"
+   ]
+  ],
+  "skill": 10,
+  "known": true,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 11,
+  "forbidden": false
+ },
+ {
+  "id": "hasai_venom",
+  "name": "Jad Hasai",
+  "product": "hasai_venom",
+  "ingredients": [
+   [
+    "hasai_gland"
+   ],
+   [
+    "resin"
+   ],
+   [
+    "water"
+   ]
+  ],
+  "skill": 25,
+  "known": true,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 16,
+  "forbidden": false
+ },
+ {
+  "id": "scorpion_venom",
+  "name": "Jad Olbrzymiego Skorpiona",
+  "product": "scorpion_venom",
+  "ingredients": [
+   [
+    "scorpion_gland"
+   ],
+   [
+    "resin"
+   ],
+   [
+    "water"
+   ]
+  ],
+  "skill": 20,
+  "known": true,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 14,
+  "forbidden": false
+ },
+ {
+  "id": "zmijorosl_venom",
+  "name": "Jad Żmijorośli",
+  "product": "zmijorosl_venom",
+  "ingredients": [
+   [
+    "zmijorosl_seeds"
+   ],
+   [
+    "resin"
+   ],
+   [
+    "water"
+   ]
+  ],
+  "skill": 15,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 13,
+  "forbidden": false
+ },
+ {
+  "id": "wolf_poison",
+  "name": "Wilcza Trucizna",
+  "product": "wolf_poison",
+  "ingredients": [
+   [
+    "wolfflower_sap",
+    "wolfflower_petals"
+   ],
+   [
+    "resin"
+   ],
+   [
+    "water"
+   ]
+  ],
+  "skill": 5,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 9,
+  "forbidden": false
+ },
+ {
+  "id": "last_breath",
+  "name": "Ostatni Oddech",
+  "product": "last_breath",
+  "ingredients": [
+   [
+    "zlamaniec_leaf",
+    "zlamaniec_powder"
+   ],
+   [
+    "oak_bark"
+   ],
+   [
+    "water"
+   ]
+  ],
+  "skill": 20,
+  "known": true,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 14,
+  "forbidden": false
+ },
+ {
+  "id": "blood_salve",
+  "name": "Krwawa Maść",
+  "product": "blood_salve",
+  "ingredients": [
+   [
+    "zlamaniec_leaf",
+    "zlamaniec_powder"
+   ],
+   [
+    "animal_fat"
+   ]
+  ],
+  "skill": 15,
+  "known": true,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 13,
+  "forbidden": false
+ },
+ {
+  "id": "mycelium_touch",
+  "name": "Dotyk Grzybni",
+  "product": "mycelium_touch",
+  "ingredients": [
+   [
+    "mykari_mycelium"
+   ],
+   [
+    "szelma_root"
+   ],
+   [
+    "alcohol"
+   ],
+   [
+    "resin"
+   ]
+  ],
+  "skill": 40,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 21,
+  "forbidden": false
+ },
+ {
+  "id": "second_life_salve",
+  "name": "Maść Drugiego Życia",
+  "product": "second_life_salve",
+  "ingredients": [
+   [
+    "mykari_spores"
+   ],
+   [
+    "mykari_mycelium"
+   ],
+   [
+    "blood_vial"
+   ],
+   [
+    "wax"
+   ]
+  ],
+  "skill": 50,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 24,
+  "forbidden": true
+ },
+ {
+  "id": "acid_all",
+  "name": "Kwas Wszechtrawiący",
+  "product": "acid_all",
+  "ingredients": [
+   [
+    "rdzawnik_silver",
+    "wargul_acid"
+   ],
+   [
+    "zmijorosl_nectar"
+   ],
+   [
+    "resin"
+   ]
+  ],
+  "skill": 35,
+  "known": true,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 19,
+  "forbidden": false
+ },
+ {
+  "id": "rust_ointment",
+  "name": "Maść z Rdzawnika",
+  "product": "rust_ointment",
+  "ingredients": [
+   [
+    "rdzawnik_sap",
+    "rdzawnik_spores"
+   ],
+   [
+    "animal_fat"
+   ]
+  ],
+  "skill": 10,
+  "known": true,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 11,
+  "forbidden": false
+ },
+ {
+  "id": "corroding_paste",
+  "name": "Pasta Korodująca",
+  "product": "corroding_paste",
+  "ingredients": [
+   [
+    "rdzawnik_sap"
+   ],
+   [
+    "wax"
+   ],
+   [
+    "resin"
+   ]
+  ],
+  "skill": 20,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 14,
+  "forbidden": false
+ },
+ {
+  "id": "dragon_acid",
+  "name": "Smoczy Kwas",
+  "product": "dragon_acid",
+  "ingredients": [
+   [
+    "green_dragon_glands"
+   ],
+   [
+    "zmijorosl_nectar"
+   ],
+   [
+    "resin"
+   ]
+  ],
+  "skill": 70,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 31,
+  "forbidden": false
+ },
+ {
+  "id": "rock_eater",
+  "name": "Skałożer",
+  "product": "rock_eater",
+  "ingredients": [
+   [
+    "wargul_acid",
+    "rdzawnik_silver"
+   ],
+   [
+    "water"
+   ],
+   [
+    "resin"
+   ]
+  ],
+  "skill": 30,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 18,
+  "forbidden": false
+ },
+ {
+  "id": "alchemical_fire",
+  "name": "Ogień Alchemiczny",
+  "product": "alchemical_fire",
+  "ingredients": [
+   [
+    "sulfur"
+   ],
+   [
+    "animal_fat"
+   ],
+   [
+    "alcohol"
+   ]
+  ],
+  "skill": 5,
+  "known": true,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 9,
+  "forbidden": false
+ },
+ {
+  "id": "flash_bomb",
+  "name": "Bomba Błyskowa",
+  "product": "flash_bomb",
+  "ingredients": [
+   [
+    "migotnik_bladder"
+   ],
+   [
+    "sulfur"
+   ],
+   [
+    "wax"
+   ]
+  ],
+  "skill": 20,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 14,
+  "forbidden": false
+ },
+ {
+  "id": "wrzatnik_foam",
+  "name": "Piana Wrzątnika",
+  "product": "wrzatnik_foam",
+  "ingredients": [
+   [
+    "wrzatnik_glands"
+   ],
+   [
+    "resin"
+   ],
+   [
+    "water"
+   ]
+  ],
+  "skill": 20,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 14,
+  "forbidden": false
+ },
+ {
+  "id": "dragon_fire",
+  "name": "Smoczy Ogień",
+  "product": "dragon_fire",
+  "ingredients": [
+   [
+    "red_dragon_glands"
+   ],
+   [
+    "sulfur"
+   ],
+   [
+    "alcohol"
+   ]
+  ],
+  "skill": 70,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 31,
+  "forbidden": false
+ },
+ {
+  "id": "dragon_oil",
+  "name": "Smoczy Olej",
+  "product": "dragon_oil",
+  "ingredients": [
+   [
+    "red_dragon_glands"
+   ],
+   [
+    "animal_fat"
+   ],
+   [
+    "resin"
+   ]
+  ],
+  "skill": 70,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 31,
+  "forbidden": false
+ },
+ {
+  "id": "miners_glue",
+  "name": "Górniczy Klej",
+  "product": "miners_glue",
+  "ingredients": [
+   [
+    "snail_slime"
+   ],
+   [
+    "spider_silk_gland"
+   ],
+   [
+    "resin"
+   ]
+  ],
+  "skill": 15,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 13,
+  "forbidden": false
+ },
+ {
+  "id": "viper_bond",
+  "name": "Żmijowy Splot",
+  "product": "viper_bond",
+  "ingredients": [
+   [
+    "zmijorosl_fibers"
+   ],
+   [
+    "snail_slime",
+    "spider_silk_gland"
+   ],
+   [
+    "resin"
+   ]
+  ],
+  "skill": 20,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 14,
+  "forbidden": false
+ },
+ {
+  "id": "alchemical_wax",
+  "name": "Wosk Alchemiczny",
+  "product": "alchemical_wax",
+  "ingredients": [
+   [
+    "wax"
+   ],
+   [
+    "resin"
+   ],
+   [
+    "salt"
+   ]
+  ],
+  "skill": 5,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 9,
+  "forbidden": false
+ },
+ {
+  "id": "sun_salve",
+  "name": "Maść Przeciwsłoneczna",
+  "product": "sun_salve",
+  "ingredients": [
+   [
+    "kurhaniec_fat"
+   ],
+   [
+    "wax"
+   ],
+   [
+    "salt"
+   ]
+  ],
+  "skill": 10,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 11,
+  "forbidden": false
+ },
+ {
+  "id": "mirror_salve",
+  "name": "Maść Lustrzana",
+  "product": "mirror_salve",
+  "ingredients": [
+   [
+    "tarczogrzbiet_powder"
+   ],
+   [
+    "animal_fat"
+   ],
+   [
+    "wax"
+   ]
+  ],
+  "skill": 20,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 14,
+  "forbidden": false
+ },
+ {
+  "id": "fireproof_salve",
+  "name": "Maść Ognioodporna",
+  "product": "fireproof_salve",
+  "ingredients": [
+   [
+    "red_dragon_scale",
+    "tarczogrzbiet_powder"
+   ],
+   [
+    "animal_fat"
+   ],
+   [
+    "wax"
+   ]
+  ],
+  "skill": 25,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 16,
+  "forbidden": false
+ },
+ {
+  "id": "acidproof_salve",
+  "name": "Maść Kwasoodporna",
+  "product": "acidproof_salve",
+  "ingredients": [
+   [
+    "green_dragon_scale"
+   ],
+   [
+    "wax"
+   ],
+   [
+    "animal_fat"
+   ]
+  ],
+  "skill": 50,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 24,
+  "forbidden": false
+ },
+ {
+  "id": "insulating_salve",
+  "name": "Maść Izolacyjna",
+  "product": "insulating_salve",
+  "ingredients": [
+   [
+    "blue_dragon_scale"
+   ],
+   [
+    "wax"
+   ],
+   [
+    "animal_fat"
+   ]
+  ],
+  "skill": 50,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 24,
+  "forbidden": false
+ },
+ {
+  "id": "frost_salve",
+  "name": "Maść Przeciwodmrożeniowa",
+  "product": "frost_salve",
+  "ingredients": [
+   [
+    "white_dragon_scale",
+    "szronica_scale"
+   ],
+   [
+    "animal_fat"
+   ],
+   [
+    "wax"
+   ]
+  ],
+  "skill": 15,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 13,
+  "forbidden": false
+ },
+ {
+  "id": "hibernation_elixir",
+  "name": "Eliksir Hibernacji",
+  "product": "hibernation_elixir",
+  "ingredients": [
+   [
+    "white_dragon_blood"
+   ],
+   [
+    "szronica_heart"
+   ],
+   [
+    "honey"
+   ],
+   [
+    "salt"
+   ]
+  ],
+  "skill": 60,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 28,
+  "forbidden": false
+ },
+ {
+  "id": "depth_potion",
+  "name": "Mikstura Głębin",
+  "product": "depth_potion",
+  "ingredients": [
+   [
+    "sea_dragon_scale"
+   ],
+   [
+    "sea_dragon_blood"
+   ],
+   [
+    "salt"
+   ],
+   [
+    "water"
+   ]
+  ],
+  "skill": 60,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 28,
+  "forbidden": false
+ },
+ {
+  "id": "ice_seal",
+  "name": "Lodowa Pieczęć",
+  "product": "ice_seal",
+  "ingredients": [
+   [
+    "szronica_heart",
+    "white_dragon_glands"
+   ],
+   [
+    "salt"
+   ],
+   [
+    "alcohol"
+   ],
+   [
+    "wax"
+   ]
+  ],
+  "skill": 25,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 16,
+  "forbidden": false
+ },
+ {
+  "id": "thunder_oil",
+  "name": "Olej Gromowy",
+  "product": "thunder_oil",
+  "ingredients": [
+   [
+    "blue_dragon_organ"
+   ],
+   [
+    "blue_dragon_blood"
+   ],
+   [
+    "resin"
+   ]
+  ],
+  "skill": 65,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 29,
+  "forbidden": false
+ },
+ {
+  "id": "storm_blood",
+  "name": "Krew Burzy",
+  "product": "storm_blood",
+  "ingredients": [
+   [
+    "blue_dragon_blood"
+   ],
+   [
+    "alcohol"
+   ],
+   [
+    "salt"
+   ]
+  ],
+  "skill": 60,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 28,
+  "forbidden": false
+ },
+ {
+  "id": "insulating_paste",
+  "name": "Pasta Izolacyjna",
+  "product": "insulating_paste",
+  "ingredients": [
+   [
+    "blue_dragon_scale"
+   ],
+   [
+    "wax"
+   ],
+   [
+    "resin"
+   ]
+  ],
+  "skill": 50,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 24,
+  "forbidden": false
+ },
+ {
+  "id": "blessed_elixir",
+  "name": "Błogosławiony Eliksir",
+  "product": "blessed_elixir",
+  "ingredients": [
+   [
+    "noctus_flower",
+    "noctus_nectar"
+   ],
+   [
+    "ash_powder"
+   ],
+   [
+    "priest_tears"
+   ],
+   [
+    "water"
+   ]
+  ],
+  "skill": 20,
+  "known": true,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 14,
+  "forbidden": false
+ },
+ {
+  "id": "magic_incense",
+  "name": "Magiczne Kadzidło",
+  "product": "magic_incense",
+  "ingredients": [
+   [
+    "noctus_flower"
+   ],
+   [
+    "resin"
+   ],
+   [
+    "priest_tears"
+   ],
+   [
+    "ash_powder"
+   ]
+  ],
+  "skill": 25,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 16,
+  "forbidden": false
+ },
+ {
+  "id": "desert_whisper",
+  "name": "Szept Pustyni",
+  "product": "desert_whisper",
+  "ingredients": [
+   [
+    "piaskun_sand"
+   ],
+   [
+    "noctus_nectar"
+   ],
+   [
+    "alcohol"
+   ]
+  ],
+  "skill": 35,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 19,
+  "forbidden": false
+ },
+ {
+  "id": "earth_weight",
+  "name": "Ciężar Ziemi",
+  "product": "earth_weight",
+  "ingredients": [
+   [
+    "skamielec_crystal",
+    "willow_bark"
+   ],
+   [
+    "skalokorzen_powder"
+   ],
+   [
+    "honey"
+   ],
+   [
+    "water"
+   ]
+  ],
+  "skill": 35,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 19,
+  "forbidden": false
+ },
+ {
+  "id": "stoneskin_salve",
+  "name": "Maść Kamiennej Skóry",
+  "product": "stoneskin_salve",
+  "ingredients": [
+   [
+    "skamielec_crystal"
+   ],
+   [
+    "skalokorzen_powder"
+   ],
+   [
+    "animal_fat"
+   ],
+   [
+    "wax"
+   ]
+  ],
+  "skill": 30,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 18,
+  "forbidden": false
+ },
+ {
+  "id": "luck_elixir",
+  "name": "Eliksir Szczęścia",
+  "product": "luck_elixir",
+  "ingredients": [
+   [
+    "peszak_whisker"
+   ],
+   [
+    "willow_leaf"
+   ],
+   [
+    "noctus_nectar"
+   ],
+   [
+    "honey"
+   ]
+  ],
+  "skill": 50,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 24,
+  "forbidden": false
+ },
+ {
+  "id": "essence_fire",
+  "name": "Esencja Ognia",
+  "product": "essence_fire",
+  "ingredients": [
+   [
+    "ruby_heart"
+   ],
+   [
+    "red_dragon_blood"
+   ],
+   [
+    "noctus_flower"
+   ],
+   [
+    "alcohol"
+   ]
+  ],
+  "skill": 90,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 38,
+  "forbidden": false
+ },
+ {
+  "id": "essence_earth",
+  "name": "Esencja Ziemi",
+  "product": "essence_earth",
+  "ingredients": [
+   [
+    "emerald_heart"
+   ],
+   [
+    "green_dragon_blood"
+   ],
+   [
+    "willow_bark"
+   ],
+   [
+    "water"
+   ]
+  ],
+  "skill": 90,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 38,
+  "forbidden": false
+ },
+ {
+  "id": "essence_storm",
+  "name": "Esencja Burzy",
+  "product": "essence_storm",
+  "ingredients": [
+   [
+    "sapphire_heart"
+   ],
+   [
+    "blue_dragon_blood"
+   ],
+   [
+    "noctus_nectar"
+   ],
+   [
+    "alcohol"
+   ]
+  ],
+  "skill": 90,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 38,
+  "forbidden": false
+ },
+ {
+  "id": "essence_frost",
+  "name": "Esencja Mrozu",
+  "product": "essence_frost",
+  "ingredients": [
+   [
+    "diamond_heart"
+   ],
+   [
+    "white_dragon_blood"
+   ],
+   [
+    "salt"
+   ],
+   [
+    "water"
+   ]
+  ],
+  "skill": 90,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 38,
+  "forbidden": false
+ },
+ {
+  "id": "essence_water",
+  "name": "Esencja Wody",
+  "product": "essence_water",
+  "ingredients": [
+   [
+    "aquamarine_heart"
+   ],
+   [
+    "sea_dragon_blood"
+   ],
+   [
+    "salt"
+   ],
+   [
+    "water"
+   ]
+  ],
+  "skill": 90,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 38,
+  "forbidden": false
+ },
+ {
+  "id": "f_iron_ingot",
+  "name": "Wytop żelaza",
+  "product": "iron_ingot",
+  "ingredients": [
+   [
+    "iron_ore"
+   ],
+   [
+    "coal"
+   ]
+  ],
+  "skill": 0,
+  "known": true,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 8,
+  "forbidden": false
+ },
+ {
+  "id": "f_steel_ingot",
+  "name": "Wytop stali",
+  "product": "steel_ingot",
+  "ingredients": [
+   [
+    "iron_ingot"
+   ],
+   [
+    "iron_ingot"
+   ],
+   [
+    "coal"
+   ]
+  ],
+  "skill": 10,
+  "known": true,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 11,
+  "forbidden": false
+ },
+ {
+  "id": "f_red_steel",
+  "name": "Czerwona Stal (sekret Durvanu)",
+  "product": "red_steel_ingot",
+  "ingredients": [
+   [
+    "red_ore"
+   ],
+   [
+    "red_ore"
+   ],
+   [
+    "coal"
+   ],
+   [
+    "czerwiec_powder"
+   ]
+  ],
+  "skill": 40,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 21,
+  "forbidden": false
+ },
+ {
+  "id": "f_steel_sword",
+  "name": "Stalowy miecz",
+  "product": "steel_sword",
+  "ingredients": [
+   [
+    "steel_ingot"
+   ],
+   [
+    "steel_ingot"
+   ],
+   [
+    "leather"
+   ]
+  ],
+  "skill": 15,
+  "known": true,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 13,
+  "forbidden": false
+ },
+ {
+  "id": "f_steel_dagger",
+  "name": "Stalowy sztylet",
+  "product": "steel_dagger",
+  "ingredients": [
+   [
+    "steel_ingot"
+   ],
+   [
+    "leather_scraps"
+   ]
+  ],
+  "skill": 10,
+  "known": true,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 11,
+  "forbidden": false
+ },
+ {
+  "id": "f_iron_shield",
+  "name": "Żelazna tarcza",
+  "product": "iron_shield",
+  "ingredients": [
+   [
+    "iron_ingot"
+   ],
+   [
+    "iron_ingot"
+   ],
+   [
+    "leather"
+   ]
+  ],
+  "skill": 10,
+  "known": true,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 11,
+  "forbidden": false
+ },
+ {
+  "id": "f_chainmail",
+  "name": "Kolczuga",
+  "product": "chainmail",
+  "ingredients": [
+   [
+    "iron_ingot"
+   ],
+   [
+    "iron_ingot"
+   ],
+   [
+    "iron_ingot"
+   ],
+   [
+    "leather"
+   ]
+  ],
+  "skill": 20,
+  "known": true,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 14,
+  "forbidden": false
+ },
+ {
+  "id": "f_red_sword",
+  "name": "Miecz z Czerwonej Stali",
+  "product": "red_steel_sword",
+  "ingredients": [
+   [
+    "red_steel_ingot"
+   ],
+   [
+    "red_steel_ingot"
+   ],
+   [
+    "leather"
+   ]
+  ],
+  "skill": 45,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 23,
+  "forbidden": false
+ },
+ {
+  "id": "f_red_plate",
+  "name": "Zbroja z Czerwonej Stali",
+  "product": "red_steel_plate",
+  "ingredients": [
+   [
+    "red_steel_ingot"
+   ],
+   [
+    "red_steel_ingot"
+   ],
+   [
+    "red_steel_ingot"
+   ],
+   [
+    "red_steel_ingot"
+   ],
+   [
+    "leather"
+   ]
+  ],
+  "skill": 55,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 26,
+  "forbidden": false
+ },
+ {
+  "id": "f_sun_shield",
+  "name": "Słoneczna Tarcza",
+  "product": "sun_shield",
+  "ingredients": [
+   [
+    "tarczogrzbiet_plate"
+   ],
+   [
+    "tarczogrzbiet_plate"
+   ],
+   [
+    "tarczogrzbiet_plate"
+   ],
+   [
+    "leather"
+   ]
+  ],
+  "skill": 25,
+  "known": true,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 16,
+  "forbidden": false
+ },
+ {
+  "id": "f_sun_armor",
+  "name": "Słoneczny Pancerz",
+  "product": "sun_armor",
+  "ingredients": [
+   [
+    "tarczogrzbiet_plate"
+   ],
+   [
+    "tarczogrzbiet_plate"
+   ],
+   [
+    "tarczogrzbiet_plate"
+   ],
+   [
+    "tarczogrzbiet_plate"
+   ],
+   [
+    "tarczogrzbiet_plate"
+   ],
+   [
+    "leather"
+   ]
+  ],
+  "skill": 35,
+  "known": true,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 19,
+  "forbidden": false
+ },
+ {
+  "id": "f_zmijorosl_armor",
+  "name": "Pancerz ze żmijorośli",
+  "product": "zmijorosl_armor",
+  "ingredients": [
+   [
+    "zmijorosl_petal"
+   ],
+   [
+    "zmijorosl_petal"
+   ],
+   [
+    "zmijorosl_petal"
+   ],
+   [
+    "leather_jacket"
+   ],
+   [
+    "resin"
+   ]
+  ],
+  "skill": 25,
+  "known": true,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 16,
+  "forbidden": false
+ },
+ {
+  "id": "f_leather",
+  "name": "Wyprawianie skóry",
+  "product": "leather",
+  "ingredients": [
+   [
+    "leather_scraps"
+   ],
+   [
+    "leather_scraps"
+   ],
+   [
+    "salt"
+   ]
+  ],
+  "skill": 0,
+  "known": true,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 8,
+  "forbidden": false
+ },
+ {
+  "id": "f_fur_cloak",
+  "name": "Futrzany płaszcz",
+  "product": "fur_cloak",
+  "ingredients": [
+   [
+    "wolf_pelt",
+    "bear_pelt",
+    "mammoth_fur"
+   ],
+   [
+    "wolf_pelt",
+    "bear_pelt",
+    "mammoth_fur"
+   ],
+   [
+    "leather"
+   ]
+  ],
+  "skill": 5,
+  "known": true,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 9,
+  "forbidden": false
+ },
+ {
+  "id": "f_arrows",
+  "name": "Strzały (20)",
+  "product": "arrows",
+  "ingredients": [
+   [
+    "resin"
+   ],
+   [
+    "leather_scraps"
+   ],
+   [
+    "iron_ingot",
+    "obsidian_shard",
+    "bone_shards"
+   ]
+  ],
+  "skill": 0,
+  "known": true,
+  "station": "forge",
+  "count": 20,
+  "optional": [],
+  "xp": 8,
+  "forbidden": false
+ },
+ {
+  "id": "f_bolts",
+  "name": "Bełty (15)",
+  "product": "bolts",
+  "ingredients": [
+   [
+    "resin"
+   ],
+   [
+    "iron_ingot",
+    "obsidian_shard"
+   ]
+  ],
+  "skill": 5,
+  "known": true,
+  "station": "forge",
+  "count": 15,
+  "optional": [],
+  "xp": 9,
+  "forbidden": false
+ },
+ {
+  "id": "f_morgras_sword",
+  "name": "Morgraski miecz",
+  "product": "morgras_sword",
+  "ingredients": [
+   [
+    "obsidian_shard"
+   ],
+   [
+    "obsidian_shard"
+   ],
+   [
+    "obsidian_shard"
+   ],
+   [
+    "drenir_heartwood"
+   ]
+  ],
+  "skill": 30,
+  "known": true,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 18,
+  "forbidden": false
+ },
+ {
+  "id": "c_meat",
+  "name": "Pieczone mięso",
+  "product": "cooked_meat",
+  "ingredients": [
+   [
+    "raw_meat"
+   ]
+  ],
+  "skill": 0,
+  "known": true,
+  "station": "cooking",
+  "count": 1,
+  "optional": [],
+  "xp": 8,
+  "forbidden": false
+ },
+ {
+  "id": "c_ration",
+  "name": "Racje podróżne (3)",
+  "product": "ration",
+  "ingredients": [
+   [
+    "raw_meat"
+   ],
+   [
+    "bread"
+   ],
+   [
+    "salt"
+   ]
+  ],
+  "skill": 0,
+  "known": true,
+  "station": "cooking",
+  "count": 3,
+  "optional": [],
+  "xp": 8,
+  "forbidden": false
+ },
+ {
+  "id": "c_fish",
+  "name": "Wędzona ryba",
+  "product": "smoked_fish",
+  "ingredients": [
+   [
+    "szronica_fin"
+   ],
+   [
+    "salt"
+   ]
+  ],
+  "skill": 0,
+  "known": true,
+  "station": "cooking",
+  "count": 1,
+  "optional": [],
+  "xp": 8,
+  "forbidden": false
+ }
+]

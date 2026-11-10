@@ -1,0 +1,4 @@
+<!-- Chroni klasy danych gry przed usuwaniem kodu (JSON jest mapowany przez refleksję). -->
+<linker>
+  <assembly fullname="Assembly-CSharp" preserve="all"/>
+</linker>

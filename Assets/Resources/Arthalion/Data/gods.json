@@ -1,0 +1,146 @@
+[
+ {
+  "id": "vinri",
+  "name": "Vinri",
+  "title": "Pan Głębin, bóg wody",
+  "element": "water",
+  "seasonMonths": [
+   0,
+   1
+  ],
+  "color": "#4aa3ff",
+  "symbol": "sym_vinri",
+  "blessing": "blessing_vinri",
+  "wiki": "Vinri",
+  "desc": "Bóg żywiołu wody, przedstawiany jako pół byk–pół ryba. Patron mądrości, prawa, oceanu i cierpliwej potęgi natury. Opiekun Galithii oraz wszystkich mórz, rzek i jezior. Jego pora to Czas Roztopów.",
+  "tenets": [
+   "Cierpliwość jest silniejsza niż gniew.",
+   "Prawo jest jak rzeka – płynie dla wszystkich."
+  ],
+  "spells": [
+   "water_whip",
+   "healing_stream",
+   "drown",
+   "mist",
+   "tidal_wave"
+  ]
+ },
+ {
+  "id": "tigarus",
+  "name": "Tigarus",
+  "title": "Płonące Oko, bóg ognia",
+  "element": "fire",
+  "seasonMonths": [
+   2,
+   3
+  ],
+  "color": "#ff7a2a",
+  "symbol": "sym_tigarus",
+  "blessing": "blessing_tigarus",
+  "wiki": "Tigarus",
+  "desc": "Bóg żywiołu ognia, niegdyś opiekun Lanarów i smoków oraz Mardanii. Uosabia niszczycielską pasję i odnowę przez płomień. Patron tych, którzy walczą – z wrogami, z losem albo z samymi sobą. Jego pora to Czas Słońca.",
+  "tenets": [
+   "Płomień oczyszcza.",
+   "Kto walczy, ten żyje naprawdę."
+  ],
+  "spells": [
+   "fire_bolt",
+   "searing_blade",
+   "fire_ring",
+   "conflagration",
+   "sun_wrath"
+  ]
+ },
+ {
+  "id": "pansus",
+  "name": "Pansus",
+  "title": "Strażnik Cieni, bóg ziemi",
+  "element": "earth",
+  "seasonMonths": [
+   4,
+   5
+  ],
+  "color": "#c49a5a",
+  "symbol": "sym_pansus",
+  "blessing": "blessing_pansus",
+  "wiki": "Pansus",
+  "desc": "Bóg ziemi, tajemnic, podziemi i przetrwania. Opiekun ludzi i Ligortu. W mitach bywa opiekunem i zdrajcą – bogiem, który zna każde kłamstwo, bo sam je wymyślił. Jego pora to Czas Zbiorów. Liściopiór jest jego świętym zwierzęciem.",
+  "tenets": [
+   "Zabezpiecz się na gorsze czasy.",
+   "Ziemia oddaje to, co jej powierzono."
+  ],
+  "spells": [
+   "earth_spike",
+   "stone_skin",
+   "entangle",
+   "boulder",
+   "quake"
+  ]
+ },
+ {
+  "id": "buaan",
+  "name": "Buaan",
+  "title": "Pan Niebios, Duch Burzy",
+  "element": "air",
+  "seasonMonths": [
+   6,
+   7
+  ],
+  "color": "#e8e8a0",
+  "symbol": "sym_buaan",
+  "blessing": "blessing_buaan",
+  "wiki": "Buaan",
+  "desc": "Bóg powietrza o naturze zmiennej jak wiatr. Opiekun południowego Ant-Ryianu i zachodniej Mardanii. Po Wojnie Smoków zamieszkał na Księżycu – Wymiarze Powietrza, dlatego magia powietrza jest silniejsza przy pełni. Jego pora to Czas Burz.",
+  "tenets": [
+   "Wszystko się zmienia.",
+   "Wiatr nie pyta o pozwolenie."
+  ],
+  "spells": [
+   "lightning",
+   "gust",
+   "tailwind",
+   "storm",
+   "cyclone"
+  ]
+ },
+ {
+  "id": "orillan",
+  "name": "Orillan",
+  "title": "Strażnik Natury, Pan Zwierząt, bóg lodu",
+  "element": "ice",
+  "seasonMonths": [
+   8,
+   9
+  ],
+  "color": "#bfefff",
+  "symbol": "sym_orillan",
+  "blessing": "blessing_orillan",
+  "wiki": "Orillan",
+  "desc": "Bóg lodu i mrozu w postaci lodowego orła. Uosobienie cyklu życia i równowagi, w której każdy gatunek ma swoje miejsce. Sprzyja tym, którzy żyją w zgodzie z naturą. Jego pora to Czas Mrozu. Drimharowie czczą go jako Hrothmira.",
+  "tenets": [
+   "Przetrwanie to umiejętność wytrwania.",
+   "Każde stworzenie ma swoje miejsce."
+  ],
+  "spells": [
+   "ice_shard",
+   "frost_armor",
+   "frost_nova",
+   "blizzard",
+   "orillan_breath"
+  ]
+ },
+ {
+  "id": "kainer",
+  "name": "Kainer",
+  "title": "Władca Mroku, bóg śmierci",
+  "element": "death",
+  "seasonMonths": [],
+  "color": "#9a5cff",
+  "symbol": "sym_kainer",
+  "forbidden": true,
+  "wiki": "Kainer",
+  "desc": "Bóg śmierci, który zabił Kirgona i nałożył na świat Piętno Śmierci. Jego magia jest zakazana we wszystkich krainach. W 989 roku III Ery otwarto Wrota Wymiarów i jego wpływ znów dosięga świata.",
+  "tenets": [],
+  "spells": []
+ }
+]

@@ -1,0 +1,994 @@
+[
+ {
+  "a": "jondur",
+  "b": "grassdren",
+  "type": "road",
+  "danger": 0.15,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "grassdren",
+  "b": "ankandil",
+  "type": "road",
+  "danger": 0.12,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "grassdren",
+  "b": "kamienne_ostepy",
+  "type": "trail",
+  "danger": 0.35,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "grassdren",
+  "b": "zlota_przystan",
+  "type": "road",
+  "danger": 0.15,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "ankandil",
+  "b": "modre_wzgorza",
+  "type": "trail",
+  "danger": 0.12,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "ankandil",
+  "b": "przylesie",
+  "type": "road",
+  "danger": 0.15,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "ankandil",
+  "b": "czarne_lustro",
+  "type": "trail",
+  "danger": 0.25,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "czarne_lustro",
+  "b": "wilcze_bory",
+  "type": "wild",
+  "danger": 0.4,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "wilcze_bory",
+  "b": "blizniacze_skaly",
+  "type": "trail",
+  "danger": 0.3,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "blizniacze_skaly",
+  "b": "hondfell",
+  "type": "trail",
+  "danger": 0.25,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "wilcze_bory",
+  "b": "hondfell",
+  "type": "trail",
+  "danger": 0.35,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "hondfell",
+  "b": "marwen",
+  "type": "road",
+  "danger": 0.15,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "hondfell",
+  "b": "mglista_przelecz",
+  "type": "pass",
+  "danger": 0.25,
+  "winterClosed": true,
+  "km": 0
+ },
+ {
+  "a": "mglista_przelecz",
+  "b": "zelazny_fort",
+  "type": "pass",
+  "danger": 0.2,
+  "winterClosed": true,
+  "km": 0
+ },
+ {
+  "a": "zelazny_fort",
+  "b": "durvan",
+  "type": "road",
+  "danger": 0.15,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "przylesie",
+  "b": "hebanowe_moczary",
+  "type": "trail",
+  "danger": 0.3,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "przylesie",
+  "b": "marwen",
+  "type": "road",
+  "danger": 0.1,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "marwen",
+  "b": "kaldorn",
+  "type": "road",
+  "danger": 0.08,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "marwen",
+  "b": "kaldorn",
+  "type": "river",
+  "danger": 0.05,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "kaldorn",
+  "b": "walendorn",
+  "type": "road",
+  "danger": 0.08,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "kaldorn",
+  "b": "walendorn",
+  "type": "river",
+  "danger": 0.05,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "kaldorn",
+  "b": "bezkresna_puszcza",
+  "type": "trail",
+  "danger": 0.3,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "hebanowe_moczary",
+  "b": "bezkresna_puszcza",
+  "type": "wild",
+  "danger": 0.4,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "bezkresna_puszcza",
+  "b": "zielona_gran",
+  "type": "trail",
+  "danger": 0.3,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "zielona_gran",
+  "b": "vindil",
+  "type": "road",
+  "danger": 0.12,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "vindil",
+  "b": "niltharen",
+  "type": "road",
+  "danger": 0.12,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "zielona_gran",
+  "b": "walendorn",
+  "type": "trail",
+  "danger": 0.2,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "kaldorn",
+  "b": "evankan",
+  "type": "road",
+  "danger": 0.08,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "evankan",
+  "b": "atelborn",
+  "type": "road",
+  "danger": 0.1,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "kaldorn",
+  "b": "arkwell",
+  "type": "road",
+  "danger": 0.1,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "arkwell",
+  "b": "jesionowy_dwor",
+  "type": "road",
+  "danger": 0.15,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "jesionowy_dwor",
+  "b": "zlota_knieja",
+  "type": "trail",
+  "danger": 0.25,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "jesionowy_dwor",
+  "b": "argent",
+  "type": "road",
+  "danger": 0.15,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "argent",
+  "b": "elonhall",
+  "type": "road",
+  "danger": 0.15,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "zlota_knieja",
+  "b": "elonhall",
+  "type": "trail",
+  "danger": 0.25,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "kamienne_ostepy",
+  "b": "szepczace_rozlewisko",
+  "type": "wild",
+  "danger": 0.35,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "szepczace_rozlewisko",
+  "b": "zlota_przystan",
+  "type": "trail",
+  "danger": 0.2,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "bezkresna_puszcza",
+  "b": "wrzosowe_wzgorza",
+  "type": "wild",
+  "danger": 0.35,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "wrzosowe_wzgorza",
+  "b": "vindil",
+  "type": "trail",
+  "danger": 0.25,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "arkwell",
+  "b": "atelborn",
+  "type": "road",
+  "danger": 0.12,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "durvan",
+  "b": "kazallach",
+  "type": "trail",
+  "danger": 0.3,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "durvan",
+  "b": "slonogrod",
+  "type": "road",
+  "danger": 0.45,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "slonogrod",
+  "b": "gravefell",
+  "type": "wild",
+  "danger": 0.5,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "durvan",
+  "b": "vanzir",
+  "type": "road",
+  "danger": 0.25,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "vanzir",
+  "b": "gravefell",
+  "type": "road",
+  "danger": 0.45,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "vanzir",
+  "b": "lipowy_gaj",
+  "type": "road",
+  "danger": 0.3,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "vanzir",
+  "b": "las_ostatniej_piesni",
+  "type": "trail",
+  "danger": 0.35,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "las_ostatniej_piesni",
+  "b": "walenhall",
+  "type": "trail",
+  "danger": 0.3,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "walenhall",
+  "b": "wiedzmie_torfowiska",
+  "type": "trail",
+  "danger": 0.25,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "lipowy_gaj",
+  "b": "wzgorza_sierot",
+  "type": "trail",
+  "danger": 0.45,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "wzgorza_sierot",
+  "b": "rubieze_umarlych",
+  "type": "wild",
+  "danger": 0.55,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "gravefell",
+  "b": "rubieze_umarlych",
+  "type": "wild",
+  "danger": 0.55,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "rubieze_umarlych",
+  "b": "wrota_wymiarow",
+  "type": "wild",
+  "danger": 0.65,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "lipowy_gaj",
+  "b": "las_ostatniej_piesni",
+  "type": "trail",
+  "danger": 0.35,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "wiedzmie_torfowiska",
+  "b": "las_ostatniej_piesni",
+  "type": "wild",
+  "danger": 0.35,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "zelazny_fort",
+  "b": "grody_drimharow",
+  "type": "wild",
+  "danger": 0.5,
+  "winterClosed": true,
+  "km": 0
+ },
+ {
+  "a": "hondfell",
+  "b": "grody_drimharow",
+  "type": "wild",
+  "danger": 0.5,
+  "winterClosed": true,
+  "km": 0
+ },
+ {
+  "a": "graven",
+  "b": "cienista_skala",
+  "type": "road",
+  "danger": 0.15,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "cienista_skala",
+  "b": "elonhall",
+  "type": "road",
+  "danger": 0.12,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "elonhall",
+  "b": "czarny_brod",
+  "type": "road",
+  "danger": 0.15,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "czarny_brod",
+  "b": "tharwern",
+  "type": "road",
+  "danger": 0.2,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "czarny_brod",
+  "b": "aethren",
+  "type": "road",
+  "danger": 0.25,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "graven",
+  "b": "elonhall",
+  "type": "river",
+  "danger": 0.06,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "elonhall",
+  "b": "czarny_brod",
+  "type": "river",
+  "danger": 0.06,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "cienista_skala",
+  "b": "spekane_rowniny",
+  "type": "trail",
+  "danger": 0.3,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "spekane_rowniny",
+  "b": "wzgorza_kurhanow",
+  "type": "trail",
+  "danger": 0.3,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "spekane_rowniny",
+  "b": "krwawe_piora",
+  "type": "wild",
+  "danger": 0.45,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "cienista_skala",
+  "b": "brama_wisielcow",
+  "type": "road",
+  "danger": 0.35,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "brama_wisielcow",
+  "b": "veymark",
+  "type": "road",
+  "danger": 0.3,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "veymark",
+  "b": "kazalfell",
+  "type": "road",
+  "danger": 0.15,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "veymark",
+  "b": "winna_przystan",
+  "type": "road",
+  "danger": 0.1,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "winna_przystan",
+  "b": "kazalfell",
+  "type": "road",
+  "danger": 0.1,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "kazalfell",
+  "b": "wieze_pansusa",
+  "type": "trail",
+  "danger": 0.2,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "kazalfell",
+  "b": "trzy_gardla",
+  "type": "trail",
+  "danger": 0.35,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "veymark",
+  "b": "dolina_kosci",
+  "type": "wild",
+  "danger": 0.45,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "cienista_skala",
+  "b": "martwe_kotliny",
+  "type": "wild",
+  "danger": 0.45,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "martwe_kotliny",
+  "b": "ashdath",
+  "type": "wild",
+  "danger": 0.4,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "ashdath",
+  "b": "barin_amal",
+  "type": "wild",
+  "danger": 0.45,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "barin_amal",
+  "b": "bastion_sepow",
+  "type": "wild",
+  "danger": 0.5,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "ashdath",
+  "b": "aethren",
+  "type": "trail",
+  "danger": 0.35,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "ashdath",
+  "b": "cienista_skala",
+  "type": "trail",
+  "danger": 0.35,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "bastion_sepow",
+  "b": "szary_jezyk",
+  "type": "wild",
+  "danger": 0.4,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "veymark",
+  "b": "bastion_sepow",
+  "type": "wild",
+  "danger": 0.5,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "aethren",
+  "b": "wichrowe_grzbiety",
+  "type": "wild",
+  "danger": 0.55,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "wichrowe_grzbiety",
+  "b": "smocze_lasy",
+  "type": "wild",
+  "danger": 0.5,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "elonhall",
+  "b": "plemiona_murahinow",
+  "type": "wild",
+  "danger": 0.5,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "plemiona_murahinow",
+  "b": "korytarz_bogow",
+  "type": "wild",
+  "danger": 0.45,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "tharwern",
+  "b": "korytarz_bogow",
+  "type": "trail",
+  "danger": 0.35,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "korytarz_bogow",
+  "b": "skrzydlata_twierdza",
+  "type": "wild",
+  "danger": 0.55,
+  "winterClosed": true,
+  "km": 0
+ },
+ {
+  "a": "korytarz_bogow",
+  "b": "plaskowyz_cieni",
+  "type": "trail",
+  "danger": 0.35,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "elonhall",
+  "b": "orle_gory",
+  "type": "trail",
+  "danger": 0.4,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "orle_gory",
+  "b": "korytarz_bogow",
+  "type": "wild",
+  "danger": 0.45,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "argent",
+  "b": "zlota_knieja",
+  "type": "trail",
+  "danger": 0.2,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "tharwern",
+  "b": "smocze_lasy",
+  "type": "trail",
+  "danger": 0.35,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "smocze_lasy",
+  "b": "granndil",
+  "type": "trail",
+  "danger": 0.3,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "tharwern",
+  "b": "granndil",
+  "type": "road",
+  "danger": 0.25,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "granndil",
+  "b": "kentrahs",
+  "type": "road",
+  "danger": 0.1,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "kentrahs",
+  "b": "amalren",
+  "type": "road",
+  "danger": 0.1,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "kentrahs",
+  "b": "wzgorza_uciekinierow",
+  "type": "road",
+  "danger": 0.12,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "wzgorza_uciekinierow",
+  "b": "xulvan",
+  "type": "road",
+  "danger": 0.15,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "xulvan",
+  "b": "pola_popielne",
+  "type": "trail",
+  "danger": 0.3,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "pola_popielne",
+  "b": "placzacy_las",
+  "type": "trail",
+  "danger": 0.3,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "amalren",
+  "b": "wietrzne_pustkowia",
+  "type": "trail",
+  "danger": 0.3,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "wietrzne_pustkowia",
+  "b": "gory_wschodnie",
+  "type": "wild",
+  "danger": 0.4,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "placzacy_las",
+  "b": "gory_wschodnie",
+  "type": "wild",
+  "danger": 0.35,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "kentrahs",
+  "b": "xulvan",
+  "type": "river",
+  "danger": 0.05,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "tharwern",
+  "b": "kentrahs",
+  "type": "river",
+  "danger": 0.06,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "atelborn",
+  "b": "durvan",
+  "type": "sea",
+  "danger": 0.12,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "atelborn",
+  "b": "walenhall",
+  "type": "sea",
+  "danger": 0.12,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "atelborn",
+  "b": "amalren",
+  "type": "sea",
+  "danger": 0.12,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "walendorn",
+  "b": "niltharen",
+  "type": "sea",
+  "danger": 0.12,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "walendorn",
+  "b": "graven",
+  "type": "sea",
+  "danger": 0.12,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "niltharen",
+  "b": "graven",
+  "type": "sea",
+  "danger": 0.12,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "durvan",
+  "b": "walenhall",
+  "type": "sea",
+  "danger": 0.12,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "durvan",
+  "b": "vanzir",
+  "type": "sea",
+  "danger": 0.12,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "walenhall",
+  "b": "amalren",
+  "type": "sea",
+  "danger": 0.12,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "amalren",
+  "b": "xulvan",
+  "type": "sea",
+  "danger": 0.12,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "xulvan",
+  "b": "wyspa_thadwen",
+  "type": "sea",
+  "danger": 0.12,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "graven",
+  "b": "winna_przystan",
+  "type": "sea",
+  "danger": 0.12,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "zlota_przystan",
+  "b": "graven",
+  "type": "sea",
+  "danger": 0.12,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "vindil",
+  "b": "niltharen",
+  "type": "sea",
+  "danger": 0.12,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "winna_przystan",
+  "b": "szary_jezyk",
+  "type": "sea",
+  "danger": 0.12,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "atelborn",
+  "b": "graven",
+  "type": "sea",
+  "danger": 0.12,
+  "winterClosed": false,
+  "km": 0
+ },
+ {
+  "a": "szary_jezyk",
+  "b": "wyspy_przekletych",
+  "type": "sea",
+  "danger": 0.3,
+  "winterClosed": false,
+  "km": 0
+ }
+]

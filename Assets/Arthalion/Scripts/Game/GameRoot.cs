@@ -1,0 +1,644 @@
+// Arthalion RPG - główny komponent Unity: start gry, kamera, pętla, sterowanie, przełączanie ekranów.
+// Gra uruchamia się automatycznie w każdej scenie (ArthalionBoot). Interfejs rysowany jest w OnGUI (pliki UI*.cs).
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+
+namespace Arthalion.UnityGame
+{
+    public static class ArthalionBoot
+    {
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Boot()
+        {
+            if (GameObject.Find("ArthalionDisableAutoBoot") != null) return;
+            if (UnityEngine.Object.FindFirstObjectByType<GameRoot>() != null) return;
+            var go = new GameObject("Arthalion");
+            go.AddComponent<GameRoot>();
+        }
+    }
+
+    public enum Screen2 { Menu, Create, Game, GameOver }
+    public enum Panel { None, Inventory, Character, Abilities, Journal, Dialogue, Shop, Craft, Rest, Altar, KainerAltar, Contracts, Book, Train, LearnFragment, TravelEvent, Death, Victory, Pause, SaveLoad, Options, Help, Prophecy, Bestiary }
+
+    public partial class GameRoot : MonoBehaviour
+    {
+        public GameDB db;
+        public Game game;
+        public Camera cam;
+        public WorldView view;
+        public WorldMapView mapView;
+        public Screen2 screen = Screen2.Menu;
+        public Panel panel = Panel.None;
+        public string craftStation = "alchemy";
+        public string shopId;
+        public NpcActor shopNpc;
+        public string targeting;          // id zdolności, "throw:ID" albo "shoot"
+        public float zoom = 2f;
+        public float mapZoom = 1f;
+        public float uiScale = 1f;
+        public float mapIconScale = 1f;
+        public string loadError;
+        public string selectedNode;
+        public TravelPlan plan;
+        public string travelPref = "foot";
+        float travelTimer;
+        float moveRepeat;
+        KeyCode heldKey = KeyCode.None;
+        bool heldShift;
+        float stepTimer;
+        P2? pendingInteract;
+        public P2? hoverTile;
+        Vector2 mouseScreen;
+        public float guiScale = 1;
+        public bool showHelp;
+        Sprite playerSprite;
+        string playerSpriteKey;
+
+        void Awake()
+        {
+            DontDestroyOnLoad(gameObject);
+            Application.targetFrameRate = 60;
+            LoadDB();
+            SetupCamera();
+            game = new Game(db);
+            view = new WorldView(this);
+            mapView = new WorldMapView(this);
+            view.go.SetActive(false);
+            mapView.go.SetActive(false);
+            uiScale = PlayerPrefs.GetFloat("arth_ui", 1f);
+            zoom = PlayerPrefs.GetFloat("arth_zoom", 2f);
+            HookGame();
+        }
+
+        void LoadDB()
+        {
+            db = new GameDB();
+            var assets = Resources.LoadAll<TextAsset>("Arthalion/Data");
+            var files = new List<KeyValuePair<string, string>>();
+            foreach (var a in assets) files.Add(new KeyValuePair<string, string>(a.name, a.text));
+            files.Sort((x, y) => string.CompareOrdinal(x.Key, y.Key));
+            db.Load(files);
+            if (files.Count == 0) loadError = "Nie znaleziono plików danych w Resources/Arthalion/Data.";
+            var warn = db.Validate();
+            foreach (var w in warn) Debug.LogWarning("[Arthalion] " + w);
+            if (warn.Count > 0) Debug.Log("[Arthalion] Walidacja danych: " + warn.Count + " uwag (szczegóły powyżej).");
+        }
+
+        void SetupCamera()
+        {
+            foreach (var c in Camera.allCameras) if (c.gameObject.name != "ArthalionCamera") c.gameObject.SetActive(false);
+            var cg = new GameObject("ArthalionCamera");
+            cg.transform.SetParent(transform, false);
+            cam = cg.AddComponent<Camera>();
+            cam.orthographic = true;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.03f, 0.03f, 0.05f);
+            cam.transform.position = new Vector3(0, 0, -10);
+            cam.nearClipPlane = 0.1f; cam.farClipPlane = 100f;
+            cg.tag = "MainCamera";
+        }
+
+        void HookGame()
+        {
+            game.OnLevelChanged += () =>
+            {
+                CloseTransient();
+                if (game.state.mode == "local") { view.Rebuild(); }
+                else { view.Rebuild(); mapView.Refresh(); }
+                if (game.level != null && !game.level.isEncounter && !game.level.isDeathRealm && !game.gameOver) AutoSave();
+            };
+            game.OnDialogue += s => { panel = s == null ? (panel == Panel.Dialogue ? Panel.None : panel) : Panel.Dialogue; dialogueScroll = Vector2.zero; };
+            game.OnOpenShop += (id, npc) => { if (id == null || !db.shops.ContainsKey(id)) return; shopId = id; shopNpc = npc; panel = Panel.Shop; };
+            game.OnOpenScreen += OpenScreen;
+            game.OnPlayerDied += () => { panel = Panel.Death; targeting = null; };
+            game.OnTravelEvent += ev => { if (ev != null) panel = Panel.TravelEvent; else if (panel == Panel.TravelEvent) panel = Panel.None; };
+            game.OnGameOver += txt => { screen = Screen2.GameOver; panel = Panel.None; };
+        }
+
+        void OpenScreen(string s)
+        {
+            switch (s)
+            {
+                case "alchemy": craftStation = "alchemy"; panel = Panel.Craft; break;
+                case "forge": craftStation = "forge"; panel = Panel.Craft; break;
+                case "cooking": craftStation = "cooking"; panel = Panel.Craft; break;
+                case "rest": panel = Panel.Rest; break;
+                case "altar": panel = Panel.Altar; break;
+                case "kainer_altar": panel = Panel.KainerAltar; break;
+                case "contracts": panel = Panel.Contracts; break;
+                case "book": panel = Panel.Book; bookScroll = Vector2.zero; break;
+                case "train": panel = Panel.Train; break;
+                case "learn_fragment": panel = Panel.LearnFragment; break;
+                case "victory": panel = Panel.Victory; break;
+                case "prophecy": panel = Panel.Prophecy; break;
+                case "levelup": levelUpFlash = 4f; break;
+                case "target": targeting = "throw:" + game.pendingThrow; if (panel == Panel.Inventory) panel = Panel.None; break;
+                case "inn": break;
+            }
+        }
+        public float levelUpFlash;
+
+        void CloseTransient()
+        {
+            if (panel == Panel.Shop || panel == Panel.Craft || panel == Panel.Rest || panel == Panel.Altar || panel == Panel.Contracts || panel == Panel.Dialogue || panel == Panel.KainerAltar) panel = Panel.None;
+            targeting = null;
+            pendingInteract = null;
+        }
+
+        // ------------------------------------------------------------------ nowa gra / zapis
+        public void StartNewGame(Game.NewGameOptions o)
+        {
+            game = new Game(db);
+            HookGame();
+            view = view ?? new WorldView(this);
+            screen = Screen2.Game;
+            panel = Panel.None;
+            game.NewGame(o);
+            playerSpriteKey = null;
+            panel = Panel.Help;
+        }
+
+        public static string SaveDir => Path.Combine(Application.persistentDataPath, "saves");
+        public static string SlotPath(string slot) => Path.Combine(SaveDir, slot + ".json");
+
+        public void SaveGame(string slot)
+        {
+            try
+            {
+                Directory.CreateDirectory(SaveDir);
+                File.WriteAllText(SlotPath(slot), game.SaveToJson());
+                var meta = game.state.pc.name + " · poz. " + game.state.pc.level + " · " + game.LocName(game.state.mode == "world" ? game.state.worldNode : game.state.location) + " · " + Calendar.DateString(game.state.time);
+                PlayerPrefs.SetString("arth_slot_" + slot, meta);
+                PlayerPrefs.Save();
+                if (slot != "auto") game.Msg("Gra zapisana (" + slot + ").", MsgType.System);
+            }
+            catch (Exception e) { game.Msg("Błąd zapisu: " + e.Message, MsgType.System); }
+        }
+
+        public bool LoadGame(string slot)
+        {
+            try
+            {
+                string p = SlotPath(slot);
+                if (!File.Exists(p)) return false;
+                game = new Game(db);
+                HookGame();
+                game.LoadFromJson(File.ReadAllText(p));
+                screen = Screen2.Game;
+                panel = Panel.None;
+                playerSpriteKey = null;
+                view.Rebuild();
+                if (game.state.mode == "world") mapView.Refresh();
+                return true;
+            }
+            catch (Exception e) { loadError = "Nie udało się wczytać: " + e.Message; Debug.LogException(e); return false; }
+        }
+
+        void AutoSave() { if (!game.state.hardcore || true) SaveGame("auto"); }
+
+        // ------------------------------------------------------------------ sprite gracza z kolorami skóry i włosów
+        public Sprite PlayerSprite()
+        {
+            var c = game.state.pc;
+            string name = "pc_" + c.race + "_" + c.profession + "_" + c.gender;
+            string key = name + "_" + c.skin + "_" + c.hair;
+            if (playerSpriteKey == key && playerSprite != null) return playerSprite;
+            playerSpriteKey = key;
+            var race = db.races.TryGetValue(c.race, out var r) ? r : null;
+            if (race == null || race.skinColors.Count == 0) { playerSprite = SpriteLib.Get("actors", name); return playerSprite; }
+            var map = new Dictionary<Color32, Color32>();
+            var s0 = SpriteLib.Hex(race.skinColors[0]); var s1 = SpriteLib.Hex(race.skinColors[Mathf.Clamp(c.skin, 0, race.skinColors.Count - 1)]);
+            map[s0] = s1; map[SpriteLib.Shade(s0, 0.78f)] = SpriteLib.Shade(s1, 0.78f);
+            if (race.hairColors.Count > 0)
+            {
+                var h0 = SpriteLib.Hex(race.hairColors[0]); var h1 = SpriteLib.Hex(race.hairColors[Mathf.Clamp(c.hair, 0, race.hairColors.Count - 1)]);
+                map[h0] = h1; map[SpriteLib.Shade(h0, 0.78f)] = SpriteLib.Shade(h1, 0.78f);
+            }
+            playerSprite = (c.skin == 0 && c.hair == 0) ? SpriteLib.Get("actors", name) : SpriteLib.Recolor("actors", name, map, c.skin + "_" + c.hair);
+            return playerSprite;
+        }
+
+        // ------------------------------------------------------------------ pętla
+        void Update()
+        {
+            float dt = Time.deltaTime;
+            if (levelUpFlash > 0) levelUpFlash -= dt;
+            if (screen != Screen2.Game || game.state == null) { if (view != null && view.go.activeSelf) view.go.SetActive(false); if (mapView.go.activeSelf) mapView.go.SetActive(false); return; }
+            bool world = game.state.mode == "world";
+            view.go.SetActive(!world && game.level != null);
+            mapView.go.SetActive(world);
+            if (world) UpdateWorld(dt);
+            else UpdateLocal(dt);
+        }
+
+        void UpdateLocal(float dt)
+        {
+            if (game.level == null) return;
+            view.Tick(dt);
+            // kamera
+            cam.orthographicSize = UnityEngine.Screen.height / (2f * SpriteLib.PPU * Mathf.Max(0.5f, zoom));
+            var p = view.PlayerVisualPos();
+            cam.transform.position = new Vector3(p.x, p.y, -10);
+            // przytrzymany klawisz ruchu
+            if (heldKey != KeyCode.None && BlockingPanel() == false)
+            {
+                moveRepeat -= dt;
+                if (moveRepeat <= 0) { DoMoveKey(heldKey, heldShift); moveRepeat = 0.13f; }
+            }
+            // automatyczna ścieżka
+            if (game.autoPath != null && BlockingPanel() == false)
+            {
+                stepTimer -= dt;
+                if (stepTimer <= 0)
+                {
+                    stepTimer = 0.09f;
+                    bool ok = game.StepAutoPath();
+                    AfterPlayerAction();
+                    if ((!ok || game.autoPath == null || game.autoPath.Count == 0) && pendingInteract != null)
+                    {
+                        if (P2.Cheb(pendingInteract.Value, game.player.Pos) <= 1) { var t = pendingInteract.Value; pendingInteract = null; game.InteractAt(t); AfterPlayerAction(); }
+                        else pendingInteract = null;
+                    }
+                }
+            }
+            // podświetlenie pola pod kursorem
+            var wp = cam.ScreenToWorldPoint(new Vector3(mouseScreen.x, mouseScreen.y, 10));
+            var tile = new P2(Mathf.RoundToInt(wp.x), Mathf.RoundToInt(-wp.y));
+            hoverTile = game.level.map.In(tile) && !MouseOverUI() ? tile : (P2?)null;
+            if (targeting != null)
+            {
+                view.SetCursor(hoverTile, new Color(1f, 0.4f, 0.2f, 0.9f));
+                view.SetMarkers(TargetRange(), new Color(1f, 0.6f, 0.2f, 0.12f));
+            }
+            else
+            {
+                view.SetCursor(hoverTile, new Color(1f, 1f, 1f, 0.6f));
+                view.SetMarkers(null, Color.clear);
+            }
+        }
+
+        List<P2> TargetRange()
+        {
+            var res = new List<P2>();
+            int r = 1;
+            if (targeting == "shoot") r = game.stats.WeaponStats.range;
+            else if (targeting.StartsWith("throw:")) { var d = db.Item(targeting.Substring(6)); var ab = d?.use != null ? db.Ability(d.use.throwAbility) : null; r = (ab?.range ?? 5) + (int)game.stats.Mod("throw_range"); }
+            else { var ab = db.Ability(targeting); if (ab != null) r = ab.kind == "ranged" ? Math.Max(ab.range, game.stats.WeaponStats.range) : (ab.moveTo > 0 ? ab.moveTo + 1 : ab.range); }
+            var m = game.level.map;
+            for (int y = game.player.y - r; y <= game.player.y + r; y++)
+                for (int x = game.player.x - r; x <= game.player.x + r; x++)
+                    if (m.In(x, y) && m.visible[m.I(x, y)] && !game.level.Blocked(x, y)) res.Add(new P2(x, y));
+            return res;
+        }
+
+        void UpdateWorld(float dt)
+        {
+            mapView.Refresh();
+            float baseSize = 420f / Mathf.Max(0.25f, mapZoom);
+            cam.orthographicSize = baseSize;
+            mapIconScale = Mathf.Clamp(baseSize / 420f, 0.5f, 3f) * 1.6f;
+            if (game.Traveling && panel != Panel.TravelEvent && panel != Panel.Pause && panel != Panel.Death && game.pendingEvent == null)
+            {
+                travelTimer -= dt;
+                game.TravelPosition(out float tx, out float ty);
+                var target = mapView.W(tx, ty);
+                cam.transform.position = Vector3.Lerp(cam.transform.position, new Vector3(target.x, target.y, -10), dt * 3f);
+                if (travelTimer <= 0)
+                {
+                    travelTimer = 0.35f;
+                    var st = game.TravelStep();
+                    if (st == TravelStatus.Arrived) { plan = null; mapView.ShowPlan(null); selectedNode = null; }
+                    else if (st == TravelStatus.Stopped) { plan = null; mapView.ShowPlan(null); }
+                }
+            }
+        }
+
+        bool BlockingPanel()
+        {
+            return panel != Panel.None && panel != Panel.Help;
+        }
+
+        public void AfterPlayerAction()
+        {
+            if (game.level != null) view.Refresh();
+            if (game.player != null && game.player.dead && panel != Panel.Death) panel = Panel.Death;
+        }
+
+        // ------------------------------------------------------------------ wejście (wywoływane z OnGUI)
+        readonly List<Rect> uiRects = new List<Rect>();
+        public void UIRect(Rect r) { uiRects.Add(r); }
+        bool MouseOverUI()
+        {
+            var gp = new Vector2(mouseScreen.x / guiScale, (UnityEngine.Screen.height - mouseScreen.y) / guiScale);
+            foreach (var r in uiRects) if (r.Contains(gp)) return true;
+            return false;
+        }
+
+        void HandleInput(Event e)
+        {
+            if (e.type == EventType.Repaint || e.type == EventType.MouseMove || e.type == EventType.MouseDrag || e.type == EventType.Layout)
+            {
+                var gm = e.mousePosition;
+                mouseScreen = new Vector2(gm.x * guiScale, UnityEngine.Screen.height - gm.y * guiScale);
+            }
+            if (e.type == EventType.KeyUp)
+            {
+                if (e.keyCode == heldKey) heldKey = KeyCode.None;
+                return;
+            }
+            if (screen != Screen2.Game || game.state == null) return;
+            if (e.type == EventType.KeyDown && e.keyCode != KeyCode.None)
+            {
+                if (HandleGlobalKey(e)) { e.Use(); return; }
+            }
+            bool world = game.state.mode == "world";
+            if (world) HandleWorldInput(e);
+            else HandleLocalInput(e);
+        }
+
+        bool HandleGlobalKey(Event e)
+        {
+            var k = e.keyCode;
+            if (k == KeyCode.Escape)
+            {
+                if (targeting != null) { targeting = null; return true; }
+                if (panel == Panel.Dialogue) return true;
+                if (panel == Panel.Death || panel == Panel.TravelEvent || panel == Panel.Victory) return true;
+                if (panel != Panel.None) { panel = Panel.None; return true; }
+                panel = Panel.Pause; return true;
+            }
+            if (panel == Panel.Dialogue && game.dialogue != null)
+            {
+                int n = DigitOf(k);
+                if (n >= 1 && n <= game.dialogue.options.Count) { game.ChooseOption(n - 1); AfterPlayerAction(); return true; }
+                return false;
+            }
+            if (panel == Panel.TravelEvent && game.pendingEvent != null)
+            {
+                int n = DigitOf(k);
+                if (n >= 1 && n <= game.pendingEvent.options.Count) { game.ResolveTravelEvent(n - 1); if (panel == Panel.TravelEvent && game.pendingEvent == null) panel = Panel.None; return true; }
+                return false;
+            }
+            if (panel == Panel.Death || panel == Panel.Victory) return false;
+            switch (k)
+            {
+                case KeyCode.I: Toggle(Panel.Inventory); return true;
+                case KeyCode.C: Toggle(Panel.Character); return true;
+                case KeyCode.K: Toggle(Panel.Abilities); return true;
+                case KeyCode.J: Toggle(Panel.Journal); return true;
+                case KeyCode.B: Toggle(Panel.Bestiary); return true;
+                case KeyCode.H: case KeyCode.F1: Toggle(Panel.Help); return true;
+                case KeyCode.F5: SaveGame("quick"); return true;
+                case KeyCode.F9: LoadGame("quick"); return true;
+                case KeyCode.Equals: case KeyCode.KeypadPlus: if (game.state.mode == "world") mapZoom = Mathf.Min(4f, mapZoom * 1.25f); else zoom = Mathf.Min(4f, zoom + 0.5f); return true;
+                case KeyCode.Minus: case KeyCode.KeypadMinus: if (game.state.mode == "world") mapZoom = Mathf.Max(0.35f, mapZoom / 1.25f); else zoom = Mathf.Max(1f, zoom - 0.5f); return true;
+            }
+            return false;
+        }
+
+        void Toggle(Panel p) { panel = panel == p ? Panel.None : p; targeting = null; }
+
+        static int DigitOf(KeyCode k)
+        {
+            if (k >= KeyCode.Alpha1 && k <= KeyCode.Alpha9) return k - KeyCode.Alpha1 + 1;
+            if (k >= KeyCode.Keypad1 && k <= KeyCode.Keypad9) return k - KeyCode.Keypad1 + 1;
+            if (k == KeyCode.Alpha0 || k == KeyCode.Keypad0) return 10;
+            return -1;
+        }
+
+        static bool MoveKey(KeyCode k, out int dx, out int dy)
+        {
+            dx = 0; dy = 0;
+            switch (k)
+            {
+                case KeyCode.UpArrow: case KeyCode.W: case KeyCode.Keypad8: dy = -1; return true;
+                case KeyCode.DownArrow: case KeyCode.S: case KeyCode.Keypad2: dy = 1; return true;
+                case KeyCode.LeftArrow: case KeyCode.A: case KeyCode.Keypad4: dx = -1; return true;
+                case KeyCode.RightArrow: case KeyCode.D: case KeyCode.Keypad6: dx = 1; return true;
+                case KeyCode.Keypad7: case KeyCode.Home: case KeyCode.Q: dx = -1; dy = -1; return true;
+                case KeyCode.Keypad9: case KeyCode.PageUp: dx = 1; dy = -1; return true;
+                case KeyCode.Keypad1: case KeyCode.End: case KeyCode.Z: dx = -1; dy = 1; return true;
+                case KeyCode.Keypad3: case KeyCode.PageDown: dx = 1; dy = 1; return true;
+            }
+            return false;
+        }
+
+        void DoMoveKey(KeyCode k, bool shift)
+        {
+            if (!MoveKey(k, out int dx, out int dy)) return;
+            if (!game.PlayerCanAct) return;
+            game.autoPath = null;
+            if (shift) game.AttackDirection(dx, dy);
+            else game.TryMove(dx, dy);
+            AfterPlayerAction();
+        }
+
+        void HandleLocalInput(Event e)
+        {
+            if (e.type == EventType.ScrollWheel && !MouseOverUI())
+            {
+                zoom = Mathf.Clamp(zoom - Mathf.Sign(e.delta.y) * 0.5f, 1f, 4f);
+                PlayerPrefs.SetFloat("arth_zoom", zoom);
+                e.Use(); return;
+            }
+            if (BlockingPanel()) return;
+            if (e.type == EventType.KeyDown)
+            {
+                var k = e.keyCode;
+                if (MoveKey(k, out _, out _))
+                {
+                    if (heldKey != k) { heldKey = k; heldShift = e.shift; DoMoveKey(k, e.shift); moveRepeat = 0.28f; }
+                    e.Use(); return;
+                }
+                int digit = DigitOf(k);
+                if (digit >= 1 && (k < KeyCode.Keypad0 || k > KeyCode.Keypad9)) { UseHotbar(digit - 1); e.Use(); return; }
+                switch (k)
+                {
+                    case KeyCode.Space: case KeyCode.Keypad5: case KeyCode.Period: game.Wait(); AfterPlayerAction(); e.Use(); return;
+                    case KeyCode.G: game.PickUp(); AfterPlayerAction(); e.Use(); return;
+                    case KeyCode.E: case KeyCode.Return: case KeyCode.KeypadEnter:
+                        if (targeting != null && k != KeyCode.E) { TargetNearest(); e.Use(); return; }
+                        game.InteractHere(); AfterPlayerAction(); e.Use(); return;
+                    case KeyCode.F:
+                        if (game.stats.RangedWeapon) { targeting = "shoot"; } else game.Msg("Nie masz broni dystansowej.", MsgType.Info);
+                        e.Use(); return;
+                    case KeyCode.X: game.ToggleStealth(); AfterPlayerAction(); e.Use(); return;
+                    case KeyCode.R: panel = Panel.Rest; e.Use(); return;
+                    case KeyCode.M: if (game.level.depth == 0 && !game.level.isDeathRealm) { game.TryLeaveByEdge(); } else game.Msg("Mapę świata zobaczysz po wyjściu z lokacji.", MsgType.Info); e.Use(); return;
+                    case KeyCode.Tab: TargetNearest(); e.Use(); return;
+                }
+            }
+            if (e.type == EventType.MouseDown && !MouseOverUI() && hoverTile != null)
+            {
+                var t = hoverTile.Value;
+                if (e.button == 1) { targeting = null; game.autoPath = null; e.Use(); return; }
+                if (targeting != null) { FireTarget(t); e.Use(); return; }
+                ClickTile(t, e.shift);
+                e.Use();
+            }
+        }
+
+        void ClickTile(P2 t, bool shift)
+        {
+            var lv = game.level;
+            if (!lv.map.explored[lv.map.I(t.x, t.y)]) return;
+            var a = lv.ActorAt(t.x, t.y);
+            int d = P2.Cheb(t, game.player.Pos);
+            if (a == game.player) { game.InteractHere(); AfterPlayerAction(); return; }
+            if (a != null && game.CanSee(a))
+            {
+                bool hostile = game.IsHostileToPlayer(a) || (a is MonsterActor ma && (ma.def.ai == "aggressive" || ma.def.ai == "ambush"));
+                if ((hostile || shift) && game.stats.RangedWeapon && d > 1) { game.ShootAt(t); AfterPlayerAction(); return; }
+                if (d <= 1)
+                {
+                    if (hostile || shift) game.AttackDirection(t.x - game.player.x, t.y - game.player.y);
+                    else game.InteractAt(t);
+                    AfterPlayerAction(); return;
+                }
+                if (game.SetAutoPath(t)) { if (!hostile) pendingInteract = t; if (game.autoPath.Count > 0) game.autoPath.RemoveAt(game.autoPath.Count - 1); }
+                return;
+            }
+            var o = lv.ObjectAt(t.x, t.y);
+            if (o != null && o.kind != "trap")
+            {
+                if (d <= 1 && o.kind != "exit" && o.kind != "stairs_down" && o.kind != "stairs_up" && o.kind != "portal") { game.Interact(o); AfterPlayerAction(); return; }
+                if (d == 0) { game.Interact(o); AfterPlayerAction(); return; }
+                if (game.SetAutoPath(t))
+                {
+                    if (o.blocks) { if (game.autoPath.Count > 0) game.autoPath.RemoveAt(game.autoPath.Count - 1); pendingInteract = t; }
+                    else if (o.kind == "exit" || o.kind == "stairs_down" || o.kind == "stairs_up") pendingInteract = t;
+                }
+                return;
+            }
+            if (d == 0) { game.PickUp(); AfterPlayerAction(); return; }
+            if (game.SetAutoPath(t)) pendingInteract = null;
+        }
+
+        void FireTarget(P2 t)
+        {
+            string tg = targeting;
+            targeting = null;
+            if (tg == "shoot") game.ShootAt(t);
+            else if (tg.StartsWith("throw:")) game.ThrowItem(tg.Substring(6), t);
+            else game.UseAbility(tg, t);
+            AfterPlayerAction();
+        }
+
+        void TargetNearest()
+        {
+            Actor best = null; int bd = 99;
+            foreach (var a in game.level.actors)
+                if (a != game.player && !a.dead && game.IsHostileToPlayer(a) && game.CanSee(a)) { int d = P2.Cheb(a.Pos, game.player.Pos); if (d < bd) { bd = d; best = a; } }
+            if (best == null) { game.Msg("Brak celu w zasięgu wzroku.", MsgType.Info); return; }
+            if (targeting != null) FireTarget(best.Pos);
+            else if (game.stats.RangedWeapon) { game.ShootAt(best.Pos); AfterPlayerAction(); }
+            else hoverTile = best.Pos;
+        }
+
+        public void UseHotbar(int slot)
+        {
+            var c = game.state.pc;
+            if (slot < 0 || slot >= c.hotbar.Count) return;
+            string h = c.hotbar[slot];
+            if (string.IsNullOrEmpty(h)) return;
+            if (h.StartsWith("a:"))
+            {
+                string id = h.Substring(2);
+                var ab = db.Ability(id);
+                if (ab == null) return;
+                if (ab.target == "self") { game.UseAbility(id, game.player.Pos); AfterPlayerAction(); }
+                else
+                {
+                    string err = game.CanUseAbility(id, game.player.Pos, out _);
+                    if (err != null && (err.Contains("energii") || err.Contains("odnawia") || err.Contains("Wymaga") || err.Contains("amunicji") || err.Contains("dystansowej") || err.Contains("Nie znasz"))) { game.Msg(err, MsgType.Bad); return; }
+                    targeting = id;
+                    game.Msg("Wybierz cel: " + ab.name + " (klik, Tab – najbliższy wróg, PPM/Esc – anuluj).", MsgType.Info);
+                }
+            }
+            else if (h.StartsWith("i:"))
+            {
+                game.UseHotbar(slot, null);
+                AfterPlayerAction();
+            }
+        }
+
+        void HandleWorldInput(Event e)
+        {
+            if (e.type == EventType.ScrollWheel && !MouseOverUI())
+            {
+                mapZoom = Mathf.Clamp(mapZoom * (e.delta.y > 0 ? 0.85f : 1.18f), 0.35f, 4f);
+                e.Use(); return;
+            }
+            if (e.type == EventType.MouseDrag && (e.button == 1 || e.button == 2 || (e.button == 0 && !MouseOverUI())))
+            {
+                float k = cam.orthographicSize * 2f / UnityEngine.Screen.height * guiScale;
+                cam.transform.position += new Vector3(-e.delta.x * k, e.delta.y * k, 0);
+                dragged = true;
+                e.Use(); return;
+            }
+            if (BlockingPanel()) return;
+            if (e.type == EventType.KeyDown)
+            {
+                if (MoveKey(e.keyCode, out int dx, out int dy)) { cam.transform.position += new Vector3(dx, -dy, 0) * cam.orthographicSize * 0.15f; e.Use(); return; }
+                if (e.keyCode == KeyCode.E || e.keyCode == KeyCode.Return) { if (!game.Traveling) { game.EnterLocation(game.state.worldNode, "edge"); } e.Use(); return; }
+                if (e.keyCode == KeyCode.Space) { CenterOnPlayer(); e.Use(); return; }
+            }
+            if (e.type == EventType.MouseDown && e.button == 0) { dragged = false; }
+            if (e.type == EventType.MouseUp && e.button == 0 && !dragged && !MouseOverUI())
+            {
+                var wp = cam.ScreenToWorldPoint(new Vector3(mouseScreen.x, mouseScreen.y, 10));
+                string node = mapView.NodeAt(wp, cam.orthographicSize * 0.06f);
+                if (node != null) { selectedNode = node; RecalcPlan(); }
+                else { selectedNode = null; plan = null; mapView.ShowPlan(null); }
+                e.Use();
+            }
+        }
+        bool dragged;
+
+        public void CenterOnPlayer()
+        {
+            game.TravelPosition(out float x, out float y);
+            var p = mapView.W(x, y);
+            cam.transform.position = new Vector3(p.x, p.y, -10);
+        }
+
+        public void RecalcPlan()
+        {
+            if (selectedNode == null || selectedNode == game.state.worldNode) { plan = null; mapView.ShowPlan(null); return; }
+            game.travelPreference = travelPref;
+            plan = game.PlanTravel(selectedNode, travelPref);
+            mapView.ShowPlan(plan.error == null ? plan : null);
+        }
+
+        // ------------------------------------------------------------------ OnGUI
+        void OnGUI()
+        {
+            guiScale = Mathf.Max(0.5f, UnityEngine.Screen.height / 900f * uiScale);
+            GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(guiScale, guiScale, 1));
+            UIStyle.Init();
+            var e = Event.current;
+            if (e.type == EventType.Layout || e.type == EventType.Repaint) { }
+            uiRects.Clear();
+            try
+            {
+                switch (screen)
+                {
+                    case Screen2.Menu: DrawMainMenu(); break;
+                    case Screen2.Create: DrawCreate(); break;
+                    case Screen2.GameOver: DrawGameOver(); break;
+                    case Screen2.Game: DrawGameUI(); break;
+                }
+            }
+            catch (Exception ex)
+            {
+                if (e.type == EventType.Repaint) Debug.LogException(ex);
+            }
+            HandleInput(e);
+        }
+
+        public float VW => UnityEngine.Screen.width / guiScale;
+        public float VH => UnityEngine.Screen.height / guiScale;
+    }
+}

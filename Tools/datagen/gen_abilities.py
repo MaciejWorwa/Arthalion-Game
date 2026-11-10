@@ -1,0 +1,169 @@
+from common import write, clean
+A = []
+def ab(id, name, desc, kind="melee", element=None, target="enemy", range=1, radius=0, energy=0, strain=0, cooldown=0, reqLevel=1, reqWeapon=None, dmgMult=1.0, damage=None, heal=0, effects=None, selfEffects=None, passive=None, knockback=0, moveTo=0, sneakBonus=False, summon=None, price=0, projectile=None, hostileMagic=True):
+    A.append(clean({"id":id,"name":name,"desc":desc,"kind":kind,"element":element,"target":target,"range":range,"radius":radius,"energy":energy,"strain":strain,"cooldown":cooldown,"reqLevel":reqLevel,"reqWeapon":reqWeapon,"dmgMult":dmgMult,"damage":damage,"heal":heal,"effects":effects or [],"selfEffects":selfEffects or [],"passive":passive or {},"knockback":knockback,"moveTo":moveTo,"sneakBonus":sneakBonus,"summon":summon,"price":price,"projectile":projectile,"hostileMagic":hostileMagic}))
+def d(mn, mx, t): return {"min":mn,"max":mx,"type":t}
+def e(s, dur=3, ch=1.0, p=1): return {"status":s,"duration":dur,"chance":ch,"power":p}
+
+# ===== Najemnik
+ab("power_strike","Potężny cios","Cios z całej siły (×1.6 obrażeń), może ogłuszyć.",energy=6,cooldown=3,dmgMult=1.6,effects=[e("stun",1,0.25)])
+ab("shield_bash","Uderzenie tarczą","Słabszy cios, który niemal zawsze ogłusza.",energy=5,cooldown=5,dmgMult=0.6,effects=[e("stun",2,0.7)],reqLevel=2)
+ab("charge","Szarża","Doskok do wroga oddalonego o maks. 4 pola i mocne uderzenie.",energy=8,cooldown=8,dmgMult=1.3,moveTo=4,effects=[e("stun",1,0.3)],reqLevel=3)
+ab("battle_cry","Okrzyk bojowy","Zastrasza pobliskich wrogów i dodaje ci zapału.",kind="spell",target="self",radius=3,energy=8,cooldown=15,effects=[e("fear",4,0.5)],selfEffects=[e("battle_fury",8)],reqLevel=4,hostileMagic=False)
+ab("defensive_stance","Postawa obronna","Osłaniasz się: blok, unik i pancerz rosną, ruch zwalnia.",kind="self",target="self",energy=4,cooldown=6,selfEffects=[e("defensive",8)],reqLevel=2)
+ab("whirlwind","Wir ostrzy","Uderzasz wszystkich wokół siebie.",energy=12,cooldown=6,radius=1,dmgMult=0.9,reqLevel=6,reqWeapon="sword|axe|mace|spear|staff")
+ab("second_wind","Drugi oddech","Zbierasz siły w środku walki: leczy rany.",kind="self",target="self",energy=0,cooldown=40,heal=25,reqLevel=5)
+ab("executioner","Cios kata","Morderczy cios (×2.5) – najlepiej na rannych.",energy=15,cooldown=10,dmgMult=2.5,effects=[e("bleed",4,0.6,2)],reqLevel=10)
+ab("iron_skin","Żelazna skóra","Pasywnie: +2 pancerza, +10 PŻ.",kind="passive",passive={"armor":2,"hp":10},reqLevel=3)
+ab("weapon_master","Mistrz oręża","Pasywnie: +5 celności, +3% trafień krytycznych.",kind="passive",passive={"acc":5,"crit":3},reqLevel=4)
+# ===== Tropiciel
+ab("aimed_shot","Strzał mierzony","Starannie wymierzony strzał (×1.5).",kind="ranged",range=0,energy=5,cooldown=2,dmgMult=1.5)
+ab("double_shot","Podwójny strzał","Dwie strzały jedna po drugiej.",kind="ranged",energy=7,cooldown=4,dmgMult=0.85,passive={"shots":2},reqLevel=3)
+ab("pinning_shot","Przyszpilenie","Strzała przygważdża cel do ziemi.",kind="ranged",energy=6,cooldown=6,dmgMult=0.7,effects=[e("root",3,0.85)],reqLevel=2)
+ab("poison_arrow","Zatruta strzała","Strzała nasączona trucizną.",kind="ranged",energy=5,cooldown=4,effects=[e("poison",6,0.9,2)],reqLevel=4)
+ab("hunters_mark","Znak łowcy","Oznaczasz cel – łatwiej go trafić i zranić.",kind="spell",range=8,energy=4,cooldown=10,effects=[e("marked",20)],hostileMagic=False,reqLevel=2)
+ab("volley","Grad strzał","Zasypujesz obszar strzałami.",kind="throw",target="tile",range=8,radius=1,energy=12,cooldown=10,damage=d(5,10,"pierce"),reqWeapon="bow|crossbow",reqLevel=7,hostileMagic=False,projectile="arrow")
+ab("camouflage","Kamuflaż","Wtapiasz się w otoczenie.",kind="self",target="self",energy=5,cooldown=12,selfEffects=[e("stealth",9999)],reqLevel=3)
+ab("trailblazer","Tropiciel szlaków","Pasywnie: szybsze podróże, mniej zasadzek.",kind="passive",passive={"travel_speed":0.15,"ambush_avoid":0.2,"skill_survival":10})
+ab("skinner","Myśliwy","Pasywnie: częstszy łup ze zwierząt.",kind="passive",passive={"skinning":1})
+ab("eagle_eye","Sokole oko","Pasywnie: +2 do pola widzenia, +4% krytyków.",kind="passive",passive={"sight":2,"crit":4},reqLevel=4)
+# ===== Kapłan
+ab("prayer_heal","Modlitwa o zdrowie","Prosisz boga o uleczenie ran.",kind="spell",target="self",energy=8,cooldown=6,heal=16,hostileMagic=False)
+ab("exorcism","Egzorcyzm","Święte słowa ranią nieumarłych i sługi Kainera.",kind="spell",range=6,energy=10,cooldown=4,damage=d(9,16,"holy"),effects=[e("fear",3,0.4)],hostileMagic=False,reqLevel=2,projectile="holy")
+ab("sanctify","Uświęcenie","Moc bogów chroni przed śmiercią i ciosami.",kind="spell",target="self",energy=10,cooldown=20,selfEffects=[e("sanctified",20)],hostileMagic=False,reqLevel=4)
+ab("divine_light","Boskie światło","Rozbłysk oślepia wrogów wokół ciebie.",kind="spell",target="self",radius=3,energy=12,cooldown=12,effects=[e("blind",3,0.6)],hostileMagic=False,reqLevel=6)
+ab("devotion","Gorliwość","Pasywnie: modlitwy i błogosławieństwa są silniejsze, +10% mocy zaklęć.",kind="passive",passive={"spell":0.1,"stun_resist":0.15},reqLevel=3)
+# ===== Dziki mag
+ab("wild_surge","Dziki przypływ","Uwalniasz moc bez hamulców: zaklęcia silniejsze, Piętno groźniejsze.",kind="self",target="self",energy=6,cooldown=20,selfEffects=[e("surge",12)],reqLevel=2)
+ab("elemental_ward","Osłona żywiołów","Bariera chroni przed wszystkimi żywiołami.",kind="self",target="self",energy=10,cooldown=20,selfEffects=[e("elemental_ward",20)],reqLevel=3)
+ab("strain_mastery","Panowanie nad Piętnem","Pasywnie: Piętno żywiołów narasta o 20% wolniej.",kind="passive",passive={"strain_resist":0.2})
+ab("focus_mind","Skupiony umysł","Pasywnie: +10% mocy zaklęć, +10 energii.",kind="passive",passive={"spell":0.1,"energy":10},reqLevel=4)
+ab("shadow_caster","Ukryty czarownik","Pasywnie: +20 do skradania – mniej świadków twoich czarów.",kind="passive",passive={"skill_stealth":20},reqLevel=2)
+# ===== Alchemik
+ab("acid_flask","Fiolka kwasu","Rzucasz fiolką żrącego kwasu.",kind="throw",target="tile",range=5,radius=0,energy=6,cooldown=5,damage=d(6,11,"acid"),effects=[e("corroded",6,0.9)],hostileMagic=False,projectile="flask")
+ab("long_throw","Daleki rzut","Pasywnie: +2 do zasięgu rzucanych mikstur.",kind="passive",passive={"throw_range":2})
+ab("potent_brews","Mocne wywary","Pasywnie: +10 alchemii, rzadsze porażki.",kind="passive",passive={"skill_alchemy":10,"alchemy_luck":0.05},reqLevel=2)
+ab("venom_tolerance","Odporność na jady","Pasywnie: lata pracy z truciznami (+40% odporności).",kind="passive",passive={"resist_poison":0.4},reqLevel=3)
+ab("field_medic","Polowy medyk","Pasywnie: szybsza regeneracja zdrowia.",kind="passive",passive={"regen":0.4},reqLevel=2)
+ab("herb_sense","Zielarski węch","Pasywnie: +15 zielarstwa.",kind="passive",passive={"skill_herbalism":15})
+# ===== Przemytnik
+ab("backstab","Cios w plecy","Atak z ukrycia sztyletem zadaje ogromne obrażenia.",energy=4,cooldown=2,dmgMult=1.3,sneakBonus=True,reqWeapon="dagger",effects=[e("bleed",3,0.5)])
+ab("throw_knife","Rzut nożem","Ciskasz nożem do rzucania.",kind="throw",range=5,energy=4,cooldown=2,damage=d(4,9,"pierce"),hostileMagic=False,projectile="knife")
+ab("vanish","Zniknięcie","Znikasz w cieniu nawet w trakcie walki.",kind="self",target="self",energy=8,cooldown=20,selfEffects=[e("stealth",9999)],reqLevel=4)
+ab("poisoned_blade","Zatrute ostrze","Pokrywasz broń trucizną na jakiś czas.",kind="self",target="self",energy=6,cooldown=15,selfEffects=[e("coat_poison",30,1,2)],reqLevel=2)
+ab("dirty_trick","Nieczysta sztuczka","Sypiesz piaskiem w oczy – cel jest oślepiony.",energy=4,cooldown=6,dmgMult=0.3,effects=[e("blind",3,0.85)],reqLevel=2)
+ab("evasion_master","Nieuchwytny","Pasywnie: +8 do uniku.",kind="passive",passive={"evasion":8},reqLevel=3)
+ab("haggler","Targowanie","Pasywnie: lepsze ceny u kupców.",kind="passive",passive={"trade":0.08})
+# ===== ogólne
+ab("tough","Twardziel","Pasywnie: +12 PŻ.",kind="passive",passive={"hp":12})
+ab("quick_learner","Pojętny","Pasywnie: +10% doświadczenia, szybsza nauka umiejętności.",kind="passive",passive={"xp":0.1,"learn":0.25})
+ab("survivalist","Obieżyświat","Pasywnie: szybsze podróże i lepsze przetrwanie.",kind="passive",passive={"travel_speed":0.1,"ambush_avoid":0.1,"skill_survival":10})
+ab("herbal_lore","Wiedza zielarska","Pasywnie: +15 zielarstwa.",kind="passive",passive={"skill_herbalism":15})
+ab("iron_will","Żelazna wola","Pasywnie: odporność na Piętno i ogłuszenie.",kind="passive",passive={"strain_resist":0.1,"stun_resist":0.2},reqLevel=3)
+ab("mule","Juczny","Pasywnie: +25 kg udźwigu.",kind="passive",passive={"carry":25})
+ab("keen_eye","Bystre oko","Pasywnie: +1 pola widzenia, +3% krytyków.",kind="passive",passive={"sight":1,"crit":3})
+ab("silver_tongue","Gładka mowa","Pasywnie: +1 Ogłady.",kind="passive",passive={"oglada":1},reqLevel=4)
+ab("mountain_born","Dziecko gór","Pasywnie: odporność na mróz.",kind="passive",passive={"resist_ice":0.25})
+
+# ===== Zaklęcia żywiołów (świątynie uczą, kapłani i dzicy magowie znają)
+# Tigarus – ogień
+ab("fire_bolt","Płomienny pocisk","Kula ognia Tigarusa. Może podpalić.",kind="spell",element="fire",range=7,energy=6,strain=6,damage=d(6,11,"fire"),effects=[e("burning",3,0.35)],price=60,projectile="fire")
+ab("searing_blade","Płonące ostrze","Twoja broń płonie ogniem Tigarusa.",kind="spell",element="fire",target="self",energy=8,strain=7,cooldown=10,selfEffects=[e("coat_burning",25)],price=90,reqLevel=2)
+ab("fire_ring","Ognisty krąg","Pierścień płomieni rani wszystkich wokół.",kind="spell",element="fire",target="self",radius=2,energy=11,strain=11,cooldown=4,damage=d(5,10,"fire"),effects=[e("burning",3,0.5)],price=140,reqLevel=4)
+ab("conflagration","Pożoga","Wybuch płomieni w obszarze.",kind="spell",element="fire",target="tile",range=7,radius=2,energy=16,strain=16,cooldown=6,damage=d(9,15,"fire"),effects=[e("burning",4,0.6)],price=260,reqLevel=7,projectile="fire")
+ab("sun_wrath","Gniew Słońca","Promień żaru Wymiaru Ognia przebija wszystko na linii.",kind="spell",element="fire",target="line",range=9,energy=24,strain=24,cooldown=8,damage=d(15,24,"fire"),effects=[e("burning",4,0.8)],price=450,reqLevel=12)
+# Orillan – lód
+ab("ice_shard","Lodowy kolec","Odłamek lodu spowalnia cel.",kind="spell",element="ice",range=7,energy=6,strain=6,damage=d(5,10,"ice"),effects=[e("chill",3,0.6)],price=60,projectile="ice")
+ab("frost_armor","Lodowy pancerz","Pokrywasz się warstwą lodu.",kind="spell",element="ice",target="self",energy=9,strain=8,cooldown=12,selfEffects=[e("ice_armor",30)],price=90,reqLevel=2)
+ab("frost_nova","Szron","Fala mrozu zamraża wszystkich wokół.",kind="spell",element="ice",target="self",radius=2,energy=11,strain=11,cooldown=6,damage=d(3,7,"ice"),effects=[e("frozen",3,0.8)],price=140,reqLevel=4)
+ab("blizzard","Zamieć","Burza śnieżna w obszarze.",kind="spell",element="ice",target="tile",range=7,radius=3,energy=17,strain=17,cooldown=8,damage=d(6,11,"ice"),effects=[e("frozen",3,0.6)],price=260,reqLevel=7,projectile="ice")
+ab("orillan_breath","Tchnienie Orillana","Oddech lodowego orła mrozi wszystko na linii.",kind="spell",element="ice",target="line",range=8,energy=22,strain=22,cooldown=8,damage=d(12,20,"ice"),effects=[e("frozen",4,0.9)],price=450,reqLevel=12)
+# Vinri – woda
+ab("water_whip","Bicz wodny","Smagnięcie wody odpycha wroga.",kind="spell",element="water",range=4,energy=5,strain=5,damage=d(5,9,"water"),knockback=1,price=60,projectile="water")
+ab("healing_stream","Uzdrawiający strumień","Czysta woda Vinriego obmywa rany.",kind="spell",element="water",target="self",energy=10,strain=8,cooldown=5,heal=22,price=110,reqLevel=2,hostileMagic=True)
+ab("drown","Topiel","Wypełniasz płuca wroga wodą.",kind="spell",element="water",range=5,energy=10,strain=10,cooldown=5,effects=[e("drown",5,0.95,2)],price=150,reqLevel=4,projectile="water")
+ab("mist","Mgła Vinriego","Otula cię gęsta mgła.",kind="spell",element="water",target="self",energy=8,strain=6,cooldown=15,selfEffects=[e("mist_veil",10)],price=120,reqLevel=3)
+ab("tidal_wave","Fala Vinriego","Ściana wody miażdży wszystko na linii i odrzuca.",kind="spell",element="water",target="line",range=7,energy=20,strain=20,cooldown=8,damage=d(11,18,"water"),knockback=2,price=420,reqLevel=10)
+# Pansus – ziemia
+ab("earth_spike","Pęknięcie ziemi","Ziemia rozstępuje się pod wrogami w linii.",kind="spell",element="earth",target="line",range=6,energy=7,strain=7,damage=d(6,11,"earth"),effects=[e("stun",1,0.2)],price=60)
+ab("stone_skin","Kamienna skóra","Skóra twardnieje jak skała.",kind="spell",element="earth",target="self",energy=9,strain=9,cooldown=12,selfEffects=[e("stoneskin",30)],price=90,reqLevel=2)
+ab("entangle","Splątanie korzeniami","Korzenie oplatają wroga.",kind="spell",element="earth",range=7,energy=7,strain=6,cooldown=5,effects=[e("root",4,0.9)],damage=d(2,4,"earth"),price=110,reqLevel=3)
+ab("boulder","Głaz","Ciskasz odłamem skały.",kind="spell",element="earth",target="tile",range=7,radius=1,energy=15,strain=15,cooldown=6,damage=d(10,16,"earth"),effects=[e("stun",1,0.35)],price=260,reqLevel=7,projectile="rock")
+ab("quake","Gniew ziemi","Ziemia trzęsie się wokół ciebie.",kind="spell",element="earth",target="self",radius=3,energy=22,strain=22,cooldown=10,damage=d(9,15,"earth"),effects=[e("stun",2,0.45)],price=450,reqLevel=12)
+# Buaan – powietrze
+ab("lightning","Piorun","Wyładowanie Buaana razi cel.",kind="spell",element="air",range=8,energy=6,strain=6,damage=d(5,12,"air"),effects=[e("shocked",3,0.4)],price=60,projectile="lightning")
+ab("gust","Podmuch","Gwałtowny wiatr odrzuca wroga.",kind="spell",element="air",range=4,energy=5,strain=4,cooldown=3,damage=d(2,4,"air"),knockback=3,price=80,reqLevel=2,projectile="air")
+ab("tailwind","Wicher","Wiatr niesie twoje kroki.",kind="spell",element="air",target="self",energy=8,strain=7,cooldown=15,selfEffects=[e("haste",15)],price=110,reqLevel=3)
+ab("storm","Burza","Pioruny biją w obszarze.",kind="spell",element="air",target="tile",range=8,radius=2,energy=17,strain=17,cooldown=7,damage=d(9,15,"air"),effects=[e("shocked",3,0.6)],price=260,reqLevel=7,projectile="lightning")
+ab("cyclone","Oko cyklonu","Wirujący wiatr rani i odrzuca wszystkich wokół.",kind="spell",element="air",target="self",radius=2,energy=20,strain=20,cooldown=9,damage=d(8,14,"air"),knockback=2,price=420,reqLevel=11)
+
+# ===== Rzuty (mikstury bojowe z wiki)
+ab("throw_fire","Rzut: Ogień Alchemiczny","Butelka łatwopalnej cieczy.",kind="throw",target="tile",range=5,radius=1,damage=d(6,11,"fire"),effects=[e("burning",4,0.8)],hostileMagic=False,projectile="flask")
+ab("throw_flash","Rzut: Bomba Błyskowa","Eksplozja i oślepiający błysk.",kind="throw",target="tile",range=5,radius=1,damage=d(5,9,"fire"),effects=[e("blind",3,0.8),e("stun",1,0.4)],hostileMagic=False,projectile="flask")
+ab("throw_paralyze","Rzut: Gaz Paraliżujący","Ciężkie zarodniki zastojnicy spowalniają i obezwładniają.",kind="throw",target="tile",range=5,radius=2,effects=[e("slow",5,0.9),e("paralyze",2,0.45)],hostileMagic=False,projectile="flask")
+ab("throw_capsule","Rzut: Kapsułka Paraliżująca","Pęka z opóźnieniem, uwalniając gaz.",kind="throw",target="tile",range=6,radius=2,effects=[e("paralyze",3,0.7)],hostileMagic=False,projectile="flask")
+ab("throw_acid","Rzut: Kwas Wszechtrawiący","Najsilniejszy znany rozpuszczalnik.",kind="throw",target="tile",range=5,radius=0,damage=d(16,26,"acid"),effects=[e("corroded",10,1)],hostileMagic=False,projectile="flask")
+ab("throw_sleep","Rzut: Proszek Nasenny","Wziewny środek usypiający.",kind="throw",target="tile",range=5,radius=1,effects=[e("sleep",8,0.75)],hostileMagic=False,projectile="flask")
+ab("throw_foam","Rzut: Piana Wrzątnika","Gorąca, parząca piana.",kind="throw",target="tile",range=5,radius=1,damage=d(5,9,"fire"),effects=[e("blind",2,0.6)],hostileMagic=False,projectile="flask")
+ab("throw_illusion","Rzut: Dym Złudzeń","Halucynogenny dym.",kind="throw",target="tile",range=5,radius=2,effects=[e("confused",5,0.8),e("hallucination",5,0.6)],hostileMagic=False,projectile="flask")
+ab("throw_dragonfire","Rzut: Smoczy Ogień","Wielokrotnie silniejszy od ognia alchemicznego.",kind="throw",target="tile",range=5,radius=2,damage=d(18,30,"fire"),effects=[e("burning",5,1)],hostileMagic=False,projectile="flask")
+ab("throw_poison_gas","Rzut: Dotyk Grzybni","Zaburza pracę układu nerwowego.",kind="throw",target="tile",range=5,radius=1,effects=[e("paralyze",2,0.5),e("poison",5,0.9,2)],hostileMagic=False,projectile="flask")
+ab("throw_holy","Rzut: Woda Święcona","Rani nieumarłych.",kind="throw",target="tile",range=5,radius=1,damage=d(8,14,"holy"),hostileMagic=False,projectile="flask")
+
+# ===== Zdolności potworów
+ab("m_howl","Wycie","Mrożące krew w żyłach wycie.",kind="spell",target="self",radius=4,cooldown=8,effects=[e("fear",3,0.5)],hostileMagic=False)
+ab("m_charge","Taranowanie","Rozpędzona bestia taranuje cel.",kind="melee",range=5,moveTo=4,cooldown=6,dmgMult=1.6,knockback=1,effects=[e("stun",1,0.4)])
+ab("m_web","Sieć","Lepka pajęczyna unieruchamia.",kind="spell",range=5,cooldown=6,effects=[e("root",3,0.85)],hostileMagic=False,projectile="web")
+ab("m_acid_spit","Kwasowa plwocina","Żrąca wydzielina.",kind="spell",range=4,cooldown=5,damage=d(4,8,"acid"),effects=[e("corroded",5,0.8)],hostileMagic=False,projectile="acid")
+ab("m_scald","Parząca piana","Wrzątnik tryska gorącą pianą.",kind="spell",range=4,cooldown=6,damage=d(6,12,"fire"),effects=[e("blind",2,0.5),e("burning",2,0.4)],hostileMagic=False,projectile="foam")
+ab("m_sandstorm","Wir piasku","Piasek wdziera się w oczy.",kind="spell",target="self",radius=2,cooldown=6,damage=d(3,6,"earth"),effects=[e("blind",2,0.6)],hostileMagic=False)
+ab("m_spores","Chmura zarodników","Zarodniki Mykari.",kind="spell",target="self",radius=2,cooldown=7,effects=[e("spores",8,0.7,1),e("confused",2,0.4)],hostileMagic=False)
+ab("m_death_bolt","Pocisk śmierci","Zakazana magia Kainera.",kind="spell",element="death",range=7,cooldown=3,damage=d(9,16,"death"),effects=[e("cursed",5,0.3)],projectile="death")
+ab("m_drain_life","Wyssanie życia","Zimny dotyk śmierci.",kind="spell",element="death",range=3,cooldown=5,damage=d(6,12,"death"),effects=[e("weakened",4,0.4)],projectile="death")
+ab("m_frost_breath","Mroźny oddech","Lodowy oddech.",kind="spell",element="ice",target="line",range=6,cooldown=6,damage=d(8,14,"ice"),effects=[e("frozen",3,0.7)])
+ab("m_fire_breath","Smoczy ogień","Rzeka ognia.",kind="spell",element="fire",target="line",range=8,cooldown=5,damage=d(18,32,"fire"),effects=[e("burning",4,0.9)])
+ab("m_tail_sweep","Zamach ogonem","Ogon zmiata wszystkich wokół.",kind="melee",radius=1,cooldown=5,dmgMult=1.1,knockback=1)
+ab("m_stomp","Tąpnięcie","Ziemia drży pod ciężarem bestii.",kind="spell",target="self",radius=2,cooldown=6,damage=d(5,10,"blunt"),effects=[e("stun",1,0.5)],hostileMagic=False)
+ab("m_gaze","Spojrzenie topielicy","Kto spojrzy jej w oczy, zapomina, kim jest.",kind="spell",range=5,cooldown=6,effects=[e("confused",4,0.7),e("slow",3,0.6)],hostileMagic=False)
+ab("m_paralyze_bite","Paraliżujące ukąszenie","Jad wywołuje natychmiastowy paraliż.",kind="melee",cooldown=6,dmgMult=1.0,effects=[e("paralyze",3,0.6),e("venom",4,0.8)])
+ab("m_thought_steal","Kradzież myśli","Twoje wspomnienia się rozmywają.",kind="spell",range=5,cooldown=6,effects=[e("confused",5,0.8),e("hallucination",5,0.6)],hostileMagic=False)
+ab("m_shell","Skorupa","Zwija się w pancerz.",kind="self",target="self",cooldown=10,selfEffects=[e("stoneskin",6)])
+ab("m_regrow","Odrost","Ciało odrasta.",kind="self",target="self",cooldown=8,heal=15)
+ab("m_root_grasp","Uchwyt korzeni","Korzenie wyrastają spod ziemi.",kind="spell",range=5,cooldown=6,effects=[e("root",3,0.8)],damage=d(3,6,"earth"),hostileMagic=False)
+ab("m_bleed_claws","Rozszarpanie","Szpony rozrywają ciało.",kind="melee",cooldown=4,dmgMult=1.3,effects=[e("bleed",4,0.8,2)])
+ab("m_lightning","Wyładowanie","Elektryczny łuk.",kind="spell",element="air",range=7,cooldown=4,damage=d(10,18,"air"),effects=[e("shocked",3,0.6)],projectile="lightning")
+ab("m_water_burst","Fala","Uderzenie wody.",kind="spell",element="water",range=6,cooldown=4,damage=d(8,14,"water"),knockback=1,projectile="water")
+ab("m_earth_burst","Kamienny pocisk","Odłam skały.",kind="spell",element="earth",range=6,cooldown=4,damage=d(9,15,"earth"),effects=[e("stun",1,0.3)],projectile="rock")
+write("abilities", A)
+
+# ---------------- profesje ----------------
+P = []
+def prof(id, name, desc, attrs, skills, equip, items, abilities, talents, gold, color, recipes=None, needsGod=False, wildMage=False):
+    P.append(clean({"id":id,"name":name,"desc":desc,"attrs":attrs,"skills":skills,"startEquip":equip,"startItems":[{"item":i,"min":n} for i,n in items],"startAbilities":abilities,"talents":talents,"startGold":gold,"outfitColor":color,"startRecipes":recipes or [],"needsGod":needsGod,"wildMage":wildMage}))
+prof("mercenary","Najemnik","Miecz do wynajęcia. W czasach, gdy armie Ant-Ryianu nie wychodzą zza murów, a Galithia płonie, dobry wojownik nigdy nie zostaje bez pracy. Ciężkie pancerze, tarcze i siła ramienia.",
+ {"sila":2,"kondycja":1},{"melee":20,"survival":5},{"weapon":"iron_sword","offhand":"wooden_shield","body":"gambeson","legs":"leather_trousers"},
+ [("ration",5),("bandage",3),("healing_potion",1),("torch",2)],["power_strike"],
+ ["shield_bash","defensive_stance","charge","battle_cry","second_wind","whirlwind","executioner","iron_skin","weapon_master"],35,"#7a3a2a")
+prof("hunter","Tropiciel","Łowca i przewodnik, który zna szlaki Bezkresnej Puszczy i stepów Ant-Ryianu. Łuk, kamuflaż i wiedza o bestiach – oraz o tym, które z nich są święte.",
+ {"zrecznosc":2,"percepcja":1},{"ranged":20,"survival":15,"herbalism":10,"stealth":5},{"weapon":"hunting_bow","body":"leather_jacket","legs":"leather_trousers","cloak":"travel_cloak"},
+ [("arrows",50),("iron_dagger",1),("ration",6),("bandage",2)],["aimed_shot"],
+ ["pinning_shot","hunters_mark","double_shot","camouflage","poison_arrow","volley","trailblazer","skinner","eagle_eye"],25,"#3a5a2a")
+prof("priest","Kapłan Żywiołu","Wyświęcony sługa jednego z pięciu bogów, noszący Znamię na lewym przedramieniu. Jako jedyny może legalnie władać magią – ale tylko żywiołem swojego boga. Każde zaklęcie zostawia Piętno na ciele.",
+ {"wola":2,"oglada":1},{"magic":20,"herbalism":5},{"weapon":"oak_staff","body":"priest_robe","legs":"linen_trousers"},
+ [("healing_potion",2),("ration",4),("candle",2),("holy_water",2)],["prayer_heal"],
+ ["exorcism","sanctify","divine_light","devotion","iron_will"],30,"#c0b080",needsGod=True)
+prof("wildmage","Dziki Mag","Dar objawił się poza świątynią. Bez Znamienia każde publiczne czarowanie to herezja, za którą grozi stos – ale dziki mag może sięgnąć po więcej niż jeden żywioł. Zaklęć uczy się z lanarskich fragmentów.",
+ {"wola":2,"percepcja":1},{"magic":25,"stealth":10},{"weapon":"ash_staff","body":"hooded_robe","cloak":"dark_cloak"},
+ [("ration",4),("healing_potion",1),("lanar_fragment",1)],[],
+ ["wild_surge","elemental_ward","strain_mastery","focus_mind","shadow_caster","iron_will"],20,"#3a3050",wildMage=True)
+prof("alchemist","Alchemik","Uczeń gnomich mistrzów z Kazalfell. Zna składniki z całego kontynentu i receptury – od mikstur leczniczych po Ogień Alchemiczny. W walce rzuca fiolkami.",
+ {"percepcja":2,"wola":1},{"alchemy":25,"herbalism":20,"trade":5},{"weapon":"iron_dagger","body":"leather_jacket","legs":"leather_trousers"},
+ [("alchemy_kit",1),("alchemical_fire",3),("paralyzing_gas",2),("healing_potion",2),("antidote",1),("milk_root",3),("bone_dust",2),("water",3),("animal_fat",2),("alcohol",2),("honey",1),("resin",1)],["acid_flask"],
+ ["long_throw","potent_brews","venom_tolerance","field_medic","herb_sense"],40,"#5a6a3a",
+ recipes=["healing_potion","healing_ointment","szarzyca_tea","szarzyca_ointment","zimnica_tea","zmijorosl_ointment","antidote","sleep_elixir","sleep_tea","elixir_awareness","night_essence","szelma_draught","paralyzing_gas","spider_venom","hasai_venom","scorpion_venom","last_breath","blood_salve","acid_all","rust_ointment","alchemical_fire","blessed_elixir"])
+prof("smuggler","Przemytnik","Ktoś musi przewozić towary, których nie lubią celnicy – i fałszywe Znamiona, których nie lubią kapłani. Zwinny, wygadany, groźny z ukrycia.",
+ {"zrecznosc":2,"oglada":1},{"stealth":20,"trade":15,"melee":10},{"weapon":"iron_dagger","body":"leather_jacket","legs":"leather_trousers","cloak":"dark_cloak"},
+ [("lockpick",5),("wolf_poison",1),("ration",3),("throwing_knives",6)],["backstab"],
+ ["dirty_trick","poisoned_blade","vanish","evasion_master","haggler"],60,"#2a2a3a")
+prof("general","(ogólne)","Talenty dostępne dla każdego.",{},{},{},[],[],["tough","quick_learner","survivalist","herbal_lore","iron_will","mule","keen_eye","silver_tongue","mountain_born"],0,"#000000")
+write("professions", P)

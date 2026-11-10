@@ -1,0 +1,424 @@
+// Arthalion RPG - lokacje, poziomy lochów, zapis stanu poziomów, potwory, Ostatnia Podróż (śmierć).
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace Arthalion
+{
+    public partial class Game
+    {
+        public MapGenerator gen;
+
+        MapGenerator Gen { get { if (gen == null) gen = new MapGenerator(db); return gen; } }
+
+        public string LevelKey => level == null ? null : level.depth.ToString();
+
+        public LevelState CurrentLevelState()
+        {
+            if (level == null) return new LevelState();
+            if (level.isEncounter || level.isDeathRealm) { if (tempLevelState == null) tempLevelState = new LevelState(); return tempLevelState; }
+            var ls = Loc(level.locationId);
+            string k = level.depth.ToString();
+            if (!ls.levels.TryGetValue(k, out var s)) { s = new LevelState { depth = level.depth }; ls.levels[k] = s; }
+            return s;
+        }
+        LevelState tempLevelState;
+
+        // -------------------------------------------------- wejście do lokacji
+        public bool EnterLocation(string locId, string entry)
+        {
+            var ld = db.Location(locId);
+            if (ld == null) { Msg("Nieznana lokacja: " + locId, MsgType.System); return false; }
+            if (!string.IsNullOrEmpty(ld.reqFlag) && Var(ld.reqFlag) == 0)
+            {
+                Msg("Nie możesz tam jeszcze wejść. " + (db.Text("locked_" + locId, "")), MsgType.Bad);
+                return false;
+            }
+            SaveLevelState();
+            state.mode = "local";
+            state.location = locId;
+            state.worldNode = locId;
+            state.depth = 0;
+            var ls = Loc(locId);
+            bool first = !ls.visited;
+            ls.discovered = true; ls.visited = true; ls.visitCount++;
+            LoadLevel(locId, 0, entry);
+            if (first)
+            {
+                int xp = 10 + ld.danger * 10;
+                if (ld.type != "wild" || ld.danger > 0) GainXp(xp, "odkrycie: " + ld.name);
+                if (!string.IsNullOrEmpty(ld.onEnter)) RunScript(ld.onEnter, null);
+                if (!string.IsNullOrEmpty(ld.desc)) Msg(ld.desc, MsgType.Lore);
+            }
+            Msg("Przybywasz: " + ld.name + ".", MsgType.System);
+            if (ld.kingdom != null && Var("wanted_" + ld.kingdom) > 0 && level.settlement)
+            {
+                Msg("Jesteś tu poszukiwany! Straż cię rozpozna.", MsgType.Bad);
+                foreach (var a in level.actors) if (a is NpcActor n && n.role == "guard") n.hostile = true;
+            }
+            OnReachHook(locId);
+            OnLevelChanged?.Invoke();
+            return true;
+        }
+
+        public void ChangeDepth(int newDepth, string entry)
+        {
+            var ld = db.Location(state.location);
+            if (ld == null) return;
+            if (newDepth > 0 && ld.dungeon == null) return;
+            if (newDepth > 0 && ld.dungeon != null && !string.IsNullOrEmpty(ld.dungeon.reqFlag) && Var(ld.dungeon.reqFlag) == 0)
+            { Msg(db.Text("locked_dungeon_" + ld.id, "Przejście jest zablokowane."), MsgType.Bad); return; }
+            if (newDepth > (ld.dungeon?.levels ?? 0)) return;
+            SaveLevelState();
+            state.depth = newDepth;
+            LoadLevel(state.location, newDepth, entry);
+            if (newDepth > 0) Msg("Schodzisz głębiej: " + (ld.dungeon.name ?? ld.name) + " – poziom " + newDepth + ".", MsgType.System);
+            else Msg("Wracasz na powierzchnię.", MsgType.System);
+            OnLevelChanged?.Invoke();
+        }
+
+        long LevelSeed(string locId, int depth) => state.seed * 7919 + Rng.Hash(locId) * 31 + depth * 104729;
+
+        public void LoadLevel(string locId, int depth, string entry)
+        {
+            var ld = db.Location(locId);
+            tempLevelState = null;
+            level = Gen.Generate(ld, depth, LevelSeed(locId, depth), Calendar.IsWinter(state.time));
+            var ls = CurrentLevelState();
+            ApplyLevelState(ls);
+            PopulateLevel(ls, ld);
+            PlacePlayer(entry);
+            ls.lastVisitDay = state.time.day;
+            UpdateVisibility();
+        }
+
+        void PlacePlayer(string entry)
+        {
+            P2 p;
+            if (entry == null || !level.entries.TryGetValue(entry, out p))
+            {
+                if (!level.entries.TryGetValue("start", out p) && !level.entries.TryGetValue("gate", out p))
+                    p = new P2(level.map.w / 2, level.map.h / 2);
+            }
+            p = FreeSpotNear(p);
+            player.x = p.x; player.y = p.y;
+            player.dead = false;
+            player.nextTime = now;
+            if (!level.actors.Contains(player)) level.actors.Insert(0, player);
+            autoPath = null;
+        }
+
+        public P2 FreeSpotNear(P2 p)
+        {
+            for (int r = 0; r < 20; r++)
+                for (int dy = -r; dy <= r; dy++)
+                    for (int dx = -r; dx <= r; dx++)
+                    {
+                        if (Math.Max(Math.Abs(dx), Math.Abs(dy)) != r) continue;
+                        int x = p.x + dx, y = p.y + dy;
+                        if (!level.map.In(x, y) || level.Blocked(x, y) || level.ActorAt(x, y) != null) continue;
+                        var o = level.ObjectAt(x, y);
+                        if (o != null && (o.kind == "exit" && r > 0)) continue;
+                        if (level.map.G(x, y).water && level.map.G(x, y).moveCost > 1.5f) continue;
+                        return new P2(x, y);
+                    }
+            return p;
+        }
+
+        void ApplyLevelState(LevelState ls)
+        {
+            foreach (var o in level.objects)
+            {
+                if (!ls.objects.TryGetValue(o.id, out var so)) continue;
+                o.open = so.open; o.used = so.used; o.regrowDay = so.regrowDay;
+                if (o.kind == "chest" || o.kind == "corpse") { o.items = new List<ItemStack>(); foreach (var it in so.items) o.items.Add(it.Clone()); }
+                if (o.kind == "chest" && so.open) o.locked = false;
+                if ((o.kind == "plant" || o.kind == "mine") && o.used && o.regrowDay >= 0 && state.time.day >= o.regrowDay) { o.used = false; o.regrowDay = -1; }
+            }
+            level.items.Clear();
+            for (int i = 0; i < ls.groundItems.Count && i < ls.groundX.Count; i++)
+                level.items.Add(new GroundItem { x = ls.groundX[i], y = ls.groundY[i], stack = ls.groundItems[i].Clone() });
+            if (!string.IsNullOrEmpty(ls.explored)) DecodeExplored(ls.explored, level.map.explored);
+        }
+
+        public void SaveObjectState(MapObject o)
+        {
+            if (level == null) return;
+            var ls = CurrentLevelState();
+            var so = new SavedObject { id = o.id, open = o.open, used = o.used, regrowDay = o.regrowDay };
+            foreach (var it in o.items) so.items.Add(it.Clone());
+            ls.objects[o.id] = so;
+        }
+
+        public void SaveLevelState()
+        {
+            if (level == null || level.isEncounter || level.isDeathRealm) return;
+            var ls = CurrentLevelState();
+            foreach (var o in level.objects)
+                if (o.kind == "door" || o.kind == "chest" || o.kind == "plant" || o.kind == "corpse" || o.kind == "lever" || o.kind == "special" || o.kind == "mine" || o.kind == "altar")
+                    if (o.open || o.used || o.kind == "chest" || o.kind == "corpse") SaveObjectState(o);
+            ls.groundItems.Clear(); ls.groundX.Clear(); ls.groundY.Clear();
+            foreach (var gi in level.items)
+            {
+                if (ls.groundItems.Count > 300) break;
+                ls.groundItems.Add(gi.stack.Clone()); ls.groundX.Add(gi.x); ls.groundY.Add(gi.y);
+            }
+            ls.actors.Clear();
+            foreach (var a in level.actors)
+            {
+                if (a == player || a.dead) continue;
+                if (a is MonsterActor m)
+                {
+                    if (m.summoned) continue;
+                    ls.actors.Add(new SavedActor { kind = "monster", def = m.def.id, x = m.x, y = m.y, hp = m.hp, spawn = m.spawnId, homeX = m.home.x, homeY = m.home.y });
+                }
+                else if (a is NpcActor n)
+                {
+                    ls.actors.Add(new SavedActor { kind = "npc", def = n.npcId, x = n.x, y = n.y, hp = n.hp, hostile = n.hostile, role = n.role, npc = n.npcId, name = n.name, shop = n.shop, dialogue = n.dialogue, god = n.god, race = n.race, homeX = n.home.x, homeY = n.home.y, generic = n.generic, outfit = n.outfit });
+                }
+            }
+            ls.actorsSaved = true;
+            ls.lastVisitDay = state.time.day;
+            ls.explored = EncodeExplored(level.map.explored);
+            state.px = player.x; state.py = player.y;
+        }
+
+        static string EncodeExplored(bool[] e)
+        {
+            var bytes = new byte[(e.Length + 7) / 8];
+            for (int i = 0; i < e.Length; i++) if (e[i]) bytes[i >> 3] |= (byte)(1 << (i & 7));
+            return Convert.ToBase64String(bytes);
+        }
+        static void DecodeExplored(string s, bool[] e)
+        {
+            try
+            {
+                var bytes = Convert.FromBase64String(s);
+                for (int i = 0; i < e.Length && (i >> 3) < bytes.Length; i++) e[i] = (bytes[i >> 3] & (1 << (i & 7))) != 0;
+            }
+            catch { }
+        }
+
+        // -------------------------------------------------- zaludnianie poziomu
+        void PopulateLevel(LevelState ls, LocationDef ld)
+        {
+            bool restore = ls.actorsSaved && state.time.day - ls.lastVisitDay < 3 && !level.isEncounter;
+            var dyingNpcs = new HashSet<string>();
+            if (restore)
+            {
+                foreach (var sa in ls.actors)
+                {
+                    if (sa.kind == "monster")
+                    {
+                        var m = SpawnMonster(sa.def, sa.x, sa.y, false);
+                        if (m == null) continue;
+                        m.hp = Math.Max(1, sa.hp); m.spawnId = sa.spawn; m.home = new P2(sa.homeX, sa.homeY);
+                    }
+                    else if (sa.kind == "npc")
+                    {
+                        if (!sa.generic && !string.IsNullOrEmpty(sa.npc) && Var("dead_" + sa.npc) > 0) continue;
+                        var n = CreateNpc(sa.npc, sa.role, sa.race, sa.x, sa.y, sa.shop, sa.dialogue, sa.god, sa.name, sa.generic, sa.outfit);
+                        n.hostile = sa.hostile; n.home = new P2(sa.homeX, sa.homeY); n.hp = Math.Max(1, sa.hp);
+                    }
+                }
+                return;
+            }
+            // mieszkańcy z generatora
+            foreach (var np in level.pendingNpcs)
+            {
+                if (!string.IsNullOrEmpty(np.npc) && Var("dead_" + np.npc) > 0) continue;
+                if (!string.IsNullOrEmpty(np.npc) && Var("gone_" + np.npc) > 0) continue;
+                if (!string.IsNullOrEmpty(np.reqVar) && Var(np.reqVar) == 0) continue;
+                CreateNpc(np.npc, np.role, np.race, np.x, np.y, np.shop, np.dialogue, np.god, np.name, string.IsNullOrEmpty(np.npc), np.outfit);
+            }
+            // potwory z punktów narodzin
+            bool night = Calendar.IsNight(state.time);
+            foreach (var sp in level.spawns)
+            {
+                if (ls.deadSpawns.Contains(sp.id))
+                {
+                    if (ls.respawnDay.TryGetValue(sp.id, out var rd) && state.time.day >= rd) { ls.deadSpawns.Remove(sp.id); ls.respawnDay.Remove(sp.id); }
+                    else continue;
+                }
+                var md = db.Monster(sp.monster);
+                if (md == null) continue;
+                if (md.nightOnly && !night) continue;
+                if (md.dayOnly && night) continue;
+                if (md.fullMoonOnly && !(night && Calendar.FullMoon(state.time))) continue;
+                var m = SpawnMonster(sp.monster, sp.x, sp.y, false);
+                if (m != null) m.spawnId = sp.id;
+            }
+        }
+
+        public NpcActor CreateNpc(string npcId, string role, string race, int x, int y, string shop, string dialogue, string god, string name, bool generic, string outfit)
+        {
+            var def = db.Npc(npcId);
+            var n = new NpcActor
+            {
+                uid = NewUid(), npcId = npcId, def = def, role = role ?? def?.role ?? "villager", race = race ?? def?.race ?? "human",
+                x = x, y = y, home = new P2(x, y), faction = Faction.Town, shop = shop ?? def?.shop, dialogue = dialogue ?? def?.dialogue,
+                god = god ?? def?.god, generic = generic, outfit = outfit ?? def?.outfit
+            };
+            n.name = !string.IsNullOrEmpty(name) ? name : (def != null ? def.name : RandomName(n.race, rng.Chance(0.5) ? "m" : "f"));
+            n.level = n.role == "guard" ? 6 : n.role == "king" ? 10 : 3;
+            n.maxHp = n.hp = n.role == "guard" ? 70 : n.role == "king" ? 120 : 25;
+            if (n.role == "guard" || n.role == "king") n.wanderRadius = 7;
+            if (n.role == "bandit" || n.role == "cultist") { n.faction = Faction.Bandit; n.hostile = true; n.maxHp = n.hp = 30; }
+            n.nextTime = now + rng.Next(100);
+            level.actors.Add(n);
+            return n;
+        }
+
+        public string RandomName(string race, string gender)
+        {
+            if (!db.races.TryGetValue(race ?? "human", out var rd)) rd = null;
+            var list = rd == null ? null : (gender == "f" ? rd.femaleNames : rd.maleNames);
+            if (list == null || list.Count == 0) return "Nieznajomy";
+            string n = rng.Pick(list);
+            if (rd.surnames.Count > 0 && rng.Chance(0.5)) n += " " + rng.Pick(rd.surnames);
+            return n;
+        }
+
+        public MonsterActor SpawnMonster(string id, int x, int y, bool findFree)
+        {
+            var md = db.Monster(id);
+            if (md == null || level == null) return null;
+            var p = new P2(x, y);
+            if (findFree || level.Blocked(x, y) || level.ActorAt(x, y) != null) p = FreeSpotNear(p);
+            var m = new MonsterActor
+            {
+                uid = NewUid(), def = md, name = md.name, x = p.x, y = p.y, home = p,
+                maxHp = md.hp, hp = md.hp, nextTime = now + rng.Next(100),
+                faction = md.tags.Contains("undead") ? Faction.Undead : md.ai == "critter" ? Faction.Critter : (md.ai == "neutral" || md.ai == "passive") ? Faction.Neutral : md.tags.Contains("bandit") ? Faction.Bandit : md.tags.Contains("beast") ? Faction.Beast : Faction.Monster
+            };
+            level.actors.Add(m);
+            return m;
+        }
+
+        void SpawnNightCreatures()
+        {
+            int h = Calendar.Hour(state.time);
+            if (h != 21 && h != 22) return;
+            if (level.depth > 0 || level.dark) return;
+            var ls = CurrentLevelState();
+            foreach (var sp in level.spawns)
+            {
+                if (!sp.night) continue;
+                if (ls.deadSpawns.Contains(sp.id)) continue;
+                bool exists = false;
+                foreach (var a in level.actors) if (a is MonsterActor m && m.spawnId == sp.id && !m.dead) exists = true;
+                if (exists) continue;
+                var md = db.Monster(sp.monster);
+                if (md == null) continue;
+                if (md.fullMoonOnly && !Calendar.FullMoon(state.time)) continue;
+                if (P2.Cheb(new P2(sp.x, sp.y), player.Pos) < 8) continue;
+                var mm = SpawnMonster(sp.monster, sp.x, sp.y, true);
+                if (mm != null) mm.spawnId = sp.id;
+            }
+        }
+
+        // -------------------------------------------------- wyjście na mapę świata
+        public void LeaveToWorld()
+        {
+            if (level != null && level.isDeathRealm) return;
+            bool wasEncounter = level != null && level.isEncounter;
+            SaveLevelState();
+            state.mode = "world";
+            level = null;
+            if (!wasEncounter) state.worldNode = state.location;
+            Msg(wasEncounter ? "Wracasz na szlak." : "Wychodzisz na trakt. Mapa świata przed tobą.", MsgType.System);
+            OnLevelChanged?.Invoke();
+        }
+
+        // -------------------------------------------------- Ostatnia Podróż
+        public void BeginLastJourney()
+        {
+            if (state.hardcore)
+            {
+                TriggerGameOver("Twoja wędrówka dobiegła końca. W trybie hardkorowym śmierć jest ostateczna.");
+                return;
+            }
+            SaveLevelState();
+            var c = state.pc;
+            state.mode = "local";
+            level = Gen.GenerateDeathRealm(state.seed + state.deaths * 977, c.faith, c.kainerMarks, string.IsNullOrEmpty(c.god) ? null : c.god);
+            tempLevelState = new LevelState();
+            player.dead = false;
+            c.hp = stats.MaxHp;
+            player.statuses.Clear();
+            PlacePlayer("start");
+            foreach (var sp in level.spawns) { var m = SpawnMonster(sp.monster, sp.x, sp.y, true); if (m != null) { m.aware = false; } }
+            Msg("Twoja dusza opuszcza ciało. Rozpoczyna się Ostatnia Podróż.", MsgType.Lore);
+            var god = db.God(c.god);
+            if (god != null) Msg("W oddali jaśnieje światło " + god.name + ". Biegnij do niego, zanim dosięgną cię cienie Kainera!", MsgType.Lore);
+            else Msg("Nie masz boga, który by cię prowadził. Szukaj słabego światła w mroku – cienie Kainera już węszą.", MsgType.Lore);
+            UpdateVisibility();
+            OnLevelChanged?.Invoke();
+        }
+
+        void CheckDeathRealm()
+        {
+            var o = level.ObjectAt(player.x, player.y);
+            if (o != null && o.kind == "portal") DeathRealmPortal(o);
+        }
+
+        void DeathRealmPortal(MapObject o)
+        {
+            if (!level.isDeathRealm) return;
+            Msg("Światło obejmuje twoją duszę. Wracasz do świata żywych.", MsgType.Good);
+            Revive(false);
+        }
+
+        /// <summary>Wywoływane, gdy cień Kainera dosięgnie duszy gracza.</summary>
+        public void DeathRealmCaught()
+        {
+            var c = state.pc;
+            c.kainerMarks++;
+            Msg("Lodowate palce zaciskają się na twojej duszy. Kainer naznacza cię swoim Piętnem (" + c.kainerMarks + "/3).", MsgType.Bad);
+            if (c.kainerMarks >= 3)
+            {
+                TriggerGameOver("Trzecie Piętno Kainera. Twoja dusza zostaje przeciągnięta do Wymiaru Umarłych i nigdy nie powróci. Być może pewnego dnia ktoś ujrzy cię znowu – jako cień bez imienia.");
+                return;
+            }
+            Revive(true);
+        }
+
+        void Revive(bool marked)
+        {
+            var c = state.pc;
+            string where = state.lastShrine ?? state.location ?? "przylesie";
+            level = null;
+            Calendar.AddMinutes(state.time, 60 * 20);
+            int lost = c.gold / (marked ? 5 : 10);
+            c.gold -= lost;
+            EnterLocation(where, "temple");
+            c.hp = Math.Max(1, stats.MaxHp / 2);
+            c.energy = stats.MaxEnergy / 2;
+            AddStatus(player, "weakened", 400);
+            if (lost > 0) Msg("Kapłani, którzy odprawili obrzęd, przyjęli " + lost + " " + db.config.currencyShort + " ofiary.", MsgType.Info);
+            Journal(marked ? "Wróciłem z Ostatniej Podróży, lecz Kainer zostawił na mojej duszy znak." : "Wróciłem z Ostatniej Podróży – światło mojego boga wskazało mi drogę.");
+        }
+
+        // -------------------------------------------------- walka w drodze
+        public void StartEncounterBattle(string biome, Dictionary<string, float> monsters, int count, string name, string kingdom)
+        {
+            SaveLevelState();
+            state.mode = "local";
+            level = Gen.GenerateEncounter(biome, state.seed + state.time.day * 13 + state.time.minute, Calendar.IsWinter(state.time));
+            level.name = name;
+            tempLevelState = new LevelState();
+            PlacePlayer("start");
+            var center = level.entries.TryGetValue("enemies", out var ec) ? ec : new P2(level.map.w / 2, level.map.h / 2);
+            for (int i = 0; i < count; i++)
+            {
+                string mid = rng.Weighted(monsters);
+                if (mid == null) continue;
+                var m = SpawnMonster(mid, center.x + rng.Range(-3, 3), center.y + rng.Range(-3, 3), true);
+                if (m != null) { m.aware = true; m.lastSeen = player.Pos; }
+            }
+            UpdateVisibility();
+            Msg(name + "! Musisz walczyć albo uciec krawędzią mapy.", MsgType.Bad);
+            OnLevelChanged?.Invoke();
+        }
+    }
+}

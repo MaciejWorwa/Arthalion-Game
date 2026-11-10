@@ -1,0 +1,728 @@
+// Arthalion RPG - walka: trafienia, obrażenia, odporności, statusy, zdolności i zaklęcia, Piętno żywiołów, herezja.
+using System;
+using System.Collections.Generic;
+
+namespace Arthalion
+{
+    public partial class Game
+    {
+        // -------------------------------------------------- wrogość
+        public bool IsHostileToPlayer(Actor a)
+        {
+            if (a == player || a.dead) return false;
+            if (a is MonsterActor m)
+            {
+                if (m.summoned && m.faction == Faction.Player) return false;
+                if (m.def.ai == "neutral" || m.def.ai == "critter" || m.def.ai == "passive") return m.provoked;
+                return true;
+            }
+            if (a is NpcActor n) return n.hostile;
+            return false;
+        }
+
+        public bool AreHostile(Actor a, Actor b)
+        {
+            if (a == b) return false;
+            if (a == player) return IsHostileToPlayer(b);
+            if (b == player) return IsHostileToPlayer(a);
+            bool aTown = a.faction == Faction.Town || (a is MonsterActor am && am.summoned);
+            bool bTown = b.faction == Faction.Town || (b is MonsterActor bm && bm.summoned);
+            if (a is NpcActor na && na.hostile) aTown = false;
+            if (b is NpcActor nb && nb.hostile) bTown = false;
+            bool aEvil = a.faction == Faction.Monster || a.faction == Faction.Undead || a.faction == Faction.Bandit || (a is NpcActor n1 && n1.hostile);
+            bool bEvil = b.faction == Faction.Monster || b.faction == Faction.Undead || b.faction == Faction.Bandit || (b is NpcActor n2 && n2.hostile);
+            if (aTown && bEvil) return true;
+            if (bTown && aEvil) return true;
+            return false;
+        }
+
+        // -------------------------------------------------- statystyki bojowe istot
+        public int ActorAccuracy(Actor a, bool ranged)
+        {
+            int v;
+            if (a == player) v = stats.Accuracy(ranged);
+            else if (a is MonsterActor m) v = m.def.acc;
+            else v = 70 + a.Level * 2;
+            v += (int)StatusMod(a, "acc");
+            return v;
+        }
+        public int ActorEvasion(Actor a)
+        {
+            int v;
+            if (a == player) v = stats.Evasion;
+            else if (a is MonsterActor m) v = m.def.evasion;
+            else v = 8 + a.Level;
+            if (a != player) v += (int)StatusMod(a, "evasion");
+            return Math.Max(0, v);
+        }
+        public int ActorArmor(Actor a)
+        {
+            if (a == player) return stats.Armor;
+            int v = a is MonsterActor m ? m.def.armor : (a is NpcActor n && n.role == "guard" ? 6 + a.Level : 2);
+            return Math.Max(0, v + (int)StatusMod(a, "armor"));
+        }
+        public float ActorResist(Actor a, string type)
+        {
+            float r;
+            if (a == player) r = stats.Resist(type);
+            else
+            {
+                r = a is MonsterActor m ? U.GetOr(m.def.resist, type) : 0;
+                r += StatusMod(a, "resist_" + type);
+            }
+            return U.Clamp(r, -1f, 0.9f);
+        }
+        float StatusMod(Actor a, string key)
+        {
+            float v = 0;
+            foreach (var s in a.statuses) { var sd = db.Status(s.id); if (sd != null) v += U.GetOr(sd.mods, key) * (sd.stack ? Math.Max(1, s.power) : 1); }
+            return v;
+        }
+        public int ActorMaxHp(Actor a) => a == player ? stats.MaxHp : a.maxHp;
+        public int ActorHp(Actor a) => a == player ? state.pc.hp : a.hp;
+
+        // -------------------------------------------------- atak bronią
+        public class AttackResult { public bool hit, crit, blocked, killed; public int dmg; }
+
+        public AttackResult Attack(Actor att, Actor def, AbilityDef ab = null, bool ranged = false)
+        {
+            var res = new AttackResult();
+            if (def == null || def.dead) return res;
+            if (level != null && level.isDeathRealm && def == player && att is MonsterActor)
+            {
+                res.hit = true;
+                DeathRealmCaught();
+                return res;
+            }
+            WeaponStats ws = null;
+            float mult = 1f;
+            int dmin, dmax; string dtype; float pen = 0;
+            if (att == player)
+            {
+                ws = stats.WeaponStats;
+                dmin = ws.min; dmax = ws.max; dtype = ws.type; pen = ws.armorPen;
+                mult = ranged ? stats.RangedMult : stats.MeleeMult;
+                TrainSkill(ranged ? "ranged" : "melee", 0.15f);
+            }
+            else if (att is MonsterActor m) { dmin = m.def.attack.min; dmax = m.def.attack.max; dtype = m.def.attack.type; }
+            else { dmin = 2 + att.Level; dmax = 5 + att.Level * 2; dtype = "cut"; }
+            mult *= 1 + StatusMod(att, "dmg");
+            if (ab != null) mult *= ab.dmgMult;
+
+            bool unaware = def is MonsterActor dm && !dm.aware;
+            bool helpless = def.Has("stun") || def.Has("paralyze") || def.Has("sleep") || def.Has("root");
+            int hit = ActorAccuracy(att, ranged) - ActorEvasion(def);
+            if (unaware || helpless) hit += 30;
+            if (ranged) hit -= Math.Max(0, P2.Cheb(att.Pos, def.Pos) - 4) * 3;
+            hit = U.Clamp(hit, 5, 97);
+            Wake(def, att);
+            if (rng.Next(100) >= hit)
+            {
+                Fx("miss", att.Pos, def.Pos, "pudło", "#bbbbbb");
+                if (att == player) Msg("Chybiasz: " + def.name + ".", MsgType.Combat);
+                else if (def == player) Msg(att.name + " chybia.", MsgType.Combat);
+                return res;
+            }
+            res.hit = true;
+            float dmg = rng.Range(dmin, dmax) * mult;
+            int critChance = att == player ? stats.Crit : 5;
+            if (att == player && unaware && (ab?.sneakBonus ?? false)) { dmg *= 2.5f; Msg("Cios z ukrycia!", MsgType.Good); }
+            else if (att == player && unaware) dmg *= 1.4f;
+            if (rng.Next(100) < critChance) { dmg *= 1.75f; res.crit = true; }
+            // blok tarczą
+            if (def == player && stats.Block > 0 && !ranged && rng.Next(100) < stats.Block)
+            {
+                dmg *= 0.3f; res.blocked = true;
+                Fx("block", def.Pos, def.Pos, "blok", "#9fc5ff");
+            }
+            int final = ApplyDamage(def, dmg, dtype, att, pen);
+            res.dmg = final;
+            // efekty przy trafieniu
+            if (ab != null) foreach (var e in ab.effects) TryApply(def, e, att);
+            if (att is MonsterActor mm) foreach (var e in mm.def.onHit) TryApply(def, e, att);
+            if (att == player)
+            {
+                var wpn = stats.Weapon;
+                if (wpn != null && wpn.use != null && wpn.type == "weapon") foreach (var e in wpn.use.statuses) TryApply(def, e, att);
+                // nałożona trucizna/olej na broń
+                // statusy "coat_X" (trucizna/olej na broni) nakładają status X na trafionego
+                foreach (var s in player.statuses.ToArray())
+                {
+                    if (s.id.StartsWith("coat_") && !ranged)
+                        TryApply(def, new EffectRef { status = s.id.Substring(5), duration = 4 + s.power, chance = 0.7f, power = s.power }, att);
+                }
+            }
+            if (ab != null && ab.knockback > 0 && !def.dead) Knockback(att, def, ab.knockback);
+            string critTxt = res.crit ? " Trafienie krytyczne!" : "";
+            if (att == player) Msg("Trafiasz: " + def.name + " (" + final + ")." + critTxt, MsgType.Combat);
+            else if (def == player) Msg(att.name + " trafia cię za " + final + (res.blocked ? " (zablokowano)" : "") + "." + critTxt, MsgType.Damage);
+            res.killed = def.dead;
+            return res;
+        }
+
+        /// <summary>Zadaje obrażenia z uwzględnieniem pancerza i odporności. Zwraca faktyczne obrażenia.</summary>
+        public int ApplyDamage(Actor def, float dmg, string type, Actor src, float armorPen = 0)
+        {
+            if (def.dead) return 0;
+            float resist = ActorResist(def, type);
+            dmg *= 1 - resist;
+            bool physical = type == "cut" || type == "pierce" || type == "blunt";
+            if (physical)
+            {
+                float arm = ActorArmor(def);
+                if (type == "blunt") arm *= 0.7f;
+                if (type == "pierce") arm *= 0.8f;
+                arm *= 1 - armorPen;
+                dmg -= arm * 0.5f;
+            }
+            int final = Math.Max(dmg > 0 ? 1 : 0, (int)Math.Round(dmg));
+            if (resist >= 0.9f) final = 0;
+            if (def.Has("sleep")) RemoveStatus(def, "sleep");
+            string col = type == "fire" ? "#ff8a3d" : type == "ice" ? "#9fe8ff" : type == "poison" ? "#8bd450" : type == "air" ? "#fff36b" : type == "water" ? "#4aa3ff" : type == "earth" ? "#c49a5a" : type == "death" ? "#b07cff" : "#ff5050";
+            Fx("dmg", def.Pos, def.Pos, final.ToString(), col);
+            if (def == player)
+            {
+                state.pc.hp -= final;
+                if (state.pc.hp <= 0) { state.pc.hp = 0; KillPlayer(src); }
+            }
+            else
+            {
+                def.hp -= final;
+                if (def.hp <= 0) Kill(def, src);
+            }
+            return final;
+        }
+
+        public void DamagePlayerRaw(int dmg, string cause)
+        {
+            state.pc.hp -= dmg;
+            Fx("dmg", player.Pos, player.Pos, dmg.ToString(), "#ff5050");
+            if (state.pc.hp <= 0) { state.pc.hp = 0; deathCause = cause; KillPlayer(null); }
+        }
+        string deathCause;
+
+        void Knockback(Actor att, Actor def, int dist)
+        {
+            int dx = Math.Sign(def.x - att.x), dy = Math.Sign(def.y - att.y);
+            for (int i = 0; i < dist; i++)
+            {
+                int nx = def.x + dx, ny = def.y + dy;
+                if (level.Blocked(nx, ny) || level.ActorAt(nx, ny) != null)
+                {
+                    ApplyDamage(def, 3, "blunt", att);
+                    TryApply(def, new EffectRef { status = "stun", duration = 1, chance = 0.5f }, att);
+                    break;
+                }
+                def.x = nx; def.y = ny;
+            }
+        }
+
+        public void Wake(Actor def, Actor att)
+        {
+            if (def is MonsterActor m)
+            {
+                m.aware = true;
+                if (att == player) { m.provoked = true; m.lostTurns = 0; m.lastSeen = player.Pos; }
+            }
+            if (def is NpcActor n && att == player && !n.hostile)
+            {
+                // atak na mieszkańca to przestępstwo
+                Crime(n, "napaść");
+            }
+        }
+
+        // -------------------------------------------------- przestępstwa i herezja
+        public void Crime(NpcActor victim, string what)
+        {
+            var loc = db.Location(level.locationId);
+            string kingdom = loc?.kingdom ?? "";
+            Msg("Popełniasz przestępstwo (" + what + ")! Straż " + LocName(level.locationId) + " rusza na ciebie.", MsgType.Bad);
+            foreach (var a in level.actors)
+                if (a is NpcActor n && !n.dead && (n.role == "guard" || n == victim)) n.hostile = true;
+            if (!string.IsNullOrEmpty(kingdom))
+            {
+                U.Add(state.reputation, kingdom, -10);
+                SetVar("wanted_" + kingdom, Var("wanted_" + kingdom) + 60);
+            }
+        }
+
+        /// <summary>Rzucanie zaklęć bez Znamienia przy świadkach budzi podejrzenie herezji.</summary>
+        void CheckHeresy(AbilityDef ab)
+        {
+            if (ab.kind != "spell" || !ab.hostileMagic || string.IsNullOrEmpty(ab.element)) return;
+            var c = state.pc;
+            bool licensed = c.licences.Contains(ab.element) && ab.element != "death";
+            if (licensed) return;
+            if (level == null || !level.settlement) { if (ab.element == "death") c.heresy = Math.Min(100, c.heresy + 5); return; }
+            int witnesses = 0;
+            foreach (var a in level.actors)
+                if (a is NpcActor n && !n.dead && !n.hostile && P2.Cheb(n.Pos, player.Pos) <= 9 && Fov.LineOfSight(level, n.Pos, player.Pos)) witnesses++;
+            if (witnesses == 0) return;
+            float add = (ab.element == "death" ? 40 : 12) + witnesses * 2;
+            if (Var("fake_mark") > 0 && ab.element != "death")
+            {
+                add *= 0.5f;
+                if (rng.Chance(0.05)) { AddStatus(player, "cursed", 200); Msg("Fałszywe Znamię piecze jak żywy ogień. Może kapłani mieli rację co do klątwy…", MsgType.Bad); }
+            }
+            c.heresy = Math.Min(100, c.heresy + add);
+            Msg(witnesses == 1 ? "Ktoś widział, jak czarujesz bez Znamienia kapłańskiego!" : "Świadkowie widzieli, jak czarujesz bez Znamienia kapłańskiego!", MsgType.Bad);
+            if (c.heresy >= 50)
+            {
+                Msg("Wołają straż świątynną – jesteś oskarżony o herezję!", MsgType.Bad);
+                foreach (var a in level.actors) if (a is NpcActor n && (n.role == "guard" || n.role == "priest")) n.hostile = true;
+                var loc = db.Location(level.locationId);
+                if (loc != null && !string.IsNullOrEmpty(loc.kingdom)) SetVar("wanted_" + loc.kingdom, Var("wanted_" + loc.kingdom) + 40);
+            }
+        }
+
+        // -------------------------------------------------- statusy
+        public void TryApply(Actor target, EffectRef e, Actor src)
+        {
+            if (e == null || string.IsNullOrEmpty(e.status) || target.dead) return;
+            if (!rng.Chance(e.chance)) return;
+            var sd = db.Status(e.status);
+            if (sd == null) return;
+            // odporności na statusy
+            if (!sd.good)
+            {
+                if ((e.status == "poison" || e.status == "venom") && rng.Chance(ActorResist(target, "poison"))) return;
+                if (e.status == "burning" && rng.Chance(ActorResist(target, "fire"))) return;
+                if (e.status == "frozen" && rng.Chance(ActorResist(target, "ice"))) return;
+                if (target is MonsterActor mt && mt.def.tags.Contains("boss") && (sd.stun || sd.root) && rng.Chance(0.6)) return;
+                if (target == player && (sd.stun) && rng.Chance(stats.Mod("stun_resist"))) return;
+            }
+            AddStatus(target, e.status, e.duration, e.power, src?.name);
+        }
+
+        public void AddStatus(Actor target, string id, int turns, int power = 1, string source = null)
+        {
+            var sd = db.Status(id);
+            if (sd == null) return;
+            var ex = target.GetStatus(id);
+            if (ex != null)
+            {
+                ex.turns = Math.Max(ex.turns, turns);
+                if (sd.stack) ex.power = Math.Min(10, ex.power + power); else ex.power = Math.Max(ex.power, power);
+            }
+            else target.statuses.Add(new StatusInstance { id = id, turns = turns, power = power, source = source });
+            if (target == player) { Msg((sd.good ? "Zyskujesz: " : "Cierpisz: ") + sd.name + ".", sd.good ? MsgType.Good : MsgType.Bad); stats.Recalc(); }
+            else if (CanSee(target)) Fx("text", target.Pos, target.Pos, sd.name, sd.color);
+        }
+
+        public void RemoveStatus(Actor target, string id)
+        {
+            target.statuses.RemoveAll(s => s.id == id);
+            if (target == player) stats.Recalc();
+        }
+
+        void TickStatuses(Actor a)
+        {
+            if (a.statuses.Count == 0) return;
+            foreach (var s in a.statuses.ToArray())
+            {
+                var sd = db.Status(s.id);
+                if (sd == null) { a.statuses.Remove(s); continue; }
+                if (sd.dot > 0)
+                {
+                    int d = sd.dot * Math.Max(1, s.power);
+                    ApplyDamage(a, d, sd.dotType, null);
+                    if (a == player && !player.dead) Msg(sd.name + ": -" + d + " PŻ", MsgType.Damage);
+                    if (a.dead) return;
+                }
+                if (sd.hot > 0)
+                {
+                    int h = sd.hot * Math.Max(1, s.power);
+                    Heal(a, h, false);
+                }
+                if (s.turns < 9999) s.turns--;
+                if (s.turns <= 0)
+                {
+                    a.statuses.Remove(s);
+                    if (a == player) { Msg("Mija: " + sd.name + ".", MsgType.Info); stats.Recalc(); }
+                }
+            }
+        }
+
+        public void Heal(Actor a, int amount, bool show = true)
+        {
+            if (a == player)
+            {
+                int before = state.pc.hp;
+                state.pc.hp = Math.Min(stats.MaxHp, state.pc.hp + amount);
+                if (show && state.pc.hp > before) Fx("heal", a.Pos, a.Pos, "+" + (state.pc.hp - before), "#7dff7d");
+            }
+            else
+            {
+                int before = a.hp;
+                a.hp = Math.Min(a.maxHp, a.hp + amount);
+                if (show && a.hp > before && CanSee(a)) Fx("heal", a.Pos, a.Pos, "+" + (a.hp - before), "#7dff7d");
+            }
+        }
+
+        // -------------------------------------------------- śmierć istot
+        void Kill(Actor a, Actor killer)
+        {
+            if (a.dead) return;
+            a.dead = true;
+            a.hp = 0;
+            Fx("death", a.Pos, a.Pos, null, "#ffffff", 0, a.Sprite);
+            if (a is MonsterActor m)
+            {
+                if (CanSee(a) || killer == player) Msg(m.def.name + " ginie.", MsgType.Combat);
+                if (killer == player || (killer is MonsterActor km && km.summoned))
+                {
+                    GainXp(m.def.xp);
+                    state.pc.kills++;
+                    U.Add(state.pc.killsByType, m.def.id, 1);
+                    OnKillHook(m.def);
+                    if (m.def.tags.Contains("sacred"))
+                    {
+                        Msg("Zabiłeś święte stworzenie! Wyznawcy Pansusa nie wybaczają takich czynów.", MsgType.Bad);
+                        if (state.pc.god == "pansus") ChangeFaith(-20);
+                        U.Add(state.reputation, "ligort", -5);
+                    }
+                }
+                // łup
+                foreach (var l in m.def.loot)
+                {
+                    float ch = l.chance;
+                    if (killer == player && stats.Mod("skinning") > 0 && m.def.tags.Contains("beast")) ch = Math.Min(1, ch * 1.5f);
+                    if (rng.Chance(ch)) DropItem(a.x, a.y, new ItemStack(l.item, rng.Range(l.min, Math.Max(l.min, l.max))));
+                }
+                if (m.def.gold > 0) { int g = rng.Range(m.def.gold / 2, m.def.gold); if (g > 0) DropItem(a.x, a.y, new ItemStack("gold", g)); }
+                if (m.spawnId >= 0)
+                {
+                    var ls = CurrentLevelState();
+                    if (!ls.deadSpawns.Contains(m.spawnId)) ls.deadSpawns.Add(m.spawnId);
+                    ls.respawnDay[m.spawnId] = m.def.tags.Contains("boss") || m.def.tags.Contains("unique") ? int.MaxValue : state.time.day + 5 + rng.Next(5);
+                }
+                if (!string.IsNullOrEmpty(m.def.deathScript)) RunScript(m.def.deathScript, null);
+                if (!string.IsNullOrEmpty(m.def.onDeathSpawn)) SpawnMonster(m.def.onDeathSpawn, a.x, a.y, true);
+            }
+            else if (a is NpcActor n)
+            {
+                Msg(n.name + " ginie.", MsgType.Combat);
+                if (killer == player)
+                {
+                    GainXp(10 + n.Level * 5);
+                    if (!n.generic && n.npcId != null) SetVar("dead_" + n.npcId, 1);
+                    if (n.faction == Faction.Town && !n.hostile) Crime(n, "morderstwo");
+                    else if (n.faction == Faction.Town) { var loc = db.Location(level.locationId); if (loc != null && loc.kingdom != null) U.Add(state.reputation, loc.kingdom, -5); }
+                }
+                if (n.role == "guard") DropItem(a.x, a.y, new ItemStack("gold", rng.Range(3, 12)));
+                if (n.faction == Faction.Bandit) { DropItem(a.x, a.y, new ItemStack("gold", rng.Range(5, 25))); if (rng.Chance(0.4)) DropItem(a.x, a.y, new ItemStack(rng.Pick(new[] { "ration", "bandage", "iron_dagger", "arrows" }), 1)); }
+            }
+        }
+
+        void KillPlayer(Actor killer)
+        {
+            if (player.dead) return;
+            player.dead = true;
+            string cause = killer != null ? killer.name : (deathCause ?? "rany");
+            Msg("Padasz martwy. Przyczyna: " + cause + ".", MsgType.Bad);
+            state.deaths++;
+            OnPlayerDied?.Invoke();
+        }
+
+        // -------------------------------------------------- zdolności i zaklęcia
+        public string CanUseAbility(string abilityId, P2 target, out AbilityDef ab)
+        {
+            ab = db.Ability(abilityId);
+            var c = state.pc;
+            if (ab == null) return "Nieznana zdolność.";
+            if (ab.kind == "passive") return "To zdolność pasywna.";
+            if (!c.abilities.Contains(abilityId) && !abilityId.StartsWith("throw_")) return "Nie znasz tej zdolności.";
+            if (c.cooldowns.ContainsKey(abilityId)) return "Zdolność odnawia się (" + c.cooldowns[abilityId] + " tur).";
+            if (c.energy < ab.energy) return "Za mało energii.";
+            if (!string.IsNullOrEmpty(ab.reqWeapon))
+            {
+                var ws = stats.WeaponStats;
+                if (!ab.reqWeapon.Split('|').Contains(ws.cls)) return "Wymaga broni: " + WeaponClassName(ab.reqWeapon) + ".";
+            }
+            if (ab.kind == "ranged")
+            {
+                var ws = stats.WeaponStats;
+                if (ws.range <= 1) return "Potrzebujesz broni dystansowej.";
+                if (!string.IsNullOrEmpty(ws.ammo) && CountItem(ws.ammo) <= 0) return "Brak amunicji (" + db.ItemName(ws.ammo) + ").";
+            }
+            if (ab.target == "self") return null;
+            int range = ab.kind == "ranged" ? Math.Max(ab.range, stats.WeaponStats.range) : ab.range;
+            int dist = P2.Cheb(player.Pos, target);
+            if (ab.moveTo > 0) range = ab.moveTo + 1;
+            if (dist > range) return "Cel poza zasięgiem (" + range + ").";
+            if (!level.map.In(target) || !level.map.visible[level.map.I(target.x, target.y)]) return "Nie widzisz celu.";
+            if (dist > 1 && !Fov.LineOfSight(level, player.Pos, target)) return "Brak linii strzału.";
+            if (ab.target == "enemy")
+            {
+                var a = level.ActorAt(target.x, target.y);
+                if (a == null || a == player) return "Wskaż istotę.";
+            }
+            return null;
+        }
+
+        public static string WeaponClassName(string cls)
+        {
+            var parts = cls.Split('|');
+            var names = new List<string>();
+            foreach (var p in parts)
+            {
+                switch (p)
+                {
+                    case "sword": names.Add("miecz"); break; case "axe": names.Add("topór"); break; case "mace": names.Add("obuch"); break;
+                    case "dagger": names.Add("sztylet"); break; case "spear": names.Add("włócznia"); break; case "staff": names.Add("kostur"); break;
+                    case "bow": names.Add("łuk"); break; case "crossbow": names.Add("kusza"); break; case "fist": names.Add("pięści"); break;
+                    default: names.Add(p); break;
+                }
+            }
+            return string.Join(" / ", names);
+        }
+
+        public bool UseAbility(string abilityId, P2 target)
+        {
+            if (!PlayerCanAct) return false;
+            string err = CanUseAbility(abilityId, target, out var ab);
+            if (err != null) { Msg(err, MsgType.Bad); return false; }
+            var c = state.pc;
+            c.energy -= ab.energy;
+            if (ab.cooldown > 0) c.cooldowns[abilityId] = ab.cooldown;
+            if (target.x != player.x) player.flipX = target.x < player.x;
+            ExecuteAbility(player, ab, target);
+            if (ab.kind == "spell")
+            {
+                TrainSkill("magic", 0.4f);
+                AddStrain(ab.element, ab.strain);
+                CheckHeresy(ab);
+            }
+            BreakStealth();
+            EndPlayerAction(100);
+            return true;
+        }
+
+        public void BreakStealth()
+        {
+            if (player.Has("stealth")) RemoveStatus(player, "stealth");
+        }
+
+        public void AddStrain(string element, float amount)
+        {
+            if (string.IsNullOrEmpty(element) || element == "death" || amount <= 0) return;
+            var c = state.pc;
+            float v = U.GetOr(c.strain, element) + amount * stats.StrainMult(element);
+            float before = U.GetOr(c.strain, element);
+            if (before < 40 && v >= 40) Msg(StrainText(element, 1), MsgType.Magic);
+            if (before < 70 && v >= 70) Msg(StrainText(element, 2), MsgType.Bad);
+            if (v >= 100)
+            {
+                string scar = "scar_" + element;
+                if (!c.scars.Contains(scar))
+                {
+                    c.scars.Add(scar);
+                    var t = db.traits.TryGetValue(scar, out var td) ? td : null;
+                    Msg("Twoje ciało upodabnia się do żywiołu! Trwała przemiana: " + (t?.name ?? scar) + ". " + (t?.desc ?? ""), MsgType.Bad);
+                    Journal("Nadużycie magii żywiołu (" + GameDB.ElementName(element) + ") naznaczyło moje ciało na zawsze.");
+                }
+                else
+                {
+                    DamagePlayerRaw(10, "przeciążenie magią");
+                    Msg("Żywioł rozrywa twoje ciało – płacisz krwią za nadużycie mocy.", MsgType.Bad);
+                }
+                v = 60;
+            }
+            c.strain[element] = v;
+            stats.Recalc();
+        }
+
+        string StrainText(string el, int lvl)
+        {
+            string k = "strain_" + el + "_" + lvl;
+            if (db.traits.TryGetValue(k, out var t)) return t.name + ": " + t.desc;
+            return "Piętno żywiołu narasta.";
+        }
+
+        public void ExecuteAbility(Actor caster, AbilityDef ab, P2 target)
+        {
+            bool isPlayer = caster == player;
+            float power = 1f;
+            if (isPlayer && !string.IsNullOrEmpty(ab.element)) power = stats.SpellPower(ab.element);
+            else if (!isPlayer) power = 1 + caster.Level * 0.05f;
+            string col = ElementColor(ab.element);
+            if (isPlayer || CanSee(caster)) Msg((isPlayer ? "Używasz: " : caster.name + " używa: ") + ab.name + ".", isPlayer ? MsgType.Magic : MsgType.Combat);
+            // samoleczenie / buffy
+            if (ab.target == "self")
+            {
+                if (ab.heal > 0) Heal(caster, (int)(ab.heal * power));
+                foreach (var e in ab.selfEffects) TryApply(caster, e, caster);
+                foreach (var e in ab.effects) TryApply(caster, e, caster);
+                if (ab.radius > 0) AreaEffect(caster, ab, caster.Pos, power, col, true);
+                Fx("spell", caster.Pos, caster.Pos, null, col, Math.Max(1, ab.radius));
+                return;
+            }
+            // szarża
+            if (ab.moveTo > 0)
+            {
+                var line = U.Line(caster.Pos, target);
+                P2 last = caster.Pos;
+                foreach (var p in line)
+                {
+                    if (p == target) break;
+                    if (level.Blocked(p.x, p.y) || level.ActorAt(p.x, p.y) != null) break;
+                    last = p;
+                }
+                caster.x = last.x; caster.y = last.y;
+                Fx("dash", caster.Pos, target, null, "#ffffff");
+            }
+            switch (ab.kind)
+            {
+                case "melee":
+                    {
+                        var t = level.ActorAt(target.x, target.y);
+                        if (t != null && P2.Cheb(caster.Pos, t.Pos) <= 1)
+                        {
+                            if (ab.radius > 0) { foreach (var a in level.actors.ToArray()) if (!a.dead && a != caster && P2.Cheb(a.Pos, caster.Pos) <= ab.radius && (a == t || AreHostileOrPlayerTarget(caster, a))) Attack(caster, a, ab); }
+                            else Attack(caster, t, ab);
+                        }
+                        else if (ab.radius > 0)
+                        {
+                            foreach (var a in level.actors.ToArray()) if (!a.dead && a != caster && P2.Cheb(a.Pos, caster.Pos) <= ab.radius && AreHostileOrPlayerTarget(caster, a)) Attack(caster, a, ab);
+                        }
+                        else if (isPlayer) Msg("Cios trafia w powietrze.", MsgType.Info);
+                        foreach (var e in ab.selfEffects) TryApply(caster, e, caster);
+                        break;
+                    }
+                case "ranged":
+                    {
+                        int shots = Math.Max(1, (int)U.GetOr(ab.passive, "shots", 1));
+                        for (int i = 0; i < shots; i++)
+                        {
+                            var t = level.ActorAt(target.x, target.y);
+                            if (t == null || t.dead) break;
+                            if (isPlayer && !ConsumeAmmo()) break;
+                            Fx("projectile", caster.Pos, target, null, "#e8d8a0", 0, ab.projectile ?? "arrow");
+                            Attack(caster, t, ab, true);
+                        }
+                        foreach (var e in ab.selfEffects) TryApply(caster, e, caster);
+                        break;
+                    }
+                case "spell":
+                case "throw":
+                    {
+                        if (ab.target == "line")
+                        {
+                            var line = U.Line(caster.Pos, target);
+                            int n = 0;
+                            foreach (var p in line)
+                            {
+                                if (++n > ab.range) break;
+                                if (level.Opaque(p.x, p.y)) break;
+                                var a = level.ActorAt(p.x, p.y);
+                                if (a != null && a != caster) SpellHit(caster, a, ab, power);
+                                Fx("spell", p, p, null, col, 0);
+                            }
+                        }
+                        else if (ab.radius > 0 || ab.target == "tile")
+                        {
+                            Fx("projectile", caster.Pos, target, null, col, 0, ab.projectile ?? "orb");
+                            AreaEffect(caster, ab, target, power, col, false);
+                        }
+                        else
+                        {
+                            var a = level.ActorAt(target.x, target.y);
+                            Fx("projectile", caster.Pos, target, null, col, 0, ab.projectile ?? "orb");
+                            if (a != null) SpellHit(caster, a, ab, power);
+                        }
+                        if (ab.heal > 0 && ab.target != "self")
+                        {
+                            var a = level.ActorAt(target.x, target.y);
+                            if (a != null) Heal(a, (int)(ab.heal * power));
+                        }
+                        foreach (var e in ab.selfEffects) TryApply(caster, e, caster);
+                        if (!string.IsNullOrEmpty(ab.summon))
+                        {
+                            var sm = SpawnMonster(ab.summon, target.x, target.y, true);
+                            if (sm != null && isPlayer) { sm.summoned = true; sm.faction = Faction.Player; sm.aware = true; AddStatus(sm, "summoned", 25); }
+                        }
+                        break;
+                    }
+            }
+        }
+
+        bool AreHostileOrPlayerTarget(Actor caster, Actor a)
+        {
+            if (caster == player) return IsHostileToPlayer(a) || (a is MonsterActor);
+            return AreHostile(caster, a) || a == player;
+        }
+
+        void AreaEffect(Actor caster, AbilityDef ab, P2 center, float power, string col, bool excludeCaster)
+        {
+            Fx("spell", center, center, null, col, Math.Max(1, ab.radius));
+            foreach (var a in level.actors.ToArray())
+            {
+                if (a.dead) continue;
+                if (excludeCaster && a == caster) continue;
+                if (P2.Cheb(a.Pos, center) > ab.radius) continue;
+                if (!Fov.LineOfSight(level, center, a.Pos) && a.Pos != center) continue;
+                if (ab.target == "self" && !AreHostileOrPlayerTarget(caster, a)) continue;
+                SpellHit(caster, a, ab, power);
+            }
+        }
+
+        void SpellHit(Actor caster, Actor a, AbilityDef ab, float power)
+        {
+            if (ab.damage != null && ab.damage.max > 0)
+            {
+                // uniki zaklęć – zręczni potrafią odskoczyć od części czarów
+                Wake(a, caster);
+                float dmg = rng.Range(ab.damage.min, ab.damage.max) * power;
+                if (caster == player && rng.Next(100) < stats.Crit / 2) dmg *= 1.5f;
+                int d = ApplyDamage(a, dmg, ab.damage.type, caster);
+                if (caster == player) Msg(ab.name + " rani: " + a.name + " (" + d + ").", MsgType.Combat);
+                else if (a == player) Msg(ab.name + " rani cię za " + d + ".", MsgType.Damage);
+            }
+            if (a.dead) return;
+            foreach (var e in ab.effects) TryApply(a, e, caster);
+            if (ab.knockback > 0) Knockback(caster, a, ab.knockback);
+        }
+
+        public static string ElementColor(string el)
+        {
+            switch (el)
+            {
+                case "fire": return "#ff7a2a"; case "ice": return "#aeeeff"; case "water": return "#3c8dff";
+                case "earth": return "#b8894a"; case "air": return "#f4f4a0"; case "death": return "#9a5cff";
+                default: return "#ffffff";
+            }
+        }
+
+        bool ConsumeAmmo()
+        {
+            var ws = stats.WeaponStats;
+            if (string.IsNullOrEmpty(ws.ammo)) return true;
+            if (!RemoveItem(ws.ammo, 1)) { Msg("Skończyła się amunicja.", MsgType.Bad); return false; }
+            return true;
+        }
+
+        /// <summary>Strzał zwykły bronią dystansową (klik na cel).</summary>
+        public bool ShootAt(P2 target)
+        {
+            if (!PlayerCanAct) return false;
+            var ws = stats.WeaponStats;
+            if (ws.range <= 1) return false;
+            var t = level.ActorAt(target.x, target.y);
+            if (t == null || t == player) return false;
+            if (P2.Cheb(player.Pos, target) > ws.range) { Msg("Cel poza zasięgiem.", MsgType.Bad); return false; }
+            if (!Fov.LineOfSight(level, player.Pos, target)) { Msg("Brak linii strzału.", MsgType.Bad); return false; }
+            if (!ConsumeAmmo()) return false;
+            player.flipX = target.x < player.x;
+            Fx("projectile", player.Pos, target, null, "#e8d8a0", 0, ws.cls == "crossbow" ? "bolt" : "arrow");
+            Attack(player, t, null, true);
+            BreakStealth();
+            EndPlayerAction(100);
+            return true;
+        }
+    }
+
+    static class ArrExt
+    {
+        public static bool Contains(this string[] arr, string s) { foreach (var x in arr) if (x == s) return true; return false; }
+    }
+}

@@ -1,0 +1,854 @@
+[
+ {
+  "id": "wolves",
+  "name": "Wataha wilków",
+  "text": "Z zarośli wyłaniają się wilki. Pochylone łby, wyszczerzone kły.",
+  "type": "fight",
+  "biomes": [
+   "forest",
+   "pine_forest",
+   "deep_forest",
+   "plains",
+   "hills",
+   "tundra",
+   "heath",
+   "mountains"
+  ],
+  "routeTypes": [
+   "road",
+   "trail",
+   "wild",
+   "pass"
+  ],
+  "kingdoms": [],
+  "monsters": {
+   "wolf": 1
+  },
+  "minCount": 2,
+  "maxCount": 4,
+  "weight": 3,
+  "minDanger": 0,
+  "loot": [],
+  "options": [],
+  "seasonMonths": []
+ },
+ {
+  "id": "bandits",
+  "name": "Zbóje na trakcie",
+  "text": "Kilku obdartych ludzi zagradza drogę. „Sakiewka albo życie, wędrowcze!”",
+  "type": "toll",
+  "biomes": [
+   "plains",
+   "forest",
+   "hills",
+   "golden_forest",
+   "coast",
+   "steppe",
+   "savanna",
+   "deep_forest"
+  ],
+  "routeTypes": [
+   "road",
+   "trail"
+  ],
+  "kingdoms": [],
+  "monsters": {
+   "bandit": 2,
+   "bandit_archer": 1
+  },
+  "minCount": 2,
+  "maxCount": 4,
+  "weight": 3,
+  "minDanger": 0,
+  "loot": [],
+  "options": [
+   {
+    "text": "Zapłać 25 koron okupu",
+    "act": "pay:25"
+   },
+   {
+    "text": "Walcz!",
+    "act": "fight"
+   },
+   {
+    "text": "Zastrasz ich (Siła)",
+    "act": "check:sila:70:msg:Zbóje rozstępują się przed tobą.|fight"
+   },
+   {
+    "text": "Wymknij się (Przetrwanie)",
+    "act": "evade"
+   }
+  ],
+  "seasonMonths": []
+ },
+ {
+  "id": "goblins",
+  "name": "Goblińska banda",
+  "text": "Piskliwe wrzaski i świst strzał. Gobliny!",
+  "type": "fight",
+  "biomes": [
+   "steppe",
+   "savanna",
+   "desert"
+  ],
+  "routeTypes": [
+   "road",
+   "trail",
+   "wild",
+   "pass"
+  ],
+  "kingdoms": [],
+  "monsters": {
+   "goblin": 3,
+   "goblin_archer": 1
+  },
+  "minCount": 3,
+  "maxCount": 5,
+  "weight": 3,
+  "minDanger": 0,
+  "loot": [],
+  "options": [],
+  "seasonMonths": []
+ },
+ {
+  "id": "blood_feathers",
+  "name": "Jeźdźcy Krwawych Piór",
+  "text": "Tętent szponiastych nóg – gobliny na kurhańcach pędzą prosto na ciebie!",
+  "type": "ambush",
+  "biomes": [
+   "savanna",
+   "steppe"
+  ],
+  "routeTypes": [
+   "road",
+   "trail",
+   "wild",
+   "pass"
+  ],
+  "kingdoms": [],
+  "monsters": {
+   "krwawe_piora_rider": 2,
+   "goblin": 1
+  },
+  "minCount": 2,
+  "maxCount": 3,
+  "weight": 2,
+  "minDanger": 2,
+  "loot": [],
+  "options": [],
+  "seasonMonths": []
+ },
+ {
+  "id": "murahini",
+  "name": "Murahini",
+  "text": "Barbarzyńcy z Wielkiego Stepu otaczają cię, uderzając bronią o tarcze.",
+  "type": "fight",
+  "biomes": [
+   "steppe",
+   "highlands",
+   "eagle_mountains",
+   "plains"
+  ],
+  "routeTypes": [
+   "road",
+   "trail",
+   "wild",
+   "pass"
+  ],
+  "kingdoms": [
+   "antryian"
+  ],
+  "monsters": {
+   "murahin": 3,
+   "spider_rider": 0.4
+  },
+  "minCount": 2,
+  "maxCount": 4,
+  "weight": 2,
+  "minDanger": 2,
+  "loot": [],
+  "options": [],
+  "seasonMonths": []
+ },
+ {
+  "id": "undead_patrol",
+  "name": "Patrol umarłych",
+  "text": "Po trakcie ciągnie kolumna szkieletów. Pustymi oczodołami wpatrują się w ciebie.",
+  "type": "fight",
+  "biomes": [
+   "corrupted",
+   "heath",
+   "forest",
+   "plains"
+  ],
+  "routeTypes": [
+   "road",
+   "trail",
+   "wild",
+   "pass"
+  ],
+  "kingdoms": [
+   "galithia"
+  ],
+  "monsters": {
+   "skeleton": 3,
+   "ghoul": 1,
+   "skeleton_archer": 1
+  },
+  "minCount": 3,
+  "maxCount": 5,
+  "weight": 4,
+  "minDanger": 0,
+  "loot": [],
+  "options": [],
+  "seasonMonths": []
+ },
+ {
+  "id": "cultists",
+  "name": "Kultyści Kainera",
+  "text": "Ludzie w szarych łachmanach odprawiają rytuał przy drodze. Na twój widok wyciągają noże.",
+  "type": "fight",
+  "biomes": [],
+  "routeTypes": [
+   "road",
+   "trail",
+   "wild",
+   "pass"
+  ],
+  "kingdoms": [],
+  "monsters": {
+   "kainer_cultist": 2,
+   "skeleton": 1
+  },
+  "minCount": 2,
+  "maxCount": 4,
+  "weight": 1,
+  "minDanger": 2,
+  "loot": [],
+  "options": [],
+  "seasonMonths": []
+ },
+ {
+  "id": "swamp_terror",
+  "name": "Coś w bagnie",
+  "text": "Mgła gęstnieje. Kępy trzciny poruszają się, choć nie ma wiatru.",
+  "type": "ambush",
+  "biomes": [
+   "swamp",
+   "ebony_swamp",
+   "marsh"
+  ],
+  "routeTypes": [
+   "road",
+   "trail",
+   "wild",
+   "pass"
+  ],
+  "kingdoms": [],
+  "monsters": {
+   "torfun": 1,
+   "bog_leech": 2
+  },
+  "minCount": 1,
+  "maxCount": 3,
+  "weight": 3,
+  "minDanger": 0,
+  "loot": [],
+  "options": [],
+  "seasonMonths": []
+ },
+ {
+  "id": "scorpions",
+  "name": "Olbrzymie skorpiony",
+  "text": "Piasek się porusza – spod wydmy wychodzą skorpiony.",
+  "type": "ambush",
+  "biomes": [
+   "desert",
+   "savanna",
+   "bone_valley"
+  ],
+  "routeTypes": [
+   "road",
+   "trail",
+   "wild",
+   "pass"
+  ],
+  "kingdoms": [],
+  "monsters": {
+   "giant_scorpion": 1
+  },
+  "minCount": 1,
+  "maxCount": 3,
+  "weight": 3,
+  "minDanger": 0,
+  "loot": [],
+  "options": [],
+  "seasonMonths": []
+ },
+ {
+  "id": "sandstorm",
+  "name": "Burza piaskowa",
+  "text": "Horyzont ciemnieje. Burza piaskowa – a w niej coś żywego.",
+  "type": "fight",
+  "biomes": [
+   "desert",
+   "bone_valley"
+  ],
+  "routeTypes": [
+   "road",
+   "trail",
+   "wild",
+   "pass"
+  ],
+  "kingdoms": [],
+  "monsters": {
+   "piaskun": 1
+  },
+  "minCount": 1,
+  "maxCount": 2,
+  "weight": 2,
+  "minDanger": 3,
+  "loot": [],
+  "options": [],
+  "seasonMonths": []
+ },
+ {
+  "id": "troll",
+  "name": "Troll",
+  "text": "To, co wziąłeś za omszały pień, otwiera oczy.",
+  "type": "ambush",
+  "biomes": [
+   "forest",
+   "deep_forest",
+   "mountains",
+   "pine_forest"
+  ],
+  "routeTypes": [
+   "road",
+   "trail",
+   "wild",
+   "pass"
+  ],
+  "kingdoms": [],
+  "monsters": {
+   "forest_troll": 1
+  },
+  "minCount": 1,
+  "maxCount": 1,
+  "weight": 1,
+  "minDanger": 2,
+  "loot": [],
+  "options": [],
+  "seasonMonths": []
+ },
+ {
+  "id": "hasai_attack",
+  "name": "Hasai",
+  "text": "Śnieg eksploduje – dwugłowy biały wąż rzuca się na ciebie!",
+  "type": "ambush",
+  "biomes": [
+   "eagle_mountains",
+   "mountains"
+  ],
+  "routeTypes": [
+   "wild",
+   "pass",
+   "trail"
+  ],
+  "kingdoms": [],
+  "monsters": {
+   "hasai": 1
+  },
+  "minCount": 1,
+  "maxCount": 2,
+  "weight": 2,
+  "minDanger": 3,
+  "loot": [],
+  "options": [],
+  "seasonMonths": []
+ },
+ {
+  "id": "drimhar_hunters",
+  "name": "Łowcy Drimharów",
+  "text": "Olbrzymi w mamucich futrach wracają z polowania. Patrzą, czy jesteś zdobyczą, czy gościem.",
+  "type": "event",
+  "biomes": [
+   "tundra",
+   "mountains"
+  ],
+  "routeTypes": [
+   "road",
+   "trail",
+   "wild",
+   "pass"
+  ],
+  "kingdoms": [],
+  "monsters": {
+   "drimhar_warrior": 1
+  },
+  "minCount": 1,
+  "maxCount": 2,
+  "weight": 1,
+  "minDanger": 0,
+  "loot": [],
+  "options": [
+   {
+    "text": "Pozdrów ich jak wojownik (Siła)",
+    "act": "check:sila:80:xp:30,rep:galithia:1,msg:Olbrzym klepie cię w ramię tak mocno że ledwo stoisz.|fight"
+   },
+   {
+    "text": "Ustąp im z drogi",
+    "act": "msg:Olbrzymi przechodzą obok, śmiejąc się z twojej ostrożności."
+   }
+  ],
+  "seasonMonths": []
+ },
+ {
+  "id": "merchant",
+  "name": "Wędrowny kupiec",
+  "text": "Na poboczu stoi wóz kupiecki. Kupiec macha ręką: „Najlepsze towary między Kaldornem a Elonhall!”",
+  "type": "merchant",
+  "biomes": [],
+  "routeTypes": [
+   "road",
+   "trail"
+  ],
+  "kingdoms": [],
+  "monsters": {},
+  "minCount": 1,
+  "maxCount": 3,
+  "weight": 3,
+  "minDanger": 0,
+  "loot": [],
+  "options": [],
+  "seasonMonths": []
+ },
+ {
+  "id": "pilgrims",
+  "name": "Pielgrzymi",
+  "text": "Grupa pielgrzymów zmierza do świątyni. Dzielą się z tobą chlebem i nowinami.",
+  "type": "rumor",
+  "biomes": [],
+  "routeTypes": [
+   "road"
+  ],
+  "kingdoms": [],
+  "monsters": {},
+  "minCount": 1,
+  "maxCount": 3,
+  "weight": 2,
+  "minDanger": 0,
+  "loot": [
+   {
+    "item": "bread",
+    "chance": 1,
+    "min": 1,
+    "max": 2
+   }
+  ],
+  "script": "lore:{rumor};faith:1",
+  "options": [],
+  "seasonMonths": []
+ },
+ {
+  "id": "refugees",
+  "name": "Uchodźcy z Galithii",
+  "text": "Krasnoludy, gnomy i ludzie z dobytkiem na plecach. Uciekają przed umarłymi ze wschodu.",
+  "type": "event",
+  "biomes": [],
+  "routeTypes": [
+   "road",
+   "trail"
+  ],
+  "kingdoms": [],
+  "monsters": {},
+  "minCount": 1,
+  "maxCount": 3,
+  "weight": 2,
+  "minDanger": 0,
+  "loot": [],
+  "options": [
+   {
+    "text": "Daj im prowiant (2 racje)",
+    "act": "take:ration:2;rep:galithia:3;faith:2;xp:20;msg:Błogosławią cię we wszystkich imionach bogów."
+   },
+   {
+    "text": "Wypytaj o wschód",
+    "act": "lore:„Słonogród upadł jedenaście lat temu. Teraz Lipowy Gaj stawia palisady… nikt nie wie, ile wytrzyma.”"
+   },
+   {
+    "text": "Idź dalej",
+    "act": "continue"
+   }
+  ],
+  "seasonMonths": []
+ },
+ {
+  "id": "herbs",
+  "name": "Zioła przy drodze",
+  "text": "Zbaczasz na chwilę i znajdujesz kępę przydatnych ziół.",
+  "type": "find",
+  "biomes": [],
+  "routeTypes": [
+   "road",
+   "trail",
+   "wild",
+   "pass"
+  ],
+  "kingdoms": [],
+  "monsters": {},
+  "minCount": 1,
+  "maxCount": 3,
+  "weight": 2,
+  "minDanger": 0,
+  "loot": [
+   {
+    "item": "milk_root",
+    "chance": 0.7,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "zimnica_leaf",
+    "chance": 0.5,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "szarzyca_leaf",
+    "chance": 0.5,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "wolfflower_petals",
+    "chance": 0.3,
+    "min": 1,
+    "max": 2
+   }
+  ],
+  "options": [],
+  "seasonMonths": []
+ },
+ {
+  "id": "abandoned_camp",
+  "name": "Porzucony obóz",
+  "text": "Zgaszone ognisko, rozprute juki. Ktoś uciekał w pośpiechu.",
+  "type": "find",
+  "biomes": [],
+  "routeTypes": [
+   "road",
+   "trail",
+   "wild",
+   "pass"
+  ],
+  "kingdoms": [],
+  "monsters": {},
+  "minCount": 1,
+  "maxCount": 3,
+  "weight": 1.5,
+  "minDanger": 0,
+  "loot": [
+   {
+    "item": "gold",
+    "chance": 0.8,
+    "min": 5,
+    "max": 25
+   },
+   {
+    "item": "ration",
+    "chance": 0.6,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "arrows",
+    "chance": 0.4,
+    "min": 5,
+    "max": 15
+   },
+   {
+    "item": "healing_potion",
+    "chance": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "lanar_fragment",
+    "chance": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "options": [],
+  "seasonMonths": []
+ },
+ {
+  "id": "storm",
+  "name": "Burza",
+  "text": "Niebo czernieje, wicher Buaana przewraca drzewa. Tracisz pół dnia, szukając schronienia.",
+  "type": "weather",
+  "biomes": [],
+  "routeTypes": [
+   "road",
+   "trail",
+   "wild",
+   "pass"
+  ],
+  "kingdoms": [],
+  "monsters": {},
+  "minCount": 1,
+  "maxCount": 3,
+  "weight": 2,
+  "minDanger": 0,
+  "loot": [],
+  "script": "time:360",
+  "options": [],
+  "seasonMonths": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "mud",
+  "name": "Roztopy",
+  "text": "Drogę zamieniły w błoto roztopy. Brniesz po kolana.",
+  "type": "weather",
+  "biomes": [],
+  "routeTypes": [
+   "road",
+   "trail"
+  ],
+  "kingdoms": [],
+  "monsters": {},
+  "minCount": 1,
+  "maxCount": 3,
+  "weight": 2,
+  "minDanger": 0,
+  "loot": [],
+  "script": "time:300",
+  "options": [],
+  "seasonMonths": [
+   0,
+   1
+  ]
+ },
+ {
+  "id": "snowstorm",
+  "name": "Zamieć",
+  "text": "Zamieć Orillana zasypuje szlak. Przeczekujesz ją, trzęsąc się z zimna.",
+  "type": "weather",
+  "biomes": [],
+  "routeTypes": [
+   "road",
+   "trail",
+   "wild",
+   "pass"
+  ],
+  "kingdoms": [],
+  "monsters": {},
+  "minCount": 1,
+  "maxCount": 3,
+  "weight": 2,
+  "minDanger": 0,
+  "loot": [],
+  "script": "time:480;heal:-5",
+  "options": [],
+  "seasonMonths": [
+   8,
+   9
+  ]
+ },
+ {
+  "id": "sea_storm",
+  "name": "Sztorm",
+  "text": "Fale przelewają się przez pokład. Kapitan każe płynąć do zatoki i przeczekać.",
+  "type": "weather",
+  "biomes": [],
+  "routeTypes": [
+   "sea"
+  ],
+  "kingdoms": [],
+  "monsters": {},
+  "minCount": 1,
+  "maxCount": 3,
+  "weight": 4,
+  "minDanger": 0,
+  "loot": [],
+  "script": "time:720",
+  "options": [],
+  "seasonMonths": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "pirates",
+  "name": "Piraci",
+  "text": "Na horyzoncie żagiel bez bandery. Abordaż!",
+  "type": "fight",
+  "biomes": [],
+  "routeTypes": [
+   "sea"
+  ],
+  "kingdoms": [],
+  "monsters": {
+   "bandit": 3,
+   "bandit_archer": 1
+  },
+  "minCount": 3,
+  "maxCount": 5,
+  "weight": 1,
+  "minDanger": 1,
+  "loot": [],
+  "options": [],
+  "seasonMonths": []
+ },
+ {
+  "id": "river_peace",
+  "name": "Spokojny nurt",
+  "text": "Łódź płynie spokojnie. Przewoźnik opowiada stare legendy.",
+  "type": "rumor",
+  "biomes": [],
+  "routeTypes": [
+   "river"
+  ],
+  "kingdoms": [],
+  "monsters": {},
+  "minCount": 1,
+  "maxCount": 3,
+  "weight": 3,
+  "minDanger": 0,
+  "loot": [],
+  "script": "lore:{rumor}",
+  "options": [],
+  "seasonMonths": []
+ },
+ {
+  "id": "inquisitors",
+  "name": "Inkwizytorzy",
+  "text": "Jeźdźcy w barwach świątynnych zagradzają drogę. „W imię pięciu bogów – stój, heretyku!”",
+  "type": "toll",
+  "biomes": [],
+  "routeTypes": [
+   "road",
+   "trail"
+  ],
+  "kingdoms": [],
+  "monsters": {
+   "inquisitor": 2
+  },
+  "minCount": 1,
+  "maxCount": 2,
+  "weight": 0,
+  "minDanger": 0,
+  "loot": [],
+  "options": [
+   {
+    "text": "Zapłać grzywnę (60 koron)",
+    "act": "pay:60;heresy:-30"
+   },
+   {
+    "text": "Walcz!",
+    "act": "fight"
+   },
+   {
+    "text": "Przekonaj ich o niewinności (Ogłada)",
+    "act": "check:oglada:80:heresy:-15,msg:Inkwizytor odjeżdża, choć nie wygląda na przekonanego.|fight"
+   }
+  ],
+  "seasonMonths": []
+ },
+ {
+  "id": "dragon_hunters",
+  "name": "Łowcy Smoków",
+  "text": "Obdarta grupa z sieciami i włóczniami. Twierdzą, że widzieli ślady smoka „trzy doliny stąd”.",
+  "type": "rumor",
+  "biomes": [
+   "jungle",
+   "mountains"
+  ],
+  "routeTypes": [
+   "road",
+   "trail",
+   "wild",
+   "pass"
+  ],
+  "kingdoms": [
+   "mardania",
+   "antryian"
+  ],
+  "monsters": {},
+  "minCount": 1,
+  "maxCount": 3,
+  "weight": 1,
+  "minDanger": 0,
+  "loot": [],
+  "script": "lore:Łowcy Smoków mówią o Bormfarze Szalonym – jedynym, który przeżył spotkanie ze smokiem. Podobno pije teraz w Aethren.",
+  "options": [],
+  "seasonMonths": []
+ },
+ {
+  "id": "lisciopior_sign",
+  "name": "Liściopiór",
+  "text": "Na gałęzi siedzi ptak o piórach jak liście. Patrzy na ciebie długo – mówią, że ostrzega wędrowców przed niebezpieczeństwem.",
+  "type": "event",
+  "biomes": [
+   "forest",
+   "deep_forest",
+   "golden_forest"
+  ],
+  "routeTypes": [
+   "road",
+   "trail",
+   "wild",
+   "pass"
+  ],
+  "kingdoms": [],
+  "monsters": {},
+  "minCount": 1,
+  "maxCount": 3,
+  "weight": 1,
+  "minDanger": 0,
+  "loot": [],
+  "options": [
+   {
+    "text": "Posłuchaj ostrzeżenia i zmień ścieżkę",
+    "act": "time:180;msg:Nadkładasz drogi, ale coś mówi ci, że uniknąłeś czegoś złego."
+   },
+   {
+    "text": "Idź dalej",
+    "act": "continue"
+   }
+  ],
+  "seasonMonths": []
+ },
+ {
+  "id": "mykari",
+  "name": "Opętany wędrowiec",
+  "text": "Człowiek idzie chwiejnym krokiem. Z jego ust sypie się szary pył – zarodniki!",
+  "type": "fight",
+  "biomes": [
+   "savanna",
+   "steppe",
+   "desert"
+  ],
+  "routeTypes": [
+   "road",
+   "trail",
+   "wild",
+   "pass"
+  ],
+  "kingdoms": [],
+  "monsters": {
+   "mykari_host": 1
+  },
+  "minCount": 1,
+  "maxCount": 1,
+  "weight": 0.5,
+  "minDanger": 3,
+  "loot": [],
+  "options": [],
+  "seasonMonths": []
+ }
+]

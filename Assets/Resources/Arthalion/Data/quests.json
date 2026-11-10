@@ -1,0 +1,685 @@
+[
+ {
+  "id": "main",
+  "name": "Piąty Klucz",
+  "desc": "Rok 1046 III Ery. Od otwarcia Wrót Wymiarów słudzy Kainera pustoszą Galithię. Licze szukają zaginionego Klucza Tigarusa – piątego Klucza do Twierdzy Arthal.",
+  "stages": [
+   {
+    "id": "courier",
+    "text": "W karczmie leży ranny galithijski kurier. Porozmawiaj z nim.",
+    "objectives": [
+     {
+      "type": "flag",
+      "target": "flag:got_letter",
+      "count": 1,
+      "text": "Porozmawiaj z rannym kurierem"
+     }
+    ],
+    "next": "capital"
+   },
+   {
+    "id": "capital",
+    "text": "Zanieś list władcy: królowi Ladrigalowi (Kaldorn), Falhamowi (Durvan), Eldricowi XIX (Elonhall) albo Keldarosowi (Kentrahs).",
+    "objectives": [
+     {
+      "type": "flag",
+      "target": "flag:capital_done",
+      "count": 1,
+      "text": "Oddaj list jednemu z władców"
+     }
+    ],
+    "next": "academy"
+   },
+   {
+    "id": "academy",
+    "text": "Odszukaj Magistrę Ilse Varn w Wysokiej Akademii w Elonhall.",
+    "objectives": [
+     {
+      "type": "flag",
+      "target": "flag:ilse_briefed",
+      "count": 1,
+      "text": "Porozmawiaj z Magistrą Ilse Varn (Elonhall)"
+     }
+    ],
+    "next": "star_map",
+    "marker": "elonhall"
+   },
+   {
+    "id": "star_map",
+    "text": "Odnajdź gwiezdną mapę Lanarów w podpiaskowym mieście pod Martwymi Kotlinami (Barin-Amal).",
+    "objectives": [
+     {
+      "type": "collect",
+      "target": "lanar_star_map",
+      "count": 1,
+      "text": "Zdobądź Gwiezdną mapę Lanarów"
+     }
+    ],
+    "next": "map_return",
+    "marker": "martwe_kotliny"
+   },
+   {
+    "id": "map_return",
+    "text": "Zanieś mapę Magistrze Ilse do Elonhall.",
+    "objectives": [
+     {
+      "type": "flag",
+      "target": "flag:map_read",
+      "count": 1,
+      "text": "Pokaż mapę Magistrze Ilse"
+     }
+    ],
+    "next": "fortress",
+    "marker": "elonhall"
+   },
+   {
+    "id": "fortress",
+    "text": "Dotrzyj do Skrzydlatej Twierdzy pod Strzelistym Wierchem (przez Korytarz Bogów). Odkryj, co ukryli tam Lanarowie.",
+    "objectives": [
+     {
+      "type": "flag",
+      "target": "flag:white_lady_dead",
+      "count": 1,
+      "text": "Przebij się przez lodowe hale Lanarów"
+     }
+    ],
+    "next": "bormfar",
+    "onComplete": "journal:W najgłębszej hali Twierdzy wyryto: «Klucz Płonącego Oka powierzyliśmy ostatniemu z Burzowych. Niech czeka na tego, kto ma Oko.» Ostatni smok?",
+    "marker": "skrzydlata_twierdza"
+   },
+   {
+    "id": "bormfar",
+    "text": "Odszukaj Bormfara Szalonego w Aethren – jedynego, który widział smoka w Wichrowych Grzbietach. (Magistra Ilse może pomóc.)",
+    "objectives": [
+     {
+      "type": "flag",
+      "target": "flag:bormfar_told",
+      "count": 1,
+      "text": "Porozmawiaj z Bormfarem Szalonym (Aethren)"
+     }
+    ],
+    "next": "dragon",
+    "marker": "aethren"
+   },
+   {
+    "id": "dragon",
+    "text": "Wejdź do leża w Wichrowych Grzbietach. Z Okiem Lanara może uda się przemówić do smoka.",
+    "objectives": [
+     {
+      "type": "collect",
+      "target": "tigarus_key",
+      "count": 1,
+      "text": "Zdobądź Klucz Tigarusa"
+     }
+    ],
+    "next": "return_key",
+    "marker": "wichrowe_grzbiety"
+   },
+   {
+    "id": "return_key",
+    "text": "Masz Klucz Tigarusa! Zanieś wieść Magistrze Ilse do Elonhall.",
+    "objectives": [
+     {
+      "type": "flag",
+      "target": "flag:ilse_key",
+      "count": 1,
+      "text": "Porozmawiaj z Magistrą Ilse"
+     }
+    ],
+    "next": "gates",
+    "marker": "elonhall"
+   },
+   {
+    "id": "gates",
+    "text": "Wyrusz na Rubieże Umarłych, do Wrót Wymiarów. Pokonaj Licza-Wodza Morvatha.",
+    "objectives": [
+     {
+      "type": "flag",
+      "target": "flag:lich_lord_dead",
+      "count": 1,
+      "text": "Pokonaj Morvatha u stóp Wrót"
+     }
+    ],
+    "next": "choice",
+    "marker": "wrota_wymiarow"
+   },
+   {
+    "id": "choice",
+    "text": "Stoisz przed Wrotami Wymiarów. Zdecyduj o losie Klucza Tigarusa (dotknij znaku przed Wrotami).",
+    "objectives": [
+     {
+      "type": "flag",
+      "target": "flag:ending_chosen",
+      "count": 1,
+      "text": "Podejmij decyzję"
+     }
+    ],
+    "marker": "wrota_wymiarow"
+   }
+  ],
+  "xp": 3000,
+  "gold": 0,
+  "rewards": [],
+  "main": true,
+  "level": 1
+ },
+ {
+  "id": "sq_torfun",
+  "name": "Torfuny z Hebanowych Moczarów",
+  "desc": "Wójt Przylesia prosi o zabicie torfunów, które polują na bagniarzy.",
+  "stages": [
+   {
+    "id": "hunt",
+    "text": "Zabij 3 torfuny w Hebanowych Moczarach.",
+    "objectives": [
+     {
+      "type": "kill",
+      "target": "torfun",
+      "count": 3,
+      "text": "Zabij torfuny"
+     }
+    ],
+    "next": "report",
+    "marker": "hebanowe_moczary"
+   },
+   {
+    "id": "report",
+    "text": "Wróć do wójta Przylesia.",
+    "objectives": [],
+    "marker": "przylesie"
+   }
+  ],
+  "xp": 200,
+  "gold": 120,
+  "rewards": [],
+  "main": false,
+  "level": 3,
+  "region": "ligort"
+ },
+ {
+  "id": "sq_honey",
+  "name": "Nektar modrzenicy",
+  "desc": "Pszczelarz Pim z Ankandilu potrzebuje płatków modrzenicy ligortańskiej.",
+  "stages": [
+   {
+    "id": "gather",
+    "text": "Zbierz 6 płatków modrzenicy na Modrych Wzgórzach (kwitnie wiosną i latem).",
+    "objectives": [
+     {
+      "type": "collect",
+      "target": "modrzenica_petals",
+      "count": 6,
+      "text": "Płatki modrzenicy"
+     }
+    ],
+    "marker": "modre_wzgorza"
+   }
+  ],
+  "xp": 120,
+  "gold": 60,
+  "rewards": [
+   {
+    "item": "blekitnik",
+    "min": 3
+   }
+  ],
+  "main": false,
+  "onComplete": "recipe:night_essence",
+  "level": 1,
+  "region": "ligort"
+ },
+ {
+  "id": "sq_menhir",
+  "name": "Poza menhirami",
+  "desc": "Druid Fenwick chce odzyskać odłamek świętego menhiru.",
+  "stages": [
+   {
+    "id": "get",
+    "text": "Pokonaj Skamieniałego Drwala w jaskini pod menhirem (Kamienne Ostępy) i odzyskaj odłamek.",
+    "objectives": [
+     {
+      "type": "collect",
+      "target": "menhir_shard",
+      "count": 1,
+      "text": "Odłamek menhiru"
+     }
+    ],
+    "marker": "kamienne_ostepy"
+   }
+  ],
+  "xp": 350,
+  "gold": 100,
+  "rewards": [
+   {
+    "item": "tome_stone_skin",
+    "min": 1
+   },
+   {
+    "item": "earth_weight",
+    "min": 2
+   }
+  ],
+  "main": false,
+  "onComplete": "faith:3;flag:druid_friend",
+  "level": 5,
+  "region": "ligort"
+ },
+ {
+  "id": "sq_lisciopior",
+  "name": "Pióra liściopióra",
+  "desc": "Matrona Zielonej Grani chce powstrzymać kłusowników w Bezkresnej Puszczy.",
+  "stages": [
+   {
+    "id": "hunt",
+    "text": "Zabij herszta kłusowników i jego ludzi w Bezkresnej Puszczy.",
+    "objectives": [
+     {
+      "type": "kill",
+      "target": "bandit_leader",
+      "count": 1,
+      "text": "Herszt kłusowników",
+      "location": "bezkresna_puszcza"
+     },
+     {
+      "type": "kill",
+      "target": "poacher",
+      "count": 2,
+      "text": "Kłusownicy"
+     }
+    ],
+    "next": "report",
+    "marker": "bezkresna_puszcza"
+   },
+   {
+    "id": "report",
+    "text": "Wróć do Matrony Aeliry w Zielonej Grani.",
+    "objectives": [],
+    "marker": "zielona_gran"
+   }
+  ],
+  "xp": 300,
+  "gold": 80,
+  "rewards": [
+   {
+    "item": "elven_cloak",
+    "min": 1
+   }
+  ],
+  "main": false,
+  "onComplete": "rep:ligort:5;faith:2",
+  "level": 4,
+  "region": "ligort"
+ },
+ {
+  "id": "sq_rowni",
+  "name": "Równi Żywiołom",
+  "desc": "Król Ladrigal chce zakończyć legendę pięciu przeklętych paladynów Erwina Żelaznorękiego.",
+  "stages": [
+   {
+    "id": "hunt",
+    "text": "Zgładź pięciu Równych Żywiołom: w Wilczych Borach, Hebanowych Moczarach, Kamiennych Ostępach, Złotej Kniei i w Jaskini Równych w Bezkresnej Puszczy.",
+    "objectives": [
+     {
+      "type": "flag",
+      "target": "var:rowni_slain>=5",
+      "count": 1,
+      "text": "Zgładzeni Równi Żywiołom (5)"
+     }
+    ],
+    "next": "report",
+    "marker": "bezkresna_puszcza"
+   },
+   {
+    "id": "report",
+    "text": "Wróć do króla Ladrigala w Kaldornie.",
+    "objectives": [],
+    "marker": "kaldorn"
+   }
+  ],
+  "xp": 1500,
+  "gold": 800,
+  "rewards": [
+   {
+    "item": "steel_breastplate",
+    "min": 1
+   }
+  ],
+  "main": false,
+  "onComplete": "rep:ligort:20",
+  "level": 10,
+  "region": "ligort"
+ },
+ {
+  "id": "sq_vexra",
+  "name": "Iskra i proch",
+  "desc": "Vexra Ningal z Kazalfell potrzebuje składników do nowej kapsułki.",
+  "stages": [
+   {
+    "id": "gather",
+    "text": "Zdobądź 3 gruczoły szyjne wrzątnika i 3 pęcherze gazowe migotnika.",
+    "objectives": [
+     {
+      "type": "collect",
+      "target": "wrzatnik_glands",
+      "count": 3,
+      "text": "Gruczoły wrzątnika"
+     },
+     {
+      "type": "collect",
+      "target": "migotnik_bladder",
+      "count": 3,
+      "text": "Pęcherze migotnika"
+     }
+    ],
+    "marker": "kazalfell"
+   }
+  ],
+  "xp": 250,
+  "gold": 200,
+  "rewards": [
+   {
+    "item": "book_capsule",
+    "min": 1
+   },
+   {
+    "item": "flash_bomb",
+    "min": 3
+   }
+  ],
+  "main": false,
+  "onComplete": "skill:alchemy:5",
+  "level": 4,
+  "region": "antryian"
+ },
+ {
+  "id": "sq_born",
+  "name": "Kamień Przodków",
+  "desc": "Born Żelazobrody chce odzyskać Kamień Przodków swojego rodu z Bastionu Sępów.",
+  "stages": [
+   {
+    "id": "get",
+    "text": "Odzyskaj Kamień Przodków z lochów Bastionu Sępów.",
+    "objectives": [
+     {
+      "type": "collect",
+      "target": "born_stone",
+      "count": 1,
+      "text": "Kamień Przodków"
+     }
+    ],
+    "marker": "bastion_sepow"
+   }
+  ],
+  "xp": 500,
+  "gold": 150,
+  "rewards": [
+   {
+    "item": "red_steel_sword",
+    "min": 1
+   }
+  ],
+  "main": false,
+  "onComplete": "recipe:f_red_steel;recipe:f_red_sword;recipe:f_red_plate",
+  "level": 7,
+  "region": "antryian"
+ },
+ {
+  "id": "sq_topielica",
+  "name": "Śmiech nad rozlewiskiem",
+  "desc": "Wiesna z Wiedźmich Torfowisk chce pomścić siostrę.",
+  "stages": [
+   {
+    "id": "hunt",
+    "text": "Zabij topielicę na Wiedźmich Torfowiskach (pojawia się nocą).",
+    "objectives": [
+     {
+      "type": "kill",
+      "target": "topielica",
+      "count": 1,
+      "text": "Topielica",
+      "location": "wiedzmie_torfowiska"
+     }
+    ],
+    "next": "report",
+    "marker": "wiedzmie_torfowiska"
+   },
+   {
+    "id": "report",
+    "text": "Wróć do Wiesny.",
+    "objectives": [],
+    "marker": "wiedzmie_torfowiska"
+   }
+  ],
+  "xp": 300,
+  "gold": 120,
+  "rewards": [
+   {
+    "item": "noctus_flower",
+    "min": 3
+   }
+  ],
+  "main": false,
+  "level": 6,
+  "region": "galithia"
+ },
+ {
+  "id": "sq_slonogrod",
+  "name": "Ostatni port",
+  "desc": "Gunnar, dawny zarządca portu Słonogrodu, chce, by zatopione doki zostały oczyszczone.",
+  "stages": [
+   {
+    "id": "kill",
+    "text": "Zabij plugawego trolla w zatopionych dokach Słonogrodu.",
+    "objectives": [
+     {
+      "type": "flag",
+      "target": "flag:slonogrod_cleared",
+      "count": 1,
+      "text": "Oczyść doki Słonogrodu"
+     }
+    ],
+    "marker": "slonogrod"
+   }
+  ],
+  "xp": 800,
+  "gold": 300,
+  "rewards": [
+   {
+    "item": "red_steel_shield",
+    "min": 1
+   }
+  ],
+  "main": false,
+  "onComplete": "rep:galithia:15",
+  "level": 10,
+  "region": "galithia"
+ },
+ {
+  "id": "sq_uspieni",
+  "name": "Uśpieni",
+  "desc": "Kapłan Kultu Wstrzymanego Oddechu prosi o ochronę krypt Elonhall przed kultystami Kainera.",
+  "stages": [
+   {
+    "id": "kill",
+    "text": "Zejdź do Krypt Uśpionych pod Elonhall i pokonaj arcykapłana kultu śmierci.",
+    "objectives": [
+     {
+      "type": "kill",
+      "target": "cult_leader",
+      "count": 1,
+      "text": "Arcykapłan kultu śmierci"
+     }
+    ],
+    "next": "report",
+    "marker": "elonhall"
+   },
+   {
+    "id": "report",
+    "text": "Wróć do brata Hostomiła.",
+    "objectives": [],
+    "marker": "elonhall"
+   }
+  ],
+  "xp": 450,
+  "gold": 250,
+  "rewards": [
+   {
+    "item": "tome_frost_armor",
+    "min": 1
+   }
+  ],
+  "main": false,
+  "onComplete": "faith:5;rep:antryian:10",
+  "level": 6,
+  "region": "antryian"
+ },
+ {
+  "id": "sq_monastery",
+  "name": "Milczący Grom",
+  "desc": "Opat klasztoru w Cienistej Skale potrzebuje piasku z ciał piaskunów.",
+  "stages": [
+   {
+    "id": "gather",
+    "text": "Zdobądź 3 garście piasku z ciał piaskunów (pustynia Barin-Amal).",
+    "objectives": [
+     {
+      "type": "collect",
+      "target": "piaskun_sand",
+      "count": 3,
+      "text": "Piasek z piaskuna"
+     }
+    ],
+    "marker": "barin_amal"
+   }
+  ],
+  "xp": 350,
+  "gold": 120,
+  "rewards": [
+   {
+    "item": "symbol_buaan",
+    "min": 1
+   },
+   {
+    "item": "desert_whisper",
+    "min": 2
+   }
+  ],
+  "main": false,
+  "onComplete": "bless;faith:3",
+  "level": 5,
+  "region": "antryian"
+ },
+ {
+  "id": "sq_zmijorosl",
+  "name": "Białe kwiaty",
+  "desc": "Sołtys Granndilu prosi o wytępienie żmijorośli przy ścieżkach.",
+  "stages": [
+   {
+    "id": "kill",
+    "text": "Zniszcz 3 żmijorośle w Smoczych Lasach.",
+    "objectives": [
+     {
+      "type": "kill",
+      "target": "zmijorosl",
+      "count": 3,
+      "text": "Żmijorośle"
+     }
+    ],
+    "next": "report",
+    "marker": "smocze_lasy"
+   },
+   {
+    "id": "report",
+    "text": "Wróć do sołtysa Tamira.",
+    "objectives": [],
+    "marker": "granndil"
+   }
+  ],
+  "xp": 250,
+  "gold": 120,
+  "rewards": [
+   {
+    "item": "zmijorosl_ointment",
+    "min": 3
+   }
+  ],
+  "main": false,
+  "level": 4,
+  "region": "mardania"
+ },
+ {
+  "id": "sq_tiara",
+  "name": "Las Ostatniej Pieśni",
+  "desc": "Kasztelan Walenhall prosi o oczyszczenie serca skażonego lasu.",
+  "stages": [
+   {
+    "id": "kill",
+    "text": "Oczyść Serce Lasu Ostatniej Pieśni – pokonaj spaczonego strażnika.",
+    "objectives": [
+     {
+      "type": "flag",
+      "target": "flag:arenda_grove_cleansed",
+      "count": 1,
+      "text": "Oczyść Serce Lasu"
+     }
+    ],
+    "marker": "las_ostatniej_piesni"
+   }
+  ],
+  "xp": 900,
+  "gold": 400,
+  "rewards": [],
+  "main": false,
+  "onComplete": "rep:galithia:10",
+  "level": 11,
+  "region": "galithia"
+ },
+ {
+  "id": "sq_skadra",
+  "name": "Burza Północy",
+  "desc": "Skadra, wodzowa Drimharów, wystawia cię na próbę.",
+  "stages": [
+   {
+    "id": "duel",
+    "text": "Pokonaj czempiona Drimharów przed grodem.",
+    "objectives": [
+     {
+      "type": "kill",
+      "target": "drimhar_warrior",
+      "count": 1,
+      "text": "Czempion Drimharów",
+      "location": "grody_drimharow"
+     }
+    ],
+    "next": "report",
+    "marker": "grody_drimharow"
+   },
+   {
+    "id": "report",
+    "text": "Wróć do Skadry.",
+    "objectives": [],
+    "marker": "grody_drimharow"
+   }
+  ],
+  "xp": 500,
+  "gold": 50,
+  "rewards": [
+   {
+    "item": "fur_cloak",
+    "min": 1
+   },
+   {
+    "item": "mammoth_fur",
+    "min": 2
+   },
+   {
+    "item": "drimhar_furs",
+    "min": 1
+   }
+  ],
+  "main": false,
+  "onComplete": "rep:galithia:5",
+  "level": 8,
+  "region": "galithia"
+ }
+]

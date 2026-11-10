@@ -1,0 +1,7568 @@
+[
+ {
+  "id": "iron_dagger",
+  "name": "Żelazny sztylet",
+  "desc": "Prosty sztylet – przydatny do skórowania i cięcia ziół, w zręcznej ręce zabójczy.",
+  "type": "weapon",
+  "value": 15,
+  "weight": 0.6,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "common",
+  "weapon": {
+   "min": 2,
+   "max": 5,
+   "type": "pierce",
+   "cls": "dagger",
+   "range": 1,
+   "twoHanded": false,
+   "acc": 5,
+   "crit": 8,
+   "armorPen": 0
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "steel_dagger",
+  "name": "Stalowy sztylet",
+  "desc": "Dobrze wyważony, ostry jak brzytwa.",
+  "type": "weapon",
+  "value": 50,
+  "weight": 0.6,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "uncommon",
+  "weapon": {
+   "min": 3,
+   "max": 7,
+   "type": "pierce",
+   "cls": "dagger",
+   "range": 1,
+   "twoHanded": false,
+   "acc": 6,
+   "crit": 10,
+   "armorPen": 0
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "red_steel_dagger",
+  "name": "Sztylet z Czerwonej Stali",
+  "desc": "Wykuty w Durvanu z rudy Kazallachu. Nie tępi się.",
+  "type": "weapon",
+  "value": 240,
+  "weight": 0.6,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "rare",
+  "weapon": {
+   "min": 5,
+   "max": 9,
+   "type": "pierce",
+   "cls": "dagger",
+   "range": 1,
+   "twoHanded": false,
+   "acc": 8,
+   "crit": 12,
+   "armorPen": 0.2
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Czerwona Stal"
+ },
+ {
+  "id": "iron_sword",
+  "name": "Żelazny miecz",
+  "desc": "Typowy miecz najemnika.",
+  "type": "weapon",
+  "value": 35,
+  "weight": 1.4,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "common",
+  "weapon": {
+   "min": 4,
+   "max": 8,
+   "type": "cut",
+   "cls": "sword",
+   "range": 1,
+   "twoHanded": false,
+   "acc": 0,
+   "crit": 0,
+   "armorPen": 0
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "steel_sword",
+  "name": "Stalowy miecz",
+  "desc": "Miecz z dobrej stali, popularny wśród straży Kaldornu.",
+  "type": "weapon",
+  "value": 95,
+  "weight": 1.4,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "uncommon",
+  "weapon": {
+   "min": 5,
+   "max": 10,
+   "type": "cut",
+   "cls": "sword",
+   "range": 1,
+   "twoHanded": false,
+   "acc": 3,
+   "crit": 2,
+   "armorPen": 0
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "red_steel_sword",
+  "name": "Miecz z Czerwonej Stali",
+  "desc": "Rdzawoczerwone ostrze z Durvanu – wytrzymalsze i twardsze niż zwykła stal.",
+  "type": "weapon",
+  "value": 420,
+  "weight": 1.5,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "rare",
+  "weapon": {
+   "min": 8,
+   "max": 14,
+   "type": "cut",
+   "cls": "sword",
+   "range": 1,
+   "twoHanded": false,
+   "acc": 5,
+   "crit": 4,
+   "armorPen": 0.25
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Czerwona Stal"
+ },
+ {
+  "id": "iron_axe",
+  "name": "Topór",
+  "desc": "Topór drwala, który awansował na broń.",
+  "type": "weapon",
+  "value": 30,
+  "weight": 1.8,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "common",
+  "weapon": {
+   "min": 4,
+   "max": 9,
+   "type": "cut",
+   "cls": "axe",
+   "range": 1,
+   "twoHanded": false,
+   "acc": 0,
+   "crit": 4,
+   "armorPen": 0
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "battle_axe",
+  "name": "Topór bojowy",
+  "desc": "Dwuręczny topór o szerokim ostrzu.",
+  "type": "weapon",
+  "value": 115,
+  "weight": 3.5,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "uncommon",
+  "weapon": {
+   "min": 7,
+   "max": 14,
+   "type": "cut",
+   "cls": "axe",
+   "range": 1,
+   "twoHanded": true,
+   "acc": 0,
+   "crit": 6,
+   "armorPen": 0
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "red_steel_axe",
+  "name": "Topór z Czerwonej Stali",
+  "desc": "Dwuręczny topór krasnoludzkich mistrzów.",
+  "type": "weapon",
+  "value": 460,
+  "weight": 3.6,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "rare",
+  "weapon": {
+   "min": 11,
+   "max": 19,
+   "type": "cut",
+   "cls": "axe",
+   "range": 1,
+   "twoHanded": true,
+   "acc": 0,
+   "crit": 8,
+   "armorPen": 0.25
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "mace",
+  "name": "Buzdygan",
+  "desc": "Obuch skuteczny przeciw pancerzom i kościom nieumarłych.",
+  "type": "weapon",
+  "value": 40,
+  "weight": 2.0,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "common",
+  "weapon": {
+   "min": 4,
+   "max": 8,
+   "type": "blunt",
+   "cls": "mace",
+   "range": 1,
+   "twoHanded": false,
+   "acc": 0,
+   "crit": 0,
+   "armorPen": 0
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "warhammer",
+  "name": "Młot bojowy",
+  "desc": "Ciężki, dwuręczny młot krasnoludzki.",
+  "type": "weapon",
+  "value": 130,
+  "weight": 4.0,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "uncommon",
+  "weapon": {
+   "min": 8,
+   "max": 15,
+   "type": "blunt",
+   "cls": "mace",
+   "range": 1,
+   "twoHanded": true,
+   "acc": 0,
+   "crit": 0,
+   "armorPen": 0
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "spear",
+  "name": "Włócznia",
+  "desc": "Długie drzewce z grotem – trzyma wroga na dystans.",
+  "type": "weapon",
+  "value": 30,
+  "weight": 2.2,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "common",
+  "weapon": {
+   "min": 4,
+   "max": 9,
+   "type": "pierce",
+   "cls": "spear",
+   "range": 1,
+   "twoHanded": true,
+   "acc": 6,
+   "crit": 0,
+   "armorPen": 0
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "morgras_sword",
+  "name": "Morgraski miecz",
+  "desc": "Drewniany rdzeń z rzędami obsydianowych płytek – zadaje głębokie rany cięte. Kruchy, ale bezlitosny.",
+  "type": "weapon",
+  "value": 170,
+  "weight": 2.0,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "uncommon",
+  "weapon": {
+   "min": 6,
+   "max": 12,
+   "type": "cut",
+   "cls": "sword",
+   "range": 1,
+   "twoHanded": false,
+   "acc": 0,
+   "crit": 6,
+   "armorPen": 0
+  },
+  "use": {
+   "statuses": [
+    {
+     "status": "bleed",
+     "duration": 4,
+     "chance": 1,
+     "power": 2
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Morgraski miecz"
+ },
+ {
+  "id": "narwhal_lance",
+  "name": "Lanca z kła narwala",
+  "desc": "Spiralny kieł narwala na drzewcu – broń mamucich jeźdźców Drimharów. Tylko dla olbrzymów.",
+  "type": "weapon",
+  "value": 720,
+  "weight": 9.0,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "rare",
+  "weapon": {
+   "min": 12,
+   "max": 22,
+   "type": "pierce",
+   "cls": "spear",
+   "range": 1,
+   "twoHanded": true,
+   "acc": 4,
+   "crit": 6,
+   "armorPen": 0
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "giant"
+  ],
+  "light": 0,
+  "wiki": "Lanca z kła narwala"
+ },
+ {
+  "id": "giant_club",
+  "name": "Maczuga olbrzyma",
+  "desc": "Pień drzewa okuty żelazem. Dla Drimhara – w sam raz.",
+  "type": "weapon",
+  "value": 60,
+  "weight": 10.0,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "common",
+  "weapon": {
+   "min": 9,
+   "max": 16,
+   "type": "blunt",
+   "cls": "mace",
+   "range": 1,
+   "twoHanded": true,
+   "acc": 0,
+   "crit": 0,
+   "armorPen": 0
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "giant"
+  ],
+  "light": 0
+ },
+ {
+  "id": "lodowy_kat",
+  "name": "Lodowy Kat",
+  "desc": "Lanarski topór z lodu zahartowanego oddechem śnieżnego smoka. Ostrze w kształcie orła z rozłożonymi skrzydłami.",
+  "type": "weapon",
+  "value": 2200,
+  "weight": 3.0,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "legendary",
+  "weapon": {
+   "min": 14,
+   "max": 24,
+   "type": "ice",
+   "cls": "axe",
+   "range": 1,
+   "twoHanded": true,
+   "acc": 5,
+   "crit": 8,
+   "armorPen": 0.3
+  },
+  "use": {
+   "statuses": [
+    {
+     "status": "frozen",
+     "duration": 2,
+     "chance": 1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {
+   "resist_ice": 0.3,
+   "spell_ice": 0.15
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Lodowy Kat"
+ },
+ {
+  "id": "oak_staff",
+  "name": "Dębowy kostur",
+  "desc": "Kostur wędrownego kapłana.",
+  "type": "weapon",
+  "value": 15,
+  "weight": 1.6,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "common",
+  "weapon": {
+   "min": 2,
+   "max": 5,
+   "type": "blunt",
+   "cls": "staff",
+   "range": 1,
+   "twoHanded": true,
+   "acc": 0,
+   "crit": 0,
+   "armorPen": 0
+  },
+  "mods": {
+   "spell": 0.05
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "ash_staff",
+  "name": "Jesionowy kij",
+  "desc": "Lekki kij, w którym drzemie echo żywiołów.",
+  "type": "weapon",
+  "value": 22,
+  "weight": 1.4,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "common",
+  "weapon": {
+   "min": 2,
+   "max": 5,
+   "type": "blunt",
+   "cls": "staff",
+   "range": 1,
+   "twoHanded": true,
+   "acc": 0,
+   "crit": 0,
+   "armorPen": 0
+  },
+  "mods": {
+   "spell": 0.08
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "temple_staff",
+  "name": "Kostur świątynny",
+  "desc": "Kostur ozdobiony symbolem boga – wzmacnia zaklęcia.",
+  "type": "weapon",
+  "value": 190,
+  "weight": 1.8,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "uncommon",
+  "weapon": {
+   "min": 3,
+   "max": 7,
+   "type": "blunt",
+   "cls": "staff",
+   "range": 1,
+   "twoHanded": true,
+   "acc": 0,
+   "crit": 0,
+   "armorPen": 0
+  },
+  "mods": {
+   "spell": 0.15,
+   "energy": 5
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "lanar_staff",
+  "name": "Kostur lanarski",
+  "desc": "Kostur z błękitnego kamienia, pokryty lanarskimi glifami.",
+  "type": "weapon",
+  "value": 900,
+  "weight": 1.5,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "rare",
+  "weapon": {
+   "min": 4,
+   "max": 8,
+   "type": "blunt",
+   "cls": "staff",
+   "range": 1,
+   "twoHanded": true,
+   "acc": 0,
+   "crit": 0,
+   "armorPen": 0
+  },
+  "mods": {
+   "spell": 0.25,
+   "energy": 15,
+   "strain_resist": 0.1
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "golden_willow_staff",
+  "name": "Korzeń Złotej Wierzby",
+  "desc": "Kostur z korzenia Złotej Wierzby z bursztynem na szczycie. Wzmacnia magię ziemi, ale niesie echo złota wyrwanego, nie zebranego.",
+  "type": "weapon",
+  "value": 1500,
+  "weight": 1.6,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "legendary",
+  "weapon": {
+   "min": 4,
+   "max": 8,
+   "type": "blunt",
+   "cls": "staff",
+   "range": 1,
+   "twoHanded": true,
+   "acc": 0,
+   "crit": 0,
+   "armorPen": 0
+  },
+  "mods": {
+   "spell_earth": 0.35,
+   "spell": 0.1,
+   "trade": -0.1
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Korzeń Złotej Wierzby"
+ },
+ {
+  "id": "hunting_bow",
+  "name": "Łuk myśliwski",
+  "desc": "Prosty łuk z cisu.",
+  "type": "weapon",
+  "value": 30,
+  "weight": 1.0,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "common",
+  "weapon": {
+   "min": 3,
+   "max": 7,
+   "type": "pierce",
+   "cls": "bow",
+   "range": 7,
+   "twoHanded": true,
+   "acc": 0,
+   "crit": 0,
+   "ammo": "arrows",
+   "armorPen": 0
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "elven_longbow",
+  "name": "Długi łuk elfów",
+  "desc": "Łuk z Zielonej Grani – elfy z Bezkresnej Puszczy słyną z łuków i strzał.",
+  "type": "weapon",
+  "value": 180,
+  "weight": 1.1,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "uncommon",
+  "weapon": {
+   "min": 5,
+   "max": 10,
+   "type": "pierce",
+   "cls": "bow",
+   "range": 9,
+   "twoHanded": true,
+   "acc": 6,
+   "crit": 5,
+   "ammo": "arrows",
+   "armorPen": 0
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "crossbow",
+  "name": "Kusza",
+  "desc": "Ciężka kusza – przebija pancerze.",
+  "type": "weapon",
+  "value": 125,
+  "weight": 3.0,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "uncommon",
+  "weapon": {
+   "min": 7,
+   "max": 12,
+   "type": "pierce",
+   "cls": "crossbow",
+   "range": 7,
+   "twoHanded": true,
+   "acc": 4,
+   "crit": 0,
+   "ammo": "bolts",
+   "armorPen": 0.3
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "drimhar_bow",
+  "name": "Łuk olbrzyma",
+  "desc": "Łuk wielki jak człowiek.",
+  "type": "weapon",
+  "value": 160,
+  "weight": 4.0,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "common",
+  "weapon": {
+   "min": 8,
+   "max": 14,
+   "type": "pierce",
+   "cls": "bow",
+   "range": 8,
+   "twoHanded": true,
+   "acc": 0,
+   "crit": 0,
+   "ammo": "arrows",
+   "armorPen": 0
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "giant"
+  ],
+  "light": 0
+ },
+ {
+  "id": "arrows",
+  "name": "Strzały",
+  "desc": "Wiązka strzał.",
+  "type": "ammo",
+  "value": 1,
+  "weight": 0.02,
+  "stack": 99,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "bolts",
+  "name": "Bełty",
+  "desc": "Bełty do kuszy.",
+  "type": "ammo",
+  "value": 2,
+  "weight": 0.04,
+  "stack": 99,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "throwing_knives",
+  "name": "Noże do rzucania",
+  "desc": "Wyważone noże. Rzuć w cel (U).",
+  "type": "consumable",
+  "value": 4,
+  "weight": 0.1,
+  "stack": 20,
+  "rarity": "common",
+  "use": {
+   "throwAbility": "throw_knife_item"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "wooden_shield",
+  "name": "Drewniana tarcza",
+  "desc": "Okrągła tarcza z desek.",
+  "type": "shield",
+  "value": 15,
+  "weight": 3.0,
+  "stack": 1,
+  "slot": "offhand",
+  "rarity": "common",
+  "armor": {
+   "armor": 1,
+   "block": 15,
+   "evasionPenalty": 1,
+   "resist": {}
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "iron_shield",
+  "name": "Żelazna tarcza",
+  "desc": "Ciężka, solidna tarcza.",
+  "type": "shield",
+  "value": 65,
+  "weight": 5.0,
+  "stack": 1,
+  "slot": "offhand",
+  "rarity": "uncommon",
+  "armor": {
+   "armor": 2,
+   "block": 22,
+   "evasionPenalty": 2,
+   "resist": {}
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "red_steel_shield",
+  "name": "Tarcza z Czerwonej Stali",
+  "desc": "Krasnoludzka tarcza z Durvanu.",
+  "type": "shield",
+  "value": 380,
+  "weight": 4.5,
+  "stack": 1,
+  "slot": "offhand",
+  "rarity": "rare",
+  "armor": {
+   "armor": 4,
+   "block": 28,
+   "evasionPenalty": 2,
+   "resist": {}
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "sun_shield",
+  "name": "Słoneczna Tarcza",
+  "desc": "Tarcza z pancerza tarczogrzbieta złocistego – odbija światło i żar.",
+  "type": "shield",
+  "value": 520,
+  "weight": 3.0,
+  "stack": 1,
+  "slot": "offhand",
+  "rarity": "rare",
+  "armor": {
+   "armor": 3,
+   "block": 30,
+   "evasionPenalty": 1,
+   "resist": {
+    "fire": 0.2
+   }
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Słoneczna Tarcza"
+ },
+ {
+  "id": "torch",
+  "name": "Pochodnia",
+  "desc": "Świeci w ciemnościach (załóż do drugiej ręki).",
+  "type": "tool",
+  "value": 2,
+  "weight": 0.5,
+  "stack": 10,
+  "slot": "offhand",
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 6
+ },
+ {
+  "id": "lantern",
+  "name": "Latarnia",
+  "desc": "Lepsza od pochodni – nie gaśnie na wietrze.",
+  "type": "tool",
+  "value": 45,
+  "weight": 1.0,
+  "stack": 1,
+  "slot": "offhand",
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 8
+ },
+ {
+  "id": "linen_shirt",
+  "name": "Lniana koszula",
+  "desc": "Zwykła koszula.",
+  "type": "armor",
+  "value": 3,
+  "weight": 0.5,
+  "stack": 1,
+  "slot": "body",
+  "rarity": "common",
+  "armor": {
+   "armor": 0,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "gambeson",
+  "name": "Przeszywanica",
+  "desc": "Pikowany kaftan – tani, ale chroni.",
+  "type": "armor",
+  "value": 30,
+  "weight": 3.0,
+  "stack": 1,
+  "slot": "body",
+  "rarity": "common",
+  "armor": {
+   "armor": 3,
+   "block": 0,
+   "evasionPenalty": 1,
+   "resist": {}
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "leather_jacket",
+  "name": "Skórzana kurtka",
+  "desc": "Utwardzana skóra.",
+  "type": "armor",
+  "value": 28,
+  "weight": 2.5,
+  "stack": 1,
+  "slot": "body",
+  "rarity": "common",
+  "armor": {
+   "armor": 3,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "studded_leather",
+  "name": "Kurtka nabijana ćwiekami",
+  "desc": "Skóra wzmocniona metalem.",
+  "type": "armor",
+  "value": 70,
+  "weight": 4.0,
+  "stack": 1,
+  "slot": "body",
+  "rarity": "uncommon",
+  "armor": {
+   "armor": 5,
+   "block": 0,
+   "evasionPenalty": 1,
+   "resist": {}
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "zmijorosl_armor",
+  "name": "Pancerz ze żmijorośli",
+  "desc": "Skórznia wzmocniona utwardzonymi płatkami żmijorośli – niezwykle lekka i wytrzymała.",
+  "type": "armor",
+  "value": 320,
+  "weight": 2.5,
+  "stack": 1,
+  "slot": "body",
+  "rarity": "rare",
+  "armor": {
+   "armor": 7,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {
+    "poison": 0.15
+   }
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Żmijorośl"
+ },
+ {
+  "id": "chainmail",
+  "name": "Kolczuga",
+  "desc": "Plecionka z żelaznych kółek.",
+  "type": "armor",
+  "value": 140,
+  "weight": 8.0,
+  "stack": 1,
+  "slot": "body",
+  "rarity": "uncommon",
+  "armor": {
+   "armor": 7,
+   "block": 0,
+   "evasionPenalty": 3,
+   "resist": {}
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "scale_armor",
+  "name": "Zbroja łuskowa",
+  "desc": "Stalowe łuski na skórzanym kaftanie.",
+  "type": "armor",
+  "value": 220,
+  "weight": 10.0,
+  "stack": 1,
+  "slot": "body",
+  "rarity": "uncommon",
+  "armor": {
+   "armor": 9,
+   "block": 0,
+   "evasionPenalty": 5,
+   "resist": {}
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "steel_breastplate",
+  "name": "Stalowy napierśnik",
+  "desc": "Zbroja płytowa straży królewskiej.",
+  "type": "armor",
+  "value": 380,
+  "weight": 12.0,
+  "stack": 1,
+  "slot": "body",
+  "rarity": "rare",
+  "armor": {
+   "armor": 11,
+   "block": 0,
+   "evasionPenalty": 7,
+   "resist": {}
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "red_steel_plate",
+  "name": "Zbroja z Czerwonej Stali",
+  "desc": "Arcydzieło płatnerzy z Durvanu.",
+  "type": "armor",
+  "value": 950,
+  "weight": 11.0,
+  "stack": 1,
+  "slot": "body",
+  "rarity": "rare",
+  "armor": {
+   "armor": 14,
+   "block": 0,
+   "evasionPenalty": 6,
+   "resist": {}
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "sun_armor",
+  "name": "Słoneczny Pancerz",
+  "desc": "Zbroja z pancerza tarczogrzbieta – odbija światło i żar.",
+  "type": "armor",
+  "value": 780,
+  "weight": 7.0,
+  "stack": 1,
+  "slot": "body",
+  "rarity": "rare",
+  "armor": {
+   "armor": 10,
+   "block": 0,
+   "evasionPenalty": 3,
+   "resist": {
+    "fire": 0.3
+   }
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Słoneczny Pancerz"
+ },
+ {
+  "id": "priest_robe",
+  "name": "Szaty kapłańskie",
+  "desc": "Szaty w barwach żywiołu – społecznie oczekiwany strój kapłana.",
+  "type": "armor",
+  "value": 25,
+  "weight": 1.5,
+  "stack": 1,
+  "slot": "body",
+  "rarity": "common",
+  "armor": {
+   "armor": 1,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {
+   "spell": 0.05,
+   "oglada": 1
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "hooded_robe",
+  "name": "Szata z kapturem",
+  "desc": "Ukrywa twarz – i to, czego nie powinno być widać.",
+  "type": "armor",
+  "value": 20,
+  "weight": 1.5,
+  "stack": 1,
+  "slot": "body",
+  "rarity": "common",
+  "armor": {
+   "armor": 1,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {
+   "skill_stealth": 5,
+   "spell": 0.03
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "lanar_robe",
+  "name": "Szata lanarska",
+  "desc": "Błękitna tkanina, która nie płowieje od tysiącleci.",
+  "type": "armor",
+  "value": 1100,
+  "weight": 1.0,
+  "stack": 1,
+  "slot": "body",
+  "rarity": "legendary",
+  "armor": {
+   "armor": 3,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {
+   "spell": 0.2,
+   "energy": 15,
+   "strain_resist": 0.15
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "drimhar_furs",
+  "name": "Futra mamucie",
+  "desc": "Strój olbrzyma z futer mamutów i trofeów z polowań.",
+  "type": "armor",
+  "value": 90,
+  "weight": 9.0,
+  "stack": 1,
+  "slot": "body",
+  "rarity": "common",
+  "armor": {
+   "armor": 6,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {
+    "ice": 0.3
+   }
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "giant"
+  ],
+  "light": 0
+ },
+ {
+  "id": "giant_mail",
+  "name": "Kolczuga olbrzyma",
+  "desc": "Kolczuga wykuta dla Drimhara.",
+  "type": "armor",
+  "value": 260,
+  "weight": 20.0,
+  "stack": 1,
+  "slot": "body",
+  "rarity": "uncommon",
+  "armor": {
+   "armor": 9,
+   "block": 0,
+   "evasionPenalty": 3,
+   "resist": {}
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "giant"
+  ],
+  "light": 0
+ },
+ {
+  "id": "leather_cap",
+  "name": "Skórzany czepiec",
+  "desc": "",
+  "type": "armor",
+  "value": 10,
+  "weight": 0.5,
+  "stack": 1,
+  "slot": "head",
+  "rarity": "common",
+  "armor": {
+   "armor": 1,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "fits_all"
+  ],
+  "light": 0
+ },
+ {
+  "id": "iron_helm",
+  "name": "Żelazny hełm",
+  "desc": "",
+  "type": "armor",
+  "value": 45,
+  "weight": 2.0,
+  "stack": 1,
+  "slot": "head",
+  "rarity": "common",
+  "armor": {
+   "armor": 2,
+   "block": 0,
+   "evasionPenalty": 1,
+   "resist": {}
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "red_steel_helm",
+  "name": "Hełm z Czerwonej Stali",
+  "desc": "",
+  "type": "armor",
+  "value": 320,
+  "weight": 2.0,
+  "stack": 1,
+  "slot": "head",
+  "rarity": "rare",
+  "armor": {
+   "armor": 4,
+   "block": 0,
+   "evasionPenalty": 1,
+   "resist": {}
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "priest_circlet",
+  "name": "Diadem kapłański",
+  "desc": "Srebrny diadem z symbolem żywiołu.",
+  "type": "armor",
+  "value": 120,
+  "weight": 0.3,
+  "stack": 1,
+  "slot": "head",
+  "rarity": "uncommon",
+  "armor": {
+   "armor": 0,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {
+   "spell": 0.07,
+   "wola": 1
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "stone_tiara",
+  "name": "Kamienna Tiara",
+  "desc": "Druidyczny artefakt Arendy Szarokorej. Srebro przebija spod kamiennej skorupy jak korzenie uwięzione w skale.",
+  "type": "armor",
+  "value": 1400,
+  "weight": 2.0,
+  "stack": 1,
+  "slot": "head",
+  "rarity": "legendary",
+  "armor": {
+   "armor": 2,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {
+   "spell_earth": 0.25,
+   "wola": 1,
+   "resist_earth": 0.2
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Kamienna Tiara"
+ },
+ {
+  "id": "drimhar_helm",
+  "name": "Rogaty hełm olbrzyma",
+  "desc": "",
+  "type": "armor",
+  "value": 70,
+  "weight": 4.0,
+  "stack": 1,
+  "slot": "head",
+  "rarity": "common",
+  "armor": {
+   "armor": 3,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "giant"
+  ],
+  "light": 0
+ },
+ {
+  "id": "linen_trousers",
+  "name": "Lniane spodnie",
+  "desc": "",
+  "type": "armor",
+  "value": 3,
+  "weight": 0.5,
+  "stack": 1,
+  "slot": "legs",
+  "rarity": "common",
+  "armor": {
+   "armor": 0,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "fits_all"
+  ],
+  "light": 0
+ },
+ {
+  "id": "leather_trousers",
+  "name": "Skórzane spodnie",
+  "desc": "",
+  "type": "armor",
+  "value": 18,
+  "weight": 1.5,
+  "stack": 1,
+  "slot": "legs",
+  "rarity": "common",
+  "armor": {
+   "armor": 1,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "chain_leggings",
+  "name": "Kolcze nogawice",
+  "desc": "",
+  "type": "armor",
+  "value": 90,
+  "weight": 4.0,
+  "stack": 1,
+  "slot": "legs",
+  "rarity": "uncommon",
+  "armor": {
+   "armor": 3,
+   "block": 0,
+   "evasionPenalty": 1,
+   "resist": {}
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "plate_greaves",
+  "name": "Nagolenniki płytowe",
+  "desc": "",
+  "type": "armor",
+  "value": 160,
+  "weight": 5.0,
+  "stack": 1,
+  "slot": "legs",
+  "rarity": "rare",
+  "armor": {
+   "armor": 4,
+   "block": 0,
+   "evasionPenalty": 2,
+   "resist": {}
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "giant_leggings",
+  "name": "Spodnie z mamuciej skóry",
+  "desc": "",
+  "type": "armor",
+  "value": 40,
+  "weight": 4.0,
+  "stack": 1,
+  "slot": "legs",
+  "rarity": "common",
+  "armor": {
+   "armor": 2,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "giant"
+  ],
+  "light": 0
+ },
+ {
+  "id": "travel_cloak",
+  "name": "Płaszcz podróżny",
+  "desc": "Chroni przed deszczem i chłodem.",
+  "type": "armor",
+  "value": 15,
+  "weight": 1.0,
+  "stack": 1,
+  "slot": "cloak",
+  "rarity": "common",
+  "armor": {
+   "armor": 0,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {
+    "ice": 0.1
+   }
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "fits_all"
+  ],
+  "light": 0
+ },
+ {
+  "id": "fur_cloak",
+  "name": "Futrzany płaszcz",
+  "desc": "Ciepły płaszcz – niezbędny zimą w górach.",
+  "type": "armor",
+  "value": 60,
+  "weight": 2.0,
+  "stack": 1,
+  "slot": "cloak",
+  "rarity": "common",
+  "armor": {
+   "armor": 1,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {
+    "ice": 0.3
+   }
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "fits_all"
+  ],
+  "light": 0
+ },
+ {
+  "id": "dark_cloak",
+  "name": "Ciemny płaszcz",
+  "desc": "Pomaga wtopić się w cień.",
+  "type": "armor",
+  "value": 35,
+  "weight": 1.0,
+  "stack": 1,
+  "slot": "cloak",
+  "rarity": "common",
+  "armor": {
+   "armor": 0,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {
+   "skill_stealth": 5
+  },
+  "categories": [],
+  "tags": [
+   "fits_all"
+  ],
+  "light": 0
+ },
+ {
+  "id": "elven_cloak",
+  "name": "Elfi płaszcz",
+  "desc": "Tkanina mieni się barwami lasu.",
+  "type": "armor",
+  "value": 210,
+  "weight": 0.6,
+  "stack": 1,
+  "slot": "cloak",
+  "rarity": "rare",
+  "armor": {
+   "armor": 1,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {
+   "skill_stealth": 10,
+   "evasion": 3
+  },
+  "categories": [],
+  "tags": [
+   "fits_all"
+  ],
+  "light": 0
+ },
+ {
+  "id": "desert_wrap",
+  "name": "Pustynna chusta",
+  "desc": "Strój Pustynnych Elfów – chroni przed żarem.",
+  "type": "armor",
+  "value": 50,
+  "weight": 0.8,
+  "stack": 1,
+  "slot": "cloak",
+  "rarity": "common",
+  "armor": {
+   "armor": 0,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {
+    "fire": 0.15
+   }
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "fits_all"
+  ],
+  "light": 0
+ },
+ {
+  "id": "amber_amulet",
+  "name": "Bursztynowy amulet",
+  "desc": "Ciepły bursztyn zatrzymujący światło.",
+  "type": "armor",
+  "value": 80,
+  "weight": 0.1,
+  "stack": 1,
+  "slot": "amulet",
+  "rarity": "uncommon",
+  "armor": {
+   "armor": 0,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {
+   "hp": 8
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "symbol_vinri",
+  "name": "Symbol Vinriego (krąg z kroplą)",
+  "desc": "Święty symbol. Wierni noszą go na szyi.",
+  "type": "armor",
+  "value": 40,
+  "weight": 0.1,
+  "stack": 1,
+  "slot": "amulet",
+  "rarity": "common",
+  "armor": {
+   "armor": 0,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {
+   "resist_water": 0.1,
+   "energy": 5
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "symbol_tigarus",
+  "name": "Symbol Tigarusa (płonące oko)",
+  "desc": "Święty symbol. Wierni noszą go na szyi.",
+  "type": "armor",
+  "value": 40,
+  "weight": 0.1,
+  "stack": 1,
+  "slot": "amulet",
+  "rarity": "common",
+  "armor": {
+   "armor": 0,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {
+   "resist_fire": 0.1,
+   "dmg": 0.05
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "symbol_pansus",
+  "name": "Symbol Pansusa (runa skały)",
+  "desc": "Święty symbol. Wierni noszą go na szyi.",
+  "type": "armor",
+  "value": 40,
+  "weight": 0.1,
+  "stack": 1,
+  "slot": "amulet",
+  "rarity": "common",
+  "armor": {
+   "armor": 0,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {
+   "armor": 1,
+   "resist_poison": 0.1
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "symbol_buaan",
+  "name": "Symbol Buaana (tornado)",
+  "desc": "Święty symbol. Wierni noszą go na szyi.",
+  "type": "armor",
+  "value": 40,
+  "weight": 0.1,
+  "stack": 1,
+  "slot": "amulet",
+  "rarity": "common",
+  "armor": {
+   "armor": 0,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {
+   "evasion": 3,
+   "resist_air": 0.1
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "symbol_orillan",
+  "name": "Symbol Orillana (lodowy pióropusz)",
+  "desc": "Święty symbol. Wierni noszą go na szyi.",
+  "type": "armor",
+  "value": 40,
+  "weight": 0.1,
+  "stack": 1,
+  "slot": "amulet",
+  "rarity": "common",
+  "armor": {
+   "armor": 0,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {
+   "resist_ice": 0.15,
+   "hp": 5
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "lanar_eye",
+  "name": "Oko Lanara",
+  "desc": "Kryształ z trzecim okiem wyrzeźbionym w środku. Pozwala dostrzec przepływy energii.",
+  "type": "armor",
+  "value": 950,
+  "weight": 0.1,
+  "stack": 1,
+  "slot": "amulet",
+  "rarity": "legendary",
+  "armor": {
+   "armor": 0,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {
+   "sight": 2,
+   "spell": 0.12,
+   "darkvision": 3
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "ancestor_stone",
+  "name": "Kamień Przodków",
+  "desc": "Krasnoludzki kamień, w którym ukryto duszę przodka. Szepcze, gdy grozi niebezpieczeństwo.",
+  "type": "armor",
+  "value": 300,
+  "weight": 0.5,
+  "stack": 1,
+  "slot": "amulet",
+  "rarity": "rare",
+  "armor": {
+   "armor": 0,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {
+   "resist_death": 0.3,
+   "wola": 1
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "silver_ring",
+  "name": "Srebrny pierścień",
+  "desc": "",
+  "type": "armor",
+  "value": 60,
+  "weight": 0.05,
+  "stack": 1,
+  "slot": "ring",
+  "rarity": "common",
+  "armor": {
+   "armor": 0,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {
+   "oglada": 1
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "ring_vigor",
+  "name": "Pierścień krzepy",
+  "desc": "",
+  "type": "armor",
+  "value": 220,
+  "weight": 0.05,
+  "stack": 1,
+  "slot": "ring",
+  "rarity": "uncommon",
+  "armor": {
+   "armor": 0,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {
+   "hp": 10,
+   "kondycja": 1
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "ring_focus",
+  "name": "Pierścień skupienia",
+  "desc": "",
+  "type": "armor",
+  "value": 240,
+  "weight": 0.05,
+  "stack": 1,
+  "slot": "ring",
+  "rarity": "uncommon",
+  "armor": {
+   "armor": 0,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {
+   "spell": 0.1,
+   "energy": 8
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "ring_shadow",
+  "name": "Pierścień cienia",
+  "desc": "",
+  "type": "armor",
+  "value": 230,
+  "weight": 0.05,
+  "stack": 1,
+  "slot": "ring",
+  "rarity": "uncommon",
+  "armor": {
+   "armor": 0,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {
+   "skill_stealth": 10,
+   "evasion": 3
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "golden_ring_council",
+  "name": "Złoty Pierścień Rady",
+  "desc": "Pierścień członka Rady Złotych Pierścieni w Elonhall.",
+  "type": "armor",
+  "value": 600,
+  "weight": 0.05,
+  "stack": 1,
+  "slot": "ring",
+  "rarity": "rare",
+  "armor": {
+   "armor": 0,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {
+   "trade": 0.1,
+   "oglada": 1
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "ration",
+  "name": "Racja podróżna",
+  "desc": "Suchary, ser i suszone mięso na jeden dzień drogi.",
+  "type": "food",
+  "value": 3,
+  "weight": 0.5,
+  "stack": 20,
+  "rarity": "common",
+  "use": {
+   "food": 50
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "bread",
+  "name": "Chleb",
+  "desc": "Bochenek chleba.",
+  "type": "food",
+  "value": 2,
+  "weight": 0.3,
+  "stack": 20,
+  "rarity": "common",
+  "use": {
+   "food": 25
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "cheese",
+  "name": "Ser",
+  "desc": "Krąg sera.",
+  "type": "food",
+  "value": 4,
+  "weight": 0.3,
+  "stack": 20,
+  "rarity": "common",
+  "use": {
+   "food": 25
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "apple",
+  "name": "Jabłko",
+  "desc": "",
+  "type": "food",
+  "value": 1,
+  "weight": 0.1,
+  "stack": 20,
+  "rarity": "common",
+  "use": {
+   "food": 10
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "dried_meat",
+  "name": "Suszone mięso",
+  "desc": "",
+  "type": "food",
+  "value": 5,
+  "weight": 0.3,
+  "stack": 20,
+  "rarity": "common",
+  "use": {
+   "food": 35
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "smoked_fish",
+  "name": "Wędzona ryba",
+  "desc": "Specjalność Vindilu.",
+  "type": "food",
+  "value": 4,
+  "weight": 0.3,
+  "stack": 20,
+  "rarity": "common",
+  "use": {
+   "food": 30
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "raw_meat",
+  "name": "Surowe mięso",
+  "desc": "Lepiej upiec przy ogniu.",
+  "type": "food",
+  "value": 2,
+  "weight": 0.5,
+  "stack": 20,
+  "rarity": "common",
+  "use": {
+   "food": 10
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "cooked_meat",
+  "name": "Pieczone mięso",
+  "desc": "",
+  "type": "food",
+  "value": 6,
+  "weight": 0.5,
+  "stack": 20,
+  "rarity": "common",
+  "use": {
+   "food": 40
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "szronica_fin",
+  "name": "Płetwa szronicy",
+  "desc": "Lokalny przysmak Galithii.",
+  "type": "food",
+  "value": 12,
+  "weight": 0.3,
+  "stack": 20,
+  "rarity": "common",
+  "use": {
+   "food": 35
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "blekitnik",
+  "name": "Błękitnik",
+  "desc": "Miód pitny z Ankandilu – ciemnozłoty z błękitnym połyskiem, z nektaru modrzenicy. Rozgrzewa i uspokaja.",
+  "type": "food",
+  "value": 40,
+  "weight": 0.8,
+  "stack": 20,
+  "rarity": "common",
+  "use": {
+   "food": 10,
+   "statuses": [
+    {
+     "status": "warmth",
+     "duration": 300,
+     "chance": 1,
+     "power": 1
+    },
+    {
+     "status": "calm",
+     "duration": 200,
+     "chance": 1,
+     "power": 1
+    },
+    {
+     "status": "drunk",
+     "duration": 100,
+     "chance": 1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "ale",
+  "name": "Piwo",
+  "desc": "",
+  "type": "food",
+  "value": 2,
+  "weight": 0.6,
+  "stack": 20,
+  "rarity": "common",
+  "use": {
+   "food": 8,
+   "statuses": [
+    {
+     "status": "drunk",
+     "duration": 60,
+     "chance": 1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "wine",
+  "name": "Wino z Winnych Stopni",
+  "desc": "Słynne wino z Kazalfell.",
+  "type": "food",
+  "value": 25,
+  "weight": 0.8,
+  "stack": 20,
+  "rarity": "common",
+  "use": {
+   "food": 8,
+   "statuses": [
+    {
+     "status": "drunk",
+     "duration": 80,
+     "chance": 1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "dates",
+  "name": "Daktyle",
+  "desc": "Z oaz Barin-Amal.",
+  "type": "food",
+  "value": 4,
+  "weight": 0.2,
+  "stack": 20,
+  "rarity": "common",
+  "use": {
+   "food": 20
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "horse_feed",
+  "name": "Obrok",
+  "desc": "Owies dla konia – na zimę i pustynię.",
+  "type": "food",
+  "value": 3,
+  "weight": 1.0,
+  "stack": 30,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "water",
+  "name": "Woda",
+  "desc": "Bukłak wody. Podstawowy rozpuszczalnik – i ratunek na pustyni.",
+  "type": "ingredient",
+  "value": 1,
+  "weight": 0.5,
+  "stack": 20,
+  "rarity": "common",
+  "use": {
+   "food": 2,
+   "fatigue": -2
+  },
+  "mods": {},
+  "categories": [
+   "Woda"
+  ],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "milk_root",
+  "name": "Korzeń mlecznika",
+  "desc": "Podstawowy składnik leczniczy. Surowy powoduje nudności.",
+  "type": "ingredient",
+  "value": 4,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Leczenie",
+   "Regeneracja"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "zimnica_leaf",
+  "name": "Liść zimnicy",
+  "desc": "Obniża gorączkę, wzmacnia odporność.",
+  "type": "ingredient",
+  "value": 4,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Choroby",
+   "Odtruwanie",
+   "Ochrona"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "zimnica_root",
+  "name": "Korzeń zimnicy",
+  "desc": "Stabilizator mikstur przeciw jadom i chorobom.",
+  "type": "ingredient",
+  "value": 6,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Odtruwanie",
+   "Choroby"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "szarzyca_leaf",
+  "name": "Liść szarzycy",
+  "desc": "Łagodzi ból i stan zapalny.",
+  "type": "ingredient",
+  "value": 4,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Leczenie",
+   "Choroby"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "szarzyca_oil",
+  "name": "Olejek z szarzycy",
+  "desc": "Koncentrat przeciwbólowy.",
+  "type": "ingredient",
+  "value": 12,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Leczenie",
+   "Regeneracja"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "szarzyca_root",
+  "name": "Korzeń szarzycy",
+  "desc": "Łagodzi gorączkę i wyczerpanie.",
+  "type": "ingredient",
+  "value": 6,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Choroby",
+   "Uspokojenie",
+   "Wytrzymałość"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "wolfflower_petals",
+  "name": "Płatki wilczego kwiatu",
+  "desc": "Trujące.",
+  "type": "ingredient",
+  "value": 5,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Trucizna"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "wolfflower_pollen",
+  "name": "Pyłek wilczego kwiatu",
+  "desc": "Składnik środków nasennych.",
+  "type": "ingredient",
+  "value": 7,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Sen",
+   "Trucizna"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "wolfflower_sap",
+  "name": "Sok wilczego kwiatu",
+  "desc": "Skoncentrowana toksyna.",
+  "type": "ingredient",
+  "value": 9,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Sen",
+   "Trucizna"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "viper_tongue_leaf",
+  "name": "Liść gadziego języka",
+  "desc": "Silnie uspokajający i nasenny.",
+  "type": "ingredient",
+  "value": 5,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Sen",
+   "Uspokojenie"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "viper_tongue_root",
+  "name": "Korzeń gadziego języka",
+  "desc": "",
+  "type": "ingredient",
+  "value": 7,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Sen",
+   "Uspokojenie"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "viper_tongue_sap",
+  "name": "Sok gadziego języka",
+  "desc": "Środek zwiotczający.",
+  "type": "ingredient",
+  "value": 10,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Sen",
+   "Uspokojenie",
+   "Paraliż"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "modrzenica_pollen",
+  "name": "Pyłek modrzenicy ligortańskiej",
+  "desc": "Magazynuje światło dzienne i oddaje je po zmroku.",
+  "type": "ingredient",
+  "value": 14,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Światło",
+   "Magia"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "modrzenica_petals",
+  "name": "Płatki modrzenicy ligortańskiej",
+  "desc": "Składnik świecących maści i atramentów.",
+  "type": "ingredient",
+  "value": 10,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Światło"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "zastojnica_spores",
+  "name": "Zarodniki zastojnicy",
+  "desc": "Ciężkie zarodniki spowalniające reakcje (Ołowianka).",
+  "type": "ingredient",
+  "value": 12,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Paraliż",
+   "Percepcja",
+   "Trucizna"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "zastojnica_skin",
+  "name": "Skórka zastojnicy",
+  "desc": "Spowalnia uwalnianie substancji.",
+  "type": "ingredient",
+  "value": 10,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Paraliż",
+   "Trucizna"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "szelma_extract",
+  "name": "Wyciąg z Czarnej Szelmy",
+  "desc": "Silny narkotyk z brzegów Maury.",
+  "type": "ingredient",
+  "value": 25,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Halucynacje",
+   "Uspokojenie",
+   "Trucizna"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "szelma_root",
+  "name": "Korzeń Czarnej Szelmy",
+  "desc": "Wzmacniacz środków nasennych.",
+  "type": "ingredient",
+  "value": 15,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Sen",
+   "Halucynacje",
+   "Uspokojenie"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "zlamaniec_leaf",
+  "name": "Liść złamańca",
+  "desc": "Zaburza krzepnięcie krwi. Rośnie tam, gdzie ziemię przesiąkła krew.",
+  "type": "ingredient",
+  "value": 14,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Krwawienie",
+   "Trucizna"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "zlamaniec_powder",
+  "name": "Sproszkowana łodyga złamańca",
+  "desc": "Nanoszona na broń utrudnia krzepnięcie ran.",
+  "type": "ingredient",
+  "value": 18,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Krwawienie",
+   "Trucizna"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "rdzawnik_sap",
+  "name": "Sok z rdzawnika",
+  "desc": "Powoduje szybką korozję metalu.",
+  "type": "ingredient",
+  "value": 12,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Korozja",
+   "Kwas"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "rdzawnik_spores",
+  "name": "Zarodniki rdzawnika",
+  "desc": "Infekują metal.",
+  "type": "ingredient",
+  "value": 9,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Korozja"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "rdzawnik_silver",
+  "name": "Srebrny ekstrakt z rdzawnika",
+  "desc": "Baza Kwasu Wszechtrawiącego.",
+  "type": "ingredient",
+  "value": 45,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "uncommon",
+  "mods": {},
+  "categories": [
+   "Korozja",
+   "Kwas",
+   "Trucizna"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "zmijorosl_petal",
+  "name": "Płatek żmijorośli",
+  "desc": "Po utwardzeniu lekki i wytrzymały.",
+  "type": "ingredient",
+  "value": 20,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Ochrona",
+   "Krwawienie"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "zmijorosl_nectar",
+  "name": "Nektar żmijorośli",
+  "desc": "Kwas trawienny rozpuszczający tkanki i metal.",
+  "type": "ingredient",
+  "value": 25,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Kwas",
+   "Korozja"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "zmijorosl_seeds",
+  "name": "Nasiona żmijorośli",
+  "desc": "Toksyna podobna do jadu węża.",
+  "type": "ingredient",
+  "value": 15,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Trucizna"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "zmijorosl_fibers",
+  "name": "Włókna pnączy żmijorośli",
+  "desc": "Mocne i elastyczne.",
+  "type": "ingredient",
+  "value": 12,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Przyczepność",
+   "Ochrona"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "zludokwiat_nectar",
+  "name": "Nektar złudokwiatu",
+  "desc": "Baza mikstur percepcji i iluzji.",
+  "type": "ingredient",
+  "value": 40,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "uncommon",
+  "mods": {},
+  "categories": [
+   "Halucynacje",
+   "Percepcja",
+   "Magia"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "zludokwiat_petals",
+  "name": "Płatki złudokwiatu",
+  "desc": "Zacierają magiczną aurę przedmiotów.",
+  "type": "ingredient",
+  "value": 30,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "uncommon",
+  "mods": {},
+  "categories": [
+   "Kamuflaż",
+   "Magia"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "zludokwiat_stamens",
+  "name": "Pręciki złudokwiatu",
+  "desc": "Najsilniej halucynogenna część.",
+  "type": "ingredient",
+  "value": 35,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "uncommon",
+  "mods": {},
+  "categories": [
+   "Halucynacje",
+   "Percepcja"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "skalokorzen_fibers",
+  "name": "Włókna skałokorzenia",
+  "desc": "Zatrzymują dużo wilgoci.",
+  "type": "ingredient",
+  "value": 8,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Woda",
+   "Wytrzymałość"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "skalokorzen_powder",
+  "name": "Sproszkowany skałokorzeń",
+  "desc": "Bogaty w minerały.",
+  "type": "ingredient",
+  "value": 10,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Wytrzymałość",
+   "Ziemia"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "noctus_flower",
+  "name": "Kwiat Noctusa",
+  "desc": "Katalizator magii zależny od fazy księżyca.",
+  "type": "ingredient",
+  "value": 45,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "uncommon",
+  "mods": {},
+  "categories": [
+   "Magia"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "noctus_nectar",
+  "name": "Nektar Noctusa",
+  "desc": "Wzmacnia magię.",
+  "type": "ingredient",
+  "value": 50,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "uncommon",
+  "mods": {},
+  "categories": [
+   "Magia"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "willow_leaf",
+  "name": "Liść Złotej Wierzby",
+  "desc": "Legendarny reagent ziemi i szczęścia – zachowane liście warte są fortunę.",
+  "type": "ingredient",
+  "value": 600,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "legendary",
+  "mods": {},
+  "categories": [
+   "Ziemia",
+   "Magia",
+   "Szczęście"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "willow_bark",
+  "name": "Sproszkowana kora Złotej Wierzby",
+  "desc": "Katalizator magii ziemi.",
+  "type": "ingredient",
+  "value": 350,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [
+   "Ziemia",
+   "Magia"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "lisciopior_feather",
+  "name": "Pióro liściopióra",
+  "desc": "Rzadki składnik Eliksiru Uważności. Zabicie liściopióra to tabu.",
+  "type": "ingredient",
+  "value": 60,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "uncommon",
+  "mods": {},
+  "categories": [
+   "Percepcja",
+   "Kamuflaż"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "snail_slime",
+  "name": "Śluz ślimaka skalnego",
+  "desc": "Niezwykle przyczepny.",
+  "type": "ingredient",
+  "value": 8,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Przyczepność"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "hasai_gland",
+  "name": "Gruczoł jadowy Hasai",
+  "desc": "Źródło trucizny paraliżującej.",
+  "type": "ingredient",
+  "value": 55,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "uncommon",
+  "mods": {},
+  "categories": [
+   "Trucizna",
+   "Paraliż"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "hasai_saliva",
+  "name": "Ślina Hasai",
+  "desc": "Neutralizuje jad.",
+  "type": "ingredient",
+  "value": 40,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "uncommon",
+  "mods": {},
+  "categories": [
+   "Odtruwanie",
+   "Ochrona"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "szronica_heart",
+  "name": "Serce szronicy",
+  "desc": "Pozostaje zimne nawet sto dni po śmierci.",
+  "type": "ingredient",
+  "value": 35,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Lód",
+   "Ochrona"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "szronica_scale",
+  "name": "Łuska szronicy",
+  "desc": "Reagent chłodzący.",
+  "type": "ingredient",
+  "value": 12,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Lód",
+   "Ochrona"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "wargul_acid",
+  "name": "Sok żołądkowy wargula",
+  "desc": "Niezwykle silny środek trawiący.",
+  "type": "ingredient",
+  "value": 30,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Kwas",
+   "Korozja"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "wargul_milk",
+  "name": "Mleko wargula",
+  "desc": "Bardzo kaloryczne.",
+  "type": "ingredient",
+  "value": 15,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Wytrzymałość",
+   "Regeneracja"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "wargul_nose",
+  "name": "Nos wargula",
+  "desc": "Gwiaździste wypustki węchowe.",
+  "type": "ingredient",
+  "value": 20,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Percepcja"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "wrzatnik_glands",
+  "name": "Gruczoły szyjne wrzątnika",
+  "desc": "Dwie wydzieliny reagujące w gorącą pianę.",
+  "type": "ingredient",
+  "value": 25,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Ogień"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "migotnik_bladder",
+  "name": "Pęcherz gazowy migotnika",
+  "desc": "Lekki, łatwopalny gaz.",
+  "type": "ingredient",
+  "value": 14,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Ogień",
+   "Powietrze"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "migotnik_organ",
+  "name": "Organ świetlny migotnika",
+  "desc": "Emituje blade światło.",
+  "type": "ingredient",
+  "value": 12,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Światło"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "blyskolot_glands",
+  "name": "Gruczoły świetlne błyskolota",
+  "desc": "Barwa zależy od pobudzenia zwierzęcia.",
+  "type": "ingredient",
+  "value": 14,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Światło"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "kurhaniec_fat",
+  "name": "Tłuszcz kurhańca",
+  "desc": "Ogranicza utratę wilgoci.",
+  "type": "ingredient",
+  "value": 10,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Ochrona",
+   "Wytrzymałość"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "kurhaniec_bile",
+  "name": "Żółć kurhańca",
+  "desc": "Leczy zatrucia pokarmowe.",
+  "type": "ingredient",
+  "value": 12,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Odtruwanie",
+   "Choroby"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "tarczogrzbiet_powder",
+  "name": "Proszek z pancerza tarczogrzbieta",
+  "desc": "Odbija światło i chroni przed gorącem.",
+  "type": "ingredient",
+  "value": 18,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Ochrona",
+   "Ogień"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "czerwiec_powder",
+  "name": "Sproszkowany pancerz czerwca",
+  "desc": "Silny środek pobudzający – uzależnia. Także czerwony barwnik.",
+  "type": "ingredient",
+  "value": 22,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Pobudzenie",
+   "Percepcja",
+   "Wytrzymałość"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "bat_eye",
+  "name": "Oko nietoperza",
+  "desc": "Składnik Esencji Nocy.",
+  "type": "ingredient",
+  "value": 6,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Widzenie w ciemności",
+   "Percepcja"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "spider_venom_gland",
+  "name": "Gruczoł jadowy olbrzymiego pająka",
+  "desc": "Źródło silnej trucizny.",
+  "type": "ingredient",
+  "value": 20,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Trucizna"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "spider_silk_gland",
+  "name": "Gruczoł przędny olbrzymiego pająka",
+  "desc": "Reagent do mocnych klejów.",
+  "type": "ingredient",
+  "value": 18,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Przyczepność",
+   "Ochrona"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "spider_hemolymph",
+  "name": "Hemolimfa olbrzymiego pająka",
+  "desc": "Neutralizuje pajęczy jad.",
+  "type": "ingredient",
+  "value": 15,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Odtruwanie"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "scorpion_gland",
+  "name": "Gruczoł jadowy olbrzymiego skorpiona",
+  "desc": "Jedna z najsilniejszych trucizn.",
+  "type": "ingredient",
+  "value": 35,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Trucizna"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "pokutnik_resin",
+  "name": "Żywica pokutnika",
+  "desc": "Przyspiesza zrastanie drewna i tkanek.",
+  "type": "ingredient",
+  "value": 40,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "uncommon",
+  "mods": {},
+  "categories": [
+   "Leczenie",
+   "Regeneracja"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "skamielec_crystal",
+  "name": "Kryształ ze skamielca",
+  "desc": "Magazynuje śladową energię ziemi.",
+  "type": "ingredient",
+  "value": 45,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "uncommon",
+  "mods": {},
+  "categories": [
+   "Ziemia",
+   "Magia",
+   "Ochrona"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "mykari_spores",
+  "name": "Zarodniki Mykari",
+  "desc": "Ekstremalnie niebezpieczne – zakazany reagent.",
+  "type": "ingredient",
+  "value": 80,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [
+   "Trucizna",
+   "Regeneracja",
+   "Magia"
+  ],
+  "tags": [
+   "forbidden"
+  ],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "mykari_mycelium",
+  "name": "Wysuszona grzybnia Mykari",
+  "desc": "Oddziałuje na układ nerwowy.",
+  "type": "ingredient",
+  "value": 50,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "uncommon",
+  "mods": {},
+  "categories": [
+   "Trucizna",
+   "Paraliż",
+   "Percepcja"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "piaskun_sand",
+  "name": "Piasek z ciała piaskuna",
+  "desc": "Katalizator magii ziemi i powietrza.",
+  "type": "ingredient",
+  "value": 40,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "uncommon",
+  "mods": {},
+  "categories": [
+   "Ziemia",
+   "Powietrze",
+   "Magia"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "peszak_whisker",
+  "name": "Wibrys peszaka",
+  "desc": "Składnik mikstur szczęścia.",
+  "type": "ingredient",
+  "value": 45,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "uncommon",
+  "mods": {},
+  "categories": [
+   "Szczęście"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "thief_brain",
+  "name": "Mózg Złodzieja Myśli",
+  "desc": "Poprawia pamięć, przywraca wspomnienia.",
+  "type": "ingredient",
+  "value": 150,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [
+   "Pamięć",
+   "Percepcja"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "thief_wing",
+  "name": "Skrzydło Złodzieja Myśli",
+  "desc": "Składnik preparatów snu i wizji.",
+  "type": "ingredient",
+  "value": 110,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [
+   "Sen",
+   "Pamięć",
+   "Halucynacje"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "red_dragon_scale",
+  "name": "Łuska smoka czerwonego",
+  "desc": "Smocza łuska – trofeum Łowców Smoków.",
+  "type": "ingredient",
+  "value": 400,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [
+   "Ogień",
+   "Ochrona"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "red_dragon_blood",
+  "name": "Krew smoka czerwonego",
+  "desc": "Katalizator smoczej magii.",
+  "type": "ingredient",
+  "value": 700,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [
+   "Ogień",
+   "Magia"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "ruby_heart",
+  "name": "Rubinowe serce smoka czerwonego",
+  "desc": "Kryształowy rdzeń smoczego serca – najcenniejszy kamień świata i potężny katalizator magii.",
+  "type": "ingredient",
+  "value": 8000,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "legendary",
+  "mods": {},
+  "categories": [
+   "Ogień",
+   "Magia"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "green_dragon_scale",
+  "name": "Łuska smoka zielonego",
+  "desc": "Smocza łuska – trofeum Łowców Smoków.",
+  "type": "ingredient",
+  "value": 400,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [
+   "Ziemia",
+   "Ochrona"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "green_dragon_blood",
+  "name": "Krew smoka zielonego",
+  "desc": "Katalizator smoczej magii.",
+  "type": "ingredient",
+  "value": 700,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [
+   "Ziemia",
+   "Magia"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "emerald_heart",
+  "name": "Szmaragdowe serce smoka zielonego",
+  "desc": "Kryształowy rdzeń smoczego serca – najcenniejszy kamień świata i potężny katalizator magii.",
+  "type": "ingredient",
+  "value": 8000,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "legendary",
+  "mods": {},
+  "categories": [
+   "Ziemia",
+   "Magia"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "blue_dragon_scale",
+  "name": "Łuska smoka niebieskiego",
+  "desc": "Smocza łuska – trofeum Łowców Smoków.",
+  "type": "ingredient",
+  "value": 400,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [
+   "Elektryczność",
+   "Ochrona"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "blue_dragon_blood",
+  "name": "Krew smoka niebieskiego",
+  "desc": "Katalizator smoczej magii.",
+  "type": "ingredient",
+  "value": 700,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [
+   "Elektryczność",
+   "Magia"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "sapphire_heart",
+  "name": "Szafirowe serce smoka niebieskiego",
+  "desc": "Kryształowy rdzeń smoczego serca – najcenniejszy kamień świata i potężny katalizator magii.",
+  "type": "ingredient",
+  "value": 8000,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "legendary",
+  "mods": {},
+  "categories": [
+   "Elektryczność",
+   "Magia"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "white_dragon_scale",
+  "name": "Łuska smoka białego",
+  "desc": "Smocza łuska – trofeum Łowców Smoków.",
+  "type": "ingredient",
+  "value": 400,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [
+   "Lód",
+   "Ochrona"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "white_dragon_blood",
+  "name": "Krew smoka białego",
+  "desc": "Katalizator smoczej magii.",
+  "type": "ingredient",
+  "value": 700,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [
+   "Lód",
+   "Magia"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "diamond_heart",
+  "name": "Diamentowe serce smoka białego",
+  "desc": "Kryształowy rdzeń smoczego serca – najcenniejszy kamień świata i potężny katalizator magii.",
+  "type": "ingredient",
+  "value": 8000,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "legendary",
+  "mods": {},
+  "categories": [
+   "Lód",
+   "Magia"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "sea_dragon_scale",
+  "name": "Łuska smoka morskiego",
+  "desc": "Smocza łuska – trofeum Łowców Smoków.",
+  "type": "ingredient",
+  "value": 400,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [
+   "Woda",
+   "Ochrona"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "sea_dragon_blood",
+  "name": "Krew smoka morskiego",
+  "desc": "Katalizator smoczej magii.",
+  "type": "ingredient",
+  "value": 700,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [
+   "Woda",
+   "Magia"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "aquamarine_heart",
+  "name": "Akwamarynowe serce smoka morskiego",
+  "desc": "Kryształowy rdzeń smoczego serca – najcenniejszy kamień świata i potężny katalizator magii.",
+  "type": "ingredient",
+  "value": 8000,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "legendary",
+  "mods": {},
+  "categories": [
+   "Woda",
+   "Magia"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "red_dragon_glands",
+  "name": "Gruczoły ogniowe czerwonego smoka",
+  "desc": "Dwie wydzieliny zapalające się po zmieszaniu.",
+  "type": "ingredient",
+  "value": 900,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [
+   "Ogień"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "green_dragon_glands",
+  "name": "Gruczoły kwasowe zielonego smoka",
+  "desc": "",
+  "type": "ingredient",
+  "value": 900,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [
+   "Kwas",
+   "Trucizna",
+   "Korozja"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "green_dragon_bile",
+  "name": "Żółć zielonego smoka",
+  "desc": "Odtrutka lub trucizna, zależnie od obróbki.",
+  "type": "ingredient",
+  "value": 600,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [
+   "Odtruwanie",
+   "Trucizna"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "blue_dragon_organ",
+  "name": "Organ elektryczny niebieskiego smoka",
+  "desc": "Magazynuje potężne ładunki.",
+  "type": "ingredient",
+  "value": 1200,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [
+   "Elektryczność"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "white_dragon_glands",
+  "name": "Gruczoły białego smoka",
+  "desc": "Gwałtownie pochłaniają ciepło.",
+  "type": "ingredient",
+  "value": 900,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [
+   "Lód"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "sulfur",
+  "name": "Siarka",
+  "desc": "",
+  "type": "ingredient",
+  "value": 3,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Ogień"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "animal_fat",
+  "name": "Tłuszcz zwierzęcy",
+  "desc": "Baza maści i substancji palnych.",
+  "type": "ingredient",
+  "value": 2,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Ogień",
+   "Ochrona"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "alcohol",
+  "name": "Alkohol",
+  "desc": "Rozpuszczalnik i konserwant.",
+  "type": "ingredient",
+  "value": 3,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Ogień",
+   "Uspokojenie",
+   "Trucizna"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "resin",
+  "name": "Żywica",
+  "desc": "Zagęszczacz i stabilizator.",
+  "type": "ingredient",
+  "value": 3,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Przyczepność",
+   "Ochrona"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "honey",
+  "name": "Miód",
+  "desc": "Stabilizuje wywary, maskuje smak.",
+  "type": "ingredient",
+  "value": 4,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "use": {
+   "food": 8
+  },
+  "mods": {},
+  "categories": [
+   "Leczenie",
+   "Uspokojenie"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "ash_powder",
+  "name": "Popiół",
+  "desc": "Mineralny nośnik.",
+  "type": "ingredient",
+  "value": 1,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Ogień",
+   "Ziemia"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "bone_dust",
+  "name": "Pył ze zmielonych kości",
+  "desc": "Mineralna baza mikstur leczniczych.",
+  "type": "ingredient",
+  "value": 2,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Leczenie",
+   "Ziemia"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "oak_bark",
+  "name": "Sproszkowana kora dębu",
+  "desc": "Stabilizuje toksyny.",
+  "type": "ingredient",
+  "value": 2,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Krwawienie",
+   "Ochrona"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "priest_tears",
+  "name": "Łzy kapłana",
+  "desc": "Rytualny nośnik więzi z bóstwem. Kapłani sprzedają je w świątyniach.",
+  "type": "ingredient",
+  "value": 30,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "uncommon",
+  "mods": {},
+  "categories": [
+   "Magia"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "blood_vial",
+  "name": "Krew (fiolka)",
+  "desc": "Biologiczny „łącznik” między miksturą a organizmem.",
+  "type": "ingredient",
+  "value": 3,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Regeneracja",
+   "Magia"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "wax",
+  "name": "Wosk",
+  "desc": "Stabilizator i uszczelniacz.",
+  "type": "ingredient",
+  "value": 2,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Ochrona",
+   "Przyczepność"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "salt",
+  "name": "Sól",
+  "desc": "Konserwant i reagent mineralny.",
+  "type": "ingredient",
+  "value": 2,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Ochrona",
+   "Choroby"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "milk",
+  "name": "Krowie mleko",
+  "desc": "",
+  "type": "ingredient",
+  "value": 2,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Wytrzymałość"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "yeast",
+  "name": "Gęstwa drożdżowa",
+  "desc": "Z piwnej piany.",
+  "type": "ingredient",
+  "value": 3,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Regeneracja"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "healing_potion",
+  "name": "Mikstura Lecząca",
+  "desc": "Natychmiastowa regeneracja ran.",
+  "type": "consumable",
+  "value": 30,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "heal": 35
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "healing_ointment",
+  "name": "Maść Lecząca",
+  "desc": "Leczy mniejsze obrażenia.",
+  "type": "consumable",
+  "value": 15,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "heal": 14,
+   "statuses": [
+    {
+     "status": "healing_slow",
+     "duration": 20,
+     "chance": 1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "szarzyca_tea",
+  "name": "Napar z Szarzycy",
+  "desc": "Skraca choroby, łagodzi ból.",
+  "type": "consumable",
+  "value": 10,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "heal": 8,
+   "cure": [
+    "poison",
+    "spores"
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "szarzyca_ointment",
+  "name": "Maść z Szarzycy",
+  "desc": "Łagodzi ból i krwawienie.",
+  "type": "consumable",
+  "value": 14,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "heal": 10,
+   "cure": [
+    "bleed"
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "zimnica_tea",
+  "name": "Napar z Zimnicy",
+  "desc": "Zwiększa odporność na choroby.",
+  "type": "consumable",
+  "value": 10,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "cure": [
+    "spores"
+   ],
+   "statuses": [
+    {
+     "status": "healing_slow",
+     "duration": 20,
+     "chance": 1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "szarzyca_balm",
+  "name": "Balsam z Szarzycy",
+  "desc": "Silniejsze działanie przeciwbólowe.",
+  "type": "consumable",
+  "value": 35,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "heal": 24,
+   "cure": [
+    "bleed",
+    "burning"
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "regen_potion",
+  "name": "Mikstura Regeneracji",
+  "desc": "Przyspiesza zrastanie ran.",
+  "type": "consumable",
+  "value": 60,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "uncommon",
+  "use": {
+   "heal": 10,
+   "statuses": [
+    {
+     "status": "regeneration",
+     "duration": 30,
+     "chance": 1,
+     "power": 2
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "miners_sleep",
+  "name": "Sen Górnika",
+  "desc": "Wytrzymałość i regeneracja po wysiłku.",
+  "type": "consumable",
+  "value": 40,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "fatigue": -40,
+   "statuses": [
+    {
+     "status": "strength",
+     "duration": 120,
+     "chance": 1,
+     "power": 1
+    },
+    {
+     "status": "regeneration",
+     "duration": 20,
+     "chance": 1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "hydration_gel",
+  "name": "Żel Nawadniający",
+  "desc": "Ogranicza skutki odwodnienia – na pustynię.",
+  "type": "consumable",
+  "value": 25,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "food": 10,
+   "strain": {
+    "water": -20
+   },
+   "statuses": [
+    {
+     "status": "sun_ward",
+     "duration": 300,
+     "chance": 1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "zmijorosl_ointment",
+  "name": "Maść ze Żmijorośli",
+  "desc": "Tamuje silne krwawienie.",
+  "type": "consumable",
+  "value": 25,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "cure": [
+    "bleed"
+   ],
+   "heal": 12
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "antidote",
+  "name": "Odtrutka",
+  "desc": "Uniwersalne przeciwdziałanie zatruciu.",
+  "type": "consumable",
+  "value": 30,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "cure": [
+    "poison",
+    "venom",
+    "spores"
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "hasai_antitoxin",
+  "name": "Antytoksyna z Hasai",
+  "desc": "Szczególnie skuteczna przeciw jadowi Hasai.",
+  "type": "consumable",
+  "value": 60,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "uncommon",
+  "use": {
+   "cure": [
+    "poison",
+    "venom",
+    "paralyze"
+   ],
+   "statuses": [
+    {
+     "status": "acidproof",
+     "duration": 60,
+     "chance": 1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "spider_antitoxin",
+  "name": "Antytoksyna z Ogromnego Pajęcza",
+  "desc": "Neutralizuje jad olbrzymich pająków.",
+  "type": "consumable",
+  "value": 35,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "cure": [
+    "poison",
+    "venom"
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "innkeeper_grace",
+  "name": "Łaska Karczmarza",
+  "desc": "Leczy zatrucia zepsutym mięsem.",
+  "type": "consumable",
+  "value": 20,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "cure": [
+    "poison"
+   ],
+   "food": 10
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "last_chance",
+  "name": "Ostatnia Szansa",
+  "desc": "Bardzo silne antidotum na większość jadów.",
+  "type": "consumable",
+  "value": 400,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "rare",
+  "use": {
+   "cure": [
+    "poison",
+    "venom",
+    "spores",
+    "paralyze",
+    "cursed"
+   ],
+   "heal": 40
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "sleep_elixir",
+  "name": "Eliksir Nasenny",
+  "desc": "Powoduje głęboki sen. Wypity – przywraca siły jak noc snu.",
+  "type": "consumable",
+  "value": 25,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "fatigue": -60
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "sleep_tea",
+  "name": "Wywar Nasenny",
+  "desc": "Regenerujący sen.",
+  "type": "consumable",
+  "value": 12,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "fatigue": -35,
+   "heal": 5
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "sleep_powder",
+  "name": "Proszek Nasenny",
+  "desc": "Wziewny środek usypiający – rzuć w cel.",
+  "type": "consumable",
+  "value": 35,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "throwAbility": "throw_sleep"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "calm_elixir",
+  "name": "Eliksir Spokojnej Głowy",
+  "desc": "Tłumi strach, napięcie i pobudzenie.",
+  "type": "consumable",
+  "value": 30,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "cure": [
+    "fear",
+    "confused"
+   ],
+   "statuses": [
+    {
+     "status": "calm",
+     "duration": 200,
+     "chance": 1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "dream_gate",
+  "name": "Brama Snów",
+  "desc": "Wywołuje bardzo żywe sny i wspomnienia.",
+  "type": "consumable",
+  "value": 180,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "rare",
+  "use": {
+   "faith": 2,
+   "script": "lore:Śnisz o świecie sprzed Piętna Śmierci – nikt się nie starzał, a bogowie chodzili wśród śmiertelników."
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "echo_past",
+  "name": "Echo Przeszłości",
+  "desc": "Wzmacnia pamięć i przywołuje utracone wspomnienia.",
+  "type": "consumable",
+  "value": 220,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "rare",
+  "use": {
+   "script": "xp:60"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "prophetic_dream",
+  "name": "Proroczy Sen",
+  "desc": "Wizje związane ze wspomnieniami.",
+  "type": "consumable",
+  "value": 260,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "rare",
+  "use": {
+   "script": "screen:prophecy"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "elixir_awareness",
+  "name": "Eliksir Uważności",
+  "desc": "Zwiększa percepcję.",
+  "type": "consumable",
+  "value": 60,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "uncommon",
+  "use": {
+   "statuses": [
+    {
+     "status": "awareness",
+     "duration": 300,
+     "chance": 1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "night_essence",
+  "name": "Esencja Nocy",
+  "desc": "Widzenie w niemal całkowitych ciemnościach.",
+  "type": "consumable",
+  "value": 45,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "statuses": [
+    {
+     "status": "night_vision",
+     "duration": 600,
+     "chance": 1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "vigilance_elixir",
+  "name": "Eliksir Czujności",
+  "desc": "Silnie pobudza i wyostrza zmysły.",
+  "type": "consumable",
+  "value": 70,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "uncommon",
+  "use": {
+   "fatigue": -50,
+   "statuses": [
+    {
+     "status": "awareness",
+     "duration": 300,
+     "chance": 1,
+     "power": 1
+    },
+    {
+     "status": "stimulant",
+     "duration": 200,
+     "chance": 1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "tracker_elixir",
+  "name": "Tropiciel",
+  "desc": "Zwiększa zdolność tropienia zapachu.",
+  "type": "consumable",
+  "value": 50,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "statuses": [
+    {
+     "status": "awareness",
+     "duration": 200,
+     "chance": 1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "glow_paint",
+  "name": "Świetlista Farba",
+  "desc": "Pokryta powierzchnia świeci przez kilka godzin.",
+  "type": "consumable",
+  "value": 30,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "statuses": [
+    {
+     "status": "night_vision",
+     "duration": 200,
+     "chance": 1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "glow_ink",
+  "name": "Atrament Świetlny",
+  "desc": "Napis widoczny tylko w ciemności. Cenny towar.",
+  "type": "consumable",
+  "value": 35,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "consumed": false
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "szelma_draught",
+  "name": "Napój z Czarnej Szelmy",
+  "desc": "Euforia, halucynacje i otępienie.",
+  "type": "consumable",
+  "value": 60,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "statuses": [
+    {
+     "status": "hallucination",
+     "duration": 200,
+     "chance": 1,
+     "power": 1
+    },
+    {
+     "status": "calm",
+     "duration": 200,
+     "chance": 1,
+     "power": 1
+    }
+   ],
+   "fatigue": -20
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "illusion_smoke",
+  "name": "Dym Złudzeń",
+  "desc": "Halucynogenny dym – rzuć w cel.",
+  "type": "consumable",
+  "value": 45,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "throwAbility": "throw_illusion"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "illusion_elixir",
+  "name": "Eliksir Iluzji",
+  "desc": "Silne zaburzenie percepcji rzeczywistości.",
+  "type": "consumable",
+  "value": 90,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "uncommon",
+  "use": {
+   "statuses": [
+    {
+     "status": "hallucination",
+     "duration": 300,
+     "chance": 1,
+     "power": 1
+    },
+    {
+     "status": "mist_veil",
+     "duration": 20,
+     "chance": 1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "masking_ink",
+  "name": "Atrament Maskujący",
+  "desc": "Utrudnia magiczne wykrycie przedmiotu. Przemytnicy płacą krocie.",
+  "type": "consumable",
+  "value": 80,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "uncommon",
+  "use": {
+   "consumed": false
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "false_memories",
+  "name": "Eliksir Fałszywych Wspomnień",
+  "desc": "Miesza wspomnienia z halucynacjami. Obniża podejrzenie herezji – świadkowie zapominają.",
+  "type": "consumable",
+  "value": 200,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "rare",
+  "use": {
+   "script": "heresy:-30"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "paralyzing_gas",
+  "name": "Gaz Paraliżujący",
+  "desc": "Spowalnia i obezwładnia – rzuć w cel.",
+  "type": "consumable",
+  "value": 35,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "throwAbility": "throw_paralyze"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "paralyzing_capsule",
+  "name": "Kapsułka Paraliżująca",
+  "desc": "Uwalnia gaz z opóźnieniem po pęknięciu.",
+  "type": "consumable",
+  "value": 60,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "uncommon",
+  "use": {
+   "throwAbility": "throw_capsule"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "spider_venom",
+  "name": "Jad Olbrzymiego Pająka",
+  "desc": "Nałóż na broń.",
+  "type": "consumable",
+  "value": 30,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "statuses": [
+    {
+     "status": "coat_poison",
+     "duration": 40,
+     "chance": 1,
+     "power": 2
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "hasai_venom",
+  "name": "Jad Hasai",
+  "desc": "Nałóż na broń – paraliżuje.",
+  "type": "consumable",
+  "value": 90,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "uncommon",
+  "use": {
+   "statuses": [
+    {
+     "status": "coat_paralyze",
+     "duration": 30,
+     "chance": 1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "scorpion_venom",
+  "name": "Jad Olbrzymiego Skorpiona",
+  "desc": "Bardzo silna trucizna na broń.",
+  "type": "consumable",
+  "value": 60,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "statuses": [
+    {
+     "status": "coat_venom",
+     "duration": 40,
+     "chance": 1,
+     "power": 2
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "zmijorosl_venom",
+  "name": "Jad Żmijorośli",
+  "desc": "Silna trucizna do nanoszenia na broń.",
+  "type": "consumable",
+  "value": 45,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "statuses": [
+    {
+     "status": "coat_venom",
+     "duration": 40,
+     "chance": 1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "wolf_poison",
+  "name": "Wilcza Trucizna",
+  "desc": "Osłabienie, senność i zatrucie – na broń.",
+  "type": "consumable",
+  "value": 25,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "statuses": [
+    {
+     "status": "coat_poison",
+     "duration": 40,
+     "chance": 1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "last_breath",
+  "name": "Ostatni Oddech",
+  "desc": "Ciężkie krwawienie wewnętrzne – na broń.",
+  "type": "consumable",
+  "value": 70,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "uncommon",
+  "use": {
+   "statuses": [
+    {
+     "status": "coat_bleed",
+     "duration": 40,
+     "chance": 1,
+     "power": 3
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "blood_salve",
+  "name": "Krwawa Maść",
+  "desc": "Broń powoduje dodatkowe krwawienie.",
+  "type": "consumable",
+  "value": 35,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "statuses": [
+    {
+     "status": "coat_bleed",
+     "duration": 40,
+     "chance": 1,
+     "power": 2
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "mycelium_touch",
+  "name": "Dotyk Grzybni",
+  "desc": "Zaburza pracę układu nerwowego – rzuć w cel.",
+  "type": "consumable",
+  "value": 80,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "uncommon",
+  "use": {
+   "throwAbility": "throw_poison_gas"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "second_life_salve",
+  "name": "Maść Drugiego Życia",
+  "desc": "ZAKAZANA. Utrzymuje martwe tkanki i grozi zakażeniem Mykari.",
+  "type": "consumable",
+  "value": 300,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "rare",
+  "use": {
+   "heal": 60,
+   "statuses": [
+    {
+     "status": "spores",
+     "duration": 30,
+     "chance": 1,
+     "power": 2
+    }
+   ],
+   "script": "heresy:15"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "forbidden"
+  ],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "acid_all",
+  "name": "Kwas Wszechtrawiący",
+  "desc": "Najsilniejszy znany rozpuszczalnik – szczytowe osiągnięcie gnomiej alchemii. Rzuć w cel.",
+  "type": "consumable",
+  "value": 120,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "uncommon",
+  "use": {
+   "throwAbility": "throw_acid"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "rust_ointment",
+  "name": "Maść z Rdzawnika",
+  "desc": "Powolna korozja metalu.",
+  "type": "consumable",
+  "value": 20,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "throwAbility": "throw_acid"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "corroding_paste",
+  "name": "Pasta Korodująca",
+  "desc": "Przykleja się do metalu i niszczy go.",
+  "type": "consumable",
+  "value": 30,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "throwAbility": "throw_acid"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "dragon_acid",
+  "name": "Smoczy Kwas",
+  "desc": "Ekstremalnie silny kwas.",
+  "type": "consumable",
+  "value": 900,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "rare",
+  "use": {
+   "throwAbility": "throw_acid"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "rock_eater",
+  "name": "Skałożer",
+  "desc": "Trawi skały – górnicy wiele by za niego dali.",
+  "type": "consumable",
+  "value": 60,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "consumed": false
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "alchemical_fire",
+  "name": "Ogień Alchemiczny",
+  "desc": "Łatwopalna ciecz – rzuć w cel.",
+  "type": "consumable",
+  "value": 25,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "throwAbility": "throw_fire"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "flash_bomb",
+  "name": "Bomba Błyskowa",
+  "desc": "Eksplozja i oślepiający błysk.",
+  "type": "consumable",
+  "value": 45,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "throwAbility": "throw_flash"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "wrzatnik_foam",
+  "name": "Piana Wrzątnika",
+  "desc": "Gorąca, parząca piana.",
+  "type": "consumable",
+  "value": 40,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "throwAbility": "throw_foam"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "dragon_fire",
+  "name": "Smoczy Ogień",
+  "desc": "Wielokrotnie silniejszy od ognia alchemicznego.",
+  "type": "consumable",
+  "value": 1200,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "rare",
+  "use": {
+   "throwAbility": "throw_dragonfire"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "dragon_oil",
+  "name": "Smoczy Olej",
+  "desc": "Pokrywa broń długo palącą się warstwą.",
+  "type": "consumable",
+  "value": 900,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "rare",
+  "use": {
+   "statuses": [
+    {
+     "status": "coat_burning",
+     "duration": 200,
+     "chance": 1,
+     "power": 2
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "miners_glue",
+  "name": "Górniczy Klej",
+  "desc": "Bardzo silny klej. Cenny towar w kopalniach.",
+  "type": "consumable",
+  "value": 40,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "consumed": false
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "viper_bond",
+  "name": "Żmijowy Splot",
+  "desc": "Elastyczne, mocne spoiwo.",
+  "type": "consumable",
+  "value": 45,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "consumed": false
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "alchemical_wax",
+  "name": "Wosk Alchemiczny",
+  "desc": "Uszczelnia pojemniki z niebezpiecznymi substancjami.",
+  "type": "consumable",
+  "value": 15,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "consumed": false
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "sun_salve",
+  "name": "Maść Przeciwsłoneczna",
+  "desc": "Chroni przed słońcem i odwodnieniem.",
+  "type": "consumable",
+  "value": 25,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "statuses": [
+    {
+     "status": "sun_ward",
+     "duration": 600,
+     "chance": 1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "mirror_salve",
+  "name": "Maść Lustrzana",
+  "desc": "Odbija światło i część żaru.",
+  "type": "consumable",
+  "value": 40,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "statuses": [
+    {
+     "status": "sun_ward",
+     "duration": 600,
+     "chance": 1,
+     "power": 1
+    },
+    {
+     "status": "fireproof",
+     "duration": 100,
+     "chance": 1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "fireproof_salve",
+  "name": "Maść Ognioodporna",
+  "desc": "Zwiększa odporność na wysoką temperaturę.",
+  "type": "consumable",
+  "value": 60,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "uncommon",
+  "use": {
+   "statuses": [
+    {
+     "status": "fireproof",
+     "duration": 300,
+     "chance": 1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "acidproof_salve",
+  "name": "Maść Kwasoodporna",
+  "desc": "Chroni przed żrącymi substancjami.",
+  "type": "consumable",
+  "value": 300,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "rare",
+  "use": {
+   "statuses": [
+    {
+     "status": "acidproof",
+     "duration": 300,
+     "chance": 1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "insulating_salve",
+  "name": "Maść Izolacyjna",
+  "desc": "Chroni przed porażeniem.",
+  "type": "consumable",
+  "value": 300,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "rare",
+  "use": {
+   "statuses": [
+    {
+     "status": "insulated",
+     "duration": 300,
+     "chance": 1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "frost_salve",
+  "name": "Maść Przeciwodmrożeniowa",
+  "desc": "Zabezpiecza skórę przed skrajnym zimnem.",
+  "type": "consumable",
+  "value": 50,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "statuses": [
+    {
+     "status": "coldproof",
+     "duration": 1500,
+     "chance": 1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "hibernation_elixir",
+  "name": "Eliksir Hibernacji",
+  "desc": "Silnie spowalnia metabolizm.",
+  "type": "consumable",
+  "value": 500,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "rare",
+  "use": {
+   "food": 60,
+   "statuses": [
+    {
+     "status": "hibernation",
+     "duration": 1500,
+     "chance": 1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "depth_potion",
+  "name": "Mikstura Głębin",
+  "desc": "Ułatwia znoszenie wysokiego ciśnienia.",
+  "type": "consumable",
+  "value": 500,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "rare",
+  "use": {
+   "statuses": [
+    {
+     "status": "drown",
+     "duration": 1,
+     "chance": 1,
+     "power": 1
+    }
+   ],
+   "cure": [
+    "drown"
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "ice_seal",
+  "name": "Lodowa Pieczęć",
+  "desc": "Zachowuje tkanki i reagenty przez długi czas.",
+  "type": "consumable",
+  "value": 60,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "consumed": false
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "thunder_oil",
+  "name": "Olej Gromowy",
+  "desc": "Na krótko ładuje metalową broń.",
+  "type": "consumable",
+  "value": 700,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "rare",
+  "use": {
+   "statuses": [
+    {
+     "status": "coat_shocked",
+     "duration": 60,
+     "chance": 1,
+     "power": 2
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "storm_blood",
+  "name": "Krew Burzy",
+  "desc": "Zwiększa przepływ energii magicznej.",
+  "type": "consumable",
+  "value": 700,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "rare",
+  "use": {
+   "energy": 40,
+   "statuses": [
+    {
+     "status": "focused",
+     "duration": 60,
+     "chance": 1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "insulating_paste",
+  "name": "Pasta Izolacyjna",
+  "desc": "Izoluje metal od wyładowań.",
+  "type": "consumable",
+  "value": 300,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "rare",
+  "use": {
+   "statuses": [
+    {
+     "status": "insulated",
+     "duration": 200,
+     "chance": 1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "blessed_elixir",
+  "name": "Błogosławiony Eliksir",
+  "desc": "Zwiększa skuteczność rzucania zaklęć.",
+  "type": "consumable",
+  "value": 80,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "uncommon",
+  "use": {
+   "energy": 20,
+   "statuses": [
+    {
+     "status": "focused",
+     "duration": 120,
+     "chance": 1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "magic_incense",
+  "name": "Magiczne Kadzidło",
+  "desc": "Wzmacnia rytuały – modlitwa w jego dymie oczyszcza Piętno.",
+  "type": "consumable",
+  "value": 70,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "uncommon",
+  "use": {
+   "strain": {
+    "fire": -20,
+    "ice": -20,
+    "water": -20,
+    "earth": -20,
+    "air": -20
+   },
+   "faith": 2
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "desert_whisper",
+  "name": "Szept Pustyni",
+  "desc": "Wspomaga magię ziemi i powietrza.",
+  "type": "consumable",
+  "value": 120,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "uncommon",
+  "use": {
+   "statuses": [
+    {
+     "status": "focused",
+     "duration": 100,
+     "chance": 1,
+     "power": 1
+    }
+   ],
+   "energy": 15
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "earth_weight",
+  "name": "Ciężar Ziemi",
+  "desc": "Zwiększa odporność i więź z ziemią.",
+  "type": "consumable",
+  "value": 120,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "uncommon",
+  "use": {
+   "statuses": [
+    {
+     "status": "stone_skin_salve",
+     "duration": 150,
+     "chance": 1,
+     "power": 1
+    },
+    {
+     "status": "blessing_pansus",
+     "duration": 150,
+     "chance": 1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "stoneskin_salve",
+  "name": "Maść Kamiennej Skóry",
+  "desc": "Tymczasowo zwiększa twardość skóry.",
+  "type": "consumable",
+  "value": 90,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "uncommon",
+  "use": {
+   "statuses": [
+    {
+     "status": "stone_skin_salve",
+     "duration": 200,
+     "chance": 1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "luck_elixir",
+  "name": "Eliksir Szczęścia",
+  "desc": "Zwiększa prawdopodobieństwo korzystnych zbiegów okoliczności.",
+  "type": "consumable",
+  "value": 500,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "rare",
+  "use": {
+   "statuses": [
+    {
+     "status": "luck",
+     "duration": 600,
+     "chance": 1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "essence_fire",
+  "name": "Esencja Ognia",
+  "desc": "Najrzadszy i najdroższy wytwór alchemiczny świata. Trwale wzmacnia więź z żywiołem.",
+  "type": "consumable",
+  "value": 15000,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "legendary",
+  "use": {
+   "script": "attr:wola:1;strain:fire:-100",
+   "statuses": [
+    {
+     "status": "focused",
+     "duration": 600,
+     "chance": 1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "essence_earth",
+  "name": "Esencja Ziemi",
+  "desc": "Najrzadszy i najdroższy wytwór alchemiczny świata. Trwale wzmacnia więź z żywiołem.",
+  "type": "consumable",
+  "value": 15000,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "legendary",
+  "use": {
+   "script": "attr:wola:1;strain:earth:-100",
+   "statuses": [
+    {
+     "status": "focused",
+     "duration": 600,
+     "chance": 1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "essence_storm",
+  "name": "Esencja Burzy",
+  "desc": "Najrzadszy i najdroższy wytwór alchemiczny świata. Trwale wzmacnia więź z żywiołem.",
+  "type": "consumable",
+  "value": 15000,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "legendary",
+  "use": {
+   "script": "attr:wola:1;strain:air:-100",
+   "statuses": [
+    {
+     "status": "focused",
+     "duration": 600,
+     "chance": 1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "essence_frost",
+  "name": "Esencja Mrozu",
+  "desc": "Najrzadszy i najdroższy wytwór alchemiczny świata. Trwale wzmacnia więź z żywiołem.",
+  "type": "consumable",
+  "value": 15000,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "legendary",
+  "use": {
+   "script": "attr:wola:1;strain:ice:-100",
+   "statuses": [
+    {
+     "status": "focused",
+     "duration": 600,
+     "chance": 1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "essence_water",
+  "name": "Esencja Wody",
+  "desc": "Najrzadszy i najdroższy wytwór alchemiczny świata. Trwale wzmacnia więź z żywiołem.",
+  "type": "consumable",
+  "value": 15000,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "legendary",
+  "use": {
+   "script": "attr:wola:1;strain:water:-100",
+   "statuses": [
+    {
+     "status": "focused",
+     "duration": 600,
+     "chance": 1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "holy_water",
+  "name": "Woda święcona",
+  "desc": "Poświęcona w świątyni. Rani nieumarłych – rzuć w cel.",
+  "type": "consumable",
+  "value": 15,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "throwAbility": "throw_holy"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "bandage",
+  "name": "Bandaż",
+  "desc": "Tamuje krwawienie i leczy drobne rany.",
+  "type": "consumable",
+  "value": 4,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "heal": 8,
+   "cure": [
+    "bleed"
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "incense",
+  "name": "Kadzidło",
+  "desc": "Pomaga w modlitwie (+wiara).",
+  "type": "consumable",
+  "value": 10,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "use": {
+   "faith": 1
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "candle",
+  "name": "Świeca",
+  "desc": "Daje odrobinę światła (druga ręka).",
+  "type": "tool",
+  "value": 1,
+  "weight": 0.1,
+  "stack": 10,
+  "slot": "offhand",
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 4
+ },
+ {
+  "id": "alchemy_kit",
+  "name": "Zestaw alchemika",
+  "desc": "Przenośne naczynia, moździerz i palnik – pozwala warzyć wszędzie.",
+  "type": "tool",
+  "value": 120,
+  "weight": 3.0,
+  "stack": 1,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "cooking_pot",
+  "name": "Kociołek",
+  "desc": "Pozwala gotować przy każdym ognisku.",
+  "type": "tool",
+  "value": 15,
+  "weight": 2.0,
+  "stack": 1,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "lockpick",
+  "name": "Wytrych",
+  "desc": "Do zamków w drzwiach i skrzyniach. Może pęknąć.",
+  "type": "tool",
+  "value": 6,
+  "weight": 0.05,
+  "stack": 20,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "pickaxe",
+  "name": "Kilof",
+  "desc": "Do wydobywania rudy.",
+  "type": "tool",
+  "value": 30,
+  "weight": 3.0,
+  "stack": 1,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "empty_flask",
+  "name": "Pusta fiolka",
+  "desc": "",
+  "type": "tool",
+  "value": 1,
+  "weight": 0.1,
+  "stack": 20,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "parcel",
+  "name": "Przesyłka",
+  "desc": "Zapieczętowana paczka do dostarczenia (kontrakt).",
+  "type": "quest",
+  "value": 0,
+  "weight": 1.0,
+  "stack": 5,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "horse",
+  "name": "Koń wierzchowy",
+  "desc": "Wierzchowiec – podróże konno są dwa razy szybsze.",
+  "type": "mount",
+  "value": 150,
+  "weight": 0,
+  "stack": 1,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "gold",
+  "name": "Korony",
+  "desc": "Monety.",
+  "type": "misc",
+  "value": 1,
+  "weight": 0,
+  "stack": 99999,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "iron_ore",
+  "name": "Ruda żelaza",
+  "desc": "Materiał – do sprzedaży lub rzemiosła.",
+  "type": "material",
+  "value": 6,
+  "weight": 0.5,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "red_ore",
+  "name": "Ruda z Kazallachu",
+  "desc": "Materiał – do sprzedaży lub rzemiosła.",
+  "type": "material",
+  "value": 40,
+  "weight": 1.0,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "silver_ore",
+  "name": "Ruda srebra",
+  "desc": "Materiał – do sprzedaży lub rzemiosła.",
+  "type": "material",
+  "value": 25,
+  "weight": 1.0,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "coal",
+  "name": "Węgiel",
+  "desc": "Materiał – do sprzedaży lub rzemiosła.",
+  "type": "material",
+  "value": 3,
+  "weight": 0.5,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "iron_ingot",
+  "name": "Sztaba żelaza",
+  "desc": "Materiał – do sprzedaży lub rzemiosła.",
+  "type": "material",
+  "value": 15,
+  "weight": 0.5,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "steel_ingot",
+  "name": "Sztaba stali",
+  "desc": "Materiał – do sprzedaży lub rzemiosła.",
+  "type": "material",
+  "value": 35,
+  "weight": 1.0,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "red_steel_ingot",
+  "name": "Sztaba Czerwonej Stali",
+  "desc": "Materiał – do sprzedaży lub rzemiosła.",
+  "type": "material",
+  "value": 140,
+  "weight": 1.0,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "leather",
+  "name": "Wyprawiona skóra",
+  "desc": "Materiał – do sprzedaży lub rzemiosła.",
+  "type": "material",
+  "value": 10,
+  "weight": 0.5,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "leather_scraps",
+  "name": "Skrawki skóry",
+  "desc": "Materiał – do sprzedaży lub rzemiosła.",
+  "type": "material",
+  "value": 2,
+  "weight": 0.5,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "tarczogrzbiet_plate",
+  "name": "Płyta pancerza tarczogrzbieta",
+  "desc": "Materiał – do sprzedaży lub rzemiosła.",
+  "type": "material",
+  "value": 60,
+  "weight": 1.0,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "mammoth_fur",
+  "name": "Futro mamuta",
+  "desc": "Materiał – do sprzedaży lub rzemiosła.",
+  "type": "material",
+  "value": 45,
+  "weight": 1.0,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "wolf_pelt",
+  "name": "Wilcza skóra",
+  "desc": "Materiał – do sprzedaży lub rzemiosła.",
+  "type": "material",
+  "value": 8,
+  "weight": 0.5,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "bear_pelt",
+  "name": "Niedźwiedzia skóra",
+  "desc": "Materiał – do sprzedaży lub rzemiosła.",
+  "type": "material",
+  "value": 25,
+  "weight": 1.0,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "troll_hide",
+  "name": "Skóra trolla",
+  "desc": "Materiał – do sprzedaży lub rzemiosła.",
+  "type": "material",
+  "value": 30,
+  "weight": 1.0,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "obsidian_shard",
+  "name": "Odłamek obsydianu",
+  "desc": "Materiał – do sprzedaży lub rzemiosła.",
+  "type": "material",
+  "value": 12,
+  "weight": 0.5,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "narwhal_tusk",
+  "name": "Kieł narwala",
+  "desc": "Materiał – do sprzedaży lub rzemiosła.",
+  "type": "material",
+  "value": 300,
+  "weight": 1.0,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "orox_horn",
+  "name": "Róg oroxa",
+  "desc": "Materiał – do sprzedaży lub rzemiosła.",
+  "type": "material",
+  "value": 35,
+  "weight": 1.0,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "rogodziob_horn",
+  "name": "Róg rogodzioba",
+  "desc": "Materiał – do sprzedaży lub rzemiosła.",
+  "type": "material",
+  "value": 120,
+  "weight": 1.0,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "kurhaniec_feathers",
+  "name": "Pióra kurhańca",
+  "desc": "Materiał – do sprzedaży lub rzemiosła.",
+  "type": "material",
+  "value": 15,
+  "weight": 0.5,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "drenir_heartwood",
+  "name": "Rdzeń drenira",
+  "desc": "Materiał – do sprzedaży lub rzemiosła.",
+  "type": "material",
+  "value": 90,
+  "weight": 1.0,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "bone_shards",
+  "name": "Odłamki kości",
+  "desc": "Materiał – do sprzedaży lub rzemiosła.",
+  "type": "material",
+  "value": 1,
+  "weight": 0.5,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "goblin_trinket",
+  "name": "Gobliński świecidełek",
+  "desc": "Materiał – do sprzedaży lub rzemiosła.",
+  "type": "material",
+  "value": 5,
+  "weight": 0.5,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "cultist_sigil",
+  "name": "Znak kultysty",
+  "desc": "Materiał – do sprzedaży lub rzemiosła.",
+  "type": "material",
+  "value": 20,
+  "weight": 0.5,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "lich_phylactery",
+  "name": "Filakterium licza",
+  "desc": "Materiał – do sprzedaży lub rzemiosła.",
+  "type": "material",
+  "value": 500,
+  "weight": 1.0,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "mammoth_tusk",
+  "name": "Cios mamuta",
+  "desc": "Materiał – do sprzedaży lub rzemiosła.",
+  "type": "material",
+  "value": 150,
+  "weight": 1.0,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "rhino_horn",
+  "name": "Róg nosorożca włochatego",
+  "desc": "Materiał – do sprzedaży lub rzemiosła.",
+  "type": "material",
+  "value": 90,
+  "weight": 1.0,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "silk",
+  "name": "Pajęczy jedwab",
+  "desc": "Materiał – do sprzedaży lub rzemiosła.",
+  "type": "material",
+  "value": 20,
+  "weight": 0.5,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "elemental_core",
+  "name": "Rdzeń żywiołaka",
+  "desc": "Materiał – do sprzedaży lub rzemiosła.",
+  "type": "material",
+  "value": 80,
+  "weight": 1.0,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "lanar_fragment",
+  "name": "Fragment lanarskiego grimuaru",
+  "desc": "Ocalały fragment inkantacji Lanarów – bezcenny dla uczonych i kapłanów. Dziki mag może z niego nauczyć się zaklęcia (przeczytaj).",
+  "type": "book",
+  "value": 120,
+  "weight": 0.2,
+  "stack": 5,
+  "rarity": "uncommon",
+  "use": {
+   "script": "screen:learn_fragment"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Lanarowie"
+ },
+ {
+  "id": "spellbook_random",
+  "name": "Zapieczętowany zwój",
+  "desc": "Zwój z nieznanym zaklęciem.",
+  "type": "book",
+  "value": 150,
+  "weight": 0.2,
+  "stack": 5,
+  "rarity": "uncommon",
+  "use": {
+   "script": "screen:learn_fragment"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "tome_fire_bolt",
+  "name": "Inkantacja: Płomienny pocisk",
+  "desc": "Zapis lanarskiej formuły. Kula ognia Tigarusa. Może podpalić. (Kapłan może nauczyć się tylko zaklęć swojego żywiołu.)",
+  "type": "book",
+  "value": 60,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachAbility": "fire_bolt"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "tome_fire"
+ },
+ {
+  "id": "tome_searing_blade",
+  "name": "Inkantacja: Płonące ostrze",
+  "desc": "Zapis lanarskiej formuły. Twoja broń płonie ogniem Tigarusa. (Kapłan może nauczyć się tylko zaklęć swojego żywiołu.)",
+  "type": "book",
+  "value": 90,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachAbility": "searing_blade"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "tome_fire"
+ },
+ {
+  "id": "tome_fire_ring",
+  "name": "Inkantacja: Ognisty krąg",
+  "desc": "Zapis lanarskiej formuły. Pierścień płomieni rani wszystkich wokół. (Kapłan może nauczyć się tylko zaklęć swojego żywiołu.)",
+  "type": "book",
+  "value": 140,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachAbility": "fire_ring"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "tome_fire"
+ },
+ {
+  "id": "tome_conflagration",
+  "name": "Inkantacja: Pożoga",
+  "desc": "Zapis lanarskiej formuły. Wybuch płomieni w obszarze. (Kapłan może nauczyć się tylko zaklęć swojego żywiołu.)",
+  "type": "book",
+  "value": 260,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "rare",
+  "use": {
+   "teachAbility": "conflagration"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "tome_fire"
+ },
+ {
+  "id": "tome_sun_wrath",
+  "name": "Inkantacja: Gniew Słońca",
+  "desc": "Zapis lanarskiej formuły. Promień żaru Wymiaru Ognia przebija wszystko na linii. (Kapłan może nauczyć się tylko zaklęć swojego żywiołu.)",
+  "type": "book",
+  "value": 450,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "rare",
+  "use": {
+   "teachAbility": "sun_wrath"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "tome_fire"
+ },
+ {
+  "id": "tome_ice_shard",
+  "name": "Inkantacja: Lodowy kolec",
+  "desc": "Zapis lanarskiej formuły. Odłamek lodu spowalnia cel. (Kapłan może nauczyć się tylko zaklęć swojego żywiołu.)",
+  "type": "book",
+  "value": 60,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachAbility": "ice_shard"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "tome_ice"
+ },
+ {
+  "id": "tome_frost_armor",
+  "name": "Inkantacja: Lodowy pancerz",
+  "desc": "Zapis lanarskiej formuły. Pokrywasz się warstwą lodu. (Kapłan może nauczyć się tylko zaklęć swojego żywiołu.)",
+  "type": "book",
+  "value": 90,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachAbility": "frost_armor"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "tome_ice"
+ },
+ {
+  "id": "tome_frost_nova",
+  "name": "Inkantacja: Szron",
+  "desc": "Zapis lanarskiej formuły. Fala mrozu zamraża wszystkich wokół. (Kapłan może nauczyć się tylko zaklęć swojego żywiołu.)",
+  "type": "book",
+  "value": 140,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachAbility": "frost_nova"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "tome_ice"
+ },
+ {
+  "id": "tome_blizzard",
+  "name": "Inkantacja: Zamieć",
+  "desc": "Zapis lanarskiej formuły. Burza śnieżna w obszarze. (Kapłan może nauczyć się tylko zaklęć swojego żywiołu.)",
+  "type": "book",
+  "value": 260,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "rare",
+  "use": {
+   "teachAbility": "blizzard"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "tome_ice"
+ },
+ {
+  "id": "tome_orillan_breath",
+  "name": "Inkantacja: Tchnienie Orillana",
+  "desc": "Zapis lanarskiej formuły. Oddech lodowego orła mrozi wszystko na linii. (Kapłan może nauczyć się tylko zaklęć swojego żywiołu.)",
+  "type": "book",
+  "value": 450,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "rare",
+  "use": {
+   "teachAbility": "orillan_breath"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "tome_ice"
+ },
+ {
+  "id": "tome_water_whip",
+  "name": "Inkantacja: Bicz wodny",
+  "desc": "Zapis lanarskiej formuły. Smagnięcie wody odpycha wroga. (Kapłan może nauczyć się tylko zaklęć swojego żywiołu.)",
+  "type": "book",
+  "value": 60,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachAbility": "water_whip"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "tome_water"
+ },
+ {
+  "id": "tome_healing_stream",
+  "name": "Inkantacja: Uzdrawiający strumień",
+  "desc": "Zapis lanarskiej formuły. Czysta woda Vinriego obmywa rany. (Kapłan może nauczyć się tylko zaklęć swojego żywiołu.)",
+  "type": "book",
+  "value": 110,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachAbility": "healing_stream"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "tome_water"
+ },
+ {
+  "id": "tome_drown",
+  "name": "Inkantacja: Topiel",
+  "desc": "Zapis lanarskiej formuły. Wypełniasz płuca wroga wodą. (Kapłan może nauczyć się tylko zaklęć swojego żywiołu.)",
+  "type": "book",
+  "value": 150,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachAbility": "drown"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "tome_water"
+ },
+ {
+  "id": "tome_mist",
+  "name": "Inkantacja: Mgła Vinriego",
+  "desc": "Zapis lanarskiej formuły. Otula cię gęsta mgła. (Kapłan może nauczyć się tylko zaklęć swojego żywiołu.)",
+  "type": "book",
+  "value": 120,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachAbility": "mist"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "tome_water"
+ },
+ {
+  "id": "tome_tidal_wave",
+  "name": "Inkantacja: Fala Vinriego",
+  "desc": "Zapis lanarskiej formuły. Ściana wody miażdży wszystko na linii i odrzuca. (Kapłan może nauczyć się tylko zaklęć swojego żywiołu.)",
+  "type": "book",
+  "value": 420,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "rare",
+  "use": {
+   "teachAbility": "tidal_wave"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "tome_water"
+ },
+ {
+  "id": "tome_earth_spike",
+  "name": "Inkantacja: Pęknięcie ziemi",
+  "desc": "Zapis lanarskiej formuły. Ziemia rozstępuje się pod wrogami w linii. (Kapłan może nauczyć się tylko zaklęć swojego żywiołu.)",
+  "type": "book",
+  "value": 60,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachAbility": "earth_spike"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "tome_earth"
+ },
+ {
+  "id": "tome_stone_skin",
+  "name": "Inkantacja: Kamienna skóra",
+  "desc": "Zapis lanarskiej formuły. Skóra twardnieje jak skała. (Kapłan może nauczyć się tylko zaklęć swojego żywiołu.)",
+  "type": "book",
+  "value": 90,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachAbility": "stone_skin"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "tome_earth"
+ },
+ {
+  "id": "tome_entangle",
+  "name": "Inkantacja: Splątanie korzeniami",
+  "desc": "Zapis lanarskiej formuły. Korzenie oplatają wroga. (Kapłan może nauczyć się tylko zaklęć swojego żywiołu.)",
+  "type": "book",
+  "value": 110,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachAbility": "entangle"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "tome_earth"
+ },
+ {
+  "id": "tome_boulder",
+  "name": "Inkantacja: Głaz",
+  "desc": "Zapis lanarskiej formuły. Ciskasz odłamem skały. (Kapłan może nauczyć się tylko zaklęć swojego żywiołu.)",
+  "type": "book",
+  "value": 260,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "rare",
+  "use": {
+   "teachAbility": "boulder"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "tome_earth"
+ },
+ {
+  "id": "tome_quake",
+  "name": "Inkantacja: Gniew ziemi",
+  "desc": "Zapis lanarskiej formuły. Ziemia trzęsie się wokół ciebie. (Kapłan może nauczyć się tylko zaklęć swojego żywiołu.)",
+  "type": "book",
+  "value": 450,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "rare",
+  "use": {
+   "teachAbility": "quake"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "tome_earth"
+ },
+ {
+  "id": "tome_lightning",
+  "name": "Inkantacja: Piorun",
+  "desc": "Zapis lanarskiej formuły. Wyładowanie Buaana razi cel. (Kapłan może nauczyć się tylko zaklęć swojego żywiołu.)",
+  "type": "book",
+  "value": 60,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachAbility": "lightning"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "tome_air"
+ },
+ {
+  "id": "tome_gust",
+  "name": "Inkantacja: Podmuch",
+  "desc": "Zapis lanarskiej formuły. Gwałtowny wiatr odrzuca wroga. (Kapłan może nauczyć się tylko zaklęć swojego żywiołu.)",
+  "type": "book",
+  "value": 80,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachAbility": "gust"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "tome_air"
+ },
+ {
+  "id": "tome_tailwind",
+  "name": "Inkantacja: Wicher",
+  "desc": "Zapis lanarskiej formuły. Wiatr niesie twoje kroki. (Kapłan może nauczyć się tylko zaklęć swojego żywiołu.)",
+  "type": "book",
+  "value": 110,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachAbility": "tailwind"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "tome_air"
+ },
+ {
+  "id": "tome_storm",
+  "name": "Inkantacja: Burza",
+  "desc": "Zapis lanarskiej formuły. Pioruny biją w obszarze. (Kapłan może nauczyć się tylko zaklęć swojego żywiołu.)",
+  "type": "book",
+  "value": 260,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "rare",
+  "use": {
+   "teachAbility": "storm"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "tome_air"
+ },
+ {
+  "id": "tome_cyclone",
+  "name": "Inkantacja: Oko cyklonu",
+  "desc": "Zapis lanarskiej formuły. Wirujący wiatr rani i odrzuca wszystkich wokół. (Kapłan może nauczyć się tylko zaklęć swojego żywiołu.)",
+  "type": "book",
+  "value": 420,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "rare",
+  "use": {
+   "teachAbility": "cyclone"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "tome_air"
+ },
+ {
+  "id": "book_healing",
+  "name": "Receptura: Zielnik ligortański",
+  "desc": "Uczy receptury alchemicznej.",
+  "type": "book",
+  "value": 80,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachRecipe": "healing_potion"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "recipe_book"
+ },
+ {
+  "id": "book_regen",
+  "name": "Receptura: Notatki uzdrowicielki",
+  "desc": "Uczy receptury alchemicznej.",
+  "type": "book",
+  "value": 80,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachRecipe": "regen_potion"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "recipe_book"
+ },
+ {
+  "id": "book_awareness",
+  "name": "Receptura: O piórach liściopióra",
+  "desc": "Uczy receptury alchemicznej.",
+  "type": "book",
+  "value": 80,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachRecipe": "elixir_awareness"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "recipe_book"
+ },
+ {
+  "id": "book_fire",
+  "name": "Receptura: Receptury Dzielnicy Prochowej",
+  "desc": "Uczy receptury alchemicznej.",
+  "type": "book",
+  "value": 80,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachRecipe": "flash_bomb"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "recipe_book"
+ },
+ {
+  "id": "book_acid",
+  "name": "Receptura: Traktat o rdzawniku",
+  "desc": "Uczy receptury alchemicznej.",
+  "type": "book",
+  "value": 80,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachRecipe": "acid_all"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "recipe_book"
+ },
+ {
+  "id": "book_frost",
+  "name": "Receptura: Zapiski z Gór Północnych",
+  "desc": "Uczy receptury alchemicznej.",
+  "type": "book",
+  "value": 80,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachRecipe": "frost_salve"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "recipe_book"
+ },
+ {
+  "id": "book_luck",
+  "name": "Receptura: Mardańskie przesądy",
+  "desc": "Uczy receptury alchemicznej.",
+  "type": "book",
+  "value": 80,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachRecipe": "luck_elixir"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "recipe_book"
+ },
+ {
+  "id": "book_stone",
+  "name": "Receptura: Księga druidów",
+  "desc": "Uczy receptury alchemicznej.",
+  "type": "book",
+  "value": 80,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachRecipe": "stoneskin_salve"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "recipe_book"
+ },
+ {
+  "id": "book_blessed",
+  "name": "Receptura: Brewiarz świątynny",
+  "desc": "Uczy receptury alchemicznej.",
+  "type": "book",
+  "value": 80,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachRecipe": "magic_incense"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "recipe_book"
+ },
+ {
+  "id": "book_sun",
+  "name": "Receptura: Sekrety Pustynnych Elfów",
+  "desc": "Uczy receptury alchemicznej.",
+  "type": "book",
+  "value": 80,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachRecipe": "sun_salve"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "recipe_book"
+ },
+ {
+  "id": "book_capsule",
+  "name": "Receptura: Notatnik Vexry Ningal",
+  "desc": "Uczy receptury alchemicznej.",
+  "type": "book",
+  "value": 80,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachRecipe": "paralyzing_capsule"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "recipe_book"
+ },
+ {
+  "id": "book_hasai",
+  "name": "Receptura: O dwugłowych wężach",
+  "desc": "Uczy receptury alchemicznej.",
+  "type": "book",
+  "value": 80,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachRecipe": "hasai_antitoxin"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "recipe_book"
+ },
+ {
+  "id": "courier_letter",
+  "name": "List z pieczęcią Durvanu",
+  "desc": "Zakrwawiony list galithijskiego kuriera, zaadresowany do arcykapłana.",
+  "type": "quest",
+  "value": 0,
+  "weight": 0.2,
+  "stack": 1,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "kaldorn_seal",
+  "name": "Glejt królewski Ligortu",
+  "desc": "Dokument z pieczęcią króla Ladrigala – otwiera wiele drzwi.",
+  "type": "quest",
+  "value": 0,
+  "weight": 0.2,
+  "stack": 1,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "lanar_star_map",
+  "name": "Gwiezdna mapa Lanarów",
+  "desc": "Kamienna płyta z układem ciał niebieskich – Wymiarów. Jedno miejsce zaznaczono płonącym okiem.",
+  "type": "quest",
+  "value": 0,
+  "weight": 0.2,
+  "stack": 1,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "tigarus_key_shard",
+  "name": "Odłamek Klucza Tigarusa",
+  "desc": "Rozgrzany do czerwoności fragment metalu, który nigdy nie stygnie.",
+  "type": "quest",
+  "value": 0,
+  "weight": 0.2,
+  "stack": 1,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "tigarus_key",
+  "name": "Klucz Tigarusa",
+  "desc": "Piąty Klucz do Twierdzy Arthal – zaginiony wraz z Lanarami. Pulsuje żarem Słońca.",
+  "type": "quest",
+  "value": 0,
+  "weight": 0.2,
+  "stack": 1,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "lich_orders",
+  "name": "Rozkazy licza",
+  "desc": "Pergamin z rozkazami dla armii Kainera. Pismo wije się jak robaki.",
+  "type": "quest",
+  "value": 0,
+  "weight": 0.2,
+  "stack": 1,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "born_stone",
+  "name": "Kamień Przodków rodu Żelazobrodych",
+  "desc": "Kamień, w którym ukryto duszę przodka Borna.",
+  "type": "quest",
+  "value": 0,
+  "weight": 0.2,
+  "stack": 1,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "bormfar_journal",
+  "name": "Dziennik Bormfara",
+  "desc": "Notatki Łowcy Smoków o leżu w Wichrowych Grzbietach.",
+  "type": "quest",
+  "value": 0,
+  "weight": 0.2,
+  "stack": 1,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "vexra_sample",
+  "name": "Próbka dla Vexry",
+  "desc": "Szczelnie zamknięta fiolka.",
+  "type": "quest",
+  "value": 0,
+  "weight": 0.2,
+  "stack": 1,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "blekitnik_cask",
+  "name": "Beczułka Błękitnika",
+  "desc": "Beczułka miodu dla karczmy.",
+  "type": "quest",
+  "value": 0,
+  "weight": 0.2,
+  "stack": 1,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "refugee_amulet",
+  "name": "Amulet uchodźczyni",
+  "desc": "Mały symbol Vinriego na rzemyku.",
+  "type": "quest",
+  "value": 0,
+  "weight": 0.2,
+  "stack": 1,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "menhir_shard",
+  "name": "Odłamek menhiru",
+  "desc": "Kamień z kręgu druidów, pulsujący magią ziemi.",
+  "type": "quest",
+  "value": 0,
+  "weight": 0.2,
+  "stack": 1,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "white_lady_silk",
+  "name": "Biały jedwab",
+  "desc": "Nić Białej Pani – zimna jak lód.",
+  "type": "quest",
+  "value": 0,
+  "weight": 0.2,
+  "stack": 1,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "wrota_seal",
+  "name": "Pieczęć Wrót",
+  "desc": "Kamień, który – według Lanarów – może zamknąć przejście między wymiarami.",
+  "type": "quest",
+  "value": 0,
+  "weight": 0.2,
+  "stack": 1,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "rowny_sword_fire",
+  "name": "Miecz Równego: Ognia",
+  "desc": "Miecz paladyna Erwina Żelaznorękiego, w którym zaklęto żywioł. Jeden z pięciu.",
+  "type": "weapon",
+  "slot": "weapon",
+  "value": 900,
+  "weight": 1.6,
+  "stack": 1,
+  "rarity": "legendary",
+  "weapon": {
+   "min": 9,
+   "max": 16,
+   "type": "fire",
+   "cls": "sword",
+   "range": 1,
+   "acc": 6,
+   "crit": 5,
+   "armorPen": 0.2
+  },
+  "mods": {
+   "spell_fire": 0.15,
+   "resist_fire": 0.2
+  },
+  "icon": "rowny_sword_fire",
+  "set": "rowni",
+  "wiki": "Równi Żywiołom"
+ },
+ {
+  "id": "rowny_sword_ice",
+  "name": "Miecz Równego: Lodu",
+  "desc": "Miecz paladyna Erwina Żelaznorękiego, w którym zaklęto żywioł. Jeden z pięciu.",
+  "type": "weapon",
+  "slot": "weapon",
+  "value": 900,
+  "weight": 1.6,
+  "stack": 1,
+  "rarity": "legendary",
+  "weapon": {
+   "min": 9,
+   "max": 16,
+   "type": "ice",
+   "cls": "sword",
+   "range": 1,
+   "acc": 6,
+   "crit": 5,
+   "armorPen": 0.2
+  },
+  "mods": {
+   "spell_ice": 0.15,
+   "resist_ice": 0.2
+  },
+  "icon": "rowny_sword_ice",
+  "set": "rowni",
+  "wiki": "Równi Żywiołom"
+ },
+ {
+  "id": "rowny_sword_water",
+  "name": "Miecz Równego: Wody",
+  "desc": "Miecz paladyna Erwina Żelaznorękiego, w którym zaklęto żywioł. Jeden z pięciu.",
+  "type": "weapon",
+  "slot": "weapon",
+  "value": 900,
+  "weight": 1.6,
+  "stack": 1,
+  "rarity": "legendary",
+  "weapon": {
+   "min": 9,
+   "max": 16,
+   "type": "water",
+   "cls": "sword",
+   "range": 1,
+   "acc": 6,
+   "crit": 5,
+   "armorPen": 0.2
+  },
+  "mods": {
+   "spell_water": 0.15,
+   "resist_water": 0.2
+  },
+  "icon": "rowny_sword_water",
+  "set": "rowni",
+  "wiki": "Równi Żywiołom"
+ },
+ {
+  "id": "rowny_sword_earth",
+  "name": "Miecz Równego: Ziemi",
+  "desc": "Miecz paladyna Erwina Żelaznorękiego, w którym zaklęto żywioł. Jeden z pięciu.",
+  "type": "weapon",
+  "slot": "weapon",
+  "value": 900,
+  "weight": 1.6,
+  "stack": 1,
+  "rarity": "legendary",
+  "weapon": {
+   "min": 9,
+   "max": 16,
+   "type": "earth",
+   "cls": "sword",
+   "range": 1,
+   "acc": 6,
+   "crit": 5,
+   "armorPen": 0.2
+  },
+  "mods": {
+   "spell_earth": 0.15,
+   "resist_earth": 0.2
+  },
+  "icon": "rowny_sword_earth",
+  "set": "rowni",
+  "wiki": "Równi Żywiołom"
+ },
+ {
+  "id": "rowny_sword_air",
+  "name": "Miecz Równego: Powietrza",
+  "desc": "Miecz paladyna Erwina Żelaznorękiego, w którym zaklęto żywioł. Jeden z pięciu.",
+  "type": "weapon",
+  "slot": "weapon",
+  "value": 900,
+  "weight": 1.6,
+  "stack": 1,
+  "rarity": "legendary",
+  "weapon": {
+   "min": 9,
+   "max": 16,
+   "type": "air",
+   "cls": "sword",
+   "range": 1,
+   "acc": 6,
+   "crit": 5,
+   "armorPen": 0.2
+  },
+  "mods": {
+   "spell_air": 0.15,
+   "resist_air": 0.2
+  },
+  "icon": "rowny_sword_air",
+  "set": "rowni",
+  "wiki": "Równi Żywiołom"
+ },
+ {
+  "id": "fake_mark",
+  "name": "Fałszywe Znamię",
+  "desc": "Tatuaż imitujący znak kapłański.",
+  "type": "misc",
+  "value": 0,
+  "weight": 0,
+  "stack": 1
+ },
+ {
+  "id": "lit_rowni",
+  "name": "Księga: Legenda o Równych Żywiołom",
+  "desc": "Opowieść z Arthalionu. Przeczytaj (użyj).",
+  "type": "book",
+  "value": 25,
+  "weight": 0.5,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "consumed": false
+  },
+  "icon": "lore_book",
+  "wiki": "Legenda o Równych Żywiołom"
+ },
+ {
+  "id": "lit_szary",
+  "name": "Księga: Legenda o Szarym Języku",
+  "desc": "Opowieść z Arthalionu. Przeczytaj (użyj).",
+  "type": "book",
+  "value": 25,
+  "weight": 0.5,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "consumed": false
+  },
+  "icon": "lore_book",
+  "wiki": "Legenda o Szarym Języku"
+ },
+ {
+  "id": "lit_wierzba",
+  "name": "Księga: Legenda o Złotej Wierzbie",
+  "desc": "Opowieść z Arthalionu. Przeczytaj (użyj).",
+  "type": "book",
+  "value": 25,
+  "weight": 0.5,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "consumed": false
+  },
+  "icon": "lore_book",
+  "wiki": "Legenda o Złotej Wierzbie"
+ },
+ {
+  "id": "lit_grzbiet",
+  "name": "Księga: Mit o Rozdarciu Kamiennego Grzbietu",
+  "desc": "Opowieść z Arthalionu. Przeczytaj (użyj).",
+  "type": "book",
+  "value": 25,
+  "weight": 0.5,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "consumed": false
+  },
+  "icon": "lore_book",
+  "wiki": "Mit o Rozdarciu Kamiennego Grzbietu"
+ },
+ {
+  "id": "lit_proba",
+  "name": "Księga: Próba",
+  "desc": "Opowieść z Arthalionu. Przeczytaj (użyj).",
+  "type": "book",
+  "value": 25,
+  "weight": 0.5,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "consumed": false
+  },
+  "icon": "lore_book",
+  "wiki": "Próba"
+ },
+ {
+  "id": "lit_usmiech",
+  "name": "Księga: Uśmiech w lustrze wody",
+  "desc": "Opowieść z Arthalionu. Przeczytaj (użyj).",
+  "type": "book",
+  "value": 25,
+  "weight": 0.5,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "consumed": false
+  },
+  "icon": "lore_book",
+  "wiki": "Uśmiech w lustrze wody"
+ },
+ {
+  "id": "lit_burza",
+  "name": "Księga: Za Kurtyną Burzy",
+  "desc": "Opowieść z Arthalionu. Przeczytaj (użyj).",
+  "type": "book",
+  "value": 25,
+  "weight": 0.5,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "consumed": false
+  },
+  "icon": "lore_book",
+  "wiki": "Za Kurtyną Burzy"
+ }
+]

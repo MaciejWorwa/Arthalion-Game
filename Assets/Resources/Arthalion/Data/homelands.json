@@ -1,0 +1,52 @@
+[
+ {
+  "id": "ligort",
+  "name": "Ligort",
+  "kingdom": "ligort",
+  "capital": "kaldorn",
+  "startLocation": "przylesie",
+  "suggestedGods": [
+   "pansus",
+   "orillan"
+  ],
+  "desc": "Największe królestwo kontynentu: puszcze, mokradła i rzeki. Zaczynasz w Przylesiu, ruchliwej wsi na skraju lasu, na północny wschód od Hebanowych Moczarów."
+ },
+ {
+  "id": "galithia",
+  "name": "Galithia",
+  "kingdom": "galithia",
+  "capital": "durvan",
+  "startLocation": "walenhall",
+  "suggestedGods": [
+   "vinri",
+   "orillan",
+   "tigarus"
+  ],
+  "desc": "Krasnoludzkie królestwo gór i portów, spustoszone przez sługi Kainera. Zaczynasz w Walenhall, porcie na południowym krańcu kraju, pełnym uchodźców."
+ },
+ {
+  "id": "antryian",
+  "name": "Ant-Ryian",
+  "kingdom": "antryian",
+  "capital": "elonhall",
+  "startLocation": "cienista_skala",
+  "suggestedGods": [
+   "buaan",
+   "orillan",
+   "vinri"
+  ],
+  "desc": "Suche królestwo miast-państw, stepów i pustyń, gdzie podróż bez eskorty to ryzyko. Zaczynasz w Cienistej Skale – mieście karawan na Spękanych Równinach."
+ },
+ {
+  "id": "mardania",
+  "name": "Mardania",
+  "kingdom": "mardania",
+  "capital": "kentrahs",
+  "startLocation": "granndil",
+  "suggestedGods": [
+   "tigarus",
+   "buaan"
+  ],
+  "desc": "Kraj elfów i Mardanów, połączonych Przymierzem Świtu. Zaczynasz w Granndilu – osadzie na granicy Smoczych Lasów, nad dziką rzeką Tessel."
+ }
+]

@@ -1,0 +1,39 @@
+[
+ {
+  "id": "przebudzenie",
+  "name": "Przebudzenie",
+  "desc": "Pierwszy dzień roku – świat ponownie otwiera oczy. Dzień zakazany dla przemocy i sądów.",
+  "month": 0,
+  "dayFrom": 1,
+  "dayTo": 1,
+  "priceMod": 0.9
+ },
+ {
+  "id": "swieto_plonow",
+  "name": "Święto Plonów",
+  "desc": "Dożynki ku czci Pansusa – jarmarki, zawody i tanie jadło w całym kraju.",
+  "month": 5,
+  "dayFrom": 15,
+  "dayTo": 21,
+  "priceMod": 0.7
+ },
+ {
+  "id": "swieto_mlota",
+  "name": "Święto Młota",
+  "desc": "Krasnoludy Galithii czczą Młot Ostilgara.",
+  "month": 2,
+  "dayFrom": 10,
+  "dayTo": 12,
+  "kingdom": "galithia",
+  "priceMod": 0.85
+ },
+ {
+  "id": "festiwal_zielonej_krwi",
+  "name": "Festiwal Zielonej Krwi",
+  "desc": "Święto lasu i krwi.",
+  "month": 3,
+  "dayFrom": 20,
+  "dayTo": 22,
+  "priceMod": 0.9
+ }
+]

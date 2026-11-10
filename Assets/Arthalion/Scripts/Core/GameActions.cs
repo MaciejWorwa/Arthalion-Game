@@ -1,0 +1,820 @@
+// Arthalion RPG - akcje gracza: ruch, interakcje, ekwipunek, odpoczynek, modlitwa, rozwój postaci.
+using System;
+using System.Collections.Generic;
+
+namespace Arthalion
+{
+    public partial class Game
+    {
+        public List<P2> autoPath;
+
+        // -------------------------------------------------- ruch
+        public bool TryMove(int dx, int dy)
+        {
+            if (!PlayerCanAct) return false;
+            var np = new P2(player.x + dx, player.y + dy);
+            if (dx != 0) player.flipX = dx < 0;
+            if (!level.map.In(np)) { TryLeaveByEdge(); return false; }
+            var a = level.ActorAt(np.x, np.y);
+            if (a != null)
+            {
+                if (IsHostileToPlayer(a) || (a is MonsterActor ma && (ma.def.ai == "aggressive" || ma.def.ai == "ambush")))
+                {
+                    if (stats.RangedWeapon && P2.Cheb(player.Pos, a.Pos) <= 1) { Attack(player, a, null, false); EndPlayerAction(110); return true; }
+                    Attack(player, a);
+                    BreakStealth();
+                    EndPlayerAction(100);
+                    return true;
+                }
+                if (a is NpcActor n) { StartDialogue(n); return false; }
+                if (a is MonsterActor m2)
+                {
+                    if (m2.summoned) { int ox = a.x, oy = a.y; a.x = player.x; a.y = player.y; player.x = ox; player.y = oy; EndPlayerAction(100); return true; }
+                    Msg(m2.def.name + " stoi ci na drodze. (Shift + kierunek, aby zaatakować)", MsgType.Info);
+                    return false;
+                }
+                return false;
+            }
+            var o = level.ObjectAt(np.x, np.y);
+            if (o != null)
+            {
+                if (o.kind == "door" && !o.open)
+                {
+                    if (o.locked)
+                    {
+                        if (CountItem("lockpick") > 0 && TryLockpick(o)) { }
+                        else { Msg("Drzwi są zamknięte na klucz.", MsgType.Info); return false; }
+                    }
+                    o.open = true; Msg("Otwierasz drzwi.", MsgType.Info);
+                    EndPlayerAction(100);
+                    return true;
+                }
+                if (o.blocks) { Interact(o); return false; }
+            }
+            if (level.Blocked(np.x, np.y))
+            {
+                return false;
+            }
+            // nie przecinaj narożników
+            if (dx != 0 && dy != 0 && level.Blocked(player.x + dx, player.y) && level.Blocked(player.x, player.y + dy)) return false;
+            player.x = np.x; player.y = np.y;
+            float cost = level.map.MoveCost(np.x, np.y);
+            if (player.Has("stealth")) { TrainSkill("stealth", 0.05f); cost *= 1.3f; }
+            EndPlayerAction((int)(100 * cost));
+            AfterStep();
+            return true;
+        }
+
+        public void AttackDirection(int dx, int dy)
+        {
+            if (!PlayerCanAct) return;
+            var a = level.ActorAt(player.x + dx, player.y + dy);
+            if (a == null) return;
+            if (a is NpcActor n && !n.hostile)
+            {
+                Attack(player, a);
+                EndPlayerAction(100);
+                return;
+            }
+            Attack(player, a);
+            BreakStealth();
+            EndPlayerAction(100);
+        }
+
+        void AfterStep()
+        {
+            if (player.dead) return;
+            var o = level.ObjectAt(player.x, player.y);
+            if (o != null)
+            {
+                switch (o.kind)
+                {
+                    case "exit": Msg("Wyjście: " + (o.name ?? "na mapę świata") + ". Naciśnij E lub kliknij, aby wyjść.", MsgType.Info); break;
+                    case "stairs_down": Msg("Schody w dół. (E – zejdź)", MsgType.Info); break;
+                    case "stairs_up": Msg("Schody w górę. (E – wejdź)", MsgType.Info); break;
+                    case "portal": Interact(o); break;
+                    case "trap":
+                        if (!o.used) { o.used = true; Msg("Wpadasz w pułapkę!", MsgType.Bad); ApplyDamage(player, rng.Range(4, 10), "pierce", null); }
+                        break;
+                }
+            }
+            foreach (var gi in level.items)
+                if (gi.x == player.x && gi.y == player.y) { Msg("Leży tu: " + StackName(gi.stack) + ". (G – podnieś)", MsgType.Loot); break; }
+            // automatyczne podnoszenie złota
+            foreach (var gi in level.items.ToArray())
+                if (gi.x == player.x && gi.y == player.y && gi.stack.id == "gold") { state.pc.gold += gi.stack.count; Msg("Zbierasz " + gi.stack.count + " " + db.config.currencyShort + ".", MsgType.Loot); level.items.Remove(gi); }
+            if (level.isDeathRealm) CheckDeathRealm();
+        }
+
+        public void TryLeaveByEdge()
+        {
+            if (level.isDeathRealm) return;
+            if (level.depth > 0) return;
+            if (InCombat && !level.isEncounter) { Msg("Nie uciekniesz w trakcie walki – wrogowie są zbyt blisko.", MsgType.Bad); return; }
+            LeaveToWorld();
+        }
+
+        public string StackName(ItemStack s)
+        {
+            var d = db.Item(s.id);
+            string n = d != null ? d.name : s.id;
+            if (s.id == "gold") return s.count + " " + db.config.currency;
+            return s.count > 1 ? n + " ×" + s.count : n;
+        }
+
+        public void Wait()
+        {
+            if (!PlayerCanAct) return;
+            EndPlayerAction(100);
+        }
+
+        /// <summary>Automatyczny ruch do celu (klik myszą). Zwraca false gdy brak drogi.</summary>
+        public bool SetAutoPath(P2 target)
+        {
+            if (!PlayerCanAct) return false;
+            var path = PathFinder.Find(level, player.Pos, target, 6000, true);
+            if (path == null || path.Count == 0) { autoPath = null; return false; }
+            autoPath = path;
+            return true;
+        }
+
+        public bool StepAutoPath()
+        {
+            if (autoPath == null || autoPath.Count == 0 || !PlayerCanAct) { autoPath = null; return false; }
+            if (InCombatVisibleEnemy()) { autoPath = null; Msg("Wróg w polu widzenia – zatrzymujesz się.", MsgType.Bad); return false; }
+            var next = autoPath[0];
+            autoPath.RemoveAt(0);
+            int dx = next.x - player.x, dy = next.y - player.y;
+            if (Math.Abs(dx) > 1 || Math.Abs(dy) > 1) { autoPath = null; return false; }
+            var a = level.ActorAt(next.x, next.y);
+            if (a != null && autoPath.Count > 0) { autoPath = null; return false; }
+            bool ok = TryMove(dx, dy);
+            if (!ok) autoPath = null;
+            return ok;
+        }
+
+        bool InCombatVisibleEnemy()
+        {
+            foreach (var a in level.actors)
+                if (!a.dead && a != player && (IsHostileToPlayer(a) || (a is MonsterActor m && m.def.ai == "aggressive")) && CanSee(a)) return true;
+            return false;
+        }
+
+        // -------------------------------------------------- interakcje
+        public void InteractHere()
+        {
+            if (!PlayerCanAct) return;
+            var o = level.ObjectAt(player.x, player.y);
+            if (o != null) { Interact(o); return; }
+            foreach (var d in P2.Dirs8)
+            {
+                var oo = level.ObjectAt(player.x + d.x, player.y + d.y);
+                if (oo != null && oo.kind != "door" && oo.kind != "trap") { Interact(oo); return; }
+                var n = level.ActorAt(player.x + d.x, player.y + d.y) as NpcActor;
+                if (n != null && !n.hostile) { StartDialogue(n); return; }
+            }
+            PickUp();
+        }
+
+        public void InteractAt(P2 p)
+        {
+            if (!PlayerCanAct) return;
+            if (P2.Cheb(p, player.Pos) > 1) return;
+            var a = level.ActorAt(p.x, p.y);
+            if (a is NpcActor n && !n.hostile) { StartDialogue(n); return; }
+            var o = level.ObjectAt(p.x, p.y);
+            if (o != null) Interact(o);
+        }
+
+        public void Interact(MapObject o)
+        {
+            if (!PlayerCanAct) return;
+            switch (o.kind)
+            {
+                case "door":
+                    if (o.locked && !TryLockpick(o)) { Msg("Zamknięte.", MsgType.Info); return; }
+                    o.open = !o.open;
+                    if (!o.open && level.ActorAt(o.x, o.y) != null) { o.open = true; return; }
+                    EndPlayerAction(100);
+                    return;
+                case "chest":
+                    if (o.locked && !TryLockpick(o)) { Msg("Skrzynia jest zamknięta. Potrzebujesz wytrycha.", MsgType.Info); return; }
+                    if (!o.open)
+                    {
+                        o.open = true;
+                        if (o.items.Count == 0) Msg("Skrzynia jest pusta.", MsgType.Info);
+                        foreach (var it in o.items) { AddItem(it.id, it.count, true, it.q); }
+                        o.items.Clear();
+                        EndPlayerAction(100);
+                    }
+                    else Msg("Pusta skrzynia.", MsgType.Info);
+                    SaveObjectState(o);
+                    return;
+                case "plant": Harvest(o); return;
+                case "exit":
+                    if (!string.IsNullOrEmpty(o.data) && o.data != "world") { EnterLocation(o.data, o.data2 ?? "gate"); return; }
+                    if (InCombat && !level.isEncounter) { Msg("Wrogowie są zbyt blisko, by odejść.", MsgType.Bad); return; }
+                    LeaveToWorld(); return;
+                case "stairs_down":
+                    ChangeDepth(level.depth + 1, "stairs_up"); return;
+                case "stairs_up":
+                    ChangeDepth(level.depth - 1, "stairs_down"); return;
+                case "altar": Pray(o); return;
+                case "notice": OnOpenScreen?.Invoke("contracts"); return;
+                case "station":
+                    if (o.data == "alchemy") OnOpenScreen?.Invoke("alchemy");
+                    else if (o.data == "forge") OnOpenScreen?.Invoke("forge");
+                    else if (o.data == "cooking") OnOpenScreen?.Invoke("cooking");
+                    return;
+                case "bed":
+                    OnOpenScreen?.Invoke("rest"); return;
+                case "campfire": OnOpenScreen?.Invoke("rest"); return;
+                case "well":
+                    Msg("Pijesz zimną wodę ze studni.", MsgType.Info);
+                    state.pc.fatigue = Math.Max(0, state.pc.fatigue - 2);
+                    if (CountItem("empty_flask") > 0) { RemoveItem("empty_flask", 1); AddItem("water", 1); }
+                    EndPlayerAction(100); return;
+                case "sign": case "book":
+                    Msg(o.name ?? "", MsgType.Lore);
+                    if (!string.IsNullOrEmpty(o.data) && db.books.TryGetValue(o.data, out var b)) { currentBook = b; OnOpenScreen?.Invoke("book"); }
+                    else if (!string.IsNullOrEmpty(o.data)) Msg(db.Text(o.data, o.data), MsgType.Lore);
+                    return;
+                case "portal": DeathRealmPortal(o); return;
+                case "corpse":
+                    if (o.items.Count > 0) { foreach (var it in o.items) AddItem(it.id, it.count, true); o.items.Clear(); SaveObjectState(o); EndPlayerAction(100); }
+                    else Msg("Nic tu już nie ma.", MsgType.Info);
+                    return;
+                case "lever":
+                    o.used = !o.used;
+                    if (!string.IsNullOrEmpty(o.script)) RunScript(o.script, null);
+                    SaveObjectState(o);
+                    EndPlayerAction(100); return;
+                case "special":
+                    if (!string.IsNullOrEmpty(o.script) && o.script.StartsWith("dialogue:")) { RunScript(o.script, null); return; }
+                    if (!string.IsNullOrEmpty(o.script) && !o.used) { o.used = true; SaveObjectState(o); RunScript(o.script, null); EndPlayerAction(100); }
+                    else if (!string.IsNullOrEmpty(o.name)) Msg(o.name, MsgType.Lore);
+                    return;
+                case "mine":
+                    MineOre(o); return;
+            }
+        }
+        public BookDef currentBook;
+
+        bool TryLockpick(MapObject o)
+        {
+            if (CountItem("lockpick") <= 0) return false;
+            int chance = 35 + stats.Attr("zrecznosc") * 4 + (int)stats.Skill("stealth") / 2 - o.lockLevel * 10;
+            if (rng.Next(100) < chance)
+            {
+                o.locked = false; Msg("Udało ci się otworzyć zamek wytrychem.", MsgType.Good); TrainSkill("stealth", 0.5f);
+                if (level.settlement && o.kind == "chest") HeresyOrTheftWitness();
+                return true;
+            }
+            if (rng.Chance(0.35)) { RemoveItem("lockpick", 1); Msg("Wytrych pęka.", MsgType.Bad); }
+            else Msg("Zamek nie ustępuje.", MsgType.Info);
+            EndPlayerAction(100);
+            return false;
+        }
+
+        void HeresyOrTheftWitness()
+        {
+            foreach (var a in level.actors)
+                if (a is NpcActor n && !n.dead && !n.hostile && P2.Cheb(n.Pos, player.Pos) <= 6 && Fov.LineOfSight(level, n.Pos, player.Pos) && !player.Has("stealth"))
+                { Crime(n, "kradzież"); return; }
+        }
+
+        void Harvest(MapObject o)
+        {
+            var pd = db.plants.TryGetValue(o.data ?? "", out var p) ? p : null;
+            if (pd == null) return;
+            if (o.used) { Msg(pd.name + " – zebrano już, odrośnie za kilka dni.", MsgType.Info); return; }
+            if (stats.Skill("herbalism") + stats.Attr("percepcja") * 2 < pd.skill)
+            {
+                Msg("Nie potrafisz bezpiecznie zebrać: " + pd.name + " (wymagane zielarstwo).", MsgType.Bad);
+                return;
+            }
+            if (!string.IsNullOrEmpty(pd.dangerStatus) && rng.Chance(0.3 - stats.Skill("herbalism") / 400f))
+            {
+                AddStatus(player, pd.dangerStatus, 5);
+                Msg(pd.name + " okazuje się zdradliwa!", MsgType.Bad);
+            }
+            int got = 0;
+            foreach (var y in pd.yields)
+            {
+                float ch = y.chance + stats.Skill("herbalism") / 300f;
+                if (rng.Chance(ch))
+                {
+                    int n = rng.Range(y.min, y.max);
+                    if (stats.Skill("herbalism") > 40 && rng.Chance(0.3)) n++;
+                    AddItem(y.item, n, true); got++;
+                }
+            }
+            if (got == 0) Msg("Nie udało się zebrać nic wartościowego.", MsgType.Info);
+            TrainSkill("herbalism", 0.6f);
+            GainXp(2);
+            o.used = true;
+            o.regrowDay = state.time.day + pd.regrowDays;
+            SaveObjectState(o);
+            OnCollectHook();
+            EndPlayerAction(150);
+        }
+
+        void MineOre(MapObject o)
+        {
+            if (o.used) { Msg("Żyła jest wyczerpana.", MsgType.Info); return; }
+            if (CountItem("pickaxe") <= 0) { Msg("Potrzebujesz kilofa.", MsgType.Info); return; }
+            foreach (var y in SplitLoot(o.data2)) if (rng.Chance(y.chance)) AddItem(y.item, rng.Range(y.min, y.max), true);
+            o.used = true; o.regrowDay = state.time.day + 10;
+            SaveObjectState(o);
+            OnCollectHook();
+            EndPlayerAction(300);
+        }
+
+        List<LootEntry> SplitLoot(string s)
+        {
+            var res = new List<LootEntry>();
+            if (string.IsNullOrEmpty(s)) return res;
+            foreach (var part in s.Split(','))
+            {
+                var p = part.Split(':');
+                var le = new LootEntry { item = p[0] };
+                if (p.Length > 1) float.TryParse(p[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out le.chance);
+                if (p.Length > 2) int.TryParse(p[2], out le.max);
+                res.Add(le);
+            }
+            return res;
+        }
+
+        // -------------------------------------------------- przedmioty
+        public int CountItem(string id)
+        {
+            if (id == "gold") return state.pc.gold;
+            int n = 0;
+            foreach (var s in state.pc.inventory) if (s.id == id) n += s.count;
+            return n;
+        }
+
+        public void AddItem(string id, int count = 1, bool announce = true, int q = 0)
+        {
+            if (string.IsNullOrEmpty(id) || count <= 0) return;
+            if (id == "gold") { state.pc.gold += count; if (announce) Msg("Otrzymujesz " + count + " " + db.config.currencyShort + ".", MsgType.Loot); return; }
+            var d = db.Item(id);
+            if (d == null) { Msg("(nieznany przedmiot: " + id + ")", MsgType.System); return; }
+            int left = count;
+            if (d.stack > 1)
+            {
+                foreach (var s in state.pc.inventory)
+                {
+                    if (s.id == id && s.q == q && s.count < d.stack)
+                    {
+                        int add = Math.Min(left, d.stack - s.count);
+                        s.count += add; left -= add;
+                        if (left <= 0) break;
+                    }
+                }
+            }
+            while (left > 0)
+            {
+                int add = Math.Min(left, Math.Max(1, d.stack));
+                state.pc.inventory.Add(new ItemStack(id, add, q));
+                left -= add;
+            }
+            if (announce) Msg("Otrzymujesz: " + d.name + (count > 1 ? " ×" + count : "") + ".", MsgType.Loot);
+            if (stats != null) stats.Recalc();
+            if (d.use != null && !string.IsNullOrEmpty(d.use.teachRecipe) && d.type == "book") { }
+            OnCollectHook();
+        }
+
+        public bool RemoveItem(string id, int count = 1)
+        {
+            if (id == "gold") { if (state.pc.gold < count) return false; state.pc.gold -= count; return true; }
+            if (CountItem(id) < count) return false;
+            for (int i = state.pc.inventory.Count - 1; i >= 0 && count > 0; i--)
+            {
+                var s = state.pc.inventory[i];
+                if (s.id != id) continue;
+                int take = Math.Min(count, s.count);
+                s.count -= take; count -= take;
+                if (s.count <= 0) state.pc.inventory.RemoveAt(i);
+            }
+            stats?.Recalc();
+            return true;
+        }
+
+        public void PickUp()
+        {
+            if (!PlayerCanAct) return;
+            bool any = false;
+            foreach (var gi in level.items.ToArray())
+            {
+                if (gi.x != player.x || gi.y != player.y) continue;
+                AddItem(gi.stack.id, gi.stack.count, true, gi.stack.q);
+                level.items.Remove(gi);
+                any = true;
+            }
+            if (!any) { Msg("Nic tu nie ma.", MsgType.Info); return; }
+            EndPlayerAction(50);
+        }
+
+        public void DropItem(int x, int y, ItemStack s)
+        {
+            foreach (var gi in level.items)
+                if (gi.x == x && gi.y == y && gi.stack.id == s.id && gi.stack.q == s.q) { gi.stack.count += s.count; return; }
+            level.items.Add(new GroundItem { x = x, y = y, stack = s });
+        }
+
+        public void DropFromInventory(int index, int count)
+        {
+            if (!PlayerCanAct) return;
+            if (index < 0 || index >= state.pc.inventory.Count) return;
+            var s = state.pc.inventory[index];
+            var d = db.Item(s.id);
+            if (d != null && d.type == "quest") { Msg("Tego nie wyrzucisz – to przedmiot fabularny.", MsgType.Bad); return; }
+            count = Math.Min(count, s.count);
+            DropItem(player.x, player.y, new ItemStack(s.id, count, s.q));
+            s.count -= count;
+            if (s.count <= 0) state.pc.inventory.RemoveAt(index);
+            Msg("Upuszczasz: " + (d?.name ?? s.id) + (count > 1 ? " ×" + count : "") + ".", MsgType.Info);
+            stats.Recalc();
+        }
+
+        public static string SlotName(string slot)
+        {
+            switch (slot)
+            {
+                case "weapon": return "Broń"; case "offhand": return "Druga ręka"; case "head": return "Głowa"; case "body": return "Tułów";
+                case "legs": return "Nogi"; case "amulet": return "Amulet"; case "ring": return "Pierścień"; case "cloak": return "Płaszcz";
+                default: return slot;
+            }
+        }
+        public static readonly string[] EquipSlots = { "weapon", "offhand", "head", "body", "cloak", "legs", "amulet", "ring" };
+
+        public void UseInventoryItem(int index)
+        {
+            if (state.mode == "local" && !PlayerCanAct) return;
+            if (index < 0 || index >= state.pc.inventory.Count) return;
+            var s = state.pc.inventory[index];
+            var d = db.Item(s.id);
+            if (d == null) return;
+            if (!string.IsNullOrEmpty(d.slot)) { Equip(index); return; }
+            if (d.type == "book" && d.use != null)
+            {
+                if (!string.IsNullOrEmpty(d.use.teachRecipe))
+                {
+                    if (state.pc.recipes.Contains(d.use.teachRecipe)) { Msg("Znasz już tę recepturę.", MsgType.Info); return; }
+                    state.pc.recipes.Add(d.use.teachRecipe); Msg("Uczysz się receptury: " + (db.recipes.TryGetValue(d.use.teachRecipe, out var r) ? r.name : d.use.teachRecipe) + ".", MsgType.Good);
+                    RemoveItem(s.id, 1); return;
+                }
+                if (!string.IsNullOrEmpty(d.use.teachAbility))
+                {
+                    var ab = db.Ability(d.use.teachAbility);
+                    if (state.pc.abilities.Contains(d.use.teachAbility)) { Msg("Znasz już: " + ab?.name + ".", MsgType.Info); return; }
+                    if (ab != null && ab.kind == "spell" && ab.element != null && !CanLearnElement(ab.element))
+                    { Msg("Twoja więź z żywiołem nie pozwala pojąć tej inkantacji (kapłan może władać tylko żywiołem swojego boga).", MsgType.Bad); return; }
+                    LearnAbility(d.use.teachAbility, true);
+                    RemoveItem(s.id, 1); return;
+                }
+                if (db.books.TryGetValue(s.id, out var bk)) { currentBook = bk; OnOpenScreen?.Invoke("book"); }
+                return;
+            }
+            if (d.use == null) { Msg("Nie można tego użyć.", MsgType.Info); return; }
+            if (!string.IsNullOrEmpty(d.use.throwAbility)) { Msg("Wybierz cel rzutu (kliknij pole).", MsgType.Info); pendingThrow = s.id; OnOpenScreen?.Invoke("target"); return; }
+            ApplyUse(d, s.q);
+            if (d.use.consumed) RemoveItem(s.id, 1);
+            if (state.mode == "local") EndPlayerAction(100);
+        }
+        public string pendingThrow;
+
+        public bool ThrowItem(string itemId, P2 target)
+        {
+            var d = db.Item(itemId);
+            if (d == null || d.use == null || string.IsNullOrEmpty(d.use.throwAbility)) return false;
+            var ab = db.Ability(d.use.throwAbility);
+            if (ab == null) return false;
+            int range = ab.range + (int)stats.Mod("throw_range");
+            if (P2.Cheb(player.Pos, target) > range) { Msg("Za daleko (zasięg " + range + ").", MsgType.Bad); return false; }
+            if (!Fov.LineOfSight(level, player.Pos, target)) { Msg("Brak linii rzutu.", MsgType.Bad); return false; }
+            RemoveItem(itemId, 1);
+            ExecuteAbility(player, ab, target);
+            TrainSkill("alchemy", 0.2f);
+            pendingThrow = null;
+            EndPlayerAction(100);
+            return true;
+        }
+
+        public void ApplyUse(ItemDef d, int q)
+        {
+            var u = d.use;
+            var c = state.pc;
+            float qm = 1 + q * 0.15f;
+            if (u.heal > 0) { Heal(player, (int)(u.heal * qm)); }
+            if (u.energy > 0) c.energy = Math.Min(stats.MaxEnergy, c.energy + (int)(u.energy * qm));
+            if (u.food != 0) c.food = U.Clamp(c.food + u.food, 0, 100);
+            if (u.fatigue != 0) c.fatigue = U.Clamp(c.fatigue + u.fatigue, 0, 100);
+            if (u.faith != 0) ChangeFaith(u.faith);
+            foreach (var e in u.statuses) AddStatus(player, e.status, (int)(e.duration * qm), e.power);
+            foreach (var cu in u.cure) RemoveStatus(player, cu);
+            foreach (var kv in u.strain) c.strain[kv.Key] = Math.Max(0, U.GetOr(c.strain, kv.Key) + kv.Value);
+            if (!string.IsNullOrEmpty(u.script)) RunScript(u.script, null);
+            Msg("Używasz: " + d.name + ".", MsgType.Info);
+            stats.Recalc();
+        }
+
+        public bool CanLearnElement(string element)
+        {
+            var c = state.pc;
+            var prof = db.professions.TryGetValue(c.profession, out var p) ? p : null;
+            if (prof != null && prof.wildMage) return true;
+            if (c.licences.Count > 0) return c.licences.Contains(element);
+            return true;
+        }
+
+        public void Equip(int index)
+        {
+            if (index < 0 || index >= state.pc.inventory.Count) return;
+            var s = state.pc.inventory[index];
+            var d = db.Item(s.id);
+            if (d == null || string.IsNullOrEmpty(d.slot)) return;
+            string slot = d.slot;
+            var c = state.pc;
+            if (InCombat && (slot == "body" || slot == "legs")) { Msg("Nie przebierzesz zbroi w trakcie walki.", MsgType.Bad); return; }
+            if (d.tags.Contains("giant") && c.race != "drimhar") { Msg("To zbyt wielkie dla ciebie – wykonane dla olbrzyma.", MsgType.Bad); return; }
+            if (c.race == "drimhar" && (slot == "body" || slot == "legs" || slot == "head") && !d.tags.Contains("giant") && !d.tags.Contains("fits_all"))
+            { Msg("Olbrzym nie zmieści się w zbroi dla zwykłych ludzi. Szukaj pancerzy drimharskich.", MsgType.Bad); return; }
+            // dwuręczna broń zwalnia drugą rękę
+            if (slot == "weapon" && d.weapon != null && d.weapon.twoHanded && c.equip.ContainsKey("offhand") && c.equip["offhand"] != null) Unequip("offhand", false);
+            if (slot == "offhand")
+            {
+                var w = stats.Weapon;
+                if (w != null && w.weapon != null && w.weapon.twoHanded) Unequip("weapon", false);
+            }
+            if (c.equip.TryGetValue(slot, out var old) && old != null) { c.inventory.Add(old); }
+            c.inventory.Remove(s);
+            var one = new ItemStack(s.id, 1, s.q);
+            if (s.count > 1) { s.count--; c.inventory.Add(s); }
+            c.equip[slot] = one;
+            Msg("Zakładasz: " + d.name + ".", MsgType.Info);
+            stats.Recalc();
+            if (state.mode == "local" && PlayerCanAct) EndPlayerAction(100);
+        }
+
+        public void Unequip(string slot, bool takeTurn = true)
+        {
+            var c = state.pc;
+            if (!c.equip.TryGetValue(slot, out var s) || s == null) return;
+            c.equip.Remove(slot);
+            c.inventory.Add(s);
+            stats.Recalc();
+            Msg("Zdejmujesz: " + db.ItemName(s.id) + ".", MsgType.Info);
+            if (takeTurn && state.mode == "local" && PlayerCanAct) EndPlayerAction(50);
+        }
+
+        public void UseHotbar(int slot, P2? target)
+        {
+            var c = state.pc;
+            if (slot < 0 || slot >= c.hotbar.Count) return;
+            string h = c.hotbar[slot];
+            if (string.IsNullOrEmpty(h)) return;
+            if (h.StartsWith("i:"))
+            {
+                string id = h.Substring(2);
+                int idx = c.inventory.FindIndex(x => x.id == id);
+                if (idx < 0) { Msg("Brak przedmiotu: " + db.ItemName(id) + ".", MsgType.Bad); return; }
+                UseInventoryItem(idx);
+            }
+        }
+
+        // -------------------------------------------------- odpoczynek
+        public bool CanRest(out string reason)
+        {
+            reason = null;
+            if (InCombat) { reason = "Nie odpoczniesz, gdy wrogowie są w pobliżu."; return false; }
+            foreach (var a in level.actors) if (!a.dead && IsHostileToPlayer(a) && P2.Cheb(a.Pos, player.Pos) < 12) { reason = "Czujesz, że coś czai się w pobliżu."; return false; }
+            return true;
+        }
+
+        /// <summary>Czekanie/odpoczynek przez określony czas (minuty). Przerywany pojawieniem się wroga.</summary>
+        public void Rest(int minutes, bool sleep, int qualityMult = 1)
+        {
+            if (!PlayerCanAct) return;
+            if (!CanRest(out var why)) { Msg(why, MsgType.Bad); return; }
+            int turns = minutes * 60 / db.config.secondsPerTurn;
+            var c = state.pc;
+            int done = 0;
+            for (int i = 0; i < turns; i++)
+            {
+                EndPlayerAction(100);
+                done++;
+                if (player.dead || gameOver) return;
+                if (sleep)
+                {
+                    c.fatigue = Math.Max(0, c.fatigue - 0.25f * qualityMult);
+                    if (i % 4 == 0) Heal(player, 1 * qualityMult, false);
+                }
+                if (InCombatVisibleEnemy()) { Msg("Odpoczynek przerwany – zbliża się wróg!", MsgType.Bad); break; }
+            }
+            if (sleep)
+            {
+                int hours = done * db.config.secondsPerTurn / 3600;
+                foreach (var el in GameDB.Elements) c.strain[el] = Math.Max(0, U.GetOr(c.strain, el) - hours * 1.5f * qualityMult);
+                Msg("Śpisz " + hours + " godz. " + (qualityMult > 1 ? "Wygodne łóżko dobrze ci robi." : ""), MsgType.Info);
+            }
+            else Msg("Czekasz " + (done * db.config.secondsPerTurn / 60) + " min.", MsgType.Info);
+            stats.Recalc();
+        }
+
+        // -------------------------------------------------- religia
+        public void ChangeFaith(float delta)
+        {
+            var c = state.pc;
+            if (string.IsNullOrEmpty(c.god)) return;
+            float before = c.faith;
+            c.faith = U.Clamp(c.faith + delta, 0, 100);
+            if (Math.Abs(c.faith - before) >= 1) Msg("Wiara w " + (db.God(c.god)?.name ?? c.god) + (delta > 0 ? " rośnie" : " słabnie") + " (" + (int)c.faith + ").", delta > 0 ? MsgType.Good : MsgType.Bad);
+        }
+
+        void Pray(MapObject altar)
+        {
+            var c = state.pc;
+            var g = db.God(altar.data);
+            if (g == null) return;
+            if (g.forbidden)
+            {
+                Msg("Ołtarz Kainera. Czujesz chłód, który wysysa ciepło z kości. Lepiej go zniszczyć.", MsgType.Bad);
+                pendingAltar = altar;
+                OnOpenScreen?.Invoke("kainer_altar");
+                return;
+            }
+            pendingAltar = altar;
+            OnOpenScreen?.Invoke("altar");
+        }
+        public MapObject pendingAltar;
+
+        /// <summary>Modlitwa przy ołtarzu – raz na dobę błogosławieństwo, wzrost wiary, odpuszczenie piętna.</summary>
+        public void PrayAt(MapObject altar, int offering)
+        {
+            var c = state.pc;
+            var g = db.God(altar.data);
+            if (g == null) return;
+            if (offering > 0)
+            {
+                if (c.gold < offering) { Msg("Nie masz tylu monet.", MsgType.Bad); return; }
+                c.gold -= offering;
+            }
+            if (string.IsNullOrEmpty(c.god))
+            {
+                Msg("Modlisz się do " + g.name + ". " + g.title + ".", MsgType.Lore);
+                if (offering > 0) Msg("Składasz ofiarę.", MsgType.Info);
+            }
+            else if (c.god == g.id)
+            {
+                string key = "prayed_day";
+                if (Var(key) == state.time.day + 1 && offering <= 0) { Msg("Modliłeś się już dziś. " + g.name + " nie lubi natręctwa.", MsgType.Info); return; }
+                SetVar(key, state.time.day + 1);
+                ChangeFaith(3 + offering / 10f);
+                if (!string.IsNullOrEmpty(g.blessing)) AddStatus(player, g.blessing, 600 + (int)c.faith * 10);
+                string el = g.element;
+                if (!string.IsNullOrEmpty(el)) c.strain[el] = Math.Max(0, U.GetOr(c.strain, el) - 25);
+                Msg(g.name + " wysłuchuje twojej modlitwy. Piętno " + GameDB.ElementName(el) + " słabnie.", MsgType.Good);
+            }
+            else
+            {
+                Msg("Oddajesz cześć " + g.name + ", choć twoim patronem jest " + (db.God(c.god)?.name ?? c.god) + ".", MsgType.Info);
+                if (offering > 0 && !string.IsNullOrEmpty(g.element)) c.strain[g.element] = Math.Max(0, U.GetOr(c.strain, g.element) - offering / 2f);
+            }
+            if (level != null && level.settlement) state.lastShrine = level.locationId;
+            Msg("Twoja dusza będzie tu wracać, jeśli polegniesz.", MsgType.Info);
+            stats.Recalc();
+            EndPlayerAction(300);
+        }
+
+        public void DesecrateKainerAltar(MapObject altar)
+        {
+            if (altar.used) return;
+            altar.used = true;
+            SaveObjectState(altar);
+            Msg("Rozbijasz ołtarz Kainera. Coś w ciemności wyje z gniewu.", MsgType.Good);
+            ChangeFaith(5);
+            GainXp(40, "zniszczenie ołtarza");
+            SetVar("kainer_altars", Var("kainer_altars") + 1);
+            OnFlagHook();
+            EndPlayerAction(200);
+        }
+
+        // -------------------------------------------------- rozwój postaci
+        public bool RaiseAttribute(string attr)
+        {
+            var c = state.pc;
+            if (c.attrPoints <= 0) return false;
+            c.attrs[attr] = U.GetOr(c.attrs, attr) + 1;
+            c.attrPoints--;
+            stats.Recalc();
+            Msg(GameDB.AttrName(attr) + " wzrasta do " + c.attrs[attr] + ".", MsgType.Good);
+            return true;
+        }
+
+        public string CanLearnTalent(string id)
+        {
+            var c = state.pc;
+            var ab = db.Ability(id);
+            if (ab == null) return "Brak zdolności.";
+            if (c.abilities.Contains(id)) return "Już znasz.";
+            if (c.level < ab.reqLevel) return "Wymagany poziom " + ab.reqLevel + ".";
+            if (c.talentPoints <= 0) return "Brak punktów talentu.";
+            if (ab.kind == "spell" && !string.IsNullOrEmpty(ab.element) && !CanLearnElement(ab.element)) return "Twoje Znamię wiąże cię z innym żywiołem.";
+            return null;
+        }
+
+        public List<string> AvailableTalents()
+        {
+            var res = new List<string>();
+            var c = state.pc;
+            var prof = db.professions.TryGetValue(c.profession, out var p) ? p : null;
+            if (prof != null) foreach (var t in prof.talents) if (!res.Contains(t)) res.Add(t);
+            if (db.professions.TryGetValue("general", out var gen)) foreach (var t in gen.talents) if (!res.Contains(t)) res.Add(t);
+            // kapłani i dzicy magowie – zaklęcia znanych żywiołów
+            bool wild = prof != null && prof.wildMage;
+            foreach (var g in db.gods.Values)
+            {
+                if (g.forbidden) continue;
+                bool known = c.licences.Contains(g.element);
+                bool hasSpell = false;
+                foreach (var s in g.spells) if (c.abilities.Contains(s)) hasSpell = true;
+                if (known || (wild && hasSpell)) foreach (var s in g.spells) if (!res.Contains(s)) res.Add(s);
+            }
+            return res;
+        }
+
+        public bool LearnTalent(string id)
+        {
+            string err = CanLearnTalent(id);
+            if (err != null) { Msg(err, MsgType.Bad); return false; }
+            state.pc.talentPoints--;
+            LearnAbility(id, true);
+            return true;
+        }
+
+        public void LearnAbility(string id, bool announce)
+        {
+            var c = state.pc;
+            if (c.abilities.Contains(id)) return;
+            var ab = db.Ability(id);
+            if (ab == null) return;
+            c.abilities.Add(id);
+            if (ab.kind != "passive")
+            {
+                int free = c.hotbar.IndexOf("");
+                if (free >= 0) c.hotbar[free] = "a:" + id;
+                else if (c.hotbar.Count < 10) c.hotbar.Add("a:" + id);
+            }
+            if (announce) Msg("Nowa zdolność: " + ab.name + "!", MsgType.Good);
+            stats?.Recalc();
+        }
+
+        /// <summary>Zaklęcia możliwe do poznania z lanarskiego fragmentu (pierwsze dwa kręgi każdego żywiołu).</summary>
+        public List<string> FragmentSpells()
+        {
+            var res = new List<string>();
+            foreach (var g in db.gods.Values)
+            {
+                if (g.forbidden) continue;
+                for (int i = 0; i < g.spells.Count && i < 3; i++)
+                {
+                    var ab = db.Ability(g.spells[i]);
+                    if (ab == null || state.pc.abilities.Contains(ab.id)) continue;
+                    if (!CanLearnElement(ab.element)) continue;
+                    res.Add(ab.id);
+                }
+            }
+            return res;
+        }
+
+        public bool LearnFromFragment(string spellId)
+        {
+            string item = CountItem("lanar_fragment") > 0 ? "lanar_fragment" : CountItem("spellbook_random") > 0 ? "spellbook_random" : null;
+            if (item == null) { Msg("Nie masz lanarskiego fragmentu.", MsgType.Bad); return false; }
+            if (!FragmentSpells().Contains(spellId)) return false;
+            var prof = db.professions.TryGetValue(state.pc.profession, out var p) ? p : null;
+            int need = prof != null && prof.wildMage ? 0 : 1;
+            if (state.pc.licences.Count == 0 && (prof == null || !prof.wildMage))
+            {
+                Msg("Nie masz daru magii – bez Znamienia ani dzikiego talentu inkantacja pozostaje martwymi słowami. Fragment możesz sprzedać uczonym.", MsgType.Bad);
+                return false;
+            }
+            RemoveItem(item, 1);
+            LearnAbility(spellId, true);
+            Msg("Odczytujesz lanarską formułę. " + (need == 0 ? "Twój dziki dar chłonie ją bez trudu." : ""), MsgType.Magic);
+            GainXp(30, "lanarska inkantacja");
+            return true;
+        }
+
+        public void ToggleStealth()
+        {
+            if (!PlayerCanAct) return;
+            if (player.Has("stealth")) { RemoveStatus(player, "stealth"); Msg("Przestajesz się skradać.", MsgType.Info); return; }
+            if (InCombatVisibleEnemy() && !state.pc.abilities.Contains("vanish")) { Msg("Nie ukryjesz się, gdy wróg patrzy.", MsgType.Bad); return; }
+            AddStatus(player, "stealth", 9999);
+            EndPlayerAction(100);
+        }
+    }
+}

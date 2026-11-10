@@ -1,0 +1,605 @@
+# Arthalion – ikony przedmiotów 32x32.
+import math, re
+import numpy as np
+from core import *
+
+STEEL = {'iron': '#a0a4ac', 'steel': '#c8ccd4', 'red_steel': '#c0503a', 'morgras': '#7a7c80', 'lanar': '#8ad0e8', 'gold': '#e0b84a', 'ice': '#bfefff'}
+ELEM = {'fire': '#ff7a2a', 'ice': '#bfefff', 'water': '#4aa3ff', 'earth': '#c49a5a', 'air': '#e8e8a0', 'death': '#9a5cff'}
+WOOD = (120, 84, 50, 255)
+
+
+def metal_of(iid):
+    for k in ('red_steel', 'steel', 'iron', 'morgras', 'lanar', 'gold'):
+        if k in iid:
+            return hx(STEEL[k])
+    if 'rowny' in iid:
+        for e, c in ELEM.items():
+            if e in iid:
+                return hx(c)
+    if 'lodowy' in iid:
+        return hx(STEEL['ice'])
+    return hx('#b8bcc4')
+
+
+def blade(c, x0, y0, x1, y1, col, w=2):
+    p = ramp(col, 5, 0.4)
+    c.thick(x0, y0, x1, y1, p[2], w)
+    c.line(x0 - 1, y0, x1 - 1, y1, p[4])
+    c.line(x0 + (w - 1), y0 + 1, x1 + (w - 1), y1 + 1, p[1])
+
+
+def diag_weapon(c, kind, col, iid):
+    p = ramp(col, 5, 0.4)
+    w = ramp(WOOD, 4, 0.3)
+    gold = (220, 180, 70, 255)
+    if kind in ('sword', 'dagger'):
+        L = 18 if kind == 'sword' else 10
+        # klinga po przekątnej od lewego-dolnego do prawego-górnego
+        sx, sy = 9, 23
+        ex, ey = sx + L, sy - L
+        for k in range(L):
+            x, y = sx + k, sy - k
+            c.px(x, y, p[4]); c.px(x + 1, y, p[2]); c.px(x + 1, y + 1, p[1])
+        c.px(ex + 1, ey - 1, p[4])
+        c.line(5, 21, 11, 27, gold); c.line(6, 21, 12, 27, mul(gold, 0.7))
+        c.line(4, 28, 7, 25, w[2]); c.line(5, 28, 8, 25, w[1])
+        c.px(3, 29, gold)
+        if 'rowny' in iid:
+            for k in range(0, L, 3):
+                c.px(sx + k + 2, sy - k - 1, mix(col, (255, 255, 255, 255), 0.5)[:3] + (180,))
+    elif kind == 'axe':
+        c.thick(7, 27, 22, 8, w[2], 2)
+        m = c.mask_poly([(17, 6), (26, 4), (29, 12), (23, 17), (19, 12)])
+        c.shaded(m, p)
+        c.line(26, 4, 29, 12, p[4])
+        if 'battle' in iid or 'red_steel' in iid or 'lodowy' in iid:
+            m2 = c.mask_poly([(18, 13), (12, 12), (11, 18), (16, 17)])
+            c.shaded(m2, p)
+    elif kind == 'mace':
+        c.thick(7, 27, 19, 13, w[2], 2)
+        if 'hammer' in iid:
+            m = c.mask_poly([(16, 6), (26, 14), (22, 18), (12, 10)])
+            c.shaded(m, p)
+        elif 'club' in iid:
+            c.thick(7, 27, 22, 9, (110, 80, 50, 255), 4); c.blob(22, 9, 5, 5, ramp((120, 86, 54, 255), 4, 0.3))
+            for k in range(4):
+                c.px(19 + k * 2, 6 + (k % 2) * 5, (200, 200, 200, 255))
+        else:
+            c.blob(21, 10, 5, 5, p)
+            for a in range(6):
+                ang = a / 6 * math.tau
+                c.px(21 + math.cos(ang) * 6, 10 + math.sin(ang) * 6, p[3])
+    elif kind == 'spear':
+        c.thick(4, 29, 23, 10, w[2], 2)
+        m = c.mask_poly([(22, 11), (28, 3), (25, 12)] if 'narwhal' not in iid else [(18, 15), (29, 2), (21, 16)])
+        c.shaded(m, p if 'narwhal' not in iid else ramp((235, 230, 215, 255), 5, 0.3))
+        if 'narwhal' in iid:
+            for k in range(0, 12, 2):
+                c.px(19 + k, 14 - k, (200, 190, 170, 255))
+    elif kind == 'staff':
+        sc = {'oak_staff': (110, 76, 44, 255), 'ash_staff': (160, 130, 90, 255), 'temple_staff': (200, 180, 140, 255), 'lanar_staff': (90, 140, 170, 255), 'golden_willow_staff': (210, 170, 60, 255)}.get(iid, WOOD)
+        sp = ramp(sc, 4, 0.3)
+        c.thick(6, 28, 23, 7, sp[2], 2); c.line(5, 28, 22, 7, sp[3])
+        if iid == 'temple_staff':
+            c.ellipse(24, 6, 3, 3, (255, 220, 120, 255)); c.px(23, 5, (255, 255, 230, 255))
+        elif iid == 'lanar_staff':
+            c.ellipse(24, 6, 3, 3, (120, 220, 255, 255)); c.px(23, 5, (230, 250, 255, 255))
+        elif iid == 'golden_willow_staff':
+            for k in range(4):
+                c.line(22, 8, 22 + k * 2 - 3, 2 + k, (230, 200, 90, 255))
+        else:
+            c.blob(23, 7, 2.5, 2.5, sp)
+    elif kind in ('bow', 'crossbow'):
+        if kind == 'bow':
+            big = 'longbow' in iid or 'drimhar' in iid
+            r = 13 if big else 11
+            for k in range(-r, r + 1):
+                ang = k / r * 1.1
+                x = 9 + int(round(math.cos(ang) * 8)) - 4
+                y = 16 + k
+                c.px(x + 8, y, w[2]); c.px(x + 9, y, w[1])
+            c.vline(9, 16 - r, 16 + r, (235, 235, 225, 255))
+            c.px(13, 15, w[3]); c.px(13, 16, (180, 140, 90, 255))
+        else:
+            c.thick(16, 6, 16, 27, w[2], 3)
+            for k in range(-10, 11):
+                c.px(16 + k, 10 + int(abs(k) * 0.35), p[2]); c.px(16 + k, 11 + int(abs(k) * 0.35), p[1])
+            c.hline(6, 26, 13, (235, 235, 225, 255))
+            c.rect(14, 20, 18, 23, (90, 90, 96, 255))
+
+
+def potion(c, col, shape='round', cork=True):
+    p = ramp(col, 5, 0.38)
+    glass = (210, 230, 240, 255)
+    if shape == 'round':
+        m = c.ellipse_mask(16, 20, 7, 7)
+        c.shaded(m, p, 16, 20, 7, 7)
+        c.rect(14, 9, 18, 13, (190, 215, 230, 200))
+        c.px(13, 17, (255, 255, 255, 255)); c.px(13, 18, (240, 250, 255, 255)); c.px(14, 16, (255, 255, 255, 220))
+    elif shape == 'tall':
+        c.shaded(c.mask_poly([(11, 13), (21, 13), (21, 27), (11, 27)]), p)
+        c.rect(14, 8, 18, 12, (190, 215, 230, 200))
+        c.vline(12, 15, 25, (255, 255, 255, 200))
+    elif shape == 'flat':
+        c.shaded(c.mask_poly([(9, 14), (23, 14), (25, 26), (7, 26)]), p)
+        c.rect(14, 9, 18, 13, (190, 215, 230, 200))
+        c.hline(9, 14, 16, (255, 255, 255, 200))
+    elif shape == 'jar':
+        c.shaded(c.mask_poly([(9, 12), (23, 12), (23, 27), (9, 27)]), p)
+        c.rect(8, 9, 24, 12, (150, 110, 70, 255)); c.hline(8, 24, 9, (180, 140, 90, 255))
+        cork = False
+    elif shape == 'vial':
+        c.shaded(c.mask_poly([(13, 10), (19, 10), (19, 27), (13, 27)]), p)
+        c.vline(14, 12, 25, (255, 255, 255, 180))
+        c.rect(13, 6, 19, 9, (190, 215, 230, 200))
+    if cork:
+        top = 6 if shape != 'vial' else 3
+        c.rect(14, top, 18, top + 3, (150, 110, 70, 255)); c.hline(14, 18, top, (180, 140, 90, 255))
+
+
+def herb_icon(c, col, kind, rng):
+    p = ramp(col, 5, 0.38)
+    if kind == 'leaf':
+        m = c.mask_poly([(6, 26), (12, 12), (22, 6), (26, 10), (20, 20)])
+        c.shaded(m, p)
+        c.line(7, 25, 23, 8, p[1])
+        for k in range(4):
+            c.line(10 + k * 3, 22 - k * 3, 13 + k * 3, 22 - k * 3 + 3, p[1])
+    elif kind == 'root':
+        for k in range(4):
+            x0 = 10 + k * 3
+            pts = [(x0, 6), (x0 + 2, 12), (x0 - 1, 18), (x0 + 1, 24), (x0 - 2, 28)]
+            for i in range(len(pts) - 1):
+                c.thick(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], p[2 + (k % 2)], 2)
+        c.rect(9, 4, 22, 7, (90, 140, 60, 255))
+    elif kind == 'petals':
+        for a in range(5):
+            ang = a / 5 * math.tau
+            c.blob(16 + math.cos(ang) * 6, 16 + math.sin(ang) * 6, 4.5, 3.5, p)
+        c.ellipse(16, 16, 2.5, 2.5, (240, 210, 80, 255))
+    elif kind == 'flower':
+        c.thick(16, 28, 16, 14, (80, 130, 60, 255), 2)
+        c.blob(12, 22, 3, 1.6, ramp((80, 140, 60, 255), 4, 0.3))
+        for a in range(6):
+            ang = a / 6 * math.tau
+            c.blob(16 + math.cos(ang) * 5, 11 + math.sin(ang) * 5, 3.5, 3, p)
+        c.ellipse(16, 11, 2, 2, (250, 230, 120, 255))
+    elif kind == 'powder':
+        c.shaded(c.ellipse_mask(16, 21, 11, 6), ramp((150, 120, 90, 255), 4, 0.3))
+        c.shaded(c.ellipse_mask(16, 18, 8, 5), p)
+        for _ in range(10):
+            c.px(rng.randint(9, 23), rng.randint(14, 22), p[4])
+    elif kind == 'spores':
+        for _ in range(16):
+            x, y = rng.randint(6, 25), rng.randint(6, 25)
+            c.blob(x, y, 1.6, 1.6, p)
+    elif kind == 'mushroom':
+        c.rect(14, 16, 18, 27, (220, 210, 190, 255)); c.vline(18, 16, 27, (180, 170, 150, 255))
+        c.shaded(c.ellipse_mask(16, 14, 10, 7) & ~c.ellipse_mask(16, 22, 12, 6), p, 16, 13, 10, 7)
+    elif kind == 'bark':
+        c.shaded(c.mask_poly([(6, 10), (24, 6), (27, 22), (9, 26)]), p)
+        for k in range(5):
+            c.line(8 + k * 4, 9 - k // 2, 10 + k * 4, 25 - k // 2, p[1])
+    elif kind == 'seeds':
+        for _ in range(9):
+            x, y = rng.randint(7, 24), rng.randint(10, 25)
+            c.blob(x, y, 2.2, 1.6, p)
+    elif kind == 'fibers':
+        for k in range(7):
+            c.line(6 + k * 2, 26, 12 + k * 2, 6, p[1 + k % 4])
+        c.hline(9, 22, 16, (180, 150, 100, 255))
+
+
+def part_icon(c, kind, col, rng):
+    p = ramp(col, 5, 0.38)
+    if kind == 'gland':
+        c.shaded(c.ellipse_mask(16, 17, 8, 7), p, 15, 16, 8, 7)
+        c.line(16, 10, 20, 5, mul(col, 0.7)); c.line(17, 10, 21, 5, mul(col, 0.6))
+        c.px(13, 14, (255, 255, 255, 220))
+    elif kind == 'heart':
+        m = c.ellipse_mask(12, 13, 5.5, 5) | c.ellipse_mask(20, 13, 5.5, 5) | c.mask_poly([(7, 15), (25, 15), (16, 27)])
+        c.shaded(m, p, 15, 15, 10, 10)
+        c.px(11, 11, (255, 255, 255, 230)); c.px(12, 10, (255, 255, 255, 200))
+    elif kind == 'scale':
+        for (x, y) in ((11, 13), (20, 13), (15, 20), (11, 22), (20, 22)):
+            m = c.ellipse_mask(x, y, 5, 5) & ~c.ellipse_mask(x, y + 5, 5, 3)
+            c.shaded(m, p, x, y, 5, 5)
+    elif kind == 'feather':
+        c.line(8, 27, 24, 5, (220, 210, 190, 255))
+        for k in range(14):
+            x, y = 9 + k * 1.1, 25 - k * 1.5
+            c.line(x, y, x - 4, y - 2, p[3]); c.line(x + 1, y, x + 5, y + 1, p[1])
+    elif kind == 'eye':
+        c.shaded(c.ellipse_mask(16, 16, 8, 8), ramp((240, 235, 225, 255), 4, 0.25))
+        c.ellipse(17, 16, 4, 4, col); c.ellipse(17, 16, 2, 2, (10, 10, 10, 255)); c.px(15, 14, (255, 255, 255, 255))
+    elif kind == 'vial':
+        potion(c, col, 'vial')
+    elif kind == 'horn':
+        for k in range(14):
+            r = 4 - k * 0.25
+            c.blob(8 + k * 1.2, 26 - k * 1.3 + (k * k) * 0.02, max(1, r), max(1, r), p)
+    elif kind == 'pelt':
+        m = c.mask_poly([(5, 9), (12, 6), (20, 6), (27, 9), (25, 17), (28, 25), (20, 24), (16, 28), (12, 24), (4, 25), (7, 17)])
+        c.shaded(m, p)
+        ys, xs = np.nonzero(m)
+        for _ in range(40):
+            j = rng.randrange(len(xs)); c.px(xs[j], ys[j], p[rng.randint(1, 4)])
+    elif kind == 'bone':
+        c.thick(9, 23, 23, 9, (225, 218, 198, 255), 3)
+        for (x, y) in ((8, 24), (10, 25), (24, 8), (22, 7)):
+            c.blob(x, y, 2.2, 2.2, ramp((225, 218, 198, 255), 4, 0.3))
+    elif kind == 'shards':
+        for _ in range(5):
+            x, y = rng.randint(8, 22), rng.randint(8, 22)
+            c.poly([(x, y), (x + rng.randint(3, 6), y + 2), (x + 2, y + rng.randint(4, 7))], p[rng.randint(1, 4)])
+    elif kind == 'crystal':
+        c.poly([(16, 4), (23, 12), (20, 28), (12, 28), (9, 12)], p[2])
+        c.poly([(16, 4), (16, 28), (12, 28), (9, 12)], p[3])
+        c.line(16, 5, 16, 27, p[4]); c.px(13, 12, (255, 255, 255, 255))
+    elif kind == 'wing':
+        c.poly([(5, 8), (27, 6), (24, 14), (26, 20), (18, 18), (16, 25), (10, 18)], p[2])
+        for k in range(4):
+            c.line(6, 9, 26 - k * 3, 7 + k * 5, p[0])
+    elif kind == 'brain':
+        c.shaded(c.ellipse_mask(16, 17, 10, 8), p)
+        for k in range(5):
+            c.line(9 + k * 3, 12, 10 + k * 3, 22, p[1])
+    elif kind == 'organ':
+        c.shaded(c.ellipse_mask(16, 17, 9, 7), p)
+        c.ellipse(16, 17, 3, 2, mix(col, (255, 255, 200, 255), 0.6))
+    elif kind == 'slime':
+        potion(c, col, 'jar')
+    elif kind == 'whisker':
+        for k in range(4):
+            c.line(6, 20 + k * 2, 26, 10 + k * 4, (230, 220, 200, 255))
+    elif kind == 'nose':
+        c.shaded(c.ellipse_mask(16, 17, 8, 6), p)
+        c.ellipse(13, 17, 1.5, 1.5, (40, 20, 20, 255)); c.ellipse(19, 17, 1.5, 1.5, (40, 20, 20, 255))
+    elif kind == 'fat':
+        c.shaded(c.mask_poly([(8, 12), (24, 10), (26, 24), (8, 25)]), ramp((235, 225, 190, 255), 4, 0.25))
+    elif kind == 'tusk':
+        for k in range(16):
+            c.blob(7 + k * 1.2, 26 - k * 1.0 + (k * k) * 0.03, max(1, 2.8 - k * 0.12), max(1, 2.8 - k * 0.12), ramp((240, 232, 210, 255), 4, 0.3))
+
+
+def armor_icon(c, slot, col, iid):
+    p = ramp(col, 5, 0.38)
+    if slot == 'body':
+        m = c.mask_poly([(9, 6), (13, 6), (16, 9), (19, 6), (23, 6), (28, 11), (25, 15), (23, 13), (23, 27), (9, 27), (9, 13), (7, 15), (4, 11)])
+        c.shaded(m, p, 16, 14, 12, 12)
+        if 'chain' in iid or 'mail' in iid:
+            ys, xs = np.nonzero(m)
+            for y, x in zip(ys, xs):
+                if (x + y) % 2 == 0:
+                    c.px(x, y, mul(c.get(x, y), 0.8))
+        if 'plate' in iid or 'breastplate' in iid or 'sun' in iid:
+            c.line(16, 10, 16, 26, p[4]); c.hline(10, 22, 15, p[1])
+        if 'scale' in iid:
+            for y in range(10, 27, 3):
+                for x in range(10 + (y % 2) * 2, 23, 4):
+                    c.px(x, y, p[1]); c.px(x + 1, y + 1, p[3])
+        if 'robe' in iid:
+            c.rect(9, 20, 23, 29, p[2]); c.vline(16, 9, 29, (220, 190, 80, 255) if 'priest' in iid or 'lanar' in iid else p[1])
+        if 'studded' in iid:
+            for y in range(12, 26, 4):
+                for x in range(11, 22, 4):
+                    c.px(x, y, (220, 220, 220, 255))
+        if 'sun' in iid:
+            c.ellipse(16, 15, 3, 3, (255, 220, 90, 255))
+        c.hline(9, 23, 22, mul(col, 0.6))
+    elif slot == 'head':
+        if 'circlet' in iid or 'tiara' in iid:
+            c.ellipse(16, 18, 10, 5, p[3]); c.ellipse(16, 18, 8, 3.5, (0, 0, 0, 0))
+            c.a[c.ellipse_mask(16, 18, 8, 3.5)] = 0
+            c.blob(16, 13, 2.5, 2.5, ramp((120, 200, 255, 255) if 'circlet' in iid else (140, 220, 240, 255), 4, 0.3))
+        elif 'cap' in iid:
+            c.shaded(c.ellipse_mask(16, 18, 10, 9) & ~c.ellipse_mask(16, 28, 14, 6), p, 16, 16, 10, 9)
+        else:
+            m = c.ellipse_mask(16, 17, 10, 10)
+            m[22:, :] = False
+            c.shaded(m, p, 16, 15, 10, 10)
+            c.rect(6, 22, 26, 24, p[2]); c.vline(16, 15, 26, p[1])
+            if 'drimhar' in iid:
+                c.line(6, 14, 2, 6, (230, 220, 200, 255)); c.line(26, 14, 30, 6, (200, 190, 170, 255))
+    elif slot == 'legs':
+        m = c.mask_poly([(9, 5), (23, 5), (24, 28), (18, 28), (16, 12), (14, 28), (8, 28)])
+        c.shaded(m, p)
+        c.hline(9, 23, 6, mul(col, 0.6))
+        if 'chain' in iid:
+            ys, xs = np.nonzero(m)
+            for y, x in zip(ys, xs):
+                if (x + y) % 2 == 0:
+                    c.px(x, y, mul(c.get(x, y), 0.8))
+        if 'greaves' in iid:
+            c.hline(8, 14, 18, p[4]); c.hline(18, 24, 18, p[4])
+    elif slot == 'cloak':
+        m = c.mask_poly([(11, 5), (21, 5), (27, 28), (5, 28)])
+        c.shaded(m, p)
+        c.ellipse(16, 6, 6, 2.5, mul(col, 1.15))
+        c.px(16, 7, (220, 190, 80, 255))
+        for x in range(7, 26, 3):
+            c.vline(x, 18, 27, mul(col, 0.8))
+        if 'fur' in iid:
+            c.hline(9, 23, 6, (200, 190, 170, 255)); c.hline(10, 22, 7, (180, 170, 150, 255))
+    elif slot == 'amulet':
+        c.line(9, 4, 14, 16, (210, 190, 120, 255)); c.line(23, 4, 18, 16, (190, 170, 100, 255))
+        c.blob(16, 21, 6, 6, p)
+        c.px(14, 18, (255, 255, 255, 230))
+    elif slot == 'ring':
+        c.ellipse(16, 18, 7, 7, p[3]); c.ellipse(16, 18, 4.5, 4.5, (0, 0, 0, 0))
+        c.a[c.ellipse_mask(16, 18, 4.5, 4.5)] = 0
+        c.blob(16, 10, 3, 3, ramp(col, 4, 0.3) if 'silver' not in iid else ramp((120, 200, 255, 255), 4, 0.3))
+
+
+def book_icon(c, iid, col):
+    p = ramp(col, 5, 0.35)
+    if iid.startswith('lit_') or iid in ('lanar_fragment',):
+        if iid == 'lanar_fragment':
+            c.poly([(6, 8), (24, 5), (27, 24), (9, 28)], (210, 200, 170, 255))
+            for y in range(10, 26, 3):
+                c.line(9, y, 24, y - 2, (80, 140, 180, 255))
+            c.poly([(20, 22), (27, 24), (24, 28)], (0, 0, 0, 0))
+            return
+        # zwój
+        c.rect(8, 7, 24, 25, (230, 220, 190, 255))
+        for y in range(10, 23, 3):
+            c.hline(10, 22, y, (130, 110, 90, 255))
+        c.shaded(c.ellipse_mask(16, 6, 10, 2.5), ramp((200, 185, 150, 255), 4, 0.3))
+        c.shaded(c.ellipse_mask(16, 26, 10, 2.5), ramp((200, 185, 150, 255), 4, 0.3))
+        c.rect(14, 15, 18, 17, p[2])
+        return
+    c.rect(7, 6, 24, 27, p[2]); c.vline(7, 6, 27, p[4]); c.vline(8, 6, 27, p[3])
+    c.rect(22, 7, 25, 27, (235, 228, 205, 255)); c.vline(25, 7, 27, (200, 190, 170, 255))
+    c.hline(7, 25, 27, p[0])
+    c.rect(12, 11, 19, 16, mul(col, 0.7))
+    sym = (230, 200, 90, 255)
+    c.px(15, 13, sym); c.px(16, 13, sym); c.px(15, 14, sym); c.px(16, 12, sym)
+
+
+def generic_icon(c, iid, name, t, rng):
+    """Dobiera kształt ikony na podstawie id/nazwy przedmiotu."""
+    pass
+
+
+def make(item):
+    iid, t = item['id'], item['type']
+    name = item['name'].lower()
+    rng = R('it' + iid)
+    c = Canvas(32, 32)
+    col = None
+    # ---------------------------------------------------------- bronie / pancerze
+    if t == 'weapon':
+        cls = (item.get('weapon') or {}).get('cls', 'sword')
+        if iid in ('throwing_knives',):
+            cls = 'dagger'
+        diag_weapon(c, cls, metal_of(iid), iid)
+    elif t == 'shield':
+        colr = {'wooden_shield': (130, 90, 50, 255), 'iron_shield': (150, 154, 162, 255), 'red_steel_shield': (180, 70, 50, 255), 'sun_shield': (230, 190, 80, 255)}[iid]
+        c.blob(16, 16, 11, 12, ramp(colr, 5, 0.38))
+        for a in range(32):
+            ang = a / 32 * math.tau
+            c.px(16 + math.cos(ang) * 11, 16 + math.sin(ang) * 12, (90, 90, 96, 255))
+        c.blob(16, 16, 3, 3, ramp((200, 200, 210, 255), 4, 0.3))
+        if iid == 'sun_shield':
+            for a in range(8):
+                ang = a / 8 * math.tau
+                c.line(16 + math.cos(ang) * 4, 16 + math.sin(ang) * 4, 16 + math.cos(ang) * 8, 16 + math.sin(ang) * 8, (255, 230, 120, 255))
+        if iid == 'wooden_shield':
+            for x in range(8, 25, 4):
+                c.vline(x, 6, 26, (100, 70, 40, 255))
+    elif t == 'armor':
+        slot = item.get('slot', 'body')
+        cmap = {'linen': '#d8d0b8', 'gambeson': '#c0b090', 'leather': '#8a5a34', 'studded': '#7a5030', 'zmijorosl': '#5a7a3a', 'chain': '#a0a4ac',
+                'scale': '#9a9890', 'steel': '#c8ccd4', 'red_steel': '#c0503a', 'sun': '#e0b84a', 'priest': '#ece6d4', 'hooded': '#5a4a6a', 'lanar': '#5a8ab0',
+                'drimhar': '#8a6a48', 'giant': '#9a9ca4', 'iron': '#a0a4ac', 'stone': '#9a9a90', 'travel': '#6a5a40', 'fur': '#8a6a48', 'dark': '#2e2a2a',
+                'elven': '#4a7a4a', 'desert': '#d0b080', 'amber': '#e09030', 'symbol_vinri': ELEM['water'], 'symbol_tigarus': ELEM['fire'], 'symbol_pansus': ELEM['earth'],
+                'symbol_buaan': ELEM['air'], 'symbol_orillan': ELEM['ice'], 'lanar_eye': '#80d8ff', 'ancestor': '#8a8478', 'silver': '#d0d4dc', 'vigor': '#c04030',
+                'focus': '#4060c0', 'shadow': '#3a3040', 'golden': '#e0b84a', 'plate': '#c0c4cc'}
+        col = None
+        for k, v in cmap.items():
+            if k in iid:
+                col = hx(v)
+                break
+        armor_icon(c, slot, col or hx('#8a7a60'), iid)
+    # ---------------------------------------------------------- mikstury i preparaty
+    elif t == 'consumable':
+        pcol = '#c04040'
+        shape = 'round'
+        for kw, cc in (('heal', '#d03a3a'), ('regen', '#e05a8a'), ('antidote', '#60c060'), ('antitoxin', '#70d070'), ('sleep', '#7a7ad0'), ('calm', '#80b0d0'),
+                       ('dream', '#9a7ad8'), ('echo', '#b0a0d0'), ('prophetic', '#c0b0f0'), ('awareness', '#e0d070'), ('night', '#3a3a6a'), ('vigilance', '#d0c060'),
+                       ('tracker', '#b08040'), ('glow', '#b0ff90'), ('szelma', '#2a2a2a'), ('illusion', '#c080e0'), ('masking', '#404050'), ('false', '#a090c0'),
+                       ('paraly', '#a0d0a0'), ('venom', '#80c030'), ('poison', '#80b030'), ('breath', '#506050'), ('blood', '#901a1a'), ('mycelium', '#c0b090'),
+                       ('second_life', '#f0e090'), ('acid', '#a0e040'), ('rust', '#b06030'), ('corroding', '#90a040'), ('rock_eater', '#9a8a70'), ('fire', '#ff7a2a'),
+                       ('flash', '#fff0a0'), ('foam', '#e0e0d0'), ('oil', '#d0a040'), ('glue', '#c0b080'), ('viper', '#60a050'), ('wax', '#e0d0a0'), ('sun', '#ffd060'),
+                       ('mirror', '#d0e0f0'), ('fireproof', '#e08040'), ('acidproof', '#a0c060'), ('insulating', '#a0a0b0'), ('frost', '#a0e0ff'), ('hibernation', '#80a0c0'),
+                       ('depth', '#2060a0'), ('ice_seal', '#c0f0ff'), ('thunder', '#e0e080'), ('storm', '#8080e0'), ('blessed', '#fff0c0'), ('incense', '#a08060'),
+                       ('desert', '#e0c080'), ('earth_weight', '#8a6a40'), ('stoneskin', '#9a9a90'), ('luck', '#60d080'), ('essence_fire', ELEM['fire']),
+                       ('essence_earth', ELEM['earth']), ('essence_storm', ELEM['air']), ('essence_frost', ELEM['ice']), ('essence_water', ELEM['water']), ('holy', '#e0f0ff'),
+                       ('innkeeper', '#d0a060'), ('last_chance', '#ff4040'), ('tea', '#a08040'), ('balm', '#c0d080'), ('miners', '#7a6a8a'), ('hydration', '#80c0e0')):
+            if kw in iid:
+                pcol = cc
+                break
+        if 'ointment' in iid or 'salve' in iid or 'balm' in iid or 'paste' in iid or 'wax' in iid or 'glue' in iid:
+            shape = 'jar'
+        elif 'tea' in iid or 'draught' in iid:
+            shape = 'flat'
+        elif 'venom' in iid or 'poison' in iid or 'essence' in iid or 'ink' in iid or 'paint' in iid or 'tears' in iid:
+            shape = 'vial'
+        elif 'elixir' in iid or 'blood' in iid or 'oil' in iid:
+            shape = 'tall'
+        if iid == 'bandage':
+            c.shaded(c.ellipse_mask(16, 17, 9, 9), ramp((236, 230, 216, 255), 4, 0.25))
+            c.ellipse(16, 17, 3, 3, (200, 190, 170, 255)); c.line(16, 26, 25, 28, (236, 230, 216, 255))
+        elif iid == 'incense' or iid == 'magic_incense':
+            c.rect(14, 8, 17, 27, (140, 100, 70, 255)); c.vline(14, 8, 27, (170, 130, 90, 255))
+            for k in range(5):
+                c.px(15 + int(math.sin(k) * 2), 6 - k, (220, 220, 230, 150))
+            if 'magic' in iid:
+                c.px(15, 8, (180, 120, 255, 255))
+        elif iid == 'throwing_knives':
+            for k in range(3):
+                c.line(8 + k * 4, 26, 18 + k * 4, 6, (200, 205, 215, 255)); c.line(9 + k * 4, 26, 19 + k * 4, 6, (150, 155, 165, 255))
+                c.line(8 + k * 4, 26, 10 + k * 4, 22, (90, 60, 40, 255))
+        elif 'capsule' in iid or 'bomb' in iid or 'powder' in iid or 'smoke' in iid or 'gas' in iid or iid in ('alchemical_fire', 'dragon_fire', 'wrzatnik_foam'):
+            c.blob(16, 18, 8, 8, ramp(hx(pcol), 5, 0.38))
+            c.rect(15, 7, 17, 10, (120, 90, 60, 255)); c.line(17, 7, 21, 3, (200, 180, 140, 255))
+            if 'fire' in iid or 'bomb' in iid:
+                c.px(21, 2, (255, 200, 60, 255)); c.px(22, 2, (255, 240, 160, 255))
+        else:
+            potion(c, hx(pcol), shape)
+    elif t == 'food':
+        f = {
+            'ration': lambda: [c.rect(7, 12, 24, 25, (160, 120, 70, 255)), c.hline(7, 24, 12, (190, 150, 90, 255)), c.vline(16, 12, 25, (110, 80, 50, 255)), c.hline(7, 24, 18, (110, 80, 50, 255))],
+            'bread': lambda: [c.blob(16, 18, 11, 7, ramp((200, 140, 70, 255), 5, 0.38)), [c.line(10 + k * 4, 15, 12 + k * 4, 19, (240, 200, 140, 255)) for k in range(3)]],
+            'cheese': lambda: [c.shaded(c.mask_poly([(5, 22), (26, 12), (27, 22), (6, 27)]), ramp((240, 200, 80, 255), 5, 0.3)), c.ellipse(15, 22, 1.5, 1.5, (200, 150, 50, 255)), c.ellipse(21, 19, 1.2, 1.2, (200, 150, 50, 255))],
+            'apple': lambda: [c.blob(16, 18, 8, 8, ramp((200, 40, 40, 255), 5, 0.38)), c.line(16, 10, 17, 6, (90, 60, 30, 255)), c.blob(19, 7, 2.5, 1.5, ramp((80, 150, 50, 255), 3, 0.3))],
+            'dried_meat': lambda: [c.shaded(c.mask_poly([(6, 20), (12, 9), (26, 11), (22, 25)]), ramp((130, 60, 40, 255), 5, 0.35))],
+            'smoked_fish': lambda: fish(c, (170, 120, 60, 255)),
+            'raw_meat': lambda: [c.blob(16, 18, 10, 7, ramp((200, 70, 70, 255), 5, 0.35)), c.ellipse(19, 17, 2.5, 2, (240, 220, 210, 255))],
+            'cooked_meat': lambda: [c.blob(14, 18, 9, 7, ramp((150, 80, 40, 255), 5, 0.38)), c.thick(20, 14, 27, 7, (230, 220, 200, 255), 2)],
+            'szronica_fin': lambda: [c.shaded(c.mask_poly([(5, 25), (16, 6), (27, 25)]), ramp((150, 190, 210, 255), 5, 0.3))],
+            'blekitnik': lambda: potion(c, (70, 110, 220, 255), 'tall'),
+            'ale': lambda: [c.rect(9, 10, 22, 27, (150, 110, 60, 255)), c.rect(10, 12, 21, 26, (210, 160, 60, 255)), c.rect(9, 7, 22, 11, (250, 245, 230, 255)), c.rect(22, 13, 25, 22, (150, 110, 60, 255))],
+            'wine': lambda: potion(c, (120, 30, 60, 255), 'tall'),
+            'dates': lambda: [c.blob(10 + k * 4, 16 + (k % 2) * 4, 3, 4, ramp((150, 80, 40, 255), 4, 0.35)) for k in range(4)],
+            'horse_feed': lambda: [c.shaded(c.mask_poly([(8, 10), (24, 10), (26, 27), (6, 27)]), ramp((170, 140, 90, 255), 4, 0.3)), [c.px(rng.randint(10, 22), rng.randint(6, 10), (220, 200, 100, 255)) for _ in range(10)]],
+        }
+        f.get(iid, lambda: c.blob(16, 18, 8, 8, ramp((180, 120, 60, 255), 5, 0.35)))()
+    elif t == 'book':
+        cols = {'tome_': None}
+        if iid.startswith('tome_'):
+            el = 'fire' if any(k in iid for k in ('fire', 'searing', 'conflag', 'sun')) else 'ice' if any(k in iid for k in ('ice', 'frost', 'blizzard', 'orillan')) else \
+                'water' if any(k in iid for k in ('water', 'healing_stream', 'drown', 'mist', 'tidal')) else 'earth' if any(k in iid for k in ('earth', 'stone', 'entangle', 'boulder', 'quake')) else 'air'
+            book_icon(c, iid, hx(ELEM[el]))
+        elif iid.startswith('book_'):
+            book_icon(c, iid, (90, 70, 50, 255))
+        elif iid == 'spellbook_random':
+            book_icon(c, iid, (80, 50, 110, 255))
+        else:
+            book_icon(c, iid, (140, 60, 40, 255))
+    elif t == 'tool':
+        T = {
+            'torch': lambda: [c.thick(10, 28, 20, 10, (120, 84, 50, 255), 3), c.blob(21, 8, 4, 5, ramp((255, 160, 40, 255), 4, 0.4)), c.blob(21, 7, 2, 3, ramp((255, 240, 160, 255), 3, 0.2))],
+            'lantern': lambda: [c.rect(10, 10, 22, 26, (70, 70, 74, 255)), c.rect(12, 12, 20, 24, (255, 220, 120, 255)), c.ellipse(16, 18, 2, 3, (255, 250, 220, 255)), c.rect(13, 5, 19, 9, (70, 70, 74, 255)), c.hline(9, 23, 26, (50, 50, 54, 255))],
+            'candle': lambda: [c.rect(13, 12, 19, 27, (235, 225, 195, 255)), c.vline(13, 12, 27, (250, 245, 225, 255)), c.px(16, 10, (255, 200, 60, 255)), c.px(16, 9, (255, 250, 200, 255)), c.px(16, 11, (50, 40, 30, 255))],
+            'alchemy_kit': lambda: [c.rect(5, 14, 27, 27, (120, 80, 50, 255)), c.hline(5, 27, 14, (160, 110, 70, 255)), potion_small(c, 9, 13, (200, 60, 60, 255)), potion_small(c, 15, 12, (70, 120, 220, 255)), potion_small(c, 21, 13, (100, 190, 90, 255))],
+            'cooking_pot': lambda: [c.blob(16, 19, 11, 8, ramp((70, 70, 74, 255), 5, 0.38)), c.ellipse(16, 13, 10, 3, (40, 40, 44, 255)), c.ellipse(16, 13, 8, 2, (160, 110, 60, 255)), c.hline(4, 6, 15, (70, 70, 74, 255)), c.hline(26, 28, 15, (70, 70, 74, 255))],
+            'lockpick': lambda: [c.line(6, 26, 22, 10, (190, 195, 205, 255)), c.line(22, 10, 25, 11, (190, 195, 205, 255)), c.line(9, 27, 25, 15, (150, 155, 165, 255)), c.rect(4, 25, 8, 29, (120, 84, 50, 255))],
+            'pickaxe': lambda: [c.thick(8, 28, 20, 10, (120, 84, 50, 255), 2), c.thick(9, 8, 27, 14, (150, 155, 165, 255), 2), c.line(9, 7, 27, 13, (200, 205, 215, 255))],
+            'empty_flask': lambda: potion(c, (200, 225, 240, 120), 'round'),
+        }
+        T.get(iid, lambda: c.blob(16, 16, 8, 8, ramp((150, 150, 150, 255), 4, 0.3)))()
+    elif t == 'ammo':
+        for k in range(3):
+            c.line(6 + k * 4, 27, 20 + k * 4, 6, (140, 100, 60, 255))
+            c.poly([(20 + k * 4, 6), (23 + k * 4, 3), (21 + k * 4, 8)], (190, 195, 205, 255))
+            c.line(6 + k * 4, 27, 4 + k * 4, 24, (230, 230, 220, 255)) if iid == 'arrows' else c.px(6 + k * 4, 27, (90, 90, 90, 255))
+    elif t == 'mount':
+        c.blob(14, 18, 9, 6, ramp((130, 85, 50, 255), 5, 0.38))
+        c.blob(23, 10, 3.5, 4, ramp((130, 85, 50, 255), 5, 0.38)); c.thick(20, 14, 23, 10, (130, 85, 50, 255), 3)
+        for x in (8, 11, 17, 20):
+            c.vline(x, 22, 28, (100, 65, 40, 255))
+        c.line(20, 8, 17, 13, (40, 30, 25, 255)); c.px(24, 9, (20, 20, 20, 255))
+    elif t == 'misc':
+        if iid == 'gold':
+            for k in range(5):
+                c.blob(11 + k * 2.5, 22 - (k % 2) * 4, 4, 3, ramp((230, 190, 70, 255), 4, 0.35))
+        else:
+            c.blob(16, 16, 8, 8, ramp((160, 150, 140, 255), 4, 0.3)); c.ellipse(16, 16, 3, 3, (120, 200, 255, 255))
+    elif t == 'quest':
+        Q = {'parcel': lambda: [c.shaded(c.mask_poly([(6, 10), (26, 10), (26, 26), (6, 26)]), ramp((170, 130, 80, 255), 4, 0.3)), c.vline(16, 10, 26, (100, 70, 40, 255)), c.hline(6, 26, 18, (100, 70, 40, 255))],
+             'courier_letter': lambda: letter(c, (170, 40, 40, 255)), 'kaldorn_seal': lambda: letter(c, (210, 170, 60, 255)), 'lich_orders': lambda: letter(c, (90, 50, 140, 255)),
+             'wrota_seal': lambda: [c.blob(16, 16, 9, 9, ramp((90, 140, 190, 255), 5, 0.38)), c.ellipse(16, 16, 3, 3, (200, 240, 255, 255))],
+             'lanar_star_map': lambda: [c.rect(5, 7, 26, 25, (40, 50, 90, 255)), [c.px(rng.randint(7, 24), rng.randint(9, 23), (240, 240, 200, 255)) for _ in range(14)], c.line(8, 20, 23, 10, (120, 220, 255, 255))],
+             'tigarus_key_shard': lambda: part_icon(c, 'crystal', (255, 120, 40, 255), rng),
+             'tigarus_key': lambda: [c.thick(8, 24, 20, 12, (230, 180, 60, 255), 2), c.blob(22, 10, 5, 5, ramp((255, 120, 40, 255), 4, 0.4)), c.rect(8, 22, 10, 27, (230, 180, 60, 255))],
+             'born_stone': lambda: [c.blob(16, 17, 9, 8, ramp((130, 120, 110, 255), 5, 0.38)), c.line(12, 14, 20, 20, (220, 180, 80, 255))],
+             'bormfar_journal': lambda: book_icon(c, 'b', (90, 60, 40, 255)), 'vexra_sample': lambda: potion(c, (160, 220, 120, 255), 'vial'),
+             'blekitnik_cask': lambda: [c.blob(16, 17, 9, 10, ramp((120, 84, 50, 255), 5, 0.35)), c.hline(7, 25, 12, (70, 70, 74, 255)), c.hline(7, 25, 22, (70, 70, 74, 255)), c.ellipse(16, 17, 2, 2, (70, 110, 220, 255))],
+             'refugee_amulet': lambda: armor_icon(c, 'amulet', (200, 160, 80, 255), 'x'), 'menhir_shard': lambda: part_icon(c, 'shards', (130, 140, 120, 255), rng),
+             'white_lady_silk': lambda: part_icon(c, 'fibers' if False else 'pelt', (240, 240, 235, 255), rng)}
+        Q.get(iid, lambda: letter(c, (150, 60, 40, 255)))()
+    elif t in ('ingredient', 'material'):
+        ing_icon(c, iid, name, rng)
+    c.outline(k=0.3)
+    return c
+
+
+def potion_small(c, x, y, col):
+    c.rect(x - 1, y - 6, x + 1, y, col); c.px(x, y - 7, (200, 200, 210, 255)); c.px(x - 1, y - 5, mix(col, (255, 255, 255, 255), 0.5))
+
+
+def letter(c, seal):
+    c.rect(5, 9, 26, 24, (236, 228, 205, 255)); c.line(5, 9, 16, 17, (190, 180, 160, 255)); c.line(26, 9, 16, 17, (190, 180, 160, 255))
+    c.blob(16, 17, 3, 3, ramp(seal, 4, 0.35))
+
+
+def fish(c, col):
+    p = ramp(col, 5, 0.35)
+    c.shaded(c.ellipse_mask(15, 16, 9, 5), p)
+    c.poly([(23, 16), (28, 11), (28, 21)], p[2])
+    c.px(9, 15, (20, 20, 20, 255))
+
+
+def ing_icon(c, iid, name, rng):
+    # kolor bazowy z nazwy rośliny/potwora
+    base = {
+        'milk_root': '#e8e0c8', 'zimnica': '#80c0b8', 'szarzyca': '#b8c0b8', 'wolfflower': '#a050b0', 'viper_tongue': '#80b040', 'modrzenica': '#4a70e0',
+        'zastojnica': '#8a8a9a', 'szelma': '#2a2a2a', 'zlamaniec': '#7a4a9a', 'rdzawnik': '#b06030', 'zmijorosl': '#e8e4e0', 'zludokwiat': '#6a4ac0',
+        'skalokorzen': '#9a7a5a', 'noctus': '#c0e0ff', 'willow': '#d8b040', 'lisciopior': '#8ab040', 'snail': '#a0b090', 'hasai': '#d8e8f0',
+        'szronica': '#a0d0e8', 'wargul': '#b09a90', 'wrzatnik': '#d0b050', 'migotnik': '#a0e0ff', 'blyskolot': '#b0ff90', 'kurhaniec': '#d8c8a0',
+        'tarczogrzbiet': '#d0b880', 'czerwiec': '#b04020', 'bat': '#d03030', 'spider': '#6a8a30', 'scorpion': '#c09040', 'pokutnik': '#d09030',
+        'skamielec': '#90c8a0', 'mykari': '#c8c0a0', 'piaskun': '#d8c080', 'peszak': '#f0e0c0', 'thief': '#9a5ab0', 'red_dragon': '#c03020',
+        'ruby': '#e02040', 'green_dragon': '#40a040', 'emerald': '#30d070', 'blue_dragon': '#3060c0', 'sapphire': '#3060ff', 'white_dragon': '#e8f0f8',
+        'diamond': '#f0ffff', 'sea_dragon': '#30a0a0', 'aquamarine': '#60e0e0', 'sulfur': '#e0d040', 'animal_fat': '#e8dcb0', 'alcohol': '#d0e8f0',
+        'resin': '#e0a030', 'honey': '#e8b030', 'ash': '#808080', 'bone': '#e0d8c0', 'oak': '#8a6040', 'priest': '#c0e0ff', 'blood': '#a01a1a',
+        'wax': '#e8dca0', 'salt': '#f0f0ee', 'milk': '#f4f2ea', 'yeast': '#d8c890', 'water': '#4a90d0',
+        'iron_ore': '#8a7060', 'red_ore': '#a04030', 'silver_ore': '#c0c8d0', 'coal': '#2a2a2e', 'iron_ingot': '#a0a4ac', 'steel_ingot': '#c8ccd4',
+        'red_steel_ingot': '#c0503a', 'leather': '#8a5a34', 'plate': '#c8b880', 'mammoth_fur': '#7a5236', 'wolf_pelt': '#7a7470', 'bear_pelt': '#5a3e2a',
+        'troll_hide': '#6a7a5a', 'obsidian': '#2a2030', 'narwhal': '#ece6d8', 'orox': '#c8b890', 'rogodziob': '#5a4a40', 'drenir': '#8a6a30',
+        'goblin': '#d0b040', 'cultist': '#7a3aa0', 'lich': '#7a40c0', 'mammoth_tusk': '#ece6d8', 'rhino': '#b0a090', 'silk': '#f0f0ec', 'elemental': '#c0a0ff',
+    }
+    col = None
+    for k, v in base.items():
+        if k in iid:
+            col = hx(v)
+            break
+    col = col or hx('#a08060')
+    # rodzaj kształtu
+    kinds = [('_leaf', 'leaf'), ('_root', 'root'), ('petal', 'petals'), ('_flower', 'flower'), ('powder', 'powder'), ('_bark', 'bark'), ('spores', 'spores'),
+             ('mycelium', 'fibers'), ('seeds', 'seeds'), ('fibers', 'fibers'), ('pollen', 'spores'), ('stamens', 'seeds'), ('_skin', 'leaf'),
+             ('gland', 'gland'), ('heart', 'heart'), ('scale', 'scale'), ('feather', 'feather'), ('eye', 'eye'), ('blood', 'vial'), ('saliva', 'vial'),
+             ('nectar', 'vial'), ('sap', 'vial'), ('oil', 'vial'), ('extract', 'vial'), ('silver', 'vial'), ('acid', 'vial'), ('milk', 'vial'), ('bile', 'vial'),
+             ('hemolymph', 'vial'), ('venom', 'vial'), ('tears', 'vial'), ('alcohol', 'vial'), ('water', 'vial'), ('yeast', 'slime'), ('slime', 'slime'),
+             ('honey', 'slime'), ('resin', 'slime'), ('_fat', 'fat'), ('wax', 'fat'), ('horn', 'horn'), ('pelt', 'pelt'), ('fur', 'pelt'), ('hide', 'pelt'),
+             ('leather_scraps', 'shards'), ('leather', 'pelt'), ('bone_shards', 'shards'), ('bone', 'bone'), ('shard', 'shards'), ('crystal', 'crystal'),
+             ('wing', 'wing'), ('brain', 'brain'), ('organ', 'organ'), ('bladder', 'organ'), ('whisker', 'whisker'), ('nose', 'nose'), ('tusk', 'tusk'),
+             ('sand', 'powder'), ('dust', 'powder'), ('ash', 'powder'), ('salt', 'powder'), ('sulfur', 'powder'), ('core', 'crystal'), ('phylactery', 'crystal'),
+             ('sigil', 'crystal'), ('trinket', 'shards'), ('heartwood', 'bark'), ('plate', 'scale'), ('silk', 'fibers'), ('fin', 'scale'), ('_ore', 'ore'),
+             ('coal', 'ore'), ('ingot', 'ingot')]
+    kind = 'leaf'
+    for k, v in kinds:
+        if k in iid:
+            kind = v
+            break
+    if kind in ('leaf', 'root', 'petals', 'flower', 'powder', 'spores', 'mushroom', 'bark', 'seeds', 'fibers'):
+        herb_icon(c, col, kind, rng)
+    elif kind == 'ore':
+        c.blob(16, 18, 10, 8, ramp((90, 86, 80, 255), 5, 0.38))
+        for _ in range(9):
+            x, y = rng.randint(9, 23), rng.randint(13, 23)
+            c.px(x, y, col); c.px(x + 1, y, mix(col, (255, 255, 255, 255), 0.3))
+    elif kind == 'ingot':
+        p = ramp(col, 5, 0.38)
+        c.poly([(5, 20), (10, 13), (27, 13), (24, 20)], p[4]); c.rect(5, 20, 24, 25, p[2]); c.poly([(24, 20), (27, 13), (27, 18), (24, 25)], p[1])
+    else:
+        part_icon(c, kind, col, rng)
+
+
+def build(items):
+    n = 0
+    for it in items:
+        c = make(it)
+        c.save('items', it.get('icon') or it['id'])
+        n += 1
+    return n

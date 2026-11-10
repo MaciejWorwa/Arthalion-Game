@@ -1,0 +1,1862 @@
+[
+ {
+  "id": "inn",
+  "name": "Karczma",
+  "stock": [
+   {
+    "item": "ration",
+    "chance": 1,
+    "min": 5,
+    "max": 12
+   },
+   {
+    "item": "bread",
+    "chance": 1,
+    "min": 4,
+    "max": 10
+   },
+   {
+    "item": "cheese",
+    "chance": 0.8,
+    "min": 2,
+    "max": 6
+   },
+   {
+    "item": "ale",
+    "chance": 1,
+    "min": 4,
+    "max": 10
+   },
+   {
+    "item": "dried_meat",
+    "chance": 0.8,
+    "min": 2,
+    "max": 6
+   },
+   {
+    "item": "smoked_fish",
+    "chance": 0.5,
+    "min": 2,
+    "max": 5
+   },
+   {
+    "item": "wine",
+    "chance": 0.3,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "blekitnik",
+    "chance": 0.25,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "torch",
+    "chance": 0.8,
+    "min": 2,
+    "max": 5
+   },
+   {
+    "item": "candle",
+    "chance": 0.6,
+    "min": 2,
+    "max": 5
+   },
+   {
+    "item": "horse_feed",
+    "chance": 0.6,
+    "min": 4,
+    "max": 10
+   },
+   {
+    "item": "water",
+    "chance": 1,
+    "min": 5,
+    "max": 10
+   }
+  ],
+  "buysTypes": [
+   "food",
+   "ingredient"
+  ],
+  "priceMod": 1.0,
+  "buyMod": 0.4,
+  "restockDays": 5,
+  "gold": 150
+ },
+ {
+  "id": "smith",
+  "name": "Kuźnia",
+  "stock": [
+   {
+    "item": "iron_sword",
+    "chance": 1,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "iron_axe",
+    "chance": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "mace",
+    "chance": 0.7,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "spear",
+    "chance": 0.7,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "iron_dagger",
+    "chance": 1,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "steel_sword",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "steel_dagger",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "battle_axe",
+    "chance": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "warhammer",
+    "chance": 0.25,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "wooden_shield",
+    "chance": 1,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "iron_shield",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "gambeson",
+    "chance": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "leather_jacket",
+    "chance": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "studded_leather",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "chainmail",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "scale_armor",
+    "chance": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "leather_cap",
+    "chance": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "iron_helm",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "leather_trousers",
+    "chance": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "chain_leggings",
+    "chance": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "arrows",
+    "chance": 1,
+    "min": 20,
+    "max": 60
+   },
+   {
+    "item": "bolts",
+    "chance": 0.6,
+    "min": 15,
+    "max": 40
+   },
+   {
+    "item": "hunting_bow",
+    "chance": 0.7,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "crossbow",
+    "chance": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "pickaxe",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "lockpick",
+    "chance": 0.3,
+    "min": 2,
+    "max": 5
+   },
+   {
+    "item": "iron_ingot",
+    "chance": 0.6,
+    "min": 2,
+    "max": 5
+   },
+   {
+    "item": "coal",
+    "chance": 0.6,
+    "min": 3,
+    "max": 8
+   }
+  ],
+  "buysTypes": [
+   "weapon",
+   "armor",
+   "shield",
+   "material",
+   "ammo",
+   "tool"
+  ],
+  "priceMod": 1.0,
+  "buyMod": 0.4,
+  "restockDays": 5,
+  "gold": 500
+ },
+ {
+  "id": "smith_master",
+  "name": "Kuźnia Borna Żelazobrodego",
+  "stock": [
+   {
+    "item": "red_steel_sword",
+    "chance": 0.7,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "red_steel_dagger",
+    "chance": 0.7,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "red_steel_axe",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "red_steel_shield",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "red_steel_helm",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "steel_breastplate",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "plate_greaves",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "steel_sword",
+    "chance": 1,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "chainmail",
+    "chance": 1,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "warhammer",
+    "chance": 0.7,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "crossbow",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "bolts",
+    "chance": 1,
+    "min": 20,
+    "max": 50
+   },
+   {
+    "item": "steel_ingot",
+    "chance": 1,
+    "min": 2,
+    "max": 5
+   },
+   {
+    "item": "red_steel_ingot",
+    "chance": 0.4,
+    "min": 1,
+    "max": 2
+   }
+  ],
+  "buysTypes": [
+   "weapon",
+   "armor",
+   "shield",
+   "material",
+   "ammo"
+  ],
+  "priceMod": 1.1,
+  "buyMod": 0.4,
+  "restockDays": 5,
+  "gold": 1500
+ },
+ {
+  "id": "general",
+  "name": "Kupiec",
+  "stock": [
+   {
+    "item": "ration",
+    "chance": 1,
+    "min": 5,
+    "max": 12
+   },
+   {
+    "item": "torch",
+    "chance": 1,
+    "min": 3,
+    "max": 6
+   },
+   {
+    "item": "lantern",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "bandage",
+    "chance": 1,
+    "min": 4,
+    "max": 8
+   },
+   {
+    "item": "travel_cloak",
+    "chance": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "fur_cloak",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "dark_cloak",
+    "chance": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "linen_shirt",
+    "chance": 0.8,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "linen_trousers",
+    "chance": 0.8,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "leather_cap",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "lockpick",
+    "chance": 0.5,
+    "min": 2,
+    "max": 5
+   },
+   {
+    "item": "pickaxe",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "cooking_pot",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "empty_flask",
+    "chance": 1,
+    "min": 3,
+    "max": 10
+   },
+   {
+    "item": "salt",
+    "chance": 1,
+    "min": 3,
+    "max": 8
+   },
+   {
+    "item": "wax",
+    "chance": 1,
+    "min": 3,
+    "max": 8
+   },
+   {
+    "item": "animal_fat",
+    "chance": 1,
+    "min": 3,
+    "max": 8
+   },
+   {
+    "item": "alcohol",
+    "chance": 1,
+    "min": 2,
+    "max": 6
+   },
+   {
+    "item": "honey",
+    "chance": 0.8,
+    "min": 2,
+    "max": 5
+   },
+   {
+    "item": "water",
+    "chance": 1,
+    "min": 4,
+    "max": 10
+   },
+   {
+    "item": "horse_feed",
+    "chance": 0.7,
+    "min": 4,
+    "max": 10
+   },
+   {
+    "item": "silver_ring",
+    "chance": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "amber_amulet",
+    "chance": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "throwing_knives",
+    "chance": 0.5,
+    "min": 4,
+    "max": 10
+   },
+   {
+    "item": "parcel",
+    "chance": 0,
+    "min": 0,
+    "max": 0
+   },
+   {
+    "item": "lit_rowni",
+    "chance": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "lit_wierzba",
+    "chance": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "lit_szary",
+    "chance": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "lit_grzbiet",
+    "chance": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "lit_proba",
+    "chance": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "lit_usmiech",
+    "chance": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "lit_burza",
+    "chance": 0.15,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "buysTypes": [],
+  "priceMod": 1.0,
+  "buyMod": 0.4,
+  "restockDays": 5,
+  "gold": 400
+ },
+ {
+  "id": "alchemist",
+  "name": "Alchemik",
+  "stock": [
+   {
+    "item": "healing_potion",
+    "chance": 1,
+    "min": 2,
+    "max": 5
+   },
+   {
+    "item": "healing_ointment",
+    "chance": 1,
+    "min": 2,
+    "max": 4
+   },
+   {
+    "item": "antidote",
+    "chance": 1,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "elixir_awareness",
+    "chance": 0.4,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "night_essence",
+    "chance": 0.6,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "alchemical_fire",
+    "chance": 0.7,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "paralyzing_gas",
+    "chance": 0.5,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "sleep_powder",
+    "chance": 0.3,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "regen_potion",
+    "chance": 0.4,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "blessed_elixir",
+    "chance": 0.3,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "frost_salve",
+    "chance": 0.4,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "sun_salve",
+    "chance": 0.4,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "milk_root",
+    "chance": 1,
+    "min": 3,
+    "max": 8
+   },
+   {
+    "item": "bone_dust",
+    "chance": 1,
+    "min": 3,
+    "max": 8
+   },
+   {
+    "item": "water",
+    "chance": 1,
+    "min": 3,
+    "max": 8
+   },
+   {
+    "item": "sulfur",
+    "chance": 1,
+    "min": 3,
+    "max": 8
+   },
+   {
+    "item": "alcohol",
+    "chance": 1,
+    "min": 3,
+    "max": 6
+   },
+   {
+    "item": "resin",
+    "chance": 1,
+    "min": 3,
+    "max": 6
+   },
+   {
+    "item": "wax",
+    "chance": 1,
+    "min": 3,
+    "max": 6
+   },
+   {
+    "item": "salt",
+    "chance": 1,
+    "min": 3,
+    "max": 6
+   },
+   {
+    "item": "honey",
+    "chance": 1,
+    "min": 2,
+    "max": 5
+   },
+   {
+    "item": "animal_fat",
+    "chance": 1,
+    "min": 2,
+    "max": 6
+   },
+   {
+    "item": "ash_powder",
+    "chance": 1,
+    "min": 2,
+    "max": 5
+   },
+   {
+    "item": "oak_bark",
+    "chance": 0.8,
+    "min": 2,
+    "max": 5
+   },
+   {
+    "item": "zimnica_leaf",
+    "chance": 0.8,
+    "min": 2,
+    "max": 5
+   },
+   {
+    "item": "szarzyca_leaf",
+    "chance": 0.8,
+    "min": 2,
+    "max": 5
+   },
+   {
+    "item": "viper_tongue_leaf",
+    "chance": 0.6,
+    "min": 1,
+    "max": 4
+   },
+   {
+    "item": "wolfflower_petals",
+    "chance": 0.5,
+    "min": 1,
+    "max": 4
+   },
+   {
+    "item": "bat_eye",
+    "chance": 0.5,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "noctus_flower",
+    "chance": 0.2,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "alchemy_kit",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "empty_flask",
+    "chance": 1,
+    "min": 4,
+    "max": 10
+   },
+   {
+    "item": "book_healing",
+    "chance": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "book_fire",
+    "chance": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "book_acid",
+    "chance": 0.1,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "book_frost",
+    "chance": 0.15,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "buysTypes": [
+   "ingredient",
+   "consumable",
+   "book"
+  ],
+  "priceMod": 1.0,
+  "buyMod": 0.4,
+  "restockDays": 5,
+  "gold": 600
+ },
+ {
+  "id": "alchemist_guild",
+  "name": "Gildia Alchemików w Kazalfell",
+  "stock": [
+   {
+    "item": "acid_all",
+    "chance": 0.8,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "flash_bomb",
+    "chance": 1,
+    "min": 2,
+    "max": 5
+   },
+   {
+    "item": "alchemical_fire",
+    "chance": 1,
+    "min": 3,
+    "max": 6
+   },
+   {
+    "item": "paralyzing_capsule",
+    "chance": 0.7,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "wrzatnik_foam",
+    "chance": 0.6,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "healing_potion",
+    "chance": 1,
+    "min": 3,
+    "max": 6
+   },
+   {
+    "item": "regen_potion",
+    "chance": 0.7,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "fireproof_salve",
+    "chance": 0.5,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "mirror_salve",
+    "chance": 0.6,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "rdzawnik_silver",
+    "chance": 0.6,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "sulfur",
+    "chance": 1,
+    "min": 5,
+    "max": 15
+   },
+   {
+    "item": "alcohol",
+    "chance": 1,
+    "min": 4,
+    "max": 10
+   },
+   {
+    "item": "resin",
+    "chance": 1,
+    "min": 4,
+    "max": 10
+   },
+   {
+    "item": "wax",
+    "chance": 1,
+    "min": 4,
+    "max": 10
+   },
+   {
+    "item": "migotnik_bladder",
+    "chance": 0.6,
+    "min": 1,
+    "max": 4
+   },
+   {
+    "item": "wrzatnik_glands",
+    "chance": 0.5,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "book_capsule",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "book_acid",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "book_fire",
+    "chance": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "alchemy_kit",
+    "chance": 1,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "buysTypes": [
+   "ingredient",
+   "consumable",
+   "book"
+  ],
+  "priceMod": 1.15,
+  "buyMod": 0.4,
+  "restockDays": 5,
+  "gold": 2000
+ },
+ {
+  "id": "herbalist",
+  "name": "Zielarka",
+  "stock": [
+   {
+    "item": "milk_root",
+    "chance": 1,
+    "min": 3,
+    "max": 8
+   },
+   {
+    "item": "zimnica_leaf",
+    "chance": 1,
+    "min": 3,
+    "max": 6
+   },
+   {
+    "item": "zimnica_root",
+    "chance": 0.7,
+    "min": 1,
+    "max": 4
+   },
+   {
+    "item": "szarzyca_leaf",
+    "chance": 1,
+    "min": 3,
+    "max": 6
+   },
+   {
+    "item": "szarzyca_oil",
+    "chance": 0.4,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "viper_tongue_leaf",
+    "chance": 0.8,
+    "min": 2,
+    "max": 4
+   },
+   {
+    "item": "wolfflower_petals",
+    "chance": 0.7,
+    "min": 1,
+    "max": 4
+   },
+   {
+    "item": "zlamaniec_leaf",
+    "chance": 0.4,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "noctus_flower",
+    "chance": 0.3,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "honey",
+    "chance": 1,
+    "min": 2,
+    "max": 5
+   },
+   {
+    "item": "healing_ointment",
+    "chance": 1,
+    "min": 2,
+    "max": 4
+   },
+   {
+    "item": "szarzyca_tea",
+    "chance": 1,
+    "min": 2,
+    "max": 4
+   },
+   {
+    "item": "zimnica_tea",
+    "chance": 1,
+    "min": 2,
+    "max": 4
+   },
+   {
+    "item": "antidote",
+    "chance": 0.6,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "sleep_tea",
+    "chance": 0.6,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "bandage",
+    "chance": 1,
+    "min": 3,
+    "max": 6
+   },
+   {
+    "item": "book_regen",
+    "chance": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "buysTypes": [
+   "ingredient",
+   "consumable"
+  ],
+  "priceMod": 1.0,
+  "buyMod": 0.4,
+  "restockDays": 5,
+  "gold": 250
+ },
+ {
+  "id": "temple",
+  "name": "Świątynia",
+  "stock": [
+   {
+    "item": "holy_water",
+    "chance": 1,
+    "min": 2,
+    "max": 6
+   },
+   {
+    "item": "incense",
+    "chance": 1,
+    "min": 3,
+    "max": 8
+   },
+   {
+    "item": "candle",
+    "chance": 1,
+    "min": 3,
+    "max": 8
+   },
+   {
+    "item": "priest_tears",
+    "chance": 0.8,
+    "min": 1,
+    "max": 4
+   },
+   {
+    "item": "bandage",
+    "chance": 1,
+    "min": 3,
+    "max": 6
+   },
+   {
+    "item": "healing_potion",
+    "chance": 0.7,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "blessed_elixir",
+    "chance": 0.4,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "magic_incense",
+    "chance": 0.3,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "symbol_vinri",
+    "chance": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "symbol_tigarus",
+    "chance": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "symbol_pansus",
+    "chance": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "symbol_buaan",
+    "chance": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "symbol_orillan",
+    "chance": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "priest_robe",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "priest_circlet",
+    "chance": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "temple_staff",
+    "chance": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "book_blessed",
+    "chance": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "lit_rowni",
+    "chance": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "lit_wierzba",
+    "chance": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "lit_szary",
+    "chance": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "lit_grzbiet",
+    "chance": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "lit_proba",
+    "chance": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "lit_usmiech",
+    "chance": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "lit_burza",
+    "chance": 0.15,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "buysTypes": [
+   "consumable",
+   "book",
+   "trinket"
+  ],
+  "priceMod": 1.0,
+  "buyMod": 0.4,
+  "restockDays": 5,
+  "gold": 300
+ },
+ {
+  "id": "stable",
+  "name": "Stajnia",
+  "stock": [
+   {
+    "item": "horse",
+    "chance": 1,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "horse_feed",
+    "chance": 1,
+    "min": 10,
+    "max": 30
+   },
+   {
+    "item": "travel_cloak",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "leather",
+    "chance": 0.5,
+    "min": 1,
+    "max": 3
+   }
+  ],
+  "buysTypes": [
+   "food",
+   "material"
+  ],
+  "priceMod": 1.0,
+  "buyMod": 0.4,
+  "restockDays": 5,
+  "gold": 300
+ },
+ {
+  "id": "port",
+  "name": "Kapitanat portu",
+  "stock": [
+   {
+    "item": "ration",
+    "chance": 1,
+    "min": 5,
+    "max": 10
+   },
+   {
+    "item": "smoked_fish",
+    "chance": 1,
+    "min": 3,
+    "max": 8
+   },
+   {
+    "item": "szronica_fin",
+    "chance": 0.5,
+    "min": 1,
+    "max": 4
+   },
+   {
+    "item": "salt",
+    "chance": 1,
+    "min": 3,
+    "max": 8
+   },
+   {
+    "item": "lantern",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "travel_cloak",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "crossbow",
+    "chance": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "bolts",
+    "chance": 0.5,
+    "min": 10,
+    "max": 30
+   }
+  ],
+  "buysTypes": [],
+  "priceMod": 1.0,
+  "buyMod": 0.4,
+  "restockDays": 5,
+  "gold": 400
+ },
+ {
+  "id": "honey",
+  "name": "Pasieka Ankandilu",
+  "stock": [
+   {
+    "item": "blekitnik",
+    "chance": 1,
+    "min": 3,
+    "max": 6
+   },
+   {
+    "item": "honey",
+    "chance": 1,
+    "min": 5,
+    "max": 10
+   },
+   {
+    "item": "wax",
+    "chance": 1,
+    "min": 4,
+    "max": 8
+   },
+   {
+    "item": "modrzenica_petals",
+    "chance": 0.6,
+    "min": 2,
+    "max": 5
+   },
+   {
+    "item": "modrzenica_pollen",
+    "chance": 0.4,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "night_essence",
+    "chance": 0.4,
+    "min": 1,
+    "max": 2
+   }
+  ],
+  "buysTypes": [
+   "ingredient",
+   "food"
+  ],
+  "priceMod": 1.0,
+  "buyMod": 0.4,
+  "restockDays": 5,
+  "gold": 300
+ },
+ {
+  "id": "wine",
+  "name": "Bractwo Winiarzy",
+  "stock": [
+   {
+    "item": "wine",
+    "chance": 1,
+    "min": 5,
+    "max": 12
+   },
+   {
+    "item": "ale",
+    "chance": 1,
+    "min": 4,
+    "max": 8
+   },
+   {
+    "item": "alcohol",
+    "chance": 1,
+    "min": 4,
+    "max": 10
+   },
+   {
+    "item": "dates",
+    "chance": 0.7,
+    "min": 3,
+    "max": 8
+   },
+   {
+    "item": "golden_ring_council",
+    "chance": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "buysTypes": [
+   "food"
+  ],
+  "priceMod": 1.1,
+  "buyMod": 0.4,
+  "restockDays": 5,
+  "gold": 800
+ },
+ {
+  "id": "elven",
+  "name": "Zbrojmistrzyni Zielonej Grani",
+  "stock": [
+   {
+    "item": "elven_longbow",
+    "chance": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "hunting_bow",
+    "chance": 1,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "arrows",
+    "chance": 1,
+    "min": 30,
+    "max": 80
+   },
+   {
+    "item": "elven_cloak",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "leather_jacket",
+    "chance": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "studded_leather",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "leather",
+    "chance": 1,
+    "min": 2,
+    "max": 5
+   },
+   {
+    "item": "book_awareness",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "buysTypes": [
+   "weapon",
+   "armor",
+   "material",
+   "ammo"
+  ],
+  "priceMod": 1.0,
+  "buyMod": 0.4,
+  "restockDays": 5,
+  "gold": 600
+ },
+ {
+  "id": "desert",
+  "name": "Kramy Ashdath",
+  "stock": [
+   {
+    "item": "water",
+    "chance": 1,
+    "min": 8,
+    "max": 20
+   },
+   {
+    "item": "dates",
+    "chance": 1,
+    "min": 5,
+    "max": 12
+   },
+   {
+    "item": "desert_wrap",
+    "chance": 1,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "sun_salve",
+    "chance": 0.8,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "hydration_gel",
+    "chance": 0.6,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "tarczogrzbiet_powder",
+    "chance": 0.5,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "scorpion_gland",
+    "chance": 0.5,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "piaskun_sand",
+    "chance": 0.3,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "book_sun",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "sun_shield",
+    "chance": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "buysTypes": [],
+  "priceMod": 1.0,
+  "buyMod": 0.4,
+  "restockDays": 5,
+  "gold": 500
+ },
+ {
+  "id": "smuggler",
+  "name": "Rzadkości",
+  "stock": [
+   {
+    "item": "lockpick",
+    "chance": 1,
+    "min": 5,
+    "max": 15
+   },
+   {
+    "item": "masking_ink",
+    "chance": 0.6,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "false_memories",
+    "chance": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "tome_fire_bolt",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "tome_ice_shard",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "tome_water_whip",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "tome_earth_spike",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "tome_lightning",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "tome_frost_armor",
+    "chance": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "tome_stone_skin",
+    "chance": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "tome_tailwind",
+    "chance": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "tome_mist",
+    "chance": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "tome_searing_blade",
+    "chance": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "lanar_fragment",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "szelma_extract",
+    "chance": 0.6,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "mykari_spores",
+    "chance": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "ring_shadow",
+    "chance": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "dark_cloak",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "wolf_poison",
+    "chance": 0.8,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "last_breath",
+    "chance": 0.4,
+    "min": 1,
+    "max": 2
+   }
+  ],
+  "buysTypes": [],
+  "priceMod": 1.35,
+  "buyMod": 0.5,
+  "restockDays": 5,
+  "gold": 900
+ },
+ {
+  "id": "academy",
+  "name": "Biblioteka Wysokiej Akademii",
+  "stock": [
+   {
+    "item": "lanar_fragment",
+    "chance": 0.6,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "book_healing",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "book_awareness",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "book_luck",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "book_stone",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "book_hasai",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "tome_ice_shard",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "tome_frost_armor",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "glow_ink",
+    "chance": 1,
+    "min": 2,
+    "max": 5
+   },
+   {
+    "item": "empty_flask",
+    "chance": 1,
+    "min": 3,
+    "max": 8
+   },
+   {
+    "item": "lit_rowni",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "lit_wierzba",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "lit_szary",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "lit_grzbiet",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "lit_proba",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "lit_usmiech",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "lit_burza",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "buysTypes": [
+   "book",
+   "quest"
+  ],
+  "priceMod": 1.0,
+  "buyMod": 0.4,
+  "restockDays": 5,
+  "gold": 800
+ },
+ {
+  "id": "travel_merchant",
+  "name": "Wędrowny kupiec",
+  "stock": [
+   {
+    "item": "ration",
+    "chance": 1,
+    "min": 4,
+    "max": 10
+   },
+   {
+    "item": "healing_potion",
+    "chance": 0.7,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "bandage",
+    "chance": 1,
+    "min": 2,
+    "max": 6
+   },
+   {
+    "item": "arrows",
+    "chance": 0.7,
+    "min": 10,
+    "max": 30
+   },
+   {
+    "item": "torch",
+    "chance": 0.8,
+    "min": 1,
+    "max": 4
+   },
+   {
+    "item": "fur_cloak",
+    "chance": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "antidote",
+    "chance": 0.5,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "water",
+    "chance": 1,
+    "min": 3,
+    "max": 8
+   },
+   {
+    "item": "horse_feed",
+    "chance": 0.5,
+    "min": 3,
+    "max": 8
+   },
+   {
+    "item": "lanar_fragment",
+    "chance": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "buysTypes": [],
+  "priceMod": 1.2,
+  "buyMod": 0.4,
+  "restockDays": 5,
+  "gold": 250
+ }
+]
