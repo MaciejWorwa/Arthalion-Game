@@ -1,4 +1,4 @@
-# Arthalion RPG – notatki projektowe (stan na 10.11.2026)
+# Arthalion RPG – notatki projektowe (stan na 12.11.2026)
 
 ## Repozytorium
 - GitHub: `MaciejWorwa/Arthalion-Game` (prywatne). Kopia lokalna u Maćka: `C:\Users\Maciej Worwa\Documents\GitHub\Arthalion-Game`.
@@ -24,9 +24,17 @@
 - `npc_<rasa>_<rola>`; potwory pod swoim `id` (skala z pola `scale` w JSON); kafle `<id>[_1.._3]`; obiekty z wariantami `_open` / `_used`; ikony zdolności `ab_<id>`.
 - Wysokie sprite'y (>32 px) mają punkt obrotu na środku dolnego kafla.
 
+## Zmiany 12.11.2026 (gałąź `ulepszenia-grafiki`)
+- **Błędy:** wejście w otwarte drzwi je zamykało (nie dało się przejść) – naprawione w `TryMove`; marsz kliknięciem przechodzi przez zamknięte drzwi; klik w otwarte drzwi obok = krok, nie zamknięcie. Zakończenia i dialogi odmieniają się przez płeć gracza. Generator tekstów nie kasuje już `books.json`, gdy brak plików wiki. Mniej alokacji w IMGUI (paski).
+- **Grafika (artgen):** `autotile.py` – ściany/skały/palisady/płoty dopasowane do sąsiadów (`_a<maska>`), drzwi z nadprożem i drzwi boczne; `animframes.py` – kołysanie drzew, płomienie; woda i lawa w 4 klatkach; wspólny szum bazowy kafli (brak widocznej siatki); istoty bez cienia w grafice.
+- **Unity:** `TerrainBlend` (przejścia podłoża liczone w locie), `AnimTile` (animowane kafle), nowy `WorldView` (światło z `Core/Lighting.cs`, cząsteczki, pogoda, animacje istot, winieta, wstrząs kamery), kamera z całkowitym przybliżeniem i przyciąganiem do pikseli, dialog z efektem pisania i ramką portretu, dymki z kwestiami NPC.
+- **Rdzeń:** `Lighting.cs` (źródła światła; oświetlone miejsca widać nocą z daleka), w osadach nocą wzrok min. 5 pól, `GameBarks.cs` (kwestie w przelocie), zdarzenie `attack` (wypad), dialogi: warianty `||`, `alts`, `{g:…|…}`, `{sir}`, `{hello}`.
+- **Dialogi:** wszystkie 52 przepisane (295 węzłów zamiast 173) z zachowaniem warunków i akcji zadań; 190 nowych tekstów (powitania, kwestie w przelocie).
+
 ## Weryfikacja
-- CoreTest: wszystkie testy przechodzą (116 poziomów, wszystkie kombinacje postaci, zapis i odczyt, podróże, Ostatnia Podróż, cały główny wątek).
-- Warstwa Unity kompiluje się bez błędów na zaślepkach API (netstandard2.1, C# 9). Nie była uruchomiona w prawdziwym edytorze Unity.
+- CoreTest: wszystkie testy przechodzą (116 poziomów, wszystkie kombinacje postaci, zapis i odczyt, podróże, Ostatnia Podróż, cały główny wątek, przechodzenie przez drzwi, podstawienia we wszystkich dialogach dla obu płci, kwestie w przelocie).
+- Fuzz: 216 tys. losowych akcji (40 postaci × 18 lokacji) bez żadnego wyjątku.
+- Warstwa Unity kompiluje się bez błędów na zaślepkach API (netstandard2.1, C# 9). Nowa oprawa (światło, przejścia, autotile) sprawdzona na podglądach z `Tools/Tests/Preview`; w prawdziwym edytorze Unity – do sprawdzenia przez Maćka.
 - 916 wymaganych grafik, brak żadnej (`Tools/artgen/verify_sprites.py`).
 
 ## Możliwe następne kroki

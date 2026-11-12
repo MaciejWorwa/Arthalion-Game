@@ -1,12 +1,17 @@
-// Arthalion RPG - widok mapy lokalnej: kafle (Tilemap), drzewa i ściany (y-sortowanie), obiekty, istoty,
-// mgła wojny ze światłem dnia/nocy i pochodni, efekty (pociski, rozbłyski, liczby obrażeń).
+// Arthalion RPG - widok mapy lokalnej:
+//  * podłoże (Tilemap) z animowaną wodą i miękkimi przejściami między rodzajami terenu,
+//  * ściany, skały, palisady i płoty dopasowane do sąsiadów (autotile), drzewa kołyszące się na wietrze, płonące paleniska,
+//  * obiekty, istoty z cieniem, płynnym ruchem (podskok), oddechem, wypadem przy ataku, drżeniem po trafieniu i upadkiem przy śmierci,
+//  * światło: pora dnia, pochodnia gracza, ogniska/paleniska/okna/lawa z migotaniem, rozbłyski zaklęć, winieta,
+//  * cząsteczki: iskry, krew, kurz, śnieg, liście, świetliki, pyłki; pływające liczby obrażeń i dymki z kwestiami NPC.
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
 namespace Arthalion.UnityGame
 {
-    public class FloatingText { public Vector3 pos; public string text; public Color color; public float t, life = 1.1f; public bool big; }
+    public class FloatingText { public Vector3 pos; public Vector3 vel; public string text; public Color color; public float t, life = 1.1f; public bool big; }
+    public class SpeechBubble { public int uid; public Vector3 pos; public string text; public float t, life = 4.5f; }
 
     public class WorldView
     {
@@ -15,40 +20,79 @@ namespace Arthalion.UnityGame
         public GameObject go;
         Grid grid;
         Tilemap groundMap;
-        Transform featureRoot, objectRoot, actorRoot, itemRoot, fxRoot;
+        readonly Tilemap[] blendMaps = new Tilemap[3];
+        Transform featureRoot, objectRoot, actorRoot, itemRoot, fxRoot, partRoot;
         readonly List<SpriteRenderer> featurePool = new List<SpriteRenderer>();
-        readonly Dictionary<int, SpriteRenderer> objectViews = new Dictionary<int, SpriteRenderer>();
+        readonly Dictionary<int, ObjView> objectViews = new Dictionary<int, ObjView>();
         readonly Dictionary<int, ActorView> actorViews = new Dictionary<int, ActorView>();
         readonly List<SpriteRenderer> itemPool = new List<SpriteRenderer>();
-        readonly Dictionary<string, Tile> tileCache = new Dictionary<string, Tile>();
+        readonly Dictionary<string, TileBase> tileCache = new Dictionary<string, TileBase>();
+        readonly Dictionary<Sprite, Tile> overlayTiles = new Dictionary<Sprite, Tile>();
         SpriteRenderer fogRenderer;
         Texture2D fogTex;
         Color32[] fogPixels;
+        SpriteRenderer vignette;
         SpriteRenderer cursor;
         readonly List<SpriteRenderer> markers = new List<SpriteRenderer>();
         public readonly List<FloatingText> floats = new List<FloatingText>();
+        public readonly List<SpeechBubble> bubbles = new List<SpeechBubble>();
         readonly List<FxAnim> anims = new List<FxAnim>();
+        readonly List<FrameAnim> frameAnims = new List<FrameAnim>();
+        readonly List<Particle> particles = new List<Particle>();
+        readonly List<LightRt> lights = new List<LightRt>();
+        readonly List<DynLight> dynLights = new List<DynLight>();
+        readonly List<Dying> dying = new List<Dying>();
+        readonly HashSet<int> doorCells = new HashSet<int>();
         Level shownLevel;
         string shownSeason;
+        string weather;                 // snow, leaves, fireflies, dust, souls, pollen lub null
+        float weatherAcc, emberAcc, lightTimer;
+        float shake;
+        public Vector3 ShakeOffset { get; private set; }
+        float[] lightAcc, lightR, lightG, lightB;
+        bool[] tmpVis;
 
         class ActorView
         {
             public GameObject go;
-            public SpriteRenderer sr;
-            public SpriteRenderer hpBg, hpFg;
-            public Vector3 pos;
+            public SpriteRenderer sr, hpBg, hpFg, shadow;
+            public Vector3 pos, from, to;
+            public float moveT = 1f, moveDur = 0.12f;
+            public P2 grid;
             public string sprite;
-            public float flash;
+            public float flash, lungeT = 1f, shakeT, phase, scale = 1f;
+            public Vector3 lungeDir;
+            public bool flying, visible;
+            public Color tint = Color.white;
+            public Actor actor;
         }
+
+        class ObjView { public SpriteRenderer sr; public string spr; public FrameAnim anim; }
+
+        class FrameAnim { public SpriteRenderer sr; public Sprite[] frames; public int[] order; public float fps, phase; }
 
         class FxAnim
         {
             public SpriteRenderer sr;
             public Vector3 from, to;
             public float t, dur;
-            public bool fade;
+            public bool fade, trail, impact;
             public float scaleFrom = 1, scaleTo = 1;
+            public Color color;
         }
+
+        class Particle
+        {
+            public SpriteRenderer sr;
+            public Vector3 pos, vel;
+            public float t, life, size0 = 1, size1 = 1, grav, drag, wobble, phase;
+            public Color c0, c1;
+            public bool active, flicker;
+        }
+
+        class LightRt { public int[] idx; public float[] w; public Color col; public bool flicker, fire; public float phase; public Vector3 pos; public float radius; }
+        class DynLight { public Vector3 pos; public float radius, t, life, power; public Color col; }
+        class Dying { public ActorView av; public float t, dur, dir; public bool fall; }
 
         public WorldView(GameRoot root)
         {
@@ -57,25 +101,38 @@ namespace Arthalion.UnityGame
             var gridGo = new GameObject("Grid");
             gridGo.transform.SetParent(go.transform, false);
             grid = gridGo.AddComponent<Grid>();
-            var tmGo = new GameObject("Ground");
-            tmGo.transform.SetParent(gridGo.transform, false);
-            groundMap = tmGo.AddComponent<Tilemap>();
-            var tr = tmGo.AddComponent<TilemapRenderer>();
-            tr.sortingOrder = -1000;
-            if (SpriteLib.SpriteMaterial != null) tr.sharedMaterial = SpriteLib.SpriteMaterial;
+            groundMap = NewTilemap(gridGo.transform, "Ground", -1000);
+            for (int i = 0; i < blendMaps.Length; i++) blendMaps[i] = NewTilemap(gridGo.transform, "Blend" + i, -999 + i);
             gridGo.transform.position = new Vector3(-0.5f, -0.5f, 0);
-            featureRoot = Child("Features"); objectRoot = Child("Objects"); actorRoot = Child("Actors"); itemRoot = Child("Items"); fxRoot = Child("Fx");
+            featureRoot = Child("Features"); objectRoot = Child("Objects"); actorRoot = Child("Actors"); itemRoot = Child("Items"); fxRoot = Child("Fx"); partRoot = Child("Particles");
             var fogGo = new GameObject("Fog");
             fogGo.transform.SetParent(go.transform, false);
             fogRenderer = fogGo.AddComponent<SpriteRenderer>();
             fogRenderer.sortingOrder = 32000;
             Mat(fogRenderer);
+            var vg = new GameObject("Vignette");
+            vg.transform.SetParent(go.transform, false);
+            vignette = vg.AddComponent<SpriteRenderer>();
+            vignette.sprite = SpriteLib.Vignette;
+            vignette.sortingOrder = 32005;
+            Mat(vignette);
             var curGo = new GameObject("Cursor");
             curGo.transform.SetParent(go.transform, false);
             cursor = curGo.AddComponent<SpriteRenderer>();
             cursor.sprite = SpriteLib.Get("ui", "cursor");
             cursor.sortingOrder = 32010;
             Mat(cursor);
+        }
+
+        Tilemap NewTilemap(Transform parent, string name, int order)
+        {
+            var tmGo = new GameObject(name);
+            tmGo.transform.SetParent(parent, false);
+            var tm = tmGo.AddComponent<Tilemap>();
+            var tr = tmGo.AddComponent<TilemapRenderer>();
+            tr.sortingOrder = order;
+            if (SpriteLib.SpriteMaterial != null) tr.sharedMaterial = SpriteLib.SpriteMaterial;
+            return tm;
         }
 
         Transform Child(string name)
@@ -92,47 +149,77 @@ namespace Arthalion.UnityGame
 
         public static Vector3 W(int x, int y) => new Vector3(x, -y, 0);
         public static Vector3 W(P2 p) => new Vector3(p.x, -p.y, 0);
+        static Vector3 Snap(Vector3 v) => new Vector3(Mathf.Round(v.x * SpriteLib.PPU) / SpriteLib.PPU, Mathf.Round(v.y * SpriteLib.PPU) / SpriteLib.PPU, v.z);
 
-        // ------------------------------------------------------------------ budowa poziomu
+        // ================================================================== budowa poziomu
         public void Rebuild()
         {
             var lv = game.level;
             shownLevel = lv;
             groundMap.ClearAllTiles();
+            foreach (var bm in blendMaps) bm.ClearAllTiles();
             foreach (var sr in featurePool) sr.gameObject.SetActive(false);
-            foreach (var kv in objectViews) Object.Destroy(kv.Value.gameObject);
+            foreach (var kv in objectViews) Object.Destroy(kv.Value.sr.gameObject);
             objectViews.Clear();
-            foreach (var kv in actorViews) Object.Destroy(kv.Value.go);
+            foreach (var kv in actorViews) { Object.Destroy(kv.Value.go); if (kv.Value.shadow != null) Object.Destroy(kv.Value.shadow.gameObject); }
             actorViews.Clear();
+            foreach (var d in dying) { if (d.av.go != null) Object.Destroy(d.av.go); if (d.av.shadow != null) Object.Destroy(d.av.shadow.gameObject); }
+            dying.Clear();
             foreach (var a in anims) if (a.sr != null) Object.Destroy(a.sr.gameObject);
             anims.Clear();
+            foreach (var p in particles) { p.active = false; p.sr.gameObject.SetActive(false); }
+            frameAnims.Clear();
             floats.Clear();
+            bubbles.Clear();
+            dynLights.Clear();
+            lights.Clear();
             if (lv == null) { go.SetActive(false); return; }
             go.SetActive(true);
             var m = lv.map;
             shownSeason = Calendar.SeasonGodId(game.state.time);
+            doorCells.Clear();
+            foreach (var o in lv.objects) if (o.kind == "door") doorCells.Add(m.I(o.x, o.y));
             var pos = new List<Vector3Int>();
             var tiles = new List<TileBase>();
+            var bpos = new List<Vector3Int>[blendMaps.Length];
+            var btiles = new List<TileBase>[blendMaps.Length];
+            for (int i = 0; i < blendMaps.Length; i++) { bpos[i] = new List<Vector3Int>(); btiles[i] = new List<TileBase>(); }
+            var ovT = new TileDef[8];
+            var ovB = new int[8];
             int fi = 0;
             for (int y = 0; y < m.h; y++)
                 for (int x = 0; x < m.w; x++)
                 {
                     var g = m.G(x, y);
-                    pos.Add(new Vector3Int(x, -y, 0));
+                    var cell = new Vector3Int(x, -y, 0);
+                    pos.Add(cell);
                     tiles.Add(TileFor(g, m.variant[m.I(x, y)]));
+                    // przejścia podłoża
+                    int n = TerrainBlend.CellOverlays(m, x, y, ovT, ovB);
+                    int layer = 0;
+                    for (int k = Mathf.Max(0, n - blendMaps.Length); k < n; k++)
+                    {
+                        var ov = OverlayTile(ovT[k], ovB[k], g.water);
+                        if (ov == null) continue;
+                        bpos[layer].Add(cell); btiles[layer].Add(ov);
+                        layer++;
+                    }
                     if (m.feature[m.I(x, y)] != 0)
                     {
                         var f = m.F(x, y);
                         var sr = FeatureRenderer(fi++);
-                        sr.sprite = SpriteFor("tiles", f.sprite, m.variant[m.I(x, y)]);
+                        string name = FeatureSpriteName(x, y, f, m.variant[m.I(x, y)]);
+                        sr.sprite = SpriteLib.Get("tiles", name);
                         sr.transform.position = W(x, y);
                         sr.sortingOrder = y * 4 + (f.walk ? 0 : 1);
                         sr.color = f.seasonal ? SeasonTint(shownSeason) : Color.white;
                         sr.gameObject.SetActive(true);
+                        RegisterFrames(sr, "tiles", name, x * 7 + y * 13);
                     }
                 }
             groundMap.SetTiles(pos.ToArray(), tiles.ToArray());
-            // mgła
+            for (int i = 0; i < blendMaps.Length; i++) if (bpos[i].Count > 0) blendMaps[i].SetTiles(bpos[i].ToArray(), btiles[i].ToArray());
+            // mgła i światło
             fogTex = new Texture2D(m.w, m.h, TextureFormat.RGBA32, false);
             fogTex.filterMode = FilterMode.Bilinear;
             fogTex.wrapMode = TextureWrapMode.Clamp;
@@ -141,6 +228,10 @@ namespace Arthalion.UnityGame
             // tekstura rośnie w górę, mapa w dół – odwracamy skalą
             fogRenderer.transform.position = new Vector3(-0.5f, 0.5f, 0);
             fogRenderer.transform.localScale = new Vector3(1, -1, 1);
+            lightAcc = new float[m.w * m.h]; lightR = new float[m.w * m.h]; lightG = new float[m.w * m.h]; lightB = new float[m.w * m.h];
+            tmpVis = new bool[m.w * m.h];
+            BuildLights();
+            weather = PickWeather(lv);
             Refresh(true);
         }
 
@@ -157,10 +248,10 @@ namespace Arthalion.UnityGame
             return featurePool[i];
         }
 
-        Sprite SpriteFor(string cat, string name, int variant)
+        string SpriteNameFor(string cat, string name, int variant)
         {
-            if (variant > 0 && SpriteLib.Has(cat, name + "_" + variant)) return SpriteLib.Get(cat, name + "_" + variant);
-            return SpriteLib.Get(cat, name);
+            if (variant > 0 && SpriteLib.Has(cat, name + "_" + variant)) return name + "_" + variant;
+            return name;
         }
 
         static Color SeasonTint(string god)
@@ -178,19 +269,116 @@ namespace Arthalion.UnityGame
 
         TileBase TileFor(TileDef d, int variant)
         {
-            string name = d.sprite ?? d.id;
-            if (variant > 0 && SpriteLib.Has("tiles", name + "_" + variant)) name = name + "_" + variant;
+            string baseName = d.sprite ?? d.id;
+            bool animated = SpriteLib.Has("tiles", baseName + "_f1");
+            string name = animated ? baseName : SpriteNameFor("tiles", baseName, variant);
             string key = name + (d.seasonal ? "@" + shownSeason : "");
             if (tileCache.TryGetValue(key, out var t)) return t;
-            t = ScriptableObject.CreateInstance<Tile>();
-            t.sprite = SpriteLib.Get("tiles", name);
-            t.color = d.seasonal ? SeasonTint(shownSeason) : Color.white;
-            t.flags = TileFlags.None;
+            var col = d.seasonal ? SeasonTint(shownSeason) : Color.white;
+            if (animated)
+            {
+                var fr = new List<Sprite> { SpriteLib.Get("tiles", baseName) };
+                for (int i = 1; i <= 7 && SpriteLib.Has("tiles", baseName + "_f" + i); i++) fr.Add(SpriteLib.Get("tiles", baseName + "_f" + i));
+                var at = ScriptableObject.CreateInstance<AnimTile>();
+                at.frames = fr.ToArray();
+                at.speed = d.id == "lava" ? 2f : (d.deep ? 2.2f : 3f);
+                at.color = col;
+                t = at;
+            }
+            else
+            {
+                var tile = ScriptableObject.CreateInstance<Tile>();
+                tile.sprite = SpriteLib.Get("tiles", name);
+                tile.color = col;
+                tile.flags = TileFlags.None;
+                t = tile;
+            }
             tileCache[key] = t;
             return t;
         }
 
-        // ------------------------------------------------------------------ odświeżanie po turze
+        TileBase OverlayTile(TileDef top, int bits, bool baseIsWater)
+        {
+            var spr = TerrainBlend.Overlay(top.sprite ?? top.id, bits, baseIsWater, top.water);
+            if (spr == null) return null;
+            if (overlayTiles.TryGetValue(spr, out var t) && t != null)
+            {
+                if (top.seasonal) t.color = SeasonTint(shownSeason);
+                return t;
+            }
+            t = ScriptableObject.CreateInstance<Tile>();
+            t.sprite = spr;
+            t.color = top.seasonal ? SeasonTint(shownSeason) : Color.white;
+            t.flags = TileFlags.None;
+            overlayTiles[spr] = t;
+            return t;
+        }
+
+        // ------------------------------------------------------------------ autotile ścian, skał, palisad i płotów
+        static readonly HashSet<string> WallIds = new HashSet<string> { "wall_wood", "wall_stone", "wall_sandstone", "wall_ice", "crypt_wall", "ruin_wall", "ruin_wall_sand" };
+
+        static string Group(TileDef f)
+        {
+            if (f == null) return null;
+            string id = f.id;
+            if (id.EndsWith("_window")) id = id.Substring(0, id.Length - 7);
+            if (WallIds.Contains(id)) return "wall";
+            if (id == "rock_wall" || id == "mountain_wall" || id == "basalt_wall") return "rock";
+            if (id == "palisade" || id == "fence") return id;
+            return null;
+        }
+
+        bool Connected(MapGrid m, int x, int y, string g, bool horizontal)
+        {
+            if (!m.In(x, y)) return true;
+            if (m.feature[m.I(x, y)] != 0 && Group(m.F(x, y)) == g) return true;
+            if (g == "wall" && horizontal && doorCells.Contains(m.I(x, y))) return true;
+            return false;
+        }
+
+        string FeatureSpriteName(int x, int y, TileDef f, int variant)
+        {
+            string name = f.sprite ?? f.id;
+            string g = Group(f);
+            var m = game.level.map;
+            if (g == null) return SpriteNameFor("tiles", name, variant);
+            int mask = (Connected(m, x, y - 1, g, false) ? 1 : 0) | (Connected(m, x + 1, y, g, true) ? 2 : 0)
+                     | (Connected(m, x, y + 1, g, false) ? 4 : 0) | (Connected(m, x - 1, y, g, true) ? 8 : 0);
+            if (g == "wall" || g == "rock")
+            {
+                if (variant > 0 && SpriteLib.Has("tiles", name + "_" + variant + "_a" + mask)) return name + "_" + variant + "_a" + mask;
+                if (SpriteLib.Has("tiles", name + "_a" + mask)) return name + "_a" + mask;
+                if (name.EndsWith("_window"))
+                {
+                    string b = name.Substring(0, name.Length - 7) + "_a" + mask;
+                    if (SpriteLib.Has("tiles", b)) return b;
+                }
+                return SpriteNameFor("tiles", name, variant);
+            }
+            bool vertical = (mask & 5) != 0 && (mask & 10) == 0;
+            if (g == "palisade" && vertical)
+            {
+                string v = (mask & 4) != 0 ? "palisade_v" : "palisade_vb";
+                if (SpriteLib.Has("tiles", v)) return v;
+            }
+            if (g == "fence" && vertical && SpriteLib.Has("tiles", "fence_v")) return "fence_v";
+            return SpriteNameFor("tiles", name, variant);
+        }
+
+        // ------------------------------------------------------------------ animacje klatkowe (płomienie, wiatr)
+        void RegisterFrames(SpriteRenderer sr, string cat, string name, int seed)
+        {
+            if (!SpriteLib.Has(cat, name + "_f1")) return;
+            var fr = new List<Sprite> { SpriteLib.Get(cat, name) };
+            for (int i = 1; i <= 7 && SpriteLib.Has(cat, name + "_f" + i); i++) fr.Add(SpriteLib.Get(cat, name + "_f" + i));
+            bool sway = name.StartsWith("tree") || name.StartsWith("reeds") || name.StartsWith("crops") || name.StartsWith("bush") || name.StartsWith("banner");
+            var fa = new FrameAnim { sr = sr, frames = fr.ToArray(), phase = (seed * 0.6180339f) % 1f * 10f };
+            if (sway && fr.Count >= 3) { fa.order = new[] { 0, 1, 0, 2 }; fa.fps = name.StartsWith("tree") ? 1.3f : 2f; }
+            else { fa.order = new int[fr.Count]; for (int i = 0; i < fr.Count; i++) fa.order[i] = i; fa.fps = 7f; }
+            frameAnims.Add(fa);
+        }
+
+        // ================================================================== odświeżanie po turze
         public void Refresh(bool snap = false)
         {
             var lv = game.level;
@@ -200,23 +388,35 @@ namespace Arthalion.UnityGame
             // obiekty
             foreach (var o in lv.objects)
             {
-                if (!objectViews.TryGetValue(o.id, out var sr))
+                if (!objectViews.TryGetValue(o.id, out var ov))
                 {
                     var g = new GameObject("o");
                     g.transform.SetParent(objectRoot, false);
-                    sr = g.AddComponent<SpriteRenderer>();
-                    Mat(sr);
-                    objectViews[o.id] = sr;
-                    sr.transform.position = W(o.x, o.y);
+                    ov = new ObjView { sr = g.AddComponent<SpriteRenderer>() };
+                    Mat(ov.sr);
+                    objectViews[o.id] = ov;
+                    ov.sr.transform.position = W(o.x, o.y);
                 }
+                var sr = ov.sr;
                 bool explored = m.explored[m.I(o.x, o.y)];
                 bool hidden = o.kind == "trap" && !o.used;
                 sr.enabled = explored && !hidden;
                 string spr = o.sprite;
+                if (o.kind == "door" && SideDoor(m, o.x, o.y) && SpriteLib.Has("objects", o.sprite + "_side")) spr += "_side";
                 if ((o.kind == "door" || o.kind == "chest") && o.open) spr += "_open";
                 if ((o.kind == "plant" || o.kind == "mine") && o.used) spr += "_used";
-                var s = SpriteLib.Get("objects", spr, false) ?? SpriteLib.Get("objects", o.sprite);
-                sr.sprite = s;
+                if (!SpriteLib.Has("objects", spr)) spr = o.sprite;
+                if (ov.spr != spr)
+                {
+                    bool wasDoor = ov.spr != null && o.kind == "door";
+                    ov.spr = spr;
+                    sr.sprite = SpriteLib.Get("objects", spr);
+                    if (ov.anim != null) { frameAnims.Remove(ov.anim); ov.anim = null; }
+                    int before = frameAnims.Count;
+                    RegisterFrames(sr, "objects", spr, o.id * 31);
+                    if (frameAnims.Count > before) ov.anim = frameAnims[frameAnims.Count - 1];
+                    if (wasDoor && m.visible[m.I(o.x, o.y)]) Puff(W(o.x, o.y) + new Vector3(0, -0.3f, 0), new Color(0.75f, 0.68f, 0.55f, 0.8f), 5);
+                }
                 sr.color = (o.kind == "plant" || o.kind == "mine") && o.used && !SpriteLib.Has("objects", o.sprite + "_used") ? new Color(0.5f, 0.45f, 0.4f) : (o.kind == "altar" && o.used ? new Color(0.4f, 0.4f, 0.4f) : Color.white);
                 bool flat = o.kind == "plant" || o.kind == "trap" || o.kind == "stairs_down" || o.kind == "stairs_up" || o.kind == "exit" || o.kind == "portal";
                 sr.sortingOrder = o.y * 4 + (flat ? 0 : 1);
@@ -250,16 +450,27 @@ namespace Arthalion.UnityGame
                 {
                     av = NewActorView(a);
                     actorViews[a.uid] = av;
-                    av.pos = W(a.x, a.y);
+                    av.pos = av.from = av.to = W(a.x, a.y);
+                    av.grid = a.Pos;
                 }
+                if (av.grid != a.Pos)
+                {
+                    int dist = P2.Cheb(av.grid, a.Pos);
+                    if (snap || dist > 2) { av.pos = av.from = av.to = W(a.x, a.y); av.moveT = 1f; }
+                    else { av.from = av.pos; av.to = W(a.x, a.y); av.moveT = 0f; av.moveDur = a == game.player ? 0.11f : 0.14f; }
+                    av.grid = a.Pos;
+                }
+                if (snap) { av.pos = av.from = av.to = W(a.x, a.y); av.moveT = 1f; }
+                av.actor = a;
                 string spr = ActorSprite(a);
                 if (av.sprite != spr) { av.sprite = spr; av.sr.sprite = ActorSpriteObj(a, spr); }
                 bool vis = a == game.player || game.CanSee(a);
+                av.visible = vis;
                 av.go.SetActive(vis);
+                av.shadow.gameObject.SetActive(vis);
                 av.sr.flipX = a.flipX;
-                if (snap) av.pos = W(a.x, a.y);
                 av.sr.sortingOrder = a.y * 4 + 2;
-                av.hpBg.sortingOrder = av.hpFg.sortingOrder = 31000;
+                av.hpBg.sortingOrder = 31000; av.hpFg.sortingOrder = 31001;
                 int hp = game.ActorHp(a), max = game.ActorMaxHp(a);
                 bool showHp = a != game.player && vis && (hp < max || game.IsHostileToPlayer(a)) && max > 0;
                 av.hpBg.gameObject.SetActive(showHp);
@@ -267,9 +478,11 @@ namespace Arthalion.UnityGame
                 if (showHp)
                 {
                     float f = Mathf.Clamp01(hp / (float)max);
+                    float top = 0.55f * TallFactor(av);
+                    av.hpBg.transform.localPosition = new Vector3(0, top, 0);
                     av.hpFg.transform.localScale = new Vector3(0.8f * f, 0.08f, 1);
-                    av.hpFg.transform.localPosition = new Vector3(-0.4f + 0.4f * f, 0.55f * TallFactor(av), 0);
-                    av.hpFg.color = game.IsHostileToPlayer(a) ? new Color(0.85f, 0.15f, 0.15f) : new Color(0.3f, 0.8f, 0.3f);
+                    av.hpFg.transform.localPosition = new Vector3(-0.4f + 0.4f * f, top, 0);
+                    av.hpFg.color = game.IsHostileToPlayer(a) ? Color.Lerp(new Color(0.95f, 0.55f, 0.1f), new Color(0.85f, 0.15f, 0.15f), f) : new Color(0.3f, 0.8f, 0.3f);
                 }
                 Color tint = Color.white;
                 if (a is MonsterActor ma && !string.IsNullOrEmpty(ma.def.color)) tint = SpriteLib.Hex(ma.def.color);
@@ -277,15 +490,41 @@ namespace Arthalion.UnityGame
                 if (a.Has("frozen") || a.Has("chill")) tint *= new Color(0.75f, 0.9f, 1.2f, 1);
                 if (a.Has("burning")) tint *= new Color(1.2f, 0.85f, 0.7f, 1);
                 if (a.Has("stoneskin")) tint *= new Color(0.85f, 0.8f, 0.75f, 1);
-                if (av.flash > 0) tint = Color.Lerp(tint, Color.red, av.flash);
-                av.sr.color = tint;
+                if (a.Has("poison")) tint *= new Color(0.85f, 1.1f, 0.8f, 1);
+                av.tint = tint;
                 float sc = a is MonsterActor mm ? mm.def.scale : 1f;
+                av.scale = sc;
+                av.flying = a is MonsterActor fm && fm.def.tags.Contains("flying");
                 av.go.transform.localScale = new Vector3(sc, sc, 1);
             }
-            var dead = new List<int>();
-            foreach (var kv in actorViews) if (!alive.Contains(kv.Key)) dead.Add(kv.Key);
-            foreach (var id in dead) { Object.Destroy(actorViews[id].go); actorViews.Remove(id); }
-            UpdateFog();
+            var gone = new List<int>();
+            foreach (var kv in actorViews) if (!alive.Contains(kv.Key)) gone.Add(kv.Key);
+            foreach (var id in gone)
+            {
+                var av = actorViews[id];
+                actorViews.Remove(id);
+                if (av.visible && av.go != null)
+                {
+                    // martwe istoty rdzeń usuwa z listy od razu – o śmierci mówi zdarzenie „death” w kolejce efektów
+                    bool killed = (av.actor != null && av.actor.dead) || DeathFxAt(av.grid);
+                    StartDying(av, killed, av.actor);
+                }
+                else { Object.Destroy(av.go); if (av.shadow != null) Object.Destroy(av.shadow.gameObject); }
+            }
+            UpdateLighting();
+        }
+
+        bool DeathFxAt(P2 p)
+        {
+            foreach (var e in game.fx) if (e.kind == "death" && e.to == p) return true;
+            return false;
+        }
+
+        bool SideDoor(MapGrid m, int x, int y)
+        {
+            bool n = m.In(x, y - 1) && m.feature[m.I(x, y - 1)] != 0 && Group(m.F(x, y - 1)) == "wall";
+            bool s = m.In(x, y + 1) && m.feature[m.I(x, y + 1)] != 0 && Group(m.F(x, y + 1)) == "wall";
+            return n && s;
         }
 
         float TallFactor(ActorView av) => av.sr.sprite != null ? Mathf.Max(1f, av.sr.sprite.rect.height / SpriteLib.PPU) : 1f;
@@ -302,6 +541,9 @@ namespace Arthalion.UnityGame
             bg.transform.localScale = new Vector3(0.84f, 0.12f, 1); bg.transform.localPosition = new Vector3(0, 0.55f, 0);
             var fg = new GameObject("hpfg"); fg.transform.SetParent(av.go.transform, false);
             av.hpFg = fg.AddComponent<SpriteRenderer>(); av.hpFg.sprite = SpriteLib.Square; Mat(av.hpFg);
+            var sh = new GameObject("shadow"); sh.transform.SetParent(actorRoot, false);
+            av.shadow = sh.AddComponent<SpriteRenderer>(); av.shadow.sprite = SpriteLib.Shadow; av.shadow.sortingOrder = -900; Mat(av.shadow);
+            av.phase = (a.uid * 0.37f) % 1f;
             return av;
         }
 
@@ -329,53 +571,232 @@ namespace Arthalion.UnityGame
             return SpriteLib.Get("actors", spr);
         }
 
-        // ------------------------------------------------------------------ mgła i światło
-        void UpdateFog()
+        void StartDying(ActorView av, bool killed, Actor a)
+        {
+            if (av.hpBg != null) av.hpBg.gameObject.SetActive(false);
+            if (av.hpFg != null) av.hpFg.gameObject.SetActive(false);
+            var d = new Dying { av = av, t = 0, dur = killed ? 0.75f : 0.4f, fall = killed, dir = av.sr.flipX ? 1f : -1f };
+            dying.Add(d);
+            if (killed)
+            {
+                Color c = new Color(0.55f, 0.06f, 0.06f, 1f);
+                if (a is MonsterActor m)
+                {
+                    if (m.def.tags.Contains("undead")) c = new Color(0.85f, 0.83f, 0.75f, 1f);
+                    else if (m.def.tags.Contains("elemental") || m.def.tags.Contains("spirit")) c = new Color(0.6f, 0.8f, 1f, 1f);
+                    else if (m.def.tags.Contains("plant")) c = new Color(0.35f, 0.55f, 0.2f, 1f);
+                }
+                Burst(av.pos + new Vector3(0, 0.1f, 0), c, 14, 2.2f, 0.7f, 6f);
+            }
+        }
+
+        // ================================================================== światło
+        void BuildLights()
+        {
+            lights.Clear();
+            var lv = game.level;
+            if (lv == null) return;
+            var m = lv.map;
+            foreach (var l in lv.Lights())
+            {
+                int r = Mathf.CeilToInt(l.radius);
+                Fov.Compute(lv, l.x, l.y, r, tmpVis);
+                var idx = new List<int>(); var w = new List<float>();
+                for (int y = Mathf.Max(0, l.y - r); y <= Mathf.Min(m.h - 1, l.y + r); y++)
+                    for (int x = Mathf.Max(0, l.x - r); x <= Mathf.Min(m.w - 1, l.x + r); x++)
+                    {
+                        int i = m.I(x, y);
+                        if (!tmpVis[i]) continue;
+                        float d = Mathf.Sqrt((x - l.x) * (x - l.x) + (y - l.y) * (y - l.y));
+                        float k = Mathf.Clamp01(1f - d / l.radius);
+                        if (k <= 0) continue;
+                        k = k * k * (3f - 2f * k);
+                        idx.Add(i); w.Add(k * l.intensity);
+                    }
+                lights.Add(new LightRt { idx = idx.ToArray(), w = w.ToArray(), col = SpriteLib.Hex(l.color), flicker = l.flicker, fire = l.fire, phase = (l.x * 1.7f + l.y * 3.1f) % 6.28f, pos = W(l.x, l.y), radius = l.radius });
+            }
+        }
+
+        public void AddDynamicLight(Vector3 pos, Color col, float radius, float life, float power = 1f)
+        {
+            dynLights.Add(new DynLight { pos = pos, col = col, radius = radius, life = life, power = power });
+        }
+
+        void UpdateLighting()
         {
             var lv = game.level;
+            if (lv == null || fogTex == null || lightAcc == null) return;
             var m = lv.map;
+            float t = Time.time;
             float day = lv.dark ? 0f : Calendar.Daylight(game.state.time);
-            float moon = Calendar.FullMoon(game.state.time) ? 0.38f : 0.25f;
-            float ambient = lv.dark ? 0.06f : Mathf.Max(moon, day);
-            float lightR = game.stats.Mod("light");
+            float moon = Calendar.FullMoon(game.state.time) ? 0.36f : 0.22f;
+            float ambient = lv.dark ? 0.07f : Mathf.Max(moon, day);
+            float lightRad = game.stats.Mod("light");
             float darkv = game.stats.Mod("darkvision");
-            if (lightR <= 0) lightR = 2.5f + darkv * 0.6f;
-            Color32 fogCol = lv.isDeathRealm ? new Color32(30, 10, 40, 255) : (day < 0.5f || lv.dark ? new Color32(6, 8, 22, 255) : new Color32(0, 0, 0, 255));
-            int px = game.player.x, py = game.player.y;
+            if (lightRad <= 0) lightRad = 2.5f + darkv * 0.6f;
+            if (darkv > 0) ambient = Mathf.Max(ambient, Mathf.Min(0.45f, darkv * 0.12f));
+            if (lv.settlement && !lv.dark) ambient = Mathf.Max(ambient, 0.3f);   // latarnie i okna w osadach
+            float dusk = lv.dark ? 0f : Mathf.Clamp01(1f - Mathf.Abs(day * 2f - 1f)) * (day > 0.02f && day < 0.98f ? 1f : 0f);
+            // kolory: noc – granat, zmierzch – ciepły fiolet, loch – czerń, kraina umarłych – fiolet
+            Color nightCol = lv.isDeathRealm ? new Color(0.14f, 0.05f, 0.2f) : (lv.dark ? new Color(0.02f, 0.02f, 0.035f) : new Color(0.03f, 0.05f, 0.14f));
+            Color duskCol = new Color(0.32f, 0.12f, 0.16f);
+            Color darkCol = Color.Lerp(nightCol, duskCol, dusk * 0.6f);
+            Color biomeTint = Color.white;
+            if (!string.IsNullOrEmpty(lv.ambient)) biomeTint = SpriteLib.Hex(lv.ambient);
+            float hazeA = Mathf.Clamp01(1f - (biomeTint.r + biomeTint.g + biomeTint.b) / 3f) * 0.9f;
+            System.Array.Clear(lightAcc, 0, lightAcc.Length);
+            System.Array.Clear(lightR, 0, lightR.Length); System.Array.Clear(lightG, 0, lightG.Length); System.Array.Clear(lightB, 0, lightB.Length);
+            foreach (var l in lights)
+            {
+                float f = l.flicker ? 0.86f + 0.08f * Mathf.Sin(t * 7.3f + l.phase) + 0.05f * Mathf.Sin(t * 13.7f + l.phase * 2.3f) + 0.03f * Mathf.Sin(t * 23.1f + l.phase * 0.7f) : 0.97f + 0.03f * Mathf.Sin(t * 1.3f + l.phase);
+                for (int k = 0; k < l.idx.Length; k++)
+                {
+                    int i = l.idx[k];
+                    float v = l.w[k] * f;
+                    lightAcc[i] += v; lightR[i] += v * l.col.r; lightG[i] += v * l.col.g; lightB[i] += v * l.col.b;
+                }
+            }
+            // pochodnia gracza (płynnie podąża za postacią)
+            var pv = PlayerVisualPos();
+            float tpx = pv.x, tpy = -pv.y;
+            float torchFl = 0.92f + 0.05f * Mathf.Sin(t * 9.1f) + 0.03f * Mathf.Sin(t * 17.3f);
+            int pr = Mathf.CeilToInt(lightRad + 1);
+            int pxi = Mathf.RoundToInt(tpx), pyi = Mathf.RoundToInt(tpy);
+            for (int y = Mathf.Max(0, pyi - pr); y <= Mathf.Min(m.h - 1, pyi + pr); y++)
+                for (int x = Mathf.Max(0, pxi - pr); x <= Mathf.Min(m.w - 1, pxi + pr); x++)
+                {
+                    int i = m.I(x, y);
+                    if (!m.visible[i]) continue;
+                    float d = Mathf.Sqrt((x - tpx) * (x - tpx) + (y - tpy) * (y - tpy));
+                    float v = Mathf.Clamp01(1.15f - d / Mathf.Max(1f, lightRad)) * torchFl;
+                    if (v <= 0) continue;
+                    float warm = lv.dark || day < 0.5f ? 0.55f : 0.2f;
+                    lightAcc[i] += v; lightR[i] += v * 1f * warm; lightG[i] += v * 0.72f * warm; lightB[i] += v * 0.42f * warm;
+                }
+            // rozbłyski zaklęć
+            foreach (var dl in dynLights)
+            {
+                float k0 = Mathf.Clamp01(1f - dl.t / dl.life) * dl.power;
+                int r = Mathf.CeilToInt(dl.radius);
+                int cx = Mathf.RoundToInt(dl.pos.x), cy = Mathf.RoundToInt(-dl.pos.y);
+                for (int y = Mathf.Max(0, cy - r); y <= Mathf.Min(m.h - 1, cy + r); y++)
+                    for (int x = Mathf.Max(0, cx - r); x <= Mathf.Min(m.w - 1, cx + r); x++)
+                    {
+                        int i = m.I(x, y);
+                        float d = Mathf.Sqrt((x - dl.pos.x) * (x - dl.pos.x) + (y + dl.pos.y) * (y + dl.pos.y));
+                        float v = Mathf.Clamp01(1f - d / dl.radius) * k0;
+                        if (v <= 0) continue;
+                        lightAcc[i] += v; lightR[i] += v * dl.col.r; lightG[i] += v * dl.col.g; lightB[i] += v * dl.col.b;
+                    }
+            }
             for (int y = 0; y < m.h; y++)
                 for (int x = 0; x < m.w; x++)
                 {
                     int i = m.I(x, y);
-                    float a;
-                    if (!m.explored[i]) a = 1f;
-                    else if (!m.visible[i]) a = 0.62f;
-                    else
+                    if (!m.explored[i]) { fogPixels[i] = new Color32(0, 0, 0, 255); continue; }
+                    if (!m.visible[i])
                     {
-                        float d = Mathf.Sqrt((x - px) * (x - px) + (y - py) * (y - py));
-                        float torch = Mathf.Clamp01(1.15f - d / Mathf.Max(1f, lightR));
-                        float light = Mathf.Max(ambient, torch);
-                        a = (1f - light) * 0.82f;
+                        // zapamiętany teren: przygaszony, chłodny
+                        fogPixels[i] = new Color32(6, 8, 16, (byte)(lv.dark ? 205 : 175));
+                        continue;
                     }
-                    fogPixels[i] = new Color32(fogCol.r, fogCol.g, fogCol.b, (byte)(a * 255));
+                    float la = Mathf.Min(1.4f, lightAcc[i]);
+                    float bright = 1f - (1f - ambient) * (1f - Mathf.Min(1f, la));
+                    float darkA = (1f - bright) * (lv.dark ? 0.86f : 0.86f);
+                    float glowA = Mathf.Min(1f, la) * 0.24f * (1f - ambient * 0.85f);
+                    Color glowCol = la > 0.001f ? new Color(lightR[i] / lightAcc[i], lightG[i] / lightAcc[i], lightB[i] / lightAcc[i]) : Color.black;
+                    float hA = hazeA * (1f - darkA);
+                    float A = darkA + glowA * (1f - darkA) + hA * (1f - darkA) * 0.5f;
+                    if (A <= 0.003f) { fogPixels[i] = new Color32(0, 0, 0, 0); continue; }
+                    float r = (darkCol.r * darkA + glowCol.r * glowA * (1f - darkA) + biomeTint.r * 0.35f * hA * 0.5f) / A;
+                    float g = (darkCol.g * darkA + glowCol.g * glowA * (1f - darkA) + biomeTint.g * 0.35f * hA * 0.5f) / A;
+                    float b = (darkCol.b * darkA + glowCol.b * glowA * (1f - darkA) + biomeTint.b * 0.35f * hA * 0.5f) / A;
+                    fogPixels[i] = new Color32((byte)(Mathf.Clamp01(r) * 255), (byte)(Mathf.Clamp01(g) * 255), (byte)(Mathf.Clamp01(b) * 255), (byte)(Mathf.Clamp01(A) * 255));
                 }
             fogTex.SetPixels32(fogPixels);
             fogTex.Apply();
         }
 
-        // ------------------------------------------------------------------ klatka
+        /// <summary>Jasność pola 0..1 (światło dzienne + źródła) – np. do świetlików.</summary>
+        float AmbientNow()
+        {
+            var lv = game.level;
+            if (lv == null || lv.dark) return 0.05f;
+            return Calendar.Daylight(game.state.time);
+        }
+
+        // ================================================================== klatka
         public void Tick(float dt)
         {
             if (game.level == null) return;
+            float time = Time.time;
+            // istoty: ruch z podskokiem, oddech, wypad, drżenie
             foreach (var a in game.level.actors)
             {
                 if (!actorViews.TryGetValue(a.uid, out var av)) continue;
-                var target = W(a.x, a.y);
-                av.pos = Vector3.MoveTowards(av.pos, target, dt * 14f);
-                if ((av.pos - target).sqrMagnitude > 9) av.pos = target;
-                av.go.transform.position = av.pos;
+                float hop = 0;
+                if (av.moveT < 1f)
+                {
+                    av.moveT = Mathf.Min(1f, av.moveT + dt / av.moveDur);
+                    float k = av.moveT * av.moveT * (3f - 2f * av.moveT);
+                    av.pos = Vector3.Lerp(av.from, av.to, k);
+                    hop = Mathf.Sin(Mathf.PI * av.moveT) * (av.flying ? 0.04f : 0.12f);
+                }
+                else av.pos = av.to;
+                Vector3 off = Vector3.zero;
+                if (av.lungeT < 1f)
+                {
+                    av.lungeT = Mathf.Min(1f, av.lungeT + dt / 0.17f);
+                    off += av.lungeDir * 0.32f * Mathf.Sin(Mathf.PI * av.lungeT);
+                }
+                if (av.shakeT > 0)
+                {
+                    av.shakeT = Mathf.Max(0, av.shakeT - dt);
+                    off.x += Mathf.Sin(time * 75f) * 0.07f * (av.shakeT / 0.25f);
+                }
+                // oddech: 1 piksel w górę co ~0,7 s (latające istoty unoszą się płynnie)
+                float bob = 0;
+                if (av.moveT >= 1f)
+                {
+                    if (av.flying) bob = 0.06f + Mathf.Sin(time * 3.2f + av.phase * 6.28f) * 0.05f;
+                    else bob = (((int)(time * 1.45f + av.phase * 2f)) & 1) == 0 ? 0f : 1f / SpriteLib.PPU;
+                }
+                else if (av.flying) bob = 0.06f;
+                av.go.transform.position = Snap(av.pos + off + new Vector3(0, hop + bob, 0));
+                // cień zostaje na ziemi i maleje w podskoku
+                float s = av.scale * (av.flying ? 0.75f : 1f) * (1f - hop * 1.6f - (av.flying ? bob * 1.5f : 0f));
+                av.shadow.transform.position = Snap(av.pos + new Vector3(off.x + 0.03f, -0.44f * Mathf.Max(1f, av.scale) - (av.flying ? 0.08f : 0f), 0));
+                av.shadow.transform.localScale = new Vector3(s, s, 1);
+                av.shadow.color = new Color(1, 1, 1, av.flying ? 0.6f : 1f);
                 if (av.flash > 0) av.flash = Mathf.Max(0, av.flash - dt * 4);
+                var c = av.tint;
+                if (av.flash > 0) c = Color.Lerp(c, new Color(1f, 0.25f, 0.2f, c.a), av.flash);
+                av.sr.color = c;
+            }
+            // umierające istoty: przewracają się i znikają
+            for (int i = dying.Count - 1; i >= 0; i--)
+            {
+                var d = dying[i];
+                d.t += dt;
+                float k = Mathf.Clamp01(d.t / d.dur);
+                if (d.av.go != null)
+                {
+                    if (d.fall)
+                    {
+                        float rot = Mathf.Min(1f, k * 1.8f);
+                        rot = 1f - (1f - rot) * (1f - rot);
+                        d.av.go.transform.rotation = Quaternion.Euler(0, 0, 90f * d.dir * rot);
+                        d.av.go.transform.position = Snap(d.av.pos + new Vector3(0, -0.12f * rot, 0));
+                    }
+                    var c = d.av.sr.color;
+                    c.a = k < 0.55f ? 1f : 1f - (k - 0.55f) / 0.45f;
+                    d.av.sr.color = d.fall && k < 0.15f ? new Color(1f, 0.3f, 0.25f, c.a) : c;
+                    d.av.shadow.color = new Color(1, 1, 1, c.a);
+                }
+                if (k >= 1f) { if (d.av.go != null) Object.Destroy(d.av.go); if (d.av.shadow != null) Object.Destroy(d.av.shadow.gameObject); dying.RemoveAt(i); }
             }
             ConsumeFx();
+            // pociski i rozbłyski
             for (int i = anims.Count - 1; i >= 0; i--)
             {
                 var f = anims[i];
@@ -383,28 +804,91 @@ namespace Arthalion.UnityGame
                 float k = Mathf.Clamp01(f.t / f.dur);
                 if (f.sr != null)
                 {
-                    f.sr.transform.position = Vector3.Lerp(f.from, f.to, k);
+                    var p = Vector3.Lerp(f.from, f.to, k);
+                    f.sr.transform.position = p;
                     float s = Mathf.Lerp(f.scaleFrom, f.scaleTo, k);
                     f.sr.transform.localScale = new Vector3(s, s, 1);
-                    if (f.fade) { var c = f.sr.color; c.a = 1 - k; f.sr.color = c; }
+                    if (f.fade) { var c = f.sr.color; c.a = f.color.a * (1 - k) * (1 - k); f.sr.color = c; }
+                    if (f.trail && Random.value < 0.75f) Emit(p + (Vector3)(Random.insideUnitCircle * 0.08f), Vector3.zero, f.color, new Color(f.color.r, f.color.g, f.color.b, 0f), 0.35f, 2f, 1f, 0, 2f, true);
                 }
-                if (k >= 1) { if (f.sr != null) Object.Destroy(f.sr.gameObject); anims.RemoveAt(i); }
+                if (k >= 1)
+                {
+                    if (f.impact) { Burst(f.to, f.color, 8, 1.6f, 0.35f, 0f, true); AddDynamicLight(f.to, f.color, 2.5f, 0.35f, 0.8f); }
+                    if (f.sr != null) Object.Destroy(f.sr.gameObject);
+                    anims.RemoveAt(i);
+                }
             }
+            // klatki animacji
+            foreach (var fa in frameAnims)
+            {
+                if (fa.sr == null || !fa.sr.gameObject.activeSelf) continue;
+                int idx = ((int)(time * fa.fps + fa.phase)) % fa.order.Length;
+                if (idx < 0) idx += fa.order.Length;
+                fa.sr.sprite = fa.frames[fa.order[idx]];
+            }
+            UpdateParticles(dt, time);
+            SpawnAmbient(dt);
+            for (int i = dynLights.Count - 1; i >= 0; i--) { dynLights[i].t += dt; if (dynLights[i].t >= dynLights[i].life) dynLights.RemoveAt(i); }
+            // pływające liczby: wyskakują, zwalniają i gasną
             for (int i = floats.Count - 1; i >= 0; i--)
             {
-                floats[i].t += dt;
-                floats[i].pos += new Vector3(0, dt * 0.9f, 0);
-                if (floats[i].t > floats[i].life) floats.RemoveAt(i);
+                var f = floats[i];
+                f.t += dt;
+                f.pos += f.vel * dt;
+                f.vel *= Mathf.Pow(0.06f, dt);
+                if (f.t > f.life) floats.RemoveAt(i);
             }
+            for (int i = bubbles.Count - 1; i >= 0; i--)
+            {
+                var b = bubbles[i];
+                b.t += dt;
+                if (actorViews.TryGetValue(b.uid, out var av) && av.visible) b.pos = av.pos + new Vector3(0, 0.55f * TallFactor(av) * av.scale + 0.25f, 0);
+                else if (b.t < b.life - 0.4f) b.t = b.life - 0.4f;
+                if (b.t > b.life) bubbles.RemoveAt(i);
+            }
+            lightTimer -= dt;
+            if (lightTimer <= 0 || dynLights.Count > 0) { lightTimer = 0.05f; UpdateLighting(); }
+            // wstrząs kamery
+            if (shake > 0)
+            {
+                shake = Mathf.Max(0, shake - dt * 1.8f);
+                ShakeOffset = new Vector3(Mathf.Sin(time * 61f) * shake * 0.35f, Mathf.Cos(time * 47f) * shake * 0.25f, 0);
+            }
+            else ShakeOffset = Vector3.zero;
         }
 
+        /// <summary>Po ustawieniu kamery (LateUpdate) – winieta podąża za kamerą bez opóźnienia.</summary>
+        public void LateTick() => UpdateVignette(Time.time);
+
+        void UpdateVignette(float time)
+        {
+            var cam = root.cam;
+            if (cam == null || vignette == null) return;
+            float h = cam.orthographicSize * 2f, w = h * cam.aspect;
+            vignette.transform.position = new Vector3(cam.transform.position.x, cam.transform.position.y, 0);
+            vignette.transform.localScale = new Vector3(w * 1.02f, h * 1.02f, 1);
+            var lv = game.level;
+            float hpf = game.state != null ? game.state.pc.hp / (float)Mathf.Max(1, game.stats.MaxHp) : 1f;
+            Color c = new Color(0, 0, 0, lv != null && lv.dark ? 0.7f : 0.45f);
+            if (lv != null && lv.isDeathRealm) c = new Color(0.12f, 0.02f, 0.16f, 0.85f);
+            if (hpf < 0.3f && game.player != null && !game.player.dead)
+            {
+                float pulse = 0.5f + 0.5f * Mathf.Sin(time * (3f + (0.3f - hpf) * 12f));
+                c = Color.Lerp(c, new Color(0.45f, 0.02f, 0.02f, 0.75f), (0.3f - hpf) / 0.3f * (0.55f + 0.45f * pulse));
+            }
+            vignette.color = c;
+        }
+
+        // ================================================================== efekty z rdzenia gry
         void ConsumeFx()
         {
             int n = 0;
-            while (game.fx.Count > 0 && n++ < 60)
+            var m = game.level.map;
+            while (game.fx.Count > 0 && n++ < 80)
             {
                 var e = game.fx.Dequeue();
                 var col = (Color)SpriteLib.Hex(e.color);
+                bool seen = m.In(e.to) && m.visible[m.I(e.to.x, e.to.y)];
                 switch (e.kind)
                 {
                     case "dmg":
@@ -412,48 +896,89 @@ namespace Arthalion.UnityGame
                     case "miss":
                     case "text":
                     case "block":
-                        if (game.level.map.In(e.to) && game.level.map.visible[game.level.map.I(e.to.x, e.to.y)])
-                            floats.Add(new FloatingText { pos = W(e.to) + new Vector3(Random.Range(-0.2f, 0.2f), 0.4f, 0), text = e.text, color = col, big = e.kind == "dmg" });
-                        if (e.kind == "dmg") foreach (var a in game.level.actors) if (a.x == e.to.x && a.y == e.to.y && actorViews.TryGetValue(a.uid, out var av)) av.flash = 0.8f;
+                        if (seen)
+                            floats.Add(new FloatingText { pos = W(e.to) + new Vector3(Random.Range(-0.15f, 0.15f), 0.45f, 0), vel = new Vector3(Random.Range(-0.4f, 0.4f), e.kind == "dmg" ? 2.6f : 1.6f, 0), text = e.text, color = col, big = e.kind == "dmg", life = e.kind == "dmg" ? 1.0f : 1.3f });
+                        if (e.kind == "dmg")
+                        {
+                            foreach (var a in game.level.actors)
+                                if (a.x == e.to.x && a.y == e.to.y && actorViews.TryGetValue(a.uid, out var av))
+                                {
+                                    av.flash = 1f; av.shakeT = 0.25f;
+                                    if (seen) Burst(av.pos + new Vector3(0, 0.15f, 0), BloodOf(a), 6, 1.8f, 0.45f, 6f);
+                                    if (a == game.player) shake = Mathf.Min(0.6f, shake + 0.35f);
+                                }
+                        }
+                        else if (e.kind == "heal" && seen) Rise(W(e.to), new Color(0.5f, 1f, 0.5f, 1f), 10);
+                        else if (e.kind == "block" && seen) Burst(W(e.to) + new Vector3(0, 0.15f, 0), new Color(0.75f, 0.85f, 1f, 1f), 7, 2.4f, 0.25f, 0f, true);
+                        break;
+                    case "attack":
+                        foreach (var a in game.level.actors)
+                            if (a.x == e.from.x && a.y == e.from.y && actorViews.TryGetValue(a.uid, out var av))
+                            {
+                                var dir = new Vector3(e.to.x - e.from.x, -(e.to.y - e.from.y), 0);
+                                av.lungeDir = dir.sqrMagnitude > 0 ? dir.normalized : Vector3.zero;
+                                av.lungeT = 0f;
+                            }
                         break;
                     case "levelup":
-                        floats.Add(new FloatingText { pos = W(e.to) + new Vector3(0, 0.8f, 0), text = e.text, color = col, big = true, life = 2.2f });
-                        Flash(e.to, new Color(1f, 0.85f, 0.2f, 0.7f), 2, 0.6f);
+                        floats.Add(new FloatingText { pos = W(e.to) + new Vector3(0, 0.8f, 0), vel = new Vector3(0, 1.2f, 0), text = e.text, color = col, big = true, life = 2.2f });
+                        Flash(e.to, new Color(1f, 0.85f, 0.2f, 0.8f), 2, 0.8f);
+                        Rise(W(e.to), new Color(1f, 0.85f, 0.3f, 1f), 26);
+                        AddDynamicLight(W(e.to), new Color(1f, 0.85f, 0.4f), 4f, 1f, 1f);
                         break;
                     case "projectile":
                         {
+                            bool physical = e.sprite == "arrow" || e.sprite == "bolt" || e.sprite == "knife";
                             var sr = NewFx(SpriteLib.Get("fx", e.sprite ?? "orb"), W(e.from));
-                            sr.color = e.sprite == "arrow" || e.sprite == "bolt" || e.sprite == "knife" ? Color.white : col;
+                            sr.color = physical ? Color.white : col;
                             Vector3 dir = W(e.to) - W(e.from);
                             float ang = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
                             sr.transform.rotation = Quaternion.Euler(0, 0, ang);
-                            anims.Add(new FxAnim { sr = sr, from = W(e.from), to = W(e.to), dur = Mathf.Max(0.08f, dir.magnitude * 0.03f) });
+                            anims.Add(new FxAnim { sr = sr, from = W(e.from), to = W(e.to), dur = Mathf.Max(0.08f, dir.magnitude * (physical ? 0.025f : 0.04f)), trail = !physical, impact = !physical, color = col });
                             break;
                         }
                     case "spell":
-                        Flash(e.to, new Color(col.r, col.g, col.b, 0.55f), Mathf.Max(1, e.radius), 0.45f);
+                        Flash(e.to, new Color(col.r, col.g, col.b, 0.75f), Mathf.Max(1, e.radius), 0.5f);
+                        Burst(W(e.to), col, 10 + e.radius * 8, 1.4f + e.radius * 1.1f, 0.5f, 0f, true);
+                        AddDynamicLight(W(e.to), col, 2.5f + e.radius * 1.5f, 0.6f, 1.2f);
                         break;
                     case "dash":
-                        Flash(e.from, new Color(1, 1, 1, 0.4f), 1, 0.25f);
+                        Puff(W(e.from) + new Vector3(0, -0.3f, 0), new Color(0.8f, 0.75f, 0.65f, 0.8f), 8);
                         break;
                     case "death":
-                        {
-                            var sp = SpriteLib.Get("actors", e.sprite ?? "skeleton");
-                            var sr = NewFx(sp, W(e.to));
-                            sr.color = new Color(1, 0.6f, 0.6f, 1);
-                            anims.Add(new FxAnim { sr = sr, from = W(e.to), to = W(e.to) + new Vector3(0, -0.2f, 0), dur = 0.5f, fade = true });
-                            break;
-                        }
+                        // obsługiwane w Refresh (upadek widoku istoty)
+                        break;
+                    case "say":
+                        foreach (var a in game.level.actors)
+                            if (a.x == e.to.x && a.y == e.to.y && !a.dead)
+                            {
+                                bubbles.RemoveAll(b => b.uid == a.uid);
+                                bubbles.Add(new SpeechBubble { uid = a.uid, pos = W(a.Pos) + new Vector3(0, 0.8f, 0), text = e.text, life = Mathf.Clamp(2.2f + (e.text?.Length ?? 0) * 0.045f, 3f, 7f) });
+                                break;
+                            }
+                        break;
                 }
             }
         }
 
+        static Color BloodOf(Actor a)
+        {
+            if (a is MonsterActor m)
+            {
+                if (m.def.tags.Contains("undead")) return new Color(0.8f, 0.78f, 0.7f, 1f);
+                if (m.def.tags.Contains("elemental") || m.def.tags.Contains("spirit")) return new Color(0.6f, 0.85f, 1f, 1f);
+                if (m.def.tags.Contains("plant")) return new Color(0.35f, 0.6f, 0.2f, 1f);
+                if (m.def.tags.Contains("insect") || m.def.tags.Contains("spider")) return new Color(0.4f, 0.55f, 0.15f, 1f);
+            }
+            return new Color(0.6f, 0.05f, 0.05f, 1f);
+        }
+
         void Flash(P2 at, Color c, int radius, float dur)
         {
-            var sr = NewFx(SpriteLib.Square, W(at));
+            var sr = NewFx(SpriteLib.Glow, W(at));
             sr.color = c;
-            float size = radius * 2 + 1;
-            anims.Add(new FxAnim { sr = sr, from = W(at), to = W(at), dur = dur, fade = true, scaleFrom = size * 0.5f, scaleTo = size });
+            float size = radius * 2 + 1.5f;
+            anims.Add(new FxAnim { sr = sr, from = W(at), to = W(at), dur = dur, fade = true, scaleFrom = size * 0.4f, scaleTo = size * 1.1f, color = c });
         }
 
         SpriteRenderer NewFx(Sprite s, Vector3 pos)
@@ -468,13 +993,187 @@ namespace Arthalion.UnityGame
             return sr;
         }
 
-        // ------------------------------------------------------------------ kursor i znaczniki
+        // ================================================================== cząsteczki
+        Particle Emit(Vector3 pos, Vector3 vel, Color c0, Color c1, float life, float size0, float size1, float grav, float drag, bool glow, int order = 31550)
+        {
+            Particle p = null;
+            foreach (var q in particles) if (!q.active) { p = q; break; }
+            if (p == null)
+            {
+                if (particles.Count >= 400) return null;
+                var g = new GameObject("p");
+                g.transform.SetParent(partRoot, false);
+                p = new Particle { sr = g.AddComponent<SpriteRenderer>() };
+                Mat(p.sr);
+                particles.Add(p);
+            }
+            p.active = true;
+            p.pos = pos; p.vel = vel; p.t = 0; p.life = life; p.size0 = size0; p.size1 = size1; p.grav = grav; p.drag = drag;
+            p.c0 = c0; p.c1 = c1; p.wobble = 0; p.phase = Random.value * 6.28f; p.flicker = false;
+            p.sr.sprite = glow ? SpriteLib.SoftDot : SpriteLib.Pixel;
+            p.sr.sortingOrder = order;
+            p.sr.gameObject.SetActive(true);
+            p.sr.transform.position = pos;
+            return p;
+        }
+
+        void Burst(Vector3 at, Color c, int n, float speed, float life, float grav, bool glow = false)
+        {
+            for (int i = 0; i < n; i++)
+            {
+                var v = (Vector3)(Random.insideUnitCircle.normalized * Random.Range(0.3f, 1f) * speed);
+                v.y += grav > 0 ? speed * 0.5f : 0;
+                var c1 = new Color(c.r * 0.6f, c.g * 0.6f, c.b * 0.6f, 0f);
+                Emit(at, v, c, c1, life * Random.Range(0.6f, 1.2f), glow ? 1f : Random.Range(1f, 2f), glow ? 0.6f : 1f, grav, 2.5f, glow);
+            }
+        }
+
+        void Rise(Vector3 at, Color c, int n)
+        {
+            for (int i = 0; i < n; i++)
+            {
+                var p = Emit(at + new Vector3(Random.Range(-0.4f, 0.4f), Random.Range(-0.4f, 0.2f), 0), new Vector3(0, Random.Range(0.6f, 1.4f), 0), c, new Color(c.r, c.g, c.b, 0), Random.Range(0.6f, 1.1f), 1f, 0.6f, 0, 0.5f, true);
+                if (p != null) p.wobble = 0.4f;
+            }
+        }
+
+        void Puff(Vector3 at, Color c, int n)
+        {
+            for (int i = 0; i < n; i++)
+                Emit(at + new Vector3(Random.Range(-0.25f, 0.25f), Random.Range(-0.05f, 0.05f), 0), new Vector3(Random.Range(-0.7f, 0.7f), Random.Range(0.1f, 0.5f), 0), c, new Color(c.r, c.g, c.b, 0), Random.Range(0.35f, 0.6f), 2f, 3f, 0, 3f, false);
+        }
+
+        void UpdateParticles(float dt, float time)
+        {
+            foreach (var p in particles)
+            {
+                if (!p.active) continue;
+                p.t += dt;
+                if (p.t >= p.life) { p.active = false; p.sr.gameObject.SetActive(false); continue; }
+                float k = p.t / p.life;
+                p.vel.y -= p.grav * dt;
+                p.vel *= Mathf.Max(0f, 1f - p.drag * dt);
+                p.pos += p.vel * dt;
+                var pos = p.pos;
+                if (p.wobble > 0) pos.x += Mathf.Sin(time * 3f + p.phase) * p.wobble * 0.2f;
+                p.sr.transform.position = pos;
+                float s = Mathf.Lerp(p.size0, p.size1, k);
+                p.sr.transform.localScale = new Vector3(s, s, 1);
+                var c = Color.Lerp(p.c0, p.c1, k);
+                if (p.flicker) c.a *= 0.35f + 0.65f * Mathf.Abs(Mathf.Sin(time * 2.2f + p.phase));
+                p.sr.color = c;
+            }
+        }
+
+        string PickWeather(Level lv)
+        {
+            if (lv.isDeathRealm) return "souls";
+            if (lv.dark) return "dust";
+            string season = Calendar.SeasonGodId(game.state.time);
+            string b = lv.biome ?? "";
+            bool cold = b.Contains("mountain") || b == "tundra" || b == "highlands";
+            bool hot = b == "desert" || b == "savanna" || b == "steppe" || b == "bone_valley" || b == "volcanic";
+            if (b == "volcanic" || b == "ashfields" || b == "corrupted") return "ash";
+            if (cold || (season == "orillan" && !hot)) return "snow";
+            if ((season == "buaan" || season == "pansus") && (b.Contains("forest") || b == "plains" || b == "hills" || b == "heath" || b == "blue_hills")) return "leaves";
+            if (b.Contains("swamp") || b == "marsh" || b == "jungle" || b == "rainforest" || b.Contains("forest") || b == "plains" || b == "heath") return "fireflies";
+            if (hot) return "dust_hot";
+            return "pollen";
+        }
+
+        void SpawnAmbient(float dt)
+        {
+            var cam = root.cam;
+            if (cam == null || weather == null) return;
+            float h = cam.orthographicSize * 2f, w = h * cam.aspect;
+            var c = cam.transform.position;
+            float amb = AmbientNow();
+            float rate = 0; // cząsteczek na sekundę na ekran
+            switch (weather)
+            {
+                case "snow": rate = 26; break;
+                case "leaves": rate = 3.5f; break;
+                case "fireflies": rate = amb < 0.45f ? 4f : 0f; break;
+                case "dust": rate = 3f; break;
+                case "souls": rate = 6f; break;
+                case "ash": rate = 9f; break;
+                case "pollen": rate = amb > 0.6f ? 1.5f : 0f; break;
+                case "dust_hot": rate = amb > 0.6f ? 2f : 0f; break;
+            }
+            weatherAcc += rate * dt * Mathf.Clamp(w * h / 300f, 0.3f, 2.5f);
+            while (weatherAcc >= 1f)
+            {
+                weatherAcc -= 1f;
+                var pos = new Vector3(c.x + Random.Range(-w / 2 - 1, w / 2 + 1), c.y + Random.Range(-h / 2 - 1, h / 2 + 1), 0);
+                Particle p = null;
+                switch (weather)
+                {
+                    case "snow":
+                        pos.y = c.y + h / 2 + Random.Range(0f, 1f);
+                        p = Emit(pos, new Vector3(Random.Range(-0.4f, 0.1f), -Random.Range(0.7f, 1.4f), 0), new Color(1, 1, 1, 0.9f), new Color(1, 1, 1, 0.6f), h / 0.9f, Random.value < 0.3f ? 2f : 1f, 1f, 0, 0, false, 31600);
+                        if (p != null) p.wobble = 0.8f;
+                        break;
+                    case "leaves":
+                        pos.y = c.y + h / 2 + Random.Range(0f, 1f);
+                        {
+                            var lc = Random.value < 0.5f ? new Color(0.85f, 0.45f, 0.15f, 1f) : (Random.value < 0.5f ? new Color(0.75f, 0.25f, 0.1f, 1f) : new Color(0.85f, 0.7f, 0.2f, 1f));
+                            p = Emit(pos, new Vector3(Random.Range(-1.1f, -0.4f), -Random.Range(0.5f, 0.9f), 0), lc, new Color(lc.r, lc.g, lc.b, 0.7f), h / 0.6f, 2f, 2f, 0, 0, false, 31600);
+                            if (p != null) p.wobble = 2.2f;
+                        }
+                        break;
+                    case "fireflies":
+                        p = Emit(pos, new Vector3(Random.Range(-0.3f, 0.3f), Random.Range(-0.2f, 0.3f), 0), new Color(0.85f, 1f, 0.45f, 0.95f), new Color(0.85f, 1f, 0.45f, 0f), Random.Range(4f, 7f), 1f, 1f, 0, 0, true, 32001);
+                        if (p != null) { p.wobble = 1.5f; p.flicker = true; }
+                        break;
+                    case "dust":
+                        p = Emit(pos, new Vector3(Random.Range(-0.1f, 0.1f), Random.Range(-0.05f, 0.1f), 0), new Color(0.75f, 0.72f, 0.65f, 0.0f), new Color(0.75f, 0.72f, 0.65f, 0.45f), Random.Range(3f, 6f), 1f, 1f, 0, 0, false, 31600);
+                        if (p != null) p.wobble = 0.5f;
+                        break;
+                    case "souls":
+                        p = Emit(pos, new Vector3(Random.Range(-0.1f, 0.1f), Random.Range(0.2f, 0.5f), 0), new Color(0.75f, 0.85f, 1f, 0.9f), new Color(0.6f, 0.5f, 1f, 0f), Random.Range(3f, 5f), 1f, 0.5f, 0, 0, true, 32001);
+                        if (p != null) { p.wobble = 1f; p.flicker = true; }
+                        break;
+                    case "ash":
+                        pos.y = c.y + h / 2 + Random.Range(0f, 1f);
+                        p = Emit(pos, new Vector3(Random.Range(-0.3f, 0.3f), -Random.Range(0.3f, 0.6f), 0), new Color(0.4f, 0.38f, 0.38f, 0.85f), new Color(0.3f, 0.28f, 0.28f, 0.5f), h / 0.4f, 1f, 1f, 0, 0, false, 31600);
+                        if (p != null) p.wobble = 1f;
+                        break;
+                    case "pollen":
+                    case "dust_hot":
+                        {
+                            var pc = weather == "pollen" ? new Color(1f, 0.97f, 0.75f, 0.0f) : new Color(0.95f, 0.85f, 0.6f, 0.0f);
+                            p = Emit(pos, new Vector3(Random.Range(0.1f, 0.4f), Random.Range(-0.05f, 0.1f), 0), pc, new Color(pc.r, pc.g, pc.b, 0.6f), Random.Range(3f, 5f), 1f, 1f, 0, 0, false, 31600);
+                            if (p != null) p.wobble = 0.7f;
+                        }
+                        break;
+                }
+            }
+            // iskry nad ogniskami i paleniskami
+            emberAcc += dt * 5f;
+            while (emberAcc >= 1f)
+            {
+                emberAcc -= 1f;
+                foreach (var l in lights)
+                {
+                    if (!l.fire || Random.value > 0.5f) continue;
+                    if (Mathf.Abs(l.pos.x - c.x) > w / 2 + 1 || Mathf.Abs(l.pos.y - c.y) > h / 2 + 1) continue;
+                    var m = game.level.map;
+                    int lx = Mathf.RoundToInt(l.pos.x), ly = Mathf.RoundToInt(-l.pos.y);
+                    if (!m.In(lx, ly) || !m.visible[m.I(lx, ly)]) continue;
+                    var p = Emit(l.pos + new Vector3(Random.Range(-0.2f, 0.2f), 0.1f, 0), new Vector3(Random.Range(-0.25f, 0.25f), Random.Range(0.8f, 1.5f), 0), new Color(1f, 0.75f, 0.3f, 1f), new Color(1f, 0.3f, 0.05f, 0f), Random.Range(0.6f, 1.2f), 1f, 1f, 0, 0.8f, false, 32001);
+                    if (p != null) p.wobble = 0.6f;
+                }
+            }
+        }
+
+        // ================================================================== kursor i znaczniki
         public void SetCursor(P2? tile, Color c)
         {
             if (tile == null || game.level == null || !game.level.map.In(tile.Value)) { cursor.enabled = false; return; }
             cursor.enabled = true;
             cursor.transform.position = W(tile.Value);
-            cursor.color = c;
+            float pulse = 0.85f + 0.15f * Mathf.Sin(Time.time * 6f);
+            cursor.color = new Color(c.r, c.g, c.b, c.a * pulse);
         }
 
         public void SetMarkers(List<P2> tiles, Color c)

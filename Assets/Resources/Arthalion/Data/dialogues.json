@@ -13,8 +13,127 @@
       "once": false
      },
      {
+      "text": "Jak się tu żyje?",
+      "next": "life",
+      "once": false
+     },
+     {
       "text": "Opowiedz o tym miejscu.",
       "next": "about",
+      "once": false
+     },
+     {
+      "text": "[Ogłada] Wyglądasz na kogoś, kto wie więcej, niż mówi.",
+      "next": "secret",
+      "cond": "oglada>=6",
+      "once": true
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "heresy>=30",
+      "text": "Rozmówca odsuwa się o krok i zerka, czy nikt nie patrzy. „Ludzie różnie o tobie gadają… Czego chcesz?”"
+     },
+     {
+      "cond": "night",
+      "text": "Ziewa szeroko. „O tej porze? Mów, tylko szybko – jutro wstaję przed świtem.”||„Ciemno już. Lepiej nie łaź po nocy, wędrowcze – noc należy do umarłych.”||Ktoś zerka na ciebie spod kaptura. „Nie śpisz? Ja też nie mogę. Za dużo myśli.”"
+     }
+    ]
+   },
+   {
+    "id": "life",
+    "text": "„Jak wszędzie: robota od świtu do zmroku, a podatki rosną szybciej niż zboże.”||„Byle do żniw. Potem byle do wiosny. I tak w kółko.”||„Spokojnie. Za spokojnie. Ludzie mówią, że to cisza przed burzą.”",
+    "options": [
+     {
+      "text": "Co was najbardziej martwi?",
+      "next": "worry",
+      "once": false
+     },
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "season:vinri",
+      "text": "„Roztopy. Błoto po kolana, ale zasiewy ruszyły. Jak Vinri da deszczu w porę, będzie chleb.”||„Wiosna. Dzieci znów biegają nad rzeką, a my łatamy dachy po zimie.”"
+     },
+     {
+      "cond": "season:tigarus",
+      "text": "„Upał jak w kuźni. Studnie płytsze z każdym dniem, a bydło ledwo stoi.”||„Czas Słońca. Pracujemy przed świtem i po zmroku, bo w południe nie idzie wytrzymać.”"
+     },
+     {
+      "cond": "season:pansus",
+      "text": "„Żniwa! Każde ręce się przydają. Chcesz zarobić? Nie? No tak.”||„Zbiory w tym roku niezłe. Byle poborcy nie zabrali połowy.”"
+     },
+     {
+      "cond": "season:buaan",
+      "text": "„Wichury. Wczoraj zerwało dach stodoły u sąsiada. Buaan się złości, mówią kapłani.”||„Czas Burz. Kto może, siedzi w domu i naprawia sieci albo uprzęże.”"
+     },
+     {
+      "cond": "season:orillan",
+      "text": "„Mróz trzyma, drwa się kończą. Byle do Roztopów.”||„Zima. Wilki podchodzą pod same płoty, a dzieci kaszlą.”"
+     }
+    ]
+   },
+   {
+    "id": "worry",
+    "text": "„Umarli z Galithii. Na razie daleko, ale kto wie, ile jeszcze.”||„Ceny. Sól droższa niż w zeszłym roku o połowę, a kupcy mówią, że drogi niebezpieczne.”||„Moja córka chce iść do miasta. A tam same nieszczęścia.”||„Że kapłani przestaną nas słuchać, a bogowie razem z nimi.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "secret",
+    "text": "Rozmówca rozgląda się, po czym nachyla. „Skoro pytasz… {rumor}” Prostuje się. „Ale ode mnie tego nie wiesz.”",
+    "options": [
+     {
+      "text": "Nic nie {g:słyszałem|słyszałam}.",
+      "next": "start",
+      "act": "xp:5",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor2",
+      "once": false
+     },
+     {
+      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki, bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor2",
+    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "options": [
+     {
+      "text": "Dzięki.",
+      "next": "start",
       "once": false
      },
      {
@@ -25,24 +144,8 @@
     ]
    },
    {
-    "id": "rumor",
-    "text": "{rumor}",
-    "options": [
-     {
-      "text": "A coś jeszcze?",
-      "next": "rumor",
-      "once": false
-     },
-     {
-      "text": "Dzięki.",
-      "next": "start",
-      "once": false
-     }
-    ]
-   },
-   {
     "id": "about",
-    "text": "{locdesc}",
+    "text": "{locdesc}||„Co tu dużo mówić.” Rozgląda się. „{locdesc}”",
     "options": [
      {
       "text": "Rozumiem.",
@@ -59,7 +162,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Uciekamy ze wschodu… Umarli idą przez Galithię. Masz może coś do jedzenia?",
+    "text": "Brudny płaszcz, zapadnięte policzki. „Wędrowcze… masz może coś do jedzenia? Cokolwiek.”||Ktoś siedzi przy drodze z tobołkiem. „Uciekamy ze wschodu. Umarli idą przez Galithię. Masz może kawałek chleba?”",
     "options": [
      {
       "text": "Weź rację podróżną.",
@@ -69,8 +172,20 @@
       "once": false
      },
      {
+      "text": "Masz tu kilka koron. (5 koron)",
+      "next": "coins",
+      "cond": "gold>=5",
+      "act": "gold:-5;faith:1;rep:galithia:1",
+      "once": false
+     },
+     {
       "text": "Skąd uciekasz?",
       "next": "story",
+      "once": false
+     },
+     {
+      "text": "Dokąd teraz pójdziesz?",
+      "next": "where",
       "once": false
      },
      {
@@ -82,10 +197,21 @@
    },
    {
     "id": "thanks",
-    "text": "Niech Vinri ci to wynagrodzi, dobry człowieku.",
+    "text": "Chwyta rację obiema rękami, jakby bała się, że zniknie. „Niech Vinri ci to wynagrodzi, {g:dobry człowieku|dobra kobieto}. Dzieci dziś zjedzą.”",
     "options": [
      {
-      "text": "Trzymaj się.",
+      "text": "Trzymajcie się.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "coins",
+    "text": "Patrzy na monety, potem na ciebie. „A już się zdawało, że nikt… Dziękuję. Kupię mąki, jeśli ktoś jeszcze sprzeda uchodźcy.”",
+    "options": [
+     {
+      "text": "Powodzenia.",
       "next": "end",
       "once": false
      }
@@ -93,7 +219,7 @@
    },
    {
     "id": "story",
-    "text": "Z okolic Słonogrodu. Port upadł w trzydziestym trzecim, od tamtej pory żyliśmy w Lipowym Gaju. Ale noce robią się coraz dłuższe, a palisada niewiele daje na to, co wychodzi z Rubieży.",
+    "text": "„Z okolic Słonogrodu. Port upadł w trzydziestym trzecim i od tamtej pory żyliśmy w Lipowym Gaju. Ale noce robią się coraz dłuższe, a palisada niewiele daje na to, co wychodzi z Rubieży.” Milknie na chwilę. „Najgorsze, że niektórych z nich znaliśmy. Sąsiad. Kowal. Szli w naszą stronę i nie mrugali.”",
     "options": [
      {
       "text": "A Wrota Wymiarów?",
@@ -102,18 +228,34 @@
      },
      {
       "text": "Rozumiem.",
-      "next": "end",
+      "next": "start",
       "once": false
      }
     ]
    },
    {
     "id": "gates",
-    "text": "Nikt, kto tam poszedł, nie wrócił. Mówią, że od czterdziestu lat stoją otworem, odkąd w osiemdziesiątym dziewiątym pojawiły się pierwsze stwory.",
+    "text": "„Stoją otworem od osiemdziesiątego dziewiątego – ponad pół wieku. Nikt, kto tam poszedł, nie wrócił. Ojciec mówił, że kiedyś ktoś je zamknie. Umarł, nie doczekawszy.”",
     "options": [
      {
-      "text": "Dziękuję.",
+      "text": "Może ktoś jeszcze zdąży.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "where",
+    "text": "„Na zachód. Do Ligortu, mówią, że tam przyjmują. Albo do portu – może jakiś statek zabierze nas dalej.”||„Gdziekolwiek, byle dalej od Rubieży. Pracy szukam. Umiem prząść i kopać rowy.”",
+    "options": [
+     {
+      "text": "Powodzenia.",
       "next": "end",
+      "once": false
+     },
+     {
+      "text": "Wróćmy do rozmowy.",
+      "next": "start",
       "once": false
      }
     ]
@@ -126,18 +268,34 @@
   "nodes": [
    {
     "id": "start",
-    "text": "{greeting} Czego ci trzeba?",
+    "text": "{greeting} Czego ci trzeba – miski, kufla czy łóżka?||„Siadaj, siadaj! Ogień się pali, piwo się leje.” {greeting}||Wyciera kufel brudną szmatą. „{hello}. Co podać?”",
     "options": [
      {
       "text": "Pokój na noc i ciepła strawa. (10 koron)",
-      "next": "end",
+      "next": "room",
       "cond": "gold>=10",
-      "act": "inn:10",
       "once": false
      },
      {
-      "text": "Co słychać w okolicy?",
+      "text": "Co dziś w kotle?",
+      "next": "menu",
+      "once": false
+     },
+     {
+      "text": "Postaw kolejkę całej sali. (20 koron)",
+      "next": "round",
+      "cond": "gold>=20",
+      "act": "gold:-20",
+      "once": true
+     },
+     {
+      "text": "Słychać coś ciekawego?",
       "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Kto tu bywa?",
+      "next": "regulars",
       "once": false
      },
      {
@@ -150,27 +308,110 @@
       "next": "end",
       "once": false
      }
+    ],
+    "alts": [
+     {
+      "cond": "night",
+      "text": "Karczmarz przeciera oczy. „Kuchnia już zimna, ale łóżko się znajdzie. Wchodź, nie wpuszczaj chłodu.”"
+     },
+     {
+      "cond": "fullmoon",
+      "text": "„Pełnia… W taką noc lepiej siedzieć przy ogniu niż włóczyć się nad wodą. Co podać?”"
+     }
     ]
    },
    {
-    "id": "rumor",
-    "text": "{rumor}",
+    "id": "room",
+    "text": "„Pokój na górze, drugie drzwi. Siennik świeży, kołdra bez pcheł – prawie. Kolacja zaraz będzie.”",
     "options": [
      {
-      "text": "A coś jeszcze?",
-      "next": "rumor",
+      "text": "Dziękuję. (Odpocznij)",
+      "next": "end",
+      "cond": "gold>=10",
+      "act": "inn:10",
       "once": false
      },
      {
-      "text": "Dzięki.",
+      "text": "Jednak jeszcze nie teraz.",
       "next": "start",
       "once": false
      }
     ]
    },
    {
+    "id": "menu",
+    "text": "„Kapuśniak z boczkiem, chleb wczorajszy, ser twardy jak kamień – ale smaczny.”||„Gulasz z dziczyzny. Nie pytaj, z jakiej.”||„Kasza ze skwarkami i piwo. W tych czasach to i tak luksus.”",
+    "options": [
+     {
+      "text": "Brzmi dobrze.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "round",
+    "text": "Sala ryczy z radości, kufle stukają o stoły. Ktoś klepie cię po plecach i nachyla się z cuchnącym piwem oddechem: „Wiesz, co mówią? {rumor}”\n\nInny, przekrzykując wszystkich, dorzuca: „E tam! Lepsze to: {rumor}”",
+    "options": [
+     {
+      "text": "Na zdrowie!",
+      "next": "start",
+      "act": "xp:10",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "regulars",
+    "text": "„Woźnice, bagniarze, czasem jakiś najemnik. Kapłani przychodzą udawać, że nie piją.”||„Kupcy, co czekają na eskortę. Myśliwi. I ten stary w kącie – siedzi tu od trzech dni i nic nie mówi.”||„Wszyscy, co mają dwie miedziaki i suche gardło.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor2",
+      "once": false
+     },
+     {
+      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki, bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor2",
+    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "options": [
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
     "id": "about",
-    "text": "{locdesc}",
+    "text": "{locdesc}||„Co tu dużo mówić.” Rozgląda się. „{locdesc}”",
     "options": [
      {
       "text": "Rozumiem.",
@@ -187,11 +428,21 @@
   "nodes": [
    {
     "id": "start",
-    "text": "{greeting} Potrzebujesz ostrza czy pancerza?",
+    "text": "Uderzenia młota cichną. {greeting} Potrzebujesz ostrza czy pancerza?||Kowal ociera pot z czoła. „{hello}. Tylko szybko, żelazo stygnie.”||„Hm? Klient czy gapia?” {greeting}",
     "options": [
      {
       "text": "Czy mogę skorzystać z twojej kuźni?",
       "next": "forge",
+      "once": false
+     },
+     {
+      "text": "Jak idzie robota?",
+      "next": "work",
+      "once": false
+     },
+     {
+      "text": "Co powiesz o mojej broni?",
+      "next": "weapon",
       "once": false
      },
      {
@@ -204,11 +455,17 @@
       "next": "end",
       "once": false
      }
+    ],
+    "alts": [
+     {
+      "cond": "night",
+      "text": "Kowal gasi palenisko. „Na dziś koniec. Ale mów, skoro już jesteś.”"
+     }
     ]
    },
    {
     "id": "forge",
-    "text": "Kowadło stoi przy palenisku. Masz materiały – kuj. Tylko nie spal mi warsztatu.",
+    "text": "„Kowadło stoi przy palenisku, węgla nie żałuj. Masz materiały – kuj. Tylko nie spal mi warsztatu.”",
     "options": [
      {
       "text": "[Kuźnia] Do roboty.",
@@ -224,17 +481,74 @@
     ]
    },
    {
-    "id": "rumor",
-    "text": "{rumor}",
+    "id": "work",
+    "text": "„Roboty jak nigdy. Wojsko kupuje groty i podkowy, a żelaza jak na lekarstwo.”||„Kiepsko. Węgla brak, a ruda z gór idzie dwa razy dłużej przez te przełęcze.”||„Same naprawy. Ludzie łatają stare zamiast kupować nowe – czasy takie.”",
     "options": [
      {
-      "text": "A coś jeszcze?",
-      "next": "rumor",
+      "text": "Rozumiem.",
+      "next": "start",
       "once": false
-     },
+     }
+    ]
+   },
+   {
+    "id": "weapon",
+    "text": "Kowal bierze broń, waży ją w dłoni i ogląda ostrze pod światło. „Nie najgorsza. Zadbana. Sporo już widziała, co?”||„Hm. Hartowanie byle jakie, ale ostrze trzyma. Dbaj o nie, a ono zadba o ciebie.”",
+    "options": [
      {
       "text": "Dzięki.",
       "next": "start",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "prof:mercenary",
+      "text": "„Najemnik, co? Widać po tym, jak trzymasz rękojeść. Ostrze stępione na kościach – nieumarli?” Kiwa głową. „Celuj w stawy.”"
+     },
+     {
+      "cond": "prof:hunter",
+      "text": "„Łowca. Grot ci się wyszczerbił. Na grubego zwierza bierz szerokie groty, nie te igły.”"
+     },
+     {
+      "cond": "race:dwarf",
+      "text": "„Krasnoludzka robota.” Kowal gwiżdże z podziwem. „Do takiej to ja się nie dotknę, bo jeszcze zepsuję.”"
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor2",
+      "once": false
+     },
+     {
+      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki, bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor2",
+    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "options": [
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
       "once": false
      }
     ]
@@ -247,8 +561,23 @@
   "nodes": [
    {
     "id": "start",
-    "text": "{greeting} Najlepsze towary w okolicy!",
+    "text": "{greeting} Najlepsze towary w okolicy – no, może jedyne!||„Proszę, proszę, oglądaj! Za oglądanie nie biorę.” {greeting}||Kupiec podnosi wzrok znad liczydła. „{hello}. Kupujesz czy sprzedajesz?”",
     "options": [
+     {
+      "text": "Jak idą interesy?",
+      "next": "business",
+      "once": false
+     },
+     {
+      "text": "Skąd bierzesz towar?",
+      "next": "goods",
+      "once": false
+     },
+     {
+      "text": "Co dobrego dziś masz?",
+      "next": "special",
+      "once": false
+     },
      {
       "text": "Co słychać w okolicy?",
       "next": "rumor",
@@ -259,20 +588,80 @@
       "next": "end",
       "once": false
      }
+    ],
+    "alts": [
+     {
+      "cond": "night",
+      "text": "Kupiec zamyka okiennice. „Zamknięte, zamknięte… no, dla ciebie mogę uchylić. Tylko szybko.”"
+     }
+    ]
+   },
+   {
+    "id": "business",
+    "text": "„Drogi niebezpieczne, karawany chodzą z eskortą, a eskorta kosztuje. Więc i ceny rosną.”||„Kiepsko. Ludzie kupują tylko sól, chleb i groty. Na jedwabie nie ma chętnych.”||„Dobrze! Wojna to dla kupca złoty czas. Nie patrz tak, ktoś musi sprzedawać bandaże.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "goods",
+    "text": "„Część z portu, część od krasnoludów. Resztę… lepiej nie pytaj.”||„Karawana z Cienistej Skały przyszła tydzień temu. Następna za miesiąc, jak bogowie dadzą.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "special",
+    "text": "„Mam bandaże, racje, pochodnie. Ktoś ostatnio pytał o lampy – to też mam.” Mruga. „Zajrzyj w towary.”||„Coś na drogę? Płaszcz, prowiant, sznur. Wędrowiec bez sznura to trup z ambicjami.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
     ]
    },
    {
     "id": "rumor",
-    "text": "{rumor}",
+    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
     "options": [
      {
       "text": "A coś jeszcze?",
-      "next": "rumor",
+      "next": "rumor2",
       "once": false
      },
      {
+      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki, bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor2",
+    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "options": [
+     {
       "text": "Dzięki.",
       "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
       "once": false
      }
     ]
@@ -285,7 +674,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "{greeting} Uważaj, co dotykasz – połowa tych fiolek wybucha.",
+    "text": "{greeting} Uważaj, czego dotykasz – połowa tych fiolek wybucha.||Pracownia pachnie siarką i miętą. „Nie dotykaj tego zielonego! …Ani tego. Właściwie niczego.” {greeting}||Alchemik nie odrywa wzroku od kolby. „Mów. Słucham. Mniej więcej.”",
     "options": [
      {
       "text": "Mogę skorzystać z twojego stołu alchemicznego?",
@@ -295,6 +684,16 @@
      {
       "text": "Skąd brać składniki?",
       "next": "ingredients",
+      "once": false
+     },
+     {
+      "text": "Czy da się leczyć Piętno żywiołów?",
+      "next": "strain",
+      "once": false
+     },
+     {
+      "text": "Nad czym teraz pracujesz?",
+      "next": "project",
       "once": false
      },
      {
@@ -311,7 +710,7 @@
    },
    {
     "id": "table",
-    "text": "Proszę bardzo. Tylko sprzątnij po sobie.",
+    "text": "„Proszę bardzo. Tylko sprzątnij po sobie i nie mieszaj siarki z czymkolwiek, co kocha ogień.”",
     "options": [
      {
       "text": "[Alchemia] Do pracy.",
@@ -328,7 +727,7 @@
    },
    {
     "id": "ingredients",
-    "text": "Zioła rosną w dziczy – mlecznik i zimnica prawie wszędzie, szarzyca w chłodnych dolinach, a złamaniec tylko tam, gdzie ziemia napiła się krwi. Części zwierząt bierz z upolowanych bestii. A jeśli połączysz składniki, których receptury nie znasz… cóż, czasem coś z tego wychodzi.",
+    "text": "„Zioła rosną w dziczy – mlecznik i zimnica prawie wszędzie, szarzyca w chłodnych dolinach, a złamaniec tylko tam, gdzie ziemia napiła się krwi. Części zwierząt bierz z upolowanych bestii. A jeśli połączysz składniki, których receptury nie znasz…” Uśmiecha się krzywo. „Cóż, czasem coś z tego wychodzi. Czasem wychodzą brwi.”",
     "options": [
      {
       "text": "Dzięki.",
@@ -338,17 +737,60 @@
     ]
    },
    {
+    "id": "strain",
+    "text": "„Piętno to cena za żywioł. Ogień zostawia blizny, lód ziębi od środka, ziemia sztywni stawy. Mija z czasem – sen, modlitwa, spokój. Kapłan może je zmyć, jeśli zapłacisz. Ale przy setce…” Kręci głową. „Przy setce ciało zapamiętuje na zawsze.”",
+    "options": [
+     {
+      "text": "Będę uważać.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "project",
+    "text": "„Płyn, który świeci w ciemności i nie truje. Na razie świeci i truje.”||„Maść na oparzenia ze śluzu wrzątnika. Działa. Śmierdzi jak zdechły pies, ale działa.”||„Próbuję odtworzyć Kwas Wszechtrawiący gnomów z Kazalfell. Na razie przeżarł mi stół.”",
+    "options": [
+     {
+      "text": "Powodzenia.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
     "id": "rumor",
-    "text": "{rumor}",
+    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
     "options": [
      {
       "text": "A coś jeszcze?",
-      "next": "rumor",
+      "next": "rumor2",
       "once": false
      },
      {
+      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki, bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor2",
+    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "options": [
+     {
       "text": "Dzięki.",
       "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
       "once": false
      }
     ]
@@ -361,11 +803,21 @@
   "nodes": [
    {
     "id": "start",
-    "text": "{greeting} Zioła, maści, napary – czego szukasz?",
+    "text": "{greeting} Zioła, maści, napary – czego szukasz?||Zielarka układa pęki suszu. „{hello}. Jeśli boli, mam coś na to. Jeśli nie boli – też coś mam.”||„Pachnie ci jak las po deszczu? To mięta. Albo moje skarpety.” Śmieje się. {greeting}",
     "options": [
      {
       "text": "Czego unikać w dziczy?",
       "next": "danger",
+      "once": false
+     },
+     {
+      "text": "Co dobrze zrobi na rany?",
+      "next": "wounds",
+      "once": false
+     },
+     {
+      "text": "Gdzie szukać rzadkich ziół?",
+      "next": "rare",
       "once": false
      },
      {
@@ -382,7 +834,29 @@
    },
    {
     "id": "danger",
-    "text": "Złudokwiatu nie wąchaj, bo zobaczysz rzeczy, których nie ma. Zastojnicy nie depcz, bo zarodniki są ciężkie jak ołów i wpychają się w płuca. A liściopióra nie zabijaj – Pansus nie wybacza.",
+    "text": "„Złudokwiatu nie wąchaj, bo zobaczysz rzeczy, których nie ma. Zastojnicy nie depcz, bo zarodniki są ciężkie jak ołów i wpychają się w płuca. A liściopióra nie zabijaj – Pansus nie wybacza.”",
+    "options": [
+     {
+      "text": "Zapamiętam.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "wounds",
+    "text": "„Mlecznik na skaleczenia, zimnica na gorączkę. Bandaż zawsze czysty, inaczej zgnije ci noga, a wtedy żadne zioło nie pomoże.”||„Odpoczynek. Serio. Połowa moich klientów zdrowieje, bo w końcu przestaje biegać po bagnach.”",
+    "options": [
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rare",
+    "text": "„Noctus kwitnie tylko nocą, w miejscach, gdzie umarło dużo światła. Modrzenica na Modrych Wzgórzach wiosną. A szarzyca lubi zimne doliny i cień.”",
     "options": [
      {
       "text": "Zapamiętam.",
@@ -393,16 +867,37 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}",
+    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
     "options": [
      {
       "text": "A coś jeszcze?",
-      "next": "rumor",
+      "next": "rumor2",
       "once": false
      },
      {
+      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki, bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor2",
+    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "options": [
+     {
       "text": "Dzięki.",
       "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
       "once": false
      }
     ]
@@ -415,11 +910,11 @@
   "nodes": [
    {
     "id": "start",
-    "text": "{greeting} Trzymaj broń w pochwie, a nie będzie kłopotów.",
+    "text": "{greeting} Trzymaj broń w pochwie, a nie będzie kłopotów.||Strażnik mierzy cię wzrokiem od butów po czubek głowy. „Nowa twarz. Czego?”||„{hello}. Masz jakiś interes czy tylko się gapisz?”",
     "options": [
      {
       "text": "[Grzywna] Chcę zapłacić grzywnę i oczyścić swoje imię.",
-      "next": "end",
+      "next": "fine_paid",
       "cond": "wanted",
       "act": "payfine",
       "once": false
@@ -428,6 +923,30 @@
       "text": "Jakie są tu prawa?",
       "next": "laws",
       "once": false
+     },
+     {
+      "text": "Spokojnie tu?",
+      "next": "calm",
+      "once": false
+     },
+     {
+      "text": "Gdzie znajdę świątynię albo karczmę?",
+      "next": "directions",
+      "once": false
+     },
+     {
+      "text": "[Przemytnik] Może zapomnisz, że mnie widziałeś? (40 koron)",
+      "next": "bribe",
+      "cond": "prof:smuggler;heresy>=10;gold>=40",
+      "act": "gold:-40;heresy:-15",
+      "once": true
+     },
+     {
+      "text": "[Ogłada] {g:Słyszałem|Słyszałam}, że plotki o mnie to bzdury. Prawda? (40 koron)",
+      "next": "bribe",
+      "cond": "oglada>=7;heresy>=10;gold>=40;!prof:smuggler",
+      "act": "gold:-40;heresy:-10",
+      "once": true
      },
      {
       "text": "Co słychać w okolicy?",
@@ -439,11 +958,42 @@
       "next": "end",
       "once": false
      }
+    ],
+    "alts": [
+     {
+      "cond": "wanted",
+      "text": "Strażnik kładzie dłoń na rękojeści. „To ty. Słyszałem o tobie. Zapłać grzywnę albo zejdź mi z oczu, póki jestem w dobrym humorze.”"
+     },
+     {
+      "cond": "heresy>=30",
+      "text": "„Stój.” Strażnik przygląda się twojemu przedramieniu. „Gadają o tobie w koszarach. Jeden fałszywy ruch i wołam inkwizytora.”"
+     },
+     {
+      "cond": "night",
+      "text": "„Stój! Kto idzie?” Strażnik podnosi latarnię. „…Aha. Po nocy się nie włóczy, wędrowcze. Mów, czego chcesz.”"
+     }
+    ]
+   },
+   {
+    "id": "fine_paid",
+    "text": "Strażnik chowa monety i coś skrobie w zeszycie. „Dobra. Czysto. Ale następnym razem nie skończy się na pieniądzach.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "wanted",
+      "text": "Strażnik kręci głową. „Za mało. Wróć z pełną kwotą, to porozmawiamy.”"
+     }
     ]
    },
    {
     "id": "laws",
-    "text": "Magię wolno publicznie rzucać tylko kapłanom ze Znamieniem. Widzę czarownika bez tatuażu – wołam straż świątynną. Kradniesz – idziesz do lochu. Zabijasz – wisisz.",
+    "text": "„Magię wolno publicznie rzucać tylko kapłanom ze Znamieniem. Widzę czarownika bez tatuażu – wołam straż świątynną. Kradniesz – idziesz do lochu. Zabijasz – wisisz. Proste.”",
     "options": [
      {
       "text": "Rozumiem.",
@@ -453,17 +1003,71 @@
     ]
    },
    {
-    "id": "rumor",
-    "text": "{rumor}",
+    "id": "calm",
+    "text": "„Spokojnie, póki ludzie trzymają łapy przy sobie.”||„Wilki pod murami w nocy. I ktoś kradnie kury. Wilki albo sąsiad.”||„Ostatnio jakieś podejrzane typy kręcą się przy drodze. Uważaj na siebie za bramą.”||„Ja tu stoję, więc jest spokojnie.” Prostuje się dumnie.",
     "options": [
      {
-      "text": "A coś jeszcze?",
-      "next": "rumor",
+      "text": "Rozumiem.",
+      "next": "start",
       "once": false
-     },
+     }
+    ]
+   },
+   {
+    "id": "directions",
+    "text": "„Świątynię poznasz po dymie kadzideł. Karczmę – po krzykach. A tablicę ogłoszeń po tym, że nikt jej nie czyta.”",
+    "options": [
      {
       "text": "Dzięki.",
       "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "bribe",
+    "text": "Strażnik zerka w lewo, w prawo, a monety znikają w jego rękawicy. „Pierwszy raz cię widzę. I ostatni, jasne?”",
+    "options": [
+     {
+      "text": "Jasne.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor2",
+      "once": false
+     },
+     {
+      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki, bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor2",
+    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "options": [
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
       "once": false
      }
     ]
@@ -476,7 +1080,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Niech {npcgod} ma cię w opiece. W czym mogę pomóc, wędrowcze?",
+    "text": "Niech {npcgod} ma cię w opiece. W czym mogę pomóc, wędrowcze?||Kapłan unosi dłoń w geście błogosławieństwa. „{npcgod} widzi wszystkich, którzy przekraczają ten próg. Mów, dziecko.”",
     "options": [
      {
       "text": "Ulecz moje rany. (15 koron)",
@@ -490,6 +1094,13 @@
       "next": "cleansed",
       "cond": "gold>=30",
       "act": "gold:-30;cure",
+      "once": false
+     },
+     {
+      "text": "Pobłogosław mnie przed drogą. (5 koron)",
+      "next": "blessed",
+      "cond": "!nogod;gold>=5",
+      "act": "gold:-5;bless",
       "once": false
      },
      {
@@ -524,15 +1135,46 @@
       "once": false
      },
      {
+      "text": "Czy bogowie nas słyszą?",
+      "next": "doubt",
+      "once": false
+     },
+     {
+      "text": "Co słychać w okolicy?",
+      "next": "rumor",
+      "once": false
+     },
+     {
       "text": "Bywaj.",
       "next": "end",
       "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "heresy>=30",
+      "text": "Kapłan nie podaje ci ręki. „Wiem, co mówią o tobie w mieście. Bogowie przyjmują skruchę – ale ja nie jestem bogiem. Mów, czego chcesz.”"
+     },
+     {
+      "cond": "prof:priest",
+      "text": "„{g:Brat|Siostra} w służbie! Witaj w domu {npcgod}. Czego potrzebujesz, kapłanie?”"
      }
     ]
    },
    {
     "id": "healed",
-    "text": "Rany się zasklepiają. Idź w pokoju.",
+    "text": "Ciepłe dłonie dotykają ran, a kapłan mruczy modlitwę. „Rany się zasklepiają. Idź w pokoju – i nie wracaj tak szybko.”",
+    "options": [
+     {
+      "text": "Dziękuję.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "blessed",
+    "text": "Kapłan kreśli w powietrzu znak twojego boga. „Niech prowadzi twoje kroki i odwraca od ciebie ostrza.”",
     "options": [
      {
       "text": "Dziękuję.",
@@ -554,7 +1196,7 @@
    },
    {
     "id": "cleansed",
-    "text": "Pozwól, że zmyję z ciebie żywioł… Ciało pamięta, ale już nie płonie. Pamiętaj: magia zawsze ma swoją cenę.",
+    "text": "„Pozwól, że zmyję z ciebie żywioł…” Chłód, potem ciepło, potem nic. „Ciało pamięta, ale już nie płonie. Pamiętaj: magia zawsze ma swoją cenę.”",
     "options": [
      {
       "text": "Dziękuję.",
@@ -565,12 +1207,17 @@
    },
    {
     "id": "patron",
-    "text": "Uklęknij. Od dziś twoja dusza będzie zmierzać ku domenie {npcgod} – o ile wiara będzie silna. Módl się przy ołtarzach, a gdy przyjdzie Ostatnia Podróż, światło twojego boga będzie bliżej.",
+    "text": "„Uklęknij.” Kapłan kładzie ci dłoń na głowie. „Od dziś twoja dusza będzie zmierzać ku domenie {npcgod} – o ile wiara będzie silna. Módl się przy ołtarzach, a gdy przyjdzie Ostatnia Podróż, światło twojego boga będzie bliżej.”",
     "options": [
      {
       "text": "Przysięgam.",
       "next": "start",
       "act": "setgod:@npc;faith:15",
+      "once": false
+     },
+     {
+      "text": "Muszę to przemyśleć.",
+      "next": "start",
       "once": false
      }
     ]
@@ -587,11 +1234,22 @@
     ]
    },
    {
-    "id": "initiation",
-    "text": "Próba Żywiołu jest bolesna: ogień, woda, ziemia albo mróz sprawdzą, czy twoje ciało i dusza zniosą dotyk boga. Potem przysięga i Znamię na lewym przedramieniu. Od tej chwili wolno ci czarować – ale tylko mocą {npcgod}. Inne żywioły staną się dla ciebie zakazane. Kult przyjmuje ofiarę w wysokości stu koron i wymaga doświadczenia (poziom 3).",
+    "id": "doubt",
+    "text": "Kapłan milczy chwilę. „Słyszą. Ale bogowie odeszli z tego świata przez Wrota, gdy Kainer zabił Kirgona. Mówimy do nich jak do kogoś w sąsiedniej izbie – nie zawsze odpowiadają, ale zawsze słyszą.”||„Gdyby nie słyszeli, nie byłoby Znamion ani zaklęć. Ale słyszeć to nie to samo, co pomagać. Resztę musimy zrobić sami.”",
     "options": [
      {
-      "text": "Jestem gotów. (100 koron)",
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "initiation",
+    "text": "„Próba Żywiołu jest bolesna: ogień, woda, ziemia albo mróz sprawdzą, czy twoje ciało i dusza zniosą dotyk boga. Potem przysięga i Znamię na lewym przedramieniu. Od tej chwili wolno ci czarować – ale tylko mocą {npcgod}. Inne żywioły staną się dla ciebie zakazane. Kult przyjmuje ofiarę w wysokości stu koron i wymaga doświadczenia (poziom 3).”",
+    "options": [
+     {
+      "text": "Jestem {g:gotów|gotowa}. (100 koron)",
       "next": "initiated",
       "cond": "level>=3;gold>=100;heresy<40",
       "act": "gold:-100;initiate:@npc",
@@ -606,7 +1264,7 @@
    },
    {
     "id": "initiated",
-    "text": "Wstań, kapłanie. Twoje Znamię jeszcze krwawi, ale już nikt nie nazwie cię heretykiem – dopóki władasz tylko naszym żywiołem.",
+    "text": "Ból jest krótki i oślepiający. Gdy wraca ci wzrok, na przedramieniu krwawi świeży znak. „Wstań, kapłanie. Już nikt nie nazwie cię heretykiem – dopóki władasz tylko naszym żywiołem.”",
     "options": [
      {
       "text": "Dziękuję.",
@@ -617,16 +1275,37 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}",
+    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
     "options": [
      {
       "text": "A coś jeszcze?",
-      "next": "rumor",
+      "next": "rumor2",
       "once": false
      },
      {
+      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki, bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor2",
+    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "options": [
+     {
       "text": "Dzięki.",
       "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
       "once": false
      }
     ]
@@ -639,7 +1318,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "{greeting} Konie, obrok, siodła – wszystko u mnie.",
+    "text": "{greeting} Konie, obrok, siodła – wszystko u mnie.||Stajenny poklepuje gniadosza po szyi. „Spokojnie, mały… {hello}. Szukasz wierzchowca?”||Pachnie sianem i końskim potem. „Uważaj na tego karego, gryzie. Czego trzeba?”",
     "options": [
      {
       "text": "Ile za konia?",
@@ -647,19 +1326,87 @@
       "once": false
      },
      {
+      "text": "Jak dbać o konia w podróży?",
+      "next": "care",
+      "once": false
+     },
+     {
+      "text": "Co słychać w okolicy?",
+      "next": "rumor",
+      "once": false
+     },
+     {
       "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "race:drimhar",
+      "text": "Stajenny zadziera głowę, coraz wyżej. „Na Pansusa… Olbrzymie, żaden koń cię nie uniesie. Ale obrok sprzedam, jak masz osła.”"
+     },
+     {
+      "cond": "horse",
+      "text": "„Jak się sprawuje twój wierzchowiec? Daj mu czasem marchew, to ci się odwdzięczy.”"
+     }
+    ]
+   },
+   {
+    "id": "price",
+    "text": "„Dobry wierzchowiec to sto pięćdziesiąt koron, z siodłem. Konno pojedziesz dwa razy szybciej niż na piechotę. Pamiętaj tylko o obroku – zimą i na pustyni koń nie znajdzie trawy.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "care",
+    "text": "„Obrok, woda, odpoczynek. Nie goń go po przełęczach zimą, bo straci kopyta. A na pustyni bierz dwa razy więcej wody – dla siebie i dla niego.”",
+    "options": [
+     {
+      "text": "Zapamiętam.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor2",
+      "once": false
+     },
+     {
+      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki, bywaj.",
       "next": "end",
       "once": false
      }
     ]
    },
    {
-    "id": "price",
-    "text": "Dobry wierzchowiec to sto pięćdziesiąt koron, z siodłem. Konno pojedziesz dwa razy szybciej niż na piechotę. Pamiętaj tylko o obroku – zimą i na pustyni koń nie znajdzie trawy.",
+    "id": "rumor2",
+    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
     "options": [
      {
-      "text": "Rozumiem.",
+      "text": "Dzięki.",
       "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
       "once": false
      }
     ]
@@ -672,11 +1419,21 @@
   "nodes": [
    {
     "id": "start",
-    "text": "{greeting} Statki płyną do każdego większego portu – Durvan, Atelborn, Amalren, Graven. Rejs opłacasz, wybierając trasę na mapie świata.",
+    "text": "{greeting} Statki płyną do każdego większego portu – Durvan, Atelborn, Amalren, Graven. Rejs opłacasz, wybierając trasę na mapie świata.||Kapitan portu żuje tytoń i patrzy na morze. „{hello}. Płyniesz gdzieś czy {g:przyszedłeś|przyszłaś} popatrzeć na mewy?”",
     "options": [
+     {
+      "text": "Dokąd płyną statki?",
+      "next": "routes",
+      "once": false
+     },
      {
       "text": "A pora burz?",
       "next": "storms",
+      "once": false
+     },
+     {
+      "text": "Bezpiecznie na morzu?",
+      "next": "danger",
       "once": false
      },
      {
@@ -692,11 +1449,39 @@
     ]
    },
    {
+    "id": "routes",
+    "text": "„Durvan, Atelborn, Amalren, Graven – i każda dziura po drodze, jak kto dopłaci. Trasę wybierasz na mapie świata, a ja ci powiem, czy jest statek.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
     "id": "storms",
-    "text": "W porze Buaana lepiej siedzieć w porcie. Sztormy zatapiają co trzeci statek… no, może co dziesiąty. Ale spóźnienia murowane.",
+    "text": "„W Czasie Burz lepiej siedzieć w porcie. Sztormy zatapiają co trzeci statek… no, może co dziesiąty. Ale spóźnienia murowane.”",
     "options": [
      {
       "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "season:buaan",
+      "text": "„Spójrz na niebo. Właśnie teraz jest pora Buaana – kto wypływa, ten modli się dwa razy. Wypływam tylko za podwójną stawkę.”"
+     }
+    ]
+   },
+   {
+    "id": "danger",
+    "text": "„Piraci rzadziej niż kiedyś – wojna wszystkich wyssała. Ale przy wybrzeżach Galithii coś pływa pod wodą. Coś dużego. Rybacy nie wypływają po zmroku.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
       "next": "start",
       "once": false
      }
@@ -704,16 +1489,37 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}",
+    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
     "options": [
      {
       "text": "A coś jeszcze?",
-      "next": "rumor",
+      "next": "rumor2",
       "once": false
      },
      {
+      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki, bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor2",
+    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "options": [
+     {
       "text": "Dzięki.",
       "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
       "once": false
      }
     ]
@@ -726,7 +1532,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "{greeting} Uczę tych, którzy płacą. Pięćdziesiąt koron za lekcję.",
+    "text": "{greeting} Uczę tych, którzy płacą. Pięćdziesiąt koron za lekcję.||Nauczyciel zakłada ręce na piersi. „Chcesz się czegoś nauczyć, czy tylko pomachać kijem? Pięćdziesiąt koron za lekcję.”",
     "options": [
      {
       "text": "Trening walki wręcz. (50 koron)",
@@ -764,6 +1570,11 @@
       "once": false
      },
      {
+      "text": "Masz jakąś radę za darmo?",
+      "next": "advice",
+      "once": false
+     },
+     {
       "text": "Bywaj.",
       "next": "end",
       "once": false
@@ -772,10 +1583,21 @@
    },
    {
     "id": "done",
-    "text": "Dobrze. Wróć, gdy będziesz chciał więcej.",
+    "text": "Dwie godziny potu, siniaków i przekleństw. „Dobrze. Lepiej niż myślałem. Wróć, gdy będziesz chciał więcej.”||„No! Wreszcie coś. Jeszcze kilka lekcji i może przestaniesz się wstydzić.”",
     "options": [
      {
       "text": "Dziękuję.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "advice",
+    "text": "„Nie walcz z trzema naraz. Cofnij się do drzwi, niech podchodzą po jednym.”||„Nieumarłych nie boli – ale nadal muszą widzieć, gdzie idą. Celuj w głowę.”||„Śpij. Zmęczony wojownik to martwy wojownik.”||„Kto atakuje ze skradania, trafia mocniej. Zachodź od tyłu.”",
+    "options": [
+     {
+      "text": "Dzięki.",
       "next": "start",
       "once": false
      }
@@ -789,7 +1611,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "{greeting}",
+    "text": "{greeting}||Szlachcic unosi brew, jakby zobaczył plamę na kaftanie. „Tak? Czego?”||„Ach, podróżnik.” Szlachcic wącha chusteczkę nasączoną perfumą. „Mów, byle krótko.”",
     "options": [
      {
       "text": "Co słychać w okolicy?",
@@ -797,24 +1619,101 @@
       "once": false
      },
      {
+      "text": "Co sprowadza szlachcica w takie miejsce?",
+      "next": "why",
+      "once": false
+     },
+     {
+      "text": "Jak sprawy w królestwie?",
+      "next": "politics",
+      "once": false
+     },
+     {
+      "text": "[Ogłada] Wasza wysokość raczy… żartować z biednego wędrowca?",
+      "next": "flatter",
+      "cond": "oglada>=7",
+      "once": true
+     },
+     {
       "text": "Bywaj.",
       "next": "end",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "level>=8",
+      "text": "Szlachcic prostuje się na twój widok. „Wieści o tobie dotarły i tutaj. Ludzie mówią o twoich czynach przy stołach. Czym mogę służyć?”"
+     }
+    ]
+   },
+   {
+    "id": "why",
+    "text": "„Interesy. Mój ród ma tu ziemię, którą ktoś musi doglądać.”||„Uciekam od żony, jeśli musisz wiedzieć.”||„Polowanie. A raczej – udawanie, że poluję, podczas gdy służba robi resztę.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "politics",
+    "text": "„Król lawiruje, rody knują, gildie liczą pieniądze. Jak zwykle.”||„Kto ma zboże, ten rządzi. Wojna na wschodzie podniosła ceny – niektórzy się cieszą.”||„Nie rozmawiam o polityce z obcymi. Za dużo uszu.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "flatter",
+    "text": "Szlachcic śmieje się mimo woli. „Masz język, wędrowcze! Lubię takich.” Rzuca ci sakiewkę. „Masz – za poprawę humoru.”",
+    "options": [
+     {
+      "text": "Dziękuję, panie.",
+      "next": "start",
+      "act": "gold:15",
       "once": false
      }
     ]
    },
    {
     "id": "rumor",
-    "text": "{rumor}",
+    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
     "options": [
      {
       "text": "A coś jeszcze?",
-      "next": "rumor",
+      "next": "rumor2",
       "once": false
      },
      {
+      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki, bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor2",
+    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "options": [
+     {
       "text": "Dzięki.",
       "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
       "once": false
      }
     ]
@@ -827,8 +1726,19 @@
   "nodes": [
    {
     "id": "start",
-    "text": "{greeting} Tropię zwierzynę, czasem coś gorszego.",
+    "text": "{greeting} Tropię zwierzynę, czasem coś gorszego.||Myśliwy czyści łuk i nawet nie podnosi wzroku. „Mów cicho. Zwierzyna słyszy dalej, niż myślisz.”||„{hello}. Wracasz z lasu? {g:Widziałeś|Widziałaś} coś?”",
     "options": [
+     {
+      "text": "Co poluje w okolicy?",
+      "next": "beasts",
+      "once": false
+     },
+     {
+      "text": "Nauczysz mnie czytać tropy?",
+      "next": "teach",
+      "cond": "!flag:hunter_lesson",
+      "once": false
+     },
      {
       "text": "Co słychać w okolicy?",
       "next": "rumor",
@@ -842,17 +1752,61 @@
     ]
    },
    {
+    "id": "beasts",
+    "text": "„Wilki, dziki, czasem niedźwiedź. A po zmroku… rzeczy, które nie zostawiają tropów.”||„Odkąd umarli chodzą po Galithii, zwierzyna ucieka na zachód. Las jest pełny, ale nerwowy.”||„Mam wrażenie, że coś mnie obserwuje, kiedy sprawdzam sidła. Może to tylko starość.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "teach",
+    "text": "Myśliwy przykuca i rysuje palcem w błocie. „Patrz. Złamana gałązka, ale liście jeszcze zielone – przeszło rano. Odcisk głębszy z przodu, bo biegło. A tu…” Godzinę później wiesz więcej niż rano.",
+    "options": [
+     {
+      "text": "Dziękuję za lekcję.",
+      "next": "start",
+      "act": "flag:hunter_lesson;skill:survival:2;time:60",
+      "once": false
+     }
+    ]
+   },
+   {
     "id": "rumor",
-    "text": "{rumor}",
+    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
     "options": [
      {
       "text": "A coś jeszcze?",
-      "next": "rumor",
+      "next": "rumor2",
       "once": false
      },
      {
+      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki, bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor2",
+    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "options": [
+     {
       "text": "Dzięki.",
       "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
       "once": false
      }
     ]
@@ -865,8 +1819,18 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Ziemia słyszy twoje kroki, wędrowcze.",
+    "text": "Ziemia słyszy twoje kroki, wędrowcze.||Druid stoi bez ruchu jak drzewo. Dopiero po chwili otwiera oczy. „Długo {g:szedłeś|szłaś}. Las to wie.”||„Cicho. Słuchaj.” Wiatr w gałęziach. „Teraz możesz mówić.”",
     "options": [
+     {
+      "text": "Co mówi ziemia?",
+      "next": "earth",
+      "once": false
+     },
+     {
+      "text": "Kim są druidzi?",
+      "next": "druids",
+      "once": false
+     },
      {
       "text": "Co słychać w okolicy?",
       "next": "rumor",
@@ -880,17 +1844,60 @@
     ]
    },
    {
+    "id": "earth",
+    "text": "„Że jest zmęczona. Krew wsiąka w nią szybciej niż deszcz.”||„Że idzie zima dłuższa niż inne. Korzenie chowają się głębiej.”||„Że coś na wschodzie gnije. Nawet tutaj czuję to w korzeniach.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "druids",
+    "text": "„Czcimy Pansusa nie w świątyniach, lecz żyjąc z ziemią. Nikt nie powinien górować nad przyrodą – tylko w niej współistnieć.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
     "id": "rumor",
-    "text": "{rumor}",
+    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
     "options": [
      {
       "text": "A coś jeszcze?",
-      "next": "rumor",
+      "next": "rumor2",
       "once": false
      },
      {
+      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki, bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor2",
+    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "options": [
+     {
       "text": "Dzięki.",
       "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
       "once": false
      }
     ]
@@ -903,7 +1910,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Czego chcesz od korony?",
+    "text": "„Czego chcesz od korony?”||Władca przygląda ci się zmęczonym wzrokiem. „Mów. Mam jeszcze trzy audiencje przed wieczerzą.”",
     "options": [
      {
       "text": "Co słychać w okolicy?",
@@ -911,7 +1918,7 @@
       "once": false
      },
      {
-      "text": "Wybacz, panie.",
+      "text": "Wybacz, {sir}.",
       "next": "end",
       "once": false
      }
@@ -919,16 +1926,37 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}",
+    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
     "options": [
      {
       "text": "A coś jeszcze?",
-      "next": "rumor",
+      "next": "rumor2",
       "once": false
      },
      {
+      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki, bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor2",
+    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "options": [
+     {
       "text": "Dzięki.",
       "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
       "once": false
      }
     ]
@@ -941,10 +1969,10 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Czego?",
+    "text": "„Czego?” Zbój bawi się nożem. „Idź swoją drogą, póki możesz.”",
     "options": [
      {
-      "text": "Niczego.",
+      "text": "Już idę.",
       "next": "end",
       "once": false
      }
@@ -958,8 +1986,18 @@
   "nodes": [
    {
     "id": "start",
-    "text": "{greeting}",
+    "text": "{greeting}||Górnik wyciera czarne od pyłu ręce. „Na Pansusa, dzień jasny jak cholera. Czego?”||„Uważaj na głowę – tu wszystko jest za nisko.” {greeting}",
     "options": [
+     {
+      "text": "Jak praca w kopalni?",
+      "next": "work",
+      "once": false
+     },
+     {
+      "text": "Co jest pod ziemią?",
+      "next": "deep",
+      "once": false
+     },
      {
       "text": "Co słychać w okolicy?",
       "next": "rumor",
@@ -973,17 +2011,60 @@
     ]
    },
    {
+    "id": "work",
+    "text": "„Ciężko. Stropy trzeszczą, pył w płucach, a płacą jak zawsze za mało.”||„Żyła się kończy. Jeszcze rok, może dwa, i trzeba będzie kopać głębiej.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "deep",
+    "text": "„Rdzawniki wyżerają żelazo z ziemi, czerwce wyżerają rdzawniki. A głębiej?” Zniża głos. „Głębiej coś stuka. Jakby ktoś kopał z drugiej strony.”",
+    "options": [
+     {
+      "text": "Brr.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
     "id": "rumor",
-    "text": "{rumor}",
+    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
     "options": [
      {
       "text": "A coś jeszcze?",
-      "next": "rumor",
+      "next": "rumor2",
       "once": false
      },
      {
+      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki, bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor2",
+    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "options": [
+     {
       "text": "Dzięki.",
       "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
       "once": false
      }
     ]
@@ -996,8 +2077,18 @@
   "nodes": [
    {
     "id": "start",
-    "text": "{greeting}",
+    "text": "{greeting}||Rybak naprawia sieć, nie przerywając pracy. „Bierze dziś słabo. Może ty mi przynosisz szczęście?”||„{hello}. Ryby nie lubią hałasu, więc mów cicho.”",
     "options": [
+     {
+      "text": "Jak połowy?",
+      "next": "catch",
+      "once": false
+     },
+     {
+      "text": "Co pływa w tych wodach?",
+      "next": "water",
+      "once": false
+     },
      {
       "text": "Co słychać w okolicy?",
       "next": "rumor",
@@ -1011,17 +2102,60 @@
     ]
    },
    {
+    "id": "catch",
+    "text": "„Marnie. Sieci rwą się na czymś pod wodą.”||„Dobrze! Wczoraj sum długi jak łódka. No, prawie.”||„Woda zimna, ryba głęboko. Trzeba czekać.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "water",
+    "text": "„Ryby, raki, czasem coś, co patrzy na ciebie z dna. Przy pełni nie wypływam – topielice wołają ludzi po imieniu.”",
+    "options": [
+     {
+      "text": "Zapamiętam.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
     "id": "rumor",
-    "text": "{rumor}",
+    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
     "options": [
      {
       "text": "A coś jeszcze?",
-      "next": "rumor",
+      "next": "rumor2",
       "once": false
      },
      {
+      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki, bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor2",
+    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "options": [
+     {
       "text": "Dzięki.",
       "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
       "once": false
      }
     ]
@@ -1034,7 +2168,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Krasnolud leży na ławie przy ogniu. Bandaż na jego boku jest czarny od krwi, a skóra wokół rany szara jak popiół.\n„Ty… nie wyglądasz na kogoś z Rady… ale nie mam już czasu wybierać.”",
+    "text": "Krasnolud leży na ławie przy ogniu. Bandaż na jego boku jest czarny od krwi, a skóra wokół rany szara jak popiół. Karczmarz stoi obok z miską wody i bezradną miną.\n„Ty… nie wyglądasz na kogoś z Rady…” Krasnolud łapie cię za rękaw. „Ale nie mam już czasu wybierać.”",
     "options": [
      {
       "text": "Kim jesteś? Co ci się stało?",
@@ -1042,18 +2176,51 @@
       "once": false
      },
      {
-      "text": "Mogę jakoś pomóc?",
+      "text": "Spokojnie. Mogę jakoś pomóc?",
       "next": "help",
+      "once": false
+     },
+     {
+      "text": "[Leczenie] Pokaż ranę.",
+      "next": "wound",
+      "cond": "prof:priest",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "wound",
+    "text": "Odsłaniasz bandaż. Rana nie krwawi – sączy się z niej coś ciemnego i zimnego. Szara skóra pełznie wzdłuż żeber jak szron po szybie. Znasz takie rany tylko z opowieści kapłanów. Twoja modlitwa jej nie zatrzyma.\nHadrik patrzy na twoją twarz i rozumie. „Tak myślałem.”",
+    "options": [
+     {
+      "text": "Kim jesteś?",
+      "next": "who",
       "once": false
      }
     ]
    },
    {
     "id": "who",
-    "text": "„Hadrik. Kurier archiwisty Thorena z Durvanu. Ostrze nieumarłego… one nie goją się jak zwykłe rany.” Kaszle. „Licze… szukają piątego klucza. Klucza Lanarów. Znaleźliśmy ich zapiski w Gravefell.”",
+    "text": "„Hadrik. Kurier archiwisty Thorena z Durvanu.” Krzywi się z bólu. „Ostrze nieumarłego… one nie goją się jak zwykłe rany.” Kaszle, na brodzie zostaje czarna plama. „Licze… szukają piątego klucza. Klucza Lanarów. Znaleźliśmy ich zapiski w Gravefell.”",
     "options": [
      {
       "text": "Piąty klucz? Do Twierdzy Arthal?",
+      "next": "key",
+      "once": false
+     },
+     {
+      "text": "Licze? Tutaj, w głębi kraju?",
+      "next": "liches",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "liches",
+    "text": "„Nie tutaj. Jeszcze nie.” Uśmiecha się krzywo. „Mnie dopadli przy przełęczy. Trzech jeźdźców bez twarzy. Uciekłem… prawie.”",
+    "options": [
+     {
+      "text": "Mów o kluczu.",
       "next": "key",
       "once": false
      }
@@ -1061,7 +2228,7 @@
    },
    {
     "id": "help",
-    "text": "„Nie mnie. Weź list.” Wciska ci w dłoń zakrwawiony pergamin z pieczęcią Durvanu.",
+    "text": "„Nie mnie.” Wciska ci w dłoń zakrwawiony pergamin z pieczęcią Durvanu. „Mnie już nikt nie pomoże. Weź list.”",
     "options": [
      {
       "text": "Co mam z nim zrobić?",
@@ -1072,10 +2239,16 @@
    },
    {
     "id": "key",
-    "text": "„Cztery klucze mają królowie. Piąty zaginął z Lanarami. Jeśli słudzy Kainera go znajdą… «Gdy bóg śmierci znów postawi stopę na ziemi, serce świata zostanie otwarte». Zanieś list do króla. Któregokolwiek. A potem… do Akademii w Elonhall. Thoren mówił, że tam wiedzą o Lanarach najwięcej.”",
+    "text": "„Cztery klucze mają królowie. Piąty zaginął z Lanarami. Jeśli słudzy Kainera go znajdą…” Recytuje słabnącym głosem: „«Gdy bóg śmierci znów postawi stopę na ziemi, serce świata zostanie otwarte». Zanieś list do króla. Któregokolwiek. A potem… do Akademii w Elonhall. Thoren mówił, że tam wiedzą o Lanarach najwięcej.”",
     "options": [
      {
       "text": "Zrobię to. Odpoczywaj.",
+      "next": "dying",
+      "act": "give:courier_letter;flag:got_letter",
+      "once": false
+     },
+     {
+      "text": "Daję słowo.",
       "next": "dying",
       "act": "give:courier_letter;flag:got_letter",
       "once": false
@@ -1084,7 +2257,7 @@
    },
    {
     "id": "dying",
-    "text": "Hadrik zamyka oczy. Jego oddech cichnie… i po chwili ustaje. Ktoś w karczmie szepcze modlitwę do Vinriego.\n\n(Zadanie: zanieś list do władcy – w Kaldornie, Durvanie, Elonhall albo Kentrahs.)",
+    "text": "Hadrik puszcza twój rękaw. „Dobrze… Dobrze.” Zamyka oczy. Jego oddech cichnie… i po chwili ustaje. Ktoś w karczmie szepcze modlitwę do Vinriego, ktoś inny zdejmuje czapkę.\n\n(Zadanie: zanieś list do władcy – w Kaldornie, Durvanie, Elonhall albo Kentrahs.)",
     "options": [
      {
       "text": "[Zamknij mu oczy]",
@@ -1102,7 +2275,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Król Ligortu siedzi na tronie ze zmęczoną twarzą. „Mów krótko. Mam na głowie rody, gildie i kapłanów – a teraz jeszcze ciebie.”",
+    "text": "Król Ligortu siedzi na tronie ze zmęczoną twarzą. Obok szepcze dwóch doradców w futrach. „Mów krótko. Mam na głowie rody, gildie i kapłanów – a teraz jeszcze ciebie.”",
     "options": [
      {
       "text": "[Główny wątek] Niosę list z Durvanu. Licze szukają piątego klucza.",
@@ -1111,7 +2284,7 @@
       "once": false
      },
      {
-      "text": "Słyszałem legendę o Równych Żywiołom…",
+      "text": "{g:Słyszałem|Słyszałam} legendę o Równych Żywiołom…",
       "next": "rowni",
       "cond": "!queststarted:sq_rowni",
       "once": false
@@ -1120,6 +2293,12 @@
       "text": "[Równi Żywiołom] Wszyscy pięciu nie żyją.",
       "next": "rowni_done",
       "cond": "quest:sq_rowni;var:rowni_slain>=5",
+      "once": false
+     },
+     {
+      "text": "[Równi Żywiołom] Jeszcze ich szukam.",
+      "next": "rowni_wait",
+      "cond": "quest:sq_rowni;var:rowni_slain<5",
       "once": false
      },
      {
@@ -1132,11 +2311,21 @@
       "next": "end",
       "once": false
      }
+    ],
+    "alts": [
+     {
+      "cond": "flag:capital_done",
+      "text": "Ladrigal unosi wzrok znad dokumentów. „Znowu ty. Wieści z Elonhall? Mów – tym razem mam czas.”"
+     },
+     {
+      "cond": "questdone:sq_rowni",
+      "text": "Król wstaje, gdy wchodzisz – zaszczyt, którego nie dostępują nawet hrabiowie. „Pogromca Równych. Czym mogę służyć?”"
+     }
     ]
    },
    {
     "id": "capital",
-    "text": "Ladrigal czyta długo. „Mój przodek, Erwin Żelaznoręki, mówił, że korona to klucz, nie miecz. Teraz rozumiem.” Podaje ci glejt z królewską pieczęcią. „Klucz Pansusa jest bezpieczny w Kaldornie. Ale piąty… Jedź do Elonhall, do Wysokiej Akademii. Magistra Varn zna ruiny Lanarów lepiej niż ktokolwiek. Weź też to – na drogę.”",
+    "text": "Ladrigal czyta długo, a doradcy próbują zajrzeć mu przez ramię. Odprawia ich gestem. „Mój przodek, Erwin Żelaznoręki, mówił, że korona to klucz, nie miecz. Teraz rozumiem.” Podaje ci glejt z królewską pieczęcią. „Klucz Pansusa jest bezpieczny w Kaldornie. Ale piąty… Jedź do Elonhall, do Wysokiej Akademii. Magistra Varn zna ruiny Lanarów lepiej niż ktokolwiek. Weź też to – na drogę.”",
     "options": [
      {
       "text": "Ruszam natychmiast.",
@@ -1148,7 +2337,7 @@
    },
    {
     "id": "realm",
-    "text": "„Ligort jest wielki, ale nie silny. Lasy, bagna i ambicje możnych. Gdy Galithia płonie, każdy lord liczy, ile zarobi na zbożu dla uchodźców.”",
+    "text": "„Ligort jest wielki, ale nie silny. Lasy, bagna i ambicje możnych. Gdy Galithia płonie, każdy lord liczy, ile zarobi na zbożu dla uchodźców.” Wzdycha. „A ja muszę udawać, że tego nie widzę, bo bez nich nie mam armii.”",
     "options": [
      {
       "text": "Rozumiem.",
@@ -1159,7 +2348,7 @@
    },
    {
     "id": "rowni",
-    "text": "„Pięciu paladynów Erwina. Ogłosili się Równymi Żywiołom i zostali wygnani. Znaleźli w puszczy jaskinię… i wyszli z niej jako upiory. Do dziś błąkają się po Ligorcie: w Wilczych Borach, Hebanowych Moczarach, Kamiennych Ostępach, Złotej Kniei. Piąty – ten od ognia – podobno nie opuszcza jaskini w sercu Bezkresnej Puszczy. Zakończ tę legendę, a korona ci tego nie zapomni.”",
+    "text": "„Pięciu paladynów Erwina. Ogłosili się Równymi Żywiołom i zostali wygnani. Znaleźli w puszczy jaskinię… i wyszli z niej jako upiory. Do dziś błąkają się po Ligorcie: w Wilczych Borach, Hebanowych Moczarach, Kamiennych Ostępach, Złotej Kniei. Piąty – ten od ognia – podobno nie opuszcza jaskini w sercu Bezkresnej Puszczy.” Król patrzy ci prosto w oczy. „Zakończ tę legendę, a korona ci tego nie zapomni.”",
     "options": [
      {
       "text": "Przyjmuję to zadanie.",
@@ -1175,8 +2364,19 @@
     ]
    },
    {
+    "id": "rowni_wait",
+    "text": "„Nie śpiesz się. Czekali trzysta lat, poczekają jeszcze kilka dni.” Król uśmiecha się blado. „Ale nie umieraj – Ligort potrzebuje kogoś, kto skończy, co zaczął.”",
+    "options": [
+     {
+      "text": "Wrócę.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
     "id": "rowni_done",
-    "text": "Król wstaje z tronu – pierwszy raz od twojego przybycia. „Pięć mieczy… Długo czekał Ligort na ten dzień.”",
+    "text": "Król wstaje z tronu – pierwszy raz od twojego przybycia. „Pięć mieczy…” Głos mu się łamie. „Długo czekał Ligort na ten dzień. Erwin wygnał ich, ja ich pochowam. Z honorami – bo kiedyś byli bohaterami.”",
     "options": [
      {
       "text": "Dla Ligortu.",
@@ -1194,7 +2394,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Król Galithii, krasnolud o siwej brodzie zaplecionej w warkocze, stoi nad mapą pełną czarnych znaków. „Kolejny ochotnik? Mów.”",
+    "text": "Król Galithii, krasnolud o siwej brodzie zaplecionej w warkocze, stoi nad mapą pełną czarnych znaków. Każdy znak to utracona osada. „Kolejny ochotnik? Mów. Krótko.”",
     "options": [
      {
       "text": "[Główny wątek] Niosę list Thorena. Kurier Hadrik nie żyje.",
@@ -1214,15 +2414,26 @@
       "once": false
      },
      {
+      "text": "Co oznaczają te czarne znaki?",
+      "next": "map",
+      "once": false
+     },
+     {
       "text": "Wybacz, panie.",
       "next": "end",
       "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "race:dwarf",
+      "text": "Falham podnosi wzrok i na moment łagodnieje. „Krew z naszej krwi. Mów, {g:bracie|siostro}.”"
      }
     ]
    },
    {
     "id": "capital",
-    "text": "Falham czyta i zaciska pięść. „Hadrik był dobrym kurierem.” Przez chwilę milczy. „Przysięgałem przed Młotem Ostilgara, że Durvan nie upadnie. Ale Durvan to nie wszystko. Jedź do Elonhall – Akademia ma zapiski o Lanarach. Weź ten glejt i złoto. I… dziękuję.”",
+    "text": "Falham czyta i zaciska pięść tak, że trzeszczy pergamin. „Hadrik był dobrym kurierem. Znałem jego ojca.” Przez chwilę milczy. „Przysięgałem przed Młotem Ostilgara, że Durvan nie upadnie. Ale Durvan to nie wszystko. Jedź do Elonhall – Akademia ma zapiski o Lanarach. Weź ten glejt i złoto. I… dziękuję.”",
     "options": [
      {
       "text": "Ruszam.",
@@ -1234,7 +2445,7 @@
    },
    {
     "id": "war",
-    "text": "„Wschód i część północnego zachodu – stracone. Słonogród upadł w trzydziestym trzecim. Durvan stoi, Żelazny Fort trzyma przełęcz. Ale umarli nie śpią, nie jedzą i nie dezerterują.”",
+    "text": "„Wschód i część północnego zachodu – stracone. Słonogród upadł w trzydziestym trzecim. Durvan stoi, Żelazny Fort trzyma przełęcz.” Uderza palcem w mapę. „Ale umarli nie śpią, nie jedzą i nie dezerterują. A moi żołnierze robią wszystkie trzy rzeczy.”",
     "options": [
      {
       "text": "Rozumiem.",
@@ -1244,8 +2455,19 @@
     ]
    },
    {
+    "id": "map",
+    "text": "„Wsie. Kopalnie. Porty.” Przesuwa palcem po znakach. „Tu był Lipowy Gaj. Tu Słonogród. Tu moja siostra miała dom.” Odwraca wzrok. „Każdy znak to obietnica, której nie dotrzymałem.”",
+    "options": [
+     {
+      "text": "Przykro mi, panie.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
     "id": "gates",
-    "text": "Falham patrzy na ciebie długo. „Klucz Vinriego noszę od dnia koronacji i nigdy nie czułem, żeby grzał. Twój… pulsuje.” Kładzie dłoń na twoim ramieniu. „Galithia da ci ludzi do Lipowego Gaju. Dalej idziesz sam. Niech Vinri prowadzi twoją duszę.”",
+    "text": "Falham patrzy na ciebie długo. „Klucz Vinriego noszę od dnia koronacji i nigdy nie czułem, żeby grzał. Twój… pulsuje.” Kładzie ciężką dłoń na twoim ramieniu. „Galithia da ci ludzi do Lipowego Gaju. Dalej idziesz {g:sam|sama}. Niech Vinri prowadzi twoją duszę.”",
     "options": [
      {
       "text": "Dziękuję, panie.",
@@ -1263,7 +2485,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Eldric XIX w ciężkiej koronie siedzi otoczony doradcami z Rady Złotych Pierścieni. „Witaj w Elonhall. Mów, zanim Rada znów zacznie się kłócić.”",
+    "text": "Eldric XIX w ciężkiej koronie siedzi otoczony doradcami z Rady Złotych Pierścieni. Każdy z nich nosi więcej złota niż król. „Witaj w Elonhall. Mów, zanim Rada znów zacznie się kłócić.”",
     "options": [
      {
       "text": "[Główny wątek] Niosę list z Durvanu. Licze szukają piątego klucza.",
@@ -1277,6 +2499,11 @@
       "once": false
      },
      {
+      "text": "Rada wygląda na… zamożną.",
+      "next": "council",
+      "once": false
+     },
+     {
       "text": "Wybacz, panie.",
       "next": "end",
       "once": false
@@ -1285,7 +2512,7 @@
    },
    {
     "id": "capital",
-    "text": "Król czyta, a doradcy szepczą. „Rada nie da wojska – nasza armia nie wychodzi za mury. Ale Akademia jest tuż obok. Idź do Magistry Varn. I weź to, nim Rada zmieni zdanie.”",
+    "text": "Król czyta, a doradcy szepczą coraz głośniej. „Rada nie da wojska – nasza armia nie wychodzi za mury. Ale Akademia jest tuż obok. Idź do Magistry Varn.” Ściszonym głosem dodaje: „I weź to, nim Rada zmieni zdanie.”",
     "options": [
      {
       "text": "Dziękuję.",
@@ -1297,7 +2524,18 @@
    },
    {
     "id": "realm",
-    "text": "„Formalnie – ja. W praktyce – Rada Złotych Pierścieni i ci, którzy płacą za eskortę karawan. Poza murami rządzą gobliny i Murahini.”",
+    "text": "„Formalnie – ja. W praktyce – Rada Złotych Pierścieni i ci, którzy płacą za eskortę karawan. Poza murami rządzą gobliny i Murahini.” Uśmiecha się gorzko. „Nazwano mnie na cześć ostatniego prawowitego króla. Ironia losu.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "council",
+    "text": "Jeden z doradców chrząka znacząco. Eldric udaje, że nie słyszy. „Zamożną. Tak. Ant-Ryian zawsze lepiej liczył złoto niż żołnierzy.”",
     "options": [
      {
       "text": "Rozumiem.",
@@ -1314,7 +2552,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Młodo wyglądający półelf o zimnych, zielonych oczach. „Przybywasz z daleka. Czego chcesz od Mardanii?”",
+    "text": "Młodo wyglądający półelf o zimnych, zielonych oczach siedzi na tronie z ciemnego drewna. Ani elfi, ani mardański – jak on sam. „Przybywasz z daleka. Czego chcesz od Mardanii?”",
     "options": [
      {
       "text": "[Główny wątek] Niosę list z Durvanu. Licze szukają piątego klucza.",
@@ -1325,6 +2563,12 @@
      {
       "text": "Jak żyje się elfom i Mardanom?",
       "next": "realm",
+      "once": false
+     },
+     {
+      "text": "Ty też jesteś półelfem. Jak to jest?",
+      "next": "halfelf",
+      "cond": "race:halfelf",
       "once": false
      },
      {
@@ -1348,11 +2592,23 @@
    },
    {
     "id": "realm",
-    "text": "„Przymierze Świtu trzyma. Ja jestem jego dowodem – i dlatego obie strony patrzą na mnie z nieufnością.”",
+    "text": "„Przymierze Świtu trzyma. Ja jestem jego dowodem – i dlatego obie strony patrzą na mnie z nieufnością.” Stuka palcami w poręcz. „Elfy widzą we mnie Mardana, Mardanie – elfa. Tylko matka widzi syna.”",
     "options": [
      {
       "text": "Rozumiem.",
       "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "halfelf",
+    "text": "Po raz pierwszy w jego oczach pojawia się coś ciepłego. „Wiesz, jak to jest. Wszędzie gość, nigdzie domownik.” Kiwa głową. „Ale to my widzimy, gdzie obie strony kłamią. To przydatne. Pamiętaj o tym.”",
+    "options": [
+     {
+      "text": "Zapamiętam.",
+      "next": "start",
+      "act": "rep:mardania:2",
       "once": false
      }
     ]
@@ -1365,8 +2621,18 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Elficka królowa matka, z włosami białymi jak len. „Mój syn ma ciężkie serce. Ty też wyglądasz na kogoś, kto niesie za dużo.”",
+    "text": "Elficka królowa matka, z włosami białymi jak len, przycina róże w ogrodzie pałacu. „Mój syn ma ciężkie serce. Ty też wyglądasz na kogoś, kto niesie za dużo.”",
     "options": [
+     {
+      "text": "Jak wyglądały czasy przed Przymierzem?",
+      "next": "past",
+      "once": false
+     },
+     {
+      "text": "Dlaczego abdykowałaś?",
+      "next": "abdication",
+      "once": false
+     },
      {
       "text": "Co słychać w okolicy?",
       "next": "rumor",
@@ -1380,17 +2646,60 @@
     ]
    },
    {
+    "id": "past",
+    "text": "„Paliliśmy ich osady, oni nasze lasy. Każde pokolenie miało swoją wojnę i swoje usprawiedliwienie.” Odkłada nożyce. „Pokochałam mardańskiego króla, bo był pierwszym, który zapytał, ile jeszcze dzieci musi zginąć. Nie znałam odpowiedzi. Nadal jej nie znam.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "abdication",
+    "text": "„Bo elfy żyją za długo, by rządzić ludźmi. Mardanie potrzebowali króla, który zestarzeje się razem z nimi – choć trochę.” Uśmiecha się smutno. „Keldaros zestarzeje się szybciej niż ja. To najcięższa myśl, jaką noszę.”",
+    "options": [
+     {
+      "text": "Przykro mi, pani.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
     "id": "rumor",
-    "text": "{rumor}",
+    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
     "options": [
      {
       "text": "A coś jeszcze?",
-      "next": "rumor",
+      "next": "rumor2",
       "once": false
      },
      {
+      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki, bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor2",
+    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "options": [
+     {
       "text": "Dzięki.",
       "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
       "once": false
      }
     ]
@@ -1403,7 +2712,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Gnomka w okularach z grubego szkła, otoczona stosami zwojów. „Tylko niczego nie dotykaj! Te fragmenty pamiętają I Erę.”",
+    "text": "Gnomka w okularach z grubego szkła, otoczona stosami zwojów i kawałkami kamieni z wyrytymi znakami. „Tylko niczego nie dotykaj! Te fragmenty pamiętają I Erę. I nie oddychaj na ten zwój. W ogóle oddychaj w drugą stronę.”",
     "options": [
      {
       "text": "[Główny wątek] Przysłał mnie król. Licze szukają piątego klucza.",
@@ -1430,6 +2739,12 @@
       "once": false
      },
      {
+      "text": "[Główny wątek] Gdzie mam szukać mapy?",
+      "next": "map_where",
+      "cond": "quest:main=star_map",
+      "once": false
+     },
+     {
       "text": "Opowiedz o Lanarach.",
       "next": "lanars",
       "once": false
@@ -1444,11 +2759,21 @@
       "next": "end",
       "once": false
      }
+    ],
+    "alts": [
+     {
+      "cond": "flag:ilse_key",
+      "text": "Ilse nie podnosi wzroku znad lanarskich zapisków o Wrotach. „Jeszcze tu jesteś? Wrota same się nie zamkną. …Albo otworzą. Idź już.”"
+     },
+     {
+      "cond": "flag:map_read",
+      "text": "„Skrzydlata Twierdza! Gdybym tylko miała dwadzieścia lat mniej i dwa łokcie więcej wzrostu…” Ilse wzdycha. „{g:Wróciłeś|Wróciłaś} z czymś?”"
+     }
     ]
    },
    {
     "id": "brief",
-    "text": "Ilse zdejmuje okulary. „Więc to prawda… W Gravefell. Lanarowie dostali klucz od Tigarusa i zaginęli z nim pod koniec I Ery. Ich miasta leżą pod piaskami Barin-Amal. Pod Martwymi Kotlinami jest jedno z nich – piaskuny krążą tam od stuleci, a to znak, że magia wciąż żyje. Lanarowie zapisywali ważne miejsca na gwiezdnych mapach – układach Wymiarów. Przynieś mi taką mapę.”",
+    "text": "Ilse zdejmuje okulary i przeciera je rąbkiem szaty. „Więc to prawda… W Gravefell. Lanarowie dostali klucz od Tigarusa i zaginęli z nim pod koniec I Ery. Ich miasta leżą pod piaskami Barin-Amal. Pod Martwymi Kotlinami jest jedno z nich – piaskuny krążą tam od stuleci, a to znak, że magia wciąż żyje. Lanarowie zapisywali ważne miejsca na gwiezdnych mapach – układach Wymiarów. Przynieś mi taką mapę.”",
     "options": [
      {
       "text": "Ruszam do Martwych Kotlin.",
@@ -1464,8 +2789,19 @@
     ]
    },
    {
+    "id": "map_where",
+    "text": "„Pod Martwymi Kotlinami, w zasypanym mieście. Szukaj kamiennych płyt z wyrytymi gwiazdami – Lanarowie trzymali je w najgłębszych salach, z dala od piasku.” Stuka palcem w mapę. „I weź wodę. Dużo wody.”",
+    "options": [
+     {
+      "text": "Dobrze.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
     "id": "desert",
-    "text": "„Woda. Dużo wody. Pustynne Elfy z Ashdath sprzedają bukłaki i chusty. W porze Tigarusa nawet nie myśl o wyprawie bez nich. A na piaskuny – woda też działa.”",
+    "text": "„Woda. Dużo wody. Pustynne Elfy z Ashdath sprzedają bukłaki i chusty. W porze Tigarusa nawet nie myśl o wyprawie bez nich. A na piaskuny – woda też działa. Rozmiękają jak babka z piasku.”",
     "options": [
      {
       "text": "Dzięki.",
@@ -1487,7 +2823,7 @@
    },
    {
     "id": "whitelady",
-    "text": "„Lanarka, która zdradziła swój lud dla Kainera. Wycięto jej trzecie oko – Kainer dał jej dziesiątki nowych. Jeśli przetrwała… to ona będzie szukać klucza tak samo jak licze.”",
+    "text": "„Lanarka, która zdradziła swój lud dla Kainera. Wycięto jej trzecie oko – Kainer dał jej dziesiątki nowych.” Ilse wzdryga się. „Jeśli przetrwała… to ona będzie szukać klucza tak samo jak licze. Albo już go pilnuje.”",
     "options": [
      {
       "text": "Wyruszam do Skrzydlatej Twierdzy.",
@@ -1499,7 +2835,7 @@
    },
    {
     "id": "bormfar_hint",
-    "text": "„Smok? Ostatni smok?” Ilse siada ciężko. „W Aethren pije Bormfar Szalony – jedyny człowiek, który przeżył spotkanie ze smokiem. W Wichrowych Grzbietach. Jeśli ktoś wie, gdzie jest leże, to on.” Patrzy na kryształ na twojej szyi. „A to… Oko Lanara. Lanarowie rozmawiali ze smokami przez trzecie oko. Może ty też zdołasz.”",
+    "text": "„Smok? Ostatni smok?” Ilse siada ciężko na stosie ksiąg, nie zważając na kurz. „W Aethren pije Bormfar Szalony – jedyny człowiek, który przeżył spotkanie ze smokiem. W Wichrowych Grzbietach. Jeśli ktoś wie, gdzie jest leże, to on.” Patrzy na kryształ na twojej szyi. „A to… Oko Lanara. Lanarowie rozmawiali ze smokami przez trzecie oko. Może ty też zdołasz.”",
     "options": [
      {
       "text": "Idę do Aethren.",
@@ -1511,7 +2847,7 @@
    },
    {
     "id": "key",
-    "text": "Ilse długo nie może wydobyć głosu. „Piąty Klucz…” Wreszcie wyciąga z szuflady zwój. „Lanarskie zapiski o Wrotach Wymiarów. Bogowie zbudowali je, by opuścić świat. Klucz to fragment mocy Kirgona – osadzony w pieczęci Wrót mógłby je zamknąć. Na jakiś czas. Albo…” Urywa. „Albo możesz zatrzymać go dla królów. Z pięcioma kluczami Twierdzę Arthal da się otworzyć. Nie wiem, co jest gorsze.”",
+    "text": "Ilse długo nie może wydobyć głosu. „Piąty Klucz…” Wyciąga rękę, ale nie dotyka. Wreszcie wyjmuje z szuflady zwój. „Lanarskie zapiski o Wrotach Wymiarów. Bogowie zbudowali je, by opuścić świat. Klucz to fragment mocy Kirgona – osadzony w pieczęci Wrót mógłby je zamknąć. Na jakiś czas. Albo…” Urywa. „Albo możesz zatrzymać go dla królów. Z pięcioma kluczami Twierdzę Arthal da się otworzyć. Nie wiem, co jest gorsze.”",
     "options": [
      {
       "text": "Ruszam do Wrót Wymiarów.",
@@ -1523,7 +2859,7 @@
    },
    {
     "id": "lanars",
-    "text": "„Niebieskawa, gadzia skóra i trzecie oko pośrodku czoła – widzieli przepływy energii i rozmawiali ze smokami. Władali wszystkimi pięcioma żywiołami naraz, jako jedyni w dziejach. Ich smoczy jeźdźcy powstrzymali armie Kainera w Wojnie Smoków – i zginęli co do jednego. Prawie wszystkie zaklęcia, których uczą dziś świątynie, to ich formuły.”",
+    "text": "„Niebieskawa, gadzia skóra i trzecie oko pośrodku czoła – widzieli przepływy energii i rozmawiali ze smokami. Władali wszystkimi pięcioma żywiołami naraz, jako jedyni w dziejach. Ich smoczy jeźdźcy powstrzymali armie Kainera w Wojnie Smoków – i zginęli co do jednego.” Poprawia okulary. „Prawie wszystkie zaklęcia, których uczą dziś świątynie, to ich formuły. Kapłani nie lubią, gdy się o tym mówi.”",
     "options": [
      {
       "text": "Fascynujące.",
@@ -1551,7 +2887,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Brodaty mężczyzna z blizną przez pół twarzy siedzi nad pustym kuflem. „Kolejny, który chce słuchać o smoku? Opowieść kosztuje kufel. Najlepiej Błękitnika.”",
+    "text": "Brodaty mężczyzna z blizną przez pół twarzy siedzi nad pustym kuflem. Wokół niego wolne ławy – nikt nie chce siedzieć obok szaleńca. „Kolejny, który chce słuchać o smoku? Opowieść kosztuje kufel. Najlepiej Błękitnika.”",
     "options": [
      {
       "text": "[Główny wątek] Postawię ci Błękitnik. Gdzie jest leże?",
@@ -1568,6 +2904,17 @@
       "once": false
      },
      {
+      "text": "[Główny wątek] [Ogłada] Nie {g:przyszedłem|przyszłam} słuchać bajek. Ktoś musi go odnaleźć, zanim zrobią to licze.",
+      "next": "story_free",
+      "cond": "quest:main=bormfar;oglada>=8;!gold>=60;!item:blekitnik",
+      "once": false
+     },
+     {
+      "text": "Skąd ta blizna?",
+      "next": "scar",
+      "once": false
+     },
+     {
       "text": "Opowiedz o Łowcach Smoków.",
       "next": "hunters",
       "once": false
@@ -1575,6 +2922,34 @@
      {
       "text": "Nie dziś.",
       "next": "end",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "flag:bormfar_told",
+      "text": "Bormfar unosi kufel na twój widok. „Żyjesz! {g:Widziałeś|Widziałaś} go? …Nie mów. Lepiej nie mów. Napij się ze mną.”"
+     }
+    ]
+   },
+   {
+    "id": "scar",
+    "text": "„Lód. Nie pazur, nie ząb – lód.” Dotyka blizny. „Smok nawet na mnie nie spojrzał, gdy spadałem ze ściany. Szukał czegoś innego. Tylko ja wiem, że nie zginąłem dlatego, że byłem nieważny.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "story_free",
+    "text": "Bormfar mruży oczy, długo ci się przygląda. „Licze, mówisz… No dobrze. Za darmo, bo masz w oczach to samo, co ja kiedyś.”",
+    "options": [
+     {
+      "text": "Mów.",
+      "next": "story",
       "once": false
      }
     ]
@@ -1593,7 +2968,7 @@
    },
    {
     "id": "hunters",
-    "text": "„To nie zakon z pieśni. Banda szaleńców, którzy zbierają smocze kości i łuski w Dolinie Kości i Smoczych Lasach. Nikt w znanej historii nie zabił smoka. Nikt.”",
+    "text": "„To nie zakon z pieśni. Banda szaleńców, którzy zbierają smocze kości i łuski w Dolinie Kości i Smoczych Lasach. Nikt w znanej historii nie zabił smoka. Nikt.” Uderza kuflem w stół. „I dobrze.”",
     "options": [
      {
       "text": "Rozumiem.",
@@ -1633,6 +3008,22 @@
    {
     "id": "speak",
     "text": "Kryształ rozgrzewa się. W twojej głowie rozbrzmiewa głos jak grom w oddali:\n„TRZY ERY CZEKAŁEM NA KOGOŚ Z OKIEM. LANAROWIE ODESZLI. SMOKI ODESZŁY. ZOSTAŁEM TYLKO JA – I TO, CO MI POWIERZYLI.”\nSpod jego skrzydła wysuwa się metal rozżarzony do czerwoności.",
+    "options": [
+     {
+      "text": "Przysięgam, że klucz nie trafi do Kainera.",
+      "next": "gift",
+      "once": false
+     },
+     {
+      "text": "Dlaczego Lanarowie oddali go tobie?",
+      "next": "why",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "why",
+    "text": "„BO SMOKI NIE UMIERAJĄ ZE STAROŚCI. UMIERAJĄ Z SAMOTNOŚCI.” Coś jak westchnienie przechodzi przez jaskinię. „MIAŁEM CZEKAĆ. CZEKAŁEM.”",
     "options": [
      {
       "text": "Przysięgam, że klucz nie trafi do Kainera.",
@@ -1726,7 +3117,7 @@
    },
    {
     "id": "dark",
-    "text": "„Oddaj go mnie” – głos jest zimny jak lód Orillana i łagodny jak sen. „Uwolnię cię od starości. Od strachu. Od Ostatniej Podróży.”",
+    "text": "„Oddaj go mnie” – głos jest zimny jak lód Orillana i łagodny jak sen. „Uwolnię cię od starości. Od strachu. Od Ostatniej Podróży. Wiem, kogo {g:straciłeś|straciłaś}. Mogę ci ich oddać.”",
     "options": [
      {
       "text": "[Oddaj klucz Kainerowi]",
@@ -1749,8 +3140,18 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Krasnolud w okularach z mosiądzu. „Hadrik… nie dotarł?” Jego głos łamie się, gdy słyszy twoją opowieść. „Zapiski z Gravefell wskazują, że licze szukają klucza w ruinach Lanarów. Akademia w Elonhall ma resztę wiedzy.”",
+    "text": "Krasnolud w okularach z mosiądzu, z palcami poplamionymi atramentem. „Hadrik… nie dotarł?” Jego głos łamie się, gdy słyszy twoją opowieść. Długo milczy. „Zapiski z Gravefell wskazują, że licze szukają klucza w ruinach Lanarów. Akademia w Elonhall ma resztę wiedzy.”",
     "options": [
+     {
+      "text": "Co dokładnie znaleźliście w Gravefell?",
+      "next": "gravefell",
+      "once": false
+     },
+     {
+      "text": "Hadrik dotrzymał słowa do końca.",
+      "next": "hadrik",
+      "once": false
+     },
      {
       "text": "Co słychać w okolicy?",
       "next": "rumor",
@@ -1761,20 +3162,70 @@
       "next": "end",
       "once": false
      }
+    ],
+    "alts": [
+     {
+      "cond": "flag:capital_done",
+      "text": "Thoren poprawia okulary. „Słyszałem, że list dotarł do króla. Dziękuję. Hadrik… byłby rad.”"
+     }
+    ]
+   },
+   {
+    "id": "gravefell",
+    "text": "„Kamienne tablice, przetłumaczone na pół. Licze nie niszczą archiwów – czytają je. To mnie przeraża najbardziej.” Pociera skronie. „Szukają czegoś starszego niż korony. Czegoś, co Lanarowie ukryli przed własnym bogiem.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "hadrik",
+    "text": "Thoren zdejmuje okulary i długo je czyści. „Był uparty jak skała. Zawsze mówiłem, że to go zabije.” Głos mu drży. „Szkoda, że miałem rację.”",
+    "options": [
+     {
+      "text": "Przykro mi.",
+      "next": "start",
+      "act": "rep:galithia:1",
+      "once": false
+     }
     ]
    },
    {
     "id": "rumor",
-    "text": "{rumor}",
+    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
     "options": [
      {
       "text": "A coś jeszcze?",
-      "next": "rumor",
+      "next": "rumor2",
       "once": false
      },
      {
+      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki, bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor2",
+    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "options": [
+     {
       "text": "Dzięki.",
       "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
       "once": false
      }
     ]
@@ -1787,7 +3238,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "„Witaj w Przylesiu. Mam nadzieję, że przyszedłeś w pokoju, bo kłopotów mamy aż nadto.”",
+    "text": "Wójt Bogumił, brzuchaty i spocony, macha do ciebie zza płotu. „Witaj w Przylesiu! Mam nadzieję, że {g:przyszedłeś|przyszłaś} w pokoju, bo kłopotów mamy aż nadto.”",
     "options": [
      {
       "text": "Jakie kłopoty?",
@@ -1796,9 +3247,20 @@
       "once": false
      },
      {
-      "text": "[Torfuny] Zabiłem je.",
+      "text": "[Torfuny] {g:Zabiłem|Zabiłam} je.",
       "next": "done",
       "cond": "quest:sq_torfun=report",
+      "once": false
+     },
+     {
+      "text": "[Torfuny] Jak je najlepiej znaleźć?",
+      "next": "hint",
+      "cond": "quest:sq_torfun=hunt",
+      "once": false
+     },
+     {
+      "text": "Jak się żyje w Przylesiu?",
+      "next": "village",
       "once": false
      },
      {
@@ -1811,16 +3273,28 @@
       "next": "end",
       "once": false
      }
+    ],
+    "alts": [
+     {
+      "cond": "questdone:sq_torfun",
+      "text": "„O, nasz {g:obrońca|obrończyni}! Bagniarze piją za twoje zdrowie co wieczór – a raczej za darmo, na mój koszt.” Wójt się krzywi. „Czym mogę służyć?”"
+     }
     ]
    },
    {
     "id": "torfun",
-    "text": "„Torfuny. W Hebanowych Moczarach zginęło trzech bagniarzy w tym miesiącu. Stoją w bagnie jak pnie oblepione mchem i czekają. Ubij trzy, a zapłacę z kasy wsi – sto dwadzieścia koron.”",
+    "text": "„Torfuny. W Hebanowych Moczarach zginęło trzech bagniarzy w tym miesiącu. Stoją w bagnie jak pnie oblepione mchem i czekają, aż ktoś podejdzie.” Ociera czoło. „Ubij trzy, a zapłacę z kasy wsi – sto dwadzieścia koron.”",
     "options": [
      {
       "text": "Zajmę się tym.",
       "next": "end",
       "act": "quest:sq_torfun",
+      "once": false
+     },
+     {
+      "text": "[Ogłada] Sto dwadzieścia za trzy potwory? Trzech bagniarzy już zginęło.",
+      "next": "haggle",
+      "cond": "oglada>=6;!flag:torfun_haggle",
       "once": false
      },
      {
@@ -1831,29 +3305,102 @@
     ]
    },
    {
+    "id": "haggle",
+    "text": "Wójt wierci się na ławie. „No… no dobrze. Dołożę czterdzieści z własnej kieszeni. Ale ani słowa żonie.”",
+    "options": [
+     {
+      "text": "Umowa stoi.",
+      "next": "end",
+      "act": "quest:sq_torfun;flag:torfun_haggle",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "hint",
+    "text": "„Olek Torfiarz wie najlepiej – siedzi w moczarach od świtu. Mówi, żeby podchodzić cicho albo palić. Ja tam się nie znam, ja liczę worki.”",
+    "options": [
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
     "id": "done",
-    "text": "„Bogowie, dzięki ci! Bagniarze wrócą do pracy.”",
+    "text": "„Bogowie, dzięki ci! Bagniarze wrócą do pracy, a torf znów pojedzie do miasta.”",
     "options": [
      {
       "text": "Proszę bardzo.",
       "next": "end",
       "act": "complete:sq_torfun",
       "once": false
+     },
+     {
+      "text": "A obiecane czterdzieści koron?",
+      "next": "bonus",
+      "cond": "flag:torfun_haggle",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "bonus",
+    "text": "Wójt wzdycha jak człowiek, któremu wyrywają ząb, i odlicza monety. „Słowo to słowo.”",
+    "options": [
+     {
+      "text": "Dziękuję.",
+      "next": "end",
+      "act": "complete:sq_torfun;gold:40;unflag:torfun_haggle",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "village",
+    "text": "„Torf, drewno, trochę zboża. Kupcy przyjeżdżają po torf aż z Kaldornu.” Wzdycha. „A teraz jeszcze uchodźcy ze wschodu. Ludzie dobrzy, ale gęby trzeba wykarmić.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
      }
     ]
    },
    {
     "id": "rumor",
-    "text": "{rumor}",
+    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
     "options": [
      {
       "text": "A coś jeszcze?",
-      "next": "rumor",
+      "next": "rumor2",
       "once": false
      },
      {
+      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki, bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor2",
+    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "options": [
+     {
       "text": "Dzięki.",
       "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
       "once": false
      }
     ]
@@ -1866,8 +3413,18 @@
   "nodes": [
    {
     "id": "start",
-    "text": "„Uważaj, gdzie stawiasz stopy. Torfun ma kilkanaście oczu i widzi każdy ruch. Najlepiej podejść cicho – albo spalić go ogniem, bo mokre korzenie i tak się palą.”",
+    "text": "Mężczyzna po pas w błocie, z łopatą do torfu. „Uważaj, gdzie stawiasz stopy. Torfun ma kilkanaście oczu i widzi każdy ruch. Najlepiej podejść cicho – albo spalić go ogniem, bo mokre korzenie i tak się palą.”",
     "options": [
+     {
+      "text": "Jak wygląda torfun?",
+      "next": "looks",
+      "once": false
+     },
+     {
+      "text": "Jak się pracuje w moczarach?",
+      "next": "work",
+      "once": false
+     },
      {
       "text": "Co słychać w okolicy?",
       "next": "rumor",
@@ -1878,20 +3435,69 @@
       "next": "end",
       "once": false
      }
+    ],
+    "alts": [
+     {
+      "cond": "questdone:sq_torfun",
+      "text": "Olek uśmiecha się szeroko, pokazując brak dwóch zębów. „To ty je {g:ubiłeś|ubiłaś}! Pierwszy raz od miesiąca kopię bez oglądania się za siebie.”"
+     }
+    ]
+   },
+   {
+    "id": "looks",
+    "text": "„Jak stary pień, oblepiony mchem i rzęsą. Tylko oczy ma – małe, czarne, pełno ich. Jak je zobaczysz, to już za późno, bo one widzą ciebie od dawna.”",
+    "options": [
+     {
+      "text": "Brr.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "work",
+    "text": "„Mokro, zimno, plecy bolą. Ale torf się dobrze sprzedaje, a pan wójt płaci uczciwie. Prawie.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
     ]
    },
    {
     "id": "rumor",
-    "text": "{rumor}",
+    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
     "options": [
      {
       "text": "A coś jeszcze?",
-      "next": "rumor",
+      "next": "rumor2",
       "once": false
      },
      {
+      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki, bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor2",
+    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "options": [
+     {
       "text": "Dzięki.",
       "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
       "once": false
      }
     ]
@@ -1904,7 +3510,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Gnom w pszczelarskim kapeluszu. „Błękitnik, miód, wosk! A może… przyszedłeś pomóc?”",
+    "text": "Gnom w pszczelarskim kapeluszu z siatką, opędzający się od roju jak od natrętnych krewnych. „Błękitnik, miód, wosk! A może… {g:przyszedłeś|przyszłaś} pomóc?”",
     "options": [
      {
       "text": "W czym pomóc?",
@@ -1920,6 +3526,17 @@
       "once": false
      },
      {
+      "text": "[Miód] Gdzie dokładnie rośnie modrzenica?",
+      "next": "where",
+      "cond": "quest:sq_honey;!item:modrzenica_petals>=6",
+      "once": false
+     },
+     {
+      "text": "Co to jest Błękitnik?",
+      "next": "mead",
+      "once": false
+     },
+     {
       "text": "Co słychać w okolicy?",
       "next": "rumor",
       "once": false
@@ -1928,6 +3545,12 @@
       "text": "Bywaj.",
       "next": "end",
       "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "questdone:sq_honey",
+      "text": "„Ule pełne, pszczoły szczęśliwe, ja tłusty!” Pim klepie się po brzuszku. „Dla przyjaciela pszczół zawsze znajdzie się kropelka.”"
      }
     ]
    },
@@ -1949,8 +3572,30 @@
     ]
    },
    {
+    "id": "where",
+    "text": "„Na Modrych Wzgórzach, na stokach od słońca. Niebieskie kwiatki, małe jak paznokieć. Pszczoły za nimi szaleją – idź za pszczołami!” Zamyśla się. „Tylko nie za tymi, które żądlą.”",
+    "options": [
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "mead",
+    "text": "„Miód pitny z nektaru modrzenicy! Błękitny jak niebo o świcie i dwa razy mocniejszy. Bormfar Szalony w Aethren pije tylko to – powiada, że przypomina mu smoka.” Chichocze. „Nikt nie wie, co to znaczy.”",
+    "options": [
+     {
+      "text": "Ciekawe.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
     "id": "done",
-    "text": "„Cudowne! Pszczoły będą zachwycone. Masz – trzy butelki najlepszego Błękitnika i moja receptura na Esencję Nocy.”",
+    "text": "„Cudowne! Pszczoły będą zachwycone.” Pim przytula koszyk z płatkami jak niemowlę. „Masz – trzy butelki najlepszego Błękitnika i moja receptura na Esencję Nocy.”",
     "options": [
      {
       "text": "Dziękuję.",
@@ -1962,16 +3607,37 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}",
+    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
     "options": [
      {
       "text": "A coś jeszcze?",
-      "next": "rumor",
+      "next": "rumor2",
       "once": false
      },
      {
+      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki, bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor2",
+    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "options": [
+     {
       "text": "Dzięki.",
       "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
       "once": false
      }
     ]
@@ -1984,7 +3650,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Gnom z brodą zielonkawą od mchu. „Słyszysz? Ziemia tu oddycha. Nie przekraczaj menhirów, jeśli nie chcesz zostać kamieniem.”",
+    "text": "Gnom z brodą zielonkawą od mchu, z kosturem obrośniętym porostami. „Słyszysz? Ziemia tu oddycha. Nie przekraczaj menhirów, jeśli nie chcesz zostać kamieniem.”",
     "options": [
      {
       "text": "Co się dzieje za menhirami?",
@@ -1997,6 +3663,12 @@
       "next": "done",
       "cond": "quest:sq_menhir;item:menhir_shard",
       "act": "take:menhir_shard:1",
+      "once": false
+     },
+     {
+      "text": "[Menhir] Jak pokonać Skamielca?",
+      "next": "stone",
+      "cond": "quest:sq_menhir;!item:menhir_shard",
       "once": false
      },
      {
@@ -2013,6 +3685,12 @@
       "text": "Bywaj.",
       "next": "end",
       "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "questdone:sq_menhir",
+      "text": "Fenwick uśmiecha się, a mech w jego brodzie jakby zazielenił się mocniej. „Ziemia cię pamięta. To dobra pamięć.”"
      }
     ]
    },
@@ -2034,8 +3712,19 @@
     ]
    },
    {
+    "id": "stone",
+    "text": "„Skała nie czuje bólu, ale pęka. Młot i obuch zrobią więcej niż ostrze. I nie stój w miejscu – Skamielec jest wolny, ale jak cię złapie, to już nie puści.”",
+    "options": [
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
     "id": "done",
-    "text": "Fenwick przyciska odłamek do piersi. „Ziemia już się uspokaja. Nauczę cię czegoś – i weź tę księgę.”",
+    "text": "Fenwick przyciska odłamek do piersi i zamyka oczy. Przez chwilę coś drży pod twoimi stopami. „Ziemia już się uspokaja. Wojsław… niech mu Pansus da spokój.” Otwiera oczy. „Nauczę cię czegoś – i weź tę księgę.”",
     "options": [
      {
       "text": "Dziękuję.",
@@ -2050,6 +3739,22 @@
     "text": "„Czcimy Pansusa nie w świątyniach, lecz żyjąc z ziemią. Nikt nie powinien górować nad przyrodą – tylko w niej współistnieć. A tych, którzy zdradzą ziemię, czeka los Pokutnika.”",
     "options": [
      {
+      "text": "Kim był Pokutnik?",
+      "next": "penitent",
+      "once": false
+     },
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "penitent",
+    "text": "„Druid, który sprzedał tajemnice kręgu kapłanom w Kaldornie. Ziemia przyjęła go do siebie. Dosłownie.” Fenwick wskazuje na pochylony głaz przy ścieżce. „Kłaniaj mu się, przechodząc. Na wszelki wypadek.”",
+    "options": [
+     {
       "text": "Rozumiem.",
       "next": "start",
       "once": false
@@ -2058,16 +3763,37 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}",
+    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
     "options": [
      {
       "text": "A coś jeszcze?",
-      "next": "rumor",
+      "next": "rumor2",
       "once": false
      },
      {
+      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki, bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor2",
+    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "options": [
+     {
       "text": "Dzięki.",
       "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
       "once": false
      }
     ]
@@ -2080,7 +3806,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Wysoka elfka z łukiem przez plecy. „Zielona Grań wita gości, którzy szanują las.”",
+    "text": "Wysoka elfka z łukiem przez plecy przygląda ci się bez mrugnięcia. „Zielona Grań wita gości, którzy szanują las.”",
     "options": [
      {
       "text": "Czy las potrzebuje pomocy?",
@@ -2101,6 +3827,11 @@
       "once": false
      },
      {
+      "text": "Czym są liściopióry?",
+      "next": "bird",
+      "once": false
+     },
+     {
       "text": "Co słychać w okolicy?",
       "next": "rumor",
       "once": false
@@ -2110,11 +3841,21 @@
       "next": "end",
       "once": false
      }
+    ],
+    "alts": [
+     {
+      "cond": "race:elf",
+      "text": "„Witaj, siostrzane dziecko lasu.” Matrona kłania się lekko. „Rzadko widuję tu kogoś z naszych, kto przyszedł z miasta.”"
+     },
+     {
+      "cond": "questdone:sq_lisciopior",
+      "text": "„Przyjacielu lasu.” Aelira kładzie dłoń na sercu. „Liściopióry znów śpiewają przy strumieniach.”"
+     }
     ]
    },
    {
     "id": "q",
-    "text": "„Kłusownicy w Bezkresnej Puszczy zabijają liściopióry – święte ptaki Pansusa – dla piór. Alchemicy płacą za nie fortunę. Ich herszt rozbił obóz w głębi puszczy. Skończ to.”",
+    "text": "„Kłusownicy w Bezkresnej Puszczy zabijają liściopióry – święte ptaki Pansusa – dla piór. Alchemicy płacą za nie fortunę. Ich herszt rozbił obóz w głębi puszczy.” Jej głos twardnieje. „Skończ to.”",
     "options": [
      {
       "text": "Zajmę się nimi.",
@@ -2131,7 +3872,7 @@
    },
    {
     "id": "refuse",
-    "text": "Elfka mruży oczy. „Czuję na tobie krew liściopióra. Odejdź, zanim zapomnę o gościnności.”",
+    "text": "Elfka mruży oczy, a jej dłoń wędruje do cięciwy. „Czuję na tobie krew liściopióra. Odejdź, zanim zapomnę o gościnności.”",
     "options": [
      {
       "text": "…",
@@ -2142,8 +3883,19 @@
     ]
    },
    {
+    "id": "bird",
+    "text": "„Ptaki o skrzydłach jak liście buku. Zimą zrzucają pióra, a wiosną odrastają im zielone. Pansus zesłał je, by przypominały, że wszystko wraca.” Spogląda w korony drzew. „Kto zabija liściopióra, zabija obietnicę.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
     "id": "done",
-    "text": "„Las ci dziękuje. Weź ten płaszcz – tkały go nasze matki.”",
+    "text": "„Las ci dziękuje.” Aelira podaje ci płaszcz w barwach mchu. „Weź go – tkały go nasze matki. W lesie nikt cię w nim nie zobaczy, jeśli nie zechcesz.”",
     "options": [
      {
       "text": "Dziękuję.",
@@ -2155,16 +3907,37 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}",
+    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
     "options": [
      {
       "text": "A coś jeszcze?",
-      "next": "rumor",
+      "next": "rumor2",
       "once": false
      },
      {
+      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki, bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor2",
+    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "options": [
+     {
       "text": "Dzięki.",
       "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
       "once": false
      }
     ]
@@ -2177,7 +3950,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Gnomka z mosiężną protezą zamiast lewej dłoni. „Szybko, czas to proch. Kupujesz, sprzedajesz, czy masz coś ciekawego?”",
+    "text": "Gnomka z mosiężną protezą zamiast lewej dłoni. Proteza cicho tyka. „Szybko, czas to proch. Kupujesz, sprzedajesz, czy masz coś ciekawego?”",
     "options": [
      {
       "text": "Szukasz czegoś?",
@@ -2190,6 +3963,11 @@
       "next": "done",
       "cond": "quest:sq_vexra;item:wrzatnik_glands>=3;item:migotnik_bladder>=3",
       "act": "take:wrzatnik_glands:3;take:migotnik_bladder:3",
+      "once": false
+     },
+     {
+      "text": "Co się stało z twoją dłonią?",
+      "next": "hand",
       "once": false
      },
      {
@@ -2206,6 +3984,12 @@
       "text": "Bywaj.",
       "next": "end",
       "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "prof:alchemist",
+      "text": "Vexra mruży oczy na widok twoich poplamionych palców. „Alchemik! Wreszcie ktoś, kto nie pyta, czemu wszystko tu dymi. Mów.”"
      }
     ]
    },
@@ -2227,8 +4011,19 @@
     ]
    },
    {
+    "id": "hand",
+    "text": "Vexra unosi protezę, a mosiężne palce zginają się z brzękiem. „Eksperyment. Udany, tylko trochę za wcześnie.” Uśmiecha się szeroko. „Ta jest lepsza. Nie poci się i nie boi ognia.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
     "id": "done",
-    "text": "„Doskonałe! Masz tu moje notatki i coś na drogę. I… nikomu ani słowa, zwłaszcza Thorgarowi.”",
+    "text": "„Doskonałe!” Vexra wącha pęcherz z miną znawcy win. „Masz tu moje notatki i coś na drogę. I… nikomu ani słowa, zwłaszcza Thorgarowi.”",
     "options": [
      {
       "text": "Moje usta milczą.",
@@ -2240,7 +4035,7 @@
    },
    {
     "id": "council",
-    "text": "„Thorgar? Stary kret. Blokuje każdy nowy wykop, bo boi się, że coś wybuchnie. A wybuchnie! Ale taki jest postęp.”",
+    "text": "„Thorgar? Stary kret. Blokuje każdy nowy wykop, bo boi się, że coś wybuchnie.” Wzrusza ramionami. „A wybuchnie! Ale taki jest postęp.”",
     "options": [
      {
       "text": "Rozumiem.",
@@ -2251,16 +4046,37 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}",
+    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
     "options": [
      {
       "text": "A coś jeszcze?",
-      "next": "rumor",
+      "next": "rumor2",
       "once": false
      },
      {
+      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki, bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor2",
+    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "options": [
+     {
       "text": "Dzięki.",
       "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
       "once": false
      }
     ]
@@ -2273,16 +4089,16 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Potężny krasnolud w skórzanym fartuchu. „Interesy czy pogaduszki? Interesy są lepsze.”",
+    "text": "Potężny krasnolud w skórzanym fartuchu, z rękami czarnymi od sadzy. Pachnie żelazem i potem. „Interesy czy pogaduszki? Interesy są lepsze.”",
     "options": [
      {
-      "text": "Słyszałem, że masz kłopot.",
+      "text": "{g:Słyszałem|Słyszałam}, że masz kłopot.",
       "next": "q",
       "cond": "!queststarted:sq_born",
       "once": false
      },
      {
-      "text": "[Kamień Przodków] Odzyskałem go.",
+      "text": "[Kamień Przodków] {g:Odzyskałem|Odzyskałam} go.",
       "next": "done",
       "cond": "quest:sq_born;item:born_stone",
       "act": "take:born_stone:1",
@@ -2303,11 +4119,17 @@
       "next": "end",
       "once": false
      }
+    ],
+    "alts": [
+     {
+      "cond": "questdone:sq_born",
+      "text": "Born uderza pięścią w pierś na powitanie. „Przyjaciel rodu Żelazobrodych! Kuźnia jest twoja, jeśli zechcesz.”"
+     }
     ]
    },
    {
     "id": "q",
-    "text": "Born pochmurnieje. „Gobliny z Bastionu Sępów napadły na karawanę mojego brata. Zabrały Kamień Przodków naszego rodu. Wiesz, co to znaczy? Jeśli go rozbiją, dusza dziada trafi prosto do Kainera.”",
+    "text": "Born pochmurnieje. „Gobliny z Bastionu Sępów napadły na karawanę mojego brata. Zabrały Kamień Przodków naszego rodu.” Zaciska szczęki. „Wiesz, co to znaczy? Jeśli go rozbiją, dusza dziada trafi prosto do Kainera.”",
     "options": [
      {
       "text": "Odzyskam go.",
@@ -2324,7 +4146,7 @@
    },
    {
     "id": "done",
-    "text": "Krasnolud bierze kamień w obie dłonie i milczy długo. „Dziadku…” Potem chrząka. „Dług honorowy. Nauczę cię wytopu Czerwonej Stali – a to jest tajemnica Durvanu, więc gęba na kłódkę. I weź ten miecz.”",
+    "text": "Krasnolud bierze kamień w obie dłonie i milczy długo. „Dziadku…” Potem chrząka i ociera oczy, udając, że to sadza. „Dług honorowy. Nauczę cię wytopu Czerwonej Stali – a to jest tajemnica Durvanu, więc gęba na kłódkę. I weź ten miecz.”",
     "options": [
      {
       "text": "Dziękuję, mistrzu.",
@@ -2336,7 +4158,7 @@
    },
    {
     "id": "steel",
-    "text": "„Ruda z Kazallachu, węgiel i… sproszkowany pancerz czerwca. Czerwce jedzą rdzawniki na najbogatszych żyłach. Ale reszty ci nie powiem.”",
+    "text": "„Ruda z Kazallachu, węgiel i… sproszkowany pancerz czerwca. Czerwce jedzą rdzawniki na najbogatszych żyłach.” Mruga. „Ale reszty ci nie powiem.”",
     "options": [
      {
       "text": "Rozumiem.",
@@ -2347,16 +4169,37 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}",
+    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
     "options": [
      {
       "text": "A coś jeszcze?",
-      "next": "rumor",
+      "next": "rumor2",
       "once": false
      },
      {
+      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki, bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor2",
+    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "options": [
+     {
       "text": "Dzięki.",
       "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
       "once": false
      }
     ]
@@ -2369,8 +4212,18 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Gnom w jedwabiach, pachnący perfumami tak mocno, że zagłusza siarkę. „Wino z Winnych Stopni rozwiąże każdy spór – sprawdzałem.”",
+    "text": "Gnom w jedwabiach, pachnący perfumami tak mocno, że zagłusza siarkę. „Wino z Winnych Stopni rozwiąże każdy spór – sprawdzałem. Osobiście. Wielokrotnie.”",
     "options": [
+     {
+      "text": "Jak godzisz alchemików z górnikami?",
+      "next": "council",
+      "once": false
+     },
+     {
+      "text": "Polecisz jakieś wino?",
+      "next": "wine",
+      "once": false
+     },
      {
       "text": "Co słychać w okolicy?",
       "next": "rumor",
@@ -2384,17 +4237,60 @@
     ]
    },
    {
+    "id": "council",
+    "text": "„Sadzam ich przy jednym stole i nalewam. Po trzecim kielichu Thorgar przestaje krzyczeć, a Vexra przestaje tykać.” Wzrusza ramionami. „Po piątym oboje śpiewają. To jest polityka, przyjacielu.”",
+    "options": [
+     {
+      "text": "Sprytne.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "wine",
+    "text": "„Czerwone z południowych stoków na mięso. Białe z cienia na rozmowy o pieniądzach. A różowe…” Uśmiecha się. „Różowe na rozmowy, po których nikt nic nie pamięta.”",
+    "options": [
+     {
+      "text": "Zapamiętam.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
     "id": "rumor",
-    "text": "{rumor}",
+    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
     "options": [
      {
       "text": "A coś jeszcze?",
-      "next": "rumor",
+      "next": "rumor2",
       "once": false
      },
      {
+      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki, bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor2",
+    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "options": [
+     {
       "text": "Dzięki.",
       "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
       "once": false
      }
     ]
@@ -2407,8 +4303,18 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Stary krasnolud z mapą tuneli. „Alchemicy kiedyś wysadzą to miasto w powietrze. Pamiętaj, że cię ostrzegałem.”",
+    "text": "Stary krasnolud pochylony nad mapą tuneli, na której każda linia ma swoją datę i podpis. „Alchemicy kiedyś wysadzą to miasto w powietrze. Pamiętaj, że cię ostrzegałem.”",
     "options": [
+     {
+      "text": "Dlaczego tak nie lubisz alchemików?",
+      "next": "why",
+      "once": false
+     },
+     {
+      "text": "Co jest w głębinach pod Kazalfell?",
+      "next": "deep",
+      "once": false
+     },
      {
       "text": "Co słychać w okolicy?",
       "next": "rumor",
@@ -2422,17 +4328,60 @@
     ]
    },
    {
+    "id": "why",
+    "text": "„Bo strop nie wybacza. Pięćdziesiąt lat kopię i pochowałem więcej braci, niż mam palców. Każdy wybuch to pęknięcie, którego nie widać. Aż widać.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "deep",
+    "text": "„Żyły żelaza, srebra, czasem coś, co świeci samo z siebie. A najgłębiej…” Zwija mapę. „Najgłębiej są tunele, których nie wykopał żaden krasnolud. I tam nie chodzimy.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
     "id": "rumor",
-    "text": "{rumor}",
+    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
     "options": [
      {
       "text": "A coś jeszcze?",
-      "next": "rumor",
+      "next": "rumor2",
       "once": false
      },
      {
+      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki, bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor2",
+    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "options": [
+     {
       "text": "Dzięki.",
       "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
       "once": false
      }
     ]
@@ -2445,7 +4394,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Kobieta w ubłoconym płaszczu, z koszykiem pełnym ziół. „Zioła, maści, lekarstwa… i rady za darmo.”",
+    "text": "Kobieta w ubłoconym płaszczu, z koszykiem pełnym ziół. Ma czerwone od płaczu oczy, ale trzyma się prosto. „Zioła, maści, lekarstwa… i rady za darmo.”",
     "options": [
      {
       "text": "Potrzebujesz czegoś?",
@@ -2460,6 +4409,12 @@
       "once": false
      },
      {
+      "text": "[Topielica] Kiedy się pojawia?",
+      "next": "when",
+      "cond": "quest:sq_topielica=hunt",
+      "once": false
+     },
+     {
       "text": "Co słychać w okolicy?",
       "next": "rumor",
       "once": false
@@ -2469,11 +4424,17 @@
       "next": "end",
       "once": false
      }
+    ],
+    "alts": [
+     {
+      "cond": "questdone:sq_topielica",
+      "text": "Wiesna kiwa ci głową znad koszyka. „Pierwszą noc od miesięcy przespałam bez jej śmiechu. Dziękuję.”"
+     }
     ]
    },
    {
     "id": "q",
-    "text": "„Przy pełni z rozlewiska wychodzi topielica. Moja siostra poszła za jej śmiechem i już nie wróciła. Kto spojrzy jej w oczy, zapomina, kim jest. Zabij ją – przyjdź nocą, gdy księżyc będzie pełny.”",
+    "text": "„Przy pełni z rozlewiska wychodzi topielica. Moja siostra poszła za jej śmiechem i już nie wróciła.” Ściska koszyk tak, że trzeszczy wiklina. „Kto spojrzy jej w oczy, zapomina, kim jest. Zabij ją – przyjdź nocą, gdy księżyc będzie pełny.”",
     "options": [
      {
       "text": "Zrobię to.",
@@ -2489,8 +4450,19 @@
     ]
    },
    {
+    "id": "when",
+    "text": "„Tylko przy pełni i tylko nocą. Gdy usłyszysz śmiech nad wodą – nie patrz jej w oczy. Patrz na ręce. Ręce ma zawsze mokre, nawet w słońcu.”",
+    "options": [
+     {
+      "text": "Zapamiętam.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
     "id": "done",
-    "text": "Wiesna płacze cicho. „Dziękuję. Weź Noctusa – kwitnie tylko tutaj i w Płaczącym Lesie.”",
+    "text": "Wiesna płacze cicho, nie ocierając łez. „Dziękuję. Siostra… teraz może odejść spokojnie.” Wciska ci w dłonie pęk ciemnych kwiatów. „Weź Noctusa – kwitnie tylko tutaj i w Płaczącym Lesie.”",
     "options": [
      {
       "text": "Przykro mi z powodu siostry.",
@@ -2502,16 +4474,37 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}",
+    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
     "options": [
      {
       "text": "A coś jeszcze?",
-      "next": "rumor",
+      "next": "rumor2",
       "once": false
      },
      {
+      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki, bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor2",
+    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "options": [
+     {
       "text": "Dzięki.",
       "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
       "once": false
      }
     ]
@@ -2524,7 +4517,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Krasnolud o rękach pokrytych bliznami od harpunów. „Słonogród… byłem tam zarządcą portu. Teraz zarządzam cudzym.”",
+    "text": "Krasnolud o rękach pokrytych bliznami od harpunów. Patrzy na morze, jakby wypatrywał statku, który nie przypłynie. „Słonogród… byłem tam zarządcą portu. Teraz zarządzam cudzym.”",
     "options": [
      {
       "text": "Co się stało w Słonogrodzie?",
@@ -2539,6 +4532,11 @@
       "once": false
      },
      {
+      "text": "Jak wyglądał Słonogród przed upadkiem?",
+      "next": "before",
+      "once": false
+     },
+     {
       "text": "Co słychać w okolicy?",
       "next": "rumor",
       "once": false
@@ -2548,11 +4546,17 @@
       "next": "end",
       "once": false
      }
+    ],
+    "alts": [
+     {
+      "cond": "questdone:sq_slonogrod",
+      "text": "Gunnar ściska ci dłoń tak, że trzeszczą kości. „Wrócę tam. Może nie jutro, ale wrócę. Dzięki tobie.”"
+     }
     ]
    },
    {
     "id": "q",
-    "text": "„Upadł w trzydziestym trzecim. Umarli przyszli od strony Gravefell. W zatopionych dokach zagnieździł się plugawy troll – największy, jakiego widziałem. Póki on tam jest, nikt nie odzyska nawet łodzi. Zabij go.”",
+    "text": "„Upadł w trzydziestym trzecim. Umarli przyszli od strony Gravefell. W zatopionych dokach zagnieździł się plugawy troll – największy, jakiego widziałem.” Splunął do wody. „Póki on tam jest, nikt nie odzyska nawet łodzi. Zabij go.”",
     "options": [
      {
       "text": "Zabiję go.",
@@ -2568,8 +4572,19 @@
     ]
    },
    {
+    "id": "before",
+    "text": "„Sól, śledzie i śpiew. W porcie stało czterdzieści statków, a w karczmach nie było gdzie usiąść.” Uśmiecha się do wspomnień. „Moja żona robiła najlepszą zupę rybną na wybrzeżu. Została tam.”",
+    "options": [
+     {
+      "text": "Przykro mi.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
     "id": "done",
-    "text": "„Na brodę Ostilgara! Galithia tego nie zapomni.”",
+    "text": "„Na brodę Ostilgara!” Gunnar uderza pięścią w barierkę. „Galithia tego nie zapomni. Ja tego nie zapomnę.”",
     "options": [
      {
       "text": "Dla Galithii.",
@@ -2581,16 +4596,37 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}",
+    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
     "options": [
      {
       "text": "A coś jeszcze?",
-      "next": "rumor",
+      "next": "rumor2",
       "once": false
      },
      {
+      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki, bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor2",
+    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "options": [
+     {
       "text": "Dzięki.",
       "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
       "once": false
      }
     ]
@@ -2603,7 +4639,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Kapłan w szarej szacie z lodowym pióropuszem na piersi. „Tu, pod świątynią, śpią Uśpieni – arcykapłani zachowani w lodzie Orillana do dnia przebudzenia.”",
+    "text": "Brat Hostomił, kapłan w szarej szacie z lodowym pióropuszem na piersi. Mówi cicho, jakby bał się kogoś obudzić. „Tu, pod świątynią, śpią Uśpieni – arcykapłani zachowani w lodzie Orillana do dnia przebudzenia.”",
     "options": [
      {
       "text": "Coś cię trapi.",
@@ -2623,8 +4659,13 @@
       "once": false
      },
      {
-      "text": "[Kapłan] Chcę ulec Uśpieniu… żartuję.",
-      "next": "end",
+      "text": "Czy Uśpieni naprawdę się obudzą?",
+      "next": "wake",
+      "once": false
+     },
+     {
+      "text": "Co słychać w okolicy?",
+      "next": "rumor",
       "once": false
      },
      {
@@ -2632,11 +4673,17 @@
       "next": "end",
       "once": false
      }
+    ],
+    "alts": [
+     {
+      "cond": "questdone:sq_uspieni",
+      "text": "Hostomił kłania się nisko. „Uśpieni śpią spokojnie, a my razem z nimi. Orillan pamięta twoje imię.”"
+     }
     ]
    },
    {
     "id": "q",
-    "text": "„Ktoś schodzi nocą do krypt. Znaleźliśmy ślady czarnych świec i krwi. Kultyści Kainera chcą przebudzić Uśpionych – po swojemu. Zejdź tam i to zakończ.”",
+    "text": "„Ktoś schodzi nocą do krypt. Znaleźliśmy ślady czarnych świec i krwi.” Głos mu drży. „Kultyści Kainera chcą przebudzić Uśpionych – po swojemu. Zejdź tam i to zakończ.”",
     "options": [
      {
       "text": "Zejdę do krypt.",
@@ -2653,7 +4700,7 @@
    },
    {
     "id": "done",
-    "text": "„Orillan widzi twoje czyny. Uśpieni śpią spokojnie.”",
+    "text": "„Orillan widzi twoje czyny. Uśpieni śpią spokojnie.” Kapłan kreśli w powietrzu znak orła. „Niech lód strzeże także ciebie.”",
     "options": [
      {
       "text": "Niech śpią.",
@@ -2675,17 +4722,49 @@
     ]
    },
    {
+    "id": "wake",
+    "text": "Hostomił długo milczy. „Wierzę, że tak. Gdy świat będzie ich potrzebował.” Spogląda w dół, ku kryptom. „Czasem w nocy słyszę, jak lód trzeszczy. Mówię sobie, że to tylko mróz.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
     "id": "rumor",
-    "text": "{rumor}",
+    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
     "options": [
      {
       "text": "A coś jeszcze?",
-      "next": "rumor",
+      "next": "rumor2",
       "once": false
      },
      {
+      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki, bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor2",
+    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "options": [
+     {
       "text": "Dzięki.",
       "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
       "once": false
      }
     ]
@@ -2698,7 +4777,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Elf w lekkich szatach, którymi szarpie wiatr. „Klasztor Milczącego Gromu słucha Buaana w ciszy między uderzeniami pioruna.”",
+    "text": "Elf w lekkich szatach, którymi szarpie wiatr. Mówi tylko wtedy, gdy wiatr na chwilę cichnie. „Klasztor Milczącego Gromu słucha Buaana w ciszy między uderzeniami pioruna.”",
     "options": [
      {
       "text": "Czy mogę wam pomóc?",
@@ -2707,7 +4786,7 @@
       "once": false
      },
      {
-      "text": "[Grom] Przyniosłem piasek z piaskunów.",
+      "text": "[Grom] {g:Przyniosłem|Przyniosłam} piasek z piaskunów.",
       "next": "done",
       "cond": "quest:sq_monastery;item:piaskun_sand>=3",
       "act": "take:piaskun_sand:3",
@@ -2715,15 +4794,26 @@
      },
      {
       "text": "Ulecz moje rany. (15 koron)",
-      "next": "end",
+      "next": "healed",
       "cond": "gold>=15",
       "act": "gold:-15;heal",
+      "once": false
+     },
+     {
+      "text": "Czego uczy cisza?",
+      "next": "silence",
       "once": false
      },
      {
       "text": "Bywaj.",
       "next": "end",
       "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "questdone:sq_monastery",
+      "text": "Opat słucha wiatru w szczelinach i uśmiecha się. „Słyszysz? To twoja pieśń, wędrowcze. Buaan jej nie zapomni.”"
      }
     ]
    },
@@ -2745,8 +4835,30 @@
     ]
    },
    {
+    "id": "healed",
+    "text": "Opat przykłada dłoń do twojej rany i dmucha na nią lekko, jak na świecę. Ból odpływa z wiatrem. „Buaan zabiera to, co zbędne.”",
+    "options": [
+     {
+      "text": "Dziękuję.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "silence",
+    "text": "„Że wszystko się zmienia. Gniew, strach, wiatr. Kto czeka w ciszy, widzi, jak przemijają.” Wiatr wraca, a opat milknie w pół słowa.",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
     "id": "done",
-    "text": "„Słuchaj…” Przez klasztor przechodzi czysty, wysoki dźwięk wiatru. „Buaan znów śpiewa. Przyjmij jego błogosławieństwo.”",
+    "text": "„Słuchaj…” Przez klasztor przechodzi czysty, wysoki dźwięk wiatru, jak głos fletu. Mnisi przerywają pracę i zamykają oczy. „Buaan znów śpiewa. Przyjmij jego błogosławieństwo.”",
     "options": [
      {
       "text": "Dziękuję.",
@@ -2764,7 +4876,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "„Granndil – granica i koniec. Witaj na skraju Smoczych Lasów.”",
+    "text": "Sołtys Tamir, ogorzały mężczyzna z siekierą za pasem. „Granndil – granica i koniec. Witaj na skraju Smoczych Lasów. Dalej są już tylko drzewa i to, co w nich mieszka.”",
     "options": [
      {
       "text": "Macie jakieś kłopoty?",
@@ -2773,9 +4885,14 @@
       "once": false
      },
      {
-      "text": "[Żmijorośl] Zniszczyłem je.",
+      "text": "[Żmijorośl] {g:Zniszczyłem|Zniszczyłam} je.",
       "next": "done",
       "cond": "quest:sq_zmijorosl=report",
+      "once": false
+     },
+     {
+      "text": "Dlaczego Smocze Lasy?",
+      "next": "forest",
       "once": false
      },
      {
@@ -2788,11 +4905,17 @@
       "next": "end",
       "once": false
      }
+    ],
+    "alts": [
+     {
+      "cond": "questdone:sq_zmijorosl",
+      "text": "„Dzieci znów chodzą po jagody!” Tamir klepie cię w ramię. „W Granndilu zawsze znajdzie się dla ciebie miska.”"
+     }
     ]
    },
    {
     "id": "q",
-    "text": "„Żmijorośl rozrasta się przy ścieżkach. Wielkie białe kwiaty, kolczaste pnącza – wciągają dzieci i kozy. Gdy kwiat czerwienieje, wiemy, że znowu się najadł. Wytęp trzy.”",
+    "text": "„Żmijorośl rozrasta się przy ścieżkach. Wielkie białe kwiaty, kolczaste pnącza – wciągają dzieci i kozy.” Zaciska dłoń na trzonku siekiery. „Gdy kwiat czerwienieje, wiemy, że znowu się najadł. Wytęp trzy.”",
     "options": [
      {
       "text": "Zajmę się tym.",
@@ -2808,8 +4931,19 @@
     ]
    },
    {
+    "id": "forest",
+    "text": "„Dziadek mówił, że kiedyś latały nad nimi smoki Tigarusa. Dziś latają tylko wrony.” Wzrusza ramionami. „Ale łuski czasem się znajduje. Łowcy Smoków płacą za nie dobrze.”",
+    "options": [
+     {
+      "text": "Ciekawe.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
     "id": "done",
-    "text": "„Dziękujemy! Weź te maści – z płatków żmijorośli, na ironię.”",
+    "text": "„Dziękujemy!” Tamir podaje ci słoiki z gęstą maścią. „Weź te maści – z płatków żmijorośli, na ironię.”",
     "options": [
      {
       "text": "Proszę bardzo.",
@@ -2821,16 +4955,37 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}",
+    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
     "options": [
      {
       "text": "A coś jeszcze?",
-      "next": "rumor",
+      "next": "rumor2",
       "once": false
      },
      {
+      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki, bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor2",
+    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "options": [
+     {
       "text": "Dzięki.",
       "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
       "once": false
      }
     ]
@@ -2843,10 +4998,10 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Krasnolud w zbroi pokrytej solą morską. „Walenhall trzyma się, póki statki płyną. Czego chcesz?”",
+    "text": "Krasnolud w zbroi pokrytej solą morską. Za jego plecami w porcie tłoczą się uchodźcy. „Walenhall trzyma się, póki statki płyną. Czego chcesz?”",
     "options": [
      {
-      "text": "Słyszałem o Lesie Ostatniej Pieśni.",
+      "text": "{g:Słyszałem|Słyszałam} o Lesie Ostatniej Pieśni.",
       "next": "q",
       "cond": "!queststarted:sq_tiara",
       "once": false
@@ -2855,6 +5010,11 @@
       "text": "[Las] Serce Lasu jest oczyszczone.",
       "next": "done",
       "cond": "quest:sq_tiara;flag:arenda_grove_cleansed",
+      "once": false
+     },
+     {
+      "text": "Jak radzicie sobie z uchodźcami?",
+      "next": "refugees",
       "once": false
      },
      {
@@ -2867,11 +5027,17 @@
       "next": "end",
       "once": false
      }
+    ],
+    "alts": [
+     {
+      "cond": "questdone:sq_tiara",
+      "text": "Hrodvar salutuje ci po żołniersku. „Drzewa milczą, ludzie śpią. Walenhall ma u ciebie dług.”"
+     }
     ]
    },
    {
     "id": "q",
-    "text": "„Kiedyś strzegła go druidka, Arenda Szarokora. Po otwarciu Wrót drzewa zaczęły śpiewać po nocach – a ci, którzy poszli słuchać, wracali jako coś innego. W sercu lasu siedzi coś, co kiedyś było strażnikiem. Spacz zabił las, zabije i Walenhall.”",
+    "text": "„Kiedyś strzegła go druidka, Arenda Szarokora. Po otwarciu Wrót drzewa zaczęły śpiewać po nocach – a ci, którzy poszli słuchać, wracali jako coś innego. W sercu lasu siedzi coś, co kiedyś było strażnikiem.” Kasztelan zaciska szczęki. „Spacz zabił las, zabije i Walenhall.”",
     "options": [
      {
       "text": "Oczyszczę las.",
@@ -2887,8 +5053,19 @@
     ]
    },
    {
+    "id": "refugees",
+    "text": "„Jak możemy. Spichlerze pustoszeją, a statków za mało. Kto ma rodzinę na zachodzie, płynie. Kto nie ma…” Rozkłada ręce. „Zostaje i kopie rowy. Przynajmniej mamy rowy.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
     "id": "done",
-    "text": "„Drzewa ucichły. Dziękuję ci, wędrowcze.”",
+    "text": "„Drzewa ucichły.” Kasztelan opiera się o blanki i oddycha głęboko, jakby pierwszy raz od miesięcy. „Dziękuję ci, wędrowcze.”",
     "options": [
      {
       "text": "Dla Galithii.",
@@ -2900,16 +5077,37 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}",
+    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
     "options": [
      {
       "text": "A coś jeszcze?",
-      "next": "rumor",
+      "next": "rumor2",
       "once": false
      },
      {
+      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki, bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor2",
+    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "options": [
+     {
       "text": "Dzięki.",
       "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
       "once": false
      }
     ]
@@ -2922,16 +5120,16 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Olbrzymka o bladoniebieskiej skórze, w futrze mamuta, z warkoczami spiętymi kośćmi. „Mały człowiek w moich grodach. Odważny albo głupi.”",
+    "text": "Olbrzymka o bladoniebieskiej skórze, w futrze mamuta, z warkoczami spiętymi kośćmi. Musisz zadrzeć głowę, by spojrzeć jej w oczy. „Mały człowiek w moich grodach. Odważny albo głupi.”",
     "options": [
      {
-      "text": "Przyszedłem zdobyć szacunek Drimharów.",
+      "text": "{g:Przyszedłem|Przyszłam} zdobyć szacunek Drimharów.",
       "next": "q",
       "cond": "!queststarted:sq_skadra",
       "once": false
      },
      {
-      "text": "[Pojedynek] Pokonałem twojego czempiona.",
+      "text": "[Pojedynek] {g:Pokonałem|Pokonałam} twojego czempiona.",
       "next": "done",
       "cond": "quest:sq_skadra=report",
       "once": false
@@ -2942,9 +5140,24 @@
       "once": false
      },
      {
+      "text": "Podobno dosiadasz mamuta.",
+      "next": "mammoth",
+      "once": false
+     },
+     {
       "text": "Odchodzę.",
       "next": "end",
       "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "race:drimhar",
+      "text": "Skadra uderza się pięścią w pierś. „Krew z gór! Co cię sprowadza do grodów, {g:bracie|siostro}? Mów jak równy z równą.”"
+     },
+     {
+      "cond": "questdone:sq_skadra",
+      "text": "„Mały człowiek o wielkim sercu!” Skadra śmieje się tak, że drżą kości w jej warkoczach. „Siadaj przy ogniu, jesteś tu u siebie.”"
      }
     ]
    },
@@ -2960,6 +5173,17 @@
      },
      {
       "text": "Nie dziś.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "mammoth",
+    "text": "„Krwawy Kieł. Wychowałam go od małego, gdy wilki zagryzły mu matkę.” Uśmiecha się dziko. „Starszyzna mówiła, że kobieta nie poprowadzi klanu. Krwawy Kieł zdeptał ich namiot. Potem już nic nie mówili.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
       "next": "start",
       "once": false
      }
@@ -2996,11 +5220,16 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Elfka w pustynnej chuście, z zakrzywionym ostrzem u pasa. „Strażnicy Wydm pilnują wody i honoru. Szanuj jedno i drugie, a przejdziesz przez Barin-Amal.”",
+    "text": "Elfka w pustynnej chuście, z zakrzywionym ostrzem u pasa. Jej oczy są wąskie od lat patrzenia w słońce. „Strażnicy Wydm pilnują wody i honoru. Szanuj jedno i drugie, a przejdziesz przez Barin-Amal.”",
     "options": [
      {
       "text": "Jak przetrwać na pustyni?",
       "next": "desert",
+      "once": false
+     },
+     {
+      "text": "Kim są Strażnicy Wydm?",
+      "next": "guardians",
       "once": false
      },
      {
@@ -3017,7 +5246,7 @@
    },
    {
     "id": "desert",
-    "text": "„W porze Tigarusa piasek zabija szybciej niż skorpion. Woda, chusta, maść na słońce. Na piaskuny – woda. A w Martwych Kotlinach… tam nawet my nie chodzimy.”",
+    "text": "„W porze Tigarusa piasek zabija szybciej niż skorpion. Woda, chusta, maść na słońce. Na piaskuny – woda.” Zniża głos. „A w Martwych Kotlinach… tam nawet my nie chodzimy.”",
     "options": [
      {
       "text": "Dzięki.",
@@ -3027,17 +5256,49 @@
     ]
    },
    {
+    "id": "guardians",
+    "text": "„Potomkowie tych, którzy zostali, gdy Lanarowie odeszli. Pilnujemy studni i grobów. Studnie dają życie, groby – pamięć. Jedno bez drugiego nic nie znaczy.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
     "id": "rumor",
-    "text": "{rumor}",
+    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
     "options": [
      {
       "text": "A coś jeszcze?",
-      "next": "rumor",
+      "next": "rumor2",
       "once": false
      },
      {
+      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki, bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor2",
+    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "options": [
+     {
       "text": "Dzięki.",
       "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
       "once": false
      }
     ]
@@ -3050,12 +5311,17 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Półelf o miłym uśmiechu i czujnych oczach. „Szukasz czegoś, czego nie sprzedają świątynie? Dobrze trafiłeś.”",
+    "text": "Półelf o miłym uśmiechu i czujnych oczach. Zanim się odezwie, sprawdza, kto stoi za tobą. „Szukasz czegoś, czego nie sprzedają świątynie? Dobrze {g:trafiłeś|trafiłaś}.”",
     "options": [
      {
-      "text": "[Fałszywe Znamię] Słyszałem, że… pomagasz czarownikom bez tatuażu.",
+      "text": "[Fałszywe Znamię] {g:Słyszałem|Słyszałam}, że… pomagasz czarownikom bez tatuażu.",
       "next": "mark",
       "cond": "!flag:fake_mark",
+      "once": false
+     },
+     {
+      "text": "Czym właściwie handlujesz?",
+      "next": "goods",
       "once": false
      },
      {
@@ -3066,6 +5332,27 @@
      {
       "text": "Bywaj.",
       "next": "end",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "prof:smuggler",
+      "text": "Ren mruga porozumiewawczo. „Ktoś z branży! Ceny dla przyjaciół, ale nie mów nikomu, że mam przyjaciół.”"
+     },
+     {
+      "cond": "flag:fake_mark",
+      "text": "Ren zerka na twoje przedramię i uśmiecha się z dumą. „Trzyma się, co? Moja najlepsza robota.”"
+     }
+    ]
+   },
+   {
+    "id": "goods",
+    "text": "„Zioła, których kapłani nie lubią. Księgi, których nie ma w bibliotekach. Czasem informacje.” Wzrusza ramionami. „Wszystko, za co ktoś zapłaci, a nikt nie zapyta.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
       "once": false
      }
     ]
@@ -3090,16 +5377,37 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}",
+    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
     "options": [
      {
       "text": "A coś jeszcze?",
-      "next": "rumor",
+      "next": "rumor2",
       "once": false
      },
      {
+      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki, bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor2",
+    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "options": [
+     {
       "text": "Dzięki.",
       "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
       "once": false
      }
     ]
@@ -3112,11 +5420,21 @@
   "nodes": [
    {
     "id": "start",
-    "text": "„Pansus zna każde kłamstwo, bo sam je wymyślił – mówią ci, którzy go nie rozumieją. My mówimy: Pansus zna przetrwanie.”",
+    "text": "Arcykapłan Dobromir, w szacie koloru ziemi po deszczu. „Pansus zna każde kłamstwo, bo sam je wymyślił – mówią ci, którzy go nie rozumieją. My mówimy: Pansus zna przetrwanie.”",
     "options": [
      {
       "text": "[Kapłan] Chcę rozmawiać o wierze.",
       "next": "@role_priest",
+      "once": false
+     },
+     {
+      "text": "Czy to prawda, że Pansus bywał zdrajcą?",
+      "next": "traitor",
+      "once": false
+     },
+     {
+      "text": "Opowiedz o Złotej Wierzbie.",
+      "next": "willow",
       "once": false
      },
      {
@@ -3132,17 +5450,60 @@
     ]
    },
    {
+    "id": "traitor",
+    "text": "„Pansus zrobił to, co musiał, by ziemia przetrwała. Czasem przetrwanie wygląda jak zdrada.” Uśmiecha się łagodnie. „Zapytaj rolnika, co myśli o ziarnie, które zakopuje w ziemi. Zdradza je czy ratuje?”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "willow",
+    "text": "„Rosła tu, gdzie dziś stoi Kaldorn. Jej korzenie sięgały do serca ziemi, a liście były ze złota.” Spuszcza wzrok. „Ludzie ją ścięli. Jej złoto wciąż krąży w monetach. I podobno wciąż pamięta.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
     "id": "rumor",
-    "text": "{rumor}",
+    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
     "options": [
      {
       "text": "A coś jeszcze?",
-      "next": "rumor",
+      "next": "rumor2",
       "once": false
      },
      {
+      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki, bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor2",
+    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "options": [
+     {
       "text": "Dzięki.",
       "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
       "once": false
      }
     ]
@@ -3155,8 +5516,23 @@
   "nodes": [
    {
     "id": "start",
-    "text": "„Płomień oczyszcza, wędrowcze. Tigarus był bogiem Lanarów i smoków – i wciąż patrzy na Mardanię.”",
+    "text": "Arcykapłanka Iriel, elfka o włosach w kolorze żaru, stoi przy wiecznym ogniu. „Płomień oczyszcza, wędrowcze. Tigarus był bogiem Lanarów i smoków – i wciąż patrzy na Mardanię.”",
     "options": [
+     {
+      "text": "[Kapłan] Chcę rozmawiać o wierze.",
+      "next": "@role_priest",
+      "once": false
+     },
+     {
+      "text": "Co łączyło Tigarusa ze smokami?",
+      "next": "dragons",
+      "once": false
+     },
+     {
+      "text": "Dlaczego ten ogień nigdy nie gaśnie?",
+      "next": "fire",
+      "once": false
+     },
      {
       "text": "Co słychać w okolicy?",
       "next": "rumor",
@@ -3167,20 +5543,69 @@
       "next": "end",
       "once": false
      }
+    ],
+    "alts": [
+     {
+      "cond": "item:tigarus_key",
+      "text": "Iriel zamiera w pół gestu. Ogień za jej plecami unosi się wyżej, choć nikt go nie podsycił. „Ty… niesiesz coś, co płonie jak On. Bądź ostrożny, wędrowcze. Bardzo ostrożny.”"
+     }
+    ]
+   },
+   {
+    "id": "dragons",
+    "text": "„Smoki były jego dziećmi, Lanarowie – jego uczniami. Gdy jedni i drudzy zginęli w Wojnie Smoków, Tigarus zapłakał ogniem.” Patrzy w płomienie. „Mówią, że ostatni smok wciąż śpi gdzieś w burzy. Chciałabym w to wierzyć.”",
+    "options": [
+     {
+      "text": "Może to prawda.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "fire",
+    "text": "„Bo pilnujemy go od trzech er. Każda kapłanka dokłada jedno polano o świcie i jedno o zmierzchu. Gdyby zgasł…” Uśmiecha się. „Nie zgaśnie.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
     ]
    },
    {
     "id": "rumor",
-    "text": "{rumor}",
+    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
     "options": [
      {
       "text": "A coś jeszcze?",
-      "next": "rumor",
+      "next": "rumor2",
       "once": false
      },
      {
+      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki, bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor2",
+    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "options": [
+     {
       "text": "Dzięki.",
       "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
       "once": false
      }
     ]
@@ -3193,11 +5618,11 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Mężczyzna w szarym płaszczu z symbolami pięciu żywiołów. „Pokaż przedramię.” Patrzy długo. „…Idź.”",
+    "text": "Mężczyzna w szarym płaszczu z symbolami pięciu żywiołów. Ma oczy człowieka, który dawno przestał się dziwić. „Pokaż przedramię.” Patrzy długo. „…Idź.”",
     "options": [
      {
       "text": "[Grzywna] Chcę zapłacić grzywnę i oczyścić swoje imię.",
-      "next": "end",
+      "next": "fine_paid",
       "cond": "wanted",
       "act": "payfine",
       "once": false
@@ -3208,15 +5633,62 @@
       "once": false
      },
      {
+      "text": "Czy każdy mag bez Znamienia jest zły?",
+      "next": "debate",
+      "once": false
+     },
+     {
       "text": "Bywaj.",
       "next": "end",
       "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "heresy>=30",
+      "text": "Inkwizytor nie odrywa wzroku od twojej twarzy. „Słyszałem o tobie. Ludzie widzieli rzeczy, których nie powinni widzieć.” Kładzie dłoń na rękojeści. „Daję ci jedną szansę: kapłan, pokuta, Znamię. Drugiej nie będzie.”"
+     },
+     {
+      "cond": "flag:fake_mark",
+      "text": "Inkwizytor patrzy na twoje przedramię dłużej, niż powinien. Bardzo długo. „…Ładny znak. Kto ci go zrobił?” Nie czeka na odpowiedź. „Idź.”"
+     },
+     {
+      "cond": "!nolicence",
+      "text": "Inkwizytor zerka na Znamię i kiwa głową z szacunkiem. „Kapłan. Dobrze. Idź z bogami.”"
+     }
+    ]
+   },
+   {
+    "id": "fine_paid",
+    "text": "Strażnik chowa monety i coś skrobie w zeszycie. „Dobra. Czysto. Ale następnym razem nie skończy się na pieniądzach.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "wanted",
+      "text": "Strażnik kręci głową. „Za mało. Wróć z pełną kwotą, to porozmawiamy.”"
      }
     ]
    },
    {
     "id": "who",
     "text": "„Dzikich magów. Fałszerzy Znamion. Wyznawców Kainera. Magia bez kultu to świętokradztwo – a magia śmierci to wyrok dla całego królestwa.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "debate",
+    "text": "Marek milczy chwilę. „Nie. Ale każdy jest niebezpieczny. Widziałem chłopca, który spalił wieś, bo nikt go nie nauczył, jak przestać.” Odwraca wzrok. „Znamię to nie kaganiec. To nauczyciel. A ja jestem od tych, którzy nie chcą się uczyć.”",
     "options": [
      {
       "text": "Rozumiem.",

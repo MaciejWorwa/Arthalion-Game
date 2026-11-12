@@ -34,6 +34,7 @@ namespace Arthalion.UnityGame
         {
             if (ready && builtFor == (GUI.skin != null ? GUI.skin.GetInstanceID() : 0)) return;
             ready = true;
+            barStyles.Clear();
             builtFor = GUI.skin != null ? GUI.skin.GetInstanceID() : 0;
             var font = GUI.skin.font;
             panel = new GUIStyle(GUI.skin.box) { normal = { background = T("panel", new Color(0.13f, 0.11f, 0.09f, 0.94f)), textColor = parchment }, border = new RectOffset(10, 10, 10, 10), padding = new RectOffset(12, 12, 10, 10) };
@@ -63,6 +64,7 @@ namespace Arthalion.UnityGame
             toggle = new GUIStyle(GUI.skin.toggle) { fontSize = 15, normal = { textColor = parchment }, onNormal = { textColor = gold } };
         }
 
+        static readonly Dictionary<int, GUIStyle> barStyles = new Dictionary<int, GUIStyle>();
         public static void Bar(Rect r, float v, Color c, string text = null)
         {
             GUI.color = new Color(0, 0, 0, 0.75f);
@@ -70,7 +72,12 @@ namespace Arthalion.UnityGame
             GUI.color = c;
             GUI.DrawTexture(new Rect(r.x + 1, r.y + 1, Mathf.Max(0, (r.width - 2) * Mathf.Clamp01(v)), r.height - 2), SpriteLib.White);
             GUI.color = Color.white;
-            if (text != null) GUI.Label(r, text, new GUIStyle(labelSmall) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.Min(13, (int)r.height - 2) });
+            if (text != null)
+            {
+                int fs = Mathf.Min(13, (int)r.height - 2);
+                if (!barStyles.TryGetValue(fs, out var bs)) { bs = new GUIStyle(labelSmall) { alignment = TextAnchor.MiddleCenter, fontSize = fs }; barStyles[fs] = bs; }
+                GUI.Label(r, text, bs);
+            }
         }
 
         public static void Icon(Rect r, Sprite s, Color? tint = null)

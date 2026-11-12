@@ -96,6 +96,76 @@ class Program {
       game.ChangeDepth(0,"stairs_down");
     } catch (Exception e) { Check(false, "rozgrywka: " + e); }
     Console.WriteLine($"akcje: {actions}, dzień {game.state.time.day}, poziom {game.state.pc.level}, zabite {game.state.pc.kills}, zgony {game.state.deaths}");
+    // 3b. drzwi: wejście w drzwi otwiera je, kolejny krok przez nie przechodzi (błąd: drugi krok je zamykał)
+    try {
+      var gd = new Game(db);
+      gd.NewGame(new Game.NewGameOptions { name="Drzwi", race="human", profession="mercenary", homeland="ligort", seed=3 });
+      gd.EnterLocation("przylesie","edge");
+      int doorsOk = 0, doorsTried = 0;
+      foreach (var door in gd.level.objects.Where(o => o.kind=="door" && !o.locked).ToList()) {
+        foreach (var d in new[]{ new P2(1,0), new P2(-1,0), new P2(0,1), new P2(0,-1) }) {
+          var outside = new P2(door.x - d.x, door.y - d.y); var inside = new P2(door.x + d.x, door.y + d.y);
+          if (gd.level.Blocked(outside.x, outside.y) || gd.level.Blocked(inside.x, inside.y)) continue;
+          if (gd.level.ActorAt(outside.x, outside.y) != null || gd.level.ActorAt(inside.x, inside.y) != null) continue;
+          doorsTried++;
+          door.open = false;
+          gd.player.x = outside.x; gd.player.y = outside.y;
+          foreach (var a in gd.level.actors) if (a != gd.player && P2.Cheb(a.Pos, gd.player.Pos) < 4) { a.x = 0; a.y = 0; }
+          gd.TryMove(d.x, d.y); // otwiera
+          bool opened = door.open;
+          gd.TryMove(d.x, d.y); // wchodzi w próg
+          bool onDoor = gd.player.x == door.x && gd.player.y == door.y;
+          gd.TryMove(d.x, d.y); // wchodzi do środka
+          bool inner = gd.player.x == inside.x && gd.player.y == inside.y;
+          Check(opened && onDoor && inner && door.open, $"drzwi ({door.x},{door.y}): otwarte={opened} próg={onDoor} środek={inner}");
+          if (opened && onDoor && inner) doorsOk++;
+          // marsz kliknięciem przez zamknięte drzwi z powrotem na zewnątrz
+          door.open = false;
+          var far = new P2(outside.x - d.x, outside.y - d.y);
+          if (!gd.level.Blocked(far.x, far.y) && gd.SetAutoPath(far)) {
+            int guard = 0; while (gd.autoPath != null && gd.autoPath.Count > 0 && guard++ < 20) gd.StepAutoPath();
+            Check(gd.player.x == far.x && gd.player.y == far.y, $"marsz przez drzwi ({door.x},{door.y}) nie dotarł: {gd.player.x},{gd.player.y}");
+          }
+          break;
+        }
+      }
+      Console.WriteLine($"drzwi: {doorsOk}/{doorsTried} przejść");
+      Check(doorsTried > 0, "nie znaleziono drzwi do testu");
+    } catch (Exception e) { Check(false, "drzwi: " + e); }
+    // 3c. dialogi i kwestie mieszkańców: podstawienia bez pozostałości „{…}”, obie płcie, wszystkie węzły
+    try {
+      foreach (var gender in new[]{"m","f"}) {
+        var gt = new Game(db);
+        gt.NewGame(new Game.NewGameOptions { name="Tekst", race="dwarf", profession="priest", god="vinri", homeland="galithia", gender=gender, seed=11 });
+        gt.EnterLocation("przylesie","edge");
+        var npc = gt.level.actors.OfType<NpcActor>().FirstOrDefault(a => !a.hostile);
+        int nodes = 0;
+        foreach (var d in db.dialogues.Values) {
+          if (npc != null) { npc.dialogue = d.id; gt.StartDialogue(npc); } else gt.StartScriptDialogue(d.id);
+          foreach (var nd in d.nodes) {
+            var texts = new List<string> { nd.text };
+            if (nd.alts != null) texts.AddRange(nd.alts.Select(a => a.text));
+            texts.AddRange(nd.options.Select(o => o.text));
+            foreach (var t0 in texts) foreach (var t1 in (t0 ?? "").Split(new[]{"||"}, StringSplitOptions.None)) {
+              string t = gt.Substitute(t1);
+              Check(!t.Contains("{") && !t.Contains("}"), $"dialog {d.id}/{nd.id}: niepodstawiony znacznik w „{t}”");
+            }
+            nodes++;
+          }
+          gt.EndDialogue();
+        }
+        // kwestie w przelocie
+        int barks = 0;
+        foreach (var n in gt.level.actors.OfType<NpcActor>()) for (int i = 0; i < 20; i++) {
+          var line = gt.BarkLine(n);
+          if (line == null) continue;
+          barks++;
+          Check(!line.Contains("{") && !line.Contains("||"), $"kwestia {n.role}: „{line}”");
+        }
+        if (gender == "m") Console.WriteLine($"dialogi: {db.dialogues.Count} ({nodes} węzłów), kwestie w przelocie: {barks}");
+        Check(barks > 0, "brak kwestii w przelocie");
+      }
+    } catch (Exception e) { Check(false, "dialogi: " + e); }
     // 4. zapis/odczyt
     try {
       string json = game.SaveToJson();

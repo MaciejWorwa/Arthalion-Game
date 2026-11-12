@@ -447,10 +447,18 @@ namespace Arthalion
     }
 
     [Serializable]
+    public class DialogueAlt
+    {
+        public string cond;                // warunki DSL
+        public string text;                // tekst zastępujący (może mieć warianty „A||B”)
+    }
+
+    [Serializable]
     public class DialogueNode
     {
         public string id;
-        public string text;
+        public string text;                // „A||B||C” – losowany jeden wariant
+        public List<DialogueAlt> alts;     // pierwszy pasujący zastępuje tekst (np. nocą, po zadaniu)
         public string speaker;
         public string act;                 // akcje przy wejściu w węzeł
         public List<DialogueOption> options = new List<DialogueOption>();

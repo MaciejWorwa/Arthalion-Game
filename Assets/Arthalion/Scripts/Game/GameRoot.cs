@@ -55,6 +55,8 @@ namespace Arthalion.UnityGame
         public bool showHelp;
         Sprite playerSprite;
         string playerSpriteKey;
+        Vector3 camFollow;
+        bool camInit;
 
         void Awake()
         {
@@ -68,7 +70,7 @@ namespace Arthalion.UnityGame
             view.go.SetActive(false);
             mapView.go.SetActive(false);
             uiScale = PlayerPrefs.GetFloat("arth_ui", 1f);
-            zoom = PlayerPrefs.GetFloat("arth_zoom", 2f);
+            zoom = Mathf.Clamp(Mathf.Round(PlayerPrefs.GetFloat("arth_zoom", 2f)), 1f, 4f);
             HookGame();
         }
 
@@ -105,6 +107,7 @@ namespace Arthalion.UnityGame
             game.OnLevelChanged += () =>
             {
                 CloseTransient();
+                camInit = false;
                 if (game.state.mode == "local") { view.Rebuild(); }
                 else { view.Rebuild(); mapView.Refresh(); }
                 if (game.level != null && !game.level.isEncounter && !game.level.isDeathRealm && !game.gameOver) AutoSave();
@@ -233,14 +236,24 @@ namespace Arthalion.UnityGame
             else UpdateLocal(dt);
         }
 
+        void LateUpdate()
+        {
+            if (screen == Screen2.Game && view != null && view.go.activeSelf && game.level != null) view.LateTick();
+        }
+
         void UpdateLocal(float dt)
         {
             if (game.level == null) return;
             view.Tick(dt);
-            // kamera
-            cam.orthographicSize = UnityEngine.Screen.height / (2f * SpriteLib.PPU * Mathf.Max(0.5f, zoom));
-            var p = view.PlayerVisualPos();
-            cam.transform.position = new Vector3(p.x, p.y, -10);
+            // kamera: całkowite przybliżenie (ostry pixel-art), płynne podążanie, wstrząs przy trafieniu, przyciąganie do pikseli ekranu
+            float z = Mathf.Clamp(Mathf.Round(zoom), 1f, 4f);
+            cam.orthographicSize = UnityEngine.Screen.height / (2f * SpriteLib.PPU * z);
+            var target = view.PlayerVisualPos();
+            if (!camInit || (camFollow - target).sqrMagnitude > 36f) { camFollow = target; camInit = true; }
+            else camFollow = Vector3.Lerp(camFollow, target, 1f - Mathf.Exp(-dt * 12f));
+            var p = camFollow + view.ShakeOffset;
+            float unit = 1f / (SpriteLib.PPU * z);
+            cam.transform.position = new Vector3(Mathf.Round(p.x / unit) * unit, Mathf.Round(p.y / unit) * unit, -10);
             // przytrzymany klawisz ruchu
             if (heldKey != KeyCode.None && BlockingPanel() == false)
             {
@@ -392,8 +405,8 @@ namespace Arthalion.UnityGame
                 case KeyCode.H: case KeyCode.F1: Toggle(Panel.Help); return true;
                 case KeyCode.F5: SaveGame("quick"); return true;
                 case KeyCode.F9: LoadGame("quick"); return true;
-                case KeyCode.Equals: case KeyCode.KeypadPlus: if (game.state.mode == "world") mapZoom = Mathf.Min(4f, mapZoom * 1.25f); else zoom = Mathf.Min(4f, zoom + 0.5f); return true;
-                case KeyCode.Minus: case KeyCode.KeypadMinus: if (game.state.mode == "world") mapZoom = Mathf.Max(0.35f, mapZoom / 1.25f); else zoom = Mathf.Max(1f, zoom - 0.5f); return true;
+                case KeyCode.Equals: case KeyCode.KeypadPlus: if (game.state.mode == "world") mapZoom = Mathf.Min(4f, mapZoom * 1.25f); else { zoom = Mathf.Min(4f, Mathf.Round(zoom) + 1f); PlayerPrefs.SetFloat("arth_zoom", zoom); } return true;
+                case KeyCode.Minus: case KeyCode.KeypadMinus: if (game.state.mode == "world") mapZoom = Mathf.Max(0.35f, mapZoom / 1.25f); else { zoom = Mathf.Max(1f, Mathf.Round(zoom) - 1f); PlayerPrefs.SetFloat("arth_zoom", zoom); } return true;
             }
             return false;
         }
@@ -439,7 +452,7 @@ namespace Arthalion.UnityGame
         {
             if (e.type == EventType.ScrollWheel && !MouseOverUI())
             {
-                zoom = Mathf.Clamp(zoom - Mathf.Sign(e.delta.y) * 0.5f, 1f, 4f);
+                zoom = Mathf.Clamp(Mathf.Round(zoom) - Mathf.Sign(e.delta.y), 1f, 4f);
                 PlayerPrefs.SetFloat("arth_zoom", zoom);
                 e.Use(); return;
             }
@@ -501,6 +514,15 @@ namespace Arthalion.UnityGame
                 return;
             }
             var o = lv.ObjectAt(t.x, t.y);
+            // drzwi: zamknięte – otwórz (z bliska) albo podejdź i otwórz; otwarte – po prostu przez nie przejdź
+            if (o != null && o.kind == "door")
+            {
+                if (d == 1 && !o.open) { game.Interact(o); AfterPlayerAction(); return; }
+                if (d == 1 && o.open) { game.autoPath = null; game.TryMove(t.x - game.player.x, t.y - game.player.y); AfterPlayerAction(); return; }
+                if (d == 0) return;
+                if (game.SetAutoPath(t)) pendingInteract = null;
+                return;
+            }
             if (o != null && o.kind != "trap")
             {
                 if (d <= 1 && o.kind != "exit" && o.kind != "stairs_down" && o.kind != "stairs_up" && o.kind != "portal") { game.Interact(o); AfterPlayerAction(); return; }

@@ -50,23 +50,26 @@ Menu **Arthalion → Utwórz scenę gry…**, potem **File → Build Profiles �
 
 | Akcja | Klawisze |
 |---|---|
-| Ruch | WASD, strzałki, klawiatura numeryczna; skosy: Q, Z, Home, PgUp, End, PgDn lub 7/9/1/3 na klawiaturze numerycznej; kliknięcie pola – marsz |
+| Ruch | WASD, strzałki, klawiatura numeryczna; skosy: Q, Z, Home, PgUp, End, PgDn lub 7/9/1/3 na klawiaturze numerycznej; kliknięcie pola – marsz (także przez drzwi) |
 | Atak | wejście na wroga lub kliknięcie go; **Shift + kierunek** – atak na każdego (napaść na mieszkańców to przestępstwo) |
 | Strzał | z łukiem/kuszą kliknij wroga lub **F** i wskaż cel; **Tab** – najbliższy wróg |
 | Zdolności, przedmioty | **1–0** (pasek na dole; przypisujesz w ekwipunku i oknie zdolności) |
-| Interakcja | **E** / Enter – rozmowa, drzwi, skrzynie, rośliny, ołtarze, schody, tablica ogłoszeń |
+| Interakcja | **E** / Enter – rozmowa, skrzynie, rośliny, ołtarze, schody, tablica ogłoszeń; drzwi otwiera wejście w nie, a kolejny krok przez nie przechodzi |
 | Podnieś | **G** |
 | Skradanie | **X** |
 | Odpoczynek / sen | **R** |
 | Czekaj turę | Spacja / 5 na klawiaturze numerycznej |
 | Panele | **I** ekwipunek, **C** postać, **K** zdolności i talenty, **J** dziennik, **B** bestiariusz, **H** pomoc, **Esc** menu |
 | Zapis | **F5** szybki zapis, **F9** szybki odczyt (autozapis przy każdej zmianie lokacji) |
-| Przybliżenie | kółko myszy, +/− |
+| Przybliżenie | kółko myszy, +/− (skok o pełną wielokrotność, by pixel-art był ostry) |
 | Mapa świata | wyjście krawędzią mapy lub bramą (**M** przy krawędzi); kliknij cel, wybierz sposób podróży; przeciąganie myszą przesuwa mapę; Spacja – centrowanie; **E** – wejście do miejsca |
 
 ---
 
 ## 3. Mechaniki
+
+- **Oprawa:** ściany, skały, palisady i płoty dopasowują się do sąsiadów; podłoże ma nieregularne przejścia (trawa nachodzi na drogę, piasek na wodę, z pianą przy brzegu); woda i lawa falują, płomienie tańczą, drzewa kołyszą się na wietrze. Światło dnia i nocy (zmierzch, pełnia), pochodnia gracza, ogniska, paleniska, świece, lawa i oświetlone okna z migotaniem – nocą widać je z daleka. Postacie mają cień, podskakują w marszu, „oddychają”, robią wypad przy ataku, drżą i czerwienieją po trafieniu, a przy śmierci przewracają się. Cząsteczki: krew, kurz, iskry, śnieg zimą i w górach, spadające liście jesienią, świetliki nocą, popiół na pustkowiach. Winieta, wstrząs kamery przy trafieniu i pulsujące czerwone krawędzie ekranu przy niskim zdrowiu.
+- **Mieszkańcy:** w przelocie rzucają krótkie kwestie (dymki nad głową) zależne od roli, pory dnia, pory roku i tego, kim jesteś (rasa, profesja, herezja, list gończy, rany, sława). Teksty dialogów pojawiają się litera po literze (klik w tekst pokazuje całość).
 
 - **Tworzenie postaci:** 6 ras (człowiek, elf, półelf, krasnolud, gnom, drimhar-olbrzym), 7 profesji (najemnik, łowca, kapłan, dziki mag, alchemik, przemytnik, wędrowiec), ojczyzna (Ligort, Galithia, Antryian, Mardania), bóg-patron, 6 atrybutów, kolory skóry i włosów, tryb hardcore.
 - **Rozwój:** 8 umiejętności rozwijanych przez używanie, poziomy z punktami atrybutów i talentów, zaklęcia z ksiąg, świątyń i fragmentów lanarskich grimuarów.
@@ -129,21 +132,29 @@ Każdy plik to lista obiektów z polem `id`. Najważniejsze pliki:
 - `objects/<sprite>.png`, opcjonalnie `_open` / `_used`
 - `actors/<id potwora>.png`, `actors/npc_<rasa>_<rola>.png`, `actors/pc_<rasa>_<profesja>_<m|f>.png`. Postać gracza musi używać pierwszego koloru skóry i włosów rasy oraz ich odcieni ×0,78, bo silnik je przemalowuje.
 - `items/<id>.png`, `icons/ab_<id zdolności>.png`, `fx/<pocisk>.png`, `ui/…`, `world/node_<rodzaj>.png`, `world/WorldMap.jpg`
+- **Ściany i skały dopasowane do sąsiadów:** `tiles/<ściana>_a<maska>.png` (32×48), maska N=1, E=2, S=4, W=8 – bit ustawiony, gdy obok stoi ściana tej samej grupy. Rzędy 0–15 to wierzch wystający nad kafel, 16–47 – sam kafel; gdy pod spodem jest ściana (bit S), rysuje się sam wierzch. Skały mogą mieć warianty `<id>_1_a<maska>`. Palisada w pionie: `palisade_v` / `palisade_vb` (dolny koniec), płot: `fence_v`. Drzwi w ścianie bocznej: `objects/door_*_side[_open]`. Brak pliku = zwykła grafika.
+- **Animacje klatkowe:** `<nazwa>_f1`, `_f2`… obok grafiki bazowej (kafle, cechy terenu, obiekty). Drzewa, trzciny i zboże kołyszą się (kolejność 0-1-0-2), paleniska i ogniska migoczą, woda i lawa (`water_shallow_f1…`) falują jako kafle animowane.
+- Postacie i potwory nie mają cienia w grafice – silnik rysuje go sam (zostaje na ziemi, gdy istota podskakuje).
 
 ### Skrypty w dialogach i zadaniach
 Opcje dialogu mają pola `cond` (warunki) i `act` (akcje). Kilka wpisów oddziela się średnikiem `;`, a `!` neguje warunek.
 
 - **Warunki:** `flag:x`, `var:x>=3`, `quest:id` lub `quest:id=etap` (zadanie w toku), `questdone:id`, `queststarted:id`, `item:id` lub `item:id>=3`, `race:elf`, `prof:priest`, `god:vinri`, `nogod`, `licence:fire`, `nolicence`, `npclicence`, `home:ligort`, `rep:ligort>=5`, `season:tigarus`, `night`, `day`, `fullmoon`, `chance:0.3`, `loc:id`, `ability:id`, `recipe:id`, `horse`, `hardcore`, `contract`, `wanted`, `killed:potwór`, `dead:npc`, `marks>=1`, `gold>=100`, `level>=5`, `faith>=20`, `heresy<30`, `day>=40`; atrybuty (`sila`, `zrecznosc`, `kondycja`, `percepcja`, `wola`, `oglada`) i umiejętności (`melee`, `ranged`, `magic`, `herbalism`, `alchemy`, `survival`, `trade`, `stealth`) bez przedrostka, np. `sila>=6`
 - **Akcje:** `flag:x`, `unflag:x`, `var:x=3` / `var:x+=1` / `var:x-=1`, `give:item[:ile]`, `take:item[:ile]`, `gold:50` / `gold:-50`, `xp:100`, `quest:id`, `stage:id:etap`, `complete:id`, `fail:id`, `rep:ligort:5`, `faith:5`, `heresy:10`, `shop[:id]`, `inn[:cena]`, `train`, `alchemy`, `contracts`, `initiate` / `initiate:@npc`, `setgod:@npc`, `licence:żywioł`, `heal[:ile]`, `cure`, `teach:zdolność`, `recipe:id`, `msg:tekst`, `lore:tekst`, `journal:tekst`, `payfine`, `despawn:potwór`, `provoke:potwór`, `dialogue:id`, `spawn:potwór[:ile]`, `discover:lokacja`, `horse[:cena]`, `bless`, `teleport:lokacja[:wejście]`, `end`, `endgame:zakończenie`, `sethome`, `kill_npc`, `hostile`, `leave`, `strain:żywioł:ile`, `attr:sila:1`, `skill:nazwa:ile`, `time:minuty`, `dungeon:głębokość`, `screen:nazwa`
-- **Wstawki w tekstach:** `{name}`, `{race}`, `{npc}`, `{loc}`, `{god}`, `{season}`, `{date}`, `{rumor}`, `{greeting}`, `{currency}`, `{locdesc}`
+- **Wstawki w tekstach:** `{name}`, `{race}`, `{npc}`, `{loc}`, `{god}`, `{season}`, `{date}`, `{rumor}`, `{greeting}`, `{currency}`, `{locdesc}`, `{hello}` (powitanie zależne od pory dnia), `{timeofday}`, `{kingdom}`, `{sir}` / `{Sir}` (panie/pani)
+- **Odmiana przez płeć gracza:** `{g:forma męska|forma żeńska}`, np. `{g:Zabiłem|Zabiłam} je.` – działa w tekstach, opcjach, kwestiach i zakończeniach.
+- **Warianty i teksty zależne od sytuacji:** tekst węzła `"A||B||C"` – losowany jeden wariant. Pole węzła `"alts": [{"cond": "night", "text": "…"}]` – pierwszy pasujący warunek zastępuje tekst (np. nocą, po wykonaniu zadania, dla innej rasy). W generatorze: `n(id, tekst, opcje, alts=[("night", "…")])`.
+- **Kwestie w przelocie (texts.json):** `bark_<rola>_N`, `bark_any_N`, `bark_night_N`, `bark_morning_N`, `bark_evening_N`, `bark_season_<bóg>_N`, `bark_loc_<lokacja>_N`, `bark_kingdom_<królestwo>_N`, `bark_fullmoon_N`, `bark_festival_N`, reakcje na gracza: `bark_race_<rasa>_N`, `bark_prof_<profesja>_N`, `bark_heretic_N`, `bark_wanted_N`, `bark_hurt_N`, `bark_famous_N`, `bark_kainer_N`, postacie nazwane: `bark_npc_<id>_N`. Powitania: `greet_N`, `greet_<rasa NPC>_N`, `greet_meet_<rasa gracza>_N`, `greet_role_<rola>_N`, `greet_night_N`, `greet_heretic_N`.
 
 ### Generatory (opcjonalne)
-- `Tools/datagen/build_all.sh` odtwarza wszystkie pliki JSON ze źródeł w Pythonie. **Uwaga:** nadpisuje JSON, więc jeśli edytujesz dane ręcznie, wprowadzaj zmiany tam albo nie uruchamiaj generatora.
+- `Tools/datagen/build_all.sh` odtwarza wszystkie pliki JSON ze źródeł w Pythonie. **Uwaga:** nadpisuje JSON, więc jeśli edytujesz dane ręcznie, wprowadzaj zmiany tam albo nie uruchamiaj generatora. Dialogi są w `gen_story.py`, powitania i kwestie w `gen_texts.py`. Księgi z wiki (`books.json`) powstają tylko, gdy zmienna `ARTHALION_WIKI` wskazuje folder wiki – bez niej plik zostaje bez zmian.
 - `Tools/artgen/build_all.py` (wymaga `pip install pillow numpy`) odtwarza grafikę proceduralną. Tak samo nadpisuje PNG o tych samych nazwach, więc własne grafiki najlepiej trzymać pod innymi nazwami albo podmieniać je po generacji.
 
 ### Testy (opcjonalne, wymagają .NET 8 SDK)
 - `Tools/Tests/CoreTest` – `dotnet run` uruchamia testy logiki gry bez Unity: generowanie wszystkich lokacji, tworzenie postaci, walkę, zapis i odczyt, podróże, Ostatnią Podróż oraz przejście głównego wątku.
 - `Tools/Tests/UnityCompileCheck/UnityCheck` – `dotnet build` sprawdza, czy warstwa Unity się kompiluje (na zaślepkach API Unity).
+- `Tools/Tests/Fuzz` – `dotnet run -- 20 300` rozgrywa tysiące losowych akcji (ruch, walka, dialogi, handel, zapis) w wielu lokacjach i wypisuje każdy wyjątek.
+- `Tools/Tests/Preview` – podgląd lokacji bez Unity: `dotnet run -- przylesie 720 level.json` zapisuje mapę (720 = minuta doby, 1350 = noc), a `python render.py level.json obraz.png` rysuje ją z grafikami, przejściami podłoża, ścianami i światłem.
 
 ### Zapisy gry
 `%USERPROFILE%/AppData/LocalLow/<firma>/<projekt>/saves/*.json`, czyli `Application.persistentDataPath/saves`. Sloty: `auto`, `quick`, `slot1–3`.

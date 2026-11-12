@@ -297,7 +297,7 @@ namespace Arthalion
 
         void Victory(string id)
         {
-            victoryText = db.Text("ending_" + id, "Koniec.");
+            victoryText = Substitute(db.Text("ending_" + id, "Koniec."));
             Journal("Zakończenie: " + id);
             OnOpenScreen?.Invoke("victory");
         }
@@ -551,7 +551,11 @@ namespace Arthalion
             if (node == null) { EndDialogue(); return; }
             dialogue.node = node;
             dialogue.speaker = node.speaker ?? dialogue.npc?.name;
-            dialogue.text = Substitute(node.text);
+            string txt = node.text;
+            if (node.alts != null)
+                foreach (var alt in node.alts)
+                    if (alt != null && CheckCond(alt.cond)) { txt = alt.text; break; }
+            dialogue.text = Substitute(PickVariant(txt));
             if (!string.IsNullOrEmpty(node.act)) RunScript(node.act, dialogue.npc);
             if (dialogue == null) return;
             dialogue.options.Clear();
@@ -605,20 +609,55 @@ namespace Arthalion
         {
             if (string.IsNullOrEmpty(t)) return t;
             var pc = state.pc;
+            var snpc = dialogue?.npc ?? barkNpc;
+            // {g:forma męska|forma żeńska} – odmiana zależna od płci gracza
+            if (t.Contains("{g:")) t = GenderForms(t, pc.gender == "f");
+            if (t.Contains("{sir}")) t = t.Replace("{sir}", pc.gender == "f" ? "pani" : "panie");
+            if (t.Contains("{Sir}")) t = t.Replace("{Sir}", pc.gender == "f" ? "Pani" : "Panie");
+            if (t.Contains("{hello}")) t = t.Replace("{hello}", Hello());
+            if (t.Contains("{timeofday}")) t = t.Replace("{timeofday}", Calendar.TimeOfDayName(state.time));
+            if (t.Contains("{kingdom}")) { var lk = db.Location(state.location)?.kingdom; t = t.Replace("{kingdom}", KingdomName(lk)); }
             if (t.Contains("{name}")) t = t.Replace("{name}", pc.name);
             if (t.Contains("{race}")) t = t.Replace("{race}", db.races.TryGetValue(pc.race, out var r) ? r.name.ToLower() : pc.race);
-            if (t.Contains("{npc}")) t = t.Replace("{npc}", dialogue?.npc?.name ?? "");
+            if (t.Contains("{npc}")) t = t.Replace("{npc}", snpc?.name ?? "");
             if (t.Contains("{loc}")) t = t.Replace("{loc}", LocName(state.location));
             if (t.Contains("{god}")) t = t.Replace("{god}", db.God(pc.god)?.name ?? "bogowie");
-            if (t.Contains("{npcgod}")) t = t.Replace("{npcgod}", db.God(dialogue?.npc?.god ?? db.Location(state.location)?.god)?.name ?? "Pansus");
+            if (t.Contains("{npcgod}")) t = t.Replace("{npcgod}", db.God(snpc?.god ?? db.Location(state.location)?.god)?.name ?? "Pansus");
             if (t.Contains("{season}")) t = t.Replace("{season}", Calendar.Season(state.time));
             if (t.Contains("{date}")) t = t.Replace("{date}", Calendar.DateString(state.time));
             if (t.Contains("{rumor}")) t = t.Replace("{rumor}", Rumor());
             if (t.Contains("{greeting}")) t = t.Replace("{greeting}", Greeting());
             if (t.Contains("{currency}")) t = t.Replace("{currency}", db.config.currency);
             if (t.Contains("{locdesc}")) { var ld = db.Location(state.location); t = t.Replace("{locdesc}", ld != null && !string.IsNullOrEmpty(ld.desc) ? ld.desc : "Zwyczajne miejsce, jak wiele innych."); }
-            if (t.Contains("{npcgoddesc}")) { var g = db.God(dialogue?.npc?.god ?? db.Location(state.location)?.god); t = t.Replace("{npcgoddesc}", g != null ? g.desc + (g.tenets.Count > 0 ? " Mówimy: „" + string.Join(" ", g.tenets) + "”" : "") : ""); }
+            if (t.Contains("{npcgoddesc}")) { var g = db.God(snpc?.god ?? db.Location(state.location)?.god); t = t.Replace("{npcgoddesc}", g != null ? g.desc + (g.tenets.Count > 0 ? " Mówimy: „" + string.Join(" ", g.tenets) + "”" : "") : ""); }
             return t;
+        }
+
+        static string GenderForms(string t, bool female)
+        {
+            var sb = new System.Text.StringBuilder(t.Length);
+            int i = 0;
+            while (i < t.Length)
+            {
+                int a = t.IndexOf("{g:", i, StringComparison.Ordinal);
+                if (a < 0) { sb.Append(t, i, t.Length - i); break; }
+                int bar = t.IndexOf('|', a);
+                int end = t.IndexOf('}', a);
+                if (bar < 0 || end < 0 || bar > end) { sb.Append(t, i, t.Length - i); break; }
+                sb.Append(t, i, a - i);
+                sb.Append(female ? t.Substring(bar + 1, end - bar - 1) : t.Substring(a + 3, bar - a - 3));
+                i = end + 1;
+            }
+            return sb.ToString();
+        }
+
+        string Hello()
+        {
+            int h = Calendar.Hour(state.time);
+            if (h >= 4 && h < 10) return "Dzień dobry";
+            if (h >= 18 && h < 22) return "Dobry wieczór";
+            if (h >= 22 || h < 4) return "Dobranoc… znaczy, witaj";
+            return "Witaj";
         }
 
         string Greeting()
@@ -626,10 +665,18 @@ namespace Arthalion
             var opts = new List<string>();
             var n = dialogue?.npc;
             string race = n?.race ?? "human";
-            for (int i = 1; i <= 6; i++) { string k = "greet_" + race + "_" + i; if (db.texts.ContainsKey(k)) opts.Add(db.texts[k]); }
-            for (int i = 1; i <= 8; i++) { string k = "greet_" + i; if (db.texts.ContainsKey(k)) opts.Add(db.texts[k]); }
-            if (Calendar.IsNight(state.time) && db.texts.ContainsKey("greet_night")) opts.Add(db.texts["greet_night"]);
-            return opts.Count > 0 ? Substitute(rng.Pick(opts)) : "Witaj, wędrowcze.";
+            for (int i = 1; i <= 8; i++) { string k = "greet_" + race + "_" + i; if (db.texts.ContainsKey(k)) opts.Add(db.texts[k]); }
+            for (int i = 1; i <= 16; i++) { string k = "greet_" + i; if (db.texts.ContainsKey(k)) opts.Add(db.texts[k]); }
+            if (n != null && !string.IsNullOrEmpty(n.role)) for (int i = 1; i <= 6; i++) { string k = "greet_role_" + n.role + "_" + i; if (db.texts.ContainsKey(k)) opts.Add(db.texts[k]); }
+            if (n != null && n.race != state.pc.race) for (int i = 1; i <= 4; i++) { string k = "greet_meet_" + state.pc.race + "_" + i; if (db.texts.ContainsKey(k)) opts.Add(db.texts[k]); }
+            if (Calendar.IsNight(state.time))
+            {
+                opts.Clear();
+                for (int i = 1; i <= 6; i++) { string k = "greet_night_" + i; if (db.texts.ContainsKey(k)) opts.Add(db.texts[k]); }
+                if (db.texts.ContainsKey("greet_night")) opts.Add(db.texts["greet_night"]);
+            }
+            if (state.pc.heresy >= 30) for (int i = 1; i <= 4; i++) { string k = "greet_heretic_" + i; if (db.texts.ContainsKey(k)) { opts.Clear(); opts.Add(db.texts[k]); } }
+            return opts.Count > 0 ? Substitute(PickVariant(rng.Pick(opts))) : "Witaj, wędrowcze.";
         }
 
         /// <summary>Plotki – fragmenty wiedzy z wiki dopasowane do miejsca i królestwa.</summary>

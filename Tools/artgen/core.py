@@ -8,6 +8,9 @@ OUT = os.path.join(ROOT, 'Assets', 'Resources', 'Arthalion', 'Sprites')
 DATA = os.path.join(ROOT, 'Assets', 'Resources', 'Arthalion', 'Data')
 
 
+SHADOWS = [True]   # build_all wyłącza cienie na czas rysowania istot
+
+
 def seed_of(s):
     return int(hashlib.md5(s.encode('utf-8')).hexdigest()[:8], 16)
 
@@ -202,7 +205,10 @@ class Canvas:
         return self
 
     def shadow(self, cx, cy, rx, ry, alpha=70):
-        """Miękki cień pod obiektem (rysować przed obiektem)."""
+        """Miękki cień pod obiektem (rysować przed obiektem). Postacie i potwory nie mają cienia w grafice –
+        silnik rysuje go sam (zostaje na ziemi, gdy istota podskakuje w ruchu)."""
+        if not SHADOWS[0]:
+            return
         m = self.ellipse_mask(cx, cy, rx, ry)
         ys, xs = np.nonzero(m)
         for y, x in zip(ys, xs):

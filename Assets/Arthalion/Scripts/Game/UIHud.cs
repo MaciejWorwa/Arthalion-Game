@@ -43,23 +43,57 @@ namespace Arthalion.UnityGame
             DrawTooltip();
         }
 
-        // ------------------------------------------------------------------ pływające liczby
+        // ------------------------------------------------------------------ pływające liczby i dymki NPC
+        GUIStyle floatStyle, floatShadow, bubbleStyle;
         void DrawFloats()
         {
             if (game.state.mode != "local" || view == null) return;
-            var st = new GUIStyle(UIStyle.labelBold) { alignment = TextAnchor.MiddleCenter, fontSize = 16 };
-            var sh = new GUIStyle(st) { normal = { textColor = Color.black } };
+            if (floatStyle == null)
+            {
+                floatStyle = new GUIStyle(UIStyle.labelBold) { alignment = TextAnchor.MiddleCenter, fontSize = 16, wordWrap = false };
+                floatShadow = new GUIStyle(floatStyle) { normal = { textColor = Color.black } };
+                bubbleStyle = new GUIStyle(UIStyle.labelSmall) { alignment = TextAnchor.MiddleCenter, wordWrap = true, fontSize = 13, normal = { textColor = new Color(0.12f, 0.1f, 0.08f) } };
+            }
             foreach (var f in view.floats)
             {
                 var sp = cam.WorldToScreenPoint(f.pos);
                 float x = sp.x / guiScale, y = (UnityEngine.Screen.height - sp.y) / guiScale;
-                st.fontSize = sh.fontSize = f.big ? 18 : 14;
-                var r = new Rect(x - 60, y - 14, 120, 28);
+                // „wyskok”: liczba zaczyna duża i szybko wraca do zwykłego rozmiaru
+                float pop = 1f + 0.7f * (1f - Mathf.Clamp01(f.t / 0.14f));
+                int fs = Mathf.RoundToInt((f.big ? 18 : 14) * pop);
+                floatStyle.fontSize = floatShadow.fontSize = fs;
+                var r = new Rect(x - 80, y - 20, 160, 40);
                 float a = 1f - Mathf.Clamp01((f.t - f.life * 0.6f) / (f.life * 0.4f));
-                GUI.color = new Color(0, 0, 0, a);
-                GUI.Label(new Rect(r.x + 1, r.y + 1, r.width, r.height), f.text, sh);
+                GUI.color = new Color(0, 0, 0, a * 0.85f);
+                GUI.Label(new Rect(r.x + 1, r.y + 1, r.width, r.height), f.text, floatShadow);
+                GUI.Label(new Rect(r.x - 1, r.y + 1, r.width, r.height), f.text, floatShadow);
                 GUI.color = new Color(f.color.r, f.color.g, f.color.b, a);
-                GUI.Label(r, f.text, st);
+                GUI.Label(r, f.text, floatStyle);
+                GUI.color = Color.white;
+            }
+            foreach (var b in view.bubbles)
+            {
+                if (panel == Panel.Dialogue) break;
+                var sp = cam.WorldToScreenPoint(b.pos);
+                float x = sp.x / guiScale, y = (UnityEngine.Screen.height - sp.y) / guiScale;
+                float w = Mathf.Min(240f, 30f + b.text.Length * 6.5f);
+                float h = bubbleStyle.CalcHeight(new GUIContent(b.text), w - 16) + 10;
+                float a = Mathf.Clamp01(b.t / 0.15f) * (1f - Mathf.Clamp01((b.t - (b.life - 0.4f)) / 0.4f));
+                float rise = (1f - Mathf.Clamp01(b.t / 0.15f)) * 6f;
+                var r = new Rect(x - w / 2, y - h - 6 + rise, w, h);
+                GUI.color = new Color(0, 0, 0, a * 0.35f);
+                GUI.DrawTexture(new Rect(r.x + 2, r.y + 2, r.width, r.height), SpriteLib.White);
+                GUI.color = new Color(0.96f, 0.93f, 0.84f, a * 0.95f);
+                GUI.DrawTexture(r, SpriteLib.White);
+                GUI.DrawTexture(new Rect(x - 4, r.yMax, 8, 3), SpriteLib.White);
+                GUI.DrawTexture(new Rect(x - 2, r.yMax + 3, 4, 3), SpriteLib.White);
+                GUI.color = new Color(0.35f, 0.28f, 0.2f, a);
+                GUI.DrawTexture(new Rect(r.x, r.y, r.width, 1), SpriteLib.White);
+                GUI.DrawTexture(new Rect(r.x, r.yMax - 1, r.width, 1), SpriteLib.White);
+                GUI.DrawTexture(new Rect(r.x, r.y, 1, r.height), SpriteLib.White);
+                GUI.DrawTexture(new Rect(r.xMax - 1, r.y, 1, r.height), SpriteLib.White);
+                GUI.color = new Color(1, 1, 1, a);
+                GUI.Label(new Rect(r.x + 8, r.y + 5, r.width - 16, r.height - 10), b.text, bubbleStyle);
                 GUI.color = Color.white;
             }
         }

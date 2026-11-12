@@ -88,6 +88,8 @@ namespace Arthalion
         {
             var res = new AttackResult();
             if (def == null || def.dead) return res;
+            if (att != null && def.x != att.x) att.flipX = def.x < att.x;
+            if (!ranged && att != null) Fx("attack", att.Pos, def.Pos);   // animacja wypadu
             if (level != null && level.isDeathRealm && def == player && att is MonsterActor)
             {
                 res.hit = true;

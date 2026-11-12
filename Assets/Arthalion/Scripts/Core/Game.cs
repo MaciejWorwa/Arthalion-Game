@@ -175,6 +175,7 @@ namespace Arthalion
             int spd = stats.Speed;
             player.nextTime = now + Math.Max(10, cost * 100 / spd);
             RunUntilPlayer();
+            MaybeBark();
         }
 
         void RunUntilPlayer()
@@ -326,15 +327,27 @@ namespace Arthalion
         public int CurrentSight()
         {
             float day = Calendar.Daylight(state.time);
-            return stats.Sight(day, level != null && level.dark);
+            int s = stats.Sight(day, level != null && level.dark);
+            // w osadach nocą palą się latarnie i okna – widać dalej niż w dziczy
+            if (level != null && level.settlement && !level.dark) s = Math.Max(s, 5);
+            return s;
         }
 
+        bool[] farSight;
         public void UpdateVisibility()
         {
             if (level == null) return;
             var m = level.map;
             int r = CurrentSight();
             Fov.Compute(level, player.x, player.y, r + 1, m.visible);
+            // nocą i w lochach oświetlone miejsca (ogniska, paleniska, okna) widać z daleka
+            if (r < 12 && level.Lights().Count > 0)
+            {
+                if (level.litMask == null) level.litMask = Lighting.LitMask(level, level.lights);
+                if (farSight == null || farSight.Length != m.visible.Length) farSight = new bool[m.visible.Length];
+                Fov.Compute(level, player.x, player.y, 16, farSight);
+                for (int i = 0; i < m.visible.Length; i++) if (farSight[i] && level.litMask[i]) m.visible[i] = true;
+            }
             for (int i = 0; i < m.visible.Length; i++) if (m.visible[i]) m.explored[i] = true;
             // monstra z kamuflażem widoczne tylko z bliska
             foreach (var a in level.actors)

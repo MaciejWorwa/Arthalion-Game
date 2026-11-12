@@ -139,6 +139,115 @@ namespace Arthalion.UnityGame
             }
         }
 
+        // ------------------------------------------------------------------ grafiki tworzone w locie (efekty)
+        static Sprite pixel, glow, shadow, vignette, softDot;
+
+        /// <summary>Jeden piksel grafiki (1/32 kafla) – cząsteczki.</summary>
+        public static Sprite Pixel
+        {
+            get
+            {
+                if (pixel == null) { pixel = Sprite.Create(White, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f), PPU); pixel.name = "pixel"; }
+                return pixel;
+            }
+        }
+
+        static Texture2D MakeTex(int w, int h, FilterMode fm, System.Func<float, float, Color32> f)
+        {
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            t.filterMode = fm;
+            t.wrapMode = TextureWrapMode.Clamp;
+            var px = new Color32[w * h];
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                    px[y * w + x] = f((x + 0.5f) / w * 2f - 1f, (y + 0.5f) / h * 2f - 1f);
+            t.SetPixels32(px);
+            t.Apply();
+            return t;
+        }
+
+        /// <summary>Miękka okrągła poświata (rozbłyski zaklęć), 1 jednostka średnicy.</summary>
+        public static Sprite Glow
+        {
+            get
+            {
+                if (glow == null)
+                {
+                    var t = MakeTex(32, 32, FilterMode.Bilinear, (u, v) =>
+                    {
+                        float d = Mathf.Sqrt(u * u + v * v);
+                        float a = Mathf.Clamp01(1f - d);
+                        return new Color32(255, 255, 255, (byte)(a * a * 255));
+                    });
+                    glow = Sprite.Create(t, new Rect(0, 0, 32, 32), new Vector2(0.5f, 0.5f), 32);
+                }
+                return glow;
+            }
+        }
+
+        /// <summary>Kropka 3x3 piksele z miękkim brzegiem (świetliki, iskry).</summary>
+        public static Sprite SoftDot
+        {
+            get
+            {
+                if (softDot == null)
+                {
+                    var t = MakeTex(3, 3, FilterMode.Point, (u, v) => (Mathf.Abs(u) < 0.4f && Mathf.Abs(v) < 0.4f) ? new Color32(255, 255, 255, 255) : (Mathf.Abs(u) < 0.4f || Mathf.Abs(v) < 0.4f ? new Color32(255, 255, 255, 120) : new Color32(255, 255, 255, 0)));
+                    softDot = Sprite.Create(t, new Rect(0, 0, 3, 3), new Vector2(0.5f, 0.5f), PPU);
+                }
+                return softDot;
+            }
+        }
+
+        /// <summary>Cień pod istotą: pikselowa elipsa 24x8 z jaśniejszym brzegiem.</summary>
+        public static Sprite Shadow
+        {
+            get
+            {
+                if (shadow == null)
+                {
+                    var t = MakeTex(24, 8, FilterMode.Point, (u, v) =>
+                    {
+                        float d = u * u + v * v;
+                        if (d > 1f) return new Color32(0, 0, 0, 0);
+                        return new Color32(0, 0, 0, (byte)(d > 0.55f ? 50 : 88));
+                    });
+                    shadow = Sprite.Create(t, new Rect(0, 0, 24, 8), new Vector2(0.5f, 0.5f), PPU);
+                }
+                return shadow;
+            }
+        }
+
+        /// <summary>Winieta na całym ekranie (przyciemnione rogi), 1 jednostka.</summary>
+        public static Sprite Vignette
+        {
+            get
+            {
+                if (vignette == null)
+                {
+                    var t = MakeTex(64, 64, FilterMode.Bilinear, (u, v) =>
+                    {
+                        float d = Mathf.Sqrt(u * u * 0.85f + v * v);
+                        float a = Mathf.Clamp01((d - 0.62f) / 0.75f);
+                        return new Color32(255, 255, 255, (byte)(Mathf.Pow(a, 1.6f) * 255));
+                    });
+                    vignette = Sprite.Create(t, new Rect(0, 0, 64, 64), new Vector2(0.5f, 0.5f), 64);
+                }
+                return vignette;
+            }
+        }
+
+        /// <summary>Przezroczysty sprite z tekstury (np. nakładki przejść podłoża).</summary>
+        public static Sprite FromPixels(Color32[] px, int w, int h, Vector2 pivot)
+        {
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            t.filterMode = FilterMode.Point;
+            t.wrapMode = TextureWrapMode.Clamp;
+            t.SetPixels32(px);
+            t.Apply();
+            return Sprite.Create(t, new Rect(0, 0, w, h), pivot, PPU);
+        }
+
         static Material spriteMat;
         /// <summary>Niezależny od potoku renderowania materiał dla sprite'ów (działa w Built-in i URP).</summary>
         public static Material SpriteMaterial

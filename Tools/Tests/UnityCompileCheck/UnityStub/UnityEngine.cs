@@ -383,7 +383,17 @@ namespace UnityEngine
 namespace UnityEngine.Tilemaps
 {
     [Flags] public enum TileFlags { None = 0, LockColor = 1, LockTransform = 2, InstantiateGameObjectRuntimeOnly = 4, KeepGameObjectRuntimeOnly = 8, LockAll = 3 }
-    public class TileBase : ScriptableObject { }
+    public abstract class TileBase : ScriptableObject
+    {
+        public virtual void RefreshTile(Vector3Int position, ITilemap tilemap) { }
+        public virtual void GetTileData(Vector3Int position, ITilemap tilemap, ref TileData tileData) { }
+        public virtual bool GetTileAnimationData(Vector3Int position, ITilemap tilemap, ref TileAnimationData tileAnimationData) => false;
+        public virtual bool StartUp(Vector3Int position, ITilemap tilemap, GameObject go) => true;
+    }
+    public class ITilemap { public Vector3Int origin, size; public void RefreshTile(Vector3Int p) { } }
+    public struct TileData { public Sprite sprite { get; set; } public Color color { get; set; } public Matrix4x4 transform { get; set; } public GameObject gameObject { get; set; } public TileFlags flags { get; set; } public Tile.ColliderType colliderType { get; set; } }
+    [Flags] public enum TileAnimationFlags { None = 0, LoopOnce = 1, PauseAnimation = 2, UpdatePhysics = 4, UnscaledTime = 8 }
+    public struct TileAnimationData { public Sprite[] animatedSprites { get; set; } public float animationSpeed { get; set; } public float animationStartTime { get; set; } public TileAnimationFlags flags { get; set; } }
     public class Tile : TileBase
     {
         public enum ColliderType { None, Sprite, Grid }
@@ -391,7 +401,7 @@ namespace UnityEngine.Tilemaps
     }
     public class Tilemap : GridLayout
     {
-        public Color color; public Vector3 tileAnchor; public BoundsInt cellBounds; public Vector3Int size, origin;
+        public Color color; public float animationFrameRate; public Vector3 tileAnchor; public BoundsInt cellBounds; public Vector3Int size, origin;
         public void SetTile(Vector3Int p, TileBase t) { } public void SetTiles(Vector3Int[] p, TileBase[] t) { } public void SetTilesBlock(BoundsInt b, TileBase[] t) { }
         public TileBase GetTile(Vector3Int p) => null; public T GetTile<T>(Vector3Int p) where T : TileBase => null;
         public void ClearAllTiles() { } public void RefreshAllTiles() { } public void RefreshTile(Vector3Int p) { } public void CompressBounds() { }

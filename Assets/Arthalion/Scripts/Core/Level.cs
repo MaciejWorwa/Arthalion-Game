@@ -185,6 +185,10 @@ namespace Arthalion
         public string name;
         public bool isEncounter;
         public bool isDeathRealm;
+        [NonSerialized] public List<LightSource> lights;   // źródła światła (liczone przy pierwszym użyciu)
+        [NonSerialized] public bool[] litMask;              // pola widoczne z daleka nocą
+        public List<LightSource> Lights() { if (lights == null) lights = Lighting.Collect(this); return lights; }
+        public void InvalidateLights() { lights = null; litMask = null; }
         public string ambient;
         public int nextObjectId = 1;
         public List<PendingNpc> pendingNpcs = new List<PendingNpc>();

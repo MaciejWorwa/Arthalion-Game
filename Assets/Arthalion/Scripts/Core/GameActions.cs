@@ -49,7 +49,8 @@ namespace Arthalion
                     EndPlayerAction(100);
                     return true;
                 }
-                if (o.blocks) { Interact(o); return false; }
+                // otwarte drzwi są przejściem – wcześniej wejście w nie ponownie je zamykało (nie dało się przejść)
+                if (o.blocks && !(o.kind == "door" && o.open)) { Interact(o); return false; }
             }
             if (level.Blocked(np.x, np.y))
             {
@@ -148,8 +149,15 @@ namespace Arthalion
             if (Math.Abs(dx) > 1 || Math.Abs(dy) > 1) { autoPath = null; return false; }
             var a = level.ActorAt(next.x, next.y);
             if (a != null && autoPath.Count > 0) { autoPath = null; return false; }
+            var before = player.Pos;
             bool ok = TryMove(dx, dy);
-            if (!ok) autoPath = null;
+            if (!ok) { autoPath = null; return false; }
+            // otwarcie drzwi zużywa turę, ale gracz zostaje w miejscu – w następnym kroku przechodzi przez nie
+            if (player.Pos == before && autoPath != null)
+            {
+                var od = level.ObjectAt(next.x, next.y);
+                if (od != null && od.kind == "door" && od.open) autoPath.Insert(0, next);
+            }
             return ok;
         }
 

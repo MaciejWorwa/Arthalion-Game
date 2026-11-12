@@ -13,31 +13,50 @@ namespace Arthalion.UnityGame
         string experimentResult;
 
         // ------------------------------------------------------------------ dialog
+        // tekst dialogu pojawia się litera po literze (klik w tekst – całość od razu)
+        string dlgShownFor;
+        float dlgStart;
+        const float DlgCharsPerSec = 85f;
+
         void DrawDialogue()
         {
             var d = game.dialogue;
             if (d == null) { panel = Panel.None; return; }
             float w = Mathf.Min(900, VW - 40);
             string text = d.text ?? "";
-            float th = UIStyle.wrap.CalcHeight(new GUIContent(text), w - 150);
+            if (dlgShownFor != text) { dlgShownFor = text; dlgStart = Time.unscaledTime; }
+            int shown = text.IndexOf('<') >= 0 ? text.Length : Mathf.Min(text.Length, (int)((Time.unscaledTime - dlgStart) * DlgCharsPerSec));
+            bool hasNpc = d.npc != null;
+            float tx0 = hasNpc ? 136 : 20;
+            float th = UIStyle.wrap.CalcHeight(new GUIContent(text), w - tx0 - 40);
             float oh = 0;
             foreach (var o in d.options) oh += Mathf.Max(30, UIStyle.wrapSmall.CalcHeight(new GUIContent(game.Substitute(o.text)), w - 80) + 8) + 4;
-            float h = Mathf.Min(VH - 40, 70 + Mathf.Min(th, 300) + oh + 20);
+            float h = Mathf.Min(VH - 40, 70 + Mathf.Max(Mathf.Min(th, 300), hasNpc ? 84 : 0) + oh + 20);
             var r = new Rect((VW - w) / 2, VH - h - 20, w, h);
             UIRect(r);
             GUI.Box(r, "", UIStyle.panel);
-            if (d.npc != null)
+            if (hasNpc)
             {
-                UIStyle.Icon(new Rect(r.x + 14, r.y + 14, 96, 96), SpriteLib.Get("actors", NpcSpriteName(d.npc)));
-                GUI.Label(new Rect(r.x + 124, r.y + 10, w - 140, 24), "<b>" + (d.speaker ?? d.npc.name) + "</b>  " + UIStyle.Col(d.npc.Title ?? "", UIStyle.dim), UIStyle.label);
+                // portret w ramce, z delikatnym „oddechem”
+                var pr = new Rect(r.x + 16, r.y + 16, 104, 104);
+                GUI.Box(pr, "", UIStyle.slot);
+                float bob = (((int)(Time.unscaledTime * 1.4f)) & 1) == 0 ? 0f : 2f;
+                UIStyle.Icon(new Rect(pr.x + 4, pr.y + 4 - bob, 96, 96), SpriteLib.Get("actors", NpcSpriteName(d.npc)));
+                GUI.Label(new Rect(r.x + tx0, r.y + 10, w - tx0 - 20, 24), UIStyle.Col("<b>" + (d.speaker ?? d.npc.name) + "</b>", UIStyle.gold) + "  " + UIStyle.Col(d.npc.Title ?? "", UIStyle.dim), UIStyle.label);
             }
-            float tx = d.npc != null ? r.x + 124 : r.x + 20;
+            else if (!string.IsNullOrEmpty(d.speaker)) GUI.Label(new Rect(r.x + 20, r.y + 10, w - 40, 24), UIStyle.Col("<b>" + d.speaker + "</b>", UIStyle.gold), UIStyle.label);
+            float tx = r.x + tx0;
             float tw = r.xMax - tx - 20;
             float tvh = Mathf.Min(th, 300);
-            dialogueScroll = GUI.BeginScrollView(new Rect(tx, r.y + 36, tw, tvh + 4), dialogueScroll, new Rect(0, 0, tw - 20, UIStyle.wrap.CalcHeight(new GUIContent(text), tw - 20) + 4));
-            GUI.Label(new Rect(0, 0, tw - 20, UIStyle.wrap.CalcHeight(new GUIContent(text), tw - 20) + 4), text, UIStyle.wrap);
+            float fullH = UIStyle.wrap.CalcHeight(new GUIContent(text), tw - 20) + 4;
+            var textRect = new Rect(tx, r.y + 36, tw, tvh + 4);
+            if (shown < text.Length && Event.current.type == EventType.MouseDown && textRect.Contains(Event.current.mousePosition)) { dlgStart = -999f; Event.current.Use(); }
+            dialogueScroll = GUI.BeginScrollView(textRect, dialogueScroll, new Rect(0, 0, tw - 20, fullH));
+            // pełny tekst liczy układ, a niewidoczna reszta jest przezroczysta – wiersze nie „skaczą” w trakcie pisania
+            string visible = shown >= text.Length ? text : text.Substring(0, shown) + "<color=#00000000>" + text.Substring(shown) + "</color>";
+            GUI.Label(new Rect(0, 0, tw - 20, fullH), visible, UIStyle.wrap);
             GUI.EndScrollView();
-            float y = r.y + 44 + Mathf.Max(tvh, d.npc != null ? 70 : 0);
+            float y = r.y + 44 + Mathf.Max(tvh, hasNpc ? 84 : 0);
             for (int i = 0; i < d.options.Count; i++)
             {
                 string ot = (i + 1) + ". " + game.Substitute(d.options[i].text);

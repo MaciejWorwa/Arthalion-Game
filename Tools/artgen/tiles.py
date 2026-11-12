@@ -4,12 +4,17 @@ import numpy as np
 from core import *
 
 S = 32
+_BASE = [None]   # wspólne ziarno szumu bazowego dla wszystkich wariantów kafla (brak widocznej siatki)
+
+
+def base_rng(rng):
+    return R(_BASE[0] + '_base') if _BASE[0] else rng
 
 
 def base_noise(c, col, rng, cells=4, contrast=0.16, tones=5):
-    contrast *= 0.6
+    contrast *= 0.5
     pal = ramp(col, tones, contrast)
-    n = periodic_noise(S, S, max(cells, 4) * 2, rng, 2)
+    n = periodic_noise(S, S, max(cells, 4) * 2, base_rng(rng), 2)
     n = (n - 0.5) * 0.8 + 0.5
     for y in range(S):
         for x in range(S):
@@ -157,33 +162,43 @@ def slabs(c, col, rng, v, size=16, mortar_k=0.6, cracks=True, vein=None):
                         y = max(by + 1, min(by + size - 2, y))
 
 
-def water(c, col, rng, v, deep=False, murky=False):
+def water(c, col, rng, v, deep=False, murky=False, frame=0):
+    """Woda: wspólny szum bazowy + refleksy fal. frame 0..3 – klatki animacji (bezszwowe, okres 32 px)."""
     pal = ramp(col, 5, 0.09)
-    n = periodic_noise(S, S, 4, rng, 2)
+    n = periodic_noise(S, S, 4, base_rng(rng), 2)
+    hi = hsv_shift(col, -0.02, -0.25, 0.28 if not murky else 0.12)
+    ph = frame * math.pi / 2
+    amp = 0.75 if deep else 1.0
     for y in range(S):
         for x in range(S):
-            c.px(x, y, pal[1 + int(n[y, x] * 2.5)])
-    hi = hsv_shift(col, -0.02, -0.25, 0.28 if not murky else 0.12)
-    for _ in range(5 if not deep else 3):
-        x, y = rng.randrange(S), rng.randrange(2, S - 2)
-        ln = rng.randint(3, 6)
-        for k in range(ln):
-            c.px((x + k) % S, y + (1 if k in (0, ln - 1) else 0), hi if k not in (0, ln - 1) else pal[3])
+            i = 1 + int(n[y, x] * 2.5)
+            u, w_ = x / S * math.tau, y / S * math.tau
+            wv = (math.sin(u + 2 * w_ + ph) + 0.8 * math.sin(2 * u - w_ - ph) + 0.5 * math.sin(3 * w_ + u + 2 * ph)) * amp
+            col_ = pal[i]
+            if wv > 1.55:
+                col_ = hi
+            elif wv > 1.2:
+                col_ = pal[min(4, i + 1)]
+            elif wv < -1.6:
+                col_ = pal[max(0, i - 1)]
+            c.px(x, y, col_)
     if murky:
-        for _ in range(6):
-            x, y = rng.randrange(S), rng.randrange(S)
+        brng = R('murky' + str(v) + str(frame))
+        for _ in range(5):
+            x, y = brng.randrange(S), brng.randrange(S)
             c.px(x, y, mul(col, 1.4)); c.px((x + 1) % S, y, mul(col, 1.25))
 
 
-def lava(c, col, rng, v):
+def lava(c, col, rng, v, frame=0):
     crust = (58, 30, 24, 255)
     pal = [(90, 20, 10, 255), (200, 60, 10, 255), (255, 120, 20, 255), (255, 200, 80, 255), (255, 240, 170, 255)]
-    n = periodic_noise(S, S, 3, rng, 3)
+    n = periodic_noise(S, S, 3, base_rng(rng), 3)
+    ph = frame * math.pi / 2
     for y in range(S):
         for x in range(S):
-            t = n[y, x]
+            t = n[y, x] + 0.07 * math.sin(x / S * math.tau * 2 + y / S * math.tau + ph)
             if t < 0.38:
-                c.px(x, y, mix(crust, (30, 20, 20, 255), (0.38 - t) * 2))
+                c.px(x, y, mix(crust, (30, 20, 20, 255), max(0, (0.38 - t) * 2)))
             else:
                 c.px(x, y, pal[min(4, int((t - 0.38) / 0.62 * 5))])
 
@@ -304,10 +319,14 @@ def generic_floor(c, col, rng, v):
 FLOWERS = ['#e8e070', '#f0f0f0', '#d06aa0', '#a080e0']
 
 
-def make_ground(t, v):
+ANIMATED = ('water_shallow', 'water_deep', 'swamp_water', 'black_water', 'lava')
+
+
+def make_ground(t, v, frame=0):
     tid = t['id']
     col = hx(t['color'])
     rng = R(tid + str(v))
+    _BASE[0] = tid
     c = Canvas(S, S)
     if tid in ('grass',):
         grass(c, col, rng, v, flowers=FLOWERS)
@@ -348,13 +367,13 @@ def make_ground(t, v):
     elif tid in ('ice', 'ice_floor'):
         ice(c, col, rng, v)
     elif tid == 'water_shallow':
-        water(c, col, rng, v)
+        water(c, col, rng, v, frame=frame)
     elif tid == 'swamp_water':
-        water(c, col, rng, v, murky=True)
+        water(c, col, rng, v, murky=True, frame=frame)
     elif tid == 'water_deep':
-        water(c, col, rng, v, deep=True)
+        water(c, col, rng, v, deep=True, frame=frame)
     elif tid == 'black_water':
-        water(c, col, rng, v, deep=True, murky=True)
+        water(c, col, rng, v, deep=True, murky=True, frame=frame)
     elif tid in ('rock_floor', 'cave_floor', 'basalt_floor'):
         dirt(c, col, rng, v, pebbles=14)
         cracked(c, col, rng, v) if v == 3 else None
@@ -373,7 +392,7 @@ def make_ground(t, v):
     elif tid == 'carpet':
         carpet(c, col, rng, v)
     elif tid == 'lava':
-        lava(c, col, rng, v)
+        lava(c, col, rng, v, frame)
     elif tid in ('ash', 'ash_dark'):
         ash(c, col, rng, v)
     elif tid == 'bone_field':
@@ -392,4 +411,9 @@ def build(tiles):
             c = make_ground(t, v)
             c.save('tiles', t['id'] if v == 0 else t['id'] + '_' + str(v))
             n += 1
+        if t['id'] in ANIMATED:
+            # klatki animacji (WorldView: <id>_f1.._f3, kafel animowany)
+            for f in range(1, 4):
+                make_ground(t, 0, f).save('tiles', t['id'] + '_f' + str(f)); n += 1
+    _BASE[0] = None
     return n
