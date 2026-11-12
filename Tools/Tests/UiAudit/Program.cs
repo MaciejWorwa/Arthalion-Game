@@ -1,0 +1,313 @@
+// Audyt napisów interfejsu (IMGUI) poza Unity: rysuje panele gry na funkcjonalnym stubie UnityEngine,
+// zapisuje każde wywołanie GUI.Label/Button/Toggle i sprawdza, czy tekst mieści się w prostokącie
+// (szerokość znaków Arial z metrics.txt, zawijanie wierszy, przycięcie przez scroll/grupę).
+// Uruchomienie: dotnet run -- [szerokość wysokość]...   (domyślnie 1920x1080, 1280x1024, 1024x768)
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using Arthalion;
+using Arthalion.UnityGame;
+using UnityEngine;
+
+class Program
+{
+    static Dictionary<char, int> charIdx = new Dictionary<char, int>();
+    static Dictionary<(int, bool), int[]> widths = new Dictionary<(int, bool), int[]>();
+
+    static void LoadMetrics(string path)
+    {
+        var lines = File.ReadAllLines(path);
+        string chars = lines[0];
+        for (int i = 0; i < chars.Length; i++) charIdx[chars[i]] = i;
+        foreach (var l in lines.Skip(1))
+        {
+            if (string.IsNullOrWhiteSpace(l)) continue;
+            var p = l.Split(' ');
+            widths[(int.Parse(p[1]), p[0] == "1")] = p[2].Split(',').Select(int.Parse).ToArray();
+        }
+    }
+
+    static float Measure(string s, int size, bool bold)
+    {
+        size = Math.Max(8, Math.Min(44, size));
+        var w = widths[(size, bold)];
+        float sum = 0;
+        foreach (char ch in s) sum += charIdx.TryGetValue(ch, out var i) ? w[i] : size * 0.6f;
+        return sum;
+    }
+
+    static GameDB LoadDB()
+    {
+        var db = new GameDB();
+        string dir = null;
+        for (var d = new DirectoryInfo(AppContext.BaseDirectory); d != null; d = d.Parent)
+        {
+            var cand = Path.Combine(d.FullName, "Assets", "Resources", "Arthalion", "Data");
+            if (Directory.Exists(cand)) { dir = cand; break; }
+        }
+        var files = Directory.GetFiles(dir, "*.json").Select(f => new KeyValuePair<string, string>(Path.GetFileNameWithoutExtension(f), File.ReadAllText(f))).ToList();
+        files.Sort((a, b) => string.CompareOrdinal(a.Key, b.Key));
+        db.Load(files);
+        return db;
+    }
+
+    static GUISkin MakeSkin()
+    {
+        var sk = new GUISkin();
+        sk.label = new GUIStyle { fontSize = 13, wordWrap = true, padding = new RectOffset(2, 2, 1, 2), clipping = TextClipping.Clip };
+        sk.button = new GUIStyle { fontSize = 13, alignment = TextAnchor.MiddleCenter, padding = new RectOffset(6, 6, 3, 3), clipping = TextClipping.Clip };
+        sk.box = new GUIStyle { fontSize = 13, alignment = TextAnchor.UpperCenter, padding = new RectOffset(4, 4, 4, 4) };
+        sk.toggle = new GUIStyle { fontSize = 13, padding = new RectOffset(15, 0, 3, 0) };
+        sk.textField = new GUIStyle { fontSize = 13, padding = new RectOffset(3, 3, 3, 3) };
+        sk.textArea = new GUIStyle(sk.textField);
+        sk.window = new GUIStyle(); sk.scrollView = new GUIStyle(); sk.horizontalSlider = new GUIStyle(); sk.horizontalSliderThumb = new GUIStyle();
+        sk.verticalScrollbar = new GUIStyle(); sk.horizontalScrollbar = new GUIStyle();
+        return sk;
+    }
+
+    class Issue { public string where, kind, text, info; public int count; public string scenario; }
+    static readonly Dictionary<string, Issue> issues = new Dictionary<string, Issue>();
+    static int exceptions;
+
+    static int analyzed; static float worstRatio; static string worstTxt;
+    static void Analyze(string scenario)
+    {
+        if (Environment.GetEnvironmentVariable("UIAUDIT_DUMP") == scenario)
+            foreach (var r in GUI.Records) Console.WriteLine($"  {r.kind} {r.rect} clip={r.clip} st={(r.style == null ? "null" : r.style.Size + (r.style.wordWrap ? "w" : ""))} w={(r.style == null ? 0 : r.style.TextW(r.text)):0} «{Trunc(r.text, 60)}» {r.where}");
+        foreach (var r in GUI.Records)
+        {
+            var s = r.style;
+            if (s == null || r.kind == "box") continue;
+            string plain = GUIStyle.Strip(r.text, s.richText).Trim();
+            if (plain.Length == 0) continue;
+            if (r.rect.width < 4 || r.rect.height < 4) continue;
+            float pad = s.padding.horizontal;
+            float avail = r.rect.width - pad;
+            float tw = s.TextW(r.text);
+            analyzed++; if (!s.wordWrap && tw / Math.Max(1, avail) > worstRatio) { worstRatio = tw / Math.Max(1, avail); worstTxt = plain + " @ " + r.where; }
+            string kind = null, info = null;
+            if (!s.wordWrap)
+            {
+                if (tw > avail + 1.5f) { kind = "szerokość"; info = $"tekst {tw:0} > {avail:0} px"; }
+            }
+            else
+            {
+                int lines = s.Lines(r.text, avail);
+                float need = lines * s.lineHeight + s.padding.vertical;
+                if (need > r.rect.height + 4) { kind = "wysokość"; info = $"{lines} wiersz(e) = {need:0} > {r.rect.height:0} px (szer. {avail:0})"; }
+            }
+            // przycięcie przez kontener (scroll/grupa) – tylko faktyczny zasięg tekstu
+            if (kind == null)
+            {
+                float textRight = s.alignment == TextAnchor.MiddleCenter || s.alignment == TextAnchor.UpperCenter || s.alignment == TextAnchor.LowerCenter
+                    ? r.rect.center.x + Math.Min(tw, avail) / 2 : s.alignment == TextAnchor.MiddleRight || s.alignment == TextAnchor.UpperRight || s.alignment == TextAnchor.LowerRight
+                    ? r.rect.xMax - s.padding.right : r.rect.x + s.padding.left + Math.Min(tw, avail);
+                float textBottom = r.rect.y + Math.Min(r.rect.height, s.lineHeight + s.padding.vertical);
+                if (textRight > r.clip.xMax + 2 && r.rect.x < r.clip.xMax) { kind = "kontener"; info = $"tekst do x={textRight:0}, obszar kończy się na {r.clip.xMax:0}"; }
+                else if (textBottom > r.clip.yMax + 2 && r.rect.y < r.clip.yMax && r.rect.y > r.clip.y - 1) { kind = "kontener-dół"; info = $"tekst do y={textBottom:0}, obszar kończy się na {r.clip.yMax:0}"; }
+            }
+            if (kind == "kontener-dół") kind = null;   // częściowo widoczny wiersz w przewijanej liście – normalne
+            if (kind == null) continue;
+            string key = r.where + "|" + kind;
+            if (!issues.TryGetValue(key, out var iss)) issues[key] = iss = new Issue { where = r.where, kind = kind, text = plain, info = info, scenario = scenario };
+            iss.count++;
+        }
+    }
+
+    /// <summary>Prostokąt faktycznie zajęty przez tekst (po wyrównaniu i zawinięciu).</summary>
+    static Rect TextBox(GUI.Rec r)
+    {
+        var s = r.style;
+        float avail = r.rect.width - s.padding.horizontal;
+        float tw = Math.Min(s.TextW(r.text), avail);
+        int lines = s.wordWrap ? s.Lines(r.text, avail) : Math.Max(1, GUIStyle.Strip(r.text, s.richText).Split('\n').Length);
+        float th = Math.Min(lines * s.lineHeight, r.rect.height - s.padding.vertical);
+        var al = s.alignment;
+        bool cx = al == TextAnchor.UpperCenter || al == TextAnchor.MiddleCenter || al == TextAnchor.LowerCenter;
+        bool rx = al == TextAnchor.UpperRight || al == TextAnchor.MiddleRight || al == TextAnchor.LowerRight;
+        bool my = al == TextAnchor.MiddleLeft || al == TextAnchor.MiddleCenter || al == TextAnchor.MiddleRight;
+        bool by = al == TextAnchor.LowerLeft || al == TextAnchor.LowerCenter || al == TextAnchor.LowerRight;
+        float x = cx ? r.rect.center.x - tw / 2 : rx ? r.rect.xMax - s.padding.right - tw : r.rect.x + s.padding.left;
+        float y = my ? r.rect.center.y - th / 2 : by ? r.rect.yMax - s.padding.bottom - th : r.rect.y + s.padding.top;
+        return new Rect(x, y, tw, th);
+    }
+
+    static void Overlaps(string scenario)
+    {
+        // tekst zasłonięty przez panel narysowany później (np. HUD pod oknem) – pomijamy
+        var all = GUI.Records;
+        var hidden = new HashSet<GUI.Rec>();
+        for (int i = 0; i < all.Count; i++)
+        {
+            if (all[i].kind == "box" || all[i].style == null) continue;
+            var tb = TextBox(all[i]);
+            for (int k = i + 1; k < all.Count; k++)
+                if (all[k].kind == "box" && all[k].rect.width > 150 && all[k].rect.height > 100 && all[k].rect.Overlaps(tb)) { hidden.Add(all[i]); break; }
+        }
+        var recs = all.Where(r => r.style != null && r.kind != "box" && !hidden.Contains(r) && GUIStyle.Strip(r.text, r.style.richText).Trim().Length > 0).ToList();
+        var boxes = recs.Select(TextBox).ToList();
+        for (int i = 0; i < recs.Count; i++)
+            for (int j = i + 1; j < recs.Count; j++)
+            {
+                var a = boxes[i]; var b = boxes[j];
+                float ox = Math.Min(a.xMax, b.xMax) - Math.Max(a.x, b.x), oy = Math.Min(a.yMax, b.yMax) - Math.Max(a.y, b.y);
+                if (ox < 4 || oy < 4) continue;
+                if (recs[i].text == recs[j].text) continue;                           // cień / obrys
+                if (!recs[i].clip.Overlaps(b) || !recs[j].clip.Overlaps(a)) continue;  // różne przewijane obszary
+                string key = recs[i].where + " ⟷ " + recs[j].where + "|nakładanie";
+                if (!issues.TryGetValue(key, out var iss)) issues[key] = iss = new Issue { where = recs[i].where + " ⟷ " + recs[j].where, kind = "nakładanie", text = GUIStyle.Strip(recs[i].text, true) + " ⟷ " + GUIStyle.Strip(recs[j].text, true), info = $"{ox:0}x{oy:0} px", scenario = scenario };
+                iss.count++;
+            }
+    }
+
+    static GameRoot root;
+    static MethodInfo drawGameUI, drawMainMenu, drawCreate;
+    static FieldInfo Fld(string n) => typeof(GameRoot).GetField(n, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+    static void Set(string n, object v) { var f = Fld(n); if (f == null) throw new Exception("brak pola " + n); f.SetValue(root, v); }
+    static object Get(string n) => Fld(n).GetValue(root);
+
+    static void Frame(string scenario, Action setup, MethodInfo draw = null)
+    {
+        try { setup?.Invoke(); }
+        catch (Exception e) { Console.WriteLine($"[{scenario}] setup: {e.GetType().Name}: {e.Message}"); exceptions++; return; }
+        // dwie klatki: pierwsza liczy wysokości (np. panel mapy świata), druga jest audytowana
+        for (int pass = 0; pass < 2; pass++)
+        {
+            GUI.Records.Clear(); GUI.ResetFrame();
+            GUI.Capture = pass == 1;
+            GUI.enabled = true;
+            try { (draw ?? drawGameUI).Invoke(root, null); }
+            catch (TargetInvocationException e) { Console.WriteLine($"[{scenario}] WYJĄTEK: {e.InnerException}"); exceptions++; return; }
+        }
+        Analyze(scenario);
+        Overlaps(scenario);
+        GUI.Capture = false;
+    }
+
+    static int Main(string[] args)
+    {
+        LoadMetrics(Path.Combine(FindDir("Tools/Tests/UiAudit"), "metrics.txt"));
+        GUIStyle.Measure = Measure;
+        GUIStyle.LineH = sz => (float)Math.Round(sz * 1.15f);
+        GUI.skin = MakeSkin();
+        Event.current = new Event { type = EventType.Repaint, mousePosition = new Vector2(-5000, -5000) };
+        var sizes = new List<(int, int)>();
+        for (int i = 0; i + 1 < args.Length; i += 2) sizes.Add((int.Parse(args[i]), int.Parse(args[i + 1])));
+        if (sizes.Count == 0) sizes.AddRange(new[] { (1920, 1080), (1280, 1024), (1366, 768) });
+
+        var db = LoadDB();
+        drawGameUI = typeof(GameRoot).GetMethod("DrawGameUI", BindingFlags.Instance | BindingFlags.NonPublic);
+        drawMainMenu = typeof(GameRoot).GetMethod("DrawMainMenu", BindingFlags.Instance | BindingFlags.NonPublic);
+        drawCreate = typeof(GameRoot).GetMethod("DrawCreate", BindingFlags.Instance | BindingFlags.NonPublic);
+
+        foreach (var (sw, sh) in sizes)
+        {
+            Screen.width = sw; Screen.height = sh;
+            var game = new Game(db);
+            game.NewGame(new Game.NewGameOptions { name = "Bożydar Wszechmocny", race = "human", profession = "priest", homeland = "ligort", god = "pansus", seed = 7, startElement = "earth" });
+            root = new GameRoot();
+            root.db = db; root.game = game; root.screen = Screen2.Game;
+            root.guiScale = Math.Max(0.5f, sh / 900f);
+            Application.persistentDataPath = Path.Combine(Path.GetTempPath(), "arthalion_uiaudit"); Application.dataPath = Application.persistentDataPath;
+            Directory.CreateDirectory(Application.persistentDataPath);
+            root.cam = new GameObject("cam").AddComponent<Camera>(); root.cam.orthographicSize = 400;
+            try { root.view = new WorldView(root); } catch (Exception e) { Console.WriteLine("WorldView: " + e.Message); }
+            try { root.mapView = new WorldMapView(root); } catch (Exception e) { Console.WriteLine("WorldMapView: " + e.Message); }
+            UIStyle.Init();
+            string tag = sw + "x" + sh + " ";
+            var c = game.state.pc;
+            c.gold = 123456;
+            // przedmioty o długich nazwach, różne rodzaje
+            var longItems = db.items.Values.OrderByDescending(d => d.name.Length).Take(40).ToList();
+            foreach (var d in longItems) game.AddItem(d.id, d.stack > 1 ? 12 : 1);
+            foreach (var d in db.items.Values.Where(d => d.type == "weapon" || d.type == "armor" || d.type == "shield").OrderByDescending(d => d.name.Length).Take(12)) game.AddItem(d.id, 1);
+            foreach (var d in db.items.Values.Where(d => d.slot != null).GroupBy(d => d.slot).Select(g => g.OrderByDescending(x => x.name.Length).First()))
+            { int i = c.inventory.FindIndex(s => s.id == d.id); if (i < 0) { game.AddItem(d.id, 1); i = c.inventory.FindIndex(s => s.id == d.id); } try { game.Equip(i); } catch { } }
+            foreach (var st in db.statuses.Values.Take(8)) game.AddStatus(game.player, st.id, 300);
+            c.scars.AddRange(db.traits.Keys.Where(k => k.StartsWith("scar_")).Take(3));
+            c.food = 10; c.fatigue = 90; c.heresy = 45; c.kainerMarks = 2;
+
+            Frame(tag + "HUD", () => root.panel = Panel.None);
+            Frame(tag + "Ekwipunek", () => { root.panel = Panel.Inventory; Set("invSelStack", c.inventory.OrderByDescending(s => db.Item(s.id).name.Length).First()); });
+            for (int t = 0; t < 9; t++) { int tt = t; Frame(tag + "Ekwipunek/zakł." + t, () => { root.panel = Panel.Inventory; Set("invTab", tt); }); }
+            Frame(tag + "Postać", () => root.panel = Panel.Character);
+            Frame(tag + "Zdolności", () => root.panel = Panel.Abilities);
+            for (int t = 0; t < 5; t++) { int tt = t; Frame(tag + "Dziennik/" + t, () => { root.panel = Panel.Journal; Set("journalTab", tt); }); }
+            Frame(tag + "Bestiariusz", () => root.panel = Panel.Bestiary);
+            foreach (var st in new[] { "alchemy", "forge", "cooking" }) Frame(tag + "Rzemiosło/" + st, () => { root.panel = Panel.Craft; root.craftStation = st; });
+            Frame(tag + "Odpoczynek", () => root.panel = Panel.Rest);
+            Frame(tag + "Pomoc", () => root.panel = Panel.Help);
+            for (int t = 0; t < 3; t++) { int tt = t; Frame(tag + "Pomoc/" + t, () => { root.panel = Panel.Help; Set("helpTab", tt); }); }
+            Frame(tag + "Opcje", () => root.panel = Panel.Options);
+            Frame(tag + "Pauza", () => root.panel = Panel.Pause);
+            Frame(tag + "Zapis", () => root.panel = Panel.SaveLoad);
+            Frame(tag + "Kontrakty", () => root.panel = Panel.Contracts);
+            Frame(tag + "Trening", () => root.panel = Panel.Train);
+            Frame(tag + "Proroctwo", () => root.panel = Panel.Prophecy);
+            Frame(tag + "Śmierć", () => root.panel = Panel.Death);
+
+            // stolica: sklepy, ołtarz, dialog, mapa
+            foreach (var locId in new[] { "marwen", "ligort", "przylesie" })
+            {
+                if (!db.locations.ContainsKey(locId)) continue;
+                try { game.EnterLocation(locId, "edge"); } catch (Exception e) { Console.WriteLine("EnterLocation " + locId + ": " + e.Message); continue; }
+                foreach (var a in game.level.actors) if (a is MonsterActor) a.dead = true;
+                Frame(tag + locId + "/HUD", () => root.panel = Panel.None);
+                Frame(tag + locId + "/Mapa lokacji", () => { root.panel = Panel.Map; Set("mapTab", 0); });
+                foreach (var n in game.level.actors.OfType<NpcActor>().Where(n => !string.IsNullOrEmpty(n.shop)).GroupBy(n => n.shop).Select(g => g.First()))
+                {
+                    var nn = n;
+                    Frame(tag + locId + "/Sklep " + n.shop, () => { root.panel = Panel.Shop; root.shopId = nn.shop; root.shopNpc = nn; });
+                    Frame(tag + locId + "/Sklep wszystko " + n.shop, () => { root.panel = Panel.Shop; root.shopId = nn.shop; root.shopNpc = nn; Set("shopShowAll", true); });
+                    var stk = c.inventory.Where(x => x.count > 1).OrderByDescending(x => db.Item(x.id).name.Length).FirstOrDefault();
+                    if (stk != null) Frame(tag + locId + "/Sklep ilość " + n.shop, () => { root.panel = Panel.Shop; root.shopId = nn.shop; root.shopNpc = nn; Set("qtyMode", "sell"); Set("qtyStack", stk); Set("qtyMax", stk.count); Set("qtyVal", 1); });
+                    Set("qtyMode", null); Set("shopShowAll", false);
+                }
+                var npc = game.level.actors.OfType<NpcActor>().FirstOrDefault(n => n.role == "priest") ?? game.level.actors.OfType<NpcActor>().FirstOrDefault();
+                if (npc != null) Frame(tag + locId + "/Dialog " + npc.name, () => { game.StartDialogue(npc); root.panel = Panel.Dialogue; });
+                if (game.dialogue != null) game.EndDialogue();
+                var altar = game.level.objects.FirstOrDefault(o => o.kind == "altar");
+                if (altar != null) Frame(tag + locId + "/Ołtarz", () => { game.pendingAltar = altar; root.panel = Panel.Altar; });
+                // mapa świata z zaplanowaną podróżą (z wnętrza lokacji)
+                var dest = db.locations.Values.Where(l => l.id != locId).OrderByDescending(l => l.name.Length).First();
+                game.Loc(dest.id).discovered = true;
+                foreach (var l in db.locations.Values) game.Loc(l.id).discovered = true;
+                Frame(tag + locId + "/Mapa świata", () => { root.panel = Panel.Map; Set("mapTab", 1); root.selectedNode = null; root.plan = null; });
+                Frame(tag + locId + "/Mapa świata+plan", () => { root.panel = Panel.Map; Set("mapTab", 1); root.selectedNode = dest.id; root.RecalcPlan(); });
+            }
+            // mapa świata (tryb world)
+            game.LeaveToWorld();
+            root.selectedNode = null; root.plan = null;
+            Frame(tag + "Świat/HUD", () => root.panel = Panel.None);
+            var far = db.locations.Values.OrderByDescending(l => l.name.Length).First(l => l.id != game.state.worldNode);
+            Frame(tag + "Świat/plan", () => { root.panel = Panel.None; root.selectedNode = far.id; root.RecalcPlan(); });
+            Frame(tag + "Świat/zakładka mapy", () => { root.panel = Panel.Map; Set("mapTab", 1); });
+            // menu główne i tworzenie postaci
+            root.screen = Screen2.Menu;
+            Frame(tag + "Menu", null, drawMainMenu);
+            root.screen = Screen2.Create;
+            foreach (var info in new[] { "race", "prof", "god", "home" })
+                Frame(tag + "Tworzenie/" + info, () => { Set("cc", new Game.NewGameOptions { name = "Bożydar", race = "human", profession = "priest", homeland = "ligort", gender = "m", god = "pansus" }); Set("ccInfo", info); }, drawCreate);
+        }
+
+        foreach (var g in issues.Values.OrderBy(i => i.where))
+            Console.WriteLine($"{g.where,-48} [{g.kind}] {g.info} ×{g.count}  «{Trunc(g.text, 70)}»  ({g.scenario})");
+        Console.WriteLine($"\nsprawdzonych napisów: {analyzed}, najciaśniejszy: {worstRatio:0.00} ({worstTxt})");
+        Console.WriteLine($"{issues.Count} miejsc z przyciętym tekstem, {exceptions} wyjątków.");
+        return 0;
+    }
+
+    static string Trunc(string s, int n) { s = s.Replace("\n", "⏎"); return s.Length <= n ? s : s.Substring(0, n) + "…"; }
+
+    static string FindDir(string rel)
+    {
+        for (var d = new DirectoryInfo(AppContext.BaseDirectory); d != null; d = d.Parent)
+        {
+            var cand = Path.Combine(d.FullName, rel);
+            if (Directory.Exists(cand)) return cand;
+        }
+        return ".";
+    }
+}

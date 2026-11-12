@@ -316,7 +316,7 @@ namespace Arthalion.UnityGame
             GUI.Label(new Rect(r.x, r.y + 20, r.width, 36), "Twoja dusza opuszcza ciało", UIStyle.header.Clone(TextAnchor.MiddleCenter));
             var g = db.God(game.state.pc.god);
             string txt = "W Arthalionie śmierć nie jest końcem, lecz niebezpiecznym przejściem. Rozpoczyna się Ostatnia Podróż – " +
-                (g != null ? "światło " + g.name + " będzie cię prowadzić (im silniejsza wiara, tym bliżej). " : "nie masz boga, który by cię prowadził – światło będzie dalekie i słabe. ") +
+                (g != null ? "światło " + db.GodGen(g.id) + " będzie cię prowadzić (im silniejsza wiara, tym bliżej). " : "nie masz boga, który by cię prowadził – światło będzie dalekie i słabe. ") +
                 "Uciekaj przed cieniami Kainera. Każde ich dotknięcie zostawia Piętno – trzecie oznacza koniec.\n\nPiętna Kainera: " + game.state.pc.kainerMarks + "/3";
             if (game.state.hardcore) txt = "Tryb hardkorowy: śmierć jest ostateczna.";
             GUI.Label(new Rect(r.x + 30, r.y + 70, r.width - 60, 180), txt, UIStyle.center);

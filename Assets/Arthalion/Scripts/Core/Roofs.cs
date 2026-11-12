@@ -12,7 +12,7 @@ namespace Arthalion
         public string mat;              // thatch, shingle, slate, clay, copper, flat
         public bool snow;
         public int chimney = -1;        // kolumna komina (względem x) albo -1
-        public int doorSide = 2, doorX, doorY;   // drzwi z tyłu lub z boku dostają wycięcie w dachu (widać wejście)
+        public int doorSide = 2, doorX, doorY;   // drzwi (do mapy i dojścia); od tyłu/boku widać je, gdy dach blednie przy zbliżeniu
         public long seed;
         public string name;             // nazwa budynku (dymek nad dachem), np. karczma
         public bool Covers(int px, int py) => px >= x && px < x + w && py >= y && py < y + h;
@@ -194,28 +194,6 @@ namespace Arthalion
                 Set(x, eave + 3, new C(10, 8, 12), 120);   // cień okapu na ścianie
             }
             for (int x = 0; x < W; x++) Set(x, 0, Mul(r.snow ? Hex("#c9d6e6") : baseC, 0.45f));
-            // wycięcie nad drzwiami z tyłu / z boku, żeby wejście było widać spod dachu
-            if (r.doorSide == 0 || r.doorSide == 1 || r.doorSide == 3)
-            {
-                int dx = r.doorX - r.x, dy = r.doorY - r.y;
-                int x0, x1, y0, y1;
-                if (r.doorSide == 0) { x0 = Overhang + dx * 32 - 3; x1 = x0 + 38; y0 = 0; y1 = 50; }
-                else
-                {
-                    y0 = dy * 32 + 16 - 16 - 2; y1 = y0 + 52;
-                    if (r.doorSide == 1) { x0 = Overhang + dx * 32 - 2; x1 = W; } else { x0 = 0; x1 = Overhang + 34; }
-                }
-                C rim = Mul(trim, 0.5f);
-                for (int y = y0; y < y1; y++)
-                    for (int x = x0; x < x1; x++)
-                    {
-                        if (x < 0 || y < 0 || x >= W || y >= H) continue;
-                        int i = (y * W + x) * 4; px[i + 3] = 0;
-                    }
-                // obramowanie wycięcia (grubość pokrycia)
-                for (int y = y0; y < y1; y++) { Set(x0 - 1, y, rim); Set(x0 - 2, y, Mul(trim, 0.9f)); Set(x1, y, rim); Set(x1 + 1, y, Mul(trim, 0.9f)); }
-                for (int x = x0 - 2; x <= x1 + 1; x++) { if (y0 > 0) { Set(x, y0 - 1, rim); } Set(x, y1, rim); Set(x, y1 + 1, Mul(trim, 0.9f)); }
-            }
             // komin
             if (r.chimney >= 0 && !flat)
             {

@@ -68,9 +68,18 @@ namespace Arthalion
             "<b>Kowalstwo</b> (0–100)\nWytapianie, kucie broni i zbroi, wyprawianie skór przy kowadle i palenisku. Receptura się uda, gdy Kowalstwo + 2 × Siła + 2 × Percepcja + 10 ≥ jej trudność.\nOd 35 punktów wyroby są dobrej jakości (★), od 70 – mistrzowskiej (★★): broń +6% obrażeń i +2% celności, zbroja +1 pancerza za każdą gwiazdkę.\nRośnie przy pracy w kuźni.",
             "<b>Przetrwanie</b> (0–100)\nSzybsze podróże pieszo i konno (+0,25% za punkt), rzadsze zasadzki, częstsze znaleziska w drodze, łatwiejsze wymykanie się wrogom na szlaku.\nPomaga przy gotowaniu. Rośnie w podróży.",
             "<b>Handel</b> (0–100)\nKażdy punkt: ceny korzystniejsze o 0,3%.\nRośnie przy kupowaniu i sprzedawaniu.",
-            "<b>Skradanie</b> (0–100)\nPodczas skradania (X) wrogowie dostrzegają cię z mniejszej odległości. Ułatwia otwieranie zamków i wymykanie się z zasadzek, każdy punkt to +0,05% uniku.\nRośnie, gdy się skradasz." };
+            "<b>Skradanie</b> (0–100)\nPodczas skradania (X) wrogowie dostrzegają cię z mniejszej odległości. Ułatwia otwieranie zamków i wymykanie się z zasadzek, każdy punkt to +0,05% uniku.\nRośnie tylko w prawdziwym ryzyku: gdy skradasz się w pobliżu wroga, który cię jeszcze nie zauważył (do 8 pól, w jego polu widzenia), przy ciosie z ukrycia i otwieraniu zamków. Chodzenie w kółko po mieście nic nie daje." };
         public static readonly string[] Elements = { "fire", "ice", "water", "earth", "air" };
         public static readonly string[] ElementNames = { "Ogień", "Lód", "Woda", "Ziemia", "Powietrze" };
+
+        // odmiana imion bogów (dopełniacz: „ołtarz Pansusa”, celownik: „oddajesz cześć Pansusowi”)
+        static readonly Dictionary<string, string[]> GodForms = new Dictionary<string, string[]>
+        {
+            { "vinri", new[] { "Vinriego", "Vinriemu" } }, { "tigarus", new[] { "Tigarusa", "Tigarusowi" } }, { "pansus", new[] { "Pansusa", "Pansusowi" } },
+            { "buaan", new[] { "Buaana", "Buaanowi" } }, { "orillan", new[] { "Orillana", "Orillanowi" } }, { "kainer", new[] { "Kainera", "Kainerowi" } },
+        };
+        public string GodGen(string id) => id != null && GodForms.TryGetValue(id, out var f) ? f[0] : God(id)?.name ?? id;
+        public string GodDat(string id) => id != null && GodForms.TryGetValue(id, out var f) ? f[1] : God(id)?.name ?? id;
 
         public static string AttrName(string id) { int i = Array.IndexOf(Attributes, id); return i >= 0 ? AttributeNames[i] : id; }
         public static string SkillName(string id) { int i = Array.IndexOf(Skills, id); return i >= 0 ? SkillNames[i] : id; }

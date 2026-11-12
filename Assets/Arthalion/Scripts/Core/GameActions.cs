@@ -30,9 +30,7 @@ namespace Arthalion
                 if (a is NpcActor n)
                 {
                     // wejście na mieszkańca nie zaczyna rozmowy (to robi kliknięcie) – zwykli przechodnie ustępują miejsca
-                    bool atPost = !string.IsNullOrEmpty(n.shop) || n.role == "king" || n.role == "priest" || n.role == "trainer";
-                    bool canSwap = !atPost && (dx == 0 || dy == 0 || !(level.Blocked(player.x + dx, player.y) && level.Blocked(player.x, player.y + dy)));
-                    if (canSwap)
+                    if (CanSwapWith(n, dx, dy))
                     {
                         int ox = n.x, oy = n.y; n.x = player.x; n.y = player.y; player.x = ox; player.y = oy;
                         if (rng.Chance(0.25)) Msg(n.name + " ustępuje ci drogi.", MsgType.Info);
@@ -76,7 +74,7 @@ namespace Arthalion
             if (dx != 0 && dy != 0 && level.Blocked(player.x + dx, player.y) && level.Blocked(player.x, player.y + dy)) return false;
             player.x = np.x; player.y = np.y;
             float cost = level.map.MoveCost(np.x, np.y);
-            if (player.Has("stealth")) { TrainSkill("stealth", 0.05f); cost *= 1.3f; }
+            if (player.Has("stealth")) { cost *= 1.3f; PracticeStealth(); }
             EndPlayerAction((int)(100 * cost));
             AfterStep();
             return true;
@@ -163,6 +161,37 @@ namespace Arthalion
             return true;
         }
 
+        /// <summary>Nauka skradania tylko przy realnym ryzyku: nieświadomy wróg blisko, z linią wzroku.
+        /// Każdy wróg daje ograniczoną liczbę „lekcji”, więc krążenie wokół jednego potwora też się nie opłaca.</summary>
+        void PracticeStealth()
+        {
+            if (level == null) return;
+            MonsterActor best = null; int bd = 99;
+            foreach (var a in level.actors)
+            {
+                if (!(a is MonsterActor m) || m.dead || m.aware || m.summoned) continue;
+                if (!(IsHostileToPlayer(m) || m.def.ai == "aggressive" || m.def.ai == "ambush")) continue;
+                if (m.stealthPractice >= 12) continue;
+                int d = P2.Cheb(m.Pos, player.Pos);
+                if (d > 8 || d >= bd) continue;
+                if (!Fov.LineOfSight(level, m.Pos, player.Pos)) continue;
+                best = m; bd = d;
+            }
+            if (best == null) return;
+            best.stealthPractice++;
+            TrainSkill("stealth", bd <= 3 ? 0.35f : 0.2f);
+        }
+
+        /// <summary>Czy zwykły mieszkaniec ustąpi miejsca (zamiana pól). Kupcy, kapłani, trenerzy i król stoją na posterunku.</summary>
+        public bool CanSwapWith(NpcActor n, int dx, int dy)
+        {
+            if (n == null || n.hostile) return false;
+            bool atPost = !string.IsNullOrEmpty(n.shop) || n.role == "king" || n.role == "priest" || n.role == "trainer";
+            return !atPost && (dx == 0 || dy == 0 || !(level.Blocked(player.x + dx, player.y) && level.Blocked(player.x, player.y + dy)));
+        }
+
+        int autoWait;
+
         public bool StepAutoPath()
         {
             if (autoPath == null || autoPath.Count == 0 || !PlayerCanAct) { autoPath = null; return false; }
@@ -172,10 +201,35 @@ namespace Arthalion
             int dx = next.x - player.x, dy = next.y - player.y;
             if (Math.Abs(dx) > 1 || Math.Abs(dy) > 1) { autoPath = null; return false; }
             var a = level.ActorAt(next.x, next.y);
-            if (a != null && autoPath.Count > 0) { autoPath = null; return false; }
+            if (a != null && a != player && autoPath.Count > 0)
+            {
+                bool hostile = IsHostileToPlayer(a) || (a is MonsterActor mh && (mh.def.ai == "aggressive" || mh.def.ai == "ambush"));
+                if (hostile) { autoPath = null; return false; }
+                bool swap = (a is NpcActor ns && CanSwapWith(ns, dx, dy)) || (a is MonsterActor msu && msu.summoned);
+                if (!swap)
+                {
+                    // ktoś stoi na drodze i nie ustąpi – obejdź go (nowa ścieżka omija istoty w pobliżu) albo chwilę zaczekaj
+                    var target = autoPath[autoPath.Count - 1];
+                    var np = PathFinder.Find(level, player.Pos, target, 6000, false);
+                    if (np != null && np.Count > 0 && level.ActorAt(np[0].x, np[0].y) == null && np.Count <= autoPath.Count + 12)
+                    {
+                        autoPath = np;
+                        next = autoPath[0]; autoPath.RemoveAt(0);
+                        dx = next.x - player.x; dy = next.y - player.y;
+                    }
+                    else
+                    {
+                        if (++autoWait > 4) { autoWait = 0; autoPath = null; Msg((a is NpcActor nb ? nb.name : "Ktoś") + " zagradza drogę.", MsgType.Info); return false; }
+                        autoPath.Insert(0, next);
+                        EndPlayerAction(100);
+                        return true;
+                    }
+                }
+            }
             var before = player.Pos;
             bool ok = TryMove(dx, dy);
             if (!ok) { autoPath = null; return false; }
+            autoWait = 0;
             // otwarcie drzwi zużywa turę, ale gracz zostaje w miejscu – w następnym kroku przechodzi przez nie
             if (player.Pos == before && autoPath != null)
             {
@@ -711,7 +765,7 @@ namespace Arthalion
             if (string.IsNullOrEmpty(c.god)) return;
             float before = c.faith;
             c.faith = U.Clamp(c.faith + delta, 0, 100);
-            if (Math.Abs(c.faith - before) >= 1) Msg("Wiara w " + (db.God(c.god)?.name ?? c.god) + (delta > 0 ? " rośnie" : " słabnie") + " (" + (int)c.faith + ").", delta > 0 ? MsgType.Good : MsgType.Bad);
+            if (Math.Abs(c.faith - before) >= 1) Msg("Wiara w " + db.GodGen(c.god) + (delta > 0 ? " rośnie" : " słabnie") + " (" + (int)c.faith + ").", delta > 0 ? MsgType.Good : MsgType.Bad);
         }
 
         void Pray(MapObject altar)
@@ -744,7 +798,7 @@ namespace Arthalion
             }
             if (string.IsNullOrEmpty(c.god))
             {
-                Msg("Modlisz się do " + g.name + ". " + g.title + ".", MsgType.Lore);
+                Msg("Modlisz się do " + db.GodGen(g.id) + ". " + g.title + ".", MsgType.Lore);
                 if (offering > 0) Msg("Składasz ofiarę.", MsgType.Info);
             }
             else if (c.god == g.id)
@@ -760,7 +814,7 @@ namespace Arthalion
             }
             else
             {
-                Msg("Oddajesz cześć " + g.name + ", choć twoim patronem jest " + (db.God(c.god)?.name ?? c.god) + ".", MsgType.Info);
+                Msg("Oddajesz cześć " + db.GodDat(g.id) + ", choć twoim patronem jest " + (db.God(c.god)?.name ?? c.god) + ".", MsgType.Info);
                 if (offering > 0 && !string.IsNullOrEmpty(g.element)) c.strain[g.element] = Math.Max(0, U.GetOr(c.strain, g.element) - offering / 2f);
             }
             if (level != null && level.settlement) state.lastShrine = level.locationId;

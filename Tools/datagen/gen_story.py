@@ -160,16 +160,16 @@ dlg("role_priest",
         o("Czy bogowie nas słyszą?","doubt"),
         RUM, o("Bywaj.","end")],
       alts=[("heresy>=30","Kapłan nie podaje ci ręki. „Wiem, co mówią o tobie w mieście. Bogowie przyjmują skruchę – ale ja nie jestem bogiem. Mów, czego chcesz.”"),
-            ("prof:priest","„{g:Brat|Siostra} w służbie! Witaj w domu {npcgod}. Czego potrzebujesz, kapłanie?”")]),
+            ("prof:priest","„{g:Brat|Siostra} w służbie! Witaj w domu {npcgod_gen}. Czego potrzebujesz, kapłanie?”")]),
     n("healed","Ciepłe dłonie dotykają ran, a kapłan mruczy modlitwę. „Rany się zasklepiają. Idź w pokoju – i nie wracaj tak szybko.”",[o("Dziękuję.","start")]),
     n("blessed","Kapłan kreśli w powietrzu znak twojego boga. „Niech prowadzi twoje kroki i odwraca od ciebie ostrza.”",[o("Dziękuję.","start")]),
     n("penance","Kapłan kreśli nad tobą znak żywiołu. „Bogowie widzą skruchę. Ludzie zapomną szybciej, niż myślisz – o ile nie dasz im nowego powodu.”",[o("Dziękuję.","start")]),
     n("cleansed","„Pozwól, że zmyję z ciebie żywioł…” Chłód, potem ciepło, potem nic. „Ciało pamięta, ale już nie płonie. Pamiętaj: magia zawsze ma swoją cenę.”",[o("Dziękuję.","start")]),
-    n("patron","„Uklęknij.” Kapłan kładzie ci dłoń na głowie. „Od dziś twoja dusza będzie zmierzać ku domenie {npcgod} – o ile wiara będzie silna. Módl się przy ołtarzach, a gdy przyjdzie Ostatnia Podróż, światło twojego boga będzie bliżej.”",[
+    n("patron","„Uklęknij.” Kapłan kładzie ci dłoń na głowie. „Od dziś twoja dusza będzie zmierzać ku domenie {npcgod_gen} – o ile wiara będzie silna. Módl się przy ołtarzach, a gdy przyjdzie Ostatnia Podróż, światło twojego boga będzie bliżej.”",[
         o("Przysięgam.","start",None,"setgod:@npc;faith:15"),o("Muszę to przemyśleć.","start")]),
     n("lore","{npcgoddesc}",[o("Rozumiem.","start")]),
     n("doubt","Kapłan milczy chwilę. „Słyszą. Ale bogowie odeszli z tego świata przez Wrota, gdy Kainer zabił Kirgona. Mówimy do nich jak do kogoś w sąsiedniej izbie – nie zawsze odpowiadają, ale zawsze słyszą.”||„Gdyby nie słyszeli, nie byłoby Znamion ani zaklęć. Ale słyszeć to nie to samo, co pomagać. Resztę musimy zrobić sami.”",[o("Rozumiem.","start")]),
-    n("initiation","„Próba Żywiołu jest bolesna: ogień, woda, ziemia albo mróz sprawdzą, czy twoje ciało i dusza zniosą dotyk boga. Potem przysięga i Znamię na lewym przedramieniu. Od tej chwili wolno ci czarować – ale tylko mocą {npcgod}. Inne żywioły staną się dla ciebie zakazane. Kult przyjmuje ofiarę w wysokości stu talorów i wymaga doświadczenia (poziom 3).”",[
+    n("initiation","„Próba Żywiołu jest bolesna: ogień, woda, ziemia albo mróz sprawdzą, czy twoje ciało i dusza zniosą dotyk boga. Potem przysięga i Znamię na lewym przedramieniu. Od tej chwili wolno ci czarować – ale tylko mocą {npcgod_gen}. Inne żywioły staną się dla ciebie zakazane. Kult przyjmuje ofiarę w wysokości stu talorów i wymaga doświadczenia (poziom 3).”",[
         o("Jestem {g:gotów|gotowa}. (100 talorów)","initiated","level>=3;gold>=100;heresy<40","gold:-100;initiate:@npc"),
         o("Jeszcze nie teraz.","start")]),
     n("initiated","Ból jest krótki i oślepiający. Gdy wraca ci wzrok, na przedramieniu krwawi świeży znak. „Wstań, kapłanie. Już nikt nie nazwie cię heretykiem – dopóki władasz tylko naszym żywiołem.”",[o("Dziękuję.","start")]),

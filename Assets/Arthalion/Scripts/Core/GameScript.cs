@@ -309,13 +309,13 @@ namespace Arthalion
             var g = db.God(god);
             if (g == null) return;
             if (pc.licences.Count > 0 && !pc.licences.Contains(g.element)) { Msg("Masz już Znamię innego boga. Żaden kult nie przyjmie sługi dwóch panów.", MsgType.Bad); return; }
-            if (pc.licences.Contains(g.element)) { Msg("Już nosisz Znamię " + g.name + ".", MsgType.Info); return; }
+            if (pc.licences.Contains(g.element)) { Msg("Już nosisz Znamię " + db.GodGen(g.id) + ".", MsgType.Info); return; }
             pc.licences.Add(g.element);
             pc.god = god;
             pc.faith = Math.Max(pc.faith, 45);
             pc.heresy = Math.Max(0, pc.heresy - 30);
-            Msg("Przechodzisz Próbę Żywiołu i otrzymujesz Znamię " + g.name + " na lewym przedramieniu. Możesz legalnie władać magią: " + GameDB.ElementName(g.element) + ".", MsgType.Good);
-            Journal("Zostałem wyświęcony na kapłana " + g.name + ".");
+            Msg("Przechodzisz Próbę Żywiołu i otrzymujesz Znamię " + db.GodGen(g.id) + " na lewym przedramieniu. Możesz legalnie władać magią: " + GameDB.ElementName(g.element) + ".", MsgType.Good);
+            Journal("Zostałem wyświęcony na kapłana " + db.GodGen(g.id) + ".");
             if (g.spells.Count > 0 && !pc.abilities.Contains(g.spells[0])) LearnAbility(g.spells[0], true);
             // zaklęcia innych żywiołów stają się bezużyteczne dla kapłana
             GainXp(100, "inicjacja");
@@ -622,6 +622,7 @@ namespace Arthalion
             if (t.Contains("{npc}")) t = t.Replace("{npc}", snpc?.name ?? "");
             if (t.Contains("{loc}")) t = t.Replace("{loc}", LocName(state.location));
             if (t.Contains("{god}")) t = t.Replace("{god}", db.God(pc.god)?.name ?? "bogowie");
+            if (t.Contains("{npcgod_gen}")) t = t.Replace("{npcgod_gen}", db.GodGen(snpc?.god ?? db.Location(state.location)?.god ?? "pansus"));
             if (t.Contains("{npcgod}")) t = t.Replace("{npcgod}", db.God(snpc?.god ?? db.Location(state.location)?.god)?.name ?? "Pansus");
             if (t.Contains("{season}")) t = t.Replace("{season}", Calendar.Season(state.time));
             if (t.Contains("{date}")) t = t.Replace("{date}", Calendar.DateString(state.time));

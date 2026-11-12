@@ -77,56 +77,116 @@ namespace Arthalion.UnityGame
         }
 
         // ------------------------------------------------------------------ handel
+        // okno wyboru ilości przy kupnie/sprzedaży
+        string qtyMode; int qtyIndex, qtyVal, qtyMax; ItemStack qtyStack;
+        bool shopShowAll;
+
+        void OpenQty(string mode, int index, ItemStack st, int max)
+        {
+            if (max <= 1) { if (mode == "buy") game.Buy(shopId, index, 1); else game.Sell(shopId, index, 1); audio?.Play("coins", 0.6f); return; }
+            qtyMode = mode; qtyIndex = index; qtyStack = st; qtyMax = max; qtyVal = 1;
+        }
+
+        void DrawQtyDialog()
+        {
+            var d = db.Item(qtyStack.id);
+            if (d == null) { qtyMode = null; return; }
+            bool buy = qtyMode == "buy";
+            int unit = buy ? game.BuyPrice(shopId, qtyStack.id) : game.SellPrice(shopId, qtyStack);
+            var r = Center(440, 250);
+            GUI.color = new Color(0, 0, 0, 0.5f); GUI.DrawTexture(new Rect(r.x + 6, r.y + 8, r.width, r.height), SpriteLib.White); GUI.color = Color.white;
+            GUI.Box(r, "", UIStyle.panel);
+            UIStyle.Icon(new Rect(r.x + 20, r.y + 16, 40, 40), SpriteLib.Get("items", d.icon));
+            GUI.Label(new Rect(r.x + 70, r.y + 14, r.width - 90, 24), (buy ? "Kup: " : "Sprzedaj: ") + "<b>" + d.name + "</b>", UIStyle.label);
+            GUI.Label(new Rect(r.x + 70, r.y + 38, r.width - 90, 20), UIStyle.Col(unit + " " + db.config.currencyShort + " za sztukę · " + (buy ? "w sklepie: " : "masz: ") + qtyStack.count, UIStyle.dim), UIStyle.labelSmall);
+            float y = r.y + 72;
+            if (GUI.Button(new Rect(r.x + 20, y, 34, 28), "−", UIStyle.buttonSmall)) qtyVal = Mathf.Max(1, qtyVal - 1);
+            qtyVal = Mathf.RoundToInt(GUI.HorizontalSlider(new Rect(r.x + 64, y + 8, r.width - 210, 20), qtyVal, 1, qtyMax));
+            if (GUI.Button(new Rect(r.xMax - 140, y, 34, 28), "+", UIStyle.buttonSmall)) qtyVal = Mathf.Min(qtyMax, qtyVal + 1);
+            GUI.Label(new Rect(r.xMax - 100, y + 2, 80, 26), "<b>" + qtyVal + "</b> szt.", UIStyle.label);
+            y += 38;
+            if (GUI.Button(new Rect(r.x + 20, y, 90, 26), "1", UIStyle.buttonSmall)) qtyVal = 1;
+            if (GUI.Button(new Rect(r.x + 116, y, 90, 26), "Połowa", UIStyle.buttonSmall)) qtyVal = Mathf.Max(1, qtyMax / 2);
+            if (GUI.Button(new Rect(r.x + 212, y, 110, 26), "Wszystko (" + qtyMax + ")", UIStyle.buttonSmall)) qtyVal = qtyMax;
+            y += 36;
+            int total = unit * qtyVal;
+            int have = buy ? game.state.pc.gold : game.ShopGold(shopId);
+            bool ok = total <= have;
+            GUI.Label(new Rect(r.x + 20, y, r.width - 40, 22), "Razem: " + UIStyle.Col(total + " " + db.config.currencyShort, ok ? UIStyle.gold : UIStyle.bad) + (ok ? "" : UIStyle.Col(buy ? "  (nie stać cię)" : "  (kupca nie stać)", UIStyle.bad)), UIStyle.label);
+            y += 30;
+            GUI.enabled = ok;
+            if (GUI.Button(new Rect(r.x + 20, y, 190, 32), buy ? "Kup" : "Sprzedaj", UIStyle.button))
+            {
+                int idx = buy ? game.ShopStock(shopId).IndexOf(qtyStack) : game.state.pc.inventory.IndexOf(qtyStack);
+                if (idx >= 0) { if (buy) game.Buy(shopId, idx, qtyVal); else game.Sell(shopId, idx, qtyVal); }
+                audio?.Play("coins", 0.6f);
+                qtyMode = null;
+            }
+            GUI.enabled = true;
+            if (GUI.Button(new Rect(r.xMax - 210, y, 190, 32), "Anuluj", UIStyle.buttonSmall)) qtyMode = null;
+            if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Escape) { qtyMode = null; Event.current.Use(); }
+        }
+
         void DrawShop()
         {
             if (shopId == null || !db.shops.TryGetValue(shopId, out var sd)) { panel = Panel.None; return; }
             var c = game.state.pc;
             var r = PanelRect(Mathf.Min(1000, VW - 20), Mathf.Min(640, VH - 40));
-            GUI.Label(new Rect(r.x + 16, r.y + 10, 600, 28), sd.name + (shopNpc != null ? UIStyle.Col("  – " + shopNpc.name, UIStyle.dim) : ""), UIStyle.header);
-            if (CloseButton(r)) return;
-            GUI.Label(new Rect(r.x + 16, r.y + 40, 900, 22), "Masz: " + UIStyle.Col(c.gold + " " + db.config.currencyShort, UIStyle.gold) + "    Złoto kupca: " + game.ShopGold(shopId) + "    " + UIStyle.Col("Shift+klik – 5 sztuk", UIStyle.dim), UIStyle.labelSmall);
+            GUI.Label(new Rect(r.x + 16, r.y + 10, r.width - 80, 28), sd.name + (shopNpc != null ? UIStyle.Col("  – " + shopNpc.name, UIStyle.dim) : ""), UIStyle.header);
+            if (CloseButton(r)) { qtyMode = null; return; }
+            bool modal = qtyMode != null;
+            GUI.Label(new Rect(r.x + 16, r.y + 40, r.width - 32, 22), "Masz: " + UIStyle.Col(Game.Money(c.gold), UIStyle.gold) + "    Złoto kupca: " + Game.Money(game.ShopGold(shopId)), UIStyle.labelSmall);
             float half = (r.width - 48) / 2;
             var stock = game.ShopStock(shopId);
             bool stable = shopId == "stable";
             float top = r.y + 66;
-            if (stable) { DrawHorseStrip(new Rect(r.x + 16, top, r.width - 32, 104)); top += 112; }
+            GUI.enabled = !modal;
+            if (stable) { DrawHorseStrip(new Rect(r.x + 16, top, r.width - 32, 104)); top += 112; GUI.enabled = !modal; }
             var lr = new Rect(r.x + 16, top, half, r.yMax - 16 - top);
             GUI.Box(lr, "", UIStyle.panelDark);
             GUI.Label(new Rect(lr.x + 8, lr.y + 4, 200, 22), "Kupno", UIStyle.labelBold);
-            shopScrollA = GUI.BeginScrollView(new Rect(lr.x + 4, lr.y + 28, half - 8, lr.height - 32), shopScrollA, new Rect(0, 0, half - 30, Mathf.Max(lr.height - 40, stock.Count * 40)));
-            int vis = 0;
-            for (int i = 0; i < stock.Count; i++)
+            var buyList = new List<int>();
+            for (int i = 0; i < stock.Count; i++) { var d = db.Item(stock[i].id); if (d == null || (stable && d.type == "mount")) continue; buyList.Add(i); }
+            shopScrollA = GUI.BeginScrollView(new Rect(lr.x + 4, lr.y + 28, half - 8, lr.height - 32), shopScrollA, new Rect(0, 0, half - 30, Mathf.Max(lr.height - 40, buyList.Count * 40)));
+            for (int k = 0; k < buyList.Count; k++)
             {
-                var s = stock[i]; var d = db.Item(s.id); if (d == null) continue;
-                if (stable && d.type == "mount") continue;   // konie – osobno, z imieniem i maścią
-                var row = new Rect(0, vis++ * 40, half - 32, 38);
+                int i = buyList[k];
+                var s = stock[i]; var d = db.Item(s.id);
+                var row = new Rect(0, k * 40, half - 32, 38);
                 UIStyle.Icon(new Rect(row.x + 2, row.y + 3, 32, 32), SpriteLib.Get("items", d.icon));
                 int price = game.BuyPrice(shopId, s.id);
-                GUI.Label(new Rect(row.x + 40, row.y + 2, row.width - 150, 20), UIStyle.Col(d.name, UIStyle.RarityColor(d.rarity)) + (s.count > 1 ? " ×" + s.count : ""), UIStyle.label);
-                GUI.Label(new Rect(row.x + 40, row.y + 19, row.width - 150, 18), UIStyle.Col(price + " " + db.config.currencyShort, c.gold >= price ? UIStyle.gold : UIStyle.bad), UIStyle.labelSmall);
-                if (GUI.Button(new Rect(row.xMax - 80, row.y + 6, 76, 26), "Kup", UIStyle.buttonSmall)) { game.Buy(shopId, i, Event.current.shift ? 5 : 1); GUI.EndScrollView(); return; }
-                if (row.Contains(Event.current.mousePosition)) ItemHover(d, s.q);
+                GUI.Label(new Rect(row.x + 40, row.y + 2, row.width - 130, 20), UIStyle.Col(d.name, UIStyle.RarityColor(d.rarity)) + (s.count > 1 ? " ×" + s.count : ""), UIStyle.label);
+                GUI.Label(new Rect(row.x + 40, row.y + 19, row.width - 130, 18), UIStyle.Col(price + " " + db.config.currencyShort, c.gold >= price ? UIStyle.gold : UIStyle.bad), UIStyle.labelSmall);
+                if (GUI.Button(new Rect(row.xMax - 84, row.y + 6, 80, 26), s.count > 1 ? "Kup…" : "Kup", UIStyle.buttonSmall)) { OpenQty("buy", i, s, Mathf.Min(s.count, price > 0 ? Mathf.Max(1, c.gold / price) : s.count)); GUI.EndScrollView(); GUI.enabled = true; return; }
+                if (!modal && row.Contains(Event.current.mousePosition)) ItemHover(d, s.q);
             }
             GUI.EndScrollView();
             var rr = new Rect(lr.xMax + 16, top, half, r.yMax - 16 - top);
             GUI.Box(rr, "", UIStyle.panelDark);
             GUI.Label(new Rect(rr.x + 8, rr.y + 4, 200, 22), "Sprzedaż", UIStyle.labelBold);
-            shopScrollB = GUI.BeginScrollView(new Rect(rr.x + 4, rr.y + 28, half - 8, rr.height - 32), shopScrollB, new Rect(0, 0, half - 30, Mathf.Max(rr.height - 40, c.inventory.Count * 40)));
-            for (int i = 0; i < c.inventory.Count; i++)
+            shopShowAll = GUI.Toggle(new Rect(rr.xMax - 190, rr.y + 4, 182, 22), shopShowAll, " Pokaż wszystkie", UIStyle.toggle);
+            var sellList = new List<int>();
+            for (int i = 0; i < c.inventory.Count; i++) { var d = db.Item(c.inventory[i].id); if (d == null) continue; if (shopShowAll || game.ShopBuys(shopId, d)) sellList.Add(i); }
+            shopScrollB = GUI.BeginScrollView(new Rect(rr.x + 4, rr.y + 30, half - 8, rr.height - 34), shopScrollB, new Rect(0, 0, half - 30, Mathf.Max(rr.height - 40, sellList.Count * 40)));
+            for (int k = 0; k < sellList.Count; k++)
             {
-                var s = c.inventory[i]; var d = db.Item(s.id); if (d == null) continue;
-                var row = new Rect(0, i * 40, half - 32, 38);
+                int i = sellList[k];
+                var s = c.inventory[i]; var d = db.Item(s.id);
+                var row = new Rect(0, k * 40, half - 32, 38);
                 bool buys = game.ShopBuys(shopId, d);
                 UIStyle.Icon(new Rect(row.x + 2, row.y + 3, 32, 32), SpriteLib.Get("items", d.icon), buys ? Color.white : new Color(0.5f, 0.5f, 0.5f));
                 int price = game.SellPrice(shopId, s);
-                GUI.Label(new Rect(row.x + 40, row.y + 2, row.width - 150, 20), UIStyle.Col(d.name, UIStyle.RarityColor(d.rarity)) + (s.count > 1 ? " ×" + s.count : ""), UIStyle.label);
-                GUI.Label(new Rect(row.x + 40, row.y + 19, row.width - 150, 18), buys ? UIStyle.Col(price + " " + db.config.currencyShort, UIStyle.gold) : UIStyle.Col("nie skupuje", UIStyle.dim), UIStyle.labelSmall);
-                GUI.enabled = buys;
-                if (GUI.Button(new Rect(row.xMax - 80, row.y + 6, 76, 26), "Sprzedaj", UIStyle.buttonSmall)) { game.Sell(shopId, i, Event.current.shift ? 5 : 1); GUI.enabled = true; GUI.EndScrollView(); return; }
-                GUI.enabled = true;
-                if (row.Contains(Event.current.mousePosition)) ItemHover(d, s.q);
+                GUI.Label(new Rect(row.x + 40, row.y + 2, row.width - 130, 20), UIStyle.Col(d.name, UIStyle.RarityColor(d.rarity)) + (s.count > 1 ? " ×" + s.count : ""), UIStyle.label);
+                GUI.Label(new Rect(row.x + 40, row.y + 19, row.width - 130, 18), buys ? UIStyle.Col(price + " " + db.config.currencyShort, UIStyle.gold) : UIStyle.Col("nie skupuje", UIStyle.dim), UIStyle.labelSmall);
+                GUI.enabled = buys && !modal;
+                if (GUI.Button(new Rect(row.xMax - 84, row.y + 6, 80, 26), s.count > 1 ? "Sprzedaj…" : "Sprzedaj", UIStyle.buttonSmall)) { OpenQty("sell", i, s, s.count); GUI.enabled = true; GUI.EndScrollView(); return; }
+                GUI.enabled = !modal;
+                if (!modal && row.Contains(Event.current.mousePosition)) ItemHover(d, s.q);
             }
+            if (sellList.Count == 0) GUI.Label(new Rect(6, 4, half - 40, 60), UIStyle.Col("Nie masz nic, co ten kupiec by kupił. Zaznacz „Pokaż wszystkie”, by zobaczyć cały plecak.", UIStyle.dim), UIStyle.wrapSmall);
             GUI.EndScrollView();
+            GUI.enabled = true;
+            if (modal) DrawQtyDialog();
         }
 
         string horseRename;
@@ -171,6 +231,29 @@ namespace Arthalion.UnityGame
 
         // ------------------------------------------------------------------ rzemiosło
         static string CraftRequirementShort(string st) => st == "alchemy" ? "Potrzebny stół alchemiczny (do 2 pól) albo Zestaw alchemika." : st == "forge" ? "Potrzebne kowadło w kuźni (do 2 pól)." : "Potrzebny ogień: ognisko, palenisko albo kociołek w plecaku.";
+
+        string CraftButtonTip(RecipeDef rc, bool near, List<string> miss, float power)
+        {
+            string skillName = craftStation == "alchemy" ? "Alchemia" : craftStation == "forge" ? "Kowalstwo (+2×Siła)" : "Przetrwanie";
+            var sb = new System.Text.StringBuilder("<b>" + rc.name + "</b>\n");
+            bool ok = near && miss.Count == 0 && power >= rc.skill;
+            if (!ok) sb.Append(UIStyle.Col("Nie możesz teraz tego wytworzyć:", UIStyle.bad)).Append("\n");
+            if (!near) sb.Append(UIStyle.Col("✖ " + CraftRequirementShort(craftStation), UIStyle.bad)).Append("\n");
+            foreach (var m in miss) sb.Append(UIStyle.Col("✖ Brakuje: " + m, UIStyle.bad)).Append("\n");
+            if (rc.skill > 0)
+            {
+                bool sOk = power >= rc.skill;
+                sb.Append(UIStyle.Col((sOk ? "✔ " : "✖ ") + "Trudność " + rc.skill + " – masz " + Mathf.FloorToInt(power), sOk ? UIStyle.good : UIStyle.bad))
+                  .Append(UIStyle.Col("\n   (" + skillName + " + 2×Percepcja + 10)", UIStyle.dim)).Append("\n");
+            }
+            if (ok)
+            {
+                sb.Append(UIStyle.Col("✔ Wszystko gotowe.", UIStyle.good));
+                float fc = game.CraftFailChance(rc);
+                if (craftStation == "alchemy") sb.Append("\nSzansa niepowodzenia: ").Append(Mathf.RoundToInt(Mathf.Clamp01(fc) * 100)).Append("%");
+            }
+            return sb.ToString().TrimEnd('\n');
+        }
 
         string CraftRequirement(string st)
         {
@@ -217,9 +300,13 @@ namespace Arthalion.UnityGame
                 foreach (var grp in rc.ingredients) parts.Add(string.Join(" / ", grp.ConvertAll(db.ItemName)));
                 GUI.Label(new Rect(row.x + 44, row.y + 2, row.width - 150, 20), "<b>" + rc.name + "</b>" + (rc.count > 1 ? " ×" + rc.count : "") + (rc.skill > 0 ? UIStyle.Col("  (trudność " + rc.skill + ")", UIStyle.dim) : ""), UIStyle.label);
                 GUI.Label(new Rect(row.x + 44, row.y + 20, row.width - 150, 32), UIStyle.Col(string.Join(" + ", parts), miss.Count == 0 ? UIStyle.good : UIStyle.dim), UIStyle.wrapSmall);
-                GUI.enabled = near && miss.Count == 0;
-                if (GUI.Button(new Rect(row.xMax - 96, row.y + 10, 92, 30), "Wytwórz", UIStyle.buttonSmall)) { if (game.Craft(rc.id)) audio?.Play(craftStation == "alchemy" ? "brew" : "craft", 0.8f); AfterPlayerAction(); }
+                float power = game.CraftPower(craftStation);
+                bool skillOk = power >= rc.skill;
+                var cb = new Rect(row.xMax - 96, row.y + 10, 92, 30);
+                GUI.enabled = near && miss.Count == 0 && skillOk;
+                if (GUI.Button(cb, "Wytwórz", UIStyle.buttonSmall)) { if (game.Craft(rc.id)) audio?.Play(craftStation == "alchemy" ? "brew" : "craft", 0.8f); AfterPlayerAction(); }
                 GUI.enabled = true;
+                if (cb.Contains(Event.current.mousePosition)) tooltipText = CraftButtonTip(rc, near, miss, power);
                 if (pd != null && new Rect(row.x, row.y, 40, 48).Contains(Event.current.mousePosition)) tooltipText = ItemTip(pd, 0);
             }
             if (recs.Count == 0) GUI.Label(new Rect(8, 8, lw - 40, 60), craftStation == "alchemy" ? "Nie znasz żadnych receptur. Kupuj księgi receptur albo eksperymentuj – połącz składniki po prawej." : "Brak receptur.", UIStyle.wrap);
@@ -265,8 +352,15 @@ namespace Arthalion.UnityGame
             if (game.level != null) foreach (var o in game.level.objects) if ((o.kind == "bed" || o.kind == "campfire") && P2.Cheb(new P2(o.x, o.y), game.player.Pos) <= 1) bed = true;
             GUI.Label(new Rect(r.x + 16, r.y + 44, 400, 44), "Wypoczęcie: " + (int)(100 - c.fatigue) + "/100 · Sytość: " + (int)c.food + "/100\n" + (bed ? UIStyle.Col("Łóżko/ognisko obok – sen będzie lepszy.", UIStyle.good) : UIStyle.Col("Śpiąc na gołej ziemi, odpoczniesz gorzej.", UIStyle.dim)), UIStyle.labelSmall);
             float y = r.y + 96;
-            if (GUI.Button(new Rect(r.x + 20, y, 400, 32), "Czekaj 1 godzinę", UIStyle.buttonSmall)) { panel = Panel.None; game.Rest(60, false); AfterPlayerAction(); } y += 38;
-            if (GUI.Button(new Rect(r.x + 20, y, 400, 32), "Czekaj do zmierzchu / świtu", UIStyle.buttonSmall))
+            var stt = game.stats;
+            string waitTip = "Czas płynie, a ty stoisz w miejscu: zdrowie i energia odnawiają się w zwykłym tempie (ok. " + Num(stt.HpRegenPer100Turns * 1.2f, 0) + " PZ i " + Num(stt.EnergyRegenPer100Turns * 1.2f, 0) + " energii na godzinę), ale Sytość i Wypoczęcie powoli spadają. Gdy pojawi się wróg – przerwiesz.";
+            var w1 = new Rect(r.x + 20, y, 400, 32);
+            if (GUI.Button(w1, "Czekaj 1 godzinę", UIStyle.buttonSmall)) { panel = Panel.None; game.Rest(60, false); AfterPlayerAction(); }
+            if (w1.Contains(Event.current.mousePosition)) tooltipText = "<b>Czekaj 1 godzinę</b>\n" + waitTip;
+            y += 38;
+            var w2 = new Rect(r.x + 20, y, 400, 32);
+            if (w2.Contains(Event.current.mousePosition)) tooltipText = "<b>Czekaj do zmierzchu / świtu</b>\nPrzydatne, gdy np. sklepy są zamknięte albo nocą wychodzą potwory, na które polujesz.\n" + waitTip;
+            if (GUI.Button(w2, "Czekaj do zmierzchu / świtu", UIStyle.buttonSmall))
             {
                 panel = Panel.None;
                 int h = Calendar.Hour(game.state.time);
@@ -276,8 +370,16 @@ namespace Arthalion.UnityGame
             }
             y += 38;
             GUI.enabled = c.fatigue > 20;
-            if (GUI.Button(new Rect(r.x + 20, y, 400, 32), "Śpij 8 godzin", UIStyle.buttonSmall)) { panel = Panel.None; game.Rest(480, true, bed ? 2 : 1); AfterPlayerAction(); }
+            var w3 = new Rect(r.x + 20, y, 400, 32);
+            if (GUI.Button(w3, "Śpij 8 godzin", UIStyle.buttonSmall)) { panel = Panel.None; game.Rest(480, true, bed ? 2 : 1); AfterPlayerAction(); }
             GUI.enabled = true;
+            if (w3.Contains(Event.current.mousePosition))
+            {
+                int q = bed ? 2 : 1;
+                tooltipText = "<b>Sen (8 godzin)</b>\n" + (bed ? "W łóżku lub przy ognisku sen jest dwa razy skuteczniejszy.\n" : "Na gołej ziemi – połowa skuteczności łóżka.\n") +
+                    "• Wypoczęcie: +" + Mathf.Min(100, 240 * q) + " (do pełna)\n• Zdrowie: +" + 240 * q + " (do maksimum)\n• Piętno każdego żywiołu: −" + 12 * q + "\n• Sytość spada jak zwykle – zjedz przed snem\n" +
+                    (c.fatigue <= 20 ? UIStyle.Col("Nie jesteś zmęczony (Wypoczęcie powyżej 80).", UIStyle.bad) : "Wróg w pobliżu przerwie sen.");
+            }
             y += 38;
             var food = new List<ItemStack>(); foreach (var s in c.inventory) { var d = db.Item(s.id); if (d != null && d.type == "food" && d.use != null && d.use.food > 0) food.Add(s); }
             GUI.Label(new Rect(r.x + 20, y, 400, 22), food.Count > 0 ? "Zjedz:" : UIStyle.Col("Nie masz jedzenia.", UIStyle.dim), UIStyle.labelSmall); y += 22;
@@ -301,7 +403,7 @@ namespace Arthalion.UnityGame
             if (o == null) { panel = Panel.None; return; }
             var g = db.God(o.data);
             var r = PanelRect(560, kainer ? 280 : 360);
-            GUI.Label(new Rect(r.x + 16, r.y + 10, 500, 28), o.name ?? ("Ołtarz " + g?.name), UIStyle.header);
+            GUI.Label(new Rect(r.x + 16, r.y + 10, r.width - 70, 28), o.name ?? ("Ołtarz " + db.GodGen(g?.id)), UIStyle.header);
             if (CloseButton(r)) return;
             if (kainer)
             {
@@ -318,12 +420,47 @@ namespace Arthalion.UnityGame
             string rel = string.IsNullOrEmpty(c.god) ? "Nie masz patrona. Możesz obrać go u kapłana." : c.god == o.data ? "To ołtarz twojego patrona. Modlitwa (raz na dzień) daje błogosławieństwo, wiarę i zmniejsza Piętno." : "To nie twój patron, ale ofiara może złagodzić Piętno żywiołu tego boga.";
             GUI.Label(new Rect(r.x + 20, r.y + 160, r.width - 40, 44), UIStyle.Col(rel, UIStyle.gold), UIStyle.wrapSmall);
             float y = r.y + 210;
-            if (GUI.Button(new Rect(r.x + 20, y, 250, 34), "Pomódl się", UIStyle.buttonSmall)) { panel = Panel.None; game.PrayAt(o, 0); AfterPlayerAction(); }
-            if (GUI.Button(new Rect(r.x + 290, y, 250, 34), "Ofiara 10 " + db.config.currencyShort, UIStyle.buttonSmall)) { panel = Panel.None; game.PrayAt(o, 10); AfterPlayerAction(); }
-            y += 40;
-            if (GUI.Button(new Rect(r.x + 20, y, 250, 34), "Ofiara 50 " + db.config.currencyShort, UIStyle.buttonSmall)) { panel = Panel.None; game.PrayAt(o, 50); AfterPlayerAction(); }
-            if (GUI.Button(new Rect(r.x + 290, y, 250, 34), "Ofiara 150 " + db.config.currencyShort, UIStyle.buttonSmall)) { panel = Panel.None; game.PrayAt(o, 150); AfterPlayerAction(); }
+            int[] offers = { 0, 10, 50, 150 };
+            for (int k = 0; k < offers.Length; k++)
+            {
+                int off = offers[k];
+                var br = new Rect(r.x + 20 + (k % 2) * 270, y + (k / 2) * 40, 250, 34);
+                GUI.enabled = off <= c.gold;
+                if (GUI.Button(br, off == 0 ? "Pomódl się" : "Ofiara " + off + " " + db.config.currencyShort, UIStyle.buttonSmall)) { panel = Panel.None; game.PrayAt(o, off); AfterPlayerAction(); GUI.enabled = true; return; }
+                GUI.enabled = true;
+                if (br.Contains(Event.current.mousePosition)) tooltipText = PrayTip(g, off);
+            }
             GUI.Label(new Rect(r.x + 20, r.yMax - 30, r.width - 40, 22), UIStyle.Col("Modlitwa tutaj ustala miejsce powrotu po Ostatniej Podróży.", UIStyle.dim), UIStyle.labelSmall);
+        }
+
+        /// <summary>Mechaniczne skutki modlitwy lub ofiary przy ołtarzu.</summary>
+        string PrayTip(GodDef g, int off)
+        {
+            var c = game.state.pc;
+            var sb = new System.Text.StringBuilder();
+            sb.Append("<b>").Append(off == 0 ? "Modlitwa" : "Ofiara " + off + " " + db.config.currencyShort).Append("</b>\n");
+            if (g == null) return sb.ToString();
+            if (string.IsNullOrEmpty(c.god))
+                sb.Append("Nie masz patrona, więc bóg nie odpowie łaską. Ustalasz tu jednak miejsce powrotu po Ostatniej Podróży.");
+            else if (c.god == g.id)
+            {
+                bool prayed = game.Var("prayed_day") == game.state.time.day + 1;
+                if (off == 0 && prayed) sb.Append(UIStyle.Col("Modliłeś się już dziś – zwykła modlitwa nic nie da. Ofiara działa zawsze.\n", UIStyle.bad));
+                float gain = 3 + off / 10f;
+                var bl = db.Status(g.blessing);
+                int turns = 600 + (int)Mathf.Min(100, c.faith + gain) * 10;
+                sb.Append("• Wiara +").Append(Num(gain)).Append(" (teraz ").Append((int)c.faith).Append("/100)\n");
+                if (bl != null) sb.Append("• ").Append(bl.name).Append(" na ok. ").Append(Mathf.RoundToInt(turns * db.config.secondsPerTurn / 3600f)).Append(" h: ").Append(StatusEffectText(bl)).Append("\n");
+                if (!string.IsNullOrEmpty(g.element)) sb.Append("• Piętno ").Append(GameDB.ElementName(g.element)).Append(" −25\n");
+                sb.Append("• Miejsce powrotu po Ostatniej Podróży\n• Trwa 3 tury");
+            }
+            else
+            {
+                sb.Append("To nie twój patron (").Append(db.God(c.god)?.name).Append("). ");
+                if (off > 0 && !string.IsNullOrEmpty(g.element)) sb.Append("Ofiara łagodzi Piętno ").Append(GameDB.ElementName(g.element)).Append(" o ").Append(off / 2).Append(".");
+                else sb.Append("Zwykła modlitwa tylko ustala miejsce powrotu po Ostatniej Podróży.");
+            }
+            return sb.ToString();
         }
 
         // ------------------------------------------------------------------ tablica ogłoszeń

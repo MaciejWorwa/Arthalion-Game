@@ -350,7 +350,7 @@ namespace Arthalion
             foreach (var sp in level.spawns) { var m = SpawnMonster(sp.monster, sp.x, sp.y, true); if (m != null) { m.aware = false; } }
             Msg("Twoja dusza opuszcza ciało. Rozpoczyna się Ostatnia Podróż.", MsgType.Lore);
             var god = db.God(c.god);
-            if (god != null) Msg("W oddali jaśnieje światło " + god.name + ". Biegnij do niego, zanim dosięgną cię cienie Kainera!", MsgType.Lore);
+            if (god != null) Msg("W oddali jaśnieje światło " + db.GodGen(god.id) + ". Biegnij do niego, zanim dosięgną cię cienie Kainera!", MsgType.Lore);
             else Msg("Nie masz boga, który by cię prowadził. Szukaj słabego światła w mroku – cienie Kainera już węszą.", MsgType.Lore);
             UpdateVisibility();
             OnLevelChanged?.Invoke();

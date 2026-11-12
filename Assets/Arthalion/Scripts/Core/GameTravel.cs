@@ -77,6 +77,7 @@ namespace Arthalion
         /// <summary>Warianty trasy do wyboru w oknie podróży.</summary>
         public static readonly string[] RouteVariants = { "fast", "land", "safe" };
         public static string VariantName(string v) => v == "land" ? "Tylko lądem" : v == "safe" ? "Najbezpieczniejsza" : "Najszybsza";
+        public static string VariantShort(string v) => v == "land" ? "Lądem" : v == "safe" ? "Bezpieczna" : "Najszybsza";
         public static string VariantDesc(string v) => v == "land" ? "Bez rejsów morskich i łodzi – wzdłuż rzek idziesz brzegiem. Wolniej, ale twoim tempem i za darmo." :
             v == "safe" ? "Omija groźne bezdroża i szlaki pełne potworów, nawet kosztem dłuższej drogi." : "Najkrótszy czas podróży – także łodzią i statkiem, jeśli to szybsze.";
 

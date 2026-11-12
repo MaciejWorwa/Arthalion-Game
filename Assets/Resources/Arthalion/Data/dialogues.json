@@ -1175,7 +1175,7 @@
      },
      {
       "cond": "prof:priest",
-      "text": "„{g:Brat|Siostra} w służbie! Witaj w domu {npcgod}. Czego potrzebujesz, kapłanie?”"
+      "text": "„{g:Brat|Siostra} w służbie! Witaj w domu {npcgod_gen}. Czego potrzebujesz, kapłanie?”"
      }
     ]
    },
@@ -1225,7 +1225,7 @@
    },
    {
     "id": "patron",
-    "text": "„Uklęknij.” Kapłan kładzie ci dłoń na głowie. „Od dziś twoja dusza będzie zmierzać ku domenie {npcgod} – o ile wiara będzie silna. Módl się przy ołtarzach, a gdy przyjdzie Ostatnia Podróż, światło twojego boga będzie bliżej.”",
+    "text": "„Uklęknij.” Kapłan kładzie ci dłoń na głowie. „Od dziś twoja dusza będzie zmierzać ku domenie {npcgod_gen} – o ile wiara będzie silna. Módl się przy ołtarzach, a gdy przyjdzie Ostatnia Podróż, światło twojego boga będzie bliżej.”",
     "options": [
      {
       "text": "Przysięgam.",
@@ -1264,7 +1264,7 @@
    },
    {
     "id": "initiation",
-    "text": "„Próba Żywiołu jest bolesna: ogień, woda, ziemia albo mróz sprawdzą, czy twoje ciało i dusza zniosą dotyk boga. Potem przysięga i Znamię na lewym przedramieniu. Od tej chwili wolno ci czarować – ale tylko mocą {npcgod}. Inne żywioły staną się dla ciebie zakazane. Kult przyjmuje ofiarę w wysokości stu talorów i wymaga doświadczenia (poziom 3).”",
+    "text": "„Próba Żywiołu jest bolesna: ogień, woda, ziemia albo mróz sprawdzą, czy twoje ciało i dusza zniosą dotyk boga. Potem przysięga i Znamię na lewym przedramieniu. Od tej chwili wolno ci czarować – ale tylko mocą {npcgod_gen}. Inne żywioły staną się dla ciebie zakazane. Kult przyjmuje ofiarę w wysokości stu talorów i wymaga doświadczenia (poziom 3).”",
     "options": [
      {
       "text": "Jestem {g:gotów|gotowa}. (100 talorów)",

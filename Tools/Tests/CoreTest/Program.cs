@@ -283,6 +283,59 @@ class Program {
       Check(game.state.quests["main"].done, "główny wątek ukończony");
       Console.WriteLine("  główny wątek: OK, poziom " + game.state.pc.level + ", PD " + game.state.pc.xp);
     } catch (Exception e) { Check(false, "wątek główny: " + e); }
+    // 8. skradanie: chodzenie po mieście bez wrogów nie uczy; nieświadomy wróg w pobliżu – uczy (z limitem)
+    try {
+      var gs = new Game(db);
+      gs.NewGame(new Game.NewGameOptions { name="Cień", race="human", profession="mercenary", homeland="ligort", seed=5 });
+      gs.EnterLocation("marwen","edge");
+      foreach (var a in gs.level.actors) if (a is MonsterActor) a.dead = true;
+      gs.ToggleStealth();
+      float s0 = gs.stats.Skill("stealth");
+      var rs = new Random(3);
+      for (int i = 0; i < 300; i++) { gs.state.pc.hp = Math.Max(gs.state.pc.hp, 10); if (!gs.player.Has("stealth")) gs.ToggleStealth(); gs.TryMove(rs.Next(3)-1, rs.Next(3)-1); if (gs.state.mode != "local") gs.EnterLocation("marwen","edge"); }
+      Check(gs.stats.Skill("stealth") - s0 < 0.01f, "skradanie po mieście bez wrogów nie powinno uczyć (" + s0 + " -> " + gs.stats.Skill("stealth") + ")");
+      // nieświadomy wilk w polu widzenia
+      gs.EnterLocation("przylesie","edge");
+      foreach (var a in gs.level.actors) if (a is MonsterActor) a.dead = true;
+      var pp = gs.player.Pos; P2? spot = null;
+      for (int dx = -6; dx <= 6 && spot == null; dx++) for (int dy = -6; dy <= 6; dy++) { var q = new P2(pp.x+dx, pp.y+dy); if (P2.Cheb(q,pp) >= 4 && gs.level.map.In(q) && !gs.level.Blocked(q.x,q.y) && gs.level.ActorAt(q.x,q.y)==null && Fov.LineOfSight(gs.level, q, pp)) { spot = q; break; } }
+      if (spot != null) {
+        var wolf = gs.SpawnMonster(db.monsters.Keys.First(k => db.monsters[k].ai == "aggressive"), spot.Value.x, spot.Value.y, true);
+        wolf.aware = false;
+        if (!gs.player.Has("stealth")) gs.ToggleStealth();
+        float s1 = gs.stats.Skill("stealth");
+        for (int i = 0; i < 6; i++) { wolf.aware = false; var back = gs.player.Pos; gs.TryMove(0, 0 == i % 2 ? 1 : -1); }
+        Check(gs.stats.Skill("stealth") > s1, "skradanie przy nieświadomym wrogu powinno uczyć");
+        Check(wolf.stealthPractice <= 12, "limit nauki na jednym wrogu");
+      }
+    } catch (Exception e) { Check(false, "skradanie: " + e); }
+    // 9. klik-marsz: mieszkaniec na posterunku na drodze nie przerywa marszu (obejście albo czekanie)
+    try {
+      var gw = new Game(db);
+      gw.NewGame(new Game.NewGameOptions { name="Marsz", race="human", profession="mercenary", homeland="ligort", seed=8 });
+      gw.EnterLocation("marwen","edge");
+      foreach (var a in gw.level.actors) if (a is MonsterActor) a.dead = true;
+      var shopNpc = gw.level.actors.OfType<NpcActor>().FirstOrDefault(n => !string.IsNullOrEmpty(n.shop));
+      int okRuns = 0, runs = 0;
+      var rp = new Random(11);
+      for (int t = 0; t < 40 && runs < 8 && shopNpc != null; t++) {
+        var tgt = new P2(gw.player.x + rp.Next(-18, 19), gw.player.y + rp.Next(-18, 19));
+        if (!gw.level.map.In(tgt) || gw.level.Blocked(tgt.x, tgt.y) || gw.level.ActorAt(tgt.x, tgt.y) != null) continue;
+        if (!gw.SetAutoPath(tgt) || gw.autoPath.Count < 4) continue;
+        var nxt = gw.autoPath[0];
+        if (gw.level.ActorAt(nxt.x, nxt.y) != null || gw.level.ObjectAt(nxt.x, nxt.y) != null) continue;
+        int ox = shopNpc.x, oy = shopNpc.y; shopNpc.x = nxt.x; shopNpc.y = nxt.y;
+        runs++;
+        bool r1 = gw.StepAutoPath();
+        if (r1 && gw.autoPath != null) okRuns++;
+        int guard = 0; while (gw.autoPath != null && gw.autoPath.Count > 0 && guard++ < 200) gw.StepAutoPath();
+        shopNpc.x = ox; shopNpc.y = oy;
+      }
+      Check(runs == 0 || okRuns == runs, $"marsz omija/czeka na kupca na drodze ({okRuns}/{runs})");
+      Console.WriteLine($"  marsz z przeszkodą: {okRuns}/{runs}");
+    } catch (Exception e) { Check(false, "marsz: " + e); }
+    // 10. odmiana imion bogów: „Ołtarz Pansusa”, nie „Ołtarz Pansus”
+    foreach (var g in db.gods.Values) Check(db.GodGen(g.id) != g.name || g.id == "none", "brak dopełniacza dla boga " + g.id);
     Console.WriteLine(fails == 0 ? "WSZYSTKIE TESTY OK" : ("BŁĘDY: " + fails));
     return fails;
   }

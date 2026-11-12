@@ -344,20 +344,60 @@ namespace Arthalion.UnityGame
             game.Msg("Nie znasz drogi w to miejsce.", MsgType.Info);
         }
 
-        // ------------------------------------------------------------------ mapa świata (podgląd)
+        // ------------------------------------------------------------------ mapa świata (z planerem podróży)
+        Vector2 worldSideScroll;
+        float worldSideH = 600;
+
+        static void LineGUI(Vector2 a, Vector2 b, Color col, float width)
+        {
+            var d = b - a; float len = d.magnitude;
+            if (len < 0.5f) return;
+            float ang = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
+            var m = GUI.matrix;
+            // obrót w lokalnych współrzędnych GUI (przed skalowaniem interfejsu)
+            GUI.matrix = m * Matrix4x4.TRS(a, Quaternion.Euler(0, 0, ang), Vector3.one) * Matrix4x4.TRS(-a, Quaternion.identity, Vector3.one);
+            GUI.color = col;
+            GUI.DrawTexture(new Rect(a.x, a.y - width / 2, len, width), SpriteLib.White);
+            GUI.matrix = m; GUI.color = Color.white;
+        }
+
         void DrawWorldOverview(Rect area)
         {
             if (worldMapTex == null) worldMapTex = Resources.Load<Texture2D>("Arthalion/Sprites/world/" + db.config.worldMapTexture);
-            float side = 250;
+            float side = 350;
             var mapArea = new Rect(area.x, area.y, area.width - side - 10, area.height);
             GUI.Box(mapArea, "", UIStyle.panelDark);
             float mw = db.config.worldMapWidth, mh = db.config.worldMapHeight;
             float sc = Mathf.Min((mapArea.width - 12) / mw, (mapArea.height - 12) / mh);
             var mr = new Rect(mapArea.x + (mapArea.width - mw * sc) / 2, mapArea.y + (mapArea.height - mh * sc) / 2, mw * sc, mh * sc);
             if (worldMapTex != null) GUI.DrawTexture(mr, worldMapTex);
-            var mouse = Event.current.mousePosition;
+            var ev = Event.current;
+            var mouse = ev.mousePosition;
             string hereId = game.state.mode == "world" ? game.state.worldNode : game.state.location;
-            string hoverTip = null; float bd = 12f * 12f;
+            if (selectedNode == hereId) selectedNode = null;
+            // zaplanowana trasa
+            var shownPlan = plan != null && plan.error == null && plan.legs.Count > 0 && (game.Traveling || plan.legs[plan.legs.Count - 1].to == selectedNode) ? plan : null;
+            if (shownPlan != null)
+            {
+                var st0 = db.Location(shownPlan.legs[0].from);
+                Vector2 prev = st0 != null ? new Vector2(mr.x + st0.x * sc, mr.y + st0.y * sc) : Vector2.zero;
+                foreach (var leg in shownPlan.legs)
+                {
+                    var pts = leg.route.path.ConvertAll(q0 => new Vector2(q0.x, q0.y));
+                    if (leg.route.a != leg.from) pts.Reverse();
+                    var tl = db.Location(leg.to);
+                    if (tl != null) pts.Add(new Vector2(tl.x, tl.y));
+                    Color lc = leg.mode == "boat" || leg.mode == "ship" ? new Color(0.45f, 0.75f, 1f, 0.95f) : new Color(1f, 0.85f, 0.3f, 0.95f);
+                    foreach (var q in pts)
+                    {
+                        var cur = new Vector2(mr.x + q.x * sc, mr.y + q.y * sc);
+                        LineGUI(prev, cur, new Color(0, 0, 0, 0.7f), 5f);
+                        LineGUI(prev, cur, lc, 2.5f);
+                        prev = cur;
+                    }
+                }
+            }
+            string hoverTip = null, hoverId = null; float bd = 12f * 12f;
             int known = 0, visited = 0;
             foreach (var l in db.locations.Values)
             {
@@ -367,12 +407,19 @@ namespace Arthalion.UnityGame
                 var c = new Vector2(mr.x + l.x * sc, mr.y + l.y * sc);
                 bool big = l.type == "capital" || l.type == "city";
                 float d = big ? 9 : 6;
+                bool selHere = l.id == selectedNode;
                 Color col = l.type == "capital" ? new Color(1f, 0.85f, 0.35f) : big ? new Color(0.95f, 0.9f, 0.75f) : l.type == "village" || l.type == "port" || l.type == "fort" ? new Color(0.8f, 0.75f, 0.6f) : l.danger >= 3 ? new Color(0.95f, 0.45f, 0.35f) : new Color(0.7f, 0.8f, 0.7f);
+                if (selHere) { GUI.color = new Color(1f, 0.85f, 0.3f, 0.9f); GUI.DrawTexture(new Rect(c.x - d / 2 - 4, c.y - d / 2 - 4, d + 8, d + 8), SpriteLib.White); }
                 GUI.color = Color.black; GUI.DrawTexture(new Rect(c.x - d / 2 - 1, c.y - d / 2 - 1, d + 2, d + 2), SpriteLib.White);
                 GUI.color = ls.visited ? col : col * new Color(0.75f, 0.75f, 0.75f, 1f); GUI.DrawTexture(new Rect(c.x - d / 2, c.y - d / 2, d, d), SpriteLib.White); GUI.color = Color.white;
-                if (big || l.id == hereId) MapText(c + new Vector2(0, -12), l.name, l.id == hereId ? new Color(1f, 0.95f, 0.5f) : new Color(0.95f, 0.92f, 0.85f));
+                if (big || l.id == hereId || selHere) MapText(c + new Vector2(0, -12), l.name, l.id == hereId ? new Color(1f, 0.95f, 0.5f) : selHere ? UIStyle.gold : new Color(0.95f, 0.92f, 0.85f));
                 float dd = (c - mouse).sqrMagnitude;
-                if (dd < bd) { bd = dd; hoverTip = "<b>" + l.name + "</b>\n" + KindName(l) + (ls.visited ? UIStyle.Col("  · odwiedzone", UIStyle.good) : UIStyle.Col("  · jeszcze nie odwiedzone", UIStyle.dim)); }
+                if (dd < bd)
+                {
+                    bd = dd; hoverId = l.id;
+                    hoverTip = "<b>" + l.name + "</b>\n" + KindName(l) + (ls.visited ? UIStyle.Col("  · odwiedzone", UIStyle.good) : UIStyle.Col("  · jeszcze nie odwiedzone", UIStyle.dim)) +
+                               (l.id == hereId ? UIStyle.Col("\nJesteś tutaj.", UIStyle.gold) : UIStyle.Col("\nKliknij, aby zaplanować podróż.", UIStyle.dim));
+                }
             }
             // gracz
             game.TravelPosition(out float px, out float py);
@@ -382,33 +429,77 @@ namespace Arthalion.UnityGame
                 GUI.color = new Color(1f, 0.92f, 0.4f, 0.5f); GUI.DrawTexture(new Rect(c.x - pulse / 2, c.y - pulse / 2, pulse, pulse), SpriteLib.White); GUI.color = Color.white;
                 UIStyle.Icon(new Rect(c.x - 12, c.y - 22, 24, 24), PlayerSprite());
             }
-            if (hoverTip != null && mr.Contains(mouse)) tooltipText = hoverTip;
-            // panel boczny
+            if (mr.Contains(mouse))
+            {
+                if (hoverTip != null) tooltipText = hoverTip;
+                if (ev.type == EventType.MouseDown && ev.button == 0 && !game.Traveling)
+                {
+                    if (hoverId != null && hoverId != hereId) { selectedNode = hoverId; RecalcPlan(); worldSideScroll = Vector2.zero; }
+                    else { selectedNode = null; plan = null; }
+                    ev.Use();
+                }
+            }
+
+            // ---- panel boczny: gdzie jestem + planer podróży
             var sr = new Rect(mapArea.xMax + 10, area.y, side, area.height);
             GUI.Box(sr, "", UIStyle.panelDark);
-            float y = sr.y + 10;
-            GUI.Label(new Rect(sr.x + 10, y, side - 20, 24), "Arthalion", UIStyle.labelBold); y += 28;
-            string where = game.state.mode == "world" ? (game.Traveling ? "W drodze" : "Na szlaku przy: " + game.LocName(game.state.worldNode)) : "Jesteś w: " + game.LocName(game.state.location);
-            GUI.Label(new Rect(sr.x + 10, y, side - 20, 44), where, UIStyle.wrapSmall); y += 46;
-            GUI.Label(new Rect(sr.x + 10, y, side - 20, 40), UIStyle.Col("Znane miejsca: " + known + "\nOdwiedzone: " + visited, UIStyle.dim), UIStyle.wrapSmall); y += 48;
-            bool canLeave = game.state.mode == "local" && game.level != null && game.level.depth == 0 && !game.level.isDeathRealm;
-            if (canLeave)
+            float iw = side - 34;
+            worldSideScroll = GUI.BeginScrollView(new Rect(sr.x + 6, sr.y + 6, side - 12, sr.height - 12), worldSideScroll, new Rect(0, 0, iw + 8, Mathf.Max(sr.height - 14, worldSideH)));
+            float x = 6, y = 4;
+            string where = game.state.mode == "world" ? (game.Traveling ? "W drodze do: " + game.LocName(game.state.travelDest) : "Na szlaku przy: " + game.LocName(game.state.worldNode)) : "Jesteś w: " + game.LocName(game.state.location);
+            float wh0 = UIStyle.wrap.CalcHeight(new GUIContent(where), iw);
+            GUI.Label(new Rect(x, y, iw, wh0), where, UIStyle.wrap); y += wh0 + 2;
+            GUI.Label(new Rect(x, y, iw, 18), UIStyle.Col("Znane miejsca: " + known + " · odwiedzone: " + visited, UIStyle.dim), UIStyle.labelSmall); y += 24;
+            if (game.Traveling)
             {
-                if (GUI.Button(new Rect(sr.x + 10, y, side - 20, 34), "Wyrusz w drogę", UIStyle.button)) { panel = Panel.None; game.TryLeaveByEdge(); AfterPlayerAction(); }
+                GUI.Label(new Rect(x, y, iw, 36), "Przystanki: " + string.Join(", ", game.state.travelPath.ConvertAll(n => game.LocName(n))), UIStyle.wrapSmall); y += 40;
+                if (GUI.Button(new Rect(x, y, iw, 32), "Zatrzymaj się", UIStyle.buttonSmall)) game.CancelTravel();
                 y += 38;
-                GUI.Label(new Rect(sr.x + 10, y, side - 20, 60), UIStyle.Col("Opuszczasz lokację i przechodzisz na mapę świata, gdzie wybierzesz cel podróży. Możesz też po prostu dojść do skraju mapy.", UIStyle.dim), UIStyle.wrapSmall);
-                y += 64;
+                GUI.Label(new Rect(x, y, iw, 40), UIStyle.Col("Zamknij mapę (M), by podróż toczyła się dalej.", UIStyle.dim), UIStyle.wrapSmall); y += 44;
             }
-            else if (game.state.mode == "local")
+            else if (selectedNode != null && db.Location(selectedNode) != null)
             {
-                GUI.Label(new Rect(sr.x + 10, y, side - 20, 60), UIStyle.Col("Aby wyruszyć w drogę, wyjdź najpierw na powierzchnię.", UIStyle.dim), UIStyle.wrapSmall);
-                y += 64;
+                var l = db.Location(selectedNode);
+                var ls = game.Loc(selectedNode);
+                GUI.Label(new Rect(x, y, iw - 30, 24), "<b>Cel: " + l.name + "</b>", UIStyle.label);
+                if (GUI.Button(new Rect(x + iw - 26, y, 26, 22), "×", UIStyle.buttonSmall)) { selectedNode = null; plan = null; GUI.EndScrollView(); return; }
+                y += 24;
+                string danger = l.danger <= 0 ? UIStyle.Col("bezpiecznie", UIStyle.good) : l.danger <= 2 ? UIStyle.Col("umiarkowanie groźnie", UIStyle.gold) : l.danger <= 4 ? UIStyle.Col("niebezpiecznie", UIStyle.bad) : UIStyle.Col("śmiertelnie groźnie", new Color(1, 0.2f, 0.2f));
+                string info = UIStyle.Col(KindName(l) + (l.kingdom != null ? " · " + game.KingdomName(l.kingdom) : ""), UIStyle.dim) + "\nZagrożenie: " + danger + (ls.visited ? "" : UIStyle.Col(" (nieodwiedzone)", UIStyle.dim));
+                float ih = UIStyle.wrapSmall.CalcHeight(new GUIContent(info), iw);
+                GUI.Label(new Rect(x, y, iw, ih), info, UIStyle.wrapSmall); y += ih + 6;
+                y = DrawTravelPlanner(x, y, iw);
             }
-            y = sr.yMax - 110;
-            GUI.Label(new Rect(sr.x + 10, y, side - 20, 20), "Legenda", UIStyle.labelBold); y += 24;
-            LegendRow(sr.x + 10, ref y, null, new Color(1f, 0.85f, 0.35f), "stolica");
-            LegendRow(sr.x + 10, ref y, null, new Color(0.95f, 0.9f, 0.75f), "miasto / osada");
-            LegendRow(sr.x + 10, ref y, null, new Color(0.95f, 0.45f, 0.35f), "niebezpieczne miejsce");
+            else
+            {
+                string hint = TravelBlocker() ?? "Kliknij miejsce na mapie, aby zaplanować podróż – trasa, czas, koszt i prowiant pojawią się tutaj.";
+                float hh = UIStyle.wrapSmall.CalcHeight(new GUIContent(hint), iw);
+                GUI.Label(new Rect(x, y, iw, hh), UIStyle.Col(hint, TravelBlocker() != null ? UIStyle.bad : UIStyle.dim), UIStyle.wrapSmall); y += hh + 8;
+                var nbrs = Neighbours(hereId);
+                if (nbrs.Count > 0)
+                {
+                    GUI.Label(new Rect(x, y, iw, 22), "Drogi stąd prowadzą do:", UIStyle.labelBold); y += 24;
+                    float bw = (iw - 6) / 2;
+                    for (int i = 0; i < nbrs.Count; i++)
+                    {
+                        var br = new Rect(x + (i % 2) * (bw + 6), y + (i / 2) * 30, bw, 27);
+                        string nm = game.LocName(nbrs[i]);
+                        if (GUI.Button(br, nm, UIStyle.buttonSmall)) { selectedNode = nbrs[i]; RecalcPlan(); }
+                        if (br.Contains(Event.current.mousePosition) && UIStyle.buttonSmall.CalcSize(new GUIContent(nm)).x > bw) tooltipText = nm;
+                    }
+                    y += ((nbrs.Count + 1) / 2) * 30 + 6;
+                }
+            }
+            // legenda
+            y += 8;
+            GUI.Label(new Rect(x, y, iw, 20), "Legenda", UIStyle.labelBold); y += 24;
+            LegendRow(x, ref y, null, new Color(1f, 0.85f, 0.35f), "stolica");
+            LegendRow(x, ref y, null, new Color(0.95f, 0.9f, 0.75f), "miasto / osada");
+            LegendRow(x, ref y, null, new Color(0.95f, 0.45f, 0.35f), "niebezpieczne miejsce");
+            LegendRow(x, ref y, null, new Color(1f, 0.85f, 0.3f), "trasa lądem");
+            LegendRow(x, ref y, null, new Color(0.45f, 0.75f, 1f), "trasa wodą");
+            worldSideH = y + 6;
+            GUI.EndScrollView();
         }
     }
 }

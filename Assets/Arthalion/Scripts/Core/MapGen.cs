@@ -323,7 +323,7 @@ namespace Arthalion
                         string god = b.god ?? "pansus";
                         var p = Inside(b, r.w / 2, 1);
                         var a = lv.AddObject("altar", p.x, p.y, "altar_" + god, true, false); a.data = god;
-                        a.name = "Ołtarz " + (db.God(god)?.name ?? god);
+                        a.name = "Ołtarz " + db.GodGen(god);
                         b.npcSpots.Add(Inside(b, r.w / 2 + 1, 2));
                         for (int y = 3; y < r.h - 2; y += 2) { Feat(2, y, "bench"); Feat(-3, y, "bench"); }
                         Feat(1, 1, "brazier"); Feat(-2, 1, "brazier");
@@ -424,7 +424,6 @@ namespace Arthalion
         // ================================================================= nazwy, szyldy i otoczenie budynków
         static readonly string[] InnAdj = { "Złotym", "Srebrnym", "Pijanym", "Wesołym", "Starym", "Czarnym", "Rudym", "Zielonym", "Kulawym", "Śpiącym", "Krzywym", "Ślepym", "Siwym", "Tłustym" };
         static readonly string[] InnNoun = { "Kuflem", "Dzikiem", "Smokiem", "Gryfem", "Koniem", "Kogutem", "Rycerzem", "Wędrowcem", "Niedźwiedziem", "Toporem", "Dzbanem", "Jeleniem", "Krukiem", "Kotłem", "Wilkiem", "Baranem" };
-        static readonly Dictionary<string, string> GodGen = new Dictionary<string, string> { { "vinri", "Vinriego" }, { "tigarus", "Tigarusa" }, { "pansus", "Pansusa" }, { "buaan", "Buaana" }, { "orillan", "Orillana" }, { "kainer", "Kainera" } };
 
         public static string BuildingLabel(string type)
         {
@@ -460,7 +459,7 @@ namespace Arthalion
                 case "temple":
                     {
                         string g = b.god ?? "pansus";
-                        b.name = "Świątynia " + (GodGen.TryGetValue(g, out var gg) ? gg : db.God(g)?.name ?? g);
+                        b.name = "Świątynia " + db.GodGen(g);
                         break;
                     }
                 case "warehouse": if (buildings.Count > 0 && CountBuildings("warehouse") > 1) return; b.name = label; break;
@@ -1299,7 +1298,7 @@ namespace Arthalion
                 {
                     string god = f.Substring(7);
                     var p = RandomOpen(c, 12); Clear(p, 2);
-                    var a = lv.AddObject("altar", p.x, p.y, "altar_" + god, true, false); a.data = god; a.name = "Kapliczka " + (db.God(god)?.name ?? god); lv.AddLabel(a.name, p.x, p.y - 1, "landmark");
+                    var a = lv.AddObject("altar", p.x, p.y, "altar_" + god, true, false); a.data = god; a.name = "Kapliczka " + db.GodGen(god); lv.AddLabel(a.name, p.x, p.y - 1, "landmark");
                     if (!lv.entries.ContainsKey("temple")) lv.entries["temple"] = new P2(p.x, p.y + 1);
                 }
                 else if (f == "kainer_altar")
@@ -1682,7 +1681,7 @@ namespace Arthalion
             var portal = new P2(Math.Min(m.w - 3, start.x + dist), m.h / 2 + rng.Range(-8, 8));
             Clear(portal, 2);
             var o = lv.AddObject("portal", portal.x, portal.y, "soul_light_" + (god ?? "none"), false, false);
-            o.name = "Światło " + (db.God(god)?.name ?? "nieznanego boga");
+            o.name = "Światło " + (god != null ? db.GodGen(god) : "nieznanego boga");
             int shades = 3 + marks * 2 + (string.IsNullOrEmpty(god) ? 3 : 0) + (faith < 20 ? 2 : 0);
             for (int i = 0; i < shades; i++)
             {

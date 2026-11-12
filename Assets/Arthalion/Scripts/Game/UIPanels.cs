@@ -117,21 +117,26 @@ namespace Arthalion.UnityGame
             // ---- założone (lewa kolumna, ułożone jak sylwetka)
             float lx = r.x + 16, ly = r.y + 48, lw = 252;
             GUI.Label(new Rect(lx, ly, lw, 22), "Założone", UIStyle.labelBold); ly += 26;
-            string[,] doll = { { "head", "amulet" }, { "body", "cloak" }, { "weapon", "offhand" }, { "legs", "ring" } };
-            for (int row = 0; row < 4; row++)
-                for (int col = 0; col < 2; col++)
+            string[] doll = { "weapon", "offhand", "head", "body", "cloak", "legs", "amulet", "ring" };
+            float slotH = Mathf.Clamp((r.yMax - ly - 120) / doll.Length, 40, 50);
+            if (slotNameStyle == null) { slotNameStyle = new GUIStyle(UIStyle.labelSmall) { fontSize = 11 }; slotItemStyle = new GUIStyle(UIStyle.wrapSmall) { fontSize = 13, clipping = TextClipping.Clip }; }
+            for (int row = 0; row < doll.Length; row++)
                 {
-                    string slot = doll[row, col];
-                    var slotCell = new Rect(lx + col * 128, ly + row * 66, 122, 62);
-                    var box = new Rect(slotCell.x, slotCell.y, 50, 50);
+                    string slot = doll[row];
+                    var slotCell = new Rect(lx, ly + row * slotH, lw, slotH - 4);
+                    float bs = slotH - 4;
+                    var box = new Rect(slotCell.x, slotCell.y, bs, bs);
                     c.equip.TryGetValue(slot, out var st);
                     var d = st != null ? db.Item(st.id) : null;
                     bool sel = invSelSlot == slot && d != null;
                     GUI.Box(box, "", UIStyle.slot);
                     if (sel) { GUI.color = new Color(1, 0.85f, 0.4f, 0.3f); GUI.DrawTexture(box, SpriteLib.White); GUI.color = Color.white; }
-                    if (d != null) { RarityFrame(box, d.rarity); UIStyle.Icon(new Rect(box.x + 5, box.y + 5, 40, 40), SpriteLib.Get("items", d.icon)); }
-                    GUI.Label(new Rect(slotCell.x + 54, slotCell.y + 2, 70, 18), UIStyle.Col(Game.SlotName(slot), UIStyle.dim), UIStyle.labelSmall);
-                    GUI.Label(new Rect(slotCell.x + 54, slotCell.y + 18, 70, 34), d != null ? UIStyle.Col(d.name, UIStyle.RarityColor(d.rarity)) : UIStyle.Col("—", UIStyle.dim), new GUIStyle(UIStyle.wrapSmall) { fontSize = 11 });
+                    if (d != null) { RarityFrame(box, d.rarity); UIStyle.Icon(new Rect(box.x + 4, box.y + 4, bs - 8, bs - 8), SpriteLib.Get("items", d.icon)); }
+                    if (slotCell.Contains(mouse)) { GUI.color = new Color(1f, 0.85f, 0.45f, 0.08f); GUI.DrawTexture(slotCell, SpriteLib.White); GUI.color = Color.white; }
+                    float tx = slotCell.x + bs + 8, tw = lw - bs - 10;
+                    GUI.Label(new Rect(tx, slotCell.y, tw, 15), UIStyle.Col(Game.SlotName(slot), UIStyle.dim), slotNameStyle);
+                    string nm = d != null ? d.name + (st.q > 0 ? " " + new string('★', st.q) : "") : "—";
+                    GUI.Label(new Rect(tx, slotCell.y + 14, tw, slotH - 18), UIStyle.Col(nm, d != null ? UIStyle.RarityColor(d.rarity) : UIStyle.dim), slotItemStyle);
                     if (slotCell.Contains(mouse) && d != null)
                     {
                         tooltipText = ItemTip(d, st.q) + "\n" + UIStyle.Col("Klik – szczegóły · dwuklik – zdejmij · PPM – opcje", UIStyle.dim);
@@ -151,33 +156,41 @@ namespace Arthalion.UnityGame
                         }
                     }
                 }
-            ly += 4 * 66 + 6;
+            ly += doll.Length * slotH + 4;
             var stt = game.stats;
-            var prot = new Rect(lx, ly, lw, 60);
-            GUI.Label(prot, "Ochrona: cięte −" + Num(stt.ArmorReduction("cut")) + " · kłute −" + Num(stt.ArmorReduction("pierce")) + " · obuch. −" + Num(stt.ArmorReduction("blunt")) + "\nUnik " + stt.Evasion + "% · Blok " + stt.Block + "%", UIStyle.wrapSmall);
+            var prot = new Rect(lx, ly, lw, 56);
+            GUI.Label(new Rect(lx, ly, lw, 18), "<b>Ochrona</b> (mniej obrażeń na trafienie)", UIStyle.labelSmall);
+            GUI.Label(new Rect(lx, ly + 18, lw, 18), "cięte −" + Num(stt.ArmorReduction("cut")) + " · kłute −" + Num(stt.ArmorReduction("pierce")) + " · obuch. −" + Num(stt.ArmorReduction("blunt")), UIStyle.labelSmall);
+            GUI.Label(new Rect(lx, ly + 36, lw, 18), "Unik " + stt.Evasion + "% · Blok " + stt.Block + "%", UIStyle.labelSmall);
             if (prot.Contains(mouse)) tooltipText = "<b>Ochrona</b>\nO tyle zmniejsza się każde trafienie danego typu: 1 punkt pancerza = 1 obrażenie mniej, mnożone przez skuteczność materiału (np. kolczuga 125% na cięcia, 60% na grot i obuch). Szczegóły i wszystkie odporności – panel postaci (C).";
-            ly += 44;
+            ly += 60;
             float cw = stt.CarryWeight(), cap = stt.CarryCapacity();
             var wb = new Rect(lx, ly, lw, 16);
             UIStyle.Bar(wb, cw / Mathf.Max(1, cap), cw > cap ? new Color(0.85f, 0.3f, 0.2f) : new Color(0.55f, 0.5f, 0.35f), "Udźwig " + cw.ToString("0.0") + " / " + cap.ToString("0") + " kg");
             if (wb.Contains(mouse)) tooltipText = "<b>Udźwig</b>\nPo przekroczeniu: Przeciążenie (−35 szybkości, −10% uniku), wolniejsza podróż pieszo. Założony ekwipunek waży połowę.";
             ly += 22;
-            GUI.Label(new Rect(lx, ly, lw, 20), UIStyle.Col(Game.Money(c.gold), UIStyle.gold) + (c.horse ? "   · koń: " + game.HorseDesc() : ""), UIStyle.labelSmall);
+            GUI.Label(new Rect(lx, ly, lw, 20), UIStyle.Col(Game.Money(c.gold), UIStyle.gold), UIStyle.labelSmall);
+            if (c.horse)
+            {
+                var hr = new Rect(lx, ly + 18, lw, 20);
+                GUI.Label(hr, "Koń: " + game.HorseDesc(), new GUIStyle(UIStyle.labelSmall) { clipping = TextClipping.Clip });
+                if (hr.Contains(mouse)) tooltipText = "<b>Koń</b>\n" + game.HorseDesc() + "\nPodróż konno jest szybsza; koń nie walczy w lochach. Sprzedasz go w stajni.";
+            }
 
             // ---- środek: filtry, sortowanie, wyszukiwanie, siatka
             float gx = lx + lw + 16, gw = r.width - lw - 300 - 48, gy = r.y + 48;
-            float tabW = Mathf.Max(58, (gw - (InvTabs.Length - 1) * 3) / InvTabs.Length);
             var counts = new int[InvTabs.Length];
             foreach (var s in c.inventory) { var d = db.Item(s.id); if (d == null) continue; counts[0]++; counts[InvCat(d)]++; }
+            var tabRects = FlowRects(gx, gy, gw, 26, 3, InvTabs, UIStyle.buttonSmall, 12);
             for (int t = 0; t < InvTabs.Length; t++)
             {
                 GUI.enabled = t == 0 || counts[t] > 0;
-                var tr = new Rect(gx + t * (tabW + 3), gy, tabW, 26);
-                if (GUI.Button(tr, InvTabs[t], invTab == t ? UIStyle.buttonSel : new GUIStyle(UIStyle.buttonSmall) { fontSize = 11 })) invTab = t;
+                var tr = tabRects[t];
+                if (GUI.Button(tr, InvTabs[t], invTab == t ? UIStyle.buttonSel : UIStyle.buttonSmall)) invTab = t;
                 GUI.enabled = true;
-                if (tr.Contains(mouse)) tooltipText = InvTabs[t] + ": " + counts[t];
+                if (tr.Contains(mouse)) tooltipText = InvTabs[t] + ": " + counts[t] + (counts[t] == 1 ? " przedmiot" : " przedm.");
             }
-            gy += 32;
+            gy = tabRects[tabRects.Length - 1].yMax + 6;
             GUI.Label(new Rect(gx, gy + 3, 60, 22), "Sortuj:", UIStyle.labelSmall);
             if (GUI.Button(new Rect(gx + 52, gy, 150, 24), InvSorts[invSort] + "  ▾", UIStyle.buttonSmall)) invSort = (invSort + 1) % InvSorts.Length;
             GUI.Label(new Rect(gx + 214, gy + 3, 60, 22), "Szukaj:", UIStyle.labelSmall);
@@ -281,6 +294,28 @@ namespace Arthalion.UnityGame
             {
                 if (GUI.Button(new Rect(dr.x + 12, by, dr.width - 24, 32), "Zdejmij", UIStyle.button)) { game.Unequip(invSelSlot); AfterPlayerAction(); invSelSlot = null; }
             }
+        }
+
+        GUIStyle slotNameStyle, slotItemStyle;
+
+        /// <summary>Układa przyciski w wierszach o szerokości w (zawijanie), rozciągając każdy wiersz do pełnej szerokości.
+        /// Szerokość przycisku = szerokość napisu + pad, więc tekst nigdy się nie przycina.</summary>
+        public static Rect[] FlowRects(float x, float y, float w, float h, float gap, string[] labels, GUIStyle style, float pad)
+        {
+            var res = new Rect[labels.Length];
+            var widths = new float[labels.Length];
+            for (int i = 0; i < labels.Length; i++) widths[i] = Mathf.Min(w, style.CalcSize(new GUIContent(labels[i])).x + pad);
+            int start = 0; float cy = y;
+            while (start < labels.Length)
+            {
+                float sum = 0; int end = start;
+                while (end < labels.Length && (end == start || sum + gap + widths[end] <= w)) { sum += (end > start ? gap : 0) + widths[end]; end++; }
+                float extra = (w - sum) / (end - start);
+                float cx = x;
+                for (int i = start; i < end; i++) { res[i] = new Rect(cx, cy, widths[i] + extra, h); cx += widths[i] + extra + gap; }
+                start = end; cy += h + gap;
+            }
+            return res;
         }
 
         static void RarityFrame(Rect r, string rarity)

@@ -308,6 +308,8 @@ namespace Arthalion.UnityGame
                     }
                 }
             }
+            // marsz mógł wyprowadzić z lokacji (krawędź mapy, schody) – wtedy poziomu już nie ma
+            if (game.level == null || game.state.mode != "local") { hoverTile = null; return; }
             // podświetlenie pola pod kursorem
             var wp = cam.ScreenToWorldPoint(new Vector3(mouseScreen.x, mouseScreen.y, 10));
             var tile = new P2(Mathf.RoundToInt(wp.x), Mathf.RoundToInt(-wp.y));
@@ -562,7 +564,7 @@ namespace Arthalion.UnityGame
         void ClickTile(P2 t, bool shift)
         {
             var lv = game.level;
-            if (!lv.map.explored[lv.map.I(t.x, t.y)]) return;
+            if (lv == null || !lv.map.In(t) || !lv.map.explored[lv.map.I(t.x, t.y)]) return;
             var a = lv.ActorAt(t.x, t.y);
             int d = P2.Cheb(t, game.player.Pos);
             if (a == game.player) { game.InteractHere(); AfterPlayerAction(); return; }

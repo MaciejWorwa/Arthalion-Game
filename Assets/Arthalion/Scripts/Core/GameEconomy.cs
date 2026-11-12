@@ -222,6 +222,12 @@ namespace Arthalion
         }
 
         /// <summary>Zwraca brakujące składniki (pusta lista = można wytworzyć).</summary>
+        /// <summary>Umiejętność decydująca o wyrobie na danym stanowisku.</summary>
+        public float CraftSkill(string station) => station == "alchemy" ? stats.Skill("alchemy") : station == "forge" ? stats.Skill("smithing") + stats.Attr("sila") * 2 : stats.Skill("survival");
+        /// <summary>Wartość porównywana z trudnością receptury (umiejętność + 2×Percepcja + 10).</summary>
+        public float CraftPower(string station) => CraftSkill(station) + stats.Attr("percepcja") * 2 + 10;
+        public float CraftFailChance(RecipeDef r) => (r.station ?? "alchemy") != "alchemy" ? 0f : Math.Max(0, (r.skill - CraftSkill("alchemy")) / 100f) + 0.03f - stats.Mod("alchemy_luck");
+
         public List<string> MissingIngredients(RecipeDef r)
         {
             var miss = new List<string>();
@@ -244,8 +250,8 @@ namespace Arthalion
             if (station == "alchemy" && !state.pc.recipes.Contains(recipeId)) { Msg("Nie znasz tej receptury.", MsgType.Bad); return false; }
             var miss = MissingIngredients(r);
             if (miss.Count > 0) { Msg("Brakuje: " + string.Join(", ", miss), MsgType.Bad); return false; }
-            float skill = station == "alchemy" ? stats.Skill("alchemy") : station == "forge" ? stats.Skill("smithing") + stats.Attr("sila") * 2 : stats.Skill("survival");
-            if (skill + stats.Attr("percepcja") * 2 + 10 < r.skill) { Msg("Ta receptura przekracza twoje umiejętności (wymagane ok. " + r.skill + ").", MsgType.Bad); return false; }
+            float skill = CraftSkill(station);
+            if (CraftPower(station) < r.skill) { Msg("Ta receptura przekracza twoje umiejętności (wymagane ok. " + r.skill + ").", MsgType.Bad); return false; }
             foreach (var grp in r.ingredients) foreach (var alt in grp) if (CountItem(alt) > 0) { RemoveItem(alt, 1); break; }
             int q = 0;
             if (station == "alchemy")

@@ -45,9 +45,9 @@ namespace Arthalion.UnityGame
             button.active.background = T("button_active", new Color(0.22f, 0.17f, 0.1f, 1)); button.active.textColor = gold;
             button.focused.background = button.normal.background; button.focused.textColor = parchment;
             buttonSmall = new GUIStyle(button) { fontSize = 13, padding = new RectOffset(4, 4, 2, 2) };
-            buttonSel = new GUIStyle(button);
-            buttonSel.normal.background = T("button_sel", new Color(0.55f, 0.4f, 0.15f, 1)); buttonSel.normal.textColor = Color.white;
-            buttonSel.hover.background = buttonSel.normal.background;
+            // zaznaczony przycisk: ta sama czcionka co zwykły mały (bez „powiększania” napisu) – inny kolor tła i ramka
+            selCache.Clear();
+            buttonSel = Sel(buttonSmall);
             label = new GUIStyle(GUI.skin.label) { fontSize = 15, normal = { textColor = parchment }, wordWrap = false, richText = true };
             labelSmall = new GUIStyle(label) { fontSize = 13 };
             labelBold = new GUIStyle(label) { fontStyle = FontStyle.Bold };
@@ -64,7 +64,32 @@ namespace Arthalion.UnityGame
             toggle = new GUIStyle(GUI.skin.toggle) { fontSize = 15, normal = { textColor = parchment }, onNormal = { textColor = gold } };
         }
 
+        /// <summary>Usuwa znaczniki rich text (&lt;b&gt;, &lt;color=…&gt;).</summary>
+        public static string StripTags(string s)
+        {
+            if (string.IsNullOrEmpty(s) || s.IndexOf('<') < 0) return s;
+            var sb = new System.Text.StringBuilder(s.Length);
+            bool tag = false;
+            foreach (char ch in s) { if (ch == '<') tag = true; else if (ch == '>' && tag) tag = false; else if (!tag) sb.Append(ch); }
+            return sb.ToString();
+        }
+
+        static readonly Dictionary<GUIStyle, GUIStyle> selCache = new Dictionary<GUIStyle, GUIStyle>();
+        /// <summary>Wariant „zaznaczony” podanego stylu przycisku – identyczny rozmiar czcionki i marginesy.</summary>
+        public static GUIStyle Sel(GUIStyle b)
+        {
+            if (b == null) return buttonSel;
+            if (selCache.TryGetValue(b, out var s)) return s;
+            s = new GUIStyle(b);
+            s.normal.background = T("button_sel", new Color(0.55f, 0.4f, 0.15f, 1)); s.normal.textColor = Color.white;
+            s.hover.background = s.normal.background; s.hover.textColor = Color.white;
+            s.focused.background = s.normal.background; s.focused.textColor = Color.white;
+            selCache[b] = s;
+            return s;
+        }
+
         static readonly Dictionary<int, GUIStyle> barStyles = new Dictionary<int, GUIStyle>();
+        static readonly Dictionary<int, GUIStyle> barShadow = new Dictionary<int, GUIStyle>();
         public static void Bar(Rect r, float v, Color c, string text = null)
         {
             GUI.color = new Color(0, 0, 0, 0.75f);
@@ -75,7 +100,14 @@ namespace Arthalion.UnityGame
             if (text != null)
             {
                 int fs = Mathf.Min(13, (int)r.height - 2);
-                if (!barStyles.TryGetValue(fs, out var bs)) { bs = new GUIStyle(labelSmall) { alignment = TextAnchor.MiddleCenter, fontSize = fs }; barStyles[fs] = bs; }
+                if (!barStyles.TryGetValue(fs, out var bs)) { bs = new GUIStyle(labelSmall) { alignment = TextAnchor.MiddleCenter, fontSize = fs, normal = { textColor = Color.white } }; barStyles[fs] = bs; }
+                if (!barShadow.TryGetValue(fs, out var sh)) { sh = new GUIStyle(bs) { richText = false, normal = { textColor = new Color(0, 0, 0, 0.9f) } }; barShadow[fs] = sh; }
+                // obrys: czytelny napis na jasnym i ciemnym wypełnieniu
+                string plain = StripTags(text);
+                GUI.Label(new Rect(r.x + 1, r.y + 1, r.width, r.height), plain, sh);
+                GUI.Label(new Rect(r.x - 1, r.y + 1, r.width, r.height), plain, sh);
+                GUI.Label(new Rect(r.x + 1, r.y - 1, r.width, r.height), plain, sh);
+                GUI.Label(new Rect(r.x - 1, r.y - 1, r.width, r.height), plain, sh);
                 GUI.Label(r, text, bs);
             }
         }

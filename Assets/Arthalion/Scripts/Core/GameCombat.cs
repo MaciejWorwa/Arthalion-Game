@@ -128,6 +128,7 @@ namespace Arthalion
             res.hit = true;
             float dmg = rng.Range(dmin, dmax) * mult;
             int critChance = att == player ? stats.Crit : 5;
+            if (att == player && unaware && player.Has("stealth")) TrainSkill("stealth", 1.0f);
             if (att == player && unaware && (ab?.sneakBonus ?? false)) { dmg *= 2.5f; Msg("Cios z ukrycia!", MsgType.Good); }
             else if (att == player && unaware) dmg *= 1.4f;
             if (rng.Next(100) < critChance) { dmg *= 1.75f; res.crit = true; }

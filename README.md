@@ -59,13 +59,13 @@ Menu **Arthalion → Utwórz scenę gry…**, potem **File → Build Profiles �
 | Zdolności, przedmioty | **1–0** (pasek na dole; przypisujesz w ekwipunku i oknie zdolności) |
 | Interakcja | **E** / Enter – rozmowa, skrzynie, rośliny, ołtarze, schody, tablica ogłoszeń; drzwi otwiera wejście w nie, a kolejny krok przez nie przechodzi |
 | Podnieś | **G** |
-| Skradanie | **X** |
+| Skradanie | **X** (umiejętność rośnie tylko przy nieświadomych wrogach w pobliżu, ciosach z ukrycia i otwieraniu zamków) |
 | Odpoczynek / sen | **R** |
 | Czekaj turę | Spacja / 5 na klawiaturze numerycznej |
 | Panele | **I** ekwipunek (siatka, filtry, sortowanie, wyszukiwarka), **C** postać, **K** zdolności i talenty, **J** dziennik, **O** rzemiosło (gotowanie, kowalstwo, alchemia), **B** bestiariusz, **L** rozwinięcie wiadomości, **H** pomoc, **Esc** menu |
 | Zapis | dowolna liczba zapisów (nowy, nadpisz, wczytaj, usuń) w menu; **F5** szybki zapis, **F9** szybki odczyt; autozapis przy każdej zmianie lokacji |
 | Przybliżenie | kółko myszy, +/− (skok o pełną wielokrotność, by pixel-art był ostry) |
-| Mapa | **M** otwiera mapę, kolejne **M** (albo Esc, PPM) zamyka ją bez zmiany położenia. Zakładka „Mapa lokacji” – plan miejsca z dachami, podpisanymi budynkami (karczma, kuźnia, świątynia…), kupcami, zejściami i ołtarzami; klik prowadzi postać w wybrane miejsce. Zakładka „Mapa świata” – odkryte miejsca i przycisk **Wyrusz w drogę** |
+| Mapa | **M** otwiera mapę, kolejne **M** (albo Esc, PPM) zamyka ją bez zmiany położenia. Zakładka „Mapa lokacji” – plan miejsca z dachami, podpisanymi budynkami (karczma, kuźnia, świątynia…), kupcami, zejściami i ołtarzami; klik prowadzi postać w wybrane miejsce. Zakładka „Mapa świata” – odkryte miejsca i planer podróży: kliknij cel, a po prawej pojawią się sposób podróży, warianty trasy, czas, koszt i prowiant; **Wyrusz w drogę** rusza od razu, także ze środka lokacji |
 | Podróż | na mapie świata wybierz cel (klik lub „Dokąd stąd prowadzą drogi”), sposób podróży po lądzie (pieszo, konno, wozem) i wariant trasy: najszybsza (także łodzią i statkiem), tylko lądem (wzdłuż rzek brzegiem), najbezpieczniejsza. Przeciąganie przesuwa mapę, kółko przybliża, Spacja – centrowanie, **E** – wejście do miejsca |
 
 ---
@@ -84,9 +84,9 @@ Menu **Arthalion → Utwórz scenę gry…**, potem **File → Build Profiles �
 - **Kalendarz bogów:** 5 pór roku (Vinri, Tigarus, Pansus, Buaan, Orillan) wzmacnia żywioł danego boga i zmienia podróże oraz ceny. Fazy księżyca: przy pełni pojawiają się topielice, a magia powietrza jest silniejsza.
 - **Ostatnia Podróż:** po śmierci biegniesz przez Wymiar Umarłych do światła swojego boga, uciekając przed cieniami Kainera. Złapanie oznacza Piętno Kainera, a trzecie kończy grę. W trybie hardcore śmierć jest ostateczna.
 - **Mapa świata:** 81 miejsc i sieć tras: drogi, ścieżki, bezdroża, przełęcze, rzeki i morze. Podróż pieszo, konno lub wozem, a po wodzie łodzią lub statkiem – w trzech wariantach trasy. Liczą się dni, koszt, prowiant (każde zwykłe jedzenie: racja = 1 dzień, chleb i ser = pół dnia…) i obrok dla konia. W drodze trafiają się zdarzenia, spotkania i bitwy; okno zdarzenia podaje jego skutki (np. „tracisz 5 h drogi, −5 PZ”). Pora roku zmienia warunki (roztopy, zamknięte przełęcze, sztormy).
-- **Lokacje:** miasta, wsie, porty, forty, obozy, ruiny, lasy, góry, bagna i pustynie są generowane deterministycznie z danych, a zmiany są zapamiętywane. Miasta mają kwartały zabudowane frontem do ulic, z podwórkami, rynkiem ze straganami, latarniami i zamkiem; wsie – zagrody przy drogach z ogródkami, stosami drewna i szyldami. Budynki mają dachy (strzecha, gont, dachówka, łupek, miedź, płaskie z piaskowca; zimą ze śniegiem, z dymiącymi kominami), które znikają po wejściu do środka. Do tego wielopoziomowe lochy, krypty, kopalnie i ruiny lanarskie z bossami.
+- **Lokacje:** miasta, wsie, porty, forty, obozy, ruiny, lasy, góry, bagna i pustynie są generowane deterministycznie z danych, a zmiany są zapamiętywane. Miasta mają kwartały zabudowane frontem do ulic, z podwórkami, rynkiem ze straganami, latarniami i zamkiem; wsie – zagrody przy drogach z ogródkami, stosami drewna i szyldami. Budynki mają dachy (strzecha, gont, dachówka, łupek, miedź, płaskie z piaskowca; zimą ze śniegiem, z dymiącymi kominami), które znikają po wejściu do środka i prześwitują, gdy stoisz przy bocznej lub tylnej ścianie (widać wtedy drzwi od północy). Do tego wielopoziomowe lochy, krypty, kopalnie i ruiny lanarskie z bossami.
 - **Rzemiosło (O):** gotowanie przy ogniu lub z kociołkiem, kowalstwo przy kowadle (umiejętność Kowalstwo decyduje o jakości), alchemia przy stole lub z zestawem alchemika – receptury z wiki oraz eksperymenty, w których nieznane połączenia odkrywa się metodą prób.
-- **Handel i kontrakty:** ceny zależą od reputacji, pory roku i świąt. Tablice ogłoszeń oferują zlecenia: polowanie, zbieranie i dostawy; z kontraktu można zrezygnować (reputacja −1). W stajni konie o różnych maściach; własnego konia można sprzedać i przemianować.
+- **Handel i kontrakty:** ceny zależą od reputacji, pory roku i świąt. Lista sprzedaży pokazuje domyślnie tylko to, co kupiec skupuje; wiele sztuk kupuje się i sprzedaje suwakiem ilości. Tablice ogłoszeń oferują zlecenia: polowanie, zbieranie i dostawy; z kontraktu można zrezygnować (reputacja −1). W stajni konie o różnych maściach; własnego konia można sprzedać i przemianować.
 - **Pancerz:** 1 punkt pancerza = 1 obrażenie mniej na trafienie, mnożone przez skuteczność materiału wobec typu obrażeń.
 - **Dźwięk:** muzyka zależna od miejsca i sytuacji (menu, wieś, miasto, dzicz, podziemia, walka, podróż, Wymiar Umarłych), tła otoczenia (ptaki, świerszcze, wiatr, kapanie wody, gwar osady, morze) i efekty (ciosy, zaklęcia, drzwi, monety, awans…). Głośność ogólna, muzyki, efektów i otoczenia – w Opcjach.
 - **Fabuła:** główny wątek (od kuriera przez Akademię, mapę Lanarów, Bormfara i smoka po Wrota Kainera, z trzema zakończeniami) oraz 14 zadań pobocznych.
@@ -164,6 +164,7 @@ Opcje dialogu mają pola `cond` (warunki) i `act` (akcje). Kilka wpisów oddziel
 - `Tools/Tests/CoreTest` – `dotnet run` uruchamia testy logiki gry bez Unity: generowanie wszystkich lokacji, tworzenie postaci, walkę, zapis i odczyt, podróże, Ostatnią Podróż oraz przejście głównego wątku.
 - `Tools/Tests/UnityCompileCheck/UnityCheck` – `dotnet build` sprawdza, czy warstwa Unity się kompiluje (na zaślepkach API Unity).
 - `Tools/Tests/Fuzz` – `dotnet run -- 20 300` rozgrywa tysiące losowych akcji (ruch, walka, dialogi, handel, zapis) w wielu lokacjach i wypisuje każdy wyjątek.
+- `Tools/Tests/UiAudit` – `python3 make_stub.py && dotnet run` rysuje panele gry poza Unity i wypisuje napisy, które się nie mieszczą albo na siebie nachodzą (plik i linia), dla kilku rozdzielczości (`dotnet run -- 1920 1080 1280 1024`).
 - `Tools/Tests/Preview` – podgląd lokacji bez Unity: `dotnet run -- przylesie 720 level.json` zapisuje mapę (720 = minuta doby, 1350 = noc), a `python render.py level.json obraz.png` rysuje ją z grafikami, przejściami podłoża, ścianami i światłem.
 
 ### Zapisy gry

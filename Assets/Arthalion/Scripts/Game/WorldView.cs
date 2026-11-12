@@ -284,7 +284,7 @@ namespace Arthalion.UnityGame
             UpdateRoofTargets(true);
         }
 
-        /// <summary>Dach znika, gdy gracz jest w budynku; prześwituje, gdy gracz stoi tuż za nim (zasłonięty).</summary>
+        /// <summary>Dach znika, gdy gracz jest w budynku; prześwituje, gdy gracz stoi przy boku lub tyle budynku.</summary>
         void UpdateRoofTargets(bool snap)
         {
             if (game.player == null) return;
@@ -293,7 +293,10 @@ namespace Arthalion.UnityGame
             {
                 var d = rv.def;
                 int dist = d.Dist(p.x, p.y);
-                rv.target = dist == 0 ? 0f : (p.y == d.y - 1 && p.x >= d.x - 1 && p.x <= d.x + d.w) ? 0.4f : 1f;
+                // w środku – dach znika; tuż przy bocznej lub tylnej ścianie – blednie (widać mury i drzwi), jak w grach z widokiem 3/4;
+                // przed frontem (od południa) dach zostaje, bo fasadę i drzwi widać i tak
+                bool atFront = p.y >= d.y + d.h - 1;
+                rv.target = dist == 0 ? 0f : (dist <= 2 && !atFront) ? 0.3f : 1f;
                 if (snap) rv.alpha = rv.target;
             }
         }

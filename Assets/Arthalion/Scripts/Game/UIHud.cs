@@ -120,8 +120,8 @@ namespace Arthalion.UnityGame
             var eb = new Rect(r.x + 62, r.y + 44, 228, 14);
             UIStyle.Bar(eb, c.energy / (float)stt.MaxEnergy, new Color(0.25f, 0.4f, 0.85f), "Energia " + c.energy + "/" + stt.MaxEnergy);
             if (eb.Contains(Event.current.mousePosition)) tooltipText = "<b>Energia</b>\nZużywają ją zdolności i zaklęcia. Odnawia się z czasem.";
-            var xb = new Rect(r.x + 62, r.y + 60, 228, 11);
-            UIStyle.Bar(xb, c.xp / (float)game.XpForLevel(c.level), new Color(0.85f, 0.75f, 0.3f), "PD " + c.xp + "/" + game.XpForLevel(c.level));
+            var xb = new Rect(r.x + 62, r.y + 60, 228, 13);
+            UIStyle.Bar(xb, c.xp / (float)game.XpForLevel(c.level), new Color(0.62f, 0.48f, 0.12f), "PD " + c.xp + "/" + game.XpForLevel(c.level));
             if (xb.Contains(Event.current.mousePosition)) tooltipText = "<b>Doświadczenie</b> " + c.xp + "/" + game.XpForLevel(c.level) + "\nPo zapełnieniu paska – awans: punkt atrybutu i punkt talentu.";
             // sytość i wypoczęcie – oba paski: pełny = dobrze, pusty = źle (wewnętrznie zmęczenie = 100 − wypoczęcie)
             var fb = new Rect(r.x + 8, r.y + 76, 140, 13);
@@ -231,6 +231,7 @@ namespace Arthalion.UnityGame
         void HoverInfo(P2 t)
         {
             var lv = game.level;
+            if (lv == null || !lv.map.In(t)) return;   // pole z poprzedniej lokacji (inny rozmiar mapy)
             // pod dachem: tylko nazwa budynku (wnętrza nie widać)
             if (view != null && view.RoofCovers(t.x, t.y))
             {
@@ -374,10 +375,12 @@ namespace Arthalion.UnityGame
         void DrawHotbar()
         {
             var c = game.state.pc;
-            float s = 48, gap = 4;
+            // pasek mieści się między dziennikiem wiadomości (lewy dół) a kolumną przycisków menu (prawy dół)
+            float left = Mathf.Min(560, VW * 0.42f) + 20, right = VW - 132 - 20;
+            float gap = 4;
+            float s = Mathf.Clamp(Mathf.Floor((right - left - 8) / 10f - gap), 34, 48);
             float w = 10 * (s + gap) + 8;
-            var r = new Rect((VW - w) / 2 + 60, VH - s - 22, w, s + 16);
-            if (r.x < 580) r.x = Mathf.Min(VW - w - 8, 580);
+            var r = new Rect(Mathf.Max(left, left + (right - left - w) / 2), VH - s - 22, w, s + 16);
             UIRect(r);
             GUI.Box(r, "", UIStyle.panelDark);
             for (int i = 0; i < 10; i++)
@@ -623,16 +626,21 @@ namespace Arthalion.UnityGame
         {
             var c = game.state.pc;
             var t = game.state.time;
-            var r = new Rect(8, 8, 380, 112);
+            var r = new Rect(8, 8, 400, c.horse ? 130 : 112);
             UIRect(r);
             GUI.Box(r, "", UIStyle.panelDark);
-            GUI.Label(new Rect(r.x + 10, r.y + 6, 360, 22), "<b>" + c.name + "</b>  poz. " + c.level + "   " + UIStyle.Col(c.gold + " " + db.config.currencyShort, UIStyle.gold), UIStyle.label);
+            var clip = new GUIStyle(UIStyle.labelSmall) { clipping = TextClipping.Clip };
+            GUI.Label(new Rect(r.x + 10, r.y + 6, 380, 22), "<b>" + c.name + "</b>  poz. " + c.level + "   " + UIStyle.Col(c.gold + " " + db.config.currencyShort, UIStyle.gold), UIStyle.label);
             UIStyle.Bar(new Rect(r.x + 10, r.y + 30, 170, 14), c.hp / (float)game.stats.MaxHp, new Color(0.75f, 0.12f, 0.12f), c.hp + "/" + game.stats.MaxHp);
-            GUI.Label(new Rect(r.x + 190, r.y + 28, 180, 20), "Prowiant: ~" + U.F(game.ProvisionDays(), 1) + " dnia" + (c.horse ? "   Obrok: " + game.CountItem("horse_feed") : ""), UIStyle.labelSmall);
+            var provR = new Rect(r.x + 190, r.y + 28, 200, 20);
+            GUI.Label(provR, "Prowiant: ~" + U.F(game.ProvisionDays(), 1) + " dnia", clip);
+            if (provR.Contains(Event.current.mousePosition)) tooltipText = "<b>Prowiant</b>\nNa ile dni marszu wystarczy jedzenia w plecaku (dzień = " + Game.DailyRation + " pkt sytości).";
             var god = db.God(Calendar.SeasonGodId(t));
-            GUI.Label(new Rect(r.x + 10, r.y + 50, 360, 20), Calendar.DateString(t) + ", " + Calendar.ClockString(t), UIStyle.labelSmall);
-            GUI.Label(new Rect(r.x + 10, r.y + 68, 360, 20), UIStyle.Col(Calendar.Season(t) + " (" + god?.name + ")", SpriteLib.Hex(god?.color ?? "#fff")) + " · Księżyc: " + Calendar.MoonName(t) + (c.horse ? " · Koń: " + game.HorseDesc() : ""), UIStyle.labelSmall);
-            GUI.Label(new Rect(r.x + 10, r.y + 86, 360, 20), game.Traveling ? UIStyle.Col("W drodze do: " + game.LocName(game.state.travelDest), UIStyle.gold) : "Jesteś w: " + game.LocName(game.state.worldNode), UIStyle.labelSmall);
+            GUI.Label(new Rect(r.x + 10, r.y + 50, 380, 20), Calendar.DateString(t) + ", " + Calendar.ClockString(t), clip);
+            GUI.Label(new Rect(r.x + 10, r.y + 68, 380, 20), UIStyle.Col(Calendar.Season(t) + " (" + god?.name + ")", SpriteLib.Hex(god?.color ?? "#fff")) + " · Księżyc: " + Calendar.MoonName(t), clip);
+            float ly2 = r.y + 86;
+            if (c.horse) { GUI.Label(new Rect(r.x + 10, ly2, 380, 20), "Koń: " + game.HorseDesc() + " · obrok: " + game.CountItem("horse_feed"), clip); ly2 += 18; }
+            GUI.Label(new Rect(r.x + 10, ly2, 380, 20), game.Traveling ? UIStyle.Col("W drodze do: " + game.LocName(game.state.travelDest), UIStyle.gold) : "Jesteś w: " + game.LocName(game.state.worldNode), clip);
             // podpisy lokacji
             DrawMapLabels();
             DrawLog();
@@ -685,24 +693,36 @@ namespace Arthalion.UnityGame
                 GUI.Label(new Rect(pr.x + 12, y, 376, 40), UIStyle.Col("Albo kliknij dowolne miejsce na mapie, aby zaplanować podróż. Przeciągaj mapę myszą, kółko – przybliżenie.", UIStyle.dim), UIStyle.wrapSmall);
                 return;
             }
-            // sposób podróży po lądzie
-            GUI.Label(new Rect(pr.x + 12, y + 3, 120, 22), "Po lądzie:", UIStyle.labelBold);
+            y = DrawTravelPlanner(pr.x + 12, y, 376);
+            worldPanelH = y - pr.y + 8;
+        }
+        float worldPanelH = 420;
+
+        /// <summary>Planer podróży (sposób po lądzie, warianty trasy, odcinki, prowiant, „Wyrusz w drogę”) –
+        /// wspólny dla panelu mapy świata i zakładki „Mapa świata” pod M. Zwraca y pod ostatnim elementem.</summary>
+        float DrawTravelPlanner(float x, float y, float w)
+        {
+            var c = game.state.pc;
+            var mouse = Event.current.mousePosition;
+            GUI.Label(new Rect(x, y + 3, 90, 22), "Po lądzie:", UIStyle.labelBold);
             string[] modes = { "foot", "horse", "wagon" };
             string[] mnames = { "Pieszo", "Konno", "Wozem" };
             string[] mtips = { "Za darmo, ok. 30 km dziennie traktem. Potrzebny prowiant.", "Ok. 2× szybciej niż pieszo. Koń zimą i na pustyni je obrok.", "Wóz kupiecki – tylko traktami między osadami, płatny (ok. 0,12 tal./km), bezpieczniejszy." };
+            float mw = (w - 88 - 8) / 3f;
             for (int i = 0; i < 3; i++)
             {
                 bool can = modes[i] != "horse" || (c.horse && c.race != "drimhar");
                 GUI.enabled = can;
-                var br = new Rect(pr.x + 100 + i * 96, y, 92, 26);
+                var br = new Rect(x + 88 + i * (mw + 4), y, mw, 26);
                 if (GUI.Button(br, mnames[i], travelPref == modes[i] ? UIStyle.buttonSel : UIStyle.buttonSmall)) { travelPref = modes[i]; RecalcPlan(); }
                 GUI.enabled = true;
-                if (br.Contains(Event.current.mousePosition)) tooltipText = mtips[i] + (can ? "" : UIStyle.Col("\nNie masz konia" + (c.race == "drimhar" ? " (Drimharowie są za ciężcy do jazdy konnej)" : " – kupisz go u stajennego") + ".", UIStyle.bad));
+                if (br.Contains(mouse)) tooltipText = "<b>" + mnames[i] + "</b>\n" + mtips[i] + (can ? "" : UIStyle.Col("\nNie masz konia" + (c.race == "drimhar" ? " (Drimharowie są za ciężcy do jazdy konnej)" : " – kupisz go u stajennego") + ".", UIStyle.bad));
             }
             y += 32;
             if (plan == null) RecalcPlan();
+            if (plan == null) return y;
             // warianty trasy
-            GUI.Label(new Rect(pr.x + 12, y, 376, 20), "Trasa:", UIStyle.labelBold); y += 22;
+            GUI.Label(new Rect(x, y, w, 20), "Trasa:", UIStyle.labelBold); y += 22;
             var shown = new List<string>(); var sigs = new List<string>();
             foreach (var v in Game.RouteVariants)
             {
@@ -711,46 +731,93 @@ namespace Arthalion.UnityGame
                 if (sigs.Contains(sig) && v != routeVariant) continue;
                 sigs.Add(sig); shown.Add(v);
             }
-            float vw = shown.Count > 0 ? (376f - (shown.Count - 1) * 6) / shown.Count : 376;
+            if (variantStyle == null) { variantStyle = new GUIStyle(UIStyle.buttonSmall) { richText = true, wordWrap = false, fontSize = 12 }; variantSel = UIStyle.Sel(variantStyle); }
+            float vw = shown.Count > 0 ? (w - (shown.Count - 1) * 6) / shown.Count : w;
             for (int i = 0; i < shown.Count; i++)
             {
                 var v = shown[i]; var pv = planVariants[v];
-                var br = new Rect(pr.x + 12 + i * (vw + 6), y, vw, 44);
-                string lbl = Game.VariantName(v) + "\n" + UIStyle.Col(U.F(pv.days, 1) + " dnia · " + (pv.cost > 0 ? pv.cost + " " + db.config.currencyShort : "za darmo"), routeVariant == v ? Color.white : UIStyle.dim);
-                if (GUI.Button(br, lbl, new GUIStyle(routeVariant == v ? UIStyle.buttonSel : UIStyle.buttonSmall) { richText = true, wordWrap = true })) { routeVariant = v; plan = pv; mapView.ShowPlan(plan); }
-                if (br.Contains(Event.current.mousePosition)) tooltipText = "<b>" + Game.VariantName(v) + "</b>\n" + Game.VariantDesc(v);
+                var br = new Rect(x + i * (vw + 6), y, vw, 42);
+                string lbl = Game.VariantShort(v) + "\n" + UIStyle.Col(U.F(pv.days, 1) + " d · " + (pv.cost > 0 ? pv.cost + " " + db.config.currencyShort : "za darmo"), routeVariant == v ? Color.white : UIStyle.dim);
+                if (GUI.Button(br, lbl, routeVariant == v ? variantSel : variantStyle)) { routeVariant = v; plan = pv; mapView.ShowPlan(plan); }
+                if (br.Contains(mouse)) tooltipText = "<b>" + Game.VariantName(v) + "</b>\n" + Game.VariantDesc(v) + "\n" + U.F(pv.days, 1) + " dnia · " + pv.km.ToString("0") + " km · " + (pv.cost > 0 ? pv.cost + " " + db.config.currencyShort : "za darmo");
             }
-            if (shown.Count > 0) y += 50;
-            if (plan != null && plan.error == null)
+            if (shown.Count > 0) y += 48;
+            if (plan.error == null)
             {
                 // odcinki trasy
                 foreach (var leg in plan.legs)
                 {
                     string rt = leg.route.type == "river" && leg.mode != "boat" ? "brzegiem rzeki" : Game.RouteTypeName(leg.route.type);
-                    string line = "• " + game.LocName(leg.to) + UIStyle.Col("  " + rt + ", " + leg.km.ToString("0") + " km, " + Game.ModeName(leg.mode) + ", " + U.F(leg.days, 1) + " d." + (leg.cost > 0 ? ", " + leg.cost + " " + db.config.currencyShort : ""), UIStyle.dim);
-                    GUI.Label(new Rect(pr.x + 12, y, 376, 18), line, UIStyle.labelSmall); y += 18;
+                    string detail = rt + ", " + leg.km.ToString("0") + " km, " + Game.ModeName(leg.mode) + ", " + U.F(leg.days, 1) + " d." + (leg.cost > 0 ? ", " + leg.cost + " " + db.config.currencyShort : "");
+                    string line = "• " + game.LocName(leg.to) + UIStyle.Col("  " + detail, UIStyle.dim);
+                    float lh = UIStyle.wrapSmall.CalcHeight(new GUIContent(line), w);
+                    GUI.Label(new Rect(x, y, w, lh), line, UIStyle.wrapSmall); y += lh;
                 }
                 y += 4;
                 string risk = (plan.risk < 0.8f ? UIStyle.Col("niskie", UIStyle.good) : plan.risk < 2f ? UIStyle.Col("średnie", UIStyle.gold) : UIStyle.Col("wysokie", UIStyle.bad)) + UIStyle.Col(" (~" + Mathf.Max(0, Mathf.RoundToInt(plan.risk)) + ")", UIStyle.dim);
-                GUI.Label(new Rect(pr.x + 12, y, 376, 20), "Razem: " + plan.km.ToString("0") + " km · " + U.F(plan.days, 1) + " dnia · ryzyko spotkań: " + risk, UIStyle.labelSmall); y += 20;
+                string tot = "Razem: " + plan.km.ToString("0") + " km · " + U.F(plan.days, 1) + " dnia · ryzyko spotkań: " + risk;
+                float th = UIStyle.wrapSmall.CalcHeight(new GUIContent(tot), w);
+                var riskR = new Rect(x, y, w, th);
+                GUI.Label(riskR, tot, UIStyle.wrapSmall); y += th + 2;
+                if (riskR.Contains(mouse)) tooltipText = "<b>Ryzyko spotkań</b>\nSzacunkowa liczba zdarzeń w drodze (bandyci, zwierzęta, burze, kupcy…). Bezdroża, góry i pustkowia są groźniejsze od traktów; wóz i statek – bezpieczniejsze.";
                 float prov = game.ProvisionDays();
                 string provTxt = "Prowiant: masz na ~" + U.F(prov, 1) + " dnia, potrzeba ~" + plan.rations + (plan.feed > 0 ? " · obrok: " + game.CountItem("horse_feed") + "/" + plan.feed : "");
-                var provR = new Rect(pr.x + 12, y, 376, 20);
-                GUI.Label(provR, UIStyle.Col(provTxt, prov + 0.01f >= plan.rations ? UIStyle.parchment : UIStyle.bad), UIStyle.labelSmall); y += 22;
-                if (provR.Contains(Event.current.mousePosition)) tooltipText = "Każdy dzień marszu zjada " + Game.DailyRation + " pkt sytości z plecaka. Liczy się zwykłe jedzenie: racja podróżna (1 dzień), chleb i ser (pół dnia), pieczone i suszone mięso, ryby, owoce. Surowe mięso trzeba najpierw upiec, a drogich przysmaków postać nie rusza. Na statku wyżywienie jest w cenie.";
+                float ph = UIStyle.wrapSmall.CalcHeight(new GUIContent(provTxt), w);
+                var provR = new Rect(x, y, w, ph);
+                GUI.Label(provR, UIStyle.Col(provTxt, prov + 0.01f >= plan.rations ? UIStyle.parchment : UIStyle.bad), UIStyle.wrapSmall); y += ph + 4;
+                if (provR.Contains(mouse)) tooltipText = "Każdy dzień marszu zjada " + Game.DailyRation + " pkt sytości z plecaka. Liczy się zwykłe jedzenie: racja podróżna (1 dzień), chleb i ser (pół dnia), pieczone i suszone mięso, ryby, owoce. Surowe mięso trzeba najpierw upiec, a drogich przysmaków postać nie rusza. Na statku wyżywienie jest w cenie.";
                 if (plan.warnings.Count > 0)
                 {
                     string warn = string.Join(" ", plan.warnings);
-                    float wh = UIStyle.wrapSmall.CalcHeight(new GUIContent(warn), 376);
-                    GUI.Label(new Rect(pr.x + 12, y, 376, wh), UIStyle.Col(warn, UIStyle.bad), UIStyle.wrapSmall); y += wh + 4;
+                    float wh = UIStyle.wrapSmall.CalcHeight(new GUIContent(warn), w);
+                    GUI.Label(new Rect(x, y, w, wh), UIStyle.Col(warn, UIStyle.bad), UIStyle.wrapSmall); y += wh + 4;
                 }
-                if (GUI.Button(new Rect(pr.x + 12, y, 376, 36), "Wyrusz w drogę", UIStyle.button)) { game.travelPreference = travelPref; if (game.StartTravel(plan)) { travelTimer = 0.2f; } }
+                string block = TravelBlocker();
+                GUI.enabled = block == null;
+                var gb = new Rect(x, y, w, 36);
+                if (GUI.Button(gb, "Wyrusz w drogę", UIStyle.button)) BeginPlannedTravel();
+                GUI.enabled = true;
+                if (block != null && gb.Contains(mouse)) tooltipText = UIStyle.Col(block, UIStyle.bad);
                 y += 40;
             }
-            else if (plan != null) { GUI.Label(new Rect(pr.x + 12, y, 376, 60), UIStyle.Col(plan.error, UIStyle.bad), UIStyle.wrapSmall); y += 60; }
-            worldPanelH = y - pr.y + 8;
+            else
+            {
+                float eh = UIStyle.wrapSmall.CalcHeight(new GUIContent(plan.error), w);
+                GUI.Label(new Rect(x, y, w, eh), UIStyle.Col(plan.error, UIStyle.bad), UIStyle.wrapSmall); y += eh + 4;
+            }
+            return y;
         }
-        float worldPanelH = 420;
+        GUIStyle variantStyle, variantSel;
+
+        /// <summary>Powód, dla którego nie można teraz wyruszyć (null = można).</summary>
+        string TravelBlocker()
+        {
+            if (game.Traveling) return "Już jesteś w drodze.";
+            if (game.state.mode != "local") return null;
+            var lv = game.level;
+            if (lv == null) return null;
+            if (lv.isDeathRealm) return "Dusza w Ostatniej Podróży nie wybiera dróg.";
+            if (lv.isEncounter) return "Najpierw wróć na szlak (wyjdź za skraj mapy).";
+            if (lv.depth > 0) return "Najpierw wyjdź na powierzchnię.";
+            if (game.InCombat) return "Nie wyruszysz w trakcie walki – wrogowie są zbyt blisko.";
+            return null;
+        }
+
+        /// <summary>Wyrusza wg bieżącego planu – także prosto z lokacji (najpierw wychodzi na trakt).</summary>
+        void BeginPlannedTravel()
+        {
+            if (plan == null || plan.error != null || TravelBlocker() != null) return;
+            var p = plan;
+            if (game.state.mode == "local")
+            {
+                game.TryLeaveByEdge();
+                if (game.state.mode != "world") return;
+                plan = p;
+            }
+            game.travelPreference = travelPref;
+            if (game.StartTravel(p)) { travelTimer = 0.2f; mapView.ShowPlan(p); panel = Panel.None; }
+        }
+
 
         /// <summary>Sąsiednie miejsca połączone bezpośrednio drogą/szlakiem z danym węzłem mapy.</summary>
         List<string> Neighbours(string node)

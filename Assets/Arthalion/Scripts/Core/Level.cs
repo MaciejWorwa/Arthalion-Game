@@ -113,6 +113,7 @@ namespace Arthalion
         public MonsterDef def;
         public int spawnId = -1;
         public bool aware;
+        public int stealthPractice;          // ile kroków skradania przy tym wrogu już „policzono” do nauki (limit)
         public P2 home;
         public P2 lastSeen;
         public int lostTurns;

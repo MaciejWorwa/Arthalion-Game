@@ -168,7 +168,8 @@ namespace Arthalion.UnityGame
         // ------------------------------------------------------------------ menu pola na mapie lokalnej
         void OpenTileMenu(P2 t)
         {
-            var lv = game.level; var m = lv.map;
+            var lv = game.level; if (lv == null || !lv.map.In(t)) return;
+            var m = lv.map;
             var pl = game.player;
             int d = P2.Cheb(t, pl.Pos);
             // dach: tylko budynek
