@@ -185,6 +185,7 @@ namespace Arthalion
         public string biome;
         public bool dark;           // loch – zawsze ciemno
         public bool settlement;     // osada – obowiązuje prawo
+        public int jailX0 = -1, jailY0, jailX1, jailY1;   // cela aresztu (gdy jest)
         public string name;
         public bool isEncounter;
         public bool isDeathRealm;

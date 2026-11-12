@@ -74,8 +74,8 @@ arm("wooden_shield","Drewniana tarcza","Okrągła tarcza z desek.","offhand",15,
 arm("iron_shield","Żelazna tarcza","Ciężka, solidna tarcza.","offhand",65,5.0,A(1,22,2),"uncommon")
 arm("red_steel_shield","Tarcza z Czerwonej Stali","Krasnoludzka tarcza z Durvanu.","offhand",380,4.5,A(2,28,2),"rare")
 arm("sun_shield","Słoneczna Tarcza","Tarcza z pancerza tarczogrzbieta złocistego – odbija światło i żar.","offhand",520,3.0,A(2,30,1,{"fire":0.2}),"rare",wiki="Słoneczna Tarcza")
-item("torch","Pochodnia","Świeci w ciemnościach (załóż do drugiej ręki).","tool",2,0.5,10,"offhand",light=6)
-item("lantern","Latarnia","Lepsza od pochodni – nie gaśnie na wietrze.","tool",45,1.0,1,"offhand",light=8)
+item("torch","Pochodnia","Świeci w ciemnościach (załóż do drugiej ręki). Pali się ok. 2 godziny – tylko po zmroku i w podziemiach; wypalona się rozpada, a z plecaka zapalasz następną.","tool",2,0.5,10,"offhand",light=6)
+item("lantern","Latarnia","Lepsza od pochodni – jaśniejsza i nie gaśnie na wietrze. Jeden flakon oleju starcza na ok. 8 godzin; pustą napełnisz olejem do latarni.","tool",45,1.0,1,"offhand",light=8)
 
 # ===================== PANCERZE
 arm("buckler","Puklerz","Mała, okrągła tarcza do parowania – nie zawadza przy szybkiej walce.","offhand",35,1.2,A(0,12,0))
@@ -329,7 +329,7 @@ for eid, nm, el in [("essence_fire","Esencja Ognia","fire"),("essence_earth","Es
 pot("holy_water","Woda święcona","Poświęcona w świątyni. Rani nieumarłych – rzuć w cel.",15,{"throwAbility":"throw_holy"})
 pot("bandage","Bandaż","Tamuje krwawienie i leczy drobne rany.",4,{"heal":8,"cure":["bleed"]})
 pot("incense","Kadzidło","Pomaga w modlitwie (+wiara).",10,{"faith":1})
-item("candle","Świeca","Daje odrobinę światła (druga ręka).","tool",1,0.1,10,"offhand",light=4)
+item("candle","Świeca","Daje odrobinę światła (druga ręka). Pali się ok. 4 godziny – długo, ale słabo.","tool",1,0.1,10,"offhand",light=4)
 
 # ===================== NARZĘDZIA, MATERIAŁY, FABULARNE
 item("alchemy_kit","Zestaw alchemika","Przenośne naczynia, moździerz i palnik – pozwala warzyć wszędzie.","tool",120,3.0)
@@ -382,4 +382,61 @@ for it in I:
         if any(k in it["id"] for k in keys):
             a["vs"] = {"cut": c_, "pierce": p_, "blunt": b_}
             break
+# ===================== KOWALSTWO: naprawa, ulepszenia, runy (część 7)
+item("repair_kit","Zestaw naprawczy","Młotek, nity, igła z dratwą, smar i osełka. Naprawa w polu (bez kowadła): przywraca ok. 35% wytrzymałości, ale tylko do pewnej granicy zależnej od Kowalstwa. Trwa pół godziny.","tool",25,1.0,5,tags=["repair_kit"])
+item("timber","Drewno","Suche, sezonowane drewno – do naprawy drzewców, łuków, kosturów i tarcz.","material",2,1.0,50)
+item("cloth","Płótno","Bela mocnego płótna – do naprawy przeszywanic i szat.","material",3,0.3,50)
+item("lamp_oil","Olej do latarni","Flakon oleju – napełnia latarnię na ok. 8 godzin światła.","tool",4,0.3,10,tags=["lamp_fuel"])
+item("rune_stone","Kamień runiczny","Gładki kamień przecięty żyłką lanarskiego kryształu. Kowal, który zna znak, wyryje na nim runę (panel Rzemiosło → Kuźnia).","material",30,0.5,20,rarity="uncommon")
+def rune(id,name,desc,value,target,rarity="uncommon",**kw):
+    r={"target":target}; r.update(kw)
+    I.append(clean({"id":id,"name":name,"desc":desc,"type":"rune","value":value,"weight":0.1,"stack":5,"rarity":rarity,"mods":{},"categories":[],"tags":["rune"],"light":0,"rune":r,"icon":id}))
+rune("rune_ember","Runa Żaru","Znak Tigarusa. Wyryta na broni – każde trafienie dodaje 2–5 obrażeń od ognia.",160,"weapon",dmg={"min":2,"max":5,"type":"fire"})
+rune("rune_frost","Runa Szronu","Znak Orillana. Na broni – trafienie dodaje 1–3 obrażeń od lodu i może zmrozić (Szron, −20 szybkości).",160,"weapon",dmg={"min":1,"max":3,"type":"ice"},onHit=[{"status":"chill","duration":3,"chance":0.3,"power":1}])
+rune("rune_storm","Runa Gromu","Znak Buaana. Na broni – trafienie dodaje 1–6 obrażeń od Elektryczności i może porazić.",180,"weapon",dmg={"min":1,"max":6,"type":"air"},onHit=[{"status":"shocked","duration":2,"chance":0.12,"power":1}])
+rune("rune_edge","Runa Ostrza","Znak kowali z Durvanu. Na broni – +6% trafień krytycznych i 10% przebicia pancerza.",140,"weapon",mods={"crit":6},pen=0.1)
+rune("rune_blood","Runa Krwi","Zakazany niegdyś znak. Na broni – każde trafienie leczy cię o 15% zadanych obrażeń.",220,"weapon","rare",lifesteal=0.15)
+rune("rune_guard","Runa Tarczy","Znak Pansusa. Na pancerzu lub tarczy – +1 pancerza.",150,"armor",mods={"armor":1})
+rune("rune_hearth","Runa Ogniska","Znak domowego ognia. Na pancerzu – +12% odporności na ogień i na lód.",140,"armor",mods={"resist_fire":0.12,"resist_ice":0.12})
+rune("rune_life","Runa Życia","Znak Vinriego. Na pancerzu – +8 PZ i szybsza regeneracja (+10%).",180,"armor",mods={"hp":8,"regen":0.1})
+rune("rune_endurance","Runa Trwałości","Znak krasnoludzkich mistrzów. Na broni lub pancerzu – przedmiot zużywa się o 60% wolniej i ma 50% większą wytrzymałość.",120,"any",wear=0.4,durMult=1.5)
+item("book_runes","Księga run lanarskich","Szkice znaków wyrytych na lanarskich ruinach z komentarzem krasnoludzkiego runmistrza. Uczy wykuwania wszystkich run (Kuźnia).","book",260,0.6,1,rarity="rare",use={"script":"recipe:r_rune_ember;recipe:r_rune_frost;recipe:r_rune_storm;recipe:r_rune_edge;recipe:r_rune_blood;recipe:r_rune_guard;recipe:r_rune_hearth;recipe:r_rune_life;recipe:r_rune_endurance"},icon="recipe_book")
+weapon("smith_hammer","Młot kowalski","Ciężki młot z kuźni – narzędzie i broń. Uderzenie potrafi ogłuszyć.",25,1.6,W(3,7,"blunt","mace"),use=ST(("stun",1,0.1,1)))
+arm("smith_apron","Skórzany fartuch kowalski","Gruba, przypalona skóra – chroni przed iskrami i żarem.","body",30,2.5,A(2,0,0,{"fire":0.15}))
+
+# --- materiał i wytrzymałość broni i pancerzy (0 = nie zużywa się)
+MATERIAL = [
+    (("red_steel",), "red_steel"),
+    (("sun_",), "plate"),
+    (("morgras",), "obsidian"),
+    (("narwhal",), "bone"),
+    (("lodowy_kat","storm_blade","rowny_sword"), "red_steel"),
+    (("steel_","rapier","greatsword","halberd","glaive","flail","plate_greaves","pistol","arquebus","heavy_crossbow"), "steel"),
+    (("iron_","mace","warhammer","battle_axe","saber","knuckles","knife","spear","chainmail","chain_","giant_mail","scale_armor","great_maul","war_pick","drimhar_helm","smith_hammer","buckler"), "iron"),
+    (("staff","cudgel","giant_club","bow","wooden_shield","pavise","spiked_club","catch_pole","crossbow"), "wood"),
+    (("leather","studded","drimhar_furs","giant_leggings","zmijorosl","smith_apron"), "leather"),
+    (("gambeson","robe"), "cloth"),
+]
+NO_WEAR = ("lanar_staff","golden_willow_staff","lanar_robe","stone_tiara")
+BASE_W = {"dagger":90,"sword":120,"axe":110,"mace":150,"spear":100,"staff":90,"bow":80,"crossbow":100}
+BASE_A = {"body":160,"head":110,"legs":130,"offhand":140}
+MAT_MULT = {"wood":0.75,"leather":0.85,"cloth":0.7,"bone":0.9,"iron":1.0,"steel":1.3,"red_steel":1.9,"plate":1.5,"obsidian":0.8}
+for it in I:
+    if it["type"] not in ("weapon","armor","shield") or it["id"] in NO_WEAR: continue
+    a = it.get("armor") or {}
+    if it["type"] != "weapon" and a.get("armor",0) <= 0 and a.get("block",0) <= 0: continue
+    mat = None
+    for keys, mname in MATERIAL:
+        if any(k in it["id"] for k in keys): mat = mname; break
+    if mat is None: mat = "iron" if it["type"] == "weapon" else "leather"
+    base = BASE_W.get(it["weapon"]["cls"], 100) if it["type"] == "weapon" else BASE_A.get(it.get("slot"), 120)
+    mult = MAT_MULT[mat] * {"legendary":2.0,"rare":1.15}.get(it.get("rarity"), 1.0)
+    if it["id"].startswith(("lodowy_kat","storm_blade","rowny_sword")): mult *= 1.3
+    it["material"] = mat
+    it["durability"] = int(round(base * mult / 5.0) * 5)
+for it in I:
+    if it["id"] == "torch": it["burn"] = 240
+    if it["id"] == "candle": it["burn"] = 480
+    if it["id"] == "lantern": it["burn"] = 960; it["fuelItem"] = "lamp_oil"
+
 write("items", I)

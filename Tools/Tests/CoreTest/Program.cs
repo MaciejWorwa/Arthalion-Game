@@ -46,6 +46,12 @@ class Program {
         if (depth>0 && depth < l.dungeon.levels) Check(down!=null && Reachable(lv, start, new P2(down.x,down.y)), $"{l.id}/{depth}: schody w dół nieosiągalne");
         if (depth==0 && l.dungeon!=null) Check(down!=null, $"{l.id}: brak wejścia do lochu");
         if (depth==0 && down!=null) Check(Reachable(lv, start, new P2(down.x,down.y)), $"{l.id}: wejście do lochu nieosiągalne");
+        // areszt w osadach z prawem: cela z kratą, skrzynia depozytu, cela osiągalna po otwarciu kraty
+        if (depth==0 && (l.type=="town"||l.type=="port"||l.type=="fort"||l.type=="city"||l.type=="capital")) {
+          bool cell = lv.objects.Any(o => o.data2=="cell"), dep = lv.objects.Any(o => o.data2=="deposit");
+          Check(cell && dep && lv.entries.ContainsKey("jail"), $"{l.id}: areszt (krata {cell}, depozyt {dep})");
+          if (cell && dep) Check(Reachable(lv, start, lv.entries["jail"]) && Reachable(lv, start, new P2(lv.objects.First(o=>o.data2=="deposit").x, lv.objects.First(o=>o.data2=="deposit").y)), $"{l.id}: cela/depozyt nieosiągalne");
+        }
         // NPC osiągalni
         foreach (var n in lv.pendingNpcs) if (!string.IsNullOrEmpty(n.npc)) Check(Reachable(lv, start, new P2(n.x,n.y)), $"{l.id}: NPC {n.npc} nieosiągalny ({n.x},{n.y})");
         if (depth>0 && depth==l.dungeon.levels) { var sp = lv.spawns.FirstOrDefault(s=>s.id>=9000); if (l.dungeon.boss!=null) Check(sp!=null && Reachable(lv,start,new P2(sp.x,sp.y)), $"{l.id}/{depth}: boss nieosiągalny"); }
@@ -334,6 +340,117 @@ class Program {
       Check(runs == 0 || okRuns == runs, $"marsz omija/czeka na kupca na drodze ({okRuns}/{runs})");
       Console.WriteLine($"  marsz z przeszkodą: {okRuns}/{runs}");
     } catch (Exception e) { Check(false, "marsz: " + e); }
+    // 11. sprzęt: zużycie, naprawa (kowadło / zestaw / kowal), ulepszenie, runy, światło
+    try {
+      var gg = new Game(db);
+      gg.NewGame(new Game.NewGameOptions { name="Kowal", race="dwarf", profession="blacksmith", homeland="ligort", seed=12 });
+      gg.EnterLocation("kaldorn","edge");
+      foreach (var a in gg.level.actors) if (a is MonsterActor) a.dead = true;
+      var c = gg.state.pc;
+      var w = c.equip["weapon"];
+      Check(w != null && Gear.MaxDur(db, w) > 0, "młot kowala ma wytrzymałość");
+      float m0 = gg.stats.MeleeMult;
+      gg.WearSlot("weapon", 10000);
+      Check(Gear.Cond(db, w) == 0, "zniszczona broń");
+      Check(gg.stats.MeleeMult < m0 - 0.4f, "zniszczona broń zadaje mniej (" + m0 + " -> " + gg.stats.MeleeMult + ")");
+      // zestaw naprawczy w polu
+      int kits = gg.CountItem("repair_kit");
+      Check(gg.Repair(w, "kit") && gg.CountItem("repair_kit") == kits - 1 && Gear.Cond(db, w) > 0.3f, "naprawa zestawem");
+      // kowadło: postaw gracza przy kuźni
+      var anvil = gg.level.objects.FirstOrDefault(o => o.kind == "station" && o.data == "forge");
+      Check(anvil != null, "kuźnia w Kaldornie");
+      if (anvil != null) {
+        var spot = gg.FreeSpotNear(new P2(anvil.x, anvil.y)); gg.player.x = spot.x; gg.player.y = spot.y;
+        gg.AddItem("iron_ingot", 10, false);
+        float before = Gear.Cond(db, w);
+        var plan = gg.PlanRepair(w, "forge");
+        Check(plan.can, "plan naprawy przy kowadle: " + plan.why);
+        gg.Repair(w, "forge");
+        Check(Gear.Cond(db, w) > before && Gear.Cond(db, w) <= gg.ForgeRepairCap + 0.01f, "naprawa przy kowadle do granicy Kowalstwa");
+        // ulepszenie +1
+        gg.AddItem("coal", 5, false);
+        c.skills["smithing"] = 45;
+        Check(!gg.PlanUpgrade(w, false).can || Gear.Cond(db, w) >= 0.75f, "ulepszenie wymaga sprawnego przedmiotu");
+        Gear.SetCond(db, w, 1f);
+        var up = gg.PlanUpgrade(w, false);
+        Check(up.can, "plan ulepszenia: " + up.why);
+        float mm = gg.stats.MeleeMult;
+        Check(gg.Upgrade(w, false) && w.up == 1 && gg.stats.MeleeMult > mm, "ulepszenie +1 zwiększa obrażenia");
+      }
+      // kowal: naprawa za opłatą i runa bez ryzyka
+      c.gold = 5000;
+      gg.WearSlot("weapon", 30);
+      Check(gg.Repair(w, "npc") && Gear.Cond(db, w) > 0.99f, "naprawa u kowala do pełna");
+      gg.AddItem("rune_ember", 1, false);
+      Check(gg.InscribeRune(w, "rune_ember", true) && w.runes != null && w.runes.Contains("rune_ember") && gg.stats.weaponRunes.Count == 1, "runa żaru na broni");
+      Check(!gg.PlanRune(w, "rune_guard", true).can, "runa pancerza nie pasuje do broni");
+      // zapis i odczyt zachowują stan egzemplarza
+      string js = gg.SaveToJson(); var g3 = new Game(db); g3.LoadFromJson(js);
+      var w3 = g3.state.pc.equip["weapon"];
+      Check(w3.up == 1 && w3.runes != null && w3.runes.Count == 1, "zapis: ulepszenie i runy");
+      // światło: pochodnia w lochu się wypala, następna zapala się sama
+      gg.EnterLocation("kamienne_ostepy","edge"); gg.ChangeDepth(1, "stairs_up");
+      foreach (var a in gg.level.actors) if (a is MonsterActor) a.dead = true;
+      gg.AddItem("torch", 3, false);
+      int ti = c.inventory.FindIndex(x => x.id == "torch"); gg.Equip(ti);
+      int torches = gg.CountItem("torch") + 1;
+      for (int i = 0; i < 260; i++) { c.hp = Math.Max(c.hp, 20); gg.Wait(); }
+      Check(gg.CountItem("torch") + (c.equip.ContainsKey("offhand") && c.equip["offhand"]?.id == "torch" ? 1 : 0) == torches - 1, "pochodnia wypaliła się po ~2 h, zapalono kolejną");
+      Check(gg.stats.Mod("light") > 0, "nadal jest światło");
+      // latarnia + olej
+      gg.AddItem("lantern", 1, false); gg.AddItem("lamp_oil", 2, false);
+      gg.Equip(c.inventory.FindIndex(x => x.id == "lantern"));
+      c.equip["offhand"].fuel = 1;
+      gg.Wait(); gg.Wait();
+      Check(gg.CountItem("lamp_oil") == 1 && Gear.Fuel(db, c.equip["offhand"]) > 900, "latarnia sama dolewa oleju");
+      Console.WriteLine("  sprzęt: OK");
+    } catch (Exception e) { Check(false, "sprzęt: " + e); }
+    // 12. kradzież kieszonkowa, przyłapanie, areszt, odsiadka, depozyt
+    try {
+      var gc = new Game(db);
+      gc.NewGame(new Game.NewGameOptions { name="Rzezimieszek", race="human", profession="smuggler", homeland="ligort", seed=21 });
+      gc.EnterLocation("kaldorn","edge");
+      foreach (var a in gc.level.actors) if (a is MonsterActor) a.dead = true;
+      var c = gc.state.pc;
+      c.attrs["zrecznosc"] = 2; c.skills["stealth"] = 0;   // niezdarny złodziej – szybko wpadnie
+      int gold0 = c.gold;
+      int tries = 0;
+      foreach (var n in gc.level.actors.OfType<NpcActor>().Where(n => n.role == "villager" || n.role == "merchant").ToList()) {
+        if (gc.arrest != null || tries > 40) break;
+        var spot = gc.FreeSpotNear(n.Pos); gc.player.x = spot.x; gc.player.y = spot.y;
+        if (P2.Cheb(spot, n.Pos) > 1) continue;
+        if (!gc.player.Has("stealth")) gc.ToggleStealth();
+        Check(gc.PickpocketBlocker(n) == null, "kradzież możliwa: " + gc.PickpocketBlocker(n));
+        gc.Pickpocket(n); tries++;
+        Check(gc.PickpocketBlocker(n) != null, "drugi raz tego samego dnia – nie");
+      }
+      Check(gc.arrest != null, "złodziej w końcu przyłapany (" + tries + " prób)");
+      if (gc.arrest != null) {
+        Check(gc.arrest.jailHere, "w Kaldornie jest areszt");
+        int items = c.inventory.Count;
+        gc.ArrestJail();
+        var j = gc.state.jail;
+        Check(j != null && j.InCell(gc.player.x, gc.player.y) && c.gold == 0, "w celi, sakiewka w depozycie");
+        var door = gc.level.objects.First(o => o.data2 == "cell");
+        Check(door.locked && !door.open, "krata zamknięta");
+        // odsiadka
+        int left = j.releaseAt - gc.NowMinutes;
+        gc.Rest(left + 2, false);
+        Check(j.served && !door.locked, "po wyroku krata otwarta (" + gc.JailStatusText() + ")");
+        var dep = gc.level.objects.First(o => o.data2 == "deposit");
+        var sp = gc.FreeSpotNear(new P2(dep.x, dep.y)); gc.player.x = sp.x; gc.player.y = sp.y;
+        Check(gc.ClaimDeposit(dep) && gc.state.jail == null && c.gold > 0 && c.inventory.Count >= items - 1, "depozyt odebrany");
+      }
+      // grzywna i wykręcanie się
+      var v = gc.level.actors.OfType<NpcActor>().First(n => n.role == "villager" && !n.dead);
+      c.gold = 1000;
+      gc.Caught(v, "próba kradzieży", 0, null, v);
+      Check(gc.ArrestPay() && gc.arrest == null && c.gold < 1000, "grzywna zapłacona");
+      gc.Caught(v, "próba kradzieży", 0, null, v);
+      gc.ArrestTalk(); if (gc.arrest != null) gc.ArrestFight();
+      Check(gc.arrest == null, "wykręcenie się albo walka kończy zatrzymanie");
+      Console.WriteLine("  kradzież i areszt: OK (" + tries + " prób)");
+    } catch (Exception e) { Check(false, "kradzież/areszt: " + e); }
     // 10. odmiana imion bogów: „Ołtarz Pansusa”, nie „Ołtarz Pansus”
     foreach (var g in db.gods.Values) Check(db.GodGen(g.id) != g.name || g.id == "none", "brak dopełniacza dla boga " + g.id);
     Console.WriteLine(fails == 0 ? "WSZYSTKIE TESTY OK" : ("BŁĘDY: " + fails));

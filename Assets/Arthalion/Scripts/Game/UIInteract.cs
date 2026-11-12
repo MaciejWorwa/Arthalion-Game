@@ -87,12 +87,21 @@ namespace Arthalion.UnityGame
             qtyMode = mode; qtyIndex = index; qtyStack = st; qtyMax = max; qtyVal = 1;
         }
 
+        /// <summary>Krótki dopisek o stanie egzemplarza w listach (np. „· 40%”).</summary>
+        string CondTag(ItemStack s)
+        {
+            if (Gear.MaxDur(db, s) <= 0) return "";
+            float c = Gear.Cond(db, s);
+            if (c >= 0.995f) return "";
+            return UIStyle.Col("  · stan " + Mathf.RoundToInt(c * 100) + "%", c <= 0.25f ? UIStyle.bad : UIStyle.dim);
+        }
+
         void DrawQtyDialog()
         {
             var d = db.Item(qtyStack.id);
             if (d == null) { qtyMode = null; return; }
             bool buy = qtyMode == "buy";
-            int unit = buy ? game.BuyPrice(shopId, qtyStack.id) : game.SellPrice(shopId, qtyStack);
+            int unit = buy ? game.BuyPriceOf(shopId, qtyStack) : game.SellPrice(shopId, qtyStack);
             var r = Center(440, 250);
             GUI.color = new Color(0, 0, 0, 0.5f); GUI.DrawTexture(new Rect(r.x + 6, r.y + 8, r.width, r.height), SpriteLib.White); GUI.color = Color.white;
             GUI.Box(r, "", UIStyle.panel);
@@ -136,6 +145,13 @@ namespace Arthalion.UnityGame
             if (CloseButton(r)) { qtyMode = null; return; }
             bool modal = qtyMode != null;
             GUI.Label(new Rect(r.x + 16, r.y + 40, r.width - 32, 22), "Masz: " + UIStyle.Col(Game.Money(c.gold), UIStyle.gold) + "    Złoto kupca: " + Game.Money(game.ShopGold(shopId)), UIStyle.labelSmall);
+            bool smithShop = shopId.StartsWith("smith") || shopNpc?.role == "smith";
+            if (smithShop && !modal)
+            {
+                var sb = new Rect(r.xMax - 330, r.y + 36, 280, 26);
+                if (GUI.Button(sb, "Usługi kowala: naprawa, ulepszenia, runy", UIStyle.buttonSmall)) { OpenSmithService(shopNpc?.name); return; }
+                if (sb.Contains(Event.current.mousePosition)) tooltipText = "<b>Usługi kowala</b>\nNaprawa do pełna, ulepszenie do +2 i wyrycie runy bez ryzyka – za opłatą i za czas (kowal pracuje, ty czekasz).";
+            }
             float half = (r.width - 48) / 2;
             var stock = game.ShopStock(shopId);
             bool stable = shopId == "stable";
@@ -154,11 +170,11 @@ namespace Arthalion.UnityGame
                 var s = stock[i]; var d = db.Item(s.id);
                 var row = new Rect(0, k * 40, half - 32, 38);
                 UIStyle.Icon(new Rect(row.x + 2, row.y + 3, 32, 32), SpriteLib.Get("items", d.icon));
-                int price = game.BuyPrice(shopId, s.id);
-                GUI.Label(new Rect(row.x + 40, row.y + 2, row.width - 130, 20), UIStyle.Col(d.name, UIStyle.RarityColor(d.rarity)) + (s.count > 1 ? " ×" + s.count : ""), UIStyle.label);
-                GUI.Label(new Rect(row.x + 40, row.y + 19, row.width - 130, 18), UIStyle.Col(price + " " + db.config.currencyShort, c.gold >= price ? UIStyle.gold : UIStyle.bad), UIStyle.labelSmall);
+                int price = game.BuyPriceOf(shopId, s);
+                GUI.Label(new Rect(row.x + 40, row.y + 2, row.width - 130, 20), UIStyle.Col(Gear.DisplayName(db, s), UIStyle.RarityColor(d.rarity)) + (s.count > 1 ? " ×" + s.count : ""), UIStyle.label);
+                GUI.Label(new Rect(row.x + 40, row.y + 19, row.width - 130, 18), UIStyle.Col(price + " " + db.config.currencyShort, c.gold >= price ? UIStyle.gold : UIStyle.bad) + CondTag(s), UIStyle.labelSmall);
                 if (GUI.Button(new Rect(row.xMax - 84, row.y + 6, 80, 26), s.count > 1 ? "Kup…" : "Kup", UIStyle.buttonSmall)) { OpenQty("buy", i, s, Mathf.Min(s.count, price > 0 ? Mathf.Max(1, c.gold / price) : s.count)); GUI.EndScrollView(); GUI.enabled = true; return; }
-                if (!modal && row.Contains(Event.current.mousePosition)) ItemHover(d, s.q);
+                if (!modal && row.Contains(Event.current.mousePosition)) ItemHover(d, s.q, s);
             }
             GUI.EndScrollView();
             var rr = new Rect(lr.xMax + 16, top, half, r.yMax - 16 - top);
@@ -176,12 +192,12 @@ namespace Arthalion.UnityGame
                 bool buys = game.ShopBuys(shopId, d);
                 UIStyle.Icon(new Rect(row.x + 2, row.y + 3, 32, 32), SpriteLib.Get("items", d.icon), buys ? Color.white : new Color(0.5f, 0.5f, 0.5f));
                 int price = game.SellPrice(shopId, s);
-                GUI.Label(new Rect(row.x + 40, row.y + 2, row.width - 130, 20), UIStyle.Col(d.name, UIStyle.RarityColor(d.rarity)) + (s.count > 1 ? " ×" + s.count : ""), UIStyle.label);
-                GUI.Label(new Rect(row.x + 40, row.y + 19, row.width - 130, 18), buys ? UIStyle.Col(price + " " + db.config.currencyShort, UIStyle.gold) : UIStyle.Col("nie skupuje", UIStyle.dim), UIStyle.labelSmall);
+                GUI.Label(new Rect(row.x + 40, row.y + 2, row.width - 130, 20), UIStyle.Col(Gear.DisplayName(db, s), UIStyle.RarityColor(d.rarity)) + (s.count > 1 ? " ×" + s.count : ""), UIStyle.label);
+                GUI.Label(new Rect(row.x + 40, row.y + 19, row.width - 130, 18), (buys ? UIStyle.Col(price + " " + db.config.currencyShort, UIStyle.gold) : UIStyle.Col("nie skupuje", UIStyle.dim)) + CondTag(s), UIStyle.labelSmall);
                 GUI.enabled = buys && !modal;
                 if (GUI.Button(new Rect(row.xMax - 84, row.y + 6, 80, 26), s.count > 1 ? "Sprzedaj…" : "Sprzedaj", UIStyle.buttonSmall)) { OpenQty("sell", i, s, s.count); GUI.enabled = true; GUI.EndScrollView(); return; }
                 GUI.enabled = !modal;
-                if (!modal && row.Contains(Event.current.mousePosition)) ItemHover(d, s.q);
+                if (!modal && row.Contains(Event.current.mousePosition)) ItemHover(d, s.q, s);
             }
             if (sellList.Count == 0) GUI.Label(new Rect(6, 4, half - 40, 60), UIStyle.Col("Nie masz nic, co ten kupiec by kupił. Zaznacz „Pokaż wszystkie”, by zobaczyć cały plecak.", UIStyle.dim), UIStyle.wrapSmall);
             GUI.EndScrollView();
@@ -275,16 +291,18 @@ namespace Arthalion.UnityGame
             for (int i = 0; i < 3; i++)
             {
                 var tb = new Rect(r.x + 170 + i * 124, r.y + 12, 118, 28);
-                if (GUI.Button(tb, sn[i] + (game.NearStation(st[i]) ? " ●" : ""), craftStation == st[i] ? UIStyle.buttonSel : UIStyle.buttonSmall)) { craftStation = st[i]; experiment.Clear(); experimentResult = null; }
+                if (GUI.Button(tb, sn[i] + (game.NearStation(st[i]) ? " ●" : ""), craftStation == st[i] ? UIStyle.buttonSel : UIStyle.buttonSmall)) { craftStation = st[i]; experiment.Clear(); experimentResult = null; smithService = false; if (forgeTab == 0 || st[i] != "forge") forgeTab = 0; }
                 if (tb.Contains(Event.current.mousePosition)) tooltipText = "<b>" + sn[i] + "</b>\n" + CraftRequirement(st[i]) + (game.NearStation(st[i]) ? UIStyle.Col("\n● Stanowisko jest w pobliżu.", UIStyle.good) : "");
             }
             bool near = game.NearStation(craftStation);
             var reqR = new Rect(r.x + 550, r.y + 10, r.width - 600, 34);
-            GUI.Label(reqR, near ? UIStyle.Col("✔ Możesz tu pracować.", UIStyle.good) : UIStyle.Col("✖ " + CraftRequirementShort(craftStation), UIStyle.bad), UIStyle.wrapSmall);
+            bool service = smithService && craftStation == "forge";
+            GUI.Label(reqR, service ? UIStyle.Col("Kowal pracuje za ciebie – płacisz za usługę.", UIStyle.gold) : near ? UIStyle.Col("✔ Możesz tu pracować.", UIStyle.good) : UIStyle.Col("✖ " + CraftRequirementShort(craftStation), UIStyle.bad), UIStyle.wrapSmall);
             if (reqR.Contains(Event.current.mousePosition)) tooltipText = CraftRequirement(craftStation);
+            if (DrawForgeTabs(r, out float top)) return;
             bool exp = craftStation == "alchemy";
             float lw = exp ? r.width * 0.58f : r.width - 32;
-            var lr = new Rect(r.x + 16, r.y + 50, lw, r.height - 66);
+            var lr = new Rect(r.x + 16, top, lw, r.yMax - 16 - top);
             GUI.Box(lr, "", UIStyle.panelDark);
             var recs = game.KnownRecipes(craftStation);
             float rowH = 54;
@@ -313,7 +331,7 @@ namespace Arthalion.UnityGame
             GUI.EndScrollView();
             if (!exp) return;
             // eksperymenty
-            var er = new Rect(lr.xMax + 12, r.y + 50, r.width - lw - 44, r.height - 66);
+            var er = new Rect(lr.xMax + 12, top, r.width - lw - 44, r.yMax - 16 - top);
             GUI.Box(er, "", UIStyle.panelDark);
             GUI.Label(new Rect(er.x + 8, er.y + 4, er.width - 16, 22), "Eksperyment (2–5 składników)", UIStyle.labelBold);
             string sel = experiment.Count == 0 ? UIStyle.Col("Kliknij składniki poniżej.", UIStyle.dim) : string.Join(" + ", experiment.ConvertAll(db.ItemName));
@@ -345,9 +363,18 @@ namespace Arthalion.UnityGame
         void DrawRest()
         {
             var c = game.state.pc;
-            var r = PanelRect(440, 330);
+            var jl = game.state.jail;
+            bool jailed = jl != null && !jl.served && !jl.escaped && game.level != null && game.level.locationId == jl.loc;
+            var r = PanelRect(440, jailed ? 372 : 330);
             GUI.Label(new Rect(r.x + 16, r.y + 10, 300, 28), "Odpoczynek", UIStyle.header);
             if (CloseButton(r)) return;
+            if (jailed)
+            {
+                int left = Mathf.Max(0, jl.releaseAt - game.NowMinutes);
+                var jb = new Rect(r.x + 20, r.yMax - 46, 400, 32);
+                if (GUI.Button(jb, "Odsiedź wyrok (" + left / 60 + " h " + left % 60 + " min)", UIStyle.buttonSmall)) { panel = Panel.None; game.Rest(left + 1, false); AfterPlayerAction(); return; }
+                if (jb.Contains(Event.current.mousePosition)) tooltipText = "<b>Odsiedź wyrok</b>\nCzekasz w celi do końca kary. Klucznik karmi cię kaszą (Sytość nie spadnie poniżej 35). Potem krata się otworzy, a rzeczy odbierzesz z depozytu.";
+            }
             bool bed = false;
             if (game.level != null) foreach (var o in game.level.objects) if ((o.kind == "bed" || o.kind == "campfire") && P2.Cheb(new P2(o.x, o.y), game.player.Pos) <= 1) bed = true;
             GUI.Label(new Rect(r.x + 16, r.y + 44, 400, 44), "Wypoczęcie: " + (int)(100 - c.fatigue) + "/100 · Sytość: " + (int)c.food + "/100\n" + (bed ? UIStyle.Col("Łóżko/ognisko obok – sen będzie lepszy.", UIStyle.good) : UIStyle.Col("Śpiąc na gołej ziemi, odpoczniesz gorzej.", UIStyle.dim)), UIStyle.labelSmall);

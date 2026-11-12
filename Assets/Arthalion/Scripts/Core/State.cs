@@ -10,9 +10,17 @@ namespace Arthalion
         public string id;
         public int count = 1;
         public int q;            // jakość (np. siła mikstury z alchemii)
+        public int dur = -1;     // wytrzymałość (−1 = pełna)
+        public int up;           // ulepszenie kowalskie +1..+3
+        public List<string> runes;   // wyryte runy (null = brak)
+        public int fuel = -1;    // źródło światła: tury palenia (−1 = pełne)
         public ItemStack() { }
         public ItemStack(string id, int count = 1, int q = 0) { this.id = id; this.count = count; this.q = q; }
-        public ItemStack Clone() => new ItemStack(id, count, q);
+        public ItemStack Clone() => new ItemStack(id, count, q) { dur = dur, up = up, runes = runes != null ? new List<string>(runes) : null, fuel = fuel };
+        /// <summary>Zwykły egzemplarz (bez zużycia, ulepszeń, run i nadpalenia) – tylko takie łączą się w stosy.</summary>
+        public bool Plain => dur < 0 && up == 0 && (runes == null || runes.Count == 0) && fuel < 0;
+        public bool Stacks(ItemStack o) => o != null && o.id == id && o.q == q && Plain && o.Plain;
+        public ItemStack One() { var c = Clone(); c.count = 1; return c; }
     }
 
     [Serializable]
@@ -175,5 +183,23 @@ namespace Arthalion
         public List<string> travelLegModes = new List<string>();   // środek transportu na każdym odcinku (wybrany w planie)
         public string pendingTravelRoute;
         public int playTimeSeconds;
+        public JailState jail;             // wyrok w areszcie (null = wolność)
+        public Dictionary<string, int> robbed = new Dictionary<string, int>();   // okradzeni mieszkańcy → dzień (raz na dzień)
+    }
+
+    /// <summary>Pobyt w areszcie: kiedy koniec wyroku, co zabrano do depozytu, czy więzień uciekł.</summary>
+    [Serializable]
+    public class JailState
+    {
+        public string loc;                 // lokacja z aresztem
+        public string kingdom;
+        public int releaseAt;              // minuta gry (dzień × 1440 + minuta), kiedy kończy się wyrok
+        public int hours;
+        public bool served, escaped, wantedSet;
+        public int cellX0, cellY0, cellX1, cellY1;   // granice celi
+        public List<ItemStack> deposit = new List<ItemStack>();
+        public Dictionary<string, ItemStack> depositEquip = new Dictionary<string, ItemStack>();
+        public int depositGold;
+        public bool InCell(int x, int y) => x >= cellX0 && x <= cellX1 && y >= cellY0 && y <= cellY1;
     }
 }

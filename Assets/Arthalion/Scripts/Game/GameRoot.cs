@@ -20,7 +20,7 @@ namespace Arthalion.UnityGame
     }
 
     public enum Screen2 { Menu, Create, Game, GameOver }
-    public enum Panel { None, Inventory, Character, Abilities, Journal, Dialogue, Shop, Craft, Rest, Altar, KainerAltar, Contracts, Book, Train, LearnFragment, TravelEvent, Death, Victory, Pause, SaveLoad, Options, Help, Prophecy, Bestiary, Map }
+    public enum Panel { None, Inventory, Character, Abilities, Journal, Dialogue, Shop, Craft, Rest, Altar, KainerAltar, Contracts, Book, Train, LearnFragment, TravelEvent, Death, Victory, Pause, SaveLoad, Options, Help, Prophecy, Bestiary, Map, Arrest }
 
     public partial class GameRoot : MonoBehaviour
     {
@@ -149,7 +149,10 @@ namespace Arthalion.UnityGame
             switch (s)
             {
                 case "alchemy": craftStation = "alchemy"; panel = Panel.Craft; break;
-                case "forge": craftStation = "forge"; panel = Panel.Craft; break;
+                case "forge": craftStation = "forge"; smithService = false; forgeTab = 0; panel = Panel.Craft; break;
+                case "repair_kit": OpenRepairKit(); break;
+                case "arrest": panel = Panel.Arrest; targeting = null; ctx = null; break;
+                case "arrest_end": if (panel == Panel.Arrest) panel = Panel.None; break;
                 case "cooking": craftStation = "cooking"; panel = Panel.Craft; break;
                 case "rest": panel = Panel.Rest; break;
                 case "altar": panel = Panel.Altar; break;
@@ -429,7 +432,7 @@ namespace Arthalion.UnityGame
             {
                 if (targeting != null) { targeting = null; return true; }
                 if (panel == Panel.Dialogue) return true;
-                if (panel == Panel.Death || panel == Panel.TravelEvent || panel == Panel.Victory) return true;
+                if (panel == Panel.Death || panel == Panel.TravelEvent || panel == Panel.Victory || panel == Panel.Arrest) return true;
                 if (panel != Panel.None) { panel = Panel.None; return true; }
                 panel = Panel.Pause; return true;
             }
@@ -443,6 +446,12 @@ namespace Arthalion.UnityGame
             {
                 int n = DigitOf(k);
                 if (n >= 1 && n <= game.pendingEvent.options.Count) { game.ResolveTravelEvent(n - 1); if (panel == Panel.TravelEvent && game.pendingEvent == null) panel = Panel.None; return true; }
+                return false;
+            }
+            if (panel == Panel.Arrest && game.arrest != null)
+            {
+                int n = DigitOf(k);
+                if (n >= 1 && n <= 4) { ArrestChoice(n - 1); return true; }
                 return false;
             }
             if (panel == Panel.Death || panel == Panel.Victory) return false;
@@ -472,6 +481,7 @@ namespace Arthalion.UnityGame
         {
             if (panel == Panel.Craft) { panel = Panel.None; return; }
             foreach (var st in new[] { "forge", "alchemy", "cooking" }) if (game.NearStation(st) && !(st == "cooking" && game.state.mode == "world")) { craftStation = st; break; }
+            smithService = false;
             panel = Panel.Craft; targeting = null;
         }
 

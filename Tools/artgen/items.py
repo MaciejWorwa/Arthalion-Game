@@ -367,6 +367,12 @@ def special_weapon(c, iid):
     st = ramp(hx('#b8bcc4'), 5, 0.4)
     dk = ramp(hx('#6a6c74'), 5, 0.4)
     gold = (220, 180, 70, 255)
+    if iid == 'smith_hammer':
+        c.thick(8, 27, 20, 12, w[2], 3); c.line(8, 26, 19, 12, w[3])
+        hd = c.mask_poly([(15, 8), (18, 4), (27, 12), (24, 16)])
+        c.shaded(hd, dk)
+        c.line(15, 8, 18, 4, st[4]); c.line(24, 16, 27, 12, st[1])
+        return True
     if iid == 'knife':
         for k in range(9):
             c.px(12 + k, 20 - k, st[4]); c.px(13 + k, 20 - k, st[2]); c.px(13 + k, 21 - k, st[1])
@@ -502,7 +508,7 @@ def make(item):
                 'drimhar': '#8a6a48', 'giant': '#9a9ca4', 'iron': '#a0a4ac', 'stone': '#9a9a90', 'travel': '#6a5a40', 'fur': '#8a6a48', 'dark': '#2e2a2a',
                 'elven': '#4a7a4a', 'desert': '#d0b080', 'amber': '#e09030', 'symbol_vinri': ELEM['water'], 'symbol_tigarus': ELEM['fire'], 'symbol_pansus': ELEM['earth'],
                 'symbol_buaan': ELEM['air'], 'symbol_orillan': ELEM['ice'], 'lanar_eye': '#80d8ff', 'ancestor': '#8a8478', 'silver': '#d0d4dc', 'vigor': '#c04030',
-                'focus': '#4060c0', 'shadow': '#3a3040', 'golden': '#e0b84a', 'plate': '#c0c4cc'}
+                'focus': '#4060c0', 'shadow': '#3a3040', 'golden': '#e0b84a', 'plate': '#c0c4cc', 'smith_apron': '#6a4a30'}
         col = None
         for k, v in sorted(cmap.items(), key=lambda kv: -len(kv[0])):   # najdłuższe dopasowanie (red_steel przed steel)
             if k in iid:
@@ -595,6 +601,8 @@ def make(item):
             'lockpick': lambda: [c.line(6, 26, 22, 10, (190, 195, 205, 255)), c.line(22, 10, 25, 11, (190, 195, 205, 255)), c.line(9, 27, 25, 15, (150, 155, 165, 255)), c.rect(4, 25, 8, 29, (120, 84, 50, 255))],
             'pickaxe': lambda: [c.thick(8, 28, 20, 10, (120, 84, 50, 255), 2), c.thick(9, 8, 27, 14, (150, 155, 165, 255), 2), c.line(9, 7, 27, 13, (200, 205, 215, 255))],
             'empty_flask': lambda: potion(c, (200, 225, 240, 120), 'round'),
+            'repair_kit': lambda: repair_kit_icon(c),
+            'lamp_oil': lambda: [potion(c, (230, 190, 60, 255), 'round'), c.rect(13, 4, 19, 7, (110, 80, 50, 255))],
         }
         T.get(iid, lambda: c.blob(16, 16, 8, 8, ramp((150, 150, 150, 255), 4, 0.3)))()
     elif t == 'ammo' and iid == 'powder_shot':   # sakiewka prochu i ołowiane kule
@@ -632,6 +640,22 @@ def make(item):
              'refugee_amulet': lambda: armor_icon(c, 'amulet', (200, 160, 80, 255), 'x'), 'menhir_shard': lambda: part_icon(c, 'shards', (130, 140, 120, 255), rng),
              'white_lady_silk': lambda: part_icon(c, 'fibers' if False else 'pelt', (240, 240, 235, 255), rng)}
         Q.get(iid, lambda: letter(c, (150, 60, 40, 255)))()
+    elif t == 'rune':
+        rune_icon(c, iid)
+    elif iid == 'timber':
+        for k, (x0, y0) in enumerate(((6, 21), (9, 15), (12, 9))):
+            p = ramp((140, 98, 58, 255), 5, 0.35)
+            c.thick(x0, y0, x0 + 14, y0 - 6, p[2], 4); c.line(x0, y0 - 2, x0 + 14, y0 - 8, p[4])
+            c.ellipse(x0 + 15, y0 - 6, 2.4, 2.4, (200, 160, 100, 255)); c.px(x0 + 15, y0 - 6, (150, 110, 60, 255))
+    elif iid == 'cloth':
+        p = ramp((210, 200, 170, 255), 5, 0.3)
+        c.shaded(c.mask_poly([(5, 12), (24, 9), (27, 20), (8, 24)]), p)
+        for k in range(3):
+            c.line(6, 15 + k * 3, 25, 12 + k * 3, p[1])
+        c.ellipse(26, 15, 2.5, 5, p[3])
+    elif iid == 'rune_stone':
+        c.blob(16, 17, 10, 9, ramp((120, 122, 130, 255), 5, 0.4))
+        c.line(9, 12, 15, 17, (110, 200, 255, 255)); c.line(15, 17, 13, 23, (110, 200, 255, 255)); c.line(15, 17, 22, 15, (160, 230, 255, 255))
     elif t in ('ingredient', 'material'):
         ing_icon(c, iid, name, rng)
     c.outline(k=0.3)
@@ -707,6 +731,38 @@ def ing_icon(c, iid, name, rng):
         c.poly([(5, 20), (10, 13), (27, 13), (24, 20)], p[4]); c.rect(5, 20, 24, 25, p[2]); c.poly([(24, 20), (27, 13), (27, 18), (24, 25)], p[1])
     else:
         part_icon(c, kind, col, rng)
+
+
+RUNE_COL = {'rune_ember': (255, 120, 40), 'rune_frost': (150, 220, 255), 'rune_storm': (255, 240, 110), 'rune_edge': (220, 225, 235), 'rune_blood': (220, 40, 50),
+            'rune_guard': (230, 190, 90), 'rune_hearth': (255, 170, 80), 'rune_life': (120, 230, 120), 'rune_endurance': (150, 170, 210)}
+RUNE_GLYPH = {'rune_ember': [(16, 8, 16, 24), (16, 8, 21, 13), (16, 14, 21, 19)], 'rune_frost': [(16, 8, 16, 24), (10, 12, 22, 20), (22, 12, 10, 20)],
+              'rune_storm': [(19, 7, 12, 16), (12, 16, 20, 16), (20, 16, 13, 25)], 'rune_edge': [(11, 24, 21, 8), (21, 8, 21, 16)],
+              'rune_blood': [(11, 8, 11, 24), (21, 8, 21, 24), (11, 16, 21, 12)], 'rune_guard': [(16, 8, 16, 24), (10, 12, 16, 8), (22, 12, 16, 8)],
+              'rune_hearth': [(10, 24, 16, 9), (16, 9, 22, 24), (12, 18, 20, 18)], 'rune_life': [(16, 8, 16, 24), (16, 13, 11, 8), (16, 13, 21, 8)],
+              'rune_endurance': [(11, 9, 11, 24), (21, 9, 21, 24), (11, 9, 21, 9), (11, 24, 21, 24)]}
+
+
+def rune_icon(c, iid):
+    """Płaski kamień z wyrytym, świecącym znakiem w kolorze żywiołu."""
+    c.blob(16, 16, 11, 12, ramp((96, 98, 108, 255), 5, 0.42))
+    col = RUNE_COL.get(iid, (200, 200, 255))
+    glow = (col[0], col[1], col[2], 90)
+    for (x0, y0, x1, y1) in RUNE_GLYPH.get(iid, [(16, 8, 16, 24)]):
+        c.thick(x0, y0, x1, y1, glow, 3)
+    for (x0, y0, x1, y1) in RUNE_GLYPH.get(iid, [(16, 8, 16, 24)]):
+        c.line(x0, y0, x1, y1, (col[0], col[1], col[2], 255))
+
+
+def repair_kit_icon(c):
+    """Skórzane zawiniątko z młotkiem, nitami i osełką."""
+    p = ramp((130, 88, 52, 255), 5, 0.35)
+    c.shaded(c.mask_poly([(4, 14), (26, 12), (28, 26), (6, 28)]), p)
+    c.hline(5, 26, 18, p[1])
+    c.thick(9, 24, 20, 11, (120, 84, 50, 255), 2)           # trzonek młotka
+    c.thick(17, 8, 24, 13, (150, 154, 162, 255), 3)         # obuch
+    c.rect(22, 21, 26, 23, (180, 184, 190, 255))            # osełka
+    for (x, y) in ((8, 21), (11, 25), (14, 23)):
+        c.px(x, y, (200, 200, 210, 255))
 
 
 def build(items):

@@ -29,11 +29,12 @@ class Program {
           if (g.gameOver) break;
           if (g.state.mode != "local" || g.level == null) { Try("reenter", () => g.EnterLocation(loc, "edge")); continue; }
           g.state.pc.hp = Math.Max(g.state.pc.hp, 15);
-          int k = rnd.Next(22);
+          int k = rnd.Next(25);
           var lv = g.level; var p = g.player.Pos;
           P2 near = new P2(p.x + rnd.Next(7) - 3, p.y + rnd.Next(7) - 3);
           if (g.dialogue != null) { var dl = g.dialogue; Try("dialog " + dl.def.id + "/" + dl.node?.id, () => { if (dl.options.Count > 0) g.ChooseOption(rnd.Next(dl.options.Count)); else g.EndDialogue(); }); continue; }
           if (g.pendingEvent != null) { Try("event", () => g.ResolveTravelEvent(rnd.Next(Math.Max(1, g.pendingEvent.options.Count)))); continue; }
+          if (g.arrest != null) { Try("arrest", () => { int o = rnd.Next(4); if (o == 0) g.ArrestPay(); else if (o == 1) g.ArrestJail(); else if (o == 2) g.ArrestTalk(); else g.ArrestFight(); if (g.arrest != null && rnd.Next(2) == 0) g.ArrestFight(); }); continue; }
           switch (k) {
             case 0: case 1: case 2: case 3: case 4: Try("move", () => g.TryMove(rnd.Next(3)-1, rnd.Next(3)-1)); break;
             case 5: Try("wait", () => g.Wait()); break;
@@ -52,6 +53,11 @@ class Program {
             case 18: Try("shop", () => { var sh = db.shops.Keys.ElementAt(rnd.Next(db.shops.Count)); var st = g.ShopStock(sh); if (st.Count > 0) g.Buy(sh, rnd.Next(st.Count)); if (g.state.pc.inventory.Count > 0) g.Sell(sh, rnd.Next(g.state.pc.inventory.Count)); }); break;
             case 19: Try("drop", () => { if (g.state.pc.inventory.Count > 0) g.DropFromInventory(rnd.Next(g.state.pc.inventory.Count), 1); }); break;
             case 20: Try("stairs", () => { var st = lv.objects.FirstOrDefault(o => o.kind == "stairs_down" || o.kind == "stairs_up"); if (st != null && rnd.Next(4) == 0) g.Interact(st); }); break;
+            case 22: Try("pickpocket", () => { var n = lv.actors.OfType<NpcActor>().Where(a => !a.hostile && !a.dead).OrderBy(a => P2.Cheb(a.Pos, p)).FirstOrDefault(); if (n != null) { if (!g.player.Has("stealth")) g.ToggleStealth(); var sp = g.FreeSpotNear(n.Pos); if (P2.Cheb(sp, n.Pos) <= 1) { g.player.x = sp.x; g.player.y = sp.y; } g.Pickpocket(n); } }); break;
+            case 23: Try("gear", () => { var c = g.state.pc; var items = c.inventory.Concat(c.equip.Values).Where(x => x != null && Gear.MaxDur(db, x) > 0).ToList(); if (items.Count == 0) return; var it = items[rnd.Next(items.Count)];
+                       int o = rnd.Next(6); if (o == 0) g.WearSlot("weapon", rnd.Next(60)); else if (o == 1) g.Repair(it, rnd.Next(2) == 0 ? "npc" : rnd.Next(2) == 0 ? "kit" : "forge"); else if (o == 2) g.Upgrade(it, rnd.Next(2) == 0);
+                       else if (o == 3) { var rn = db.items.Values.Where(d => d.rune != null).ToList(); var r = rn[rnd.Next(rn.Count)]; g.AddItem(r.id, 1, false); g.InscribeRune(it, r.id, rnd.Next(2) == 0); } else if (o == 4) g.AddItem("repair_kit", 1, false); else c.gold += 200; }); break;
+            case 24: Try("light", () => { if (rnd.Next(2) == 0) g.AddItem(rnd.Next(2) == 0 ? "torch" : "lantern", 1, false); else g.AddItem("lamp_oil", 1, false); var li = g.state.pc.inventory.FindIndex(x => db.Item(x.id)?.light > 0); if (li >= 0) g.Equip(li); var oil = g.state.pc.inventory.FindIndex(x => x.id == "lamp_oil"); if (oil >= 0 && rnd.Next(3) == 0) g.UseInventoryItem(oil); }); break;
             case 21: Try("save/load", () => { if (rnd.Next(10) == 0) { var js = g.SaveToJson(); var g2 = new Game(db); g2.LoadFromJson(js); } }); break;
           }
         }

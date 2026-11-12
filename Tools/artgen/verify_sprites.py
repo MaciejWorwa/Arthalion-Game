@@ -21,7 +21,7 @@ for r in races:
         for g in 'mf': need.append(('actors','pc_%s_%s_%s'%(r,p,g)))
     for role in ['villager','refugee','guard','captain','innkeeper','smith','merchant','alchemist','herbalist','priest','stablemaster','trainer','noble','king','hunter','druid']:
         need.append(('actors','npc_%s_%s'%(r,role)))
-for o in ['altar_vinri','altar_tigarus','altar_pansus','altar_buaan','altar_orillan','altar_kainer','lectern','campfire','chest','chest_open','door_wood','door_wood_open','door_stone','door_stone_open','ore_vein','notice_board','well','bed','anvil','alchemy_table','lanar_sigil','stairs_down','stairs_up','stairs_out','cave_entrance','crypt_entrance','ruin_entrance','trap_hidden','statue','soul_light_none']+['sign_'+k for k in ['inn','smith','alchemist','herbalist','shop','stable','guild','generic']]+['soul_light_'+g for g in ['vinri','tigarus','pansus','buaan','orillan','kainer']]:
+for o in ['altar_vinri','altar_tigarus','altar_pansus','altar_buaan','altar_orillan','altar_kainer','lectern','campfire','chest','chest_open','door_wood','door_wood_open','door_stone','door_stone_open','door_bars','door_bars_open','ore_vein','notice_board','well','bed','anvil','alchemy_table','lanar_sigil','stairs_down','stairs_up','stairs_out','cave_entrance','crypt_entrance','ruin_entrance','trap_hidden','statue','soul_light_none']+['sign_'+k for k in ['inn','smith','alchemist','herbalist','shop','stable','guild','generic']]+['soul_light_'+g for g in ['vinri','tigarus','pansus','buaan','orillan','kainer']]:
     need.append(('objects',o))
 for f in ['arrow','bolt','orb','knife']: need.append(('fx',f))
 for u in ['cursor','panel','panel_dark','button','button_hover','button_active','button_sel','slot']: need.append(('ui',u))

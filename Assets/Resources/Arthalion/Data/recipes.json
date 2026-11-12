@@ -2359,6 +2359,255 @@
   "forbidden": false
  },
  {
+  "id": "f_repair_kit",
+  "name": "Zestaw naprawczy",
+  "product": "repair_kit",
+  "ingredients": [
+   [
+    "iron_ingot"
+   ],
+   [
+    "leather_scraps",
+    "cloth"
+   ],
+   [
+    "resin",
+    "animal_fat",
+    "wax"
+   ]
+  ],
+  "skill": 10,
+  "known": true,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 11,
+  "forbidden": false,
+  "desc": "Nity, dratwa i smar do naprawy sprzętu w drodze."
+ },
+ {
+  "id": "r_rune_ember",
+  "name": "Runa Żaru",
+  "product": "rune_ember",
+  "ingredients": [
+   [
+    "rune_stone"
+   ],
+   [
+    "wrzatnik_glands",
+    "migotnik_bladder",
+    "red_dragon_scale"
+   ],
+   [
+    "sulfur"
+   ]
+  ],
+  "skill": 30,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 18,
+  "forbidden": false
+ },
+ {
+  "id": "r_rune_frost",
+  "name": "Runa Szronu",
+  "product": "rune_frost",
+  "ingredients": [
+   [
+    "rune_stone"
+   ],
+   [
+    "szronica_scale",
+    "szronica_heart",
+    "white_dragon_scale"
+   ],
+   [
+    "salt"
+   ]
+  ],
+  "skill": 30,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 18,
+  "forbidden": false
+ },
+ {
+  "id": "r_rune_storm",
+  "name": "Runa Gromu",
+  "product": "rune_storm",
+  "ingredients": [
+   [
+    "rune_stone"
+   ],
+   [
+    "migotnik_bladder",
+    "blue_dragon_scale"
+   ],
+   [
+    "iron_ingot"
+   ]
+  ],
+  "skill": 40,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 21,
+  "forbidden": false
+ },
+ {
+  "id": "r_rune_edge",
+  "name": "Runa Ostrza",
+  "product": "rune_edge",
+  "ingredients": [
+   [
+    "rune_stone"
+   ],
+   [
+    "steel_ingot"
+   ],
+   [
+    "obsidian_shard"
+   ]
+  ],
+  "skill": 35,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 19,
+  "forbidden": false
+ },
+ {
+  "id": "r_rune_blood",
+  "name": "Runa Krwi",
+  "product": "rune_blood",
+  "ingredients": [
+   [
+    "rune_stone"
+   ],
+   [
+    "blood_vial"
+   ],
+   [
+    "zlamaniec_leaf",
+    "zlamaniec_powder"
+   ]
+  ],
+  "skill": 50,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 24,
+  "forbidden": false
+ },
+ {
+  "id": "r_rune_guard",
+  "name": "Runa Tarczy",
+  "product": "rune_guard",
+  "ingredients": [
+   [
+    "rune_stone"
+   ],
+   [
+    "iron_ingot"
+   ],
+   [
+    "tarczogrzbiet_powder",
+    "szronica_scale",
+    "wyvern_scale",
+    "oak_bark"
+   ]
+  ],
+  "skill": 25,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 16,
+  "forbidden": false
+ },
+ {
+  "id": "r_rune_hearth",
+  "name": "Runa Ogniska",
+  "product": "rune_hearth",
+  "ingredients": [
+   [
+    "rune_stone"
+   ],
+   [
+    "ash_powder"
+   ],
+   [
+    "szronica_scale",
+    "tarczogrzbiet_powder",
+    "animal_fat"
+   ]
+  ],
+  "skill": 30,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 18,
+  "forbidden": false
+ },
+ {
+  "id": "r_rune_life",
+  "name": "Runa Życia",
+  "product": "rune_life",
+  "ingredients": [
+   [
+    "rune_stone"
+   ],
+   [
+    "milk_root"
+   ],
+   [
+    "pokutnik_resin",
+    "wargul_milk",
+    "szarzyca_oil"
+   ]
+  ],
+  "skill": 40,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 21,
+  "forbidden": false
+ },
+ {
+  "id": "r_rune_endurance",
+  "name": "Runa Trwałości",
+  "product": "rune_endurance",
+  "ingredients": [
+   [
+    "rune_stone"
+   ],
+   [
+    "iron_ingot"
+   ],
+   [
+    "skalokorzen_powder",
+    "skalokorzen_fibers",
+    "resin"
+   ]
+  ],
+  "skill": 20,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 14,
+  "forbidden": false
+ },
+ {
   "id": "c_meat",
   "name": "Pieczone mięso",
   "product": "cooked_meat",

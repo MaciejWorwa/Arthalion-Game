@@ -12,6 +12,7 @@ PROF = {
     'wildmage':  dict(shirt='#3a3a6a', style='robe', sleeve='#34345e', pants='#2a2a48', boots='#2a2020', weapon='staff_orb', cloak='#2a2448', belt='#5a3a2a'),
     'alchemist': dict(shirt='#6a5a8a', style='apron', trim='#b8a888', sleeve='#5a4a78', pants='#4a3a2a', boots='#3a2a1c', weapon='flask', offhand='flask', belt='#5a3a1e'),
     'smuggler':  dict(shirt='#3a3634', style='leather', sleeve='#2e2a28', pants='#2a2624', boots='#1e1a18', weapon='dagger', offhand='dagger', cloak='#24201e', belt='#5a3a1e'),
+    'blacksmith': dict(shirt='#6a4a30', style='apron', trim='#5a3a22', bare_arms=True, pants='#4a3a2a', boots='#2e2218', belt='#3a2a18', weapon='hammer'),
     'general':   dict(shirt='#4a6080', style='tunic', sleeve='#425674', pants='#5a4a3a', boots='#3e2c1e', belt='#5a3a1e', weapon='sword', back='backpack'),
 }
 

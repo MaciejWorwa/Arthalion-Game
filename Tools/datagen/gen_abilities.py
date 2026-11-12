@@ -61,6 +61,14 @@ ab("survivalist","Obieżyświat","Pasywnie: szybsze podróże i lepsze przetrwan
 ab("herbal_lore","Wiedza zielarska","Pasywnie: +15 zielarstwa.",kind="passive",passive={"skill_herbalism":15})
 ab("iron_will","Żelazna wola","Pasywnie: odporność na Piętno i ogłuszenie.",kind="passive",passive={"strain_resist":0.1,"stun_resist":0.2},reqLevel=3)
 ab("mule","Juczny","Pasywnie: +25 kg udźwigu.",kind="passive",passive={"carry":25})
+# --- Kowal (część 7)
+ab("hammer_blow","Cios młotem","Uderzenie z całym ciężarem ramienia kowala (×1.4 obrażeń) – często ogłusza.",energy=6,cooldown=4,dmgMult=1.4,effects=[e("stun",1,0.35)])
+ab("master_smith","Mistrz kuźni","Pasywnie: +10 do Kowalstwa (naprawy, ulepszenia, runy, jakość wyrobów).",kind="passive",passive={"skill_smithing":10},reqLevel=2)
+ab("quick_hands","Sprawne ręce","Pasywnie: naprawa, ulepszanie i rycie run trwają o 40% krócej.",kind="passive",passive={"craft_speed":0.4})
+ab("tough_gear","Dbały o sprzęt","Pasywnie: twoja broń i pancerz zużywają się o 40% wolniej.",kind="passive",passive={"wear":-0.4})
+ab("runesmith","Runmistrz","Pasywnie: +20% szansy na udane wyrycie runy.",kind="passive",passive={"rune_luck":0.2},reqLevel=3)
+ab("forge_born","Dziecię kuźni","Pasywnie: +25% odporności na ogień, +10 PZ.",kind="passive",passive={"resist_fire":0.25,"hp":10},reqLevel=2)
+ab("field_smith","Kowal polowy","Pasywnie: zestaw naprawczy przywraca więcej (+20%) i do wyższej granicy (+15%).",kind="passive",passive={"field_repair":0.2},reqLevel=2)
 ab("keen_eye","Bystre oko","Pasywnie: +1 pola widzenia, +3% krytyków.",kind="passive",passive={"sight":1,"crit":3})
 ab("silver_tongue","Gładka mowa","Pasywnie: +1 Ogłady.",kind="passive",passive={"oglada":1},reqLevel=4)
 ab("mountain_born","Dziecko gór","Pasywnie: odporność na mróz.",kind="passive",passive={"resist_ice":0.25})
@@ -171,5 +179,10 @@ prof("smuggler","Przemytnik","Ktoś musi przewozić towary, których nie lubią 
  {"zrecznosc":2,"oglada":1},{"stealth":20,"trade":15,"melee":10},{"weapon":"iron_dagger","body":"leather_jacket","legs":"leather_trousers","cloak":"dark_cloak"},
  [("lockpick",5),("wolf_poison",1),("ration",3),("throwing_knives",6)],["backstab"],
  ["dirty_trick","poisoned_blade","vanish","evasion_master","haggler"],60,"#2a2a3a")
+prof("blacksmith","Kowal","Syn kuźni – zna żar, młot i kowadło. Naprawi każdy pancerz, ulepszy ostrze i wyryje na nim runę, a w walce jego młot kruszy hełmy. Bez dobrego sprzętu nie da się przeżyć na traktach Arthalionu, a kowal ma go zawsze w najlepszym stanie.",
+ {"sila":2,"kondycja":1},{"smithing":30,"melee":10,"trade":5},{"weapon":"smith_hammer","body":"smith_apron","legs":"leather_trousers"},
+ [("repair_kit",3),("iron_ingot",4),("coal",4),("timber",2),("rune_stone",1),("ration",4),("bandage",2),("torch",2)],["hammer_blow"],
+ ["master_smith","quick_hands","tough_gear","runesmith","forge_born","field_smith","iron_skin","weapon_master"],30,"#6a4a30",
+ recipes=["r_rune_guard","r_rune_endurance","r_rune_ember"])
 prof("general","(ogólne)","Talenty dostępne dla każdego.",{},{},{},[],[],["tough","quick_learner","survivalist","herbal_lore","iron_will","mule","keen_eye","silver_tongue","mountain_born"],0,"#000000")
 write("professions", P)

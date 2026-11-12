@@ -14,6 +14,8 @@ namespace Arthalion
         public List<string> activeConditions = new List<string>();   // cechy wynikające ze stanu (głód, piętno)
         readonly Dictionary<string, float> itemArmorVs = new Dictionary<string, float>();   // pancerz z ekwipunku już przeliczony na typ obrażeń
         float itemArmor;                                                                       // suma „gołego” pancerza z ekwipunku
+        public readonly List<RuneDef> weaponRunes = new List<RuneDef>();                      // runy na trzymanej broni (efekty przy trafieniu)
+        public float runePen;                                                                  // przebicie pancerza z run
         public static readonly string[] PhysicalTypes = { "cut", "pierce", "blunt" };
         /// <summary>Wszystkie typy obrażeń, na które postać może mieć odporność (kolejność jak w panelu postaci).</summary>
         public static readonly string[] ResistTypes = { "cut", "pierce", "blunt", "fire", "ice", "water", "earth", "air", "poison", "acid", "death" };
@@ -28,24 +30,38 @@ namespace Arthalion
             var race = Race;
             if (race != null) foreach (var t in race.traits) AddTrait(t);
             foreach (var s in c.scars) AddTrait(s);
+            weaponRunes.Clear(); runePen = 0;
             foreach (var kv in c.equip)
             {
-                var it = db.Item(kv.Value?.id);
+                var st = kv.Value;
+                var it = db.Item(st?.id);
                 if (it == null) continue;
                 foreach (var m in it.mods) U.Add(mods, m.Key, m.Value);
-                int q = kv.Value?.q ?? 0;   // jakość (★) – wyroby dobrych kowali
-                if (it.weapon != null && kv.Key == "weapon" && q > 0) { U.Add(mods, "dmg", 0.06f * q); U.Add(mods, "acc", 2f * q); }
+                int q = st.q;               // jakość (★) – wyroby dobrych kowali
+                int up = st.up;             // ulepszenie kowalskie +1..+3
+                float cond = Gear.Cond(db, st);
+                if (it.weapon != null && kv.Key == "weapon")
+                {
+                    U.Add(mods, "dmg", 0.06f * q + 0.07f * up + Gear.WeaponPenalty(cond));
+                    U.Add(mods, "acc", 2f * q + up - (cond <= 0 ? 10 : 0));
+                }
                 if (it.armor != null)
                 {
-                    int arm = it.armor.armor + (it.armor.armor > 0 ? q : 0);
+                    float eff = Gear.ArmorEff(cond);
+                    float arm = (it.armor.armor + (it.armor.armor > 0 ? q + up : 0)) * eff;
                     U.Add(mods, "armor", arm);
                     itemArmor += arm;
                     foreach (var t in PhysicalTypes) U.Add(itemArmorVs, t, arm * ArmorFactor(it.armor, t));
-                    U.Add(mods, "block", it.armor.block);
+                    U.Add(mods, "block", (it.armor.block + (it.armor.block > 0 ? 3 * up : 0)) * eff);
                     U.Add(mods, "evasion", -it.armor.evasionPenalty);
-                    foreach (var r in it.armor.resist) U.Add(mods, "resist_" + r.Key, r.Value);
+                    foreach (var r in it.armor.resist) U.Add(mods, "resist_" + r.Key, r.Value * (cond <= 0 ? 0.5f : 1f));
                 }
-                if (it.light > 0) mods["light"] = Math.Max(U.GetOr(mods, "light"), it.light);
+                foreach (var rn in Gear.Runes(db, st))
+                {
+                    foreach (var m in rn.mods) U.Add(mods, m.Key, m.Value);
+                    if (kv.Key == "weapon") { weaponRunes.Add(rn); runePen += rn.pen; }
+                }
+                if (it.light > 0 && Gear.Lit(db, st)) mods["light"] = Math.Max(U.GetOr(mods, "light"), it.light);
             }
             foreach (var s in c.statuses)
             {

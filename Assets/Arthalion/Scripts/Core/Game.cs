@@ -244,6 +244,8 @@ namespace Arthalion
             // głód i zmęczenie (na sekundę gry)
             float hours = db.config.secondsPerTurn / 3600f;
             c.food = Math.Max(0, c.food - 2.5f * hours);
+            TickLight();
+            TickJail();
             c.fatigue = Math.Min(100, c.fatigue + 3.0f * hours);
             if (c.food <= 0 && rng.Chance(0.02)) { DamagePlayerRaw(1, "głód"); }
             // piętno żywiołów słabnie z czasem

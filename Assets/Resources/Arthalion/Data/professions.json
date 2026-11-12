@@ -371,6 +371,81 @@
   "wildMage": false
  },
  {
+  "id": "blacksmith",
+  "name": "Kowal",
+  "desc": "Syn kuźni – zna żar, młot i kowadło. Naprawi każdy pancerz, ulepszy ostrze i wyryje na nim runę, a w walce jego młot kruszy hełmy. Bez dobrego sprzętu nie da się przeżyć na traktach Arthalionu, a kowal ma go zawsze w najlepszym stanie.",
+  "attrs": {
+   "sila": 2,
+   "kondycja": 1
+  },
+  "skills": {
+   "smithing": 30,
+   "melee": 10,
+   "trade": 5
+  },
+  "startEquip": {
+   "weapon": "smith_hammer",
+   "body": "smith_apron",
+   "legs": "leather_trousers"
+  },
+  "startItems": [
+   {
+    "item": "repair_kit",
+    "min": 3
+   },
+   {
+    "item": "iron_ingot",
+    "min": 4
+   },
+   {
+    "item": "coal",
+    "min": 4
+   },
+   {
+    "item": "timber",
+    "min": 2
+   },
+   {
+    "item": "rune_stone",
+    "min": 1
+   },
+   {
+    "item": "ration",
+    "min": 4
+   },
+   {
+    "item": "bandage",
+    "min": 2
+   },
+   {
+    "item": "torch",
+    "min": 2
+   }
+  ],
+  "startAbilities": [
+   "hammer_blow"
+  ],
+  "talents": [
+   "master_smith",
+   "quick_hands",
+   "tough_gear",
+   "runesmith",
+   "forge_born",
+   "field_smith",
+   "iron_skin",
+   "weapon_master"
+  ],
+  "startGold": 30,
+  "outfitColor": "#6a4a30",
+  "startRecipes": [
+   "r_rune_guard",
+   "r_rune_endurance",
+   "r_rune_ember"
+  ],
+  "needsGod": false,
+  "wildMage": false
+ },
+ {
   "id": "general",
   "name": "(ogólne)",
   "desc": "Talenty dostępne dla każdego.",

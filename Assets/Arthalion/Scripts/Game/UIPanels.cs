@@ -36,7 +36,7 @@ namespace Arthalion.UnityGame
                 case "consumable": return 3;
                 case "food": return 4;
                 case "ingredient": return 5;
-                case "material": return 6;
+                case "material": case "rune": return 6;
                 case "book": return 7;
             }
             return 8;
@@ -47,6 +47,8 @@ namespace Arthalion.UnityGame
         {
             if (!string.IsNullOrEmpty(d.slot)) return "Załóż";
             if (d.type == "book") return "Czytaj";
+            if (d.tags.Contains("lamp_fuel")) return "Napełnij latarnię";
+            if (d.tags.Contains("repair_kit")) return "Napraw sprzęt…";
             if (d.use != null && !string.IsNullOrEmpty(d.use.throwAbility)) return "Rzuć";
             if (d.use != null && (d.use.consumed || d.use.food > 0 || d.use.heal > 0 || d.use.statuses.Count > 0 || !string.IsNullOrEmpty(d.use.script))) return d.type == "food" ? "Zjedz" : "Użyj";
             return null;
@@ -135,11 +137,12 @@ namespace Arthalion.UnityGame
                     if (slotCell.Contains(mouse)) { GUI.color = new Color(1f, 0.85f, 0.45f, 0.08f); GUI.DrawTexture(slotCell, SpriteLib.White); GUI.color = Color.white; }
                     float tx = slotCell.x + bs + 8, tw = lw - bs - 10;
                     GUI.Label(new Rect(tx, slotCell.y, tw, 15), UIStyle.Col(Game.SlotName(slot), UIStyle.dim), slotNameStyle);
-                    string nm = d != null ? d.name + (st.q > 0 ? " " + new string('★', st.q) : "") : "—";
+                    string nm = d != null ? Gear.DisplayName(db, st) + (st.q > 0 ? " " + new string('★', st.q) : "") : "—";
+                    if (d != null) GearBar(new Rect(box.x + 3, box.yMax - 5, bs - 6, 3), st);
                     GUI.Label(new Rect(tx, slotCell.y + 14, tw, slotH - 18), UIStyle.Col(nm, d != null ? UIStyle.RarityColor(d.rarity) : UIStyle.dim), slotItemStyle);
                     if (slotCell.Contains(mouse) && d != null)
                     {
-                        tooltipText = ItemTip(d, st.q) + "\n" + UIStyle.Col("Klik – szczegóły · dwuklik – zdejmij · PPM – opcje", UIStyle.dim);
+                        tooltipText = ItemTip(d, st.q, st) + "\n" + UIStyle.Col("Klik – szczegóły · dwuklik – zdejmij · PPM – opcje", UIStyle.dim);
                         if (ev.type == EventType.MouseDown)
                         {
                             if (ev.button == 1)
@@ -239,6 +242,8 @@ namespace Arthalion.UnityGame
                 UIStyle.Icon(new Rect(cr.x + 7, cr.y + 7, 42, 42), SpriteLib.Get("items", d.icon));
                 if (s.count > 1) GUI.Label(new Rect(cr.x, cr.yMax - 18, cell - 4, 16), "<b>" + s.count + "</b>", new GUIStyle(UIStyle.labelSmall) { alignment = TextAnchor.LowerRight, fontSize = 12 });
                 if (s.q > 0) GUI.Label(new Rect(cr.x + 3, cr.y + 1, cell, 14), UIStyle.Col(new string('★', s.q), UIStyle.gold), new GUIStyle(UIStyle.labelSmall) { fontSize = 10 });
+                if (s.up > 0) GUI.Label(new Rect(cr.x, cr.y + 1, cell - 4, 14), UIStyle.Col("<b>+" + s.up + "</b>", UIStyle.gold), new GUIStyle(UIStyle.labelSmall) { fontSize = 11, alignment = TextAnchor.UpperRight });
+                GearBar(new Rect(cr.x + 4, cr.yMax - 5, cell - 8, 3), s);
                 if (cr.Contains(lm))
                 {
                     ItemHover(d, s.q, s);
@@ -259,7 +264,8 @@ namespace Arthalion.UnityGame
             GUI.Box(dr, "", UIStyle.panelDark);
             ItemDef sd = null; int sq = 0; ItemStack ss = null;
             if (invSelStack != null) { ss = invSelStack; sd = db.Item(ss.id); sq = ss.q; }
-            else if (invSelSlot != null && c.equip.TryGetValue(invSelSlot, out var est) && est != null) { sd = db.Item(est.id); sq = est.q; }
+            ItemStack inst = ss;
+            if (ss == null && invSelSlot != null && c.equip.TryGetValue(invSelSlot, out var est) && est != null) { sd = db.Item(est.id); sq = est.q; inst = est; }
             if (sd == null)
             {
                 GUI.Label(new Rect(dr.x + 14, dr.y + 14, dr.width - 28, 160), UIStyle.Col("Kliknij przedmiot, aby zobaczyć szczegóły.\n\nDwuklik – użyj / załóż / zdejmij.\nPPM – więcej opcji (na pasek, upuść).\nNajedź na broń lub pancerz, by porównać z tym, co masz założone.", UIStyle.dim), UIStyle.wrapSmall);
@@ -269,10 +275,10 @@ namespace Arthalion.UnityGame
             var ib = new Rect(dr.x + 12, y, 64, 64);
             GUI.Box(ib, "", UIStyle.slot); RarityFrame(ib, sd.rarity);
             UIStyle.Icon(new Rect(ib.x + 6, ib.y + 6, 52, 52), SpriteLib.Get("items", sd.icon));
-            GUI.Label(new Rect(dr.x + 84, y + 2, dr.width - 96, 44), UIStyle.Col("<b>" + sd.name + "</b>", UIStyle.RarityColor(sd.rarity)) + (ss != null && ss.count > 1 ? " ×" + ss.count : "") + (sq > 0 ? " " + UIStyle.Col(new string('★', sq), UIStyle.gold) : ""), new GUIStyle(UIStyle.wrap) { fontSize = 15 });
-            GUI.Label(new Rect(dr.x + 84, y + 44, dr.width - 96, 20), UIStyle.Col(TypeName(sd) + " · " + Num(sd.weight) + " kg · " + sd.value + " " + db.config.currencyShort, UIStyle.dim), UIStyle.labelSmall);
+            GUI.Label(new Rect(dr.x + 84, y + 2, dr.width - 96, 44), UIStyle.Col("<b>" + (inst != null ? Gear.DisplayName(db, inst) : sd.name) + "</b>", UIStyle.RarityColor(sd.rarity)) + (ss != null && ss.count > 1 ? " ×" + ss.count : "") + (sq > 0 ? " " + UIStyle.Col(new string('★', sq), UIStyle.gold) : ""), new GUIStyle(UIStyle.wrap) { fontSize = 15 });
+            GUI.Label(new Rect(dr.x + 84, y + 44, dr.width - 96, 20), UIStyle.Col(TypeName(sd) + " · " + Num(sd.weight) + " kg · " + (inst != null ? Gear.Value(db, inst) : sd.value) + " " + db.config.currencyShort, UIStyle.dim), UIStyle.labelSmall);
             y += 74;
-            string tip = ItemTip(sd, sq);
+            string tip = ItemTip(sd, sq, inst);
             float th = Mathf.Min(UIStyle.wrapSmall.CalcHeight(new GUIContent(tip), dr.width - 28), dr.yMax - y - 120);
             GUI.Label(new Rect(dr.x + 14, y, dr.width - 28, th), tip, UIStyle.wrapSmall);
             float by = dr.yMax - 112;
@@ -297,6 +303,19 @@ namespace Arthalion.UnityGame
         }
 
         GUIStyle slotNameStyle, slotItemStyle;
+
+        /// <summary>Cienki pasek stanu pod ikoną: wytrzymałość (zielony→czerwony) albo paliwo światła (pomarańczowy). Pełne – bez paska.</summary>
+        void GearBar(Rect r, ItemStack s)
+        {
+            float v; Color col;
+            if (Gear.MaxDur(db, s) > 0) { v = Gear.Cond(db, s); col = v <= 0.25f ? new Color(0.9f, 0.25f, 0.2f) : v <= 0.5f ? new Color(0.95f, 0.75f, 0.25f) : new Color(0.45f, 0.85f, 0.4f); }
+            else if (Gear.MaxFuel(db, s) > 0) { v = Gear.Fuel(db, s) / (float)Gear.MaxFuel(db, s); col = new Color(1f, 0.6f, 0.2f); }
+            else return;
+            if (v >= 0.995f) return;
+            GUI.color = new Color(0, 0, 0, 0.8f); GUI.DrawTexture(r, SpriteLib.White);
+            GUI.color = col; GUI.DrawTexture(new Rect(r.x, r.y, Mathf.Max(1, r.width * v), r.height), SpriteLib.White);
+            GUI.color = Color.white;
+        }
 
         /// <summary>Układa przyciski w wierszach o szerokości w (zawijanie), rozciągając każdy wiersz do pełnej szerokości.
         /// Szerokość przycisku = szerokość napisu + pad, więc tekst nigdy się nie przycina.</summary>
@@ -360,6 +379,7 @@ namespace Arthalion.UnityGame
                 case "book": return "księga";
                 case "tool": return "narzędzie";
                 case "mount": return "wierzchowiec";
+                case "rune": return "runa";
             }
             return d.type;
         }

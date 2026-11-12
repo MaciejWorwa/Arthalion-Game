@@ -34,6 +34,7 @@ namespace Arthalion
                 Msg("Nie możesz tam jeszcze wejść. " + (db.Text("locked_" + locId, "")), MsgType.Bad);
                 return false;
             }
+            OnLeaveJailLocation();
             SaveLevelState();
             state.mode = "local";
             state.location = locId;
@@ -86,6 +87,7 @@ namespace Arthalion
             level = Gen.Generate(ld, depth, LevelSeed(locId, depth), Calendar.IsWinter(state.time));
             var ls = CurrentLevelState();
             ApplyLevelState(ls);
+            ApplyJailToLevel();
             PopulateLevel(ls, ld);
             PlacePlayer(entry);
             ls.lastVisitDay = state.time.day;
@@ -321,6 +323,7 @@ namespace Arthalion
         public void LeaveToWorld()
         {
             if (level != null && level.isDeathRealm) return;
+            OnLeaveJailLocation();
             bool wasEncounter = level != null && level.isEncounter;
             SaveLevelState();
             state.mode = "world";

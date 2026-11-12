@@ -1,0 +1,380 @@
+// Arthalion RPG - kradzież kieszonkowa, przyłapanie na gorącym uczynku (grzywna / areszt / wykręcenie się / walka)
+// i pobyt w areszcie: depozyt rzeczy, odsiadka, ucieczka z celi i list gończy.
+using System;
+using System.Collections.Generic;
+
+namespace Arthalion
+{
+    public partial class Game
+    {
+        // ================================================================= kradzież kieszonkowa
+        public static int RoleAlertness(string role)
+        {
+            switch (role)
+            {
+                case "guard": return 30; case "king": return 45; case "noble": return 20; case "captain": return 15; case "trainer": return 15;
+                case "merchant": return 15; case "innkeeper": return 10; case "priest": return 10; case "alchemist": return 8; case "smith": return 5;
+                default: return 0;
+            }
+        }
+
+        static int[] PocketRange(string role)
+        {
+            switch (role)
+            {
+                case "refugee": return new[] { 0, 4 };
+                case "guard": return new[] { 4, 20 };
+                case "merchant": return new[] { 15, 70 };
+                case "innkeeper": case "alchemist": return new[] { 10, 40 };
+                case "smith": case "stablemaster": case "trainer": return new[] { 8, 30 };
+                case "priest": return new[] { 5, 25 };
+                case "captain": return new[] { 15, 60 };
+                case "noble": return new[] { 30, 140 };
+                case "king": return new[] { 80, 250 };
+                default: return new[] { 1, 12 };
+            }
+        }
+
+        string RobKey(NpcActor n) => (level?.locationId ?? "?") + ":" + n.name + ":" + n.home.x + "," + n.home.y;
+        bool Robbed(NpcActor n) => state.robbed.TryGetValue(RobKey(n), out var d) && d == state.time.day;
+
+        public string PickpocketBlocker(NpcActor n)
+        {
+            if (n == null || n.dead || level == null) return "Nie ma kogo okraść.";
+            if (n.hostile) return "Ta osoba jest do ciebie wrogo nastawiona.";
+            if (!player.Has("stealth")) return "Musisz się skradać (X) – inaczej od razu cię zauważy.";
+            if (P2.Cheb(n.Pos, player.Pos) > 1) return "Podejdź tuż obok (sąsiednie pole).";
+            if (Robbed(n)) return "Tę osobę już dziś próbowałeś okraść – pilnuje sakiewki.";
+            return null;
+        }
+
+        public int PickpocketChance(NpcActor n)
+        {
+            float ch = 35 + (stats.Attr("zrecznosc") - 5) * 5 + stats.Skill("stealth") * 0.5f - RoleAlertness(n.role);
+            if (Calendar.IsNight(state.time) || level.dark) ch += 8;
+            if (n.Has("sleep") || n.Has("stun") || n.Has("paralyze")) ch += 40;
+            return Math.Max(5, Math.Min(95, (int)ch));
+        }
+
+        public void Pickpocket(NpcActor n)
+        {
+            if (!PlayerCanAct) return;
+            string why = PickpocketBlocker(n);
+            if (why != null) { Msg(why, MsgType.Info); return; }
+            state.robbed[RobKey(n)] = state.time.day;
+            int chance = PickpocketChance(n);
+            bool ok = rng.Next(100) < chance;
+            EndPlayerAction(100);
+            if (ok)
+            {
+                var range = PocketRange(n.role);
+                int gold = rng.Range(range[0], range[1]);
+                var loot = new List<ItemStack>();
+                if (rng.Chance(0.2))
+                {
+                    string[] pool = n.role == "guard" ? new[] { "bread", "bandage", "lockpick" } : n.role == "noble" || n.role == "king" ? new[] { "silver_ring", "wine", "golden_ring_council" }
+                        : n.role == "merchant" ? new[] { "silver_ring", "lockpick", "candle" } : new[] { "bread", "candle", "knife", "cheese" };
+                    string it = rng.Pick(pool);
+                    if (it == "golden_ring_council" && !rng.Chance(0.1)) it = "silver_ring";
+                    if (db.items.ContainsKey(it)) loot.Add(new ItemStack(it, 1));
+                }
+                if (gold <= 0 && loot.Count == 0) Msg("Sakiewka " + n.name + " jest pusta – nic nie zyskujesz.", MsgType.Info);
+                else
+                {
+                    if (gold > 0) state.pc.gold += gold;
+                    foreach (var l in loot) AddStack(l, false);
+                    Msg("Zręcznie sięgasz do sakiewki: " + n.name + " traci " + (gold > 0 ? Money(gold) : "") + (gold > 0 && loot.Count > 0 ? " i " : "") + (loot.Count > 0 ? db.ItemName(loot[0].id) : "") + ".", MsgType.Good);
+                }
+                TrainSkill("stealth", 1.2f);
+                // świadkowie mogą coś zauważyć
+                foreach (var a in level.actors)
+                {
+                    if (!(a is NpcActor w) || w == n || w.dead || w.hostile) continue;
+                    if (P2.Cheb(w.Pos, player.Pos) > 6 || !Fov.LineOfSight(level, w.Pos, player.Pos)) continue;
+                    float p = Math.Max(0.04f, 0.3f - stats.Skill("stealth") / 300f - (Calendar.IsNight(state.time) ? 0.08f : 0)) * (w.role == "guard" ? 1.5f : 1f);
+                    if (rng.Chance(p)) { Msg(w.name + " widział, co zrobiłeś!", MsgType.Bad); Caught(n, "kradzież kieszonkowa", gold, loot, w); return; }
+                }
+                return;
+            }
+            // nieudana próba – ofiara może poczuć rękę w sakiewce
+            float notice = 0.55f + (100 - stats.Skill("stealth")) / 400f;
+            if (rng.Chance(notice)) { Msg(n.name + " chwyta cię za rękę: „Złodziej!”", MsgType.Bad); Caught(n, "próba kradzieży", 0, null, n); }
+            else Msg("Sakiewka jest za mocno przywiązana – wycofujesz rękę. " + n.name + " niczego nie zauważył.", MsgType.Info);
+            TrainSkill("stealth", 0.3f);
+        }
+
+        // ================================================================= przyłapanie
+        public class ArrestInfo
+        {
+            public NpcActor victim, officer;
+            public string crime, kingdom;
+            public int stolen, fine, hours, talkChance, offences;
+            public List<ItemStack> stolenItems = new List<ItemStack>();
+            public bool jailHere, talkTried;
+        }
+        public ArrestInfo arrest;
+
+        int Offences(string kingdom) => Var("offences_" + (kingdom ?? "none"));
+
+        /// <summary>Gracz przyłapany na przestępstwie – straż (albo sam poszkodowany) daje wybór, jak w BG3.</summary>
+        public void Caught(NpcActor victim, string crime, int stolenGold, List<ItemStack> items, NpcActor witness)
+        {
+            BreakStealth();
+            autoPath = null;
+            var loc = db.Location(level.locationId);
+            NpcActor officer = null; int best = int.MaxValue;
+            foreach (var a in level.actors)
+                if (a is NpcActor g && g.role == "guard" && !g.dead && !g.hostile) { int d = P2.Cheb(g.Pos, player.Pos); if (d < best) { best = d; officer = g; } }
+            var ar = new ArrestInfo { victim = victim, officer = officer ?? witness ?? victim, crime = crime, kingdom = loc?.kingdom, stolen = stolenGold };
+            if (items != null) ar.stolenItems.AddRange(items);
+            ar.offences = Offences(ar.kingdom);
+            int itemsValue = 0; foreach (var it in ar.stolenItems) itemsValue += db.Item(it.id)?.value ?? 0;
+            ar.fine = 30 + stolenGold * 2 + itemsValue + ar.offences * 25 + state.pc.level * 3;
+            ar.hours = Math.Min(72, 12 + ar.offences * 12 + (stolenGold + itemsValue) / 20);
+            ar.jailHere = officer != null && level.entries.ContainsKey("jail") && level.jailX0 >= 0;
+            ar.talkChance = Math.Max(5, Math.Min(85, (int)(20 + (stats.Attr("oglada") - 5) * 7 + stats.Skill("trade") * 0.25f + stats.Mod("persuade") * 100 - ar.offences * 10 - (stolenGold + itemsValue > 50 ? 10 : 0))));
+            // ofiara i straż zatrzymują się przy złodzieju
+            if (officer != null && best > 2)
+            {
+                var spot = FreeSpotNear(player.Pos);
+                if (P2.Cheb(spot, player.Pos) <= 2) { officer.x = spot.x; officer.y = spot.y; }
+            }
+            arrest = ar;
+            Msg((ar.officer?.name ?? "Ktoś") + (officer != null ? " (straż): „Stój! W imieniu prawa!”" : ": „Oddawaj, co ukradłeś!”"), MsgType.Bad);
+            OnOpenScreen?.Invoke("arrest");
+        }
+
+        void ReturnStolen(ArrestInfo ar)
+        {
+            if (ar.stolen > 0) state.pc.gold = Math.Max(0, state.pc.gold - ar.stolen);
+            foreach (var it in ar.stolenItems) RemoveItem(it.id, it.count);
+        }
+
+        void AddOffence(string kingdom, int rep)
+        {
+            SetVar("offences_" + (kingdom ?? "none"), Offences(kingdom) + 1);
+            if (!string.IsNullOrEmpty(kingdom)) U.Add(state.reputation, kingdom, -rep);
+        }
+
+        public bool ArrestPay()
+        {
+            var ar = arrest; if (ar == null) return false;
+            int afterReturn = state.pc.gold - ar.stolen;
+            int fine = ar.fine - ar.stolen;   // skradzione oddajesz, reszta to kara
+            if (afterReturn < fine) { Msg("Nie masz tylu pieniędzy.", MsgType.Bad); return false; }
+            ReturnStolen(ar);
+            state.pc.gold -= fine;
+            AddOffence(ar.kingdom, 2);
+            Msg("Oddajesz łup i płacisz " + Money(fine) + " grzywny. " + (ar.officer?.name ?? "Strażnik") + ": „Żebym cię więcej na tym nie złapał.”", MsgType.Info);
+            arrest = null;
+            OnOpenScreen?.Invoke("arrest_end");
+            return true;
+        }
+
+        public void ArrestTalk()
+        {
+            var ar = arrest; if (ar == null || ar.talkTried) return;
+            ar.talkTried = true;
+            if (rng.Next(100) < ar.talkChance)
+            {
+                ReturnStolen(ar);
+                Msg("Tłumaczysz, że to nieporozumienie – oddajesz „znalezioną” sakiewkę. " + (ar.officer?.name ?? "Strażnik") + " macha ręką: „Tym razem ci się upiekło.”", MsgType.Good);
+                TrainSkill("trade", 0.8f);
+                arrest = null;
+                OnOpenScreen?.Invoke("arrest_end");
+                return;
+            }
+            ar.fine = (int)Math.Round(ar.fine * 1.5f);
+            ar.hours = Math.Min(96, ar.hours + 12);
+            Msg((ar.officer?.name ?? "Strażnik") + ": „Za głupca mnie masz? Kara rośnie.”", MsgType.Bad);
+        }
+
+        public void ArrestFight()
+        {
+            var ar = arrest; if (ar == null) return;
+            arrest = null;
+            OnOpenScreen?.Invoke("arrest_end");
+            Crime(ar.victim, ar.crime);
+            if (ar.victim != null) ar.victim.hostile = true;
+            if (ar.officer != null) ar.officer.hostile = true;
+        }
+
+        public void ArrestJail()
+        {
+            var ar = arrest; if (ar == null) return;
+            arrest = null;
+            OnOpenScreen?.Invoke("arrest_end");
+            ReturnStolen(ar);
+            AddOffence(ar.kingdom, 3);
+            if (!ar.jailHere) { Stocks(ar); return; }
+            Imprison(ar);
+        }
+
+        /// <summary>Bez aresztu w osadzie – dyby na placu (czas mija, wstyd, bez konfiskaty).</summary>
+        void Stocks(ArrestInfo ar)
+        {
+            int h = Math.Max(4, ar.hours / 2);
+            Msg("Zakuwają cię w dyby na placu na " + h + " godz. Dzieci rzucają w ciebie zgniłymi jabłkami.", MsgType.Bad);
+            WorkFor(h * 60);
+            Msg("Sołtys każe cię wypuścić. Wolny – ale ludzie długo będą pamiętać.", MsgType.Info);
+        }
+
+        public int NowMinutes => state.time.day * 1440 + state.time.minute;
+
+        void Imprison(ArrestInfo ar)
+        {
+            var c = state.pc;
+            var j = new JailState
+            {
+                loc = level.locationId, kingdom = ar.kingdom, hours = ar.hours, releaseAt = NowMinutes + ar.hours * 60,
+                cellX0 = level.jailX0, cellY0 = level.jailY0, cellX1 = level.jailX1, cellY1 = level.jailY1
+            };
+            // konfiskata: sakiewka, broń i plecak (przedmioty fabularne zostają); czasem wytrych w cholewie buta umyka uwadze
+            bool hidLockpick = CountItem("lockpick") > 0 && rng.Chance(0.2f + stats.Skill("stealth") / 250f);
+            j.depositGold = c.gold; c.gold = 0;
+            foreach (var sl in new[] { "weapon", "offhand" }) if (c.equip.TryGetValue(sl, out var e) && e != null) { j.depositEquip[sl] = e; c.equip.Remove(sl); }
+            for (int i = c.inventory.Count - 1; i >= 0; i--)
+            {
+                var s = c.inventory[i];
+                if (db.Item(s.id)?.type == "quest") continue;
+                j.deposit.Add(s); c.inventory.RemoveAt(i);
+            }
+            if (hidLockpick) { int k = j.deposit.FindIndex(x => x.id == "lockpick"); if (k >= 0) { var lp = j.deposit[k]; if (--lp.count <= 0) j.deposit.RemoveAt(k); AddItem("lockpick", 1, false); } }
+            state.jail = j;
+            BreakStealth();
+            foreach (var a in level.actors) if (a is NpcActor n && (n.role == "guard" || n == ar.victim)) n.hostile = false;
+            if (!string.IsNullOrEmpty(ar.kingdom)) SetVar("wanted_" + ar.kingdom, 0);
+            var cell = FreeSpotNear(level.entries["jail"]);
+            if (!j.InCell(cell.x, cell.y)) cell = level.entries["jail"];
+            player.x = cell.x; player.y = cell.y;
+            ApplyJailToLevel();
+            stats.Recalc();
+            UpdateVisibility();
+            Msg("Strażnicy odbierają ci sakiewkę, broń i plecak (trafią do depozytu) i zatrzaskują kratę celi. Wyrok: " + ar.hours + " godz.", MsgType.Bad);
+            Msg("Możesz odsiedzieć wyrok (R – odpoczynek/sen) albo spróbować ucieczki" + (hidLockpick ? " – strażnicy przeoczyli wytrych w cholewie twojego buta…" : ".") , MsgType.Info);
+            Journal("Trafiłem do aresztu w " + LocName(j.loc) + " (" + ar.crime + ").");
+            OnLevelChanged?.Invoke();
+        }
+
+        /// <summary>Stan kraty celi i skrzyni z depozytem wg wyroku (po wczytaniu poziomu albo zmianie stanu).</summary>
+        public void ApplyJailToLevel()
+        {
+            var j = state.jail;
+            if (level == null) return;
+            foreach (var o in level.objects)
+            {
+                if (o.data2 == "cell" && o.kind == "door")
+                {
+                    bool lockedNow = j != null && j.loc == level.locationId && !j.served && !j.escaped;
+                    if (j == null || j.loc != level.locationId) { o.locked = true; o.open = false; continue; }
+                    if (lockedNow) { o.locked = true; o.open = false; }
+                    else if (j.served) { o.locked = false; o.open = true; }
+                }
+                if (o.data2 == "deposit" && o.kind == "chest")
+                {
+                    o.items.Clear();
+                    if (j != null && j.loc == level.locationId)
+                    {
+                        foreach (var it in j.deposit) o.items.Add(it.Clone());
+                        foreach (var kv in j.depositEquip) if (kv.Value != null) o.items.Add(kv.Value.Clone());
+                        if (j.depositGold > 0) o.items.Add(new ItemStack("gold", j.depositGold));
+                        if (j.served) o.locked = false;
+                    }
+                }
+            }
+        }
+
+        /// <summary>Odbiór rzeczy z depozytu (po odsiadce – otwarta skrzynia; po ucieczce – trzeba ją otworzyć wytrychem).</summary>
+        public bool ClaimDeposit(MapObject o)
+        {
+            var j = state.jail;
+            if (j == null || j.loc != level.locationId) { Msg("Skrzynia z depozytem jest pusta.", MsgType.Info); return false; }
+            if (o.locked)
+            {
+                if (CountItem("lockpick") > 0 && TryLockpick(o)) { }
+                else { Msg("Skrzynia z depozytem jest zamknięta. Klucz ma klucznik.", MsgType.Info); return false; }
+            }
+            var c = state.pc;
+            c.gold += j.depositGold;
+            foreach (var it in j.deposit) AddStack(it, false);
+            foreach (var kv in j.depositEquip)
+            {
+                if (kv.Value == null) continue;
+                if (!c.equip.ContainsKey(kv.Key) || c.equip[kv.Key] == null) c.equip[kv.Key] = kv.Value; else c.inventory.Add(kv.Value);
+            }
+            Msg("Odbierasz swoje rzeczy z depozytu" + (j.depositGold > 0 ? " i sakiewkę (" + Money(j.depositGold) + ")" : "") + ".", MsgType.Good);
+            j.deposit.Clear(); j.depositEquip.Clear(); j.depositGold = 0;
+            o.items.Clear();
+            if (j.served || j.escaped) state.jail = null;
+            stats.Recalc();
+            EndPlayerAction(100);
+            return true;
+        }
+
+        /// <summary>Co turę na poziomie z aresztem: koniec wyroku, ucieczka z celi, alarm straży.</summary>
+        void TickJail()
+        {
+            var j = state.jail;
+            if (j == null || level == null || level.locationId != j.loc || level.depth != 0) return;
+            if (!j.served && !j.escaped)
+            {
+                if (NowMinutes >= j.releaseAt)
+                {
+                    j.served = true;
+                    ApplyJailToLevel();
+                    if (!string.IsNullOrEmpty(j.kingdom)) SetVar("wanted_" + j.kingdom, 0);
+                    Msg("Zgrzyt klucza w zamku. Klucznik: „Odsiedziałeś swoje. Rzeczy odbierz z depozytu – skrzynia przy kracie.”", MsgType.Good);
+                    Journal("Odsiedziałem wyrok w " + LocName(j.loc) + ".");
+                    return;
+                }
+                if (state.pc.food < 35) state.pc.food = 35;   // miska kaszy i woda od klucznika
+                if (!j.InCell(player.x, player.y))
+                {
+                    j.escaped = true;
+                    Msg("Wymykasz się z celi. Jeśli straż cię zobaczy – podniesie alarm. Depozyt wciąż w skrzyni przy kracie.", MsgType.Info);
+                }
+            }
+            if (j.escaped && !j.wantedSet)
+            {
+                foreach (var a in level.actors)
+                {
+                    if (!(a is NpcActor g) || g.role != "guard" || g.dead || g.hostile) continue;
+                    if (P2.Cheb(g.Pos, player.Pos) <= 7 && Fov.LineOfSight(level, g.Pos, player.Pos))
+                    {
+                        RaiseEscapeAlarm(j);
+                        Msg(g.name + ": „Więzień ucieka! Łapać go!”", MsgType.Bad);
+                        break;
+                    }
+                }
+            }
+        }
+
+        void RaiseEscapeAlarm(JailState j)
+        {
+            if (j.wantedSet) return;
+            j.wantedSet = true;
+            if (level != null && level.locationId == j.loc) foreach (var a in level.actors) if (a is NpcActor n && n.role == "guard") n.hostile = true;
+            if (!string.IsNullOrEmpty(j.kingdom)) { SetVar("wanted_" + j.kingdom, Var("wanted_" + j.kingdom) + 80); U.Add(state.reputation, j.kingdom, -5); }
+            Journal("Uciekłem z aresztu w " + LocName(j.loc) + " – wystawiono list gończy.");
+        }
+
+        /// <summary>Opuszczenie lokacji z aresztem przed końcem wyroku = ucieczka.</summary>
+        void OnLeaveJailLocation()
+        {
+            var j = state.jail;
+            if (j == null || level == null || level.locationId != j.loc) return;
+            if (!j.served) { j.escaped = true; if (!j.wantedSet) { RaiseEscapeAlarm(j); Msg("Uciekłeś z aresztu – w okolicy rozwieszają listy gończe.", MsgType.Bad); } }
+            if (j.deposit.Count == 0 && j.depositEquip.Count == 0 && j.depositGold == 0) state.jail = null;
+        }
+
+        public string JailStatusText()
+        {
+            var j = state.jail;
+            if (j == null) return null;
+            if (j.served) return "Wyrok odsiedziany – odbierz rzeczy z depozytu w " + LocName(j.loc) + ".";
+            if (j.escaped) return "Uciekinier z aresztu w " + LocName(j.loc) + (j.wantedSet ? " – list gończy." : ".");
+            int left = Math.Max(0, j.releaseAt - NowMinutes);
+            return "W areszcie: zostało " + (left / 60) + " h " + (left % 60) + " min.";
+        }
+    }
+}

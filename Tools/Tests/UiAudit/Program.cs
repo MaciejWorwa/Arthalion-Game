@@ -237,6 +237,16 @@ class Program
             for (int t = 0; t < 5; t++) { int tt = t; Frame(tag + "Dziennik/" + t, () => { root.panel = Panel.Journal; Set("journalTab", tt); }); }
             Frame(tag + "Bestiariusz", () => root.panel = Panel.Bestiary);
             foreach (var st in new[] { "alchemy", "forge", "cooking" }) Frame(tag + "Rzemiosło/" + st, () => { root.panel = Panel.Craft; root.craftStation = st; });
+            // kuźnia: naprawa, ulepszanie, runy (samodzielnie i u kowala), zestaw naprawczy
+            game.AddItem("rune_ember", 1, false); game.AddItem("rune_guard", 2, false); game.AddItem("repair_kit", 2, false);
+            game.WearSlot("weapon", 60); game.WearSlot("body", 200);
+            for (int t = 1; t <= 3; t++) foreach (bool svc in new[] { false, true })
+            {
+                int tt = t; bool sv = svc;
+                Frame(tag + "Kuźnia/" + t + (svc ? "/kowal" : ""), () => { root.panel = Panel.Craft; root.craftStation = "forge"; Set("forgeTab", tt); Set("smithService", sv); Set("smithName", "Born Żelazobrody"); Set("runeSel", tt == 3 ? "rune_ember" : null); });
+            }
+            Frame(tag + "Kuźnia/zestaw", () => { root.panel = Panel.Craft; root.craftStation = "forge"; Set("forgeTab", 1); Set("smithService", false); Set("repairMode", "kit"); });
+            Set("smithService", false); Set("forgeTab", 0);
             Frame(tag + "Odpoczynek", () => root.panel = Panel.Rest);
             Frame(tag + "Pomoc", () => root.panel = Panel.Help);
             for (int t = 0; t < 3; t++) { int tt = t; Frame(tag + "Pomoc/" + t, () => { root.panel = Panel.Help; Set("helpTab", tt); }); }
@@ -268,6 +278,13 @@ class Program
                 var npc = game.level.actors.OfType<NpcActor>().FirstOrDefault(n => n.role == "priest") ?? game.level.actors.OfType<NpcActor>().FirstOrDefault();
                 if (npc != null) Frame(tag + locId + "/Dialog " + npc.name, () => { game.StartDialogue(npc); root.panel = Panel.Dialogue; });
                 if (game.dialogue != null) game.EndDialogue();
+                var victim = game.level.actors.OfType<NpcActor>().FirstOrDefault(n => n.role == "villager");
+                if (victim != null)
+                {
+                    Frame(tag + locId + "/Zatrzymanie", () => { game.Caught(victim, "kradzież kieszonkowa", 37, new List<ItemStack> { new ItemStack("silver_ring") }, victim); root.panel = Panel.Arrest; });
+                    Frame(tag + locId + "/Zatrzymanie po wykręcaniu", () => { if (game.arrest != null) game.arrest.talkTried = true; root.panel = Panel.Arrest; });
+                    game.arrest = null;
+                }
                 var altar = game.level.objects.FirstOrDefault(o => o.kind == "altar");
                 if (altar != null) Frame(tag + locId + "/Ołtarz", () => { game.pendingAltar = altar; root.panel = Panel.Altar; });
                 // mapa świata z zaplanowaną podróżą (z wnętrza lokacji)

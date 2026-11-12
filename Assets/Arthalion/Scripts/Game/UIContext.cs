@@ -207,6 +207,19 @@ namespace Arthalion.UnityGame
                         menu.items.Add(Item("Rozmawiaj", () => TalkOrApproach(n)));
                         if (!string.IsNullOrEmpty(n.shop) && db.shops.ContainsKey(n.shop))
                             menu.items.Add(Item("Handluj", () => ApproachThen(n.Pos, () => { if (game.CanTalkTo(n)) { shopId = n.shop; shopNpc = n; panel = Panel.Shop; } }, false, Game.TalkRange)));
+                        // kradzież kieszonkowa – tylko skradając się, z sąsiedniego pola
+                        string pb = game.PickpocketBlocker(n);
+                        bool sneaking = game.player.Has("stealth");
+                        if (sneaking || d <= 1)
+                        {
+                            bool onlyFar = pb != null && pb.StartsWith("Podejdź");
+                            menu.items.Add(new CtxItem
+                            {
+                                label = "Okradnij (" + game.PickpocketChance(n) + "%)", danger = true, enabled = pb == null || onlyFar,
+                                tip = "<b>Kradzież kieszonkowa</b>\nSzansa: " + game.PickpocketChance(n) + "% (Zręczność, Skradanie, noc; czujność: " + NpcActor.RoleName(n.role).ToLower() + " −" + Game.RoleAlertness(n.role) + ").\nNieudana próba albo świadek = przyłapanie: grzywna, areszt, wykręcenie się albo walka." + (pb != null ? "\n" + UIStyle.Col(pb, UIStyle.bad) : ""),
+                                act = () => { if (onlyFar) ApproachThen(n.Pos, () => game.Pickpocket(n), false, 1); else { game.Pickpocket(n); AfterPlayerAction(); } }
+                            });
+                        }
                     }
                     menu.items.Add(Item("Obejrzyj", () => Examine(DescribeNpc(n))));
                     if (game.stats.RangedWeapon && d > 1) menu.items.Add(new CtxItem { label = n.hostile ? "Strzel" : "Strzel (przestępstwo!)", danger = !n.hostile, act = () => { game.ShootAt(n.Pos); AfterPlayerAction(); } });

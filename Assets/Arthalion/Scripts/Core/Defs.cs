@@ -209,6 +209,25 @@ namespace Arthalion
         public string wiki;
         public int light;                  // promień światła gdy wyposażony
         public string set;                 // nazwa zestawu
+        public int durability;             // maks. wytrzymałość (0 = nie zużywa się)
+        public string material;            // iron, steel, red_steel, wood, leather, cloth, bone, plate, obsidian – czym się naprawia
+        public int burn;                   // źródło światła: ile tur się pali (0 = nie gaśnie)
+        public string fuelItem;            // czym się je uzupełnia (latarnia – olej)
+        public RuneDef rune;               // przedmiot jest runą do wyrycia na broni/pancerzu
+    }
+
+    /// <summary>Runa wyryta na broni lub pancerzu: stałe modyfikatory i/lub efekty przy trafieniu.</summary>
+    [Serializable]
+    public class RuneDef
+    {
+        public string target = "any";      // weapon, armor, any
+        public Dictionary<string, float> mods = new Dictionary<string, float>();
+        public DamageDef dmg;              // dodatkowe obrażenia przy trafieniu
+        public List<EffectRef> onHit = new List<EffectRef>();
+        public float lifesteal;            // ułamek zadanych obrażeń wracający jako zdrowie
+        public float pen;                  // przebicie pancerza
+        public float wear = 1f;            // mnożnik zużycia przedmiotu
+        public float durMult = 1f;         // mnożnik maks. wytrzymałości
     }
 
     // ---------- istoty ----------

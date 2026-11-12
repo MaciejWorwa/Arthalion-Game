@@ -102,7 +102,7 @@ namespace Arthalion
             if (att == player)
             {
                 ws = stats.WeaponStats;
-                dmin = ws.min; dmax = ws.max; dtype = ws.type; pen = ws.armorPen;
+                dmin = ws.min; dmax = ws.max; dtype = ws.type; pen = ws.armorPen + stats.runePen;
                 mult = ranged ? stats.RangedMult : stats.MeleeMult;
                 TrainSkill(ranged ? "ranged" : "melee", 0.15f);
             }
@@ -140,6 +140,9 @@ namespace Arthalion
             }
             int final = ApplyDamage(def, dmg, dtype, att, pen);
             res.dmg = final;
+            // zużycie sprzętu i runy na broni
+            if (att == player && stats.Weapon != null && (ab == null || ab.kind != "spell")) { WearWeaponOnHit(ranged, res.crit, def); ApplyWeaponRunes(def, final); }
+            if (def == player && (dtype == "cut" || dtype == "pierce" || dtype == "blunt" || dtype == "acid")) WearArmorOnHit(dmg, dtype, res.blocked);
             // efekty przy trafieniu
             if (ab != null) foreach (var e in ab.effects) TryApply(def, e, att);
             if (att is MonsterActor mm) foreach (var e in mm.def.onHit) TryApply(def, e, att);
@@ -395,7 +398,12 @@ namespace Arthalion
                 {
                     float ch = l.chance;
                     if (killer == player && stats.Mod("skinning") > 0 && m.def.tags.Contains("beast")) ch = Math.Min(1, ch * 1.5f);
-                    if (rng.Chance(ch)) DropItem(a.x, a.y, new ItemStack(l.item, rng.Range(l.min, Math.Max(l.min, l.max))));
+                    if (rng.Chance(ch))
+                    {
+                        var drop = new ItemStack(l.item, rng.Range(l.min, Math.Max(l.min, l.max)));
+                        if ((db.Item(l.item)?.durability ?? 0) > 0) Gear.SetCond(db, drop, 0.2f + rng.Next(50) / 100f);   // broń i pancerz po walce są poobijane
+                        DropItem(a.x, a.y, drop);
+                    }
                 }
                 if (m.def.gold > 0) { int g = rng.Range(m.def.gold / 2, m.def.gold); if (g > 0) DropItem(a.x, a.y, new ItemStack("gold", g)); }
                 if (m.spawnId >= 0)

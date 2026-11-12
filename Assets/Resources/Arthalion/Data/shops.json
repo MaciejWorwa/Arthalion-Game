@@ -334,6 +334,30 @@
     "chance": 0.6,
     "min": 3,
     "max": 8
+   },
+   {
+    "item": "repair_kit",
+    "chance": 1,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "timber",
+    "chance": 0.8,
+    "min": 2,
+    "max": 6
+   },
+   {
+    "item": "steel_ingot",
+    "chance": 0.4,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "cloth",
+    "chance": 0.5,
+    "min": 2,
+    "max": 5
    }
   ],
   "buysTypes": [
@@ -478,6 +502,60 @@
     "chance": 0.4,
     "min": 1,
     "max": 2
+   },
+   {
+    "item": "repair_kit",
+    "chance": 1,
+    "min": 2,
+    "max": 4
+   },
+   {
+    "item": "rune_stone",
+    "chance": 0.8,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "rune_guard",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "rune_endurance",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "rune_ember",
+    "chance": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "rune_edge",
+    "chance": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "book_runes",
+    "chance": 0.35,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "iron_ingot",
+    "chance": 1,
+    "min": 3,
+    "max": 6
+   },
+   {
+    "item": "timber",
+    "chance": 0.8,
+    "min": 2,
+    "max": 6
    }
   ],
   "buysTypes": [
@@ -645,6 +723,36 @@
     "chance": 0,
     "min": 0,
     "max": 0
+   },
+   {
+    "item": "lamp_oil",
+    "chance": 0.9,
+    "min": 2,
+    "max": 5
+   },
+   {
+    "item": "candle",
+    "chance": 0.8,
+    "min": 2,
+    "max": 6
+   },
+   {
+    "item": "repair_kit",
+    "chance": 0.4,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "cloth",
+    "chance": 0.6,
+    "min": 2,
+    "max": 5
+   },
+   {
+    "item": "timber",
+    "chance": 0.6,
+    "min": 2,
+    "max": 5
    },
    {
     "item": "lit_rowni",
@@ -1473,6 +1581,12 @@
     "chance": 0.3,
     "min": 1,
     "max": 1
+   },
+   {
+    "item": "lamp_oil",
+    "chance": 0.8,
+    "min": 2,
+    "max": 5
    }
   ],
   "buysTypes": [],
@@ -1641,6 +1755,18 @@
    {
     "item": "book_awareness",
     "chance": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "rune_life",
+    "chance": 0.25,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "rune_hearth",
+    "chance": 0.25,
     "min": 1,
     "max": 1
    }
@@ -1898,6 +2024,30 @@
     "chance": 0.3,
     "min": 1,
     "max": 1
+   },
+   {
+    "item": "rune_blood",
+    "chance": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "rune_storm",
+    "chance": 0.25,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "rune_frost",
+    "chance": 0.25,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "rune_stone",
+    "chance": 0.4,
+    "min": 1,
+    "max": 2
    }
   ],
   "buysTypes": [],
@@ -1969,6 +2119,18 @@
     "chance": 1,
     "min": 3,
     "max": 8
+   },
+   {
+    "item": "book_runes",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "rune_stone",
+    "chance": 0.3,
+    "min": 1,
+    "max": 1
    },
    {
     "item": "lit_rowni",
@@ -2083,6 +2245,18 @@
    {
     "item": "lanar_fragment",
     "chance": 0.1,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "lamp_oil",
+    "chance": 0.5,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "repair_kit",
+    "chance": 0.3,
     "min": 1,
     "max": 1
    }

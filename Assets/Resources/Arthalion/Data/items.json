@@ -23,7 +23,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "iron",
+  "durability": 90
  },
  {
   "id": "steel_dagger",
@@ -49,7 +51,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "steel",
+  "durability": 115
  },
  {
   "id": "red_steel_dagger",
@@ -76,7 +80,9 @@
   "categories": [],
   "tags": [],
   "light": 0,
-  "wiki": "Czerwona Stal"
+  "wiki": "Czerwona Stal",
+  "material": "red_steel",
+  "durability": 195
  },
  {
   "id": "iron_sword",
@@ -102,7 +108,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "iron",
+  "durability": 120
  },
  {
   "id": "steel_sword",
@@ -128,7 +136,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "steel",
+  "durability": 155
  },
  {
   "id": "red_steel_sword",
@@ -155,7 +165,9 @@
   "categories": [],
   "tags": [],
   "light": 0,
-  "wiki": "Czerwona Stal"
+  "wiki": "Czerwona Stal",
+  "material": "red_steel",
+  "durability": 260
  },
  {
   "id": "iron_axe",
@@ -181,7 +193,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "iron",
+  "durability": 110
  },
  {
   "id": "battle_axe",
@@ -207,7 +221,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "iron",
+  "durability": 110
  },
  {
   "id": "red_steel_axe",
@@ -233,7 +249,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "red_steel",
+  "durability": 240
  },
  {
   "id": "mace",
@@ -259,7 +277,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "iron",
+  "durability": 150
  },
  {
   "id": "warhammer",
@@ -285,7 +305,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "iron",
+  "durability": 150
  },
  {
   "id": "spear",
@@ -311,7 +333,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "iron",
+  "durability": 100
  },
  {
   "id": "morgras_sword",
@@ -348,7 +372,9 @@
   "categories": [],
   "tags": [],
   "light": 0,
-  "wiki": "Morgraski miecz"
+  "wiki": "Morgraski miecz",
+  "material": "obsidian",
+  "durability": 95
  },
  {
   "id": "narwhal_lance",
@@ -377,7 +403,9 @@
    "giant"
   ],
   "light": 0,
-  "wiki": "Lanca z kła narwala"
+  "wiki": "Lanca z kła narwala",
+  "material": "bone",
+  "durability": 105
  },
  {
   "id": "giant_club",
@@ -405,7 +433,9 @@
   "tags": [
    "giant"
   ],
-  "light": 0
+  "light": 0,
+  "material": "wood",
+  "durability": 110
  },
  {
   "id": "lodowy_kat",
@@ -445,7 +475,9 @@
   "categories": [],
   "tags": [],
   "light": 0,
-  "wiki": "Lodowy Kat"
+  "wiki": "Lodowy Kat",
+  "material": "red_steel",
+  "durability": 545
  },
  {
   "id": "oak_staff",
@@ -473,7 +505,9 @@
   },
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "wood",
+  "durability": 70
  },
  {
   "id": "ash_staff",
@@ -501,7 +535,9 @@
   },
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "wood",
+  "durability": 70
  },
  {
   "id": "temple_staff",
@@ -530,7 +566,9 @@
   },
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "wood",
+  "durability": 70
  },
  {
   "id": "lanar_staff",
@@ -618,7 +656,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "wood",
+  "durability": 60
  },
  {
   "id": "elven_longbow",
@@ -645,7 +685,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "wood",
+  "durability": 60
  },
  {
   "id": "crossbow",
@@ -672,7 +714,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "wood",
+  "durability": 75
  },
  {
   "id": "drimhar_bow",
@@ -701,7 +745,9 @@
   "tags": [
    "giant"
   ],
-  "light": 0
+  "light": 0,
+  "material": "wood",
+  "durability": 60
  },
  {
   "id": "knife",
@@ -727,7 +773,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "iron",
+  "durability": 90
  },
  {
   "id": "knuckles",
@@ -763,7 +811,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "iron",
+  "durability": 90
  },
  {
   "id": "cudgel",
@@ -799,7 +849,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "wood",
+  "durability": 110
  },
  {
   "id": "spiked_club",
@@ -825,7 +877,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "wood",
+  "durability": 110
  },
  {
   "id": "war_pick",
@@ -851,7 +905,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "iron",
+  "durability": 150
  },
  {
   "id": "flail",
@@ -887,7 +943,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "steel",
+  "durability": 195
  },
  {
   "id": "saber",
@@ -913,7 +971,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "iron",
+  "durability": 120
  },
  {
   "id": "rapier",
@@ -939,7 +999,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "steel",
+  "durability": 155
  },
  {
   "id": "greatsword",
@@ -965,7 +1027,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "steel",
+  "durability": 155
  },
  {
   "id": "glaive",
@@ -991,7 +1055,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "steel",
+  "durability": 130
  },
  {
   "id": "halberd",
@@ -1017,7 +1083,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "steel",
+  "durability": 130
  },
  {
   "id": "great_maul",
@@ -1053,7 +1121,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "iron",
+  "durability": 150
  },
  {
   "id": "catch_pole",
@@ -1089,7 +1159,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "wood",
+  "durability": 75
  },
  {
   "id": "storm_blade",
@@ -1128,7 +1200,9 @@
   "categories": [],
   "tags": [],
   "light": 0,
-  "wiki": "Pożeracze Dusz"
+  "wiki": "Pożeracze Dusz",
+  "material": "red_steel",
+  "durability": 595
  },
  {
   "id": "short_bow",
@@ -1155,7 +1229,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "wood",
+  "durability": 60
  },
  {
   "id": "longbow",
@@ -1182,7 +1258,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "wood",
+  "durability": 60
  },
  {
   "id": "heavy_crossbow",
@@ -1209,7 +1287,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "steel",
+  "durability": 150
  },
  {
   "id": "arquebus",
@@ -1236,7 +1316,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "steel",
+  "durability": 150
  },
  {
   "id": "pistol",
@@ -1263,7 +1345,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "steel",
+  "durability": 150
  },
  {
   "id": "powder_shot",
@@ -1343,7 +1427,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "wood",
+  "durability": 105
  },
  {
   "id": "iron_shield",
@@ -1369,7 +1455,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "iron",
+  "durability": 140
  },
  {
   "id": "red_steel_shield",
@@ -1395,7 +1483,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "red_steel",
+  "durability": 305
  },
  {
   "id": "sun_shield",
@@ -1424,12 +1514,14 @@
   "categories": [],
   "tags": [],
   "light": 0,
-  "wiki": "Słoneczna Tarcza"
+  "wiki": "Słoneczna Tarcza",
+  "material": "plate",
+  "durability": 240
  },
  {
   "id": "torch",
   "name": "Pochodnia",
-  "desc": "Świeci w ciemnościach (załóż do drugiej ręki).",
+  "desc": "Świeci w ciemnościach (załóż do drugiej ręki). Pali się ok. 2 godziny – tylko po zmroku i w podziemiach; wypalona się rozpada, a z plecaka zapalasz następną.",
   "type": "tool",
   "value": 2,
   "weight": 0.5,
@@ -1439,12 +1531,13 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 6
+  "light": 6,
+  "burn": 240
  },
  {
   "id": "lantern",
   "name": "Latarnia",
-  "desc": "Lepsza od pochodni – nie gaśnie na wietrze.",
+  "desc": "Lepsza od pochodni – jaśniejsza i nie gaśnie na wietrze. Jeden flakon oleju starcza na ok. 8 godzin; pustą napełnisz olejem do latarni.",
   "type": "tool",
   "value": 45,
   "weight": 1.0,
@@ -1454,7 +1547,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 8
+  "light": 8,
+  "burn": 960,
+  "fuelItem": "lamp_oil"
  },
  {
   "id": "buckler",
@@ -1475,7 +1570,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "iron",
+  "durability": 140
  },
  {
   "id": "pavise",
@@ -1501,7 +1598,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "wood",
+  "durability": 105
  },
  {
   "id": "linen_shirt",
@@ -1548,7 +1647,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "cloth",
+  "durability": 110
  },
  {
   "id": "leather_jacket",
@@ -1574,7 +1675,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "leather",
+  "durability": 135
  },
  {
   "id": "studded_leather",
@@ -1600,7 +1703,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "leather",
+  "durability": 135
  },
  {
   "id": "zmijorosl_armor",
@@ -1629,7 +1734,9 @@
   "categories": [],
   "tags": [],
   "light": 0,
-  "wiki": "Żmijorośl"
+  "wiki": "Żmijorośl",
+  "material": "leather",
+  "durability": 155
  },
  {
   "id": "chainmail",
@@ -1655,7 +1762,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "iron",
+  "durability": 160
  },
  {
   "id": "scale_armor",
@@ -1681,7 +1790,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "iron",
+  "durability": 160
  },
  {
   "id": "steel_breastplate",
@@ -1707,7 +1818,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "steel",
+  "durability": 240
  },
  {
   "id": "red_steel_plate",
@@ -1733,7 +1846,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "red_steel",
+  "durability": 350
  },
  {
   "id": "sun_armor",
@@ -1762,7 +1877,9 @@
   "categories": [],
   "tags": [],
   "light": 0,
-  "wiki": "Słoneczny Pancerz"
+  "wiki": "Słoneczny Pancerz",
+  "material": "plate",
+  "durability": 275
  },
  {
   "id": "priest_robe",
@@ -1870,7 +1987,9 @@
   "tags": [
    "giant"
   ],
-  "light": 0
+  "light": 0,
+  "material": "leather",
+  "durability": 135
  },
  {
   "id": "giant_mail",
@@ -1898,7 +2017,9 @@
   "tags": [
    "giant"
   ],
-  "light": 0
+  "light": 0,
+  "material": "iron",
+  "durability": 160
  },
  {
   "id": "leather_cap",
@@ -1926,7 +2047,9 @@
   "tags": [
    "fits_all"
   ],
-  "light": 0
+  "light": 0,
+  "material": "leather",
+  "durability": 95
  },
  {
   "id": "iron_helm",
@@ -1952,7 +2075,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "iron",
+  "durability": 110
  },
  {
   "id": "red_steel_helm",
@@ -1978,7 +2103,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "red_steel",
+  "durability": 240
  },
  {
   "id": "priest_circlet",
@@ -2056,7 +2183,9 @@
   "tags": [
    "giant"
   ],
-  "light": 0
+  "light": 0,
+  "material": "iron",
+  "durability": 110
  },
  {
   "id": "chain_coif",
@@ -2082,7 +2211,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "iron",
+  "durability": 110
  },
  {
   "id": "sun_helm",
@@ -2111,7 +2242,9 @@
   "categories": [],
   "tags": [],
   "light": 0,
-  "wiki": "Słoneczny Pancerz"
+  "wiki": "Słoneczny Pancerz",
+  "material": "plate",
+  "durability": 190
  },
  {
   "id": "sun_greaves",
@@ -2140,7 +2273,9 @@
   "categories": [],
   "tags": [],
   "light": 0,
-  "wiki": "Słoneczny Pancerz"
+  "wiki": "Słoneczny Pancerz",
+  "material": "plate",
+  "durability": 225
  },
  {
   "id": "red_steel_greaves",
@@ -2167,7 +2302,9 @@
   "categories": [],
   "tags": [],
   "light": 0,
-  "wiki": "Czerwona Stal"
+  "wiki": "Czerwona Stal",
+  "material": "red_steel",
+  "durability": 285
  },
  {
   "id": "linen_trousers",
@@ -2216,7 +2353,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "leather",
+  "durability": 110
  },
  {
   "id": "chain_leggings",
@@ -2242,7 +2381,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "iron",
+  "durability": 130
  },
  {
   "id": "plate_greaves",
@@ -2268,7 +2409,9 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "steel",
+  "durability": 195
  },
  {
   "id": "giant_leggings",
@@ -2296,7 +2439,9 @@
   "tags": [
    "giant"
   ],
-  "light": 0
+  "light": 0,
+  "material": "leather",
+  "durability": 110
  },
  {
   "id": "travel_cloak",
@@ -6781,7 +6926,7 @@
  {
   "id": "candle",
   "name": "Świeca",
-  "desc": "Daje odrobinę światła (druga ręka).",
+  "desc": "Daje odrobinę światła (druga ręka). Pali się ok. 4 godziny – długo, ale słabo.",
   "type": "tool",
   "value": 1,
   "weight": 0.1,
@@ -6791,7 +6936,8 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 4
+  "light": 4,
+  "burn": 480
  },
  {
   "id": "alchemy_kit",
@@ -8193,6 +8339,390 @@
   "categories": [],
   "tags": [],
   "light": 0
+ },
+ {
+  "id": "repair_kit",
+  "name": "Zestaw naprawczy",
+  "desc": "Młotek, nity, igła z dratwą, smar i osełka. Naprawa w polu (bez kowadła): przywraca ok. 35% wytrzymałości, ale tylko do pewnej granicy zależnej od Kowalstwa. Trwa pół godziny.",
+  "type": "tool",
+  "value": 25,
+  "weight": 1.0,
+  "stack": 5,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "repair_kit"
+  ],
+  "light": 0
+ },
+ {
+  "id": "timber",
+  "name": "Drewno",
+  "desc": "Suche, sezonowane drewno – do naprawy drzewców, łuków, kosturów i tarcz.",
+  "type": "material",
+  "value": 2,
+  "weight": 1.0,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "cloth",
+  "name": "Płótno",
+  "desc": "Bela mocnego płótna – do naprawy przeszywanic i szat.",
+  "type": "material",
+  "value": 3,
+  "weight": 0.3,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "lamp_oil",
+  "name": "Olej do latarni",
+  "desc": "Flakon oleju – napełnia latarnię na ok. 8 godzin światła.",
+  "type": "tool",
+  "value": 4,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "lamp_fuel"
+  ],
+  "light": 0
+ },
+ {
+  "id": "rune_stone",
+  "name": "Kamień runiczny",
+  "desc": "Gładki kamień przecięty żyłką lanarskiego kryształu. Kowal, który zna znak, wyryje na nim runę (panel Rzemiosło → Kuźnia).",
+  "type": "material",
+  "value": 30,
+  "weight": 0.5,
+  "stack": 20,
+  "rarity": "uncommon",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "rune_ember",
+  "name": "Runa Żaru",
+  "desc": "Znak Tigarusa. Wyryta na broni – każde trafienie dodaje 2–5 obrażeń od ognia.",
+  "type": "rune",
+  "value": 160,
+  "weight": 0.1,
+  "stack": 5,
+  "rarity": "uncommon",
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "rune"
+  ],
+  "light": 0,
+  "rune": {
+   "target": "weapon",
+   "dmg": {
+    "min": 2,
+    "max": 5,
+    "type": "fire"
+   }
+  },
+  "icon": "rune_ember"
+ },
+ {
+  "id": "rune_frost",
+  "name": "Runa Szronu",
+  "desc": "Znak Orillana. Na broni – trafienie dodaje 1–3 obrażeń od lodu i może zmrozić (Szron, −20 szybkości).",
+  "type": "rune",
+  "value": 160,
+  "weight": 0.1,
+  "stack": 5,
+  "rarity": "uncommon",
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "rune"
+  ],
+  "light": 0,
+  "rune": {
+   "target": "weapon",
+   "dmg": {
+    "min": 1,
+    "max": 3,
+    "type": "ice"
+   },
+   "onHit": [
+    {
+     "status": "chill",
+     "duration": 3,
+     "chance": 0.3,
+     "power": 1
+    }
+   ]
+  },
+  "icon": "rune_frost"
+ },
+ {
+  "id": "rune_storm",
+  "name": "Runa Gromu",
+  "desc": "Znak Buaana. Na broni – trafienie dodaje 1–6 obrażeń od Elektryczności i może porazić.",
+  "type": "rune",
+  "value": 180,
+  "weight": 0.1,
+  "stack": 5,
+  "rarity": "uncommon",
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "rune"
+  ],
+  "light": 0,
+  "rune": {
+   "target": "weapon",
+   "dmg": {
+    "min": 1,
+    "max": 6,
+    "type": "air"
+   },
+   "onHit": [
+    {
+     "status": "shocked",
+     "duration": 2,
+     "chance": 0.12,
+     "power": 1
+    }
+   ]
+  },
+  "icon": "rune_storm"
+ },
+ {
+  "id": "rune_edge",
+  "name": "Runa Ostrza",
+  "desc": "Znak kowali z Durvanu. Na broni – +6% trafień krytycznych i 10% przebicia pancerza.",
+  "type": "rune",
+  "value": 140,
+  "weight": 0.1,
+  "stack": 5,
+  "rarity": "uncommon",
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "rune"
+  ],
+  "light": 0,
+  "rune": {
+   "target": "weapon",
+   "mods": {
+    "crit": 6
+   },
+   "pen": 0.1
+  },
+  "icon": "rune_edge"
+ },
+ {
+  "id": "rune_blood",
+  "name": "Runa Krwi",
+  "desc": "Zakazany niegdyś znak. Na broni – każde trafienie leczy cię o 15% zadanych obrażeń.",
+  "type": "rune",
+  "value": 220,
+  "weight": 0.1,
+  "stack": 5,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "rune"
+  ],
+  "light": 0,
+  "rune": {
+   "target": "weapon",
+   "lifesteal": 0.15
+  },
+  "icon": "rune_blood"
+ },
+ {
+  "id": "rune_guard",
+  "name": "Runa Tarczy",
+  "desc": "Znak Pansusa. Na pancerzu lub tarczy – +1 pancerza.",
+  "type": "rune",
+  "value": 150,
+  "weight": 0.1,
+  "stack": 5,
+  "rarity": "uncommon",
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "rune"
+  ],
+  "light": 0,
+  "rune": {
+   "target": "armor",
+   "mods": {
+    "armor": 1
+   }
+  },
+  "icon": "rune_guard"
+ },
+ {
+  "id": "rune_hearth",
+  "name": "Runa Ogniska",
+  "desc": "Znak domowego ognia. Na pancerzu – +12% odporności na ogień i na lód.",
+  "type": "rune",
+  "value": 140,
+  "weight": 0.1,
+  "stack": 5,
+  "rarity": "uncommon",
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "rune"
+  ],
+  "light": 0,
+  "rune": {
+   "target": "armor",
+   "mods": {
+    "resist_fire": 0.12,
+    "resist_ice": 0.12
+   }
+  },
+  "icon": "rune_hearth"
+ },
+ {
+  "id": "rune_life",
+  "name": "Runa Życia",
+  "desc": "Znak Vinriego. Na pancerzu – +8 PZ i szybsza regeneracja (+10%).",
+  "type": "rune",
+  "value": 180,
+  "weight": 0.1,
+  "stack": 5,
+  "rarity": "uncommon",
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "rune"
+  ],
+  "light": 0,
+  "rune": {
+   "target": "armor",
+   "mods": {
+    "hp": 8,
+    "regen": 0.1
+   }
+  },
+  "icon": "rune_life"
+ },
+ {
+  "id": "rune_endurance",
+  "name": "Runa Trwałości",
+  "desc": "Znak krasnoludzkich mistrzów. Na broni lub pancerzu – przedmiot zużywa się o 60% wolniej i ma 50% większą wytrzymałość.",
+  "type": "rune",
+  "value": 120,
+  "weight": 0.1,
+  "stack": 5,
+  "rarity": "uncommon",
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "rune"
+  ],
+  "light": 0,
+  "rune": {
+   "target": "any",
+   "wear": 0.4,
+   "durMult": 1.5
+  },
+  "icon": "rune_endurance"
+ },
+ {
+  "id": "book_runes",
+  "name": "Księga run lanarskich",
+  "desc": "Szkice znaków wyrytych na lanarskich ruinach z komentarzem krasnoludzkiego runmistrza. Uczy wykuwania wszystkich run (Kuźnia).",
+  "type": "book",
+  "value": 260,
+  "weight": 0.6,
+  "stack": 1,
+  "rarity": "rare",
+  "use": {
+   "script": "recipe:r_rune_ember;recipe:r_rune_frost;recipe:r_rune_storm;recipe:r_rune_edge;recipe:r_rune_blood;recipe:r_rune_guard;recipe:r_rune_hearth;recipe:r_rune_life;recipe:r_rune_endurance"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "recipe_book"
+ },
+ {
+  "id": "smith_hammer",
+  "name": "Młot kowalski",
+  "desc": "Ciężki młot z kuźni – narzędzie i broń. Uderzenie potrafi ogłuszyć.",
+  "type": "weapon",
+  "value": 25,
+  "weight": 1.6,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "common",
+  "weapon": {
+   "min": 3,
+   "max": 7,
+   "type": "blunt",
+   "cls": "mace",
+   "range": 1,
+   "twoHanded": false,
+   "acc": 0,
+   "crit": 0,
+   "armorPen": 0
+  },
+  "use": {
+   "statuses": [
+    {
+     "status": "stun",
+     "duration": 1,
+     "chance": 0.1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "material": "iron",
+  "durability": 150
+ },
+ {
+  "id": "smith_apron",
+  "name": "Skórzany fartuch kowalski",
+  "desc": "Gruba, przypalona skóra – chroni przed iskrami i żarem.",
+  "type": "armor",
+  "value": 30,
+  "weight": 2.5,
+  "stack": 1,
+  "slot": "body",
+  "rarity": "common",
+  "armor": {
+   "armor": 2,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {
+    "fire": 0.15
+   }
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "material": "leather",
+  "durability": 135
  },
  {
   "id": "rowny_sword_fire",

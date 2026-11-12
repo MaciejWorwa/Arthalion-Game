@@ -61,6 +61,15 @@ namespace Arthalion
             return Math.Max(1, (int)Math.Round(d.value * f));
         }
 
+        /// <summary>Cena kupna konkretnego egzemplarza z półki (używany, ulepszony, z runami).</summary>
+        public int BuyPriceOf(string shopId, ItemStack s)
+        {
+            int p = BuyPrice(shopId, s.id);
+            var d = db.Item(s.id);
+            if (s.Plain || d == null || d.value <= 0) return p;
+            return Math.Max(1, (int)Math.Round(p * Gear.Value(db, s) / (float)d.value));
+        }
+
         public int SellPrice(string shopId, ItemStack s)
         {
             var d = db.Item(s.id);
@@ -69,7 +78,7 @@ namespace Arthalion
             if (db.shops.TryGetValue(shopId ?? "", out var sd)) f = sd.buyMod;
             f /= stats.PriceFactor();
             f *= 1 + s.q * 0.15f;
-            return Math.Max(d.value > 0 ? 1 : 0, (int)Math.Floor(d.value * f));
+            return Math.Max(d.value > 0 ? 1 : 0, (int)Math.Floor(Gear.Value(db, s) * f));
         }
 
         public bool ShopBuys(string shopId, ItemDef d)
@@ -149,7 +158,7 @@ namespace Arthalion
             if (stockIndex < 0 || stockIndex >= stock.Count) return false;
             var s = stock[stockIndex];
             count = Math.Min(count, s.count);
-            int price = BuyPrice(shopId, s.id) * count;
+            int price = BuyPriceOf(shopId, s) * count;
             if (state.pc.gold < price) { Msg("Nie stać cię.", MsgType.Bad); return false; }
             var d = db.Item(s.id);
             if (d != null && d.type == "mount") { if (state.pc.race == "drimhar") { Msg("Żaden koń nie uniesie olbrzyma.", MsgType.Bad); return false; } if (state.pc.horse) { Msg("Masz już wierzchowca.", MsgType.Info); return false; } }
@@ -164,7 +173,7 @@ namespace Arthalion
                 state.pc.horseName = rng.Pick(HorseNames); state.pc.horseCoat = rng.Pick(HorseCoats); state.pc.horsePrice = price;
                 Msg("Kupujesz konia – " + state.pc.horseName + ". Podróże konno są szybsze, ale koń potrzebuje obroku zimą i na pustyni.", MsgType.Good);
             }
-            else AddItem(s.id, count, false, s.q);
+            else { var bought = s.Clone(); bought.count = count; AddStack(bought, false); }
             TrainSkill("trade", 0.3f);
             Msg("Kupujesz: " + db.ItemName(s.id) + (count > 1 ? " ×" + count : "") + " za " + price + " " + db.config.currencyShort + ".", MsgType.Info);
             return true;
@@ -187,8 +196,8 @@ namespace Arthalion
             if (s.count <= 0) state.pc.inventory.RemoveAt(invIndex);
             var stock = ShopStock(shopId);
             bool merged = false;
-            foreach (var st in stock) if (st.id == s.id && st.q == s.q) { st.count += count; merged = true; break; }
-            if (!merged) stock.Add(new ItemStack(s.id, count, s.q));
+            foreach (var st in stock) if (st.Stacks(s)) { st.count += count; merged = true; break; }
+            if (!merged) { var sold = s.Clone(); sold.count = count; stock.Add(sold); }
             TrainSkill("trade", 0.3f);
             Msg("Sprzedajesz: " + (d?.name ?? s.id) + (count > 1 ? " ×" + count : "") + " za " + price + " " + db.config.currencyShort + ".", MsgType.Info);
             stats.Recalc();

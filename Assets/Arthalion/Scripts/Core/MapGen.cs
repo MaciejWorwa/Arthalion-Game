@@ -293,6 +293,122 @@ namespace Arthalion
             }
         }
 
+        /// <summary>Budynki, których drzwi wychodzą w zamknięty zaułek (otoczony innymi domami), dostają drzwi w innej ścianie.</summary>
+        void FixUnreachableDoors(P2 from)
+        {
+            var reach = new bool[m.w * m.h];
+            var q = new Queue<P2>();
+            if (!m.In(from)) return;
+            reach[m.I(from.x, from.y)] = true; q.Enqueue(from);
+            while (q.Count > 0)
+            {
+                var c = q.Dequeue();
+                foreach (var d in P2.Dirs8)
+                {
+                    var n = c + d;
+                    if (!m.In(n) || reach[m.I(n.x, n.y)]) continue;
+                    if (m.zone[m.I(n.x, n.y)] == 2 || lv.Blocked(n.x, n.y)) continue;
+                    if (d.x != 0 && d.y != 0 && lv.Blocked(c.x + d.x, c.y) && lv.Blocked(c.x, c.y + d.y)) continue;
+                    reach[m.I(n.x, n.y)] = true; q.Enqueue(n);
+                }
+            }
+            foreach (var b in buildings)
+            {
+                if (b.doorSide < 0 || b.type == "castle") continue;
+                var f0 = b.door + SideDir[b.doorSide];
+                if (m.In(f0) && reach[m.I(f0.x, f0.y)]) continue;
+                bool moved = false;
+                var r = b.r;
+                foreach (int sd in new[] { 2, 1, 3, 0 })
+                {
+                    if (moved) break;
+                    int len = sd == 0 || sd == 2 ? r.w : r.h;
+                    for (int k = 0; k < len - 2 && !moved; k++)
+                    {
+                    int off = (k % 2 == 0 ? 1 : -1) * ((k + 1) / 2);   // od środka ściany na boki
+                    var nd = sd == 0 ? new P2(r.x + r.w / 2 + off, r.y) : sd == 1 ? new P2(r.x + r.w - 1, r.y + r.h / 2 + off) : sd == 2 ? new P2(r.x + r.w / 2 + off, r.y + r.h - 1) : new P2(r.x, r.y + r.h / 2 + off);
+                    if (nd.x <= r.x && (sd == 0 || sd == 2) || nd.x >= r.x + r.w - 1 && (sd == 0 || sd == 2)) continue;
+                    if (nd.y <= r.y && (sd == 1 || sd == 3) || nd.y >= r.y + r.h - 1 && (sd == 1 || sd == 3)) continue;
+                    if (nd == b.door) continue;
+                    var nf = nd + SideDir[sd];
+                    var inner = new P2(nd.x - SideDir[sd].x, nd.y - SideDir[sd].y);
+                    if (!m.In(nf) || !reach[m.I(nf.x, nf.y)]) continue;
+                    if (lv.jailX0 >= 0 && inner.x >= lv.jailX0 && inner.x <= lv.jailX1 && inner.y >= lv.jailY0 && inner.y <= lv.jailY1) continue;   // nie do celi
+                    if (m.HasF(inner.x, inner.y) && IsBuildingTile(m.FId(inner.x, inner.y))) continue;
+                    if (lv.ObjectAt(inner.x, inner.y) != null) continue;
+                    m.SetF(inner.x, inner.y, null);
+                    // stare drzwi zamurować, nowe wstawić
+                    var od = lv.ObjectAt(b.door.x, b.door.y);
+                    string spr = od != null && od.kind == "door" ? od.sprite : "door_wood";
+                    if (od != null && od.kind == "door") lv.objects.Remove(od);
+                    m.SetF(b.door.x, b.door.y, b.wall);
+                    m.SetF(nd.x, nd.y, null);
+                    m.SetG(nd.x, nd.y, m.GId(inner.x, inner.y));
+                    lv.AddObject("door", nd.x, nd.y, spr, true, true);
+                    var oldFront = f0;
+                    b.door = nd; b.doorSide = sd;
+                    foreach (var lb in lv.labels) if (lb.tx == oldFront.x && lb.ty == oldFront.y) { lb.tx = nf.x; lb.ty = nf.y; }
+                    foreach (var rf in lv.roofs) if (rf.x == r.x && rf.y == r.y && rf.w == r.w && rf.h == r.h) { rf.doorSide = sd; rf.doorX = nd.x; rf.doorY = nd.y; }
+                    moved = true;
+                    }
+                }
+            }
+        }
+
+        /// <summary>Cechy osady + areszt w miastach, miasteczkach, portach i fortach bez koszar.</summary>
+        static List<string> SettlementFeatures(LocationDef d)
+        {
+            var res = new List<string>(d.features);
+            bool lawful = d.type == "town" || d.type == "port" || d.type == "fort" || d.type == "city" || d.type == "capital";
+            if (lawful && !res.Contains("barracks")) res.Add("jail");
+            return res;
+        }
+
+        /// <summary>Cela z kratą w koszarach / areszcie (koniec budynku dalej od drzwi) i skrzynia depozytu. Zwraca true, gdy cela jest po wschodniej stronie.</summary>
+        bool JailCell(Building b)
+        {
+            var r = b.r;
+            int doorX = b.door.x - r.x;
+            // kolumna przegrody: cela ma 2–3 pola szerokości; przy drzwiach od północy/południa przegroda nie może stanąć w kolumnie drzwi
+            int pw = 4, pe = r.w - 5;
+            bool ns = b.doorSide == 0 || b.doorSide == 2;
+            if (ns)
+            {
+                if (pw >= doorX) pw = doorX - 1;          // cela zachodnia kończy się przed kolumną drzwi
+                if (pe <= doorX) pe = doorX + 1;          // cela wschodnia zaczyna się za nią
+            }
+            bool westOk = pw >= 3, eastOk = pe <= r.w - 4;
+            bool east = b.doorSide == 3 ? eastOk : b.doorSide == 1 ? !westOk : (eastOk && (!westOk || (r.w - 2 - pe) >= (pw - 1)));
+            int px = east ? pe : pw;
+            if (px <= 1 || px >= r.w - 2 || (ns && px == doorX)) return east;
+            for (int y = 1; y < r.h - 1; y++) m.SetF(r.x + px, r.y + y, b.wall);
+            int gy = r.h / 2;
+            var gate = new P2(r.x + px, r.y + gy);
+            m.SetF(gate.x, gate.y, null);
+            var d = lv.AddObject("door", gate.x, gate.y, "door_bars", true, false);
+            d.locked = true; d.lockLevel = 3; d.data2 = "cell"; d.name = "Krata celi";
+            int cx0 = east ? px + 1 : 1, cx1 = east ? r.w - 2 : px - 1;
+            lv.jailX0 = r.x + cx0; lv.jailX1 = r.x + cx1; lv.jailY0 = r.y + 1; lv.jailY1 = r.y + r.h - 2;
+            lv.entries["jail"] = new P2(r.x + (cx0 + cx1) / 2, r.y + gy);
+            var bed = lv.AddObject("bed", r.x + (east ? cx1 : cx0), r.y + 1, "bed", true, false);
+            // depozyt po drugiej stronie kraty
+            int dir = east ? -1 : 1;
+            for (int k = 1; k < r.w - 2; k++)
+            {
+                int dx = px + dir * k;
+                if (dx <= 0 || dx >= r.w - 1) break;
+                foreach (int dy in new[] { r.h - 2, 1 })
+                {
+                    var dp = new P2(r.x + dx, r.y + dy);
+                    if (lv.ObjectAt(dp.x, dp.y) != null || m.HasF(dp.x, dp.y) || P2.Cheb(dp, b.door) <= 1 || P2.Cheb(dp, gate) <= 1) continue;
+                    var ch = lv.AddObject("chest", dp.x, dp.y, "chest", true, false);
+                    ch.locked = true; ch.lockLevel = 3; ch.data2 = "deposit"; ch.name = "Skrzynia z depozytem";
+                    return east;
+                }
+            }
+            return east;
+        }
+
         P2 Inside(Building b, int dx, int dy) => new P2(b.r.x + U.Clamp(dx < 0 ? b.r.w + dx : dx, 1, b.r.w - 2), b.r.y + U.Clamp(dy < 0 ? b.r.h + dy : dy, 1, b.r.h - 2));
 
         bool FreeInside(Building b, P2 p) => b.r.Contains(p.x, p.y) && !m.HasF(p.x, p.y) && lv.ObjectAt(p.x, p.y) == null && P2.Cheb(p, b.door) > 1;
@@ -363,10 +479,15 @@ namespace Arthalion
                         break;
                     }
                 case "barracks":
-                    for (int x = 1; x < r.w - 1; x += 2) Obj(x, 1, "bed", "bed", null, true);
-                    Feat(-2, -2, "weapon_rack");
-                    b.npcSpots.Add(Inside(b, r.w / 2, r.h / 2));
-                    break;
+                case "jail":
+                    {
+                        bool east = JailCell(b);
+                        if (b.type == "barracks") for (int x = 1; x < r.w - 1; x += 2) Obj(x, 1, "bed", "bed", null, true);
+                        else { Feat(east ? 2 : -3, 1, "table"); Feat(east ? 2 : -3, 2, "bench"); }
+                        Feat(east ? 1 : -2, -2, "weapon_rack");
+                        b.npcSpots.Add(Inside(b, east ? r.w / 2 - 2 : r.w / 2 + 2, r.h / 2));
+                        break;
+                    }
                 case "warehouse":
                     for (int i = 0; i < 6; i++) Feat(1 + rng.Next(r.w - 2), 1 + rng.Next(r.h - 2), rng.Chance(0.5) ? "crate" : "barrel");
                     if (rng.Chance(0.5)) { var p = Inside(b, -2, -2); if (FreeInside(b, p)) AddChest(p, 1, true); }
@@ -437,7 +558,8 @@ namespace Arthalion
                 case "shop": return "Kramy kupca";
                 case "stable": return "Stajnia";
                 case "castle": return "Zamek";
-                case "barracks": return "Koszary";
+                case "barracks": return "Koszary i areszt";
+                case "jail": return "Areszt";
                 case "warehouse": return "Magazyn";
                 case "guild": return "Gildia";
                 default: return null;
@@ -561,6 +683,9 @@ namespace Arthalion
                 case "barracks":
                     Put(b.doorSide, "training_dummy", 2); Put(left, "weapon_rack", 1);
                     break;
+                case "jail":
+                    Put(b.doorSide, "lamp_post", 1); Put(left, "barrel", 1);
+                    break;
                 case "guild":
                     Put(b.doorSide, "bench", 1); LampNear(front, perp);
                     break;
@@ -648,12 +773,16 @@ namespace Arthalion
             for (int i = 0; i < n; i++)
             {
                 string item = rng.Pick(tier >= 2 ? LootRare : tier == 1 ? LootMid : LootCommon);
-                if (db.items.ContainsKey(item)) c.items.Add(new ItemStack(item, item == "gold" ? rng.Range(10, 40) * (tier + 1) : 1));
+                if (!db.items.ContainsKey(item)) continue;
+                var st = new ItemStack(item, item == "gold" ? rng.Range(10, 40) * (tier + 1) : 1);
+                if (db.items[item].durability > 0) Gear.SetCond(db, st, 0.35f + rng.Next(55) / 100f);   // znalezisko bywa sfatygowane
+                c.items.Add(st);
             }
         }
-        static readonly string[] LootCommon = { "gold", "ration", "bread", "bandage", "torch", "candle", "healing_ointment", "arrows", "leather_scraps", "salt", "honey" };
-        static readonly string[] LootMid = { "gold", "healing_potion", "antidote", "iron_dagger", "lockpick", "silver_ring", "elixir_awareness", "alchemical_fire", "bolts", "wax", "sulfur" };
-        static readonly string[] LootRare = { "gold", "regen_potion", "blessed_elixir", "steel_sword", "amber_amulet", "lanar_fragment", "noctus_flower", "elixir_luck", "red_steel_ingot", "spellbook_random" };
+        static readonly string[] LootCommon = { "gold", "ration", "bread", "bandage", "torch", "candle", "healing_ointment", "arrows", "leather_scraps", "salt", "honey", "lamp_oil", "timber" };
+        static readonly string[] LootMid = { "gold", "healing_potion", "antidote", "iron_dagger", "lockpick", "silver_ring", "elixir_awareness", "alchemical_fire", "bolts", "wax", "sulfur", "repair_kit", "rune_stone", "iron_ingot" };
+        static readonly string[] LootRare = { "gold", "regen_potion", "blessed_elixir", "steel_sword", "amber_amulet", "lanar_fragment", "noctus_flower", "elixir_luck", "red_steel_ingot", "spellbook_random",
+            "rune_ember", "rune_frost", "rune_storm", "rune_edge", "rune_guard", "rune_hearth", "rune_life", "rune_endurance", "rune_blood", "book_runes", "rune_stone" };
 
         // ================================================================= osoby
         void AddNpc(string role, P2 p, string race = null, string npcId = null, string shop = null, string dialogue = null, string god = null, string reqVar = null)
@@ -760,7 +889,7 @@ namespace Arthalion
             SideLanes(center, rad + 2, road, taken, 1 + size);
             lv.AddLabel(d.type == "fort" ? "Dziedziniec" : "Plac", center.x, center.y - 4, "plaza", center.x, center.y + 1);
             // budynki z cech lokacji
-            foreach (var f in d.features)
+            foreach (var f in SettlementFeatures(d))
             {
                 string type = f, god = null;
                 if (f.StartsWith("temple")) { type = "temple"; god = f.Contains(":") ? f.Split(':')[1] : (d.god ?? "pansus"); }
@@ -775,6 +904,7 @@ namespace Arthalion
                     case "stable": bw = 8; bh = 6; break;
                     case "guild": bw = 9; bh = 7; break;
                     case "barracks": bw = 10; bh = 6; break;
+                    case "jail": bw = 9; bh = 6; break;
                     case "warehouse": bw = 8; bh = 6; break;
                     default: continue;
                 }
@@ -807,6 +937,7 @@ namespace Arthalion
             // ławki i kwiaty przy placu
             foreach (var pp in new[] { new P2(center.x - 5, center.y + 2), new P2(center.x + 5, center.y + 2), new P2(center.x - 5, center.y - 2), new P2(center.x + 5, center.y - 2) })
                 if (FreeOutside(pp.x, pp.y) && rng.Chance(0.7)) m.SetF(pp.x, pp.y, rng.Chance(0.6) ? "bench" : (biome.hot ? "barrel" : "flowers_red"));
+            FixUnreachableDoors(new P2(center.x + 1, center.y + 2));
             PlaceNamedNpcs();
             DefaultTownNpcs(d, center, rad);
             // drobna zwierzyna i nocne istoty na obrzeżach
@@ -901,6 +1032,7 @@ namespace Arthalion
         {
             foreach (var b in buildings)
             {
+                if ((b.type == "jail" || b.type == "barracks") && b.npcSpots.Count > 0) { AddNpc("guard", b.npcSpots[0]); b.npcSpots.RemoveAt(0); continue; }
                 string role = null;
                 switch (b.type)
                 {
@@ -1051,7 +1183,7 @@ namespace Arthalion
                 return bd;
             }
             // budynki z cech lokacji – w kwartałach najbliżej rynku
-            foreach (var f in d.features)
+            foreach (var f in SettlementFeatures(d))
             {
                 string type = f, god = null;
                 if (f.StartsWith("temple")) { type = "temple"; god = f.Contains(":") ? f.Split(':')[1] : (d.god ?? "pansus"); }
@@ -1066,6 +1198,7 @@ namespace Arthalion
                     case "stable": bw = 9; bh = 6; break;
                     case "guild": bw = 10; bh = 8; break;
                     case "barracks": bw = 11; bh = 6; break;
+                    case "jail": bw = 10; bh = 6; break;
                     case "warehouse": bw = 9; bh = 6; break;
                     default: continue;
                 }
@@ -1141,6 +1274,7 @@ namespace Arthalion
             for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) if (wallR.Contains(x, y) && m.zone[m.I(x, y)] == 0) m.zone[m.I(x, y)] = 1;
             ScatterFeatures(biome.featureDensity * 0.6f, (x, y) => !IsRoadNear(x, y) && (x < wallR.x - 1 || x > wallR.x + wallR.w || y < wallR.y - 1 || y > wallR.y + wallR.h));
             if (isPort) Docks(new P2(center.x, wallR.y + wallR.h - 4));
+            FixUnreachableDoors(new P2(center.x + 1, center.y + 3));
             PlaceNamedNpcs();
             DefaultTownNpcs(d, center, 26);
             for (int i = 0; i < 4; i++) AddNpc("guard", new P2(i < 2 ? wallR.x + 2 : wallR.x + wallR.w - 3, center.y + (i % 2 == 0 ? -1 : 1)));

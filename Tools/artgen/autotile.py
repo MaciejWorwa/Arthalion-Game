@@ -298,6 +298,9 @@ def door(name, wallcol, kind, open_, side=False):
     wood = hx('#7a5230') if kind == 'wood' else hx('#5e4a36')
     wp = ramp(wood, 5, 0.28)
     iron = (58, 56, 60, 255)
+    bars = kind == 'bars'
+    if bars:
+        kind = 'stone'
     if not side:
         tp = draw_cap(c, kind, base, rng, range(0, 16), False)
         dark = mul(base, 0.3)
@@ -313,8 +316,22 @@ def door(name, wallcol, kind, open_, side=False):
                 t = (y - 20) / 27
                 c.hline(4, 27, y, mix((14, 11, 10, 255), (52, 40, 30, 255), t * t))
             for y in range(20, 46):
-                c.px(24, y, wp[1]); c.px(25, y, wp[2]); c.px(26, y, wp[3]); c.px(27, y, wp[2])
+                if bars:
+                    c.px(24, y, iron); c.px(26, y, iron)
+                    if y % 4 == 0: c.hline(24, 27, y, (110, 108, 114, 255))
+                else:
+                    c.px(24, y, wp[1]); c.px(25, y, wp[2]); c.px(26, y, wp[3]); c.px(27, y, wp[2])
             c.hline(4, 27, 47, mul(wood, 0.55))
+        elif bars:
+            # krata celi: ciemne wnętrze, pionowe pręty i dwie poprzeczki z nitami
+            for y in range(20, 48):
+                t = (y - 20) / 27
+                c.hline(4, 27, y, mix((18, 15, 14, 255), (44, 38, 34, 255), t))
+            for x in range(6, 27, 4):
+                c.vline(x, 20, 46, iron); c.vline(x + 1, 20, 46, (110, 108, 114, 255))
+            for y in (24, 38):
+                c.hline(4, 27, y, (80, 78, 84, 255)); c.hline(4, 27, y + 1, mul(iron, 0.7))
+            c.rect(23, 30, 25, 33, (90, 86, 80, 255)); c.px(24, 31, (20, 20, 20, 255))
         else:
             for x in range(4, 28):
                 k = (x - 4) % 6
@@ -335,7 +352,13 @@ def door(name, wallcol, kind, open_, side=False):
         fr = ramp(mul(base, 0.9) if kind != 'wood' else hx('#5a3d22'), 4, 0.3)
         c.rect(8, 16, 23, 47, mul(fr[0], 0.9))
         c.rect(9, 17, 22, 46, (40, 32, 26, 200))
-        if open_:
+        if bars:
+            # krata w ścianie bocznej – pręty widziane z boku
+            x0 = 10 if open_ else 14
+            c.vline(x0, 14, 46, iron); c.vline(x0 + 3, 14, 46, iron)
+            for y in range(16, 46, 4):
+                c.hline(x0, x0 + 3, y, (110, 108, 114, 255))
+        elif open_:
             c.rect(10, 18, 13, 46, wp[2]); c.vline(10, 18, 46, wp[3]); c.vline(13, 18, 46, wp[0])
         else:
             c.rect(14, 12, 17, 46, wp[2]); c.vline(14, 12, 46, wp[3]); c.vline(17, 12, 46, wp[0])
@@ -370,7 +393,7 @@ def build(tiles):
         palisade_v('palisade', tmap['palisade']['color'], True).save('tiles', 'palisade_vb'); n += 1
     if 'fence' in tmap:
         fence_v('fence', tmap['fence']['color']).save('tiles', 'fence_v'); n += 1
-    for dname, wid, kind in (('door_wood', 'wall_wood', 'wood'), ('door_stone', 'wall_stone', 'stone')):
+    for dname, wid, kind in (('door_wood', 'wall_wood', 'wood'), ('door_stone', 'wall_stone', 'stone'), ('door_bars', 'wall_stone', 'bars')):
         col = tmap[wid]['color'] if wid in tmap else '#7a7672'
         for side in (False, True):
             for op in (False, True):

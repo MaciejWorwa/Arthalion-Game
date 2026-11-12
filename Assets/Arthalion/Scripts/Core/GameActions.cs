@@ -309,12 +309,13 @@ namespace Arthalion
                     EndPlayerAction(100);
                     return;
                 case "chest":
+                    if (o.data2 == "deposit") { ClaimDeposit(o); SaveObjectState(o); return; }
                     if (o.locked && !TryLockpick(o)) { Msg("Skrzynia jest zamknięta. Potrzebujesz wytrycha.", MsgType.Info); return; }
                     if (!o.open)
                     {
                         o.open = true;
                         if (o.items.Count == 0) Msg("Skrzynia jest pusta.", MsgType.Info);
-                        foreach (var it in o.items) { AddItem(it.id, it.count, true, it.q); }
+                        foreach (var it in o.items) { AddStack(it, true); }
                         o.items.Clear();
                         EndPlayerAction(100);
                     }
@@ -352,7 +353,7 @@ namespace Arthalion
                     return;
                 case "portal": DeathRealmPortal(o); return;
                 case "corpse":
-                    if (o.items.Count > 0) { foreach (var it in o.items) AddItem(it.id, it.count, true); o.items.Clear(); SaveObjectState(o); EndPlayerAction(100); }
+                    if (o.items.Count > 0) { foreach (var it in o.items) AddStack(it, true); o.items.Clear(); SaveObjectState(o); EndPlayerAction(100); }
                     else Msg("Nic tu już nie ma.", MsgType.Info);
                     return;
                 case "lever":
@@ -389,9 +390,15 @@ namespace Arthalion
 
         void HeresyOrTheftWitness()
         {
+            // skradając się masz szansę, że nikt nie spojrzy (zależy od Skradania); jawnie – świadek zawsze reaguje
             foreach (var a in level.actors)
-                if (a is NpcActor n && !n.dead && !n.hostile && P2.Cheb(n.Pos, player.Pos) <= 6 && Fov.LineOfSight(level, n.Pos, player.Pos) && !player.Has("stealth"))
-                { Crime(n, "kradzież"); return; }
+                if (a is NpcActor n && !n.dead && !n.hostile && P2.Cheb(n.Pos, player.Pos) <= 6 && Fov.LineOfSight(level, n.Pos, player.Pos))
+                {
+                    if (player.Has("stealth") && !rng.Chance(Math.Max(0.05f, 0.35f - stats.Skill("stealth") / 250f))) continue;
+                    Msg(n.name + " widzi, jak majstrujesz przy cudzym zamku!", MsgType.Bad);
+                    Caught(n, "włamanie", 0, null, n);
+                    return;
+                }
         }
 
         void Harvest(MapObject o)
@@ -476,7 +483,7 @@ namespace Arthalion
             {
                 foreach (var s in state.pc.inventory)
                 {
-                    if (s.id == id && s.q == q && s.count < d.stack)
+                    if (s.id == id && s.q == q && s.Plain && s.count < d.stack)
                     {
                         int add = Math.Min(left, d.stack - s.count);
                         s.count += add; left -= add;
@@ -493,6 +500,18 @@ namespace Arthalion
             if (announce) Msg("Otrzymujesz: " + d.name + (count > 1 ? " ×" + count : "") + ".", MsgType.Loot);
             if (stats != null) stats.Recalc();
             if (d.use != null && !string.IsNullOrEmpty(d.use.teachRecipe) && d.type == "book") { }
+            OnCollectHook();
+        }
+
+        /// <summary>Dodaje konkretny egzemplarz (z zużyciem, ulepszeniem, runami, paliwem) – zwykłe łączy w stosy.</summary>
+        public void AddStack(ItemStack st, bool announce = true)
+        {
+            if (st == null || st.count <= 0) return;
+            if (st.Plain || st.id == "gold") { AddItem(st.id, st.count, announce, st.q); return; }
+            var d = db.Item(st.id);
+            state.pc.inventory.Add(st.Clone());
+            if (announce) Msg("Otrzymujesz: " + Gear.DisplayName(db, st) + (st.count > 1 ? " ×" + st.count : "") + ".", MsgType.Loot);
+            stats?.Recalc();
             OnCollectHook();
         }
 
@@ -519,7 +538,7 @@ namespace Arthalion
             foreach (var gi in level.items.ToArray())
             {
                 if (gi.x != player.x || gi.y != player.y) continue;
-                AddItem(gi.stack.id, gi.stack.count, true, gi.stack.q);
+                AddStack(gi.stack, true);
                 level.items.Remove(gi);
                 any = true;
             }
@@ -530,7 +549,7 @@ namespace Arthalion
         public void DropItem(int x, int y, ItemStack s)
         {
             foreach (var gi in level.items)
-                if (gi.x == x && gi.y == y && gi.stack.id == s.id && gi.stack.q == s.q) { gi.stack.count += s.count; return; }
+                if (gi.x == x && gi.y == y && gi.stack.Stacks(s)) { gi.stack.count += s.count; return; }
             level.items.Add(new GroundItem { x = x, y = y, stack = s });
         }
 
@@ -542,7 +561,8 @@ namespace Arthalion
             var d = db.Item(s.id);
             if (d != null && d.type == "quest") { Msg("Tego nie wyrzucisz – to przedmiot fabularny.", MsgType.Bad); return; }
             count = Math.Min(count, s.count);
-            DropItem(player.x, player.y, new ItemStack(s.id, count, s.q));
+            var dropped = s.Clone(); dropped.count = count;
+            DropItem(player.x, player.y, dropped);
             s.count -= count;
             if (s.count <= 0) state.pc.inventory.RemoveAt(index);
             Msg("Upuszczasz: " + (d?.name ?? s.id) + (count > 1 ? " ×" + count : "") + ".", MsgType.Info);
@@ -598,12 +618,15 @@ namespace Arthalion
                     // zwoje i fragmenty grimuaru: wybór zaklęcia w osobnym oknie (wcześniej „Czytaj” nic nie robiło)
                     if (d.use.script == "screen:learn_fragment") fragmentItem = s.id;
                     RunScript(d.use.script, null);
+                    if (d.use.script.StartsWith("recipe:")) { RemoveItem(s.id, 1); Msg("Przepisujesz wszystkie znaki do swoich notatek – samej księgi już nie potrzebujesz.", MsgType.Info); }
                     return;
                 }
                 if (db.books.TryGetValue(s.id, out var bk)) { currentBook = bk; OnOpenScreen?.Invoke("book"); }
                 else Msg("To tylko zapiski bez wartości.", MsgType.Info);
                 return;
             }
+            if (d.tags.Contains("lamp_fuel")) { if (Refuel(s.id) && state.mode == "local") EndPlayerAction(100); return; }
+            if (d.tags.Contains("repair_kit")) { OnOpenScreen?.Invoke("repair_kit"); return; }
             if (d.use == null) { Msg("Nie można tego użyć.", MsgType.Info); return; }
             if (!string.IsNullOrEmpty(d.use.throwAbility)) { Msg("Wybierz cel rzutu (kliknij pole).", MsgType.Info); pendingThrow = s.id; OnOpenScreen?.Invoke("target"); return; }
             ApplyUse(d, s.q);
@@ -685,7 +708,7 @@ namespace Arthalion
             }
             if (c.equip.TryGetValue(slot, out var old) && old != null) { c.inventory.Add(old); }
             c.inventory.Remove(s);
-            var one = new ItemStack(s.id, 1, s.q);
+            var one = s.One();
             if (s.count > 1) { s.count--; c.inventory.Add(s); }
             c.equip[slot] = one;
             Msg("Zakładasz: " + d.name + ".", MsgType.Info);
