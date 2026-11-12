@@ -1338,7 +1338,12 @@
    "armor": 1,
    "block": 15,
    "evasionPenalty": 1,
-   "resist": {}
+   "resist": {},
+   "vs": {
+    "cut": 1.0,
+    "pierce": 0.9,
+    "blunt": 0.8
+   }
   },
   "mods": {},
   "categories": [],
@@ -1359,7 +1364,12 @@
    "armor": 2,
    "block": 22,
    "evasionPenalty": 2,
-   "resist": {}
+   "resist": {},
+   "vs": {
+    "cut": 1.1,
+    "pierce": 1.0,
+    "blunt": 0.75
+   }
   },
   "mods": {},
   "categories": [],
@@ -1380,7 +1390,12 @@
    "armor": 4,
    "block": 28,
    "evasionPenalty": 2,
-   "resist": {}
+   "resist": {},
+   "vs": {
+    "cut": 1.1,
+    "pierce": 1.0,
+    "blunt": 0.6
+   }
   },
   "mods": {},
   "categories": [],
@@ -1403,6 +1418,11 @@
    "evasionPenalty": 1,
    "resist": {
     "fire": 0.2
+   },
+   "vs": {
+    "cut": 1.0,
+    "pierce": 1.0,
+    "blunt": 0.8
    }
   },
   "mods": {},
@@ -1455,7 +1475,12 @@
    "armor": 1,
    "block": 12,
    "evasionPenalty": 0,
-   "resist": {}
+   "resist": {},
+   "vs": {
+    "cut": 1.1,
+    "pierce": 1.0,
+    "blunt": 0.75
+   }
   },
   "mods": {},
   "categories": [],
@@ -1476,7 +1501,12 @@
    "armor": 3,
    "block": 34,
    "evasionPenalty": 4,
-   "resist": {}
+   "resist": {},
+   "vs": {
+    "cut": 1.1,
+    "pierce": 1.0,
+    "blunt": 0.75
+   }
   },
   "mods": {},
   "categories": [],
@@ -1518,7 +1548,12 @@
    "armor": 3,
    "block": 0,
    "evasionPenalty": 1,
-   "resist": {}
+   "resist": {},
+   "vs": {
+    "cut": 0.8,
+    "pierce": 0.7,
+    "blunt": 1.2
+   }
   },
   "mods": {},
   "categories": [],
@@ -1539,7 +1574,12 @@
    "armor": 3,
    "block": 0,
    "evasionPenalty": 0,
-   "resist": {}
+   "resist": {},
+   "vs": {
+    "cut": 0.9,
+    "pierce": 0.6,
+    "blunt": 0.9
+   }
   },
   "mods": {},
   "categories": [],
@@ -1560,7 +1600,12 @@
    "armor": 5,
    "block": 0,
    "evasionPenalty": 1,
-   "resist": {}
+   "resist": {},
+   "vs": {
+    "cut": 1.0,
+    "pierce": 0.75,
+    "blunt": 0.85
+   }
   },
   "mods": {},
   "categories": [],
@@ -1583,6 +1628,11 @@
    "evasionPenalty": 0,
    "resist": {
     "poison": 0.15
+   },
+   "vs": {
+    "cut": 1.0,
+    "pierce": 0.85,
+    "blunt": 0.8
    }
   },
   "mods": {},
@@ -1605,7 +1655,12 @@
    "armor": 7,
    "block": 0,
    "evasionPenalty": 3,
-   "resist": {}
+   "resist": {},
+   "vs": {
+    "cut": 1.25,
+    "pierce": 0.6,
+    "blunt": 0.6
+   }
   },
   "mods": {},
   "categories": [],
@@ -1626,7 +1681,12 @@
    "armor": 9,
    "block": 0,
    "evasionPenalty": 5,
-   "resist": {}
+   "resist": {},
+   "vs": {
+    "cut": 1.1,
+    "pierce": 0.9,
+    "blunt": 0.75
+   }
   },
   "mods": {},
   "categories": [],
@@ -1647,7 +1707,12 @@
    "armor": 11,
    "block": 0,
    "evasionPenalty": 7,
-   "resist": {}
+   "resist": {},
+   "vs": {
+    "cut": 1.1,
+    "pierce": 1.0,
+    "blunt": 0.6
+   }
   },
   "mods": {},
   "categories": [],
@@ -1668,7 +1733,12 @@
    "armor": 14,
    "block": 0,
    "evasionPenalty": 6,
-   "resist": {}
+   "resist": {},
+   "vs": {
+    "cut": 1.1,
+    "pierce": 1.0,
+    "blunt": 0.6
+   }
   },
   "mods": {},
   "categories": [],
@@ -1691,6 +1761,11 @@
    "evasionPenalty": 3,
    "resist": {
     "fire": 0.3
+   },
+   "vs": {
+    "cut": 1.0,
+    "pierce": 1.0,
+    "blunt": 0.8
    }
   },
   "mods": {},
@@ -1713,7 +1788,12 @@
    "armor": 1,
    "block": 0,
    "evasionPenalty": 0,
-   "resist": {}
+   "resist": {},
+   "vs": {
+    "cut": 0.8,
+    "pierce": 0.6,
+    "blunt": 0.8
+   }
   },
   "mods": {
    "spell": 0.05,
@@ -1737,7 +1817,12 @@
    "armor": 1,
    "block": 0,
    "evasionPenalty": 0,
-   "resist": {}
+   "resist": {},
+   "vs": {
+    "cut": 0.8,
+    "pierce": 0.6,
+    "blunt": 0.8
+   }
   },
   "mods": {
    "skill_stealth": 5,
@@ -1761,7 +1846,12 @@
    "armor": 3,
    "block": 0,
    "evasionPenalty": 0,
-   "resist": {}
+   "resist": {},
+   "vs": {
+    "cut": 0.8,
+    "pierce": 0.6,
+    "blunt": 0.8
+   }
   },
   "mods": {
    "spell": 0.2,
@@ -1788,6 +1878,11 @@
    "evasionPenalty": 0,
    "resist": {
     "ice": 0.3
+   },
+   "vs": {
+    "cut": 0.8,
+    "pierce": 0.6,
+    "blunt": 1.1
    }
   },
   "mods": {},
@@ -1811,7 +1906,12 @@
    "armor": 9,
    "block": 0,
    "evasionPenalty": 3,
-   "resist": {}
+   "resist": {},
+   "vs": {
+    "cut": 1.25,
+    "pierce": 0.6,
+    "blunt": 0.6
+   }
   },
   "mods": {},
   "categories": [],
@@ -1834,7 +1934,12 @@
    "armor": 1,
    "block": 0,
    "evasionPenalty": 0,
-   "resist": {}
+   "resist": {},
+   "vs": {
+    "cut": 0.9,
+    "pierce": 0.6,
+    "blunt": 0.9
+   }
   },
   "mods": {},
   "categories": [],
@@ -1857,7 +1962,12 @@
    "armor": 2,
    "block": 0,
    "evasionPenalty": 1,
-   "resist": {}
+   "resist": {},
+   "vs": {
+    "cut": 1.1,
+    "pierce": 1.0,
+    "blunt": 0.6
+   }
   },
   "mods": {},
   "categories": [],
@@ -1878,7 +1988,12 @@
    "armor": 4,
    "block": 0,
    "evasionPenalty": 1,
-   "resist": {}
+   "resist": {},
+   "vs": {
+    "cut": 1.1,
+    "pierce": 1.0,
+    "blunt": 0.6
+   }
   },
   "mods": {},
   "categories": [],
@@ -1949,7 +2064,12 @@
    "armor": 3,
    "block": 0,
    "evasionPenalty": 0,
-   "resist": {}
+   "resist": {},
+   "vs": {
+    "cut": 1.1,
+    "pierce": 1.0,
+    "blunt": 0.6
+   }
   },
   "mods": {},
   "categories": [],
@@ -1972,7 +2092,12 @@
    "armor": 2,
    "block": 0,
    "evasionPenalty": 1,
-   "resist": {}
+   "resist": {},
+   "vs": {
+    "cut": 1.25,
+    "pierce": 0.6,
+    "blunt": 0.6
+   }
   },
   "mods": {},
   "categories": [],
@@ -1995,6 +2120,11 @@
    "evasionPenalty": 0,
    "resist": {
     "fire": 0.1
+   },
+   "vs": {
+    "cut": 1.0,
+    "pierce": 1.0,
+    "blunt": 0.8
    }
   },
   "mods": {},
@@ -2019,6 +2149,11 @@
    "evasionPenalty": 1,
    "resist": {
     "fire": 0.1
+   },
+   "vs": {
+    "cut": 1.0,
+    "pierce": 1.0,
+    "blunt": 0.8
    }
   },
   "mods": {},
@@ -2041,7 +2176,12 @@
    "armor": 6,
    "block": 0,
    "evasionPenalty": 2,
-   "resist": {}
+   "resist": {},
+   "vs": {
+    "cut": 1.1,
+    "pierce": 1.0,
+    "blunt": 0.6
+   }
   },
   "mods": {},
   "categories": [],
@@ -2086,7 +2226,12 @@
    "armor": 1,
    "block": 0,
    "evasionPenalty": 0,
-   "resist": {}
+   "resist": {},
+   "vs": {
+    "cut": 0.9,
+    "pierce": 0.6,
+    "blunt": 0.9
+   }
   },
   "mods": {},
   "categories": [],
@@ -2107,7 +2252,12 @@
    "armor": 3,
    "block": 0,
    "evasionPenalty": 1,
-   "resist": {}
+   "resist": {},
+   "vs": {
+    "cut": 1.25,
+    "pierce": 0.6,
+    "blunt": 0.6
+   }
   },
   "mods": {},
   "categories": [],
@@ -2128,7 +2278,12 @@
    "armor": 4,
    "block": 0,
    "evasionPenalty": 2,
-   "resist": {}
+   "resist": {},
+   "vs": {
+    "cut": 1.1,
+    "pierce": 1.0,
+    "blunt": 0.6
+   }
   },
   "mods": {},
   "categories": [],
@@ -2149,7 +2304,12 @@
    "armor": 2,
    "block": 0,
    "evasionPenalty": 0,
-   "resist": {}
+   "resist": {},
+   "vs": {
+    "cut": 0.8,
+    "pierce": 0.6,
+    "blunt": 1.1
+   }
   },
   "mods": {},
   "categories": [],
@@ -2199,6 +2359,11 @@
    "evasionPenalty": 0,
    "resist": {
     "ice": 0.3
+   },
+   "vs": {
+    "cut": 0.8,
+    "pierce": 0.6,
+    "blunt": 1.1
    }
   },
   "mods": {},
@@ -2247,7 +2412,12 @@
    "armor": 1,
    "block": 0,
    "evasionPenalty": 0,
-   "resist": {}
+   "resist": {},
+   "vs": {
+    "cut": 0.8,
+    "pierce": 0.6,
+    "blunt": 0.8
+   }
   },
   "mods": {
    "skill_stealth": 10,
@@ -7162,7 +7332,7 @@
  {
   "id": "lanar_fragment",
   "name": "Fragment lanarskiego grimuaru",
-  "desc": "Ocalały fragment inkantacji Lanarów – bezcenny dla uczonych i kapłanów. Dziki mag może z niego nauczyć się zaklęcia (przeczytaj).",
+  "desc": "Ocalały fragment inkantacji Lanarów – bezcenny dla uczonych i kapłanów. Guślarz może z niego nauczyć się zaklęcia (przeczytaj).",
   "type": "book",
   "value": 120,
   "weight": 0.2,

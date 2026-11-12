@@ -37,6 +37,14 @@
 - **Nowe istoty (podręcznik „Arthalion RPG”, rozdz. 13):** wywerna (plucie jadem, grzechotka), Pożeracz Dusz (pożarcie duszy, Ostrze Burzy), Nienazwany (nocą), Pomiot Kainera, krwiopij, szczur, krwiożerczy ogar, golem magmowy, zombie, morgras na wargulu – z miejscami występowania, spotkaniami w drodze i łupami. 6 nowych zdolności potworów.
 - **Nowe przedmioty (rozdz. 10):** 19 broni (nóż, kastet, pałka, pałka z kolcami, nadziak, kiścień, szabla, rapier, miecz dwuręczny, glewia, halabarda, młot dwuręczny, łapacz, Ostrze Burzy, krótki i długi łuk, ciężka kusza, arkebuz, pistolet), amunicja prochowa, puklerz, pawęż, czepiec kolczy, słoneczny hełm i nagolenniki, nogawice z Czerwonej Stali, składniki z wywerny. Cechy broni z podręcznika przełożone na mechanikę gry (ogłuszenie, przebicie pancerza, celność, unieruchomienie). Dodane do sklepów i łupów.
 
+## Zmiany 12.11.2026, część 3 (ta sama gałąź)
+- **Nazwy:** Życie → Zdrowie (PŻ → PZ), Wola → Siła Woli, Dziki mag → Guślarz (także w tekstach), Kapłan Żywiołu → Kapłan, umiejętność Magia żywiołów → Magia.
+- **Panel postaci** (`Game/UICharacter.cs`, zastępuje dawny `DrawCharacter`): trzy kolumny – atrybuty i walka (celność wręcz/dystans, unik, blok, kryt. w %, modyfikatory obrażeń w zwarciu i dystansowych, obrażenia broni, moc zaklęć, szybkość), umiejętności, pancerz wg typu obrażeń, wszystkie odporności (cięte, kłute, obuchowe, żywioły, trucizna, kwas, śmierć, ogłuszenie, umysł), stan postaci, wiara, Piętno, reputacja. Każdy wiersz ma dymek z rozbiciem na składniki.
+- **Pancerz wg typu obrażeń:** `ArmorStats.vs` (cut/pierce/blunt), `Stats.ArmorVs/ArmorReduction`; skuteczność materiałów w `gen_items.py` (`ARMOR_VS`). Domyślnie (istoty, talenty) 100% / 80% / 70% – jak dotąd. 1 pkt pancerza = 0,5 obrażeń mniej na trafienie.
+- **Siła Woli:** 5% za punkt powyżej 5 (maks. 40%) szansy na oparcie się strachowi, dezorientacji, halucynacjom i uśpieniu (`Game.MindResist`).
+- **Rasy:** elf zamiast widzenia w ciemności ma „Przenikliwe spojrzenie” (+1 pole widzenia, +4% trafień krytycznych, +5 Strzelectwa); półelf zamiast widzenia w ciemności – Piętno narasta o 10% wolniej („unika skrajności”). Opisy cech ras podają konkretne liczby.
+- **Czytelność:** dymki atrybutów i umiejętności (`GameDB.AttributeTips/SkillTips`), opis zdolności generowany z danych (cel, obrażenia z twoją mocą, leczenie, nakładane stany z ich działaniem, koszty, Piętno), przedmioty: typ obrażeń broni i skuteczność pancerza wobec każdego typu, podpisy w ekwipunku; w lewym górnym rogu paski Sytości i Zmęczenia oraz dymki pasków.
+
 ## Weryfikacja
 - CoreTest: wszystkie testy przechodzą (116 poziomów, wszystkie kombinacje postaci, zapis i odczyt, podróże, Ostatnia Podróż, cały główny wątek, przechodzenie przez drzwi, podstawienia we wszystkich dialogach dla obu płci, kwestie w przelocie).
 - Fuzz: 216 tys. losowych akcji (40 postaci × 18 lokacji) bez żadnego wyjątku.

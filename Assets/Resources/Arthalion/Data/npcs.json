@@ -113,7 +113,7 @@
   "title": "Inkwizytor świątynny",
   "race": "human",
   "role": "guard",
-  "desc": "Tropi dzikich magów i fałszerzy Znamion.",
+  "desc": "Tropi guślarzy i fałszerzy Znamion.",
   "dialogue": "dlg_inquisitor_marek",
   "gender": "m",
   "teaches": [],

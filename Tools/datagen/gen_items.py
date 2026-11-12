@@ -342,7 +342,7 @@ item("gold","Korony","Monety.","misc",1,0,99999)
 for oid,nm,v in [("iron_ore","Ruda żelaza",6),("red_ore","Ruda z Kazallachu",40),("silver_ore","Ruda srebra",25),("coal","Węgiel",3),("iron_ingot","Sztaba żelaza",15),("steel_ingot","Sztaba stali",35),("red_steel_ingot","Sztaba Czerwonej Stali",140),("leather","Wyprawiona skóra",10),("leather_scraps","Skrawki skóry",2),("tarczogrzbiet_plate","Płyta pancerza tarczogrzbieta",60),("mammoth_fur","Futro mamuta",45),("wolf_pelt","Wilcza skóra",8),("bear_pelt","Niedźwiedzia skóra",25),("troll_hide","Skóra trolla",30),("obsidian_shard","Odłamek obsydianu",12),("narwhal_tusk","Kieł narwala",300),("orox_horn","Róg oroxa",35),("rogodziob_horn","Róg rogodzioba",120),("kurhaniec_feathers","Pióra kurhańca",15),("drenir_heartwood","Rdzeń drenira",90),("bone_shards","Odłamki kości",1),("goblin_trinket","Gobliński świecidełek",5),("cultist_sigil","Znak kultysty",20),("lich_phylactery","Filakterium licza",500),("mammoth_tusk","Cios mamuta",150),("rhino_horn","Róg nosorożca włochatego",90),("silk","Pajęczy jedwab",20),("elemental_core","Rdzeń żywiołaka",80)]:
     item(oid,nm,"Materiał – do sprzedaży lub rzemiosła.","material",v,1.0 if v>20 else 0.5,50)
 # księgi i fragmenty
-item("lanar_fragment","Fragment lanarskiego grimuaru","Ocalały fragment inkantacji Lanarów – bezcenny dla uczonych i kapłanów. Dziki mag może z niego nauczyć się zaklęcia (przeczytaj).","book",120,0.2,5,rarity="uncommon",use={"script":"screen:learn_fragment"},wiki="Lanarowie")
+item("lanar_fragment","Fragment lanarskiego grimuaru","Ocalały fragment inkantacji Lanarów – bezcenny dla uczonych i kapłanów. Guślarz może z niego nauczyć się zaklęcia (przeczytaj).","book",120,0.2,5,rarity="uncommon",use={"script":"screen:learn_fragment"},wiki="Lanarowie")
 item("spellbook_random","Zapieczętowany zwój","Zwój z nieznanym zaklęciem.","book",150,0.2,5,rarity="uncommon",use={"script":"screen:learn_fragment"})
 spells = {"fire":["fire_bolt","searing_blade","fire_ring","conflagration","sun_wrath"],"ice":["ice_shard","frost_armor","frost_nova","blizzard","orillan_breath"],"water":["water_whip","healing_stream","drown","mist","tidal_wave"],"earth":["earth_spike","stone_skin","entangle","boulder","quake"],"air":["lightning","gust","tailwind","storm","cyclone"]}
 import json
@@ -357,4 +357,28 @@ for bid, bn, rid in recipes_books:
 # fabularne
 for qid,nm,desc in [("courier_letter","List z pieczęcią Durvanu","Zakrwawiony list galithijskiego kuriera, zaadresowany do arcykapłana."),("kaldorn_seal","Glejt królewski Ligortu","Dokument z pieczęcią króla Ladrigala – otwiera wiele drzwi."),("lanar_star_map","Gwiezdna mapa Lanarów","Kamienna płyta z układem ciał niebieskich – Wymiarów. Jedno miejsce zaznaczono płonącym okiem."),("tigarus_key_shard","Odłamek Klucza Tigarusa","Rozgrzany do czerwoności fragment metalu, który nigdy nie stygnie."),("tigarus_key","Klucz Tigarusa","Piąty Klucz do Twierdzy Arthal – zaginiony wraz z Lanarami. Pulsuje żarem Słońca."),("lich_orders","Rozkazy licza","Pergamin z rozkazami dla armii Kainera. Pismo wije się jak robaki."),("born_stone","Kamień Przodków rodu Żelazobrodych","Kamień, w którym ukryto duszę przodka Borna."),("bormfar_journal","Dziennik Bormfara","Notatki Łowcy Smoków o leżu w Wichrowych Grzbietach."),("vexra_sample","Próbka dla Vexry","Szczelnie zamknięta fiolka."),("blekitnik_cask","Beczułka Błękitnika","Beczułka miodu dla karczmy."),("refugee_amulet","Amulet uchodźczyni","Mały symbol Vinriego na rzemyku."),("menhir_shard","Odłamek menhiru","Kamień z kręgu druidów, pulsujący magią ziemi."),("white_lady_silk","Biały jedwab","Nić Białej Pani – zimna jak lód."),("wrota_seal","Pieczęć Wrót","Kamień, który – według Lanarów – może zamknąć przejście między wymiarami.")]:
     item(qid,nm,desc,"quest",0,0.2,1,rarity="rare")
+# --- skuteczność pancerzy wobec obrażeń cięte / kłute / obuchowe (1.0 = 100%; domyślnie 100% / 80% / 70%)
+#     Kolczuga świetnie zatrzymuje cięcia, ale grot i obuch przechodzą; przeszywanica i futra tłumią uderzenia;
+#     płyty chronią przed cięciem i pchnięciem, gorzej przed obuchem; skóra jest uniwersalna, ale słabo chroni przed grotem.
+ARMOR_VS = [
+    (("chain", "giant_mail"), (1.25, 0.6, 0.6)),
+    (("gambeson",), (0.8, 0.7, 1.2)),
+    (("drimhar_furs", "giant_leggings", "fur_cloak"), (0.8, 0.6, 1.1)),
+    (("studded",), (1.0, 0.75, 0.85)),
+    (("leather",), (0.9, 0.6, 0.9)),
+    (("zmijorosl",), (1.0, 0.85, 0.8)),
+    (("scale_armor",), (1.1, 0.9, 0.75)),
+    (("sun_",), (1.0, 1.0, 0.8)),
+    (("steel_breastplate", "plate_greaves", "red_steel", "iron_helm", "drimhar_helm"), (1.1, 1.0, 0.6)),
+    (("robe", "elven_cloak", "desert_wrap", "travel_cloak", "dark_cloak"), (0.8, 0.6, 0.8)),
+    (("wooden_shield",), (1.0, 0.9, 0.8)),
+    (("buckler", "iron_shield", "pavise"), (1.1, 1.0, 0.75)),
+]
+for it in I:
+    a = it.get("armor")
+    if not a or a.get("armor", 0) <= 0: continue
+    for keys, (c_, p_, b_) in ARMOR_VS:
+        if any(k in it["id"] for k in keys):
+            a["vs"] = {"cut": c_, "pierce": p_, "blunt": b_}
+            break
 write("items", I)

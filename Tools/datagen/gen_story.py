@@ -677,7 +677,7 @@ dlg("dlg_inquisitor_marek",
             ("flag:fake_mark","Inkwizytor patrzy na twoje przedramię dłużej, niż powinien. Bardzo długo. „…Ładny znak. Kto ci go zrobił?” Nie czeka na odpowiedź. „Idź.”"),
             ("!nolicence","Inkwizytor zerka na Znamię i kiwa głową z szacunkiem. „Kapłan. Dobrze. Idź z bogami.”")]),
     FINE_PAID,
-    n("who","„Dzikich magów. Fałszerzy Znamion. Wyznawców Kainera. Magia bez kultu to świętokradztwo – a magia śmierci to wyrok dla całego królestwa.”",[o("Rozumiem.","start")]),
+    n("who","„Guślarzy. Fałszerzy Znamion. Wyznawców Kainera. Magia bez kultu to świętokradztwo – a magia śmierci to wyrok dla całego królestwa.”",[o("Rozumiem.","start")]),
     n("debate","Marek milczy chwilę. „Nie. Ale każdy jest niebezpieczny. Widziałem chłopca, który spalił wieś, bo nikt go nie nauczył, jak przestać.” Odwraca wzrok. „Znamię to nie kaganiec. To nauczyciel. A ja jestem od tych, którzy nie chcą się uczyć.”",[o("Rozumiem.","start")]))
 
 dlg("dlg_thorgar_dummy", n("start","…",[o("…","end")]))

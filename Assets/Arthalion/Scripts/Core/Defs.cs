@@ -69,7 +69,7 @@ namespace Arthalion
         public List<string> talents = new List<string>();   // pula talentów profesji
         public int startGold = 30;
         public bool needsGod;           // kapłan musi wybrać boga (otrzymuje Znamię)
-        public bool wildMage;           // dziki mag: wiele żywiołów, bez Znamienia
+        public bool wildMage;           // guślarz: wiele żywiołów, bez Znamienia
         public string outfitColor = "#6b4f2a";
         public string sprite;
     }
@@ -166,6 +166,8 @@ namespace Arthalion
         public int block;                  // tarcze: szansa bloku %
         public int evasionPenalty;
         public Dictionary<string, float> resist = new Dictionary<string, float>();
+        /// <summary>Skuteczność pancerza wobec obrażeń fizycznych: cut / pierce / blunt (1 = 100%). Brak wpisu = wartość domyślna (Stats.DefaultArmorFactor).</summary>
+        public Dictionary<string, float> vs = new Dictionary<string, float>();
     }
 
     [Serializable]

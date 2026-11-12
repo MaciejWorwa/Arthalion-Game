@@ -14,7 +14,7 @@ ab("defensive_stance","Postawa obronna","Osłaniasz się: blok, unik i pancerz r
 ab("whirlwind","Wir ostrzy","Uderzasz wszystkich wokół siebie.",energy=12,cooldown=6,radius=1,dmgMult=0.9,reqLevel=6,reqWeapon="sword|axe|mace|spear|staff")
 ab("second_wind","Drugi oddech","Zbierasz siły w środku walki: leczy rany.",kind="self",target="self",energy=0,cooldown=40,heal=25,reqLevel=5)
 ab("executioner","Cios kata","Morderczy cios (×2.5) – najlepiej na rannych.",energy=15,cooldown=10,dmgMult=2.5,effects=[e("bleed",4,0.6,2)],reqLevel=10)
-ab("iron_skin","Żelazna skóra","Pasywnie: +2 pancerza, +10 PŻ.",kind="passive",passive={"armor":2,"hp":10},reqLevel=3)
+ab("iron_skin","Żelazna skóra","Pasywnie: +2 pancerza, +10 PZ.",kind="passive",passive={"armor":2,"hp":10},reqLevel=3)
 ab("weapon_master","Mistrz oręża","Pasywnie: +5 celności, +3% trafień krytycznych.",kind="passive",passive={"acc":5,"crit":3},reqLevel=4)
 # ===== Tropiciel
 ab("aimed_shot","Strzał mierzony","Starannie wymierzony strzał (×1.5).",kind="ranged",range=0,energy=5,cooldown=2,dmgMult=1.5)
@@ -33,7 +33,7 @@ ab("exorcism","Egzorcyzm","Święte słowa ranią nieumarłych i sługi Kainera.
 ab("sanctify","Uświęcenie","Moc bogów chroni przed śmiercią i ciosami.",kind="spell",target="self",energy=10,cooldown=20,selfEffects=[e("sanctified",20)],hostileMagic=False,reqLevel=4)
 ab("divine_light","Boskie światło","Rozbłysk oślepia wrogów wokół ciebie.",kind="spell",target="self",radius=3,energy=12,cooldown=12,effects=[e("blind",3,0.6)],hostileMagic=False,reqLevel=6)
 ab("devotion","Gorliwość","Pasywnie: modlitwy i błogosławieństwa są silniejsze, +10% mocy zaklęć.",kind="passive",passive={"spell":0.1,"stun_resist":0.15},reqLevel=3)
-# ===== Dziki mag
+# ===== Guślarz
 ab("wild_surge","Dziki przypływ","Uwalniasz moc bez hamulców: zaklęcia silniejsze, Piętno groźniejsze.",kind="self",target="self",energy=6,cooldown=20,selfEffects=[e("surge",12)],reqLevel=2)
 ab("elemental_ward","Osłona żywiołów","Bariera chroni przed wszystkimi żywiołami.",kind="self",target="self",energy=10,cooldown=20,selfEffects=[e("elemental_ward",20)],reqLevel=3)
 ab("strain_mastery","Panowanie nad Piętnem","Pasywnie: Piętno żywiołów narasta o 20% wolniej.",kind="passive",passive={"strain_resist":0.2})
@@ -55,7 +55,7 @@ ab("dirty_trick","Nieczysta sztuczka","Sypiesz piaskiem w oczy – cel jest ośl
 ab("evasion_master","Nieuchwytny","Pasywnie: +8 do uniku.",kind="passive",passive={"evasion":8},reqLevel=3)
 ab("haggler","Targowanie","Pasywnie: lepsze ceny u kupców.",kind="passive",passive={"trade":0.08})
 # ===== ogólne
-ab("tough","Twardziel","Pasywnie: +12 PŻ.",kind="passive",passive={"hp":12})
+ab("tough","Twardziel","Pasywnie: +12 PZ.",kind="passive",passive={"hp":12})
 ab("quick_learner","Pojętny","Pasywnie: +10% doświadczenia, szybsza nauka umiejętności.",kind="passive",passive={"xp":0.1,"learn":0.25})
 ab("survivalist","Obieżyświat","Pasywnie: szybsze podróże i lepsze przetrwanie.",kind="passive",passive={"travel_speed":0.1,"ambush_avoid":0.1,"skill_survival":10})
 ab("herbal_lore","Wiedza zielarska","Pasywnie: +15 zielarstwa.",kind="passive",passive={"skill_herbalism":15})
@@ -65,7 +65,7 @@ ab("keen_eye","Bystre oko","Pasywnie: +1 pola widzenia, +3% krytyków.",kind="pa
 ab("silver_tongue","Gładka mowa","Pasywnie: +1 Ogłady.",kind="passive",passive={"oglada":1},reqLevel=4)
 ab("mountain_born","Dziecko gór","Pasywnie: odporność na mróz.",kind="passive",passive={"resist_ice":0.25})
 
-# ===== Zaklęcia żywiołów (świątynie uczą, kapłani i dzicy magowie znają)
+# ===== Zaklęcia żywiołów (świątynie uczą, kapłani i guślarze znają)
 # Tigarus – ogień
 ab("fire_bolt","Płomienny pocisk","Kula ognia Tigarusa. Może podpalić.",kind="spell",element="fire",range=7,energy=6,strain=6,damage=d(6,11,"fire"),effects=[e("burning",3,0.35)],price=60,projectile="fire")
 ab("searing_blade","Płonące ostrze","Twoja broń płonie ogniem Tigarusa.",kind="spell",element="fire",target="self",energy=8,strain=7,cooldown=10,selfEffects=[e("coat_burning",25)],price=90,reqLevel=2)
@@ -154,11 +154,11 @@ prof("hunter","Tropiciel","Łowca i przewodnik, który zna szlaki Bezkresnej Pus
  {"zrecznosc":2,"percepcja":1},{"ranged":20,"survival":15,"herbalism":10,"stealth":5},{"weapon":"hunting_bow","body":"leather_jacket","legs":"leather_trousers","cloak":"travel_cloak"},
  [("arrows",50),("iron_dagger",1),("ration",6),("bandage",2)],["aimed_shot"],
  ["pinning_shot","hunters_mark","double_shot","camouflage","poison_arrow","volley","trailblazer","skinner","eagle_eye"],25,"#3a5a2a")
-prof("priest","Kapłan Żywiołu","Wyświęcony sługa jednego z pięciu bogów, noszący Znamię na lewym przedramieniu. Jako jedyny może legalnie władać magią – ale tylko żywiołem swojego boga. Każde zaklęcie zostawia Piętno na ciele.",
+prof("priest","Kapłan","Wyświęcony sługa jednego z pięciu bogów, noszący Znamię na lewym przedramieniu. Jako jedyny może legalnie władać magią – ale tylko żywiołem swojego boga. Każde zaklęcie zostawia Piętno na ciele.",
  {"wola":2,"oglada":1},{"magic":20,"herbalism":5},{"weapon":"oak_staff","body":"priest_robe","legs":"linen_trousers"},
  [("healing_potion",2),("ration",4),("candle",2),("holy_water",2)],["prayer_heal"],
  ["exorcism","sanctify","divine_light","devotion","iron_will"],30,"#c0b080",needsGod=True)
-prof("wildmage","Dziki Mag","Dar objawił się poza świątynią. Bez Znamienia każde publiczne czarowanie to herezja, za którą grozi stos – ale dziki mag może sięgnąć po więcej niż jeden żywioł. Zaklęć uczy się z lanarskich fragmentów.",
+prof("wildmage","Guślarz","Dar objawił się poza świątynią. Bez Znamienia każde publiczne czarowanie to herezja, za którą grozi stos – ale guślarz może sięgnąć po więcej niż jeden żywioł. Zaklęć uczy się z lanarskich fragmentów.",
  {"wola":2,"percepcja":1},{"magic":25,"stealth":10},{"weapon":"ash_staff","body":"hooded_robe","cloak":"dark_cloak"},
  [("ration",4),("healing_potion",1),("lanar_fragment",1)],[],
  ["wild_surge","elemental_ward","strain_mastery","focus_mind","shadow_caster","iron_will"],20,"#3a3050",wildMage=True)

@@ -322,11 +322,11 @@ namespace Arthalion
                 // mróz
                 var nb = db.Location(next)?.biome ?? "";
                 if (Calendar.IsWinter(state.time) && (r.type == "pass" || nb == "mountains" || nb == "tundra" || nb == "snow") && stats.Resist("ice") < 0.15f && !included && mode != "wagon")
-                { int d = Math.Max(3, stats.MaxHp / 10); pc.hp -= d; Msg("Mróz Orillana kąsa cię w nocy (−" + d + " PŻ). Ciepły płaszcz by pomógł.", MsgType.Bad); }
+                { int d = Math.Max(3, stats.MaxHp / 10); pc.hp -= d; Msg("Mróz Orillana kąsa cię w nocy (−" + d + " PZ). Ciepły płaszcz by pomógł.", MsgType.Bad); }
                 // upał i pustynia
                 if ((nb == "desert") && Calendar.SeasonGodId(state.time) == "tigarus" && !included)
                 {
-                    if (!RemoveItem("water", 1)) { int d = Math.Max(3, stats.MaxHp / 10); pc.hp -= d; Msg("Żar Tigarusa i brak wody (−" + d + " PŻ).", MsgType.Bad); }
+                    if (!RemoveItem("water", 1)) { int d = Math.Max(3, stats.MaxHp / 10); pc.hp -= d; Msg("Żar Tigarusa i brak wody (−" + d + " PZ).", MsgType.Bad); }
                 }
                 // nocleg – regeneracja
                 pc.fatigue = 25;

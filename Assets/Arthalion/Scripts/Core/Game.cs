@@ -79,7 +79,7 @@ namespace Arthalion
             public int skin, hair;
             public bool hardcore;
             public long seed;
-            public string startElement;  // dziki mag – pierwszy żywioł
+            public string startElement;  // guślarz – pierwszy żywioł
         }
 
         public void NewGame(NewGameOptions o)

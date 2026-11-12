@@ -40,7 +40,7 @@ RUM = {
         "Liściopióra nie wolno zabijać. Wyznawcy Pansusa karzą kłusowników surowiej niż złodziei.",
         "Podobno w ruinach Lanarów wciąż świecą ich magiczne lampy. Piaskuny krążą tam, gdzie pod piaskiem śpią ich miasta.",
         "Duchy to dusze, które zbłądziły w Ostatniej Podróży. Albo sługi Kainera, co udają zmarłych. Nie ma sposobu, by to rozróżnić.",
-        "Dzicy magowie ukrywają się w lasach. Inkwizytorzy palą każdego, kto czaruje bez Znamienia na przedramieniu.",
+        "Guślarze ukrywają się w lasach. Inkwizytorzy palą każdego, kto czaruje bez Znamienia na przedramieniu.",
         "Czerwona Stal z Durvanu nie tępi się i nie kruszy. Ale sekretu jej wytopu krasnoludy strzegą jak oka w głowie."],
  "ligort":["Król Ladrigal lawiruje między rodami, gildiami i kapłanami. Erwin Żelaznoręki na pewno by tak nie robił.",
            "W Hebanowych Moczarach torfuny polują na bagniarzy. Wyglądają jak pnie oblepione mchem – dopóki nie otworzą oczu.",

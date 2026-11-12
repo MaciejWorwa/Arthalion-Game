@@ -44,7 +44,10 @@ namespace Arthalion.UnityGame
                 sy += 50;
             }
             var stt = game.stats;
-            GUI.Label(new Rect(sx, sy + 4, 280, 60), "Pancerz: " + stt.Armor + "   Unik: " + stt.Evasion + "   Blok: " + stt.Block + "%\nUdźwig: " + stt.CarryWeight().ToString("0.0") + " / " + stt.CarryCapacity().ToString("0") + " kg\n" + UIStyle.Col(c.gold + " " + db.config.currency, UIStyle.gold) + (c.horse ? "   Koń: " + c.horseName : ""), UIStyle.labelSmall);
+            var prot = new Rect(sx, sy + 4, 280, 78);
+            GUI.Label(prot, "Ochrona na trafienie: cięte −" + Num(stt.ArmorReduction("cut")) + " · kłute −" + Num(stt.ArmorReduction("pierce")) + " · obuch. −" + Num(stt.ArmorReduction("blunt")) +
+                "\nUnik: " + stt.Evasion + "%   Blok: " + stt.Block + "%\nUdźwig: " + stt.CarryWeight().ToString("0.0") + " / " + stt.CarryCapacity().ToString("0") + " kg\n" + UIStyle.Col(c.gold + " " + db.config.currency, UIStyle.gold) + (c.horse ? "   Koń: " + c.horseName : ""), UIStyle.wrapSmall);
+            if (prot.Contains(Event.current.mousePosition)) tooltipText = "<b>Ochrona</b>\nO tyle zmniejsza się każde trafienie danego typu (pancerz × skuteczność materiału × 0,5). Szczegóły i wszystkie odporności – panel postaci (C).";
             // lista
             float lx = r.x + 310, lw = r.width - 310 - 16;
             var lr = new Rect(lx, r.y + 50, lw, r.height - 66);
@@ -61,7 +64,7 @@ namespace Arthalion.UnityGame
                 if (i == invSel) { GUI.color = new Color(1, 0.85f, 0.4f, 0.18f); GUI.DrawTexture(row, SpriteLib.White); GUI.color = Color.white; }
                 UIStyle.Icon(new Rect(row.x + 4, row.y + 3, 32, 32), SpriteLib.Get("items", d.icon));
                 GUI.Label(new Rect(row.x + 42, row.y + 2, 330, 20), UIStyle.Col(d.name, UIStyle.RarityColor(d.rarity)) + (s.count > 1 ? " ×" + s.count : "") + (s.q > 0 ? UIStyle.Col(" " + new string('★', s.q), UIStyle.gold) : ""), UIStyle.label);
-                GUI.Label(new Rect(row.x + 42, row.y + 20, 330, 18), UIStyle.Col(TypeName(d), UIStyle.dim), UIStyle.labelSmall);
+                GUI.Label(new Rect(row.x + 42, row.y + 20, Mathf.Max(200, row.width - 300), 18), UIStyle.Col(ItemShortStats(d), UIStyle.dim), UIStyle.labelSmall);
                 float bx = row.xMax - 250;
                 string useTxt = !string.IsNullOrEmpty(d.slot) ? "Załóż" : d.type == "book" ? "Czytaj" : (d.use != null && (d.use.consumed || !string.IsNullOrEmpty(d.use.throwAbility))) ? (!string.IsNullOrEmpty(d.use?.throwAbility) ? "Rzuć" : "Użyj") : null;
                 if (useTxt != null && GUI.Button(new Rect(bx, row.y + 6, 70, 26), useTxt, UIStyle.buttonSmall)) { game.UseInventoryItem(i); AfterPlayerAction(); if (game.dialogue != null) { } GUI.EndScrollView(); return; }
@@ -70,6 +73,20 @@ namespace Arthalion.UnityGame
                 if (row.Contains(Event.current.mousePosition)) { tooltipText = ItemTip(d, s.q); if (Event.current.type == EventType.MouseDown) invSel = i; }
             }
             GUI.EndScrollView();
+        }
+
+        /// <summary>Podpis pod nazwą przedmiotu w ekwipunku: rodzaj + najważniejsze liczby (obrażenia i ich typ, pancerz wg typu obrażeń).</summary>
+        public static string ItemShortStats(ItemDef d)
+        {
+            if (d.weapon != null) return TypeName(d) + " · " + d.weapon.min + "–" + d.weapon.max + " " + GameDB.DamageTypeName(d.weapon.type) + (d.weapon.armorPen > 0 ? ", przebicie " + Mathf.RoundToInt(d.weapon.armorPen * 100) + "%" : "");
+            if (d.armor != null)
+            {
+                string t = TypeName(d);
+                if (d.armor.block > 0) t += " · blok " + d.armor.block + "%";
+                if (d.armor.armor > 0) t += " · pancerz " + d.armor.armor + " (cięte " + Mathf.RoundToInt(Stats.ArmorFactor(d.armor, "cut") * 100) + "%, kłute " + Mathf.RoundToInt(Stats.ArmorFactor(d.armor, "pierce") * 100) + "%, obuch. " + Mathf.RoundToInt(Stats.ArmorFactor(d.armor, "blunt") * 100) + "%)";
+                return t;
+            }
+            return TypeName(d);
         }
 
         public static string TypeName(ItemDef d)
@@ -102,87 +119,6 @@ namespace Arthalion.UnityGame
             while (c.hotbar.Count <= free) c.hotbar.Add("");
             c.hotbar[free] = entry;
             game.Msg("Dodano do paska (klawisz " + ((free + 1) % 10) + "). PPM na pasku usuwa.", MsgType.Info);
-        }
-
-        // ------------------------------------------------------------------ postać
-        void DrawCharacter()
-        {
-            var c = game.state.pc;
-            var stt = game.stats;
-            var r = PanelRect(Mathf.Min(980, VW - 20), Mathf.Min(660, VH - 40));
-            var race = db.races[c.race]; var prof = db.professions[c.profession];
-            GUI.Label(new Rect(r.x + 16, r.y + 10, 700, 28), c.name + " – " + race.name + ", " + prof.name + ", poziom " + c.level, UIStyle.header);
-            if (CloseButton(r)) return;
-            float x = r.x + 16, y = r.y + 50;
-            GUI.Label(new Rect(x, y, 300, 22), "Atrybuty" + (c.attrPoints > 0 ? UIStyle.Col("  (do rozdania: " + c.attrPoints + ")", UIStyle.gold) : ""), UIStyle.labelBold); y += 26;
-            for (int i = 0; i < GameDB.Attributes.Length; i++)
-            {
-                string a = GameDB.Attributes[i];
-                int baseV = U.GetOr(c.attrs, a), v = stt.Attr(a);
-                GUI.Label(new Rect(x, y, 120, 24), GameDB.AttributeNames[i], UIStyle.label);
-                GUI.Label(new Rect(x + 120, y, 60, 24), "<b>" + v + "</b>" + (v != baseV ? UIStyle.Col(" (" + baseV + ")", UIStyle.dim) : ""), UIStyle.label);
-                if (c.attrPoints > 0 && GUI.Button(new Rect(x + 186, y, 26, 24), "+", UIStyle.buttonSmall)) game.RaiseAttribute(a);
-                if (new Rect(x, y, 220, 24).Contains(Event.current.mousePosition)) tooltipText = GameDB.AttributeDesc[i];
-                y += 27;
-            }
-            y += 8;
-            GUI.Label(new Rect(x, y, 300, 22), "Statystyki", UIStyle.labelBold); y += 24;
-            string stats =
-                "Życie: " + c.hp + "/" + stt.MaxHp + "   Energia: " + c.energy + "/" + stt.MaxEnergy + "\n" +
-                "Celność: " + stt.Accuracy(false) + " (wręcz) / " + stt.Accuracy(true) + " (dystans)\n" +
-                "Unik: " + stt.Evasion + "   Pancerz: " + stt.Armor + "   Blok: " + stt.Block + "%\n" +
-                "Kryt.: " + stt.Crit + "%   Obrażenia wręcz ×" + stt.MeleeMult.ToString("0.00") + "\n" +
-                "Szybkość: " + stt.Speed + "   Pole widzenia: " + stt.Sight(1, false) + "\n" +
-                "Ceny u kupców: ×" + stt.PriceFactor().ToString("0.00") + "\n" +
-                "PD: " + c.xp + "/" + game.XpForLevel(c.level) + "   Zabite istoty: " + c.kills + "\n" +
-                "Sytość: " + (int)c.food + "/100   Zmęczenie: " + (int)c.fatigue + "/100";
-            GUI.Label(new Rect(x, y, 300, 170), stats, UIStyle.labelSmall);
-            // kolumna 2
-            float x2 = r.x + 340; float y2 = r.y + 50;
-            GUI.Label(new Rect(x2, y2, 300, 22), "Umiejętności (rosną z praktyką)", UIStyle.labelBold); y2 += 26;
-            for (int i = 0; i < GameDB.Skills.Length; i++)
-            {
-                float v = stt.Skill(GameDB.Skills[i]);
-                GUI.Label(new Rect(x2, y2, 140, 22), GameDB.SkillNames[i], UIStyle.labelSmall);
-                UIStyle.Bar(new Rect(x2 + 140, y2 + 4, 150, 12), v / 100f, new Color(0.6f, 0.5f, 0.3f), ((int)v).ToString());
-                y2 += 22;
-            }
-            y2 += 10;
-            GUI.Label(new Rect(x2, y2, 300, 22), "Piętno żywiołów", UIStyle.labelBold); y2 += 24;
-            for (int i = 0; i < GameDB.Elements.Length; i++)
-            {
-                string el = GameDB.Elements[i];
-                float v = U.GetOr(c.strain, el);
-                GUI.Label(new Rect(x2, y2, 100, 22), GameDB.ElementNames[i], UIStyle.labelSmall);
-                UIStyle.Bar(new Rect(x2 + 100, y2 + 4, 190, 12), v / 100f, SpriteLib.Hex(Game.ElementColor(el)), ((int)v) + "/100");
-                y2 += 22;
-            }
-            y2 += 6;
-            string conds = "";
-            foreach (var t in stt.activeConditions) if (db.traits.TryGetValue(t, out var td)) conds += "• " + UIStyle.Col(td.name, UIStyle.bad) + ": " + td.desc + "\n";
-            foreach (var s in c.scars) if (db.traits.TryGetValue(s, out var td)) conds += "• " + UIStyle.Col(td.name, UIStyle.magic) + " (trwałe): " + td.desc + "\n";
-            foreach (var t in race.traits) if (db.traits.TryGetValue(t, out var td)) conds += "• " + UIStyle.Col(td.name, UIStyle.good) + ": " + td.desc + "\n";
-            GUI.Label(new Rect(x2, y2, 300, r.yMax - y2 - 10), conds, UIStyle.wrapSmall);
-            // kolumna 3: wiara, reputacja
-            float x3 = r.x + 660; float y3 = r.y + 50;
-            var god = db.God(c.god);
-            GUI.Label(new Rect(x3, y3, 300, 22), "Wiara", UIStyle.labelBold); y3 += 24;
-            GUI.Label(new Rect(x3, y3, 300, 22), god != null ? "Patron: " + UIStyle.Col(god.name, SpriteLib.Hex(god.color)) : UIStyle.Col("Brak patrona", UIStyle.dim), UIStyle.label); y3 += 24;
-            if (god != null) { UIStyle.Bar(new Rect(x3, y3 + 2, 280, 14), c.faith / 100f, SpriteLib.Hex(god.color), "Wiara " + (int)c.faith); y3 += 22; }
-            string lic = c.licences.Count > 0 ? "Znamię kapłańskie: " + string.Join(", ", c.licences.ConvertAll(GameDB.ElementName)) : "Brak Znamienia (magia publicznie = herezja)";
-            GUI.Label(new Rect(x3, y3, 300, 40), lic, UIStyle.wrapSmall); y3 += 40;
-            GUI.Label(new Rect(x3, y3, 300, 22), "Podejrzenie herezji: " + (int)c.heresy + "/100", UIStyle.labelSmall); y3 += 22;
-            GUI.Label(new Rect(x3, y3, 300, 22), "Piętno Kainera: " + c.kainerMarks + "/3   Zgony: " + game.state.deaths, UIStyle.labelSmall); y3 += 30;
-            GUI.Label(new Rect(x3, y3, 300, 22), "Reputacja", UIStyle.labelBold); y3 += 24;
-            foreach (var k in new[] { "ligort", "galithia", "antryian", "mardania" })
-            {
-                int rep = U.GetOr(game.state.reputation, k);
-                string wanted = game.Var("wanted_" + k) > 0 ? UIStyle.Col(" (poszukiwany!)", UIStyle.bad) : "";
-                GUI.Label(new Rect(x3, y3, 300, 22), game.KingdomName(k) + ": " + UIStyle.Col(rep.ToString(), rep >= 0 ? UIStyle.good : UIStyle.bad) + wanted, UIStyle.labelSmall);
-                y3 += 22;
-            }
-            y3 += 8;
-            GUI.Label(new Rect(x3, y3, 300, 22), "Ojczyzna: " + db.homelands[c.homeland].name, UIStyle.labelSmall);
         }
 
         // ------------------------------------------------------------------ zdolności i talenty

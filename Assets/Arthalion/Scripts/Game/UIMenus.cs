@@ -145,7 +145,9 @@ namespace Arthalion.UnityGame
                 if (GUI.Button(new Rect(x2 + 112, y2, 26, 26), "−", UIStyle.buttonSmall) && alloc > 0) cc.attrs[a] = alloc - 1;
                 GUI.Label(new Rect(x2 + 142, y2, 34, 26), val.ToString(), UIStyle.labelBold.Clone(TextAnchor.MiddleCenter));
                 if (GUI.Button(new Rect(x2 + 178, y2, 26, 26), "+", UIStyle.buttonSmall) && left > 0 && alloc < 4) cc.attrs[a] = alloc + 1;
-                GUI.Label(new Rect(x2 + 210, y2 + 4, 200, 26), GameDB.AttributeDesc[i], new GUIStyle(UIStyle.labelSmall) { normal = { textColor = UIStyle.dim }, fontSize = 11 });
+                if (attrDescStyle == null) attrDescStyle = new GUIStyle(UIStyle.labelSmall) { normal = { textColor = UIStyle.dim }, fontSize = 11, wordWrap = false };
+                GUI.Label(new Rect(x2 + 210, y2 + 4, Mathf.Max(200, r.xMax - x2 - 230), 26), GameDB.AttributeDesc[i], attrDescStyle);
+                if (new Rect(x2, y2, Mathf.Max(410, r.xMax - x2 - 20), 28).Contains(Event.current.mousePosition)) tooltipText = GameDB.AttributeTips[i];
                 y2 += 30;
             }
             y2 += 10;
@@ -187,7 +189,9 @@ namespace Arthalion.UnityGame
             }
             GUI.enabled = true;
             if (!ok) GUI.Label(new Rect(r.xMax - 640, r.yMax - 50, 390, 30), UIStyle.Col(string.IsNullOrWhiteSpace(cc.name) ? "Podaj imię." : left > 0 ? "Rozdaj wszystkie punkty atrybutów." : "Wybierz boga.", UIStyle.bad), UIStyle.label.Clone(TextAnchor.MiddleRight));
+            DrawTooltip();
         }
+        GUIStyle attrDescStyle;
 
         Sprite PreviewSprite()
         {
@@ -214,7 +218,9 @@ namespace Arthalion.UnityGame
             sb.Append(UIStyle.Col(race.name, UIStyle.gold)).Append("\n").Append(race.desc).Append("\n");
             foreach (var t in race.traits) if (db.traits.TryGetValue(t, out var td)) sb.Append("• ").Append(UIStyle.Col(td.name, UIStyle.good)).Append(": ").Append(td.desc).Append("\n");
             sb.Append("\n").Append(UIStyle.Col(prof.name, UIStyle.gold)).Append("\n").Append(prof.desc).Append("\n");
-            if (prof.startAbilities.Count > 0) { sb.Append("Zdolności startowe: "); foreach (var a in prof.startAbilities) sb.Append(db.Ability(a)?.name).Append(" "); sb.Append("\n"); }
+            if (prof.attrs.Count > 0) { var ps = new List<string>(); foreach (var kv in prof.attrs) ps.Add(GameDB.AttrName(kv.Key) + " " + (kv.Value > 0 ? "+" : "") + kv.Value); sb.Append("Atrybuty: ").Append(string.Join(", ", ps)).Append("\n"); }
+            if (prof.skills.Count > 0) { var ps = new List<string>(); foreach (var kv in prof.skills) ps.Add(GameDB.SkillName(kv.Key) + " " + (int)kv.Value); sb.Append("Umiejętności na start: ").Append(string.Join(", ", ps)).Append("\n"); }
+            if (prof.startAbilities.Count > 0) { sb.Append("Zdolności startowe:\n"); foreach (var a in prof.startAbilities) { var ad = db.Ability(a); if (ad != null) sb.Append("• ").Append(UIStyle.Col(ad.name, UIStyle.good)).Append(": ").Append(ad.desc).Append("\n"); } }
             sb.Append("\n").Append(UIStyle.Col("Ojczyzna: " + home.name, UIStyle.gold)).Append("\n").Append(home.desc).Append("\n");
             if (!string.IsNullOrEmpty(cc.god)) { var g = db.God(cc.god); if (g != null) sb.Append("\n").Append(UIStyle.Col(g.name + " – " + g.title, UIStyle.gold)).Append("\n").Append(g.desc).Append("\n"); }
             else sb.Append("\n").Append(UIStyle.Col("Bez patrona", UIStyle.gold)).Append("\nBez boga twoja dusza w Ostatniej Podróży nie zobaczy żadnego światła, które by ją prowadziło – Kainer tylko na to czeka. Patrona możesz obrać później u kapłana.\n");
@@ -334,7 +340,7 @@ namespace Arthalion.UnityGame
 
         void DrawHelp()
         {
-            var r = Center(760, 600);
+            var r = Center(800, 660);
             GUI.Box(r, "", UIStyle.panel);
             GUI.Label(new Rect(r.x + 20, r.y + 12, 600, 30), "Jak grać", UIStyle.header);
             string t =
@@ -342,7 +348,8 @@ namespace Arthalion.UnityGame
                 "<b>Atak:</b> wejdź na wroga lub kliknij go. Shift+kierunek – atak na każdego (uwaga: atak na mieszkańców to przestępstwo).\n" +
                 "<b>Strzał:</b> z łukiem kliknij wroga albo F i wskaż cel. Tab – najbliższy wróg.\n" +
                 "<b>Zdolności i zaklęcia:</b> klawisze 1–0 (pasek na dole). Zaklęcia kosztują energię i zostawiają <b>Piętno żywiołu</b> – przy 40 i 70 pojawiają się skutki uboczne, przy 100 ciało przemienia się na zawsze. Piętno słabnie z czasem, snem i modlitwą.\n" +
-                "<b>Herezja:</b> czarowanie w osadzie bez Znamienia kapłańskiego przy świadkach budzi podejrzenie. Kapłan może legalnie władać tylko żywiołem swojego boga.\n" +
+                "<b>Herezja:</b> czarowanie w osadzie bez Znamienia kapłańskiego przy świadkach budzi podejrzenie. Kapłan może legalnie władać tylko żywiołem swojego boga, guślarz – wieloma żywiołami, ale zawsze nielegalnie.\n" +
+                "<b>Statystyki:</b> celność, unik i blok są w procentach – szansa trafienia = celność atakującego − unik celu. Broń zadaje obrażenia cięte, kłute albo obuchowe, a pancerz zatrzymuje je w różnym stopniu (kolczuga – cięcia, płyty – cięcia i pchnięcia, przeszywanica – obuch). Najedź myszą na dowolną wartość w panelu postaci (C), przedmiot lub zdolność, by zobaczyć, z czego wynika.\n" +
                 "<b>Interakcja:</b> E – rozmowa, drzwi, skrzynie, rośliny, ołtarze, schody. G – podnieś. X – skradanie. R – odpoczynek. Spacja – czekaj turę.\n" +
                 "<b>Panele:</b> I – ekwipunek, C – postać, K – zdolności i talenty, J – dziennik, B – bestiariusz, Esc – menu, F5/F9 – szybki zapis/odczyt, kółko myszy – przybliżenie.\n" +
                 "<b>Mapa świata:</b> wyjdź krawędzią mapy lub przez bramę. Kliknij miejsce, wybierz sposób podróży (pieszo, konno, wozem; rzeki i morze automatycznie łodzią/statkiem). Podróż zużywa prowiant, a w drodze zdarzają się spotkania. E – wejdź do miejsca, w którym stoisz.\n" +

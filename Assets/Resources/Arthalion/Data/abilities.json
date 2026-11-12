@@ -236,7 +236,7 @@
  {
   "id": "iron_skin",
   "name": "Żelazna skóra",
-  "desc": "Pasywnie: +2 pancerza, +10 PŻ.",
+  "desc": "Pasywnie: +2 pancerza, +10 PZ.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -1207,7 +1207,7 @@
  {
   "id": "tough",
   "name": "Twardziel",
-  "desc": "Pasywnie: +12 PŻ.",
+  "desc": "Pasywnie: +12 PZ.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,

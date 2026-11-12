@@ -171,11 +171,10 @@ namespace Arthalion
             bool physical = type == "cut" || type == "pierce" || type == "blunt";
             if (physical)
             {
-                float arm = ActorArmor(def);
-                if (type == "blunt") arm *= 0.7f;
-                if (type == "pierce") arm *= 0.8f;
+                // pancerz gracza ma skuteczność zależną od materiału (kolczuga dobra na cięcia, przeszywanica na obuch itd.)
+                float arm = def == player ? stats.ArmorVs(type) : ActorArmor(def) * Stats.DefaultArmorFactor(type);
                 arm *= 1 - armorPen;
-                dmg -= arm * 0.5f;
+                dmg -= arm * Stats.ArmorPerPoint;
             }
             int final = Math.Max(dmg > 0 ? 1 : 0, (int)Math.Round(dmg));
             if (resist >= 0.9f) final = 0;
@@ -292,9 +291,14 @@ namespace Arthalion
                 if (e.status == "frozen" && rng.Chance(ActorResist(target, "ice"))) return;
                 if (target is MonsterActor mt && mt.def.tags.Contains("boss") && (sd.stun || sd.root) && rng.Chance(0.6)) return;
                 if (target == player && (sd.stun) && rng.Chance(stats.Mod("stun_resist"))) return;
+                // Siła Woli chroni umysł: strach, dezorientacja, halucynacje, uśpienie
+                if (target == player && (sd.fear || e.status == "confused" || e.status == "hallucination" || e.status == "sleep") && rng.Chance(MindResist())) { Msg("Siła woli pozwala ci się otrząsnąć (" + sd.name + ").", MsgType.Good); return; }
             }
             AddStatus(target, e.status, e.duration, e.power, src?.name);
         }
+
+        /// <summary>Szansa gracza na oparcie się efektom umysłowym: 5% za każdy punkt Siły Woli powyżej 5 (maks. 40%).</summary>
+        public float MindResist() => Math.Max(0f, Math.Min(0.4f, (stats.Attr("wola") - 5) * 0.05f + stats.Mod("mind_resist")));
 
         public void AddStatus(Actor target, string id, int turns, int power = 1, string source = null)
         {
@@ -328,7 +332,7 @@ namespace Arthalion
                 {
                     int d = sd.dot * Math.Max(1, s.power);
                     ApplyDamage(a, d, sd.dotType, null);
-                    if (a == player && !player.dead) Msg(sd.name + ": -" + d + " PŻ", MsgType.Damage);
+                    if (a == player && !player.dead) Msg(sd.name + ": -" + d + " PZ", MsgType.Damage);
                     if (a.dead) return;
                 }
                 if (sd.hot > 0)

@@ -71,16 +71,16 @@ write("statuses", S)
 # ---------------- cechy ----------------
 TR = []
 def tr(id, name, desc, mods): TR.append({"id":id,"name":name,"desc":desc,"mods":mods})
-tr("human_versatile","Wszechstronność","Ludzie uczą się szybciej (+10% PD) i łatwiej się dogadują.",{"xp":0.1,"skill_trade":5})
-tr("elf_sight","Elfi wzrok","Lepsze widzenie w mroku i celność.",{"darkvision":2,"sight":1,"acc":3})
-tr("elf_grace","Elfia gracja","Lekkość ruchów (+unik).",{"evasion":3})
-tr("halfelf_worlds","Dziecko dwóch światów","Rozumie różne perspektywy: lepsze ceny, szybsza nauka.",{"trade":0.05,"xp":0.05,"darkvision":1})
-tr("dwarf_dark","Widzenie w ciemności","Krasnoludy widzą w podziemiach.",{"darkvision":3})
-tr("dwarf_tough","Krasnoludzka wytrwałość","Odporność na trucizny i ogłuszenie.",{"resist_poison":0.25,"stun_resist":0.2,"carry":10})
-tr("gnome_wit","Gnomia pomysłowość","Talent do alchemii i handlu.",{"skill_alchemy":10,"skill_trade":5})
-tr("gnome_small","Drobna postura","Trudniej trafić, mniej się udźwignie.",{"evasion":4,"carry":-8})
-tr("drimhar_giant","Olbrzym","3-4 metry wzrostu: ogromny udźwig i siła, ale trudno się ukryć. Żaden koń cię nie uniesie.",{"carry":40,"hp":20,"evasion":-4,"skill_stealth":-25})
-tr("drimhar_frost","Dziecko mrozu","Drimharowie znoszą lód Gór Północnych.",{"resist_ice":0.35})
+tr("human_versatile","Wszechstronność","Ludzie uczą się szybciej (+10% doświadczenia) i łatwiej się dogadują (+5 Handlu).",{"xp":0.1,"skill_trade":5})
+tr("elf_keen","Przenikliwe spojrzenie","Elfy patrzą jak łucznicy z Zielonej Grani – wypatrują słabych punktów: +1 pole widzenia, +4% trafień krytycznych, +5 Strzelectwa.",{"sight":1,"crit":4,"skill_ranged":5})
+tr("elf_grace","Elfia gracja","Lekkość ruchów: +3% uniku.",{"evasion":3})
+tr("halfelf_worlds","Dziecko dwóch światów","Rozumie różne perspektywy i unika skrajności: ceny korzystniejsze o 5%, +5% doświadczenia, a żywioły naznaczają je słabiej (Piętno narasta o 10% wolniej).",{"trade":0.05,"xp":0.05,"strain_resist":0.1})
+tr("dwarf_dark","Widzenie w ciemności","Krasnoludy widzą w podziemiach i nocą (+3 pola widzenia w ciemności).",{"darkvision":3})
+tr("dwarf_tough","Krasnoludzka wytrwałość","Odporność na trucizny +25%, 20% szansy na oparcie się ogłuszeniu, +10 kg udźwigu.",{"resist_poison":0.25,"stun_resist":0.2,"carry":10})
+tr("gnome_wit","Gnomia pomysłowość","Talent do alchemii i handlu: +10 Alchemii, +5 Handlu.",{"skill_alchemy":10,"skill_trade":5})
+tr("gnome_small","Drobna postura","Trudniej trafić (+4% uniku), ale mniej się udźwignie (−8 kg).",{"evasion":4,"carry":-8})
+tr("drimhar_giant","Olbrzym","3-4 metry wzrostu: +40 kg udźwigu i +20 zdrowia, ale −4% uniku i −25 Skradania. Żaden koń cię nie uniesie.",{"carry":40,"hp":20,"evasion":-4,"skill_stealth":-25})
+tr("drimhar_frost","Dziecko mrozu","Drimharowie znoszą lód Gór Północnych (+35% odporności na lód).",{"resist_ice":0.35})
 for el, n1, d1, m1, n2, d2, m2 in [
   ("fire","Żar pod skórą","Ogień Tigarusa grzeje cię od środka – rany goją się wolniej.",{"regen":-0.5},"Płonąca skóra","Skóra pokrywa się bąblami i bliznami. Ból rozprasza.",{"regen":-1.0,"acc":-5,"oglada":-1}),
   ("ice","Zimne dłonie","Palce sztywnieją, ruchy zwalniają.",{"speed":-8,"zrecznosc":-1},"Lód w kościach","Przenikliwe zimno drętwi ciało.",{"speed":-20,"zrecznosc":-2,"evasion":-5}),
@@ -109,7 +109,7 @@ R = [
   "femaleNames":["Agata","Bogna","Celina","Dobrawa","Ewelina","Grzymisława","Hanna","Ilona","Jagna","Klara","Ludmiła","Marta","Nadia","Olga","Radka","Sława","Teodora","Wiesna","Zofia"],
   "surnames":["z Kaldornu","z Marwen","Kowal","Młynarz","Rybak","z Przylesia","Ostrowski","Bór","Zwada","Wilk","z Evankan","Grabarz"]},
  {"id":"elf","name":"Elf","plural":"Elfy","wiki":"Rasy rozumne","desc":"Smukłe, wysokie i pełne gracji. Starzeją się wolniej niż ludzie – nie garbią się ani nie marszczą, lecz z wiekiem stają się kruche i wyciszone.",
-  "attrs":{"zrecznosc":2,"percepcja":1,"sila":-1,"kondycja":-1},"traits":["elf_sight","elf_grace"],"skinColors":["#f3dcc4","#e0c0a0","#c49a72","#8a6a4a"],"hairColors":["#f0e8d0","#d8c070","#3a2a1a","#a0a0b0","#6a3a1a"],
+  "attrs":{"zrecznosc":2,"percepcja":1,"sila":-1,"kondycja":-1},"traits":["elf_keen","elf_grace"],"skinColors":["#f3dcc4","#e0c0a0","#c49a72","#8a6a4a"],"hairColors":["#f0e8d0","#d8c070","#3a2a1a","#a0a0b0","#6a3a1a"],
   "maleNames":["Aelrin","Caelith","Elandor","Faenor","Ithil","Lorien","Maelis","Naeron","Sylvar","Thalion","Vaelan","Erevan"],
   "femaleNames":["Aelira","Caelyn","Elowen","Faeryn","Ilsera","Lirael","Maelith","Naeris","Sylwen","Thalia","Vaelis","Ishana"],
   "surnames":["z Niltharen","ze Smoczych Lasów","z Zielonej Grani","Liściasta","z Kentrahs","Srebrnooka"]},

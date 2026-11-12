@@ -10,7 +10,7 @@ npc("keldaros","Król Keldaros","Król Mardanii","halfelf","king","Syn elfickiej
 npc("lenna","Lenna","Królowa matka","elf","noble","Abdykowała na rzecz syna. Pamięta czasy, gdy elfy i Mardanie przelewali krew.",gender="f",location="kentrahs",wiki="Lenna")
 npc("high_priest_pansus","Arcykapłan Dobromir","Arcykapłan Pansusa","human","priest","",god="pansus",shop="temple",location="kaldorn")
 npc("high_priest_tigarus","Arcykapłanka Iriel","Arcykapłanka Tigarusa","elf","priest","",gender="f",god="tigarus",shop="temple",location="kentrahs")
-npc("inquisitor_marek","Inkwizytor Marek Zwada","Inkwizytor świątynny","human","guard","Tropi dzikich magów i fałszerzy Znamion.",location="kaldorn")
+npc("inquisitor_marek","Inkwizytor Marek Zwada","Inkwizytor świątynny","human","guard","Tropi guślarzy i fałszerzy Znamion.",location="kaldorn")
 npc("magistra_ilse","Magistra Ilse Varn","Wysoka Akademia w Elonhall","gnome","trainer","Badaczka lanarskich ruin i Skrzydlatej Twierdzy.",gender="f",shop="academy",location="elonhall")
 npc("priest_uspienie","Brat Hostomił","Kapłan Kultu Wstrzymanego Oddechu","human","priest","Strażnik Uśpionych w kryptach Elonhall.",god="orillan",shop="temple",location="elonhall",wiki="Kult Wstrzymanego Oddechu")
 npc("archivist_thoren","Thoren Głębinowy","Archiwista Durvanu","dwarf","trainer","Autor listu, który niósł kurier.",location="durvan")

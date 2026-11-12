@@ -115,7 +115,7 @@
  },
  {
   "id": "priest",
-  "name": "Kapłan Żywiołu",
+  "name": "Kapłan",
   "desc": "Wyświęcony sługa jednego z pięciu bogów, noszący Znamię na lewym przedramieniu. Jako jedyny może legalnie władać magią – ale tylko żywiołem swojego boga. Każde zaklęcie zostawia Piętno na ciele.",
   "attrs": {
    "wola": 2,
@@ -166,8 +166,8 @@
  },
  {
   "id": "wildmage",
-  "name": "Dziki Mag",
-  "desc": "Dar objawił się poza świątynią. Bez Znamienia każde publiczne czarowanie to herezja, za którą grozi stos – ale dziki mag może sięgnąć po więcej niż jeden żywioł. Zaklęć uczy się z lanarskich fragmentów.",
+  "name": "Guślarz",
+  "desc": "Dar objawił się poza świątynią. Bez Znamienia każde publiczne czarowanie to herezja, za którą grozi stos – ale guślarz może sięgnąć po więcej niż jeden żywioł. Zaklęć uczy się z lanarskich fragmentów.",
   "attrs": {
    "wola": 2,
    "percepcja": 1

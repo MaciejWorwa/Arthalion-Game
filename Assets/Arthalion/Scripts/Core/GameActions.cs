@@ -741,7 +741,7 @@ namespace Arthalion
             var prof = db.professions.TryGetValue(c.profession, out var p) ? p : null;
             if (prof != null) foreach (var t in prof.talents) if (!res.Contains(t)) res.Add(t);
             if (db.professions.TryGetValue("general", out var gen)) foreach (var t in gen.talents) if (!res.Contains(t)) res.Add(t);
-            // kapłani i dzicy magowie – zaklęcia znanych żywiołów
+            // kapłani i guślarze – zaklęcia znanych żywiołów
             bool wild = prof != null && prof.wildMage;
             foreach (var g in db.gods.Values)
             {
@@ -807,12 +807,12 @@ namespace Arthalion
             int need = prof != null && prof.wildMage ? 0 : 1;
             if (state.pc.licences.Count == 0 && (prof == null || !prof.wildMage))
             {
-                Msg("Nie masz daru magii – bez Znamienia ani dzikiego talentu inkantacja pozostaje martwymi słowami. Fragment możesz sprzedać uczonym.", MsgType.Bad);
+                Msg("Nie masz daru magii – bez Znamienia ani daru guślarza inkantacja pozostaje martwymi słowami. Fragment możesz sprzedać uczonym.", MsgType.Bad);
                 return false;
             }
             RemoveItem(item, 1);
             LearnAbility(spellId, true);
-            Msg("Odczytujesz lanarską formułę. " + (need == 0 ? "Twój dziki dar chłonie ją bez trudu." : ""), MsgType.Magic);
+            Msg("Odczytujesz lanarską formułę. " + (need == 0 ? "Twój guślarski dar chłonie ją bez trudu." : ""), MsgType.Magic);
             GainXp(30, "lanarska inkantacja");
             return true;
         }

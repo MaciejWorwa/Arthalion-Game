@@ -1,4 +1,4 @@
-// Arthalion RPG - HUD: paski życia/energii/Piętna, czas i pora roku, dziennik zdarzeń, pasek zdolności, podpowiedzi, mapa świata.
+// Arthalion RPG - HUD: paski zdrowia/energii/Piętna, czas i pora roku, dziennik zdarzeń, pasek zdolności, podpowiedzi, mapa świata.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -103,22 +103,37 @@ namespace Arthalion.UnityGame
         {
             var c = game.state.pc;
             var stt = game.stats;
-            // lewy górny: postać
-            var r = new Rect(8, 8, 300, 128);
+            // lewy górny: postać – zdrowie, energia, doświadczenie, sytość, zmęczenie, Piętno, stany
+            var r = new Rect(8, 8, 300, 150);
             UIRect(r);
             GUI.Box(r, "", UIStyle.panelDark);
             UIStyle.Icon(new Rect(r.x + 8, r.y + 8, 48, 48), PlayerSprite());
-            GUI.Label(new Rect(r.x + 62, r.y + 6, 230, 22), "<b>" + c.name + "</b>  poz. " + c.level, UIStyle.label);
-            UIStyle.Bar(new Rect(r.x + 62, r.y + 30, 228, 16), c.hp / (float)stt.MaxHp, new Color(0.75f, 0.12f, 0.12f), "Życie " + c.hp + "/" + stt.MaxHp);
-            UIStyle.Bar(new Rect(r.x + 62, r.y + 48, 228, 14), c.energy / (float)stt.MaxEnergy, new Color(0.25f, 0.4f, 0.85f), "Energia " + c.energy + "/" + stt.MaxEnergy);
-            UIStyle.Bar(new Rect(r.x + 62, r.y + 64, 228, 6), c.xp / (float)game.XpForLevel(c.level), new Color(0.85f, 0.75f, 0.3f));
+            GUI.Label(new Rect(r.x + 62, r.y + 4, 230, 22), "<b>" + c.name + "</b>  poz. " + c.level, UIStyle.label);
+            var hb = new Rect(r.x + 62, r.y + 26, 228, 16);
+            UIStyle.Bar(hb, c.hp / (float)stt.MaxHp, new Color(0.75f, 0.12f, 0.12f), "Zdrowie " + c.hp + "/" + stt.MaxHp);
+            if (hb.Contains(Event.current.mousePosition)) tooltipText = "<b>Zdrowie</b>\nGdy spadnie do zera – Ostatnia Podróż. Regeneruje się z czasem (wolniej w walce i o głodzie), szybciej podczas snu.";
+            var eb = new Rect(r.x + 62, r.y + 44, 228, 14);
+            UIStyle.Bar(eb, c.energy / (float)stt.MaxEnergy, new Color(0.25f, 0.4f, 0.85f), "Energia " + c.energy + "/" + stt.MaxEnergy);
+            if (eb.Contains(Event.current.mousePosition)) tooltipText = "<b>Energia</b>\nZużywają ją zdolności i zaklęcia. Odnawia się z czasem.";
+            var xb = new Rect(r.x + 62, r.y + 60, 228, 11);
+            UIStyle.Bar(xb, c.xp / (float)game.XpForLevel(c.level), new Color(0.85f, 0.75f, 0.3f), "PD " + c.xp + "/" + game.XpForLevel(c.level));
+            if (xb.Contains(Event.current.mousePosition)) tooltipText = "<b>Doświadczenie</b> " + c.xp + "/" + game.XpForLevel(c.level) + "\nPo zapełnieniu paska – awans: punkt atrybutu i punkt talentu.";
+            // sytość i zmęczenie
+            var fb = new Rect(r.x + 8, r.y + 76, 140, 13);
+            Color foodCol = c.food < 20 ? new Color(0.85f, 0.3f, 0.2f) : new Color(0.55f, 0.65f, 0.25f);
+            UIStyle.Bar(fb, c.food / 100f, foodCol, "Sytość " + (int)c.food);
+            if (fb.Contains(Event.current.mousePosition)) tooltipText = FoodTip();
+            var tb = new Rect(r.x + 152, r.y + 76, 138, 13);
+            Color fatCol = c.fatigue >= 75 ? new Color(0.85f, 0.3f, 0.2f) : new Color(0.55f, 0.45f, 0.7f);
+            UIStyle.Bar(tb, c.fatigue / 100f, fatCol, "Zmęczenie " + (int)c.fatigue);
+            if (tb.Contains(Event.current.mousePosition)) tooltipText = FatigueTip();
             // piętno
             float sx = r.x + 8;
             for (int i = 0; i < GameDB.Elements.Length; i++)
             {
                 string el = GameDB.Elements[i];
                 float v = U.GetOr(c.strain, el);
-                var br = new Rect(sx + i * 58, r.y + 76, 54, 10);
+                var br = new Rect(sx + i * 57, r.y + 94, 53, 9);
                 UIStyle.Bar(br, v / 100f, SpriteLib.Hex(Game.ElementColor(el)));
                 if (br.Contains(Event.current.mousePosition)) tooltipText = "Piętno: " + GameDB.ElementNames[i] + " " + (int)v + "/100\nPrzy 40 i 70 pojawiają się skutki uboczne, przy 100 – trwała przemiana ciała.";
             }
@@ -129,18 +144,18 @@ namespace Arthalion.UnityGame
             if (c.heresy > 0) conds += UIStyle.Col("Herezja " + (int)c.heresy + " ", c.heresy >= 30 ? UIStyle.bad : UIStyle.dim);
             if (c.kainerMarks > 0) conds += UIStyle.Col("Piętno Kainera " + c.kainerMarks + "/3 ", UIStyle.magic);
             if (game.player.Has("stealth")) conds += UIStyle.Col("Skradanie ", UIStyle.dim);
-            GUI.Label(new Rect(r.x + 8, r.y + 90, r.width - 16, 20), conds, UIStyle.labelSmall);
+            GUI.Label(new Rect(r.x + 8, r.y + 106, r.width - 16, 20), conds, UIStyle.labelSmall);
             // statusy
             float stx = r.x + 8;
             foreach (var s in game.player.statuses)
             {
                 var sd = db.Status(s.id);
                 if (sd == null || s.id == "stealth") continue;
-                var sr = new Rect(stx, r.y + 108, 18, 14);
+                var sr = new Rect(stx, r.y + 128, 18, 14);
                 GUI.color = SpriteLib.Hex(sd.color);
                 GUI.DrawTexture(sr, SpriteLib.White);
                 GUI.color = Color.white;
-                if (sr.Contains(Event.current.mousePosition)) tooltipText = "<b>" + sd.name + "</b>" + (s.turns < 9999 ? " (" + s.turns + " tur)" : "") + "\n" + sd.desc;
+                if (sr.Contains(Event.current.mousePosition)) tooltipText = "<b>" + sd.name + "</b>" + (s.turns < 9999 ? " (" + s.turns + " tur)" : "") + "\n" + sd.desc + "\n" + UIStyle.Col(StatusEffectText(sd, s.power), sd.good ? UIStyle.good : UIStyle.bad);
                 stx += 22;
                 if (stx > r.xMax - 20) break;
             }
@@ -164,7 +179,7 @@ namespace Arthalion.UnityGame
             if (targeting != null)
             {
                 string tn = targeting == "shoot" ? "Strzał" : targeting.StartsWith("throw:") ? "Rzut: " + db.ItemName(targeting.Substring(6)) : db.Ability(targeting)?.name;
-                GUI.Label(new Rect(0, 140, VW, 26), UIStyle.Col("Wybierz cel: " + tn + "  (LPM – cel, Tab/Enter – najbliższy wróg, PPM/Esc – anuluj)", UIStyle.gold), UIStyle.center);
+                GUI.Label(new Rect(0, 166, VW, 26), UIStyle.Col("Wybierz cel: " + tn + "  (LPM – cel, Tab/Enter – najbliższy wróg, PPM/Esc – anuluj)", UIStyle.gold), UIStyle.center);
             }
         }
 
@@ -193,7 +208,7 @@ namespace Arthalion.UnityGame
             {
                 if (a is MonsterActor m)
                 {
-                    sb.Append("<b>").Append(m.def.name).Append("</b> (poz. ").Append(m.def.level).Append(")  ").Append(m.hp).Append("/").Append(m.maxHp).Append(" PŻ\n");
+                    sb.Append("<b>").Append(m.def.name).Append("</b> (poz. ").Append(m.def.level).Append(")  ").Append(m.hp).Append("/").Append(m.maxHp).Append(" PZ\n");
                     if (!string.IsNullOrEmpty(m.def.desc)) sb.Append(UIStyle.Col(m.def.desc, UIStyle.dim)).Append("\n");
                     if (m.def.tags.Contains("sacred")) sb.Append(UIStyle.Col("Święte stworzenie Pansusa – nie zabijaj!\n", UIStyle.gold));
                     var res = new List<string>();
@@ -335,24 +350,88 @@ namespace Arthalion.UnityGame
             }
         }
 
+        /// <summary>Konkretny opis działania statusu, np. „3 obrażenia (ogień) na turę, −20 Szybkość”.</summary>
+        public string StatusEffectText(StatusDef sd, int power = 1)
+        {
+            var parts = new List<string>();
+            int pw = sd.stack ? Math.Max(1, power) : 1;
+            if (sd.dot > 0) parts.Add(sd.dot * Math.Max(1, power) + " obrażeń (" + GameDB.DamageTypeName(sd.dotType) + ") na turę");
+            if (sd.hot > 0) parts.Add("leczy " + sd.hot * Math.Max(1, power) + " zdrowia na turę");
+            if (sd.stun) parts.Add("traci kolejne tury");
+            if (sd.root) parts.Add("nie może się przemieszczać");
+            if (sd.fear) parts.Add("ucieka w strachu");
+            if (sd.stealth) parts.Add("trudniej cię dostrzec");
+            foreach (var kv in sd.mods) parts.Add(ModValue(kv.Key, kv.Value * pw));
+            if (sd.id.StartsWith("coat_")) { var inner = db.Status(sd.id.Substring(5)); if (inner != null) parts.Add("trafienia bronią w zwarciu mogą nałożyć: " + inner.name); }
+            return parts.Count > 0 ? string.Join(", ", parts) : sd.desc;
+        }
+
         public string AbilityTip(AbilityDef ab)
         {
             var sb = new System.Text.StringBuilder();
+            var stt = game.stats;
             sb.Append("<b>").Append(ab.name).Append("</b>");
             if (!string.IsNullOrEmpty(ab.element)) sb.Append(" ").Append(UIStyle.Col("[" + GameDB.ElementName(ab.element) + "]", SpriteLib.Hex(Game.ElementColor(ab.element))));
-            sb.Append("\n").Append(ab.desc);
-            if (ab.kind != "passive")
+            string kind = ab.kind == "passive" ? "talent pasywny – działa stale" : ab.kind == "melee" ? "atak w zwarciu" : ab.kind == "ranged" ? "strzał z broni dystansowej" : ab.kind == "throw" ? "rzut"
+                        : ab.kind == "self" ? "działanie na siebie" : !string.IsNullOrEmpty(ab.element) ? "zaklęcie" : "zdolność";
+            sb.Append("\n").Append(UIStyle.Col(kind, UIStyle.dim));
+            if (!string.IsNullOrEmpty(ab.desc)) sb.Append("\n").Append(ab.desc);
+            if (ab.kind == "passive")
             {
+                var ps = new List<string>();
+                foreach (var kv in ab.passive) ps.Add(ModValue(kv.Key, kv.Value));
+                if (ps.Count > 0) sb.Append("\n").Append(UIStyle.Col("Stale: " + string.Join(", ", ps), UIStyle.good));
+            }
+            else
+            {
+                // cel i zasięg
+                string target;
+                if (ab.target == "self") target = ab.radius > 0 ? "wrogowie w promieniu " + ab.radius + " pól wokół ciebie" : "ty";
+                else if (ab.target == "line") target = "wszystko na linii do " + ab.range + " pól";
+                else if (ab.target == "tile" || ab.radius > 0 && ab.kind != "melee") target = "obszar o promieniu " + ab.radius + " pól, do " + ab.range + " pól od ciebie";
+                else if (ab.kind == "melee") target = ab.radius > 0 ? "wszyscy wrogowie wokół ciebie" : ab.moveTo > 0 ? "wróg do " + ab.moveTo + " pól – doskakujesz do niego" : "sąsiedni wróg";
+                else if (ab.kind == "ranged") target = "wróg w zasięgu broni";
+                else target = "wróg w zasięgu " + ab.range + " pól";
+                sb.Append("\nCel: ").Append(target);
+                // obrażenia
+                float power = !string.IsNullOrEmpty(ab.element) ? stt.SpellPower(ab.element) : 1f;
+                if (ab.damage != null && ab.damage.max > 0)
+                {
+                    sb.Append("\nObrażenia: <b>").Append(ab.damage.min).Append("–").Append(ab.damage.max).Append(" ").Append(GameDB.DamageTypeName(ab.damage.type)).Append("</b>");
+                    if (Mathf.Abs(power - 1) > 0.01f) sb.Append(UIStyle.Col("  (u ciebie " + Mathf.RoundToInt(ab.damage.min * power) + "–" + Mathf.RoundToInt(ab.damage.max * power) + ", moc ×" + Num(power, 2) + ")", UIStyle.dim));
+                }
+                if (ab.kind == "melee" || ab.kind == "ranged")
+                {
+                    var ws = stt.WeaponStats;
+                    float m = (ab.kind == "ranged" ? stt.RangedMult : stt.MeleeMult) * ab.dmgMult;
+                    sb.Append("\nObrażenia: ").Append(Mathf.RoundToInt(ab.dmgMult * 100)).Append("% obrażeń broni").Append(UIStyle.Col("  (u ciebie " + Mathf.RoundToInt(ws.min * m) + "–" + Mathf.RoundToInt(ws.max * m) + " " + GameDB.DamageTypeName(ws.type) + ")", UIStyle.dim));
+                    int shots = (int)U.GetOr(ab.passive, "shots", 1);
+                    if (shots > 1) sb.Append(", ").Append(shots).Append(" strzały");
+                }
+                if (ab.sneakBonus) sb.Append("\nZ ukrycia (cel cię nie widzi): ×2,5 obrażeń.");
+                if (ab.heal > 0) sb.Append("\nLeczy: <b>").Append(ab.heal).Append("</b>").Append(Mathf.Abs(power - 1) > 0.01f ? UIStyle.Col("  (u ciebie " + Mathf.RoundToInt(ab.heal * power) + ")", UIStyle.dim) : "").Append(" zdrowia");
+                if (ab.knockback > 0) sb.Append("\nOdrzuca o ").Append(ab.knockback).Append(ab.knockback == 1 ? " pole." : " pola.");
+                foreach (var e in ab.effects)
+                {
+                    var sd = db.Status(e.status); if (sd == null) continue;
+                    sb.Append("\n").Append(ab.target == "self" && ab.radius == 0 ? "Na ciebie: " : "Nakłada: ").Append(UIStyle.Col(sd.name, sd.good ? UIStyle.good : UIStyle.bad))
+                      .Append(" (").Append(e.duration >= 9999 ? "do przerwania" : e.duration + " tur").Append(e.chance < 0.999f ? ", szansa " + Mathf.RoundToInt(e.chance * 100) + "%" : "").Append(") – ").Append(StatusEffectText(sd, e.power));
+                }
+                foreach (var e in ab.selfEffects)
+                {
+                    var sd = db.Status(e.status); if (sd == null) continue;
+                    sb.Append("\nNa ciebie: ").Append(UIStyle.Col(sd.name, UIStyle.good)).Append(" (").Append(e.duration >= 9999 ? "do przerwania" : e.duration + " tur").Append(") – ").Append(StatusEffectText(sd, e.power));
+                }
+                if (!string.IsNullOrEmpty(ab.summon)) { var md = db.Monster(ab.summon); sb.Append("\nPrzywołuje: ").Append(md != null ? md.name : ab.summon).Append(" (25 tur)"); }
+                if (!string.IsNullOrEmpty(ab.reqWeapon)) sb.Append("\nWymaga broni: ").Append(Game.WeaponClassName(ab.reqWeapon));
+                // koszty
                 sb.Append("\n");
-                if (ab.energy > 0) sb.Append("Energia: ").Append(ab.energy).Append("  ");
-                if (ab.cooldown > 0) sb.Append("Odnowienie: ").Append(ab.cooldown).Append(" tur  ");
-                if (ab.range > 1) sb.Append("Zasięg: ").Append(ab.range).Append("  ");
-                if (ab.strain > 0) sb.Append(UIStyle.Col("Piętno: +" + ab.strain, UIStyle.bad));
-                if (ab.damage != null && ab.damage.max > 0) sb.Append("\nObrażenia: ").Append(ab.damage.min).Append("–").Append(ab.damage.max).Append(" (").Append(GameDB.DamageTypeName(ab.damage.type)).Append(")");
-                if (ab.dmgMult != 1f && ab.kind != "spell") sb.Append("\nMnożnik obrażeń broni: ×").Append(ab.dmgMult.ToString("0.0#"));
+                if (ab.energy > 0) sb.Append("Energia: ").Append(ab.energy).Append("   ");
+                if (ab.cooldown > 0) sb.Append("Odnowienie: ").Append(ab.cooldown).Append(" tur   ");
+                if (ab.strain > 0 && !string.IsNullOrEmpty(ab.element)) sb.Append(UIStyle.Col("Piętno: +" + Num(ab.strain * stt.StrainMult(ab.element)) + " (" + GameDB.ElementName(ab.element).ToLower() + ")", UIStyle.bad));
                 if (ab.kind == "spell" && ab.hostileMagic && !string.IsNullOrEmpty(ab.element) && !game.state.pc.licences.Contains(ab.element)) sb.Append("\n").Append(UIStyle.Col("Bez Znamienia – czarowanie przy świadkach to herezja.", UIStyle.bad));
             }
-            if (ab.reqLevel > 1) sb.Append("\nWymagany poziom: ").Append(ab.reqLevel);
+            if (ab.reqLevel > 1) sb.Append("\n").Append(UIStyle.Col("Wymagany poziom: " + ab.reqLevel, game.state.pc.level >= ab.reqLevel ? UIStyle.dim : UIStyle.bad));
             return sb.ToString();
         }
 
@@ -364,28 +443,46 @@ namespace Arthalion.UnityGame
             if (!string.IsNullOrEmpty(d.desc)) sb.Append("\n").Append(d.desc);
             if (d.weapon != null)
             {
-                sb.Append("\nObrażenia: ").Append(d.weapon.min).Append("–").Append(d.weapon.max).Append(" ").Append(GameDB.DamageTypeName(d.weapon.type));
-                if (d.weapon.range > 1) sb.Append(", zasięg ").Append(d.weapon.range);
-                if (d.weapon.twoHanded) sb.Append(", dwuręczna");
-                if (d.weapon.acc != 0) sb.Append(", celność +").Append(d.weapon.acc);
-                if (d.weapon.crit != 0) sb.Append(", kryt. +").Append(d.weapon.crit).Append("%");
-                if (d.weapon.armorPen > 0) sb.Append(", przebicie ").Append((int)(d.weapon.armorPen * 100)).Append("%");
-                if (!string.IsNullOrEmpty(d.weapon.ammo)) sb.Append("\nAmunicja: ").Append(db.ItemName(d.weapon.ammo));
+                var w = d.weapon;
+                sb.Append("\nObrażenia: <b>").Append(w.min).Append("–").Append(w.max).Append(" ").Append(GameDB.DamageTypeName(w.type)).Append("</b>");
+                if (d.slot == "weapon" && game?.stats != null)
+                {
+                    float m = w.range > 1 ? game.stats.RangedMult : game.stats.MeleeMult;
+                    sb.Append(UIStyle.Col("  (u ciebie " + Mathf.RoundToInt(w.min * m) + "–" + Mathf.RoundToInt(w.max * m) + ")", UIStyle.dim));
+                }
+                sb.Append("\n").Append(Game.WeaponClassName(w.cls)).Append(w.twoHanded ? ", dwuręczna" : ", jednoręczna");
+                if (w.range > 1) sb.Append(", zasięg ").Append(w.range).Append(" pól");
+                if (w.acc != 0) sb.Append("\nCelność: ").Append(Signed(w.acc, 0)).Append("%");
+                if (w.crit != 0) sb.Append("\nTrafienia krytyczne: ").Append(Signed(w.crit, 0)).Append("%");
+                if (w.armorPen > 0) sb.Append("\nPrzebicie pancerza: ignoruje ").Append((int)Math.Round(w.armorPen * 100)).Append("% pancerza celu");
+                if (!string.IsNullOrEmpty(w.ammo)) sb.Append("\nAmunicja: ").Append(db.ItemName(w.ammo));
+                if (d.use != null) foreach (var s in d.use.statuses) { var sd = db.Status(s.status); if (sd != null) sb.Append("\nPrzy trafieniu: ").Append(UIStyle.Col(sd.name, UIStyle.bad)).Append(" (").Append(Mathf.RoundToInt(s.chance * 100)).Append("% szansy, ").Append(s.duration).Append(" tur)"); }
+                var hint = DamageTypeHint(w.type);
+                if (hint != null) sb.Append("\n").Append(UIStyle.Col(hint, UIStyle.dim));
             }
             if (d.armor != null)
             {
-                if (d.armor.armor > 0) sb.Append("\nPancerz: ").Append(d.armor.armor);
-                if (d.armor.block > 0) sb.Append("  Blok: ").Append(d.armor.block).Append("%");
-                if (d.armor.evasionPenalty > 0) sb.Append("  Unik −").Append(d.armor.evasionPenalty);
-                foreach (var kv in d.armor.resist) sb.Append("\nOdporność (").Append(GameDB.DamageTypeName(kv.Key)).Append("): +").Append((int)(kv.Value * 100)).Append("%");
+                var a = d.armor;
+                if (a.armor > 0)
+                {
+                    sb.Append("\nPancerz: <b>").Append(a.armor).Append(" pkt</b> – na trafienie zatrzymuje:");
+                    foreach (var t in Stats.PhysicalTypes)
+                    {
+                        float f = Stats.ArmorFactor(a, t);
+                        sb.Append("\n   ").Append(GameDB.DamageTypeName(t)).Append(": −").Append(Num(a.armor * f * Stats.ArmorPerPoint)).Append(UIStyle.Col(" (skuteczność " + Mathf.RoundToInt(f * 100) + "%)", f >= 1.05f ? UIStyle.good : f <= 0.75f ? UIStyle.bad : UIStyle.dim));
+                    }
+                }
+                if (a.block > 0) sb.Append("\nBlok: ").Append(a.block).Append("% szansy (zablokowany cios: 30% obrażeń)");
+                if (a.evasionPenalty > 0) sb.Append("\nUnik: −").Append(a.evasionPenalty).Append("%");
+                foreach (var kv in a.resist) sb.Append("\nOdporność (").Append(GameDB.DamageTypeName(kv.Key)).Append("): ").Append(Pct(kv.Value));
             }
-            foreach (var kv in d.mods) sb.Append("\n").Append(ModName(kv.Key)).Append(": ").Append(kv.Value > 0 ? "+" : "").Append(Math.Abs(kv.Value) < 1 ? ((int)(kv.Value * 100)) + "%" : kv.Value.ToString("0"));
+            foreach (var kv in d.mods) sb.Append("\n").Append(ModValue(kv.Key, kv.Value));
             if (d.use != null)
             {
                 if (d.use.heal > 0) sb.Append("\nLeczy: ").Append(d.use.heal);
                 if (d.use.energy > 0) sb.Append("\nEnergia: +").Append(d.use.energy);
                 if (d.use.food > 0) sb.Append("\nSytość: +").Append(d.use.food);
-                foreach (var s in d.use.statuses) { var sd = db.Status(s.status); if (sd != null) sb.Append("\n").Append(UIStyle.Col(sd.name, UIStyle.good)).Append(" (").Append(s.duration).Append(" tur)"); }
+                if (d.weapon == null) foreach (var s in d.use.statuses) { var sd = db.Status(s.status); if (sd != null) sb.Append("\n").Append(UIStyle.Col(sd.name, sd.good ? UIStyle.good : UIStyle.bad)).Append(" (").Append(s.duration).Append(" tur): ").Append(StatusEffectText(sd, s.power)); }
                 if (d.use.cure.Count > 0) { sb.Append("\nLeczy: "); foreach (var cu in d.use.cure) sb.Append(db.Status(cu)?.name ?? cu).Append(" "); }
                 if (!string.IsNullOrEmpty(d.use.throwAbility)) sb.Append("\n").Append(UIStyle.Col("Rzucana – wskaż cel.", UIStyle.gold));
             }
@@ -401,11 +498,14 @@ namespace Arthalion.UnityGame
         {
             switch (k)
             {
-                case "hp": return "Życie"; case "energy": return "Energia"; case "armor": return "Pancerz"; case "acc": return "Celność"; case "evasion": return "Unik";
-                case "crit": return "Trafienia krytyczne"; case "dmg": return "Obrażenia"; case "spell": return "Moc zaklęć"; case "sight": return "Pole widzenia";
-                case "darkvision": return "Widzenie w ciemności"; case "speed": return "Szybkość"; case "carry": return "Udźwig"; case "trade": return "Handel";
-                case "regen": return "Regeneracja"; case "strain_resist": return "Odporność na Piętno"; case "xp": return "Doświadczenie"; case "light": return "Światło";
-                case "stun_resist": return "Odporność na ogłuszenie"; case "throw_range": return "Zasięg rzutu";
+                case "hp": return "Zdrowie"; case "energy": return "Energia"; case "armor": return "Pancerz"; case "acc": return "Celność"; case "evasion": return "Unik";
+                case "crit": return "Trafienia krytyczne"; case "dmg": return "Obrażenia"; case "dmg_ranged": return "Obrażenia dystansowe"; case "spell": return "Moc zaklęć"; case "sight": return "Pole widzenia";
+                case "darkvision": return "Widzenie w ciemności"; case "speed": return "Szybkość"; case "carry": return "Udźwig"; case "trade": return "Ceny u kupców";
+                case "regen": return "Regeneracja zdrowia"; case "energy_regen": return "Odnowa energii"; case "energy_pct": return "Energia maks."; case "strain_resist": return "Odporność na Piętno";
+                case "xp": return "Doświadczenie"; case "light": return "Światło";
+                case "stun_resist": return "Odporność na ogłuszenie"; case "mind_resist": return "Odporność umysłu"; case "throw_range": return "Zasięg rzutu"; case "block": return "Blok";
+                case "travel_speed": return "Szybkość podróży"; case "ambush_avoid": return "Unikanie zasadzek"; case "learn": return "Nauka umiejętności"; case "alchemy_luck": return "Szczęście w alchemii";
+                case "skinning": return "Łup ze zwierząt"; case "shots": return "Liczba strzałów";
             }
             if (k.StartsWith("resist_")) return "Odporność: " + GameDB.DamageTypeName(k.Substring(7));
             if (k.StartsWith("spell_")) return "Moc magii: " + GameDB.ElementName(k.Substring(6));

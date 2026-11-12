@@ -12,6 +12,11 @@ namespace Arthalion
         CharacterData c => gs.pc;
         public Dictionary<string, float> mods = new Dictionary<string, float>();
         public List<string> activeConditions = new List<string>();   // cechy wynikające ze stanu (głód, piętno)
+        readonly Dictionary<string, float> itemArmorVs = new Dictionary<string, float>();   // pancerz z ekwipunku już przeliczony na typ obrażeń
+        float itemArmor;                                                                       // suma „gołego” pancerza z ekwipunku
+        public static readonly string[] PhysicalTypes = { "cut", "pierce", "blunt" };
+        /// <summary>Wszystkie typy obrażeń, na które postać może mieć odporność (kolejność jak w panelu postaci).</summary>
+        public static readonly string[] ResistTypes = { "cut", "pierce", "blunt", "fire", "ice", "water", "earth", "air", "poison", "acid", "death" };
 
         public Stats(GameDB db, GameState gs) { this.db = db; this.gs = gs; Recalc(); }
 
@@ -19,6 +24,7 @@ namespace Arthalion
         {
             mods.Clear();
             activeConditions.Clear();
+            itemArmorVs.Clear(); itemArmor = 0;
             var race = Race;
             if (race != null) foreach (var t in race.traits) AddTrait(t);
             foreach (var s in c.scars) AddTrait(s);
@@ -30,6 +36,8 @@ namespace Arthalion
                 if (it.armor != null)
                 {
                     U.Add(mods, "armor", it.armor.armor);
+                    itemArmor += it.armor.armor;
+                    foreach (var t in PhysicalTypes) U.Add(itemArmorVs, t, it.armor.armor * ArmorFactor(it.armor, t));
                     U.Add(mods, "block", it.armor.block);
                     U.Add(mods, "evasion", -it.armor.evasionPenalty);
                     foreach (var r in it.armor.resist) U.Add(mods, "resist_" + r.Key, r.Value);
@@ -79,6 +87,22 @@ namespace Arthalion
         public int MaxHp => Math.Max(5, (int)(20 + Attr("kondycja") * 5 + (c.level - 1) * 5 + (Race?.hpBonus ?? 0) + Mod("hp")));
         public int MaxEnergy => Math.Max(5, (int)((15 + Attr("wola") * 3 + Attr("kondycja") + (c.level - 1) * 2 + Mod("energy")) * (1 + Mod("energy_pct"))));
         public int Armor => Math.Max(0, (int)Mod("armor"));
+
+        /// <summary>Domyślna skuteczność pancerza wobec typu obrażeń (gdy przedmiot nie mówi inaczej). Pancerze istot liczą się tak samo.</summary>
+        public static float DefaultArmorFactor(string type) => type == "pierce" ? 0.8f : type == "blunt" ? 0.7f : type == "cut" ? 1f : 0f;
+        public static float ArmorFactor(ArmorStats a, string type) => a != null && a.vs != null && a.vs.TryGetValue(type, out var f) ? f : DefaultArmorFactor(type);
+        /// <summary>Ile obrażeń odejmuje 1 punkt pancerza od każdego trafienia.</summary>
+        public const float ArmorPerPoint = 0.5f;
+
+        /// <summary>Pancerz przeciw danemu typowi obrażeń: ekwipunek wg skuteczności materiału + pozostałe źródła (talenty, zaklęcia) wg wartości domyślnej.</summary>
+        public float ArmorVs(string type)
+        {
+            if (Array.IndexOf(PhysicalTypes, type) < 0) return 0;
+            float other = Mod("armor") - itemArmor;
+            return Math.Max(0, U.GetOr(itemArmorVs, type) + other * DefaultArmorFactor(type));
+        }
+        /// <summary>Redukcja obrażeń na jedno trafienie danym typem (przed przebiciem pancerza).</summary>
+        public float ArmorReduction(string type) => ArmorVs(type) * ArmorPerPoint;
         public int Block => U.Clamp((int)Mod("block"), 0, 75);
 
         public ItemDef Weapon => db.Item(c.equip.TryGetValue("weapon", out var w) ? w?.id : null);
@@ -95,6 +119,8 @@ namespace Arthalion
         public int Crit => U.Clamp((int)(3 + (Attr("percepcja") - 5) * 1.5f + WeaponStats.crit + Mod("crit")), 0, 60);
         public float MeleeMult => Math.Max(0.3f, 1 + (Attr("sila") - 5) * 0.06f + Skill("melee") * 0.003f + Mod("dmg"));
         public float RangedMult => Math.Max(0.3f, 1 + (Attr("zrecznosc") - 5) * 0.05f + Skill("ranged") * 0.003f + Mod("dmg") + Mod("dmg_ranged"));
+        /// <summary>Moc zaklęć bez premii żywiołu i pory roku (do wyświetlania).</summary>
+        public float SpellPowerBase => Math.Max(0.2f, 1 + (Attr("wola") - 5) * 0.07f + Skill("magic") * 0.004f + Mod("spell"));
         public float SpellPower(string element)
         {
             float p = 1 + (Attr("wola") - 5) * 0.07f + Skill("magic") * 0.004f + Mod("spell") + Mod("spell_" + element);
