@@ -1,7 +1,7 @@
 # Arthalion RPG – notatki projektowe (stan na 12.11.2026)
 
 ## Repozytorium
-- GitHub: `MaciejWorwa/Arthalion-Game` (prywatne). Kopia lokalna u Maćka: `C:\Users\Maciej Worwa\Documents\GitHub\Arthalion-Game`.
+- GitHub: `MaciejWorwa/Arthalion-Game` (prywatne). Kopia lokalna u Maćka: `C:\Users\macie\Documents\GitHub\Arthalion-Game`.
 - Unity przy pierwszym otwarciu wygeneruje pliki `.meta` – trzeba je dodać do repo.
 
 ## Decyzje
@@ -31,11 +31,17 @@
 - **Rdzeń:** `Lighting.cs` (źródła światła; oświetlone miejsca widać nocą z daleka), w osadach nocą wzrok min. 5 pól, `GameBarks.cs` (kwestie w przelocie), zdarzenie `attack` (wypad), dialogi: warianty `||`, `alts`, `{g:…|…}`, `{sir}`, `{hello}`.
 - **Dialogi:** wszystkie 52 przepisane (295 węzłów zamiast 173) z zachowaniem warunków i akcji zadań; 190 nowych tekstów (powitania, kwestie w przelocie).
 
+## Zmiany 12.11.2026, część 2 (ta sama gałąź)
+- **Mapa świata (czarny ekran):** kamera zostawała nad mapą lokalną, a mapa świata leży pod (10000, 10000) – teraz po przejściu na mapę kamera centruje się na graczu. Ikony miejsc i linie tras mają rozmiar liczony w pikselach ekranu (wcześniej były kropkami 2 px na mapie 3456 jednostek). Wyjście krawędzią zaznacza cel w tym kierunku (`Game.lastExitDir` → `GameRoot.SuggestExitDestination`). Panel miejsca ma listę „Dokąd stąd prowadzą drogi” (przyciski sąsiednich miejsc). Błędy i wyjątki zapisują się do `Logs/arthalion_runtime.log`.
+- **Grafika istot na podstawie ilustracji z Lore świata:** nowy `Tools/artgen/creatures.py` (części ciała jako maski cieniowane „poduszkowo”, widok z boku). Przerysowane: kurhaniec, jeździec Krwawych Piór (goblin siedzący okrakiem, łuk na plecach, czaszka przy siodle), wargul (czarny, ślepy, gwiaździsty różowy nos), morgras i wódz (szara skóra, tatuaże, hełm z grzebieniem, ogon z buławą), olbrzymi pająk, Biała Pani, olbrzymi skorpion, jeźdźcy na pająku i skorpionie, 4 rodzaje trolli i Utopiec z doków, bies, błyskolot (szybująca żaba), rój czerwców (chrząszcze), Złodziej Myśli (skrzydlaty kot), peszak, rogodziób, liściopiór, wrzątnik, tarczogrzbiet, mamut, żmijorośl, torfun, hasai. Szersze sprite'y (do 46 px) – skalę w JSON zmniejszono tam, gdzie grafika urosła. `UIStyle.Icon` zachowuje proporcje szerokich obrazków.
+- **Nowe istoty (podręcznik „Arthalion RPG”, rozdz. 13):** wywerna (plucie jadem, grzechotka), Pożeracz Dusz (pożarcie duszy, Ostrze Burzy), Nienazwany (nocą), Pomiot Kainera, krwiopij, szczur, krwiożerczy ogar, golem magmowy, zombie, morgras na wargulu – z miejscami występowania, spotkaniami w drodze i łupami. 6 nowych zdolności potworów.
+- **Nowe przedmioty (rozdz. 10):** 19 broni (nóż, kastet, pałka, pałka z kolcami, nadziak, kiścień, szabla, rapier, miecz dwuręczny, glewia, halabarda, młot dwuręczny, łapacz, Ostrze Burzy, krótki i długi łuk, ciężka kusza, arkebuz, pistolet), amunicja prochowa, puklerz, pawęż, czepiec kolczy, słoneczny hełm i nagolenniki, nogawice z Czerwonej Stali, składniki z wywerny. Cechy broni z podręcznika przełożone na mechanikę gry (ogłuszenie, przebicie pancerza, celność, unieruchomienie). Dodane do sklepów i łupów.
+
 ## Weryfikacja
 - CoreTest: wszystkie testy przechodzą (116 poziomów, wszystkie kombinacje postaci, zapis i odczyt, podróże, Ostatnia Podróż, cały główny wątek, przechodzenie przez drzwi, podstawienia we wszystkich dialogach dla obu płci, kwestie w przelocie).
 - Fuzz: 216 tys. losowych akcji (40 postaci × 18 lokacji) bez żadnego wyjątku.
 - Warstwa Unity kompiluje się bez błędów na zaślepkach API (netstandard2.1, C# 9). Nowa oprawa (światło, przejścia, autotile) sprawdzona na podglądach z `Tools/Tests/Preview`; w prawdziwym edytorze Unity – do sprawdzenia przez Maćka.
-- 916 wymaganych grafik, brak żadnej (`Tools/artgen/verify_sprites.py`).
+- 960 wymaganych grafik, brak żadnej (`Tools/artgen/verify_sprites.py`). Po części 2: CoreTest OK, Fuzz 27 tys. akcji bez wyjątku, kompilacja warstwy Unity OK, spójność danych (łupy, zdolności, sklepy, spotkania, miejsca występowania) sprawdzona skryptem.
 
 ## Możliwe następne kroki
 Dźwięk i muzyka; ręcznie rysowane grafiki w miejsce proceduralnych; Nowy Kontynent; więcej zadań; balans po testach w Unity; przejścia między typami podłoża.

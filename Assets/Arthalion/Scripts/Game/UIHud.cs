@@ -451,7 +451,8 @@ namespace Arthalion.UnityGame
             var ls = game.Loc(node);
             string desc = l.desc ?? "";
             float dh = UIStyle.wrapSmall.CalcHeight(new GUIContent(desc), 376);
-            float extra = here ? 150 : 210;
+            List<string> nbrs = here ? Neighbours(node) : null;
+            float extra = here ? 150 + (nbrs.Count > 0 ? 26 + ((nbrs.Count + 1) / 2) * 30 : 0) : 210;
             pr.height = 60 + dh + extra;
             UIRect(pr);
             GUI.Box(pr, "", UIStyle.panel);
@@ -467,7 +468,17 @@ namespace Arthalion.UnityGame
                 if (GUI.Button(new Rect(pr.x + 12, y, 184, 30), "Rozbij obóz (8 h)", UIStyle.buttonSmall)) game.CampInWild();
                 if (GUI.Button(new Rect(pr.x + 204, y, 184, 30), "Ekwipunek", UIStyle.buttonSmall)) panel = Panel.Inventory;
                 y += 36;
-                GUI.Label(new Rect(pr.x + 12, y, 376, 40), UIStyle.Col("Kliknij inne miejsce na mapie, aby zaplanować podróż. Przeciągaj mapę myszą, kółko – przybliżenie.", UIStyle.dim), UIStyle.wrapSmall);
+                if (nbrs.Count > 0)
+                {
+                    GUI.Label(new Rect(pr.x + 12, y, 376, 22), "Dokąd stąd prowadzą drogi:", UIStyle.labelBold); y += 24;
+                    for (int i = 0; i < nbrs.Count; i++)
+                    {
+                        var br = new Rect(pr.x + 12 + (i % 2) * 192, y + (i / 2) * 30, 184, 27);
+                        if (GUI.Button(br, game.LocName(nbrs[i]), UIStyle.buttonSmall)) { selectedNode = nbrs[i]; RecalcPlan(); FocusMapOn(nbrs[i]); }
+                    }
+                    y += ((nbrs.Count + 1) / 2) * 30 + 4;
+                }
+                GUI.Label(new Rect(pr.x + 12, y, 376, 40), UIStyle.Col("Albo kliknij dowolne miejsce na mapie, aby zaplanować podróż. Przeciągaj mapę myszą, kółko – przybliżenie.", UIStyle.dim), UIStyle.wrapSmall);
                 return;
             }
             // sposób podróży
@@ -492,6 +503,22 @@ namespace Arthalion.UnityGame
                 if (GUI.Button(new Rect(pr.x + 12, y, 376, 36), "Wyrusz w drogę", UIStyle.button)) { game.travelPreference = travelPref; if (game.StartTravel(plan)) { travelTimer = 0.2f; } }
             }
             else if (plan != null) GUI.Label(new Rect(pr.x + 12, y, 376, 60), UIStyle.Col(plan.error, UIStyle.bad), UIStyle.wrapSmall);
+        }
+
+        /// <summary>Sąsiednie miejsca połączone bezpośrednio drogą/szlakiem z danym węzłem mapy.</summary>
+        List<string> Neighbours(string node)
+        {
+            var res = new List<string>();
+            foreach (var r in db.routes)
+            {
+                string other = r.a == node ? r.b : r.b == node ? r.a : null;
+                if (other == null || res.Contains(other)) continue;
+                var l = db.Location(other);
+                if (l == null || (l.hidden && !game.Loc(other).discovered)) continue;
+                res.Add(other);
+                if (res.Count >= 8) break;
+            }
+            return res;
         }
 
         public static string KindName(LocationDef l)

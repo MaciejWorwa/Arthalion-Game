@@ -514,7 +514,8 @@
    "torfun": 3,
    "migotnik": 2,
    "bog_leech": 2,
-   "wrzatnik": 1
+   "wrzatnik": 1,
+   "krwiopij": 1.5
   },
   "desc": "Rozległe bagna centralnego Ligortu – gęste mgły, czarna woda i gleba. Bagniarze wydobywają tu torf. I tu polują torfuny.",
   "wiki": "Hebanowe Moczary",
@@ -546,7 +547,8 @@
   "monsters": {
    "migotnik": 2,
    "wrzatnik": 2,
-   "bog_leech": 1
+   "bog_leech": 1,
+   "krwiopij": 1.5
   },
   "desc": "Delta Maury i Farny – mozaika jezior, trzcinowisk i okresowo zalewanych wysp.",
   "wiki": "Szepczące Rozlewisko",
@@ -1107,7 +1109,8 @@
    "migotnik": 2,
    "torfun": 1,
    "topielica": 0.5,
-   "wrzatnik": 1
+   "wrzatnik": 1,
+   "krwiopij": 1.5
   },
   "desc": "Mokradła, torfowiska i wrzosowiska południowej Galithii. Bagniarze zbierają tu zioła i sprzedają lekarstwa.",
   "wiki": "Wiedźmie Torfowiska",
@@ -1140,7 +1143,8 @@
    "bies": 1.5,
    "wraith": 1,
    "skeleton": 1,
-   "ghoul": 1
+   "ghoul": 1,
+   "nienazwany": 1
   },
   "dungeon": {
    "id": "arenda_grove",
@@ -1261,7 +1265,10 @@
    "skeleton": 2,
    "ghoul": 1.5,
    "wraith": 1,
-   "bies": 1
+   "bies": 1,
+   "pozeracz_dusz": 0.25,
+   "nienazwany": 1,
+   "zombie": 1.5
   },
   "desc": "Wrzosowe wzgórza – ciche pole ofiarne na granicy spaczonych ziem.",
   "wiki": "Wzgórza Sierot",
@@ -1292,7 +1299,10 @@
    "skeleton": 3,
    "ghoul": 2,
    "plague_troll": 0.6,
-   "kainer_cultist": 1
+   "kainer_cultist": 1,
+   "rat": 1.5,
+   "bloodhound": 1,
+   "zombie": 2
   },
   "dungeon": {
    "id": "slono_harbor",
@@ -1353,7 +1363,12 @@
   "monsters": {
    "wraith": 2,
    "skeleton": 2,
-   "kainer_cultist": 2
+   "kainer_cultist": 2,
+   "nienazwany": 1,
+   "pomiot_kainera": 0.5,
+   "rat": 1,
+   "bloodhound": 1,
+   "zombie": 1.5
   },
   "dungeon": {
    "id": "gravefell_tower",
@@ -1411,7 +1426,11 @@
    "ghoul": 2,
    "wraith": 1.5,
    "plague_troll": 1,
-   "kainer_cultist": 1.5
+   "kainer_cultist": 1.5,
+   "pozeracz_dusz": 0.25,
+   "pomiot_kainera": 0.5,
+   "bloodhound": 1,
+   "zombie": 2
   },
   "desc": "Spustoszony wschód Galithii – martwa ziemia, po której chodzą umarli.",
   "wiki": "Rubieże Umarłych",
@@ -1440,7 +1459,9 @@
    "skeleton": 3,
    "wraith": 2,
    "ghoul": 2,
-   "plague_troll": 1
+   "plague_troll": 1,
+   "pomiot_kainera": 1,
+   "zombie": 1
   },
   "dungeon": {
    "id": "wrota_halls",
@@ -1544,7 +1565,9 @@
    "czerwiec_swarm": 2,
    "rock_snail": 1,
    "morgras": 1.5,
-   "wargul": 1
+   "wargul": 1,
+   "magma_golem": 0.5,
+   "morgras_rider": 0.35
   },
   "dungeon": {
    "id": "kazallach_mine",
@@ -2213,7 +2236,8 @@
   "monsters": {
    "rock_snail": 1,
    "czerwiec_swarm": 1,
-   "giant_scorpion": 1
+   "giant_scorpion": 1,
+   "magma_golem": 0.5
   },
   "desc": "Strzeliste powulkaniczne iglice skalne przy Trzech Gardłach.",
   "wiki": "Wieże Pansusa",
@@ -2238,7 +2262,9 @@
   "monsters": {
    "czerwiec_swarm": 2,
    "morgras": 2,
-   "wargul": 1
+   "wargul": 1,
+   "magma_golem": 0.5,
+   "morgras_rider": 0.5
   },
   "dungeon": {
    "id": "gardla_depths",
@@ -2371,7 +2397,10 @@
   "monsters": {
    "wraith": 1,
    "skeleton": 1.5,
-   "ghoul": 1
+   "ghoul": 1,
+   "nienazwany": 0.8,
+   "zombie": 1,
+   "rat": 1
   },
   "desc": "Najdalej wysunięty na południe archipelag – odludny i zdradliwy.",
   "wiki": "Wyspy Przeklętych",
@@ -2463,7 +2492,8 @@
   "monsters": {
    "rogodziob": 1.5,
    "mountain_troll": 1,
-   "wolf": 1
+   "wolf": 1,
+   "wywerna": 0.8
   },
   "dungeon": {
    "id": "dragon_lair",
@@ -2873,7 +2903,8 @@
    "peszak": 1,
    "blyskolot": 1,
    "forest_troll": 0.6,
-   "bandit": 0.6
+   "bandit": 0.6,
+   "wywerna": 0.6
   },
   "desc": "Tropikalne lasy na granicy Ant-Ryianu i Mardanii – ojczyzna elfów Etherlina i terytorium Łowców Smoków.",
   "wiki": "Smocze Lasy",
@@ -3086,7 +3117,8 @@
   "monsters": {
    "rogodziob": 1,
    "mountain_troll": 1,
-   "wolf": 1
+   "wolf": 1,
+   "wywerna": 0.4
   },
   "desc": "Niewielkie, skaliste pasmo na końcu Półwyspu Mardańskiego.",
   "wiki": "Góry Wschodnie",

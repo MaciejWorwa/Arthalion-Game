@@ -90,6 +90,7 @@ namespace Arthalion.UnityGame
             float aspect = tr.width / tr.height;
             Rect dr = r;
             if (aspect < 1) { float w = r.height * aspect; dr = new Rect(r.x + (r.width - w) / 2, r.y, w, r.height); }
+            else if (aspect > 1) { float h = r.width / aspect; dr = new Rect(r.x, r.y + (r.height - h), r.width, h); }
             if (tint.HasValue) GUI.color = tint.Value;
             GUI.DrawTextureWithTexCoords(dr, tex, uv);
             GUI.color = Color.white;

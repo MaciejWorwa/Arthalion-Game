@@ -32,9 +32,9 @@ loc("czarne_lustro","Czarne Lustro","wild","ligort","pine_forest",1,2,["lake"],m
 loc("wilcze_bory","Wilcze Bory","wild","ligort","pine_forest",2,3,["camp"],bosses=["rowny_ice"],monsters={"wolf":4,"bear":1.5,"forest_troll":1},desc="Gęste bory u podnóża Gór Północnych. Watahy wilków i ślady leśnych krasnoludów.")
 loc("blizniacze_skaly","Bliźniacze Skały","town","ligort","pine_forest",1,1,["inn","smith","market","stable","notice"],[],desc="Ukryte miasto Leśnych Krasnoludów wykute we wnętrzu dwóch strzelistych skał w głębi Wilczych Borów.",races=["dwarf"],god="orillan",hidden=True)
 loc("hondfell","Hondfell","village","ligort","hills",0,1,["inn","stable","notice"],[],desc="Graniczna osada u wejścia na Mglistą Przełęcz.",races=LIG_R,god="pansus")
-loc("hebanowe_moczary","Hebanowe Moczary","wild","ligort","ebony_swamp",2,3,["camp"],bosses=["rowny_water"],monsters={"torfun":3,"migotnik":2,"bog_leech":2,"wrzatnik":1},
+loc("hebanowe_moczary","Hebanowe Moczary","wild","ligort","ebony_swamp",2,3,["camp"],bosses=["rowny_water"],monsters={"torfun":3,"migotnik":2,"bog_leech":2,"wrzatnik":1,"krwiopij":1.5},
     desc="Rozległe bagna centralnego Ligortu – gęste mgły, czarna woda i gleba. Bagniarze wydobywają tu torf. I tu polują torfuny.",plants=["zastojnica","czarna_szelma"],npcs=[N("bagniarz_olek",role="hunter")])
-loc("szepczace_rozlewisko","Szepczące Rozlewisko","wild","ligort","marsh",2,2,["camp"],monsters={"migotnik":2,"wrzatnik":2,"bog_leech":1},desc="Delta Maury i Farny – mozaika jezior, trzcinowisk i okresowo zalewanych wysp.")
+loc("szepczace_rozlewisko","Szepczące Rozlewisko","wild","ligort","marsh",2,2,["camp"],monsters={"migotnik":2,"wrzatnik":2,"bog_leech":1,"krwiopij":1.5},desc="Delta Maury i Farny – mozaika jezior, trzcinowisk i okresowo zalewanych wysp.")
 loc("zlota_przystan","Złota Przystań","port","ligort","coast",1,0,["inn","market","smith","notice","port","warehouse"],[],desc="Port u ujścia Farny – przeładunek złota z Jonduru, drewna i rud.",races=LIG_R,god="vinri",port=True)
 loc("bezkresna_puszcza","Bezkresna Puszcza","wild","ligort","deep_forest",3,3,["camp","river"],monsters={"wolf":2,"bear":1.5,"forest_troll":1,"giant_spider":1.5,"lisciopior":0.6,"drenir":0.6,"bandit":1},
     dungeon=D("rowni_cave","Jaskinia Równych","cave",2,{"wraith":2,"skeleton":2,"bies":1},boss="rowny_fire",danger=4,treasure=[T("gold",1,80,160),T("lanar_fragment",0.5)],reqFlag="know_rowni_cave"),
@@ -55,27 +55,27 @@ loc("durvan","Durvan","capital","galithia","mountains",3,0,["temple:vinri","temp
     desc="Stolica Galithii założona przez Ostilgara – majestatyczne miasto krasnoludów nad Morzem Śródziemnym. Wciąż niezdobyte, główny ośrodek oporu przeciw sługom Kainera.",races=GAL_R,god="vinri",port=True)
 loc("walenhall","Walenhall","port","galithia","coast",1,0,["inn","smith","market","notice","port","temple:vinri"],[N("courier",building="inn"),N("kasztelan_walenhall",role="noble",race="dwarf")],
     desc="Port na skrajnym południu Galithii. Obsługa statków, rybołówstwo i coraz więcej uchodźców ze wschodu.",races=["dwarf","elf","human"],god="vinri",port=True)
-loc("wiedzmie_torfowiska","Wiedźmie Torfowiska","wild","galithia","swamp",2,2,["camp","shrine:vinri"],monsters={"bog_leech":2,"migotnik":2,"torfun":1,"topielica":0.5,"wrzatnik":1},
+loc("wiedzmie_torfowiska","Wiedźmie Torfowiska","wild","galithia","swamp",2,2,["camp","shrine:vinri"],monsters={"bog_leech":2,"migotnik":2,"torfun":1,"topielica":0.5,"wrzatnik":1,"krwiopij":1.5},
     npcs=[N("bagniarka_wiesna",role="herbalist",shop="herbalist")],desc="Mokradła, torfowiska i wrzosowiska południowej Galithii. Bagniarze zbierają tu zioła i sprzedają lekarstwa.",plants=["zlamaniec","noctus","zimnica"])
-loc("las_ostatniej_piesni","Las Ostatniej Pieśni","wild","galithia","forest",2,4,["menhirs"],monsters={"drenir":2,"bies":1.5,"wraith":1,"skeleton":1,"ghoul":1},
+loc("las_ostatniej_piesni","Las Ostatniej Pieśni","wild","galithia","forest",2,4,["menhirs"],monsters={"drenir":2,"bies":1.5,"wraith":1,"skeleton":1,"ghoul":1,"nienazwany":1},
     dungeon=D("arenda_grove","Serce Lasu","cave",2,{"drenir":2,"bies":1,"wraith":1},boss="corrupted_drenir",danger=4,treasure=[T("stone_tiara",1),T("pokutnik_resin",1,2,4)]),
     desc="Ponury las na terenach skażonych po otwarciu Wrót Wymiarów. Dawniej strzegła go druidka Arenda Szarokora.",plants=["zastojnica","noctus"])
 loc("vanzir","Vanzir","town","galithia","plains",1,1,["inn","smith","notice","port","barracks"],[],desc="Ostatnie większe miasto przed spustoszonym wschodem – pełne żołnierzy i uchodźców.",races=GAL_R,god="vinri",port=True)
 loc("lipowy_gaj","Lipowy Gaj","village","galithia","forest",0,2,["inn","notice","walls"],[],desc="Wieś nad Kalveth, otoczona świeżą palisadą. Noce są tu coraz dłuższe.",races=["human","dwarf"],god="orillan")
-loc("wzgorza_sierot","Wzgórza Sierot","wild","galithia","heath",1,4,["graves"],monsters={"skeleton":2,"ghoul":1.5,"wraith":1,"bies":1},desc="Wrzosowe wzgórza – ciche pole ofiarne na granicy spaczonych ziem.",plants=["zlamaniec"])
-loc("slonogrod","Słonogród","ruin","galithia","corrupted",2,4,["graves","bones"],monsters={"skeleton":3,"ghoul":2,"plague_troll":0.6,"kainer_cultist":1},
+loc("wzgorza_sierot","Wzgórza Sierot","wild","galithia","heath",1,4,["graves"],monsters={"skeleton":2,"ghoul":1.5,"wraith":1,"bies":1,"pozeracz_dusz":0.25,"nienazwany":1,"zombie":1.5},desc="Wrzosowe wzgórza – ciche pole ofiarne na granicy spaczonych ziem.",plants=["zlamaniec"])
+loc("slonogrod","Słonogród","ruin","galithia","corrupted",2,4,["graves","bones"],monsters={"skeleton":3,"ghoul":2,"plague_troll":0.6,"kainer_cultist":1,"rat":1.5,"bloodhound":1,"zombie":2},
     dungeon=D("slono_harbor","Zatopione doki Słonogrodu","crypt",2,{"skeleton":3,"ghoul":2,"szronica":0.5},boss="plague_troll_boss",danger=4,treasure=[T("gold",1,100,200),T("szronica_heart",0.8),T("red_steel_shield",0.5)]),
     desc="Krasnoludzki port u ujścia Corkal – słynny z połowów i polowań na wieloryby. Upadł w 1033 roku III Ery.")
-loc("gravefell","Gravefell","ruin","galithia","corrupted",1,5,["kainer_altar","bones"],monsters={"wraith":2,"skeleton":2,"kainer_cultist":2},
+loc("gravefell","Gravefell","ruin","galithia","corrupted",1,5,["kainer_altar","bones"],monsters={"wraith":2,"skeleton":2,"kainer_cultist":2,"nienazwany":1,"pomiot_kainera":0.5,"rat":1,"bloodhound":1,"zombie":1.5},
     dungeon=D("gravefell_tower","Wieża Duchów","crypt",2,{"wraith":2,"skeleton":2,"kainer_cultist":1},boss="lich",danger=5,treasure=[T("lich_orders",1),T("tome_frost_nova",0.5)]),
     desc="Strażnica nad Rubieżami Umarłych – dziś siedziba sług Kainera.")
-loc("rubieze_umarlych","Rubieże Umarłych","wild","galithia","corrupted",3,5,["kainer_altar","bones","graves"],monsters={"skeleton":3,"ghoul":2,"wraith":1.5,"plague_troll":1,"kainer_cultist":1.5},desc="Spustoszony wschód Galithii – martwa ziemia, po której chodzą umarli.")
-loc("wrota_wymiarow","Wrota Wymiarów","special","galithia","corrupted",2,6,["kainer_altar","bones"],monsters={"skeleton":3,"wraith":2,"ghoul":2,"plague_troll":1},
+loc("rubieze_umarlych","Rubieże Umarłych","wild","galithia","corrupted",3,5,["kainer_altar","bones","graves"],monsters={"skeleton":3,"ghoul":2,"wraith":1.5,"plague_troll":1,"kainer_cultist":1.5,"pozeracz_dusz":0.25,"pomiot_kainera":0.5,"bloodhound":1,"zombie":2},desc="Spustoszony wschód Galithii – martwa ziemia, po której chodzą umarli.")
+loc("wrota_wymiarow","Wrota Wymiarów","special","galithia","corrupted",2,6,["kainer_altar","bones"],monsters={"skeleton":3,"wraith":2,"ghoul":2,"plague_troll":1,"pomiot_kainera":1,"zombie":1},
     dungeon=D("wrota_halls","U stóp Wrót","crypt",3,{"skeleton":3,"wraith":2,"ghoul":2,"plague_troll":1,"lich":0.5},boss="lich_lord",danger=6,bossScript="dialogue:dlg_gates"),
     desc="Monumentalne kamienne przejście stworzone przez bogów w czasie Wojny Smoków. W 989 roku III Ery otwarto je ponownie – i wpływ Kainera wrócił na świat.",hidden=True,reqFlag="know_gates")
 loc("mglista_przelecz","Mglista Przełęcz","pass","galithia","mountains",1,2,["road"],monsters={"wolf":2,"mountain_troll":0.6,"rogodziob":0.3},desc="Najważniejsze przejście przez Góry Północne między Ligortem a Galithią. Gęsta mgła niemal nie ustępuje.")
 loc("zelazny_fort","Żelazny Fort","fort","galithia","mountains",1,1,["inn","smith","barracks","notice"],[],desc="Potężna twierdza graniczna w środkowej części Mglistej Przełęczy.",races=["dwarf","dwarf","human"],god="orillan")
-loc("kazallach","Kazallach","wild","galithia","volcanic",2,3,["mine_ore"],monsters={"czerwiec_swarm":2,"rock_snail":1,"morgras":1.5,"wargul":1},
+loc("kazallach","Kazallach","wild","galithia","volcanic",2,3,["mine_ore"],monsters={"czerwiec_swarm":2,"rock_snail":1,"morgras":1.5,"wargul":1,"magma_golem":0.5,"morgras_rider":0.35},
     dungeon=D("kazallach_mine","Wnętrze Żelaznego Wulkanu","volcano",3,{"czerwiec_swarm":2,"morgras":2,"wargul":1.5},boss="morgras_chieftain",danger=4,treasure=[T("red_ore",1,3,6),T("red_steel_ingot",0.6,1,2)]),
     desc="Żelazny Wulkan na północ od Durvanu – źródło rudy Czerwonej Stali. Czerwce w szczelinach wskazują najbogatsze żyły.")
 loc("grody_drimharow","Grody Drimharów","village","galithia","tundra",1,2,["inn","notice"],[N("skadra",role="noble",race="drimhar")],races=["drimhar"],monsters={"mammoth":1,"woolly_rhino":1},desc="Twierdze z lodu, kości i kamienia na północnych krańcach – klany olbrzymów.",hidden=True)
@@ -104,18 +104,18 @@ loc("winna_przystan","Winna Przystań","port","antryian","savanna",0,0,["inn","m
 loc("kazalfell","Kazalfell","city","antryian","volcanic",2,0,["inn","smith","alchemist","market","notice","guild","temple:buaan","warehouse"],
     [N("vexra",building="guild"),N("born",building="smith"),N("filipus",building="shop"),N("thorgar",role="noble",race="dwarf")],
     desc="Surowe miasto-twierdza u podnóża Trzech Gardeł – obsydian, bazalt, rudy i proch. Rządzi nim Rada Siedmiu Pieczęci, a Gildia Alchemików budzi postrach.",races=["gnome","gnome","human","dwarf"],god="buaan")
-loc("wieze_pansusa","Wieże Pansusa","wild","antryian","volcanic",1,2,["shrine:pansus"],monsters={"rock_snail":1,"czerwiec_swarm":1,"giant_scorpion":1},desc="Strzeliste powulkaniczne iglice skalne przy Trzech Gardłach.")
-loc("trzy_gardla","Trzy Gardła","wild","antryian","volcanic",2,4,[],monsters={"czerwiec_swarm":2,"morgras":2,"wargul":1},
+loc("wieze_pansusa","Wieże Pansusa","wild","antryian","volcanic",1,2,["shrine:pansus"],monsters={"rock_snail":1,"czerwiec_swarm":1,"giant_scorpion":1,"magma_golem":0.5},desc="Strzeliste powulkaniczne iglice skalne przy Trzech Gardłach.")
+loc("trzy_gardla","Trzy Gardła","wild","antryian","volcanic",2,4,[],monsters={"czerwiec_swarm":2,"morgras":2,"wargul":1,"magma_golem":0.5,"morgras_rider":0.5},
     dungeon=D("gardla_depths","Głębie Trzech Gardeł","volcano",2,{"morgras":2,"wargul":1.5,"czerwiec_swarm":1},boss="morgras_chieftain",danger=4,treasure=[T("obsidian_shard",1,3,6),T("morgras_sword",0.8)]),
     desc="Okresowo aktywny wulkan z trzema kraterami. W głębi – tunele Morgrasów.")
 loc("bastion_sepow","Bastion Sępów","camp","antryian","desert",2,4,[],monsters={"goblin":3,"goblin_archer":2,"krwawe_piora_rider":1},
     dungeon=D("bastion_dungeon","Lochy Bastionu","ruins",1,{"goblin":3,"goblin_archer":1},boss="goblin_warlord",danger=3,treasure=[T("born_stone",1),T("gold",1,60,140)]),
     desc="Dawna elficka twierdza, dziś gniazdo goblinów – łupiestwo i niewolnictwo.")
 loc("szary_jezyk","Szary Język","wild","antryian","coast",1,2,["bones"],monsters={"bandit":2,"wild_dog":1,"szronica":1},desc="Półwysep, na którym na początku II Ery wylądował Hrothmir Szary Język na Białej Arce.",port=True)
-loc("wyspy_przekletych","Wyspy Przeklętych","wild","antryian","coast",1,4,["graves"],monsters={"wraith":1,"skeleton":1.5,"ghoul":1},desc="Najdalej wysunięty na południe archipelag – odludny i zdradliwy.",hidden=True,port=True)
+loc("wyspy_przekletych","Wyspy Przeklętych","wild","antryian","coast",1,4,["graves"],monsters={"wraith":1,"skeleton":1.5,"ghoul":1,"nienazwany":0.8,"zombie":1,"rat":1},desc="Najdalej wysunięty na południe archipelag – odludny i zdradliwy.",hidden=True,port=True)
 loc("czarny_brod","Czarny Bród","town","antryian","plains",1,1,["inn","smith","notice","barracks","port"],[],desc="Ufortyfikowane miasto nad Atherą – handel rzeczny pod nadzorem garnizonu.",races=["human","elf"],god="orillan",port=True)
 loc("aethren","Aethren","town","antryian","mountains",2,1,["inn","market","notice","temple:buaan","temple:orillan"],[N("bormfar",building="inn")],desc="Brama Niebios – elfickie miasto wysoko w Wichrowych Grzbietach, nad Atherą.",races=["elf"],god="buaan")
-loc("wichrowe_grzbiety","Wichrowe Grzbiety","wild","antryian","mountains",2,5,[],monsters={"rogodziob":1.5,"mountain_troll":1,"wolf":1},
+loc("wichrowe_grzbiety","Wichrowe Grzbiety","wild","antryian","mountains",2,5,[],monsters={"rogodziob":1.5,"mountain_troll":1,"wolf":1,"wywerna":0.8},
     dungeon=D("dragon_lair","Leże w Wichrowych Grzbietach","ice",3,{"rogodziob":1,"ice_wraith":1,"mountain_troll":1},boss="blue_dragon",danger=6,reqFlag="know_lair",bossScript="dialogue:dlg_dragon"),
     desc="Góry nieustających wiatrów i burz. Tutaj Bormfar Szalony spotkał smoka – i przeżył.",hidden=True)
 loc("tharwern","Tharwern","town","antryian","jungle",1,1,["inn","smith","market","notice"],[],desc="Elfickie miasto nad Kentrą, na styku Smoczych Lasów i Orlich Gór – żelazo i srebro.",races=["elf","gnome"],god="buaan")
@@ -134,14 +134,14 @@ loc("kentrahs","Kentrahs","capital","mardania","plains",3,0,["temple:tigarus","t
     desc="Stolica Mardanii nad rzeką Kentrą („nadzieja”) – założona przez Etherlina. Łuk Etherlina łączy Dzielnicę Portową z Rzemieślniczą.",races=["elf","elf","human","halfelf"],god="tigarus",port=True)
 loc("granndil","Granndil","village","mardania","jungle",1,1,["inn","smith","notice","herbalist","temple:tigarus"],[N("courier",building="inn"),N("granndil_headman",role="villager")],
     desc="Granica-wieś na skraju Smoczych Lasów, nad dziką Tessel. Rolnictwo i handel.",races=["human","elf"],god="tigarus")
-loc("smocze_lasy","Smocze Lasy","wild","mardania","jungle",3,3,["camp"],monsters={"zmijorosl":1.5,"giant_spider":1.5,"peszak":1,"blyskolot":1,"forest_troll":0.6,"bandit":0.6},desc="Tropikalne lasy na granicy Ant-Ryianu i Mardanii – ojczyzna elfów Etherlina i terytorium Łowców Smoków.",plants=["zludokwiat"])
+loc("smocze_lasy","Smocze Lasy","wild","mardania","jungle",3,3,["camp"],monsters={"zmijorosl":1.5,"giant_spider":1.5,"peszak":1,"blyskolot":1,"forest_troll":0.6,"bandit":0.6,"wywerna":0.6},desc="Tropikalne lasy na granicy Ant-Ryianu i Mardanii – ojczyzna elfów Etherlina i terytorium Łowców Smoków.",plants=["zludokwiat"])
 loc("amalren","Amalren","port","mardania","coast",2,0,["inn","smith","market","notice","port","temple:vinri","barracks"],[],desc="Największy port Mardanii – flota wojenna i handel morski.",races=MAR_R,god="vinri",port=True)
 loc("wzgorza_uciekinierow","Wzgórza Uciekinierów","village","mardania","hills",0,1,["inn","notice","stable"],[],desc="Dawny teren ucieczek Mardanów – dziś rolnicze zaplecze kraju.",races=["human","human","halfelf"],god="tigarus")
 loc("xulvan","Xulvan","port","mardania","coast",2,0,["inn","smith","market","notice","port","alchemist"],[],desc="Port wschodniej Mardanii u ujścia Kentry nad Błękitną Zatoką.",races=["gnome","human","elf"],god="vinri",port=True)
 loc("pola_popielne","Pola Popielne","wild","mardania","ashfields",1,3,["battlefield"],monsters={"bies":2,"skeleton":1,"wild_dog":1,"bandit":1},desc="Pole dawnych bitew elfów z Mardanami, wypalone magią ognia. Wielu podróżnych wciąż je omija.",plants=["zlamaniec"])
 loc("placzacy_las","Płaczący Las","wild","mardania","rainforest",2,2,[],monsters={"peszak":2,"giant_spider":1,"zmijorosl":1,"blyskolot":1.5},bosses=["thought_thief"],desc="Wilgotny las na wschodnim krańcu Mardanii, gdzie deszcz niemal nie ustaje.",plants=["noctus"])
 loc("wietrzne_pustkowia","Wietrzne Pustkowia","wild","mardania","steppe",2,2,[],monsters={"kurhaniec":1,"wild_dog":2,"bandit":1,"orox":1},desc="Suchy obszar na północnym wschodzie Mardanii.")
-loc("gory_wschodnie","Góry Wschodnie","wild","mardania","mountains",1,3,[],monsters={"rogodziob":1,"mountain_troll":1,"wolf":1},desc="Niewielkie, skaliste pasmo na końcu Półwyspu Mardańskiego.")
+loc("gory_wschodnie","Góry Wschodnie","wild","mardania","mountains",1,3,[],monsters={"rogodziob":1,"mountain_troll":1,"wolf":1,"wywerna":0.4},desc="Niewielkie, skaliste pasmo na końcu Półwyspu Mardańskiego.")
 loc("wyspa_thadwen","Wyspa Thadwen","village","mardania","coast",1,1,["inn","market","alchemist","port","notice"],[],monsters={"tarczogrzbiet":2},desc="Słoneczna Wyspa – autonomiczna enklawa gnomów. Żyją tu złociste tarczogrzbiety.",races=["gnome"],god="tigarus",port=True)
 write("locations", L)
 

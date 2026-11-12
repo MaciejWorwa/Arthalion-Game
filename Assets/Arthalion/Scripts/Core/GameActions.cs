@@ -7,6 +7,7 @@ namespace Arthalion
     public partial class Game
     {
         public List<P2> autoPath;
+        public P2? lastExitDir;      // kierunek wyjścia krawędzią – mapa świata podpowiada miejsce w tę stronę
 
         // -------------------------------------------------- ruch
         public bool TryMove(int dx, int dy)
@@ -14,7 +15,7 @@ namespace Arthalion
             if (!PlayerCanAct) return false;
             var np = new P2(player.x + dx, player.y + dy);
             if (dx != 0) player.flipX = dx < 0;
-            if (!level.map.In(np)) { TryLeaveByEdge(); return false; }
+            if (!level.map.In(np)) { lastExitDir = new P2(dx, dy); TryLeaveByEdge(); if (state.mode != "world") lastExitDir = null; return false; }
             var a = level.ActorAt(np.x, np.y);
             if (a != null)
             {

@@ -254,8 +254,11 @@ namespace UnityEngine
         public static void SetResolution(int w, int h, bool f) { } public static void SetResolution(int w, int h, FullScreenMode f) { }
     }
     public enum RuntimePlatform { WindowsPlayer, WindowsEditor, OSXPlayer, OSXEditor, LinuxPlayer, LinuxEditor, WebGLPlayer, Android, IPhonePlayer }
+    public enum LogType { Error, Assert, Warning, Log, Exception }
     public static class Application
     {
+        public delegate void LogCallback(string condition, string stackTrace, LogType type);
+        public static event LogCallback logMessageReceived;
         public static string persistentDataPath, dataPath, version, productName, streamingAssetsPath; public static int targetFrameRate; public static bool isEditor, isPlaying, runInBackground; public static RuntimePlatform platform;
         public static void Quit() { } public static void OpenURL(string u) { }
     }

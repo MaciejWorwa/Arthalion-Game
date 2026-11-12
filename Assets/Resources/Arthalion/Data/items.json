@@ -704,6 +704,582 @@
   "light": 0
  },
  {
+  "id": "knife",
+  "name": "Nóż",
+  "desc": "Zwykły nóż – do chleba, do lin, do wszystkiego. W walce lepszy niż nic.",
+  "type": "weapon",
+  "value": 8,
+  "weight": 0.3,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "common",
+  "weapon": {
+   "min": 1,
+   "max": 4,
+   "type": "cut",
+   "cls": "dagger",
+   "range": 1,
+   "twoHanded": false,
+   "acc": 6,
+   "crit": 6,
+   "armorPen": 0
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "knuckles",
+  "name": "Kastet",
+  "desc": "Żelazne kółka na palce. Ulubiony argument portowych oprychów.",
+  "type": "weapon",
+  "value": 18,
+  "weight": 0.3,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "common",
+  "weapon": {
+   "min": 2,
+   "max": 4,
+   "type": "blunt",
+   "cls": "dagger",
+   "range": 1,
+   "twoHanded": false,
+   "acc": 6,
+   "crit": 0,
+   "armorPen": 0
+  },
+  "use": {
+   "statuses": [
+    {
+     "status": "stun",
+     "duration": 1,
+     "chance": 0.08,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "cudgel",
+  "name": "Pałka",
+  "desc": "Okuta pałka strażnika – nie zabija, ale skutecznie kładzie spać.",
+  "type": "weapon",
+  "value": 14,
+  "weight": 1.2,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "common",
+  "weapon": {
+   "min": 3,
+   "max": 6,
+   "type": "blunt",
+   "cls": "mace",
+   "range": 1,
+   "twoHanded": false,
+   "acc": 0,
+   "crit": 0,
+   "armorPen": 0
+  },
+  "use": {
+   "statuses": [
+    {
+     "status": "stun",
+     "duration": 1,
+     "chance": 0.12,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "spiked_club",
+  "name": "Pałka z kolcami",
+  "desc": "Pałka nabita gwoździami. Broń chłopskich buntów i zbójów.",
+  "type": "weapon",
+  "value": 60,
+  "weight": 1.6,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "common",
+  "weapon": {
+   "min": 4,
+   "max": 9,
+   "type": "pierce",
+   "cls": "mace",
+   "range": 1,
+   "twoHanded": false,
+   "acc": 0,
+   "crit": 0,
+   "armorPen": 0.15
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "war_pick",
+  "name": "Nadziak",
+  "desc": "Młot z dziobem – przebija kolczugi i hełmy.",
+  "type": "weapon",
+  "value": 70,
+  "weight": 1.8,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "common",
+  "weapon": {
+   "min": 4,
+   "max": 9,
+   "type": "pierce",
+   "cls": "mace",
+   "range": 1,
+   "twoHanded": false,
+   "acc": 0,
+   "crit": 3,
+   "armorPen": 0.35
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "flail",
+  "name": "Kiścień",
+  "desc": "Kula na łańcuchu – omija tarczę, ale trudno nad nią panować.",
+  "type": "weapon",
+  "value": 120,
+  "weight": 2.2,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "uncommon",
+  "weapon": {
+   "min": 5,
+   "max": 11,
+   "type": "blunt",
+   "cls": "mace",
+   "range": 1,
+   "twoHanded": false,
+   "acc": -4,
+   "crit": 6,
+   "armorPen": 0
+  },
+  "use": {
+   "statuses": [
+    {
+     "status": "stun",
+     "duration": 1,
+     "chance": 0.15,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "saber",
+  "name": "Szabla",
+  "desc": "Zakrzywiona, lekka głownia – broń jeźdźców ze stepów Antryianu.",
+  "type": "weapon",
+  "value": 70,
+  "weight": 1.2,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "common",
+  "weapon": {
+   "min": 4,
+   "max": 9,
+   "type": "cut",
+   "cls": "sword",
+   "range": 1,
+   "twoHanded": false,
+   "acc": 5,
+   "crit": 4,
+   "armorPen": 0
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "rapier",
+  "name": "Rapier",
+  "desc": "Smukła, długa klinga mistrzów szermierki z Elonhall. Szybka i zdradliwa.",
+  "type": "weapon",
+  "value": 140,
+  "weight": 1.0,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "uncommon",
+  "weapon": {
+   "min": 4,
+   "max": 9,
+   "type": "pierce",
+   "cls": "sword",
+   "range": 1,
+   "twoHanded": false,
+   "acc": 8,
+   "crit": 8,
+   "armorPen": 0
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "greatsword",
+  "name": "Miecz dwuręczny",
+  "desc": "Długi miecz na dwie ręce – powolny, ale tnie jak kosa.",
+  "type": "weapon",
+  "value": 110,
+  "weight": 3.2,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "uncommon",
+  "weapon": {
+   "min": 8,
+   "max": 15,
+   "type": "cut",
+   "cls": "sword",
+   "range": 1,
+   "twoHanded": true,
+   "acc": -2,
+   "crit": 5,
+   "armorPen": 0
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "glaive",
+  "name": "Glewia",
+  "desc": "Szerokie ostrze na długim drzewcu – trzyma wroga na dystans.",
+  "type": "weapon",
+  "value": 140,
+  "weight": 3.0,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "uncommon",
+  "weapon": {
+   "min": 6,
+   "max": 12,
+   "type": "cut",
+   "cls": "spear",
+   "range": 1,
+   "twoHanded": true,
+   "acc": 4,
+   "crit": 0,
+   "armorPen": 0.15
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "halberd",
+  "name": "Halabarda",
+  "desc": "Topór, kolec i hak na jednym drzewcu. Broń straży miejskiej Kaldornu.",
+  "type": "weapon",
+  "value": 210,
+  "weight": 3.6,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "uncommon",
+  "weapon": {
+   "min": 8,
+   "max": 15,
+   "type": "cut",
+   "cls": "spear",
+   "range": 1,
+   "twoHanded": true,
+   "acc": 2,
+   "crit": 4,
+   "armorPen": 0.2
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "great_maul",
+  "name": "Młot dwuręczny",
+  "desc": "Kowadło na kiju. Kto oberwie, ten nie wstaje.",
+  "type": "weapon",
+  "value": 210,
+  "weight": 5.5,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "uncommon",
+  "weapon": {
+   "min": 10,
+   "max": 18,
+   "type": "blunt",
+   "cls": "mace",
+   "range": 1,
+   "twoHanded": true,
+   "acc": -4,
+   "crit": 4,
+   "armorPen": 0
+  },
+  "use": {
+   "statuses": [
+    {
+     "status": "stun",
+     "duration": 1,
+     "chance": 0.2,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "catch_pole",
+  "name": "Łapacz",
+  "desc": "Drzewce z kolczastą pętlą – łowcy niewolników i nagród chwytają nim zbiegów.",
+  "type": "weapon",
+  "value": 35,
+  "weight": 2.4,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "common",
+  "weapon": {
+   "min": 1,
+   "max": 3,
+   "type": "pierce",
+   "cls": "spear",
+   "range": 1,
+   "twoHanded": true,
+   "acc": 4,
+   "crit": 0,
+   "armorPen": 0
+  },
+  "use": {
+   "statuses": [
+    {
+     "status": "root",
+     "duration": 2,
+     "chance": 0.45,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "storm_blade",
+  "name": "Ostrze Burzy",
+  "desc": "Broń Pożeraczy Dusz, czcicieli Buaana. Po klindze pełzają błękitne wyładowania – najgroźniejsze dla tych, którzy noszą metal.",
+  "type": "weapon",
+  "value": 1600,
+  "weight": 1.3,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "legendary",
+  "weapon": {
+   "min": 8,
+   "max": 14,
+   "type": "air",
+   "cls": "sword",
+   "range": 1,
+   "twoHanded": false,
+   "acc": 6,
+   "crit": 6,
+   "armorPen": 0.2
+  },
+  "use": {
+   "statuses": [
+    {
+     "status": "shocked",
+     "duration": 2,
+     "chance": 0.3,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {
+   "spell_air": 0.1
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Pożeracze Dusz"
+ },
+ {
+  "id": "short_bow",
+  "name": "Krótki łuk",
+  "desc": "Lekki łuk jeźdźców – Krwawe Pióra strzelają z niego w pełnym galopie.",
+  "type": "weapon",
+  "value": 35,
+  "weight": 0.8,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "common",
+  "weapon": {
+   "min": 2,
+   "max": 6,
+   "type": "pierce",
+   "cls": "bow",
+   "range": 6,
+   "twoHanded": true,
+   "acc": 4,
+   "crit": 3,
+   "ammo": "arrows",
+   "armorPen": 0
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "longbow",
+  "name": "Długi łuk",
+  "desc": "Łuk wysoki jak człowiek. Wymaga siły, ale strzała przebija kolczugę.",
+  "type": "weapon",
+  "value": 245,
+  "weight": 1.3,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "uncommon",
+  "weapon": {
+   "min": 5,
+   "max": 11,
+   "type": "pierce",
+   "cls": "bow",
+   "range": 9,
+   "twoHanded": true,
+   "acc": 2,
+   "crit": 4,
+   "ammo": "arrows",
+   "armorPen": 0.15
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "heavy_crossbow",
+  "name": "Ciężka kusza",
+  "desc": "Naciągana korbą. Powolna, ale bełt przebija płytę.",
+  "type": "weapon",
+  "value": 350,
+  "weight": 4.5,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "rare",
+  "weapon": {
+   "min": 9,
+   "max": 16,
+   "type": "pierce",
+   "cls": "crossbow",
+   "range": 8,
+   "twoHanded": true,
+   "acc": 2,
+   "crit": 4,
+   "ammo": "bolts",
+   "armorPen": 0.4
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "arquebus",
+  "name": "Arkebuz",
+  "desc": "Rura, proch i ołów z warsztatów Dzielnicy Prochowej w Kazalfell. Huk słychać w trzech wsiach.",
+  "type": "weapon",
+  "value": 525,
+  "weight": 4.0,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "rare",
+  "weapon": {
+   "min": 11,
+   "max": 20,
+   "type": "pierce",
+   "cls": "crossbow",
+   "range": 8,
+   "twoHanded": true,
+   "acc": -4,
+   "crit": 6,
+   "ammo": "powder_shot",
+   "armorPen": 0.5
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "pistol",
+  "name": "Pistolet",
+  "desc": "Krótka broń prochowa – jeden strzał, potem długie ładowanie.",
+  "type": "weapon",
+  "value": 315,
+  "weight": 1.4,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "rare",
+  "weapon": {
+   "min": 8,
+   "max": 14,
+   "type": "pierce",
+   "cls": "crossbow",
+   "range": 5,
+   "twoHanded": false,
+   "acc": -2,
+   "crit": 6,
+   "ammo": "powder_shot",
+   "armorPen": 0.4
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "powder_shot",
+  "name": "Pocisk i proch",
+  "desc": "Ołowiana kula z odmierzoną porcją prochu.",
+  "type": "ammo",
+  "value": 3,
+  "weight": 0.05,
+  "stack": 99,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
   "id": "arrows",
   "name": "Strzały",
   "desc": "Wiązka strzał.",
@@ -864,6 +1440,48 @@
   "categories": [],
   "tags": [],
   "light": 8
+ },
+ {
+  "id": "buckler",
+  "name": "Puklerz",
+  "desc": "Mała, okrągła tarcza do parowania – nie zawadza przy szybkiej walce.",
+  "type": "shield",
+  "value": 35,
+  "weight": 1.2,
+  "stack": 1,
+  "slot": "offhand",
+  "rarity": "common",
+  "armor": {
+   "armor": 1,
+   "block": 12,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "pavise",
+  "name": "Pawęż",
+  "desc": "Wysoka tarcza piechoty. Za nią można przeczekać deszcz strzał.",
+  "type": "shield",
+  "value": 175,
+  "weight": 7.5,
+  "stack": 1,
+  "slot": "offhand",
+  "rarity": "uncommon",
+  "armor": {
+   "armor": 3,
+   "block": 34,
+   "evasionPenalty": 4,
+   "resist": {}
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
  },
  {
   "id": "linen_shirt",
@@ -1339,6 +1957,97 @@
    "giant"
   ],
   "light": 0
+ },
+ {
+  "id": "chain_coif",
+  "name": "Czepiec kolczy",
+  "desc": "Kolcza kaptur-kapuza osłaniająca głowę i kark.",
+  "type": "armor",
+  "value": 140,
+  "weight": 1.5,
+  "stack": 1,
+  "slot": "head",
+  "rarity": "uncommon",
+  "armor": {
+   "armor": 2,
+   "block": 0,
+   "evasionPenalty": 1,
+   "resist": {}
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "sun_helm",
+  "name": "Słoneczny hełm",
+  "desc": "Hełm z płyt pancerza tarczogrzbieta złocistego – lekki i chłodny w pustynnym żarze.",
+  "type": "armor",
+  "value": 420,
+  "weight": 1.2,
+  "stack": 1,
+  "slot": "head",
+  "rarity": "rare",
+  "armor": {
+   "armor": 3,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {
+    "fire": 0.1
+   }
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Słoneczny Pancerz"
+ },
+ {
+  "id": "sun_greaves",
+  "name": "Słoneczne nagolenniki",
+  "desc": "Płyty tarczogrzbieta na skórzanej podstawie.",
+  "type": "armor",
+  "value": 520,
+  "weight": 2.5,
+  "stack": 1,
+  "slot": "legs",
+  "rarity": "rare",
+  "armor": {
+   "armor": 4,
+   "block": 0,
+   "evasionPenalty": 1,
+   "resist": {
+    "fire": 0.1
+   }
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Słoneczny Pancerz"
+ },
+ {
+  "id": "red_steel_greaves",
+  "name": "Nogawice z Czerwonej Stali",
+  "desc": "Płatnerska robota z Durvanu. Nie rdzewieją.",
+  "type": "armor",
+  "value": 700,
+  "weight": 5.0,
+  "stack": 1,
+  "slot": "legs",
+  "rarity": "rare",
+  "armor": {
+   "armor": 6,
+   "block": 0,
+   "evasionPenalty": 2,
+   "resist": {}
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Czerwona Stal"
  },
  {
   "id": "linen_trousers",
@@ -3052,6 +3761,42 @@
   "mods": {},
   "categories": [
    "Światło"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "wyvern_venom_gland",
+  "name": "Gruczoł jadowy wywerny",
+  "desc": "Jad wywerny paraliżuje i truje jednocześnie. Alchemicy płacą za niego krocie.",
+  "type": "ingredient",
+  "value": 45,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "uncommon",
+  "mods": {},
+  "categories": [
+   "Trucizna",
+   "Paraliż"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "wyvern_scale",
+  "name": "Łuska wywerny",
+  "desc": "Drobna, twarda łuska – składnik maści ochronnych.",
+  "type": "ingredient",
+  "value": 18,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Ochrona",
+   "Odtruwanie"
   ],
   "tags": [],
   "light": 0,

@@ -39,6 +39,7 @@ Grafiki z `Resources/Arthalion/Sprites` dostają automatycznie właściwe ustawi
 Menu **Arthalion → Utwórz scenę gry…**, potem **File → Build Profiles → Build**.
 
 ### Gdy coś nie działa
+- **Błędy w czasie gry:** wyjątki i błędy trafiają też do pliku `Logs/arthalion_runtime.log` w folderze projektu (w zbudowanej grze – do `arthalion_runtime.log` w `Application.persistentDataPath`). Ten plik najłatwiej przesłać przy zgłaszaniu problemu.
 - **Różowe lub niewidoczne obiekty:** użyj menu **Arthalion → Zaimportuj ponownie grafiki**.
 - **Brak gry po Play:** sprawdź Console, czy w scenie nie ma obiektu `ArthalionDisableAutoBoot` (ten obiekt wyłącza automatyczny start gry).
 - **Rozmyta grafika:** to samo co wyżej – ponowny import grafik.
@@ -62,7 +63,7 @@ Menu **Arthalion → Utwórz scenę gry…**, potem **File → Build Profiles �
 | Panele | **I** ekwipunek, **C** postać, **K** zdolności i talenty, **J** dziennik, **B** bestiariusz, **H** pomoc, **Esc** menu |
 | Zapis | **F5** szybki zapis, **F9** szybki odczyt (autozapis przy każdej zmianie lokacji) |
 | Przybliżenie | kółko myszy, +/− (skok o pełną wielokrotność, by pixel-art był ostry) |
-| Mapa świata | wyjście krawędzią mapy lub bramą (**M** przy krawędzi); kliknij cel, wybierz sposób podróży; przeciąganie myszą przesuwa mapę; Spacja – centrowanie; **E** – wejście do miejsca |
+| Mapa świata | **M** (poza walką i podziemiami) albo wyjście krawędzią mapy – wtedy gra sama zaznacza miejsce, do którego prowadzi droga w tę stronę. Cel wybierasz kliknięciem na mapie lub przyciskiem z listy „Dokąd stąd prowadzą drogi”, potem sposób podróży i **Wyrusz w drogę**. Przeciąganie myszą przesuwa mapę, kółko przybliża, Spacja – centrowanie, **E** – wejście do miejsca, w którym stoisz |
 
 ---
 
@@ -125,7 +126,7 @@ Każdy plik to lista obiektów z polem `id`. Najważniejsze pliki:
 ```
 Żeby pojawiał się w świecie, dopisz go do `monsters` (lub `nightMonsters`) w wybranym biomie w `biomes.json`, np. `"bagienny_upior": 1.5` (waga losowania). Typy obrażeń: `cut`, `pierce`, `blunt`, `fire`, `ice`, `water`, `earth`, `air`, `death`. Zachowania AI: `aggressive`, `ambush`, `neutral`, `passive`, `coward`, `critter`.
 
-**Grafika:** plik `Sprites/actors/bagienny_upior.png` (32×32 px, większe dozwolone – dół obrazka stoi na polu). Jeśli grafiki brak, gra rysuje kolorowy zastępnik, więc nic się nie psuje.
+**Grafika:** plik `Sprites/actors/bagienny_upior.png` (32×32 px, większe i szersze dozwolone – dół obrazka stoi na polu, środek w poziomie). Jeśli grafiki brak, gra rysuje kolorowy zastępnik, więc nic się nie psuje. Istoty z ilustracji w Lore świata (kurhaniec, wargul, morgrasi, trolle, jeźdźcy itd.) rysuje `Tools/artgen/creatures.py` – widok z boku, pysk w prawo (silnik odbija grafikę, gdy istota idzie w lewo).
 
 ### Nazewnictwo grafik
 - `tiles/<id kafla>[_1.._3].png` – podłoże 32×32, wysokie obiekty (drzewa, ściany) 32×48 i więcej

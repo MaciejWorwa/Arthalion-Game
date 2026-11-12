@@ -1,0 +1,1370 @@
+# Arthalion – istoty rysowane „ręcznie” na podstawie grafik z Lore świata (widok z boku, pysk w prawo).
+# Każda część ciała to maska (elipsa, kapsuła, wielokąt) cieniowana jak „poduszka” (wysokość z odległości
+# od krawędzi → normalne → światło z lewej-góry). Części rysowane od tyłu do przodu; przednia dostaje
+# ciemną krawędź tam, gdzie zachodzi na tylną – dzięki temu sylwetka jest czytelna nawet w 32 px.
+import math
+import numpy as np
+from core import *
+
+LIGHT = (-0.55, -0.75, 0.62)
+_BAYER = np.array([[0, 2], [3, 1]]) / 4.0
+
+
+# --------------------------------------------------------------------------- maski
+def m_ellipse(w, h, cx, cy, rx, ry, ang=0.0):
+    yy, xx = np.mgrid[0:h, 0:w]
+    dx, dy = xx + 0.5 - cx, yy + 0.5 - cy
+    ca, sa = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+    u, v = dx * ca + dy * sa, -dx * sa + dy * ca
+    return (u / max(rx, 0.5)) ** 2 + (v / max(ry, 0.5)) ** 2 <= 1.0
+
+
+def m_capsule(w, h, pts, radii):
+    """Łamana z promieniem zmieniającym się wzdłuż (kończyny, szyje, ogony)."""
+    yy, xx = np.mgrid[0:h, 0:w]
+    px, py = xx + 0.5, yy + 0.5
+    out = np.zeros((h, w), bool)
+    if not isinstance(radii, (list, tuple)):
+        radii = [radii] * len(pts)
+    for i in range(len(pts) - 1):
+        (x0, y0), (x1, y1) = pts[i], pts[i + 1]
+        r0, r1 = radii[i], radii[i + 1]
+        dx, dy = x1 - x0, y1 - y0
+        L2 = dx * dx + dy * dy or 1e-6
+        t = np.clip(((px - x0) * dx + (py - y0) * dy) / L2, 0, 1)
+        qx, qy = x0 + t * dx, y0 + t * dy
+        r = r0 + (r1 - r0) * t
+        out |= (px - qx) ** 2 + (py - qy) ** 2 <= r * r
+    return out
+
+
+def m_poly(w, h, pts):
+    im = Image.new('L', (w, h), 0)
+    ImageDraw.Draw(im).polygon([(float(x), float(y)) for x, y in pts], fill=255)
+    return np.array(im) > 0
+
+
+def _erode(m):
+    e = m.copy()
+    e[1:, :] &= m[:-1, :]; e[:-1, :] &= m[1:, :]; e[:, 1:] &= m[:, :-1]; e[:, :-1] &= m[:, 1:]
+    e[0, :] = False; e[-1, :] = False; e[:, 0] = False; e[:, -1] = False
+    return e
+
+
+def _dist(m, cap):
+    d = np.zeros(m.shape, float)
+    cur = m.copy()
+    for _ in range(int(cap) + 1):
+        if not cur.any():
+            break
+        d[cur] += 1
+        cur = _erode(cur)
+    return d
+
+
+# --------------------------------------------------------------------------- płótno istoty
+class Beast:
+    def __init__(self, w, h, name):
+        self.w, self.h = w, h
+        self.c = Canvas(w, h)
+        self.rng = R(name)
+
+    # -- kształty
+    def E(self, cx, cy, rx, ry, ang=0.0):
+        return m_ellipse(self.w, self.h, cx, cy, rx, ry, ang)
+
+    def C(self, pts, radii):
+        return m_capsule(self.w, self.h, pts, radii)
+
+    def P(self, pts):
+        return m_poly(self.w, self.h, pts)
+
+    # -- cieniowanie
+    def shade_idx(self, mask, n, R=4.0, light=LIGHT, amb=0.22, vgrad=0.0, flat=0.0, dith=0.45):
+        d = _dist(mask, R + 1)
+        hgt = np.clip(d / R, 0, 1)
+        hgt = np.sqrt(np.clip(1 - (1 - hgt) ** 2, 0, 1))
+        hp = np.pad(hgt, 1)
+        gx = (hp[1:-1, 2:] - hp[1:-1, :-2]) * 0.5
+        gy = (hp[2:, 1:-1] - hp[:-2, 1:-1]) * 0.5
+        k = 2.2
+        nx, ny, nz = -gx * k, -gy * k, np.ones_like(gx)
+        ln = np.sqrt(nx * nx + ny * ny + nz * nz)
+        lx, ly, lz = light
+        ll = math.sqrt(lx * lx + ly * ly + lz * lz)
+        I = (nx * lx + ny * ly + nz * lz) / (ln * ll)
+        I = np.clip(I, 0, 1)
+        v = amb + (1 - amb) * I * (1 - flat) + flat * 0.6
+        if vgrad:
+            ys = np.nonzero(mask)[0]
+            if len(ys):
+                y0, y1 = ys.min(), ys.max() + 1
+                yy = np.mgrid[0:self.h, 0:self.w][0]
+                v = v + vgrad * (0.5 - (yy - y0) / max(1, y1 - y0))
+        v = np.clip(v, 0, 0.999) * n
+        yy, xx = np.mgrid[0:self.h, 0:self.w]
+        th = _BAYER[yy % 2, xx % 2]
+        idx = np.floor(v + (th - 0.5) * dith).astype(int)
+        return np.clip(idx, 0, n - 1)
+
+    def part(self, mask, pal, R=4.0, edge=True, tex=None, light=LIGHT, amb=0.22, vgrad=0.0, flat=0.0, alpha=255, keep=None, dith=0.45):
+        """Rysuje część: maska → indeksy palety (+ tekstura) → piksele. edge: ciemna krawędź na zakładce."""
+        if isinstance(pal, str):
+            pal = ramp(hx(pal), 6, 0.4)
+        n = len(pal)
+        if keep is not None:
+            mask = mask & keep
+        if not mask.any():
+            return mask
+        idx = self.shade_idx(mask, n, R, light, amb, vgrad, flat, dith)
+        if tex:
+            idx = tex(self, mask, idx, n)
+        before = self.c.a[:, :, 3] > 0
+        ys, xs = np.nonzero(mask)
+        for y, x in zip(ys, xs):
+            col = pal[int(idx[y, x])]
+            if alpha < 255:
+                col = col[:3] + (alpha,)
+            self.c.px(x, y, col)
+        if edge:
+            ed = mask & ~_erode(mask)
+            nb = np.zeros_like(mask)
+            for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+                sh = np.zeros_like(before)
+                ys0, ys1 = max(0, dy), self.h + min(0, dy)
+                xs0, xs1 = max(0, dx), self.w + min(0, dx)
+                sh[ys0 - dy:ys1 - dy, xs0 - dx:xs1 - dx] = (before & ~mask)[ys0:ys1, xs0:xs1]
+                nb |= sh
+            ys, xs = np.nonzero(ed & nb)
+            for y, x in zip(ys, xs):
+                self.c.px(x, y, mix(pal[0], (0, 0, 0, 255), 0.25))
+        return mask
+
+    def px(self, x, y, c):
+        self.c.px(x, y, hx(c) if isinstance(c, str) else c)
+
+    def line(self, x0, y0, x1, y1, c):
+        self.c.line(x0, y0, x1, y1, hx(c) if isinstance(c, str) else c)
+
+    def finish(self, k=0.28, outline=True):
+        if outline:
+            self.c.outline(k=k)
+        return self.c
+
+
+# --------------------------------------------------------------------------- tekstury (na indeksach palety)
+def tex_feathers(step=3, dark=1, seed=0):
+    def f(b, mask, idx, n):
+        out = idx.copy()
+        ys, xs = np.nonzero(mask)
+        for y, x in zip(ys, xs):
+            r = ((x * 7 + y * 13 + seed) % 11)
+            if (x + (y // 2) * 2) % step == 0 and y % 2 == 0:
+                out[y, x] = max(0, out[y, x] - dark)
+            elif r == 0:
+                out[y, x] = min(n - 1, out[y, x] + 1)
+        return out
+    return f
+
+
+def tex_fur(density=0.18, seed=0):
+    def f(b, mask, idx, n):
+        out = idx.copy()
+        rng = random.Random(seed)
+        ys, xs = np.nonzero(mask)
+        for y, x in zip(ys, xs):
+            r = rng.random()
+            if r < density and y + 1 < b.h and mask[y + 1, x]:
+                out[y, x] = max(0, out[y, x] - 1)
+                out[y + 1, x] = max(0, out[y + 1, x] - 1)
+            elif r > 1 - density * 0.4:
+                out[y, x] = min(n - 1, out[y, x] + 1)
+        return out
+    return f
+
+
+def tex_scales(seed=0):
+    def f(b, mask, idx, n):
+        out = idx.copy()
+        ys, xs = np.nonzero(mask)
+        for y, x in zip(ys, xs):
+            if y % 3 == 0 and (x + (y // 3) * 2) % 4 != 0:
+                out[y, x] = max(0, out[y, x] - 1)
+            elif (x + (y // 3) * 2) % 4 == 0 and y % 3 == 1:
+                out[y, x] = max(0, out[y, x] - 1)
+        return out
+    return f
+
+
+def tex_plates(seed=0, sx=5, sy=4):
+    def f(b, mask, idx, n):
+        out = idx.copy()
+        ys, xs = np.nonzero(mask)
+        for y, x in zip(ys, xs):
+            row = y // sy
+            if y % sy == 0 or (x + row * (sx // 2)) % sx == 0:
+                out[y, x] = max(0, out[y, x] - 2)
+            elif y % sy == 1:
+                out[y, x] = min(n - 1, out[y, x] + 1)
+        return out
+    return f
+
+
+def tex_warts(density=0.07, seed=0):
+    def f(b, mask, idx, n):
+        out = idx.copy()
+        rng = random.Random(seed)
+        ys, xs = np.nonzero(mask)
+        for y, x in zip(ys, xs):
+            r = rng.random()
+            if r < density:
+                out[y, x] = min(n - 1, out[y, x] + 1)
+                if y + 1 < b.h and mask[y + 1, x]:
+                    out[y + 1, x] = max(0, out[y + 1, x] - 1)
+        return out
+    return f
+
+
+def tex_spots(col_idx_shift=-2, density=0.05, seed=0, size=1):
+    def f(b, mask, idx, n):
+        out = idx.copy()
+        rng = random.Random(seed)
+        ys, xs = np.nonzero(mask)
+        for y, x in zip(ys, xs):
+            if rng.random() < density:
+                for dy in range(size):
+                    for dx in range(size):
+                        if y + dy < b.h and x + dx < b.w and mask[y + dy, x + dx]:
+                            out[y + dy, x + dx] = max(0, min(n - 1, out[y + dy, x + dx] + col_idx_shift))
+        return out
+    return f
+
+
+def chain(*fs):
+    def f(b, mask, idx, n):
+        for g in fs:
+            idx = g(b, mask, idx, n)
+        return idx
+    return f
+
+
+def P(h, n=6, spread=0.4):
+    return ramp(hx(h) if isinstance(h, str) else h, n, spread)
+
+
+# =========================================================================== KURHANIEC
+KURH = dict(body='#33261f', neck='#b8928a', head='#a8645a', beak='#d9c9a0', leg='#7a6656', claw='#2a2420')
+
+
+def kurhaniec_draw(b, ox=0, oy=0, saddle=False):
+    """Padlinożerny ptak-nielot (struś + sęp): naga różowawa szyja, hakowaty dziób, krótkie łapy-szpony,
+    ciemne postrzępione pióra i potężne nogi. Zajmuje ok. 40×42 px."""
+    X = lambda x: x + ox
+    Y = lambda y: y + oy
+    fe = P(KURH['body'], 6, 0.36)
+    lg = P(KURH['leg'], 5, 0.4)
+    nk = P(KURH['neck'], 5, 0.35)
+    # dalsza noga (krok w tył)
+    b.part(b.C([(X(15), Y(27)), (X(12), Y(34)), (X(10), Y(40))], [2.6, 1.4, 1.1]), lg[:4], R=1.5)
+    b.part(b.C([(X(10), Y(40)), (X(14), Y(41))], 0.9), lg[:3], R=1)
+    b.part(b.C([(X(10), Y(40)), (X(7), Y(41))], 0.8), lg[:3], R=1)
+    # ogon – wachlarz postrzępionych piór
+    tail = b.P([(X(11), Y(17)), (X(4), Y(19)), (X(0), Y(26)), (X(3), Y(25)), (X(2), Y(30)), (X(6), Y(27)), (X(6), Y(32)),
+                (X(9), Y(27)), (X(12), Y(26))])
+    b.part(tail, fe[:5], R=2, tex=tex_feathers(2, 1, 3))
+    # tułów
+    body = b.E(X(17), Y(21), 9.5, 6.8, -12)
+    b.part(body, fe, R=5, tex=tex_feathers(3, 1, 1), vgrad=0.12)
+    # postrzępiony dół upierzenia
+    for x in range(X(10), X(25), 2):
+        b.px(x, Y(27) + (x % 3 == 0), fe[1])
+    # bliższe udo + skok
+    b.part(b.E(X(19), Y(25), 4.2, 5.2, 10), fe[1:], R=3, tex=tex_feathers(2, 1, 5))
+    b.part(b.C([(X(20), Y(29)), (X(21), Y(35)), (X(20), Y(40))], [2.0, 1.4, 1.2]), lg, R=1.5)
+    b.part(b.C([(X(20), Y(40)), (X(25), Y(41))], 1.0), lg, R=1)
+    b.part(b.C([(X(20), Y(40)), (X(17), Y(41))], 0.8), lg[:4], R=1)
+    for x in (X(26), X(18), X(16)):
+        b.px(x, Y(41), KURH['claw'])
+    # łuski na skoku
+    for y in range(Y(31), Y(40), 2):
+        b.px(X(21) - (y > Y(36)), y, lg[1])
+    # szyja (naga) + kryza z piór
+    b.part(b.C([(X(23), Y(17)), (X(26), Y(12)), (X(27), Y(8)), (X(29), Y(5))], [3.0, 2.1, 1.8, 1.8]), nk, R=2, tex=tex_warts(0.12, 2))
+    b.part(b.E(X(23), Y(17), 4.2, 3.4, -30), fe[1:], R=2, tex=tex_feathers(2, 1, 7))
+    for x, y in ((X(25), Y(15)), (X(26), Y(17)), (X(27), Y(16)), (X(21), Y(14))):
+        b.px(x, y, fe[2])
+    # przednie łapy – krótkie, z długimi zakrzywionymi pazurami
+    b.part(b.C([(X(25), Y(20)), (X(28), Y(22)), (X(29), Y(25))], [1.4, 1.0, 0.8]), nk[:4], R=1)
+    b.line(X(29), Y(25), X(31), Y(26), KURH['beak'])
+    b.line(X(28), Y(26), X(29), Y(27), KURH['beak'])
+    b.px(X(31), Y(27), KURH['claw'])
+    # głowa – naga, czerwonawa, mała
+    hd = P(KURH['head'], 5, 0.35)
+    b.part(b.E(X(31), Y(5), 3.4, 2.7, -10), hd, R=2, tex=tex_warts(0.15, 4))
+    # hakowaty dziób sępa
+    bk = P(KURH['beak'], 4, 0.3)
+    b.part(b.P([(X(33), Y(3.5)), (X(35), Y(3.5)), (X(36.6), Y(5)), (X(37), Y(7.2)), (X(36), Y(8.6)), (X(35.6), Y(6.6)), (X(33), Y(6.6))]), bk, R=1.5)
+    b.part(b.P([(X(33), Y(6.6)), (X(35.2), Y(6.6)), (X(34.2), Y(8.2)), (X(33), Y(7.8))]), bk[:3], R=1)
+    b.px(X(36), Y(8), (70, 58, 44, 255)); b.px(X(36), Y(7), (120, 100, 76, 255))
+    b.px(X(33), Y(6), (60, 30, 26, 255))  # szpara pyska
+    # oko
+    b.px(X(31), Y(4), (24, 14, 12, 255)); b.px(X(32), Y(4), (230, 160, 60, 255))
+    # brew – drapieżny wyraz
+    b.px(X(30), Y(3), hd[0]); b.px(X(31), Y(3), hd[0]); b.px(X(32), Y(3), hd[1])
+    if saddle:
+        sd = P('#7a2a1e', 5, 0.35)
+        b.part(b.P([(X(12), Y(14)), (X(22), Y(13)), (X(23), Y(17)), (X(20), Y(22)), (X(13), Y(21))]), sd, R=2)
+        b.line(X(14), Y(21), X(19), Y(22), (200, 170, 90, 255))  # popręg
+        b.line(X(23), Y(16), X(28), Y(9), (90, 50, 30, 255))     # wodze
+    return b
+
+
+def kurhaniec():
+    b = Beast(40, 44, 'kurhaniec')
+    kurhaniec_draw(b, 0, 1)
+    return b.finish()
+
+
+# =========================================================================== jeźdźcy (widok z boku)
+def rider_side(b, x, y, skin, cloth, race='goblin', weapon='bow', hat=None, hat_col=None, trim=None, leg_to=None, skulls=False, beard=None):
+    """Postać siedząca okrakiem, twarzą w prawo. (x, y) – siodło (biodro). leg_to – gdzie kończy się stopa."""
+    sk = P(skin, 5, 0.4)
+    cl = P(cloth, 5, 0.4)
+    goblin = race == 'goblin'
+    hr = 3.6 if goblin else 3.0
+    torso_h = 6 if goblin else 7
+    hx_, hy = x + 1, y - torso_h - hr - 0.5
+    if skulls:   # czaszka wroga przytroczona do siodła (Krwawe Pióra)
+        bone = P('#ddd5bd', 4, 0.3)
+        b.line(x - 3, y + 1, x - 4, y + 3, (90, 60, 40, 255))
+        b.part(b.E(x - 4.5, y + 4.5, 1.9, 1.7), bone, R=1.5)
+        b.px(x - 4, y + 4, (40, 30, 30, 255)); b.px(x - 5, y + 4, (40, 30, 30, 255)); b.px(x - 4, y + 6, (60, 50, 40, 255))
+    # dalsza ręka (wodze)
+    b.part(b.C([(x + 1, y - torso_h + 1), (x + 4, y - 2), (x + 6, y - 2)], [1.0, 0.9, 0.8]), sk[:3], R=1)
+    # noga (udo wzdłuż boku wierzchowca, łydka w dół)
+    lx, ly = leg_to or (x + 3, y + 6)
+    b.part(b.C([(x, y), (x + 3, y + 2), (lx, ly)], [1.8, 1.4, 1.2]), P(trim or cloth, 5, 0.4) if goblin else cl, R=1.5)
+    b.part(b.C([(lx, ly), (lx + 2, ly + 0.5)], 1.0), P('#3a2a1c', 4, 0.3), R=1)
+    # tułów – lekko pochylony do przodu
+    tor = b.P([(x - 2, y + 1), (x - 2.5, y - torso_h + 2), (x - 1, y - torso_h), (x + 2.5, y - torso_h + 0.5), (x + 3, y - 1), (x + 2, y + 1)])
+    b.part(tor, cl, R=2, tex=tex_fur(0.1, 3) if goblin else None)
+    if trim:
+        b.line(x - 2, y - 1, x + 2, y - 1, hx(trim) if isinstance(trim, str) else trim)
+    # głowa
+    b.part(b.E(hx_, hy, hr, hr * 0.95), sk, R=2.2)
+    if goblin:
+        # długi spiczasty nos, ucho w tył, żółte oko, zęby
+        b.part(b.P([(hx_ + 2, hy - 0.5), (hx_ + 5.5, hy + 1.2), (hx_ + 2, hy + 1.5)]), sk[1:], R=1)
+        b.part(b.P([(hx_ - 2, hy - 1), (hx_ - 6.5, hy - 3.5), (hx_ - 2.5, hy + 1)]), sk, R=1)
+        b.px(hx_ - 4, hy - 2, sk[1])
+        b.px(hx_ + 1, hy - 1, (250, 220, 60, 255)); b.px(hx_ + 2, hy - 1, (30, 20, 10, 255))
+        b.px(hx_ + 2, hy + 2, (230, 225, 200, 255))
+    else:
+        b.px(hx_ + 3, hy, sk[2]); b.px(hx_ + 4, hy + 0.5, sk[1])
+        b.px(hx_ + 1, hy - 0.5, (20, 16, 16, 255))
+        if beard:
+            bd = P(beard, 4, 0.3)
+            b.part(b.P([(hx_ - 1, hy + 1), (hx_ + 3.5, hy + 1), (hx_ + 2, hy + 5), (hx_ - 1, hy + 3)]), bd, R=1)
+    if hat == 'feathers':   # pióropusz kurhańca – znak Krwawych Piór
+        fc = hx(hat_col) if hat_col else (150, 30, 28, 255)
+        for k in range(4):
+            b.line(hx_ - 1 + k * 0.4, hy - hr + 0.5, hx_ - 4 + k, hy - hr - 4 - (k % 2), mix(fc, (20, 10, 10, 255), 0.25 * (k % 2)))
+        b.line(hx_ - 2, hy - hr + 1, hx_ + 2, hy - hr + 0.5, (210, 180, 90, 255))
+    elif hat == 'helm':
+        hc = P(hat_col or '#6a6a72', 4, 0.35)
+        b.part(b.E(hx_, hy - 1.2, hr + 0.4, hr * 0.75) & b.P([(0, 0), (b.w, 0), (b.w, hy - 0.2), (0, hy - 0.2)]), hc, R=1.5)
+        b.line(hx_ - 3, hy - hr - 1, hx_ + 1, hy - hr - 2, (190, 150, 60, 255))
+    elif hat == 'hood':
+        hc = P(hat_col or '#4a3a2a', 4, 0.35)
+        b.part(b.E(hx_ - 0.5, hy - 0.8, hr + 0.8, hr + 0.4) & ~b.E(hx_ + 1.6, hy + 0.6, 2.4, 2.4), hc, R=1.5)
+    elif hat == 'bandana':
+        hc = hx(hat_col or '#a03a20')
+        b.line(hx_ - 3, hy - 2, hx_ + 2, hy - 3, hc); b.line(hx_ - 3, hy - 1, hx_ + 2, hy - 2, mul(hc, 0.8))
+        b.px(hx_ - 4, hy - 1, hc); b.px(hx_ - 5, hy, mul(hc, 0.8))
+    # bliższa ręka + broń
+    if weapon == 'bow':   # łuk na plecach, kołczan ze strzałami o czerwonych lotkach, ręka na wodzach
+        b.line(x - 4, y - torso_h - 2, x + 1, y + 1, (120, 80, 40, 255))
+        b.line(x - 3, y - torso_h - 3, x - 5, y - torso_h, (150, 100, 50, 255))
+        b.part(b.C([(x + 1, y - torso_h + 1.5), (x + 3, y - torso_h + 4), (x + 5, y - torso_h + 4.5)], [1.0, 0.9, 0.8]), sk, R=1)
+        b.part(b.P([(x - 3.5, y - torso_h + 1), (x - 2, y - torso_h + 1), (x - 1.5, y - 1), (x - 3, y - 1)]), P('#5a3a22', 3, 0.3), R=1)
+        for k in range(3):
+            b.px(x - 3.5 + k, y - torso_h - (k % 2), (170, 30, 30, 255))
+    elif weapon == 'bow_front':   # łuk napięty przed sobą
+        b.part(b.C([(x + 1, y - torso_h + 1.5), (x + 4, y - torso_h + 1.5), (x + 6, y - torso_h + 1)], [1.0, 0.9, 0.8]), sk, R=1)
+        wx, wy = x + 7, y - torso_h + 1
+        for k in range(-6, 7):
+            b.px(wx + int(round(2.4 * math.cos(k / 6 * 1.35))) - 1, wy + k, (110, 70, 36, 255))
+        b.line(wx - 2, wy - 6, x + 1, wy, (230, 220, 190, 200)); b.line(x + 1, wy, wx - 2, wy + 6, (230, 220, 190, 200))
+        b.line(x + 1, wy, wx + 3, wy, (150, 120, 80, 255))
+    elif weapon in ('spear', 'lance'):
+        b.part(b.C([(x + 1, y - torso_h + 1.5), (x + 3, y - torso_h + 4), (x + 5, y - torso_h + 4)], [1.0, 0.9, 0.8]), sk, R=1)
+        sx, sy = x + 5, y - torso_h + 4
+        if weapon == 'lance':
+            b.line(sx - 6, sy + 2, sx + 9, sy - 3, (150, 110, 60, 255))
+            b.line(sx + 9, sy - 3, sx + 12, sy - 4, (200, 205, 215, 255))
+        else:
+            b.line(sx - 1, sy + 4, sx + 3, sy - 12, (130, 90, 50, 255))
+            b.part(b.P([(sx + 3, sy - 12), (sx + 2.5, sy - 16), (sx + 4.5, sy - 12)]), P('#c0c4cc', 3, 0.3), R=1)
+    elif weapon in ('axe', 'mace'):
+        b.part(b.C([(x + 1, y - torso_h + 1.5), (x + 4, y - torso_h + 1), (x + 5, y - torso_h - 2)], [1.0, 0.9, 0.9]), sk, R=1)
+        hx2, hy2 = x + 5, y - torso_h - 2
+        b.line(hx2, hy2 + 3, hx2 + 1, hy2 - 6, (100, 70, 40, 255))
+        if weapon == 'axe':
+            b.part(b.P([(hx2 + 1, hy2 - 6), (hx2 + 5, hy2 - 7), (hx2 + 5, hy2 - 2), (hx2 + 1, hy2 - 3)]), P('#a8a8b0', 4, 0.35), R=1)
+        else:
+            b.part(b.E(hx2 + 1, hy2 - 6, 2.0, 2.0), P('#6a6a70', 4, 0.35), R=1.5)
+            for dx, dy in ((-2, -6), (3, -6), (1, -9)):
+                b.px(hx2 + 1 + dx * 0.8, hy2 + dy, (200, 200, 210, 255))
+    return b
+
+
+def krwawe_piora_rider():
+    b = Beast(40, 48, 'krwawe_piora_rider')
+    kurhaniec_draw(b, 0, 5, saddle=True)
+    rider_side(b, 16, 19, '#6f9a48', '#6a4a30', 'goblin', 'bow', hat='feathers', trim='#8a2420', leg_to=(19, 26), skulls=True)
+    return b.finish()
+
+
+# =========================================================================== WARGUL (+ morgras na wargulu)
+def wargul_draw(b, ox=0, oy=0, saddle=False):
+    """Ślepy podziemny kopacz wielkości konia: czarne gęste futro, krótkie łapy z ogromnymi pazurami,
+    gwiaździsty różowy nos zamiast oczu, długi nagi ogon."""
+    X = lambda x: x + ox
+    Y = lambda y: y + oy
+    fur = P('#2a2628', 6, 0.36)
+    pink = P('#c87a86', 5, 0.35)
+    tailp = P('#4a4044', 5, 0.35)
+    claw = P('#d8ccb0', 4, 0.3)
+    # ogon
+    b.part(b.C([(X(9), Y(20)), (X(4), Y(22)), (X(1), Y(26)), (X(2), Y(29))], [2.2, 1.6, 1.1, 0.8]), tailp, R=1.5)
+    # dalsze łapy
+    for lx in (12, 30):
+        b.part(b.C([(X(lx), Y(22)), (X(lx + 1), Y(28))], [2.8, 2.2]), fur[:4], R=2)
+        for k in range(3):
+            b.line(X(lx + 1 + k), Y(29), X(lx + 2 + k), Y(30), claw[1])
+    # tułów – masywny, nisko
+    body = b.E(X(20), Y(19), 13, 8.5, -4) | b.E(X(27), Y(18), 8, 7.5)
+    b.part(body, fur, R=6, tex=tex_fur(0.22, 5), vgrad=0.1)
+    # głowa (bez oczu)
+    b.part(b.E(X(35), Y(20), 5.2, 4.6, 15), fur, R=3, tex=tex_fur(0.2, 6))
+    # bliższe łapy z wielkimi pazurami
+    for lx, fwd in ((15, 0), (32, 1)):
+        b.part(b.C([(X(lx), Y(21)), (X(lx + 1), Y(27)), (X(lx + 2), Y(28))], [3.2, 2.6, 2.4]), fur[1:], R=2.5, tex=tex_fur(0.2, lx))
+        for k in range(3):
+            b.part(b.C([(X(lx + k * 1.4), Y(29)), (X(lx + 1.5 + k * 1.4 + fwd), Y(31)), (X(lx + 2.5 + k * 1.4 + fwd), Y(31.5))], [0.8, 0.7, 0.5]), claw, R=1)
+    # kły
+    b.line(X(37), Y(23), X(39), Y(26), claw[3]); b.line(X(38), Y(23), X(40), Y(25), claw[2])
+    # gwiaździsty nos: wachlarz różowych wypustek
+    cx, cy = X(41), Y(20)
+    for k in range(11):
+        a = -math.pi * 0.85 + k * (math.pi * 1.7 / 10)
+        ex, ey = cx + math.cos(a) * 3.6, cy + math.sin(a) * 3.6
+        b.part(b.C([(cx, cy), (ex, ey)], [0.9, 0.7]), pink, R=1, edge=False)
+    b.part(b.E(cx, cy, 1.5, 1.5), pink[1:], R=1)
+    b.px(cx, cy, (110, 40, 50, 255))
+    if saddle:
+        sd = P('#5a4030', 5, 0.35)
+        b.part(b.P([(X(16), Y(10)), (X(28), Y(9.5)), (X(29), Y(15)), (X(26), Y(19)), (X(17), Y(19))]), sd, R=2)
+        b.line(X(18), Y(19), X(26), Y(19), (120, 110, 100, 255))
+        for x in (X(17), X(22), X(27)):
+            b.px(x, Y(14), (170, 160, 140, 255))  # nity
+    return b
+
+
+def wargul():
+    b = Beast(46, 34, 'wargul')
+    wargul_draw(b, 0, 1)
+    return b.finish()
+
+
+MORG = dict(skin='#80848a', dark='#55585e', tattoo='#3e4148')
+
+
+def morgras_draw(b, x, y, chief=False, weapon='axe'):
+    """Morgras (3/4, twarzą w prawo): masywny, szaroskóry, małpia postura, spiralne tatuaże, hełm z grzebieniem,
+    ogon zakończony kostną buławą. (x, y) – środek stóp."""
+    sk = P(MORG['skin'], 6, 0.46)
+    lea = P('#5a4632', 5, 0.35)
+    brass = P('#a8823a', 4, 0.35)
+    # ogon z buławą (za postacią)
+    tail = [(x - 2, y - 10), (x - 6, y - 7), (x - 9, y - 9), (x - 10, y - 14)]
+    b.part(b.C(tail, [1.8, 1.4, 1.1, 0.9]), sk[:5], R=1.5)
+    knob = P('#6a6c70', 5, 0.35)
+    if chief:   # trzy buławy
+        for dx, dy in ((-10, -16), (-12.5, -13), (-7.5, -13.5)):
+            b.part(b.E(x + dx, y + dy, 2.2, 2.0), knob, R=1.5)
+            b.px(x + dx, y + dy - 2, knob[4])
+    else:
+        b.part(b.E(x - 10, y - 16, 2.6, 2.4), knob, R=2)
+        for dx, dy in ((-1, -3), (2, -1), (-3, 0)):
+            b.px(x - 10 + dx, y - 16 + dy, knob[4])
+    # dalsza noga i ręka
+    b.part(b.C([(x - 1, y - 9), (x - 3, y - 4), (x - 2, y)], [2.4, 2.0, 2.0]), sk[:4], R=1.5)
+    b.part(b.C([(x - 3, y - 20), (x - 5, y - 13), (x - 3, y - 8)], [2.3, 1.9, 2.0]), sk[:4], R=1.5)
+    # tułów – szeroki, pochylony
+    tor = b.E(x + 0.5, y - 16, 6.2, 7.0, 12)
+    b.part(tor, sk, R=4, vgrad=0.1)
+    # przepaska z futra/skóry
+    b.part(b.P([(x - 5, y - 11), (x + 5, y - 11), (x + 6, y - 6), (x + 2, y - 5), (x - 1, y - 6), (x - 5, y - 6)]), lea, R=2, tex=tex_fur(0.25, 3))
+    b.line(x - 5, y - 11, x + 5, y - 11, brass[1])
+    # bliższa noga – krótka, pałąkowata
+    b.part(b.C([(x + 2, y - 8), (x + 4, y - 4), (x + 3, y)], [2.6, 2.2, 2.1]), sk, R=1.8)
+    b.part(b.E(x + 4, y - 4, 1.5, 1.3), brass, R=1)   # nakolannik
+    b.part(b.C([(x + 1.5, y), (x + 6, y)], 1.1), sk[:4], R=1)
+    b.part(b.C([(x - 3.5, y), (x + 0.5, y)], 1.0), sk[:3], R=1)
+    # napierśnik (okrągły, mosiężny) + pasy
+    b.line(x - 4, y - 21, x + 4, y - 12, (70, 50, 30, 255))
+    b.part(b.E(x + 1.5, y - 17, 2.4, 2.4), brass, R=2)
+    b.px(x + 1.5, y - 17, brass[0])
+    # spiralne tatuaże
+    for (tx, ty) in ((x - 3, y - 15), (x + 4, y - 20)):
+        for k in range(5):
+            a = k * 1.4
+            b.px(tx + math.cos(a) * (k * 0.35), ty + math.sin(a) * (k * 0.35), hx(MORG['tattoo']))
+    # głowa – nisko osadzona, ciężkie łuki brwiowe, wysunięta szczęka z kłami
+    hx_, hy = x + 4.5, y - 23.5
+    b.part(b.E(hx_, hy, 3.6, 3.4), sk, R=2.2)
+    b.part(b.E(hx_ + 2.2, hy + 1.8, 2.3, 1.7), sk[1:], R=1.2)
+    b.line(hx_ - 0.5, hy - 0.6, hx_ + 3.4, hy - 0.6, sk[0])
+    b.px(hx_ + 2, hy + 0.4, (236, 196, 70, 255)); b.px(hx_ + 3, hy + 0.4, (30, 20, 10, 255))
+    b.px(hx_ + 3.4, hy + 2.4, (40, 30, 30, 255)); b.px(hx_ + 3.6, hy + 1.6, (236, 230, 205, 255))
+    # hełm z grzebieniem
+    hm_ = P('#7a6440' if not chief else '#7a7a82', 4, 0.4)
+    b.part(b.E(hx_ - 0.4, hy - 1.8, 3.8, 2.4) & b.P([(0, 0), (b.w, 0), (b.w, hy - 1.0), (0, hy - 1.0)]), hm_, R=1.5)
+    crest = P('#8a5a2a' if not chief else '#a82424', 4, 0.4)
+    b.part(b.P([(hx_ - 3.5, hy - 3), (hx_ - 2.5, hy - 6), (hx_ + 1.5, hy - 6.5), (hx_ + 2.5, hy - 3.5)]), crest, R=1.2, tex=tex_fur(0.3, 9))
+    # bliższa ręka (długa, prawie do kolan) + broń
+    b.part(b.C([(x + 3, y - 21), (x + 6, y - 15), (x + 7, y - 11)], [2.5, 2.1, 2.2]), sk, R=1.8)
+    b.part(b.E(x + 5.5, y - 15.5, 1.6, 1.4), brass, R=1)
+    gx, gy = x + 7, y - 11
+    if weapon == 'axe':
+        b.line(gx - 3, gy + 1, gx + 4, gy - 9, (96, 66, 40, 255)); b.line(gx - 2, gy + 1, gx + 5, gy - 9, (70, 48, 30, 255))
+        b.part(b.P([(gx + 3, gy - 8), (gx + 8, gy - 12), (gx + 9, gy - 6), (gx + 5, gy - 5)]), P('#9aa0a8', 4, 0.35), R=1.5)
+    elif weapon == 'hammer':
+        b.line(gx - 2, gy + 2, gx + 3, gy - 10, (80, 60, 40, 255)); b.line(gx - 1, gy + 2, gx + 4, gy - 10, (60, 44, 30, 255))
+        b.part(b.P([(gx + 0, gy - 13), (gx + 7, gy - 11), (gx + 6, gy - 7), (gx - 1, gy - 9)]), P('#5a5a62', 4, 0.35), R=1.5)
+    elif weapon == 'sword':   # morgraski miecz: drewno z obsydianowymi zębami
+        b.part(b.C([(gx, gy), (gx + 4, gy - 12)], [1.4, 1.6]), P('#5a3e26', 4, 0.3), R=1)
+        for k in range(6):
+            b.px(gx + 0.7 * k + 2.2, gy - 2 * k - 1, (40, 36, 48, 255)); b.px(gx + 0.7 * k - 0.2, gy - 2 * k - 2, (60, 56, 70, 255))
+    b.part(b.E(gx, gy, 1.5, 1.4), sk, R=1)
+    return b
+
+
+def morgras():
+    b = Beast(32, 34, 'morgras')
+    morgras_draw(b, 16, 32, weapon='axe')
+    return b.finish()
+
+
+def morgras_chieftain():
+    b = Beast(34, 36, 'morgras_chieftain')
+    morgras_draw(b, 17, 34, chief=True, weapon='hammer')
+    return b.finish()
+
+
+def morgras_rider():
+    b = Beast(46, 46, 'morgras_rider')
+    wargul_draw(b, 0, 13, saddle=True)
+    # morgras siedzący okrakiem (górna połowa + noga przy boku)
+    sk = P(MORG['skin'], 6, 0.46)
+    x, y = 22, 24
+    b.part(b.C([(x - 3, y - 1), (x - 8, y - 2), (x - 11, y - 5), (x - 11, y - 8)], [1.6, 1.3, 1.1, 0.9]), sk[:5], R=1.5)
+    b.part(b.E(x - 11, y - 9.5, 2.3, 2.1), P('#6a6c70', 5, 0.35), R=1.5)
+    b.part(b.C([(x - 1, y - 9), (x - 3, y - 4)], [2.0, 1.8]), sk[:4], R=1.5)
+    b.part(b.E(x, y - 10, 5.0, 6.0, 15), sk, R=3.5)
+    b.part(b.C([(x, y - 1), (x + 4, y + 1), (x + 4, y + 6)], [2.4, 2.1, 2.0]), sk, R=1.8)
+    b.part(b.C([(x + 3, y + 6), (x + 7, y + 6.5)], 1.0), sk[:4], R=1)
+    b.part(b.E(x + 1.5, y - 11, 2.2, 2.2), P('#a8823a', 4, 0.35), R=1.5)
+    hx_, hy = x + 4, y - 17
+    b.part(b.E(hx_, hy, 3.1, 3.0), sk, R=2)
+    b.part(b.E(hx_ + 2, hy + 1.5, 1.9, 1.5), sk[1:], R=1.2)
+    b.line(hx_ - 0.5, hy - 0.8, hx_ + 3, hy - 0.8, sk[0])
+    b.px(hx_ + 2, hy, (230, 190, 70, 255))
+    b.part(b.E(hx_ - 0.3, hy - 1.5, 3.4, 2.3) & b.P([(0, 0), (b.w, 0), (b.w, hy - 0.8), (0, hy - 0.8)]), P('#7a6440', 4, 0.4), R=1.5)
+    b.part(b.P([(hx_ - 3.2, hy - 2.8), (hx_ - 2.3, hy - 5.6), (hx_ + 1.4, hy - 6), (hx_ + 2.3, hy - 3.2)]), P('#8a5a2a', 4, 0.4), R=1.2, tex=tex_fur(0.3, 9))
+    # ręka z buzdyganem z kolcami
+    b.part(b.C([(x + 2, y - 13), (x + 6, y - 10), (x + 8, y - 12)], [2.2, 1.9, 1.8]), sk, R=1.6)
+    b.line(x + 8, y - 10, x + 10, y - 20, (90, 64, 40, 255))
+    b.part(b.E(x + 10.5, y - 21, 2.2, 2.2), P('#5a5a62', 4, 0.35), R=1.5)
+    for dx, dy in ((0, -3), (3, -1), (-2, -2), (2, 2)):
+        b.px(x + 10.5 + dx, y - 21 + dy, (200, 200, 210, 255))
+    return b.finish()
+
+
+# =========================================================================== PAJĄK / SKORPION (+ jeźdźcy)
+def spider_draw(b, ox=0, oy=0, col='#2e2628', mark='#8a2020', eyes=(230, 40, 40, 255), many_eyes=False, saddle=False, s=1.0):
+    X = lambda x: ox + x * s
+    Y = lambda y: oy + y * s
+    bodyp = P(col, 6, 0.4)
+    legp = P(col, 5, 0.42)
+    # nogi dalsze (ciemniejsze) – kolana wysoko nad tułowiem
+    far = [((18, 18), (12, 8), (5, 24)), ((20, 18), (17, 6), (13, 25)), ((22, 18), (26, 7), (31, 25)), ((24, 18), (32, 9), (38, 24))]
+    near = [((17, 20), (9, 11), (2, 27)), ((20, 20), (14, 9), (9, 28)), ((22, 20), (27, 9), (29, 28)), ((25, 20), (35, 12), (39, 27))]
+    for (a, k, f) in far:
+        b.part(b.C([(X(a[0]), Y(a[1])), (X(k[0]), Y(k[1])), (X(f[0]), Y(f[1]))], [1.3 * s, 1.1 * s, 0.6 * s]), legp[:3], R=1, edge=False)
+    # odwłok
+    abd = b.E(X(11), Y(17), 8.5 * s, 7 * s, 10)
+    b.part(abd, bodyp, R=5, tex=tex_fur(0.08, 2))
+    if mark:   # czerwony wzór na odwłoku
+        mk = hx(mark)
+        for k in range(4):
+            b.px(X(9 + k), Y(12 + k * 0.5), mk); b.px(X(9 + k), Y(13 + k * 0.5), mul(mk, 0.7))
+        b.px(X(7), Y(18), mk); b.px(X(8), Y(19), mk); b.px(X(6), Y(19), mul(mk, 0.7))
+    # głowotułów
+    b.part(b.E(X(22), Y(19), 5.2 * s, 4.2 * s), bodyp, R=3)
+    # oczy
+    if many_eyes:
+        for (ex, ey) in ((24, 16), (26, 17), (22, 17), (25, 19), (27, 19), (20, 16)):
+            b.px(X(ex), Y(ey), eyes)
+    else:
+        for (ex, ey) in ((25, 17), (26, 18), (24, 18)):
+            b.px(X(ex), Y(ey), eyes)
+        b.px(X(26), Y(17), (255, 200, 200, 255))
+    # szczękoczułki
+    b.part(b.C([(X(26), Y(21)), (X(28), Y(24)), (X(27.5), Y(25.5))], [1.1 * s, 0.9 * s, 0.6 * s]), legp[1:], R=1)
+    b.part(b.C([(X(24), Y(22)), (X(25.5), Y(25)), (X(25), Y(26))], [1.0 * s, 0.8 * s, 0.6 * s]), legp[:4], R=1)
+    # nogi bliższe
+    for (a, k, f) in near:
+        b.part(b.C([(X(a[0]), Y(a[1])), (X(k[0]), Y(k[1])), (X(f[0]), Y(f[1]))], [1.5 * s, 1.2 * s, 0.7 * s]), legp, R=1.2)
+        b.px(X(k[0]), Y(k[1]) - 1, legp[4])
+    if saddle:
+        sd = P('#6a4a2a', 5, 0.35)
+        b.part(b.P([(X(7), Y(9)), (X(17), Y(10)), (X(18), Y(14)), (X(8), Y(14))]), sd, R=2)
+        b.line(X(9), Y(14), X(16), Y(14), (180, 150, 80, 255))
+    return b
+
+
+def giant_spider():
+    b = Beast(40, 32, 'giant_spider')
+    spider_draw(b, 0, 2)
+    return b.finish()
+
+
+def biala_pani():
+    b = Beast(44, 36, 'biala_pani')
+    spider_draw(b, 1, 3, col='#e2dfd8', mark=None, eyes=(210, 30, 40, 255), many_eyes=True, s=1.05)
+    # dziesiątki oczu na odwłoku
+    for (ex, ey) in ((10, 14), (14, 16), (8, 19), (12, 20), (16, 13), (6, 16)):
+        b.px(ex + 1, ey + 3, (200, 30, 40, 255))
+    return b.finish()
+
+
+def scorpion_draw(b, ox=0, oy=0, col='#9a6634', saddle=False):
+    X = lambda x: ox + x
+    Y = lambda y: oy + y
+    sh = P(col, 6, 0.4)
+    dk = P(mul(hx(col), 0.55), 4, 0.3)
+    # nogi dalsze
+    for lx in (11, 15, 19, 23):
+        b.part(b.C([(X(lx), Y(26)), (X(lx - 3), Y(22.5)), (X(lx - 5), Y(30))], [1.0, 0.9, 0.5]), dk, R=1, edge=False)
+    # ogon – gęsto zachodzące segmenty łukiem nad grzbietem
+    path = [(9, 25), (5, 22), (3.5, 17), (4.5, 12), (8, 8), (12.5, 6.5), (16, 8)]
+    pts = []
+    for i in range(len(path) - 1):
+        (x0, y0), (x1, y1) = path[i], path[i + 1]
+        L = math.hypot(x1 - x0, y1 - y0)
+        n = max(1, int(L / 2.4))
+        for k in range(n):
+            t = k / n
+            pts.append((x0 + (x1 - x0) * t, y0 + (y1 - y0) * t))
+    for i, (sx, sy) in enumerate(pts):
+        r = 3.1 - 1.2 * i / len(pts)
+        b.part(b.E(X(sx), Y(sy), r, r), sh, R=2)
+    # bańka jadowa i zakrzywione żądło
+    b.part(b.E(X(17), Y(9.5), 2.6, 2.2, 30), sh[1:], R=1.5)
+    b.part(b.C([(X(18.5), Y(11)), (X(20), Y(13)), (X(19.5), Y(15))], [1.1, 0.8, 0.4]), P('#2e2016', 4, 0.35), R=1)
+    b.px(X(19), Y(15), (240, 225, 170, 255))
+    # tułów segmentowany, płaski
+    body = b.E(X(19), Y(25), 11, 4.3, -3)
+    b.part(body, sh, R=3, tex=tex_plates(1, 4, 9), vgrad=0.08)
+    # szczypce: uniesione ramię + „dłoń” + dwa palce z przerwą
+    for (bx, by, k, up) in ((28, 23, 0, 0), (29, 26, 1, 3)):
+        b.part(b.C([(X(bx), Y(by)), (X(bx + 2.5), Y(by - 5 + up)), (X(bx + 5.5), Y(by - 6.5 + up))], [1.5, 1.3, 1.3]), sh[k:], R=1.2)
+        hx0, hy0 = bx + 8, by - 7 + up
+        b.part(b.E(X(hx0), Y(hy0), 3.0, 2.5, -10), sh[k:], R=1.8)
+        b.part(b.P([(X(hx0 + 1), Y(hy0 - 2.4)), (X(hx0 + 6.5), Y(hy0 - 2.6)), (X(hx0 + 5), Y(hy0 - 1.2)), (X(hx0 + 2), Y(hy0 - 0.6))]), sh[k:], R=1)
+        b.part(b.P([(X(hx0 + 1.5), Y(hy0 + 0.8)), (X(hx0 + 5.5), Y(hy0 + 0.6)), (X(hx0 + 2), Y(hy0 + 2.2))]), sh[k:], R=1)
+    # oczy
+    b.px(X(28), Y(21), (20, 10, 10, 255)); b.px(X(27), Y(21), (200, 60, 40, 255))
+    # nogi bliższe
+    for lx in (12, 16, 20, 24):
+        b.part(b.C([(X(lx), Y(27)), (X(lx - 2), Y(24.5)), (X(lx - 4), Y(32))], [1.1, 1.0, 0.6]), sh, R=1)
+    if saddle:
+        sd = P('#4a3828', 5, 0.35)
+        b.part(b.P([(X(13), Y(19)), (X(24), Y(19.5)), (X(24), Y(23)), (X(13), Y(23))]), sd, R=1.5)
+        b.line(X(14), Y(23), X(23), Y(23), (160, 130, 70, 255))
+    return b
+
+
+def giant_scorpion():
+    b = Beast(44, 34, 'giant_scorpion')
+    scorpion_draw(b, 1, 1)
+    return b.finish()
+
+
+def spider_rider():
+    b = Beast(42, 44, 'spider_rider')
+    spider_draw(b, 1, 13, col='#2e2a30', mark='#6a2a20', saddle=True)
+    rider_side(b, 14, 24, '#c08860', '#c08860', 'human', 'bow_front', hat='bandana', hat_col='#c0a050', leg_to=(17, 31), trim='#6a4a2a', beard='#2a1a10')
+    return b.finish()
+
+
+def scorpion_rider():
+    b = Beast(46, 46, 'scorpion_rider')
+    scorpion_draw(b, 1, 13, saddle=True)
+    rider_side(b, 19, 34, '#a87050', '#4a4a52', 'human', 'spear', hat='helm', hat_col='#5a5a64', leg_to=(21, 39), trim='#a03a20')
+    return b.finish()
+
+
+# =========================================================================== TROLLE
+TROLLS = {
+    'forest_troll': dict(skin='#5e6e44', moss='#4a7a2e', hair='#3a4a24', tree=True, tusks=False, belly=False),
+    'mountain_troll': dict(skin='#7c8690', moss=None, hair='#4a5058', tree=False, tusks=True, belly=False, snow=True),
+    'cave_troll': dict(skin='#b4a894', moss=None, hair=None, tree=False, tusks=False, belly=True),
+    'plague_troll': dict(skin='#4a4e40', moss=None, hair=None, tree=False, tusks=False, belly=False, plague=True),
+    'plague_troll_boss': dict(skin='#3e463c', moss=None, hair=None, tree=False, tusks=False, belly=True, plague=True, big=True),
+}
+
+
+def troll(name):
+    t = TROLLS[name]
+    W, H = (40, 46) if t.get('big') else (36, 44)
+    b = Beast(W, H, name)
+    ox = 2 if t.get('big') else 0
+    oy = H - 44
+    X = lambda x: x + ox
+    Y = lambda y: y + oy
+    sk = P(t['skin'], 6, 0.42)
+    tex = tex_warts(0.08, 3) if not t.get('plague') else chain(tex_warts(0.14, 3), tex_spots(-2, 0.05, 7, 2))
+    # dalsza noga + ręka
+    b.part(b.C([(X(13), Y(30)), (X(10), Y(36)), (X(12), Y(42))], [3.2, 2.6, 2.4]), sk[:4], R=2)
+    b.part(b.C([(X(12), Y(42)), (X(16), Y(42.5))], 1.4), sk[:3], R=1)
+    b.part(b.C([(X(19), Y(15)), (X(23), Y(25)), (X(25), Y(34)), (X(26), Y(39))], [2.6, 2.3, 2.0, 2.2]), sk[:4], R=1.8)
+    # tułów – zgarbiony, pochylony do przodu
+    body = b.E(X(15), Y(22), 8.2, 10.5, 28)
+    if t.get('belly'):
+        body |= b.E(X(16), Y(28), 7, 6)
+    b.part(body, sk, R=6, tex=tex, vgrad=0.1)
+    if t.get('plague'):   # narośla i dodatkowa kończyna
+        for (gx, gy, r) in ((10, 16, 2.4), (8, 22, 1.8), (13, 12, 1.6)):
+            b.part(b.E(X(gx), Y(gy), r, r), P('#6a5a48', 5, 0.4), R=1.5)
+            b.px(X(gx), Y(gy), (150, 140, 90, 255))
+        b.part(b.C([(X(9), Y(20)), (X(4), Y(24)), (X(3), Y(29))], [1.3, 1.0, 0.8]), sk[:4], R=1)
+    if t.get('moss'):
+        mp = P(t['moss'], 5, 0.4)
+        moss = b.E(X(12), Y(14), 6, 4.5, 20) | b.E(X(8), Y(20), 3, 5) | b.E(X(17), Y(12), 3.5, 2.5)
+        b.part(moss & b.E(X(15), Y(22), 9.5, 12, 28), mp, R=3, tex=tex_fur(0.3, 4))
+        for k in range(6):   # zwisające pnącza
+            sx = X(7 + k * 2); sy = Y(18 + (k % 3) * 2)
+            b.line(sx, sy, sx - 0.4, sy + 3 + k % 2, mp[1])
+    if t.get('tree'):   # drzewko wyrastające z grzbietu
+        b.line(X(10), Y(10), X(9), Y(2), (80, 60, 40, 255))
+        tp = P('#3e6a30', 5, 0.4)
+        for k, (cx, cy, rx) in enumerate(((9, 3, 2.0), (9, 5.5, 3.0), (9, 8, 3.6))):
+            b.part(b.P([(X(cx - rx), Y(cy + 1.5)), (X(cx), Y(cy - 2.2)), (X(cx + rx), Y(cy + 1.5))]), tp, R=1.5)
+        b.part(b.E(X(14), Y(9), 2, 1.6), P('#5a8a3a', 4, 0.4), R=1)
+    if t.get('snow'):
+        for (sx, sy) in ((12, 12), (13, 12), (14, 12), (11, 13), (17, 11), (18, 11)):
+            b.px(X(sx), Y(sy), (236, 244, 250, 255))
+    # bliższa noga – krótka, ugięta
+    b.part(b.C([(X(16), Y(31)), (X(20), Y(36)), (X(18), Y(42))], [3.6, 2.8, 2.6]), sk, R=2.2, tex=tex)
+    b.part(b.C([(X(17), Y(42.5)), (X(23), Y(42.5))], 1.5), sk[:4], R=1)
+    # głowa – nisko, wysunięta do przodu
+    hx_, hy = X(25), Y(13)
+    b.part(b.E(hx_, hy, 4.2, 3.8, 10), sk, R=2.6, tex=tex_warts(0.1, 8))
+    # ucho (spiczaste, do tyłu)
+    b.part(b.P([(hx_ - 2, hy - 1), (hx_ - 6, hy - 4), (hx_ - 2.5, hy + 1.5)]), sk[1:], R=1)
+    # wielki zwisający nos
+    b.part(b.C([(hx_ + 3, hy - 0.5), (hx_ + 5.5, hy + 1.5), (hx_ + 5, hy + 3.5)], [1.4, 1.5, 1.2]), sk[1:], R=1.2)
+    # oko, brew, paszcza
+    b.line(hx_, hy - 1.5, hx_ + 3, hy - 1, sk[0])
+    b.px(hx_ + 2, hy - 0.5, (250, 210, 80, 255) if not t.get('plague') else (200, 240, 90, 255))
+    b.line(hx_ + 1, hy + 2.6, hx_ + 3.5, hy + 2.4, (40, 20, 20, 255))
+    if t.get('tusks'):
+        b.px(hx_ + 3, hy + 1.6, (236, 232, 210, 255)); b.px(hx_ + 3, hy + 1.2, (236, 232, 210, 255))
+    if t.get('plague'):   # długi język
+        b.part(b.C([(hx_ + 3, hy + 3), (hx_ + 4, hy + 7), (hx_ + 2.5, hy + 10)], [0.9, 0.8, 0.6]), P('#a84a5a', 4, 0.35), R=1)
+        for k in range(3):
+            b.px(hx_ + 1.5 + k, hy + 3, (230, 220, 190, 255))
+    if t.get('hair'):
+        hp = P(t['hair'], 4, 0.35)
+        b.part(b.C([(hx_ - 2, hy - 3), (hx_ - 5, hy - 1), (hx_ - 6, hy + 3)], [1.4, 1.2, 0.8]), hp, R=1)
+        if t.get('moss'):   # broda z mchu
+            b.part(b.C([(hx_ + 1, hy + 3), (hx_ + 1, hy + 7)], [1.6, 0.8]), P(t['moss'], 4, 0.35), R=1, tex=tex_fur(0.3, 2))
+    # bliższa ręka – długa, do ziemi, wielka dłoń z pazurami
+    b.part(b.C([(X(21), Y(16)), (X(26), Y(25)), (X(29), Y(33)), (X(30), Y(39))], [3.0, 2.6, 2.2, 2.4]), sk, R=2, tex=tex)
+    b.part(b.E(X(30.5), Y(40), 2.8, 2.2), sk[1:], R=1.5)
+    claw = (220, 212, 190, 255) if not t.get('plague') else (150, 150, 110, 255)
+    for k in range(3):
+        b.line(X(29 + k * 1.5), Y(42), X(30 + k * 1.5), Y(43.5), claw)
+    if t.get('big'):
+        b.part(b.E(X(30.5), Y(40), 2.8, 2.2), sk[1:], R=1.5)
+    return b.finish()
+
+
+def forest_troll(): return troll('forest_troll')
+def mountain_troll(): return troll('mountain_troll')
+def cave_troll(): return troll('cave_troll')
+def plague_troll(): return troll('plague_troll')
+def plague_troll_boss(): return troll('plague_troll_boss')
+
+
+# =========================================================================== BIES
+def bies():
+    """Zdeformowany humanoid o wydłużonych kończynach i szponach, z kolcami na głowie (widok z boku)."""
+    b = Beast(34, 42, 'bies')
+    sk = P('#3a3236', 6, 0.42)
+    dk = P('#2a2226', 5, 0.35)
+    # dalsza noga (wygięta jak u zwierzęcia) i ręka
+    b.part(b.C([(13, 25), (9, 31), (13, 35), (11, 41)], [2.2, 1.7, 1.4, 1.2]), dk, R=1.5)
+    b.part(b.C([(17, 15), (21, 22), (24, 27)], [1.6, 1.3, 1.1]), dk, R=1)
+    for k in range(3):
+        b.line(24 + k, 27, 26 + k, 31, (150, 140, 130, 255))
+    # tułów – chudy, żebra
+    tor = b.E(15, 19, 4.5, 8, 30)
+    b.part(tor, sk, R=3, vgrad=0.1)
+    for k in range(3):
+        b.line(13 + k, 17 + k * 2, 17 + k, 16 + k * 2, sk[1])
+    # bliższa noga
+    b.part(b.C([(15, 25), (19, 30), (16, 35), (18, 41)], [2.4, 1.9, 1.5, 1.3]), sk, R=1.6)
+    b.part(b.C([(17, 41), (22, 41.5)], 0.9), sk[:3], R=1)
+    # głowa – wysunięta, z rzędem kolców do tyłu, paszcza
+    hx_, hy = 22, 9
+    b.part(b.E(hx_, hy, 3.6, 3.2, 15), sk, R=2.2)
+    for k, (sx, sy, ex, ey) in enumerate(((20, 7, 15, 2), (21, 6, 18, 0), (19, 9, 13, 6), (23, 6, 22, 1), (19, 11, 14, 10))):
+        b.part(b.C([(sx, sy), (ex, ey)], [1.0, 0.3]), sk[1:], R=1, edge=False)
+    b.part(b.P([(hx_ + 2, hy), (hx_ + 7, hy + 2), (hx_ + 6, hy + 4), (hx_ + 1.5, hy + 3)]), sk[1:], R=1)
+    b.line(hx_ + 2, hy + 2.3, hx_ + 6, hy + 2.8, (90, 20, 24, 255))
+    for k in range(3):
+        b.px(hx_ + 3 + k, hy + 2, (230, 220, 200, 255))
+    b.px(hx_ + 1, hy - 0.5, (255, 60, 40, 255)); b.px(hx_ + 2, hy - 0.5, (255, 150, 90, 255))
+    # bliższa ręka – bardzo długa, szpony
+    b.part(b.C([(17, 14), (23, 20), (27, 26), (29, 30)], [1.9, 1.6, 1.4, 1.2]), sk, R=1.3)
+    claw = P('#c8bca8', 3, 0.3)
+    for k in range(4):
+        b.line(28 + k, 31, 30 + k * 1.2, 35 + (k % 2), claw[1 + (k % 2)])
+    return b.finish()
+
+
+# =========================================================================== małe stworzenia
+def blyskolot():
+    """Nadrzewny płaz szybujący na błonach między kończynami; świecące plamki."""
+    b = Beast(32, 26, 'blyskolot')
+    gp = P('#3e8a4a', 6, 0.42)
+    mem = P('#5ab060', 4, 0.35)
+    # błony (półprzezroczyste) między łapami
+    b.part(b.P([(9, 12), (1, 6), (3, 13), (1, 19), (10, 16)]), mem, R=2, alpha=200)
+    b.part(b.P([(22, 12), (31, 6), (29, 13), (31, 19), (21, 16)]), mem, R=2, alpha=200)
+    for (x0, y0, x1, y1) in ((9, 12, 1, 6), (10, 16, 1, 19), (22, 12, 31, 6), (21, 16, 31, 19)):
+        b.part(b.C([(x0, y0), (x1, y1)], [1.1, 0.7]), gp[1:], R=1)
+    # ciało i głowa
+    b.part(b.E(16, 14, 6, 5.5), gp, R=3.5)
+    b.part(b.E(16, 9, 4.6, 3.6), gp, R=2.5)
+    for (ex, ey) in ((13, 7), (19, 7)):
+        b.part(b.E(ex, ey, 1.8, 1.8), P('#c8b040', 4, 0.35), R=1)
+        b.px(ex, ey, (20, 20, 10, 255))
+    b.line(14, 11, 18, 11, gp[1])
+    # świecące plamki
+    for (sx, sy) in ((13, 14), (18, 15), (16, 17), (5, 11), (26, 11), (6, 16), (25, 16), (15, 12), (19, 13)):
+        b.px(sx, sy, (210, 255, 150, 255))
+    return b.finish()
+
+
+def czerwiec_swarm():
+    """Rój czerwców – czerwone chrząszcze z ciemnymi plamkami."""
+    b = Beast(32, 28, 'czerwiec_swarm')
+    rp = P('#a8301e', 6, 0.42)
+    for (cx, cy, s) in ((10, 20, 1.0), (23, 22, 0.85), (18, 11, 0.7)):
+        for k in range(3):   # nóżki
+            b.line(cx - 3 * s + k * 3 * s, cy + 2 * s, cx - 4 * s + k * 3 * s, cy + 4 * s, (40, 20, 16, 255))
+        b.part(b.E(cx, cy, 5.5 * s, 3.6 * s, -5), rp, R=2.5)
+        b.line(cx - 4 * s, cy - 0.5, cx + 4 * s, cy - 1, rp[1])
+        for (dx, dy) in ((-2, 0.5), (1, -1.5), (2.5, 1)):
+            b.px(cx + dx * s, cy + dy * s, (50, 20, 16, 255))
+        hx_ = cx + 5.6 * s
+        b.part(b.E(hx_, cy + 0.5, 1.8 * s, 1.6 * s), P('#2a1814', 4, 0.35), R=1)
+        b.line(hx_ + 1, cy - 0.5, hx_ + 3 * s, cy - 3 * s, (40, 20, 16, 255))
+    return b.finish()
+
+
+def thought_thief():
+    """Złodziej Myśli – fioletowy kot o skrzydłach nietoperza, wielkich uszach i świecących oczach."""
+    b = Beast(34, 32, 'thought_thief')
+    fur = P('#4e3a78', 6, 0.42)
+    wing = P('#5a3a6a', 5, 0.4)
+    # dalsze skrzydło
+    b.part(b.P([(13, 13), (5, 2), (2, 9), (4, 12), (2, 17), (9, 16)]), wing[:4], R=2, alpha=235)
+    # ogon – długi, puszysty na końcu
+    b.part(b.C([(8, 24), (3, 26), (2, 21), (5, 18)], [1.4, 1.3, 1.6, 2.2]), fur, R=1.5, tex=tex_fur(0.2, 3))
+    # tułów (siedzący)
+    b.part(b.E(14, 22, 6.5, 6, 5), fur, R=4, tex=tex_fur(0.15, 2))
+    b.part(b.C([(17, 25), (19, 29), (21, 29.5)], [1.6, 1.4, 1.2]), fur[1:], R=1)
+    b.part(b.C([(11, 26), (12, 29), (14, 29.5)], [1.8, 1.5, 1.2]), fur[:5], R=1)
+    # bliższe skrzydło – błona z palcami
+    b.part(b.P([(15, 14), (21, 1), (25, 3), (26, 9), (30, 10), (28, 15), (31, 18), (22, 18)]), wing, R=2.5)
+    for (x0, y0, x1, y1) in ((16, 14, 21, 1), (21, 1, 26, 9), (21, 1, 28, 15), (21, 1, 31, 18)):
+        b.line(x0, y0, x1, y1, wing[0])
+    # głowa z wielkimi uszami
+    hx_, hy = 22, 18
+    b.part(b.P([(hx_ - 3, hy - 2), (hx_ - 4, hy - 9), (hx_, hy - 3)]), fur[1:], R=1)
+    b.part(b.P([(hx_ + 1, hy - 3), (hx_ + 4, hy - 9), (hx_ + 4, hy - 1)]), fur, R=1)
+    b.px(hx_ + 3, hy - 5, (200, 140, 190, 255)); b.px(hx_ - 3, hy - 5, (180, 120, 170, 255))
+    b.part(b.E(hx_, hy, 4.0, 3.4), fur, R=2.4)
+    b.part(b.E(hx_ + 3, hy + 1.2, 1.6, 1.2), fur[2:], R=1)
+    for ex in (hx_ - 0.5, hx_ + 2):
+        b.px(ex, hy - 0.5, (255, 230, 90, 255))
+    b.px(hx_ + 4, hy + 1, (60, 30, 60, 255))
+    return b.finish()
+
+
+def peszak():
+    """Mały rudy futrzak o ogromnych uszach i oczach i puszystym, zakręconym ogonie (przynosi pecha)."""
+    b = Beast(30, 28, 'peszak')
+    fur = P('#b85a26', 6, 0.42)
+    # ogon
+    b.part(b.C([(9, 22), (3, 20), (2, 14), (6, 12), (8, 15)], [2.2, 2.8, 2.8, 2.2, 1.4]), fur, R=2.5, tex=tex_fur(0.25, 7))
+    # tułów
+    b.part(b.E(14, 20, 5.5, 5.5), fur, R=3.5, tex=tex_fur(0.15, 3))
+    b.part(b.E(16, 22, 2.8, 3.2), P('#e8b880', 4, 0.35), R=2)
+    b.part(b.C([(15, 24), (18, 26), (20, 26)], [1.4, 1.2, 1.0]), fur[1:], R=1)
+    b.part(b.C([(12, 24), (12, 26.5), (14, 26.5)], [1.6, 1.3, 1.0]), fur[:5], R=1)
+    # głowa z ogromnymi uszami i oczami
+    hx_, hy = 19, 12
+    b.part(b.P([(hx_ - 3, hy - 2), (hx_ - 8, hy - 9), (hx_ - 1, hy - 4)]), fur[1:], R=1.5)
+    b.part(b.P([(hx_ + 1, hy - 3), (hx_ + 6, hy - 10), (hx_ + 4, hy - 1)]), fur, R=1.5)
+    b.px(hx_ + 4, hy - 6, (240, 170, 150, 255)); b.px(hx_ - 5, hy - 5, (220, 150, 130, 255))
+    b.part(b.E(hx_, hy, 4.6, 4.0), fur, R=2.8, tex=tex_fur(0.1, 4))
+    for ex in (hx_ - 1.5, hx_ + 2.2):
+        b.part(b.E(ex, hy, 1.9, 1.9), P('#f0a020', 4, 0.35), R=1, edge=False)
+        b.px(ex, hy, (20, 10, 6, 255)); b.px(ex - 0.6, hy - 0.8, (255, 255, 230, 255))
+    b.px(hx_ + 1, hy + 2.5, (60, 30, 20, 255))
+    return b.finish()
+
+
+# =========================================================================== PTAKI
+def rogodziob():
+    """Smoczy Ptak – pierzasty drapieżnik z rogowym grzebieniem na czaszce, zębatym dziobem i długim ogonem."""
+    b = Beast(46, 42, 'rogodziob')
+    fe = P('#2e2a30', 6, 0.42)
+    red = P('#8a2a24', 5, 0.4)
+    lg = P('#4a4038', 5, 0.35)
+    # dalsza noga
+    b.part(b.C([(19, 27), (16, 33), (18, 40)], [2.4, 1.4, 1.1]), lg[:4], R=1.5)
+    b.part(b.C([(18, 40), (22, 40.5)], 0.9), lg[:3], R=1)
+    # ogon – długi, łuskowaty
+    b.part(b.C([(15, 24), (8, 28), (3, 33), (1, 38)], [3.2, 2.4, 1.6, 0.9]), fe, R=2, tex=tex_scales(2))
+    # dalsze skrzydło (uniesione)
+    b.part(b.P([(18, 16), (12, 4), (8, 1), (10, 7), (6, 6), (9, 11), (5, 12), (12, 17)]), red[:4], R=2, tex=tex_feathers(2, 1, 4))
+    # tułów
+    b.part(b.E(21, 22, 8.5, 6.5, -10), fe, R=5, tex=tex_feathers(3, 1, 2))
+    # bliższe skrzydło – czarne z czerwienią, pióra jak kolce
+    wing = b.P([(20, 17), (14, 8), (17, 4), (16, 9), (21, 6), (20, 11), (25, 9), (23, 14), (28, 14), (25, 20)])
+    b.part(wing, fe, R=2.5, tex=tex_feathers(2, 1, 9))
+    for (x0, y0, x1, y1) in ((19, 15, 15, 8), (21, 15, 20, 9), (23, 16, 24, 11)):
+        b.line(x0, y0, x1, y1, red[2])
+    # bliższa noga – szponiasta
+    b.part(b.E(24, 26, 3.6, 4.5), fe[1:], R=2.5, tex=tex_feathers(2, 1, 5))
+    b.part(b.C([(25, 29), (27, 34), (25, 40)], [2.0, 1.4, 1.1]), lg, R=1.5)
+    for (dx, dy) in ((5, 1), (3, 1.5), (-3, 1)):
+        b.line(25, 40, 25 + dx, 40 + dy, lg[1])
+    b.px(30, 41, (220, 210, 190, 255)); b.px(28, 41, (220, 210, 190, 255))
+    # szyja + głowa z rogowym grzebieniem
+    b.part(b.C([(27, 18), (31, 12), (33, 9)], [3.0, 2.4, 2.2]), fe, R=2, tex=tex_feathers(2, 1, 6))
+    b.part(b.E(35, 8, 3.6, 3.0), fe, R=2)
+    b.part(b.P([(32, 6), (29, 0), (34, 2), (37, 5)]), P('#b8a080', 4, 0.35), R=1.2)   # róg/grzebień
+    b.part(b.P([(37, 6), (45, 9), (43, 11), (37, 11)]), P('#5a4a3e', 4, 0.35), R=1)   # górna szczęka
+    b.part(b.P([(37, 11), (42, 11.5), (37, 13)]), P('#4a3a30', 4, 0.35), R=1)
+    for k in range(3):
+        b.px(38 + k * 2, 11, (236, 230, 210, 255))
+    b.px(35, 7, (255, 200, 60, 255)); b.px(36, 7, (40, 20, 10, 255))
+    return b.finish()
+
+
+def lisciopior():
+    """Liściopiór – święty ptak o złoto-zielonych piórach przypominających liście; długie pióra ogona."""
+    b = Beast(36, 34, 'lisciopior')
+    gold = P('#c09a2a', 6, 0.42)
+    green = P('#5a8a2a', 5, 0.42)
+    # ogon – długie pióra-liście
+    for k, (ex, ey) in enumerate(((2, 30), (5, 32), (9, 33))):
+        b.part(b.C([(14, 22), ((14 + ex) / 2, (22 + ey) / 2 + 1), (ex, ey)], [1.6, 1.8, 0.8]), green if k % 2 else gold, R=1.5)
+    # dalsze skrzydło
+    b.part(b.P([(16, 15), (6, 2), (3, 6), (8, 9), (4, 12), (12, 18)]), green[:4], R=2, tex=tex_feathers(2, 1, 1))
+    # tułów
+    b.part(b.E(18, 18, 5.5, 6.5, 20), gold, R=3.5, tex=tex_feathers(2, 1, 2))
+    b.part(b.E(19, 21, 3, 3.6), green[2:], R=2)
+    # nogi
+    for lx in (17, 20):
+        b.line(lx, 24, lx, 28, (120, 90, 40, 255)); b.line(lx, 28, lx + 2, 28, (120, 90, 40, 255))
+    # bliższe skrzydło – uniesione, pióra jak liście
+    w = b.P([(19, 14), (23, 1), (28, 3), (26, 6), (31, 6), (28, 10), (33, 11), (27, 15), (22, 18)])
+    b.part(w, gold, R=2.5, tex=tex_feathers(2, 1, 7))
+    for (x0, y0, x1, y1) in ((21, 14, 24, 3), (22, 15, 29, 7), (23, 16, 31, 11)):
+        b.line(x0, y0, x1, y1, green[2])
+    # głowa z czubem
+    hx_, hy = 23, 9
+    b.part(b.E(hx_, hy, 3.2, 2.9), gold, R=2)
+    for k in range(4):
+        b.line(hx_ - 1 + k * 0.5, hy - 2.5, hx_ - 3 + k, hy - 6 - (k % 2), green[2 + (k % 2)])
+    b.part(b.P([(hx_ + 2.5, hy - 0.5), (hx_ + 6, hy + 1), (hx_ + 2.5, hy + 2)]), P('#d8b040', 4, 0.35), R=1)
+    b.px(hx_ + 1, hy - 0.6, (40, 30, 10, 255)); b.px(hx_ + 1, hy - 1.4, (255, 240, 160, 255))
+    return b.finish()
+
+
+# =========================================================================== duże zwierzęta
+def wrzatnik():
+    """Wrzątnik – masywny, guzowaty roślinożerca z bagien; z gruczołów na karku bucha para."""
+    b = Beast(42, 34, 'wrzatnik')
+    sk = P('#6a6050', 6, 0.42)
+    glow = P('#d08a30', 4, 0.4)
+    for lx in (12, 29):
+        b.part(b.C([(lx, 22), (lx, 30)], [3.0, 2.6]), sk[:4], R=2)
+    b.part(b.C([(7, 18), (3, 21), (2, 24)], [1.8, 1.2, 0.8]), sk[:5], R=1)
+    body = b.E(19, 18, 13, 9, -3)
+    b.part(body, sk, R=7, tex=chain(tex_warts(0.22, 2), tex_spots(-1, 0.06, 5, 2)), vgrad=0.12)
+    # pomarańczowy, rozżarzony wór na piersi
+    b.part(b.E(30, 23, 4.0, 4.0), glow, R=2.5)
+    b.px(30, 22, (255, 220, 140, 255))
+    for lx in (15, 27):
+        b.part(b.C([(lx, 23), (lx + 0.5, 31)], [3.2, 2.8]), sk, R=2.2, tex=tex_warts(0.15, lx))
+        b.line(lx - 2, 32, lx + 2.5, 32, sk[0])
+    # głowa – tępa, jak u tapira
+    b.part(b.E(35, 17, 5.5, 4.6, 12), sk, R=3, tex=tex_warts(0.18, 6))
+    b.part(b.C([(38, 18), (41, 20), (41, 22)], [2.2, 1.8, 1.2]), sk[1:], R=1.5)
+    b.px(35, 15, (30, 20, 10, 255)); b.px(34, 15, (200, 120, 40, 255))
+    # gruczoły i para
+    for (gx, gy) in ((24, 10), (28, 10), (20, 10)):
+        b.part(b.E(gx, gy, 1.6, 1.3), glow[1:], R=1)
+    for k, (sx, sy) in enumerate(((24, 6), (28, 4), (20, 5), (26, 1))):
+        b.part(b.E(sx, sy, 2.2 - k * 0.2, 1.6), [(230, 230, 225, 120), (245, 245, 240, 140), (255, 255, 255, 150)], R=1.5, edge=False, alpha=140)
+    return b.finish()
+
+
+def tarczogrzbiet():
+    """Tarczogrzbiet – chodzi na tylnych łapach jak kangur, grzbiet pokrywa złocisty pancerz z płyt."""
+    b = Beast(34, 34, 'tarczogrzbiet')
+    skin = P('#c89a7a', 6, 0.4)
+    shell = P('#c07a3a', 6, 0.42)
+    b.part(b.C([(9, 22), (4, 26), (2, 31)], [2.4, 1.6, 0.8]), skin, R=1.5, tex=tex_plates(2, 3, 2))
+    b.part(b.C([(13, 24), (11, 29), (13, 32)], [2.6, 2.0, 1.4]), skin[:4], R=1.5)
+    b.part(b.E(15, 20, 7, 6.5, -25), skin, R=4)
+    # pancerz z zachodzących płyt
+    sh = b.E(14, 17, 8.2, 7.5, -25) & ~b.E(19, 22, 5, 5)
+    b.part(sh, shell, R=4, tex=tex_plates(4, 4, 3))
+    b.part(b.C([(18, 25), (20, 30), (18, 33)], [2.8, 2.0, 1.5]), skin, R=1.8)
+    b.part(b.C([(18, 33), (23, 33.5)], 1.0), skin[:4], R=1)
+    # przednie łapki
+    b.part(b.C([(21, 20), (24, 23), (24, 25)], [1.2, 1.0, 0.8]), skin, R=1)
+    # głowa – wydłużony pysk jak u pancernika
+    b.part(b.E(23, 13, 3.4, 3.0, -15), skin, R=2)
+    b.part(b.P([(24, 10), (29, 12), (30, 14), (25, 15)]), skin[1:], R=1.5)
+    b.part(b.P([(20, 10), (21, 6), (23, 10)]), skin[1:], R=1)
+    b.px(24, 12, (30, 20, 10, 255))
+    b.part(b.E(21, 11, 3.2, 2.0, -20), shell[1:], R=1.5)
+    return b.finish()
+
+
+def mammoth():
+    b = Beast(46, 42, 'mammoth')
+    fur = P('#6a5444', 6, 0.42)
+    tusk = P('#e8e0cc', 4, 0.3)
+    for lx in (12, 29):
+        b.part(b.C([(lx, 28), (lx, 38)], [3.4, 3.0]), fur[:4], R=2, tex=tex_fur(0.3, lx))
+    b.part(b.C([(7, 22), (4, 27)], [1.2, 0.8]), fur[:4], R=1)
+    body = b.E(20, 21, 14, 11, -4) | b.E(28, 14, 8, 7)
+    b.part(body, fur, R=8, tex=tex_fur(0.3, 2), vgrad=0.12)
+    # zwisające futro
+    for x in range(8, 34, 2):
+        b.line(x, 29 + (x % 4 == 0), x - 1, 32 + (x % 3), fur[1])
+    for lx in (16, 26):
+        b.part(b.C([(lx, 28), (lx, 39)], [3.8, 3.4]), fur, R=2.5, tex=tex_fur(0.3, lx + 1))
+        b.line(lx - 3, 40, lx + 3, 40, fur[0])
+    # głowa z kopułą i trąbą
+    b.part(b.E(35, 15, 6.2, 7.5), fur, R=4, tex=tex_fur(0.25, 5))
+    b.part(b.C([(38, 19), (40, 26), (39, 32), (41, 35)], [2.6, 2.2, 1.7, 1.3]), fur[1:], R=1.5, tex=tex_fur(0.2, 6))
+    # potężne, zakrzywione ciosy
+    b.part(b.C([(37, 22), (40, 29), (44, 30), (45, 26)], [1.4, 1.5, 1.2, 0.8]), tusk, R=1.2)
+    b.px(34, 13, (30, 20, 10, 255))
+    b.part(b.E(31, 15, 2.5, 3.5), fur[:4], R=1.5)
+    return b.finish()
+
+
+# =========================================================================== rośliny i bagna
+def zmijorosl():
+    """Żmijorośl – drapieżny pąk czerwono-biały na gnieździe kolczastych pnączy."""
+    b = Beast(34, 32, 'zmijorosl')
+    vine = P('#4a6a2a', 5, 0.4)
+    petal = P('#e8e0d8', 5, 0.35)
+    red = P('#a81e22', 5, 0.42)
+    for (pts, r) in (([(16, 26), (8, 24), (3, 27), (1, 22)], 1.1), ([(17, 26), (26, 23), (31, 26), (32, 20)], 1.1),
+                     ([(15, 27), (9, 30), (3, 31)], 1.0), ([(18, 27), (25, 30), (31, 31)], 1.0), ([(16, 22), (10, 16), (6, 17)], 0.9)):
+        b.part(b.C(pts, r), vine, R=1)
+        for (x, y) in pts[1:]:
+            b.px(x, y - 1, (200, 200, 150, 255))
+    b.part(b.P([(9, 27), (4, 24), (10, 22), (14, 26)]), P('#4e7a34', 4, 0.4), R=1.5)
+    b.part(b.P([(23, 27), (29, 24), (23, 22), (19, 26)]), P('#4e7a34', 4, 0.4), R=1.5)
+    # pąk – płatki białe z czerwonym wnętrzem i żyłkami
+    b.part(b.E(16, 16, 7, 9), petal, R=4)
+    b.part(b.P([(16, 6), (13, 12), (12, 22), (16, 25), (20, 22), (19, 12)]), red, R=3)
+    for (x0, y0, x1, y1) in ((11, 14, 13, 22), (21, 14, 19, 22), (16, 8, 16, 22)):
+        b.line(x0, y0, x1, y1, red[1])
+    b.part(b.P([(9, 18), (5, 22), (11, 24)]), petal[1:], R=1)
+    b.part(b.P([(23, 18), (27, 22), (21, 24)]), petal[1:], R=1)
+    for k in range(4):
+        b.px(14 + k, 9 + k * 3, (250, 230, 230, 255))
+    return b.finish()
+
+
+def torfun():
+    """Torfun – bagienna istota z mchu, torfu i korzeni; garbata, długoręka, z zielonymi ślepiami."""
+    b = Beast(34, 42, 'torfun')
+    moss = P('#4a5a2e', 6, 0.42)
+    root = P('#4a3a28', 5, 0.38)
+    b.part(b.C([(13, 28), (11, 35), (12, 41)], [3.0, 2.4, 2.4]), root[:4], R=2)
+    b.part(b.C([(18, 14), (22, 23), (24, 32)], [2.2, 2.0, 1.8]), moss[:4], R=1.5)
+    b.part(b.E(15, 21, 7.5, 10, 18), moss, R=5, tex=chain(tex_fur(0.3, 3), tex_spots(-2, 0.04, 2, 2)))
+    for k in range(7):   # zwisające strzępy
+        x = 8 + k * 2.2
+        b.line(x, 27 + k % 2, x - 0.5, 33 + (k % 3), moss[1 + k % 2])
+    b.part(b.C([(17, 28), (19, 35), (18, 41)], [3.2, 2.6, 2.6]), root, R=2)
+    hx_, hy = 22, 11
+    b.part(b.E(hx_, hy, 4.2, 4.2), moss, R=2.6, tex=tex_fur(0.25, 6))
+    b.px(hx_ + 1, hy, (170, 255, 120, 255)); b.px(hx_ + 3, hy, (170, 255, 120, 255))
+    b.line(hx_ + 0.5, hy + 2.5, hx_ + 3.5, hy + 2.5, (30, 30, 20, 255))
+    b.part(b.C([(21, 15), (26, 22), (28, 30), (28, 35)], [2.4, 2.0, 1.8, 1.6]), root, R=1.5)
+    for k in range(3):
+        b.line(27 + k, 35, 27 + k * 1.5, 38, root[1])
+    for (x, y) in ((11, 13), (16, 10), (19, 8)):
+        b.line(x, y, x - 1, y - 3, root[2])
+    return b.finish()
+
+
+def hasai():
+    """Hasai – biały dwugłowy wąż górski; łuski jak szron."""
+    b = Beast(34, 30, 'hasai')
+    sc = P('#e4ecee', 6, 0.38)
+    # zwoje
+    b.part(b.E(16, 24, 12, 4.5), sc, R=3, tex=tex_scales(1))
+    b.part(b.E(12, 20, 8, 3.5), sc, R=2.5, tex=tex_scales(2))
+    # dwie szyje i głowy
+    for (pts, hxy, flip) in (([(12, 19), (10, 13), (13, 8)], (15, 6), 1), ([(18, 20), (21, 14), (24, 10)], (26, 8), 1)):
+        b.part(b.C(pts, [2.6, 2.2, 2.0]), sc, R=2, tex=tex_scales(3))
+        hx_, hy = hxy
+        b.part(b.E(hx_, hy, 3.2, 2.3, 10), sc, R=2)
+        b.px(hx_, hy - 0.5, (60, 200, 200, 255)); b.px(hx_ + 1, hy - 0.5, (20, 40, 40, 255))
+        b.line(hx_ + 2, hy + 1, hx_ + 4, hy + 2, (180, 40, 60, 255))
+        b.px(hx_ + 5, hy + 1.5, (180, 40, 60, 255)); b.px(hx_ + 5, hy + 2.5, (180, 40, 60, 255))
+    b.part(b.C([(27, 25), (31, 23), (33, 25)], [1.6, 1.0, 0.5]), sc, R=1)
+    return b.finish()
+
+
+# =========================================================================== nowe istoty z podręcznika / lore
+def wywerna():
+    """Wywerna – smukła, łuskowata, dwie silne tylne łapy, błoniaste skrzydła, wąska głowa, grzechotka na ogonie."""
+    b = Beast(46, 40, 'wywerna')
+    sc = P('#3e5236', 6, 0.42)
+    mem = P('#4a5a3a', 5, 0.38)
+    # dalsze skrzydło
+    b.part(b.P([(20, 14), (14, 0), (6, 2), (8, 6), (2, 8), (8, 12), (4, 15), (16, 18)]), mem[:4], R=2)
+    # ogon z grzechotką
+    b.part(b.C([(14, 24), (8, 28), (4, 33), (8, 37), (14, 37)], [3.0, 2.4, 1.8, 1.4, 1.2]), sc, R=2, tex=tex_scales(3))
+    for k in range(4):
+        b.part(b.E(15 + k * 1.6, 37 - k * 0.2, 1.3, 1.5), P('#a89070', 4, 0.35), R=1)
+    # tułów
+    b.part(b.E(21, 22, 8.5, 6.2, -15), sc, R=4.5, tex=tex_scales(1), vgrad=0.1)
+    b.part(b.E(23, 25, 5, 3.5, -15), P('#8a9a6a', 4, 0.35), R=2)
+    # nogi
+    b.part(b.E(20, 27, 3.5, 4.5), sc[1:], R=2.5)
+    b.part(b.C([(20, 30), (23, 34), (20, 38)], [2.0, 1.5, 1.2]), sc, R=1.5)
+    for dx in (4, 2, -2):
+        b.line(20, 38, 20 + dx, 39, (210, 200, 170, 255))
+    # bliższe skrzydło – błona rozpięta na palcach
+    w = b.P([(22, 16), (28, 2), (36, 0), (33, 5), (38, 8), (32, 10), (34, 15), (26, 19)])
+    b.part(w, mem, R=2.5)
+    for (x0, y0, x1, y1) in ((24, 15, 28, 2), (28, 2, 36, 0), (28, 2, 38, 8), (28, 2, 34, 15)):
+        b.line(x0, y0, x1, y1, sc[1])
+    # długa, giętka szyja i wąska głowa
+    b.part(b.C([(27, 19), (32, 16), (36, 17), (39, 15)], [2.6, 2.0, 1.8, 1.6]), sc, R=1.8, tex=tex_scales(4))
+    b.part(b.P([(38, 12.5), (45, 15), (44, 17), (38, 17.5)]), sc, R=1.5)
+    b.line(40, 16.5, 44, 16.2, (60, 20, 20, 255))
+    b.px(40, 14, (230, 220, 120, 255))
+    b.px(45, 18, (150, 230, 80, 255)); b.px(45, 19, (120, 200, 60, 200))   # kropla jadu
+    return b.finish()
+
+
+def pozeracz_dusz():
+    """Pożeracz Dusz – smukły, blady, w kapturze; płonące oczy i dłoń z błękitnym ostrzem burzy."""
+    b = Beast(32, 40, 'pozeracz_dusz')
+    cloak = P('#2a2c34', 6, 0.42)
+    skin = P('#b8bcc4', 5, 0.4)
+    glow = P('#5ab8ff', 4, 0.4)
+    # płaszcz z postrzępionym dołem
+    b.part(b.P([(13, 9), (9, 18), (6, 30), (8, 33), (10, 31), (11, 35), (14, 33), (15, 37), (17, 31), (19, 34), (19, 20), (18, 10)]), cloak, R=3)
+    # nogi
+    b.part(b.C([(14, 28), (13, 34), (14, 39)], [1.6, 1.3, 1.2]), skin[:4], R=1)
+    b.part(b.C([(17, 28), (19, 34), (18, 39)], [1.7, 1.4, 1.3]), skin, R=1)
+    # tułów chudy
+    b.part(b.E(16, 20, 3.8, 7.5, 8), P('#3a3c44', 5, 0.4), R=2.5)
+    b.line(14, 16, 17, 25, (80, 80, 90, 255))
+    # kaptur i twarz
+    b.part(b.E(17, 10, 4.2, 4.5), cloak, R=2.5)
+    b.part(b.E(18.5, 11, 2.4, 2.6), P('#141418', 3, 0.3), R=1.5, edge=False)
+    b.px(18, 10.5, (140, 220, 255, 255)); b.px(20, 10.5, (140, 220, 255, 255))
+    # dalsza ręka – szpony
+    b.part(b.C([(14, 15), (11, 21), (10, 26)], [1.3, 1.1, 0.9]), skin[:4], R=1)
+    for k in range(3):
+        b.line(9 + k, 26, 8 + k, 29, (210, 210, 220, 255))
+    # bliższa ręka z ostrzem burzy (błękitny łuk elektryczny)
+    b.part(b.C([(18, 15), (22, 20), (25, 22)], [1.4, 1.2, 1.0]), skin, R=1)
+    b.part(b.P([(25, 21), (31, 10), (29, 18), (32, 16), (27, 24)]), glow, R=1.5, edge=False)
+    for (x, y) in ((30, 8), (27, 14), (31, 19), (24, 18)):
+        b.px(x, y, (220, 245, 255, 255))
+    return b.finish()
+
+
+def nienazwany():
+    """Nienazwany – nieumarły cień: ciemna sylwetka z wijących się macek, unosi się nad ziemią."""
+    b = Beast(32, 40, 'nienazwany')
+    dk = P('#262228', 6, 0.42)
+    for k, (ex, ey) in enumerate(((6, 36), (10, 39), (15, 38), (20, 39), (25, 35), (28, 30))):
+        b.part(b.C([(15, 20), ((15 + ex) / 2 + (k % 2) * 2 - 1, (20 + ey) / 2), (ex, ey)], [2.2, 1.4, 0.4]), dk[:5], R=1.2, alpha=230)
+    b.part(b.E(15, 16, 6, 9, 10), dk, R=4, alpha=240, tex=tex_fur(0.2, 3))
+    b.part(b.E(18, 8, 4, 4.5, 20), dk, R=2.5)
+    b.part(b.C([(19, 12), (24, 16), (28, 14)], [1.2, 1.0, 0.6]), dk, R=1)
+    for k in range(3):
+        b.line(28, 14, 30 + k, 12 + k * 2, (180, 180, 190, 255))
+    b.px(19, 7, (200, 40, 40, 255)); b.px(21, 7, (200, 40, 40, 255))
+    b.line(18, 10, 21, 10.5, (90, 30, 30, 255))
+    return b.finish()
+
+
+def pomiot_kainera():
+    """Pomiot Kainera – bezrozumna, żarłoczna masa mięsa i kości na czterech wykrzywionych łapach."""
+    b = Beast(42, 38, 'pomiot_kainera')
+    flesh = P('#6a3a48', 6, 0.42)
+    bone = P('#d8ccb4', 4, 0.3)
+    for (pts) in ([(12, 24), (8, 30), (10, 36)], [(28, 24), (31, 30), (29, 36)]):
+        b.part(b.C(pts, [2.6, 2.0, 1.6]), flesh[:4], R=1.5)
+    body = b.E(19, 19, 13, 10, -5) | b.E(28, 15, 7, 7)
+    b.part(body, flesh, R=7, tex=chain(tex_warts(0.15, 2), tex_spots(-2, 0.05, 5, 2)), vgrad=0.1)
+    # wystające żebra/kolce
+    for (x0, y0, x1, y1) in ((12, 11, 9, 5), (17, 10, 16, 3), (22, 9, 23, 3), (8, 15, 3, 12)):
+        b.part(b.C([(x0, y0), (x1, y1)], [1.2, 0.4]), bone, R=1, edge=False)
+    for (pts) in ([(15, 25), (14, 31), (16, 37)], [(31, 22), (35, 29), (34, 36)]):
+        b.part(b.C(pts, [3.0, 2.2, 1.8]), flesh, R=2)
+    # paszcza pełna zębów
+    b.part(b.E(35, 17, 5.5, 5.0), flesh, R=3)
+    b.part(b.P([(35, 17), (41, 14), (41, 22)]), P('#2a0e14', 3, 0.3), R=1, edge=False)
+    for k in range(4):
+        b.px(37 + k, 15 + k * 0.3, bone[3]); b.px(37 + k, 21 - k * 0.3, bone[3])
+    for (ex, ey) in ((33, 13), (36, 12), (31, 15)):
+        b.px(ex, ey, (240, 200, 60, 255))
+    return b.finish()
+
+
+def krwiopij():
+    """Krwiopij – drobny, latający krwiopijca: owadzie ciało, przezroczyste skrzydła, długi kłujący ryjek."""
+    b = Beast(24, 20, 'krwiopij')
+    body = P('#5a2a2e', 5, 0.42)
+    wing = [(200, 220, 230, 140), (220, 235, 240, 150), (240, 248, 252, 160)]
+    b.part(b.E(9, 6, 5, 2.4, -30), wing, R=1.5, edge=False, alpha=150)
+    b.part(b.E(13, 5, 4.5, 2.2, 20), wing, R=1.5, edge=False, alpha=150)
+    b.part(b.E(8, 11, 4.5, 2.6, 15), body, R=2)
+    b.part(b.E(14, 10, 2.4, 2.0), body, R=1.5)
+    b.line(16, 10, 22, 12, (60, 30, 30, 255))
+    b.px(15, 9, (255, 60, 60, 255))
+    for k in range(3):
+        b.line(8 + k * 2, 13, 6 + k * 2, 17, (60, 30, 30, 255))
+    return b.finish()
+
+
+def rat():
+    b = Beast(24, 16, 'rat')
+    fur = P('#5a4c44', 5, 0.42)
+    b.part(b.C([(5, 11), (2, 12), (0, 9)], [0.8, 0.6, 0.4]), P('#b08a80', 3, 0.3), R=1, edge=False)
+    b.part(b.E(10, 10, 5.5, 3.6), fur, R=2.5, tex=tex_fur(0.2, 2))
+    b.part(b.P([(14, 8), (20, 10.5), (14, 12.5)]), fur, R=1.5)
+    b.part(b.E(13, 7.5, 1.5, 1.5), P('#c89890', 3, 0.3), R=1)
+    b.px(17, 9, (10, 10, 10, 255)); b.px(20, 10, (200, 140, 140, 255))
+    for lx in (8, 13):
+        b.line(lx, 13, lx + 1, 14, P('#b08a80', 3, 0.3)[1])
+    return b.finish()
+
+
+def hound():
+    """Krwiożerczy ogar – chudy, bezwłosy pies kultystów, czerwone ślepia, kolczasta obroża."""
+    b = Beast(34, 28, 'hound')
+    sk = P('#4a3a3a', 6, 0.42)
+    for lx in (10, 22):
+        b.part(b.C([(lx, 16), (lx - 1, 21), (lx, 26)], [1.6, 1.2, 1.0]), sk[:4], R=1)
+    b.part(b.C([(7, 13), (3, 10), (1, 12)], [1.2, 0.8, 0.5]), sk, R=1)
+    b.part(b.E(15, 14, 9, 4.5, -5), sk, R=3, vgrad=0.1)
+    for k in range(4):
+        b.line(13 + k * 2, 12, 13 + k * 2, 16, sk[1])
+    for lx in (12, 24):
+        b.part(b.C([(lx, 16), (lx + 1, 21), (lx, 26)], [1.8, 1.3, 1.1]), sk, R=1.2)
+        b.line(lx - 1, 26, lx + 2, 26, sk[0])
+    b.part(b.E(26, 10, 3.6, 3.2), sk, R=2)
+    b.part(b.P([(27, 9), (33, 11), (32, 13), (27, 13)]), sk[1:], R=1)
+    b.part(b.P([(24, 8), (23, 3), (26, 7)]), sk, R=1)
+    b.line(28, 12.5, 32, 12.5, (230, 220, 200, 255))
+    b.px(27, 9, (255, 40, 30, 255))
+    b.line(22, 12, 24, 14, (120, 120, 130, 255))
+    for k in range(3):
+        b.px(22 + k, 11 + k, (200, 200, 210, 255))
+    return b.finish()
+
+
+def magma_golem():
+    """Golem magmowy – bryły zastygłej lawy spojone żarem."""
+    b = Beast(36, 42, 'magma_golem')
+    rock = P('#3a3230', 6, 0.42)
+    lava = (255, 140, 40, 255)
+    for (pts, r) in (([(13, 28), (11, 35), (12, 41)], 3.2), ([(21, 28), (23, 35), (22, 41)], 3.4)):
+        b.part(b.C(pts, r), rock, R=2.5, tex=tex_plates(2, 5, 4))
+    b.part(b.C([(9, 14), (5, 22), (5, 29)], [3.2, 2.8, 3.0]), rock[:4], R=2)
+    b.part(b.E(17, 20, 9.5, 9, 0), rock, R=6, tex=tex_plates(1, 6, 5), vgrad=0.1)
+    b.part(b.E(19, 9, 4.5, 4), rock, R=3, tex=tex_plates(3, 4, 3))
+    b.part(b.C([(25, 14), (29, 22), (29, 30)], [3.6, 3.0, 3.4]), rock, R=2.5, tex=tex_plates(4, 5, 4))
+    # pęknięcia z żarem
+    for (x0, y0, x1, y1) in ((12, 15, 16, 22), (16, 22, 14, 27), (20, 14, 23, 20), (23, 20, 21, 26), (27, 20, 29, 25), (11, 31, 12, 36), (22, 31, 23, 37)):
+        b.line(x0, y0, x1, y1, lava)
+    b.px(17, 18, (255, 220, 120, 255)); b.px(21, 22, (255, 220, 120, 255))
+    b.px(20, 8, (255, 200, 60, 255)); b.px(22, 8, (255, 200, 60, 255))
+    return b.finish()
+
+
+def zombie():
+    b = Beast(32, 34, 'zombie')
+    sk = P('#7a8a68', 6, 0.42)
+    rag = P('#4a4438', 5, 0.38)
+    b.part(b.C([(14, 22), (13, 27), (14, 32)], [2.0, 1.7, 1.6]), sk[:4], R=1.5)
+    b.part(b.C([(15, 12), (20, 15), (25, 15)], [1.6, 1.4, 1.2]), sk[:4], R=1)
+    b.part(b.E(15, 17, 5, 7, 12), rag, R=3, tex=tex_spots(-2, 0.06, 3, 2))
+    b.part(b.P([(10, 20), (20, 20), (19, 26), (16, 24), (13, 27), (11, 24)]), rag[:4], R=2)
+    b.part(b.C([(17, 22), (19, 27), (18, 32)], [2.0, 1.8, 1.6]), sk, R=1.5)
+    b.line(16, 32.5, 21, 32.5, sk[0])
+    b.part(b.E(19, 8, 3.6, 3.6, 10), sk, R=2.2, tex=tex_spots(-2, 0.1, 5, 1))
+    b.px(20, 7, (220, 220, 120, 255)); b.px(22, 7.5, (40, 30, 20, 255))
+    b.line(19, 10.5, 22, 10.5, (60, 20, 20, 255))
+    b.part(b.C([(17, 13), (23, 16), (28, 16)], [1.8, 1.5, 1.3]), sk, R=1.2)
+    for k in range(3):
+        b.px(28 + k * 0.7, 15 + k, sk[1])
+    return b.finish()
+
+
+# =========================================================================== rejestr (nadpisuje grafiki z monsters.py)
+OVERRIDES = {
+    'kurhaniec': kurhaniec, 'krwawe_piora_rider': krwawe_piora_rider,
+    'wargul': wargul, 'morgras': morgras, 'morgras_chieftain': morgras_chieftain, 'morgras_rider': morgras_rider,
+    'giant_spider': giant_spider, 'biala_pani': biala_pani, 'spider_rider': spider_rider,
+    'giant_scorpion': giant_scorpion, 'scorpion_rider': scorpion_rider,
+    'forest_troll': forest_troll, 'mountain_troll': mountain_troll, 'cave_troll': cave_troll,
+    'plague_troll': plague_troll, 'plague_troll_boss': plague_troll_boss,
+    'bies': bies, 'blyskolot': blyskolot, 'czerwiec_swarm': czerwiec_swarm, 'thought_thief': thought_thief, 'peszak': peszak,
+    'rogodziob': rogodziob, 'lisciopior': lisciopior, 'wrzatnik': wrzatnik, 'tarczogrzbiet': tarczogrzbiet, 'mammoth': mammoth,
+    'zmijorosl': zmijorosl, 'torfun': torfun, 'hasai': hasai,
+    'wywerna': wywerna, 'pozeracz_dusz': pozeracz_dusz, 'nienazwany': nienazwany, 'pomiot_kainera': pomiot_kainera,
+    'krwiopij': krwiopij, 'rat': rat, 'bloodhound': hound, 'magma_golem': magma_golem, 'zombie': zombie,
+}

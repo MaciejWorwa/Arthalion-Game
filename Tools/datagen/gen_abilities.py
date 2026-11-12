@@ -134,6 +134,12 @@ ab("m_bleed_claws","Rozszarpanie","Szpony rozrywają ciało.",kind="melee",coold
 ab("m_lightning","Wyładowanie","Elektryczny łuk.",kind="spell",element="air",range=7,cooldown=4,damage=d(10,18,"air"),effects=[e("shocked",3,0.6)],projectile="lightning")
 ab("m_water_burst","Fala","Uderzenie wody.",kind="spell",element="water",range=6,cooldown=4,damage=d(8,14,"water"),knockback=1,projectile="water")
 ab("m_earth_burst","Kamienny pocisk","Odłam skały.",kind="spell",element="earth",range=6,cooldown=4,damage=d(9,15,"earth"),effects=[e("stun",1,0.3)],projectile="rock")
+ab("m_poison_spit","Plucie jadem","Wywerna pluje gęstym, zielonkawym jadem.",kind="spell",range=5,cooldown=5,damage=d(4,8,"poison"),effects=[e("poison",5,0.9,2)],hostileMagic=False,projectile="acid")
+ab("m_soul_devour","Pożarcie duszy","Pożeracz wyrywa z ofiary strzęp duszy, by na chwilę uciszyć swój głód.",kind="melee",cooldown=6,dmgMult=1.4,effects=[e("weakened",4,0.6)],selfEffects=[e("regeneration",5,1,2)])
+ab("m_storm_blade","Ostrze Burzy","Błękitny łuk wyładowania przeskakuje po metalu.",kind="melee",cooldown=4,dmgMult=1.2,effects=[e("shocked",2,0.7)])
+ab("m_blood_suck","Wysysanie krwi","Ryjek wbija się w skórę.",kind="melee",cooldown=3,dmgMult=1.0,effects=[e("bleed",3,0.7,1)],selfEffects=[e("regeneration",2,1,1)])
+ab("m_terror","Groza","Szept bez słów, od którego cierpnie skóra.",kind="spell",target="self",radius=3,cooldown=8,effects=[e("fear",3,0.6)],hostileMagic=False)
+ab("m_magma_burst","Wybuch magmy","Z pęknięć golema tryska żar.",kind="spell",target="self",radius=1,cooldown=6,damage=d(6,11,"fire"),effects=[e("burning",3,0.5)],hostileMagic=False)
 write("abilities", A)
 
 # ---------------- profesje ----------------

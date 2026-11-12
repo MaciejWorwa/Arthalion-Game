@@ -67,7 +67,8 @@ namespace Arthalion.UnityGame
                 lr.SetPositions(pts.ToArray());
                 Color c = r.type == "road" ? new Color(0.45f, 0.3f, 0.15f, 0.75f) : r.type == "trail" ? new Color(0.5f, 0.42f, 0.25f, 0.6f) : r.type == "river" ? new Color(0.2f, 0.45f, 0.8f, 0.7f) : r.type == "sea" ? new Color(0.9f, 0.95f, 1f, 0.45f) : r.type == "pass" ? new Color(0.85f, 0.85f, 0.9f, 0.7f) : new Color(0.35f, 0.25f, 0.15f, 0.45f);
                 lr.startColor = lr.endColor = c;
-                lr.widthMultiplier = r.type == "road" ? 3.2f : r.type == "sea" ? 2.2f : 2.4f;
+                // szerokość w pikselach ekranu; mnożnik (jednostki na piksel) ustawia Refresh
+                lr.startWidth = lr.endWidth = r.type == "road" ? 4f : r.type == "sea" ? 2.5f : 3f;
                 lr.sortingOrder = -50;
                 lr.numCapVertices = 2;
                 lines.Add(lr);
@@ -95,7 +96,7 @@ namespace Arthalion.UnityGame
             planLine = pl.AddComponent<LineRenderer>();
             if (SpriteLib.SpriteMaterial != null) planLine.sharedMaterial = SpriteLib.SpriteMaterial;
             planLine.startColor = planLine.endColor = new Color(1f, 0.85f, 0.2f, 0.9f);
-            planLine.widthMultiplier = 5f;
+            planLine.startWidth = planLine.endWidth = 6f;
             planLine.sortingOrder = -40;
             planLine.positionCount = 0;
         }
@@ -126,8 +127,8 @@ namespace Arthalion.UnityGame
                 var l = game.db.locations[kv.Key];
                 bool show = ls.discovered || !l.hidden;
                 kv.Value.enabled = show;
-                float s = l.type == "capital" ? 1.6f : l.type == "city" ? 1.3f : 1f;
-                s *= root.mapIconScale;
+                float s = l.type == "capital" ? 1.45f : l.type == "city" ? 1.2f : 1f;
+                s *= root.mapIconScale;   // ikona ok. 26 px na ekranie niezależnie od przybliżenia
                 kv.Value.transform.localScale = new Vector3(s, s, 1);
                 kv.Value.color = ls.visited ? Color.white : ls.discovered ? new Color(0.95f, 0.9f, 0.8f) : new Color(0.8f, 0.8f, 0.8f, 0.75f);
             }
@@ -137,11 +138,13 @@ namespace Arthalion.UnityGame
                 bool show = game.Loc(parts[0]).discovered || !game.db.locations[parts[0]].hidden;
                 show &= game.Loc(parts[1]).discovered || !game.db.locations[parts[1]].hidden;
                 lr.enabled = show;
-                lr.widthMultiplier = (lr.widthMultiplier > 0 ? 1 : 1) * Mathf.Max(1.6f, 3f * root.mapIconScale);
+                lr.widthMultiplier = root.mapUnitsPerPixel;
             }
             game.TravelPosition(out float px, out float py);
             marker.transform.position = W(px, py) + new Vector3(0, 0, -1);
             marker.transform.localScale = Vector3.one * root.mapIconScale * 1.2f;
+            planLine.widthMultiplier = root.mapUnitsPerPixel;
+            destMarker.transform.localScale = Vector3.one * root.mapIconScale * 1.3f;
         }
 
         public void ShowPlan(TravelPlan plan)
@@ -161,7 +164,6 @@ namespace Arthalion.UnityGame
             }
             planLine.positionCount = pts.Count;
             planLine.SetPositions(pts.ToArray());
-            planLine.widthMultiplier = 4f * root.mapIconScale;
             var d = game.db.Location(plan.legs[plan.legs.Count - 1].to);
             destMarker.enabled = true;
             destMarker.transform.position = W(d.x, d.y);

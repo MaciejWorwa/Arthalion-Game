@@ -708,6 +708,8 @@ def build(db_monsters):
     M['shade_of_kainer'] = lambda: wraith('shade_of_kainer', '#151218', eyes=(180, 100, 255, 255), alpha=235, aura='#6a3aa0')
     for el, col in (('fire', '#ff7a2a'), ('ice', '#bfefff'), ('water', '#4aa3ff'), ('earth', '#c49a5a'), ('air', '#e8e8a0')):
         M['rowny_' + el] = (lambda col=col, el=el: wraith('rowny_' + el, '#1e1a1e', eyes=(10, 8, 10, 255), sword=col, alpha=255))
+    import creatures   # grafiki rysowane na podstawie ilustracji z Lore świata
+    M.update(creatures.OVERRIDES)
     n = 0
     for m in db_monsters:
         mid = m['id']

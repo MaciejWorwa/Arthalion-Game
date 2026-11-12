@@ -238,7 +238,8 @@
    "migotnik": 2,
    "wrzatnik": 1,
    "giant_spider": 0.4,
-   "bog_leech": 2
+   "bog_leech": 2,
+   "krwiopij": 1.5
   },
   "nightMonsters": {
    "topielica": 0.9,
@@ -272,7 +273,8 @@
    "torfun": 2.5,
    "migotnik": 2,
    "bog_leech": 2,
-   "wrzatnik": 0.8
+   "wrzatnik": 0.8,
+   "krwiopij": 1.2
   },
   "nightMonsters": {
    "topielica": 1.0,
@@ -307,7 +309,8 @@
    "migotnik": 2,
    "wrzatnik": 1.5,
    "bog_leech": 1.5,
-   "szronica": 0.5
+   "szronica": 0.5,
+   "krwiopij": 1.5
   },
   "nightMonsters": {
    "topielica": 0.8
@@ -620,7 +623,8 @@
    "peszak": 1,
    "blyskolot": 1,
    "bandit": 0.5,
-   "forest_troll": 0.5
+   "forest_troll": 0.5,
+   "wywerna": 0.2
   },
   "nightMonsters": {
    "blyskolot": 1,
@@ -720,7 +724,8 @@
   "monsters": {
    "czerwiec_swarm": 1,
    "rock_snail": 1,
-   "morgras": 0.5
+   "morgras": 0.5,
+   "magma_golem": 0.3
   },
   "nightMonsters": {},
   "water": "lava",
@@ -788,7 +793,9 @@
    "ghoul": 2,
    "plague_troll": 0.8,
    "kainer_cultist": 1,
-   "wraith": 0.8
+   "wraith": 0.8,
+   "zombie": 1.2,
+   "bloodhound": 0.5
   },
   "nightMonsters": {
    "skeleton": 1,

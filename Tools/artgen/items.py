@@ -361,6 +361,105 @@ def generic_icon(c, iid, name, t, rng):
     pass
 
 
+def special_weapon(c, iid):
+    """Osobne ikony broni z podręcznika (żeby kiścień nie wyglądał jak buzdygan, a pistolet jak kusza)."""
+    w = ramp(WOOD, 4, 0.3)
+    st = ramp(hx('#b8bcc4'), 5, 0.4)
+    dk = ramp(hx('#6a6c74'), 5, 0.4)
+    gold = (220, 180, 70, 255)
+    if iid == 'knife':
+        for k in range(9):
+            c.px(12 + k, 20 - k, st[4]); c.px(13 + k, 20 - k, st[2]); c.px(13 + k, 21 - k, st[1])
+        c.thick(7, 25, 12, 20, w[2], 2)
+    elif iid == 'knuckles':
+        for k in range(4):
+            c.blob(10 + k * 4, 14, 2.2, 2.6, dk)
+            c.px(10 + k * 4, 14, (0, 0, 0, 0))
+        c.rect(8, 18, 24, 20, dk[2]); c.hline(8, 24, 18, dk[4])
+        for k in range(4):
+            c.px(10 + k * 4, 11, st[4])
+    elif iid == 'cudgel':
+        c.thick(7, 27, 22, 9, w[2], 3); c.blob(22, 9, 3.5, 3.5, w)
+        c.line(9, 25, 12, 22, (70, 70, 74, 255))
+    elif iid == 'spiked_club':
+        c.thick(7, 27, 21, 10, w[2], 3); c.blob(21, 10, 4.5, 4.5, w)
+        for a in range(8):
+            ang = a / 8 * math.tau
+            c.px(21 + math.cos(ang) * 5.5, 10 + math.sin(ang) * 5.5, st[4])
+    elif iid == 'war_pick':
+        c.thick(7, 27, 19, 12, w[2], 2)
+        c.poly([(15, 9), (21, 13), (28, 22), (22, 15), (17, 13)], st[2]); c.line(21, 13, 28, 22, st[4])
+        c.poly([(18, 10), (16, 5), (21, 9)], st[3])
+    elif iid == 'flail':
+        c.thick(5, 28, 12, 19, w[2], 2)
+        for k in range(5):
+            c.px(13 + k, 17 - k, dk[3]); c.px(14 + k, 17 - k, dk[1])
+        c.blob(22, 10, 4.5, 4.5, dk)
+        for a in range(6):
+            ang = a / 6 * math.tau
+            c.px(22 + math.cos(ang) * 5.5, 10 + math.sin(ang) * 5.5, st[4])
+    elif iid in ('saber', 'rapier', 'greatsword', 'storm_blade'):
+        col = {'storm_blade': hx('#7ac8ff'), 'greatsword': hx('#c0c4cc')}.get(iid, hx('#c8ccd4'))
+        p = ramp(col, 5, 0.4)
+        L = {'saber': 17, 'rapier': 20, 'greatsword': 22, 'storm_blade': 18}[iid]
+        sx, sy = 9, 23
+        for k in range(L):
+            bend = int(round((k / L) ** 2 * 3)) if iid == 'saber' else 0
+            x, y = sx + k + bend, sy - k + bend
+            c.px(x, y, p[4])
+            if iid != 'rapier':
+                c.px(x + 1, y, p[2]); c.px(x + 1, y + 1, p[1])
+                if iid == 'greatsword':
+                    c.px(x + 2, y + 1, p[1])
+        if iid == 'rapier':   # kosz osłaniający dłoń
+            for a in range(10):
+                ang = a / 10 * math.tau
+                c.px(8 + math.cos(ang) * 3, 24 + math.sin(ang) * 3, gold)
+        else:
+            c.line(5, 21, 11, 27, gold); c.line(6, 21, 12, 27, mul(gold, 0.7))
+        hl = 5 if iid == 'greatsword' else 3
+        c.line(7 - hl, 26 + hl, 7, 26, w[2]); c.line(8 - hl, 26 + hl, 8, 26, w[1])
+        if iid == 'storm_blade':
+            for (x, y) in ((14, 15), (18, 12), (22, 7), (25, 4), (16, 11)):
+                c.px(x, y, (230, 250, 255, 255)); c.px(x + 1, y - 1, (150, 220, 255, 200))
+    elif iid in ('glaive', 'halberd', 'catch_pole'):
+        c.thick(4, 29, 22, 11, w[2], 2)
+        if iid == 'glaive':
+            c.poly([(20, 13), (25, 3), (28, 6), (23, 15)], st[3]); c.line(25, 3, 28, 6, st[4])
+        elif iid == 'halberd':
+            c.poly([(22, 11), (28, 3), (25, 12)], st[3])
+            c.poly([(17, 11), (22, 6), (26, 15), (21, 17)], st[2]); c.line(22, 6, 26, 15, st[4])
+            c.poly([(17, 15), (13, 13), (16, 17)], st[1])
+        else:
+            for a in range(14):
+                ang = a / 14 * math.tau
+                c.px(25 + math.cos(ang) * 4, 7 + math.sin(ang) * 4, dk[3])
+            for a in range(0, 14, 2):
+                ang = a / 14 * math.tau
+                c.px(25 + math.cos(ang) * 3, 7 + math.sin(ang) * 3, st[4])
+    elif iid == 'great_maul':
+        c.thick(6, 28, 19, 13, w[2], 3)
+        c.poly([(13, 6), (24, 4), (27, 13), (17, 16)], dk[2]); c.line(24, 4, 27, 13, dk[4]); c.line(13, 6, 24, 4, dk[3])
+    elif iid == 'heavy_crossbow':
+        c.thick(16, 4, 16, 29, w[2], 4)
+        for k in range(-12, 13):
+            c.px(16 + k, 9 + int(abs(k) * 0.4), dk[3]); c.px(16 + k, 10 + int(abs(k) * 0.4), dk[1])
+        c.hline(4, 28, 12, (235, 235, 225, 255))
+        c.rect(13, 22, 19, 25, (80, 80, 86, 255)); c.blob(16, 28, 2.5, 1.5, dk)
+    elif iid in ('arquebus', 'pistol'):
+        if iid == 'arquebus':
+            c.thick(3, 22, 29, 9, dk[2], 2); c.line(3, 21, 29, 8, dk[4])
+            c.poly([(2, 22), (10, 18), (12, 23), (4, 27)], w[2]); c.poly([(4, 27), (12, 23), (11, 25)], w[1])
+            c.px(14, 18, gold); c.px(15, 19, gold)
+        else:
+            c.thick(10, 13, 26, 10, dk[2], 3); c.line(10, 12, 26, 9, dk[4])
+            c.poly([(9, 13), (14, 14), (12, 25), (6, 24)], w[2]); c.blob(9, 25, 2.5, 2, w)
+            c.px(15, 15, gold); c.px(16, 16, gold)
+    else:
+        return False
+    return True
+
+
 def make(item):
     iid, t = item['id'], item['type']
     name = item['name'].lower()
@@ -372,13 +471,22 @@ def make(item):
         cls = (item.get('weapon') or {}).get('cls', 'sword')
         if iid in ('throwing_knives',):
             cls = 'dagger'
-        diag_weapon(c, cls, metal_of(iid), iid)
+        if not special_weapon(c, iid):
+            diag_weapon(c, cls, metal_of(iid), iid)
     elif t == 'shield':
-        colr = {'wooden_shield': (130, 90, 50, 255), 'iron_shield': (150, 154, 162, 255), 'red_steel_shield': (180, 70, 50, 255), 'sun_shield': (230, 190, 80, 255)}[iid]
-        c.blob(16, 16, 11, 12, ramp(colr, 5, 0.38))
+        colr = {'wooden_shield': (130, 90, 50, 255), 'iron_shield': (150, 154, 162, 255), 'red_steel_shield': (180, 70, 50, 255), 'sun_shield': (230, 190, 80, 255),
+                'buckler': (160, 164, 172, 255), 'pavise': (120, 40, 36, 255)}.get(iid, (140, 110, 70, 255))
+        if iid == 'pavise':   # wysoka prostokątna tarcza piechoty
+            m = c.mask_poly([(7, 3), (25, 3), (26, 22), (16, 30), (6, 22)])
+            c.shaded(m, ramp(colr, 5, 0.38))
+            c.line(7, 3, 25, 3, (200, 190, 150, 255)); c.vline(16, 5, 27, (220, 200, 120, 255)); c.hline(9, 23, 12, (220, 200, 120, 255))
+            c.outline(k=0.3)
+            return c
+        r = 7 if iid == 'buckler' else 11
+        c.blob(16, 16, r, r + (0 if iid == 'buckler' else 1), ramp(colr, 5, 0.38))
         for a in range(32):
             ang = a / 32 * math.tau
-            c.px(16 + math.cos(ang) * 11, 16 + math.sin(ang) * 12, (90, 90, 96, 255))
+            c.px(16 + math.cos(ang) * r, 16 + math.sin(ang) * (r + (0 if iid == 'buckler' else 1)), (90, 90, 96, 255))
         c.blob(16, 16, 3, 3, ramp((200, 200, 210, 255), 4, 0.3))
         if iid == 'sun_shield':
             for a in range(8):
@@ -396,7 +504,7 @@ def make(item):
                 'symbol_buaan': ELEM['air'], 'symbol_orillan': ELEM['ice'], 'lanar_eye': '#80d8ff', 'ancestor': '#8a8478', 'silver': '#d0d4dc', 'vigor': '#c04030',
                 'focus': '#4060c0', 'shadow': '#3a3040', 'golden': '#e0b84a', 'plate': '#c0c4cc'}
         col = None
-        for k, v in cmap.items():
+        for k, v in sorted(cmap.items(), key=lambda kv: -len(kv[0])):   # najdłuższe dopasowanie (red_steel przed steel)
             if k in iid:
                 col = hx(v)
                 break
@@ -489,6 +597,11 @@ def make(item):
             'empty_flask': lambda: potion(c, (200, 225, 240, 120), 'round'),
         }
         T.get(iid, lambda: c.blob(16, 16, 8, 8, ramp((150, 150, 150, 255), 4, 0.3)))()
+    elif t == 'ammo' and iid == 'powder_shot':   # sakiewka prochu i ołowiane kule
+        c.blob(12, 18, 7, 8, ramp((110, 80, 50, 255), 5, 0.38)); c.line(8, 11, 16, 11, (70, 50, 30, 255)); c.line(12, 10, 12, 7, (70, 50, 30, 255))
+        for (x, y) in ((21, 22), (25, 20), (24, 25)):
+            c.blob(x, y, 2.4, 2.4, ramp((120, 124, 132, 255), 4, 0.35))
+        c.px(12, 20, (40, 36, 34, 255)); c.px(11, 21, (40, 36, 34, 255))
     elif t == 'ammo':
         for k in range(3):
             c.line(6 + k * 4, 27, 20 + k * 4, 6, (140, 100, 60, 255))

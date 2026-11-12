@@ -571,7 +571,7 @@
   "camouflage": false,
   "ranged": 0,
   "summons": [],
-  "scale": 1.6,
+  "scale": 1.15,
   "light": 0,
   "wiki": "Mamut"
  },
@@ -2011,7 +2011,7 @@
   "camouflage": false,
   "ranged": 0,
   "summons": [],
-  "scale": 1.4,
+  "scale": 1.05,
   "light": 0,
   "wiki": "Rogodziób"
  },
@@ -2058,6 +2058,24 @@
    {
     "item": "lockpick",
     "chance": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "knife",
+    "chance": 0.12,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "spiked_club",
+    "chance": 0.06,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "cudgel",
+    "chance": 0.06,
     "min": 1,
     "max": 1
    }
@@ -2154,6 +2172,18 @@
     "chance": 0.3,
     "min": 1,
     "max": 1
+   },
+   {
+    "item": "greatsword",
+    "chance": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "chain_coif",
+    "chance": 0.15,
+    "min": 1,
+    "max": 1
    }
   ],
   "xp": 75,
@@ -2205,6 +2235,18 @@
     "chance": 0.6,
     "min": 4,
     "max": 10
+   },
+   {
+    "item": "catch_pole",
+    "chance": 0.05,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "longbow",
+    "chance": 0.04,
+    "min": 1,
+    "max": 1
    }
   ],
   "xp": 25,
@@ -2293,6 +2335,12 @@
     "chance": 0.5,
     "min": 3,
     "max": 8
+   },
+   {
+    "item": "short_bow",
+    "chance": 0.1,
+    "min": 1,
+    "max": 1
    }
   ],
   "xp": 14,
@@ -2378,6 +2426,18 @@
     "chance": 0.8,
     "min": 1,
     "max": 1
+   },
+   {
+    "item": "short_bow",
+    "chance": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "arrows",
+    "chance": 0.6,
+    "min": 3,
+    "max": 8
    }
   ],
   "xp": 54,
@@ -2418,7 +2478,14 @@
    "humanoid",
    "bandit"
   ],
-  "loot": [],
+  "loot": [
+   {
+    "item": "saber",
+    "chance": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ],
   "xp": 54,
   "resist": {},
   "abilities": [],
@@ -2465,6 +2532,12 @@
    {
     "item": "silk",
     "chance": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "short_bow",
+    "chance": 0.12,
     "min": 1,
     "max": 1
    }
@@ -2518,6 +2591,12 @@
    {
     "item": "scorpion_gland",
     "chance": 0.7,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "saber",
+    "chance": 0.1,
     "min": 1,
     "max": 1
    }
@@ -2575,6 +2654,12 @@
    {
     "item": "morgras_sword",
     "chance": 0.08,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "war_pick",
+    "chance": 0.06,
     "min": 1,
     "max": 1
    }
@@ -2745,6 +2830,12 @@
     "chance": 0.5,
     "min": 1,
     "max": 1
+   },
+   {
+    "item": "knife",
+    "chance": 0.15,
+    "min": 1,
+    "max": 1
    }
   ],
   "xp": 72,
@@ -2843,7 +2934,20 @@
   "tags": [
    "humanoid"
   ],
-  "loot": [],
+  "loot": [
+   {
+    "item": "pistol",
+    "chance": 0.06,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "powder_shot",
+    "chance": 0.3,
+    "min": 3,
+    "max": 8
+   }
+  ],
   "xp": 123,
   "resist": {
    "fire": 0.2,
@@ -3371,7 +3475,7 @@
   "camouflage": false,
   "ranged": 0,
   "summons": [],
-  "scale": 1.4,
+  "scale": 1.2,
   "deathScript": "flag:slonogrod_cleared",
   "light": 0
  },
@@ -3709,7 +3813,7 @@
   "summons": [
    "giant_spider"
   ],
-  "scale": 1.6,
+  "scale": 1.2,
   "deathScript": "flag:white_lady_dead",
   "light": 0,
   "wiki": "Biała Pani"
@@ -4115,5 +4219,554 @@
   "deathScript": "var:rowni_slain+=1",
   "light": 0,
   "wiki": "Równi Żywiołom"
+ },
+ {
+  "id": "wywerna",
+  "name": "Wywerna",
+  "desc": "Smukły, łuskowaty drapieżnik o błoniastych skrzydłach i grzechotce na końcu ogona. Prawie ślepa – widzi uszami. Pluje jadem.",
+  "level": 9,
+  "hp": 107,
+  "attack": {
+   "min": 12,
+   "max": 22,
+   "type": "pierce"
+  },
+  "acc": 81,
+  "evasion": 12,
+  "armor": 3,
+  "speed": 115,
+  "sight": 9,
+  "ai": "aggressive",
+  "tags": [
+   "beast",
+   "flying",
+   "darkvision"
+  ],
+  "loot": [
+   {
+    "item": "wyvern_venom_gland",
+    "chance": 0.7,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "wyvern_scale",
+    "chance": 0.6,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "raw_meat",
+    "chance": 0.8,
+    "min": 1,
+    "max": 2
+   }
+  ],
+  "xp": 153,
+  "resist": {
+   "poison": 1.0
+  },
+  "abilities": [
+   "m_poison_spit",
+   "m_tail_sweep"
+  ],
+  "abilityChance": 0.3,
+  "onHit": [
+   {
+    "status": "poison",
+    "duration": 4,
+    "chance": 0.4,
+    "power": 2
+   }
+  ],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Wywerna"
+ },
+ {
+  "id": "pozeracz_dusz",
+  "name": "Pożeracz Dusz",
+  "desc": "Ostatni z pradawnej rasy, której Kainer zamiast starości dał głód. Nadludzko szybki; pożera dusze, by na chwilę uciszyć cierpienie.",
+  "level": 12,
+  "hp": 130,
+  "attack": {
+   "min": 14,
+   "max": 25,
+   "type": "cut"
+  },
+  "acc": 91,
+  "evasion": 20,
+  "armor": 3,
+  "speed": 140,
+  "sight": 10,
+  "ai": "aggressive",
+  "tags": [
+   "undead",
+   "darkvision",
+   "solitary"
+  ],
+  "loot": [
+   {
+    "item": "storm_blade",
+    "chance": 0.25,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "bone_dust",
+    "chance": 0.6,
+    "min": 1,
+    "max": 3
+   }
+  ],
+  "xp": 258,
+  "resist": {
+   "death": 0.8,
+   "air": 0.5,
+   "poison": 1.0,
+   "holy": -0.3
+  },
+  "abilities": [
+   "m_soul_devour",
+   "m_storm_blade"
+  ],
+  "abilityChance": 0.35,
+  "onHit": [],
+  "gold": 60,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Pożeracze Dusz"
+ },
+ {
+  "id": "nienazwany",
+  "name": "Nienazwany",
+  "desc": "Bezimienny cień z macek i szponów – to, co zostaje z duszy, której nikt nie opłakał. Unosi się nad ziemią i szepcze w czarnej mowie.",
+  "level": 6,
+  "hp": 42,
+  "attack": {
+   "min": 6,
+   "max": 14,
+   "type": "cut"
+  },
+  "acc": 81,
+  "evasion": 18,
+  "armor": 0,
+  "speed": 110,
+  "sight": 8,
+  "ai": "aggressive",
+  "tags": [
+   "undead",
+   "flying",
+   "darkvision"
+  ],
+  "loot": [
+   {
+    "item": "bone_dust",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 70,
+  "resist": {
+   "poison": 1.0,
+   "holy": -0.5,
+   "fire": -0.25,
+   "death": 0.8,
+   "pierce": 0.3,
+   "cut": 0.3,
+   "blunt": 0.3
+  },
+  "abilities": [
+   "m_terror",
+   "m_drain_life"
+  ],
+  "abilityChance": 0.3,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": true,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0
+ },
+ {
+  "id": "pomiot_kainera",
+  "name": "Pomiot Kainera",
+  "desc": "Bezrozumna, żarłoczna masa mięsa i kości, która wypełza tam, gdzie wpływ Kainera jest najsilniejszy.",
+  "level": 10,
+  "hp": 150,
+  "attack": {
+   "min": 14,
+   "max": 25,
+   "type": "cut"
+  },
+  "acc": 77,
+  "evasion": 2,
+  "armor": 4,
+  "speed": 90,
+  "sight": 6,
+  "ai": "aggressive",
+  "tags": [
+   "monster",
+   "demonic"
+  ],
+  "loot": [
+   {
+    "item": "bone_shards",
+    "chance": 1,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "cultist_sigil",
+    "chance": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 191,
+  "resist": {
+   "death": 0.5,
+   "poison": 0.5,
+   "holy": -0.4
+  },
+  "abilities": [
+   "m_bleed_claws",
+   "m_stomp"
+  ],
+  "abilityChance": 0.3,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0
+ },
+ {
+  "id": "krwiopij",
+  "name": "Krwiopij",
+  "desc": "Drobny, latający krwiopijca z mokradeł. Pojedynczo niegroźny – ale nigdy nie przylatuje sam.",
+  "level": 1,
+  "hp": 8,
+  "attack": {
+   "min": 2,
+   "max": 3,
+   "type": "pierce"
+  },
+  "acc": 79,
+  "evasion": 26,
+  "armor": 0,
+  "speed": 150,
+  "sight": 6,
+  "ai": "aggressive",
+  "tags": [
+   "beast",
+   "flying",
+   "pack"
+  ],
+  "loot": [
+   {
+    "item": "blood_vial",
+    "chance": 0.25,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 5,
+  "resist": {
+   "poison": 0.5
+  },
+  "abilities": [
+   "m_blood_suck"
+  ],
+  "abilityChance": 0.3,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0
+ },
+ {
+  "id": "rat",
+  "name": "Szczur",
+  "desc": "Wielkie, wygłodniałe szczury z ruin i podziemi.",
+  "level": 1,
+  "hp": 6,
+  "attack": {
+   "min": 2,
+   "max": 3,
+   "type": "pierce"
+  },
+  "acc": 71,
+  "evasion": 14,
+  "armor": 0,
+  "speed": 120,
+  "sight": 6,
+  "ai": "aggressive",
+  "tags": [
+   "beast",
+   "pack"
+  ],
+  "loot": [],
+  "xp": 3,
+  "resist": {},
+  "abilities": [],
+  "abilityChance": 0.25,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0
+ },
+ {
+  "id": "bloodhound",
+  "name": "Krwiożerczy ogar",
+  "desc": "Wygłodzony, bezwłosy pies kultystów Kainera – tropi zbiegów po zapachu krwi.",
+  "level": 4,
+  "hp": 34,
+  "attack": {
+   "min": 6,
+   "max": 12,
+   "type": "cut"
+  },
+  "acc": 81,
+  "evasion": 12,
+  "armor": 0,
+  "speed": 130,
+  "sight": 9,
+  "ai": "aggressive",
+  "tags": [
+   "beast",
+   "pack"
+  ],
+  "loot": [
+   {
+    "item": "raw_meat",
+    "chance": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 37,
+  "resist": {},
+  "abilities": [
+   "m_bleed_claws",
+   "m_howl"
+  ],
+  "abilityChance": 0.2,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0
+ },
+ {
+  "id": "magma_golem",
+  "name": "Golem magmowy",
+  "desc": "Bryły zastygłej lawy spojone żarem wulkanicznych głębin. Powolny, ale niemal niezniszczalny.",
+  "level": 9,
+  "hp": 156,
+  "attack": {
+   "min": 14,
+   "max": 25,
+   "type": "blunt"
+  },
+  "acc": 75,
+  "evasion": 0,
+  "armor": 8,
+  "speed": 80,
+  "sight": 6,
+  "ai": "aggressive",
+  "tags": [
+   "construct",
+   "elemental",
+   "darkvision"
+  ],
+  "loot": [
+   {
+    "item": "obsidian_shard",
+    "chance": 0.8,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "elemental_core",
+    "chance": 0.25,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "sulfur",
+    "chance": 0.6,
+    "min": 1,
+    "max": 3
+   }
+  ],
+  "xp": 161,
+  "resist": {
+   "fire": 1.0,
+   "poison": 1.0,
+   "ice": -0.4,
+   "water": -0.4,
+   "cut": 0.3,
+   "pierce": 0.4
+  },
+  "abilities": [
+   "m_magma_burst"
+  ],
+  "abilityChance": 0.3,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 2
+ },
+ {
+  "id": "zombie",
+  "name": "Zombie",
+  "desc": "Ożywione zwłoki – powolne, bezmyślne i cuchnące. Kultyści Kainera budzą je setkami.",
+  "level": 3,
+  "hp": 34,
+  "attack": {
+   "min": 5,
+   "max": 11,
+   "type": "blunt"
+  },
+  "acc": 71,
+  "evasion": 2,
+  "armor": 0,
+  "speed": 75,
+  "sight": 6,
+  "ai": "aggressive",
+  "tags": [
+   "undead",
+   "darkvision"
+  ],
+  "loot": [
+   {
+    "item": "bone_shards",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 26,
+  "resist": {
+   "poison": 1.0,
+   "holy": -0.5,
+   "fire": -0.25,
+   "death": 0.8,
+   "pierce": 0.3
+  },
+  "abilities": [],
+  "abilityChance": 0.25,
+  "onHit": [
+   {
+    "status": "poison",
+    "duration": 3,
+    "chance": 0.2,
+    "power": 1
+   }
+  ],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0
+ },
+ {
+  "id": "morgras_rider",
+  "name": "Morgras na wargulu",
+  "desc": "Wojownik morgrasów dosiadający oswojonego wargula – szybki w tunelach i straszny w szarży.",
+  "level": 9,
+  "hp": 124,
+  "attack": {
+   "min": 14,
+   "max": 23,
+   "type": "blunt"
+  },
+  "acc": 83,
+  "evasion": 4,
+  "armor": 6,
+  "speed": 115,
+  "sight": 8,
+  "ai": "aggressive",
+  "tags": [
+   "humanoid",
+   "darkvision"
+  ],
+  "loot": [
+   {
+    "item": "wargul_milk",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "coal",
+    "chance": 0.6,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "morgras_sword",
+    "chance": 0.08,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 156,
+  "resist": {},
+  "abilities": [
+   "m_charge",
+   "m_tail_sweep"
+  ],
+  "abilityChance": 0.3,
+  "onHit": [],
+  "gold": 40,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Morgrasi"
  }
 ]

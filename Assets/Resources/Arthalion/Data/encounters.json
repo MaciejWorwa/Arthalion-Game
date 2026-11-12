@@ -850,5 +850,154 @@
   "loot": [],
   "options": [],
   "seasonMonths": []
+ },
+ {
+  "id": "wyvern",
+  "name": "Cień nad drzewami",
+  "text": "Nad koronami drzew przesuwa się skrzydlaty cień. Słychać suchy grzechot – jak tysiąc kości w worku. Wywerna cię usłyszała.",
+  "type": "ambush",
+  "biomes": [
+   "jungle",
+   "mountains",
+   "rainforest"
+  ],
+  "routeTypes": [
+   "road",
+   "trail",
+   "wild",
+   "pass"
+  ],
+  "kingdoms": [],
+  "monsters": {
+   "wywerna": 1
+  },
+  "minCount": 1,
+  "maxCount": 1,
+  "weight": 1.2,
+  "minDanger": 3,
+  "loot": [],
+  "options": [],
+  "seasonMonths": []
+ },
+ {
+  "id": "morgras_patrol",
+  "name": "Patrol morgrasów",
+  "text": "Ziemia drży, a z rozpadliny wyłaniają się ślepe łby warguli. Na ich grzbietach siedzą szarzy wojownicy z buzdyganami.",
+  "type": "fight",
+  "biomes": [
+   "volcanic",
+   "mountains"
+  ],
+  "routeTypes": [
+   "road",
+   "trail",
+   "wild",
+   "pass"
+  ],
+  "kingdoms": [
+   "galithia",
+   "antryian"
+  ],
+  "monsters": {
+   "morgras_rider": 1,
+   "morgras": 2
+  },
+  "minCount": 2,
+  "maxCount": 3,
+  "weight": 1.5,
+  "minDanger": 3,
+  "loot": [],
+  "options": [],
+  "seasonMonths": []
+ },
+ {
+  "id": "zombie_horde",
+  "name": "Zataczający się tłum",
+  "text": "Smród dociera do ciebie, zanim ich zobaczysz. Zwłoki w strzępach chłopskich koszul wloką się traktem prosto na ciebie.",
+  "type": "fight",
+  "biomes": [
+   "corrupted",
+   "heath"
+  ],
+  "routeTypes": [
+   "road",
+   "trail",
+   "wild",
+   "pass"
+  ],
+  "kingdoms": [
+   "galithia"
+  ],
+  "monsters": {
+   "zombie": 3,
+   "ghoul": 0.5
+  },
+  "minCount": 3,
+  "maxCount": 6,
+  "weight": 2.5,
+  "minDanger": 0,
+  "loot": [],
+  "options": [],
+  "seasonMonths": []
+ },
+ {
+  "id": "cult_hunters",
+  "name": "Psy kultu",
+  "text": "Ujadanie, a potem pochodnie. Kultyści Kainera puścili po twoich śladach wygłodzone ogary.",
+  "type": "ambush",
+  "biomes": [
+   "corrupted",
+   "heath",
+   "plains",
+   "forest"
+  ],
+  "routeTypes": [
+   "road",
+   "trail",
+   "wild",
+   "pass"
+  ],
+  "kingdoms": [
+   "galithia"
+  ],
+  "monsters": {
+   "bloodhound": 2,
+   "kainer_cultist": 1
+  },
+  "minCount": 2,
+  "maxCount": 4,
+  "weight": 1.5,
+  "minDanger": 2,
+  "loot": [],
+  "options": [],
+  "seasonMonths": []
+ },
+ {
+  "id": "bloodsuckers",
+  "name": "Chmara krwiopijców",
+  "text": "Nad bagnem unosi się bzycząca chmura. Coś boleśnie wbija się w kark – i nie jest samo.",
+  "type": "fight",
+  "biomes": [
+   "marsh",
+   "swamp",
+   "ebony_swamp"
+  ],
+  "routeTypes": [
+   "road",
+   "trail",
+   "wild",
+   "pass"
+  ],
+  "kingdoms": [],
+  "monsters": {
+   "krwiopij": 1
+  },
+  "minCount": 3,
+  "maxCount": 6,
+  "weight": 2,
+  "minDanger": 0,
+  "loot": [],
+  "options": [],
+  "seasonMonths": []
  }
 ]

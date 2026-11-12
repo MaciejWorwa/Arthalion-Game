@@ -39,6 +39,7 @@ namespace Arthalion.UnityGame
         public float mapZoom = 1f;
         public float uiScale = 1f;
         public float mapIconScale = 1f;
+        public float mapUnitsPerPixel = 1f;
         public string loadError;
         public string selectedNode;
         public TravelPlan plan;
@@ -57,9 +58,26 @@ namespace Arthalion.UnityGame
         string playerSpriteKey;
         Vector3 camFollow;
         bool camInit;
+        bool worldCamInit;          // po wejściu na mapę świata kamera musi przeskoczyć na mapę (leży w 10000,10000)
+
+        static string logPath;
+        static void OnLog(string msg, string stack, LogType type)
+        {
+            if (type != LogType.Error && type != LogType.Exception && type != LogType.Assert) return;
+            try { File.AppendAllText(logPath, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " [" + type + "] " + msg + "\n" + stack + "\n"); } catch (Exception) { }
+        }
 
         void Awake()
         {
+            // błędy i wyjątki trafiają też do pliku: <projekt>/Logs/arthalion_runtime.log (edytor) albo saves/../arthalion_runtime.log (gra)
+            try
+            {
+                logPath = Application.isEditor ? Path.Combine(Path.GetDirectoryName(Application.dataPath), "Logs", "arthalion_runtime.log") : Path.Combine(Application.persistentDataPath, "arthalion_runtime.log");
+                Directory.CreateDirectory(Path.GetDirectoryName(logPath));
+                Application.logMessageReceived -= OnLog;
+                Application.logMessageReceived += OnLog;
+            }
+            catch (Exception) { }
             DontDestroyOnLoad(gameObject);
             Application.targetFrameRate = 60;
             LoadDB();
@@ -108,6 +126,7 @@ namespace Arthalion.UnityGame
             {
                 CloseTransient();
                 camInit = false;
+                worldCamInit = false;
                 if (game.state.mode == "local") { view.Rebuild(); }
                 else { view.Rebuild(); mapView.Refresh(); }
                 if (game.level != null && !game.level.isEncounter && !game.level.isDeathRealm && !game.gameOver) AutoSave();
@@ -192,6 +211,8 @@ namespace Arthalion.UnityGame
                 screen = Screen2.Game;
                 panel = Panel.None;
                 playerSpriteKey = null;
+                camInit = false;
+                worldCamInit = false;
                 view.Rebuild();
                 if (game.state.mode == "world") mapView.Refresh();
                 return true;
@@ -309,9 +330,18 @@ namespace Arthalion.UnityGame
         void UpdateWorld(float dt)
         {
             mapView.Refresh();
+            if (!worldCamInit)
+            {
+                // Błąd „czarnego ekranu”: kamera zostawała nad mapą lokalną, a mapa świata leży gdzie indziej.
+                worldCamInit = true;
+                CenterOnPlayer();
+                SuggestExitDestination();
+            }
             float baseSize = 420f / Mathf.Max(0.25f, mapZoom);
             cam.orthographicSize = baseSize;
-            mapIconScale = Mathf.Clamp(baseSize / 420f, 0.5f, 3f) * 1.6f;
+            // mapa ma 3456 jednostek szerokości: ikony i linie liczone w pikselach ekranu (wcześniej były 2-pikselowymi kropkami)
+            mapUnitsPerPixel = 2f * baseSize / Mathf.Max(1, UnityEngine.Screen.height);
+            mapIconScale = 26f * mapUnitsPerPixel;
             if (game.Traveling && panel != Panel.TravelEvent && panel != Panel.Pause && panel != Panel.Death && game.pendingEvent == null)
             {
                 travelTimer -= dt;
@@ -619,11 +649,54 @@ namespace Arthalion.UnityGame
         }
         bool dragged;
 
+        /// <summary>Po wyjściu krawędzią mapy zaznacza miejsce, do którego prowadzi droga w tym kierunku, i liczy trasę.</summary>
+        void SuggestExitDestination()
+        {
+            var dir = game.lastExitDir;
+            game.lastExitDir = null;
+            if (dir == null || game.Traveling) return;
+            var here = db.Location(game.state.worldNode);
+            if (here == null) return;
+            float dx = dir.Value.x, dy = dir.Value.y, dl = Mathf.Sqrt(dx * dx + dy * dy);
+            if (dl < 0.01f) return;
+            dx /= dl; dy /= dl;
+            string best = null; float bestScore = 0.35f;
+            foreach (var r in db.routes)
+            {
+                string other = r.a == here.id ? r.b : r.b == here.id ? r.a : null;
+                if (other == null) continue;
+                var l = db.Location(other);
+                if (l == null || (l.hidden && !game.Loc(other).discovered)) continue;
+                // kierunek pierwszego odcinka trasy (zakręty liczą się bardziej niż prosta linia do celu)
+                float tx = l.x, ty = l.y;
+                if (r.path != null && r.path.Count > 0) { var p0 = r.a == here.id ? r.path[0] : r.path[r.path.Count - 1]; tx = p0.x; ty = p0.y; }
+                float vx = tx - here.x, vy = ty - here.y, vl = Mathf.Sqrt(vx * vx + vy * vy);
+                if (vl < 0.01f) continue;
+                float score = (vx * dx + vy * dy) / vl;
+                if (score > bestScore) { bestScore = score; best = other; }
+            }
+            if (best == null) { game.Msg("W tę stronę nie prowadzi żadna droga. Wybierz cel na mapie.", MsgType.Info); return; }
+            selectedNode = best;
+            RecalcPlan();
+            game.Msg("Droga w tę stronę prowadzi do: " + game.LocName(best) + ". Wybierz sposób podróży i „Wyrusz w drogę” – albo kliknij inne miejsce.", MsgType.Info);
+        }
+
         public void CenterOnPlayer()
         {
             game.TravelPosition(out float x, out float y);
             var p = mapView.W(x, y);
             cam.transform.position = new Vector3(p.x, p.y, -10);
+        }
+
+        /// <summary>Przesuwa kamerę mapy świata tak, by widać było i gracza, i wskazane miejsce.</summary>
+        public void FocusMapOn(string node)
+        {
+            var l = db.Location(node);
+            if (l == null) return;
+            game.TravelPosition(out float x, out float y);
+            var a = mapView.W(x, y); var b = mapView.W(l.x, l.y);
+            var mid = (a + b) * 0.5f;
+            cam.transform.position = new Vector3(mid.x, mid.y, -10);
         }
 
         public void RecalcPlan()

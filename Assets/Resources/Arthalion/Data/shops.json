@@ -228,7 +228,85 @@
     "max": 1
    },
    {
+    "item": "short_bow",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
     "item": "crossbow",
+    "chance": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "knife",
+    "chance": 1,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "cudgel",
+    "chance": 0.7,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "spiked_club",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "war_pick",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "flail",
+    "chance": 0.25,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "saber",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "greatsword",
+    "chance": 0.25,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "glaive",
+    "chance": 0.25,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "halberd",
+    "chance": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "buckler",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "pavise",
+    "chance": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "chain_coif",
     "chance": 0.3,
     "min": 1,
     "max": 1
@@ -338,6 +416,48 @@
    {
     "item": "crossbow",
     "chance": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "heavy_crossbow",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "great_maul",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "halberd",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "rapier",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "red_steel_greaves",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "chain_coif",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "pavise",
+    "chance": 0.5,
     "min": 1,
     "max": 1
    },
@@ -929,6 +1049,30 @@
     "chance": 1,
     "min": 1,
     "max": 1
+   },
+   {
+    "item": "arquebus",
+    "chance": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "pistol",
+    "chance": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "powder_shot",
+    "chance": 1,
+    "min": 10,
+    "max": 30
+   },
+   {
+    "item": "wyvern_venom_gland",
+    "chance": 0.2,
+    "min": 1,
+    "max": 1
    }
   ],
   "buysTypes": [
@@ -1305,6 +1449,30 @@
     "chance": 0.5,
     "min": 10,
     "max": 30
+   },
+   {
+    "item": "pistol",
+    "chance": 0.1,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "powder_shot",
+    "chance": 0.2,
+    "min": 5,
+    "max": 15
+   },
+   {
+    "item": "knuckles",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "saber",
+    "chance": 0.3,
+    "min": 1,
+    "max": 1
    }
   ],
   "buysTypes": [],
@@ -1417,10 +1585,28 @@
     "max": 1
    },
    {
+    "item": "longbow",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
     "item": "hunting_bow",
     "chance": 1,
     "min": 1,
     "max": 2
+   },
+   {
+    "item": "short_bow",
+    "chance": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "rapier",
+    "chance": 0.3,
+    "min": 1,
+    "max": 1
    },
    {
     "item": "arrows",
@@ -1531,6 +1717,24 @@
    {
     "item": "sun_shield",
     "chance": 0.1,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "sun_helm",
+    "chance": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "sun_greaves",
+    "chance": 0.1,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "saber",
+    "chance": 0.6,
     "min": 1,
     "max": 1
    }
@@ -1664,6 +1868,36 @@
     "chance": 0.4,
     "min": 1,
     "max": 2
+   },
+   {
+    "item": "pistol",
+    "chance": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "arquebus",
+    "chance": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "powder_shot",
+    "chance": 0.8,
+    "min": 10,
+    "max": 30
+   },
+   {
+    "item": "knuckles",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "catch_pole",
+    "chance": 0.3,
+    "min": 1,
+    "max": 1
    }
   ],
   "buysTypes": [],
