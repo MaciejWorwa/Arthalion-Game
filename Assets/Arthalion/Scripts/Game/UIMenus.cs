@@ -39,10 +39,11 @@ namespace Arthalion.UnityGame
             float w = 320, x = (VW - w) / 2, y = VH * 0.42f;
             if (GUI.Button(new Rect(x, y, w, 44), "Nowa gra", UIStyle.button)) { cc = new Game.NewGameOptions { name = "", race = "human", profession = "mercenary", homeland = "ligort", gender = "m" }; ccInfo = "race"; screen = Screen2.Create; }
             y += 52;
-            bool hasAuto = File.Exists(SlotPath("auto"));
-            GUI.enabled = hasAuto;
-            if (GUI.Button(new Rect(x, y, w, 44), "Kontynuuj", UIStyle.button)) LoadGame("auto");
+            var latest = LatestSave();
+            GUI.enabled = latest != null;
+            if (GUI.Button(new Rect(x, y, w, 44), "Kontynuuj", UIStyle.button)) LoadGame(latest.id);
             GUI.enabled = true;
+            if (latest != null) GUI.Label(new Rect(x, y + 44, w, 18), UIStyle.Col(latest.title + " · " + latest.When, UIStyle.dim), new GUIStyle(UIStyle.labelSmall) { alignment = TextAnchor.MiddleCenter, fontSize = 11 });
             y += 52;
             if (GUI.Button(new Rect(x, y, w, 44), "Wczytaj grę", UIStyle.button)) { panel = Panel.SaveLoad; saveMode = false; }
             y += 52;
@@ -246,52 +247,56 @@ namespace Arthalion.UnityGame
             if (GUI.Button(new Rect(x, y, w, 40), "Zapisz i wyjdź do menu", UIStyle.button)) { SaveGame("auto"); screen = Screen2.Menu; panel = Panel.None; }
         }
 
-        void DrawSaveLoad()
-        {
-            var r = Center(560, 420);
-            GUI.Box(r, "", UIStyle.panel);
-            GUI.Label(new Rect(r.x + 20, r.y + 14, 400, 30), saveMode ? "Zapisz grę" : "Wczytaj grę", UIStyle.header);
-            float y = r.y + 60;
-            foreach (var slot in new[] { "auto", "quick", "slot1", "slot2", "slot3" })
-            {
-                bool exists = File.Exists(SlotPath(slot));
-                string meta = PlayerPrefs.GetString("arth_slot_" + slot, exists ? "(zapis)" : "(pusty)");
-                string label = (slot == "auto" ? "Autozapis" : slot == "quick" ? "Szybki zapis (F5)" : "Miejsce " + slot.Substring(4)) + ": " + (exists ? meta : "(pusty)");
-                GUI.enabled = saveMode ? slot != "auto" : exists;
-                if (GUI.Button(new Rect(r.x + 20, y, r.width - 40, 40), label, UIStyle.buttonSmall))
-                {
-                    if (saveMode) { SaveGame(slot); panel = Panel.None; }
-                    else if (LoadGame(slot)) panel = Panel.None;
-                }
-                GUI.enabled = true;
-                y += 48;
-            }
-            if (GUI.Button(new Rect(r.xMax - 140, r.yMax - 52, 120, 36), "Zamknij", UIStyle.button)) panel = screen == Screen2.Game ? Panel.Pause : Panel.None;
-        }
-
         void DrawOptions()
         {
-            var r = Center(520, 330);
+            var r = Center(600, 560);
             GUI.Box(r, "", UIStyle.panel);
             GUI.Label(new Rect(r.x + 20, r.y + 14, 400, 30), "Opcje", UIStyle.header);
-            float y = r.y + 64;
-            GUI.Label(new Rect(r.x + 20, y, 200, 26), "Skala interfejsu: " + uiScale.ToString("0.0"), UIStyle.label);
-            uiScale = GUI.HorizontalSlider(new Rect(r.x + 230, y + 8, 240, 20), uiScale, 0.6f, 1.6f);
-            y += 40;
-            GUI.Label(new Rect(r.x + 20, y, 200, 26), "Przybliżenie mapy: " + zoom.ToString("0.0"), UIStyle.label);
-            zoom = Mathf.Round(GUI.HorizontalSlider(new Rect(r.x + 230, y + 8, 240, 20), zoom, 1f, 4f) * 2) / 2;
-            y += 40;
+            float y = r.y + 60;
+            GUI.Label(new Rect(r.x + 20, y, 300, 22), "Dźwięk", new GUIStyle(UIStyle.labelBold) { normal = { textColor = UIStyle.gold } }); y += 28;
+            if (audio != null)
+            {
+                float Vol(string label, float v, ref float yy, string tip)
+                {
+                    var lr = new Rect(r.x + 20, yy, 220, 26);
+                    GUI.Label(lr, label + ": " + Mathf.RoundToInt(v * 100) + "%", UIStyle.label);
+                    if (lr.Contains(Event.current.mousePosition)) tooltipText = tip;
+                    float nv = GUI.HorizontalSlider(new Rect(r.x + 250, yy + 8, 300, 20), v, 0f, 1f);
+                    yy += 36;
+                    return nv;
+                }
+                float m0 = audio.master, m1 = audio.music, m2 = audio.effects, m3 = audio.ambience;
+                audio.master = Vol("Głośność ogólna", audio.master, ref y, "Mnoży wszystkie pozostałe głośności.");
+                audio.music = Vol("Muzyka", audio.music, ref y, "Muzyka zmienia się z miejscem i sytuacją: osady, dzicz, podziemia, walka, podróż.");
+                audio.effects = Vol("Efekty", audio.effects, ref y, "Ciosy, zaklęcia, drzwi, monety, sygnały interfejsu.");
+                audio.ambience = Vol("Otoczenie", audio.ambience, ref y, "Tła: ptaki za dnia, świerszcze nocą, wiatr w górach, kapanie wody w lochach, gwar osady, morze.");
+                if (Mathf.Abs(m2 - audio.effects) > 0.001f) audio.Play("hit", 0.8f, 0.05f, 0.25f);   // próbka głośności efektów
+                if (m0 != audio.master || m1 != audio.music || m2 != audio.effects || m3 != audio.ambience) audioDirty = true;
+            }
+            y += 8;
+            GUI.Label(new Rect(r.x + 20, y, 300, 22), "Obraz", new GUIStyle(UIStyle.labelBold) { normal = { textColor = UIStyle.gold } }); y += 28;
+            GUI.Label(new Rect(r.x + 20, y, 220, 26), "Skala interfejsu: " + uiScale.ToString("0.0"), UIStyle.label);
+            uiScale = GUI.HorizontalSlider(new Rect(r.x + 250, y + 8, 300, 20), uiScale, 0.6f, 1.6f);
+            y += 36;
+            GUI.Label(new Rect(r.x + 20, y, 220, 26), "Przybliżenie mapy: " + zoom.ToString("0"), UIStyle.label);
+            zoom = Mathf.Round(GUI.HorizontalSlider(new Rect(r.x + 250, y + 8, 300, 20), zoom, 1f, 4f));
+            y += 36;
             bool fs = UnityEngine.Screen.fullScreen;
             bool nfs = GUI.Toggle(new Rect(r.x + 20, y, 300, 26), fs, " Pełny ekran", UIStyle.toggle);
             if (nfs != fs) UnityEngine.Screen.fullScreen = nfs;
             y += 40;
-            GUI.Label(new Rect(r.x + 20, y, r.width - 40, 60), "Zapisy gry: " + SaveDir, UIStyle.wrapSmall);
+            GUI.Label(new Rect(r.x + 20, y, r.width - 40, 60), UIStyle.Col("Zapisy gry: " + SaveDir, UIStyle.dim), UIStyle.wrapSmall);
             if (GUI.Button(new Rect(r.xMax - 140, r.yMax - 52, 120, 36), "Zamknij", UIStyle.button))
             {
-                PlayerPrefs.SetFloat("arth_ui", uiScale); PlayerPrefs.SetFloat("arth_zoom", zoom); PlayerPrefs.Save();
+                PlayerPrefs.SetFloat("arth_ui", uiScale); PlayerPrefs.SetFloat("arth_zoom", zoom);
+                audio?.Save();
+                PlayerPrefs.Save();
+                audioDirty = false;
                 panel = screen == Screen2.Game ? Panel.Pause : Panel.None;
             }
+            if (audioDirty && Event.current.type == EventType.MouseUp) { audio?.Save(); audioDirty = false; }
         }
+        bool audioDirty;
 
         public Rect Center(float w, float h)
         {
@@ -338,26 +343,124 @@ namespace Arthalion.UnityGame
             if (GUI.Button(new Rect(r.xMax - 290, r.yMax - 60, 260, 40), "Menu główne", UIStyle.button)) { SaveGame("auto"); screen = Screen2.Menu; panel = Panel.None; }
         }
 
+        int helpTab;
+        Vector2 helpScroll;
+        static GUIStyle keyCap;
+
+        /// <summary>Klawisz narysowany jak klawisz klawiatury.</summary>
+        float KeyCap(float x, float y, string k)
+        {
+            if (keyCap == null) keyCap = new GUIStyle(UIStyle.labelBold) { alignment = TextAnchor.MiddleCenter, fontSize = 12, normal = { textColor = new Color(0.98f, 0.94f, 0.85f) } };
+            float w = Mathf.Max(26, keyCap.CalcSize(new GUIContent(k)).x + 12);
+            var r = new Rect(x, y, w, 24);
+            GUI.color = new Color(0, 0, 0, 0.5f); GUI.DrawTexture(new Rect(r.x + 1, r.y + 2, r.width, r.height), SpriteLib.White);
+            GUI.color = new Color(0.36f, 0.3f, 0.22f); GUI.DrawTexture(r, SpriteLib.White);
+            GUI.color = new Color(0.5f, 0.42f, 0.3f); GUI.DrawTexture(new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - 6), SpriteLib.White);
+            GUI.color = Color.white;
+            GUI.Label(new Rect(r.x, r.y - 1, r.width, r.height - 2), k, keyCap);
+            return w;
+        }
+
+        /// <summary>Wiersz: klawisze (oddzielone „/”) + opis.</summary>
+        void KeyRow(float x, ref float y, float w, string keys, string desc)
+        {
+            float cx = x;
+            var parts = keys.Split('|');
+            for (int i = 0; i < parts.Length; i++)
+            {
+                if (i > 0) { GUI.Label(new Rect(cx + 1, y + 2, 14, 20), UIStyle.Col("/", UIStyle.dim), UIStyle.labelSmall); cx += 13; }
+                cx += KeyCap(cx, y, parts[i].Trim()) + 3;
+            }
+            float dx = Mathf.Max(x + 150, cx + 8);
+            GUI.Label(new Rect(dx, y + 2, x + w - dx, 22), desc, UIStyle.labelSmall);
+            y += 29;
+        }
+
+        void HelpSection(float x, ref float y, float w, string title)
+        {
+            y += 4;
+            GUI.Label(new Rect(x, y, w, 22), title, new GUIStyle(UIStyle.labelBold) { normal = { textColor = UIStyle.gold } });
+            GUI.color = new Color(0.95f, 0.82f, 0.45f, 0.35f); GUI.DrawTexture(new Rect(x, y + 22, w, 1), SpriteLib.White); GUI.color = Color.white;
+            y += 28;
+        }
+
         void DrawHelp()
         {
-            var r = Center(800, 660);
+            var r = Center(Mathf.Min(1000, VW - 20), Mathf.Min(700, VH - 20));
             GUI.Box(r, "", UIStyle.panel);
-            GUI.Label(new Rect(r.x + 20, r.y + 12, 600, 30), "Jak grać", UIStyle.header);
-            string t =
-                "<b>Ruch:</b> WASD / strzałki / klawiatura numeryczna (skosy: Q, Z, Home, PgUp, End, PgDn lub 7-9-1-3). Kliknij pole, by tam pójść.\n" +
-                "<b>Atak:</b> wejdź na wroga lub kliknij go. Shift+kierunek – atak na każdego (uwaga: atak na mieszkańców to przestępstwo).\n" +
-                "<b>Strzał:</b> z łukiem kliknij wroga albo F i wskaż cel. Tab – najbliższy wróg.\n" +
-                "<b>Zdolności i zaklęcia:</b> klawisze 1–0 (pasek na dole). Zaklęcia kosztują energię i zostawiają <b>Piętno żywiołu</b> – przy 40 i 70 pojawiają się skutki uboczne, przy 100 ciało przemienia się na zawsze. Piętno słabnie z czasem, snem i modlitwą.\n" +
-                "<b>Herezja:</b> czarowanie w osadzie bez Znamienia kapłańskiego przy świadkach budzi podejrzenie. Kapłan może legalnie władać tylko żywiołem swojego boga, guślarz – wieloma żywiołami, ale zawsze nielegalnie.\n" +
-                "<b>Statystyki:</b> celność, unik i blok są w procentach – szansa trafienia = celność atakującego − unik celu. Broń zadaje obrażenia cięte, kłute albo obuchowe, a pancerz zatrzymuje je w różnym stopniu (kolczuga – cięcia, płyty – cięcia i pchnięcia, przeszywanica – obuch). Najedź myszą na dowolną wartość w panelu postaci (C), przedmiot lub zdolność, by zobaczyć, z czego wynika.\n" +
-                "<b>Interakcja:</b> E – rozmowa, drzwi, skrzynie, rośliny, ołtarze, schody. G – podnieś. X – skradanie. R – odpoczynek. Spacja – czekaj turę.\n" +
-                "<b>Panele:</b> I – ekwipunek, C – postać, K – zdolności i talenty, J – dziennik, B – bestiariusz, Esc – menu, F5/F9 – szybki zapis/odczyt, kółko myszy – przybliżenie.\n" +
-                "<b>Mapa świata:</b> wyjdź krawędzią mapy lub przez bramę. Kliknij miejsce, wybierz sposób podróży (pieszo, konno, wozem; rzeki i morze automatycznie łodzią/statkiem). Podróż zużywa prowiant, a w drodze zdarzają się spotkania. E – wejdź do miejsca, w którym stoisz.\n" +
-                "<b>Pory roku:</b> rok ma 5 pór bogów. W porze danego boga jego żywioł jest silniejszy. Roztopy spowalniają drogi, zimą przełęcze bywają zamknięte, a jesienią na morzu szaleją sztormy. Przy pełni wychodzą topielice, a magia powietrza (Księżyc to Wymiar Buaana) jest silniejsza.\n" +
-                "<b>Śmierć:</b> Ostatnia Podróż – biegnij do światła swojego boga przez Wymiar Umarłych, unikając cieni Kainera.\n" +
-                "<b>Alchemia:</b> przy stole alchemicznym lub z Zestawem alchemika. Receptury z wiki – znane albo odkrywane eksperymentami.";
-            GUI.Label(new Rect(r.x + 24, r.y + 52, r.width - 48, r.height - 110), t, new GUIStyle(UIStyle.wrap) { fontSize = 14 });
-            if (GUI.Button(new Rect(r.xMax - 160, r.yMax - 52, 140, 36), "Do dzieła!", UIStyle.button)) panel = Panel.None;
+            GUI.Label(new Rect(r.x + 20, r.y + 12, 300, 30), "Pomoc", UIStyle.header);
+            string[] tabs = { "Sterowanie", "Mysz", "Zasady gry" };
+            for (int i = 0; i < tabs.Length; i++) if (GUI.Button(new Rect(r.x + 140 + i * 140, r.y + 14, 134, 28), tabs[i], helpTab == i ? UIStyle.buttonSel : UIStyle.buttonSmall)) helpTab = i;
+            if (GUI.Button(new Rect(r.xMax - 40, r.y + 10, 30, 28), "×", UIStyle.buttonSmall)) { panel = Panel.None; return; }
+            var cr = new Rect(r.x + 16, r.y + 54, r.width - 32, r.height - 110);
+            GUI.Box(cr, "", UIStyle.panelDark);
+            float colW = (cr.width - 48) / 2;
+            float x1 = cr.x + 16, x2 = cr.x + 32 + colW, y1 = cr.y + 8, y2 = cr.y + 8;
+            if (helpTab == 0)
+            {
+                HelpSection(x1, ref y1, colW, "Ruch i walka");
+                KeyRow(x1, ref y1, colW, "W|A|S|D", "ruch (także strzałki i klaw. numeryczna)");
+                KeyRow(x1, ref y1, colW, "Q|Z|Home|End", "ruch po skosie (też PgUp, PgDn, 7·9·1·3)");
+                KeyRow(x1, ref y1, colW, "Shift + kierunek", "atak w tę stronę (także na mieszkańca!)");
+                KeyRow(x1, ref y1, colW, "F", "strzał – potem wskaż cel");
+                KeyRow(x1, ref y1, colW, "Tab", "najbliższy wróg (strzał lub cel)");
+                KeyRow(x1, ref y1, colW, "1|2|…|0", "pasek szybkiego dostępu");
+                KeyRow(x1, ref y1, colW, "Spacja|.", "czekaj turę");
+                KeyRow(x1, ref y1, colW, "X", "skradanie – włącz/wyłącz");
+                HelpSection(x1, ref y1, colW, "Działania");
+                KeyRow(x1, ref y1, colW, "E|Enter", "rozmawiaj, otwórz, zbierz, schody…");
+                KeyRow(x1, ref y1, colW, "G", "podnieś przedmioty");
+                KeyRow(x1, ref y1, colW, "R", "odpoczynek i sen");
+                HelpSection(x2, ref y2, colW, "Okna");
+                KeyRow(x2, ref y2, colW, "I", "ekwipunek");
+                KeyRow(x2, ref y2, colW, "C", "postać i statystyki");
+                KeyRow(x2, ref y2, colW, "K", "zdolności, zaklęcia i talenty");
+                KeyRow(x2, ref y2, colW, "J", "dziennik: zadania i kontrakty");
+                KeyRow(x2, ref y2, colW, "B", "bestiariusz");
+                KeyRow(x2, ref y2, colW, "M", "mapa lokacji i świata (M – zamknij)");
+                KeyRow(x2, ref y2, colW, "L", "rozwiń / zwiń wiadomości");
+                KeyRow(x2, ref y2, colW, "H|F1", "ta pomoc");
+                KeyRow(x2, ref y2, colW, "Esc", "zamknij okno / menu gry");
+                HelpSection(x2, ref y2, colW, "Gra");
+                KeyRow(x2, ref y2, colW, "F5", "szybki zapis");
+                KeyRow(x2, ref y2, colW, "F9", "szybkie wczytanie");
+                KeyRow(x2, ref y2, colW, "+|−", "przybliżenie (też kółko myszy)");
+            }
+            else if (helpTab == 1)
+            {
+                HelpSection(x1, ref y1, colW, "Lewy przycisk (LPM)");
+                KeyRow(x1, ref y1, colW, "LPM na polu", "idź tam (marsz staje, gdy widać wroga)");
+                KeyRow(x1, ref y1, colW, "LPM na wrogu", "atak / strzał, gdy masz łuk");
+                KeyRow(x1, ref y1, colW, "LPM na mieszkańcu", "rozmowa – z odległości 2 pól, np. przez ladę");
+                KeyRow(x1, ref y1, colW, "LPM na obiekcie", "podejdź i użyj: drzwi, skrzynie, zioła, ołtarze");
+                KeyRow(x1, ref y1, colW, "Shift + LPM", "atak na kogokolwiek");
+                KeyRow(x1, ref y1, colW, "Dwuklik", "w ekwipunku: użyj / załóż / zdejmij");
+                HelpSection(x2, ref y2, colW, "Prawy przycisk (PPM)");
+                KeyRow(x2, ref y2, colW, "PPM na postaci", "menu: rozmawiaj, handluj, obejrzyj, atakuj, zdolności");
+                KeyRow(x2, ref y2, colW, "PPM na obiekcie", "menu: działania i „Obejrzyj”");
+                KeyRow(x2, ref y2, colW, "PPM na terenie", "idź tutaj, obejrzyj teren");
+                KeyRow(x2, ref y2, colW, "PPM na pasku", "przypisz zdolność lub przedmiot, wyczyść");
+                KeyRow(x2, ref y2, colW, "PPM w ekwipunku", "użyj, na pasek, upuść");
+                KeyRow(x2, ref y2, colW, "PPM", "anuluj celowanie / zamknij mapę");
+                GUI.Label(new Rect(x1, Mathf.Max(y1, y2) + 10, cr.width - 32, 60), UIStyle.Col("Najedź myszą na wartość w panelu postaci, przedmiot, zdolność, budynek lub wroga, by zobaczyć dymek z wyjaśnieniem. Nad bronią i pancerzem pojawia się też dymek z tym, co masz założone – do porównania.", UIStyle.dim), UIStyle.wrapSmall);
+            }
+            else
+            {
+                string t =
+                "<b>Statystyki.</b> Celność, unik i blok są w procentach – szansa trafienia = celność atakującego − unik celu. Broń zadaje obrażenia cięte, kłute albo obuchowe; 1 punkt pancerza zatrzymuje 1 obrażenie, mnożone przez skuteczność materiału (kolczuga – cięcia, płyty – cięcia i pchnięcia, przeszywanica – obuch).\n\n" +
+                "<b>Zaklęcia i Piętno.</b> Zaklęcia kosztują energię i zostawiają Piętno żywiołu – przy 40 i 70 pojawiają się skutki uboczne, przy 100 ciało przemienia się na zawsze. Piętno słabnie z czasem, snem i modlitwą.\n\n" +
+                "<b>Herezja.</b> Czarowanie w osadzie bez Znamienia kapłańskiego przy świadkach budzi podejrzenia. Kapłan może legalnie władać tylko żywiołem swojego boga, guślarz – wieloma, ale zawsze nielegalnie.\n\n" +
+                "<b>Sytość i Wypoczęcie.</b> Oba paski: im więcej, tym lepiej. Jedz (I → Zjedz) i śpij (R). Głód i zmęczenie obniżają celność i regenerację.\n\n" +
+                "<b>Podróże.</b> Na mapie świata wybierz cel, sposób podróży (pieszo, konno, wozem) i wariant trasy (najszybsza, tylko lądem, najbezpieczniejsza). Każdy dzień drogi zjada prowiant – liczy się każde zwykłe jedzenie. W drodze zdarzają się spotkania.\n\n" +
+                "<b>Rzemiosło.</b> Przycisk „Rzemiosło” (prawy dolny róg): gotowanie przy ogniu, kowalstwo przy kowadle, alchemia przy stole alchemicznym lub z Zestawem alchemika.\n\n" +
+                "<b>Pory roku.</b> Rok ma 5 pór bogów; w porze danego boga jego żywioł jest silniejszy. Roztopy spowalniają drogi, zimą przełęcze bywają zamknięte, jesienią na morzu szaleją sztormy. Przy pełni wychodzą topielice.\n\n" +
+                "<b>Śmierć.</b> Ostatnia Podróż – biegnij do światła swojego boga przez Wymiar Umarłych, unikając cieni Kainera.";
+                float h = UIStyle.wrap.CalcHeight(new GUIContent(t), cr.width - 50);
+                helpScroll = GUI.BeginScrollView(new Rect(cr.x + 10, cr.y + 10, cr.width - 20, cr.height - 20), helpScroll, new Rect(0, 0, cr.width - 46, h + 10));
+                GUI.Label(new Rect(0, 0, cr.width - 46, h + 10), t, new GUIStyle(UIStyle.wrap) { fontSize = 14 });
+                GUI.EndScrollView();
+            }
+            if (GUI.Button(new Rect(r.xMax - 180, r.yMax - 48, 160, 36), "Do dzieła!", UIStyle.button)) panel = Panel.None;
         }
     }
 

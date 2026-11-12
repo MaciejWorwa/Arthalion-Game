@@ -236,7 +236,7 @@
  {
   "id": "iron_skin",
   "name": "Żelazna skóra",
-  "desc": "Pasywnie: +2 pancerza, +10 PZ.",
+  "desc": "Pasywnie: +1 pancerza, +10 PZ.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -250,7 +250,7 @@
   "effects": [],
   "selfEffects": [],
   "passive": {
-   "armor": 2,
+   "armor": 1,
    "hp": 10
   },
   "knockback": 0,
@@ -3164,10 +3164,10 @@
     "power": 1
    },
    {
-    "status": "venom",
+    "status": "poison",
     "duration": 4,
     "chance": 0.8,
-    "power": 1
+    "power": 2
    }
   ],
   "selfEffects": [],

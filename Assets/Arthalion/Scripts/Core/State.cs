@@ -48,6 +48,8 @@ namespace Arthalion
         public int gold;
         public bool horse;
         public string horseName = "";
+        public string horseCoat = "";       // maść konia (gniady, kary, siwy…)
+        public int horsePrice;              // za ile kupiony (sprzedaż za część tej kwoty)
         public List<string> hotbar = new List<string>();        // "a:id" zdolność, "i:id" przedmiot
         public int kainerMarks;
         public float heresy;                                     // podejrzenie herezji 0-100
@@ -130,7 +132,7 @@ namespace Arthalion
         public int reward, xp;
         public int deadlineDay;
         public string title, text;
-        public bool accepted, done;
+        public bool accepted, done, abandoned;
     }
 
     [Serializable]
@@ -170,6 +172,7 @@ namespace Arthalion
         public string travelMode;
         public float travelKmLeft;
         public List<string> travelPath = new List<string>();
+        public List<string> travelLegModes = new List<string>();   // środek transportu na każdym odcinku (wybrany w planie)
         public string pendingTravelRoute;
         public int playTimeSeconds;
     }

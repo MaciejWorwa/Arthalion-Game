@@ -1135,5 +1135,95 @@
   "opaque": false,
   "moveCost": 1.0,
   "feature": true
+ },
+ {
+  "id": "lamp_post",
+  "name": "latarnia",
+  "color": "#e0b860",
+  "walk": false,
+  "opaque": false,
+  "moveCost": 1.0,
+  "feature": true
+ },
+ {
+  "id": "wood_pile",
+  "name": "stos drewna",
+  "color": "#8a6238",
+  "walk": false,
+  "opaque": false,
+  "moveCost": 1.0,
+  "feature": true
+ },
+ {
+  "id": "cart",
+  "name": "wóz",
+  "color": "#7a5530",
+  "walk": false,
+  "opaque": false,
+  "moveCost": 1.0,
+  "feature": true
+ },
+ {
+  "id": "trough",
+  "name": "koryto",
+  "color": "#6a5a40",
+  "walk": false,
+  "opaque": false,
+  "moveCost": 1.0,
+  "feature": true
+ },
+ {
+  "id": "flowers_red",
+  "name": "maki",
+  "color": "#c83a30",
+  "walk": true,
+  "opaque": false,
+  "moveCost": 1.0,
+  "feature": true
+ },
+ {
+  "id": "flowers_yellow",
+  "name": "nagietki",
+  "color": "#e0b030",
+  "walk": true,
+  "opaque": false,
+  "moveCost": 1.0,
+  "feature": true
+ },
+ {
+  "id": "hedge",
+  "name": "żywopłot",
+  "color": "#2f5a26",
+  "walk": false,
+  "opaque": false,
+  "moveCost": 1.0,
+  "feature": true
+ },
+ {
+  "id": "training_dummy",
+  "name": "manekin treningowy",
+  "color": "#a08a50",
+  "walk": false,
+  "opaque": false,
+  "moveCost": 1.0,
+  "feature": true
+ },
+ {
+  "id": "garden",
+  "name": "grządki",
+  "color": "#5a7a30",
+  "walk": true,
+  "opaque": false,
+  "moveCost": 1.3,
+  "feature": true
+ },
+ {
+  "id": "well_bucket",
+  "name": "wiadro",
+  "color": "#7a6a50",
+  "walk": true,
+  "opaque": false,
+  "moveCost": 1.0,
+  "feature": true
  }
 ]

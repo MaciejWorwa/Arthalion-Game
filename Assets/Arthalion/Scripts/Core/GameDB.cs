@@ -50,21 +50,22 @@ namespace Arthalion
             "Ceny u kupców, perswazja w rozmowach." };
         /// <summary>Pełne opisy atrybutów (dymki) – co dokładnie daje każdy punkt powyżej/poniżej 5.</summary>
         public static readonly string[] AttributeTips = {
-            "<b>Siła</b>\nKażdy punkt powyżej 5: +6% obrażeń w zwarciu.\nUdźwig: 30 kg + 4 kg za punkt.\nPomaga przy wykuwaniu przedmiotów w kuźni i w próbach siły w rozmowach.",
+            "<b>Siła</b>\nKażdy punkt powyżej 5: +6% obrażeń w zwarciu.\nUdźwig: 30 kg + 4 kg za punkt.\nW kuźni każdy punkt liczy się podwójnie obok Kowalstwa; przydaje się też w próbach siły w rozmowach.",
             "<b>Zręczność</b>\nKażdy punkt powyżej 5: +3% celności (wręcz i dystans), +2% uniku, +5% obrażeń dystansowych.\nUłatwia otwieranie zamków wytrychem.",
             "<b>Kondycja</b>\nZdrowie: +5 za punkt. Szybsza regeneracja zdrowia, +1 energii za punkt.\nKażdy punkt powyżej 5 zmniejsza narastanie Piętna żywiołów o 3%.",
             "<b>Percepcja</b>\nPole widzenia: +1 za każde 2 punkty powyżej 5. Trafienia krytyczne: +1,5% za punkt, unik: +1% za punkt.\nPomaga rozpoznawać rośliny (liczy się podwójnie przy zbieraniu) i dostrzegać rzeczy w podróży.",
             "<b>Siła Woli</b>\nEnergia: +3 za punkt, szybsza odnowa energii.\nKażdy punkt powyżej 5: +7% mocy zaklęć, 3% mniej Piętna żywiołów i 5% szansy na oparcie się strachowi, dezorientacji, halucynacjom i uśpieniu (maks. 40%).",
             "<b>Ogłada</b>\nKażdy punkt powyżej 5: ceny u kupców korzystniejsze o 3%.\nOtwiera opcje perswazji w rozmowach (np. przekonanie rozmówcy albo zbójów na trakcie)." };
-        public static readonly string[] Skills = { "melee", "ranged", "magic", "herbalism", "alchemy", "survival", "trade", "stealth" };
-        public static readonly string[] SkillNames = { "Walka wręcz", "Strzelectwo", "Magia", "Zielarstwo", "Alchemia", "Przetrwanie", "Handel", "Skradanie" };
+        public static readonly string[] Skills = { "melee", "ranged", "magic", "herbalism", "alchemy", "smithing", "survival", "trade", "stealth" };
+        public static readonly string[] SkillNames = { "Walka wręcz", "Strzelectwo", "Magia", "Zielarstwo", "Alchemia", "Kowalstwo", "Przetrwanie", "Handel", "Skradanie" };
         /// <summary>Opisy umiejętności (dymki): na co wpływają i jak rosną.</summary>
         public static readonly string[] SkillTips = {
-            "<b>Walka wręcz</b> (0–100)\nKażdy punkt: +0,25% celności w zwarciu i +0,3% obrażeń w zwarciu.\nPomaga w kuźni (liczy się połowa wartości).\nRośnie, gdy walczysz bronią do walki wręcz.",
+            "<b>Walka wręcz</b> (0–100)\nKażdy punkt: +0,25% celności w zwarciu i +0,3% obrażeń w zwarciu.\nRośnie, gdy walczysz bronią do walki wręcz.",
             "<b>Strzelectwo</b> (0–100)\nKażdy punkt: +0,25% celności i +0,3% obrażeń broni dystansowej (łuki, kusze, broń prochowa).\nRośnie, gdy strzelasz.",
             "<b>Magia</b> (0–100)\nKażdy punkt: +0,4% mocy zaklęć – większe obrażenia i silniejsze leczenie.\nRośnie, gdy rzucasz zaklęcia. Kapłan włada tylko żywiołem swojego boga, guślarz – wieloma, ale bez Znamienia.",
             "<b>Zielarstwo</b> (0–100)\nRośliny można zebrać, gdy Zielarstwo + 2 × Percepcja ≥ trudność rośliny.\nWiększa szansa na dodatkowe porcje i rzadsze zatrucia przy zbieraniu.\nRośnie przy zbieraniu roślin.",
             "<b>Alchemia</b> (0–100)\nWiększa szansa powodzenia receptur i eksperymentów. Od 35 punktów mikstury wychodzą lepszej jakości.\nRośnie przy warzeniu.",
+            "<b>Kowalstwo</b> (0–100)\nWytapianie, kucie broni i zbroi, wyprawianie skór przy kowadle i palenisku. Receptura się uda, gdy Kowalstwo + 2 × Siła + 2 × Percepcja + 10 ≥ jej trudność.\nOd 35 punktów wyroby są dobrej jakości (★), od 70 – mistrzowskiej (★★): broń +6% obrażeń i +2% celności, zbroja +1 pancerza za każdą gwiazdkę.\nRośnie przy pracy w kuźni.",
             "<b>Przetrwanie</b> (0–100)\nSzybsze podróże pieszo i konno (+0,25% za punkt), rzadsze zasadzki, częstsze znaleziska w drodze, łatwiejsze wymykanie się wrogom na szlaku.\nPomaga przy gotowaniu. Rośnie w podróży.",
             "<b>Handel</b> (0–100)\nKażdy punkt: ceny korzystniejsze o 0,3%.\nRośnie przy kupowaniu i sprzedawaniu.",
             "<b>Skradanie</b> (0–100)\nPodczas skradania (X) wrogowie dostrzegają cię z mniejszej odległości. Ułatwia otwieranie zamków i wymykanie się z zasadzek, każdy punkt to +0,05% uniku.\nRośnie, gdy się skradasz." };
@@ -81,7 +82,7 @@ namespace Arthalion
             {
                 case "cut": return "cięte"; case "pierce": return "kłute"; case "blunt": return "obuchowe";
                 case "fire": return "ogień"; case "ice": return "lód"; case "water": return "woda"; case "earth": return "ziemia";
-                case "air": return "piorun"; case "poison": return "trucizna"; case "death": return "śmierć"; case "acid": return "kwas";
+                case "air": return "elektryczność"; case "poison": return "trucizna"; case "death": return "śmierć"; case "acid": return "kwas";
                 case "bleed": return "krwawienie"; case "holy": return "święte";
                 default: return t;
             }

@@ -1,4 +1,4 @@
-# Arthalion RPG – notatki projektowe (stan na 12.11.2026)
+# Arthalion RPG – notatki projektowe (stan na 12.11.2026, część 4)
 
 ## Repozytorium
 - GitHub: `MaciejWorwa/Arthalion-Game` (prywatne). Kopia lokalna u Maćka: `C:\Users\macie\Documents\GitHub\Arthalion-Game`.
@@ -45,11 +45,26 @@
 - **Rasy:** elf zamiast widzenia w ciemności ma „Przenikliwe spojrzenie” (+1 pole widzenia, +4% trafień krytycznych, +5 Strzelectwa); półelf zamiast widzenia w ciemności – Piętno narasta o 10% wolniej („unika skrajności”). Opisy cech ras podają konkretne liczby.
 - **Czytelność:** dymki atrybutów i umiejętności (`GameDB.AttributeTips/SkillTips`), opis zdolności generowany z danych (cel, obrażenia z twoją mocą, leczenie, nakładane stany z ich działaniem, koszty, Piętno), przedmioty: typ obrażeń broni i skuteczność pancerza wobec każdego typu, podpisy w ekwipunku; w lewym górnym rogu paski Sytości i Zmęczenia oraz dymki pasków.
 
+## Zmiany 12.11.2026, część 4 (ta sama gałąź)
+- **Pancerz 1:1:** `Stats.ArmorPerPoint = 1` – punkt pancerza zatrzymuje 1 obrażenie (×skuteczność materiału). Żeby nie podwoić siły pancerzy, wartości w danych zmniejszono o połowę (przedmioty, potwory, statusy, talenty). Jakość wyrobu (★) dodaje pancerz i obrażenia broni.
+- **Kowalstwo:** nowa umiejętność (`smithing`) – jakość w kuźni zależy od Kowalstwa i Siły, kowal uczy podstaw; krasnoludy mają premię.
+- **Nazwy:** Piorun → Elektryczność, korony → talory (`Game.Money` odmienia: 1 talor, 2–4 talory, 5+ talorów).
+- **Mapa (M):** panel z zakładkami „Mapa lokacji” (`Game/UIMap.cs`, tekstura z kolorów kafli, dachy, podpisy `Level.labels`, usługi, zejścia, klik = marsz) i „Mapa świata”; M/Esc/PPM zamyka.
+- **Osady:** `MapGen` – budynki frontem do dróg (drzwi od ulicy, ścieżka), boczne uliczki, wystrój wokół domów (szyldy `objects/sign_*`, beczki, drewno, wozy, koryta, ogródki, kwiaty, latarnie `lamp_post` ze światłem), miasta w kwartałach (dolny rząd domów drzwiami na południe, górny – na północ, podwórka), rynek ze straganami, zamek z dziedzińcem, nazwy karczm („Pod Złotym Kuflem”) i świątyń. Dachy: `Core/Roofs.cs` (`RoofDef`, `RoofPainter`), w Unity `WorldView.BuildRoofs` – dach chowa się po wejściu, prześwituje, gdy gracz stoi za budynkiem, zakrywa wnętrze (mgła liczona dla dachu), komin dymi nad paleniskiem. Drzwi z tyłu/boku mają wycięcie w dachu. Droga w osadzie musi różnić się od podłoża (`roadTile`) – w górach forty nie miały budynków.
+- **Menu PPM** (`Game/UIContext.cs`): na postaci, obiektach, terenie, pasku i w ekwipunku; akcje z dojściem (`ApproachThen`, zasięg rozmowy 2 pola).
+- **NPC:** klik = rozmowa z 2 pól z linią wzroku (`Game.CanTalkTo`, `SetAutoPathNear`), wejście na przechodnia zamienia miejscami (sprzedawcy i kapłani stoją na posterunku), atak – Shift lub PPM.
+- **Ekwipunek:** siatka, filtry wg rodzaju, sortowanie, wyszukiwarka, panel szczegółów, dwuklik, PPM; drugi dymek z założonym przedmiotem do porównania (`ItemHover`).
+- **Zapisy bez limitu** (`Game/UISaves.cs`), **pomoc** z klawiszami jak na klawiaturze (Sterowanie / Mysz / Zasady), **dziennik wiadomości** rozwijany (L) z filtrami.
+- **Podróże:** prowiant z każdego zwykłego jedzenia (`Game.ProvisionDays`, `EatProvisions`; dzień = 50 pkt sytości), warianty trasy (`PlanTravel(…, variant)`: fast/land/safe; wzdłuż rzeki pieszo/konno jak ścieżką), środek transportu zapisany na każdym odcinku (`state.travelLegModes`), opis skutków zdarzeń (`DescribeEffects`), podróż stoi, gdy otwarte jest okno (handel z kupcem w drodze działa), świat 20% mniejszy (`kmPerPixel` 0,4).
+- **Inne:** cofanie punktów atrybutów do zamknięcia panelu; Sytość i Wypoczęcie (=100−zmęczenie) – oba „im więcej, tym lepiej”; rezygnacja z kontraktów i filtr zakończonych; Jad scalony z Zatruciem (moc ×2; Napar z Szarzycy −2 mocy, Odtrutka usuwa; `UseEffect.weaken`); zapieczętowany zwój i fragment grimuaru otwierają wybór zaklęcia (wcześniej „Czytaj” nic nie robiło); konie z maściami i cechami, sprzedaż i zmiana imienia; panel Rzemiosło (O) z wymaganiami; pułapki rosną z głębokością i poziomem; w lochach ~4× mniej roślin; uciekający wrogowie uciekają raz, wolniej i bronią się w narożniku; dymki terenu usunięte (są w PPM → Obejrzyj).
+- **Dźwięk:** `Tools/audiogen` (synteza: struny Karplusa-Stronga addytywnie, flet, smyczki, dzwony, bębny, pogłos splotem; pętle bez przeskoku), `Game/AudioManager.cs` (przenikanie muzyki i teł, pula efektów), `Game/UIAudio.cs` (wybór muzyki: menu, wieś, miasto, dzicz, podziemia, walka z podtrzymaniem 6 s, podróż, Wymiar Umarłych; tła wg biomu i pory doby), efekty z `WorldView.ConsumeFx`, drzwi, skrzynie, monety, łupy, komunikaty. Suwaki w Opcjach (PlayerPrefs `arth_vol_*`).
+
 ## Weryfikacja
 - CoreTest: wszystkie testy przechodzą (116 poziomów, wszystkie kombinacje postaci, zapis i odczyt, podróże, Ostatnia Podróż, cały główny wątek, przechodzenie przez drzwi, podstawienia we wszystkich dialogach dla obu płci, kwestie w przelocie).
 - Fuzz: 216 tys. losowych akcji (40 postaci × 18 lokacji) bez żadnego wyjątku.
 - Warstwa Unity kompiluje się bez błędów na zaślepkach API (netstandard2.1, C# 9). Nowa oprawa (światło, przejścia, autotile) sprawdzona na podglądach z `Tools/Tests/Preview`; w prawdziwym edytorze Unity – do sprawdzenia przez Maćka.
 - 960 wymaganych grafik, brak żadnej (`Tools/artgen/verify_sprites.py`). Po części 2: CoreTest OK, Fuzz 27 tys. akcji bez wyjątku, kompilacja warstwy Unity OK, spójność danych (łupy, zdolności, sklepy, spotkania, miejsca występowania) sprawdzona skryptem.
+- Po części 4: CoreTest OK (w tym trzy warianty tras: wariant lądowy bez łodzi i statków), Fuzz 27 tys. akcji bez wyjątku, kompilacja warstwy Unity OK, 978 wymaganych grafik bez braków; wszystkie 31 osad wygenerowane w podglądzie – każda ma budynki usług z cech lokacji, dachy i podpisy (forty w górach poprawione).
 
 ## Możliwe następne kroki
-Dźwięk i muzyka; ręcznie rysowane grafiki w miejsce proceduralnych; Nowy Kontynent; więcej zadań; balans po testach w Unity; przejścia między typami podłoża.
+Odsłuch i dopracowanie muzyki w Unity (ewentualnie nagrania zamiast syntezy); ręcznie rysowane grafiki w miejsce proceduralnych; Nowy Kontynent; więcej zadań; balans po testach w Unity; przejścia między typami podłoża.

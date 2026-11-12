@@ -172,7 +172,7 @@
       "once": false
      },
      {
-      "text": "Masz tu kilka koron. (5 koron)",
+      "text": "Masz tu kilka talorów. (5 talorów)",
       "next": "coins",
       "cond": "gold>=5",
       "act": "gold:-5;faith:1;rep:galithia:1",
@@ -271,7 +271,7 @@
     "text": "{greeting} Czego ci trzeba – miski, kufla czy łóżka?||„Siadaj, siadaj! Ogień się pali, piwo się leje.” {greeting}||Wyciera kufel brudną szmatą. „{hello}. Co podać?”",
     "options": [
      {
-      "text": "Pokój na noc i ciepła strawa. (10 koron)",
+      "text": "Pokój na noc i ciepła strawa. (10 talorów)",
       "next": "room",
       "cond": "gold>=10",
       "once": false
@@ -282,7 +282,7 @@
       "once": false
      },
      {
-      "text": "Postaw kolejkę całej sali. (20 koron)",
+      "text": "Postaw kolejkę całej sali. (20 talorów)",
       "next": "round",
       "cond": "gold>=20",
       "act": "gold:-20",
@@ -436,6 +436,12 @@
       "once": false
      },
      {
+      "text": "Nauczysz mnie fachu? (40 talorów)",
+      "next": "teach",
+      "cond": "gold>=40",
+      "once": false
+     },
+     {
       "text": "Jak idzie robota?",
       "next": "work",
       "once": false
@@ -476,6 +482,18 @@
      {
       "text": "Może później.",
       "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "teach",
+    "text": "Kowal mierzy cię wzrokiem, potem podaje młot. „Nie z barku, z biodra. Patrz na kolor żelaza, nie na kowadło. Wiśniowe – kujesz, słomkowe – hartujesz.” Przez dwie godziny poprawia każdy twój ruch.||„Dobra. Najpierw nauczysz się dmuchać miechem, potem trzymać szczypce, a na końcu – może – uderzysz.” Kowal nie żartuje, ale po dwóch godzinach coś zaczyna ci wychodzić.",
+    "options": [
+     {
+      "text": "Dziękuję, mistrzu.",
+      "next": "start",
+      "act": "gold:-40;skill:smithing:8;time:120;msg:Twoje Kowalstwo rośnie.",
       "once": false
      }
     ]
@@ -935,14 +953,14 @@
       "once": false
      },
      {
-      "text": "[Przemytnik] Może zapomnisz, że mnie widziałeś? (40 koron)",
+      "text": "[Przemytnik] Może zapomnisz, że mnie widziałeś? (40 talorów)",
       "next": "bribe",
       "cond": "prof:smuggler;heresy>=10;gold>=40",
       "act": "gold:-40;heresy:-15",
       "once": true
      },
      {
-      "text": "[Ogłada] {g:Słyszałem|Słyszałam}, że plotki o mnie to bzdury. Prawda? (40 koron)",
+      "text": "[Ogłada] {g:Słyszałem|Słyszałam}, że plotki o mnie to bzdury. Prawda? (40 talorów)",
       "next": "bribe",
       "cond": "oglada>=7;heresy>=10;gold>=40;!prof:smuggler",
       "act": "gold:-40;heresy:-10",
@@ -1083,21 +1101,21 @@
     "text": "Niech {npcgod} ma cię w opiece. W czym mogę pomóc, wędrowcze?||Kapłan unosi dłoń w geście błogosławieństwa. „{npcgod} widzi wszystkich, którzy przekraczają ten próg. Mów, dziecko.”",
     "options": [
      {
-      "text": "Ulecz moje rany. (15 koron)",
+      "text": "Ulecz moje rany. (15 talorów)",
       "next": "healed",
       "cond": "gold>=15",
       "act": "gold:-15;heal",
       "once": false
      },
      {
-      "text": "Oczyść mnie z Piętna żywiołów. (30 koron)",
+      "text": "Oczyść mnie z Piętna żywiołów. (30 talorów)",
       "next": "cleansed",
       "cond": "gold>=30",
       "act": "gold:-30;cure",
       "once": false
      },
      {
-      "text": "Pobłogosław mnie przed drogą. (5 koron)",
+      "text": "Pobłogosław mnie przed drogą. (5 talorów)",
       "next": "blessed",
       "cond": "!nogod;gold>=5",
       "act": "gold:-5;bless",
@@ -1123,7 +1141,7 @@
       "once": false
      },
      {
-      "text": "Wyznaję winy – oskarżają mnie o herezję. (Pokuta: 50 koron)",
+      "text": "Wyznaję winy – oskarżają mnie o herezję. (Pokuta: 50 talorów)",
       "next": "penance",
       "cond": "heresy>=20;gold>=50",
       "act": "gold:-50;heresy:-40",
@@ -1246,10 +1264,10 @@
    },
    {
     "id": "initiation",
-    "text": "„Próba Żywiołu jest bolesna: ogień, woda, ziemia albo mróz sprawdzą, czy twoje ciało i dusza zniosą dotyk boga. Potem przysięga i Znamię na lewym przedramieniu. Od tej chwili wolno ci czarować – ale tylko mocą {npcgod}. Inne żywioły staną się dla ciebie zakazane. Kult przyjmuje ofiarę w wysokości stu koron i wymaga doświadczenia (poziom 3).”",
+    "text": "„Próba Żywiołu jest bolesna: ogień, woda, ziemia albo mróz sprawdzą, czy twoje ciało i dusza zniosą dotyk boga. Potem przysięga i Znamię na lewym przedramieniu. Od tej chwili wolno ci czarować – ale tylko mocą {npcgod}. Inne żywioły staną się dla ciebie zakazane. Kult przyjmuje ofiarę w wysokości stu talorów i wymaga doświadczenia (poziom 3).”",
     "options": [
      {
-      "text": "Jestem {g:gotów|gotowa}. (100 koron)",
+      "text": "Jestem {g:gotów|gotowa}. (100 talorów)",
       "next": "initiated",
       "cond": "level>=3;gold>=100;heresy<40",
       "act": "gold:-100;initiate:@npc",
@@ -1354,7 +1372,7 @@
    },
    {
     "id": "price",
-    "text": "„Dobry wierzchowiec to sto pięćdziesiąt koron, z siodłem. Konno pojedziesz dwa razy szybciej niż na piechotę. Pamiętaj tylko o obroku – zimą i na pustyni koń nie znajdzie trawy.”",
+    "text": "„Dobry wierzchowiec to sto pięćdziesiąt talorów, z siodłem. Konno pojedziesz dwa razy szybciej niż na piechotę. Pamiętaj tylko o obroku – zimą i na pustyni koń nie znajdzie trawy.”",
     "options": [
      {
       "text": "Rozumiem.",
@@ -1532,38 +1550,38 @@
   "nodes": [
    {
     "id": "start",
-    "text": "{greeting} Uczę tych, którzy płacą. Pięćdziesiąt koron za lekcję.||Nauczyciel zakłada ręce na piersi. „Chcesz się czegoś nauczyć, czy tylko pomachać kijem? Pięćdziesiąt koron za lekcję.”",
+    "text": "{greeting} Uczę tych, którzy płacą. Pięćdziesiąt talorów za lekcję.||Nauczyciel zakłada ręce na piersi. „Chcesz się czegoś nauczyć, czy tylko pomachać kijem? Pięćdziesiąt talorów za lekcję.”",
     "options": [
      {
-      "text": "Trening walki wręcz. (50 koron)",
+      "text": "Trening walki wręcz. (50 talorów)",
       "next": "done",
       "cond": "gold>=50",
       "act": "gold:-50;skill:melee:4;time:120",
       "once": false
      },
      {
-      "text": "Trening strzelectwa. (50 koron)",
+      "text": "Trening strzelectwa. (50 talorów)",
       "next": "done",
       "cond": "gold>=50",
       "act": "gold:-50;skill:ranged:4;time:120",
       "once": false
      },
      {
-      "text": "Nauka przetrwania. (50 koron)",
+      "text": "Nauka przetrwania. (50 talorów)",
       "next": "done",
       "cond": "gold>=50",
       "act": "gold:-50;skill:survival:4;time:120",
       "once": false
      },
      {
-      "text": "Lekcja handlu i targowania. (50 koron)",
+      "text": "Lekcja handlu i targowania. (50 talorów)",
       "next": "done",
       "cond": "gold>=50",
       "act": "gold:-50;skill:trade:4;time:120",
       "once": false
      },
      {
-      "text": "Nauka skradania. (50 koron)",
+      "text": "Nauka skradania. (50 talorów)",
       "next": "done",
       "cond": "gold>=50",
       "act": "gold:-50;skill:stealth:4;time:120",
@@ -2897,7 +2915,7 @@
       "once": false
      },
      {
-      "text": "[Główny wątek] Nie mam Błękitnika. Weź 60 koron.",
+      "text": "[Główny wątek] Nie mam Błękitnika. Weź 60 talorów.",
       "next": "story",
       "cond": "quest:main=bormfar;gold>=60",
       "act": "gold:-60",
@@ -3283,7 +3301,7 @@
    },
    {
     "id": "torfun",
-    "text": "„Torfuny. W Hebanowych Moczarach zginęło trzech bagniarzy w tym miesiącu. Stoją w bagnie jak pnie oblepione mchem i czekają, aż ktoś podejdzie.” Ociera czoło. „Ubij trzy, a zapłacę z kasy wsi – sto dwadzieścia koron.”",
+    "text": "„Torfuny. W Hebanowych Moczarach zginęło trzech bagniarzy w tym miesiącu. Stoją w bagnie jak pnie oblepione mchem i czekają, aż ktoś podejdzie.” Ociera czoło. „Ubij trzy, a zapłacę z kasy wsi – sto dwadzieścia talorów.”",
     "options": [
      {
       "text": "Zajmę się tym.",
@@ -3338,7 +3356,7 @@
       "once": false
      },
      {
-      "text": "A obiecane czterdzieści koron?",
+      "text": "A obiecane czterdzieści talorów?",
       "next": "bonus",
       "cond": "flag:torfun_haggle",
       "once": false
@@ -4793,7 +4811,7 @@
       "once": false
      },
      {
-      "text": "Ulecz moje rany. (15 koron)",
+      "text": "Ulecz moje rany. (15 talorów)",
       "next": "healed",
       "cond": "gold>=15",
       "act": "gold:-15;heal",
@@ -5359,10 +5377,10 @@
    },
    {
     "id": "mark",
-    "text": "„Pomagam? Ja tylko rysuję. Znak wygląda jak prawdziwy, świadkowie się mylą… o połowę rzadziej. Dwieście koron.” Pochyla się. „Kapłani mówią, że fałszywy znak sprowadza przekleństwo. Ale kapłani dużo mówią.”",
+    "text": "„Pomagam? Ja tylko rysuję. Znak wygląda jak prawdziwy, świadkowie się mylą… o połowę rzadziej. Dwieście talorów.” Pochyla się. „Kapłani mówią, że fałszywy znak sprowadza przekleństwo. Ale kapłani dużo mówią.”",
     "options": [
      {
-      "text": "Biorę. (200 koron)",
+      "text": "Biorę. (200 talorów)",
       "next": "end",
       "cond": "gold>=200",
       "act": "gold:-200;flag:fake_mark;msg:Ren tatuuje ci na przedramieniu znak żywiołu. Wygląda jak prawdziwy…;heresy:5",

@@ -350,7 +350,7 @@ namespace Arthalion
             if (pc.gold < p) { Msg("Koń kosztuje " + p + " " + db.config.currencyShort + ". Nie masz tyle.", MsgType.Bad); return; }
             pc.gold -= p;
             pc.horse = true;
-            pc.horseName = rng.Pick(new[] { "Siwek", "Kasztan", "Wicher", "Bury", "Gniady", "Kara", "Iskra", "Mroźny" });
+            pc.horseName = rng.Pick(HorseNames); pc.horseCoat = rng.Pick(HorseCoats); pc.horsePrice = p;
             Msg("Kupujesz konia. Wabi się " + pc.horseName + ". Podróże konno są dwa razy szybsze.", MsgType.Good);
             AddItem("horse_feed", 3, true);
         }
@@ -759,6 +759,17 @@ namespace Arthalion
             c.deadlineDay = Math.Max(c.deadlineDay, state.time.day + 7);
             if (c.type == "deliver") AddItem("parcel", 1, true);
             Msg("Przyjmujesz kontrakt: " + c.title, MsgType.Quest);
+        }
+
+        /// <summary>Rezygnacja z przyjętego kontraktu: zwalnia miejsce (limit 5), kosztuje odrobinę reputacji u zleceniodawcy.</summary>
+        public void AbandonContract(ContractState c)
+        {
+            if (!c.accepted || c.done) return;
+            c.done = true; c.abandoned = true;
+            if (c.type == "deliver") RemoveItem("parcel", 1);
+            var gl = db.Location(c.giverLocation);
+            if (gl != null && !string.IsNullOrEmpty(gl.kingdom)) U.Add(state.reputation, gl.kingdom, -1);
+            Msg("Rezygnujesz z kontraktu: " + c.title + "." + (gl?.kingdom != null ? " Zleceniodawcy nie są zachwyceni (reputacja −1)." : ""), MsgType.Info);
         }
 
         public bool CanTurnIn(ContractState c)

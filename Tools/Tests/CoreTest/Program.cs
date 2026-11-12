@@ -101,6 +101,7 @@ class Program {
       var gd = new Game(db);
       gd.NewGame(new Game.NewGameOptions { name="Drzwi", race="human", profession="mercenary", homeland="ligort", seed=3 });
       gd.EnterLocation("przylesie","edge");
+      foreach (var a in gd.level.actors) if (a is MonsterActor) a.dead = true;   // dzika zwierzyna na skraju wsi zatrzymywałaby marsz
       int doorsOk = 0, doorsTried = 0;
       foreach (var door in gd.level.objects.Where(o => o.kind=="door" && !o.locked).ToList()) {
         foreach (var d in new[]{ new P2(1,0), new P2(-1,0), new P2(0,1), new P2(0,-1) }) {
@@ -124,7 +125,7 @@ class Program {
           var far = new P2(outside.x - d.x, outside.y - d.y);
           if (!gd.level.Blocked(far.x, far.y) && gd.SetAutoPath(far)) {
             int guard = 0; while (gd.autoPath != null && gd.autoPath.Count > 0 && guard++ < 20) gd.StepAutoPath();
-            Check(gd.player.x == far.x && gd.player.y == far.y, $"marsz przez drzwi ({door.x},{door.y}) nie dotarł: {gd.player.x},{gd.player.y}");
+            Check(gd.player.x == far.x && gd.player.y == far.y, $"marsz przez drzwi ({door.x},{door.y}) nie dotarł: {gd.player.x},{gd.player.y} cel {far.x},{far.y} d={d.x},{d.y} log: " + (gd.log.Count > 0 ? gd.log[gd.log.Count-1].text : "") + " | obj@far=" + gd.level.ObjectAt(far.x, far.y)?.kind + " f@far=" + gd.level.map.FId(far.x, far.y) + " actor@far=" + gd.level.ActorAt(far.x, far.y)?.name);
           }
           break;
         }
@@ -185,6 +186,7 @@ class Program {
         Check(plan.error == null, $"plan do {dest}: {plan.error}");
         if (plan.error != null) continue;
         Console.WriteLine($"  {game.state.worldNode} -> {dest}: {plan.legs.Count} odc., {plan.km:F0} km, {plan.days:F1} dni, koszt {plan.cost}, " + string.Join(",", plan.legs.Select(l=>l.mode).Distinct()));
+        foreach (var v in new[]{"land","safe"}) { var pv = game.PlanTravel(dest, "foot", v); Console.WriteLine($"     {v}: " + (pv.error ?? $"{pv.legs.Count} odc., {pv.days:F1} dni, koszt {pv.cost}, ryzyko {pv.risk:F2}, " + string.Join(",", pv.legs.Select(l=>l.mode).Distinct()))); if (v == "land") Check(pv.error != null || pv.legs.All(l => l.mode != "ship" && l.mode != "boat"), "wariant lądowy bez wody"); }
         game.StartTravel(plan);
         int guard = 0;
         while (game.Traveling && guard++ < 500) {

@@ -119,6 +119,8 @@ namespace Arthalion
         public int abilityCd;
         public bool summoned;
         public bool fleeing;
+        public int fleeTurns;      // ile tur jeszcze ucieka
+        public bool rallied;       // już raz uciekał – teraz walczy do końca
         public bool provoked;   // neutralne istoty atakują dopiero sprowokowane
         public override string Sprite => def.sprite;
         public override int Speed => def.speed;
@@ -192,6 +194,10 @@ namespace Arthalion
         public string ambient;
         public int nextObjectId = 1;
         public List<PendingNpc> pendingNpcs = new List<PendingNpc>();
+        public List<MapLabel> labels = new List<MapLabel>();
+        public List<RoofDef> roofs = new List<RoofDef>();      // dachy budynków (generowane z mapą, nie zapisywane)
+        public RoofDef RoofAt(int x, int y) { foreach (var r in roofs) if (r.Covers(x, y)) return r; return null; }
+        public void AddLabel(string text, int x, int y, string kind, int tx = -1, int ty = -1) { labels.Add(new MapLabel { text = text, x = x, y = y, kind = kind, tx = tx < 0 ? x : tx, ty = ty < 0 ? y : ty }); }
 
         public MapObject ObjectAt(int x, int y)
         {
@@ -223,6 +229,14 @@ namespace Arthalion
             objects.Add(o);
             return o;
         }
+    }
+
+    /// <summary>Podpis na mapie lokacji (M): budynek, plac, przystań, wejście do podziemi…</summary>
+    public class MapLabel
+    {
+        public string text, kind;   // kind: inn, temple, smith, shop, alchemist, herbalist, stable, castle, guild, barracks, warehouse, plaza, dock, dungeon, gate, landmark
+        public int x, y;
+        public int tx = -1, ty = -1;   // pole, do którego prowadzi kliknięcie na mapie (np. przed drzwiami)
     }
 
     public class PendingNpc

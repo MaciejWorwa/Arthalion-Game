@@ -20,13 +20,14 @@ namespace Arthalion.UnityGame
     }
 
     public enum Screen2 { Menu, Create, Game, GameOver }
-    public enum Panel { None, Inventory, Character, Abilities, Journal, Dialogue, Shop, Craft, Rest, Altar, KainerAltar, Contracts, Book, Train, LearnFragment, TravelEvent, Death, Victory, Pause, SaveLoad, Options, Help, Prophecy, Bestiary }
+    public enum Panel { None, Inventory, Character, Abilities, Journal, Dialogue, Shop, Craft, Rest, Altar, KainerAltar, Contracts, Book, Train, LearnFragment, TravelEvent, Death, Victory, Pause, SaveLoad, Options, Help, Prophecy, Bestiary, Map }
 
     public partial class GameRoot : MonoBehaviour
     {
         public GameDB db;
         public Game game;
         public Camera cam;
+        public AudioManager audio;
         public WorldView view;
         public WorldMapView mapView;
         public Screen2 screen = Screen2.Menu;
@@ -44,6 +45,8 @@ namespace Arthalion.UnityGame
         public string selectedNode;
         public TravelPlan plan;
         public string travelPref = "foot";
+        public string routeVariant = "fast";
+        public readonly Dictionary<string, TravelPlan> planVariants = new Dictionary<string, TravelPlan>();
         float travelTimer;
         float moveRepeat;
         KeyCode heldKey = KeyCode.None;
@@ -82,6 +85,7 @@ namespace Arthalion.UnityGame
             Application.targetFrameRate = 60;
             LoadDB();
             SetupCamera();
+            audio = new AudioManager(gameObject);
             game = new Game(db);
             view = new WorldView(this);
             mapView = new WorldMapView(this);
@@ -118,6 +122,7 @@ namespace Arthalion.UnityGame
             cam.transform.position = new Vector3(0, 0, -10);
             cam.nearClipPlane = 0.1f; cam.farClipPlane = 100f;
             cg.tag = "MainCamera";
+            if (cg.GetComponent<AudioListener>() == null) cg.AddComponent<AudioListener>();
         }
 
         void HookGame()
@@ -185,16 +190,20 @@ namespace Arthalion.UnityGame
         public static string SaveDir => Path.Combine(Application.persistentDataPath, "saves");
         public static string SlotPath(string slot) => Path.Combine(SaveDir, slot + ".json");
 
-        public void SaveGame(string slot)
+        public void SaveGame(string slot, string title = null)
         {
             try
             {
                 Directory.CreateDirectory(SaveDir);
                 File.WriteAllText(SlotPath(slot), game.SaveToJson());
                 var meta = game.state.pc.name + " · poz. " + game.state.pc.level + " · " + game.LocName(game.state.mode == "world" ? game.state.worldNode : game.state.location) + " · " + Calendar.DateString(game.state.time);
+                string kind = slot == "auto" ? "auto" : slot == "quick" ? "quick" : "manual";
+                if (string.IsNullOrEmpty(title)) title = ReadSaveMeta(slot)?.title;
+                if (string.IsNullOrEmpty(title)) title = kind == "auto" ? "Autozapis" : kind == "quick" ? "Szybki zapis" : game.state.pc.name + " – " + game.LocName(game.state.mode == "world" ? game.state.worldNode : game.state.location);
+                File.WriteAllText(MetaPath(slot), "title=" + title.Replace("\n", " ") + "\nmeta=" + meta + "\nsaved=" + DateTime.Now.Ticks + "\nkind=" + kind + "\n");
                 PlayerPrefs.SetString("arth_slot_" + slot, meta);
                 PlayerPrefs.Save();
-                if (slot != "auto") game.Msg("Gra zapisana (" + slot + ").", MsgType.System);
+                if (slot != "auto") game.Msg("Gra zapisana: " + title + ".", MsgType.System);
             }
             catch (Exception e) { game.Msg("Błąd zapisu: " + e.Message, MsgType.System); }
         }
@@ -248,6 +257,7 @@ namespace Arthalion.UnityGame
         void Update()
         {
             float dt = Time.deltaTime;
+            if (audio != null) { UpdateAudioContext(dt); audio.Tick(Time.unscaledDeltaTime); }
             if (levelUpFlash > 0) levelUpFlash -= dt;
             if (screen != Screen2.Game || game.state == null) { if (view != null && view.go.activeSelf) view.go.SetActive(false); if (mapView.go.activeSelf) mapView.go.SetActive(false); return; }
             bool world = game.state.mode == "world";
@@ -290,6 +300,7 @@ namespace Arthalion.UnityGame
                     stepTimer = 0.09f;
                     bool ok = game.StepAutoPath();
                     AfterPlayerAction();
+                    TryPendingAction();
                     if ((!ok || game.autoPath == null || game.autoPath.Count == 0) && pendingInteract != null)
                     {
                         if (P2.Cheb(pendingInteract.Value, game.player.Pos) <= 1) { var t = pendingInteract.Value; pendingInteract = null; game.InteractAt(t); AfterPlayerAction(); }
@@ -342,7 +353,8 @@ namespace Arthalion.UnityGame
             // mapa ma 3456 jednostek szerokości: ikony i linie liczone w pikselach ekranu (wcześniej były 2-pikselowymi kropkami)
             mapUnitsPerPixel = 2f * baseSize / Mathf.Max(1, UnityEngine.Screen.height);
             mapIconScale = 26f * mapUnitsPerPixel;
-            if (game.Traveling && panel != Panel.TravelEvent && panel != Panel.Pause && panel != Panel.Death && game.pendingEvent == null)
+            // podróż stoi, gdy otwarte jest jakiekolwiek okno (np. handel z kupcem spotkanym w drodze)
+            if (game.Traveling && !BlockingPanel() && game.pendingEvent == null)
             {
                 travelTimer -= dt;
                 game.TravelPosition(out float tx, out float ty);
@@ -365,6 +377,7 @@ namespace Arthalion.UnityGame
 
         public void AfterPlayerAction()
         {
+            SoundsFromState();
             if (game.level != null) view.Refresh();
             if (game.player != null && game.player.dead && panel != Panel.Death) panel = Panel.Death;
         }
@@ -392,6 +405,12 @@ namespace Arthalion.UnityGame
                 return;
             }
             if (screen != Screen2.Game || game.state == null) return;
+            // pisanie w polu tekstowym (wyszukiwarka, nazwa zapisu) nie może uruchamiać skrótów gry
+            if (e.type == EventType.KeyDown && GUIUtility.keyboardControl != 0)
+            {
+                if (e.keyCode == KeyCode.Escape || e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) { GUIUtility.keyboardControl = 0; e.Use(); }
+                return;
+            }
             if (e.type == EventType.KeyDown && e.keyCode != KeyCode.None)
             {
                 if (HandleGlobalKey(e)) { e.Use(); return; }
@@ -432,6 +451,9 @@ namespace Arthalion.UnityGame
                 case KeyCode.K: Toggle(Panel.Abilities); return true;
                 case KeyCode.J: Toggle(Panel.Journal); return true;
                 case KeyCode.B: Toggle(Panel.Bestiary); return true;
+                case KeyCode.M: ToggleMap(); return true;
+                case KeyCode.O: ToggleCraft(); return true;
+                case KeyCode.L: logExpanded = !logExpanded; logStick = true; return true;
                 case KeyCode.H: case KeyCode.F1: Toggle(Panel.Help); return true;
                 case KeyCode.F5: SaveGame("quick"); return true;
                 case KeyCode.F9: LoadGame("quick"); return true;
@@ -442,6 +464,14 @@ namespace Arthalion.UnityGame
         }
 
         void Toggle(Panel p) { panel = panel == p ? Panel.None : p; targeting = null; }
+
+        /// <summary>Panel rzemiosła z dowolnego miejsca: najpierw zakładka stanowiska, przy którym stoisz.</summary>
+        void ToggleCraft()
+        {
+            if (panel == Panel.Craft) { panel = Panel.None; return; }
+            foreach (var st in new[] { "forge", "alchemy", "cooking" }) if (game.NearStation(st) && !(st == "cooking" && game.state.mode == "world")) { craftStation = st; break; }
+            panel = Panel.Craft; targeting = null;
+        }
 
         static int DigitOf(KeyCode k)
         {
@@ -473,6 +503,7 @@ namespace Arthalion.UnityGame
             if (!MoveKey(k, out int dx, out int dy)) return;
             if (!game.PlayerCanAct) return;
             game.autoPath = null;
+            pendingAction = null;
             if (shift) game.AttackDirection(dx, dy);
             else game.TryMove(dx, dy);
             AfterPlayerAction();
@@ -509,14 +540,19 @@ namespace Arthalion.UnityGame
                         e.Use(); return;
                     case KeyCode.X: game.ToggleStealth(); AfterPlayerAction(); e.Use(); return;
                     case KeyCode.R: panel = Panel.Rest; e.Use(); return;
-                    case KeyCode.M: if (game.level.depth == 0 && !game.level.isDeathRealm) { game.TryLeaveByEdge(); } else game.Msg("Mapę świata zobaczysz po wyjściu z lokacji.", MsgType.Info); e.Use(); return;
                     case KeyCode.Tab: TargetNearest(); e.Use(); return;
                 }
             }
             if (e.type == EventType.MouseDown && !MouseOverUI() && hoverTile != null)
             {
                 var t = hoverTile.Value;
-                if (e.button == 1) { targeting = null; game.autoPath = null; e.Use(); return; }
+                if (e.button == 1)
+                {
+                    if (targeting != null) targeting = null;
+                    else { game.autoPath = null; pendingAction = null; OpenTileMenu(t); }
+                    e.Use(); return;
+                }
+                pendingAction = null;
                 if (targeting != null) { FireTarget(t); e.Use(); return; }
                 ClickTile(t, e.shift);
                 e.Use();
@@ -533,6 +569,8 @@ namespace Arthalion.UnityGame
             if (a != null && game.CanSee(a))
             {
                 bool hostile = game.IsHostileToPlayer(a) || (a is MonsterActor ma && (ma.def.ai == "aggressive" || ma.def.ai == "ambush"));
+                // mieszkaniec: klik = rozmowa (także przez ladę, do 2 pól); atak – Shift+klik albo PPM → „Atakuj”
+                if (a is NpcActor npc && !hostile && !shift) { TalkOrApproach(npc); return; }
                 if ((hostile || shift) && game.stats.RangedWeapon && d > 1) { game.ShootAt(t); AfterPlayerAction(); return; }
                 if (d <= 1)
                 {
@@ -611,6 +649,7 @@ namespace Arthalion.UnityGame
             }
             else if (h.StartsWith("i:"))
             {
+                if (game.CountItem(h.Substring(2)) > 0) UseSound(db.Item(h.Substring(2)));
                 game.UseHotbar(slot, null);
                 AfterPlayerAction();
             }
@@ -701,9 +740,13 @@ namespace Arthalion.UnityGame
 
         public void RecalcPlan()
         {
+            planVariants.Clear();
             if (selectedNode == null || selectedNode == game.state.worldNode) { plan = null; mapView.ShowPlan(null); return; }
             game.travelPreference = travelPref;
-            plan = game.PlanTravel(selectedNode, travelPref);
+            foreach (var v in Game.RouteVariants) planVariants[v] = game.PlanTravel(selectedNode, travelPref, v);
+            if (!planVariants.TryGetValue(routeVariant, out plan) || plan.error != null)
+                foreach (var v in Game.RouteVariants) if (planVariants[v].error == null) { routeVariant = v; plan = planVariants[v]; break; }
+            if (plan == null) plan = planVariants["fast"];
             mapView.ShowPlan(plan.error == null ? plan : null);
         }
 
@@ -716,6 +759,8 @@ namespace Arthalion.UnityGame
             var e = Event.current;
             if (e.type == EventType.Layout || e.type == EventType.Repaint) { }
             uiRects.Clear();
+            if (screen == Screen2.Game && game.state != null) HandleMenuInput(e);
+            else ctx = null;
             try
             {
                 switch (screen)

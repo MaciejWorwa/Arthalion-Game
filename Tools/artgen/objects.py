@@ -489,6 +489,40 @@ def dates(c, rng):
         c.px(14 + k, 13 + (k % 2), (160, 90, 40, 255))
 
 
+def signpost(kind):
+    """Szyld na słupku z wymalowanym znakiem rzemiosła."""
+    c = Canvas(32, 48)
+    p = F.wood_pal('#6a4a2a')
+    c.shadow(10, 44, 5, 2, 80)
+    c.rect(8, 8, 10, 45, p[2]); c.vline(10, 8, 45, p[0])
+    c.rect(8, 9, 26, 10, p[1]); c.hline(8, 26, 9, p[3])
+    c.vline(13, 11, 13, (90, 90, 95, 255)); c.vline(24, 11, 13, (90, 90, 95, 255))
+    c.rect(11, 14, 27, 27, p[3]); c.rect(12, 15, 26, 26, p[2]); c.hline(11, 27, 27, p[0])
+    gold, dark, red, white = (230, 190, 70, 255), (50, 40, 35, 255), (170, 50, 40, 255), (235, 230, 215, 255)
+    if kind == 'inn':      # kufel
+        c.rect(15, 18, 21, 24, gold); c.rect(16, 17, 20, 17, white); c.vline(22, 19, 22, gold); c.px(23, 20, gold); c.px(23, 21, gold)
+    elif kind == 'smith':  # młot i kowadło
+        c.rect(14, 22, 23, 23, dark); c.rect(16, 24, 21, 24, dark); c.line(15, 21, 22, 16, (150, 120, 80, 255)); c.rect(20, 15, 23, 17, (160, 160, 170, 255))
+    elif kind in ('alchemist',):  # kolba
+        c.ellipse(19, 22, 4, 3.5, (90, 180, 120, 255)); c.rect(18, 16, 20, 19, (200, 220, 230, 255)); c.hline(17, 21, 16, white)
+    elif kind == 'herbalist':  # liść
+        c.poly([(15, 25), (19, 16), (24, 18), (20, 24)], (90, 150, 60, 255)); c.line(15, 25, 22, 18, (50, 90, 40, 255))
+    elif kind == 'shop':   # mieszek z monetą
+        c.ellipse(19, 22, 4.5, 3.5, (150, 110, 60, 255)); c.rect(18, 17, 20, 18, (150, 110, 60, 255)); c.ellipse(23, 24, 1.8, 1.8, gold)
+    elif kind == 'stable':  # podkowa
+        for a in range(0, 181, 15):
+            x = 19 + 4 * math.cos(math.radians(a)); y = 21 - 4 * math.sin(math.radians(a))
+            c.px(x, y, (170, 170, 180, 255))
+        c.vline(15, 21, 24, (170, 170, 180, 255)); c.vline(23, 21, 24, (170, 170, 180, 255))
+    elif kind == 'guild':  # skrzyżowane miecze
+        c.line(14, 25, 24, 16, (200, 200, 210, 255)); c.line(14, 16, 24, 25, (200, 200, 210, 255)); c.hline(16, 18, 23, gold); c.hline(20, 22, 23, gold)
+    else:                  # napis
+        for y in (18, 21, 24):
+            c.hline(14, 24, y, dark)
+    c.outline(k=0.4)
+    return c
+
+
 def build(db_plants):
     n = 0
     for g in GODS:
@@ -507,6 +541,8 @@ def build(db_plants):
     entrance('cave').save('objects', 'cave_entrance'); entrance('crypt').save('objects', 'crypt_entrance'); entrance('ruin').save('objects', 'ruin_entrance')
     trap().save('objects', 'trap_hidden')
     F.statue('statue', '#9a9a9a').save('objects', 'statue')
+    for k in ('inn', 'smith', 'alchemist', 'herbalist', 'shop', 'stable', 'guild', 'generic'):
+        signpost(k).save('objects', 'sign_' + k); n += 1
     n += 24
     for p in db_plants:
         spr = p.get('sprite') or 'plant_' + p['id']

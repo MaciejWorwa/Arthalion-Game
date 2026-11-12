@@ -18,26 +18,10 @@
  {
   "id": "poison",
   "name": "Zatrucie",
-  "desc": "Trucizna sączy się w żyłach.",
+  "desc": "Trucizna sączy się w żyłach: 2 obrażenia na turę za każdy stopień mocy (kolejne dawki się sumują). Napar z Szarzycy osłabia zatrucie, Odtrutka usuwa je całkiem.",
   "color": "#7ac040",
   "good": false,
   "dot": 2,
-  "dotType": "poison",
-  "hot": 0,
-  "stun": false,
-  "root": false,
-  "stealth": false,
-  "fear": false,
-  "mods": {},
-  "stack": true
- },
- {
-  "id": "venom",
-  "name": "Jad",
-  "desc": "Silny jad – szybko odbiera siły.",
-  "color": "#40a020",
-  "good": false,
-  "dot": 4,
   "dotType": "poison",
   "hot": 0,
   "stun": false,
@@ -280,7 +264,7 @@
   "stealth": false,
   "fear": false,
   "mods": {
-   "armor": -4
+   "armor": -2
   },
   "stack": false
  },
@@ -369,7 +353,7 @@
   "fear": false,
   "mods": {
    "evasion": -12,
-   "armor": -2
+   "armor": -1
   },
   "stack": false
  },
@@ -439,7 +423,7 @@
   "stealth": false,
   "fear": false,
   "mods": {
-   "armor": 2,
+   "armor": 1,
    "resist_poison": 0.2,
    "trade": 0.05,
    "spell_earth": 0.1
@@ -497,7 +481,7 @@
   "stealth": false,
   "fear": false,
   "mods": {
-   "armor": 6,
+   "armor": 3,
    "speed": -5
   },
   "stack": false
@@ -515,7 +499,7 @@
   "stealth": false,
   "fear": false,
   "mods": {
-   "armor": 4,
+   "armor": 2,
    "resist_fire": 0.2,
    "resist_ice": 0.3
   },
@@ -638,7 +622,7 @@
   "mods": {
    "block": 25,
    "evasion": 6,
-   "armor": 2,
+   "armor": 1,
    "speed": -15
   },
   "stack": false
@@ -663,21 +647,6 @@
   "name": "Zatruta broń",
   "desc": "Na ostrzu lśni trucizna.",
   "color": "#7ac040",
-  "good": true,
-  "dot": 0,
-  "hot": 0,
-  "stun": false,
-  "root": false,
-  "stealth": false,
-  "fear": false,
-  "mods": {},
-  "stack": false
- },
- {
-  "id": "coat_venom",
-  "name": "Jad na ostrzu",
-  "desc": "Ostrze pokrywa silny jad.",
-  "color": "#40a020",
   "good": true,
   "dot": 0,
   "hot": 0,
@@ -905,7 +874,7 @@
   "stealth": false,
   "fear": false,
   "mods": {
-   "armor": 5
+   "armor": 3
   },
   "stack": false
  },
@@ -1014,7 +983,7 @@
   "stealth": false,
   "fear": false,
   "mods": {
-   "armor": 3,
+   "armor": 2,
    "resist_death": 0.4
   },
   "stack": false

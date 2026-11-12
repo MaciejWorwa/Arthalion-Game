@@ -63,7 +63,7 @@
   "loot": [],
   "options": [
    {
-    "text": "Zapłać 25 koron okupu",
+    "text": "Zapłać 25 talorów okupu",
     "act": "pay:25"
    },
    {
@@ -745,7 +745,7 @@
   "loot": [],
   "options": [
    {
-    "text": "Zapłać grzywnę (60 koron)",
+    "text": "Zapłać grzywnę (60 talorów)",
     "act": "pay:60;heresy:-30"
    },
    {

@@ -1335,15 +1335,10 @@
   "slot": "offhand",
   "rarity": "common",
   "armor": {
-   "armor": 1,
+   "armor": 0,
    "block": 15,
    "evasionPenalty": 1,
-   "resist": {},
-   "vs": {
-    "cut": 1.0,
-    "pierce": 0.9,
-    "blunt": 0.8
-   }
+   "resist": {}
   },
   "mods": {},
   "categories": [],
@@ -1361,7 +1356,7 @@
   "slot": "offhand",
   "rarity": "uncommon",
   "armor": {
-   "armor": 2,
+   "armor": 1,
    "block": 22,
    "evasionPenalty": 2,
    "resist": {},
@@ -1387,7 +1382,7 @@
   "slot": "offhand",
   "rarity": "rare",
   "armor": {
-   "armor": 4,
+   "armor": 2,
    "block": 28,
    "evasionPenalty": 2,
    "resist": {},
@@ -1413,7 +1408,7 @@
   "slot": "offhand",
   "rarity": "rare",
   "armor": {
-   "armor": 3,
+   "armor": 2,
    "block": 30,
    "evasionPenalty": 1,
    "resist": {
@@ -1472,15 +1467,10 @@
   "slot": "offhand",
   "rarity": "common",
   "armor": {
-   "armor": 1,
+   "armor": 0,
    "block": 12,
    "evasionPenalty": 0,
-   "resist": {},
-   "vs": {
-    "cut": 1.1,
-    "pierce": 1.0,
-    "blunt": 0.75
-   }
+   "resist": {}
   },
   "mods": {},
   "categories": [],
@@ -1498,7 +1488,7 @@
   "slot": "offhand",
   "rarity": "uncommon",
   "armor": {
-   "armor": 3,
+   "armor": 2,
    "block": 34,
    "evasionPenalty": 4,
    "resist": {},
@@ -1545,7 +1535,7 @@
   "slot": "body",
   "rarity": "common",
   "armor": {
-   "armor": 3,
+   "armor": 2,
    "block": 0,
    "evasionPenalty": 1,
    "resist": {},
@@ -1571,7 +1561,7 @@
   "slot": "body",
   "rarity": "common",
   "armor": {
-   "armor": 3,
+   "armor": 2,
    "block": 0,
    "evasionPenalty": 0,
    "resist": {},
@@ -1597,7 +1587,7 @@
   "slot": "body",
   "rarity": "uncommon",
   "armor": {
-   "armor": 5,
+   "armor": 3,
    "block": 0,
    "evasionPenalty": 1,
    "resist": {},
@@ -1623,7 +1613,7 @@
   "slot": "body",
   "rarity": "rare",
   "armor": {
-   "armor": 7,
+   "armor": 4,
    "block": 0,
    "evasionPenalty": 0,
    "resist": {
@@ -1652,7 +1642,7 @@
   "slot": "body",
   "rarity": "uncommon",
   "armor": {
-   "armor": 7,
+   "armor": 4,
    "block": 0,
    "evasionPenalty": 3,
    "resist": {},
@@ -1678,7 +1668,7 @@
   "slot": "body",
   "rarity": "uncommon",
   "armor": {
-   "armor": 9,
+   "armor": 5,
    "block": 0,
    "evasionPenalty": 5,
    "resist": {},
@@ -1704,7 +1694,7 @@
   "slot": "body",
   "rarity": "rare",
   "armor": {
-   "armor": 11,
+   "armor": 6,
    "block": 0,
    "evasionPenalty": 7,
    "resist": {},
@@ -1730,7 +1720,7 @@
   "slot": "body",
   "rarity": "rare",
   "armor": {
-   "armor": 14,
+   "armor": 7,
    "block": 0,
    "evasionPenalty": 6,
    "resist": {},
@@ -1756,7 +1746,7 @@
   "slot": "body",
   "rarity": "rare",
   "armor": {
-   "armor": 10,
+   "armor": 5,
    "block": 0,
    "evasionPenalty": 3,
    "resist": {
@@ -1785,15 +1775,10 @@
   "slot": "body",
   "rarity": "common",
   "armor": {
-   "armor": 1,
+   "armor": 0,
    "block": 0,
    "evasionPenalty": 0,
-   "resist": {},
-   "vs": {
-    "cut": 0.8,
-    "pierce": 0.6,
-    "blunt": 0.8
-   }
+   "resist": {}
   },
   "mods": {
    "spell": 0.05,
@@ -1814,15 +1799,10 @@
   "slot": "body",
   "rarity": "common",
   "armor": {
-   "armor": 1,
+   "armor": 0,
    "block": 0,
    "evasionPenalty": 0,
-   "resist": {},
-   "vs": {
-    "cut": 0.8,
-    "pierce": 0.6,
-    "blunt": 0.8
-   }
+   "resist": {}
   },
   "mods": {
    "skill_stealth": 5,
@@ -1843,7 +1823,7 @@
   "slot": "body",
   "rarity": "legendary",
   "armor": {
-   "armor": 3,
+   "armor": 2,
    "block": 0,
    "evasionPenalty": 0,
    "resist": {},
@@ -1873,7 +1853,7 @@
   "slot": "body",
   "rarity": "common",
   "armor": {
-   "armor": 6,
+   "armor": 3,
    "block": 0,
    "evasionPenalty": 0,
    "resist": {
@@ -1903,7 +1883,7 @@
   "slot": "body",
   "rarity": "uncommon",
   "armor": {
-   "armor": 9,
+   "armor": 5,
    "block": 0,
    "evasionPenalty": 3,
    "resist": {},
@@ -1959,7 +1939,7 @@
   "slot": "head",
   "rarity": "common",
   "armor": {
-   "armor": 2,
+   "armor": 1,
    "block": 0,
    "evasionPenalty": 1,
    "resist": {},
@@ -1985,7 +1965,7 @@
   "slot": "head",
   "rarity": "rare",
   "armor": {
-   "armor": 4,
+   "armor": 2,
    "block": 0,
    "evasionPenalty": 1,
    "resist": {},
@@ -2035,7 +2015,7 @@
   "slot": "head",
   "rarity": "legendary",
   "armor": {
-   "armor": 2,
+   "armor": 1,
    "block": 0,
    "evasionPenalty": 0,
    "resist": {}
@@ -2061,7 +2041,7 @@
   "slot": "head",
   "rarity": "common",
   "armor": {
-   "armor": 3,
+   "armor": 2,
    "block": 0,
    "evasionPenalty": 0,
    "resist": {},
@@ -2089,7 +2069,7 @@
   "slot": "head",
   "rarity": "uncommon",
   "armor": {
-   "armor": 2,
+   "armor": 1,
    "block": 0,
    "evasionPenalty": 1,
    "resist": {},
@@ -2115,7 +2095,7 @@
   "slot": "head",
   "rarity": "rare",
   "armor": {
-   "armor": 3,
+   "armor": 2,
    "block": 0,
    "evasionPenalty": 0,
    "resist": {
@@ -2144,7 +2124,7 @@
   "slot": "legs",
   "rarity": "rare",
   "armor": {
-   "armor": 4,
+   "armor": 2,
    "block": 0,
    "evasionPenalty": 1,
    "resist": {
@@ -2173,7 +2153,7 @@
   "slot": "legs",
   "rarity": "rare",
   "armor": {
-   "armor": 6,
+   "armor": 3,
    "block": 0,
    "evasionPenalty": 2,
    "resist": {},
@@ -2249,7 +2229,7 @@
   "slot": "legs",
   "rarity": "uncommon",
   "armor": {
-   "armor": 3,
+   "armor": 2,
    "block": 0,
    "evasionPenalty": 1,
    "resist": {},
@@ -2275,7 +2255,7 @@
   "slot": "legs",
   "rarity": "rare",
   "armor": {
-   "armor": 4,
+   "armor": 2,
    "block": 0,
    "evasionPenalty": 2,
    "resist": {},
@@ -2301,7 +2281,7 @@
   "slot": "legs",
   "rarity": "common",
   "armor": {
-   "armor": 2,
+   "armor": 1,
    "block": 0,
    "evasionPenalty": 0,
    "resist": {},
@@ -2354,16 +2334,11 @@
   "slot": "cloak",
   "rarity": "common",
   "armor": {
-   "armor": 1,
+   "armor": 0,
    "block": 0,
    "evasionPenalty": 0,
    "resist": {
     "ice": 0.3
-   },
-   "vs": {
-    "cut": 0.8,
-    "pierce": 0.6,
-    "blunt": 1.1
    }
   },
   "mods": {},
@@ -2409,15 +2384,10 @@
   "slot": "cloak",
   "rarity": "rare",
   "armor": {
-   "armor": 1,
+   "armor": 0,
    "block": 0,
    "evasionPenalty": 0,
-   "resist": {},
-   "vs": {
-    "cut": 0.8,
-    "pierce": 0.6,
-    "blunt": 0.8
-   }
+   "resist": {}
   },
   "mods": {
    "skill_stealth": 10,
@@ -4939,7 +4909,7 @@
  {
   "id": "szarzyca_tea",
   "name": "Napar z Szarzycy",
-  "desc": "Skraca choroby, łagodzi ból.",
+  "desc": "Skraca choroby, łagodzi ból i osłabia zatrucie (−2 do mocy). Odtrutka usuwa je całkiem.",
   "type": "consumable",
   "value": 10,
   "weight": 0.3,
@@ -4947,8 +4917,10 @@
   "rarity": "common",
   "use": {
    "heal": 8,
+   "weaken": {
+    "poison": 2
+   },
    "cure": [
-    "poison",
     "spores"
    ]
   },
@@ -5149,7 +5121,6 @@
   "use": {
    "cure": [
     "poison",
-    "venom",
     "spores"
    ]
   },
@@ -5171,7 +5142,6 @@
   "use": {
    "cure": [
     "poison",
-    "venom",
     "paralyze"
    ],
    "statuses": [
@@ -5200,8 +5170,7 @@
   "rarity": "common",
   "use": {
    "cure": [
-    "poison",
-    "venom"
+    "poison"
    ]
   },
   "mods": {},
@@ -5213,16 +5182,16 @@
  {
   "id": "innkeeper_grace",
   "name": "Łaska Karczmarza",
-  "desc": "Leczy zatrucia zepsutym mięsem.",
+  "desc": "Leczy niestrawność i lekkie zatrucia (−3 do mocy zatrucia).",
   "type": "consumable",
   "value": 20,
   "weight": 0.3,
   "stack": 10,
   "rarity": "common",
   "use": {
-   "cure": [
-    "poison"
-   ],
+   "weaken": {
+    "poison": 3
+   },
    "food": 10
   },
   "mods": {},
@@ -5243,7 +5212,6 @@
   "use": {
    "cure": [
     "poison",
-    "venom",
     "spores",
     "paralyze",
     "cursed"
@@ -5701,7 +5669,7 @@
  {
   "id": "spider_venom",
   "name": "Jad Olbrzymiego Pająka",
-  "desc": "Nałóż na broń.",
+  "desc": "Nałóż na broń: trafienia zatruwają (moc 2).",
   "type": "consumable",
   "value": 30,
   "weight": 0.3,
@@ -5751,7 +5719,7 @@
  {
   "id": "scorpion_venom",
   "name": "Jad Olbrzymiego Skorpiona",
-  "desc": "Bardzo silna trucizna na broń.",
+  "desc": "Bardzo silna trucizna na broń: trafienia zatruwają (moc 4).",
   "type": "consumable",
   "value": 60,
   "weight": 0.3,
@@ -5760,10 +5728,10 @@
   "use": {
    "statuses": [
     {
-     "status": "coat_venom",
+     "status": "coat_poison",
      "duration": 40,
      "chance": 1,
-     "power": 2
+     "power": 4
     }
    ]
   },
@@ -5776,7 +5744,7 @@
  {
   "id": "zmijorosl_venom",
   "name": "Jad Żmijorośli",
-  "desc": "Silna trucizna do nanoszenia na broń.",
+  "desc": "Silna trucizna do nanoszenia na broń: trafienia zatruwają (moc 3).",
   "type": "consumable",
   "value": 45,
   "weight": 0.3,
@@ -5785,10 +5753,10 @@
   "use": {
    "statuses": [
     {
-     "status": "coat_venom",
+     "status": "coat_poison",
      "duration": 40,
      "chance": 1,
-     "power": 1
+     "power": 3
     }
    ]
   },
@@ -6842,7 +6810,7 @@
  {
   "id": "cooking_pot",
   "name": "Kociołek",
-  "desc": "Pozwala gotować przy każdym ognisku.",
+  "desc": "Z kociołkiem ugotujesz strawę wszędzie – wystarczy rozpalić pod nim małe ognisko (panel Rzemiosło, O).",
   "type": "tool",
   "value": 15,
   "weight": 2.0,
@@ -6925,8 +6893,8 @@
  },
  {
   "id": "gold",
-  "name": "Korony",
-  "desc": "Monety.",
+  "name": "Talory",
+  "desc": "Srebrne monety – najczęstszy pieniądz kontynentu (1 smok = 10 talorów = 100 łusek).",
   "type": "misc",
   "value": 1,
   "weight": 0,
@@ -7332,7 +7300,7 @@
  {
   "id": "lanar_fragment",
   "name": "Fragment lanarskiego grimuaru",
-  "desc": "Ocalały fragment inkantacji Lanarów – bezcenny dla uczonych i kapłanów. Guślarz może z niego nauczyć się zaklęcia (przeczytaj).",
+  "desc": "Ocalały fragment inkantacji Lanarów. Przeczytaj go, by wybrać jedno z podstawowych zaklęć bogów i spróbować je pojąć (fragment się rozpada). Wymaga daru magii: guślarz uczy się każdego żywiołu, kapłan – tylko żywiołu swojego boga. Uczeni dobrze za niego płacą.",
   "type": "book",
   "value": 120,
   "weight": 0.2,
@@ -7350,7 +7318,7 @@
  {
   "id": "spellbook_random",
   "name": "Zapieczętowany zwój",
-  "desc": "Zwój z nieznanym zaklęciem.",
+  "desc": "Zwój z lanarską inkantacją pod woskową pieczęcią. Przeczytaj, by złamać pieczęć i wybrać zaklęcie do nauki (zwój się rozpada). Wymaga daru magii: guślarz uczy się każdego żywiołu, kapłan – tylko żywiołu swojego boga.",
   "type": "book",
   "value": 150,
   "weight": 0.2,

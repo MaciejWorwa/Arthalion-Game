@@ -13,12 +13,12 @@ namespace Arthalion
     [Serializable]
     public class GameConfig
     {
-        public string currency = "korony";
-        public string currencyShort = "kr";
+        public string currency = "talorów";
+        public string currencyShort = "tal.";
         public int startYear = 1046;
         public int startDayOfYear = 36;          // 1 Wodzień
         public int startMinute = 8 * 60;
-        public float kmPerPixel = 0.5f;
+        public float kmPerPixel = 0.4f;
         public int minutesPerTurn = 1;            // ile minut gry trwa jedna tura w lokacji (ułamki przez secondsPerTurn)
         public int secondsPerTurn = 30;
         public int maxLevel = 30;
@@ -180,6 +180,7 @@ namespace Arthalion
         public float faith;
         public List<EffectRef> statuses = new List<EffectRef>();
         public List<string> cure = new List<string>();
+        public Dictionary<string, int> weaken = new Dictionary<string, int>();   // osłabia stan o tyle stopni mocy (np. napar na zatrucie)
         public Dictionary<string, float> strain = new Dictionary<string, float>(); // ujemne = leczy piętno
         public string teachRecipe;
         public string teachAbility;

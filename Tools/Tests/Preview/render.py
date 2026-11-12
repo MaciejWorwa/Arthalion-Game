@@ -8,6 +8,7 @@ from PIL import Image
 SPR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'Assets', 'Resources', 'Arthalion', 'Sprites')
 cache = {}
 LIGHT = [True]
+ROOFS = [True]
 def load(cat, name):
     k = cat + '/' + name
     if k in cache: return cache[k]
@@ -109,8 +110,19 @@ def render(L, cx, cy, cols, rows, out, scale=2):
             can.alpha_composite(s2, (cx - s2.width//2, cy - s2.height//2)) if cx - s2.width//2 >= 0 and cy - s2.height//2 >= 0 else None
         im = load('actors', a['sprite']) or load('actors', 'npc_human_villager')
         seq += 1; draws.append((a['y']*4+2, seq, (im, a['x'], a['y'], a.get('scale',1.0), a['flip'])))
+    # dachy (jak WorldView: lewy górny róg nad czapą górnej ściany, kolejność tuż nad dolną ścianą)
+    import base64
+    for r in (L.get('roofs') or []) if ROOFS[0] else []:
+        if (r['x'] <= L['player'][0] < r['x'] + r['w'] and r['y'] <= L['player'][1] < r['y'] + r['h']): continue
+        im = Image.frombytes('RGBA', (r['pw'], r['ph']), base64.b64decode(r['px']))
+        seq += 1; draws.append(((r['y'] + r['h'] - 1)*4 + 3, seq, ('roof', im, r['x']*32 - 4 - ox, r['y']*32 - 16 - oy)))
     draws.sort(key=lambda d: (d[0], d[1]))
-    for _, _, (im, x, y, sc, fl) in draws:
+    for _, _, d in draws:
+        if d[0] == 'roof':
+            _, im, lx, ty = d
+            can.alpha_composite(im, (lx, ty)) if lx >= 0 and ty >= 0 else can.paste(im, (lx, ty), im)
+            continue
+        im, x, y, sc, fl = d
         if x0-2 <= x < x0+cols+2 and y0-2 <= y < y0+rows+4: blit_pivot(can, im, x, y, ox, oy, sc, fl)
     if L.get('fog') and LIGHT[0]:
         import numpy as np

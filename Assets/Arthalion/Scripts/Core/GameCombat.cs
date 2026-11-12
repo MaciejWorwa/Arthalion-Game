@@ -58,7 +58,7 @@ namespace Arthalion
         public int ActorArmor(Actor a)
         {
             if (a == player) return stats.Armor;
-            int v = a is MonsterActor m ? m.def.armor : (a is NpcActor n && n.role == "guard" ? 6 + a.Level : 2);
+            int v = a is MonsterActor m ? m.def.armor : (a is NpcActor n && n.role == "guard" ? 3 + a.Level / 2 : 1);
             return Math.Max(0, v + (int)StatusMod(a, "armor"));
         }
         public float ActorResist(Actor a, string type)
@@ -286,7 +286,7 @@ namespace Arthalion
             // odporności na statusy
             if (!sd.good)
             {
-                if ((e.status == "poison" || e.status == "venom") && rng.Chance(ActorResist(target, "poison"))) return;
+                if (e.status == "poison" && rng.Chance(ActorResist(target, "poison"))) return;
                 if (e.status == "burning" && rng.Chance(ActorResist(target, "fire"))) return;
                 if (e.status == "frozen" && rng.Chance(ActorResist(target, "ice"))) return;
                 if (target is MonsterActor mt && mt.def.tags.Contains("boss") && (sd.stun || sd.root) && rng.Chance(0.6)) return;
@@ -302,6 +302,7 @@ namespace Arthalion
 
         public void AddStatus(Actor target, string id, int turns, int power = 1, string source = null)
         {
+            if (id == "venom") { id = "poison"; power *= 2; }   // dawny „Jad” = Zatrucie o podwójnej mocy (stare zapisy)
             var sd = db.Status(id);
             if (sd == null) return;
             var ex = target.GetStatus(id);

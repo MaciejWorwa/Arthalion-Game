@@ -80,6 +80,69 @@ namespace Arthalion
             return sd.buysTypes.Contains(d.type);
         }
 
+        // ---------------------------------------------------------------- konie: oferta stajni, sprzedaż, imię
+        public class HorseOffer { public string name, coat, trait; public int price; }
+        static readonly string[] HorseCoats = { "gniady", "kary", "siwy", "kasztanowaty", "bułany", "srokaty", "jabłkowity", "izabelowaty" };
+        static readonly float[] HorseCoatPrice = { 1f, 1.1f, 1.05f, 1f, 0.95f, 1.15f, 1.2f, 1.25f };
+        static readonly string[] HorseNames = { "Siwek", "Kasztan", "Wicher", "Bury", "Gniady", "Kara", "Iskra", "Mroźny", "Płomyk", "Dereń", "Sokół", "Burza", "Łata", "Miodek", "Kruk", "Zefir" };
+        public static string HorseCoatColor(string coat)
+        {
+            switch (coat) { case "kary": return "#2a2422"; case "siwy": return "#c8c8c8"; case "kasztanowaty": return "#a0522d"; case "bułany": return "#c8a060"; case "srokaty": return "#e8e0d0"; case "jabłkowity": return "#a8a8b0"; case "izabelowaty": return "#e0c890"; default: return "#7a4a28"; }
+        }
+
+        /// <summary>Konie wystawione na sprzedaż w stajni tej osady (zmieniają się co tydzień).</summary>
+        public List<HorseOffer> HorseOffers(string locId)
+        {
+            var res = new List<HorseOffer>();
+            int week = state.time.day / 7;
+            var r = new Rng(Rng.Hash(locId ?? "travel") + week * 7919L + state.seed);
+            int n = 3;
+            for (int i = 0; i < n; i++)
+            {
+                int ci = r.Next(HorseCoats.Length);
+                string trait = r.Chance(0.3) ? "wytrzymały" : r.Chance(0.3) ? "narowisty" : null;
+                float pm = HorseCoatPrice[ci] * (trait == "wytrzymały" ? 1.2f : trait == "narowisty" ? 0.8f : 1f);
+                res.Add(new HorseOffer { name = HorseNames[r.Next(HorseNames.Length)], coat = HorseCoats[ci], trait = trait, price = (int)(150 * pm * stats.PriceFactor()) });
+            }
+            return res;
+        }
+
+        public bool BuyHorseOffer(HorseOffer o)
+        {
+            var pc = state.pc;
+            if (pc.race == "drimhar") { Msg("Żaden koń nie uniesie olbrzyma.", MsgType.Bad); return false; }
+            if (pc.horse) { Msg("Masz już wierzchowca – najpierw sprzedaj obecnego.", MsgType.Info); return false; }
+            if (pc.gold < o.price) { Msg("Nie stać cię.", MsgType.Bad); return false; }
+            pc.gold -= o.price;
+            pc.horse = true; pc.horseName = o.name; pc.horseCoat = o.coat; pc.horsePrice = o.price;
+            Msg("Kupujesz konia: " + o.name + " (" + o.coat + (o.trait != null ? ", " + o.trait : "") + "). Podróże konno są szybsze, ale koń potrzebuje obroku zimą i na pustyni.", MsgType.Good);
+            AddItem("horse_feed", 2, true);
+            return true;
+        }
+
+        public int HorseSellPrice() => state.pc.horse ? Math.Max(30, (int)((state.pc.horsePrice > 0 ? state.pc.horsePrice : 150) * 0.55f / Math.Max(0.5f, stats.PriceFactor()))) : 0;
+
+        public void SellHorse()
+        {
+            var pc = state.pc;
+            if (!pc.horse) return;
+            int p = HorseSellPrice();
+            pc.gold += p;
+            Msg("Sprzedajesz konia " + pc.horseName + " za " + Money(p) + ". Stajenny poklepuje go po szyi.", MsgType.Info);
+            pc.horse = false; pc.horseName = ""; pc.horseCoat = ""; pc.horsePrice = 0;
+        }
+
+        public void RenameHorse(string name)
+        {
+            name = (name ?? "").Trim();
+            if (!state.pc.horse || name.Length == 0) return;
+            if (name.Length > 20) name = name.Substring(0, 20);
+            state.pc.horseName = name;
+            Msg("Twój koń wabi się teraz " + name + ".", MsgType.Info);
+        }
+
+        public string HorseDesc() => state.pc.horse ? state.pc.horseName + (string.IsNullOrEmpty(state.pc.horseCoat) ? "" : " (" + state.pc.horseCoat + ")") : null;
+
         public bool Buy(string shopId, int stockIndex, int count = 1)
         {
             var stock = ShopStock(shopId);
@@ -98,7 +161,7 @@ namespace Arthalion
             if (d != null && d.type == "mount")
             {
                 state.pc.horse = true;
-                state.pc.horseName = rng.Pick(new[] { "Siwek", "Kasztan", "Wicher", "Bury", "Gniady", "Kara", "Iskra" });
+                state.pc.horseName = rng.Pick(HorseNames); state.pc.horseCoat = rng.Pick(HorseCoats); state.pc.horsePrice = price;
                 Msg("Kupujesz konia – " + state.pc.horseName + ". Podróże konno są szybsze, ale koń potrzebuje obroku zimą i na pustyni.", MsgType.Good);
             }
             else AddItem(s.id, count, false, s.q);
@@ -181,7 +244,7 @@ namespace Arthalion
             if (station == "alchemy" && !state.pc.recipes.Contains(recipeId)) { Msg("Nie znasz tej receptury.", MsgType.Bad); return false; }
             var miss = MissingIngredients(r);
             if (miss.Count > 0) { Msg("Brakuje: " + string.Join(", ", miss), MsgType.Bad); return false; }
-            float skill = station == "alchemy" ? stats.Skill("alchemy") : station == "forge" ? stats.Skill("melee") * 0.5f + stats.Attr("sila") * 3 : stats.Skill("survival");
+            float skill = station == "alchemy" ? stats.Skill("alchemy") : station == "forge" ? stats.Skill("smithing") + stats.Attr("sila") * 2 : stats.Skill("survival");
             if (skill + stats.Attr("percepcja") * 2 + 10 < r.skill) { Msg("Ta receptura przekracza twoje umiejętności (wymagane ok. " + r.skill + ").", MsgType.Bad); return false; }
             foreach (var grp in r.ingredients) foreach (var alt in grp) if (CountItem(alt) > 0) { RemoveItem(alt, 1); break; }
             int q = 0;
@@ -199,8 +262,16 @@ namespace Arthalion
                     return false;
                 }
             }
+            if (station == "forge")
+            {
+                // jakość wyrobów kowalskich zależy od samego Kowalstwa (broń i zbroje; surowce zawsze zwykłe)
+                var pd = db.Item(r.product);
+                float sm = stats.Skill("smithing");
+                if (pd != null && (pd.weapon != null || pd.armor != null)) { if (sm >= 35) q++; if (sm >= 70) q++; }
+                if (q > 0) Msg(q == 2 ? "Mistrzowska robota! Wyrób wychodzi spod młota bez skazy." : "Dobra robota – wyrób jest lepszej jakości.", MsgType.Good);
+            }
             AddItem(r.product, r.count, true, q);
-            TrainSkill(station == "alchemy" ? "alchemy" : station == "cooking" ? "survival" : "melee", station == "alchemy" ? 1.2f : 0.4f);
+            TrainSkill(station == "alchemy" ? "alchemy" : station == "cooking" ? "survival" : "smithing", station == "alchemy" ? 1.2f : station == "forge" ? 0.9f : 0.4f);
             GainXp(r.xp);
             if (level != null && state.mode == "local") EndPlayerAction(station == "forge" ? 600 : 300);
             return true;

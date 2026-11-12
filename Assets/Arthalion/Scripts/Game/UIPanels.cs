@@ -8,8 +8,8 @@ namespace Arthalion.UnityGame
     public partial class GameRoot
     {
         Vector2 invScroll, charScroll, abScroll, journalScroll, bestScroll;
-        int invSel = -1;
         int journalTab;
+        bool showDoneContracts;
 
         Rect PanelRect(float w, float h) { var r = new Rect((VW - w) / 2, Mathf.Max(8, (VH - h) / 2 - 20), w, h); UIRect(r); GUI.Box(r, "", UIStyle.panel); return r; }
 
@@ -19,60 +19,280 @@ namespace Arthalion.UnityGame
             return false;
         }
 
-        // ------------------------------------------------------------------ ekwipunek
+        // ------------------------------------------------------------------ ekwipunek: założone po lewej, siatka z filtrami i sortowaniem, szczegóły po prawej
+        static readonly string[] InvTabs = { "Wszystko", "Broń", "Pancerz", "Mikstury", "Jedzenie", "Składniki", "Materiały", "Księgi", "Inne" };
+        static readonly string[] InvSorts = { "rodzaj", "nazwa", "wartość", "waga", "rzadkość", "ostatnio zdobyte" };
+        int invTab, invSort;
+        string invSearch = "";
+        ItemStack invSelStack;
+        string invSelSlot;
+
+        static int InvCat(ItemDef d)
+        {
+            if (d.type == "weapon" || d.type == "ammo") return 1;
+            if (d.armor != null || d.type == "shield" || (!string.IsNullOrEmpty(d.slot) && d.slot != "weapon")) return 2;
+            switch (d.type)
+            {
+                case "consumable": return 3;
+                case "food": return 4;
+                case "ingredient": return 5;
+                case "material": return 6;
+                case "book": return 7;
+            }
+            return 8;
+        }
+        static int RarityRank(string r) => r == "legendary" ? 3 : r == "rare" ? 2 : r == "uncommon" ? 1 : 0;
+
+        string UseLabel(ItemDef d)
+        {
+            if (!string.IsNullOrEmpty(d.slot)) return "Załóż";
+            if (d.type == "book") return "Czytaj";
+            if (d.use != null && !string.IsNullOrEmpty(d.use.throwAbility)) return "Rzuć";
+            if (d.use != null && (d.use.consumed || d.use.food > 0 || d.use.heal > 0 || d.use.statuses.Count > 0 || !string.IsNullOrEmpty(d.use.script))) return d.type == "food" ? "Zjedz" : "Użyj";
+            return null;
+        }
+
+        void InvUse(ItemStack s)
+        {
+            int i = game.state.pc.inventory.IndexOf(s);
+            if (i < 0) return;
+            UseSound(db.Item(s.id));
+            game.UseInventoryItem(i);
+            AfterPlayerAction();
+        }
+
+        void InvDrop(ItemStack s, bool all)
+        {
+            if (game.state.mode != "local") { game.Msg("Na mapie świata nie można upuszczać przedmiotów.", MsgType.Info); return; }
+            int i = game.state.pc.inventory.IndexOf(s);
+            if (i < 0) return;
+            game.DropFromInventory(i, all ? s.count : 1);
+            AfterPlayerAction();
+        }
+
+        void OpenInvMenu(ItemStack s, ItemDef d)
+        {
+            var menu = NewMenu(d.name + (s.count > 1 ? " ×" + s.count : ""));
+            string use = UseLabel(d);
+            if (use != null) menu.items.Add(Item(use, () => InvUse(s)));
+            if (d.use != null || d.type == "consumable" || d.type == "food")
+            {
+                menu.items.Add(new CtxItem
+                {
+                    label = "Na pasek", sub = true,
+                    act = () =>
+                    {
+                        var sm = NewMenu("Na który klawisz?");
+                        sm.pos = menu.rect.position + new Vector2(24, 0);
+                        var c = game.state.pc;
+                        for (int k = 0; k < 10; k++)
+                        {
+                            int slot = k;
+                            string cur = slot < c.hotbar.Count ? c.hotbar[slot] : "";
+                            string curName = string.IsNullOrEmpty(cur) ? "pusty" : cur.StartsWith("a:") ? db.Ability(cur.Substring(2))?.name : db.Item(cur.Substring(2))?.name;
+                            sm.items.Add(Item(((slot + 1) % 10) + "  " + UIStyle.Col(curName ?? "", UIStyle.dim), () => SetHotbar(slot, "i:" + d.id)));
+                        }
+                        ShowMenu(sm);
+                    }
+                });
+            }
+            bool local = game.state.mode == "local";
+            menu.items.Add(Item("Upuść", () => InvDrop(s, false), local, local ? null : "Na mapie świata nie można upuszczać."));
+            if (s.count > 1) menu.items.Add(Item("Upuść wszystkie (" + s.count + ")", () => InvDrop(s, true), local));
+            menu.items.Add(Item("Obejrzyj", () => { invSelStack = s; invSelSlot = null; }));
+            ShowMenu(menu);
+        }
+
         void DrawInventory()
         {
             var c = game.state.pc;
-            var r = PanelRect(Mathf.Min(980, VW - 20), Mathf.Min(640, VH - 40));
+            var r = PanelRect(Mathf.Min(1120, VW - 20), Mathf.Min(690, VH - 30));
             GUI.Label(new Rect(r.x + 16, r.y + 10, 400, 28), "Ekwipunek", UIStyle.header);
             if (CloseButton(r)) return;
-            // sloty
-            float sx = r.x + 16, sy = r.y + 50;
-            GUI.Label(new Rect(sx, sy, 300, 22), "Założone", UIStyle.labelBold); sy += 26;
-            foreach (var slot in Game.EquipSlots)
-            {
-                var sr = new Rect(sx, sy, 44, 44);
-                GUI.Box(sr, "", UIStyle.slot);
-                c.equip.TryGetValue(slot, out var st);
-                var d = st != null ? db.Item(st.id) : null;
-                if (d != null) UIStyle.Icon(new Rect(sr.x + 4, sr.y + 4, 36, 36), SpriteLib.Get("items", d.icon));
-                GUI.Label(new Rect(sx + 50, sy + 2, 230, 20), UIStyle.Col(Game.SlotName(slot), UIStyle.dim), UIStyle.labelSmall);
-                GUI.Label(new Rect(sx + 50, sy + 20, 230, 22), d != null ? UIStyle.Col(d.name, UIStyle.RarityColor(d.rarity)) : "—", UIStyle.label);
-                var row = new Rect(sx, sy, 280, 44);
-                if (d != null && row.Contains(Event.current.mousePosition)) tooltipText = ItemTip(d, st.q) + "\n" + UIStyle.Col("Kliknij, aby zdjąć.", UIStyle.dim);
-                if (d != null && GUI.Button(row, "", GUIStyle.none)) game.Unequip(slot);
-                sy += 50;
-            }
+            var ev = Event.current;
+            var mouse = ev.mousePosition;
+            if (ev.type == EventType.MouseDown) GUIUtility.keyboardControl = 0;   // klik poza wyszukiwarką oddaje klawiaturę grze
+            if (invSelStack != null && !c.inventory.Contains(invSelStack)) invSelStack = null;
+
+            // ---- założone (lewa kolumna, ułożone jak sylwetka)
+            float lx = r.x + 16, ly = r.y + 48, lw = 252;
+            GUI.Label(new Rect(lx, ly, lw, 22), "Założone", UIStyle.labelBold); ly += 26;
+            string[,] doll = { { "head", "amulet" }, { "body", "cloak" }, { "weapon", "offhand" }, { "legs", "ring" } };
+            for (int row = 0; row < 4; row++)
+                for (int col = 0; col < 2; col++)
+                {
+                    string slot = doll[row, col];
+                    var slotCell = new Rect(lx + col * 128, ly + row * 66, 122, 62);
+                    var box = new Rect(slotCell.x, slotCell.y, 50, 50);
+                    c.equip.TryGetValue(slot, out var st);
+                    var d = st != null ? db.Item(st.id) : null;
+                    bool sel = invSelSlot == slot && d != null;
+                    GUI.Box(box, "", UIStyle.slot);
+                    if (sel) { GUI.color = new Color(1, 0.85f, 0.4f, 0.3f); GUI.DrawTexture(box, SpriteLib.White); GUI.color = Color.white; }
+                    if (d != null) { RarityFrame(box, d.rarity); UIStyle.Icon(new Rect(box.x + 5, box.y + 5, 40, 40), SpriteLib.Get("items", d.icon)); }
+                    GUI.Label(new Rect(slotCell.x + 54, slotCell.y + 2, 70, 18), UIStyle.Col(Game.SlotName(slot), UIStyle.dim), UIStyle.labelSmall);
+                    GUI.Label(new Rect(slotCell.x + 54, slotCell.y + 18, 70, 34), d != null ? UIStyle.Col(d.name, UIStyle.RarityColor(d.rarity)) : UIStyle.Col("—", UIStyle.dim), new GUIStyle(UIStyle.wrapSmall) { fontSize = 11 });
+                    if (slotCell.Contains(mouse) && d != null)
+                    {
+                        tooltipText = ItemTip(d, st.q) + "\n" + UIStyle.Col("Klik – szczegóły · dwuklik – zdejmij · PPM – opcje", UIStyle.dim);
+                        if (ev.type == EventType.MouseDown)
+                        {
+                            if (ev.button == 1)
+                            {
+                                var s2 = slot;
+                                var menu = NewMenu(d.name);
+                                menu.items.Add(Item("Zdejmij", () => { game.Unequip(s2); AfterPlayerAction(); }));
+                                menu.items.Add(Item("Obejrzyj", () => { invSelSlot = s2; invSelStack = null; }));
+                                ShowMenu(menu);
+                            }
+                            else if (ev.clickCount >= 2) { game.Unequip(slot); AfterPlayerAction(); }
+                            else { invSelSlot = slot; invSelStack = null; }
+                            ev.Use();
+                        }
+                    }
+                }
+            ly += 4 * 66 + 6;
             var stt = game.stats;
-            var prot = new Rect(sx, sy + 4, 280, 78);
-            GUI.Label(prot, "Ochrona na trafienie: cięte −" + Num(stt.ArmorReduction("cut")) + " · kłute −" + Num(stt.ArmorReduction("pierce")) + " · obuch. −" + Num(stt.ArmorReduction("blunt")) +
-                "\nUnik: " + stt.Evasion + "%   Blok: " + stt.Block + "%\nUdźwig: " + stt.CarryWeight().ToString("0.0") + " / " + stt.CarryCapacity().ToString("0") + " kg\n" + UIStyle.Col(c.gold + " " + db.config.currency, UIStyle.gold) + (c.horse ? "   Koń: " + c.horseName : ""), UIStyle.wrapSmall);
-            if (prot.Contains(Event.current.mousePosition)) tooltipText = "<b>Ochrona</b>\nO tyle zmniejsza się każde trafienie danego typu (pancerz × skuteczność materiału × 0,5). Szczegóły i wszystkie odporności – panel postaci (C).";
-            // lista
-            float lx = r.x + 310, lw = r.width - 310 - 16;
-            var lr = new Rect(lx, r.y + 50, lw, r.height - 66);
-            GUI.Box(lr, "", UIStyle.panelDark);
-            float rowH = 40;
-            var view = new Rect(0, 0, lw - 24, Mathf.Max(lr.height - 8, c.inventory.Count * rowH));
-            invScroll = GUI.BeginScrollView(new Rect(lr.x + 4, lr.y + 4, lw - 8, lr.height - 8), invScroll, view);
-            for (int i = 0; i < c.inventory.Count; i++)
+            var prot = new Rect(lx, ly, lw, 60);
+            GUI.Label(prot, "Ochrona: cięte −" + Num(stt.ArmorReduction("cut")) + " · kłute −" + Num(stt.ArmorReduction("pierce")) + " · obuch. −" + Num(stt.ArmorReduction("blunt")) + "\nUnik " + stt.Evasion + "% · Blok " + stt.Block + "%", UIStyle.wrapSmall);
+            if (prot.Contains(mouse)) tooltipText = "<b>Ochrona</b>\nO tyle zmniejsza się każde trafienie danego typu: 1 punkt pancerza = 1 obrażenie mniej, mnożone przez skuteczność materiału (np. kolczuga 125% na cięcia, 60% na grot i obuch). Szczegóły i wszystkie odporności – panel postaci (C).";
+            ly += 44;
+            float cw = stt.CarryWeight(), cap = stt.CarryCapacity();
+            var wb = new Rect(lx, ly, lw, 16);
+            UIStyle.Bar(wb, cw / Mathf.Max(1, cap), cw > cap ? new Color(0.85f, 0.3f, 0.2f) : new Color(0.55f, 0.5f, 0.35f), "Udźwig " + cw.ToString("0.0") + " / " + cap.ToString("0") + " kg");
+            if (wb.Contains(mouse)) tooltipText = "<b>Udźwig</b>\nPo przekroczeniu: Przeciążenie (−35 szybkości, −10% uniku), wolniejsza podróż pieszo. Założony ekwipunek waży połowę.";
+            ly += 22;
+            GUI.Label(new Rect(lx, ly, lw, 20), UIStyle.Col(Game.Money(c.gold), UIStyle.gold) + (c.horse ? "   · koń: " + game.HorseDesc() : ""), UIStyle.labelSmall);
+
+            // ---- środek: filtry, sortowanie, wyszukiwanie, siatka
+            float gx = lx + lw + 16, gw = r.width - lw - 300 - 48, gy = r.y + 48;
+            float tabW = Mathf.Max(58, (gw - (InvTabs.Length - 1) * 3) / InvTabs.Length);
+            var counts = new int[InvTabs.Length];
+            foreach (var s in c.inventory) { var d = db.Item(s.id); if (d == null) continue; counts[0]++; counts[InvCat(d)]++; }
+            for (int t = 0; t < InvTabs.Length; t++)
             {
-                var s = c.inventory[i];
+                GUI.enabled = t == 0 || counts[t] > 0;
+                var tr = new Rect(gx + t * (tabW + 3), gy, tabW, 26);
+                if (GUI.Button(tr, InvTabs[t], invTab == t ? UIStyle.buttonSel : new GUIStyle(UIStyle.buttonSmall) { fontSize = 11 })) invTab = t;
+                GUI.enabled = true;
+                if (tr.Contains(mouse)) tooltipText = InvTabs[t] + ": " + counts[t];
+            }
+            gy += 32;
+            GUI.Label(new Rect(gx, gy + 3, 60, 22), "Sortuj:", UIStyle.labelSmall);
+            if (GUI.Button(new Rect(gx + 52, gy, 150, 24), InvSorts[invSort] + "  ▾", UIStyle.buttonSmall)) invSort = (invSort + 1) % InvSorts.Length;
+            GUI.Label(new Rect(gx + 214, gy + 3, 60, 22), "Szukaj:", UIStyle.labelSmall);
+            invSearch = GUI.TextField(new Rect(gx + 268, gy, Mathf.Max(80, gw - 268), 24), invSearch ?? "", 30, new GUIStyle(UIStyle.textField) { fontSize = 13 });
+            gy += 30;
+            var list = new List<ItemStack>();
+            foreach (var s in c.inventory)
+            {
                 var d = db.Item(s.id);
                 if (d == null) continue;
-                var row = new Rect(0, i * rowH, view.width, rowH - 2);
-                if (i == invSel) { GUI.color = new Color(1, 0.85f, 0.4f, 0.18f); GUI.DrawTexture(row, SpriteLib.White); GUI.color = Color.white; }
-                UIStyle.Icon(new Rect(row.x + 4, row.y + 3, 32, 32), SpriteLib.Get("items", d.icon));
-                GUI.Label(new Rect(row.x + 42, row.y + 2, 330, 20), UIStyle.Col(d.name, UIStyle.RarityColor(d.rarity)) + (s.count > 1 ? " ×" + s.count : "") + (s.q > 0 ? UIStyle.Col(" " + new string('★', s.q), UIStyle.gold) : ""), UIStyle.label);
-                GUI.Label(new Rect(row.x + 42, row.y + 20, Mathf.Max(200, row.width - 300), 18), UIStyle.Col(ItemShortStats(d), UIStyle.dim), UIStyle.labelSmall);
-                float bx = row.xMax - 250;
-                string useTxt = !string.IsNullOrEmpty(d.slot) ? "Załóż" : d.type == "book" ? "Czytaj" : (d.use != null && (d.use.consumed || !string.IsNullOrEmpty(d.use.throwAbility))) ? (!string.IsNullOrEmpty(d.use?.throwAbility) ? "Rzuć" : "Użyj") : null;
-                if (useTxt != null && GUI.Button(new Rect(bx, row.y + 6, 70, 26), useTxt, UIStyle.buttonSmall)) { game.UseInventoryItem(i); AfterPlayerAction(); if (game.dialogue != null) { } GUI.EndScrollView(); return; }
-                if ((d.use != null || d.type == "consumable") && GUI.Button(new Rect(bx + 74, row.y + 6, 80, 26), "Na pasek", UIStyle.buttonSmall)) AssignHotbar("i:" + d.id);
-                if (GUI.Button(new Rect(bx + 158, row.y + 6, 80, 26), "Upuść", UIStyle.buttonSmall)) { if (game.state.mode == "local") game.DropFromInventory(i, Event.current.shift ? s.count : 1); else game.Msg("Na mapie świata nie można upuszczać przedmiotów.", MsgType.Info); GUI.EndScrollView(); return; }
-                if (row.Contains(Event.current.mousePosition)) { tooltipText = ItemTip(d, s.q); if (Event.current.type == EventType.MouseDown) invSel = i; }
+                if (invTab != 0 && InvCat(d) != invTab) continue;
+                if (!string.IsNullOrEmpty(invSearch) && d.name.IndexOf(invSearch, StringComparison.OrdinalIgnoreCase) < 0) continue;
+                list.Add(s);
             }
+            var order = new Dictionary<ItemStack, int>();
+            for (int k = 0; k < c.inventory.Count; k++) order[c.inventory[k]] = k;
+            list.Sort((a, b) =>
+            {
+                var da = db.Item(a.id); var dbb = db.Item(b.id);
+                int cmp = 0;
+                switch (invSort)
+                {
+                    case 0: cmp = InvCat(da).CompareTo(InvCat(dbb)); break;
+                    case 2: cmp = (dbb.value * b.count).CompareTo(da.value * a.count); break;
+                    case 3: cmp = (dbb.weight * b.count).CompareTo(da.weight * a.count); break;
+                    case 4: cmp = RarityRank(dbb.rarity).CompareTo(RarityRank(da.rarity)); break;
+                    case 5: return order[b].CompareTo(order[a]);
+                }
+                return cmp != 0 ? cmp : string.Compare(da.name, dbb.name, StringComparison.CurrentCulture);
+            });
+            var gr = new Rect(gx, gy, gw, r.yMax - 16 - gy);
+            GUI.Box(gr, "", UIStyle.panelDark);
+            float cell = 56, gap = 4;
+            int cols = Mathf.Max(1, Mathf.FloorToInt((gw - 24 + gap) / (cell + gap)));
+            int rows = (list.Count + cols - 1) / cols;
+            var view = new Rect(0, 0, gw - 24, Mathf.Max(gr.height - 10, rows * (cell + gap) + 4));
+            invScroll = GUI.BeginScrollView(new Rect(gr.x + 5, gr.y + 5, gw - 10, gr.height - 10), invScroll, view);
+            var lm = Event.current.mousePosition;
+            for (int k = 0; k < list.Count; k++)
+            {
+                var s = list[k]; var d = db.Item(s.id);
+                var cr = new Rect((k % cols) * (cell + gap) + 2, (k / cols) * (cell + gap) + 2, cell, cell);
+                GUI.Box(cr, "", UIStyle.slot);
+                if (s == invSelStack) { GUI.color = new Color(1, 0.85f, 0.4f, 0.32f); GUI.DrawTexture(cr, SpriteLib.White); GUI.color = Color.white; }
+                RarityFrame(cr, d.rarity);
+                UIStyle.Icon(new Rect(cr.x + 7, cr.y + 7, 42, 42), SpriteLib.Get("items", d.icon));
+                if (s.count > 1) GUI.Label(new Rect(cr.x, cr.yMax - 18, cell - 4, 16), "<b>" + s.count + "</b>", new GUIStyle(UIStyle.labelSmall) { alignment = TextAnchor.LowerRight, fontSize = 12 });
+                if (s.q > 0) GUI.Label(new Rect(cr.x + 3, cr.y + 1, cell, 14), UIStyle.Col(new string('★', s.q), UIStyle.gold), new GUIStyle(UIStyle.labelSmall) { fontSize = 10 });
+                if (cr.Contains(lm))
+                {
+                    ItemHover(d, s.q, s);
+                    if (ev.type == EventType.MouseDown)
+                    {
+                        if (ev.button == 1) { invSelStack = s; invSelSlot = null; OpenInvMenu(s, d); }
+                        else if (ev.clickCount >= 2 && UseLabel(d) != null) { invSelStack = s; InvUse(s); }
+                        else { invSelStack = s; invSelSlot = null; }
+                        ev.Use();
+                    }
+                }
+            }
+            if (list.Count == 0) GUI.Label(new Rect(8, 8, gw - 40, 40), UIStyle.Col(c.inventory.Count == 0 ? "Plecak jest pusty." : "Nic nie pasuje do filtra.", UIStyle.dim), UIStyle.label);
             GUI.EndScrollView();
+
+            // ---- prawa kolumna: szczegóły zaznaczonego przedmiotu
+            var dr = new Rect(r.xMax - 300 - 16, r.y + 48, 300, r.height - 64);
+            GUI.Box(dr, "", UIStyle.panelDark);
+            ItemDef sd = null; int sq = 0; ItemStack ss = null;
+            if (invSelStack != null) { ss = invSelStack; sd = db.Item(ss.id); sq = ss.q; }
+            else if (invSelSlot != null && c.equip.TryGetValue(invSelSlot, out var est) && est != null) { sd = db.Item(est.id); sq = est.q; }
+            if (sd == null)
+            {
+                GUI.Label(new Rect(dr.x + 14, dr.y + 14, dr.width - 28, 160), UIStyle.Col("Kliknij przedmiot, aby zobaczyć szczegóły.\n\nDwuklik – użyj / załóż / zdejmij.\nPPM – więcej opcji (na pasek, upuść).\nNajedź na broń lub pancerz, by porównać z tym, co masz założone.", UIStyle.dim), UIStyle.wrapSmall);
+                return;
+            }
+            float y = dr.y + 10;
+            var ib = new Rect(dr.x + 12, y, 64, 64);
+            GUI.Box(ib, "", UIStyle.slot); RarityFrame(ib, sd.rarity);
+            UIStyle.Icon(new Rect(ib.x + 6, ib.y + 6, 52, 52), SpriteLib.Get("items", sd.icon));
+            GUI.Label(new Rect(dr.x + 84, y + 2, dr.width - 96, 44), UIStyle.Col("<b>" + sd.name + "</b>", UIStyle.RarityColor(sd.rarity)) + (ss != null && ss.count > 1 ? " ×" + ss.count : "") + (sq > 0 ? " " + UIStyle.Col(new string('★', sq), UIStyle.gold) : ""), new GUIStyle(UIStyle.wrap) { fontSize = 15 });
+            GUI.Label(new Rect(dr.x + 84, y + 44, dr.width - 96, 20), UIStyle.Col(TypeName(sd) + " · " + Num(sd.weight) + " kg · " + sd.value + " " + db.config.currencyShort, UIStyle.dim), UIStyle.labelSmall);
+            y += 74;
+            string tip = ItemTip(sd, sq);
+            float th = Mathf.Min(UIStyle.wrapSmall.CalcHeight(new GUIContent(tip), dr.width - 28), dr.yMax - y - 120);
+            GUI.Label(new Rect(dr.x + 14, y, dr.width - 28, th), tip, UIStyle.wrapSmall);
+            float by = dr.yMax - 112;
+            if (ss != null)
+            {
+                string use = UseLabel(sd);
+                if (use != null && GUI.Button(new Rect(dr.x + 12, by, dr.width - 24, 32), use, UIStyle.button)) { InvUse(ss); return; }
+                by += 36;
+                bool usable = sd.use != null || sd.type == "consumable" || sd.type == "food";
+                GUI.enabled = usable;
+                if (GUI.Button(new Rect(dr.x + 12, by, (dr.width - 30) / 2, 28), "Na pasek", UIStyle.buttonSmall)) AssignHotbar("i:" + sd.id);
+                GUI.enabled = game.state.mode == "local";
+                if (GUI.Button(new Rect(dr.x + 18 + (dr.width - 30) / 2, by, (dr.width - 30) / 2, 28), "Upuść", UIStyle.buttonSmall)) { InvDrop(ss, false); return; }
+                by += 32;
+                if (ss.count > 1 && GUI.Button(new Rect(dr.x + 12, by, dr.width - 24, 28), "Upuść wszystkie (" + ss.count + ")", UIStyle.buttonSmall)) { InvDrop(ss, true); return; }
+                GUI.enabled = true;
+            }
+            else if (invSelSlot != null)
+            {
+                if (GUI.Button(new Rect(dr.x + 12, by, dr.width - 24, 32), "Zdejmij", UIStyle.button)) { game.Unequip(invSelSlot); AfterPlayerAction(); invSelSlot = null; }
+            }
+        }
+
+        static void RarityFrame(Rect r, string rarity)
+        {
+            if (string.IsNullOrEmpty(rarity) || rarity == "common") return;
+            var col = UIStyle.RarityColor(rarity); col.a = 0.8f;
+            GUI.color = col;
+            GUI.DrawTexture(new Rect(r.x + 1, r.y + 1, r.width - 2, 2), SpriteLib.White);
+            GUI.DrawTexture(new Rect(r.x + 1, r.yMax - 3, r.width - 2, 2), SpriteLib.White);
+            GUI.DrawTexture(new Rect(r.x + 1, r.y + 1, 2, r.height - 2), SpriteLib.White);
+            GUI.DrawTexture(new Rect(r.xMax - 3, r.y + 1, 2, r.height - 2), SpriteLib.White);
+            GUI.color = Color.white;
         }
 
         /// <summary>Podpis pod nazwą przedmiotu w ekwipunku: rodzaj + najważniejsze liczby (obrażenia i ich typ, pancerz wg typu obrażeń).</summary>
@@ -213,14 +433,33 @@ namespace Arthalion.UnityGame
             }
             else if (journalTab == 1)
             {
-                foreach (var c in game.state.contracts)
+                // kontrakty jako wiersze: postęp, termin, rezygnacja; zakończone ukryte, chyba że zaznaczono filtr
+                showDoneContracts = GUI.Toggle(new Rect(r.x + 726, r.y + 16, 200, 22), showDoneContracts, " Pokaż zakończone", UIStyle.toggle);
+                var list = new List<ContractState>();
+                foreach (var c in game.state.contracts) if (c.accepted && (showDoneContracts || !c.done)) list.Add(c);
+                float rowH = 92;
+                journalScroll = GUI.BeginScrollView(new Rect(cr.x + 8, cr.y + 8, cr.width - 16, cr.height - 16), journalScroll, new Rect(0, 0, cr.width - 40, Mathf.Max(cr.height - 20, list.Count * rowH)));
+                for (int i = 0; i < list.Count; i++)
                 {
-                    if (!c.accepted) continue;
-                    sb.Append(UIStyle.Col(c.title, UIStyle.gold)).Append(c.done ? UIStyle.Col(" (zakończony)", UIStyle.dim) : "").Append("\n").Append(c.text).Append("\n");
-                    if (!c.done) sb.Append(c.type == "hunt" ? "Postęp: " + c.progress + "/" + c.count : c.type == "gather" ? "Masz: " + game.CountItem(c.target) + "/" + c.count : "Cel: " + game.LocName(c.destLocation)).Append(" · zlecający: ").Append(game.LocName(c.giverLocation)).Append(" · termin: dzień ").Append(c.deadlineDay - game.state.time.day).Append(" od dziś\n");
-                    sb.Append("\n");
+                    var c = list[i];
+                    var row = new Rect(0, i * rowH, cr.width - 40, rowH - 6);
+                    GUI.Box(row, "", UIStyle.slot);
+                    string status = c.abandoned ? UIStyle.Col("  (porzucony)", UIStyle.bad) : c.done ? UIStyle.Col("  (zakończony)", UIStyle.good) : "";
+                    GUI.Label(new Rect(row.x + 10, row.y + 4, row.width - 180, 22), UIStyle.Col("<b>" + c.title + "</b>", c.done ? UIStyle.dim : UIStyle.gold) + status, UIStyle.label);
+                    GUI.Label(new Rect(row.x + 10, row.y + 26, row.width - 180, 36), c.text, UIStyle.wrapSmall);
+                    if (!c.done)
+                    {
+                        string prog = c.type == "hunt" ? "Postęp: " + c.progress + "/" + c.count : c.type == "gather" ? "Masz: " + game.CountItem(c.target) + "/" + c.count : "Cel: " + game.LocName(c.destLocation);
+                        int left = c.deadlineDay - game.state.time.day;
+                        GUI.Label(new Rect(row.x + 10, row.y + 64, row.width - 180, 18), UIStyle.Col(prog + " · zlecający: " + game.LocName(c.giverLocation) + " · nagroda " + c.reward + " " + db.config.currencyShort + " · " + (left >= 0 ? "zostało " + left + " dni" : "po terminie"), left < 2 ? UIStyle.bad : UIStyle.dim), UIStyle.labelSmall);
+                        var br = new Rect(row.xMax - 160, row.y + 28, 150, 28);
+                        if (GUI.Button(br, "Zrezygnuj", UIStyle.buttonSmall)) { game.AbandonContract(c); GUI.EndScrollView(); return; }
+                        if (br.Contains(Event.current.mousePosition)) tooltipText = "Porzucasz kontrakt – zwalnia miejsce (możesz mieć 5 naraz), ale zleceniodawcy zapamiętają (reputacja −1).";
+                    }
                 }
-                if (sb.Length == 0) sb.Append("Brak kontraktów. Zajrzyj na tablicę ogłoszeń w osadzie.");
+                if (list.Count == 0) GUI.Label(new Rect(4, 4, 600, 40), "Brak aktywnych kontraktów. Zajrzyj na tablicę ogłoszeń w osadzie.", UIStyle.label);
+                GUI.EndScrollView();
+                return;
             }
             else
             {

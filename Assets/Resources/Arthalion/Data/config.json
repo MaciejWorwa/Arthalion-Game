@@ -1,10 +1,10 @@
 {
- "currency": "koron",
- "currencyShort": "kr",
+ "currency": "talorów",
+ "currencyShort": "tal.",
  "startYear": 1046,
  "startDayOfYear": 36,
  "startMinute": 480,
- "kmPerPixel": 0.5,
+ "kmPerPixel": 0.4,
  "secondsPerTurn": 30,
  "maxLevel": 30,
  "startAttributePoints": 8,

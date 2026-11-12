@@ -80,6 +80,14 @@ class Program {
       string spr = a == game.player ? "pc_human_mercenary_m" : a.Sprite;
       float sc = a is MonsterActor ma ? ma.def.scale : 1f;
       sb.Append("{\"sprite\":" + Q(spr) + ",\"x\":" + a.x + ",\"y\":" + a.y + ",\"flip\":" + (a.flipX?"true":"false") + ",\"scale\":" + sc.ToString(System.Globalization.CultureInfo.InvariantCulture) + "}"); }
+    sb.Append("],\"roofs\":[");
+    first = true;
+    foreach (var r in lv.roofs) { if (!first) sb.Append(','); first = false;
+      var px = RoofPainter.Paint(r, out int pw, out int ph, out int chx, out int chy);
+      sb.Append("{\"x\":" + r.x + ",\"y\":" + r.y + ",\"w\":" + r.w + ",\"h\":" + r.h + ",\"pw\":" + pw + ",\"ph\":" + ph + ",\"mat\":" + Q(r.mat) + ",\"px\":\"" + Convert.ToBase64String(px) + "\"}"); }
+    sb.Append("],\"labels\":[");
+    first = true;
+    foreach (var l in lv.labels) { if (!first) sb.Append(','); first = false; sb.Append("{\"text\":" + Q(l.text) + ",\"kind\":" + Q(l.kind) + ",\"x\":" + l.x + ",\"y\":" + l.y + "}"); }
     sb.Append("],\"fog\":[" + string.Join(",", fog.Select(f => f.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture))) + "]");
     sb.Append("}");
     File.WriteAllText(outp, sb.ToString());

@@ -10,6 +10,9 @@ namespace Arthalion.UnityGame
     public partial class GameRoot
     {
         GUIStyle statRight, statLeft;
+        // punkty atrybutów rozdane w tym otwarciu panelu – można je cofnąć, dopóki panel jest otwarty
+        readonly Dictionary<string, int> attrSpent = new Dictionary<string, int>();
+        Panel lastPanelSeen;
 
         // ------------------------------------------------------------------ formatowanie liczb (po polsku: przecinek, znak minus)
         public static string Num(float v, int dec = 1)
@@ -80,7 +83,13 @@ namespace Arthalion.UnityGame
                 if (rr.Contains(Event.current.mousePosition)) { GUI.color = new Color(1f, 0.85f, 0.45f, 0.12f); GUI.DrawTexture(rr, SpriteLib.White); GUI.color = Color.white; tooltipText = GameDB.AttributeTips[i] + (v != baseV ? "\n" + UIStyle.Col("Wartość bazowa " + baseV + ", premie i kary z cech, ekwipunku i stanów: " + Signed(v - baseV, 0) + ".", UIStyle.dim) : ""); }
                 GUI.Label(new Rect(x + 2, y, 140, 24), GameDB.AttributeNames[i], UIStyle.label);
                 GUI.Label(new Rect(x + 140, y, 80, 24), "<b>" + v + "</b>" + (v != baseV ? UIStyle.Col(" (" + baseV + ")", UIStyle.dim) : ""), UIStyle.label);
-                if (c.attrPoints > 0 && GUI.Button(new Rect(x + colW - 30, y, 26, 23), "+", UIStyle.buttonSmall)) game.RaiseAttribute(a);
+                if (c.attrPoints > 0 && GUI.Button(new Rect(x + colW - 30, y, 26, 23), "+", UIStyle.buttonSmall)) { if (game.RaiseAttribute(a)) attrSpent[a] = U.GetOr(attrSpent, a) + 1; }
+                if (U.GetOr(attrSpent, a) > 0)
+                {
+                    var mr = new Rect(x + colW - 60, y, 26, 23);
+                    if (GUI.Button(mr, "−", UIStyle.buttonSmall)) { if (game.LowerAttribute(a)) attrSpent[a]--; }
+                    if (mr.Contains(Event.current.mousePosition)) tooltipText = "Cofnij punkt (możliwe, dopóki nie zamkniesz panelu postaci).";
+                }
                 y += 25;
             }
             y += 6;
@@ -164,7 +173,7 @@ namespace Arthalion.UnityGame
             StatLine(x3, ref y3, colW, "Zdrowie", c.hp + " / " + stt.MaxHp, "<b>Zdrowie</b>\nGdy spadnie do zera – Ostatnia Podróż.\nMaksimum: 20 + 5 za punkt Kondycji + 5 za poziom + premie.\nRegeneracja: ok. " + stt.HpRegenPer100Turns + " na 100 tur (sen i odpoczynek leczą szybciej). Głód zatrzymuje regenerację.");
             StatLine(x3, ref y3, colW, "Energia", c.energy + " / " + stt.MaxEnergy, "<b>Energia</b>\nZużywają ją zdolności i zaklęcia.\nMaksimum: 15 + 3 za punkt Siły Woli + Kondycja + 2 za poziom.\nOdnowa: ok. " + stt.EnergyRegenPer100Turns + " na 100 tur.");
             StatLine(x3, ref y3, colW, "Sytość", (int)c.food + " / 100", FoodTip(), c.food < 20 ? UIStyle.bad : (Color?)null);
-            StatLine(x3, ref y3, colW, "Zmęczenie", (int)c.fatigue + " / 100", FatigueTip(), c.fatigue >= 75 ? UIStyle.bad : (Color?)null);
+            StatLine(x3, ref y3, colW, "Wypoczęcie", (int)(100 - c.fatigue) + " / 100", FatigueTip(), c.fatigue >= 75 ? UIStyle.bad : (Color?)null);
             StatLine(x3, ref y3, colW, "Doświadczenie", c.xp + " / " + game.XpForLevel(c.level), "<b>Doświadczenie</b>\nZa pokonanych wrogów, zadania i odkrycia. Awans daje punkt atrybutu (co drugi poziom) i punkt talentu.\nZabite istoty: " + c.kills + ".");
             StatLine(x3, ref y3, colW, "Udźwig", stt.CarryWeight().ToString("0") + " / " + stt.CarryCapacity().ToString("0") + " kg", "<b>Udźwig</b>\n30 kg + 4 kg za punkt Siły + premie. Założony ekwipunek waży połowę.\nPo przekroczeniu: Przeciążenie (−35 szybkości, −10% uniku).", stt.CarryWeight() > stt.CarryCapacity() ? UIStyle.bad : (Color?)null);
             StatLine(x3, ref y3, colW, "Pole widzenia", stt.Sight(1, false) + " pól", "<b>Pole widzenia</b> za dnia: 8 + połowa Percepcji powyżej 5 + premie. Nocą i w podziemiach widzisz tylko tyle, ile oświetla pochodnia lub latarnia" + (stt.Mod("darkvision") > 0 ? ", a twoje widzenie w ciemności dodaje " + Num(stt.Mod("darkvision"), 0) + " pola" : "") + ".");
@@ -221,7 +230,7 @@ namespace Arthalion.UnityGame
         {
             var stt = game.stats; var c = game.state.pc;
             var sb = new StringBuilder();
-            sb.Append("<b>Pancerz – obrażenia ").Append(PhysName(t).ToLower()).Append("</b>\nKażde trafienie tego typu jest zmniejszane o ").Append(Num(stt.ArmorReduction(t))).Append(" (punkty pancerza × skuteczność materiału × 0,5). Broń przebijająca ignoruje część pancerza.\n");
+            sb.Append("<b>Pancerz – obrażenia ").Append(PhysName(t).ToLower()).Append("</b>\nKażde trafienie tego typu jest zmniejszane o ").Append(Num(stt.ArmorReduction(t))).Append(" (punkty pancerza × skuteczność materiału wobec tego typu). Broń przebijająca ignoruje część pancerza.\n");
             bool any = false;
             foreach (var slot in Game.EquipSlots)
             {
@@ -264,8 +273,8 @@ namespace Arthalion.UnityGame
         string FatigueTip()
         {
             var c = game.state.pc;
-            return "<b>Zmęczenie " + (int)c.fatigue + "/100</b>\nRośnie z czasem, w marszu i w walce. Sen (R) w łóżku, karczmie albo w obozie je usuwa.\n" +
-                "Od 75: Zmęczenie (−5% celności, wolniejsza odnowa energii).\nOd 95: Wyczerpanie (−12% celności, −10 szybkości).";
+            return "<b>Wypoczęcie " + (int)(100 - c.fatigue) + "/100</b>\nJak Sytość: im więcej, tym lepiej. Spada z czasem (ok. 3 na godzinę), w marszu i w walce. Sen (R) w łóżku, karczmie albo w obozie je odnawia.\n" +
+                "Poniżej 25: Zmęczenie (−5% celności, wolniejsza odnowa energii).\nPoniżej 5: Wyczerpanie (−12% celności, −10 szybkości).";
         }
 
         /// <summary>Modyfikatory jako czytelny tekst, np. „+3% uniku, −8 kg udźwigu”.</summary>

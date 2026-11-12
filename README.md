@@ -51,8 +51,10 @@ Menu **Arthalion → Utwórz scenę gry…**, potem **File → Build Profiles �
 
 | Akcja | Klawisze |
 |---|---|
-| Ruch | WASD, strzałki, klawiatura numeryczna; skosy: Q, Z, Home, PgUp, End, PgDn lub 7/9/1/3 na klawiaturze numerycznej; kliknięcie pola – marsz (także przez drzwi) |
-| Atak | wejście na wroga lub kliknięcie go; **Shift + kierunek** – atak na każdego (napaść na mieszkańców to przestępstwo) |
+| Ruch | WASD, strzałki, klawiatura numeryczna; skosy: Q, Z, Home, PgUp, End, PgDn lub 7/9/1/3 na klawiaturze numerycznej; kliknięcie pola – marsz (także przez drzwi). Wejście na przechodnia zamienia was miejscami |
+| Atak | wejście na wroga lub kliknięcie go; **Shift + kierunek** / **Shift + klik** albo PPM → „Atakuj” – atak na każdego (napaść na mieszkańców to przestępstwo) |
+| Rozmowa | **kliknięcie mieszkańca** – z odległości do 2 pól (np. przez ladę); E – najbliższy rozmówca |
+| Menu pod PPM | na postaci: rozmawiaj, handluj, obejrzyj, atakuj, zdolności; na obiekcie: działania i „Obejrzyj”; na terenie: idź tutaj, obejrzyj; na pasku: przypisz zdolność lub przedmiot; w ekwipunku: użyj, na pasek, upuść |
 | Strzał | z łukiem/kuszą kliknij wroga lub **F** i wskaż cel; **Tab** – najbliższy wróg |
 | Zdolności, przedmioty | **1–0** (pasek na dole; przypisujesz w ekwipunku i oknie zdolności) |
 | Interakcja | **E** / Enter – rozmowa, skrzynie, rośliny, ołtarze, schody, tablica ogłoszeń; drzwi otwiera wejście w nie, a kolejny krok przez nie przechodzi |
@@ -60,10 +62,11 @@ Menu **Arthalion → Utwórz scenę gry…**, potem **File → Build Profiles �
 | Skradanie | **X** |
 | Odpoczynek / sen | **R** |
 | Czekaj turę | Spacja / 5 na klawiaturze numerycznej |
-| Panele | **I** ekwipunek, **C** postać, **K** zdolności i talenty, **J** dziennik, **B** bestiariusz, **H** pomoc, **Esc** menu |
-| Zapis | **F5** szybki zapis, **F9** szybki odczyt (autozapis przy każdej zmianie lokacji) |
+| Panele | **I** ekwipunek (siatka, filtry, sortowanie, wyszukiwarka), **C** postać, **K** zdolności i talenty, **J** dziennik, **O** rzemiosło (gotowanie, kowalstwo, alchemia), **B** bestiariusz, **L** rozwinięcie wiadomości, **H** pomoc, **Esc** menu |
+| Zapis | dowolna liczba zapisów (nowy, nadpisz, wczytaj, usuń) w menu; **F5** szybki zapis, **F9** szybki odczyt; autozapis przy każdej zmianie lokacji |
 | Przybliżenie | kółko myszy, +/− (skok o pełną wielokrotność, by pixel-art był ostry) |
-| Mapa świata | **M** (poza walką i podziemiami) albo wyjście krawędzią mapy – wtedy gra sama zaznacza miejsce, do którego prowadzi droga w tę stronę. Cel wybierasz kliknięciem na mapie lub przyciskiem z listy „Dokąd stąd prowadzą drogi”, potem sposób podróży i **Wyrusz w drogę**. Przeciąganie myszą przesuwa mapę, kółko przybliża, Spacja – centrowanie, **E** – wejście do miejsca, w którym stoisz |
+| Mapa | **M** otwiera mapę, kolejne **M** (albo Esc, PPM) zamyka ją bez zmiany położenia. Zakładka „Mapa lokacji” – plan miejsca z dachami, podpisanymi budynkami (karczma, kuźnia, świątynia…), kupcami, zejściami i ołtarzami; klik prowadzi postać w wybrane miejsce. Zakładka „Mapa świata” – odkryte miejsca i przycisk **Wyrusz w drogę** |
+| Podróż | na mapie świata wybierz cel (klik lub „Dokąd stąd prowadzą drogi”), sposób podróży po lądzie (pieszo, konno, wozem) i wariant trasy: najszybsza (także łodzią i statkiem), tylko lądem (wzdłuż rzek brzegiem), najbezpieczniejsza. Przeciąganie przesuwa mapę, kółko przybliża, Spacja – centrowanie, **E** – wejście do miejsca |
 
 ---
 
@@ -80,10 +83,12 @@ Menu **Arthalion → Utwórz scenę gry…**, potem **File → Build Profiles �
 - **Herezja:** czarowanie bez kapłańskiego Znamienia przy świadkach ściąga inkwizycję. Kapłan legalnie włada tylko żywiołem swojego boga, a guślarz wieloma żywiołami, ale nielegalnie.
 - **Kalendarz bogów:** 5 pór roku (Vinri, Tigarus, Pansus, Buaan, Orillan) wzmacnia żywioł danego boga i zmienia podróże oraz ceny. Fazy księżyca: przy pełni pojawiają się topielice, a magia powietrza jest silniejsza.
 - **Ostatnia Podróż:** po śmierci biegniesz przez Wymiar Umarłych do światła swojego boga, uciekając przed cieniami Kainera. Złapanie oznacza Piętno Kainera, a trzecie kończy grę. W trybie hardcore śmierć jest ostateczna.
-- **Mapa świata:** 81 miejsc i sieć tras: drogi, ścieżki, bezdroża, przełęcze, rzeki i morze. Podróż pieszo, konno lub wozem, a po wodzie łodzią lub statkiem. Liczą się dni, koszt, prowiant i pasza dla konia. W drodze trafiają się zdarzenia, spotkania i bitwy. Pora roku zmienia warunki (roztopy, zamknięte przełęcze, sztormy).
-- **Lokacje:** miasta, wsie, porty, forty, obozy, ruiny, lasy, góry, bagna i pustynie są generowane deterministycznie z danych, a zmiany są zapamiętywane. Do tego wielopoziomowe lochy, krypty, kopalnie i ruiny lanarskie z bossami.
-- **Alchemia, kuźnia, kuchnia:** receptury z wiki oraz eksperymenty, w których nieznane połączenia odkrywa się metodą prób.
-- **Handel i kontrakty:** ceny zależą od reputacji, pory roku i świąt. Tablice ogłoszeń oferują zlecenia: polowanie, zbieranie i dostawy.
+- **Mapa świata:** 81 miejsc i sieć tras: drogi, ścieżki, bezdroża, przełęcze, rzeki i morze. Podróż pieszo, konno lub wozem, a po wodzie łodzią lub statkiem – w trzech wariantach trasy. Liczą się dni, koszt, prowiant (każde zwykłe jedzenie: racja = 1 dzień, chleb i ser = pół dnia…) i obrok dla konia. W drodze trafiają się zdarzenia, spotkania i bitwy; okno zdarzenia podaje jego skutki (np. „tracisz 5 h drogi, −5 PZ”). Pora roku zmienia warunki (roztopy, zamknięte przełęcze, sztormy).
+- **Lokacje:** miasta, wsie, porty, forty, obozy, ruiny, lasy, góry, bagna i pustynie są generowane deterministycznie z danych, a zmiany są zapamiętywane. Miasta mają kwartały zabudowane frontem do ulic, z podwórkami, rynkiem ze straganami, latarniami i zamkiem; wsie – zagrody przy drogach z ogródkami, stosami drewna i szyldami. Budynki mają dachy (strzecha, gont, dachówka, łupek, miedź, płaskie z piaskowca; zimą ze śniegiem, z dymiącymi kominami), które znikają po wejściu do środka. Do tego wielopoziomowe lochy, krypty, kopalnie i ruiny lanarskie z bossami.
+- **Rzemiosło (O):** gotowanie przy ogniu lub z kociołkiem, kowalstwo przy kowadle (umiejętność Kowalstwo decyduje o jakości), alchemia przy stole lub z zestawem alchemika – receptury z wiki oraz eksperymenty, w których nieznane połączenia odkrywa się metodą prób.
+- **Handel i kontrakty:** ceny zależą od reputacji, pory roku i świąt. Tablice ogłoszeń oferują zlecenia: polowanie, zbieranie i dostawy; z kontraktu można zrezygnować (reputacja −1). W stajni konie o różnych maściach; własnego konia można sprzedać i przemianować.
+- **Pancerz:** 1 punkt pancerza = 1 obrażenie mniej na trafienie, mnożone przez skuteczność materiału wobec typu obrażeń.
+- **Dźwięk:** muzyka zależna od miejsca i sytuacji (menu, wieś, miasto, dzicz, podziemia, walka, podróż, Wymiar Umarłych), tła otoczenia (ptaki, świerszcze, wiatr, kapanie wody, gwar osady, morze) i efekty (ciosy, zaklęcia, drzwi, monety, awans…). Głośność ogólna, muzyki, efektów i otoczenia – w Opcjach.
 - **Fabuła:** główny wątek (od kuriera przez Akademię, mapę Lanarów, Bormfara i smoka po Wrota Kainera, z trzema zakończeniami) oraz 14 zadań pobocznych.
 
 ---
@@ -103,6 +108,7 @@ Assets/
 Tools/
   datagen/           skrypty Python, które wygenerowały JSON z wiki
   artgen/            proceduralny generator pixel-artu (Python + Pillow)
+  audiogen/          proceduralna muzyka, efekty i tła (Python + numpy + scipy, OGG przez ffmpeg)
 ```
 
 ### Dane (JSON)
@@ -151,6 +157,8 @@ Opcje dialogu mają pola `cond` (warunki) i `act` (akcje). Kilka wpisów oddziel
 ### Generatory (opcjonalne)
 - `Tools/datagen/build_all.sh` odtwarza wszystkie pliki JSON ze źródeł w Pythonie. **Uwaga:** nadpisuje JSON, więc jeśli edytujesz dane ręcznie, wprowadzaj zmiany tam albo nie uruchamiaj generatora. Dialogi są w `gen_story.py`, powitania i kwestie w `gen_texts.py`. Księgi z wiki (`books.json`) powstają tylko, gdy zmienna `ARTHALION_WIKI` wskazuje folder wiki – bez niej plik zostaje bez zmian.
 - `Tools/artgen/build_all.py` (wymaga `pip install pillow numpy`) odtwarza grafikę proceduralną. Tak samo nadpisuje PNG o tych samych nazwach, więc własne grafiki najlepiej trzymać pod innymi nazwami albo podmieniać je po generacji.
+- `Tools/audiogen/build_all.py` (wymaga `pip install numpy scipy`, a do OGG – programu `ffmpeg`; bez niego zapisze WAV) odtwarza `Resources/Arthalion/Audio/{music,ambient,sfx}`. Utwory to pętle; ich tempo, tonacje i instrumenty ustawia słownik `TRACKS` w `music.py`. Własne nagrania wystarczy wgrać pod tymi samymi nazwami.
+- Dachy budynków maluje w locie `Core/Roofs.cs` (bez plików graficznych) – rodzaj pokrycia wybiera `MapGen.AddRoof`.
 
 ### Testy (opcjonalne, wymagają .NET 8 SDK)
 - `Tools/Tests/CoreTest` – `dotnet run` uruchamia testy logiki gry bez Unity: generowanie wszystkich lokacji, tworzenie postaci, walkę, zapis i odczyt, podróże, Ostatnią Podróż oraz przejście głównego wątku.
@@ -159,12 +167,11 @@ Opcje dialogu mają pola `cond` (warunki) i `act` (akcje). Kilka wpisów oddziel
 - `Tools/Tests/Preview` – podgląd lokacji bez Unity: `dotnet run -- przylesie 720 level.json` zapisuje mapę (720 = minuta doby, 1350 = noc), a `python render.py level.json obraz.png` rysuje ją z grafikami, przejściami podłoża, ścianami i światłem.
 
 ### Zapisy gry
-`%USERPROFILE%/AppData/LocalLow/<firma>/<projekt>/saves/*.json`, czyli `Application.persistentDataPath/saves`. Sloty: `auto`, `quick`, `slot1–3`.
+`%USERPROFILE%/AppData/LocalLow/<firma>/<projekt>/saves/*.json`, czyli `Application.persistentDataPath/saves`. Każdy zapis to `<id>.json` + `<id>.meta` (nazwa, opis, data). Stałe: `auto` (autozapis) i `quick` (F5); zapisy z menu mają nazwy `s_<data>_<godzina>`.
 
 ---
 
 ## 5. Co dalej (pomysły)
-- Dźwięk i muzyka (gra nie ma jeszcze audio).
 - Ręcznie rysowana grafika: wystarczy podmienić PNG o tych samych nazwach.
 - Nowy Kontynent jako rozszerzenie: nowe wpisy w `locations`/`routes` i fragment mapy.
 - Więcej zadań pobocznych i dialogów (same pliki JSON, bez programowania).

@@ -72,9 +72,22 @@ namespace Arthalion
             {
                 if (!m.aware && target == player && CanSee(m)) Msg(def.name + " zauważa cię!", MsgType.Bad);
                 m.aware = true; m.lastSeen = target.Pos; m.lostTurns = 0;
-                // ucieczka rannych tchórzy
-                if ((def.ai == "coward" || def.tags.Contains("coward")) && m.hp < m.maxHp * 0.35f) { StepAway(m, target.Pos); return 100; }
                 int dist = P2.Cheb(m.Pos, target.Pos);
+                // ucieczka rannych tchórzy: raz na starcie, ograniczony czas, wolniej (rana), przyparci do muru walczą
+                if ((def.ai == "coward" || def.tags.Contains("coward")) && !m.rallied && m.hp < m.maxHp * 0.35f)
+                {
+                    if (!m.fleeing) { m.fleeing = true; m.fleeTurns = 7 + rng.Next(4); if (CanSee(m)) Msg(def.name + " rzuca się do ucieczki!", MsgType.Combat); }
+                    if (--m.fleeTurns <= 0) { m.fleeing = false; m.rallied = true; if (CanSee(m)) Msg(def.name + " przestaje uciekać i stawia ci czoła.", MsgType.Combat); }
+                    else
+                    {
+                        var before = m.Pos;
+                        StepAway(m, target.Pos);
+                        if (m.Pos != before) return FleeCost(m);
+                        // nie ma dokąd uciec – walczy
+                        if (dist <= 1) { m.rallied = true; m.fleeing = false; if (CanSee(m)) Msg(def.name + ", przyparty do muru, rzuca się na ciebie!", MsgType.Combat); m.flipX = target.x < m.x; Attack(m, target); return 100; }
+                        return FleeCost(m);
+                    }
+                }
                 // zdolności
                 if (def.abilities.Count > 0 && m.abilityCd <= 0 && rng.Chance(def.abilityChance))
                 {
@@ -175,6 +188,9 @@ namespace Arthalion
             return 100;
         }
 
+        /// <summary>Ranny uciekinier porusza się wolniej: najwyżej 85% zwykłej szybkości postaci (da się go dogonić).</summary>
+        int FleeCost(MonsterActor m) => (int)(100 * Math.Max(1f, m.def.speed / 85f));
+
         void MoveToward(Actor a, P2 target)
         {
             // najpierw prosty krok, potem A*
@@ -194,13 +210,18 @@ namespace Arthalion
 
         void StepAway(Actor a, P2 from)
         {
-            P2 best = a.Pos; float bd = P2.Dist(a.Pos, from);
+            // dalej od zagrożenia, ale z premią za otwartą przestrzeń – uciekinier nie wbiega w ślepe zaułki
+            P2 best = a.Pos; float bs = P2.Dist(a.Pos, from);
             foreach (var d in P2.Dirs8)
             {
                 var p = a.Pos + d;
                 if (!CanStep(a, p)) continue;
                 float dd = P2.Dist(p, from);
-                if (dd > bd) { best = p; bd = dd; }
+                if (dd <= P2.Dist(a.Pos, from) - 0.01f) continue;
+                int free = 0;
+                foreach (var d2 in P2.Dirs8) { var q = p + d2; if (level.map.In(q) && !level.Blocked(q.x, q.y)) free++; }
+                float score = dd + free * 0.15f;
+                if (score > bs) { best = p; bs = score; }
             }
             if (best != a.Pos) StepActor(a, best);
         }

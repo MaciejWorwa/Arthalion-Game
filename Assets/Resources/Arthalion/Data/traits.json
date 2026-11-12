@@ -47,11 +47,11 @@
  {
   "id": "dwarf_tough",
   "name": "Krasnoludzka wytrwałość",
-  "desc": "Odporność na trucizny +25%, 20% szansy na oparcie się ogłuszeniu, +10 kg udźwigu.",
+  "desc": "Odporność na trucizny +25%, 20% szansy na oparcie się ogłuszeniu, +10 Kowalstwa (kuźnie Durvanu słyną na cały kontynent).",
   "mods": {
    "resist_poison": 0.25,
    "stun_resist": 0.2,
-   "carry": 10
+   "skill_smithing": 10
   }
  },
  {
@@ -134,7 +134,7 @@
   "desc": "Ciało staje się ociężałe, skóra twardnieje.",
   "mods": {
    "speed": -8,
-   "armor": 2
+   "armor": 1
   }
  },
  {
@@ -143,7 +143,7 @@
   "desc": "Ciało zmienia się w skalną skorupę, a gdzieniegdzie obumiera.",
   "mods": {
    "speed": -20,
-   "armor": 4,
+   "armor": 2,
    "zrecznosc": -1
   }
  },
@@ -209,7 +209,7 @@
   "name": "Skalna skóra",
   "desc": "Fragmenty skóry zamieniły się w kamień.",
   "mods": {
-   "armor": 2,
+   "armor": 1,
    "spell_earth": 0.1,
    "speed": -8,
    "zrecznosc": -1

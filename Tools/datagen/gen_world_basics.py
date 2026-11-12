@@ -1,8 +1,8 @@
 from common import write, clean
 
 config = {
- "currency": "koron", "currencyShort": "kr", "startYear": 1046, "startDayOfYear": 36, "startMinute": 480,
- "kmPerPixel": 0.5, "secondsPerTurn": 30, "maxLevel": 30, "startAttributePoints": 8, "maxStartAttribute": 10,
+ "currency": "talorów", "currencyShort": "tal.", "startYear": 1046, "startDayOfYear": 36, "startMinute": 480,
+ "kmPerPixel": 0.4, "secondsPerTurn": 30, "maxLevel": 30, "startAttributePoints": 8, "maxStartAttribute": 10,
  "worldMapTexture": "WorldMap", "worldMapWidth": 3456, "worldMapHeight": 2784,
  "credits": ["Świat Arthalionu: Maciej Worwa (Arthalion Wiki)", "Mechanika i kod: wygenerowane z pomocą Claude", "Mapa świata: z Arthalion Wiki"]
 }
@@ -53,6 +53,10 @@ f("brazier","koksownik","#d07020"); f("stall","stragan","#a0703a"); f("tent","na
 f("coffin","trumna","#4a3a2a"); f("candles","świece","#e0c070", walk=True); f("mine_cart","wózek górniczy","#5a5a5a"); f("support_beam","stempel","#6a4a2a")
 f("lanar_statue","posąg lanarski","#5a8aa0"); f("ice_spike","lodowy kolec","#bfe8ff"); f("obsidian","obsydian","#1a1418"); f("web","pajęczyna","#d8d8d8", walk=True, cost=3.0)
 f("statue","pomnik","#9a9a9a")
+# zabudowa i życie osad
+f("lamp_post","latarnia","#e0b860"); f("wood_pile","stos drewna","#8a6238"); f("cart","wóz","#7a5530"); f("trough","koryto","#6a5a40")
+f("flowers_red","maki","#c83a30", walk=True); f("flowers_yellow","nagietki","#e0b030", walk=True); f("hedge","żywopłot","#2f5a26")
+f("training_dummy","manekin treningowy","#a08a50"); f("garden","grządki","#5a7a30", walk=True, cost=1.3); f("well_bucket","wiadro","#7a6a50", walk=True)
 write("tiles", T)
 
 # ---------------- biomy ----------------

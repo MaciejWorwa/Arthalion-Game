@@ -983,6 +983,128 @@ def mushroom_small(name, col):
     return tree(name, 'mushroom', col)
 
 
+# ------------------------------------------------------------------ życie osad
+def lamp_post(name, col):
+    c = new(48, 32)
+    iron = ramp((70, 66, 64, 255), 4, 0.3)
+    c.shadow(16, 45, 5, 2, 80)
+    c.rect(14, 40, 18, 45, iron[1]); c.hline(13, 19, 45, iron[0])
+    c.rect(15, 14, 16, 40, iron[2]); c.vline(17, 14, 40, iron[0])
+    # latarnia
+    c.poly([(11, 8), (21, 8), (19, 5), (13, 5)], iron[2]); c.px(16, 3, iron[3]); c.px(16, 4, iron[2])
+    c.rect(12, 9, 20, 16, iron[1])
+    glow = [(255, 246, 200, 255), (255, 214, 120, 255), (240, 160, 60, 255)]
+    c.rect(13, 10, 19, 15, glow[1]); c.rect(15, 11, 17, 14, glow[0]); c.hline(13, 19, 15, glow[2])
+    c.vline(16, 9, 16, iron[1])
+    c.hline(11, 21, 17, iron[2])
+    c.outline(k=0.4)
+    return c
+
+
+def wood_pile(name, col):
+    c = new(32, 32)
+    p = wood_pal(col)
+    rng = R(name)
+    c.shadow(16, 28, 13, 3, 70)
+    rows = [(26, 6), (21, 5), (16, 4)]
+    for ri, (y, n) in enumerate(rows):
+        x0 = 4 + ri * 3
+        for i in range(n):
+            cx = x0 + i * 5 + 2
+            c.ellipse(cx, y, 2.6, 2.6, p[1]); c.ellipse(cx, y, 1.8, 1.8, mix(p[3], (220, 190, 140, 255), 0.4)); c.px(cx, y, p[2])
+            if rng.random() < 0.5: c.px(cx - 1, y - 1, p[4])
+    c.outline(k=0.4)
+    return c
+
+
+def cart(name, col):
+    c = new(32, 40)
+    p = wood_pal(col)
+    c.shadow(20, 28, 17, 3, 80)
+    c.line(30, 20, 39, 24, p[1]); c.line(30, 21, 39, 25, p[0])
+    c.rect(4, 12, 30, 21, p[2]); c.hline(4, 30, 12, p[4]); c.hline(4, 30, 21, p[0])
+    for x in (4, 12, 20, 30):
+        c.vline(x, 12, 21, p[1])
+    c.rect(6, 8, 28, 12, (190, 160, 90, 255)); c.hline(7, 27, 8, (220, 196, 120, 255))
+    for wx in (9, 25):
+        c.ellipse(wx, 24, 5, 5, p[0]); c.ellipse(wx, 24, 3.6, 3.6, p[2]); c.ellipse(wx, 24, 1.3, 1.3, (60, 60, 60, 255))
+        c.line(wx - 3, 24, wx + 3, 24, p[1]); c.line(wx, 21, wx, 27, p[1])
+    c.outline(k=0.4)
+    return c
+
+
+def trough(name, col):
+    c = new(32, 32)
+    p = wood_pal(col)
+    c.shadow(16, 27, 13, 3, 70)
+    c.poly([(3, 15), (29, 15), (27, 26), (5, 26)], p[2])
+    c.hline(3, 29, 15, p[4]); c.hline(5, 27, 26, p[0])
+    c.rect(5, 16, 27, 18, (60, 110, 150, 255)); c.hline(7, 15, 16, (150, 200, 230, 255))
+    for x in (8, 16, 24):
+        c.vline(x, 19, 26, p[1])
+    c.outline(k=0.4)
+    return c
+
+
+def hedge(name, col):
+    c = new(32, 32)
+    rng = R(name)
+    c.shadow(16, 28, 15, 3, 70)
+    foliage(c, [(8, 18, 8, 8), (16, 17, 8, 9), (24, 18, 8, 8)], hx(col), rng)
+    for x in range(1, 31):
+        for y in range(10, 28):
+            if c.opaque(x, y) and y > 26: c.px(x, y, mul(hx(col), 0.6))
+    c.outline(k=0.3)
+    return c
+
+
+def training_dummy(name, col):
+    c = new(40, 32)
+    p = wood_pal('#6a4a2a')
+    straw = ramp(hx(col), 5, 0.35)
+    c.shadow(16, 37, 6, 2, 80)
+    c.rect(15, 20, 17, 37, p[2])
+    c.rect(7, 16, 25, 18, p[1])
+    m = c.ellipse_mask(16, 22, 6, 8); c.shaded(m, straw, 16, 21, 6, 8)
+    c.ellipse(16, 10, 4, 4, straw[2]); c.ellipse(15, 9, 2, 2, straw[3])
+    c.line(13, 18, 19, 26, (150, 40, 30, 255)); c.line(19, 18, 13, 26, (150, 40, 30, 255))
+    c.outline(k=0.4)
+    return c
+
+
+def garden(name, col):
+    """Grządka warzywna: pulchna ziemia i rzędy roślin (kapusta, marchew, cebula)."""
+    c = new(32, 32)
+    rng = R(name)
+    leaf = ramp(hx(col), 5, 0.4)
+    for row in range(3):
+        y = 7 + row * 10
+        kind = rng.randint(0, 2)
+        for i in range(4 if kind == 0 else 5):
+            x = 5 + i * (7 if kind == 0 else 6) + rng.randint(-1, 1)
+            if kind == 0:   # kapusta: zaokrąglone kępy
+                c.ellipse(x + 0.5, y + 4, 3.2, 2.6, leaf[1]); c.ellipse(x, y + 3, 2.4, 2, leaf[2]); c.ellipse(x - 0.5, y + 2.5, 1.3, 1.1, leaf[4])
+            elif kind == 1:  # marchew: pierzaste natki
+                for dx in (-1, 0, 1):
+                    c.line(x, y + 5, x + dx * 2, y + 1, leaf[2 + (dx == 0)])
+                c.px(x, y + 6, (220, 120, 40, 255))
+            else:            # cebula / sałata: drobne liście
+                c.line(x, y + 5, x - 1, y + 1, leaf[3]); c.line(x, y + 5, x + 1, y + 2, leaf[2]); c.px(x, y + 6, (225, 215, 170, 255))
+    return c
+
+
+def well_bucket(name, col):
+    c = new(32, 32)
+    p = wood_pal(col)
+    c.shadow(16, 26, 6, 2, 70)
+    c.poly([(11, 17), (21, 17), (20, 26), (12, 26)], p[2]); c.hline(11, 21, 17, p[4])
+    c.hline(12, 20, 20, (80, 80, 85, 255)); c.hline(12, 20, 24, (80, 80, 85, 255))
+    c.ellipse(16, 17, 5, 1.5, (60, 100, 140, 255))
+    c.line(11, 17, 16, 12, (90, 90, 95, 255)); c.line(21, 17, 16, 12, (90, 90, 95, 255))
+    c.outline(k=0.4)
+    return c
+
+
 def build(tiles):
     TREES = {'tree_oak': 'oak', 'tree_birch': 'birch', 'tree_pine': 'pine', 'tree_snow': 'snow', 'tree_dead': 'dead', 'tree_willow': 'willow',
              'tree_gold': 'gold', 'tree_jungle': 'jungle', 'tree_palm': 'palm', 'tree_ebony': 'ebony', 'mushroom_giant': 'mushroom'}
@@ -992,7 +1114,9 @@ def build(tiles):
          'crate': crate, 'weapon_rack': weapon_rack, 'herbs_hanging': herbs_hanging, 'haystack': haystack, 'throne': throne, 'banner': banner,
          'brazier': brazier, 'stall': stall, 'tent': tent, 'boat': boat, 'coffin': coffin, 'candles': candles, 'mine_cart': mine_cart,
          'support_beam': support_beam, 'menhir': menhir, 'gravestone': gravestone, 'bones': bones, 'dragon_skull': dragon_skull,
-         'golden_stump': golden_stump, 'rubble': rubble, 'ice_spike': ice_spike, 'obsidian': obsidian, 'web': web}
+         'golden_stump': golden_stump, 'rubble': rubble, 'ice_spike': ice_spike, 'obsidian': obsidian, 'web': web,
+         'lamp_post': lamp_post, 'wood_pile': wood_pile, 'cart': cart, 'trough': trough, 'flowers_red': flowers, 'flowers_yellow': flowers,
+         'hedge': hedge, 'training_dummy': training_dummy, 'garden': garden, 'well_bucket': well_bucket}
     n = 0
     for t in tiles:
         if not t['feature']:
@@ -1025,7 +1149,7 @@ def build(tiles):
         if tid in ('hearth', 'forge'):
             c = hearth(tid, col, tid == 'forge'); c.save('tiles', tid); n += 1; continue
         if tid in F:
-            vars_ = 2 if tid in ('bush', 'reeds', 'flowers_blue', 'rubble', 'bones') else 1
+            vars_ = 2 if tid in ('bush', 'reeds', 'flowers_blue', 'flowers_red', 'flowers_yellow', 'rubble', 'bones', 'hedge') else 1
             for v in range(vars_):
                 c = F[tid](tid + (str(v) if v else ''), col)
                 c.save('tiles', tid if v == 0 else tid + '_' + str(v)); n += 1

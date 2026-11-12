@@ -10,6 +10,9 @@ namespace Arthalion.UnityGame
         void DrawGameUI()
         {
             if (game.state == null) return;
+            if (lastPanelSeen == Panel.Character && panel != Panel.Character) attrSpent.Clear();
+            if (panel != lastPanelSeen && GUIUtility.keyboardControl != 0) GUIUtility.keyboardControl = 0;
+            lastPanelSeen = panel;
             bool world = game.state.mode == "world";
             DrawFloats();
             if (world) DrawWorldHud(); else DrawLocalHud();
@@ -20,6 +23,7 @@ namespace Arthalion.UnityGame
                 case Panel.Abilities: DrawAbilities(); break;
                 case Panel.Journal: DrawJournal(); break;
                 case Panel.Bestiary: DrawBestiary(); break;
+                case Panel.Map: DrawMap(); break;
                 case Panel.Dialogue: DrawDialogue(); break;
                 case Panel.Shop: DrawShop(); break;
                 case Panel.Craft: DrawCraft(); break;
@@ -40,6 +44,7 @@ namespace Arthalion.UnityGame
                 case Panel.Prophecy: DrawProphecy(); break;
             }
             if (levelUpFlash > 0) GUI.Label(new Rect(0, VH * 0.22f, VW, 50), UIStyle.Col("AWANS! Poziom " + game.state.pc.level + " – (C) atrybuty, (K) talenty", UIStyle.gold), new GUIStyle(UIStyle.centerBig) { fontSize = 26 });
+            DrawContextMenu();
             DrawTooltip();
         }
 
@@ -118,14 +123,15 @@ namespace Arthalion.UnityGame
             var xb = new Rect(r.x + 62, r.y + 60, 228, 11);
             UIStyle.Bar(xb, c.xp / (float)game.XpForLevel(c.level), new Color(0.85f, 0.75f, 0.3f), "PD " + c.xp + "/" + game.XpForLevel(c.level));
             if (xb.Contains(Event.current.mousePosition)) tooltipText = "<b>Doświadczenie</b> " + c.xp + "/" + game.XpForLevel(c.level) + "\nPo zapełnieniu paska – awans: punkt atrybutu i punkt talentu.";
-            // sytość i zmęczenie
+            // sytość i wypoczęcie – oba paski: pełny = dobrze, pusty = źle (wewnętrznie zmęczenie = 100 − wypoczęcie)
             var fb = new Rect(r.x + 8, r.y + 76, 140, 13);
             Color foodCol = c.food < 20 ? new Color(0.85f, 0.3f, 0.2f) : new Color(0.55f, 0.65f, 0.25f);
             UIStyle.Bar(fb, c.food / 100f, foodCol, "Sytość " + (int)c.food);
             if (fb.Contains(Event.current.mousePosition)) tooltipText = FoodTip();
             var tb = new Rect(r.x + 152, r.y + 76, 138, 13);
-            Color fatCol = c.fatigue >= 75 ? new Color(0.85f, 0.3f, 0.2f) : new Color(0.55f, 0.45f, 0.7f);
-            UIStyle.Bar(tb, c.fatigue / 100f, fatCol, "Zmęczenie " + (int)c.fatigue);
+            float rested = 100f - c.fatigue;
+            Color fatCol = c.fatigue >= 75 ? new Color(0.85f, 0.3f, 0.2f) : new Color(0.45f, 0.55f, 0.8f);
+            UIStyle.Bar(tb, rested / 100f, fatCol, "Wypoczęcie " + (int)rested);
             if (tb.Contains(Event.current.mousePosition)) tooltipText = FatigueTip();
             // piętno
             float sx = r.x + 8;
@@ -184,9 +190,22 @@ namespace Arthalion.UnityGame
         }
 
         string tooltipText;
+        string tooltipCompare;   // drugi dymek: przedmiot założony w tym samym miejscu (porównanie)
+
+        /// <summary>Dymek przedmiotu + (dla broni i pancerza) dymek z tym, co masz teraz założone.</summary>
+        void ItemHover(ItemDef d, int q, ItemStack stack = null)
+        {
+            tooltipText = ItemTip(d, q);
+            if (d == null || string.IsNullOrEmpty(d.slot)) return;
+            if (!game.state.pc.equip.TryGetValue(d.slot, out var eq) || eq == null || eq == stack) return;
+            var ed = db.Item(eq.id);
+            if (ed == null) return;
+            tooltipCompare = UIStyle.Col("Założone teraz:", UIStyle.dim) + "\n" + ItemTip(ed, eq.q);
+        }
+
         void DrawTooltip()
         {
-            if (string.IsNullOrEmpty(tooltipText)) return;
+            if (string.IsNullOrEmpty(tooltipText)) { if (Event.current.type == EventType.Repaint) tooltipCompare = null; return; }
             var mp = Event.current.mousePosition;
             var content = new GUIContent(tooltipText);
             float w = 300;
@@ -195,12 +214,30 @@ namespace Arthalion.UnityGame
             if (r.xMax > VW) r.x = mp.x - w - 10;
             if (r.yMax > VH) r.y = VH - h - 4;
             GUI.Box(r, content, UIStyle.tooltip);
-            if (Event.current.type == EventType.Repaint) tooltipText = null;
+            if (!string.IsNullOrEmpty(tooltipCompare))
+            {
+                var c2 = new GUIContent(tooltipCompare);
+                float h2 = UIStyle.tooltip.CalcHeight(c2, w);
+                var r2 = new Rect(r.xMax + 6, r.y, w, h2);
+                if (r2.xMax > VW) r2.x = r.x - w - 6;
+                if (r2.yMax > VH) r2.y = VH - h2 - 4;
+                GUI.color = new Color(0.85f, 0.85f, 0.85f, 1f);
+                GUI.Box(r2, c2, UIStyle.tooltip);
+                GUI.color = Color.white;
+            }
+            if (Event.current.type == EventType.Repaint) { tooltipText = null; tooltipCompare = null; }
         }
 
         void HoverInfo(P2 t)
         {
             var lv = game.level;
+            // pod dachem: tylko nazwa budynku (wnętrza nie widać)
+            if (view != null && view.RoofCovers(t.x, t.y))
+            {
+                var rn = view.RoofName(t.x, t.y);
+                if (!string.IsNullOrEmpty(rn)) tooltipText = "<b>" + rn + "</b>";
+                return;
+            }
             if (!lv.map.explored[lv.map.I(t.x, t.y)]) return;
             var sb = new System.Text.StringBuilder();
             var a = lv.ActorAt(t.x, t.y);
@@ -216,7 +253,7 @@ namespace Arthalion.UnityGame
                     if (res.Count > 0 && U.GetOr(game.state.pc.killsByType, m.def.id) > 0) sb.Append("Odporności: ").Append(string.Join(", ", res)).Append("\n");
                     if (game.IsHostileToPlayer(m) || m.def.ai == "aggressive") sb.Append(UIStyle.Col("Wrogi", UIStyle.bad)); else sb.Append(UIStyle.Col("Neutralny", UIStyle.dim));
                 }
-                else if (a is NpcActor n) sb.Append("<b>").Append(n.name).Append("</b>\n").Append(n.Title).Append(n.hostile ? UIStyle.Col("\nWrogi!", UIStyle.bad) : "");
+                else if (a is NpcActor n) sb.Append("<b>").Append(n.name).Append("</b>\n").Append(n.Title).Append(n.hostile ? UIStyle.Col("\nWrogi!", UIStyle.bad) : UIStyle.Col("\nLPM – rozmowa · PPM – handel, atak, obejrzyj", UIStyle.dim));
                 else sb.Append("<b>").Append(game.state.pc.name).Append("</b> (ty)");
             }
             else
@@ -227,13 +264,8 @@ namespace Arthalion.UnityGame
                     if (o.kind == "plant" && db.plants.TryGetValue(o.data ?? "", out var pd)) sb.Append("<b>").Append(pd.name).Append("</b>").Append(o.used ? " (zebrana)" : "").Append("\n").Append(UIStyle.Col(pd.desc, UIStyle.dim));
                     else sb.Append("<b>").Append(ObjName(o)).Append("</b>");
                 }
-                foreach (var gi in lv.items) if (gi.x == t.x && gi.y == t.y) sb.Append("\n").Append(game.StackName(gi.stack));
-                if (sb.Length == 0)
-                {
-                    var f = lv.map.F(t.x, t.y);
-                    var g = lv.map.G(t.x, t.y);
-                    sb.Append(lv.map.HasF(t.x, t.y) ? f.name : g.name);
-                }
+                foreach (var gi in lv.items) if (gi.x == t.x && gi.y == t.y) sb.Append(sb.Length > 0 ? "\n" : "").Append(game.StackName(gi.stack));
+                // samo podłoże (trawa, bruk…) nie ma dymka – można je obejrzeć pod PPM
             }
             if (sb.Length > 0) tooltipText = sb.ToString();
         }
@@ -260,12 +292,73 @@ namespace Arthalion.UnityGame
             return o.kind;
         }
 
+        // ------------------------------------------------------------------ dziennik wiadomości: zwinięty (ostatnie wpisy) albo rozwinięty z przewijaniem
+        bool logExpanded, logStick = true;
+        Vector2 logScroll;
+        int logFilter, logSeenCount;
+        static readonly string[] LogFilters = { "Wszystko", "Walka", "Łupy", "Fabuła", "Inne" };
+
+        static bool LogPass(MsgType t, int f)
+        {
+            switch (f)
+            {
+                case 1: return t == MsgType.Combat || t == MsgType.Damage;
+                case 2: return t == MsgType.Loot;
+                case 3: return t == MsgType.Quest || t == MsgType.Lore;
+                case 4: return !(t == MsgType.Combat || t == MsgType.Damage || t == MsgType.Loot || t == MsgType.Quest || t == MsgType.Lore);
+            }
+            return true;
+        }
+
+        void DrawLogExpanded()
+        {
+            float w = Mathf.Min(570, VW - 16), h = Mathf.Min(VH * 0.62f, 580);
+            var r = new Rect(8, VH - h - 8, w, h);
+            UIRect(r);
+            GUI.Box(r, "", UIStyle.panel);
+            GUI.Label(new Rect(r.x + 12, r.y + 8, 260, 24), "Wiadomości", UIStyle.labelBold);
+            for (int i = 0; i < LogFilters.Length; i++)
+                if (GUI.Button(new Rect(r.x + 112 + i * 80, r.y + 7, 76, 24), LogFilters[i], logFilter == i ? UIStyle.buttonSel : UIStyle.buttonSmall)) { logFilter = i; logStick = true; }
+            var cb = new Rect(r.xMax - 36, r.y + 7, 28, 24);
+            if (GUI.Button(cb, "▼", UIStyle.buttonSmall)) { logExpanded = false; return; }
+            if (cb.Contains(Event.current.mousePosition)) tooltipText = "Zwiń dziennik (L)";
+            var lr = new Rect(r.x + 8, r.y + 38, w - 16, h - 46);
+            GUI.Box(lr, "", UIStyle.panelDark);
+            float iw = lr.width - 30;
+            var rows = new List<GUIContent>(); var hs = new List<float>(); float total = 4;
+            foreach (var m in game.log)
+            {
+                if (!LogPass(m.type, logFilter)) continue;
+                var content = new GUIContent(UIStyle.Col(m.text, UIStyle.MsgColor(m.type)));
+                float lh = UIStyle.log.CalcHeight(content, iw);
+                rows.Add(content); hs.Add(lh); total += lh + 2;
+            }
+            var view = new Rect(0, 0, iw, Mathf.Max(total, lr.height - 8));
+            if (logStick && (Event.current.type == EventType.Layout || game.log.Count != logSeenCount)) logScroll.y = view.height;
+            logSeenCount = game.log.Count;
+            var before = logScroll.y;
+            logScroll = GUI.BeginScrollView(new Rect(lr.x + 4, lr.y + 4, lr.width - 8, lr.height - 8), logScroll, view);
+            float y = 2;
+            for (int i = 0; i < rows.Count; i++)
+            {
+                if (y + hs[i] >= logScroll.y - 40 && y <= logScroll.y + lr.height + 40) GUI.Label(new Rect(2, y, iw, hs[i]), rows[i], UIStyle.log);
+                y += hs[i] + 2;
+            }
+            GUI.EndScrollView();
+            if (Mathf.Abs(logScroll.y - before) > 0.5f && Event.current.type != EventType.Layout) logStick = logScroll.y >= view.height - (lr.height - 8) - 4;
+            if (rows.Count == 0) GUI.Label(new Rect(lr.x + 10, lr.y + 8, 400, 24), UIStyle.Col("Brak wiadomości tego rodzaju.", UIStyle.dim), UIStyle.labelSmall);
+        }
+
         void DrawLog()
         {
+            if (logExpanded) { DrawLogExpanded(); return; }
             float w = Mathf.Min(560, VW * 0.42f), h = 150;
             var r = new Rect(8, VH - h - 8, w, h);
             UIRect(r);
             GUI.Box(r, "", UIStyle.panelDark);
+            var eb = new Rect(r.xMax - 30, r.y + 4, 26, 22);
+            if (GUI.Button(eb, "▲", UIStyle.buttonSmall)) { logExpanded = true; logStick = true; }
+            if (eb.Contains(Event.current.mousePosition)) tooltipText = "Rozwiń dziennik wiadomości i przewiń wcześniejsze (L)";
             float y = r.yMax - 8;
             for (int i = game.log.Count - 1; i >= 0 && y > r.y + 6; i--)
             {
@@ -326,7 +419,7 @@ namespace Arthalion.UnityGame
                 GUI.Label(new Rect(sr.x + 2, sr.y, 20, 16), ((i + 1) % 10).ToString(), new GUIStyle(UIStyle.labelSmall) { fontSize = 11, normal = { textColor = UIStyle.gold } });
                 if (Event.current.type == EventType.MouseDown && sr.Contains(Event.current.mousePosition))
                 {
-                    if (Event.current.button == 1 && i < c.hotbar.Count) c.hotbar[i] = "";
+                    if (Event.current.button == 1) OpenHotbarMenu(i);
                     else UseHotbar(i);
                     Event.current.Use();
                 }
@@ -335,8 +428,8 @@ namespace Arthalion.UnityGame
 
         void DrawMenuButtons()
         {
-            string[] labels = { "Ekwipunek (I)", "Postać (C)", "Zdolności (K)", "Dziennik (J)", "Odpoczynek (R)", "Menu (Esc)" };
-            Panel[] panels = { Panel.Inventory, Panel.Character, Panel.Abilities, Panel.Journal, Panel.Rest, Panel.Pause };
+            string[] labels = { "Ekwipunek (I)", "Postać (C)", "Zdolności (K)", "Dziennik (J)", "Rzemiosło (O)", "Mapa (M)", "Odpoczynek (R)", "Menu (Esc)" };
+            Panel[] panels = { Panel.Inventory, Panel.Character, Panel.Abilities, Panel.Journal, Panel.Craft, Panel.Map, Panel.Rest, Panel.Pause };
             float w = 132, h = 30;
             var r = new Rect(VW - w - 8, VH - (h + 4) * labels.Length - 8, w, (h + 4) * labels.Length);
             UIRect(r);
@@ -346,7 +439,12 @@ namespace Arthalion.UnityGame
                 string l = labels[i];
                 if (panels[i] == Panel.Character && c.attrPoints > 0) l = "Postać (C) +" + c.attrPoints;
                 if (panels[i] == Panel.Abilities && c.talentPoints > 0) l = "Zdolności (K) +" + c.talentPoints;
-                if (GUI.Button(new Rect(r.x, r.y + i * (h + 4), w, h), l, panel == panels[i] ? UIStyle.buttonSel : UIStyle.buttonSmall)) Toggle(panels[i]);
+                if (GUI.Button(new Rect(r.x, r.y + i * (h + 4), w, h), l, panel == panels[i] ? UIStyle.buttonSel : UIStyle.buttonSmall))
+                {
+                    if (panels[i] == Panel.Map) ToggleMap();
+                    else if (panels[i] == Panel.Craft) ToggleCraft();
+                    else Toggle(panels[i]);
+                }
             }
         }
 
@@ -439,7 +537,12 @@ namespace Arthalion.UnityGame
         {
             var sb = new System.Text.StringBuilder();
             sb.Append("<b>").Append(UIStyle.Col(d.name, UIStyle.RarityColor(d.rarity))).Append("</b>");
-            if (q > 0) sb.Append(UIStyle.Col(" (jakość " + new string('★', q) + ")", UIStyle.gold));
+            if (q > 0)
+            {
+                sb.Append(UIStyle.Col(" (jakość " + new string('★', q) + ")", UIStyle.gold));
+                if (d.weapon != null && d.slot == "weapon") sb.Append("\n").Append(UIStyle.Col((q == 2 ? "Mistrzowska" : "Dobra") + " robota: +" + 6 * q + "% obrażeń, +" + 2 * q + "% celności", UIStyle.gold));
+                else if (d.armor != null && d.armor.armor > 0) sb.Append("\n").Append(UIStyle.Col((q == 2 ? "Mistrzowska" : "Dobra") + " robota: +" + q + " pancerza", UIStyle.gold));
+            }
             if (!string.IsNullOrEmpty(d.desc)) sb.Append("\n").Append(d.desc);
             if (d.weapon != null)
             {
@@ -481,16 +584,17 @@ namespace Arthalion.UnityGame
             {
                 if (d.use.heal > 0) sb.Append("\nLeczy: ").Append(d.use.heal);
                 if (d.use.energy > 0) sb.Append("\nEnergia: +").Append(d.use.energy);
-                if (d.use.food > 0) sb.Append("\nSytość: +").Append(d.use.food);
+                if (d.use.food > 0) sb.Append("\nSytość: +").Append(d.use.food).Append(game.IsTravelFood(d) ? UIStyle.Col("  (prowiant: " + Num(d.use.food / (float)Game.DailyRation, 2) + " dnia drogi)", UIStyle.dim) : "");
+                if (d.use.fatigue != 0) sb.Append("\nWypoczęcie: ").Append(d.use.fatigue < 0 ? "+" + (-d.use.fatigue) : "−" + d.use.fatigue);
                 if (d.weapon == null) foreach (var s in d.use.statuses) { var sd = db.Status(s.status); if (sd != null) sb.Append("\n").Append(UIStyle.Col(sd.name, sd.good ? UIStyle.good : UIStyle.bad)).Append(" (").Append(s.duration).Append(" tur): ").Append(StatusEffectText(sd, s.power)); }
-                if (d.use.cure.Count > 0) { sb.Append("\nLeczy: "); foreach (var cu in d.use.cure) sb.Append(db.Status(cu)?.name ?? cu).Append(" "); }
+                if (d.use.cure.Count > 0) { sb.Append("\nUsuwa: "); var cl = new List<string>(); foreach (var cu in d.use.cure) cl.Add(db.Status(cu)?.name ?? cu); sb.Append(string.Join(", ", cl)); }
+                if (d.use.weaken.Count > 0) { sb.Append("\nOsłabia: "); var wl = new List<string>(); foreach (var kv in d.use.weaken) wl.Add((db.Status(kv.Key)?.name ?? kv.Key) + " (−" + kv.Value + " mocy)"); sb.Append(string.Join(", ", wl)); }
                 if (!string.IsNullOrEmpty(d.use.throwAbility)) sb.Append("\n").Append(UIStyle.Col("Rzucana – wskaż cel.", UIStyle.gold));
             }
             if (d.categories.Count > 0) sb.Append("\n").Append(UIStyle.Col("Alchemia: " + string.Join(" · ", d.categories), UIStyle.magic));
             if (d.tags.Contains("giant")) sb.Append("\n").Append(UIStyle.Col("Tylko dla Drimharów.", UIStyle.dim));
             if (d.tags.Contains("forbidden")) sb.Append("\n").Append(UIStyle.Col("Zakazane!", UIStyle.bad));
             sb.Append("\n").Append(UIStyle.Col("Wartość: " + d.value + " " + db.config.currencyShort + "   Waga: " + d.weight.ToString("0.##") + " kg", UIStyle.dim));
-            if (!string.IsNullOrEmpty(d.wiki)) sb.Append("\n").Append(UIStyle.Col("Wiki: " + d.wiki, UIStyle.dim));
             return sb.ToString();
         }
 
@@ -524,10 +628,10 @@ namespace Arthalion.UnityGame
             GUI.Box(r, "", UIStyle.panelDark);
             GUI.Label(new Rect(r.x + 10, r.y + 6, 360, 22), "<b>" + c.name + "</b>  poz. " + c.level + "   " + UIStyle.Col(c.gold + " " + db.config.currencyShort, UIStyle.gold), UIStyle.label);
             UIStyle.Bar(new Rect(r.x + 10, r.y + 30, 170, 14), c.hp / (float)game.stats.MaxHp, new Color(0.75f, 0.12f, 0.12f), c.hp + "/" + game.stats.MaxHp);
-            GUI.Label(new Rect(r.x + 190, r.y + 28, 180, 20), "Prowiant: " + game.CountItem("ration") + (c.horse ? "   Obrok: " + game.CountItem("horse_feed") : ""), UIStyle.labelSmall);
+            GUI.Label(new Rect(r.x + 190, r.y + 28, 180, 20), "Prowiant: ~" + U.F(game.ProvisionDays(), 1) + " dnia" + (c.horse ? "   Obrok: " + game.CountItem("horse_feed") : ""), UIStyle.labelSmall);
             var god = db.God(Calendar.SeasonGodId(t));
             GUI.Label(new Rect(r.x + 10, r.y + 50, 360, 20), Calendar.DateString(t) + ", " + Calendar.ClockString(t), UIStyle.labelSmall);
-            GUI.Label(new Rect(r.x + 10, r.y + 68, 360, 20), UIStyle.Col(Calendar.Season(t) + " (" + god?.name + ")", SpriteLib.Hex(god?.color ?? "#fff")) + " · Księżyc: " + Calendar.MoonName(t) + (c.horse ? " · Koń: " + c.horseName : ""), UIStyle.labelSmall);
+            GUI.Label(new Rect(r.x + 10, r.y + 68, 360, 20), UIStyle.Col(Calendar.Season(t) + " (" + god?.name + ")", SpriteLib.Hex(god?.color ?? "#fff")) + " · Księżyc: " + Calendar.MoonName(t) + (c.horse ? " · Koń: " + game.HorseDesc() : ""), UIStyle.labelSmall);
             GUI.Label(new Rect(r.x + 10, r.y + 86, 360, 20), game.Traveling ? UIStyle.Col("W drodze do: " + game.LocName(game.state.travelDest), UIStyle.gold) : "Jesteś w: " + game.LocName(game.state.worldNode), UIStyle.labelSmall);
             // podpisy lokacji
             DrawMapLabels();
@@ -552,8 +656,8 @@ namespace Arthalion.UnityGame
             string desc = l.desc ?? "";
             float dh = UIStyle.wrapSmall.CalcHeight(new GUIContent(desc), 376);
             List<string> nbrs = here ? Neighbours(node) : null;
-            float extra = here ? 150 + (nbrs.Count > 0 ? 26 + ((nbrs.Count + 1) / 2) * 30 : 0) : 210;
-            pr.height = 60 + dh + extra;
+            float extra = here ? 150 + (nbrs.Count > 0 ? 26 + ((nbrs.Count + 1) / 2) * 30 : 0) : 0;
+            pr.height = here ? 60 + dh + extra : Mathf.Min(VH - 20, Mathf.Max(200, worldPanelH));
             UIRect(pr);
             GUI.Box(pr, "", UIStyle.panel);
             float y = pr.y + 8;
@@ -581,29 +685,72 @@ namespace Arthalion.UnityGame
                 GUI.Label(new Rect(pr.x + 12, y, 376, 40), UIStyle.Col("Albo kliknij dowolne miejsce na mapie, aby zaplanować podróż. Przeciągaj mapę myszą, kółko – przybliżenie.", UIStyle.dim), UIStyle.wrapSmall);
                 return;
             }
-            // sposób podróży
-            GUI.Label(new Rect(pr.x + 12, y, 120, 26), "Podróżuj:", UIStyle.labelBold);
+            // sposób podróży po lądzie
+            GUI.Label(new Rect(pr.x + 12, y + 3, 120, 22), "Po lądzie:", UIStyle.labelBold);
             string[] modes = { "foot", "horse", "wagon" };
             string[] mnames = { "Pieszo", "Konno", "Wozem" };
+            string[] mtips = { "Za darmo, ok. 30 km dziennie traktem. Potrzebny prowiant.", "Ok. 2× szybciej niż pieszo. Koń zimą i na pustyni je obrok.", "Wóz kupiecki – tylko traktami między osadami, płatny (ok. 0,12 tal./km), bezpieczniejszy." };
             for (int i = 0; i < 3; i++)
             {
-                GUI.enabled = modes[i] != "horse" || (c.horse && c.race != "drimhar");
-                if (GUI.Button(new Rect(pr.x + 100 + i * 96, y, 92, 26), mnames[i], travelPref == modes[i] ? UIStyle.buttonSel : UIStyle.buttonSmall)) { travelPref = modes[i]; RecalcPlan(); }
+                bool can = modes[i] != "horse" || (c.horse && c.race != "drimhar");
+                GUI.enabled = can;
+                var br = new Rect(pr.x + 100 + i * 96, y, 92, 26);
+                if (GUI.Button(br, mnames[i], travelPref == modes[i] ? UIStyle.buttonSel : UIStyle.buttonSmall)) { travelPref = modes[i]; RecalcPlan(); }
                 GUI.enabled = true;
+                if (br.Contains(Event.current.mousePosition)) tooltipText = mtips[i] + (can ? "" : UIStyle.Col("\nNie masz konia" + (c.race == "drimhar" ? " (Drimharowie są za ciężcy do jazdy konnej)" : " – kupisz go u stajennego") + ".", UIStyle.bad));
             }
             y += 32;
             if (plan == null) RecalcPlan();
+            // warianty trasy
+            GUI.Label(new Rect(pr.x + 12, y, 376, 20), "Trasa:", UIStyle.labelBold); y += 22;
+            var shown = new List<string>(); var sigs = new List<string>();
+            foreach (var v in Game.RouteVariants)
+            {
+                if (!planVariants.TryGetValue(v, out var pv) || pv.error != null) continue;
+                string sig = pv.Signature();
+                if (sigs.Contains(sig) && v != routeVariant) continue;
+                sigs.Add(sig); shown.Add(v);
+            }
+            float vw = shown.Count > 0 ? (376f - (shown.Count - 1) * 6) / shown.Count : 376;
+            for (int i = 0; i < shown.Count; i++)
+            {
+                var v = shown[i]; var pv = planVariants[v];
+                var br = new Rect(pr.x + 12 + i * (vw + 6), y, vw, 44);
+                string lbl = Game.VariantName(v) + "\n" + UIStyle.Col(U.F(pv.days, 1) + " dnia · " + (pv.cost > 0 ? pv.cost + " " + db.config.currencyShort : "za darmo"), routeVariant == v ? Color.white : UIStyle.dim);
+                if (GUI.Button(br, lbl, new GUIStyle(routeVariant == v ? UIStyle.buttonSel : UIStyle.buttonSmall) { richText = true, wordWrap = true })) { routeVariant = v; plan = pv; mapView.ShowPlan(plan); }
+                if (br.Contains(Event.current.mousePosition)) tooltipText = "<b>" + Game.VariantName(v) + "</b>\n" + Game.VariantDesc(v);
+            }
+            if (shown.Count > 0) y += 50;
             if (plan != null && plan.error == null)
             {
-                var used = new HashSet<string>(); foreach (var leg in plan.legs) used.Add(Game.ModeName(leg.mode));
-                GUI.Label(new Rect(pr.x + 12, y, 376, 20), "Odległość: " + plan.km.ToString("0") + " km · " + plan.days.ToString("0.0") + " dni · " + string.Join(", ", used), UIStyle.labelSmall); y += 20;
-                GUI.Label(new Rect(pr.x + 12, y, 376, 20), "Koszt przejazdów: " + plan.cost + " " + db.config.currencyShort + " · prowiant: ~" + plan.rations + (plan.feed > 0 ? " · obrok: ~" + plan.feed : ""), UIStyle.labelSmall); y += 22;
-                string warn = string.Join(" ", plan.warnings);
-                GUI.Label(new Rect(pr.x + 12, y, 376, 44), UIStyle.Col(warn, UIStyle.bad), UIStyle.wrapSmall); y += 44;
+                // odcinki trasy
+                foreach (var leg in plan.legs)
+                {
+                    string rt = leg.route.type == "river" && leg.mode != "boat" ? "brzegiem rzeki" : Game.RouteTypeName(leg.route.type);
+                    string line = "• " + game.LocName(leg.to) + UIStyle.Col("  " + rt + ", " + leg.km.ToString("0") + " km, " + Game.ModeName(leg.mode) + ", " + U.F(leg.days, 1) + " d." + (leg.cost > 0 ? ", " + leg.cost + " " + db.config.currencyShort : ""), UIStyle.dim);
+                    GUI.Label(new Rect(pr.x + 12, y, 376, 18), line, UIStyle.labelSmall); y += 18;
+                }
+                y += 4;
+                string risk = (plan.risk < 0.8f ? UIStyle.Col("niskie", UIStyle.good) : plan.risk < 2f ? UIStyle.Col("średnie", UIStyle.gold) : UIStyle.Col("wysokie", UIStyle.bad)) + UIStyle.Col(" (~" + Mathf.Max(0, Mathf.RoundToInt(plan.risk)) + ")", UIStyle.dim);
+                GUI.Label(new Rect(pr.x + 12, y, 376, 20), "Razem: " + plan.km.ToString("0") + " km · " + U.F(plan.days, 1) + " dnia · ryzyko spotkań: " + risk, UIStyle.labelSmall); y += 20;
+                float prov = game.ProvisionDays();
+                string provTxt = "Prowiant: masz na ~" + U.F(prov, 1) + " dnia, potrzeba ~" + plan.rations + (plan.feed > 0 ? " · obrok: " + game.CountItem("horse_feed") + "/" + plan.feed : "");
+                var provR = new Rect(pr.x + 12, y, 376, 20);
+                GUI.Label(provR, UIStyle.Col(provTxt, prov + 0.01f >= plan.rations ? UIStyle.parchment : UIStyle.bad), UIStyle.labelSmall); y += 22;
+                if (provR.Contains(Event.current.mousePosition)) tooltipText = "Każdy dzień marszu zjada " + Game.DailyRation + " pkt sytości z plecaka. Liczy się zwykłe jedzenie: racja podróżna (1 dzień), chleb i ser (pół dnia), pieczone i suszone mięso, ryby, owoce. Surowe mięso trzeba najpierw upiec, a drogich przysmaków postać nie rusza. Na statku wyżywienie jest w cenie.";
+                if (plan.warnings.Count > 0)
+                {
+                    string warn = string.Join(" ", plan.warnings);
+                    float wh = UIStyle.wrapSmall.CalcHeight(new GUIContent(warn), 376);
+                    GUI.Label(new Rect(pr.x + 12, y, 376, wh), UIStyle.Col(warn, UIStyle.bad), UIStyle.wrapSmall); y += wh + 4;
+                }
                 if (GUI.Button(new Rect(pr.x + 12, y, 376, 36), "Wyrusz w drogę", UIStyle.button)) { game.travelPreference = travelPref; if (game.StartTravel(plan)) { travelTimer = 0.2f; } }
+                y += 40;
             }
-            else if (plan != null) GUI.Label(new Rect(pr.x + 12, y, 376, 60), UIStyle.Col(plan.error, UIStyle.bad), UIStyle.wrapSmall);
+            else if (plan != null) { GUI.Label(new Rect(pr.x + 12, y, 376, 60), UIStyle.Col(plan.error, UIStyle.bad), UIStyle.wrapSmall); y += 60; }
+            worldPanelH = y - pr.y + 8;
         }
+        float worldPanelH = 420;
 
         /// <summary>Sąsiednie miejsca połączone bezpośrednio drogą/szlakiem z danym węzłem mapy.</summary>
         List<string> Neighbours(string node)

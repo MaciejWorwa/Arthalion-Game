@@ -409,6 +409,7 @@ namespace Arthalion
             gameOver = false;
             rng = new Rng(state.seed + state.time.day * 1000 + state.time.minute);
             player = new PlayerActor { uid = NewUid(), name = state.pc.name, faction = Faction.Player, data = state.pc };
+            foreach (var st in state.pc.statuses) { if (st.id == "venom") { st.id = "poison"; st.power *= 2; } else if (st.id == "coat_venom") { st.id = "coat_poison"; st.power *= 2; } }
             player.statuses = state.pc.statuses;
             stats = new Stats(db, state);
             log.Clear();

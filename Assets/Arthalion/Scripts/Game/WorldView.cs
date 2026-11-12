@@ -21,7 +21,7 @@ namespace Arthalion.UnityGame
         Grid grid;
         Tilemap groundMap;
         readonly Tilemap[] blendMaps = new Tilemap[3];
-        Transform featureRoot, objectRoot, actorRoot, itemRoot, fxRoot, partRoot;
+        Transform featureRoot, objectRoot, actorRoot, itemRoot, fxRoot, partRoot, roofRoot;
         readonly List<SpriteRenderer> featurePool = new List<SpriteRenderer>();
         readonly Dictionary<int, ObjView> objectViews = new Dictionary<int, ObjView>();
         readonly Dictionary<int, ActorView> actorViews = new Dictionary<int, ActorView>();
@@ -69,6 +69,17 @@ namespace Arthalion.UnityGame
 
         class ObjView { public SpriteRenderer sr; public string spr; public FrameAnim anim; }
 
+        /// <summary>Dach budynku: obraz malowany proceduralnie, chowany gdy gracz jest w środku.</summary>
+        class RoofView
+        {
+            public RoofDef def; public SpriteRenderer sr; public float alpha = 1f, target = 1f;
+            public int[] cells, walls; public int refCell = -1;
+            public bool hasChimney; public Vector3 chimney;
+            public bool Shown => target > 0.5f;
+        }
+        readonly List<RoofView> roofViews = new List<RoofView>();
+        float smokeAcc;
+
         class FrameAnim { public SpriteRenderer sr; public Sprite[] frames; public int[] order; public float fps, phase; }
 
         class FxAnim
@@ -104,7 +115,7 @@ namespace Arthalion.UnityGame
             groundMap = NewTilemap(gridGo.transform, "Ground", -1000);
             for (int i = 0; i < blendMaps.Length; i++) blendMaps[i] = NewTilemap(gridGo.transform, "Blend" + i, -999 + i);
             gridGo.transform.position = new Vector3(-0.5f, -0.5f, 0);
-            featureRoot = Child("Features"); objectRoot = Child("Objects"); actorRoot = Child("Actors"); itemRoot = Child("Items"); fxRoot = Child("Fx"); partRoot = Child("Particles");
+            featureRoot = Child("Features"); objectRoot = Child("Objects"); actorRoot = Child("Actors"); itemRoot = Child("Items"); fxRoot = Child("Fx"); partRoot = Child("Particles"); roofRoot = Child("Roofs");
             var fogGo = new GameObject("Fog");
             fogGo.transform.SetParent(go.transform, false);
             fogRenderer = fogGo.AddComponent<SpriteRenderer>();
@@ -173,6 +184,8 @@ namespace Arthalion.UnityGame
             bubbles.Clear();
             dynLights.Clear();
             lights.Clear();
+            foreach (var rv in roofViews) if (rv.sr != null) { if (rv.sr.sprite != null) { Object.Destroy(rv.sr.sprite.texture); Object.Destroy(rv.sr.sprite); } Object.Destroy(rv.sr.gameObject); }
+            roofViews.Clear();
             if (lv == null) { go.SetActive(false); return; }
             go.SetActive(true);
             var m = lv.map;
@@ -231,8 +244,79 @@ namespace Arthalion.UnityGame
             lightAcc = new float[m.w * m.h]; lightR = new float[m.w * m.h]; lightG = new float[m.w * m.h]; lightB = new float[m.w * m.h];
             tmpVis = new bool[m.w * m.h];
             BuildLights();
+            BuildRoofs(lv);
             weather = PickWeather(lv);
             Refresh(true);
+        }
+
+        // ================================================================== dachy
+        void BuildRoofs(Level lv)
+        {
+            var m = lv.map;
+            foreach (var rd in lv.roofs)
+            {
+                var bytes = RoofPainter.Paint(rd, out int pw, out int ph, out int chx, out int chy);
+                var px = new Color32[pw * ph];
+                for (int y = 0; y < ph; y++)
+                    for (int x = 0; x < pw; x++)
+                    {
+                        int si = (y * pw + x) * 4;
+                        px[(ph - 1 - y) * pw + x] = new Color32(bytes[si], bytes[si + 1], bytes[si + 2], bytes[si + 3]);
+                    }
+                var g = new GameObject("roof");
+                g.transform.SetParent(roofRoot, false);
+                var sr = g.AddComponent<SpriteRenderer>();
+                Mat(sr);
+                sr.sprite = SpriteLib.FromPixels(px, pw, ph, new Vector2(0, 1));
+                float left = rd.x - 0.5f - RoofPainter.Overhang / (float)SpriteLib.PPU, top = 1f - rd.y;
+                sr.transform.position = new Vector3(left, top, 0);
+                sr.sortingOrder = (rd.y + rd.h - 1) * 4 + 3;
+                var rv = new RoofView { def = rd, sr = sr };
+                var cells = new List<int>(); var walls = new List<int>();
+                for (int y = rd.y - 1; y <= rd.y + rd.h - 2; y++) for (int x = rd.x; x < rd.x + rd.w; x++) if (m.In(x, y)) cells.Add(m.I(x, y));
+                for (int y = rd.y; y < rd.y + rd.h; y++) for (int x = rd.x; x < rd.x + rd.w; x++) if (x == rd.x || y == rd.y || x == rd.x + rd.w - 1 || y == rd.y + rd.h - 1) walls.Add(m.I(x, y));
+                rv.cells = cells.ToArray(); rv.walls = walls.ToArray();
+                var front = rd.doorSide == 0 ? new P2(rd.doorX, rd.doorY - 1) : rd.doorSide == 1 ? new P2(rd.doorX + 1, rd.doorY) : rd.doorSide == 3 ? new P2(rd.doorX - 1, rd.doorY) : new P2(rd.doorX, rd.doorY + 1);
+                rv.refCell = m.In(front.x, front.y) ? m.I(front.x, front.y) : -1;
+                if (chx >= 0) { rv.hasChimney = true; rv.chimney = new Vector3(left + chx / (float)SpriteLib.PPU, top - chy / (float)SpriteLib.PPU, 0); }
+                roofViews.Add(rv);
+            }
+            UpdateRoofTargets(true);
+        }
+
+        /// <summary>Dach znika, gdy gracz jest w budynku; prześwituje, gdy gracz stoi tuż za nim (zasłonięty).</summary>
+        void UpdateRoofTargets(bool snap)
+        {
+            if (game.player == null) return;
+            var p = game.player.Pos;
+            foreach (var rv in roofViews)
+            {
+                var d = rv.def;
+                int dist = d.Dist(p.x, p.y);
+                rv.target = dist == 0 ? 0f : (p.y == d.y - 1 && p.x >= d.x - 1 && p.x <= d.x + d.w) ? 0.4f : 1f;
+                if (snap) rv.alpha = rv.target;
+            }
+        }
+
+        /// <summary>Czy pole jest teraz przykryte widocznym dachem (np. dla dymków i ukrywania postaci w domach).</summary>
+        public bool RoofCovers(int x, int y)
+        {
+            foreach (var rv in roofViews) if (rv.Shown && rv.def.Covers(x, y)) return true;
+            return false;
+        }
+
+        /// <summary>Nazwa budynku pod kursorem, gdy widać jego dach.</summary>
+        public string RoofName(int x, int y)
+        {
+            foreach (var rv in roofViews) if (rv.Shown && rv.sr.enabled && (rv.def.Covers(x, y) || (y == rv.def.y - 1 && x >= rv.def.x && x < rv.def.x + rv.def.w))) return rv.def.name;
+            return null;
+        }
+
+        bool RoofVisible(RoofView rv, Level lv, out bool explored)
+        {
+            var m = lv.map; bool vis = false; explored = false;
+            foreach (var i in rv.walls) { if (m.visible[i]) { vis = true; explored = true; break; } if (m.explored[i]) explored = true; }
+            return vis;
         }
 
         SpriteRenderer FeatureRenderer(int i)
@@ -385,6 +469,7 @@ namespace Arthalion.UnityGame
             if (lv == null) return;
             if (lv != shownLevel) { Rebuild(); return; }
             var m = lv.map;
+            UpdateRoofTargets(snap);
             // obiekty
             foreach (var o in lv.objects)
             {
@@ -409,13 +494,15 @@ namespace Arthalion.UnityGame
                 if (ov.spr != spr)
                 {
                     bool wasDoor = ov.spr != null && o.kind == "door";
+                    bool hadSpr = ov.spr != null;
                     ov.spr = spr;
                     sr.sprite = SpriteLib.Get("objects", spr);
                     if (ov.anim != null) { frameAnims.Remove(ov.anim); ov.anim = null; }
                     int before = frameAnims.Count;
                     RegisterFrames(sr, "objects", spr, o.id * 31);
                     if (frameAnims.Count > before) ov.anim = frameAnims[frameAnims.Count - 1];
-                    if (wasDoor && m.visible[m.I(o.x, o.y)]) Puff(W(o.x, o.y) + new Vector3(0, -0.3f, 0), new Color(0.75f, 0.68f, 0.55f, 0.8f), 5);
+                    if (wasDoor && m.visible[m.I(o.x, o.y)]) { Puff(W(o.x, o.y) + new Vector3(0, -0.3f, 0), new Color(0.75f, 0.68f, 0.55f, 0.8f), 5); root.audio?.Play(o.open ? "door_open" : "door_close", Near(o.Pos(), true) * 0.8f); }
+                    else if (hadSpr && o.kind == "chest" && o.open && m.visible[m.I(o.x, o.y)]) root.audio?.Play("chest", Near(o.Pos(), true) * 0.8f);
                 }
                 sr.color = (o.kind == "plant" || o.kind == "mine") && o.used && !SpriteLib.Has("objects", o.sprite + "_used") ? new Color(0.5f, 0.45f, 0.4f) : (o.kind == "altar" && o.used ? new Color(0.4f, 0.4f, 0.4f) : Color.white);
                 bool flat = o.kind == "plant" || o.kind == "trap" || o.kind == "stairs_down" || o.kind == "stairs_up" || o.kind == "exit" || o.kind == "portal";
@@ -464,7 +551,7 @@ namespace Arthalion.UnityGame
                 av.actor = a;
                 string spr = ActorSprite(a);
                 if (av.sprite != spr) { av.sprite = spr; av.sr.sprite = ActorSpriteObj(a, spr); }
-                bool vis = a == game.player || game.CanSee(a);
+                bool vis = a == game.player || (game.CanSee(a) && !RoofCovers(a.x, a.y));
                 av.visible = vis;
                 av.go.SetActive(vis);
                 av.shadow.gameObject.SetActive(vis);
@@ -713,6 +800,35 @@ namespace Arthalion.UnityGame
                     float b = (darkCol.b * darkA + glowCol.b * glowA * (1f - darkA) + biomeTint.b * 0.35f * hA * 0.5f) / A;
                     fogPixels[i] = new Color32((byte)(Mathf.Clamp01(r) * 255), (byte)(Mathf.Clamp01(g) * 255), (byte)(Mathf.Clamp01(b) * 255), (byte)(Mathf.Clamp01(A) * 255));
                 }
+            // dachy: przykryte pola mają jasność dachu (widocznego z zewnątrz), a nie ukrytego wnętrza
+            foreach (var rv in roofViews)
+            {
+                if (rv.alpha < 0.5f) continue;
+                bool vis = RoofVisible(rv, lv, out bool expl);
+                Color32 c;
+                if (!expl) c = new Color32(0, 0, 0, 255);
+                else if (!vis) c = new Color32(6, 8, 16, (byte)(lv.dark ? 205 : 175));
+                else
+                {
+                    int ri = rv.refCell;
+                    float la = ri >= 0 && m.visible[ri] ? Mathf.Min(1.2f, lightAcc[ri]) * 0.8f : 0f;
+                    float bright = 1f - (1f - ambient) * (1f - Mathf.Min(1f, la));
+                    float darkA = (1f - bright) * 0.86f;
+                    float glowA = Mathf.Min(1f, la) * 0.2f * (1f - ambient * 0.85f);
+                    Color glowCol = la > 0.001f ? new Color(lightR[ri] / lightAcc[ri], lightG[ri] / lightAcc[ri], lightB[ri] / lightAcc[ri]) : Color.black;
+                    float hA = hazeA * (1f - darkA);
+                    float A = darkA + glowA * (1f - darkA) + hA * (1f - darkA) * 0.5f;
+                    if (A <= 0.003f) c = new Color32(0, 0, 0, 0);
+                    else
+                    {
+                        float r = (darkCol.r * darkA + glowCol.r * glowA * (1f - darkA) + biomeTint.r * 0.35f * hA * 0.5f) / A;
+                        float g = (darkCol.g * darkA + glowCol.g * glowA * (1f - darkA) + biomeTint.g * 0.35f * hA * 0.5f) / A;
+                        float b = (darkCol.b * darkA + glowCol.b * glowA * (1f - darkA) + biomeTint.b * 0.35f * hA * 0.5f) / A;
+                        c = new Color32((byte)(Mathf.Clamp01(r) * 255), (byte)(Mathf.Clamp01(g) * 255), (byte)(Mathf.Clamp01(b) * 255), (byte)(Mathf.Clamp01(A) * 255));
+                    }
+                }
+                foreach (var i in rv.cells) fogPixels[i] = c;
+            }
             fogTex.SetPixels32(fogPixels);
             fogTex.Apply();
         }
@@ -826,8 +942,16 @@ namespace Arthalion.UnityGame
                 if (idx < 0) idx += fa.order.Length;
                 fa.sr.sprite = fa.frames[fa.order[idx]];
             }
+            foreach (var rv in roofViews)
+            {
+                if (Mathf.Abs(rv.alpha - rv.target) > 0.001f) { rv.alpha = Mathf.MoveTowards(rv.alpha, rv.target, dt * 4.5f); lightTimer = 0; }
+                bool expl = false; foreach (var i in rv.walls) if (game.level.map.explored[i]) { expl = true; break; }
+                rv.sr.enabled = expl && rv.alpha > 0.01f;
+                rv.sr.color = new Color(1, 1, 1, rv.alpha);
+            }
             UpdateParticles(dt, time);
             SpawnAmbient(dt);
+            ChimneySmoke(dt);
             for (int i = dynLights.Count - 1; i >= 0; i--) { dynLights[i].t += dt; if (dynLights[i].t >= dynLights[i].life) dynLights.RemoveAt(i); }
             // pływające liczby: wyskakują, zwalniają i gasną
             for (int i = floats.Count - 1; i >= 0; i--)
@@ -880,15 +1004,60 @@ namespace Arthalion.UnityGame
         }
 
         // ================================================================== efekty z rdzenia gry
+        /// <summary>Głośność efektu zależna od odległości od gracza (i od tego, czy go widać).</summary>
+        float Near(P2 at, bool seen)
+        {
+            float d = P2.Cheb(at, game.player.Pos);
+            float v = Mathf.Clamp01(1.15f - d / 13f);
+            return seen ? v : v * 0.45f;
+        }
+
+        string SpellSound(string col)
+        {
+            string best = "spell_fire";
+            foreach (var el in GameDB.Elements)
+                if (string.Equals(Game.ElementColor(el), col, System.StringComparison.OrdinalIgnoreCase))
+                    return el == "fire" ? "spell_fire" : el == "ice" ? "spell_ice" : el == "water" ? "spell_water" : el == "earth" ? "spell_earth" : el == "air" ? "spell_air" : "spell_death";
+            return best;
+        }
+
         void ConsumeFx()
         {
             int n = 0;
             var m = game.level.map;
+            var au = root.audio;
             while (game.fx.Count > 0 && n++ < 80)
             {
                 var e = game.fx.Dequeue();
                 var col = (Color)SpriteLib.Hex(e.color);
                 bool seen = m.In(e.to) && m.visible[m.I(e.to.x, e.to.y)];
+                if (au != null)
+                {
+                    float vol = Near(e.to, seen);
+                    switch (e.kind)
+                    {
+                        case "dmg":
+                            {
+                                bool onPlayer = e.to == game.player.Pos;
+                                int dmgv; int.TryParse(e.text, out dmgv);
+                                var tgt = game.level.ActorAt(e.to.x, e.to.y);
+                                bool bones = tgt is MonsterActor tm && (tm.def.tags.Contains("undead") || tm.def.tags.Contains("construct"));
+                                au.Play(bones ? "hit_armor" : dmgv >= 12 ? "hit_heavy" : "hit", vol * 0.85f);
+                                if (onPlayer) au.Play("hurt", 0.6f, 0.08f, 0.3f);
+                                break;
+                            }
+                        case "heal": au.Play("heal", vol * 0.7f, 0.03f, 0.3f); break;
+                        case "miss": au.Play("miss", vol * 0.7f); break;
+                        case "block": au.Play("block", vol * 0.85f); break;
+                        case "levelup": au.Play("levelup", 0.85f, 0f, 1f); break;
+                        case "projectile":
+                            if (e.sprite == "arrow" || e.sprite == "bolt" || e.sprite == "knife") au.Play("arrow", Near(e.from, true) * 0.8f);
+                            else au.Play(SpellSound(e.color), Near(e.from, true) * 0.75f, 0.06f, 0.1f);
+                            break;
+                        case "spell": au.Play(SpellSound(e.color), vol * 0.85f, 0.06f, 0.1f); break;
+                        case "death": au.Play("death", vol * 0.8f); break;
+                    }
+                }
                 switch (e.kind)
                 {
                     case "dmg":
@@ -1159,9 +1328,32 @@ namespace Arthalion.UnityGame
                     if (Mathf.Abs(l.pos.x - c.x) > w / 2 + 1 || Mathf.Abs(l.pos.y - c.y) > h / 2 + 1) continue;
                     var m = game.level.map;
                     int lx = Mathf.RoundToInt(l.pos.x), ly = Mathf.RoundToInt(-l.pos.y);
-                    if (!m.In(lx, ly) || !m.visible[m.I(lx, ly)]) continue;
+                    if (!m.In(lx, ly) || !m.visible[m.I(lx, ly)] || RoofCovers(lx, ly)) continue;
                     var p = Emit(l.pos + new Vector3(Random.Range(-0.2f, 0.2f), 0.1f, 0), new Vector3(Random.Range(-0.25f, 0.25f), Random.Range(0.8f, 1.5f), 0), new Color(1f, 0.75f, 0.3f, 1f), new Color(1f, 0.3f, 0.05f, 0f), Random.Range(0.6f, 1.2f), 1f, 1f, 0, 0.8f, false, 32001);
                     if (p != null) p.wobble = 0.6f;
+                }
+            }
+        }
+
+        /// <summary>Dym z kominów domów, w których pali się ogień.</summary>
+        void ChimneySmoke(float dt)
+        {
+            var cam = root.cam;
+            if (cam == null || roofViews.Count == 0) return;
+            float h = cam.orthographicSize * 2f, w = h * cam.aspect;
+            var c = cam.transform.position;
+            smokeAcc += dt * 2.2f;
+            while (smokeAcc >= 1f)
+            {
+                smokeAcc -= 1f;
+                foreach (var rv in roofViews)
+                {
+                    if (!rv.hasChimney || !rv.sr.enabled || rv.alpha < 0.5f || Random.value > 0.6f) continue;
+                    if (Mathf.Abs(rv.chimney.x - c.x) > w / 2 + 2 || Mathf.Abs(rv.chimney.y - c.y) > h / 2 + 2) continue;
+                    float g0 = Random.Range(0.55f, 0.75f);
+                    var p = Emit(rv.chimney + new Vector3(Random.Range(-0.08f, 0.08f), 0.05f, 0), new Vector3(Random.Range(0.05f, 0.25f), Random.Range(0.35f, 0.6f), 0),
+                        new Color(g0, g0, g0 * 1.02f, 0.55f), new Color(g0 + 0.15f, g0 + 0.15f, g0 + 0.17f, 0f), Random.Range(2.2f, 3.4f), 2f, 4.5f, 0, 0.1f, true, 31600);
+                    if (p != null) p.wobble = 0.5f;
                 }
             }
         }

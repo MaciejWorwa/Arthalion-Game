@@ -3,7 +3,7 @@
   "id": "hunt_wolves",
   "type": "hunt",
   "title": "Plaga wilków",
-  "text": "Wilki porywają owce i psy. Ubij {count} sztuk. Płacimy {reward} koron.",
+  "text": "Wilki porywają owce i psy. Ubij {count} sztuk. Płacimy {reward} talorów.",
   "targets": [
    "wolf"
   ],
@@ -20,7 +20,7 @@
   "id": "hunt_bandits",
   "type": "hunt",
   "title": "Zbóje na trakcie",
-  "text": "Zbóje napadają kupców. Rozpraw się z {count} z nich. Nagroda: {reward} koron.",
+  "text": "Zbóje napadają kupców. Rozpraw się z {count} z nich. Nagroda: {reward} talorów.",
   "targets": [
    "bandit"
   ],
@@ -33,7 +33,7 @@
   "id": "hunt_torfun",
   "type": "hunt",
   "title": "Torfuny z moczarów",
-  "text": "Torfuny zabiły dwóch bagniarzy. Zabij {count}. Nagroda: {reward} koron.",
+  "text": "Torfuny zabiły dwóch bagniarzy. Zabij {count}. Nagroda: {reward} talorów.",
   "targets": [
    "torfun"
   ],
@@ -50,7 +50,7 @@
   "id": "hunt_undead",
   "type": "hunt",
   "title": "Umarli u bram",
-  "text": "Rada potrzebuje miecza przeciw umarłym. Zniszcz {count} szkieletów. Zapłata: {reward} koron.",
+  "text": "Rada potrzebuje miecza przeciw umarłym. Zniszcz {count} szkieletów. Zapłata: {reward} talorów.",
   "targets": [
    "skeleton",
    "ghoul"
@@ -67,7 +67,7 @@
   "id": "hunt_goblins",
   "type": "hunt",
   "title": "Gobliny",
-  "text": "Gobliny znów napadają karawany. Zabij {count}. Nagroda: {reward} koron.",
+  "text": "Gobliny znów napadają karawany. Zabij {count}. Nagroda: {reward} talorów.",
   "targets": [
    "goblin"
   ],
@@ -83,7 +83,7 @@
   "id": "hunt_scorpions",
   "type": "hunt",
   "title": "Skorpiony przy studniach",
-  "text": "Olbrzymie skorpiony gnieżdżą się przy studniach. Zabij {count}. Nagroda: {reward} koron.",
+  "text": "Olbrzymie skorpiony gnieżdżą się przy studniach. Zabij {count}. Nagroda: {reward} talorów.",
   "targets": [
    "giant_scorpion"
   ],
@@ -100,7 +100,7 @@
   "id": "hunt_spiders",
   "type": "hunt",
   "title": "Pająki w lesie",
-  "text": "Drwale boją się wchodzić do lasu. Zabij {count} olbrzymich pająków. {reward} koron.",
+  "text": "Drwale boją się wchodzić do lasu. Zabij {count} olbrzymich pająków. {reward} talorów.",
   "targets": [
    "giant_spider"
   ],
@@ -117,7 +117,7 @@
   "id": "hunt_bies",
   "type": "hunt",
   "title": "Bies",
-  "text": "Nocą coś drapie w drzwi. Kapłan mówi, że to bies. Zgładź {count}. {reward} koron.",
+  "text": "Nocą coś drapie w drzwi. Kapłan mówi, że to bies. Zgładź {count}. {reward} talorów.",
   "targets": [
    "bies"
   ],
@@ -131,7 +131,7 @@
   "id": "gather_herbs",
   "type": "gather",
   "title": "Zioła dla uzdrowiciela",
-  "text": "Uzdrowiciel potrzebuje {count}× {target}. Płaci {reward} koron.",
+  "text": "Uzdrowiciel potrzebuje {count}× {target}. Płaci {reward} talorów.",
   "targets": [
    "milk_root",
    "zimnica_leaf",
@@ -145,7 +145,7 @@
   "id": "gather_rare",
   "type": "gather",
   "title": "Składniki dla alchemika",
-  "text": "Alchemik kupi {count}× {target} za {reward} koron.",
+  "text": "Alchemik kupi {count}× {target} za {reward} talorów.",
   "targets": [
    "spider_venom_gland",
    "bat_eye",
@@ -163,7 +163,7 @@
   "id": "gather_meat",
   "type": "gather",
   "title": "Mięso na zimę",
-  "text": "Karczma potrzebuje {count}× surowego mięsa. {reward} koron.",
+  "text": "Karczma potrzebuje {count}× surowego mięsa. {reward} talorów.",
   "targets": [
    "raw_meat"
   ],
@@ -176,7 +176,7 @@
   "id": "deliver",
   "type": "deliver",
   "title": "Przesyłka do {dest}",
-  "text": "Zapieczętowana paczka musi trafić do {dest}. Zapłata przy odbiorze: {reward} koron.",
+  "text": "Zapieczętowana paczka musi trafić do {dest}. Zapłata przy odbiorze: {reward} talorów.",
   "rewardPer": 15,
   "xp": 40
  }

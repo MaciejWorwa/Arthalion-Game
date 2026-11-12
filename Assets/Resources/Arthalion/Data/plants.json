@@ -214,10 +214,7 @@
   "desc": "Ołowiany grzyb o ciężkich zarodnikach – cieniste lasy, jaskinie i ruiny.",
   "biomes": [
    "deep_forest",
-   "stone_forest",
-   "dungeon_cave",
-   "dungeon_ruins",
-   "dungeon_crypt"
+   "stone_forest"
   ],
   "yields": [
    {
@@ -245,28 +242,27 @@
  {
   "id": "zastojnica_cave",
   "name": "Zastojnica (Ołowianka)",
-  "desc": "Grzyb jaskiniowy.",
+  "desc": "Grzyb jaskiniowy o ciężkich, ołowianych zarodnikach.",
   "biomes": [
    "dungeon_cave",
    "dungeon_ruins",
-   "dungeon_crypt",
-   "dungeon_mine"
+   "dungeon_crypt"
   ],
   "yields": [
    {
     "item": "zastojnica_spores",
     "chance": 1,
     "min": 1,
-    "max": 2
+    "max": 1
    },
    {
     "item": "zastojnica_skin",
-    "chance": 0.6,
+    "chance": 0.35,
     "min": 1,
     "max": 1
    }
   ],
-  "rarity": 1,
+  "rarity": 0.6,
   "skill": 10,
   "regrowDays": 7,
   "seasonMonths": [],
@@ -351,7 +347,7 @@
   "yields": [
    {
     "item": "rdzawnik_sap",
-    "chance": 0.8,
+    "chance": 0.6,
     "min": 1,
     "max": 1
    },
@@ -359,16 +355,16 @@
     "item": "rdzawnik_spores",
     "chance": 1,
     "min": 1,
-    "max": 2
+    "max": 1
    },
    {
     "item": "rdzawnik_silver",
-    "chance": 0.15,
+    "chance": 0.12,
     "min": 1,
     "max": 1
    }
   ],
-  "rarity": 1.5,
+  "rarity": 0.7,
   "skill": 15,
   "regrowDays": 7,
   "seasonMonths": [],

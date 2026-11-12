@@ -33,11 +33,14 @@ namespace Arthalion
                 var it = db.Item(kv.Value?.id);
                 if (it == null) continue;
                 foreach (var m in it.mods) U.Add(mods, m.Key, m.Value);
+                int q = kv.Value?.q ?? 0;   // jakość (★) – wyroby dobrych kowali
+                if (it.weapon != null && kv.Key == "weapon" && q > 0) { U.Add(mods, "dmg", 0.06f * q); U.Add(mods, "acc", 2f * q); }
                 if (it.armor != null)
                 {
-                    U.Add(mods, "armor", it.armor.armor);
-                    itemArmor += it.armor.armor;
-                    foreach (var t in PhysicalTypes) U.Add(itemArmorVs, t, it.armor.armor * ArmorFactor(it.armor, t));
+                    int arm = it.armor.armor + (it.armor.armor > 0 ? q : 0);
+                    U.Add(mods, "armor", arm);
+                    itemArmor += arm;
+                    foreach (var t in PhysicalTypes) U.Add(itemArmorVs, t, arm * ArmorFactor(it.armor, t));
                     U.Add(mods, "block", it.armor.block);
                     U.Add(mods, "evasion", -it.armor.evasionPenalty);
                     foreach (var r in it.armor.resist) U.Add(mods, "resist_" + r.Key, r.Value);
@@ -91,8 +94,8 @@ namespace Arthalion
         /// <summary>Domyślna skuteczność pancerza wobec typu obrażeń (gdy przedmiot nie mówi inaczej). Pancerze istot liczą się tak samo.</summary>
         public static float DefaultArmorFactor(string type) => type == "pierce" ? 0.8f : type == "blunt" ? 0.7f : type == "cut" ? 1f : 0f;
         public static float ArmorFactor(ArmorStats a, string type) => a != null && a.vs != null && a.vs.TryGetValue(type, out var f) ? f : DefaultArmorFactor(type);
-        /// <summary>Ile obrażeń odejmuje 1 punkt pancerza od każdego trafienia.</summary>
-        public const float ArmorPerPoint = 0.5f;
+        /// <summary>Ile obrażeń odejmuje 1 punkt pancerza od każdego trafienia (×skuteczność wobec typu).</summary>
+        public const float ArmorPerPoint = 1f;
 
         /// <summary>Pancerz przeciw danemu typowi obrażeń: ekwipunek wg skuteczności materiału + pozostałe źródła (talenty, zaklęcia) wg wartości domyślnej.</summary>
         public float ArmorVs(string type)

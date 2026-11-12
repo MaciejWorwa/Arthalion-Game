@@ -1,0 +1,414 @@
+// Arthalion RPG - mapa pod klawiszem M: zakładka „Mapa lokacji” (plan miejsca z podpisanymi budynkami, usługami,
+// zejściami i ołtarzami; klik prowadzi postać w wybrane miejsce) i „Mapa świata” (odkryte miejsca, wyruszenie w drogę).
+// Ponowne M, Esc albo PPM zamyka mapę – postać zostaje tam, gdzie była.
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Arthalion.UnityGame
+{
+    public partial class GameRoot
+    {
+        int mapTab;                       // 0 = lokacja, 1 = świat
+        Texture2D locMapTex, worldMapTex;
+        float locMapStamp = -1f;
+        Level locMapLevel;
+        const int MapTilePx = 4;          // piksele tekstury na jedno pole
+
+        void ToggleMap()
+        {
+            if (panel == Panel.Map) { panel = Panel.None; return; }
+            if (BlockingPanel() && panel != Panel.Help) return;
+            targeting = null;
+            mapTab = game.state.mode == "world" || game.level == null ? 1 : 0;
+            locMapStamp = -1f;
+            panel = Panel.Map;
+        }
+
+        // ------------------------------------------------------------------ tekstura planu lokacji
+        static Color32 Shade32(Color32 c, float k) => new Color32((byte)Mathf.Clamp(c.r * k, 0, 255), (byte)Mathf.Clamp(c.g * k, 0, 255), (byte)Mathf.Clamp(c.b * k, 0, 255), c.a);
+
+        static Color32 RoofColor(string mat)
+        {
+            switch (mat)
+            {
+                case "thatch": return new Color32(179, 139, 74, 255);
+                case "shingle": return new Color32(125, 82, 54, 255);
+                case "slate": return new Color32(93, 101, 115, 255);
+                case "clay": return new Color32(169, 80, 47, 255);
+                case "copper": return new Color32(95, 154, 134, 255);
+                default: return new Color32(200, 168, 120, 255);
+            }
+        }
+
+        void BuildLocationMap()
+        {
+            var lv = game.level; var m = lv.map;
+            int W = m.w * MapTilePx, H = m.h * MapTilePx;
+            if (locMapTex == null || locMapTex.width != W || locMapTex.height != H)
+            {
+                if (locMapTex != null) Destroy(locMapTex);
+                locMapTex = new Texture2D(W, H, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+            }
+            var px = new Color32[W * H];
+            var colCache = new Dictionary<string, Color32>();
+            Color32 Col(TileDef d) { if (!colCache.TryGetValue(d.id, out var c)) { c = string.IsNullOrEmpty(d.color) ? new Color32(90, 90, 90, 255) : SpriteLib.Hex(d.color); colCache[d.id] = c; } return c; }
+            void Put(int x, int y, Color32 c) { if (x >= 0 && y >= 0 && x < W && y < H) px[(H - 1 - y) * W + x] = c; }
+            // budynek, w którym stoi gracz, pokazujemy od środka; pozostałe – jako dachy
+            var pp = game.player.Pos;
+            for (int y = 0; y < m.h; y++)
+                for (int x = 0; x < m.w; x++)
+                {
+                    int i = m.I(x, y);
+                    if (!m.explored[i]) continue;
+                    var g = m.G(x, y);
+                    var gc = Col(g);
+                    float dimK = m.visible[i] ? 1f : 0.72f;
+                    for (int sy = 0; sy < MapTilePx; sy++)
+                        for (int sx = 0; sx < MapTilePx; sx++)
+                        {
+                            float n = 0.94f + 0.12f * (((x * 7 + y * 13 + sx * 3 + sy * 5) * 2654435761u >> 28) & 7) / 7f;
+                            Put(x * MapTilePx + sx, y * MapTilePx + sy, Shade32(gc, n * dimK));
+                        }
+                    if (m.feature[i] != 0)
+                    {
+                        var f = m.F(x, y);
+                        var fc = Shade32(Col(f), dimK);
+                        bool wallLike = f.opaque || f.id.StartsWith("wall") || f.id == "palisade" || f.id.Contains("rock_wall") || f.id.Contains("mountain");
+                        bool tree = f.id.StartsWith("tree") || f.id == "mushroom_giant" || f.id == "hedge";
+                        if (wallLike && !tree)
+                        {
+                            for (int sy = 0; sy < MapTilePx; sy++) for (int sx = 0; sx < MapTilePx; sx++) Put(x * MapTilePx + sx, y * MapTilePx + sy, Shade32(fc, sy == 0 || sx == 0 ? 1.15f : 0.85f));
+                        }
+                        else if (tree)
+                        {
+                            for (int sy = 0; sy < MapTilePx; sy++) for (int sx = 0; sx < MapTilePx; sx++) if (!((sx == 0 || sx == MapTilePx - 1) && (sy == 0 || sy == MapTilePx - 1))) Put(x * MapTilePx + sx, y * MapTilePx + sy, Shade32(fc, sy < 2 ? 1.1f : 0.8f));
+                        }
+                        else if (!f.walk || f.id == "fence")
+                        {
+                            for (int sy = 1; sy < MapTilePx - 1; sy++) for (int sx = 1; sx < MapTilePx - 1; sx++) Put(x * MapTilePx + sx, y * MapTilePx + sy, fc);
+                        }
+                    }
+                }
+            // dachy
+            foreach (var rd in lv.roofs)
+            {
+                if (rd.Covers(pp.x, pp.y)) continue;
+                bool seen = false;
+                for (int y = rd.y; y < rd.y + rd.h && !seen; y++) for (int x = rd.x; x < rd.x + rd.w; x++) if ((x == rd.x || y == rd.y || x == rd.x + rd.w - 1 || y == rd.y + rd.h - 1) && m.explored[m.I(x, y)]) { seen = true; break; }
+                if (!seen) continue;
+                var rc = RoofColor(rd.mat);
+                int x0 = rd.x * MapTilePx, y0 = rd.y * MapTilePx, x1 = (rd.x + rd.w) * MapTilePx - 1, y1 = (rd.y + rd.h) * MapTilePx - 1;
+                int ridge = (y0 + y1) / 2;
+                for (int y = y0; y <= y1; y++)
+                    for (int x = x0; x <= x1; x++)
+                    {
+                        float k = rd.mat == "flat" ? 1f : (y < ridge ? 0.82f : 1.04f);
+                        if (x == x0 || y == y0 || x == x1 || y == y1) k = 0.55f;
+                        else if (rd.mat != "flat" && y == ridge) k = 1.25f;
+                        else if (((x + y * 3) & 7) == 0) k *= 0.93f;
+                        Put(x, y, Shade32(rc, k));
+                    }
+                // drzwi zaznaczone jasną kreską
+                int dx = rd.doorX * MapTilePx, dy = rd.doorY * MapTilePx;
+                for (int k = 1; k < MapTilePx - 1; k++)
+                {
+                    if (rd.doorSide == 0) Put(dx + k, dy, new Color32(240, 220, 160, 255));
+                    else if (rd.doorSide == 2) Put(dx + k, dy + MapTilePx - 1, new Color32(240, 220, 160, 255));
+                    else if (rd.doorSide == 1) Put(dx + MapTilePx - 1, dy + k, new Color32(240, 220, 160, 255));
+                    else Put(dx, dy + k, new Color32(240, 220, 160, 255));
+                }
+            }
+            locMapTex.SetPixels32(px);
+            locMapTex.Apply();
+            locMapLevel = lv;
+            locMapStamp = Time.unscaledTime;
+        }
+
+        // ------------------------------------------------------------------ rysowanie
+        void DrawMap()
+        {
+            var r = PanelRect(Mathf.Min(1200, VW - 20), Mathf.Min(760, VH - 30));
+            GUI.Label(new Rect(r.x + 16, r.y + 10, 200, 28), "Mapa", UIStyle.header);
+            if (CloseButton(r)) return;
+            bool local = game.state.mode == "local" && game.level != null;
+            string[] tabs = { "Mapa lokacji", "Mapa świata" };
+            for (int i = 0; i < 2; i++)
+            {
+                bool on = mapTab == i;
+                GUI.enabled = i == 1 || local;
+                if (GUI.Button(new Rect(r.x + 110 + i * 150, r.y + 12, 144, 28), tabs[i], on ? UIStyle.buttonSel : UIStyle.buttonSmall)) mapTab = i;
+                GUI.enabled = true;
+            }
+            GUI.Label(new Rect(r.x + 420, r.y + 15, r.width - 470, 24), UIStyle.Col("M / Esc / PPM – zamknij mapę", UIStyle.dim), UIStyle.labelSmall);
+            if (!local) mapTab = 1;
+            var content = new Rect(r.x + 14, r.y + 50, r.width - 28, r.height - 64);
+            if (mapTab == 0) DrawLocationMap(content); else DrawWorldOverview(content);
+            var ev = Event.current;
+            if (ev.type == EventType.MouseDown && ev.button == 1 && r.Contains(ev.mousePosition)) { panel = Panel.None; ev.Use(); }
+        }
+
+        struct MapMark { public Vector2 pos; public string tip; public P2 target; public bool hasTarget; }
+
+        void DrawLocationMap(Rect area)
+        {
+            var lv = game.level; var m = lv.map;
+            if (locMapTex == null || locMapLevel != lv || Time.unscaledTime - locMapStamp > 0.5f) BuildLocationMap();
+            float side = 250;
+            var mapArea = new Rect(area.x, area.y, area.width - side - 10, area.height);
+            GUI.Box(mapArea, "", UIStyle.panelDark);
+            float sc = Mathf.Min((mapArea.width - 12) / m.w, (mapArea.height - 12) / m.h);
+            var mr = new Rect(mapArea.x + (mapArea.width - m.w * sc) / 2, mapArea.y + (mapArea.height - m.h * sc) / 2, m.w * sc, m.h * sc);
+            GUI.DrawTexture(mr, locMapTex);
+            Vector2 S(float x, float y) => new Vector2(mr.x + (x + 0.5f) * sc, mr.y + (y + 0.5f) * sc);
+            var marks = new List<MapMark>();
+            var mouse = Event.current.mousePosition;
+            bool Explored(int x, int y) => m.In(x, y) && m.explored[m.I(x, y)];
+            // obiekty: zejścia, wyjścia, ołtarze, tablice, studnie, stanowiska
+            foreach (var o in lv.objects)
+            {
+                if (!Explored(o.x, o.y)) continue;
+                string tip = null;
+                switch (o.kind)
+                {
+                    case "stairs_down": tip = string.IsNullOrEmpty(o.name) ? "Zejście w dół" : o.name; break;
+                    case "stairs_up": tip = lv.depth == 1 ? "Wyjście na powierzchnię" : "Schody w górę"; break;
+                    case "exit": tip = string.IsNullOrEmpty(o.name) ? "Wyjście" : o.name; break;
+                    case "altar": tip = string.IsNullOrEmpty(o.name) ? "Ołtarz" : o.name; break;
+                    case "notice": tip = "Tablica ogłoszeń – kontrakty"; break;
+                    case "well": tip = "Studnia"; break;
+                    case "station": tip = o.data == "forge" ? "Kowadło (kowalstwo)" : o.data == "alchemy" ? "Stół alchemiczny" : "Stanowisko"; break;
+                    case "portal": tip = "Światło"; break;
+                }
+                if (tip == null) continue;
+                if (view != null && view.RoofCovers(o.x, o.y) && !(lv.RoofAt(o.x, o.y)?.Covers(game.player.x, game.player.y) ?? false)) continue;
+                var c = S(o.x, o.y);
+                float isz = Mathf.Clamp(sc * 2.4f, 14, 24);
+                var spr = SpriteLib.Get("objects", o.sprite);
+                GUI.color = new Color(0, 0, 0, 0.55f); GUI.DrawTexture(new Rect(c.x - isz * 0.45f, c.y - isz * 0.1f, isz * 0.9f, isz * 0.4f), SpriteLib.White); GUI.color = Color.white;
+                UIStyle.Icon(new Rect(c.x - isz / 2, c.y - isz * 0.8f, isz, isz), spr);
+                marks.Add(new MapMark { pos = c, tip = tip, target = new P2(o.x, o.y), hasTarget = true });
+            }
+            // podpisy miejsc
+            var placeList = new List<MapLabel>();
+            foreach (var lb in lv.labels)
+            {
+                if (!Explored(lb.x, lb.y) && !Explored(lb.tx, lb.ty)) continue;
+                placeList.Add(lb);
+                var c = S(lb.x, lb.y);
+                Color col = lb.kind == "plaza" || lb.kind == "gate" ? new Color(0.95f, 0.95f, 0.9f) : lb.kind == "dungeon" ? new Color(1f, 0.6f, 0.5f) : lb.kind == "dock" ? new Color(0.6f, 0.85f, 1f) : lb.kind == "landmark" ? new Color(0.85f, 0.8f, 1f) : UIStyle.gold;
+                MapText(c, lb.text, col);
+                marks.Add(new MapMark { pos = c, tip = lb.text, target = new P2(lb.tx, lb.ty), hasTarget = true });
+            }
+            // postacie z usługami (karczmarz, kowal, kupiec…) i widoczni wrogowie
+            foreach (var a in lv.actors)
+            {
+                if (a.dead || a == game.player) continue;
+                if (a is NpcActor n && !n.hostile)
+                {
+                    bool service = !string.IsNullOrEmpty(n.shop) || n.role == "trainer" || n.role == "priest" || n.role == "king" || n.def != null;
+                    if (!service || !Explored(n.x, n.y)) continue;
+                    var c = S(n.x, n.y);
+                    float isz = Mathf.Clamp(sc * 2.6f, 16, 26);
+                    GUI.color = new Color(0.95f, 0.8f, 0.35f, 0.85f); GUI.DrawTexture(new Rect(c.x - isz * 0.42f, c.y + isz * 0.02f, isz * 0.84f, 3), SpriteLib.White); GUI.color = Color.white;
+                    UIStyle.Icon(new Rect(c.x - isz / 2, c.y - isz * 0.85f, isz, isz), SpriteLib.Get("actors", n.Sprite));
+                    marks.Add(new MapMark { pos = c, tip = n.name + " – " + n.Title, target = n.Pos, hasTarget = true });
+                }
+                else if (game.CanSee(a) && game.IsHostileToPlayer(a))
+                {
+                    var c = S(a.x, a.y);
+                    float d = Mathf.Max(5, sc * 1.2f);
+                    GUI.color = Color.black; GUI.DrawTexture(new Rect(c.x - d / 2 - 1, c.y - d / 2 - 1, d + 2, d + 2), SpriteLib.White);
+                    GUI.color = new Color(0.95f, 0.25f, 0.2f); GUI.DrawTexture(new Rect(c.x - d / 2, c.y - d / 2, d, d), SpriteLib.White); GUI.color = Color.white;
+                    marks.Add(new MapMark { pos = c, tip = a is MonsterActor ma ? ma.def.name + " (wróg)" : (a as NpcActor)?.name + " (wrogi)" });
+                }
+            }
+            // gracz – pulsujący znacznik
+            {
+                var c = S(game.player.x, game.player.y);
+                float pulse = 1f + 0.25f * Mathf.Sin(Time.unscaledTime * 5f);
+                float d = Mathf.Max(10, sc * 2.2f) * pulse;
+                GUI.color = new Color(1f, 0.92f, 0.4f, 0.45f); GUI.DrawTexture(new Rect(c.x - d / 2, c.y - d / 2, d, d), SpriteLib.White); GUI.color = Color.white;
+                float isz = Mathf.Clamp(sc * 2.8f, 18, 28);
+                UIStyle.Icon(new Rect(c.x - isz / 2, c.y - isz * 0.85f, isz, isz), PlayerSprite());
+                marks.Add(new MapMark { pos = c, tip = "Tu jesteś" });
+            }
+            // podpowiedź i klik
+            MapMark? best = null; float bd = 14f * 14f;
+            foreach (var mk in marks) { float dd = (mk.pos - mouse).sqrMagnitude; if (dd < bd) { bd = dd; best = mk; } }
+            if (mr.Contains(mouse))
+            {
+                var t = new P2(Mathf.FloorToInt((mouse.x - mr.x) / sc), Mathf.FloorToInt((mouse.y - mr.y) / sc));
+                if (best != null) tooltipText = best.Value.tip + (best.Value.hasTarget ? UIStyle.Col("\nKliknij, aby tam pójść.", UIStyle.dim) : "");
+                else if (m.In(t) && m.explored[m.I(t.x, t.y)])
+                {
+                    var rd = lv.RoofAt(t.x, t.y);
+                    if (rd != null && !string.IsNullOrEmpty(rd.name)) tooltipText = rd.name + UIStyle.Col("\nKliknij, aby tam pójść.", UIStyle.dim);
+                }
+                var ev = Event.current;
+                if (ev.type == EventType.MouseDown && ev.button == 0)
+                {
+                    P2 dest = best != null && best.Value.hasTarget ? best.Value.target : t;
+                    var rd = best == null ? lv.RoofAt(t.x, t.y) : null;
+                    if (rd != null && !rd.Covers(game.player.x, game.player.y)) dest = DoorFront(rd);
+                    GoTo(dest);
+                    ev.Use();
+                }
+            }
+            // panel boczny: miejsca i legenda
+            var sr = new Rect(mapArea.xMax + 10, area.y, side, area.height);
+            GUI.Box(sr, "", UIStyle.panelDark);
+            float y = sr.y + 8;
+            string title = game.LocName(game.state.location);
+            if (lv.depth > 0) title += " – poziom " + lv.depth;
+            if (lv.isDeathRealm) title = "Kraina Umarłych";
+            GUI.Label(new Rect(sr.x + 10, y, side - 20, 44), title, new GUIStyle(UIStyle.labelBold) { wordWrap = true }); y += 44;
+            GUI.Label(new Rect(sr.x + 10, y, side - 20, 20), UIStyle.Col("Miejsca (kliknij, by pójść):", UIStyle.dim), UIStyle.labelSmall); y += 22;
+            float listH = sr.height - 250;
+            var lr = new Rect(sr.x + 6, y, side - 12, listH);
+            float rowH = 24, total = Mathf.Max(listH, placeList.Count * rowH);
+            mapPlacesScroll = GUI.BeginScrollView(lr, mapPlacesScroll, new Rect(0, 0, side - 30, total));
+            for (int i = 0; i < placeList.Count; i++)
+            {
+                var lb = placeList[i];
+                if (GUI.Button(new Rect(0, i * rowH, side - 32, rowH - 2), lb.text, UIStyle.buttonSmall)) { GoTo(new P2(lb.tx, lb.ty)); }
+            }
+            if (placeList.Count == 0) GUI.Label(new Rect(4, 0, side - 36, 60), UIStyle.Col("Nic tu jeszcze nie odkryłeś.", UIStyle.dim), UIStyle.wrapSmall);
+            GUI.EndScrollView();
+            y = sr.yMax - 214;
+            GUI.Label(new Rect(sr.x + 10, y, side - 20, 20), "Legenda", UIStyle.labelBold); y += 24;
+            LegendRow(sr.x + 10, ref y, PlayerSprite(), null, "ty");
+            LegendRow(sr.x + 10, ref y, SpriteLib.Get("actors", "npc_human_merchant"), null, "kupcy, karczmarze, kapłani…");
+            LegendRow(sr.x + 10, ref y, SpriteLib.Get("objects", "stairs_down"), null, "wejścia i zejścia");
+            LegendRow(sr.x + 10, ref y, SpriteLib.Get("objects", "altar_pansus"), null, "ołtarze i kapliczki");
+            LegendRow(sr.x + 10, ref y, null, new Color(0.95f, 0.25f, 0.2f), "widoczni wrogowie");
+            GUI.Label(new Rect(sr.x + 10, y + 2, side - 20, 40), UIStyle.Col("Dachy chowają się, gdy wejdziesz do budynku.", UIStyle.dim), UIStyle.wrapSmall);
+        }
+        Vector2 mapPlacesScroll;
+
+        void LegendRow(float x, ref float y, Sprite s, Color? c, string text)
+        {
+            if (s != null) UIStyle.Icon(new Rect(x, y - 2, 22, 22), s);
+            else if (c.HasValue) { GUI.color = c.Value; GUI.DrawTexture(new Rect(x + 6, y + 5, 10, 10), SpriteLib.White); GUI.color = Color.white; }
+            GUI.Label(new Rect(x + 28, y, 200, 20), text, UIStyle.labelSmall);
+            y += 26;
+        }
+
+        static GUIStyle mapTextStyle, mapTextShadow;
+        void MapText(Vector2 c, string text, Color col)
+        {
+            if (mapTextStyle == null)
+            {
+                mapTextStyle = new GUIStyle(UIStyle.labelSmall) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, fontSize = 12, richText = false };
+                mapTextShadow = new GUIStyle(mapTextStyle) { normal = { textColor = new Color(0, 0, 0, 0.9f) } };
+            }
+            var size = mapTextStyle.CalcSize(new GUIContent(text));
+            var rr = new Rect(c.x - size.x / 2, c.y - size.y / 2, size.x, size.y);
+            GUI.color = new Color(0, 0, 0, 0.45f); GUI.DrawTexture(new Rect(rr.x - 3, rr.y + 1, rr.width + 6, rr.height - 2), SpriteLib.White); GUI.color = Color.white;
+            foreach (var o in new[] { new Vector2(1, 1), new Vector2(-1, 1), new Vector2(1, -1), new Vector2(-1, -1) }) GUI.Label(new Rect(rr.x + o.x, rr.y + o.y, rr.width, rr.height), text, mapTextShadow);
+            mapTextStyle.normal.textColor = col;
+            GUI.Label(rr, text, mapTextStyle);
+        }
+
+        static P2 DoorFront(RoofDef rd)
+        {
+            switch (rd.doorSide)
+            {
+                case 0: return new P2(rd.doorX, rd.doorY - 1);
+                case 1: return new P2(rd.doorX + 1, rd.doorY);
+                case 3: return new P2(rd.doorX - 1, rd.doorY);
+                default: return new P2(rd.doorX, rd.doorY + 1);
+            }
+        }
+
+        /// <summary>Zamyka mapę i prowadzi postać do wskazanego pola (albo najbliższego osiągalnego obok).</summary>
+        void GoTo(P2 dest)
+        {
+            var lv = game.level;
+            if (lv == null || !lv.map.In(dest)) return;
+            panel = Panel.None;
+            if (dest == game.player.Pos) return;
+            var o = lv.ObjectAt(dest.x, dest.y);
+            if (game.SetAutoPath(dest))
+            {
+                if (o != null && (o.blocks || o.kind == "stairs_down" || o.kind == "stairs_up" || o.kind == "exit"))
+                {
+                    if (o.blocks && game.autoPath.Count > 0) game.autoPath.RemoveAt(game.autoPath.Count - 1);
+                    pendingInteract = null;
+                }
+                game.Msg("Idziesz we wskazane miejsce. (Dowolny klawisz ruchu przerywa marsz.)", MsgType.Info);
+                return;
+            }
+            // cel zablokowany – spróbuj sąsiednich pól
+            foreach (var d in new[] { new P2(0, 1), new P2(0, -1), new P2(1, 0), new P2(-1, 0), new P2(1, 1), new P2(-1, 1), new P2(1, -1), new P2(-1, -1) })
+                if (game.SetAutoPath(new P2(dest.x + d.x, dest.y + d.y))) return;
+            game.Msg("Nie znasz drogi w to miejsce.", MsgType.Info);
+        }
+
+        // ------------------------------------------------------------------ mapa świata (podgląd)
+        void DrawWorldOverview(Rect area)
+        {
+            if (worldMapTex == null) worldMapTex = Resources.Load<Texture2D>("Arthalion/Sprites/world/" + db.config.worldMapTexture);
+            float side = 250;
+            var mapArea = new Rect(area.x, area.y, area.width - side - 10, area.height);
+            GUI.Box(mapArea, "", UIStyle.panelDark);
+            float mw = db.config.worldMapWidth, mh = db.config.worldMapHeight;
+            float sc = Mathf.Min((mapArea.width - 12) / mw, (mapArea.height - 12) / mh);
+            var mr = new Rect(mapArea.x + (mapArea.width - mw * sc) / 2, mapArea.y + (mapArea.height - mh * sc) / 2, mw * sc, mh * sc);
+            if (worldMapTex != null) GUI.DrawTexture(mr, worldMapTex);
+            var mouse = Event.current.mousePosition;
+            string hereId = game.state.mode == "world" ? game.state.worldNode : game.state.location;
+            string hoverTip = null; float bd = 12f * 12f;
+            int known = 0, visited = 0;
+            foreach (var l in db.locations.Values)
+            {
+                var ls = game.Loc(l.id);
+                if (!ls.discovered) continue;
+                known++; if (ls.visited) visited++;
+                var c = new Vector2(mr.x + l.x * sc, mr.y + l.y * sc);
+                bool big = l.type == "capital" || l.type == "city";
+                float d = big ? 9 : 6;
+                Color col = l.type == "capital" ? new Color(1f, 0.85f, 0.35f) : big ? new Color(0.95f, 0.9f, 0.75f) : l.type == "village" || l.type == "port" || l.type == "fort" ? new Color(0.8f, 0.75f, 0.6f) : l.danger >= 3 ? new Color(0.95f, 0.45f, 0.35f) : new Color(0.7f, 0.8f, 0.7f);
+                GUI.color = Color.black; GUI.DrawTexture(new Rect(c.x - d / 2 - 1, c.y - d / 2 - 1, d + 2, d + 2), SpriteLib.White);
+                GUI.color = ls.visited ? col : col * new Color(0.75f, 0.75f, 0.75f, 1f); GUI.DrawTexture(new Rect(c.x - d / 2, c.y - d / 2, d, d), SpriteLib.White); GUI.color = Color.white;
+                if (big || l.id == hereId) MapText(c + new Vector2(0, -12), l.name, l.id == hereId ? new Color(1f, 0.95f, 0.5f) : new Color(0.95f, 0.92f, 0.85f));
+                float dd = (c - mouse).sqrMagnitude;
+                if (dd < bd) { bd = dd; hoverTip = "<b>" + l.name + "</b>\n" + KindName(l) + (ls.visited ? UIStyle.Col("  · odwiedzone", UIStyle.good) : UIStyle.Col("  · jeszcze nie odwiedzone", UIStyle.dim)); }
+            }
+            // gracz
+            game.TravelPosition(out float px, out float py);
+            {
+                var c = new Vector2(mr.x + px * sc, mr.y + py * sc);
+                float pulse = 14f + 4f * Mathf.Sin(Time.unscaledTime * 5f);
+                GUI.color = new Color(1f, 0.92f, 0.4f, 0.5f); GUI.DrawTexture(new Rect(c.x - pulse / 2, c.y - pulse / 2, pulse, pulse), SpriteLib.White); GUI.color = Color.white;
+                UIStyle.Icon(new Rect(c.x - 12, c.y - 22, 24, 24), PlayerSprite());
+            }
+            if (hoverTip != null && mr.Contains(mouse)) tooltipText = hoverTip;
+            // panel boczny
+            var sr = new Rect(mapArea.xMax + 10, area.y, side, area.height);
+            GUI.Box(sr, "", UIStyle.panelDark);
+            float y = sr.y + 10;
+            GUI.Label(new Rect(sr.x + 10, y, side - 20, 24), "Arthalion", UIStyle.labelBold); y += 28;
+            string where = game.state.mode == "world" ? (game.Traveling ? "W drodze" : "Na szlaku przy: " + game.LocName(game.state.worldNode)) : "Jesteś w: " + game.LocName(game.state.location);
+            GUI.Label(new Rect(sr.x + 10, y, side - 20, 44), where, UIStyle.wrapSmall); y += 46;
+            GUI.Label(new Rect(sr.x + 10, y, side - 20, 40), UIStyle.Col("Znane miejsca: " + known + "\nOdwiedzone: " + visited, UIStyle.dim), UIStyle.wrapSmall); y += 48;
+            bool canLeave = game.state.mode == "local" && game.level != null && game.level.depth == 0 && !game.level.isDeathRealm;
+            if (canLeave)
+            {
+                if (GUI.Button(new Rect(sr.x + 10, y, side - 20, 34), "Wyrusz w drogę", UIStyle.button)) { panel = Panel.None; game.TryLeaveByEdge(); AfterPlayerAction(); }
+                y += 38;
+                GUI.Label(new Rect(sr.x + 10, y, side - 20, 60), UIStyle.Col("Opuszczasz lokację i przechodzisz na mapę świata, gdzie wybierzesz cel podróży. Możesz też po prostu dojść do skraju mapy.", UIStyle.dim), UIStyle.wrapSmall);
+                y += 64;
+            }
+            else if (game.state.mode == "local")
+            {
+                GUI.Label(new Rect(sr.x + 10, y, side - 20, 60), UIStyle.Col("Aby wyruszyć w drogę, wyjdź najpierw na powierzchnię.", UIStyle.dim), UIStyle.wrapSmall);
+                y += 64;
+            }
+            y = sr.yMax - 110;
+            GUI.Label(new Rect(sr.x + 10, y, side - 20, 20), "Legenda", UIStyle.labelBold); y += 24;
+            LegendRow(sr.x + 10, ref y, null, new Color(1f, 0.85f, 0.35f), "stolica");
+            LegendRow(sr.x + 10, ref y, null, new Color(0.95f, 0.9f, 0.75f), "miasto / osada");
+            LegendRow(sr.x + 10, ref y, null, new Color(0.95f, 0.45f, 0.35f), "niebezpieczne miejsce");
+        }
+    }
+}

@@ -27,7 +27,22 @@ namespace Arthalion
                     EndPlayerAction(100);
                     return true;
                 }
-                if (a is NpcActor n) { StartDialogue(n); return false; }
+                if (a is NpcActor n)
+                {
+                    // wejście na mieszkańca nie zaczyna rozmowy (to robi kliknięcie) – zwykli przechodnie ustępują miejsca
+                    bool atPost = !string.IsNullOrEmpty(n.shop) || n.role == "king" || n.role == "priest" || n.role == "trainer";
+                    bool canSwap = !atPost && (dx == 0 || dy == 0 || !(level.Blocked(player.x + dx, player.y) && level.Blocked(player.x, player.y + dy)));
+                    if (canSwap)
+                    {
+                        int ox = n.x, oy = n.y; n.x = player.x; n.y = player.y; player.x = ox; player.y = oy;
+                        if (rng.Chance(0.25)) Msg(n.name + " ustępuje ci drogi.", MsgType.Info);
+                        EndPlayerAction(100);
+                        AfterStep();
+                        return true;
+                    }
+                    Msg(n.name + " stoi ci na drodze. Kliknij, aby porozmawiać.", MsgType.Info);
+                    return false;
+                }
                 if (a is MonsterActor m2)
                 {
                     if (m2.summoned) { int ox = a.x, oy = a.y; a.x = player.x; a.y = player.y; player.x = ox; player.y = oy; EndPlayerAction(100); return true; }
@@ -96,7 +111,15 @@ namespace Arthalion
                     case "stairs_up": Msg("Schody w górę. (E – wejdź)", MsgType.Info); break;
                     case "portal": Interact(o); break;
                     case "trap":
-                        if (!o.used) { o.used = true; Msg("Wpadasz w pułapkę!", MsgType.Bad); ApplyDamage(player, rng.Range(4, 10), "pierce", null); }
+                        if (!o.used)
+                        {
+                            // pułapki rosną z głębokością lochu i poziomem postaci (wcześniej 4–10 niezależnie od wszystkiego)
+                            o.used = true;
+                            int dmg = rng.Range(6, 12) + level.depth * 3 + state.pc.level * 2;
+                            Msg("Wpadasz w pułapkę! Kolce przebijają się przez pancerz.", MsgType.Bad);
+                            ApplyDamage(player, dmg, "pierce", null, 0.5f);
+                            if (rng.Chance(0.3)) AddStatus(player, "bleed", 4, 1, "pułapka");
+                        }
                         break;
                 }
             }
@@ -120,7 +143,7 @@ namespace Arthalion
         {
             var d = db.Item(s.id);
             string n = d != null ? d.name : s.id;
-            if (s.id == "gold") return s.count + " " + db.config.currency;
+            if (s.id == "gold") return Money(s.count);
             return s.count > 1 ? n + " ×" + s.count : n;
         }
 
@@ -182,15 +205,40 @@ namespace Arthalion
                 var n = level.ActorAt(player.x + d.x, player.y + d.y) as NpcActor;
                 if (n != null && !n.hostile) { StartDialogue(n); return; }
             }
+            // rozmówca dwa pola dalej (np. za ladą)
+            NpcActor best = null;
+            foreach (var a in level.actors) if (a is NpcActor nn && !nn.dead && !nn.hostile && CanTalkTo(nn) && (best == null || P2.Cheb(nn.Pos, player.Pos) < P2.Cheb(best.Pos, player.Pos))) best = nn;
+            if (best != null) { StartDialogue(best); return; }
             PickUp();
+        }
+
+        /// <summary>Zasięg rozmowy: można zagadnąć kogoś przez ladę albo stół.</summary>
+        public const int TalkRange = 2;
+        public bool CanTalkTo(NpcActor n) => n != null && !n.dead && P2.Cheb(n.Pos, player.Pos) <= TalkRange && Fov.LineOfSight(level, player.Pos, n.Pos);
+
+        /// <summary>Ścieżka do celu, a gdy nie da się do niego dojść – do najbliższego pola w zasięgu.</summary>
+        public bool SetAutoPathNear(P2 t, int range)
+        {
+            if (SetAutoPath(t)) return true;
+            P2? best = null; int bd = int.MaxValue;
+            for (int y = t.y - range; y <= t.y + range; y++)
+                for (int x = t.x - range; x <= t.x + range; x++)
+                {
+                    if (!level.map.In(x, y) || level.Blocked(x, y)) continue;
+                    var p = new P2(x, y);
+                    if (!Fov.LineOfSight(level, p, t)) continue;
+                    int d = P2.Cheb(p, player.Pos);
+                    if (d < bd) { bd = d; best = p; }
+                }
+            return best != null && SetAutoPath(best.Value);
         }
 
         public void InteractAt(P2 p)
         {
             if (!PlayerCanAct) return;
-            if (P2.Cheb(p, player.Pos) > 1) return;
             var a = level.ActorAt(p.x, p.y);
-            if (a is NpcActor n && !n.hostile) { StartDialogue(n); return; }
+            if (a is NpcActor n && !n.hostile) { if (CanTalkTo(n)) StartDialogue(n); return; }
+            if (P2.Cheb(p, player.Pos) > 1) return;
             var o = level.ObjectAt(p.x, p.y);
             if (o != null) Interact(o);
         }
@@ -366,7 +414,7 @@ namespace Arthalion
         public void AddItem(string id, int count = 1, bool announce = true, int q = 0)
         {
             if (string.IsNullOrEmpty(id) || count <= 0) return;
-            if (id == "gold") { state.pc.gold += count; if (announce) Msg("Otrzymujesz " + count + " " + db.config.currencyShort + ".", MsgType.Loot); return; }
+            if (id == "gold") { state.pc.gold += count; if (announce) Msg("Otrzymujesz " + Money(count) + ".", MsgType.Loot); return; }
             var d = db.Item(id);
             if (d == null) { Msg("(nieznany przedmiot: " + id + ")", MsgType.System); return; }
             int left = count;
@@ -447,6 +495,14 @@ namespace Arthalion
             stats.Recalc();
         }
 
+        /// <summary>Kwota z poprawną odmianą: 1 talor, 2–4 talory, 5+ talorów (12–14 talorów, 22 talory…).</summary>
+        public static string Money(int n)
+        {
+            int a = Math.Abs(n), d = a % 10, t = a % 100;
+            string w = a == 1 ? "talor" : (d >= 2 && d <= 4 && !(t >= 12 && t <= 14)) ? "talory" : "talorów";
+            return n + " " + w;
+        }
+
         public static string SlotName(string slot)
         {
             switch (slot)
@@ -483,7 +539,15 @@ namespace Arthalion
                     LearnAbility(d.use.teachAbility, true);
                     RemoveItem(s.id, 1); return;
                 }
+                if (!string.IsNullOrEmpty(d.use.script))
+                {
+                    // zwoje i fragmenty grimuaru: wybór zaklęcia w osobnym oknie (wcześniej „Czytaj” nic nie robiło)
+                    if (d.use.script == "screen:learn_fragment") fragmentItem = s.id;
+                    RunScript(d.use.script, null);
+                    return;
+                }
                 if (db.books.TryGetValue(s.id, out var bk)) { currentBook = bk; OnOpenScreen?.Invoke("book"); }
+                else Msg("To tylko zapiski bez wartości.", MsgType.Info);
                 return;
             }
             if (d.use == null) { Msg("Nie można tego użyć.", MsgType.Info); return; }
@@ -523,6 +587,14 @@ namespace Arthalion
             if (u.faith != 0) ChangeFaith(u.faith);
             foreach (var e in u.statuses) AddStatus(player, e.status, (int)(e.duration * qm), e.power);
             foreach (var cu in u.cure) RemoveStatus(player, cu);
+            foreach (var kv in u.weaken)
+            {
+                var st = player.GetStatus(kv.Key);
+                if (st == null) continue;
+                st.power -= kv.Value;
+                if (st.power <= 0) { RemoveStatus(player, kv.Key); Msg((db.Status(kv.Key)?.name ?? kv.Key) + " mija.", MsgType.Good); }
+                else Msg((db.Status(kv.Key)?.name ?? kv.Key) + " słabnie (moc " + st.power + ").", MsgType.Good);
+            }
             foreach (var kv in u.strain) c.strain[kv.Key] = Math.Max(0, U.GetOr(c.strain, kv.Key) + kv.Value);
             if (!string.IsNullOrEmpty(u.script)) RunScript(u.script, null);
             Msg("Używasz: " + d.name + ".", MsgType.Info);
@@ -722,6 +794,17 @@ namespace Arthalion
             return true;
         }
 
+        /// <summary>Cofnięcie punktu rozdanego przed chwilą (panel postaci pilnuje, by cofać tylko świeżo dodane).</summary>
+        public bool LowerAttribute(string attr)
+        {
+            var c = state.pc;
+            if (U.GetOr(c.attrs, attr) <= 1) return false;
+            c.attrs[attr] = U.GetOr(c.attrs, attr) - 1;
+            c.attrPoints++;
+            stats.Recalc();
+            return true;
+        }
+
         public string CanLearnTalent(string id)
         {
             var c = state.pc;
@@ -781,6 +864,17 @@ namespace Arthalion
         }
 
         /// <summary>Zaklęcia możliwe do poznania z lanarskiego fragmentu (pierwsze dwa kręgi każdego żywiołu).</summary>
+        public string fragmentItem;
+
+        /// <summary>Dlaczego z fragmentu nie da się niczego nauczyć (null = można).</summary>
+        public string FragmentBlocker()
+        {
+            var prof = db.professions.TryGetValue(state.pc.profession, out var p) ? p : null;
+            if (state.pc.licences.Count == 0 && (prof == null || !prof.wildMage))
+                return "Nie masz daru magii. Bez Znamienia kapłana albo daru guślarza lanarskie słowa pozostają martwe. Fragment możesz sprzedać uczonym albo alchemikom.";
+            return null;
+        }
+
         public List<string> FragmentSpells()
         {
             var res = new List<string>();
@@ -800,7 +894,7 @@ namespace Arthalion
 
         public bool LearnFromFragment(string spellId)
         {
-            string item = CountItem("lanar_fragment") > 0 ? "lanar_fragment" : CountItem("spellbook_random") > 0 ? "spellbook_random" : null;
+            string item = fragmentItem != null && CountItem(fragmentItem) > 0 ? fragmentItem : CountItem("lanar_fragment") > 0 ? "lanar_fragment" : CountItem("spellbook_random") > 0 ? "spellbook_random" : null;
             if (item == null) { Msg("Nie masz lanarskiego fragmentu.", MsgType.Bad); return false; }
             if (!FragmentSpells().Contains(spellId)) return false;
             var prof = db.professions.TryGetValue(state.pc.profession, out var p) ? p : null;

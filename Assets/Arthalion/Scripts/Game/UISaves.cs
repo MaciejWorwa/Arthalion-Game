@@ -1,0 +1,172 @@
+// Arthalion RPG - zapisy gry bez limitu miejsc: nowy zapis z nazwą, nadpisywanie, wczytywanie, usuwanie;
+// osobno autozapis (przy zmianie lokacji) i szybki zapis (F5/F9). Każdy zapis ma plik .meta z opisem i datą.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+
+namespace Arthalion.UnityGame
+{
+    public partial class GameRoot
+    {
+        public class SaveInfo
+        {
+            public string id, title, meta, kind;
+            public DateTime saved;
+            public string When => saved.ToString("dd.MM.yyyy HH:mm");
+            public string KindName => kind == "auto" ? "Autozapis" : kind == "quick" ? "Szybki zapis" : "Zapis";
+        }
+
+        public static string MetaPath(string slot) => Path.Combine(SaveDir, slot + ".meta");
+
+        public static SaveInfo ReadSaveMeta(string id)
+        {
+            string jp = SlotPath(id);
+            if (!File.Exists(jp)) return null;
+            var si = new SaveInfo { id = id, kind = id == "auto" ? "auto" : id == "quick" ? "quick" : "manual" };
+            try
+            {
+                string mp = MetaPath(id);
+                if (File.Exists(mp))
+                {
+                    foreach (var line in File.ReadAllLines(mp))
+                    {
+                        int k = line.IndexOf('=');
+                        if (k <= 0) continue;
+                        string key = line.Substring(0, k), val = line.Substring(k + 1);
+                        if (key == "title") si.title = val;
+                        else if (key == "meta") si.meta = val;
+                        else if (key == "kind") si.kind = val;
+                        else if (key == "saved" && long.TryParse(val, out var t)) si.saved = new DateTime(t);
+                    }
+                }
+            }
+            catch { }
+            if (si.saved == default(DateTime)) si.saved = File.GetLastWriteTime(jp);
+            if (string.IsNullOrEmpty(si.meta)) si.meta = PlayerPrefs.GetString("arth_slot_" + id, "");
+            if (string.IsNullOrEmpty(si.title)) si.title = si.kind == "auto" ? "Autozapis" : si.kind == "quick" ? "Szybki zapis" : (id.StartsWith("slot") ? "Miejsce " + id.Substring(4) : id);
+            return si;
+        }
+
+        public static List<SaveInfo> ListSaves()
+        {
+            var res = new List<SaveInfo>();
+            try
+            {
+                if (!Directory.Exists(SaveDir)) return res;
+                foreach (var f in Directory.GetFiles(SaveDir, "*.json"))
+                {
+                    var si = ReadSaveMeta(Path.GetFileNameWithoutExtension(f));
+                    if (si != null) res.Add(si);
+                }
+            }
+            catch (Exception e) { Debug.LogWarning("Lista zapisów: " + e.Message); }
+            res.Sort((a, b) => b.saved.CompareTo(a.saved));
+            return res;
+        }
+
+        public static SaveInfo LatestSave() { var l = ListSaves(); return l.Count > 0 ? l[0] : null; }
+
+        static string NewSaveId()
+        {
+            string id = "s_" + DateTime.Now.ToString("yyyyMMdd_HHmmss");
+            int n = 2; string baseId = id;
+            while (File.Exists(SlotPath(id))) id = baseId + "_" + n++;
+            return id;
+        }
+
+        static void DeleteSave(string id)
+        {
+            try { File.Delete(SlotPath(id)); if (File.Exists(MetaPath(id))) File.Delete(MetaPath(id)); PlayerPrefs.DeleteKey("arth_slot_" + id); }
+            catch (Exception e) { Debug.LogWarning("Usuwanie zapisu: " + e.Message); }
+        }
+
+        // ------------------------------------------------------------------ okno
+        string saveName = "";
+        Vector2 saveScroll;
+        string confirmAction, confirmId; float confirmTime;
+        string saveSelected;
+        List<SaveInfo> saveCache; float saveCacheTime = -10;
+
+        bool Confirmed(string action, string id)
+        {
+            if (confirmAction == action && confirmId == id && Time.unscaledTime - confirmTime < 4f) { confirmAction = null; return true; }
+            confirmAction = action; confirmId = id; confirmTime = Time.unscaledTime;
+            return false;
+        }
+        bool Confirming(string action, string id) => confirmAction == action && confirmId == id && Time.unscaledTime - confirmTime < 4f;
+
+        void DrawSaveLoad()
+        {
+            var r = Center(Mathf.Min(820, VW - 20), Mathf.Min(620, VH - 30));
+            GUI.Box(r, "", UIStyle.panel);
+            bool inGame = screen == Screen2.Game && game?.state != null;
+            if (!inGame) saveMode = false;
+            GUI.Label(new Rect(r.x + 20, r.y + 14, 300, 30), saveMode ? "Zapisz grę" : "Wczytaj grę", UIStyle.header);
+            if (inGame)
+            {
+                if (GUI.Button(new Rect(r.xMax - 300, r.y + 14, 130, 28), "Zapisywanie", saveMode ? UIStyle.buttonSel : UIStyle.buttonSmall)) saveMode = true;
+                if (GUI.Button(new Rect(r.xMax - 164, r.y + 14, 130, 28), "Wczytywanie", !saveMode ? UIStyle.buttonSel : UIStyle.buttonSmall)) saveMode = false;
+            }
+            if (saveCache == null || Time.unscaledTime - saveCacheTime > 1f) { saveCache = ListSaves(); saveCacheTime = Time.unscaledTime; }
+            var saves = saveCache;
+            float y = r.y + 54;
+            if (saveMode)
+            {
+                if (string.IsNullOrEmpty(saveName)) saveName = game.state.pc.name + " – " + game.LocName(game.state.mode == "world" ? game.state.worldNode : game.state.location);
+                GUI.Label(new Rect(r.x + 20, y + 4, 120, 24), "Nazwa zapisu:", UIStyle.label);
+                saveName = GUI.TextField(new Rect(r.x + 140, y, r.width - 330, 30), saveName, 60, UIStyle.textField);
+                if (GUI.Button(new Rect(r.xMax - 180, y, 160, 30), "Nowy zapis", UIStyle.button))
+                {
+                    string id = NewSaveId();
+                    SaveGame(id, saveName.Trim());
+                    saveName = ""; saveCache = null; saveSelected = id;
+                    GUIUtility.keyboardControl = 0;
+                }
+                y += 40;
+            }
+            var lr = new Rect(r.x + 16, y, r.width - 32, r.yMax - 60 - y);
+            GUI.Box(lr, "", UIStyle.panelDark);
+            float rowH = 58;
+            var view = new Rect(0, 0, lr.width - 26, Mathf.Max(lr.height - 10, saves.Count * rowH));
+            saveScroll = GUI.BeginScrollView(new Rect(lr.x + 5, lr.y + 5, lr.width - 10, lr.height - 10), saveScroll, view);
+            var ev = Event.current;
+            for (int i = 0; i < saves.Count; i++)
+            {
+                var si = saves[i];
+                var row = new Rect(0, i * rowH, view.width, rowH - 4);
+                bool sel = saveSelected == si.id;
+                GUI.Box(row, "", UIStyle.slot);
+                if (sel) { GUI.color = new Color(1, 0.85f, 0.4f, 0.16f); GUI.DrawTexture(row, SpriteLib.White); GUI.color = Color.white; }
+                Color tagCol = si.kind == "auto" ? new Color(0.55f, 0.75f, 1f) : si.kind == "quick" ? new Color(0.7f, 0.9f, 0.6f) : UIStyle.gold;
+                GUI.Label(new Rect(row.x + 10, row.y + 5, row.width - 380, 22), UIStyle.Col("[" + si.KindName + "] ", tagCol) + "<b>" + si.title + "</b>", UIStyle.label);
+                GUI.Label(new Rect(row.x + 10, row.y + 28, row.width - 380, 20), UIStyle.Col(si.meta, UIStyle.dim), UIStyle.labelSmall);
+                GUI.Label(new Rect(row.xMax - 370, row.y + 16, 130, 22), UIStyle.Col(si.When, UIStyle.dim), UIStyle.labelSmall);
+                float bx = row.xMax - 236;
+                if (saveMode)
+                {
+                    GUI.enabled = si.kind != "auto";
+                    string lbl = Confirming("over", si.id) ? "Na pewno?" : "Nadpisz";
+                    if (GUI.Button(new Rect(bx, row.y + 12, 110, 28), lbl, UIStyle.buttonSmall) && Confirmed("over", si.id)) { SaveGame(si.id, si.title); saveCache = null; saveSelected = si.id; }
+                    GUI.enabled = true;
+                }
+                else
+                {
+                    if (GUI.Button(new Rect(bx, row.y + 12, 110, 28), "Wczytaj", UIStyle.button)) { if (LoadGame(si.id)) { panel = Panel.None; GUI.EndScrollView(); return; } }
+                }
+                string dl = Confirming("del", si.id) ? "Na pewno?" : "Usuń";
+                if (GUI.Button(new Rect(bx + 116, row.y + 12, 110, 28), dl, UIStyle.buttonSmall) && Confirmed("del", si.id)) { DeleteSave(si.id); saveCache = null; GUI.EndScrollView(); return; }
+                if (row.Contains(ev.mousePosition) && ev.type == EventType.MouseDown && ev.button == 0)
+                {
+                    saveSelected = si.id;
+                    if (ev.clickCount >= 2 && !saveMode) { if (LoadGame(si.id)) { panel = Panel.None; ev.Use(); GUI.EndScrollView(); return; } }
+                    else if (saveMode && si.kind == "manual") saveName = si.title;
+                }
+            }
+            if (saves.Count == 0) GUI.Label(new Rect(10, 10, 500, 30), UIStyle.Col("Brak zapisów.", UIStyle.dim), UIStyle.label);
+            GUI.EndScrollView();
+            GUI.Label(new Rect(r.x + 20, r.yMax - 46, r.width - 200, 36), UIStyle.Col((saveMode ? "„Nowy zapis” tworzy osobny plik; „Nadpisz” zastępuje wybrany. " : "Dwuklik wczytuje. ") + "Autozapis powstaje przy każdej zmianie lokacji, szybki zapis – F5 (wczytanie: F9).", UIStyle.dim), UIStyle.wrapSmall);
+            if (GUI.Button(new Rect(r.xMax - 140, r.yMax - 52, 120, 36), "Zamknij", UIStyle.button)) { panel = screen == Screen2.Game ? Panel.Pause : Panel.None; GUIUtility.keyboardControl = 0; }
+        }
+    }
+}

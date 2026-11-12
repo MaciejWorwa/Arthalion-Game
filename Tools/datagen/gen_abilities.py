@@ -14,7 +14,7 @@ ab("defensive_stance","Postawa obronna","Osłaniasz się: blok, unik i pancerz r
 ab("whirlwind","Wir ostrzy","Uderzasz wszystkich wokół siebie.",energy=12,cooldown=6,radius=1,dmgMult=0.9,reqLevel=6,reqWeapon="sword|axe|mace|spear|staff")
 ab("second_wind","Drugi oddech","Zbierasz siły w środku walki: leczy rany.",kind="self",target="self",energy=0,cooldown=40,heal=25,reqLevel=5)
 ab("executioner","Cios kata","Morderczy cios (×2.5) – najlepiej na rannych.",energy=15,cooldown=10,dmgMult=2.5,effects=[e("bleed",4,0.6,2)],reqLevel=10)
-ab("iron_skin","Żelazna skóra","Pasywnie: +2 pancerza, +10 PZ.",kind="passive",passive={"armor":2,"hp":10},reqLevel=3)
+ab("iron_skin","Żelazna skóra","Pasywnie: +1 pancerza, +10 PZ.",kind="passive",passive={"armor":1,"hp":10},reqLevel=3)
 ab("weapon_master","Mistrz oręża","Pasywnie: +5 celności, +3% trafień krytycznych.",kind="passive",passive={"acc":5,"crit":3},reqLevel=4)
 # ===== Tropiciel
 ab("aimed_shot","Strzał mierzony","Starannie wymierzony strzał (×1.5).",kind="ranged",range=0,energy=5,cooldown=2,dmgMult=1.5)
@@ -125,7 +125,7 @@ ab("m_fire_breath","Smoczy ogień","Rzeka ognia.",kind="spell",element="fire",ta
 ab("m_tail_sweep","Zamach ogonem","Ogon zmiata wszystkich wokół.",kind="melee",radius=1,cooldown=5,dmgMult=1.1,knockback=1)
 ab("m_stomp","Tąpnięcie","Ziemia drży pod ciężarem bestii.",kind="spell",target="self",radius=2,cooldown=6,damage=d(5,10,"blunt"),effects=[e("stun",1,0.5)],hostileMagic=False)
 ab("m_gaze","Spojrzenie topielicy","Kto spojrzy jej w oczy, zapomina, kim jest.",kind="spell",range=5,cooldown=6,effects=[e("confused",4,0.7),e("slow",3,0.6)],hostileMagic=False)
-ab("m_paralyze_bite","Paraliżujące ukąszenie","Jad wywołuje natychmiastowy paraliż.",kind="melee",cooldown=6,dmgMult=1.0,effects=[e("paralyze",3,0.6),e("venom",4,0.8)])
+ab("m_paralyze_bite","Paraliżujące ukąszenie","Jad wywołuje natychmiastowy paraliż.",kind="melee",cooldown=6,dmgMult=1.0,effects=[e("paralyze",3,0.6),e("poison",4,0.8,2)])
 ab("m_thought_steal","Kradzież myśli","Twoje wspomnienia się rozmywają.",kind="spell",range=5,cooldown=6,effects=[e("confused",5,0.8),e("hallucination",5,0.6)],hostileMagic=False)
 ab("m_shell","Skorupa","Zwija się w pancerz.",kind="self",target="self",cooldown=10,selfEffects=[e("stoneskin",6)])
 ab("m_regrow","Odrost","Ciało odrasta.",kind="self",target="self",cooldown=8,heal=15)
