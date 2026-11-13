@@ -407,7 +407,9 @@ namespace Arthalion
                 foreach (var el in GameDB.Elements) pc.strain[el] = Math.Max(0, U.GetOr(pc.strain, el) - 12);
                 player.statuses.RemoveAll(s => s.turns < 9999 && s.id != "weakened");
                 if (player.Has("weakened")) RemoveStatus(player, "weakened");
-                TrainSkill("survival", mode == "foot" ? 0.8f : 0.3f);
+                // dzień drogi uczy Przetrwania tym więcej, im trudniejszy szlak (bezdroża, góry, pustynia, zima, niebezpieczeństwo)
+                float sd = 25 + r.danger * 40 + (r.type == "wild" || r.type == "pass" ? 10 : 0) + (nb == "mountains" || nb == "tundra" || nb == "snow" || nb == "desert" || nb == "swamp" ? 20 : 0) + (Calendar.IsWinter(state.time) ? 10 : 0);
+                TrainSkill("survival", mode == "foot" ? 0.8f : 0.3f, sd);
                 OnNewDay();
                 if (pc.hp <= 0) { pc.hp = 0; deathCause = "trudy podróży"; KillPlayer(null); }
                 stats.Recalc();
@@ -551,7 +553,12 @@ namespace Arthalion
                 if (a == "evade")
                 {
                     int ch = 30 + (int)stats.Skill("survival") / 2 + stats.Attr("percepcja") * 3 + (int)stats.Skill("stealth") / 3;
-                    if (rng.Next(100) < ch) { Msg("Udaje ci się ominąć zagrożenie bocznymi ścieżkami.", MsgType.Good); TrainSkill("survival", 1f); }
+                    if (rng.Next(100) < ch)
+                    {
+                        Msg("Udaje ci się ominąć zagrożenie bocznymi ścieżkami.", MsgType.Good);
+                        float ed = 20; foreach (var mid in ev.enc.monsters.Keys) { var md = db.Monster(mid); if (md != null) ed = Math.Max(ed, 10 + 5 * md.level); }
+                        TrainSkill("survival", 1f, ed);
+                    }
                     else { Msg("Nie udało się – zauważyli cię!", MsgType.Bad); int n = rng.Range(ev.enc.minCount, ev.enc.maxCount); StartEncounterBattle(ev.biome, ev.enc.monsters, n, ev.enc.name, null); return; }
                     continue;
                 }

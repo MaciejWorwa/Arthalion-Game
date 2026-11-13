@@ -174,9 +174,17 @@ namespace Arthalion
                 Msg("Kupujesz konia – " + state.pc.horseName + ". Podróże konno są szybsze, ale koń potrzebuje obroku zimą i na pustyni.", MsgType.Good);
             }
             else { var bought = s.Clone(); bought.count = count; AddStack(bought, false); }
-            TrainSkill("trade", 0.3f);
+            TrainTrade(price);
             Msg("Kupujesz: " + db.ItemName(s.id) + (count > 1 ? " ×" + count : "") + " za " + price + " " + db.config.currencyShort + ".", MsgType.Info);
             return true;
+        }
+
+        /// <summary>Nauka Handlu z transakcji: liczy się jej wartość – drobiazgi (poniżej 2 + Handel/4 tal.) nie uczą wcale,
+        /// a im większa kwota, tym więcej (trudność wg wartości).</summary>
+        void TrainTrade(int price)
+        {
+            if (price < 2 + U.GetOr(state.pc.skills, "trade") / 4f) return;
+            TrainSkill("trade", 0.7f, TradeDifficulty(price));
         }
 
         public bool Sell(string shopId, int invIndex, int count = 1)
@@ -198,7 +206,7 @@ namespace Arthalion
             bool merged = false;
             foreach (var st in stock) if (st.Stacks(s)) { var part = s.Clone(); part.count = count; st.Absorb(part); merged = true; break; }
             if (!merged) { var sold = s.Clone(); sold.count = count; stock.Add(sold); }
-            TrainSkill("trade", 0.3f);
+            TrainTrade(price);
             Msg("Sprzedajesz: " + (d?.name ?? s.id) + (count > 1 ? " ×" + count : "") + " za " + price + " " + db.config.currencyShort + ".", MsgType.Info);
             stats.Recalc();
             return true;
@@ -272,7 +280,7 @@ namespace Arthalion
                 if (rng.Chance(failChance))
                 {
                     Msg("Mikstura mętnieje i syczy – coś poszło nie tak. Składniki zmarnowane.", MsgType.Bad);
-                    TrainSkill("alchemy", 0.6f);
+                    TrainSkill("alchemy", 0.4f, r.skill + 15);
                     if (level != null) EndPlayerAction(200);
                     return false;
                 }
@@ -286,7 +294,8 @@ namespace Arthalion
                 if (q > 0) Msg(q == 2 ? "Mistrzowska robota! Wyrób wychodzi spod młota bez skazy." : "Dobra robota – wyrób jest lepszej jakości.", MsgType.Good);
             }
             AddItem(r.product, r.count, true, q);
-            TrainSkill(station == "alchemy" ? "alchemy" : station == "cooking" ? "survival" : "smithing", station == "alchemy" ? 1.2f : station == "forge" ? 0.9f : 0.4f);
+            // przyrost zależy od trudności receptury względem umiejętności – proste wyroby przestają uczyć
+            TrainSkill(station == "alchemy" ? "alchemy" : station == "cooking" ? "survival" : "smithing", station == "alchemy" ? 0.6f : station == "forge" ? 1.0f : 0.3f, r.skill + 15);
             GainXp(r.xp);
             if (level != null && state.mode == "local") EndPlayerAction(station == "forge" ? 600 : 300);
             return true;
@@ -321,13 +330,14 @@ namespace Arthalion
                 foreach (var id in ingredientIds) RemoveItem(id, 1);
                 int q = stats.Skill("alchemy") >= 35 ? 1 : 0;
                 AddItem(r.product, r.count, true, q);
-                TrainSkill("alchemy", 2f);
+                if (newR) TrainSkill("alchemy", 2f, r.skill + 30);   // odkrycie uczy najwięcej
+                else TrainSkill("alchemy", 0.6f, r.skill + 15);       // znana receptura – jak zwykłe warzenie
                 if (level != null && state.mode == "local") EndPlayerAction(300);
                 return newR ? "Odkrywasz nową recepturę: " + r.name + "!" : "Udało się: " + r.name + ".";
             }
             // porażka – wskazówka wg kategorii
             foreach (var id in ingredientIds) RemoveItem(id, 1);
-            TrainSkill("alchemy", 0.8f);
+            TrainSkill("alchemy", 0.3f, 25);   // nieudane próby uczą tylko na początku
             if (level != null && state.mode == "local") EndPlayerAction(200);
             var cats = new Dictionary<string, int>();
             foreach (var id in ingredientIds) { var d = db.Item(id); if (d != null) foreach (var c in d.categories) U.Add(cats, c, 1); }

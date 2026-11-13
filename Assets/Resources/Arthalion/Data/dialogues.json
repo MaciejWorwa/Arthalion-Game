@@ -438,7 +438,7 @@
      {
       "text": "Nauczysz mnie fachu? (40 talorów)",
       "next": "teach",
-      "cond": "gold>=40",
+      "cond": "gold>=40;smithing<50",
       "once": false
      },
      {
@@ -1550,40 +1550,40 @@
   "nodes": [
    {
     "id": "start",
-    "text": "{greeting} Uczę tych, którzy płacą. Pięćdziesiąt talorów za lekcję.||Nauczyciel zakłada ręce na piersi. „Chcesz się czegoś nauczyć, czy tylko pomachać kijem? Pięćdziesiąt talorów za lekcję.”",
+    "text": "{greeting} Uczę tych, którzy płacą. Pięćdziesiąt talorów za lekcję – podstawy, do 50 punktów. Dalej uczy już tylko doświadczenie.||Nauczyciel zakłada ręce na piersi. „Chcesz się czegoś nauczyć, czy tylko pomachać kijem? Pięćdziesiąt talorów za lekcję. Podstawy pokażę, mistrzem zrobi cię dopiero droga.”",
     "options": [
      {
       "text": "Trening walki wręcz. (50 talorów)",
       "next": "done",
-      "cond": "gold>=50",
+      "cond": "gold>=50;melee<50",
       "act": "gold:-50;skill:melee:4;time:120",
       "once": false
      },
      {
       "text": "Trening strzelectwa. (50 talorów)",
       "next": "done",
-      "cond": "gold>=50",
+      "cond": "gold>=50;ranged<50",
       "act": "gold:-50;skill:ranged:4;time:120",
       "once": false
      },
      {
       "text": "Nauka przetrwania. (50 talorów)",
       "next": "done",
-      "cond": "gold>=50",
+      "cond": "gold>=50;survival<50",
       "act": "gold:-50;skill:survival:4;time:120",
       "once": false
      },
      {
       "text": "Lekcja handlu i targowania. (50 talorów)",
       "next": "done",
-      "cond": "gold>=50",
+      "cond": "gold>=50;trade<50",
       "act": "gold:-50;skill:trade:4;time:120",
       "once": false
      },
      {
       "text": "Nauka skradania. (50 talorów)",
       "next": "done",
-      "cond": "gold>=50",
+      "cond": "gold>=50;stealth<50",
       "act": "gold:-50;skill:stealth:4;time:120",
       "once": false
      },

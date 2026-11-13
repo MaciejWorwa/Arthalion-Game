@@ -104,7 +104,7 @@ namespace Arthalion
                 ws = stats.WeaponStats;
                 dmin = ws.min; dmax = ws.max; dtype = ws.type; pen = ws.armorPen + stats.runePen;
                 mult = ranged ? stats.RangedMult : stats.MeleeMult;
-                TrainSkill(ranged ? "ranged" : "melee", 0.15f);
+                TrainSkill(ranged ? "ranged" : "melee", 0.12f, FoeDifficulty(def));   // słabi przeciwnicy uczą coraz mniej
             }
             else if (att is MonsterActor m) { dmin = m.def.attack.min; dmax = m.def.attack.max; dtype = m.def.attack.type; }
             else { dmin = 2 + att.Level; dmax = 5 + att.Level * 2; dtype = "cut"; }
@@ -128,7 +128,7 @@ namespace Arthalion
             res.hit = true;
             float dmg = rng.Range(dmin, dmax) * mult;
             int critChance = att == player ? stats.Crit : 5;
-            if (att == player && unaware && player.Has("stealth")) TrainSkill("stealth", 1.0f);
+            if (att == player && unaware && player.Has("stealth")) TrainSkill("stealth", 0.8f, FoeDifficulty(def));
             if (att == player && unaware && (ab?.sneakBonus ?? false)) { dmg *= 2.5f; Msg("Cios z ukrycia!", MsgType.Good); }
             else if (att == player && unaware) dmg *= 1.4f;
             if (rng.Next(100) < critChance) { dmg *= 1.75f; res.crit = true; }
@@ -493,6 +493,17 @@ namespace Arthalion
             return string.Join(" / ", names);
         }
 
+        /// <summary>Trudność czaru do nauki Magii: cel-wróg, a bez niego najgroźniejszy wróg w pobliżu; czary w spokoju prawie nie uczą.</summary>
+        float SpellDifficulty(P2 target)
+        {
+            if (level == null) return 10;
+            var t = level.ActorAt(target.x, target.y);
+            if (t != null && t != player && !t.dead && IsHostileToPlayer(t)) return FoeDifficulty(t);
+            float best = -1;
+            foreach (var a in level.actors) if (!a.dead && a != player && IsHostileToPlayer(a) && P2.Cheb(a.Pos, player.Pos) <= 10) best = Math.Max(best, FoeDifficulty(a));
+            return best >= 0 ? best : 10;
+        }
+
         public bool UseAbility(string abilityId, P2 target)
         {
             if (!PlayerCanAct) return false;
@@ -505,7 +516,7 @@ namespace Arthalion
             ExecuteAbility(player, ab, target);
             if (ab.kind == "spell")
             {
-                TrainSkill("magic", 0.4f);
+                TrainSkill("magic", 0.4f, SpellDifficulty(target));
                 AddStrain(ab.element, ab.strain);
                 CheckHeresy(ab);
             }

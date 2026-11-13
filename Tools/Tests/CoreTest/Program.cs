@@ -481,6 +481,46 @@ class Program {
       Check(c.inventory[0].id == wid, "zdjęta broń trafia na wskazane miejsce");
       Console.WriteLine("  stosy i przestawianie: OK");
     } catch (Exception e) { Check(false, "stosy: " + e); }
+    // 14. nauka umiejętności: im wyżej, tym wolniej; łatwizny prawie nie uczą; drobny handel nie wymaksuje Handlu
+    try {
+      Check(Game.LearnCurve(0) > Game.LearnCurve(25) && Game.LearnCurve(25) > Game.LearnCurve(50) && Game.LearnCurve(50) > Game.LearnCurve(75) && Game.LearnCurve(75) > Game.LearnCurve(95) && Game.LearnCurve(95) > 0, "krzywa nauki maleje");
+      Check(Game.LearnCurve(90) < Game.LearnCurve(10) / 10, "przy 90 co najmniej 10× wolniej niż przy 10");
+      Check(Game.Challenge(20, 60) <= 0.11f && Math.Abs(Game.Challenge(50, 50) - 1) < 0.01f && Game.Challenge(80, 50) > 1.4f, "mnożnik wyzwania");
+      var gl = new Game(db);
+      gl.NewGame(new Game.NewGameOptions { name="Uczeń", race="human", profession="hunter", homeland="ligort", seed=9 });
+      var cs = gl.state.pc.skills;
+      int Steps(string sk, float from, float to, float amount, Func<float, float> diff, int cap = 200000) {
+        cs[sk] = from; int n = 0; while (U.GetOr(cs, sk) < to && n < cap) { gl.TrainSkill(sk, amount, diff(U.GetOr(cs, sk))); n++; } return n; }
+      int rats = Steps("melee", 30, 50, 0.12f, v => 15);          // szczury (poz. 1)
+      int fair = Steps("melee", 30, 50, 0.12f, v => v + 5);       // przeciwnicy na miarę
+      Check(rats > 3 * fair, $"walka ze słabymi uczy dużo wolniej ({rats} vs {fair} ciosów)");
+      int low = Steps("melee", 10, 20, 0.12f, v => v + 5), high = Steps("melee", 80, 90, 0.12f, v => v + 5);
+      Check(high > 8 * low, $"10 pkt przy 80–90 trwa dłużej niż przy 10–20 ({high} vs {low})");
+      // handel: sprzedaż/kupno drobiazgów za 1–3 tal. tysiące razy
+      gl.EnterLocation("kaldorn","edge");
+      var shopNpc = gl.level.actors.OfType<NpcActor>().FirstOrDefault(n => n.role == "merchant" && !string.IsNullOrEmpty(n.shop));
+      if (shopNpc != null) {
+        cs["trade"] = 0; gl.state.pc.gold = 100000;
+        int done = 0;
+        for (int i = 0; i < 1500; i++) {
+          var st = gl.ShopStock(shopNpc.shop); int k = st.FindIndex(x => gl.BuyPriceOf(shopNpc.shop, x) <= 3);
+          if (k < 0) break;
+          done++;
+          string id = st[k].id; gl.Buy(shopNpc.shop, k, 1);
+          int inv = gl.state.pc.inventory.FindIndex(x => x.id == id); if (inv >= 0) gl.Sell(shopNpc.shop, inv, 1);
+        }
+        Check(done >= 1000 && U.GetOr(cs, "trade") < 15, $"{done}× kupno i sprzedaż drobiazgu nie wymaksuje Handlu (jest {U.GetOr(cs, "trade"):0.0})");
+        Console.WriteLine($"  handel drobiazgami: {done} obrotów → Handel {U.GetOr(cs, "trade"):0.0}");
+      } else Check(false, "brak kupca w Kaldornie do testu handlu");
+      // wyrównanie: przy zadaniach na miarę (trudność = umiejętność + 5) czas do 50 dla głównych czynności w podobnym zakresie
+      var rate = new Dictionary<string, (float amt, float perHour)> { {"melee",(0.12f,200)}, {"magic",(0.4f,60)}, {"alchemy",(0.6f,40)}, {"smithing",(1.0f,25)}, {"trade",(0.7f,30)}, {"herbalism",(0.9f,30)}, {"stealth",(0.4f,80)} };
+      var hours = new Dictionary<string, float>();
+      foreach (var kv in rate) hours[kv.Key] = Steps(kv.Key, 0, 50, kv.Value.amt, v => v + 5) / kv.Value.perHour;
+      float hmin = hours.Values.Min(), hmax = hours.Values.Max();
+      Console.WriteLine("  nauka 0→50 (h skupionej gry): " + string.Join(", ", hours.Select(kv => kv.Key + " " + kv.Value.ToString("0.0"))));
+      Check(hmax < 1.6f * hmin, $"umiejętności rosną w podobnym tempie ({hmin:0.0}–{hmax:0.0} h)");
+      Console.WriteLine("  nauka umiejętności: OK");
+    } catch (Exception e) { Check(false, "nauka: " + e); }
     // 12. kradzież kieszonkowa, przyłapanie, areszt, odsiadka, depozyt
     try {
       var gc = new Game(db);

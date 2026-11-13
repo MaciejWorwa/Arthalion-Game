@@ -164,7 +164,7 @@ namespace Arthalion.UnityGame
                 float v = stt.Skill(GameDB.Skills[i]);
                 float baseV = U.GetOr(c.skills, GameDB.Skills[i]);
                 var rr = new Rect(x2, y2, colW, 21);
-                if (rr.Contains(Event.current.mousePosition)) { GUI.color = new Color(1f, 0.85f, 0.45f, 0.12f); GUI.DrawTexture(rr, SpriteLib.White); GUI.color = Color.white; tooltipText = GameDB.SkillTips[i] + (Mathf.Abs(v - baseV) > 0.5f ? "\n" + UIStyle.Col("Wyuczone: " + (int)baseV + ", premie z cech i ekwipunku: " + Signed(v - baseV, 0) + ".", UIStyle.dim) : ""); }
+                if (rr.Contains(Event.current.mousePosition)) { GUI.color = new Color(1f, 0.85f, 0.45f, 0.12f); GUI.DrawTexture(rr, SpriteLib.White); GUI.color = Color.white; tooltipText = GameDB.SkillTips[i] + "\n" + UIStyle.Col("Im wyższa umiejętność, tym wolniej rośnie; najwięcej uczą wyzwania na miarę twoich umiejętności lub trudniejsze.", UIStyle.dim) + (Mathf.Abs(v - baseV) > 0.5f ? "\n" + UIStyle.Col("Wyuczone: " + (int)baseV + ", premie z cech i ekwipunku: " + Signed(v - baseV, 0) + ".", UIStyle.dim) : ""); }
                 GUI.Label(new Rect(x2 + 2, y2, 130, 21), GameDB.SkillNames[i], UIStyle.labelSmall);
                 UIStyle.Bar(new Rect(x2 + 130, y2 + 4, colW - 132, 13), v / 100f, new Color(0.6f, 0.5f, 0.3f), ((int)v).ToString());
                 y2 += 21;
@@ -202,7 +202,7 @@ namespace Arthalion.UnityGame
             StatLine(x3, ref y3, colW, "Zdrowie", c.hp + " / " + stt.MaxHp, "<b>Zdrowie</b>\nGdy spadnie do zera – Ostatnia Podróż.\nMaksimum: 20 + 5 za punkt Kondycji + 5 za poziom + premie.\nRegeneracja: ok. " + Num(hpH, 0) + " na godzinę.");
             StatLine(x3, ref y3, colW, "Regeneracja zdrowia", "+" + Num(hpH, 0) + " / godz.", "<b>Regeneracja zdrowia</b>\nOk. " + Num(hpH, 1) + " PZ na godzinę gry (" + stt.HpRegenPer100Turns + " na 100 tur, tura = " + db.config.secondsPerTurn + " s).\nPodstawa: 2 + 0,6 za punkt Kondycji" + (Mathf.Abs(stt.Mod("regen")) > 0.001f ? ", modyfikatory " + Pct(stt.Mod("regen")) : "") + ".\nW walce (wróg w zasięgu wzroku) tylko 25% tego tempa. Głód je spowalnia, wygłodzenie zatrzymuje.\nSen leczy dodatkowo: +1 PZ co 4 tury (w łóżku +2).", stt.HpRegenPer100Turns <= 1 ? UIStyle.bad : (Color?)null);
             StatLine(x3, ref y3, colW, "Energia", c.energy + " / " + stt.MaxEnergy, "<b>Energia</b>\nZużywają ją zdolności i zaklęcia.\nMaksimum: 15 + 3 za punkt Siły Woli + Kondycja + 2 za poziom.\nOdnowa: ok. " + Num(enH, 0) + " na godzinę.");
-            StatLine(x3, ref y3, colW, "Odnowa energii", "+" + Num(enH, 0) + " / godz.", "<b>Odnowa energii</b>\nOk. " + Num(enH, 1) + " energii na godzinę gry (" + stt.EnergyRegenPer100Turns + " na 100 tur), także w walce.\nPodstawa: 8 + 1,5 za punkt Siły Woli" + (Mathf.Abs(stt.Mod("energy_regen")) > 0.001f ? ", modyfikatory " + Pct(stt.Mod("energy_regen")) : "") + ".\nZmęczenie i wyczerpanie ją spowalniają.");
+            StatLine(x3, ref y3, colW, "Regeneracja energii", "+" + Num(enH, 0) + " / godz.", "<b>Regeneracja energii</b>\nOk. " + Num(enH, 1) + " energii na godzinę gry (" + stt.EnergyRegenPer100Turns + " na 100 tur), także w walce.\nPodstawa: 8 + 1,5 za punkt Siły Woli" + (Mathf.Abs(stt.Mod("energy_regen")) > 0.001f ? ", modyfikatory " + Pct(stt.Mod("energy_regen")) : "") + ".\nZmęczenie i wyczerpanie ją spowalniają.");
             StatLine(x3, ref y3, colW, "Sytość", (int)c.food + " / 100", FoodTip(), c.food < 20 ? UIStyle.bad : (Color?)null);
             StatLine(x3, ref y3, colW, "Wypoczęcie", (int)(100 - c.fatigue) + " / 100", FatigueTip(), c.fatigue >= 75 ? UIStyle.bad : (Color?)null);
             StatLine(x3, ref y3, colW, "Doświadczenie", c.xp + " / " + game.XpForLevel(c.level), "<b>Doświadczenie</b>\nZa pokonanych wrogów, zadania i odkrycia. Awans daje punkt atrybutu (co drugi poziom) i punkt talentu.\nZabite istoty: " + c.kills + ".");
@@ -323,7 +323,7 @@ namespace Arthalion.UnityGame
         {
             var c = game.state.pc;
             return "<b>Wypoczęcie " + (int)(100 - c.fatigue) + "/100</b>\nSpada z czasem (ok. 3 na godzinę), w marszu i w walce. Sen (R) w łóżku, karczmie albo w obozie je odnawia.\n" +
-                "Poniżej 25: Zmęczenie (−5% celności, wolniejsza odnowa energii).\nPoniżej 5: Wyczerpanie (−12% celności, −10 szybkości).";
+                "Poniżej 25: Zmęczenie (−5% celności, wolniejsza regeneracja energii).\nPoniżej 5: Wyczerpanie (−12% celności, −10 szybkości).";
         }
 
         float PerHour(int per100) => per100 / 100f * 3600f / Mathf.Max(1, db.config.secondsPerTurn);

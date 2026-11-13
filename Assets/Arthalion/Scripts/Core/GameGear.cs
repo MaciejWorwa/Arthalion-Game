@@ -137,6 +137,15 @@ namespace Arthalion
 
         static string Pct(float v) => (int)Math.Round(v * 100) + "%";
 
+        /// <summary>Trudność pracy kowalskiej przy przedmiocie (nauka Kowalstwa): pospolity 20, niepospolity 40, rzadki 60, legendarny 85; Czerwona Stal +10.</summary>
+        public static float GearDifficulty(ItemDef d)
+        {
+            if (d == null) return 20;
+            float v = d.rarity == "legendary" ? 85 : d.rarity == "rare" ? 60 : d.rarity == "uncommon" ? 40 : 20;
+            if (d.material == "red_steel" || d.material == "plate") v += 10;
+            return v;
+        }
+
         public bool Repair(ItemStack s, string mode)
         {
             var p = PlanRepair(s, mode);
@@ -156,7 +165,7 @@ namespace Arthalion
             float done = WorkFor(p.minutes);
             float to = p.from + (p.to - p.from) * done;
             Gear.SetCond(db, s, to);
-            TrainSkill("smithing", 0.4f + (to - p.from) * 3f);
+            TrainSkill("smithing", 0.3f + (to - p.from) * 2.5f, GearDifficulty(db.Item(s.id)));
             Msg((done < 0.999f ? "Naprawa przerwana: " : "Naprawiasz: ") + n + " – stan " + Pct(to) + ".", done < 0.999f ? MsgType.Info : MsgType.Good);
             stats.Recalc();
             return true;
@@ -225,7 +234,7 @@ namespace Arthalion
                 float done = WorkFor(p.minutes);
                 if (done < 0.999f) { Msg("Praca przerwana – ulepszenie niedokończone (materiały zostają).", MsgType.Info); return false; }
                 foreach (var kv in p.mats) RemoveItem(kv.Key, kv.Value);
-                TrainSkill("smithing", 1.2f * p.toLevel);
+                TrainSkill("smithing", 1.2f * p.toLevel, new[] { 35f, 60f, 85f }[Math.Max(1, Math.Min(3, p.toLevel)) - 1]);
                 GainXp(8 * p.toLevel, "ulepszenie");
             }
             s.up = p.toLevel;
@@ -280,12 +289,12 @@ namespace Arthalion
                 target.runes.Add(runeId);
                 Gear.SetCond(db, target, cond);
                 Msg(rd.name + " wyryta na: " + Gear.DisplayName(db, target) + ". Znak rozjarza się na chwilę i gaśnie.", MsgType.Good);
-                if (!npc) { TrainSkill("smithing", 1.0f); GainXp(10, "runa"); }
+                if (!npc) { TrainSkill("smithing", 1.2f, GearDifficulty(rd) + 15); GainXp(10, "runa"); }
             }
             else
             {
                 Msg("Rylec ześlizguje się – " + rd.name + " pęka i traci moc.", MsgType.Bad);
-                TrainSkill("smithing", 0.6f);
+                TrainSkill("smithing", 0.5f, GearDifficulty(rd) + 15);
             }
             stats.Recalc();
             return true;

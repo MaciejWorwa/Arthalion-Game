@@ -387,15 +387,33 @@ namespace Arthalion
         }
 
         /// <summary>Nauka przez praktykę – umiejętności rosną z użyciem.</summary>
-        public void TrainSkill(string skill, float amount)
+        // -------------------------------------------------- nauka umiejętności
+        /// <summary>Krzywa nauki: im wyższa umiejętność, tym wolniej rośnie
+        /// (×1,5 przy 0, ×1,0 przy 21, ×0,48 przy 50, ×0,18 przy 75, ×0,07 przy 90, ×0,03 przy 99).</summary>
+        public static float LearnCurve(float v) { float t = Math.Max(0, 1 - v / 115f); return 1.5f * t * t; }
+
+        /// <summary>Mnożnik wyzwania: zadanie na miarę umiejętności uczy ×1, trudniejsze – do ×1,5,
+        /// dużo łatwiejsze prawie wcale (o 20 pkt łatwiejsze ×0,5, o 36 i więcej – ×0,1).</summary>
+        public static float Challenge(float difficulty, float skill) => U.Clamp(1 + (difficulty - skill) / 40f, 0.1f, 1.5f);
+
+        /// <summary>Trudność przeciwnika w skali umiejętności 0–100+ (poziom 1 → 15, 6 → 40, 12 → 70, 20 → 110).</summary>
+        public static float FoeDifficulty(Actor a) => a == null ? 20 : 10 + 5 * Math.Max(1, a.Level);
+
+        /// <summary>Trudność handlu wg wartości transakcji: 1 tal. → 10, 10 → 35, 50 → 57, 100 → 67, 500 → 90.</summary>
+        public static float TradeDifficulty(int price) => 10f * (float)Math.Log(Math.Max(0, price) + 1, 2);
+
+        /// <summary>Ćwiczenie umiejętności. amount – bazowy przyrost za czynność, difficulty – trudność zadania w skali 0–100
+        /// (ujemna = bez mnożnika wyzwania, np. lekcja u nauczyciela). Zwraca faktyczny przyrost.</summary>
+        public float TrainSkill(string skill, float amount, float difficulty = -1)
         {
             var c = state.pc;
             float v = U.GetOr(c.skills, skill);
-            if (v >= 100) return;
-            float gain = amount * (1.2f - v / 100f) * (1 + stats.Mod("learn"));
+            if (v >= 100) return 0;
+            float gain = amount * LearnCurve(v) * (difficulty < 0 ? 1f : Challenge(difficulty, v)) * (1 + stats.Mod("learn"));
             float nv = Math.Min(100, v + gain);
             c.skills[skill] = nv;
             if ((int)nv / 10 > (int)v / 10) Msg("Twoja umiejętność „" + GameDB.SkillName(skill) + "” wzrasta do " + (int)nv + ".", MsgType.Good);
+            return nv - v;
         }
 
         // -------------------------------------------------- zapis/odczyt

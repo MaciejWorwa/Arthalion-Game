@@ -705,7 +705,7 @@ namespace Arthalion.UnityGame
                 case "hp": return "Zdrowie"; case "energy": return "Energia"; case "armor": return "Pancerz"; case "acc": return "Celność"; case "evasion": return "Unik";
                 case "crit": return "Trafienia krytyczne"; case "dmg": return "Obrażenia"; case "dmg_ranged": return "Obrażenia dystansowe"; case "spell": return "Moc zaklęć"; case "sight": return "Pole widzenia";
                 case "darkvision": return "Widzenie w ciemności"; case "speed": return "Szybkość"; case "carry": return "Udźwig"; case "trade": return "Ceny u kupców";
-                case "regen": return "Regeneracja zdrowia"; case "energy_regen": return "Odnowa energii"; case "energy_pct": return "Energia maks."; case "strain_resist": return "Odporność na Piętno";
+                case "regen": return "Regeneracja zdrowia"; case "energy_regen": return "Regeneracja energii"; case "energy_pct": return "Energia maks."; case "strain_resist": return "Odporność na Piętno";
                 case "xp": return "Doświadczenie"; case "light": return "Światło";
                 case "stun_resist": return "Odporność na ogłuszenie"; case "mind_resist": return "Odporność umysłu"; case "throw_range": return "Zasięg rzutu"; case "block": return "Blok";
                 case "travel_speed": return "Szybkość podróży"; case "ambush_avoid": return "Unikanie zasadzek"; case "learn": return "Nauka umiejętności"; case "alchemy_luck": return "Szczęście w alchemii";

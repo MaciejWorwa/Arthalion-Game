@@ -1,4 +1,4 @@
-# Arthalion RPG – notatki projektowe (stan na 13.11.2026, część 10)
+# Arthalion RPG – notatki projektowe (stan na 13.11.2026, część 11)
 
 ## Repozytorium
 - GitHub: `MaciejWorwa/Arthalion-Game` (prywatne). Kopia lokalna u Maćka: `C:\Users\macie\Documents\GitHub\Arthalion-Game`.
@@ -62,7 +62,7 @@
 ## Zmiany 12.11.2026, część 5 (ta sama gałąź)
 - **Dachy:** bez wycięć na drzwi z tyłu/boku – dach przy bocznej lub tylnej ścianie (do 2 pól) staje się półprzezroczysty (30%), wejście do środka chowa go całkiem; przed fasadą zostaje (`WorldView.UpdateRoofTargets`).
 - **Handel:** lista „Sprzedaj” pokazuje domyślnie tylko to, co kupiec skupuje (przełącznik „Pokaż wszystkie”); okno ilości przy kupnie i sprzedaży wielu sztuk (suwak, −/+, 1 / Połowa / Wszystko, suma, Esc anuluje).
-- **Panel postaci:** cechy, stany, blizny i efekty jako same nazwy (chipy) z podpowiedzią: opis + skutki mechaniczne; wiersze „Regeneracja zdrowia” i „Odnowa energii” na godzinę; podpowiedzi dla paska Wiary (czas błogosławieństwa, odległość światła w Ostatniej Podróży, cienie), Herezji (progi 30/40/50), Piętna Kainera i Zgonów.
+- **Panel postaci:** cechy, stany, blizny i efekty jako same nazwy (chipy) z podpowiedzią: opis + skutki mechaniczne; wiersze „Regeneracja zdrowia” i „Regeneracja energii” na godzinę; podpowiedzi dla paska Wiary (czas błogosławieństwa, odległość światła w Ostatniej Podróży, cienie), Herezji (progi 30/40/50), Piętna Kainera i Zgonów.
 - **Podpowiedzi mechaniki:** ołtarz (modlitwa/ofiary: wiara, błogosławieństwo z czasem i efektem, Piętno żywiołu, miejsce powrotu; inny bóg – tylko ulga w Piętnie), odpoczynek (czekanie z tempem regeneracji, sen: wypoczęcie, zdrowie, Piętno, łóżko ×2), wyszarzone „Wytwórz” (brak stanowiska, brakujące składniki, trudność vs. umiejętność + 2×Percepcja + 10, szansa porażki w alchemii).
 - **Odmiana imion bogów:** `GameDB.GodGen/GodDat` („Ołtarz Pansusa”, „Świątynia Vinriego”, „oddajesz cześć Tigarusowi”), w danych `{npcgod_gen}`.
 - **Mapa świata pod M** ma wbudowany planer (`DrawTravelPlanner`, wspólny z panelem mapy świata): klik w miejsce → sposób po lądzie, warianty trasy, odcinki, prowiant i „Wyrusz w drogę” prosto z lokacji (`BeginPlannedTravel` wychodzi na trakt i rusza; `TravelBlocker` mówi, czemu nie można). Trasa rysowana na mapie (ląd – złota, woda – niebieska).
@@ -99,12 +99,18 @@
 - **Połączenia na mapie świata (okno M) przy przybliżeniu:** IMGUI przycina obrócony pasek do prostokąta grupy jeszcze przed obrotem, więc długie odcinki urywały się w połowie. Linie (sieć dróg i zaplanowana trasa) rysuje teraz GL (`FlushMapLines`, shader `Hidden/Internal-Colored`), dokładnie przycięte do widoku; awaryjnie – krótkie kawałki obróconych pasków. Stub kompilacyjny ma `GL`, `Material.SetPass/SetInt` i `UnityEngine.Rendering`.
 - **Przyciski przybliżenia na mapie podróży** stoją przy prawej krawędzi ekranu; na lewo od panelu miejsca/planera tylko wtedy, gdy panel sięga do dołu ekranu (`worldPanelBottom`). UiAudit sprawdza to w scenariuszu „Świat/podróż”.
 
+## Zmiany 13.11.2026, część 11 (ta sama gałąź)
+- **Nauka umiejętności** (`Game.TrainSkill(skill, amount, difficulty)`): przyrost = bazowy × krzywa × wyzwanie × (1 + `learn`). Krzywa `LearnCurve(v) = 1,5·(1 − v/115)²` (×1,5 przy 0, ×0,48 przy 50, ×0,18 przy 75, ×0,07 przy 90). Wyzwanie `Challenge(d, v) = 1 + (d − v)/40` w granicach 0,1–1,5: zadanie na miarę uczy ×1, trudniejsze więcej, dużo łatwiejsze prawie wcale. Trudności: przeciwnik `10 + 5·poziom` (walka, czary, skradanie, cios z ukrycia, rzut miksturą), receptura `trudność + 15` (odkrycie `+30`), rzadkość przedmiotu przy naprawie/runach (20/40/60/85, Czerwona Stal +10), ulepszenia 35/60/85, zamek `15 + 20·poziom`, kieszeń `25 + 1,5·czujność`, roślina `30 + 2·trudność`, transakcja `10·log2(cena+1)` (poniżej `2 + Handel/4` tal. – bez nauki), szlak `25 + 40·niebezpieczeństwo` (+bezdroża, góry, pustynia, zima). Czary bez wroga w pobliżu prawie nie uczą; eksperyment z już znaną recepturą uczy jak zwykłe warzenie. Lekcje u nauczycieli tylko do 50.
+- Bazowe przyrosty wyrównane tak, by przy zadaniach na miarę każda umiejętność rosła podobnie (model: 0→50 ok. 2 h skupionej gry, 0→75 ok. 5 h, 0→100 ok. 18 h; Przetrwanie zależy od dni marszu). CoreTest sprawdza krzywą, wyzwanie, tempo 0→50 dla 7 umiejętności (rozrzut < 1,6×) i to, że 1500 obrotów drobiazgami w sklepie nie podnosi Handlu.
+- Dymki umiejętności mówią tylko, kiedy rosną (+ wspólna uwaga o tempie), „Odnowa energii” → „Regeneracja energii”.
+
 ## Weryfikacja
 - CoreTest: wszystkie testy przechodzą (116 poziomów, wszystkie kombinacje postaci, zapis i odczyt, podróże, Ostatnia Podróż, cały główny wątek, przechodzenie przez drzwi, podstawienia we wszystkich dialogach dla obu płci, kwestie w przelocie).
 - Fuzz: 216 tys. losowych akcji (40 postaci × 18 lokacji) bez żadnego wyjątku.
 - Warstwa Unity kompiluje się bez błędów na zaślepkach API (netstandard2.1, C# 9). Nowa oprawa (światło, przejścia, autotile) sprawdzona na podglądach z `Tools/Tests/Preview`; w prawdziwym edytorze Unity – do sprawdzenia przez Maćka.
 - 960 wymaganych grafik, brak żadnej (`Tools/artgen/verify_sprites.py`). Po części 2: CoreTest OK, Fuzz 27 tys. akcji bez wyjątku, kompilacja warstwy Unity OK, spójność danych (łupy, zdolności, sklepy, spotkania, miejsca występowania) sprawdzona skryptem.
 - Po części 7: CoreTest OK (+ zużycie/naprawa/ulepszenie/runy/zapis egzemplarzy, wypalanie pochodni i latarnia z olejem, kradzież → areszt → odsiadka → depozyt, grzywna, wykręcanie się; areszt i depozyt osiągalne we wszystkich miastach, miasteczkach, portach i fortach), Fuzz 27 tys. akcji (także kradzieże, zatrzymania, naprawy, runy, światło) bez wyjątku, kompilacja Unity OK, UiAudit 0 problemów w 4 rozdzielczościach (z nowymi oknami), 1015 grafik bez braków.
+- Po części 11: CoreTest OK (+ nauka umiejętności), Fuzz 27 tys. akcji bez wyjątku, kompilacja Unity OK, UiAudit 0 problemów.
 - Po części 10: kompilacja Unity OK, UiAudit (ścisła wysokość napisów, 4 rozdzielczości) 0 problemów.
 - Po części 9: CoreTest OK (+ 240 map osad: wyjście ze świątyni, ołtarze, stanowiska i łóżka osiągalne; przed poprawką 61 błędów na 1600 map, po – 0), Fuzz 27 tys. akcji bez wyjątku, kompilacja Unity OK, UiAudit 0 problemów (z mapą świata ×4) i 0 powtórzeń w dymkach.
 - Po części 8: CoreTest OK (+ pochodnia wraca do stosu po zdjęciu, także nadpalona, i jako pierwsza się zapala; przestawianie, łączenie stosów do limitu, zdejmowanie na wskazane miejsce; sen w celi przy potworze za murem), Fuzz 27 tys. akcji (z losowym przestawianiem, zakładaniem i zdejmowaniem – kontrola poprawności stosów) bez wyjątku, kompilacja Unity OK, UiAudit 0 problemów w 4 rozdzielczościach (11 zakładek ekwipunku, przeciąganie, kontrola kategorii przedmiotów).

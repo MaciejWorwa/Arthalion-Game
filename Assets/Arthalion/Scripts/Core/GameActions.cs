@@ -179,7 +179,7 @@ namespace Arthalion
             }
             if (best == null) return;
             best.stealthPractice++;
-            TrainSkill("stealth", bd <= 3 ? 0.35f : 0.2f);
+            TrainSkill("stealth", bd <= 3 ? 0.3f : 0.18f, FoeDifficulty(best));
         }
 
         /// <summary>Czy zwykły mieszkaniec ustąpi miejsca (zamiana pól). Kupcy, kapłani, trenerzy i król stoją na posterunku.</summary>
@@ -378,7 +378,7 @@ namespace Arthalion
             int chance = 35 + stats.Attr("zrecznosc") * 4 + (int)stats.Skill("stealth") / 2 - o.lockLevel * 10;
             if (rng.Next(100) < chance)
             {
-                o.locked = false; Msg("Udało ci się otworzyć zamek wytrychem.", MsgType.Good); TrainSkill("stealth", 0.5f);
+                o.locked = false; Msg("Udało ci się otworzyć zamek wytrychem.", MsgType.Good); TrainSkill("stealth", 0.8f, 15 + o.lockLevel * 20);
                 if (level.settlement && o.kind == "chest") HeresyOrTheftWitness();
                 return true;
             }
@@ -428,7 +428,7 @@ namespace Arthalion
                 }
             }
             if (got == 0) Msg("Nie udało się zebrać nic wartościowego.", MsgType.Info);
-            TrainSkill("herbalism", 0.6f);
+            TrainSkill("herbalism", 0.9f, 30 + pd.skill * 2);   // pospolite rośliny uczą tylko na początku
             GainXp(2);
             o.used = true;
             o.regrowDay = state.time.day + pd.regrowDays;
@@ -675,7 +675,7 @@ namespace Arthalion
             if (!Fov.LineOfSight(level, player.Pos, target)) { Msg("Brak linii rzutu.", MsgType.Bad); return false; }
             RemoveItem(itemId, 1);
             ExecuteAbility(player, ab, target);
-            TrainSkill("alchemy", 0.2f);
+            TrainSkill("alchemy", 0.15f, FoeDifficulty(level?.ActorAt(target.x, target.y)));
             pendingThrow = null;
             EndPlayerAction(100);
             return true;

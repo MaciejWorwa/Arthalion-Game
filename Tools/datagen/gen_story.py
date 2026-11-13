@@ -76,7 +76,7 @@ dlg("role_innkeeper",
 dlg("role_smith",
     n("start","Uderzenia młota cichną. {greeting} Potrzebujesz ostrza czy pancerza?||Kowal ociera pot z czoła. „{hello}. Tylko szybko, żelazo stygnie.”||„Hm? Klient czy gapia?” {greeting}",[
         o("Czy mogę skorzystać z twojej kuźni?","forge"),
-        o("Nauczysz mnie fachu? (40 talorów)","teach","gold>=40"),
+        o("Nauczysz mnie fachu? (40 talorów)","teach","gold>=40;smithing<50"),
         o("Jak idzie robota?","work"),
         o("Co powiesz o mojej broni?","weapon"),
         RUM, o("Bywaj.","end")],
@@ -199,12 +199,12 @@ dlg("role_captain",
     RUMN, RUMN2)
 
 dlg("role_trainer",
-    n("start","{greeting} Uczę tych, którzy płacą. Pięćdziesiąt talorów za lekcję.||Nauczyciel zakłada ręce na piersi. „Chcesz się czegoś nauczyć, czy tylko pomachać kijem? Pięćdziesiąt talorów za lekcję.”",[
-        o("Trening walki wręcz. (50 talorów)","done","gold>=50","gold:-50;skill:melee:4;time:120"),
-        o("Trening strzelectwa. (50 talorów)","done","gold>=50","gold:-50;skill:ranged:4;time:120"),
-        o("Nauka przetrwania. (50 talorów)","done","gold>=50","gold:-50;skill:survival:4;time:120"),
-        o("Lekcja handlu i targowania. (50 talorów)","done","gold>=50","gold:-50;skill:trade:4;time:120"),
-        o("Nauka skradania. (50 talorów)","done","gold>=50","gold:-50;skill:stealth:4;time:120"),
+    n("start","{greeting} Uczę tych, którzy płacą. Pięćdziesiąt talorów za lekcję – podstawy, do 50 punktów. Dalej uczy już tylko doświadczenie.||Nauczyciel zakłada ręce na piersi. „Chcesz się czegoś nauczyć, czy tylko pomachać kijem? Pięćdziesiąt talorów za lekcję. Podstawy pokażę, mistrzem zrobi cię dopiero droga.”",[
+        o("Trening walki wręcz. (50 talorów)","done","gold>=50;melee<50","gold:-50;skill:melee:4;time:120"),
+        o("Trening strzelectwa. (50 talorów)","done","gold>=50;ranged<50","gold:-50;skill:ranged:4;time:120"),
+        o("Nauka przetrwania. (50 talorów)","done","gold>=50;survival<50","gold:-50;skill:survival:4;time:120"),
+        o("Lekcja handlu i targowania. (50 talorów)","done","gold>=50;trade<50","gold:-50;skill:trade:4;time:120"),
+        o("Nauka skradania. (50 talorów)","done","gold>=50;stealth<50","gold:-50;skill:stealth:4;time:120"),
         o("Masz jakąś radę za darmo?","advice"),
         o("Bywaj.","end")]),
     n("done","Dwie godziny potu, siniaków i przekleństw. „Dobrze. Lepiej niż myślałem. Wróć, gdy będziesz chciał więcej.”||„No! Wreszcie coś. Jeszcze kilka lekcji i może przestaniesz się wstydzić.”",[o("Dziękuję.","start")]),

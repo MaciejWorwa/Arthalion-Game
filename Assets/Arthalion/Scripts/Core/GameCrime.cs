@@ -85,7 +85,7 @@ namespace Arthalion
                     foreach (var l in loot) AddStack(l, false);
                     Msg("Zręcznie sięgasz do sakiewki: " + n.name + " traci " + (gold > 0 ? Money(gold) : "") + (gold > 0 && loot.Count > 0 ? " i " : "") + (loot.Count > 0 ? db.ItemName(loot[0].id) : "") + ".", MsgType.Good);
                 }
-                TrainSkill("stealth", 1.2f);
+                TrainSkill("stealth", 1.2f, 25 + RoleAlertness(n.role) * 1.5f);
                 // świadkowie mogą coś zauważyć
                 foreach (var a in level.actors)
                 {
@@ -100,7 +100,7 @@ namespace Arthalion
             float notice = 0.55f + (100 - stats.Skill("stealth")) / 400f;
             if (rng.Chance(notice)) { Msg(n.name + " chwyta cię za rękę: „Złodziej!”", MsgType.Bad); Caught(n, "próba kradzieży", 0, null, n); }
             else Msg("Sakiewka jest za mocno przywiązana – wycofujesz rękę. " + n.name + " niczego nie zauważył.", MsgType.Info);
-            TrainSkill("stealth", 0.3f);
+            TrainSkill("stealth", 0.3f, 25 + RoleAlertness(n.role) * 1.5f);
         }
 
         // ================================================================= przyłapanie
@@ -179,7 +179,7 @@ namespace Arthalion
             {
                 ReturnStolen(ar);
                 Msg("Tłumaczysz, że to nieporozumienie – oddajesz „znalezioną” sakiewkę. " + (ar.officer?.name ?? "Strażnik") + " macha ręką: „Tym razem ci się upiekło.”", MsgType.Good);
-                TrainSkill("trade", 0.8f);
+                TrainSkill("trade", 0.8f, 50);
                 arrest = null;
                 OnOpenScreen?.Invoke("arrest_end");
                 return;
