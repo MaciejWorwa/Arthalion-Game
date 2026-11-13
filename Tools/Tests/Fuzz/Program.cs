@@ -30,7 +30,7 @@ class Program {
           if (g.gameOver) break;
           if (g.state.mode != "local" || g.level == null) { Try("reenter", () => g.EnterLocation(loc, "edge")); continue; }
           g.state.pc.hp = Math.Max(g.state.pc.hp, 15);
-          int k = rnd.Next(30);
+          int k = rnd.Next(31);
           var lv = g.level; var p = g.player.Pos;
           P2 near = new P2(p.x + rnd.Next(7) - 3, p.y + rnd.Next(7) - 3);
           if (g.dialogue != null) { var dl = g.dialogue; Try("dialog " + dl.def.id + "/" + dl.node?.id, () => { if (dl.options.Count > 0) g.ChooseOption(rnd.Next(dl.options.Count)); else g.EndDialogue(); }); continue; }
@@ -68,6 +68,7 @@ class Program {
             case 28: Try("stash", () => { var cs = lv.objects.Where(o => g.IsOwnedContainer(o)).ToList(); if (cs.Count == 0) return; var o = cs[rnd.Next(cs.Count)]; var sp = g.FreeSpotNear(new P2(o.x, o.y + 1)); if (P2.Cheb(sp, new P2(o.x, o.y)) <= 1) { g.player.x = sp.x; g.player.y = sp.y; } if (rnd.Next(3) == 0) g.AddItem("lockpick", 2, false); if (rnd.Next(2) == 0) g.ToggleStealth(); g.Interact(o); }); break;
             case 29: Try("brew/shoot", () => { if (rnd.Next(2) == 0) { g.AddItem("empty_flask", 1, false); var rs = db.recipes.Values.Where(r => (r.station ?? "alchemy") == "alchemy").ToList(); var r0 = rs[rnd.Next(rs.Count)]; foreach (var grp in r0.ingredients) g.AddItem(grp[0], 1, false); if (!g.state.pc.recipes.Contains(r0.id)) g.state.pc.recipes.Add(r0.id); g.AddItem("alchemy_kit", 1, false); g.Craft(r0.id); }
                                          else { var bow = rnd.Next(2) == 0 ? "crossbow" : "hunting_bow"; g.AddItem(bow, 1, false); g.AddItem(bow == "crossbow" ? "bolts" : "arrows", rnd.Next(0, 3), false); var bi = g.state.pc.inventory.FindIndex(x => x.id == bow); if (bi >= 0) g.Equip(bi); g.AttackDirection(rnd.Next(3)-1, rnd.Next(3)-1); g.TryMove(rnd.Next(3)-1, rnd.Next(3)-1); } }); break;
+            case 30: Try("kainer", () => { var sp = g.FreeSpotNear(new P2(g.player.x + 1, g.player.y)); var o = lv.AddObject("altar", sp.x, sp.y, "altar_kainer", true, false); o.data = "kainer"; o.name = "Ołtarz Kainera"; int r = rnd.Next(5); if (r == 0) g.KainerPray(o); else if (r == 1) g.KainerBlood(o); else if (r == 2) g.KainerMark(o, Game.KainerGifts[rnd.Next(3)]); else if (r == 3) g.DesecrateKainerAltar(o); else { g.AddItem("holy_water", 1, false); g.UseInventoryItem(g.state.pc.inventory.FindIndex(x => x.id == "holy_water")); } if (rnd.Next(4) == 0) { var alt = lv.objects.FirstOrDefault(a => a.kind == "altar" && a.data == g.state.pc.god); if (alt != null) { g.state.pc.gold += 500; g.Penance(alt); } } }); break;
             case 21: Try("save/load", () => { if (rnd.Next(10) == 0) { var js = g.SaveToJson(); var g2 = new Game(db); g2.LoadFromJson(js); } }); break;
           }
           // stosy w plecaku po każdej akcji: nie więcej niż limit (zwykłe egzemplarze)

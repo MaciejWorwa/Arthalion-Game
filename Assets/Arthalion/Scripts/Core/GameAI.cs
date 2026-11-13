@@ -38,10 +38,12 @@ namespace Arthalion
             {
                 if (o.dead || o == a) continue;
                 bool hostile = a is MonsterActor ma && ma.summoned ? (o is MonsterActor om && !om.summoned && IsHostileToPlayer(o)) || (o is NpcActor on && on.hostile)
-                    : (o == player ? (a is MonsterActor || (a is NpcActor na && na.hostile)) : AreHostile(a, o));
+                    : (o == player ? ((a is MonsterActor && !KainerSpares(a)) || (a is NpcActor na && na.hostile)) : AreHostile(a, o));
                 if (!hostile) continue;
                 int d = P2.Cheb(a.Pos, o.Pos);
-                if (d < bd && ActorSees(a, o, sight)) { best = o; bd = d; }
+                // Chłód grobu: nieumarli zauważają cię z połowy odległości
+                int sg = o == player && player.Has("grave_chill") && a is MonsterActor um && IsUnholy(um) && um.def.tags.Contains("undead") ? Math.Max(1, sight / 2) : sight;
+                if (d < bd && ActorSees(a, o, sg)) { best = o; bd = d; }
             }
             return best;
         }
@@ -49,6 +51,7 @@ namespace Arthalion
         int MonsterTurn(MonsterActor m)
         {
             var def = m.def;
+            if (ShadeWaits(m)) return 100;   // dar „Cień Kainera”: cienie chwilę biorą cię za swojego
             if (m.abilityCd > 0) m.abilityCd--;
             // przywołane istoty znikają po czasie
             if (m.summoned && !m.Has("summoned") && m.faction == Faction.Player) { m.dead = true; Fx("death", m.Pos, m.Pos, null, "#ffffff", 0, m.Sprite); return 100; }

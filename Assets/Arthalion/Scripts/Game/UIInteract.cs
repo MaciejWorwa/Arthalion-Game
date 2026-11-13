@@ -41,7 +41,7 @@ namespace Arthalion.UnityGame
                 var pr = new Rect(r.x + 16, r.y + 16, 104, 104);
                 GUI.Box(pr, "", UIStyle.slot);
                 float bob = (((int)(Time.unscaledTime * 1.4f)) & 1) == 0 ? 0f : 2f;
-                UIStyle.Icon(new Rect(pr.x + 4, pr.y + 4 - bob, 96, 96), SpriteLib.Get("actors", NpcSpriteName(d.npc)));
+                UIStyle.Icon(new Rect(pr.x + 4, pr.y + 4 - bob, 96, 96), LookSprites.ForNpc(d.npc, db));
                 GUI.Label(new Rect(r.x + tx0, r.y + 10, w - tx0 - 20, 24), UIStyle.Col("<b>" + (d.speaker ?? d.npc.name) + "</b>", UIStyle.gold) + "  " + UIStyle.Col(d.npc.Title ?? "", UIStyle.dim), UIStyle.label);
             }
             else if (!string.IsNullOrEmpty(d.speaker)) GUI.Label(new Rect(r.x + 20, r.y + 10, w - 40, 24), UIStyle.Col("<b>" + d.speaker + "</b>", UIStyle.gold), UIStyle.label);
@@ -66,14 +66,6 @@ namespace Arthalion.UnityGame
                 GUI.Label(new Rect(br.x + 10, br.y + 4, br.width - 20, bh - 8), ot, UIStyle.wrapSmall);
                 y += bh + 4;
             }
-        }
-
-        string NpcSpriteName(NpcActor n)
-        {
-            string s = n.Sprite;
-            if (SpriteLib.Has("actors", s)) return s;
-            string r2 = "npc_" + (n.race ?? "human") + "_villager";
-            return SpriteLib.Has("actors", r2) ? r2 : "npc_human_villager";
         }
 
         // ------------------------------------------------------------------ handel
@@ -377,7 +369,10 @@ namespace Arthalion.UnityGame
             var c = game.state.pc;
             var jl = game.state.jail;
             bool jailed = jl != null && !jl.served && !jl.escaped && game.level != null && game.level.locationId == jl.loc;
-            var r = PanelRect(440, jailed ? 372 : 330);
+            // co nie pozwala odpocząć – widać od razu w oknie, a nie dopiero po kliknięciu
+            bool canRest = game.CanRest(out var restWhy);
+            float extra = canRest ? 0 : 22;
+            var r = PanelRect(440, (jailed ? 372 : 330) + extra);
             GUI.Label(new Rect(r.x + 16, r.y + 10, 300, 28), "Odpoczynek", UIStyle.header);
             if (CloseButton(r)) return;
             if (jailed)
@@ -389,11 +384,17 @@ namespace Arthalion.UnityGame
             }
             bool bed = false;
             if (game.level != null) foreach (var o in game.level.objects) if ((o.kind == "bed" || o.kind == "campfire") && P2.Cheb(new P2(o.x, o.y), game.player.Pos) <= 1) bed = true;
-            GUI.Label(new Rect(r.x + 16, r.y + 44, 400, 44), "Wypoczęcie: " + (int)(100 - c.fatigue) + "/100 · Sytość: " + (int)c.food + "/100\n" + (bed ? UIStyle.Col("Łóżko/ognisko obok – sen będzie lepszy.", UIStyle.good) : UIStyle.Col("Śpiąc na gołej ziemi, odpoczniesz gorzej.", UIStyle.dim)), UIStyle.labelSmall);
-            float y = r.y + 96;
+            GUI.Label(new Rect(r.x + 16, r.y + 44, 400, 22), "Wypoczęcie: " + (int)(100 - c.fatigue) + "/100 · Sytość: " + (int)c.food + "/100", UIStyle.labelSmall);
+            var restInfo = new Rect(r.x + 16, r.y + 66, 400, 22 + extra);
+            GUI.Label(restInfo, !canRest ? UIStyle.Col(restWhy, UIStyle.bad) : bed ? UIStyle.Col("Łóżko/ognisko obok – sen będzie lepszy.", UIStyle.good) : UIStyle.Col("Śpiąc na gołej ziemi, odpoczniesz gorzej.", UIStyle.dim), UIStyle.wrapSmall);
+            if (!canRest && restInfo.Contains(Event.current.mousePosition))
+                tooltipText = "<b>Kiedy nie odpoczniesz</b>\nGdy widzisz wroga (do " + Game.RestSeenRange + " pól) albo gdy niewidoczny wróg może do ciebie dojść: ten, który cię szuka – w " + Game.RestHuntSteps + " krokach, nieświadomy (śpi, krąży po swoim kącie) – w " + Game.RestLurkSteps + ", przyczajony w zasadzce – tuż obok. Liczy się droga, nie odległość przez ściany. Pułapki i rośliny nie przeszkadzają.\nOdejdź dalej, zamknij się za drzwiami albo pokonaj wroga.";
+            float y = r.y + 96 + extra;
+            bool restEnabled = canRest || jailed;
             var stt = game.stats;
             string waitTip = "Czas płynie, a ty stoisz w miejscu: zdrowie i energia odnawiają się w zwykłym tempie (ok. " + Num(stt.HpRegenPer100Turns * 1.2f, 0) + " PZ i " + Num(stt.EnergyRegenPer100Turns * 1.2f, 0) + " energii na godzinę), ale Sytość i Wypoczęcie powoli spadają. Gdy pojawi się wróg – przerwiesz.";
             var w1 = new Rect(r.x + 20, y, 400, 32);
+            GUI.enabled = restEnabled;
             if (GUI.Button(w1, "Czekaj 1 godzinę", UIStyle.buttonSmall)) { panel = Panel.None; game.Rest(60, false); AfterPlayerAction(); }
             if (w1.Contains(Event.current.mousePosition)) tooltipText = "<b>Czekaj 1 godzinę</b>\n" + waitTip;
             y += 38;
@@ -408,7 +409,7 @@ namespace Arthalion.UnityGame
                 game.Rest(Mathf.Max(30, minutes), false); AfterPlayerAction();
             }
             y += 38;
-            GUI.enabled = c.fatigue > 20;
+            GUI.enabled = restEnabled && c.fatigue > 20;
             var w3 = new Rect(r.x + 20, y, 400, 32);
             if (GUI.Button(w3, "Śpij 8 godzin", UIStyle.buttonSmall)) { panel = Panel.None; game.Rest(480, true, bed ? 2 : 1); AfterPlayerAction(); }
             GUI.enabled = true;
@@ -441,16 +442,14 @@ namespace Arthalion.UnityGame
             var o = game.pendingAltar;
             if (o == null) { panel = Panel.None; return; }
             var g = db.God(o.data);
-            var r = PanelRect(560, kainer ? 280 : 360);
+            var c0 = game.state.pc;
+            bool penance = !kainer && !string.IsNullOrEmpty(c0.god) && c0.god == o.data && game.level != null && game.level.settlement && game.PenanceNeeded;
+            var r = PanelRect(560, kainer ? (kainerGiftPick ? 470 : 430) : (penance ? 404 : 360));
             GUI.Label(new Rect(r.x + 16, r.y + 10, r.width - 70, 28), o.name ?? ("Ołtarz " + db.GodGen(g?.id)), UIStyle.header);
             if (CloseButton(r)) return;
             if (kainer)
             {
-                GUI.Label(new Rect(r.x + 20, r.y + 50, r.width - 40, 120), "Czarny kamień, kości, zaschnięta krew. Od ołtarza bije chłód, który wysysa ciepło z kości. Kapłani wszystkich żywiołów są zgodni: takie miejsca należy niszczyć.", UIStyle.wrap);
-                GUI.enabled = !o.used;
-                if (GUI.Button(new Rect(r.x + 20, r.yMax - 60, 250, 38), "Zniszcz ołtarz", UIStyle.button)) { panel = Panel.None; game.DesecrateKainerAltar(o); AfterPlayerAction(); }
-                GUI.enabled = true;
-                if (GUI.Button(new Rect(r.xMax - 270, r.yMax - 60, 250, 38), "Odejdź", UIStyle.button)) panel = Panel.None;
+                DrawKainerAltar(o, r);
                 return;
             }
             var c = game.state.pc;
@@ -469,7 +468,113 @@ namespace Arthalion.UnityGame
                 GUI.enabled = true;
                 if (br.Contains(Event.current.mousePosition)) tooltipText = PrayTip(g, off);
             }
+            if (penance)
+            {
+                var pb = new Rect(r.x + 20, y + 84, 520, 34);
+                string pwhy = game.PenanceBlocker(o);
+                GUI.enabled = pwhy == null;
+                if (GUI.Button(pb, "Pokuta (" + Game.Money(game.PenanceCost) + ", doba postu i modlitwy)", UIStyle.buttonSmall)) { panel = Panel.None; game.Penance(o); AfterPlayerAction(); GUI.enabled = true; return; }
+                GUI.enabled = true;
+                if (pb.Contains(Event.current.mousePosition)) tooltipText = PenanceTip(pwhy);
+            }
             GUI.Label(new Rect(r.x + 20, r.yMax - 30, r.width - 40, 22), UIStyle.Col("Modlitwa tutaj ustala miejsce powrotu po Ostatniej Podróży.", UIStyle.dim), UIStyle.labelSmall);
+        }
+
+        bool kainerGiftPick;
+
+        /// <summary>Ołtarz Kainera: modlitwa, ofiara krwi, Piętno za trwały dar – albo zniszczenie.</summary>
+        void DrawKainerAltar(MapObject o, Rect r)
+        {
+            var c = game.state.pc;
+            GUI.Label(new Rect(r.x + 20, r.y + 46, r.width - 40, 76), "Czarny kamień, kości, zaschnięta krew. Od ołtarza bije chłód, który wysysa ciepło z kości. Kapłani wszystkich żywiołów są zgodni: takie miejsca należy niszczyć. A jednak coś w tym chłodzie obiecuje.", UIStyle.wrapSmall);
+            string stateTxt = o.used ? "Ołtarz jest rozbity." : o.open ? "Ten ołtarz przyjął już twój dar – możesz go jeszcze zniszczyć." : game.KainerDebt > 0 ? "Kainer o tobie pamięta." : "";
+            GUI.Label(new Rect(r.x + 20, r.y + 124, r.width - 40, 22), UIStyle.Col(stateTxt, UIStyle.dim), UIStyle.labelSmall);
+            float y = r.y + 152;
+            var b1 = new Rect(r.x + 20, y, 250, 34); var b2 = new Rect(r.x + 290, y, 250, 34);
+            var b3 = new Rect(r.x + 20, y + 40, 250, 34); var b4 = new Rect(r.x + 290, y + 40, 250, 34);
+            string wPray = game.KainerRiteBlocker(o, "pray"), wBlood = game.KainerRiteBlocker(o, "blood"), wMark = game.KainerRiteBlocker(o, "mark");
+            GUI.enabled = wPray == null;
+            if (GUI.Button(b1, "Pomódl się do Kainera", UIStyle.buttonSmall)) { panel = Panel.None; kainerGiftPick = false; game.KainerPray(o); AfterPlayerAction(); GUI.enabled = true; return; }
+            GUI.enabled = wBlood == null;
+            if (GUI.Button(b2, "Ofiara krwi (−" + game.BloodCost() + " PZ)", UIStyle.buttonSmall)) { panel = Panel.None; kainerGiftPick = false; game.KainerBlood(o); AfterPlayerAction(); GUI.enabled = true; return; }
+            GUI.enabled = wMark == null;
+            if (GUI.Button(b3, kainerGiftPick ? "Przyjmij Piętno – wybierz dar:" : "Przyjmij Piętno Kainera…", kainerGiftPick ? UIStyle.buttonSel : UIStyle.buttonSmall)) kainerGiftPick = !kainerGiftPick;
+            GUI.enabled = !o.used;
+            if (GUI.Button(b4, "Zniszcz ołtarz", UIStyle.buttonSmall)) { panel = Panel.None; kainerGiftPick = false; game.DesecrateKainerAltar(o); AfterPlayerAction(); GUI.enabled = true; return; }
+            GUI.enabled = true;
+            var mp = Event.current.mousePosition;
+            if (b1.Contains(mp)) tooltipText = KainerTip("pray", wPray);
+            else if (b2.Contains(mp)) tooltipText = KainerTip("blood", wBlood);
+            else if (b3.Contains(mp)) tooltipText = KainerTip("mark", wMark);
+            else if (b4.Contains(mp)) tooltipText = "<b>Zniszcz ołtarz</b>\n• Wiara +5, doświadczenie +40" + (o.open && game.KainerDebt > 0 ? "\n• Dług wobec Kainera −1 (" + game.Substitute("{g:modliłeś|modliłaś}") + " się przy nim)" : "") + (o.used ? "\n" + UIStyle.Col("Już rozbity.", UIStyle.bad) : "");
+            y += 84;
+            if (kainerGiftPick && wMark == null)
+            {
+                for (int i = 0; i < Game.KainerGifts.Length; i++)
+                {
+                    string gid = Game.KainerGifts[i];
+                    var gb = new Rect(r.x + 20 + i * 176, y, 168, 34);
+                    bool taken = c.kainerGifts.Contains(gid);
+                    GUI.enabled = !taken;
+                    if (GUI.Button(gb, Game.KainerGiftNames[i], UIStyle.buttonSmall)) { panel = Panel.None; kainerGiftPick = false; game.KainerMark(o, gid); AfterPlayerAction(); GUI.enabled = true; return; }
+                    GUI.enabled = true;
+                    if (gb.Contains(mp)) tooltipText = KainerGiftTip(gid, taken);
+                }
+            }
+            if (GUI.Button(new Rect(r.xMax - 270, r.yMax - 52, 250, 36), "Odejdź", UIStyle.button)) { panel = Panel.None; kainerGiftPick = false; }
+        }
+
+        string KainerTip(string rite, string why)
+        {
+            var c = game.state.pc;
+            var sb = new System.Text.StringBuilder();
+            bool god = !string.IsNullOrEmpty(c.god);
+            string faith(int n) => god ? "• Wiara w " + db.GodGen(c.god) + " −" + n + " (teraz " + (int)c.faith + "/100); łaska patrona gaśnie" + (db.professions.TryGetValue(c.profession, out var pf) && pf.needsGod && c.faith - n <= 0 ? UIStyle.Col(" – przy wierze 0 tracisz Znamię kapłańskie!", UIStyle.bad) : "") + "\n" : "";
+            string scent = "• Woń grobu na 2 doby: kapłan, strażnik albo inkwizytor, który cię z nią zobaczy, podnosi herezję o " + Game.ScentHeresy + ", a kapłani odmawiają usług. Zmyje ją woda święcona.\n";
+            string debt(int n) => "• Dług wobec Kainera +" + n + " – w Ostatniej Podróży cienie Kainera szybsze o " + Mathf.RoundToInt(n * Game.KainerDebtShadeSpeed * 100) + "%\n";
+            switch (rite)
+            {
+                case "pray":
+                    sb.Append("<b>Modlitwa do Kainera</b>\n").Append(faith(Game.KainerPrayerFaith))
+                      .Append(UIStyle.Col("• Chłód grobu na dobę: odporność na śmierć +30%, strach nie działa, nieumarli zauważają cię z połowy odległości", UIStyle.good)).Append("\n").Append(scent).Append(debt(1));
+                    break;
+                case "blood":
+                    sb.Append("<b>Ofiara krwi</b>\n• Zdrowie −").Append(game.BloodCost()).Append(" i krwawienie\n").Append(faith(Game.KainerBloodFaith))
+                      .Append(UIStyle.Col("• Łaska Kainera na dobę: kradzież życia " + Mathf.RoundToInt(Game.KainerLifesteal * 100) + "%, +" + Mathf.RoundToInt(Game.KainerDmgVsLiving * 100) + "% obrażeń przeciw żywym, raz śmiertelny cios zostawia cię z 1 PZ, kultyści nie atakują pierwsi", UIStyle.good)).Append("\n").Append(scent).Append(debt(2));
+                    break;
+                default:
+                    sb.Append("<b>Piętno Kainera</b>\n").Append(UIStyle.Col("• Piętno Kainera na zawsze (" + c.kainerMarks + " → " + (c.kainerMarks + 1) + "/3): −5 PZ, −10% odporności na śmierć, −1 Ogłada. Trzecie Piętno kończy grę.", UIStyle.bad)).Append("\n")
+                      .Append(faith(Game.KainerMarkFaith)).Append(UIStyle.Col("• Trwały dar do wyboru: Wyssanie życia, Nieumarły oddech albo Cień Kainera", UIStyle.good)).Append("\n").Append(scent).Append(debt(2));
+                    break;
+            }
+            sb.Append(UIStyle.Col("Każdy ołtarz przyjmuje jeden dar.", UIStyle.dim));
+            if (why != null) sb.Append("\n").Append(UIStyle.Col(why, UIStyle.bad));
+            return sb.ToString();
+        }
+
+        string KainerGiftTip(string gift, bool taken)
+        {
+            string t;
+            switch (gift)
+            {
+                case "drain": var ab = db.Ability("kainer_drain"); t = ab != null ? AbilityTip(ab) + "\n" + UIStyle.Col("Magia śmierci: każde użycie to grzech (wiara −10), a przy świadkach w osadzie – herezja.", UIStyle.bad) : "Wyssanie życia"; break;
+                case "breath": t = "<b>Nieumarły oddech</b>\nNocą i w podziemiach zdrowie wraca o połowę szybciej.\nOdporność na truciznę +50%."; break;
+                default: t = "<b>Cień Kainera</b>\nW Ostatniej Podróży cienie Kainera stoją przez pierwsze " + Game.KainerShadowGiftTurns + " tur – masz czas, by uciec ku światłu."; break;
+            }
+            return t + (taken ? "\n" + UIStyle.Col("Ten dar już masz.", UIStyle.bad) : "");
+        }
+
+        string PenanceTip(string why)
+        {
+            var c = game.state.pc;
+            var sb = new System.Text.StringBuilder("<b>Pokuta</b>\nDoba postu i modlitwy w świątyni, opłata " + Game.Money(game.PenanceCost) + " (50 + 25 za każdy punkt Długu" + (game.Var("mark_lost") > 0 ? ", +100 za Znamię" : "") + ").\n");
+            if (game.player.Has("grave_scent")) sb.Append("• Zmywa Woń grobu\n");
+            if (c.faith < 50) sb.Append("• Wiara wraca do 50 (teraz ").Append((int)c.faith).Append(")\n");
+            if (game.KainerDebt > 0) sb.Append("• Dług wobec Kainera −2 (teraz ").Append(game.KainerDebt).Append(")\n");
+            if (game.Var("mark_lost") > 0) sb.Append("• Odzyskujesz Znamię kapłańskie\n");
+            sb.Append(UIStyle.Col("Piętno Kainera zostaje na zawsze. Wróg w pobliżu przerwie pokutę (opłata przepada dopiero po jej ukończeniu).", UIStyle.dim));
+            if (why != null) sb.Append("\n").Append(UIStyle.Col(why, UIStyle.bad));
+            return sb.ToString();
         }
 
         /// <summary>Mechaniczne skutki modlitwy lub ofiary przy ołtarzu.</summary>

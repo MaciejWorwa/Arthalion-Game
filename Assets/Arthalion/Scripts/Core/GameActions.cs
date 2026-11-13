@@ -477,6 +477,17 @@ namespace Arthalion
             return n;
         }
 
+        /// <summary>Ile sztuk masz przy sobie: plecak + założone + drugi zestaw broni.</summary>
+        public int CountOwned(string id)
+        {
+            int n = CountItem(id);
+            if (id == "gold") return n;
+            var c = state.pc;
+            foreach (var kv in c.equip) if (kv.Value != null && kv.Value.id == id) n += Math.Max(1, kv.Value.count);
+            if (c.altEquip != null) foreach (var kv in c.altEquip) if (kv.Value != null && kv.Value.id == id) n += Math.Max(1, kv.Value.count);
+            return n;
+        }
+
         public void AddItem(string id, int count = 1, bool announce = true, int q = 0)
         {
             if (string.IsNullOrEmpty(id) || count <= 0) return;
@@ -639,6 +650,7 @@ namespace Arthalion
             var d = db.Item(s.id);
             if (d == null) return;
             if (!string.IsNullOrEmpty(d.slot)) { Equip(index); return; }
+            if (state.mode == "local" && WashGraveScent(s)) return;
             if (d.type == "book" && d.use != null)
             {
                 if (!string.IsNullOrEmpty(d.use.teachRecipe))
@@ -794,6 +806,82 @@ namespace Arthalion
         }
 
         // -------------------------------------------------- odpoczynek
+        /// <summary>Niewidoczny wróg blokuje odpoczynek, gdy dojdzie do ciebie w tylu krokach: polujący (świadomy) – 16,
+        /// nieświadomy (śpi, krąży po swoim kącie) – 6, przyczajony w zasadzce – tylko tuż obok (2 pola).
+        /// Liczy się droga, nie odległość w linii prostej – szkielet za ścianą w sąsiedniej sali nie przeszkadza.
+        /// Pułapki, rośliny i inne obiekty nie blokują odpoczynku.</summary>
+        public const int RestHuntSteps = 16, RestLurkSteps = 6, RestSeenRange = 12;
+
+        /// <summary>Kroki od gracza do każdego pola (BFS w 8 kierunkach, zamknięte, niezamknięte na klucz drzwi przechodnie); −1 = dalej niż limit.</summary>
+        int[] StepsFromPlayer(int limit)
+        {
+            var m = level.map;
+            var dist = new int[m.w * m.h];
+            for (int i = 0; i < dist.Length; i++) dist[i] = -1;
+            var q = new Queue<P2>();
+            dist[m.I(player.x, player.y)] = 0; q.Enqueue(player.Pos);
+            while (q.Count > 0)
+            {
+                var p = q.Dequeue();
+                int dp = dist[m.I(p.x, p.y)];
+                if (dp >= limit) continue;
+                foreach (var d in P2.Dirs8)
+                {
+                    var n = p + d;
+                    if (!m.In(n)) continue;
+                    int ni = m.I(n.x, n.y);
+                    if (dist[ni] >= 0) continue;
+                    if (!m.TileWalkable(n.x, n.y)) continue;
+                    var o = level.ObjectAt(n.x, n.y);
+                    if (o != null && o.blocks && !(o.kind == "door" && !o.locked)) continue;
+                    dist[ni] = dp + 1;
+                    q.Enqueue(n);
+                }
+            }
+            return dist;
+        }
+
+        /// <summary>Nieruchome istoty (np. żmijorośl) groźne tylko we własnym zasięgu.</summary>
+        bool StaticOutOfReach(Actor a)
+        {
+            if (!(a is MonsterActor m) || !m.def.tags.Contains("static")) return false;
+            int d = P2.Cheb(a.Pos, player.Pos), reach = Math.Max(1, m.def.ranged);
+            return d > reach || (d > 1 && !Fov.LineOfSight(level, a.Pos, player.Pos));
+        }
+
+        /// <summary>Co nie pozwala odpocząć: widoczny wróg do 12 pól albo niewidoczny, który dojdzie do ciebie
+        /// (świadomy – 16 kroków, nieświadomy – 6, w zasadzce – 2 pola). Null = można odpoczywać.</summary>
+        public string RestThreat(out Actor who)
+        {
+            who = null;
+            if (level == null) return null;
+            int[] steps = null;
+            string lurk = null; int lurkSteps = int.MaxValue;
+            foreach (var a in level.actors)
+            {
+                if (a.dead || a == player || !IsHostileToPlayer(a)) continue;
+                int cheb = P2.Cheb(a.Pos, player.Pos);
+                if (cheb > RestHuntSteps) continue;
+                if (StaticOutOfReach(a)) continue;
+                var m = a as MonsterActor;
+                if (CanSee(a))
+                {
+                    if (cheb > RestSeenRange) continue;
+                    who = a;
+                    return "Nie odpoczniesz – w pobliżu jest wróg (" + (m != null ? m.def.name : a.name) + ").";
+                }
+                bool ambush = m != null && m.def.ai == "ambush" && !m.aware;
+                if (ambush) { if (cheb <= 2 && cheb < lurkSteps) { lurkSteps = cheb; who = a; } continue; }
+                if (steps == null) steps = StepsFromPlayer(RestHuntSteps);
+                int s = steps[level.map.I(a.x, a.y)];
+                if (s < 0) continue;
+                bool hunting = m == null || m.aware;
+                if (s <= (hunting ? RestHuntSteps : RestLurkSteps) && s < lurkSteps) { lurkSteps = s; who = a; }
+            }
+            if (who != null) lurk = "Czujesz, że coś czai się w pobliżu (" + lurkSteps + " " + U.Plural(lurkSteps, "krok", "kroki", "kroków") + " stąd).";
+            return lurk;
+        }
+
         public bool CanRest(out string reason)
         {
             reason = null;
@@ -803,16 +891,22 @@ namespace Arthalion
                 foreach (var a in level.actors) if (!a.dead && IsHostileToPlayer(a) && P2.Cheb(a.Pos, player.Pos) <= 1) { reason = "Ktoś stoi tuż przy kracie – nie zaśniesz."; return false; }
                 return true;
             }
-            if (InCombat) { reason = "Nie odpoczniesz, gdy wrogowie są w pobliżu."; return false; }
+            reason = RestThreat(out _);
+            return reason == null;
+        }
+
+        /// <summary>Co przerywa trwający odpoczynek: wróg, którego widzisz (poza nieruchomymi poza zasięgiem), albo ktoś tuż obok.</summary>
+        bool RestInterrupted()
+        {
+            if (InJailCell) return HostileAdjacent();
             foreach (var a in level.actors)
-                if (!a.dead && IsHostileToPlayer(a) && P2.Cheb(a.Pos, player.Pos) < 12)
-                {
-                    bool seen = level.map.visible[level.map.I(a.x, a.y)];
-                    string what = a is MonsterActor mm ? mm.def.name : a.name;
-                    reason = seen ? "Nie odpoczniesz – w pobliżu jest wróg (" + what + ")." : "Czujesz, że coś czai się w pobliżu (" + P2.Cheb(a.Pos, player.Pos) + " pól stąd).";
-                    return false;
-                }
-            return true;
+            {
+                if (a.dead || a == player) continue;
+                bool hostile = IsHostileToPlayer(a) || (a is MonsterActor m && m.def.ai == "aggressive");
+                if (!hostile || StaticOutOfReach(a)) continue;
+                if (CanSee(a) || P2.Cheb(a.Pos, player.Pos) <= 1) return true;
+            }
+            return false;
         }
 
         /// <summary>Czekanie/odpoczynek przez określony czas (minuty). Przerywany pojawieniem się wroga.</summary>
@@ -833,7 +927,7 @@ namespace Arthalion
                     c.fatigue = Math.Max(0, c.fatigue - 0.25f * qualityMult);
                     if (i % 4 == 0) Heal(player, 1 * qualityMult, false);
                 }
-                if (InJailCell ? HostileAdjacent() : InCombatVisibleEnemy()) { Msg("Odpoczynek przerwany – zbliża się wróg!", MsgType.Bad); break; }
+                if (RestInterrupted()) { Msg("Odpoczynek przerwany – zbliża się wróg!", MsgType.Bad); break; }
             }
             if (sleep)
             {
@@ -853,6 +947,7 @@ namespace Arthalion
             float before = c.faith;
             c.faith = U.Clamp(c.faith + delta, 0, 100);
             if (Math.Abs(c.faith - before) >= 1) Msg("Wiara w " + db.GodGen(c.god) + (delta > 0 ? " rośnie" : " słabnie") + " (" + (int)c.faith + ").", delta > 0 ? MsgType.Good : MsgType.Bad);
+            CheckPriestMark();
         }
 
         void Pray(MapObject altar)
@@ -941,6 +1036,7 @@ namespace Arthalion
             altar.used = true;
             SaveObjectState(altar);
             Msg("Rozbijasz ołtarz Kainera. Coś w ciemności wyje z gniewu.", MsgType.Good);
+            if (altar.open && KainerDebt > 0) { SetVar("kainer_debt", KainerDebt - 1); Msg(Substitute("Rozbijasz kamień, przy którym {g:klękałeś|klękałaś} – część Długu wobec Kainera gaśnie."), MsgType.Good); }
             ChangeFaith(5);
             GainXp(40, "zniszczenie ołtarza");
             SetVar("kainer_altars", Var("kainer_altars") + 1);

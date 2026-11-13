@@ -178,7 +178,7 @@ namespace Arthalion
                 }
                 else if (a is NpcActor n)
                 {
-                    ls.actors.Add(new SavedActor { kind = "npc", def = n.npcId, x = n.x, y = n.y, hp = n.hp, hostile = n.hostile, role = n.role, npc = n.npcId, name = n.name, shop = n.shop, dialogue = n.dialogue, god = n.god, race = n.race, homeX = n.home.x, homeY = n.home.y, generic = n.generic, outfit = n.outfit });
+                    ls.actors.Add(new SavedActor { kind = "npc", def = n.npcId, x = n.x, y = n.y, hp = n.hp, hostile = n.hostile, role = n.role, npc = n.npcId, name = n.name, shop = n.shop, dialogue = n.dialogue, god = n.god, race = n.race, gender = n.gender, homeX = n.home.x, homeY = n.home.y, generic = n.generic, outfit = n.outfit });
                 }
             }
             ls.actorsSaved = true;
@@ -221,7 +221,7 @@ namespace Arthalion
                     else if (sa.kind == "npc")
                     {
                         if (!sa.generic && !string.IsNullOrEmpty(sa.npc) && Var("dead_" + sa.npc) > 0) continue;
-                        var n = CreateNpc(sa.npc, sa.role, sa.race, sa.x, sa.y, sa.shop, sa.dialogue, sa.god, sa.name, sa.generic, sa.outfit);
+                        var n = CreateNpc(sa.npc, sa.role, sa.race, sa.x, sa.y, sa.shop, sa.dialogue, sa.god, sa.name, sa.generic, sa.outfit, sa.gender);
                         n.hostile = sa.hostile; n.home = new P2(sa.homeX, sa.homeY); n.hp = Math.Max(1, sa.hp);
                     }
                 }
@@ -254,7 +254,7 @@ namespace Arthalion
             }
         }
 
-        public NpcActor CreateNpc(string npcId, string role, string race, int x, int y, string shop, string dialogue, string god, string name, bool generic, string outfit)
+        public NpcActor CreateNpc(string npcId, string role, string race, int x, int y, string shop, string dialogue, string god, string name, bool generic, string outfit, string gender = null)
         {
             var def = db.Npc(npcId);
             var n = new NpcActor
@@ -263,7 +263,13 @@ namespace Arthalion
                 x = x, y = y, home = new P2(x, y), faction = Faction.Town, shop = shop ?? def?.shop, dialogue = dialogue ?? def?.dialogue,
                 god = god ?? def?.god, generic = generic, outfit = outfit ?? def?.outfit
             };
-            n.name = !string.IsNullOrEmpty(name) ? name : (def != null ? def.name : RandomName(n.race, rng.Chance(0.5) ? "m" : "f"));
+            // płeć: nazwany – z definicji; zapisany – z zapisu albo (dawne zapisy) z imienia; nowy – wg roli, a imię do płci
+            db.races.TryGetValue(n.race, out var nrd);
+            n.gender = def != null ? (def.gender == "f" ? "f" : "m")
+                : gender == "f" || gender == "m" ? gender
+                : !string.IsNullOrEmpty(name) ? Looks.GenderFromName(nrd, name)
+                : (rng.Chance(Looks.FemaleChance(n.role)) ? "f" : "m");
+            n.name = !string.IsNullOrEmpty(name) ? name : (def != null ? def.name : RandomName(n.race, n.gender));
             n.level = n.role == "guard" ? 6 : n.role == "king" ? 10 : 3;
             n.maxHp = n.hp = n.role == "guard" ? 70 : n.role == "king" ? 120 : 25;
             if (n.role == "guard" || n.role == "king") n.wanderRadius = 7;
@@ -351,6 +357,7 @@ namespace Arthalion
             player.dead = false;
             c.hp = stats.MaxHp;
             player.statuses.Clear();
+            realmStart = now;
             PlacePlayer("start");
             foreach (var sp in level.spawns) { var m = SpawnMonster(sp.monster, sp.x, sp.y, true); if (m != null) { m.aware = false; } }
             Msg("Twoja dusza opuszcza ciało. Rozpoczyna się Ostatnia Podróż.", MsgType.Lore);

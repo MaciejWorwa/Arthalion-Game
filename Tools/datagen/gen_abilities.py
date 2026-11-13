@@ -1,7 +1,7 @@
 from common import write, clean
 A = []
-def ab(id, name, desc, kind="melee", element=None, target="enemy", range=1, radius=0, energy=0, strain=0, cooldown=0, reqLevel=1, reqWeapon=None, dmgMult=1.0, damage=None, heal=0, effects=None, selfEffects=None, passive=None, knockback=0, moveTo=0, sneakBonus=False, summon=None, price=0, projectile=None, hostileMagic=True, holy=False):
-    A.append(clean({"id":id,"name":name,"desc":desc,"kind":kind,"element":element,"target":target,"range":range,"radius":radius,"energy":energy,"strain":strain,"cooldown":cooldown,"reqLevel":reqLevel,"reqWeapon":reqWeapon,"dmgMult":dmgMult,"damage":damage,"heal":heal,"effects":effects or [],"selfEffects":selfEffects or [],"passive":passive or {},"knockback":knockback,"moveTo":moveTo,"sneakBonus":sneakBonus,"summon":summon,"price":price,"projectile":projectile,"hostileMagic":hostileMagic,"holy":holy or None}))
+def ab(id, name, desc, kind="melee", element=None, target="enemy", range=1, radius=0, energy=0, strain=0, cooldown=0, reqLevel=1, reqWeapon=None, dmgMult=1.0, damage=None, heal=0, effects=None, selfEffects=None, passive=None, knockback=0, moveTo=0, sneakBonus=False, summon=None, price=0, projectile=None, hostileMagic=True, holy=False, icon=None, unholyOnly=False):
+    A.append(clean({"id":id,"icon":icon,"unholyOnly":unholyOnly or None,"name":name,"desc":desc,"kind":kind,"element":element,"target":target,"range":range,"radius":radius,"energy":energy,"strain":strain,"cooldown":cooldown,"reqLevel":reqLevel,"reqWeapon":reqWeapon,"dmgMult":dmgMult,"damage":damage,"heal":heal,"effects":effects or [],"selfEffects":selfEffects or [],"passive":passive or {},"knockback":knockback,"moveTo":moveTo,"sneakBonus":sneakBonus,"summon":summon,"price":price,"projectile":projectile,"hostileMagic":hostileMagic,"holy":holy or None}))
 def d(mn, mx, t): return {"min":mn,"max":mx,"type":t}
 def e(s, dur=3, ch=1.0, p=1): return {"status":s,"duration":dur,"chance":ch,"power":p}
 
@@ -116,7 +116,11 @@ ab("throw_foam","Rzut: Piana Wrzątnika","Gorąca, parząca piana.",kind="throw"
 ab("throw_illusion","Rzut: Dym Złudzeń","Halucynogenny dym.",kind="throw",target="tile",range=5,radius=2,effects=[e("confused",5,0.8),e("hallucination",5,0.6)],hostileMagic=False,projectile="flask")
 ab("throw_dragonfire","Rzut: Smoczy Ogień","Wielokrotnie silniejszy od ognia alchemicznego.",kind="throw",target="tile",range=5,radius=2,damage=d(18,30,"fire"),effects=[e("burning",5,1)],hostileMagic=False,projectile="flask")
 ab("throw_poison_gas","Rzut: Dotyk Grzybni","Zaburza pracę układu nerwowego.",kind="throw",target="tile",range=5,radius=1,effects=[e("paralyze",2,0.5),e("poison",5,0.9,2)],hostileMagic=False,projectile="flask")
-ab("throw_holy","Rzut: Woda Święcona","Rani nieumarłych.",kind="throw",target="tile",range=5,radius=1,damage=d(8,14,"holy"),hostileMagic=False,projectile="flask")
+# kwasy różnej siły – każdy preparat ma własny rzut (wcześniej tania Maść z Rdzawnika raniła jak Smoczy Kwas)
+ab("throw_rust","Rzut: Maść z Rdzawnika","Zarodniki rdzawnika wżerają się w metal – pancerz kruszeje, ciało ledwie piecze.",kind="throw",target="tile",range=5,radius=0,damage=d(2,5,"acid"),effects=[e("corroded",14,1)],hostileMagic=False,projectile="flask",icon="ab_throw_acid")
+ab("throw_corrode","Rzut: Pasta Korodująca","Lepka pasta przywiera do metalu i go przeżera.",kind="throw",target="tile",range=5,radius=0,damage=d(5,9,"acid"),effects=[e("corroded",12,1)],hostileMagic=False,projectile="flask",icon="ab_throw_acid")
+ab("throw_dragon_acid","Rzut: Smoczy Kwas","Wydzielina gruczołów zielonego smoka rozbryzguje się i przeżera stal i kość.",kind="throw",target="tile",range=5,radius=1,damage=d(22,34,"acid"),effects=[e("corroded",12,1)],hostileMagic=False,projectile="flask",icon="ab_throw_acid")
+ab("throw_holy","Rzut: Woda Święcona","Rani nieumarłych.",kind="throw",target="tile",range=5,radius=1,damage=d(8,14,"holy"),hostileMagic=False,projectile="flask",unholyOnly=True)
 
 # ===== Zdolności potworów
 ab("m_howl","Wycie","Mrożące krew w żyłach wycie.",kind="spell",target="self",radius=4,cooldown=8,effects=[e("fear",3,0.5)],hostileMagic=False)
@@ -127,6 +131,7 @@ ab("m_scald","Parząca piana","Wrzątnik tryska gorącą pianą.",kind="spell",r
 ab("m_sandstorm","Wir piasku","Piasek wdziera się w oczy.",kind="spell",target="self",radius=2,cooldown=6,damage=d(3,6,"earth"),effects=[e("blind",2,0.6)],hostileMagic=False)
 ab("m_spores","Chmura zarodników","Zarodniki Mykari.",kind="spell",target="self",radius=2,cooldown=7,effects=[e("spores",8,0.7,1),e("confused",2,0.4)],hostileMagic=False)
 ab("m_death_bolt","Pocisk śmierci","Zakazana magia Kainera.",kind="spell",element="death",range=7,cooldown=3,damage=d(9,16,"death"),effects=[e("cursed",5,0.3)],projectile="death")
+ab("kainer_drain","Wyssanie życia","Dar Kainera: zimny dotyk wysysa życie z wroga i wlewa je w ciebie.",kind="spell",element="death",range=3,energy=8,cooldown=5,damage=d(7,13,"death"),effects=[e("weakened",4,0.4)],passive={"drain":0.5},projectile="death",icon="ab_m_drain_life")
 ab("m_drain_life","Wyssanie życia","Zimny dotyk śmierci.",kind="spell",element="death",range=3,cooldown=5,damage=d(6,12,"death"),effects=[e("weakened",4,0.4)],projectile="death")
 ab("m_frost_breath","Mroźny oddech","Lodowy oddech.",kind="spell",element="ice",target="line",range=6,cooldown=6,damage=d(8,14,"ice"),effects=[e("frozen",3,0.7)])
 ab("m_fire_breath","Smoczy ogień","Rzeka ognia.",kind="spell",element="fire",target="line",range=8,cooldown=5,damage=d(18,32,"fire"),effects=[e("burning",4,0.9)])

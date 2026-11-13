@@ -276,6 +276,21 @@ class Program
             Frame(tag + "Kuźnia/zestaw", () => { root.panel = Panel.Craft; root.craftStation = "forge"; Set("forgeTab", 1); Set("smithService", false); Set("repairMode", "kit"); });
             Set("smithService", false); Set("forgeTab", 0);
             Frame(tag + "Odpoczynek", () => root.panel = Panel.Rest);
+            // odpoczynek zablokowany przez wroga o najdłuższej nazwie – powód w oknie zawija się w dwa wiersze
+            {
+                var longest = db.monsters.Values.Where(m => !m.tags.Contains("static")).OrderByDescending(m => m.name.Length).First();
+                P2? sp = null; var pp = game.player.Pos;
+                for (int dx = -3; dx <= 3 && sp == null; dx++) for (int dy = -3; dy <= 3; dy++) { var q = new P2(pp.x + dx, pp.y + dy); if (P2.Cheb(q, pp) >= 2 && game.level.map.In(q) && !game.level.Blocked(q.x, q.y) && game.level.ActorAt(q.x, q.y) == null && Fov.LineOfSight(game.level, pp, q)) { sp = q; break; } }
+                if (sp != null)
+                {
+                    var foe = game.SpawnMonster(longest.id, sp.Value.x, sp.Value.y, true);
+                    game.UpdateVisibility();
+                    if (game.CanRest(out var restWhy)) Console.WriteLine("UWAGA: odpoczynek nie jest zablokowany w scenariuszu z wrogiem"); else if (tag.Length < 12) Console.WriteLine("  odpoczynek zablokowany: " + restWhy);
+                    Frame(tag + "Odpoczynek/wróg", () => root.panel = Panel.Rest);
+                    foe.dead = true; game.level.actors.Remove(foe); game.UpdateVisibility();
+                }
+                else Console.WriteLine("UWAGA: brak miejsca na wroga w scenariuszu odpoczynku");
+            }
             Frame(tag + "Pomoc", () => root.panel = Panel.Help);
             for (int t = 0; t < 3; t++) { int tt = t; Frame(tag + "Pomoc/" + t, () => { root.panel = Panel.Help; Set("helpTab", tt); }); }
             Frame(tag + "Opcje", () => root.panel = Panel.Options);
@@ -331,6 +346,19 @@ class Program
                 }
                 var altar = game.level.objects.FirstOrDefault(o => o.kind == "altar");
                 if (altar != null) Frame(tag + locId + "/Ołtarz", () => { game.pendingAltar = altar; root.panel = Panel.Altar; });
+                // ołtarz własnego boga w świątyni z pokutą (Dług, Woń grobu, utracone Znamię)
+                var own = game.level.objects.FirstOrDefault(o => o.kind == "altar" && o.data == game.state.pc.god);
+                if (own != null)
+                    Frame(tag + locId + "/Ołtarz – pokuta", () => { if (tag.Length < 12) Console.WriteLine("  pokuta w " + locId + ": " + (game.PenanceBlocker(own) ?? "dostępna")); game.SetVar("kainer_debt", 4); game.SetVar("mark_lost", 1); game.state.pc.faith = 12; game.pendingAltar = own; root.panel = Panel.Altar; });
+                game.SetVar("kainer_debt", 0); game.SetVar("mark_lost", 0);
+                // ołtarz Kainera: zwykły, z wyborem daru, po przyjęciu daru
+                {
+                    var ka = new MapObject { id = 99999, kind = "altar", data = "kainer", name = "Ołtarz Kainera", x = game.player.x, y = game.player.y };
+                    Frame(tag + locId + "/Ołtarz Kainera", () => { game.SetVar("kainer_debt", 2); game.pendingAltar = ka; Set("kainerGiftPick", false); root.panel = Panel.KainerAltar; });
+                    Frame(tag + locId + "/Ołtarz Kainera – dary", () => { game.pendingAltar = ka; Set("kainerGiftPick", true); root.panel = Panel.KainerAltar; });
+                    Frame(tag + locId + "/Ołtarz Kainera – po darze", () => { ka.open = true; game.pendingAltar = ka; Set("kainerGiftPick", false); root.panel = Panel.KainerAltar; });
+                    game.SetVar("kainer_debt", 0); Set("kainerGiftPick", false);
+                }
                 // mapa świata z zaplanowaną podróżą (z wnętrza lokacji)
                 var dest = db.locations.Values.Where(l => l.id != locId).OrderByDescending(l => l.name.Length).First();
                 game.Loc(dest.id).discovered = true;
@@ -370,6 +398,9 @@ class Program
             root.screen = Screen2.Create;
             foreach (var info in new[] { "race", "prof", "god", "home" })
                 Frame(tag + "Tworzenie/" + info, () => { Set("cc", new Game.NewGameOptions { name = "Bożydar", race = "human", profession = "priest", homeland = "ligort", gender = "m", god = "pansus" }); Set("ccInfo", info); }, drawCreate);
+            // najdłuższe nazwy w wierszach wyglądu (fryzura, zarost, oczy z próbką koloru, znak)
+            Frame(tag + "Tworzenie/wygląd", () => { Set("cc", new Game.NewGameOptions { name = "Bożydar", race = "dwarf", profession = "priest", homeland = "ligort", gender = "m", god = "pansus", hairStyle = "wild", beard = "braided", eyes = "amber", mark = "warpaint" }); Set("ccInfo", "race"); }, drawCreate);
+            Frame(tag + "Tworzenie/wygląd kobiety", () => { Set("cc", new Game.NewGameOptions { name = "Bożena", race = "drimhar", profession = "wildmage", homeland = "ligort", gender = "f", hairStyle = "bob", eyes = "violet", mark = "freckles" }); Set("ccInfo", "prof"); }, drawCreate);
         }
 
         // ---- powtórzenia: ta sama liczba (ze znakiem, procentem albo dwucyfrowa) dwa razy w jednym dymku

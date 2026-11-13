@@ -210,7 +210,7 @@ namespace Arthalion.UnityGame
                     var c = S(n.x, n.y);
                     float isz = Mathf.Clamp(sc * 2.6f, 16, 26);
                     GUI.color = new Color(0.95f, 0.8f, 0.35f, 0.85f); GUI.DrawTexture(new Rect(c.x - isz * 0.42f, c.y + isz * 0.02f, isz * 0.84f, 3), SpriteLib.White); GUI.color = Color.white;
-                    UIStyle.Icon(new Rect(c.x - isz / 2, c.y - isz * 0.85f, isz, isz), SpriteLib.Get("actors", n.Sprite));
+                    UIStyle.Icon(new Rect(c.x - isz / 2, c.y - isz * 0.85f, isz, isz), LookSprites.ForNpc(n, db));
                     marks.Add(new MapMark { pos = c, tip = n.name + " – " + n.Title, target = n.Pos, hasTarget = true });
                 }
                 else if (game.CanSee(a) && game.IsHostileToPlayer(a))

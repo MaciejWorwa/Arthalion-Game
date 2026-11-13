@@ -239,9 +239,13 @@ namespace Arthalion.UnityGame
         {
             var c = game.state.pc;
             string name = "pc_" + c.race + "_" + c.profession + "_" + c.gender;
-            string key = name + "_" + c.skin + "_" + c.hair;
+            var look = Looks.ForPlayer(c);
+            string key = look.Key;
             if (playerSpriteKey == key && playerSprite != null) return playerSprite;
             playerSpriteKey = key;
+            // wygląd z kreatora (fryzura, zarost, oczy, znak) składany z warstw; gdyby ich zabrakło – dawny gotowy obrazek
+            playerSprite = LookSprites.Get(look, db);
+            if (playerSprite != null) return playerSprite;
             var race = db.races.TryGetValue(c.race, out var r) ? r : null;
             if (race == null || race.skinColors.Count == 0) { playerSprite = SpriteLib.Get("actors", name); return playerSprite; }
             var map = new Dictionary<Color32, Color32>();

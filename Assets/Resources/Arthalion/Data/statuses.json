@@ -373,6 +373,53 @@
   "stack": false
  },
  {
+  "id": "grave_chill",
+  "name": "Chłód grobu",
+  "desc": "Kainer przyjął modlitwę. Martwi nie czują od ciebie ciepła życia, a strach nie ma do ciebie dostępu.",
+  "color": "#9a7cc8",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "resist_death": 0.3
+  },
+  "stack": false
+ },
+ {
+  "id": "kainer_grace",
+  "name": "Łaska Kainera",
+  "desc": "Krew przyjęta na ołtarzu wraca do ciebie z każdym ciosem. Kultyści biorą cię za swojego.",
+  "color": "#8a3aa0",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {},
+  "stack": false
+ },
+ {
+  "id": "grave_scent",
+  "name": "Woń grobu",
+  "desc": "Czuć od ciebie ołtarz Kainera – kapłani, strażnicy i inkwizytorzy to wyczują. Zmyje ją woda święcona albo czas spędzony z dala od ludzi.",
+  "color": "#5a4a6a",
+  "good": false,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {},
+  "stack": false
+ },
+ {
   "id": "blessing_vinri",
   "name": "Łaska Vinriego",
   "desc": "Spokój głębin: szybsza regeneracja energii, odporność na wodę.",

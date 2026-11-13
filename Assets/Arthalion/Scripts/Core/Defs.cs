@@ -126,6 +126,7 @@ namespace Arthalion
         public string projectile;          // kolor/rodzaj pocisku
         public bool hostileMagic = true;   // czy wywołuje podejrzenie herezji
         public bool holy;                  // modlitwa kapłana (bez żywiołu) – siła wg mocy modlitw (Wola, Magia, wiara)
+        public bool unholyOnly;            // rani tylko nieumarłych, demony i sługi Kainera – żywym nie szkodzi (woda święcona)
     }
 
     [Serializable]

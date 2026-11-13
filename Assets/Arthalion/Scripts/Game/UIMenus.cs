@@ -79,14 +79,15 @@ namespace Arthalion.UnityGame
             GUI.Label(new Rect(x0, y0, 80, 26), "Imię:", UIStyle.label);
             cc.name = GUI.TextField(new Rect(x0 + 60, y0, colW - 60, 28), cc.name ?? "", 24, UIStyle.textField);
             y0 += 36;
-            if (GUI.Button(new Rect(x0, y0, colW / 2 - 4, 28), "Mężczyzna", cc.gender == "m" ? UIStyle.buttonSel : UIStyle.buttonSmall)) cc.gender = "m";
-            if (GUI.Button(new Rect(x0 + colW / 2 + 4, y0, colW / 2 - 4, 28), "Kobieta", cc.gender == "f" ? UIStyle.buttonSel : UIStyle.buttonSmall)) cc.gender = "f";
+            // zmiana płci przywraca fryzurę i zarost domyślne dla nowej płci
+            if (GUI.Button(new Rect(x0, y0, colW / 2 - 4, 28), "Mężczyzna", cc.gender == "m" ? UIStyle.buttonSel : UIStyle.buttonSmall) && cc.gender != "m") { cc.gender = "m"; cc.hairStyle = null; cc.beard = null; }
+            if (GUI.Button(new Rect(x0 + colW / 2 + 4, y0, colW / 2 - 4, 28), "Kobieta", cc.gender == "f" ? UIStyle.buttonSel : UIStyle.buttonSmall) && cc.gender != "f") { cc.gender = "f"; cc.hairStyle = null; cc.beard = null; }
             y0 += 40;
             GUI.Label(new Rect(x0, y0, colW, 24), "Rasa", UIStyle.labelBold); y0 += 26;
             foreach (var race in db.races.Values)
             {
                 if (!race.playable) continue;
-                if (GUI.Button(new Rect(x0, y0, colW, 28), race.name, cc.race == race.id ? UIStyle.buttonSel : UIStyle.buttonSmall)) { cc.race = race.id; cc.skin = 0; cc.hair = 0; ccInfo = "race"; }
+                if (GUI.Button(new Rect(x0, y0, colW, 28), race.name, cc.race == race.id ? UIStyle.buttonSel : UIStyle.buttonSmall)) { if (cc.race != race.id) { cc.skin = 0; cc.hair = 0; cc.beard = null; } cc.race = race.id; ccInfo = "race"; }
                 y0 += 31;
             }
             y0 += 8;
@@ -156,19 +157,21 @@ namespace Arthalion.UnityGame
             Rect pv = new Rect(x2, y2, 96, 96);
             GUI.Box(pv, "", UIStyle.slot);
             UIStyle.Icon(new Rect(pv.x + 8, pv.y + 8, 80, 80), PreviewSprite());
-            if (race0.skinColors.Count > 1)
-            {
-                GUI.Label(new Rect(x2 + 110, y2 + 6, 60, 24), "Skóra", UIStyle.label);
-                if (GUI.Button(new Rect(x2 + 170, y2 + 4, 28, 26), "<", UIStyle.buttonSmall)) cc.skin = (cc.skin + race0.skinColors.Count - 1) % race0.skinColors.Count;
-                if (GUI.Button(new Rect(x2 + 202, y2 + 4, 28, 26), ">", UIStyle.buttonSmall)) cc.skin = (cc.skin + 1) % race0.skinColors.Count;
-            }
-            if (race0.hairColors.Count > 1)
-            {
-                GUI.Label(new Rect(x2 + 110, y2 + 40, 60, 24), "Włosy", UIStyle.label);
-                if (GUI.Button(new Rect(x2 + 170, y2 + 38, 28, 26), "<", UIStyle.buttonSmall)) cc.hair = (cc.hair + race0.hairColors.Count - 1) % race0.hairColors.Count;
-                if (GUI.Button(new Rect(x2 + 202, y2 + 38, 28, 26), ">", UIStyle.buttonSmall)) cc.hair = (cc.hair + 1) % race0.hairColors.Count;
-            }
-            y2 += 108;
+            // wygląd: kolory rasy, fryzura, zarost (mężczyźni), oczy, znak na twarzy
+            if (GUI.Button(new Rect(pv.x, pv.y + pv.height + 6, pv.width, 26), "Losowo", UIStyle.buttonSmall)) RandomLook(race0);
+            float lx = x2 + 110, ly = y2;
+            int nSkin = Mathf.Max(1, race0.skinColors.Count), nHair = Mathf.Max(1, race0.hairColors.Count);
+            LookRow(lx, ly, "Skóra", (cc.skin % nSkin + 1) + "/" + nSkin, d => cc.skin = (cc.skin + d + nSkin) % nSkin, nSkin > 1, race0.skinColors.Count > 0 ? race0.skinColors[cc.skin % nSkin] : null); ly += 28;
+            LookRow(lx, ly, "Włosy", (cc.hair % nHair + 1) + "/" + nHair, d => cc.hair = (cc.hair + d + nHair) % nHair, nHair > 1, race0.hairColors.Count > 0 ? race0.hairColors[cc.hair % nHair] : null); ly += 28;
+            string hs = Looks.Valid(cc.hairStyle, Looks.HairStyles, Looks.DefaultHair(cc.race, cc.gender));
+            LookRow(lx, ly, "Fryzura", Looks.Name(hs, Looks.HairStyles, Looks.HairNames), d => cc.hairStyle = Step(Looks.HairStyles, hs, d)); ly += 28;
+            string bd = cc.gender == "f" ? "none" : Looks.Valid(cc.beard, Looks.Beards, Looks.DefaultBeard(cc.race, cc.gender));
+            LookRow(lx, ly, "Zarost", cc.gender == "f" ? "—" : Looks.Name(bd, Looks.Beards, Looks.BeardNames), d => cc.beard = Step(Looks.Beards, bd, d), cc.gender != "f"); ly += 28;
+            string ey = Looks.Valid(cc.eyes, Looks.Eyes, "brown");
+            LookRow(lx, ly, "Oczy", Looks.Name(ey, Looks.Eyes, Looks.EyeNames), d => cc.eyes = Step(Looks.Eyes, ey, d), true, Looks.EyeColors[System.Array.IndexOf(Looks.Eyes, ey)]); ly += 28;
+            string mk = Looks.Valid(cc.mark, Looks.Marks, "none");
+            LookRow(lx, ly, "Znak", Looks.Name(mk, Looks.Marks, Looks.MarkNames), d => cc.mark = Step(Looks.Marks, mk, d)); ly += 28;
+            y2 += 172;
             cc.hardcore = GUI.Toggle(new Rect(x2, y2, 380, 26), cc.hardcore, " Tryb hardkorowy (śmierć jest ostateczna)", UIStyle.toggle);
             y2 += 34;
             // opis
@@ -192,10 +195,45 @@ namespace Arthalion.UnityGame
             if (!ok) GUI.Label(new Rect(r.xMax - 640, r.yMax - 50, 390, 30), UIStyle.Col(string.IsNullOrWhiteSpace(cc.name) ? "Podaj imię." : left > 0 ? "Rozdaj wszystkie punkty atrybutów." : "Wybierz boga.", UIStyle.bad), UIStyle.label.Clone(TextAnchor.MiddleRight));
             DrawTooltip();
         }
-        GUIStyle attrDescStyle;
+        GUIStyle attrDescStyle, lookValueStyle;
+
+        /// <summary>Wiersz wyglądu w kreatorze: nazwa, „<”, wartość (z próbką koloru), „>”.</summary>
+        void LookRow(float x, float y, string label, string value, System.Action<int> step, bool enabled = true, string swatch = null)
+        {
+            if (lookValueStyle == null) lookValueStyle = new GUIStyle(UIStyle.labelSmall) { alignment = TextAnchor.MiddleCenter };
+            GUI.Label(new Rect(x, y + 1, 70, 24), label, UIStyle.label);
+            GUI.enabled = enabled;
+            if (GUI.Button(new Rect(x + 72, y, 26, 26), "<", UIStyle.buttonSmall)) step(-1);
+            var vr = new Rect(x + 100, y + 1, 126, 24);
+            if (swatch != null)
+            {
+                GUI.color = SpriteLib.Hex(swatch); GUI.DrawTexture(new Rect(vr.x + 4, vr.y + 5, 14, 14), SpriteLib.White); GUI.color = Color.white;
+                vr = new Rect(vr.x + 20, vr.y, vr.width - 20, vr.height);
+            }
+            GUI.Label(vr, value, lookValueStyle);
+            if (GUI.Button(new Rect(x + 228, y, 26, 26), ">", UIStyle.buttonSmall)) step(1);
+            GUI.enabled = true;
+        }
+
+        static string Step(string[] list, string cur, int d)
+        {
+            int i = System.Array.IndexOf(list, cur);
+            return list[((i < 0 ? 0 : i) + d + list.Length) % list.Length];
+        }
+
+        void RandomLook(RaceDef race)
+        {
+            cc.skin = UnityEngine.Random.Range(0, Mathf.Max(1, race.skinColors.Count));
+            cc.hair = UnityEngine.Random.Range(0, Mathf.Max(1, race.hairColors.Count));
+            var lk = Looks.ForNpc(null, "los" + UnityEngine.Random.Range(0, 1000000), cc.race, "villager", cc.gender, race);
+            cc.hairStyle = lk.hairStyle; cc.beard = cc.gender == "f" ? null : lk.beard; cc.eyes = lk.eyes;
+            cc.mark = UnityEngine.Random.value < 0.25f ? Looks.Marks[UnityEngine.Random.Range(1, Looks.Marks.Length)] : "none";
+        }
 
         Sprite PreviewSprite()
         {
+            var lsp = LookSprites.Get(Looks.ForCharacter(cc.race, cc.profession, cc.gender, cc.skin, cc.hair, cc.hairStyle, cc.beard, cc.eyes, cc.mark), db);
+            if (lsp != null) return lsp;
             string name = "pc_" + cc.race + "_" + cc.profession + "_" + cc.gender;
             var race = db.races[cc.race];
             if ((cc.skin == 0 && cc.hair == 0) || race.skinColors.Count == 0) return SpriteLib.Get("actors", name);
@@ -453,9 +491,10 @@ namespace Arthalion.UnityGame
                 string t =
                 "<b>Statystyki.</b> Celność, unik i blok są w procentach – szansa trafienia = celność atakującego − unik celu. Broń zadaje obrażenia cięte, kłute albo obuchowe; 1 punkt pancerza zatrzymuje 1 obrażenie, mnożone przez skuteczność materiału (kolczuga – cięcia, płyty – cięcia i pchnięcia, przeszywanica – obuch).\n\n" +
                 "<b>Zaklęcia i Piętno.</b> Zaklęcia kosztują energię i zostawiają Piętno żywiołu – przy 40 i 70 pojawiają się skutki uboczne, przy 100 ciało przemienia się na zawsze. Piętno słabnie z czasem, snem i modlitwą.\n\n" +
-                "<b>Modlitwy i wiara.</b> Modlitwy kapłana (Modlitwa o zdrowie, Egzorcyzm, Uświęcenie, Boskie światło) rosną z Siłą Woli, Magią i wiarą: przy wierze 50 bez zmian, przy 100 o 25% silniejsze, przy 0 o 25% słabsze. Nie zostawiają Piętna. Święte obrażenia w pełni ranią nieumarłych i sługi Kainera, żywych – w połowie. Wiarę daje modlitwa przy ołtarzu twojego boga raz na dobę (ofiara dodaje do +5); powyżej 50 słabnie, gdy nie modlisz się dłużej niż 5 dni, a grzechy (zabicie mieszkańca, magia śmierci) ją obniżają.\n\n" +
+                "<b>Modlitwy i wiara.</b> Modlitwy kapłana (Modlitwa o zdrowie, Egzorcyzm, Uświęcenie, Boskie światło) rosną z Siłą Woli, Magią i wiarą: przy wierze 50 bez zmian, przy 100 o 25% silniejsze, przy 0 o 25% słabsze. Nie zostawiają Piętna. Święte obrażenia w pełni ranią nieumarłych i sługi Kainera, żywych – w połowie; woda święcona żywym w ogóle nie szkodzi. Wiarę daje modlitwa przy ołtarzu twojego boga raz na dobę (ofiara dodaje do +5); powyżej 50 słabnie, gdy nie modlisz się dłużej niż 5 dni, a grzechy (zabicie mieszkańca, magia śmierci) ją obniżają.\n\n" +
+                "<b>Ołtarze Kainera.</b> Można je zniszczyć (wiara +5) albo ulec pokusie – każdy przyjmuje jeden dar. Modlitwa (wiara −10) daje na dobę Chłód grobu: strach nie działa, nieumarli widzą cię z bliska. Ofiara krwi (30% zdrowia, wiara −20) daje Łaskę Kainera: kradzież życia, mocniejsze ciosy przeciw żywym, jedno odroczenie śmierci, kultyści cię nie atakują. Piętno (wiara −30, na zawsze) daje trwały dar. Każdy rytuał zostawia Woń grobu – kapłan, strażnik czy inkwizytor, który ją wyczuje, podnosi herezję, a kapłani odmawiają usług (zmywa ją woda święcona) – i Dług wobec Kainera: w Ostatniej Podróży jego cienie są szybsze. Dług zmniejsza rozbicie ołtarza, który przyjął twój dar, i pokuta przy ołtarzu twojego boga w świątyni. Kapłan, którego wiara spadnie do zera, traci Znamię – odzyska je pokutą.\n\n" +
                 "<b>Herezja.</b> Czarowanie w osadzie bez Znamienia kapłańskiego przy świadkach budzi podejrzenia. Kapłan może legalnie władać tylko żywiołem swojego boga, guślarz – wieloma, ale zawsze nielegalnie.\n\n" +
-                "<b>Sytość i Wypoczęcie.</b> Oba paski: im więcej, tym lepiej. Jedz (I → Zjedz) i śpij (R). Głód i zmęczenie obniżają celność i regenerację.\n\n" +
+                "<b>Sytość i Wypoczęcie.</b> Oba paski: im więcej, tym lepiej. Jedz (I → Zjedz) i śpij (R). Głód i zmęczenie obniżają celność i regenerację. Nie odpoczniesz, gdy widzisz wroga albo gdy wróg może do ciebie dojść (ten, który cię szuka – w 16 krokach, nieświadomy – w 6); liczy się droga, nie odległość przez ściany. Pułapki nie przeszkadzają.\n\n" +
                 "<b>Podróże.</b> Na mapie świata wybierz cel, sposób podróży (pieszo, konno, wozem) i wariant trasy (najszybsza, tylko lądem, najbezpieczniejsza). Każdy dzień drogi zjada prowiant – liczy się każde zwykłe jedzenie. W drodze zdarzają się spotkania.\n\n" +
                 "<b>Rzemiosło.</b> Przycisk „Rzemiosło” (prawy dolny róg): gotowanie przy ogniu, kowalstwo przy kowadle, alchemia przy stole alchemicznym lub z Zestawem alchemika. Praca zajmuje czas: napar 15 min, mikstura 40–90 min, pieczeń 20 min, broń 1,5–4 h, pancerz 4–8 h. Wróg w pobliżu przerywa ją, ale składniki zostają.\n\n" +
                 "<b>Trucizna i krwawienie.</b> Zatrucie długo sączy się w żyłach (1 obrażenie na turę za stopień, zwykle kilkanaście tur) – Odtrutka je usuwa, Napar z Szarzycy osłabia. Krwawienie rani mocniej, ale krócej – bandaż albo maść je tamuje. Kolejne dawki się sumują.\n\n" +

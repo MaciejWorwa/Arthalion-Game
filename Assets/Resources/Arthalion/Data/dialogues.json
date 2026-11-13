@@ -3008,7 +3008,7 @@
      {
       "text": "[Oko Lanara] Dotknij kryształu i przemów myślą.",
       "next": "speak",
-      "cond": "item:lanar_eye",
+      "cond": "has:lanar_eye",
       "once": false
      },
      {
@@ -3147,6 +3147,12 @@
       "text": "Nie!",
       "next": "start",
       "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "var:kainer_debt>=3",
+      "text": "„Znam cię” – głos jest zimny jak lód Orillana i czuły jak wspomnienie. „{g:Klękałeś|Klękałaś} przy moich ołtarzach. Twoja krew wciąż pachnie moim kamieniem.” Coś jakby uśmiech przechodzi przez pustkę. „Nie musisz udawać przed nimi, że jesteś ich. Oddaj klucz – i dokończ to, co {g:zacząłeś|zaczęłaś}.”"
      }
     ]
    }

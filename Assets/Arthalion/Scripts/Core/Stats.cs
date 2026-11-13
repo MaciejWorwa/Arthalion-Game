@@ -87,6 +87,7 @@ namespace Arthalion
             // przeciążenie
             if (CarryWeight() > CarryCapacity()) Cond("overloaded");
             if (c.kainerMarks > 0) for (int i = 0; i < c.kainerMarks; i++) AddTrait("kainer_mark");
+            if (c.kainerGifts != null) { if (c.kainerGifts.Contains("breath")) AddTrait("kainer_breath"); if (c.kainerGifts.Contains("shadow")) AddTrait("kainer_shadow"); }
         }
 
         void Cond(string traitId) { activeConditions.Add(traitId); AddTrait(traitId); }

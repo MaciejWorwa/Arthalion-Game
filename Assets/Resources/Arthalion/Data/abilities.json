@@ -2819,7 +2819,119 @@
   "hostileMagic": false
  },
  {
+  "id": "throw_rust",
+  "icon": "ab_throw_acid",
+  "name": "Rzut: Maść z Rdzawnika",
+  "desc": "Zarodniki rdzawnika wżerają się w metal – pancerz kruszeje, ciało ledwie piecze.",
+  "kind": "throw",
+  "target": "tile",
+  "range": 5,
+  "radius": 0,
+  "energy": 0,
+  "strain": 0,
+  "cooldown": 0,
+  "reqLevel": 1,
+  "dmgMult": 1.0,
+  "damage": {
+   "min": 2,
+   "max": 5,
+   "type": "acid"
+  },
+  "heal": 0,
+  "effects": [
+   {
+    "status": "corroded",
+    "duration": 14,
+    "chance": 1,
+    "power": 1
+   }
+  ],
+  "selfEffects": [],
+  "passive": {},
+  "knockback": 0,
+  "moveTo": 0,
+  "sneakBonus": false,
+  "price": 0,
+  "projectile": "flask",
+  "hostileMagic": false
+ },
+ {
+  "id": "throw_corrode",
+  "icon": "ab_throw_acid",
+  "name": "Rzut: Pasta Korodująca",
+  "desc": "Lepka pasta przywiera do metalu i go przeżera.",
+  "kind": "throw",
+  "target": "tile",
+  "range": 5,
+  "radius": 0,
+  "energy": 0,
+  "strain": 0,
+  "cooldown": 0,
+  "reqLevel": 1,
+  "dmgMult": 1.0,
+  "damage": {
+   "min": 5,
+   "max": 9,
+   "type": "acid"
+  },
+  "heal": 0,
+  "effects": [
+   {
+    "status": "corroded",
+    "duration": 12,
+    "chance": 1,
+    "power": 1
+   }
+  ],
+  "selfEffects": [],
+  "passive": {},
+  "knockback": 0,
+  "moveTo": 0,
+  "sneakBonus": false,
+  "price": 0,
+  "projectile": "flask",
+  "hostileMagic": false
+ },
+ {
+  "id": "throw_dragon_acid",
+  "icon": "ab_throw_acid",
+  "name": "Rzut: Smoczy Kwas",
+  "desc": "Wydzielina gruczołów zielonego smoka rozbryzguje się i przeżera stal i kość.",
+  "kind": "throw",
+  "target": "tile",
+  "range": 5,
+  "radius": 1,
+  "energy": 0,
+  "strain": 0,
+  "cooldown": 0,
+  "reqLevel": 1,
+  "dmgMult": 1.0,
+  "damage": {
+   "min": 22,
+   "max": 34,
+   "type": "acid"
+  },
+  "heal": 0,
+  "effects": [
+   {
+    "status": "corroded",
+    "duration": 12,
+    "chance": 1,
+    "power": 1
+   }
+  ],
+  "selfEffects": [],
+  "passive": {},
+  "knockback": 0,
+  "moveTo": 0,
+  "sneakBonus": false,
+  "price": 0,
+  "projectile": "flask",
+  "hostileMagic": false
+ },
+ {
   "id": "throw_holy",
+  "unholyOnly": true,
   "name": "Rzut: Woda Święcona",
   "desc": "Rani nieumarłych.",
   "kind": "throw",
@@ -3117,6 +3229,46 @@
   ],
   "selfEffects": [],
   "passive": {},
+  "knockback": 0,
+  "moveTo": 0,
+  "sneakBonus": false,
+  "price": 0,
+  "projectile": "death",
+  "hostileMagic": true
+ },
+ {
+  "id": "kainer_drain",
+  "icon": "ab_m_drain_life",
+  "name": "Wyssanie życia",
+  "desc": "Dar Kainera: zimny dotyk wysysa życie z wroga i wlewa je w ciebie.",
+  "kind": "spell",
+  "element": "death",
+  "target": "enemy",
+  "range": 3,
+  "radius": 0,
+  "energy": 8,
+  "strain": 0,
+  "cooldown": 5,
+  "reqLevel": 1,
+  "dmgMult": 1.0,
+  "damage": {
+   "min": 7,
+   "max": 13,
+   "type": "death"
+  },
+  "heal": 0,
+  "effects": [
+   {
+    "status": "weakened",
+    "duration": 4,
+    "chance": 0.4,
+    "power": 1
+   }
+  ],
+  "selfEffects": [],
+  "passive": {
+   "drain": 0.5
+  },
   "knockback": 0,
   "moveTo": 0,
   "sneakBonus": false,

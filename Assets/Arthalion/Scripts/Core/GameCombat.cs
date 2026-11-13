@@ -14,6 +14,7 @@ namespace Arthalion
             {
                 if (m.summoned && m.faction == Faction.Player) return false;
                 if (m.def.ai == "neutral" || m.def.ai == "critter" || m.def.ai == "passive") return m.provoked;
+                if (KainerSpares(m)) return false;
                 return true;
             }
             if (a is NpcActor n) return n.hostile;
@@ -167,6 +168,7 @@ namespace Arthalion
             else { dmin = 2 + att.Level; dmax = 5 + att.Level * 2; dtype = "cut"; }
             mult *= 1 + StatusMod(att, "dmg");
             if (ab != null) mult *= ab.dmgMult;
+            if (att == player && player.Has("kainer_grace") && !IsUnholy(def)) mult *= 1 + KainerDmgVsLiving;   // Łaska Kainera
 
             bool unaware = def is MonsterActor dm && !dm.aware;
             bool helpless = def.Has("stun") || def.Has("paralyze") || def.Has("sleep") || def.Has("root");
@@ -199,6 +201,7 @@ namespace Arthalion
             }
             int final = ApplyDamage(def, dmg, dtype, att, pen);
             res.dmg = final;
+            if (att == player && final > 0 && player.Has("kainer_grace")) Heal(player, Math.Max(1, (int)Math.Round(final * KainerLifesteal)), false);
             // zużycie sprzętu i runy na broni
             if (att == player && !bash && stats.Weapon != null && (ab == null || ab.kind != "spell")) { WearWeaponOnHit(ranged, res.crit, def); ApplyWeaponRunes(def, final); }
             if (def == player && (dtype == "cut" || dtype == "pierce" || dtype == "blunt" || dtype == "acid")) WearArmorOnHit(dmg, dtype, res.blocked);
@@ -258,7 +261,7 @@ namespace Arthalion
             if (def == player)
             {
                 state.pc.hp -= final;
-                if (state.pc.hp <= 0) { state.pc.hp = 0; KillPlayer(src); }
+                if (state.pc.hp <= 0 && !KainerWard()) { state.pc.hp = 0; KillPlayer(src); }
             }
             else
             {
@@ -377,6 +380,7 @@ namespace Arthalion
         public void AddStatus(Actor target, string id, int turns, int power = 1, string source = null)
         {
             if (id == "venom") { id = "poison"; power *= 2; }   // dawny „Jad” = Zatrucie o podwójnej mocy (stare zapisy)
+            if (id == "fear" && target == player && player.Has("grave_chill")) { Msg("Strach nie ma do ciebie dostępu – Chłód grobu.", MsgType.Info); return; }
             var sd = db.Status(id);
             if (sd == null) return;
             var ex = target.GetStatus(id);
@@ -769,6 +773,12 @@ namespace Arthalion
 
         void SpellHit(Actor caster, Actor a, AbilityDef ab, float power)
         {
+            if (ab.damage != null && ab.damage.max > 0 && ab.unholyOnly && !IsUnholy(a))
+            {
+                // woda święcona: żywym nie szkodzi (i nie budzi ani nie prowokuje – to tylko woda)
+                if (caster == player && a != player && CanSee(a)) Msg(ab.name.Replace("Rzut: ", "") + " nie szkodzi żywym (" + a.name + ").", MsgType.Info);
+                return;
+            }
             if (ab.damage != null && ab.damage.max > 0)
             {
                 // uniki zaklęć – zręczni potrafią odskoczyć od części czarów
@@ -777,6 +787,8 @@ namespace Arthalion
                 if (caster == player && rng.Next(100) < stats.Crit / 2) dmg *= 1.5f;
                 int d = ApplyDamage(a, dmg, ab.damage.type, caster);
                 if (caster == player) Msg(ab.name + " rani: " + a.name + " (" + d + ").", MsgType.Combat);
+                float drain = U.GetOr(ab.passive, "drain");
+                if (drain > 0 && d > 0 && !caster.dead) Heal(caster, Math.Max(1, (int)Math.Round(d * drain)), caster == player);
                 else if (a == player) Msg(ab.name + " rani cię za " + d + ".", MsgType.Damage);
             }
             if (a.dead) return;

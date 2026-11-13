@@ -20,7 +20,7 @@ class Program {
     string outp = args.Length > 2 ? args[2] : "level.json";
     int depth = args.Length > 3 ? int.Parse(args[3]) : 0;
     var game = new Game(db);
-    game.NewGame(new Game.NewGameOptions { name = "Podgląd", race = "human", profession = "mercenary", homeland = "ligort", seed = 99 });
+    game.NewGame(new Game.NewGameOptions { name = "Podgląd", race = "human", profession = "mercenary", homeland = "ligort", seed = int.TryParse(Environment.GetEnvironmentVariable("PREVIEW_SEED"), out var pvSeed) ? pvSeed : 99 });
     game.state.time.minute = minute;
     game.EnterLocation(loc, "edge");
     if (depth > 0) game.ChangeDepth(depth, "stairs_up");
@@ -79,7 +79,10 @@ class Program {
     foreach (var a in lv.actors) { if (a.dead) continue; if (!first) sb.Append(','); first = false;
       string spr = a == game.player ? "pc_human_mercenary_m" : a.Sprite;
       float sc = a is MonsterActor ma ? ma.def.scale : 1f;
-      sb.Append("{\"sprite\":" + Q(spr) + ",\"x\":" + a.x + ",\"y\":" + a.y + ",\"flip\":" + (a.flipX?"true":"false") + ",\"scale\":" + sc.ToString(System.Globalization.CultureInfo.InvariantCulture) + "}"); }
+      // postacie składane z warstw – opis wyglądu dla render.py (actors.compose_look)
+      Look lk = a == game.player ? Looks.ForPlayer(game.state.pc) : a is NpcActor na ? Looks.ForNpc(na.npcId, na.name, na.race, na.role, na.gender, db.races.TryGetValue(na.race ?? "human", out var nrd) ? nrd : null) : null;
+      string look = lk == null ? "null" : "{\"race\":" + Q(lk.race) + ",\"body\":" + Q(lk.body) + ",\"skin\":" + lk.skin + ",\"hair\":" + lk.hair + ",\"style\":" + Q(lk.hairStyle) + ",\"beard\":" + Q(lk.beard) + ",\"eyes\":" + Q(lk.eyes) + ",\"mark\":" + Q(lk.mark) + ",\"hide\":" + (lk.hideHair ? "true" : "false") + "}";
+      sb.Append("{\"sprite\":" + Q(spr) + ",\"look\":" + look + ",\"x\":" + a.x + ",\"y\":" + a.y + ",\"flip\":" + (a.flipX?"true":"false") + ",\"scale\":" + sc.ToString(System.Globalization.CultureInfo.InvariantCulture) + "}"); }
     sb.Append("],\"roofs\":[");
     first = true;
     foreach (var r in lv.roofs) { if (!first) sb.Append(','); first = false;

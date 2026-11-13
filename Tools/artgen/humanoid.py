@@ -13,6 +13,14 @@ def unity_shade(c, k=0.78):
     return tuple(out) + (255,)
 
 
+LIPS = (176, 92, 96, 255)
+LIPS_D = (150, 74, 80, 255)
+SCAR = (226, 176, 164, 255)
+PAINT = (170, 40, 40, 255)
+INK = (52, 74, 140, 255)
+FRECKLE = (150, 92, 62, 255)
+EYE = (40, 30, 30, 255)
+
 # --------------------------------------------------------------------------- budowa ciała
 BODY = {
     'human':   dict(H=32, cx=16, head_cy=8.5, head_r=4.6, top=13, waist=21, sh=6, wa=5, foot=29, leg_w=3, gap=2, arm_w=2, arm_len=9),
@@ -28,13 +36,18 @@ BODY = {
 
 
 class Hum:
-    def __init__(self, race='human', female=False, skin='#f1c7a5', hair='#2a1d14', hair_style='short', beard=None, seed='x'):
+    def __init__(self, race='human', female=False, skin='#f1c7a5', hair='#2a1d14', hair_style='short', beard=None, seed='x', mark=None):
         self.b = dict(BODY.get(race, BODY['human']))
         self.race = race
         self.female = female
         if female and race in ('human', 'halfelf', 'elf'):
             self.b['wa'] -= 1
             self.b['sh'] -= 0.5
+        elif female and race in ('dwarf', 'gnome', 'drimhar'):
+            # kobiety pozostałych ras też węższe w barkach – sylwetka czytelna z daleka
+            self.b['sh'] -= 0.5
+            self.b['wa'] -= 0.5
+        self.mark = mark
         self.c = Canvas(32, self.b['H'])
         self.skin = hx(skin) if isinstance(skin, str) else skin
         self.skin_d = unity_shade(self.skin)
@@ -209,14 +222,39 @@ class Hum:
                 c.px(int(cx + r) + k - (0 if ears else 1), int(cy) - k + (1 if ears == 3 else 0), self.skin_d)
         # oczy
         ey = int(cy + 1)
-        eye = (40, 30, 30, 255) if self.race not in ('goblin',) else (240, 200, 40, 255)
+        eye = EYE if self.race not in ('goblin',) else (240, 200, 40, 255)
         c.px(cx - 2, ey, eye); c.px(cx + 1, ey, eye)
         if self.race in ('elf', 'halfelf'):
             c.px(cx - 2, ey - 1, (255, 255, 255, 255)) if False else None
         if b.get('nose'):
             c.px(cx - 1, ey + 1, self.skin_d); c.px(cx, ey + 1, self.skin_d); c.px(cx - 1, ey + 2, self.skin_d)
+        if self.female and self.race not in ('goblin', 'troll', 'skeleton'):
+            # usta – drobny, ale z daleka czytelny znak kobiecej twarzy
+            my = ey + (3 if b.get('nose') else 2)
+            c.px(cx - 1, my, LIPS); c.px(cx, my, LIPS_D)
+        if self.mark:
+            self.face_mark(self.mark)
         if not helmet_hides_hair:
             self.hair_draw()
+
+    def face_mark(self, kind):
+        """Znak na twarzy: blizna, malunek wojenny, tatuaż, piegi (stałe kolory – nie przemalowywane)."""
+        b = self.b
+        c = self.c
+        cx, cy = b['cx'], b['head_cy']
+        ey = int(cy + 1)
+        if kind == 'scar':
+            for (x, y) in ((cx - 3, ey - 1), (cx - 2, ey), (cx - 2, ey + 1), (cx - 3, ey + 2)):
+                c.px(x, y, SCAR)
+        elif kind == 'warpaint':
+            for x in (cx - 3, cx - 2, cx + 1, cx + 2):
+                c.px(x, ey + 1, PAINT)
+        elif kind == 'tattoo':
+            for (x, y) in ((cx + 2, ey + 1), (cx + 3, ey), (cx + 3, ey + 2)):
+                c.px(x, y, INK)
+        elif kind == 'freckles':
+            for (x, y) in ((cx - 3, ey + 1), (cx - 1, ey + 2), (cx + 2, ey + 1), (cx + 1, ey + 2)):
+                c.px(x, y, FRECKLE)
 
     def hair_draw(self):
         b = self.b
@@ -245,6 +283,26 @@ class Hum:
             if hs == 'braids':
                 for y in range(int(cy) + 2, int(cy) + ln, 2):
                     c.px(int(cx - r) - 1, y, D); c.px(int(cx + r) + 1, y, H)
+        if hs in ('bun', 'bob'):
+            top = int(cy - r)
+            for y in range(top, int(cy) + 0):
+                for x in range(int(cx - r), int(cx + r) + 1):
+                    if c.ellipse_mask(cx, cy - 0.5, r + 0.5, r + 0.5)[y, x]:
+                        c.px(x, y, H if x < cx + r * 0.35 else D)
+            for x in range(int(cx - r), int(cx + r) + 1):
+                c.px(x, int(cy), H if x < cx + 1 else D)
+            if hs == 'bun':
+                # kok na czubku głowy
+                for (x, y) in ((cx - 1, top - 1), (cx, top - 1), (cx - 1, top - 2), (cx, top - 2)):
+                    c.px(x, y, H if x < cx else D)
+                c.px(cx - 2, top - 1, H); c.px(cx + 1, top - 1, D)
+                for y in range(int(cy), int(cy + 2)):
+                    c.px(int(cx - r), y, H); c.px(int(cx + r), y, D)
+            else:
+                # do ramion – boki do linii brody
+                for y in range(int(cy), int(cy + r) + 1):
+                    c.px(int(cx - r), y, H); c.px(int(cx - r) - 1, y, H)
+                    c.px(int(cx + r), y, D); c.px(int(cx + r) + 1, y, D)
         if hs == 'ponytail':
             for y in range(int(cy) - 1, int(cy) + 6):
                 c.px(int(cx + r) + 1, y, D)
@@ -255,7 +313,19 @@ class Hum:
             for k in range(5):
                 c.px(int(cx - r) + k * 2, int(cy - r) - 1, H)
         # broda
-        if self.beard:
+        if self.beard == 'stubble':
+            by = int(cy + 2)
+            for y in range(by, by + 3):
+                w = r - (y - by) * 0.6
+                for x in range(int(cx - w), int(cx + w) + 1):
+                    if (x + y) % 2 == 0 and not (y == by and abs(x - cx + 0.5) < 1.5):
+                        c.px(x, y, D)
+        elif self.beard == 'mustache':
+            by = int(cy + 2)
+            for x in range(cx - 2, cx + 2):
+                c.px(x, by, H if x < cx else D)
+            c.px(cx - 3, by + 1, H); c.px(cx + 2, by + 1, D)
+        elif self.beard:
             by = int(cy + 2)
             ln = {'full': 8, 'long': 11, 'short': 3, 'braided': 9}[self.beard]
             for y in range(by, by + ln):
@@ -516,8 +586,10 @@ class Hum:
 
 
 # --------------------------------------------------------------------------- stroje
-def dress(h, o):
-    """o: słownik stroju. Kolejność warstw zgodna z widokiem z przodu."""
+def dress(h, o, layers=False):
+    """o: słownik stroju. Kolejność warstw zgodna z widokiem z przodu.
+    layers=True: zamiast gotowej postaci zwraca (spód, wierzch, czy nakrycie chowa włosy) bez konturu –
+    gra wkłada między nie fryzurę, zarost i znak na twarzy, a kontur dorysowuje sama (Looks.Compose)."""
     h.shadow()
     if o.get('cloak'):
         h.cloak(o['cloak'])
@@ -529,10 +601,54 @@ def dress(h, o):
     h.torso(o.get('shirt', '#7a6a50'), o.get('style', 'tunic'), o.get('trim'), o.get('belt'))
     h.arms(o.get('sleeve', o.get('shirt', '#7a6a50')), o.get('bare_arms', False), gloves=hx(o['gloves']) if o.get('gloves') else None)
     hides = o.get('hat') in ('helm', 'hood_dark', 'horned')
-    h.head(helmet_hides_hair=hides)
+    if layers:
+        mk, h.mark = h.mark, None
+        h.head(helmet_hides_hair=True)
+        h.mark = mk
+        under = h.c.a.copy()
+        h.c.a[:] = 0
+    else:
+        h.head(helmet_hides_hair=hides)
     if o.get('cape'):
         h.cape_front(o['cape'], o.get('cape_trim'))
     h.headgear(o.get('hat'), o.get('hat_col'), o.get('hat_trim'))
     h.weapon(o.get('weapon'), o.get('weapon_col'))
     h.offhand(o.get('offhand'), o.get('offhand_col'))
+    if layers:
+        return under, h.c.a.copy(), hides
     return h.finish()
+
+
+def overlay(race, hair='#2a1d14', hair_style='none', beard=None, mark=None, skin='#f1c7a5'):
+    """Sama fryzura / sam zarost / sam znak na pustym płótnie o rozmiarze postaci danej rasy."""
+    h = Hum(race, False, skin, hair, hair_style, beard, 'ov', mark)
+    if mark:
+        h.face_mark(mark)
+    else:
+        h.hair_draw()
+    return h.c.a.copy()
+
+
+def compose(under, over, overlays, k=0.28):
+    """Python-owy odpowiednik Looks.Compose: spód → nakładki → wierzch → kontur (jak Canvas.outline)."""
+    import numpy as np
+    out = under.copy()
+    def put(src):
+        ys, xs = np.nonzero(src[:, :, 3] > 0)
+        for y, x in zip(ys, xs):
+            c = src[y, x]
+            if c[3] < 255 and out[y, x, 3] > 0:
+                al = c[3] / 255.0
+                old = out[y, x].astype(float)
+                out[y, x, :3] = (old[:3] * (1 - al) + c[:3].astype(float) * al).astype(np.uint8)
+                out[y, x, 3] = max(out[y, x, 3], c[3])
+            else:
+                out[y, x] = c
+    for ov in overlays:
+        if ov is not None:
+            put(ov)
+    put(over)
+    cv = Canvas(out.shape[1], out.shape[0])
+    cv.a = out
+    cv.outline(k=k)
+    return cv.a

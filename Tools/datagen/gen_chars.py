@@ -26,6 +26,10 @@ st("spores","Zarodniki","Zarodniki Mykari kiełkują w ciele.","#80a060",dot=1,d
 st("cursed","Klątwa","Ciąży nad nim złe przeznaczenie.","#8040a0",mods={"dmg":-0.15,"resist_death":-0.2})
 st("marked","Oznaczony","Łowca zna każdy jego krok.","#ff4040",mods={"evasion":-12,"armor":-1})
 st("stealth","Skradanie","Poruszasz się w cieniu. Wrogowie widzą cię z mniejszej odległości.","#606080",good=True,stealth=True)
+# dary i znaki ołtarzy Kainera (Game.KainerPray / KainerBlood) – działanie liczone w kodzie, mody tylko proste
+st("grave_chill","Chłód grobu","Kainer przyjął modlitwę. Martwi nie czują od ciebie ciepła życia, a strach nie ma do ciebie dostępu.","#9a7cc8",good=True,mods={"resist_death":0.3})
+st("kainer_grace","Łaska Kainera","Krew przyjęta na ołtarzu wraca do ciebie z każdym ciosem. Kultyści biorą cię za swojego.","#8a3aa0",good=True)
+st("grave_scent","Woń grobu","Czuć od ciebie ołtarz Kainera – kapłani, strażnicy i inkwizytorzy to wyczują. Zmyje ją woda święcona albo czas spędzony z dala od ludzi.","#5a4a6a")
 st("blessing_vinri","Łaska Vinriego","Spokój głębin: szybsza regeneracja energii, odporność na wodę.","#4aa3ff",good=True,mods={"resist_water":0.2,"energy_regen":0.5,"spell_water":0.1})
 st("blessing_tigarus","Łaska Tigarusa","Ogień walki: większe obrażenia, odporność na ogień.","#ff8a3d",good=True,mods={"dmg":0.1,"resist_fire":0.2,"spell_fire":0.1})
 st("blessing_pansus","Łaska Pansusa","Upór ziemi: twardsza skóra, odporność na trucizny, spryt w handlu.","#c49a5a",good=True,mods={"armor":1,"resist_poison":0.2,"trade":0.05,"spell_earth":0.1})
@@ -97,6 +101,8 @@ tr("tired","Zmęczenie","Przydałby się sen.",{"acc":-5,"energy_regen":-0.3})
 tr("exhausted","Wyczerpanie","Ledwo stoisz na nogach.",{"acc":-12,"speed":-10,"energy_regen":-0.6})
 tr("overloaded","Przeciążenie","Niesiesz za dużo.",{"speed":-35,"evasion":-10})
 tr("kainer_mark","Piętno Kainera","Bóg Śmierci naznaczył twoją duszę.",{"hp":-5,"resist_death":-0.1,"oglada":-1})
+tr("kainer_breath","Nieumarły oddech","Dar Kainera za przyjęte Piętno: ciało leczy się jak umarli – w ciemności – a trucizna w nim gaśnie.",{"resist_poison":0.5})
+tr("kainer_shadow","Cień Kainera","Dar Kainera za przyjęte Piętno: w Wymiarze Umarłych jego cienie przez chwilę biorą cię za swojego.",{})
 write("traits", TR)
 
 # ---------------- rasy ----------------

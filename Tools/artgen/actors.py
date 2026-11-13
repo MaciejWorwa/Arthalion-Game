@@ -1,7 +1,7 @@
 # Arthalion – postacie gracza i NPC.
 import json, os
 from core import *
-from humanoid import Hum, dress
+from humanoid import Hum, dress, overlay, compose
 
 from core import DATA
 
@@ -49,57 +49,180 @@ def race_info():
     return races
 
 
-def make_humanoid(race, female, outfit, skin, hair, seed, hair_style=None, beard=None):
-    hs = hair_style or ('long' if female else 'short')
-    if race == 'dwarf':
-        if female:
-            hs = hair_style or 'braids'
-        else:
-            beard = beard or 'full'
-    if race == 'drimhar' and not female:
-        beard = beard or 'braided'
-    if race == 'gnome' and not female and beard is None:
-        beard = 'short'
+# wygląd składany w grze (Core/Looks.cs ma te same listy)
+HAIR_STYLES = ['short', 'bald', 'long', 'braids', 'ponytail', 'bun', 'bob', 'mohawk', 'wild']
+BEARDS = ['stubble', 'mustache', 'short', 'full', 'long', 'braided']
+MARKS = ['scar', 'warpaint', 'tattoo', 'freckles']
+RACES = ('human', 'elf', 'halfelf', 'dwarf', 'gnome', 'drimhar')
+# kobiety w rolach cywilnych noszą spódnice – sylwetka od razu czytelna
+FEMALE_DRESS = {
+    'villager': dict(shirt='#7a5a6a', skirt='#6a4a5a'),
+    'innkeeper': dict(skirt='#6a4a3a'),
+    'merchant': dict(skirt='#2e5a3e'),
+    'noble': dict(skirt='#4e1620'),
+    'king': dict(skirt='#5a1418'),
+    'refugee': dict(skirt='#5a544c'),
+    'stablemaster': dict(skirt='#5a4632'),
+}
+
+
+def default_hair(race, female):
+    if female:
+        return 'braids' if race == 'dwarf' else 'long'
+    return 'short'
+
+
+def default_beard(race, female):
+    if female:
+        return None
+    return {'dwarf': 'full', 'drimhar': 'braided', 'gnome': 'short'}.get(race)
+
+
+def make_humanoid(race, female, outfit, skin, hair, seed, hair_style=None, beard=None, layers=False, role=None):
+    hs = hair_style or default_hair(race, female)
+    if beard is None:
+        beard = default_beard(race, female)
     h = Hum(race, female, skin, hair, hs, beard, seed)
     o = dict(outfit)
-    if female and o.get('style') in ('tunic', 'leather', 'chain') and race != 'dwarf':
-        o.setdefault('skirt', None)
+    if female and role in FEMALE_DRESS:
+        o.update(FEMALE_DRESS[role])
     if race == 'drimhar':
         # olbrzymy w mamucich futrach
         if o.get('style') not in ('robe', 'coat'):
             o['shirt'] = mix(hx(o.get('shirt', '#7a6a50')), hx('#8a6a48'), 0.5)
-    return dress(h, o)
+    return dress(h, o, layers)
+
+
+def save_strip(under, over, name):
+    """Spód i wierzch obok siebie w jednym pliku (szerokość 64) – mniej plików w Unity."""
+    from PIL import Image
+    hgt, w = under.shape[0], under.shape[1]
+    im = Image.new('RGBA', (w * 2, hgt), (0, 0, 0, 0))
+    im.paste(Image.fromarray(under, 'RGBA'), (0, 0))
+    im.paste(Image.fromarray(over, 'RGBA'), (w, 0))
+    d = os.path.join(OUT, 'actors')
+    os.makedirs(d, exist_ok=True)
+    im.save(os.path.join(d, name + '.png'))
+
+
+def save_arr(a, name):
+    from PIL import Image
+    d = os.path.join(OUT, 'actors')
+    Image.fromarray(a, 'RGBA').save(os.path.join(d, name + '.png'))
 
 
 def build():
     races = race_info()
     n = 0
-    # postać gracza – kolory skóry/włosów = pierwsze z listy rasy (silnik przemalowuje)
-    for rid in ('human', 'elf', 'halfelf', 'dwarf', 'gnome', 'drimhar'):
+    d = os.path.join(OUT, 'actors')
+    # dawne gotowe sprite'y mieszkańców (jedna płeć na rolę) – zastąpione składanym wyglądem
+    for f in os.listdir(d):
+        if f.startswith('npc_') and f.endswith('.png'):
+            os.remove(os.path.join(d, f))
+    for rid in RACES:
         r = races[rid]
+        skin, hair = r['skinColors'][0], r['hairColors'][0]
+        # postać gracza: gotowy wygląd domyślny (zapas) + warstwy do składania
         for prof, o in PROF.items():
             for g in ('m', 'f'):
-                c = make_humanoid(rid, g == 'f', o, r['skinColors'][0], r['hairColors'][0], 'pc' + rid + prof + g)
+                c = make_humanoid(rid, g == 'f', o, skin, hair, 'pc' + rid + prof + g)
                 c.save('actors', 'pc_%s_%s_%s' % (rid, prof, g)); n += 1
-    # NPC wg rasy i roli
-    for rid in ('human', 'elf', 'halfelf', 'dwarf', 'gnome', 'drimhar'):
-        r = races[rid]
+                u, ov, _ = make_humanoid(rid, g == 'f', o, skin, hair, 'pc' + rid + prof + g, layers=True)
+                save_strip(u, ov, 'body_pc_%s_%s_%s' % (rid, prof, g)); n += 1
+        # mieszkańcy: każda rola w obu płciach
         for role, o in ROLE.items():
-            rng = R('npc' + rid + role)
-            skin = r['skinColors'][rng.randrange(len(r['skinColors']))]
-            hair = r['hairColors'][rng.randrange(len(r['hairColors']))]
-            female = role in ('herbalist',) or (role in ('villager', 'merchant', 'alchemist', 'innkeeper', 'noble', 'priest') and rng.random() < 0.4)
-            if role == 'king' and rid == 'elf':
-                female = True
-            c = make_humanoid(rid, female, o, skin, hair, 'npc' + rid + role)
-            c.save('actors', 'npc_%s_%s' % (rid, role)); n += 1
-        # druga wersja wieśniaka (kobieta)
-    for rid in ('human', 'elf', 'halfelf', 'dwarf', 'gnome', 'drimhar'):
-        r = races[rid]
-        c = make_humanoid(rid, True, dict(ROLE['villager'], shirt='#7a5a6a', skirt='#6a4a5a'), r['skinColors'][1], r['hairColors'][1 % len(r['hairColors'])], 'npcf' + rid)
-        c.save('actors', 'npc_%s_villager_f' % rid); n += 1
+            for g in ('m', 'f'):
+                u, ov, _ = make_humanoid(rid, g == 'f', o, skin, hair, 'npc' + rid + role + g, layers=True, role=role)
+                save_strip(u, ov, 'body_npc_%s_%s_%s' % (rid, role, g)); n += 1
+        # nakładki: fryzury, zarost, znaki na twarzy
+        for st in HAIR_STYLES:
+            save_arr(overlay(rid, hair, st), 'hair_%s_%s' % (rid, st)); n += 1
+        for bd in BEARDS:
+            save_arr(overlay(rid, hair, 'none', bd), 'beard_%s_%s' % (rid, bd)); n += 1
+        for mk in MARKS:
+            save_arr(overlay(rid, hair, 'none', None, mk), 'mark_%s_%s' % (rid, mk)); n += 1
     return n
 
 
 if __name__ == '__main__':
     print(build())
+
+
+# --------------------------------------------------------------------------- podgląd złożonego wyglądu (jak LookSprites w grze)
+EYE_COLORS = {'brown': '#281e1e', 'blue': '#3a64b4', 'green': '#2e8040', 'grey': '#7a828c', 'amber': '#b47a1e', 'violet': '#7a3aa0'}
+
+
+def _load(name):
+    import numpy as np
+    from PIL import Image
+    p = os.path.join(OUT, 'actors', name + '.png')
+    return np.array(Image.open(p).convert('RGBA')) if os.path.exists(p) else None
+
+
+def _recolor(a, mp):
+    if not mp:
+        return a
+    a = a.copy()
+    for (src, dst) in mp.items():
+        m = (a[:, :, 3] > 0) & (a[:, :, 0] == src[0]) & (a[:, :, 1] == src[1]) & (a[:, :, 2] == src[2])
+        a[m, 0], a[m, 1], a[m, 2] = dst[0], dst[1], dst[2]
+    return a
+
+
+def _cmap(colors, idx):
+    from humanoid import unity_shade
+    if not colors or idx <= 0:
+        return {}
+    a, b = hx(colors[0]), hx(colors[min(idx, len(colors) - 1)])
+    return {a[:3]: b[:3], unity_shade(a)[:3]: unity_shade(b)[:3]}
+
+
+def compose_look(lk, races=None):
+    """lk: słownik jak Look w grze (race, body, skin, hair, style, beard, eyes, mark, hide) → tablica RGBA."""
+    races = races or race_info()
+    rd = races[lk['race']]
+    strip = _load('body_' + lk['body'])
+    if strip is None:
+        return None
+    w = strip.shape[1] // 2
+    under, over = strip[:, :w], strip[:, w:]
+    under = _recolor(under, _cmap(rd['skinColors'], lk.get('skin', 0)))
+    if lk.get('eyes', 'brown') != 'brown':
+        under = _recolor(under, {(40, 30, 30): hx(EYE_COLORS[lk['eyes']])[:3]})
+    hm = _cmap(rd['hairColors'], lk.get('hair', 0))
+    ovs = []
+    if lk.get('mark', 'none') != 'none':
+        ovs.append(_load('mark_%s_%s' % (lk['race'], lk['mark'])))
+    if not lk.get('hide'):
+        if lk.get('style', 'short') != 'bald':
+            ovs.append(_recolor(_load('hair_%s_%s' % (lk['race'], lk.get('style', 'short'))), hm))
+        if lk.get('beard', 'none') != 'none':
+            ovs.append(_recolor(_load('beard_%s_%s' % (lk['race'], lk['beard'])), hm))
+    return compose(under, over, ovs)
+
+
+def write_fixture(path):
+    """Zestaw do CoreTest: warstwy kilku postaci i oczekiwany wynik złożenia (Looks.Build w C# ma dać to samo co tu)."""
+    import base64
+    races = race_info()
+    looks = [
+        dict(race='human', body='pc_human_mercenary_m', skin=2, hair=3, style='mohawk', beard='full', eyes='blue', mark='scar', hide=False),
+        dict(race='elf', body='npc_elf_priest_f', skin=1, hair=2, style='bun', beard='none', eyes='violet', mark='none', hide=False),
+        dict(race='drimhar', body='npc_drimhar_guard_m', skin=1, hair=1, style='bald', beard='braided', eyes='grey', mark='warpaint', hide=False),
+        dict(race='dwarf', body='npc_dwarf_cultist_f', skin=3, hair=4, style='braids', beard='none', eyes='amber', mark='tattoo', hide=True),
+        dict(race='gnome', body='pc_gnome_alchemist_f', skin=0, hair=0, style='long', beard='none', eyes='brown', mark='freckles', hide=False),
+    ]
+    layers = {}
+    def add(name):
+        a = _load(name)
+        if a is not None and name not in layers:
+            layers[name] = dict(w=int(a.shape[1]), h=int(a.shape[0]), px=base64.b64encode(a.tobytes()).decode())
+    out = []
+    for lk in looks:
+        add('body_' + lk['body'])
+        for nm in ('hair_%s_%s' % (lk['race'], lk['style']), 'beard_%s_%s' % (lk['race'], lk['beard']), 'mark_%s_%s' % (lk['race'], lk['mark'])):
+            add(nm)
+        res = compose_look(lk, races)
+        out.append(dict(look=lk, w=int(res.shape[1]), h=int(res.shape[0]), expected=base64.b64encode(res.tobytes()).decode()))
+    json.dump(dict(layers=layers, cases=out), open(path, 'w'))
+    return len(out)

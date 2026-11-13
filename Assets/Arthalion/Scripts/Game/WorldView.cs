@@ -644,20 +644,14 @@ namespace Arthalion.UnityGame
                 var c = game.state.pc;
                 return "pc_" + c.race + "_" + c.profession + "_" + c.gender;
             }
-            if (a is NpcActor n)
-            {
-                string s = n.Sprite;
-                if (SpriteLib.Has("actors", s)) return s;
-                string r2 = "npc_" + (n.race ?? "human") + "_villager";
-                if (SpriteLib.Has("actors", r2)) return r2;
-                return "npc_human_villager";
-            }
+            if (a is NpcActor n) return LookSprites.NpcKey(n, game.db);
             return a.Sprite;
         }
 
         Sprite ActorSpriteObj(Actor a, string spr)
         {
             if (a == game.player) return root.PlayerSprite();
+            if (a is NpcActor n) return LookSprites.ForNpc(n, game.db);
             return SpriteLib.Get("actors", spr);
         }
 

@@ -291,5 +291,19 @@
    "resist_death": -0.1,
    "oglada": -1
   }
+ },
+ {
+  "id": "kainer_breath",
+  "name": "Nieumarły oddech",
+  "desc": "Dar Kainera za przyjęte Piętno: ciało leczy się jak umarli – w ciemności – a trucizna w nim gaśnie.",
+  "mods": {
+   "resist_poison": 0.5
+  }
+ },
+ {
+  "id": "kainer_shadow",
+  "name": "Cień Kainera",
+  "desc": "Dar Kainera za przyjęte Piętno: w Wymiarze Umarłych jego cienie przez chwilę biorą cię za swojego.",
+  "mods": {}
  }
 ]

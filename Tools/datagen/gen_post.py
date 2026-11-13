@@ -8,8 +8,12 @@ def save(n,d): json.dump(d,open(D+n+".json","w"),ensure_ascii=False,indent=1)
 items=load("items"); ids={i["id"] for i in items}
 def add(i):
     if i["id"] not in ids: items.append(i); ids.add(i["id"])
+# Miecze Równych powstają tu, już po wyliczeniu materiału i wytrzymałości w gen_items.py – stąd liczymy je tak samo jak tam
+# (miecz 120 × Czerwona Stal 1,9 × legendarny 2 × 1,3 jak Lodowy Kat i Ostrze Burzy). Bez wytrzymałości gra traktowała je
+# jak niezniszczalne artefakty: bez ulepszeń, run i naprawy.
+ROWNY_DUR = int(round(120 * 1.9 * 2.0 * 1.3 / 5.0) * 5)
 for el,nm,t in [("fire","Ognia","fire"),("ice","Lodu","ice"),("water","Wody","water"),("earth","Ziemi","earth"),("air","Powietrza","air")]:
-    add({"id":"rowny_sword_"+el,"name":"Miecz Równego: "+nm,"desc":"Miecz paladyna Erwina Żelaznorękiego, w którym zaklęto żywioł. Jeden z pięciu.","type":"weapon","slot":"weapon","value":900,"weight":1.6,"stack":1,"rarity":"legendary","weapon":{"min":9,"max":16,"type":t,"cls":"sword","range":1,"acc":6,"crit":5,"armorPen":0.2},"mods":{"spell_"+el:0.15,"resist_"+t:0.2},"icon":"rowny_sword_"+el,"set":"rowni","wiki":"Równi Żywiołom"})
+    add({"id":"rowny_sword_"+el,"material":"red_steel","durability":ROWNY_DUR,"name":"Miecz Równego: "+nm,"desc":"Miecz paladyna Erwina Żelaznorękiego, w którym zaklęto żywioł. Jeden z pięciu.","type":"weapon","slot":"weapon","value":900,"weight":1.6,"stack":1,"rarity":"legendary","weapon":{"min":9,"max":16,"type":t,"cls":"sword","range":1,"acc":6,"crit":5,"armorPen":0.2},"mods":{"spell_"+el:0.15,"resist_"+t:0.2},"icon":"rowny_sword_"+el,"set":"rowni","wiki":"Równi Żywiołom"})
 add({"id":"fake_mark","name":"Fałszywe Znamię","desc":"Tatuaż imitujący znak kapłański.","type":"misc","value":0,"weight":0,"stack":1})
 for b in load("books"):
     add({"id":b["id"],"name":"Księga: "+b["title"],"desc":"Opowieść z Arthalionu. Przeczytaj (użyj).","type":"book","value":25,"weight":0.5,"stack":1,"rarity":"uncommon","use":{"consumed":False},"icon":"lore_book","wiki":b["wiki"]})

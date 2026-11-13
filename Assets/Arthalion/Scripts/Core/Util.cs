@@ -130,6 +130,13 @@ namespace Arthalion
             }
         }
 
+        /// <summary>Polska odmiana po liczebniku: 1 krok, 2–4 kroki, 5+ kroków (12–14 – kroków, 22–24 – kroki).</summary>
+        public static string Plural(int n, string one, string few, string many)
+        {
+            int x = Math.Abs(n);
+            if (x == 1) return one;
+            return x % 10 >= 2 && x % 10 <= 4 && (x % 100 < 10 || x % 100 >= 20) ? few : many;
+        }
         public static string Cap(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpper(s[0]) + s.Substring(1);
     }
 }

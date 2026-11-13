@@ -45,6 +45,7 @@ namespace Arthalion
         public string name = "Wędrowiec";
         public string race = "human", profession = "mercenary", god = "", homeland = "ligort", gender = "m";
         public int skin, hair;
+        public string hairStyle, beard, eyes, mark;   // wygląd z kreatora (puste = domyślne dla rasy i płci, jak w dawnych zapisach)
         public int level = 1, xp, attrPoints, talentPoints;
         public Dictionary<string, int> attrs = new Dictionary<string, int>();
         public Dictionary<string, float> skills = new Dictionary<string, float>();
@@ -69,6 +70,7 @@ namespace Arthalion
         public int horsePrice;              // za ile kupiony (sprzedaż za część tej kwoty)
         public List<string> hotbar = new List<string>();        // "a:id" zdolność, "i:id" przedmiot
         public int kainerMarks;
+        public List<string> kainerGifts = new List<string>();   // dary za Piętno przyjęte przy ołtarzu Kainera: drain, breath, shadow
         public float heresy;                                     // podejrzenie herezji 0-100
         public int kills;
         public Dictionary<string, int> killsByType = new Dictionary<string, int>();
@@ -82,7 +84,7 @@ namespace Arthalion
         public int x, y, hp;
         public int spawn;        // identyfikator punktu narodzin
         public bool hostile;
-        public string role, npc, name, shop, dialogue, god, race;
+        public string role, npc, name, shop, dialogue, god, race, gender;
         public int homeX, homeY;
         public bool generic;
         public string outfit;

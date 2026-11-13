@@ -4,6 +4,7 @@
 #          python render.py level.json obraz.png [środek_x środek_y kolumny wiersze]
 import json, os, sys
 import blend
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'artgen'))
 from PIL import Image
 SPR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'Assets', 'Resources', 'Arthalion', 'Sprites')
 cache = {}
@@ -108,7 +109,13 @@ def render(L, cx, cy, cols, rows, out, scale=2):
             s2 = sh.resize((int(24*sc), max(1,int(8*sc))), Image.NEAREST)
             cx = a['x']*32+16-ox+1; cy = a['y']*32+16-oy + int(0.44*32*max(1,sc))
             can.alpha_composite(s2, (cx - s2.width//2, cy - s2.height//2)) if cx - s2.width//2 >= 0 and cy - s2.height//2 >= 0 else None
-        im = load('actors', a['sprite']) or load('actors', 'npc_human_villager')
+        im = None
+        if a.get('look'):
+            # postacie składane z warstw (jak LookSprites w grze)
+            import actors as _act
+            arr = _act.compose_look(a['look'])
+            im = Image.fromarray(arr, 'RGBA') if arr is not None else None
+        im = im or load('actors', a['sprite']) or load('actors', 'pc_human_mercenary_m')
         seq += 1; draws.append((a['y']*4+2, seq, (im, a['x'], a['y'], a.get('scale',1.0), a['flip'])))
     # dachy (jak WorldView: lewy górny róg nad czapą górnej ściany, kolejność tuż nad dolną ścianą)
     import base64

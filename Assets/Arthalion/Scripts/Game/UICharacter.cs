@@ -369,7 +369,9 @@ namespace Arthalion.UnityGame
             sb.Append("• Niektóre zadania i rozmowy z kapłanami wymagają silnej wiary\n");
             sb.Append(UIStyle.Col("Rośnie: modlitwa przy ołtarzu twojego boga raz dziennie (+" + Game.FaithPrayerGain + ", ofiara do +" + Game.FaithOfferingMax + ": +1 za każde 10 " + db.config.currencyShort + "), niszczenie ołtarzy Kainera (+5), zadania kultu.", UIStyle.dim)).Append("\n");
             int since = game.DaysSincePrayer;
-            sb.Append(UIStyle.Col("Słabnie: powyżej 50 – gdy nie modlisz się dłużej niż " + Game.FaithDecayAfterDays + " dni (−1 dziennie, do 50)" + (since >= 0 ? "; ostatnia modlitwa: " + (since == 0 ? "dziś" : since == 1 ? "wczoraj" : since + " dni temu") : "") + ". Grzechy: zabicie mieszkańca −5, magia śmierci −10, zabicie świętego stworzenia Pansusa −20.", UIStyle.dim));
+            sb.Append(UIStyle.Col("Słabnie: powyżej 50 – gdy nie modlisz się dłużej niż " + Game.FaithDecayAfterDays + " dni (−1 dziennie, do 50)" + (since >= 0 ? "; ostatnia modlitwa: " + (since == 0 ? "dziś" : since == 1 ? "wczoraj" : since + " dni temu") : "") + ". Grzechy: zabicie mieszkańca −5, magia śmierci −10, zabicie świętego stworzenia Pansusa −20, modlitwa przy ołtarzu Kainera −10, ofiara krwi −20, Piętno −30.", UIStyle.dim));
+            if (db.professions.TryGetValue(c.profession, out var pf) && pf.needsGod) sb.Append("\n").Append(UIStyle.Col(game.Var("mark_lost") > 0 ? game.Substitute("Wiara spadła do zera – {g:straciłeś|straciłaś} Znamię kapłańskie. Odzyskasz je pokutą w świątyni.") : "Przy wierze 0 kapłan traci Znamię kapłańskie (odzyska je pokutą w świątyni).", game.Var("mark_lost") > 0 ? UIStyle.bad : UIStyle.dim));
+            if (game.KainerDebt > 0) sb.Append("\n").Append(UIStyle.Col("Kainer o tobie pamięta. W Ostatniej Podróży jego cienie są szybsze; pokuta w świątyni i rozbijanie jego ołtarzy pomagają zapomnieć.", UIStyle.bad));
             return sb.ToString();
         }
 
@@ -377,7 +379,7 @@ namespace Arthalion.UnityGame
         {
             var c = game.state.pc;
             var sb = new StringBuilder("<b>Herezja (podejrzenie): " + (int)c.heresy + "/100</b>\n");
-            sb.Append("Rośnie, gdy świadkowie widzą, jak czarujesz bez Znamienia kapłańskiego (+12 i +2 za każdego świadka; magia śmierci +40), oraz za zakazane praktyki.\n");
+            sb.Append("Rośnie, gdy świadkowie widzą, jak czarujesz bez Znamienia kapłańskiego (+12 i +2 za każdego świadka; magia śmierci +40), gdy kapłan, strażnik lub inkwizytor wyczuje od ciebie Woń grobu (+" + Game.ScentHeresy + "), oraz za zakazane praktyki.\n");
             sb.Append("Maleje o 2 dziennie; wyświęcenie na kapłana zdejmuje 30.\n");
             sb.Append(Thr(c.heresy, 30, "od 30: ceny +20%, kapłani i strażnicy patrzą podejrzliwie")).Append("\n");
             sb.Append(Thr(c.heresy, 40, "od 40: na traktach szukają cię inkwizytorzy (+10% szans na zdarzenia)")).Append("\n");

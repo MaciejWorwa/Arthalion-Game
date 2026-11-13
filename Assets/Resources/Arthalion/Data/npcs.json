@@ -21,8 +21,7 @@
   "gender": "m",
   "teaches": [],
   "location": "kaldorn",
-  "wiki": "Ladrigal",
-  "sprite": "npc_human_king"
+  "wiki": "Ladrigal"
  },
  {
   "id": "falham",
@@ -35,8 +34,7 @@
   "gender": "m",
   "teaches": [],
   "location": "durvan",
-  "wiki": "Falham",
-  "sprite": "npc_dwarf_king"
+  "wiki": "Falham"
  },
  {
   "id": "eldric",
@@ -49,8 +47,7 @@
   "gender": "m",
   "teaches": [],
   "location": "elonhall",
-  "wiki": "Eldric XIX",
-  "sprite": "npc_human_king"
+  "wiki": "Eldric XIX"
  },
  {
   "id": "keldaros",
@@ -63,8 +60,7 @@
   "gender": "m",
   "teaches": [],
   "location": "kentrahs",
-  "wiki": "Keldaros",
-  "sprite": "npc_halfelf_king"
+  "wiki": "Keldaros"
  },
  {
   "id": "lenna",

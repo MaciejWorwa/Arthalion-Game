@@ -98,6 +98,8 @@ namespace Arthalion
                 case "questdone": return state.quests.TryGetValue(arg, out var qd) && qd.done;
                 case "queststarted": return state.quests.ContainsKey(arg);
                 case "item": { if (SplitOp(arg, out var l, out var op, out var r)) return Compare(CountItem(l), op, r); return CountItem(arg) > 0; }
+                // „masz przy sobie” – w plecaku, na sobie albo w drugim zestawie broni (np. Oko Lanara noszone jako amulet)
+                case "has": { if (SplitOp(arg, out var l, out var op, out var r)) return Compare(CountOwned(l), op, r); return CountOwned(arg) > 0; }
                 case "race": return pc.race == arg;
                 case "prof": return pc.profession == arg;
                 case "god": return pc.god == arg;
@@ -209,7 +211,7 @@ namespace Arthalion
                 case "rep": U.Add(state.reputation, args[0], args.Length > 1 ? ParseInt(args[1]) : 1); Msg("Reputacja (" + KingdomName(args[0]) + "): " + U.GetOr(state.reputation, args[0]), MsgType.Info); break;
                 case "faith": ChangeFaith(ParseFloat(arg)); break;
                 case "heresy": pc.heresy = U.Clamp(pc.heresy + ParseFloat(arg), 0, 100); break;
-                case "shop": OnOpenShop?.Invoke(string.IsNullOrEmpty(arg) ? npc?.shop : arg, npc); EndDialogue(); break;
+                case "shop": if (ScentRefused(npc)) { EndDialogue(); break; } OnOpenShop?.Invoke(string.IsNullOrEmpty(arg) ? npc?.shop : arg, npc); EndDialogue(); break;
                 case "inn": RestAtInn(ParseInt(arg, 10)); EndDialogue(); break;
                 case "train": OnOpenScreen?.Invoke("train"); EndDialogue(); break;
                 case "alchemy": OnOpenScreen?.Invoke("alchemy"); EndDialogue(); break;
@@ -223,6 +225,7 @@ namespace Arthalion
                     }
                 case "licence": if (!pc.licences.Contains(arg)) pc.licences.Add(arg); break;
                 case "heal":
+                    if (ScentRefused(npc)) { EndDialogue(); break; }
                     if (string.IsNullOrEmpty(arg)) { pc.hp = stats.MaxHp; Msg("Twoje rany zostają opatrzone.", MsgType.Good); }
                     else Heal(player, ParseInt(arg));
                     break;
@@ -271,7 +274,7 @@ namespace Arthalion
                     if (db.locations.ContainsKey(arg) && !Loc(arg).discovered) { Loc(arg).discovered = true; Msg("Na mapie pojawia się nowe miejsce: " + LocName(arg) + ".", MsgType.Quest); }
                     break;
                 case "horse": BuyHorse(ParseInt(arg, 120)); break;
-                case "bless": if (!string.IsNullOrEmpty(pc.god)) { var g = db.God(pc.god); if (g != null && g.blessing != null) AddStatus(player, g.blessing, 900); } break;
+                case "bless": if (ScentRefused(npc)) { EndDialogue(); break; } if (!string.IsNullOrEmpty(pc.god)) { var g = db.God(pc.god); if (g != null && g.blessing != null) AddStatus(player, g.blessing, 900); } break;
                 case "teleport": EndDialogue(); EnterLocation(args[0], args.Length > 1 ? args[1] : "start"); break;
                 case "end": EndDialogue(); break;
                 case "endgame": EndDialogue(); Victory(arg); break;

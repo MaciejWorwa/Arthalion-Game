@@ -77,6 +77,7 @@ namespace Arthalion
             public string name = "Wędrowiec", race = "human", profession = "mercenary", god = "", homeland = "ligort", gender = "m";
             public Dictionary<string, int> attrs = new Dictionary<string, int>();
             public int skin, hair;
+            public string hairStyle, beard, eyes, mark;
             public bool hardcore;
             public long seed;
             public string startElement;  // guślarz – pierwszy żywioł
@@ -94,7 +95,7 @@ namespace Arthalion
             var c = state.pc;
             c.name = string.IsNullOrWhiteSpace(o.name) ? "Wędrowiec" : o.name.Trim();
             c.race = o.race; c.profession = o.profession; c.god = o.god ?? ""; c.homeland = o.homeland; c.gender = o.gender;
-            c.skin = o.skin; c.hair = o.hair;
+            c.skin = o.skin; c.hair = o.hair; c.hairStyle = o.hairStyle; c.beard = o.gender == "f" ? null : o.beard; c.eyes = o.eyes; c.mark = o.mark;
             var race = db.races[o.race];
             var prof = db.professions[o.profession];
             foreach (var a in GameDB.Attributes)
@@ -239,7 +240,7 @@ namespace Arthalion
             var keys = new List<string>(c.cooldowns.Keys);
             foreach (var k in keys) { c.cooldowns[k]--; if (c.cooldowns[k] <= 0) c.cooldowns.Remove(k); }
             // regeneracja (co turę ułamek)
-            regenAcc += stats.HpRegenPer100Turns / 100f * (InCombat ? 0.25f : 1f);
+            regenAcc += stats.HpRegenPer100Turns / 100f * (InCombat ? 0.25f : 1f) * (KainerBreathActive ? 1.5f : 1f);
             energyAcc += stats.EnergyRegenPer100Turns / 100f;
             if (regenAcc >= 1) { int r = (int)regenAcc; regenAcc -= r; c.hp = Math.Min(stats.MaxHp, c.hp + r); }
             if (energyAcc >= 1) { int r = (int)energyAcc; energyAcc -= r; c.energy = Math.Min(stats.MaxEnergy, c.energy + r); }
@@ -248,6 +249,7 @@ namespace Arthalion
             c.food = Math.Max(0, c.food - 2.5f * hours);
             TickLight();
             TickJail();
+            CheckGraveScent();
             c.fatigue = Math.Min(100, c.fatigue + 3.0f * hours);
             if (c.food <= 0 && rng.Chance(0.02)) { DamagePlayerRaw(1, "głód"); }
             // piętno żywiołów słabnie z czasem
@@ -319,7 +321,7 @@ namespace Arthalion
         public int ActorSpeed(Actor a)
         {
             if (a == player) return stats.Speed;
-            int s = a.Speed;
+            int s = ShadeSpeed(a, a.Speed);
             foreach (var st in a.statuses)
             {
                 var sd = db.Status(st.id);

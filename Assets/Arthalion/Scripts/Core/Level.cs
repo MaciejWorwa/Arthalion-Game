@@ -142,12 +142,36 @@ namespace Arthalion
         public P2 home;
         public int wanderRadius = 4;
         public string outfit;
+        public string gender = "m";
         public int level = 3;
-        public override string Sprite => def != null && !string.IsNullOrEmpty(def.sprite) ? def.sprite : "npc_" + (race ?? "human") + "_" + (role ?? "villager");
+        /// <summary>Ciało do złożenia wyglądu (warstwy body_npc_*); sam wygląd – Looks.ForNpc.</summary>
+        public override string Sprite => "npc_" + (race ?? "human") + "_" + (Looks.NpcBodies.Contains(role ?? "") ? role : "villager") + "_" + gender;
         public override int Level => level;
-        public string Title => def != null ? def.title : RoleName(role);
-        public static string RoleName(string role)
+        public string Title => def != null ? def.title : RoleName(role, gender);
+        public static string RoleName(string role, string gender = "m")
         {
+            if (gender == "f")
+                switch (role)
+                {
+                    case "innkeeper": return "Karczmarka";
+                    case "smith": return "Kowalka";
+                    case "merchant": return "Kupcowa";
+                    case "priest": return "Kapłanka";
+                    case "alchemist": return "Alchemiczka";
+                    case "guard": return "Strażniczka";
+                    case "king": return "Władczyni";
+                    case "stablemaster": return "Stajenna";
+                    case "captain": return "Kapitan portu";
+                    case "herbalist": return "Zielarka";
+                    case "trainer": return "Nauczycielka";
+                    case "noble": return "Szlachcianka";
+                    case "refugee": return "Uchodźczyni";
+                    case "hunter": return "Myśliwa";
+                    case "druid": return "Druidka";
+                    case "miner": return "Górniczka";
+                    case "fisher": return "Rybaczka";
+                    default: return "Mieszkanka";
+                }
             switch (role)
             {
                 case "innkeeper": return "Karczmarz";

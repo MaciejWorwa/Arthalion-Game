@@ -390,7 +390,7 @@ dlg("dlg_bormfar",
 
 dlg("dlg_dragon",
     n("start","Smok podnosi łeb. Łuski trzeszczą od wyładowań, a powietrze pachnie burzą. Ogromne oczy skupiają się na tobie – a potem na twoim czole.",[
-        o("[Oko Lanara] Dotknij kryształu i przemów myślą.","speak","item:lanar_eye"),
+        o("[Oko Lanara] Dotknij kryształu i przemów myślą.","speak","has:lanar_eye"),
         o("Wyciągnij broń.","fight"),o("Wycofaj się powoli.","end")]),
     n("speak","Kryształ rozgrzewa się. W twojej głowie rozbrzmiewa głos jak grom w oddali:\n„TRZY ERY CZEKAŁEM NA KOGOŚ Z OKIEM. LANAROWIE ODESZLI. SMOKI ODESZŁY. ZOSTAŁEM TYLKO JA – I TO, CO MI POWIERZYLI.”\nSpod jego skrzydła wysuwa się metal rozżarzony do czerwoności.",[
         o("Przysięgam, że klucz nie trafi do Kainera.","gift"),
@@ -407,7 +407,8 @@ dlg("dlg_gates",
         o("Usłysz szept zza Wrót…","dark","item:tigarus_key"),o("Jeszcze nie teraz.","end")]),
     n("seal","Wkładasz klucz w pieczęć. Ogień Tigarusa rozlewa się po kamieniu jak złota lawa. Wrota drżą – i z hukiem, który słychać aż w Durvanie, zatrzaskują się.",[o("[Zakończ]","end",None,"take:tigarus_key;flag:ending_chosen;endgame:seal")]),
     n("keep","Odwracasz się od Wrót. Pustka za nimi szepcze twoje imię, ale klucz pozostaje w twojej dłoni. Cztery klucze królów. Piąty u ciebie.",[o("[Zakończ]","end",None,"flag:ending_chosen;endgame:keep")]),
-    n("dark","„Oddaj go mnie” – głos jest zimny jak lód Orillana i łagodny jak sen. „Uwolnię cię od starości. Od strachu. Od Ostatniej Podróży. Wiem, kogo {g:straciłeś|straciłaś}. Mogę ci ich oddać.”",[o("[Oddaj klucz Kainerowi]","end",None,"take:tigarus_key;flag:ending_chosen;endgame:dark"),o("Nie!","start")]))
+    n("dark","„Oddaj go mnie” – głos jest zimny jak lód Orillana i łagodny jak sen. „Uwolnię cię od starości. Od strachu. Od Ostatniej Podróży. Wiem, kogo {g:straciłeś|straciłaś}. Mogę ci ich oddać.”",[o("[Oddaj klucz Kainerowi]","end",None,"take:tigarus_key;flag:ending_chosen;endgame:dark"),o("Nie!","start")],
+      alts=[("var:kainer_debt>=3","„Znam cię” – głos jest zimny jak lód Orillana i czuły jak wspomnienie. „{g:Klękałeś|Klękałaś} przy moich ołtarzach. Twoja krew wciąż pachnie moim kamieniem.” Coś jakby uśmiech przechodzi przez pustkę. „Nie musisz udawać przed nimi, że jesteś ich. Oddaj klucz – i dokończ to, co {g:zacząłeś|zaczęłaś}.”")]))
 
 dlg("dlg_archivist_thoren",
     n("start","Krasnolud w okularach z mosiądzu, z palcami poplamionymi atramentem. „Hadrik… nie dotarł?” Jego głos łamie się, gdy słyszy twoją opowieść. Długo milczy. „Zapiski z Gravefell wskazują, że licze szukają klucza w ruinach Lanarów. Akademia w Elonhall ma resztę wiedzy.”",[

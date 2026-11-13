@@ -62,6 +62,7 @@ namespace Arthalion.UnityGame
             if (d.type == "book") return "Czytaj";
             if (d.tags.Contains("lamp_fuel")) return "Napełnij latarnię";
             if (d.tags.Contains("repair_kit")) return "Napraw sprzęt…";
+            if (d.id == "holy_water" && game.player != null && game.player.Has("grave_scent")) return "Obmyj się";
             if (d.use != null && !string.IsNullOrEmpty(d.use.throwAbility)) return "Rzuć";
             if (d.use != null && d.tags.Contains("drink")) return "Wypij";
             if (d.use != null && d.use.statuses.Exists(e => e.status.StartsWith("coat_"))) return "Nałóż na broń";

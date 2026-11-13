@@ -6184,7 +6184,7 @@
   "stack": 10,
   "rarity": "common",
   "use": {
-   "throwAbility": "throw_acid"
+   "throwAbility": "throw_rust"
   },
   "mods": {},
   "categories": [],
@@ -6202,7 +6202,7 @@
   "stack": 10,
   "rarity": "common",
   "use": {
-   "throwAbility": "throw_acid"
+   "throwAbility": "throw_corrode"
   },
   "mods": {},
   "categories": [],
@@ -6220,7 +6220,7 @@
   "stack": 10,
   "rarity": "rare",
   "use": {
-   "throwAbility": "throw_acid"
+   "throwAbility": "throw_dragon_acid"
   },
   "mods": {},
   "categories": [],
@@ -8897,6 +8897,8 @@
  },
  {
   "id": "rowny_sword_fire",
+  "material": "red_steel",
+  "durability": 595,
   "name": "Miecz Równego: Ognia",
   "desc": "Miecz paladyna Erwina Żelaznorękiego, w którym zaklęto żywioł. Jeden z pięciu.",
   "type": "weapon",
@@ -8925,6 +8927,8 @@
  },
  {
   "id": "rowny_sword_ice",
+  "material": "red_steel",
+  "durability": 595,
   "name": "Miecz Równego: Lodu",
   "desc": "Miecz paladyna Erwina Żelaznorękiego, w którym zaklęto żywioł. Jeden z pięciu.",
   "type": "weapon",
@@ -8953,6 +8957,8 @@
  },
  {
   "id": "rowny_sword_water",
+  "material": "red_steel",
+  "durability": 595,
   "name": "Miecz Równego: Wody",
   "desc": "Miecz paladyna Erwina Żelaznorękiego, w którym zaklęto żywioł. Jeden z pięciu.",
   "type": "weapon",
@@ -8981,6 +8987,8 @@
  },
  {
   "id": "rowny_sword_earth",
+  "material": "red_steel",
+  "durability": 595,
   "name": "Miecz Równego: Ziemi",
   "desc": "Miecz paladyna Erwina Żelaznorękiego, w którym zaklęto żywioł. Jeden z pięciu.",
   "type": "weapon",
@@ -9009,6 +9017,8 @@
  },
  {
   "id": "rowny_sword_air",
+  "material": "red_steel",
+  "durability": 595,
   "name": "Miecz Równego: Powietrza",
   "desc": "Miecz paladyna Erwina Żelaznorękiego, w którym zaklęto żywioł. Jeden z pięciu.",
   "type": "weapon",

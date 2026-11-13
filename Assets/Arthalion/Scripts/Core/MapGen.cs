@@ -1811,14 +1811,62 @@ namespace Arthalion
             }
         }
 
+        /// <summary>Wejście do podziemi stoi na otwartym terenie: co najmniej 2 wolne pola od każdego budynku
+        /// (dach z okapem zasłaniał wejście przy północnej ścianie domu, a bywało ono na progu drzwi),
+        /// bez murów, palisad, obiektów i głębokiej wody tuż obok.</summary>
+        public const int EntranceRoofGap = 3;
+        bool OpenEntranceSpot(int x, int y)
+        {
+            foreach (var r in lv.roofs) if (r.Dist(x, y) < EntranceRoofGap) return false;
+            for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    int px = x + dx, py = y + dy;
+                    if (!m.In(px, py)) return false;
+                    if (lv.ObjectAt(px, py) != null) return false;
+                    if (m.HasF(px, py) && IsBuildingTile(m.FId(px, py))) return false;
+                    var g = m.G(px, py);
+                    if (g.deep || g.water) return false;
+                }
+            foreach (var n in lv.pendingNpcs) if (Math.Abs(n.x - x) <= 1 && Math.Abs(n.y - y) <= 1) return false;
+            return true;
+        }
+
+        /// <summary>Pola, do których da się dojść z punktu (drzwi przechodnie – także zamknięte na klucz, bo jest wytrych).</summary>
+        bool[] ReachableFrom(P2 from)
+        {
+            var seen = new bool[m.w * m.h];
+            if (!m.In(from)) return seen;
+            var q = new Queue<P2>(); q.Enqueue(from); seen[m.I(from.x, from.y)] = true;
+            while (q.Count > 0)
+            {
+                var p = q.Dequeue();
+                foreach (var dd in P2.Dirs8)
+                {
+                    var n = p + dd;
+                    if (!m.In(n) || seen[m.I(n.x, n.y)]) continue;
+                    var o = lv.ObjectAt(n.x, n.y);
+                    if (lv.Blocked(n.x, n.y) && !(o != null && o.kind == "door")) continue;
+                    seen[m.I(n.x, n.y)] = true; q.Enqueue(n);
+                }
+            }
+            return seen;
+        }
+
         void DungeonEntrance(LocationDef d, P2 c, int dist)
         {
             if (d.dungeon == null) return;
-            for (int t = 0; t < 300; t++)
+            // wejście musi być osiągalne od wejścia na mapę (w gęstej puszczy i w twierdzy bywało odcięte)
+            var reach = ReachableFrom(lv.entries.TryGetValue("start", out var from) ? from : c);
+            // najpierw miejsce na otwartym terenie, potem byle osiągalne, a w ostateczności – jak dawniej
+            for (int t = 0; t < 1200; t++)
             {
+                bool open = t < 600, mustReach = t < 900;
                 int x = rng.Range(6, m.w - 7), y = rng.Range(6, m.h - 7);
                 if (P2.Cheb(new P2(x, y), c) < Math.Min(dist, Math.Min(m.w, m.h) / 3)) continue;
                 if (!m.TileWalkable(x, y) || m.zone[m.I(x, y)] == 2) continue;
+                if (mustReach && !reach[m.I(x, y)]) continue;
+                if (open && !OpenEntranceSpot(x, y)) continue;
                 Clear(new P2(x, y), 1);
                 string spr = d.dungeon.theme == "crypt" ? "crypt_entrance" : d.dungeon.theme == "ruins" || d.dungeon.theme == "lanar" ? "ruin_entrance" : "cave_entrance";
                 var o = lv.AddObject("stairs_down", x, y, spr, false, false);
