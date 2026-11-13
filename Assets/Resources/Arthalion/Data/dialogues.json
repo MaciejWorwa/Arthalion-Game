@@ -316,6 +316,7 @@
       "once": false
      }
     ],
+    "returnText": "„Co jeszcze podać?”",
     "alts": [
      {
       "cond": "night",
@@ -490,6 +491,7 @@
       "once": false
      }
     ],
+    "returnText": "Kowal przestawia szczypce. „Jeszcze coś?”",
     "alts": [
      {
       "cond": "night",
@@ -635,6 +637,7 @@
       "once": false
      }
     ],
+    "returnText": "Kupiec nie zamyka księgi. „Co jeszcze?”",
     "alts": [
      {
       "cond": "night",
@@ -752,7 +755,8 @@
       "next": "end",
       "once": false
      }
-    ]
+    ],
+    "returnText": "Z kąta słychać, jak woda dochodzi do wrzenia. „Jeszcze coś?”"
    },
    {
     "id": "table",
@@ -876,7 +880,8 @@
       "next": "end",
       "once": false
      }
-    ]
+    ],
+    "returnText": "Rozmówca odsuwa susz od łokcia. „O co jeszcze chcesz zapytać?”"
    },
    {
     "id": "danger",
@@ -1005,6 +1010,7 @@
       "once": false
      }
     ],
+    "returnText": "Strażnik zerka wzdłuż traktu. „Co jeszcze?”",
     "alts": [
      {
       "cond": "wanted",
@@ -1196,6 +1202,7 @@
       "once": false
      }
     ],
+    "returnText": "„Pytaj. Mamy chwilę.”",
     "alts": [
      {
       "cond": "heresy>=30",
@@ -1387,6 +1394,7 @@
       "once": false
      }
     ],
+    "returnText": "Stajenny prowadzi konia za uzdę. „Mów dalej.”",
     "alts": [
      {
       "cond": "race:drimhar",
@@ -1492,7 +1500,8 @@
       "next": "end",
       "once": false
      }
-    ]
+    ],
+    "returnText": "Kapitan trzyma dłoń na mokrej liście. „Jeszcze jakiś port?”"
    },
    {
     "id": "routes",
@@ -1795,7 +1804,8 @@
       "next": "end",
       "once": false
      }
-    ]
+    ],
+    "returnText": "Myśliwy sprawdza cięciwę. „Słucham.”"
    },
    {
     "id": "beasts",
@@ -1887,7 +1897,8 @@
       "next": "end",
       "once": false
      }
-    ]
+    ],
+    "returnText": "Druid przymyka oczy. „Mów.”"
    },
    {
     "id": "earth",
@@ -2054,7 +2065,8 @@
       "next": "end",
       "once": false
      }
-    ]
+    ],
+    "returnText": "Górnik wyciąga z kieszeni knot. „Co jeszcze?”"
    },
    {
     "id": "work",
@@ -2145,7 +2157,8 @@
       "next": "end",
       "once": false
      }
-    ]
+    ],
+    "returnText": "Rybak przeciąga sznur przez pętelkę. „Pytaj dalej.”"
    },
    {
     "id": "catch",
@@ -2356,6 +2369,7 @@
       "once": false
      }
     ],
+    "returnText": "Ladrigal zostawia dłoń na poręczy. „Masz jeszcze sprawę do korony?”",
     "alts": [
      {
       "cond": "questdone:sq_rowni;flag:rowni_public",
@@ -2494,6 +2508,7 @@
       "once": false
      }
     ],
+    "returnText": "Falham odsuwa dłonią krawędź mapy. „Mów dalej.”",
     "alts": [
      {
       "cond": "race:dwarf",
@@ -2595,7 +2610,8 @@
       "next": "end",
       "once": false
      }
-    ]
+    ],
+    "returnText": "Eldric patrzy na doradców. „Co jeszcze?”"
    },
    {
     "id": "capital",
@@ -2663,7 +2679,8 @@
       "next": "end",
       "once": false
      }
-    ]
+    ],
+    "returnText": "Keldaros odchyla się na krześle. „Słucham.”"
    },
    {
     "id": "capital",
@@ -2859,6 +2876,7 @@
       "once": false
      }
     ],
+    "returnText": "Ilse odsuwa zwój, żeby zrobić miejsce na stole. „Co jeszcze mamy na nim położyć?”",
     "alts": [
      {
       "cond": "flag:ilse_key",
@@ -3064,15 +3082,21 @@
      {
       "text": "Postawię ci Błękitnik. Pokażesz mi drogę?",
       "next": "story",
-      "cond": "quest:main=bormfar;item:blekitnik",
-      "act": "take:blekitnik",
+      "cond": "quest:main=bormfar;item:blekitnik;!flag:bormfar_paid",
+      "act": "take:blekitnik;flag:bormfar_paid",
       "once": false
      },
      {
       "text": "Zapłacę za twój czas. (60 talorów)",
       "next": "story",
-      "cond": "quest:main=bormfar;gold>=60",
-      "act": "gold:-60",
+      "cond": "quest:main=bormfar;gold>=60;!flag:bormfar_paid",
+      "act": "gold:-60;flag:bormfar_paid",
+      "once": false
+     },
+     {
+      "text": "Wróćmy do twojego szkicu.",
+      "next": "story",
+      "cond": "quest:main=bormfar;flag:bormfar_paid",
       "once": false
      },
      {
@@ -3416,6 +3440,7 @@
       "once": false
      }
     ],
+    "returnText": "Thoren odkłada pióro na brzeg kałamarza. „Słucham cię.”",
     "alts": [
      {
       "cond": "!flag:got_letter",
@@ -3555,6 +3580,7 @@
       "once": false
      }
     ],
+    "returnText": "Bogumił nadal trzyma rachunek w dłoni. „To co jeszcze ustalamy?”",
     "alts": [
      {
       "cond": "questdone:sq_torfun;flag:torfun_bypass",
@@ -3751,6 +3777,7 @@
       "once": false
      }
     ],
+    "returnText": "Olek opiera łopatę o udo. „Jeszcze coś?”",
     "alts": [
      {
       "cond": "questdone:sq_torfun;flag:torfun_bypass",
@@ -3883,6 +3910,7 @@
       "once": false
      }
     ],
+    "returnText": "Pim odchyla głowę od roju. „Mów, dopóki tu stoję.”",
     "alts": [
      {
       "cond": "questdone:sq_honey",
@@ -4037,6 +4065,7 @@
       "once": false
      }
     ],
+    "returnText": "Fenwick zbiera mech z kostura. „Masz jeszcze pytanie?”",
     "alts": [
      {
       "cond": "questdone:sq_menhir",
@@ -4221,6 +4250,7 @@
       "once": false
      }
     ],
+    "returnText": "Aelira czeka, aż odezwiesz się ponownie.",
     "alts": [
      {
       "cond": "race:elf",
@@ -4386,6 +4416,7 @@
       "once": false
      }
     ],
+    "returnText": "Vexra przytrzymuje butelkę mosiężną dłonią. „Jeszcze jedna rzecz?”",
     "alts": [
      {
       "cond": "prof:alchemist",
@@ -4555,6 +4586,7 @@
       "once": false
      }
     ],
+    "returnText": "Born ociera dłonie o fartuch. „Powiedz, co ci jeszcze trzeba.”",
     "alts": [
      {
       "cond": "questdone:sq_born",
@@ -4904,6 +4936,7 @@
       "once": false
      }
     ],
+    "returnText": "Wiesna poprawia uchwyt koszyka. „Słucham.”",
     "alts": [
      {
       "cond": "questdone:sq_topielica",

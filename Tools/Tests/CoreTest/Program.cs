@@ -440,7 +440,7 @@ class Program {
       var bf = game.level.actors.OfType<NpcActor>().FirstOrDefault(n=>n.npcId=="bormfar");
       Check(bf != null, "brak Bormfara");
       game.state.pc.gold += 100;
-      game.StartDialogue(bf); idx = game.dialogue.options.FindIndex(o=>o.act == "gold:-60"); game.ChooseOption(idx); g=0; while (game.dialogue != null && g++<10) game.ChooseOption(0);
+      game.StartDialogue(bf); idx = game.dialogue.options.FindIndex(o=>o.act?.StartsWith("gold:-60") == true); game.ChooseOption(idx); g=0; while (game.dialogue != null && g++<10) game.ChooseOption(0);
       Check(game.state.quests["main"].stage=="dragon", "etap dragon, jest " + game.state.quests["main"].stage);
       Check(game.Var("know_lair")==1, "know_lair");
       // leże smoka
