@@ -20,26 +20,39 @@ namespace Arthalion.UnityGame
         }
 
         // ------------------------------------------------------------------ ekwipunek: założone po lewej, siatka z filtrami i sortowaniem, szczegóły po prawej
-        static readonly string[] InvTabs = { "Wszystko", "Broń", "Pancerz", "Mikstury", "Jedzenie", "Składniki", "Materiały", "Księgi", "Inne" };
-        static readonly string[] InvSorts = { "rodzaj", "nazwa", "wartość", "waga", "rzadkość", "ostatnio zdobyte" };
+        static readonly string[] InvTabs = { "Wszystko", "Broń", "Pancerz", "Biżuteria", "Mikstury", "Jedzenie", "Składniki", "Materiały", "Przybory", "Księgi", "Inne" };
+        static readonly string[] InvSorts = { "własna kolejność", "rodzaj", "nazwa", "wartość", "waga", "rzadkość", "ostatnio zdobyte" };
         int invTab, invSort;
         string invSearch = "";
         ItemStack invSelStack;
         string invSelSlot;
+        // przeciąganie w ekwipunku: stos z plecaka albo założone miejsce; aktywne po przesunięciu myszy o kilka pikseli
+        ItemStack dragStack;
+        string dragSlot, dragHint;
+        Vector2 dragStart, dragMouse;
+        bool dragActive;
+        bool hotbarShown;
+        readonly Rect[] hotbarSlotRects = new Rect[10];
 
+        // przybory: narzędzia, źródła światła, opatrunki i przedmioty obrzędowe (nie mikstury i nie pancerz)
+        static readonly string[] SupplyIds = { "bandage", "holy_water", "incense", "magic_incense" };
+
+        /// <summary>Kategoria w ekwipunku (indeks zakładki InvTabs).</summary>
         static int InvCat(ItemDef d)
         {
-            if (d.type == "weapon" || d.type == "ammo") return 1;
-            if (d.armor != null || d.type == "shield" || (!string.IsNullOrEmpty(d.slot) && d.slot != "weapon")) return 2;
+            if (d.type == "weapon" || d.type == "ammo" || d.id == "throwing_knives") return 1;
+            if (d.type == "tool" || System.Array.IndexOf(SupplyIds, d.id) >= 0 || d.tags.Contains("repair_kit") || d.tags.Contains("lamp_fuel")) return 8;
+            if (d.slot == "amulet" || d.slot == "ring") return 3;
+            if (d.type == "armor" || d.type == "shield") return 2;
             switch (d.type)
             {
-                case "consumable": return 3;
-                case "food": return 4;
-                case "ingredient": return 5;
-                case "material": case "rune": return 6;
-                case "book": return 7;
+                case "consumable": return 4;
+                case "food": return 5;
+                case "ingredient": return 6;
+                case "material": case "rune": return 7;
+                case "book": return 9;
             }
-            return 8;
+            return 10;
         }
         static int RarityRank(string r) => r == "legendary" ? 3 : r == "rare" ? 2 : r == "uncommon" ? 1 : 0;
 
@@ -105,6 +118,150 @@ namespace Arthalion.UnityGame
             ShowMenu(menu);
         }
 
+        // ------------------------------------------------------------------ przeciąganie przedmiotów
+        void BeginInvDrag(ItemStack s, string slot, Vector2 at) { dragStack = s; dragSlot = slot; dragStart = at; dragActive = false; dragHint = null; }
+        void CancelInvDrag() { dragStack = null; dragSlot = null; dragActive = false; dragHint = null; }
+
+        bool InvCanMerge(ItemStack s, ItemStack t) => s != null && t != null && s != t && t.Stacks(s) && t.count < (db.Item(t.id)?.stack ?? 1);
+
+        int HotbarSlotAt(Vector2 m)
+        {
+            if (!hotbarShown) return -1;
+            for (int i = 0; i < hotbarSlotRects.Length; i++) if (hotbarSlotRects[i].Contains(m)) return i;
+            return -1;
+        }
+
+        /// <summary>Porządek wyświetlania plecaka wg wybranego sortowania (0 = własna kolejność, czyli kolejność listy).</summary>
+        Comparison<ItemStack> InvComparison(List<ItemStack> inv)
+        {
+            var order = new Dictionary<ItemStack, int>();
+            for (int k = 0; k < inv.Count; k++) order[inv[k]] = k;
+            int sort = invSort;
+            return (a, b) =>
+            {
+                var da = db.Item(a.id); var dbb = db.Item(b.id);
+                if (sort == 0 || da == null || dbb == null) return order[a].CompareTo(order[b]);
+                if (sort == 6) return order[b].CompareTo(order[a]);
+                int cmp = 0;
+                switch (sort)
+                {
+                    case 1: cmp = InvCat(da).CompareTo(InvCat(dbb)); break;
+                    case 3: cmp = (dbb.value * b.count).CompareTo(da.value * a.count); break;
+                    case 4: cmp = (dbb.weight * b.count).CompareTo(da.weight * a.count); break;
+                    case 5: cmp = RarityRank(dbb.rarity).CompareTo(RarityRank(da.rarity)); break;
+                }
+                if (cmp == 0) cmp = string.Compare(da.name, dbb.name, StringComparison.CurrentCulture);
+                return cmp != 0 ? cmp : order[a].CompareTo(order[b]);
+            };
+        }
+
+        /// <summary>Przed ręcznym przestawianiem utrwala to, co gracz widzi: plecak dostaje bieżące sortowanie jako własną kolejność.</summary>
+        void MaterializeInvOrder()
+        {
+            if (invSort == 0) return;
+            var inv = game.state.pc.inventory;
+            var all = new List<ItemStack>(inv);
+            all.Sort(InvComparison(inv));
+            inv.Clear(); inv.AddRange(all);
+            invSort = 0;
+        }
+
+        void HandleInvDrag(Rect panelR, Rect gridR, string dollHover, ItemStack cellHover, bool cellAfter, Vector2 mouse)
+        {
+            if (dragStack == null && dragSlot == null) return;
+            var ev = Event.current;
+            var c = game.state.pc;
+            if (ev.type == EventType.MouseDrag)
+            {
+                if (!dragActive && (mouse - dragStart).sqrMagnitude > 36) dragActive = true;
+                if (dragActive) ev.Use();
+            }
+            if (!dragActive) { if (ev.rawType == EventType.MouseUp) CancelInvDrag(); return; }
+            var d = db.Item(dragStack != null ? dragStack.id : c.equip[dragSlot].id);
+            if (d == null) { CancelInvDrag(); return; }
+            // co się stanie po upuszczeniu: podpowiedź przy kursorze i właściwe działanie
+            string hint = null, fail = null; Action act = null;
+            int hb = panelR.Contains(mouse) ? -1 : HotbarSlotAt(mouse);
+            if (dollHover != null)
+            {
+                if (dragStack == null) { }
+                else if (string.IsNullOrEmpty(d.slot)) fail = "Tego nie da się założyć";
+                else if (d.slot != dollHover) fail = "To się zakłada w miejscu: " + Game.SlotName(d.slot);
+                else
+                {
+                    hint = c.equip.TryGetValue(dollHover, out var cur) && cur != null ? "Załóż zamiast: " + db.ItemName(cur.id) : "Załóż";
+                    var st = dragStack; string slot = d.slot;
+                    act = () => { UseSound(d); game.Equip(c.inventory.IndexOf(st)); invSelStack = null; invSelSlot = c.equip.ContainsKey(slot) ? slot : null; AfterPlayerAction(); };
+                }
+            }
+            else if (gridR.Contains(mouse))
+            {
+                var tgt = cellHover; bool after = cellAfter;
+                if (dragSlot != null)
+                {
+                    hint = "Zdejmij";
+                    string slot = dragSlot;
+                    act = () =>
+                    {
+                        if (tgt != null) MaterializeInvOrder();
+                        int at = tgt != null ? c.inventory.IndexOf(tgt) + (after ? 1 : 0) : -1;
+                        game.Unequip(slot, true, at); invSelSlot = null; AfterPlayerAction();
+                    };
+                }
+                else if (tgt != dragStack)
+                {
+                    hint = InvCanMerge(dragStack, tgt) ? "Połącz w stos" : tgt != null ? "Przestaw tutaj" : "Przestaw na koniec";
+                    var st = dragStack;
+                    act = () => { MaterializeInvOrder(); game.MoveInventoryItem(st, tgt, after); invSelStack = c.inventory.Contains(st) ? st : tgt; invSelSlot = null; };
+                }
+            }
+            else if (hb >= 0 && dragStack != null)
+            {
+                if (d.use != null || d.type == "consumable" || d.type == "food")
+                {
+                    hint = "Na pasek – klawisz " + ((hb + 1) % 10);
+                    string id = d.id; int slot = hb;
+                    act = () => SetHotbar(slot, "i:" + id);
+                }
+                else fail = "Tego nie użyjesz z paska";
+            }
+            dragHint = fail != null ? UIStyle.Col(fail, UIStyle.bad) : hint;
+            if (ev.rawType == EventType.MouseUp)
+            {
+                CancelInvDrag();
+                if (act != null) act();
+                else if (fail != null) game.Msg(fail + ".", MsgType.Info);
+                ev.Use();
+            }
+            else if (ev.type == EventType.MouseDown) { CancelInvDrag(); ev.Use(); }   // PPM albo zgubione puszczenie przycisku – anuluj
+        }
+
+        /// <summary>Przeciągany przedmiot przy kursorze (rysowany nad panelem, pod menu kontekstowym).</summary>
+        void DrawInvDragGhost()
+        {
+            if (panel != Panel.Inventory) { if (dragStack != null || dragSlot != null) CancelInvDrag(); return; }
+            if (!dragActive) return;
+            tooltipText = null; tooltipCompare = null;
+            var c = game.state.pc;
+            ItemStack st = dragStack;
+            if (st == null && dragSlot != null) c.equip.TryGetValue(dragSlot, out st);
+            var d = st != null ? db.Item(st.id) : null;
+            if (d == null) return;
+            var m = Event.current.mousePosition;
+            var ir = new Rect(m.x - 24, m.y - 24, 48, 48);
+            GUI.color = new Color(1, 1, 1, 0.85f);
+            GUI.Box(ir, "", UIStyle.slot);
+            UIStyle.Icon(new Rect(ir.x + 4, ir.y + 4, 40, 40), SpriteLib.Get("items", d.icon));
+            GUI.color = Color.white;
+            if (st.count > 1) GUI.Label(new Rect(ir.x, ir.yMax - 18, ir.width - 4, 16), "<b>" + st.count + "</b>", new GUIStyle(UIStyle.labelSmall) { alignment = TextAnchor.LowerRight, fontSize = 12 });
+            if (string.IsNullOrEmpty(dragHint)) return;
+            var size = UIStyle.labelSmall.CalcSize(new GUIContent(dragHint));
+            var hr = new Rect(m.x + 30, m.y - 11, size.x + 16, 22);
+            if (hr.xMax > VW - 4) hr.x = m.x - 30 - hr.width;
+            GUI.Box(hr, "", UIStyle.panelDark);
+            GUI.Label(new Rect(hr.x + 8, hr.y + 2, size.x + 4, 18), dragHint, UIStyle.labelSmall);
+        }
+
         void DrawInventory()
         {
             var c = game.state.pc;
@@ -115,6 +272,10 @@ namespace Arthalion.UnityGame
             var mouse = ev.mousePosition;
             if (ev.type == EventType.MouseDown) GUIUtility.keyboardControl = 0;   // klik poza wyszukiwarką oddaje klawiaturę grze
             if (invSelStack != null && !c.inventory.Contains(invSelStack)) invSelStack = null;
+            if (dragStack != null && !c.inventory.Contains(dragStack)) CancelInvDrag();
+            if (dragSlot != null && !(c.equip.TryGetValue(dragSlot, out var dragEq) && dragEq != null)) CancelInvDrag();
+            var dragDef = dragActive ? db.Item(dragStack != null ? dragStack.id : c.equip[dragSlot].id) : null;
+            string dollHover = null;
 
             // ---- założone (lewa kolumna, ułożone jak sylwetka)
             float lx = r.x + 16, ly = r.y + 48, lw = 252;
@@ -134,15 +295,22 @@ namespace Arthalion.UnityGame
                     GUI.Box(box, "", UIStyle.slot);
                     if (sel) { GUI.color = new Color(1, 0.85f, 0.4f, 0.3f); GUI.DrawTexture(box, SpriteLib.White); GUI.color = Color.white; }
                     if (d != null) { RarityFrame(box, d.rarity); UIStyle.Icon(new Rect(box.x + 4, box.y + 4, bs - 8, bs - 8), SpriteLib.Get("items", d.icon)); }
-                    if (slotCell.Contains(mouse)) { GUI.color = new Color(1f, 0.85f, 0.45f, 0.08f); GUI.DrawTexture(slotCell, SpriteLib.White); GUI.color = Color.white; }
+                    if (slotCell.Contains(mouse)) { dollHover = slot; GUI.color = new Color(1f, 0.85f, 0.45f, 0.08f); GUI.DrawTexture(slotCell, SpriteLib.White); GUI.color = Color.white; }
+                    if (dragDef != null && dragStack != null && (dragDef.slot == slot || dollHover == slot))
+                    {
+                        // podczas przeciągania: pasujące miejsce świeci na zielono, niepasujące pod kursorem – na czerwono
+                        bool fits = dragDef.slot == slot;
+                        GUI.color = fits ? new Color(0.45f, 0.9f, 0.4f, dollHover == slot ? 0.3f : 0.12f) : new Color(0.9f, 0.3f, 0.25f, 0.22f);
+                        GUI.DrawTexture(slotCell, SpriteLib.White); GUI.color = Color.white;
+                    }
                     float tx = slotCell.x + bs + 8, tw = lw - bs - 10;
                     GUI.Label(new Rect(tx, slotCell.y, tw, 15), UIStyle.Col(Game.SlotName(slot), UIStyle.dim), slotNameStyle);
                     string nm = d != null ? Gear.DisplayName(db, st) + (st.q > 0 ? " " + new string('★', st.q) : "") : "—";
                     if (d != null) GearBar(new Rect(box.x + 3, box.yMax - 5, bs - 6, 3), st);
                     GUI.Label(new Rect(tx, slotCell.y + 14, tw, slotH - 18), UIStyle.Col(nm, d != null ? UIStyle.RarityColor(d.rarity) : UIStyle.dim), slotItemStyle);
-                    if (slotCell.Contains(mouse) && d != null)
+                    if (slotCell.Contains(mouse) && d != null && !dragActive)
                     {
-                        tooltipText = ItemTip(d, st.q, st) + "\n" + UIStyle.Col("Klik – szczegóły · dwuklik – zdejmij · PPM – opcje", UIStyle.dim);
+                        tooltipText = ItemTip(d, st.q, st) + "\n" + UIStyle.Col("Klik – szczegóły · dwuklik – zdejmij · PPM – opcje\nPrzeciągnij do plecaka – zdejmij", UIStyle.dim);
                         if (ev.type == EventType.MouseDown)
                         {
                             if (ev.button == 1)
@@ -154,7 +322,7 @@ namespace Arthalion.UnityGame
                                 ShowMenu(menu);
                             }
                             else if (ev.clickCount >= 2) { game.Unequip(slot); AfterPlayerAction(); }
-                            else { invSelSlot = slot; invSelStack = null; }
+                            else { invSelSlot = slot; invSelStack = null; BeginInvDrag(null, slot, mouse); }
                             ev.Use();
                         }
                     }
@@ -208,34 +376,29 @@ namespace Arthalion.UnityGame
                 if (!string.IsNullOrEmpty(invSearch) && d.name.IndexOf(invSearch, StringComparison.OrdinalIgnoreCase) < 0) continue;
                 list.Add(s);
             }
-            var order = new Dictionary<ItemStack, int>();
-            for (int k = 0; k < c.inventory.Count; k++) order[c.inventory[k]] = k;
-            list.Sort((a, b) =>
-            {
-                var da = db.Item(a.id); var dbb = db.Item(b.id);
-                int cmp = 0;
-                switch (invSort)
-                {
-                    case 0: cmp = InvCat(da).CompareTo(InvCat(dbb)); break;
-                    case 2: cmp = (dbb.value * b.count).CompareTo(da.value * a.count); break;
-                    case 3: cmp = (dbb.weight * b.count).CompareTo(da.weight * a.count); break;
-                    case 4: cmp = RarityRank(dbb.rarity).CompareTo(RarityRank(da.rarity)); break;
-                    case 5: return order[b].CompareTo(order[a]);
-                }
-                return cmp != 0 ? cmp : string.Compare(da.name, dbb.name, StringComparison.CurrentCulture);
-            });
+            list.Sort(InvComparison(c.inventory));
             var gr = new Rect(gx, gy, gw, r.yMax - 16 - gy);
             GUI.Box(gr, "", UIStyle.panelDark);
             float cell = 56, gap = 4;
             int cols = Mathf.Max(1, Mathf.FloorToInt((gw - 24 + gap) / (cell + gap)));
             int rows = (list.Count + cols - 1) / cols;
             var view = new Rect(0, 0, gw - 24, Mathf.Max(gr.height - 10, rows * (cell + gap) + 4));
-            invScroll = GUI.BeginScrollView(new Rect(gr.x + 5, gr.y + 5, gw - 10, gr.height - 10), invScroll, view);
+            var scrollR = new Rect(gr.x + 5, gr.y + 5, gw - 10, gr.height - 10);
+            bool inGrid = scrollR.Contains(mouse);
+            ItemStack cellHover = null; bool cellAfter = false;
+            if (dragActive && ev.type == EventType.MouseDrag && inGrid)   // przeciąganie przy krawędzi przewija siatkę
+            {
+                if (mouse.y > scrollR.yMax - 26) invScroll.y += 12;
+                else if (mouse.y < scrollR.y + 26) invScroll.y = Mathf.Max(0, invScroll.y - 12);
+            }
+            invScroll = GUI.BeginScrollView(scrollR, invScroll, view);
             var lm = Event.current.mousePosition;
             for (int k = 0; k < list.Count; k++)
             {
                 var s = list[k]; var d = db.Item(s.id);
                 var cr = new Rect((k % cols) * (cell + gap) + 2, (k / cols) * (cell + gap) + 2, cell, cell);
+                bool hover = inGrid && new Rect(cr.x - gap / 2, cr.y - gap / 2, cell + gap, cell + gap).Contains(lm);
+                if (hover) { cellHover = s; cellAfter = lm.x > cr.center.x; }
                 GUI.Box(cr, "", UIStyle.slot);
                 if (s == invSelStack) { GUI.color = new Color(1, 0.85f, 0.4f, 0.32f); GUI.DrawTexture(cr, SpriteLib.White); GUI.color = Color.white; }
                 RarityFrame(cr, d.rarity);
@@ -244,20 +407,31 @@ namespace Arthalion.UnityGame
                 if (s.q > 0) GUI.Label(new Rect(cr.x + 3, cr.y + 1, cell, 14), UIStyle.Col(new string('★', s.q), UIStyle.gold), new GUIStyle(UIStyle.labelSmall) { fontSize = 10 });
                 if (s.up > 0) GUI.Label(new Rect(cr.x, cr.y + 1, cell - 4, 14), UIStyle.Col("<b>+" + s.up + "</b>", UIStyle.gold), new GUIStyle(UIStyle.labelSmall) { fontSize = 11, alignment = TextAnchor.UpperRight });
                 GearBar(new Rect(cr.x + 4, cr.yMax - 5, cell - 8, 3), s);
-                if (cr.Contains(lm))
+                if (dragActive)
+                {
+                    if (s == dragStack) { GUI.color = new Color(0, 0, 0, 0.55f); GUI.DrawTexture(cr, SpriteLib.White); GUI.color = Color.white; }
+                    else if (hover)
+                    {
+                        if (dragStack != null && InvCanMerge(dragStack, s)) { GUI.color = new Color(1f, 0.85f, 0.35f, 0.35f); GUI.DrawTexture(cr, SpriteLib.White); }
+                        else { GUI.color = new Color(1f, 0.85f, 0.35f, 0.95f); GUI.DrawTexture(new Rect(cellAfter ? cr.xMax + gap / 2 - 2 : cr.x - gap / 2 - 1, cr.y - 2, 3, cell + 4), SpriteLib.White); }
+                        GUI.color = Color.white;
+                    }
+                }
+                else if (hover && cr.Contains(lm))
                 {
                     ItemHover(d, s.q, s);
                     if (ev.type == EventType.MouseDown)
                     {
                         if (ev.button == 1) { invSelStack = s; invSelSlot = null; OpenInvMenu(s, d); }
                         else if (ev.clickCount >= 2 && UseLabel(d) != null) { invSelStack = s; InvUse(s); }
-                        else { invSelStack = s; invSelSlot = null; }
+                        else { invSelStack = s; invSelSlot = null; BeginInvDrag(s, null, mouse); }
                         ev.Use();
                     }
                 }
             }
             if (list.Count == 0) GUI.Label(new Rect(8, 8, gw - 40, 40), UIStyle.Col(c.inventory.Count == 0 ? "Plecak jest pusty." : "Nic nie pasuje do filtra.", UIStyle.dim), UIStyle.label);
             GUI.EndScrollView();
+            HandleInvDrag(r, scrollR, dollHover, cellHover, cellAfter, mouse);
 
             // ---- prawa kolumna: szczegóły zaznaczonego przedmiotu
             var dr = new Rect(r.xMax - 300 - 16, r.y + 48, 300, r.height - 64);
@@ -268,7 +442,7 @@ namespace Arthalion.UnityGame
             if (ss == null && invSelSlot != null && c.equip.TryGetValue(invSelSlot, out var est) && est != null) { sd = db.Item(est.id); sq = est.q; inst = est; }
             if (sd == null)
             {
-                GUI.Label(new Rect(dr.x + 14, dr.y + 14, dr.width - 28, 160), UIStyle.Col("Kliknij przedmiot, aby zobaczyć szczegóły.\n\nDwuklik – użyj / załóż / zdejmij.\nPPM – więcej opcji (na pasek, upuść).\nNajedź na broń lub pancerz, by porównać z tym, co masz założone.", UIStyle.dim), UIStyle.wrapSmall);
+                GUI.Label(new Rect(dr.x + 14, dr.y + 14, dr.width - 28, 240), UIStyle.Col("Kliknij przedmiot, aby zobaczyć szczegóły.\n\nDwuklik – użyj / załóż / zdejmij.\nPPM – więcej opcji (na pasek, upuść).\nPrzeciągnij – zmień kolejność, połącz stosy, załóż (na miejsce po lewej), zdejmij (do plecaka) albo przypisz do paska szybkiego dostępu.\nNajedź na broń lub pancerz, by porównać z tym, co masz założone.", UIStyle.dim), UIStyle.wrapSmall);
                 return;
             }
             float y = dr.y + 10;
@@ -365,19 +539,27 @@ namespace Arthalion.UnityGame
 
         public static string TypeName(ItemDef d)
         {
+            if (d.id == "bandage") return "opatrunek";
+            if (d.id == "incense" || d.id == "magic_incense") return "kadzidło";
+            if (d.id == "holy_water") return "woda święcona (rzucana)";
+            if (d.id == "throwing_knives") return "broń rzucana";
             switch (d.type)
             {
                 case "weapon": return "broń" + (d.weapon != null ? " · " + Game.WeaponClassName(d.weapon.cls) : "");
-                case "armor": return "pancerz · " + Game.SlotName(d.slot);
+                case "armor": return d.slot == "amulet" ? "amulet" : d.slot == "ring" ? "pierścień" : "pancerz · " + Game.SlotName(d.slot);
                 case "shield": return "tarcza";
-                case "consumable": return "mikstura / użytkowe";
+                case "consumable":
+                    if (d.use != null && !string.IsNullOrEmpty(d.use.throwAbility)) return "preparat rzucany (bomba, gaz)";
+                    if (d.use != null && d.use.statuses.Exists(x => x.status != null && x.status.StartsWith("coat_"))) return "olej / trucizna na broń";
+                    if (d.name.StartsWith("Maść") || d.name.StartsWith("Balsam") || d.name.StartsWith("Pasta")) return "maść";
+                    return "mikstura";
                 case "ingredient": return "składnik alchemiczny";
                 case "food": return "jedzenie";
                 case "ammo": return "amunicja";
                 case "material": return "materiał";
                 case "quest": return "przedmiot fabularny";
                 case "book": return "księga";
-                case "tool": return "narzędzie";
+                case "tool": return d.light > 0 ? "źródło światła" : d.tags.Contains("lamp_fuel") ? "paliwo do latarni" : d.tags.Contains("repair_kit") ? "zestaw naprawczy" : "narzędzie";
                 case "mount": return "wierzchowiec";
                 case "rune": return "runa";
             }

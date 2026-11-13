@@ -1,4 +1,4 @@
-# Arthalion RPG – notatki projektowe (stan na 12.11.2026, część 4)
+# Arthalion RPG – notatki projektowe (stan na 13.11.2026, część 8)
 
 ## Repozytorium
 - GitHub: `MaciejWorwa/Arthalion-Game` (prywatne). Kopia lokalna u Maćka: `C:\Users\macie\Documents\GitHub\Arthalion-Game`.
@@ -80,12 +80,20 @@
 - **Światło:** `ItemDef.burn` (pochodnia 240 tur ≈ 2 h, świeca 480, latarnia 960 + `fuelItem` olej); pali się tylko po zmroku i w podziemiach (`NeedsLight`), wypalona pochodnia → następna z plecaka, latarnia sama dolewa oleju; HUD pokazuje zapas światła i zużyty sprzęt.
 - **Grafika:** ikony nowych przedmiotów i run, krata celi (4 warianty), postać Kowala dla wszystkich ras.
 
+## Zmiany 13.11.2026, część 8 (ta sama gałąź)
+- **Stosy po założeniu i zdjęciu:** `ItemStack.BasePlain` (bez zużycia, ulepszeń i run) + `Stacks` dopuszcza jedną nadpaloną sztukę w stosie (`fuel` opisuje sztukę, która pójdzie jako następna; `TakeOne`, `Absorb`). `Equip` zakłada jedną sztukę ze stosu, poprzedni przedmiot wraca na to samo miejsce w plecaku; `Unequip`/`ReturnToInventory` dokładają do pasującego stosu (pochodnie, świece wracają do stosu).
+- **Przeciąganie w ekwipunku** (`Game/UIPanels.cs`: `BeginInvDrag`, `HandleInvDrag`, `DrawInvDragGhost`): przestawianie kolejności (przed / za celem, upuszczenie na taki sam przedmiot łączy stosy do limitu – `Game.MoveInventoryItem`), zakładanie przez upuszczenie na miejsce sylwetki (pasujące świeci na zielono, niepasujące na czerwono), zdejmowanie przez przeciągnięcie do plecaka (na wskazane miejsce – `Unequip(slot, takeTurn, insertAt)`), przypisanie do paska szybkiego dostępu. Przy kursorze podpowiedź, co się stanie; Esc / PPM anuluje; przewijanie przy krawędzi siatki. Sortowanie „własna kolejność” (domyślne) – przestawienie przy innym sortowaniu najpierw utrwala widoczny porządek (`MaterializeInvOrder`).
+- **Kategorie ekwipunku:** 11 zakładek (nowe: Biżuteria – amulety i pierścienie, Przybory – źródła światła, opatrunki, kadzidła, woda święcona, olej, zestawy naprawcze, narzędzia). Pochodnia nie jest już pancerzem, bandaż miksturą; opis rodzaju rozróżnia maść, olej/truciznę na broń, preparat rzucany, źródło światła itd.
+- **Mapa świata w panelu M:** przybliżanie kółkiem myszy (wokół kursora), przyciskami +/− i klawiszami, przeciąganie LPM, „◎” centruje na graczu, „▣” cały świat; widoczne wszystkie nieukryte miejsca (nieodkryte – przyciemnione), nazwy przy większym przybliżeniu. Na mapie świata w trybie podróży – przyciski przybliżenia w HUD.
+- **Areszt:** w zamkniętej celi można spać (`InJailCell`) – przeszkadza tylko wróg tuż przy kracie; komunikaty o braku odpoczynku podają wroga i odległość. Dymek przedmiotu nie wymienia już materiałów do naprawy (są w oknie naprawy).
+
 ## Weryfikacja
 - CoreTest: wszystkie testy przechodzą (116 poziomów, wszystkie kombinacje postaci, zapis i odczyt, podróże, Ostatnia Podróż, cały główny wątek, przechodzenie przez drzwi, podstawienia we wszystkich dialogach dla obu płci, kwestie w przelocie).
 - Fuzz: 216 tys. losowych akcji (40 postaci × 18 lokacji) bez żadnego wyjątku.
 - Warstwa Unity kompiluje się bez błędów na zaślepkach API (netstandard2.1, C# 9). Nowa oprawa (światło, przejścia, autotile) sprawdzona na podglądach z `Tools/Tests/Preview`; w prawdziwym edytorze Unity – do sprawdzenia przez Maćka.
 - 960 wymaganych grafik, brak żadnej (`Tools/artgen/verify_sprites.py`). Po części 2: CoreTest OK, Fuzz 27 tys. akcji bez wyjątku, kompilacja warstwy Unity OK, spójność danych (łupy, zdolności, sklepy, spotkania, miejsca występowania) sprawdzona skryptem.
 - Po części 7: CoreTest OK (+ zużycie/naprawa/ulepszenie/runy/zapis egzemplarzy, wypalanie pochodni i latarnia z olejem, kradzież → areszt → odsiadka → depozyt, grzywna, wykręcanie się; areszt i depozyt osiągalne we wszystkich miastach, miasteczkach, portach i fortach), Fuzz 27 tys. akcji (także kradzieże, zatrzymania, naprawy, runy, światło) bez wyjątku, kompilacja Unity OK, UiAudit 0 problemów w 4 rozdzielczościach (z nowymi oknami), 1015 grafik bez braków.
+- Po części 8: CoreTest OK (+ pochodnia wraca do stosu po zdjęciu, także nadpalona, i jako pierwsza się zapala; przestawianie, łączenie stosów do limitu, zdejmowanie na wskazane miejsce; sen w celi przy potworze za murem), Fuzz 27 tys. akcji (z losowym przestawianiem, zakładaniem i zdejmowaniem – kontrola poprawności stosów) bez wyjątku, kompilacja Unity OK, UiAudit 0 problemów w 4 rozdzielczościach (11 zakładek ekwipunku, przeciąganie, kontrola kategorii przedmiotów).
 - Po części 5: CoreTest OK (+ testy: skradanie bez wrogów nie uczy, przy nieświadomym wrogu uczy; marsz z kupcem na drodze 8/8; odmiana imion bogów), Fuzz 27 tys. akcji bez wyjątku, kompilacja warstwy Unity OK, UiAudit: 0 przyciętych i nachodzących napisów w ~40 widokach przy 1920×1080, 1280×1024, 1366×768 i 1024×768.
 - Po części 4: CoreTest OK (w tym trzy warianty tras: wariant lądowy bez łodzi i statków), Fuzz 27 tys. akcji bez wyjątku, kompilacja warstwy Unity OK, 978 wymaganych grafik bez braków; wszystkie 31 osad wygenerowane w podglądzie – każda ma budynki usług z cech lokacji, dachy i podpisy (forty w górach poprawione).
 

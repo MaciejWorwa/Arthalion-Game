@@ -13,6 +13,7 @@ namespace Arthalion.UnityGame
             if (lastPanelSeen == Panel.Character && panel != Panel.Character) attrSpent.Clear();
             if (panel != lastPanelSeen && GUIUtility.keyboardControl != 0) GUIUtility.keyboardControl = 0;
             lastPanelSeen = panel;
+            hotbarShown = false;
             bool world = game.state.mode == "world";
             DrawFloats();
             if (world) DrawWorldHud(); else DrawLocalHud();
@@ -44,6 +45,7 @@ namespace Arthalion.UnityGame
                 case Panel.Prophecy: DrawProphecy(); break;
                 case Panel.Arrest: DrawArrest(); break;
             }
+            DrawInvDragGhost();
             if (levelUpFlash > 0) GUI.Label(new Rect(0, VH * 0.22f, VW, 50), UIStyle.Col("AWANS! Poziom " + game.state.pc.level + " – (C) atrybuty, (K) talenty", UIStyle.gold), new GUIStyle(UIStyle.centerBig) { fontSize = 26 });
             DrawContextMenu();
             DrawTooltip();
@@ -405,10 +407,13 @@ namespace Arthalion.UnityGame
             var r = new Rect(Mathf.Max(left, left + (right - left - w) / 2), VH - s - 22, w, s + 16);
             UIRect(r);
             GUI.Box(r, "", UIStyle.panelDark);
+            hotbarShown = true;
             for (int i = 0; i < 10; i++)
             {
                 var sr = new Rect(r.x + 6 + i * (s + gap), r.y + 8, s, s);
+                hotbarSlotRects[i] = sr;
                 GUI.Box(sr, "", UIStyle.slot);
+                if (dragActive && dragStack != null && sr.Contains(Event.current.mousePosition)) { GUI.color = new Color(1f, 0.85f, 0.35f, 0.35f); GUI.DrawTexture(sr, SpriteLib.White); GUI.color = Color.white; }
                 string h = i < c.hotbar.Count ? c.hotbar[i] : "";
                 if (!string.IsNullOrEmpty(h))
                 {
@@ -643,7 +648,6 @@ namespace Arthalion.UnityGame
                     else if (c <= 0.25f) sb.Append("\n").Append(UIStyle.Col(d.weapon != null ? "Uszkodzona: −15% obrażeń." : "Uszkodzony: −25% ochrony.", new Color(1f, 0.55f, 0.3f)));
                 }
                 else sb.Append("\nWytrzymałość: ").Append(d.durability);
-                sb.Append(UIStyle.Col("  · " + Gear.MaterialName(d.material) + " – naprawa: " + db.ItemName(Gear.RepairMaterial(d, out _)), UIStyle.dim));
                 int slots = inst != null ? Gear.RuneSlots(db, inst) : 1;
                 int used = inst?.runes?.Count ?? 0;
                 if (inst != null && inst.runes != null)
@@ -729,6 +733,24 @@ namespace Arthalion.UnityGame
             GUI.Label(new Rect(r.x + 10, ly2, 380, 20), game.Traveling ? UIStyle.Col("W drodze do: " + game.LocName(game.state.travelDest), UIStyle.gold) : "Jesteś w: " + game.LocName(game.state.worldNode), clip);
             // podpisy lokacji
             DrawMapLabels();
+            // przybliżanie mapy świata przyciskami (oprócz kółka myszy i +/−)
+            {
+                var zr = new Rect(VW - 408 - 54, VH - 150, 44, 140);   // na lewo od panelu podróży
+                UIRect(zr);
+                string[] zl = { "+", "−", "◎" };
+                string[] zt = { "Przybliż mapę (kółko myszy, +)", "Oddal mapę (kółko myszy, −)", "Pokaż, gdzie jesteś (Spacja)" };
+                for (int i = 0; i < 3; i++)
+                {
+                    var b = new Rect(zr.x, zr.y + i * 48, 44, 42);
+                    if (GUI.Button(b, zl[i], UIStyle.button))
+                    {
+                        if (i == 0) mapZoom = Mathf.Min(4f, mapZoom * 1.25f);
+                        else if (i == 1) mapZoom = Mathf.Max(0.35f, mapZoom / 1.25f);
+                        else CenterOnPlayer();
+                    }
+                    if (b.Contains(Event.current.mousePosition)) tooltipText = zt[i];
+                }
+            }
             DrawLog();
             // panel bieżącego miejsca / celu
             var pr = new Rect(VW - 408, 8, 400, 0);

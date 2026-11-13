@@ -430,6 +430,7 @@ namespace Arthalion.UnityGame
             var k = e.keyCode;
             if (k == KeyCode.Escape)
             {
+                if (dragActive) { CancelInvDrag(); return true; }
                 if (targeting != null) { targeting = null; return true; }
                 if (panel == Panel.Dialogue) return true;
                 if (panel == Panel.Death || panel == Panel.TravelEvent || panel == Panel.Victory || panel == Panel.Arrest) return true;

@@ -405,6 +405,48 @@ class Program {
       Check(gg.CountItem("lamp_oil") == 1 && Gear.Fuel(db, c.equip["offhand"]) > 900, "latarnia sama dolewa oleju");
       Console.WriteLine("  sprzęt: OK");
     } catch (Exception e) { Check(false, "sprzęt: " + e); }
+    // 13. stosy po założeniu / zdjęciu i przestawianie w plecaku (przeciąganie)
+    try {
+      var gs = new Game(db);
+      gs.NewGame(new Game.NewGameOptions { name="Porządnicki", race="human", profession="hunter", homeland="ligort", seed=5 });
+      var c = gs.state.pc;
+      c.equip.Remove("offhand");
+      c.inventory.RemoveAll(x => x.id == "torch" || x.id == "bandage");
+      gs.AddItem("torch", 5, false);
+      gs.Equip(c.inventory.FindIndex(x => x.id == "torch"));
+      Check(c.equip.TryGetValue("offhand", out var eq) && eq.id == "torch" && eq.count == 1 && gs.CountItem("torch") == 4, "założona jedna pochodnia, 4 w stosie");
+      gs.Unequip("offhand", false);
+      Check(c.inventory.Count(x => x.id == "torch") == 1 && gs.CountItem("torch") == 5, "zdjęta pochodnia wraca do stosu");
+      gs.Equip(c.inventory.FindIndex(x => x.id == "torch"));
+      c.equip["offhand"].fuel = 50;                       // nadpalona
+      gs.Unequip("offhand", false);
+      Check(c.inventory.Count(x => x.id == "torch") == 1 && gs.CountItem("torch") == 5, "nadpalona pochodnia też wraca do stosu");
+      gs.Equip(c.inventory.FindIndex(x => x.id == "torch"));
+      Check(c.equip["offhand"].fuel == 50 && c.inventory.First(x => x.id == "torch").fuel < 0, "najpierw zapala się ta nadpalona");
+      gs.Unequip("offhand", false);
+      // przestawianie: przed / za celem, na koniec, łączenie stosów (z limitem)
+      gs.AddItem("bandage", 2, false);
+      var torch = c.inventory.First(x => x.id == "torch"); var band = c.inventory.First(x => x.id == "bandage");
+      gs.MoveInventoryItem(band, torch, false);
+      Check(c.inventory.IndexOf(band) == c.inventory.IndexOf(torch) - 1, "bandaże przed pochodniami");
+      gs.MoveInventoryItem(band, torch, true);
+      Check(c.inventory.IndexOf(band) == c.inventory.IndexOf(torch) + 1, "bandaże za pochodniami");
+      gs.MoveInventoryItem(band, null, false);
+      Check(c.inventory[c.inventory.Count - 1] == band, "bandaże na końcu");
+      int stackMax = db.Item("bandage").stack;
+      var extra = new ItemStack("bandage", 3, 0); c.inventory.Insert(0, extra);   // drugi stos tego samego
+      Check(gs.MoveInventoryItem(extra, band, false) && !c.inventory.Contains(extra) && band.count == 5, "upuszczenie na taki sam przedmiot łączy stosy");
+      band.count = stackMax - 1; var extra2 = new ItemStack("bandage", 3, 0); c.inventory.Add(extra2);
+      gs.MoveInventoryItem(extra2, band, false);
+      Check(band.count == stackMax && extra2.count == 2 && c.inventory.Contains(extra2), "łączenie tylko do limitu stosu");
+      // zdejmowanie na wskazane miejsce
+      gs.AddItem("iron_dagger", 1, false);
+      gs.Equip(c.inventory.FindIndex(x => x.id == "iron_dagger"));
+      string wid = c.equip["weapon"].id;
+      gs.Unequip("weapon", false, 0);
+      Check(c.inventory[0].id == wid, "zdjęta broń trafia na wskazane miejsce");
+      Console.WriteLine("  stosy i przestawianie: OK");
+    } catch (Exception e) { Check(false, "stosy: " + e); }
     // 12. kradzież kieszonkowa, przyłapanie, areszt, odsiadka, depozyt
     try {
       var gc = new Game(db);
@@ -433,6 +475,11 @@ class Program {
         Check(j != null && j.InCell(gc.player.x, gc.player.y) && c.gold == 0, "w celi, sakiewka w depozycie");
         var door = gc.level.objects.First(o => o.data2 == "cell");
         Check(door.locked && !door.open, "krata zamknięta");
+        // wróg kilka pól od celi (np. nocny potwór na zewnątrz) nie przeszkadza w spaniu za kratą
+        var outside = gc.FreeSpotNear(new P2(gc.player.x, gc.player.y - 5));
+        var lurker = gc.SpawnMonster(db.monsters.Keys.First(k => db.monsters[k].ai == "aggressive"), outside.x, outside.y, true);
+        Check(gc.CanRest(out var whyRest) && gc.InJailCell, "w celi można spać mimo wroga w pobliżu: " + whyRest);
+        lurker.dead = true;
         // odsiadka
         int left = j.releaseAt - gc.NowMinutes;
         gc.Rest(left + 2, false);

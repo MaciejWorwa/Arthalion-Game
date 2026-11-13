@@ -483,7 +483,7 @@ namespace Arthalion
             {
                 foreach (var s in state.pc.inventory)
                 {
-                    if (s.id == id && s.q == q && s.Plain && s.count < d.stack)
+                    if (s.id == id && s.q == q && s.BasePlain && s.count < d.stack)
                     {
                         int add = Math.Min(left, d.stack - s.count);
                         s.count += add; left -= add;
@@ -503,13 +503,42 @@ namespace Arthalion
             OnCollectHook();
         }
 
+        /// <summary>Odkłada egzemplarz do plecaka – dołącza do pasującego stosu (np. zdjęta pochodnia do pozostałych), inaczej nowe miejsce.</summary>
+        public void ReturnToInventory(ItemStack s, int insertAt = -1)
+        {
+            var c = state.pc;
+            var d = db.Item(s.id);
+            if (d != null && d.stack > 1)
+                foreach (var t in c.inventory)
+                    if (t != s && t.Stacks(s) && t.count + s.count <= d.stack) { t.Absorb(s); return; }
+            if (insertAt >= 0 && insertAt <= c.inventory.Count) c.inventory.Insert(insertAt, s); else c.inventory.Add(s);
+        }
+
+        /// <summary>Przestawia stos w plecaku (przeciąganie w ekwipunku): staje przed celem albo za nim, a bez celu – na końcu.
+        /// Upuszczony na taki sam przedmiot (np. pochodnie na pochodnie) dokłada się do jego stosu, ile się zmieści. Zwraca true, gdy połączył.</summary>
+        public bool MoveInventoryItem(ItemStack s, ItemStack target, bool after)
+        {
+            var inv = state.pc.inventory;
+            if (s == null || s == target || !inv.Contains(s)) return false;
+            if (target != null && inv.Contains(target) && target.Stacks(s))
+            {
+                int room = (db.Item(s.id)?.stack ?? 1) - target.count;
+                if (room >= s.count) { target.Absorb(s); inv.Remove(s); return true; }
+                if (room > 0) { target.count += room; s.count -= room; return true; }
+            }
+            inv.Remove(s);
+            int at = target != null ? inv.IndexOf(target) : -1;
+            if (at < 0) inv.Add(s); else inv.Insert(after ? at + 1 : at, s);
+            return false;
+        }
+
         /// <summary>Dodaje konkretny egzemplarz (z zużyciem, ulepszeniem, runami, paliwem) – zwykłe łączy w stosy.</summary>
         public void AddStack(ItemStack st, bool announce = true)
         {
             if (st == null || st.count <= 0) return;
             if (st.Plain || st.id == "gold") { AddItem(st.id, st.count, announce, st.q); return; }
             var d = db.Item(st.id);
-            state.pc.inventory.Add(st.Clone());
+            ReturnToInventory(st.Clone());
             if (announce) Msg("Otrzymujesz: " + Gear.DisplayName(db, st) + (st.count > 1 ? " ×" + st.count : "") + ".", MsgType.Loot);
             stats?.Recalc();
             OnCollectHook();
@@ -549,7 +578,7 @@ namespace Arthalion
         public void DropItem(int x, int y, ItemStack s)
         {
             foreach (var gi in level.items)
-                if (gi.x == x && gi.y == y && gi.stack.Stacks(s)) { gi.stack.count += s.count; return; }
+                if (gi.x == x && gi.y == y && gi.stack.Stacks(s)) { gi.stack.Absorb(s); return; }
             level.items.Add(new GroundItem { x = x, y = y, stack = s });
         }
 
@@ -706,22 +735,23 @@ namespace Arthalion
                 var w = stats.Weapon;
                 if (w != null && w.weapon != null && w.weapon.twoHanded) Unequip("weapon", false);
             }
-            if (c.equip.TryGetValue(slot, out var old) && old != null) { c.inventory.Add(old); }
-            c.inventory.Remove(s);
-            var one = s.One();
-            if (s.count > 1) { s.count--; c.inventory.Add(s); }
+            int at = c.inventory.IndexOf(s);
+            ItemStack one;
+            if (s.count > 1) one = s.TakeOne();                 // reszta stosu zostaje na swoim miejscu
+            else { one = s; c.inventory.RemoveAt(at); }
+            if (c.equip.TryGetValue(slot, out var old) && old != null) ReturnToInventory(old, Math.Min(at, c.inventory.Count));
             c.equip[slot] = one;
             Msg("Zakładasz: " + d.name + ".", MsgType.Info);
             stats.Recalc();
             if (state.mode == "local" && PlayerCanAct) EndPlayerAction(100);
         }
 
-        public void Unequip(string slot, bool takeTurn = true)
+        public void Unequip(string slot, bool takeTurn = true, int insertAt = -1)
         {
             var c = state.pc;
             if (!c.equip.TryGetValue(slot, out var s) || s == null) return;
             c.equip.Remove(slot);
-            c.inventory.Add(s);
+            ReturnToInventory(s, insertAt);
             stats.Recalc();
             Msg("Zdejmujesz: " + db.ItemName(s.id) + ".", MsgType.Info);
             if (takeTurn && state.mode == "local" && PlayerCanAct) EndPlayerAction(50);
@@ -746,8 +776,21 @@ namespace Arthalion
         public bool CanRest(out string reason)
         {
             reason = null;
+            // w zamkniętej celi nic cię nie dosięgnie – liczy się tylko ktoś tuż przy kracie
+            if (InJailCell)
+            {
+                foreach (var a in level.actors) if (!a.dead && IsHostileToPlayer(a) && P2.Cheb(a.Pos, player.Pos) <= 1) { reason = "Ktoś stoi tuż przy kracie – nie zaśniesz."; return false; }
+                return true;
+            }
             if (InCombat) { reason = "Nie odpoczniesz, gdy wrogowie są w pobliżu."; return false; }
-            foreach (var a in level.actors) if (!a.dead && IsHostileToPlayer(a) && P2.Cheb(a.Pos, player.Pos) < 12) { reason = "Czujesz, że coś czai się w pobliżu."; return false; }
+            foreach (var a in level.actors)
+                if (!a.dead && IsHostileToPlayer(a) && P2.Cheb(a.Pos, player.Pos) < 12)
+                {
+                    bool seen = level.map.visible[level.map.I(a.x, a.y)];
+                    string what = a is MonsterActor mm ? mm.def.name : a.name;
+                    reason = seen ? "Nie odpoczniesz – w pobliżu jest wróg (" + what + ")." : "Czujesz, że coś czai się w pobliżu (" + P2.Cheb(a.Pos, player.Pos) + " pól stąd).";
+                    return false;
+                }
             return true;
         }
 
@@ -769,7 +812,7 @@ namespace Arthalion
                     c.fatigue = Math.Max(0, c.fatigue - 0.25f * qualityMult);
                     if (i % 4 == 0) Heal(player, 1 * qualityMult, false);
                 }
-                if (InCombatVisibleEnemy()) { Msg("Odpoczynek przerwany – zbliża się wróg!", MsgType.Bad); break; }
+                if (InJailCell ? HostileAdjacent() : InCombatVisibleEnemy()) { Msg("Odpoczynek przerwany – zbliża się wróg!", MsgType.Bad); break; }
             }
             if (sleep)
             {

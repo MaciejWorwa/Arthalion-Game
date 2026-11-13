@@ -336,8 +336,8 @@ namespace Arthalion
                 if (idx >= 0)
                 {
                     var src = c.inventory[idx];
-                    var one = src.One();
-                    if (src.count > 1) src.count--; else c.inventory.RemoveAt(idx);
+                    ItemStack one;
+                    if (src.count > 1) one = src.TakeOne(); else { one = src; c.inventory.RemoveAt(idx); }
                     c.equip["offhand"] = one;
                     Msg(d.name + " się wypaliła – zapalasz kolejną (zostało " + CountItem(s.id) + ").", MsgType.Info);
                 }

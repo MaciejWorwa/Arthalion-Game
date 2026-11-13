@@ -144,7 +144,7 @@ class Program
             if (all[i].kind == "box" || all[i].style == null) continue;
             var tb = TextBox(all[i]);
             for (int k = i + 1; k < all.Count; k++)
-                if (all[k].kind == "box" && all[k].rect.width > 150 && all[k].rect.height > 100 && all[k].rect.Overlaps(tb)) { hidden.Add(all[i]); break; }
+                if (all[k].kind == "box" && (all[k].rect.width > 150 && all[k].rect.height > 100 || all[k].where.Contains("DrawInvDragGhost")) && all[k].rect.Overlaps(tb)) { hidden.Add(all[i]); break; }
         }
         var recs = all.Where(r => r.style != null && r.kind != "box" && !hidden.Contains(r) && GUIStyle.Strip(r.text, r.style.richText).Trim().Length > 0).ToList();
         var boxes = recs.Select(TextBox).ToList();
@@ -202,6 +202,17 @@ class Program
         drawMainMenu = typeof(GameRoot).GetMethod("DrawMainMenu", BindingFlags.Instance | BindingFlags.NonPublic);
         drawCreate = typeof(GameRoot).GetMethod("DrawCreate", BindingFlags.Instance | BindingFlags.NonPublic);
 
+        // kategorie ekwipunku: przybory (światło, opatrunki, kadzidła) nie mogą trafiać do pancerza ani mikstur
+        var invCat = typeof(GameRoot).GetMethod("InvCat", BindingFlags.Static | BindingFlags.NonPublic);
+        foreach (var (id, cat) in new[] { ("torch", 8), ("lantern", 8), ("candle", 8), ("bandage", 8), ("incense", 8), ("holy_water", 8), ("lamp_oil", 8), ("repair_kit", 8),
+                                           ("silver_ring", 3), ("amber_amulet", 3), ("iron_shield", 2), ("chainmail", 2), ("healing_potion", 4), ("rune_ember", 7), ("throwing_knives", 1) })
+        {
+            var d = db.Item(id);
+            if (d == null) { Console.WriteLine("[kategorie] brak przedmiotu " + id); exceptions++; continue; }
+            int got = (int)invCat.Invoke(null, new object[] { d });
+            if (got != cat) { Console.WriteLine($"[kategorie] {id}: zakładka {got}, oczekiwano {cat}"); exceptions++; }
+        }
+
         foreach (var (sw, sh) in sizes)
         {
             Screen.width = sw; Screen.height = sh;
@@ -231,7 +242,16 @@ class Program
 
             Frame(tag + "HUD", () => root.panel = Panel.None);
             Frame(tag + "Ekwipunek", () => { root.panel = Panel.Inventory; Set("invSelStack", c.inventory.OrderByDescending(s => db.Item(s.id).name.Length).First()); });
-            for (int t = 0; t < 9; t++) { int tt = t; Frame(tag + "Ekwipunek/zakł." + t, () => { root.panel = Panel.Inventory; Set("invTab", tt); }); }
+            for (int t = 0; t < 11; t++) { int tt = t; Frame(tag + "Ekwipunek/zakł." + t, () => { root.panel = Panel.Inventory; Set("invTab", tt); }); }
+            // przeciąganie: przedmiot przy kursorze + podpowiedź (środek siatki, prawa krawędź ekranu, sylwetka po lewej)
+            foreach (var mp in new[] { (0.5f, 0.5f), (0.985f, 0.5f), (0.22f, 0.3f), (0.5f, 0.97f) })
+                Frame(tag + "Ekwipunek/przeciąganie " + mp, () =>
+                {
+                    root.panel = Panel.Inventory; Set("invTab", 0);
+                    Set("dragStack", c.inventory.FirstOrDefault(s => db.Item(s.id).slot == "weapon") ?? c.inventory[0]); Set("dragSlot", null); Set("dragActive", true);
+                    Event.current.mousePosition = new Vector2(root.VW * mp.Item1, root.VH * mp.Item2);
+                });
+            Event.current.mousePosition = new Vector2(-5000, -5000); Set("dragActive", false); Set("dragStack", null);
             Frame(tag + "Postać", () => root.panel = Panel.Character);
             Frame(tag + "Zdolności", () => root.panel = Panel.Abilities);
             for (int t = 0; t < 5; t++) { int tt = t; Frame(tag + "Dziennik/" + t, () => { root.panel = Panel.Journal; Set("journalTab", tt); }); }

@@ -29,7 +29,7 @@ class Program {
           if (g.gameOver) break;
           if (g.state.mode != "local" || g.level == null) { Try("reenter", () => g.EnterLocation(loc, "edge")); continue; }
           g.state.pc.hp = Math.Max(g.state.pc.hp, 15);
-          int k = rnd.Next(25);
+          int k = rnd.Next(26);
           var lv = g.level; var p = g.player.Pos;
           P2 near = new P2(p.x + rnd.Next(7) - 3, p.y + rnd.Next(7) - 3);
           if (g.dialogue != null) { var dl = g.dialogue; Try("dialog " + dl.def.id + "/" + dl.node?.id, () => { if (dl.options.Count > 0) g.ChooseOption(rnd.Next(dl.options.Count)); else g.EndDialogue(); }); continue; }
@@ -57,6 +57,10 @@ class Program {
             case 23: Try("gear", () => { var c = g.state.pc; var items = c.inventory.Concat(c.equip.Values).Where(x => x != null && Gear.MaxDur(db, x) > 0).ToList(); if (items.Count == 0) return; var it = items[rnd.Next(items.Count)];
                        int o = rnd.Next(6); if (o == 0) g.WearSlot("weapon", rnd.Next(60)); else if (o == 1) g.Repair(it, rnd.Next(2) == 0 ? "npc" : rnd.Next(2) == 0 ? "kit" : "forge"); else if (o == 2) g.Upgrade(it, rnd.Next(2) == 0);
                        else if (o == 3) { var rn = db.items.Values.Where(d => d.rune != null).ToList(); var r = rn[rnd.Next(rn.Count)]; g.AddItem(r.id, 1, false); g.InscribeRune(it, r.id, rnd.Next(2) == 0); } else if (o == 4) g.AddItem("repair_kit", 1, false); else c.gold += 200; }); break;
+            case 25: Try("drag", () => { var inv = g.state.pc.inventory; if (inv.Count == 0) return; var a = inv[rnd.Next(inv.Count)]; var t = rnd.Next(4) == 0 ? null : inv[rnd.Next(inv.Count)]; g.MoveInventoryItem(a, t, rnd.Next(2) == 0);
+                                    var eqs = g.state.pc.equip.Keys.ToList(); if (eqs.Count > 0 && rnd.Next(3) == 0) g.Unequip(eqs[rnd.Next(eqs.Count)], true, rnd.Next(inv.Count + 2) - 1);
+                                    var ei = inv.FindIndex(x => !string.IsNullOrEmpty(db.Item(x.id)?.slot)); if (ei >= 0 && rnd.Next(2) == 0) g.Equip(ei);
+                                    foreach (var st in inv) if (st.count <= 0 || st.count > Math.Max(1, db.Item(st.id)?.stack ?? 1) && st.BasePlain) throw new Exception("zły stos " + st.id + " ×" + st.count); }); break;
             case 24: Try("light", () => { if (rnd.Next(2) == 0) g.AddItem(rnd.Next(2) == 0 ? "torch" : "lantern", 1, false); else g.AddItem("lamp_oil", 1, false); var li = g.state.pc.inventory.FindIndex(x => db.Item(x.id)?.light > 0); if (li >= 0) g.Equip(li); var oil = g.state.pc.inventory.FindIndex(x => x.id == "lamp_oil"); if (oil >= 0 && rnd.Next(3) == 0) g.UseInventoryItem(oil); }); break;
             case 21: Try("save/load", () => { if (rnd.Next(10) == 0) { var js = g.SaveToJson(); var g2 = new Game(db); g2.LoadFromJson(js); } }); break;
           }

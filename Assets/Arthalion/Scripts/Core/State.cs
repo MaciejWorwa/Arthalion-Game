@@ -17,10 +17,17 @@ namespace Arthalion
         public ItemStack() { }
         public ItemStack(string id, int count = 1, int q = 0) { this.id = id; this.count = count; this.q = q; }
         public ItemStack Clone() => new ItemStack(id, count, q) { dur = dur, up = up, runes = runes != null ? new List<string>(runes) : null, fuel = fuel };
-        /// <summary>Zwykły egzemplarz (bez zużycia, ulepszeń, run i nadpalenia) – tylko takie łączą się w stosy.</summary>
-        public bool Plain => dur < 0 && up == 0 && (runes == null || runes.Count == 0) && fuel < 0;
-        public bool Stacks(ItemStack o) => o != null && o.id == id && o.q == q && Plain && o.Plain;
+        /// <summary>Zwykły egzemplarz (bez zużycia, ulepszeń, run i nadpalenia).</summary>
+        public bool Plain => BasePlain && fuel < 0;
+        /// <summary>Bez zużycia, ulepszeń i run (nadpalenie dozwolone – dotyczy tylko wierzchniej sztuki w stosie).</summary>
+        public bool BasePlain => dur < 0 && up == 0 && (runes == null || runes.Count == 0);
+        /// <summary>Czy dwa stosy można połączyć: ten sam przedmiot i jakość; nadpalona może być najwyżej jedna wierzchnia sztuka (np. pochodnia).</summary>
+        public bool Stacks(ItemStack o) => o != null && o.id == id && o.q == q && BasePlain && o.BasePlain && (fuel < 0 || o.fuel < 0);
+        /// <summary>Dołącza drugi stos do tego (paliwo nadpalonej sztuki przechodzi na wierzch).</summary>
+        public void Absorb(ItemStack o) { count += o.count; if (fuel < 0) fuel = o.fuel; }
         public ItemStack One() { var c = Clone(); c.count = 1; return c; }
+        /// <summary>Zdejmuje jedną sztukę ze stosu (wierzchnią – z jej paliwem); reszta stosu jest pełna.</summary>
+        public ItemStack TakeOne() { var c = One(); count--; fuel = -1; return c; }
     }
 
     [Serializable]

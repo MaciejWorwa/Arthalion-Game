@@ -221,6 +221,22 @@ namespace Arthalion
 
         public int NowMinutes => state.time.day * 1440 + state.time.minute;
 
+        /// <summary>Gracz siedzi w zamkniętej celi (wyrok trwa).</summary>
+        public bool InJailCell
+        {
+            get
+            {
+                var j = state.jail;
+                return j != null && !j.served && !j.escaped && level != null && level.locationId == j.loc && level.depth == 0 && j.InCell(player.x, player.y);
+            }
+        }
+
+        bool HostileAdjacent()
+        {
+            foreach (var a in level.actors) if (!a.dead && a != player && IsHostileToPlayer(a) && P2.Cheb(a.Pos, player.Pos) <= 1) return true;
+            return false;
+        }
+
         void Imprison(ArrestInfo ar)
         {
             var c = state.pc;

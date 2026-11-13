@@ -196,7 +196,7 @@ namespace Arthalion
             if (s.count <= 0) state.pc.inventory.RemoveAt(invIndex);
             var stock = ShopStock(shopId);
             bool merged = false;
-            foreach (var st in stock) if (st.Stacks(s)) { st.count += count; merged = true; break; }
+            foreach (var st in stock) if (st.Stacks(s)) { var part = s.Clone(); part.count = count; st.Absorb(part); merged = true; break; }
             if (!merged) { var sold = s.Clone(); sold.count = count; stock.Add(sold); }
             TrainSkill("trade", 0.3f);
             Msg("Sprzedajesz: " + (d?.name ?? s.id) + (count > 1 ? " ×" + count : "") + " za " + price + " " + db.config.currencyShort + ".", MsgType.Info);

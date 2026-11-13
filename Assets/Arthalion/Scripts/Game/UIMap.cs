@@ -347,15 +347,39 @@ namespace Arthalion.UnityGame
         // ------------------------------------------------------------------ mapa świata (z planerem podróży)
         Vector2 worldSideScroll;
         float worldSideH = 600;
+        float worldZoom = 1f;
+        Vector2 worldCenter = new Vector2(-1, -1);   // środek widoku w pikselach mapy świata
+        bool worldDragging, worldDragMoved;
+        Vector2 worldDragFrom;
 
-        static void LineGUI(Vector2 a, Vector2 b, Color col, float width)
+        /// <summary>Przybliża/oddala podgląd mapy świata, utrzymując w miejscu punkt pod kursorem.</summary>
+        void ZoomWorldOverview(float k, Vector2 local, Vector2 size, float fit)
+        {
+            float sc0 = fit * worldZoom;
+            var mapPt = worldCenter + (local - size / 2) / sc0;
+            worldZoom = Mathf.Clamp(worldZoom * k, 1f, 8f);
+            float sc1 = fit * worldZoom;
+            worldCenter = mapPt - (local - size / 2) / sc1;
+            ClampWorldCenter(size, sc1);
+        }
+
+        void ClampWorldCenter(Vector2 size, float sc)
+        {
+            float mw = db.config.worldMapWidth, mh = db.config.worldMapHeight;
+            float hx = size.x / 2 / sc, hy = size.y / 2 / sc;
+            worldCenter.x = mw <= hx * 2 ? mw / 2 : Mathf.Clamp(worldCenter.x, hx, mw - hx);
+            worldCenter.y = mh <= hy * 2 ? mh / 2 : Mathf.Clamp(worldCenter.y, hy, mh - hy);
+        }
+
+        static void LineGUI(Vector2 a, Vector2 b, Color col, float width, Vector2 groupOffset = default)
         {
             var d = b - a; float len = d.magnitude;
             if (len < 0.5f) return;
             float ang = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
             var m = GUI.matrix;
-            // obrót w lokalnych współrzędnych GUI (przed skalowaniem interfejsu)
-            GUI.matrix = m * Matrix4x4.TRS(a, Quaternion.Euler(0, 0, ang), Vector3.one) * Matrix4x4.TRS(-a, Quaternion.identity, Vector3.one);
+            // obrót wokół punktu w (niezgrupowanych) współrzędnych GUI, przed skalowaniem interfejsu
+            var pv = a + groupOffset;
+            GUI.matrix = m * Matrix4x4.TRS(pv, Quaternion.Euler(0, 0, ang), Vector3.one) * Matrix4x4.TRS(-pv, Quaternion.identity, Vector3.one);
             GUI.color = col;
             GUI.DrawTexture(new Rect(a.x, a.y - width / 2, len, width), SpriteLib.White);
             GUI.matrix = m; GUI.color = Color.white;
@@ -368,11 +392,28 @@ namespace Arthalion.UnityGame
             var mapArea = new Rect(area.x, area.y, area.width - side - 10, area.height);
             GUI.Box(mapArea, "", UIStyle.panelDark);
             float mw = db.config.worldMapWidth, mh = db.config.worldMapHeight;
-            float sc = Mathf.Min((mapArea.width - 12) / mw, (mapArea.height - 12) / mh);
-            var mr = new Rect(mapArea.x + (mapArea.width - mw * sc) / 2, mapArea.y + (mapArea.height - mh * sc) / 2, mw * sc, mh * sc);
-            if (worldMapTex != null) GUI.DrawTexture(mr, worldMapTex);
             var ev = Event.current;
-            var mouse = ev.mousePosition;
+            var inner = new Rect(mapArea.x + 4, mapArea.y + 4, mapArea.width - 8, mapArea.height - 8);
+            float fit = Mathf.Min(inner.width / mw, inner.height / mh);
+            if (worldCenter.x < 0) worldCenter = new Vector2(mw / 2, mh / 2);
+            // przybliżanie kółkiem (wokół kursora) i klawiszami +/−
+            if (ev.type == EventType.ScrollWheel && inner.Contains(ev.mousePosition))
+            {
+                ZoomWorldOverview(ev.delta.y > 0 ? 1 / 1.25f : 1.25f, ev.mousePosition - inner.position, inner.size, fit);
+                ev.Use();
+            }
+            if (ev.type == EventType.KeyDown)
+            {
+                if (ev.keyCode == KeyCode.Equals || ev.keyCode == KeyCode.KeypadPlus || ev.keyCode == KeyCode.Plus) { ZoomWorldOverview(1.25f, inner.size / 2, inner.size, fit); ev.Use(); }
+                else if (ev.keyCode == KeyCode.Minus || ev.keyCode == KeyCode.KeypadMinus) { ZoomWorldOverview(1 / 1.25f, inner.size / 2, inner.size, fit); ev.Use(); }
+            }
+            float sc = fit * worldZoom;
+            ClampWorldCenter(inner.size, sc);
+            GUI.BeginGroup(inner);
+            var mouse = ev.mousePosition;   // w grupie – współrzędne lokalne
+            var mr = new Rect(inner.width / 2 - worldCenter.x * sc, inner.height / 2 - worldCenter.y * sc, mw * sc, mh * sc);
+            if (worldMapTex != null) GUI.DrawTexture(mr, worldMapTex);
+            var clipOff = inner.position;
             string hereId = game.state.mode == "world" ? game.state.worldNode : game.state.location;
             if (selectedNode == hereId) selectedNode = null;
             // zaplanowana trasa
@@ -391,33 +432,40 @@ namespace Arthalion.UnityGame
                     foreach (var q in pts)
                     {
                         var cur = new Vector2(mr.x + q.x * sc, mr.y + q.y * sc);
-                        LineGUI(prev, cur, new Color(0, 0, 0, 0.7f), 5f);
-                        LineGUI(prev, cur, lc, 2.5f);
+                        LineGUI(prev, cur, new Color(0, 0, 0, 0.7f), 5f, clipOff);
+                        LineGUI(prev, cur, lc, 2.5f, clipOff);
                         prev = cur;
                     }
                 }
             }
+            // wszystkie miejsca (jak na mapie świata) – poza ukrytymi, których jeszcze nie odkryłeś
             string hoverTip = null, hoverId = null; float bd = 12f * 12f;
             int known = 0, visited = 0;
+            bool allNames = worldZoom >= 2.4f;
             foreach (var l in db.locations.Values)
             {
                 var ls = game.Loc(l.id);
-                if (!ls.discovered) continue;
-                known++; if (ls.visited) visited++;
+                if (l.hidden && !ls.discovered) continue;
+                if (ls.discovered) known++;
+                if (ls.visited) visited++;
                 var c = new Vector2(mr.x + l.x * sc, mr.y + l.y * sc);
+                if (c.x < -20 || c.y < -20 || c.x > inner.width + 20 || c.y > inner.height + 20) continue;
                 bool big = l.type == "capital" || l.type == "city";
-                float d = big ? 9 : 6;
+                float d = (big ? 9 : 6) * Mathf.Lerp(1f, 1.5f, Mathf.Clamp01((worldZoom - 1) / 4));
                 bool selHere = l.id == selectedNode;
-                Color col = l.type == "capital" ? new Color(1f, 0.85f, 0.35f) : big ? new Color(0.95f, 0.9f, 0.75f) : l.type == "village" || l.type == "port" || l.type == "fort" ? new Color(0.8f, 0.75f, 0.6f) : l.danger >= 3 ? new Color(0.95f, 0.45f, 0.35f) : new Color(0.7f, 0.8f, 0.7f);
+                Color col = l.type == "capital" ? new Color(1f, 0.85f, 0.35f) : big ? new Color(0.95f, 0.9f, 0.75f) : l.type == "village" || l.type == "port" || l.type == "fort" || l.type == "town" ? new Color(0.8f, 0.75f, 0.6f) : l.danger >= 3 ? new Color(0.95f, 0.45f, 0.35f) : new Color(0.7f, 0.8f, 0.7f);
+                if (!ls.visited) col = col * new Color(0.75f, 0.75f, 0.75f, 1f);
                 if (selHere) { GUI.color = new Color(1f, 0.85f, 0.3f, 0.9f); GUI.DrawTexture(new Rect(c.x - d / 2 - 4, c.y - d / 2 - 4, d + 8, d + 8), SpriteLib.White); }
                 GUI.color = Color.black; GUI.DrawTexture(new Rect(c.x - d / 2 - 1, c.y - d / 2 - 1, d + 2, d + 2), SpriteLib.White);
-                GUI.color = ls.visited ? col : col * new Color(0.75f, 0.75f, 0.75f, 1f); GUI.DrawTexture(new Rect(c.x - d / 2, c.y - d / 2, d, d), SpriteLib.White); GUI.color = Color.white;
-                if (big || l.id == hereId || selHere) MapText(c + new Vector2(0, -12), l.name, l.id == hereId ? new Color(1f, 0.95f, 0.5f) : selHere ? UIStyle.gold : new Color(0.95f, 0.92f, 0.85f));
+                GUI.color = col; GUI.DrawTexture(new Rect(c.x - d / 2, c.y - d / 2, d, d), SpriteLib.White);
+                if (!ls.discovered) { GUI.color = new Color(0.1f, 0.1f, 0.1f, 0.85f); GUI.DrawTexture(new Rect(c.x - d / 2 + 2, c.y - d / 2 + 2, d - 4, d - 4), SpriteLib.White); }   // nieodkryte – pusty środek
+                GUI.color = Color.white;
+                if (big || allNames || l.id == hereId || selHere) MapText(c + new Vector2(0, -12), l.name, l.id == hereId ? new Color(1f, 0.95f, 0.5f) : selHere ? UIStyle.gold : ls.discovered ? new Color(0.95f, 0.92f, 0.85f) : new Color(0.8f, 0.78f, 0.72f));
                 float dd = (c - mouse).sqrMagnitude;
                 if (dd < bd)
                 {
                     bd = dd; hoverId = l.id;
-                    hoverTip = "<b>" + l.name + "</b>\n" + KindName(l) + (ls.visited ? UIStyle.Col("  · odwiedzone", UIStyle.good) : UIStyle.Col("  · jeszcze nie odwiedzone", UIStyle.dim)) +
+                    hoverTip = "<b>" + l.name + "</b>\n" + KindName(l) + (ls.visited ? UIStyle.Col("  · odwiedzone", UIStyle.good) : ls.discovered ? UIStyle.Col("  · jeszcze nie odwiedzone", UIStyle.dim) : UIStyle.Col("  · znane tylko ze słyszenia", UIStyle.dim)) +
                                (l.id == hereId ? UIStyle.Col("\nJesteś tutaj.", UIStyle.gold) : UIStyle.Col("\nKliknij, aby zaplanować podróż.", UIStyle.dim));
                 }
             }
@@ -429,16 +477,42 @@ namespace Arthalion.UnityGame
                 GUI.color = new Color(1f, 0.92f, 0.4f, 0.5f); GUI.DrawTexture(new Rect(c.x - pulse / 2, c.y - pulse / 2, pulse, pulse), SpriteLib.White); GUI.color = Color.white;
                 UIStyle.Icon(new Rect(c.x - 12, c.y - 22, 24, 24), PlayerSprite());
             }
-            if (mr.Contains(mouse))
+            var localArea = new Rect(0, 0, inner.width, inner.height);
+            if (localArea.Contains(mouse) && !worldDragging && hoverTip != null) tooltipText = hoverTip;
+            // przeciąganie mapy (LPM) albo klik w miejsce
+            var zoomBtns = new Rect(4, 4, 40, 136);   // obszar przycisków +/− (rysowanych niżej)
+            if (ev.type == EventType.MouseDown && ev.button == 0 && localArea.Contains(mouse) && !zoomBtns.Contains(mouse)) { worldDragging = true; worldDragMoved = false; worldDragFrom = mouse; ev.Use(); }
+            else if (ev.type == EventType.MouseDrag && worldDragging)
             {
-                if (hoverTip != null) tooltipText = hoverTip;
-                if (ev.type == EventType.MouseDown && ev.button == 0 && !game.Traveling)
+                if ((mouse - worldDragFrom).magnitude > 4) worldDragMoved = true;
+                if (worldDragMoved) worldCenter -= ev.delta / sc;
+                ev.Use();
+            }
+            else if (ev.type == EventType.MouseUp && ev.button == 0 && worldDragging)
+            {
+                worldDragging = false;
+                if (!worldDragMoved && !game.Traveling)
                 {
                     if (hoverId != null && hoverId != hereId) { selectedNode = hoverId; RecalcPlan(); worldSideScroll = Vector2.zero; }
                     else { selectedNode = null; plan = null; }
-                    ev.Use();
                 }
+                ev.Use();
             }
+            GUI.EndGroup();
+            // przyciski przybliżenia
+            var zb = new Rect(inner.x + 8, inner.y + 8, 30, 28);
+            if (GUI.Button(zb, "+", UIStyle.buttonSmall)) ZoomWorldOverview(1.4f, inner.size / 2, inner.size, fit);
+            if (zb.Contains(ev.mousePosition)) tooltipText = "Przybliż (kółko myszy, +)";
+            zb.y += 32;
+            if (GUI.Button(zb, "−", UIStyle.buttonSmall)) ZoomWorldOverview(1 / 1.4f, inner.size / 2, inner.size, fit);
+            if (zb.Contains(ev.mousePosition)) tooltipText = "Oddal (kółko myszy, −)";
+            zb.y += 32;
+            if (GUI.Button(zb, "◎", UIStyle.buttonSmall)) { game.TravelPosition(out float cx, out float cy); worldCenter = new Vector2(cx, cy); if (worldZoom < 2f) worldZoom = 2f; }
+            if (zb.Contains(ev.mousePosition)) tooltipText = "Pokaż, gdzie jesteś";
+            zb.y += 32;
+            if (GUI.Button(zb, "▣", UIStyle.buttonSmall)) { worldZoom = 1f; worldCenter = new Vector2(mw / 2, mh / 2); }
+            if (zb.Contains(ev.mousePosition)) tooltipText = "Cały świat";
+            GUI.Label(new Rect(inner.x + 44, inner.yMax - 22, inner.width - 50, 20), UIStyle.Col("Kółko myszy – przybliżenie · przeciągnij, by przesunąć · ×" + worldZoom.ToString("0.0"), UIStyle.dim), UIStyle.labelSmall);
 
             // ---- panel boczny: gdzie jestem + planer podróży
             var sr = new Rect(mapArea.xMax + 10, area.y, side, area.height);
