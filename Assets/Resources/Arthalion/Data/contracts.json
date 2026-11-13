@@ -33,7 +33,7 @@
   "id": "hunt_torfun",
   "type": "hunt",
   "title": "Torfuny z moczarów",
-  "text": "Torfuny zabiły dwóch bagniarzy. Zabij {count}. Nagroda: {reward} talorów.",
+  "text": "Skup torfu wstrzymał odbiór po napaściach na bagniarzy. Za {count} torfunów kupcy wypłacą {reward} talorów.",
   "targets": [
    "torfun"
   ],
@@ -50,7 +50,7 @@
   "id": "hunt_undead",
   "type": "hunt",
   "title": "Umarli u bram",
-  "text": "Rada potrzebuje miecza przeciw umarłym. Zniszcz {count} szkieletów. Zapłata: {reward} talorów.",
+  "text": "Dowódca warty szuka pomocy przy rozbijaniu patroli umarłych. Za {count} sztuk wypłaci {reward} talorów.",
   "targets": [
    "skeleton",
    "ghoul"

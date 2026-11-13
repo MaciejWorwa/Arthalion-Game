@@ -35,7 +35,7 @@
  {
   "id": "bandits",
   "name": "Zbóje na trakcie",
-  "text": "Kilku obdartych ludzi zagradza drogę. „Sakiewka albo życie, wędrowcze!”",
+  "text": "Kilku obdartych ludzi zagradza drogę. „Widzisz ten wóz z pękniętą osią? Zatrzymał się na chwilę. Zapłać, to tobie nie będziemy kazali.”",
   "type": "toll",
   "biomes": [
    "plains",
@@ -452,8 +452,8 @@
  },
  {
   "id": "refugees",
-  "name": "Uchodźcy z Galithii",
-  "text": "Krasnoludy, gnomy i ludzie z dobytkiem na plecach. Uciekają przed umarłymi ze wschodu.",
+  "name": "Rodzina na trakcie",
+  "text": "Najmłodsze dziecko niesie pusty worek po mące. Starsza kobieta pyta, gdzie droga schodzi do portu. „Jeśli trzeba, dojdziemy o suchym chlebie. Byle nie wracać do Lipowego Gaju.”",
   "type": "event",
   "biomes": [],
   "routeTypes": [
@@ -467,17 +467,19 @@
   "weight": 2,
   "minDanger": 0,
   "loot": [],
+  "reqFlag": "!flag:road_refugees_helped",
   "options": [
    {
-    "text": "Daj im prowiant (2 racje)",
-    "act": "take:ration:2;rep:galithia:3;faith:2;xp:20;msg:Błogosławią cię we wszystkich imionach bogów."
+    "text": "Weźcie dwie racje. W Walenhall pytajcie w porcie o pracę.",
+    "act": "take:ration:2;flag:road_refugees_helped;rep:galithia:3;faith:2;xp:20;msg:Dziecko chowa racje do worka obiema rękami.",
+    "cond": "item:ration>=2"
    },
    {
-    "text": "Wypytaj o wschód",
-    "act": "lore:„Słonogród upadł jedenaście lat temu. Teraz Lipowy Gaj stawia palisady… nikt nie wie, ile wytrzyma.”"
+    "text": "Co się dzieje pod Lipowym Gajem?",
+    "act": "lore:„Zmienili ludzi na palisadzie. Ci nowi nie wiedzą, czy wołać po imieniu kogoś, kogo poznają po drugiej stronie.”"
    },
    {
-    "text": "Idź dalej",
+    "text": "Ruszaj dalej.",
     "act": "continue"
    }
   ],

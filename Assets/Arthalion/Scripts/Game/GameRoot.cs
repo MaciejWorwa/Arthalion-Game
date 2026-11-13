@@ -136,7 +136,7 @@ namespace Arthalion.UnityGame
                 else { view.Rebuild(); mapView.Refresh(); }
                 if (game.level != null && !game.level.isEncounter && !game.level.isDeathRealm && !game.gameOver) AutoSave();
             };
-            game.OnDialogue += s => { panel = s == null ? (panel == Panel.Dialogue ? Panel.None : panel) : Panel.Dialogue; dialogueScroll = Vector2.zero; };
+            game.OnDialogue += s => { panel = s == null ? (panel == Panel.Dialogue ? Panel.None : panel) : Panel.Dialogue; dialogueScroll = dialogueOptionsScroll = Vector2.zero; };
             game.OnOpenShop += (id, npc) => { if (id == null || !db.shops.ContainsKey(id)) return; shopId = id; shopNpc = npc; panel = Panel.Shop; };
             game.OnOpenScreen += OpenScreen;
             game.OnPlayerDied += () => { panel = Panel.Death; targeting = null; };

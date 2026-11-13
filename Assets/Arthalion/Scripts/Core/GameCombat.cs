@@ -12,7 +12,7 @@ namespace Arthalion
             if (a == player || a.dead) return false;
             if (a is MonsterActor m)
             {
-                if (m.summoned && m.faction == Faction.Player) return false;
+                if (ChampionYielded(m) || (m.summoned && m.faction == Faction.Player)) return false;
                 if (m.def.ai == "neutral" || m.def.ai == "critter" || m.def.ai == "passive") return m.provoked;
                 return true;
             }
@@ -262,6 +262,7 @@ namespace Arthalion
             }
             else
             {
+                if (def is MonsterActor champion && champion.duelChampion && HandleDuelDamage(champion, final, src)) return final;
                 def.hp -= final;
                 if (def.hp <= 0) Kill(def, src);
             }
@@ -482,6 +483,7 @@ namespace Arthalion
                     if (!ls.deadSpawns.Contains(m.spawnId)) ls.deadSpawns.Add(m.spawnId);
                     ls.respawnDay[m.spawnId] = m.def.tags.Contains("boss") || m.def.tags.Contains("unique") ? int.MaxValue : state.time.day + 5 + rng.Next(5);
                 }
+                if (m.duelChampion) RunScript("flag:duel_killed", null);
                 if (!string.IsNullOrEmpty(m.def.deathScript)) RunScript(m.def.deathScript, null);
                 if (!string.IsNullOrEmpty(m.def.onDeathSpawn)) SpawnMonster(m.def.onDeathSpawn, a.x, a.y, true);
             }

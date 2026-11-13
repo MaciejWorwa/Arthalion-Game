@@ -48,6 +48,7 @@ namespace Arthalion
 
         int MonsterTurn(MonsterActor m)
         {
+            if (ChampionYielded(m)) return 100;
             var def = m.def;
             if (m.abilityCd > 0) m.abilityCd--;
             // przywołane istoty znikają po czasie

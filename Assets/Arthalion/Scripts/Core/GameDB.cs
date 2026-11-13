@@ -251,6 +251,11 @@ namespace Arthalion
             {
                 if (!biomes.ContainsKey(l.biome)) w.Add("lokacja " + l.id + ": brak biomu " + l.biome);
                 foreach (var k in l.monsters.Keys) CheckMon("lokacja " + l.id, k);
+                foreach (var story in l.storyObjects)
+                {
+                    if (string.IsNullOrEmpty(story.dialogue) || !dialogues.ContainsKey(story.dialogue)) w.Add("lokacja " + l.id + ": brak dialogu obiektu " + story.name);
+                    if (story.depth != 0 && (l.dungeon == null || story.depth < -1 || story.depth > l.dungeon.levels)) w.Add("lokacja " + l.id + ": zły poziom obiektu " + story.name);
+                }
                 foreach (var n in l.npcs) { if (!string.IsNullOrEmpty(n.npc) && !npcs.ContainsKey(n.npc)) w.Add("lokacja " + l.id + ": brak NPC " + n.npc); if (!string.IsNullOrEmpty(n.shop) && !shops.ContainsKey(n.shop)) w.Add("lokacja " + l.id + ": brak sklepu " + n.shop); if (!string.IsNullOrEmpty(n.dialogue) && !dialogues.ContainsKey(n.dialogue)) w.Add("lokacja " + l.id + ": brak dialogu " + n.dialogue); }
                 foreach (var p in l.plants) if (!plants.ContainsKey(p)) w.Add("lokacja " + l.id + ": brak rośliny " + p);
                 if (l.dungeon != null) { foreach (var k in l.dungeon.monsters.Keys) CheckMon("loch " + l.id, k); CheckMon("loch " + l.id, l.dungeon.boss); foreach (var t in l.dungeon.treasure) CheckItem("loch " + l.id, t.item); }

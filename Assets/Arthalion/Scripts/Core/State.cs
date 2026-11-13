@@ -82,6 +82,7 @@ namespace Arthalion
         public int x, y, hp;
         public int spawn;        // identyfikator punktu narodzin
         public bool hostile;
+        public bool provoked, duelChampion;
         public string role, npc, name, shop, dialogue, god, race;
         public int homeX, homeY;
         public bool generic;

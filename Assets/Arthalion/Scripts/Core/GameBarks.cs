@@ -12,6 +12,7 @@ namespace Arthalion
         readonly Dictionary<int, long> barkCooldown = new Dictionary<int, long>();
         long lastBarkTurn = -100;
         NpcActor barkNpc;
+        readonly Dictionary<int, string> lastBarkByNpc = new Dictionary<int, string>();
 
         /// <summary>Wywoływane po każdej akcji gracza: czasem ktoś z widocznych mieszkańców coś powie.</summary>
         public void MaybeBark()
@@ -47,6 +48,7 @@ namespace Arthalion
         {
             var pc = state.pc;
             var react = new List<string>();
+            var local = new List<string>();
             var lines = new List<string>();
             // reakcje na gracza – mają pierwszeństwo, bo mówią coś o nim
             if (pc.heresy >= 30) CollectTexts(react, "bark_heretic_");
@@ -57,7 +59,19 @@ namespace Arthalion
             if (pc.kainerMarks > 0) CollectTexts(react, "bark_kainer_");
             if (rng.Chance(0.35)) CollectTexts(react, "bark_race_" + pc.race + "_");
             if (rng.Chance(0.35)) CollectTexts(react, "bark_prof_" + pc.profession + "_");
-            if (!string.IsNullOrEmpty(npc.npcId)) CollectTexts(lines, "bark_npc_" + npc.npcId + "_");
+            if (!string.IsNullOrEmpty(npc.npcId)) CollectTexts(local, "bark_npc_" + npc.npcId + "_");
+            if (loc?.id == "przylesie" && CheckCond("questdone:sq_torfun"))
+                CollectTexts(local, Var("torfun_bypass") > 0 ? "bark_local_torfun_bypass_" : "bark_local_torfun_hunt_");
+            else if (loc?.id == "granndil")
+            {
+                if (CheckCond("questdone:sq_zmijorosl")) CollectTexts(local, "bark_local_granndil_safe_");
+                else if (Var("tamir_first") > 0) CollectTexts(local, "bark_local_granndil_water_");
+            }
+            else if (loc?.id == "lipowy_gaj" || loc?.id == "walenhall")
+            {
+                int ending = Var("story_ending");
+                if (ending > 0) CollectTexts(local, ending == 1 ? "bark_local_seal_" : ending == 2 ? "bark_local_keep_" : "bark_local_dark_");
+            }
             if (npc.generic || string.IsNullOrEmpty(npc.npcId))
             {
                 CollectTexts(lines, "bark_" + (npc.role ?? "villager") + "_");
@@ -67,17 +81,28 @@ namespace Arthalion
                 else if (h < 10) CollectTexts(lines, "bark_morning_");
                 else if (h >= 18) CollectTexts(lines, "bark_evening_");
                 CollectTexts(lines, "bark_season_" + Calendar.SeasonGodId(state.time) + "_");
-                if (loc != null) { CollectTexts(lines, "bark_loc_" + loc.id + "_"); if (loc.kingdom != null) CollectTexts(lines, "bark_kingdom_" + loc.kingdom + "_"); }
+                if (loc != null) { if (local.Count == 0) CollectTexts(local, "bark_loc_" + loc.id + "_"); if (loc.kingdom != null) CollectTexts(lines, "bark_kingdom_" + loc.kingdom + "_"); }
                 if (Calendar.FullMoon(state.time)) CollectTexts(lines, "bark_fullmoon_");
                 var fest = CurrentFestival();
                 if (fest != null) CollectTexts(lines, "bark_festival_");
                 if (Var("capital_done") > 0) CollectTexts(lines, "bark_story1_");
-                if (Var("dragon_peace") > 0 || U.GetOr(pc.killsByType, "blue_dragon") > 0) CollectTexts(lines, "bark_story2_");
+                if (loc?.id == "aethren")
+                {
+                    if (Var("dragon_peace") > 0) CollectTexts(local, "bark_story_dragon_peace_");
+                    else if (Var("dragon_slain") > 0) CollectTexts(local, "bark_story_dragon_slain_");
+                }
             }
-            List<string> pool = react.Count > 0 && (lines.Count == 0 || rng.Chance(0.5)) ? react : lines;
+            List<string> pool = local.Count > 0 && (lines.Count == 0 || rng.Chance(0.6)) ? local
+                : react.Count > 0 && (lines.Count == 0 || rng.Chance(0.25)) ? react : lines;
+            if (lastBarkByNpc.TryGetValue(npc.uid, out var previous)) pool.Remove(previous);
             if (pool.Count == 0) return null;
             barkNpc = npc;
-            try { return Substitute(PickVariant(rng.Pick(pool))); }
+            try
+            {
+                string raw = rng.Pick(pool);
+                lastBarkByNpc[npc.uid] = raw;
+                return Substitute(PickVariant(raw));
+            }
             finally { barkNpc = null; }
         }
 

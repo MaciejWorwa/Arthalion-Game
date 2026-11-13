@@ -236,7 +236,16 @@
   "hidden": false,
   "plants": [],
   "port": false,
-  "bosses": []
+  "bosses": [],
+  "storyObjects": [
+   {
+    "depth": 0,
+    "name": "Kubek przy kuźni",
+    "dialogue": "dlg_wojslaw_family",
+    "landmark": "smith",
+    "sprite": "sign_smith"
+   }
+  ]
  },
  {
   "id": "kamienne_ostepy",
@@ -303,6 +312,19 @@
   "port": false,
   "bosses": [
    "rowny_earth"
+  ],
+  "storyObjects": [
+   {
+    "depth": -1,
+    "name": "Trzonek siekiery",
+    "dialogue": "dlg_wojslaw_clue"
+   },
+   {
+    "depth": 0,
+    "name": "Ślad Równego: ziemia",
+    "dialogue": "dlg_rowny_earth",
+    "monster": "rowny_earth"
+   }
   ]
  },
  {
@@ -424,6 +446,14 @@
   "port": false,
   "bosses": [
    "rowny_ice"
+  ],
+  "storyObjects": [
+   {
+    "depth": 0,
+    "name": "Ślad Równego: lód",
+    "dialogue": "dlg_rowny_ice",
+    "monster": "rowny_ice"
+   }
   ]
  },
  {
@@ -528,6 +558,14 @@
   "port": false,
   "bosses": [
    "rowny_water"
+  ],
+  "storyObjects": [
+   {
+    "depth": 0,
+    "name": "Ślad Równego: woda",
+    "dialogue": "dlg_rowny_water",
+    "monster": "rowny_water"
+   }
   ]
  },
  {
@@ -661,6 +699,20 @@
    "poacher",
    "poacher",
    "bandit_leader"
+  ],
+  "storyObjects": [
+   {
+    "depth": 0,
+    "name": "Ukryte klatki kłusowników",
+    "dialogue": "dlg_poacher_camp",
+    "monster": "poacher",
+    "sprite": "chest"
+   },
+   {
+    "depth": -1,
+    "name": "Słowa Równego: ogień",
+    "dialogue": "dlg_rowny_fire"
+   }
   ]
  },
  {
@@ -1080,7 +1132,16 @@
   "hidden": false,
   "plants": [],
   "port": true,
-  "bosses": []
+  "bosses": [],
+  "storyObjects": [
+   {
+    "depth": 0,
+    "name": "Wieści z nabrzeża",
+    "dialogue": "dlg_galithia_followup",
+    "landmark": "notice",
+    "sprite": "notice_board"
+   }
+  ]
  },
  {
   "id": "wiedzmie_torfowiska",
@@ -1122,7 +1183,15 @@
    "zimnica"
   ],
   "port": false,
-  "bosses": []
+  "bosses": [],
+  "storyObjects": [
+   {
+    "depth": 0,
+    "name": "Sznur u brzegu",
+    "dialogue": "dlg_wiesna_rope",
+    "monster": "topielica"
+   }
+  ]
  },
  {
   "id": "las_ostatniej_piesni",
@@ -1182,7 +1251,14 @@
    "noctus"
   ],
   "port": false,
-  "bosses": []
+  "bosses": [],
+  "storyObjects": [
+   {
+    "depth": -1,
+    "name": "Obręcz między korzeniami",
+    "dialogue": "dlg_arenda_tiara"
+   }
+  ]
  },
  {
   "id": "vanzir",
@@ -1245,7 +1321,16 @@
   "hidden": false,
   "plants": [],
   "port": false,
-  "bosses": []
+  "bosses": [],
+  "storyObjects": [
+   {
+    "depth": 0,
+    "name": "Wieści spod palisady",
+    "dialogue": "dlg_galithia_followup",
+    "landmark": "notice",
+    "sprite": "notice_board"
+   }
+  ]
  },
  {
   "id": "wzgorza_sierot",
@@ -1343,7 +1428,15 @@
   "hidden": false,
   "plants": [],
   "port": false,
-  "bosses": []
+  "bosses": [],
+  "storyObjects": [
+   {
+    "depth": -1,
+    "name": "Księga załóg",
+    "dialogue": "dlg_slonogrod_manifest",
+    "sprite": "sign_generic"
+   }
+  ]
  },
  {
   "id": "gravefell",
@@ -1722,7 +1815,14 @@
   "hidden": false,
   "plants": [],
   "port": false,
-  "bosses": []
+  "bosses": [],
+  "storyObjects": [
+   {
+    "depth": -1,
+    "name": "Sarkofag ze śladem pęknięcia",
+    "dialogue": "dlg_uspieni_sarcophagus"
+   }
+  ]
  },
  {
   "id": "graven",
@@ -2350,7 +2450,15 @@
   "hidden": false,
   "plants": [],
   "port": false,
-  "bosses": []
+  "bosses": [],
+  "storyObjects": [
+   {
+    "depth": -1,
+    "name": "Rejestr karawany",
+    "dialogue": "dlg_born_manifest",
+    "sprite": "sign_generic"
+   }
+  ]
  },
  {
   "id": "szary_jezyk",
@@ -2654,7 +2762,7 @@
      "max": 2
     }
    ],
-   "bossScript": "lore:Na lodowej ścianie płoną lanarskie glify: «Klucz Płonącego Oka powierzyliśmy ostatniemu z Burzowych. Niech czeka na tego, kto nosi Oko.»;flag:read_glyphs"
+   "bossScript": "dialogue:dlg_white_lady"
   },
   "desc": "Pogrzebana pod lodem twierdza Lanarów pod Strzelistym Wierchem – siedziba Zakonu Tchnienia Orillana.",
   "wiki": "Skrzydlata Twierdza",
@@ -2750,6 +2858,14 @@
   "port": false,
   "bosses": [
    "rowny_air"
+  ],
+  "storyObjects": [
+   {
+    "depth": 0,
+    "name": "Ślad Równego: powietrze",
+    "dialogue": "dlg_rowny_air",
+    "monster": "rowny_air"
+   }
   ]
  },
  {
@@ -2914,7 +3030,27 @@
    "zludokwiat"
   ],
   "port": false,
-  "bosses": []
+  "bosses": [],
+  "storyObjects": [
+   {
+    "depth": 0,
+    "name": "Kładka do strumienia",
+    "dialogue": "dlg_granndil_creek",
+    "sprite": "sign_generic"
+   },
+   {
+    "depth": 0,
+    "name": "Droga przez grzbiet",
+    "dialogue": "dlg_granndil_ridge",
+    "sprite": "sign_generic"
+   },
+   {
+    "depth": 0,
+    "name": "Ścieżka po jagody",
+    "dialogue": "dlg_granndil_berries",
+    "sprite": "sign_generic"
+   }
+  ]
  },
  {
   "id": "amalren",

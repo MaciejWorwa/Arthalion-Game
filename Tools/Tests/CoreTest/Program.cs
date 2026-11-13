@@ -51,10 +51,147 @@ class Program {
         { bool ok = Reachable(lv, start, new P2(o.x,o.y)); Check(ok, $"{id}: {o.kind} {o.name} ({o.x},{o.y}) nieosiągalny"); if (!ok) Dump(lv, new P2(o.x,o.y), 6); }
   }
 
+  static void NarrativeChecks(GameDB db, MapGenerator gen) {
+    Game NewGame() {
+      var game = new Game(db);
+      game.NewGame(new Game.NewGameOptions { name="Próba", race="human", profession="wildmage", homeland="ligort", seed=3, startElement="air" });
+      return game;
+    }
+    void Select(Game game, string node) {
+      int index = game.dialogue?.options.FindIndex(o => o.next == node) ?? -1;
+      if (index < 0) throw new InvalidOperationException("brak opcji " + node + " w " + game.dialogue?.def.id);
+      game.ChooseOption(index);
+    }
+    void Talk(Game game, string id) => game.StartDialogue(game.level.actors.OfType<NpcActor>().Single(n => n.npcId == id));
+    void OpenClue(Game game, string id) => game.Interact(game.level.objects.Single(o => o.script == "dialogue:dlg_" + id));
+
+    try {
+      foreach (var location in db.locations.Values.Where(l => l.storyObjects.Count > 0))
+        foreach (var group in location.storyObjects.GroupBy(o => o.depth == -1 ? location.dungeon.levels : o.depth))
+          for (int seed=3; seed<=13; seed+=5) {
+            var lv = gen.Generate(location, group.Key, seed, false);
+            foreach (var obj in group) {
+              var clue = lv.objects.SingleOrDefault(o => o.script == "dialogue:" + obj.dialogue);
+              Check(clue != null && Reachable(lv, lv.entries["start"], new P2(clue.x, clue.y)), $"ślad {obj.dialogue} osiągalny z wejścia, ziarno {seed}");
+            }
+          }
+
+      var g = NewGame();
+      g.EnterLocation("ankandil", "gate");
+      g.AddItem("modrzenica_petals", 6);
+      int gold = g.state.pc.gold;
+      Talk(g, "beekeeper_pim"); Select(g, "q"); Select(g, "done");
+      Check(g.state.quests["sq_honey"].stage == "report" && !g.state.quests["sq_honey"].done && g.state.pc.gold == gold, "Pim nie rozlicza płatków przed oddaniem");
+      g.EndDialogue();
+      g.LoadFromJson(g.SaveToJson());
+      Talk(g, "beekeeper_pim"); Select(g, "done"); Select(g, "end");
+      Check(g.state.quests["sq_honey"].done && g.CountItem("modrzenica_petals") == 0 && g.state.pc.gold == gold+60, "Pim oddaje zapłatę dopiero po przekazaniu płatków");
+
+      g = NewGame();
+      Talk(g, "soltys_przylesie"); Select(g, "torfun"); Select(g, "hint"); g.EndDialogue();
+      g.EnterLocation("hebanowe_moczary", "edge");
+      Talk(g, "bagniarz_olek"); Select(g, "route"); Select(g, "end");
+      g.EnterLocation("przylesie", "gate");
+      Talk(g, "soltys_przylesie"); Select(g, "bypass"); Select(g, "done"); Select(g, "end");
+      Check(g.state.quests["sq_torfun"].done && g.Var("torfun_bypass") > 0, "suchy grzbiet kończy zadanie torfunów");
+      var inn = g.level.actors.OfType<NpcActor>().First(n => n.role == "innkeeper");
+      g.StartDialogue(inn); Select(g, "olek");
+      Check(g.dialogue.text.Contains("od strony trzcin"), "karczmarz komentuje obejście");
+
+      g = NewGame();
+      g.StartQuest("sq_lisciopior");
+      g.EnterLocation("bezkresna_puszcza","edge");
+      OpenClue(g,"poacher_camp"); Select(g,"freed"); Select(g,"end");
+      g.EnterLocation("zielona_gran","gate");
+      Talk(g,"matron_aelira"); Select(g,"done"); Select(g,"end");
+      Check(g.state.quests["sq_lisciopior"].done, "uwolnienie ptaków prowadzi do rozliczenia z Aelirą");
+
+      g = NewGame();
+      g.StartQuest("sq_zmijorosl");
+      g.EnterLocation("smocze_lasy","edge");
+      foreach (string trail in new[] { "creek", "ridge", "berries" }) {
+        OpenClue(g, "granndil_"+trail);
+        g.ChooseOption(0);
+      }
+      Check(g.state.quests["sq_zmijorosl"].stage == "report", "trzy obejścia zastępują walkę z żmijoroślami");
+
+      g = NewGame();
+      g.EnterLocation("grody_drimharow","gate");
+      Talk(g,"skadra"); Select(g,"q"); Select(g,"end");
+      var champion = g.level.actors.OfType<MonsterActor>().Single(m=>m.duelChampion);
+      g.ApplyDamage(champion, 5000, "blunt", g.player);
+      Check(!champion.dead && !g.IsHostileToPlayer(champion) && g.Var("duel_yielded") > 0, "Harek poddaje się także przy ciosie śmiertelnym");
+      var duelSave = g.SaveToJson();
+      g.LoadFromJson(duelSave);
+      champion = g.level.actors.OfType<MonsterActor>().Single(m=>m.duelChampion);
+      Check(!g.IsHostileToPlayer(champion), "kapitulacja przetrwała zapis");
+      Talk(g,"skadra"); Select(g,"done"); Select(g,"end");
+      Check(g.state.quests["sq_skadra"].done, "Skadra uznaje wynik pojedynku");
+      g.LoadFromJson(duelSave);
+      champion = g.level.actors.OfType<MonsterActor>().Single(m=>m.duelChampion);
+      g.ApplyDamage(champion, 5000, "blunt", g.player);
+      Talk(g,"skadra"); Select(g,"done"); Select(g,"end");
+      Check(g.state.quests["sq_skadra"].failed, "atak po kapitulacji łamie umowę");
+
+      g = NewGame();
+      g.StartQuest("sq_vexra"); g.EnterLocation("kazalfell","gate");
+      g.AddItem("wrzatnik_glands",3); g.AddItem("migotnik_bladder",3);
+      Talk(g,"vexra"); Select(g,"test"); g.EndDialogue();
+      Check(g.CountItem("wrzatnik_glands")==3 && g.CountItem("migotnik_bladder")==3, "rozmowę Vexry można przerwać bez utraty składników");
+      Talk(g,"thorgar"); Select(g,"why"); Select(g,"start"); g.EndDialogue();
+      Talk(g,"filipus"); Select(g,"council"); Select(g,"start"); g.EndDialogue();
+      Talk(g,"vexra"); Select(g,"test");
+      g.ChooseOption(g.dialogue.options.FindIndex(o=>o.act?.Contains("vexra_supervised")==true));
+      Check(g.state.quests["sq_vexra"].done && g.CountItem("wrzatnik_glands")==0 && g.Var("vexra_supervised")>0, "próba nadzorowana rozlicza obie porcje składników");
+
+      g = NewGame();
+      g.StartQuest("sq_monastery"); g.EnterLocation("cienista_skala","gate");
+      g.AddItem("piaskun_sand",3);
+      Talk(g,"abbot_milczacy"); Select(g,"done");
+      Check(g.state.quests["sq_monastery"].done && g.CountItem("piaskun_sand")==0, "kanały klasztoru uruchamiają się po oddaniu piasku");
+
+      foreach (string ending in new[] {"keep", "dark"}) {
+        g = NewGame();
+        g.RunScript("flag:know_gates;stage:main:gates", null);
+        g.AddItem("tigarus_key"); g.AddItem("wrota_seal");
+        g.RunScript("flag:lich_lord_dead", null);
+        g.EnterLocation("wrota_wymiarow","edge");
+        for (int depth=1;depth<=3;depth++) g.ChangeDepth(depth,"stairs_up");
+        g.Interact(g.level.objects.Single(o=>o.script=="dialogue:dlg_gates"));
+        Select(g,ending); Select(g,"end");
+        Check(g.state.quests["main"].done && g.Var("story_ending")== (ending=="keep" ? 2 : 3)
+              && g.CountItem("tigarus_key")== (ending=="keep" ? 1 : 0), "finał "+ending+" rozlicza Klucz i zapisuje skutek");
+      }
+
+      foreach (string action in new[] { "take_tiara", "leave_tiara" }) {
+        g = NewGame();
+        g.StartQuest("sq_tiara");
+        g.EnterLocation("las_ostatniej_piesni","edge");
+        g.ChangeDepth(1,"stairs_up"); g.ChangeDepth(2,"stairs_up");
+        var guardian = g.level.actors.OfType<MonsterActor>().Single(m=>m.def.id=="corrupted_drenir");
+        g.ApplyDamage(guardian, 5000, "blunt", g.player);
+        OpenClue(g,"arenda_tiara");
+        g.ChooseOption(g.dialogue.options.FindIndex(o=>o.act?.StartsWith(action)==true));
+        Check(g.CountItem("stone_tiara") == (action == "take_tiara" ? 1 : 0), "wybór losu tiary");
+        OpenClue(g,"arenda_tiara");
+        Check(g.dialogue.options.All(o=>o.act == null), "los tiary można rozstrzygnąć raz");
+        g.EndDialogue();
+        g.EnterLocation("walenhall","gate");
+        Talk(g,"kasztelan_walenhall"); Select(g,"done"); Select(g,"end");
+        Check(g.state.quests["sq_tiara"].done, "Hrodvar rozlicza decyzję o tiarze");
+      }
+      Console.WriteLine("  ścieżki dialogowe i ślady fabularne: sprawdzone");
+    } catch (Exception e) { Check(false, "ścieżki dialogowe: " + e); }
+  }
+
   static int Main(string[] args) {
     var db = LoadDB();
     Console.WriteLine("validate: " + db.Validate().Count);
     var gen = new MapGenerator(db);
+    if (args.Contains("--narrative")) {
+      NarrativeChecks(db, gen);
+      return fails == 0 ? 0 : 1;
+    }
     // 0. wnętrza osad przy wielu ziarnach (drzwi z różnych stron, przeniesione drzwi, ołtarz naprzeciw wejścia)
     { int n0 = fails, cnt = 0, stashes = 0, stashLocked = 0;
       foreach (var l in db.locations.Values.Where(x => x.type=="village"||x.type=="town"||x.type=="port"||x.type=="fort"||x.type=="city"||x.type=="capital"))
@@ -303,7 +440,7 @@ class Program {
       var bf = game.level.actors.OfType<NpcActor>().FirstOrDefault(n=>n.npcId=="bormfar");
       Check(bf != null, "brak Bormfara");
       game.state.pc.gold += 100;
-      game.StartDialogue(bf); idx = game.dialogue.options.FindIndex(o=>o.text.Contains("60 koron")); game.ChooseOption(idx); g=0; while (game.dialogue != null && g++<10) game.ChooseOption(0);
+      game.StartDialogue(bf); idx = game.dialogue.options.FindIndex(o=>o.act == "gold:-60"); game.ChooseOption(idx); g=0; while (game.dialogue != null && g++<10) game.ChooseOption(0);
       Check(game.state.quests["main"].stage=="dragon", "etap dragon, jest " + game.state.quests["main"].stage);
       Check(game.Var("know_lair")==1, "know_lair");
       // leże smoka
@@ -313,19 +450,36 @@ class Program {
       var dragon = game.level.actors.OfType<MonsterActor>().FirstOrDefault(m=>m.def.id=="blue_dragon");
       Check(dragon != null, "brak smoka");
       game.AddItem("lanar_eye");
-      game.StartScriptDialogue("dlg_dragon"); game.ChooseOption(0); g=0; while (game.dialogue != null && g++<10) game.ChooseOption(0);
+      var dragonSigil = game.level.objects.Single(o => o.script == "dialogue:dlg_dragon");
+      game.player.x = dragonSigil.x; game.player.y = dragonSigil.y;
+      game.InteractAt(new P2(dragonSigil.x, dragonSigil.y)); game.ChooseOption(0); g=0; while (game.dialogue != null && g++<10) game.ChooseOption(0);
       Check(game.CountItem("tigarus_key")==1, "klucz od smoka");
       Check(game.state.quests["main"].stage=="return_key", "etap return_key, jest " + game.state.quests["main"].stage);
       Check(dragon.dead, "smok odleciał");
+      game.Interact(dragonSigil);
+      Check(!game.dialogue.options.Any(o => o.next == "speak"), "opuszczone leże nie otwiera rozmowy ze smokiem");
+      game.EndDialogue();
+      Check(game.CountItem("tigarus_key")==1, "klucz smoka nie powiela się");
       game.EnterLocation("elonhall","gate"); ilse = game.level.actors.OfType<NpcActor>().First(n=>n.npcId=="magistra_ilse");
       game.StartDialogue(ilse); idx = game.dialogue.options.FindIndex(o=>o.text.Contains("Klucz Tigarusa")); game.ChooseOption(idx); g=0; while (game.dialogue != null && g++<10) game.ChooseOption(0);
       Check(game.state.quests["main"].stage=="gates", "etap gates");
       Check(game.EnterLocation("wrota_wymiarow","edge"), "wejście do Wrót");
-      game.RunScript("flag:lich_lord_dead", null);
-      game.StartScriptDialogue("dlg_gates"); game.ChooseOption(0); g=0; while (game.dialogue != null && g++<10) game.ChooseOption(0);
+      for (int depth=1; depth<=3; depth++) game.ChangeDepth(depth, "stairs_up");
+      var gatesSigil = game.level.objects.Single(o => o.script == "dialogue:dlg_gates");
+      game.Interact(gatesSigil);
+      Check(!game.dialogue.options.Any(o => o.next == "seal" || o.next == "keep" || o.next == "dark"), "żywy Morvath blokuje finał");
+      game.EndDialogue();
+      var morvath = game.level.actors.OfType<MonsterActor>().Single(m => m.def.id=="lich_lord");
+      game.ApplyDamage(morvath, 5000, "blunt", game.player);
+      game.Interact(gatesSigil); game.ChooseOption(0); g=0; while (game.dialogue != null && g++<10) game.ChooseOption(0);
       Check(game.state.quests["main"].done, "główny wątek ukończony");
+      Check(game.Var("story_ending") == 1 && game.CountItem("tigarus_key") == 0, "zapieczętowanie Wrót zużywa Klucz raz");
+      game.Interact(gatesSigil);
+      Check(game.dialogue.options.All(o => o.next == "end"), "zakończenia można dokonać tylko raz");
+      game.EndDialogue();
       Console.WriteLine("  główny wątek: OK, poziom " + game.state.pc.level + ", PD " + game.state.pc.xp);
     } catch (Exception e) { Check(false, "wątek główny: " + e); }
+    NarrativeChecks(db, gen);
     // 8. skradanie: chodzenie po mieście bez wrogów nie uczy; nieświadomy wróg w pobliżu – uczy (z limitem)
     try {
       var gs = new Game(db);
