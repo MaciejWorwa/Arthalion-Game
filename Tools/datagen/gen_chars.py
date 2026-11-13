@@ -5,7 +5,7 @@ S = []
 def st(id, name, desc, color, good=False, dot=0, dotType=None, hot=0, stun=False, root=False, stealth=False, fear=False, mods=None, stack=False):
     S.append(clean({"id":id,"name":name,"desc":desc,"color":color,"good":good,"dot":dot,"dotType":dotType,"hot":hot,"stun":stun,"root":root,"stealth":stealth,"fear":fear,"mods":mods or {},"stack":stack}))
 st("bleed","Krwawienie","Traci krew co turę.","#c02020",dot=2,dotType="bleed",stack=True)
-st("poison","Zatrucie","Trucizna sączy się w żyłach: 2 obrażenia na turę za każdy stopień mocy (kolejne dawki się sumują). Napar z Szarzycy osłabia zatrucie, Odtrutka usuwa je całkiem.","#7ac040",dot=2,dotType="poison",stack=True)
+st("poison","Zatrucie","Trucizna sączy się w żyłach, a kolejne dawki się sumują. Napar z Szarzycy osłabia zatrucie, Odtrutka usuwa je całkiem.","#7ac040",dot=2,dotType="poison",stack=True)
 st("burning","Podpalenie","Płonie!","#ff7a20",dot=3,dotType="fire")
 st("chill","Szron","Ruchy spowalnia chłód.","#a0e0ff",mods={"speed":-20})
 st("frozen","Wychłodzenie","Zesztywniałe od mrozu ciało.","#80d0ff",mods={"speed":-40,"evasion":-6})
@@ -69,16 +69,16 @@ write("statuses", S)
 # ---------------- cechy ----------------
 TR = []
 def tr(id, name, desc, mods): TR.append({"id":id,"name":name,"desc":desc,"mods":mods})
-tr("human_versatile","Wszechstronność","Ludzie uczą się szybciej (+10% doświadczenia) i łatwiej się dogadują (+5 Handlu).",{"xp":0.1,"skill_trade":5})
-tr("elf_keen","Przenikliwe spojrzenie","Elfy patrzą jak łucznicy z Zielonej Grani – wypatrują słabych punktów: +1 pole widzenia, +4% trafień krytycznych, +5 Strzelectwa.",{"sight":1,"crit":4,"skill_ranged":5})
-tr("elf_grace","Elfia gracja","Lekkość ruchów: +3% uniku.",{"evasion":3})
-tr("halfelf_worlds","Dziecko dwóch światów","Rozumie różne perspektywy i unika skrajności: ceny korzystniejsze o 5%, +5% doświadczenia, a żywioły naznaczają je słabiej (Piętno narasta o 10% wolniej).",{"trade":0.05,"xp":0.05,"strain_resist":0.1})
-tr("dwarf_dark","Widzenie w ciemności","Krasnoludy widzą w podziemiach i nocą (+3 pola widzenia w ciemności).",{"darkvision":3})
-tr("dwarf_tough","Krasnoludzka wytrwałość","Odporność na trucizny +25%, 20% szansy na oparcie się ogłuszeniu, +10 Kowalstwa (kuźnie Durvanu słyną na cały kontynent).",{"resist_poison":0.25,"stun_resist":0.2,"skill_smithing":10})
-tr("gnome_wit","Gnomia pomysłowość","Talent do alchemii i handlu: +10 Alchemii, +5 Handlu.",{"skill_alchemy":10,"skill_trade":5})
-tr("gnome_small","Drobna postura","Trudniej trafić (+4% uniku), ale mniej się udźwignie (−8 kg).",{"evasion":4,"carry":-8})
-tr("drimhar_giant","Olbrzym","3-4 metry wzrostu: +40 kg udźwigu i +20 zdrowia, ale −4% uniku i −25 Skradania. Żaden koń cię nie uniesie.",{"carry":40,"hp":20,"evasion":-4,"skill_stealth":-25})
-tr("drimhar_frost","Dziecko mrozu","Drimharowie znoszą lód Gór Północnych (+35% odporności na lód).",{"resist_ice":0.35})
+tr("human_versatile","Wszechstronność","Ludzie szybko się uczą i łatwo dogadują z obcymi.",{"xp":0.1,"skill_trade":5})
+tr("elf_keen","Przenikliwe spojrzenie","Elfy patrzą jak łucznicy z Zielonej Grani – daleko i prosto w słabe punkty.",{"sight":1,"crit":4,"skill_ranged":5})
+tr("elf_grace","Elfia gracja","Lekkość ruchów, której ludzie mogą tylko pozazdrościć.",{"evasion":3})
+tr("halfelf_worlds","Dziecko dwóch światów","Rozumie różne perspektywy i unika skrajności – dogada się z każdym, a żywioły naznaczają je słabiej.",{"trade":0.05,"xp":0.05,"strain_resist":0.1})
+tr("dwarf_dark","Widzenie w ciemności","Krasnoludy widzą w podziemiach i nocą.",{"darkvision":3})
+tr("dwarf_tough","Krasnoludzka wytrwałość","Krasnoludzki organizm znosi trucizny i ciosy, a fach kowalski wynosi się z domu – kuźnie Durvanu słyną na cały kontynent.",{"resist_poison":0.25,"stun_resist":0.2,"skill_smithing":10})
+tr("gnome_wit","Gnomia pomysłowość","Wrodzony talent do alchemii i targowania się.",{"skill_alchemy":10,"skill_trade":5})
+tr("gnome_small","Drobna postura","Małego trudniej trafić, ale i mniej udźwignie.",{"evasion":4,"carry":-8})
+tr("drimhar_giant","Olbrzym","Trzy, cztery metry wzrostu – siła i zdrowie olbrzyma, ale trudno się schować i łatwo trafić. Żaden koń cię nie uniesie.",{"carry":40,"hp":20,"evasion":-4,"skill_stealth":-25})
+tr("drimhar_frost","Dziecko mrozu","Drimharowie znoszą lód Gór Północnych.",{"resist_ice":0.35})
 for el, n1, d1, m1, n2, d2, m2 in [
   ("fire","Żar pod skórą","Ogień Tigarusa grzeje cię od środka – rany goją się wolniej.",{"regen":-0.5},"Płonąca skóra","Skóra pokrywa się bąblami i bliznami. Ból rozprasza.",{"regen":-1.0,"acc":-5,"oglada":-1}),
   ("ice","Zimne dłonie","Palce sztywnieją, ruchy zwalniają.",{"speed":-8,"zrecznosc":-1},"Lód w kościach","Przenikliwe zimno drętwi ciało.",{"speed":-20,"zrecznosc":-2,"evasion":-5}),

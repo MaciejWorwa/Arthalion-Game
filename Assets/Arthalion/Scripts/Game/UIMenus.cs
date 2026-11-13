@@ -217,11 +217,14 @@ namespace Arthalion.UnityGame
             var prof = db.professions[cc.profession];
             var home = db.homelands[cc.homeland];
             sb.Append(UIStyle.Col(race.name, UIStyle.gold)).Append("\n").Append(race.desc).Append("\n");
-            foreach (var t in race.traits) if (db.traits.TryGetValue(t, out var td)) sb.Append("• ").Append(UIStyle.Col(td.name, UIStyle.good)).Append(": ").Append(td.desc).Append("\n");
+            foreach (var t in race.traits)
+                if (db.traits.TryGetValue(t, out var td))
+                    sb.Append("• ").Append(UIStyle.Col(td.name, UIStyle.good)).Append(": ").Append(td.desc)
+                      .Append(td.mods.Count > 0 ? " " + UIStyle.Col("(" + ModsText(td.mods) + ")", UIStyle.gold) : "").Append("\n");
             sb.Append("\n").Append(UIStyle.Col(prof.name, UIStyle.gold)).Append("\n").Append(prof.desc).Append("\n");
             if (prof.attrs.Count > 0) { var ps = new List<string>(); foreach (var kv in prof.attrs) ps.Add(GameDB.AttrName(kv.Key) + " " + (kv.Value > 0 ? "+" : "") + kv.Value); sb.Append("Atrybuty: ").Append(string.Join(", ", ps)).Append("\n"); }
             if (prof.skills.Count > 0) { var ps = new List<string>(); foreach (var kv in prof.skills) ps.Add(GameDB.SkillName(kv.Key) + " " + (int)kv.Value); sb.Append("Umiejętności na start: ").Append(string.Join(", ", ps)).Append("\n"); }
-            if (prof.startAbilities.Count > 0) { sb.Append("Zdolności startowe:\n"); foreach (var a in prof.startAbilities) { var ad = db.Ability(a); if (ad != null) sb.Append("• ").Append(UIStyle.Col(ad.name, UIStyle.good)).Append(": ").Append(ad.desc).Append("\n"); } }
+            if (prof.startAbilities.Count > 0) { sb.Append("Zdolności startowe:\n"); foreach (var a in prof.startAbilities) { var ad = db.Ability(a); if (ad != null) sb.Append("• ").Append(UIStyle.Col(ad.name, UIStyle.good)).Append(": ").Append(ad.desc).Append(ad.kind == "passive" && ad.passive.Count > 0 ? " " + UIStyle.Col("(" + ModsText(ad.passive) + ")", UIStyle.gold) : "").Append("\n"); } }
             sb.Append("\n").Append(UIStyle.Col("Ojczyzna: " + home.name, UIStyle.gold)).Append("\n").Append(home.desc).Append("\n");
             if (!string.IsNullOrEmpty(cc.god)) { var g = db.God(cc.god); if (g != null) sb.Append("\n").Append(UIStyle.Col(g.name + " – " + g.title, UIStyle.gold)).Append("\n").Append(g.desc).Append("\n"); }
             else sb.Append("\n").Append(UIStyle.Col("Bez patrona", UIStyle.gold)).Append("\nBez boga twoja dusza w Ostatniej Podróży nie zobaczy żadnego światła, które by ją prowadziło – Kainer tylko na to czeka. Patrona możesz obrać później u kapłana.\n");

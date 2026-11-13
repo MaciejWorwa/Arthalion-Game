@@ -693,7 +693,7 @@ namespace Arthalion.UnityGame
             if (e.type == EventType.MouseUp && e.button == 0 && !dragged && !MouseOverUI())
             {
                 var wp = cam.ScreenToWorldPoint(new Vector3(mouseScreen.x, mouseScreen.y, 10));
-                string node = mapView.NodeAt(wp, cam.orthographicSize * 0.06f);
+                string node = MapLabelAt(e.mousePosition) ?? mapView.NodeAt(wp, cam.orthographicSize * 0.06f);   // nazwa miejsca też jest klikalna
                 if (node != null) { selectedNode = node; RecalcPlan(); }
                 else { selectedNode = null; plan = null; mapView.ShowPlan(null); }
                 e.Use();

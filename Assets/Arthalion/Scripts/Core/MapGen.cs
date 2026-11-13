@@ -355,6 +355,97 @@ namespace Arthalion
             }
         }
 
+        /// <summary>
+        /// Wnętrza budynków: od drzwi musi dać się dojść do każdego miejsca, ołtarza, stanowiska, łóżka i skrzyni (wystarczy stanąć obok),
+        /// a do miejsc NPC – na odległość rozmowy. Meble (ławki, stoły, beczki…) stojące na drodze są usuwane, przedmiot blokujący
+        /// samo wejście – przenoszony w głąb budynku. Zabezpiecza np. przed ołtarzem zasłaniającym drzwi świątyni.
+        /// </summary>
+        void FixBlockedInteriors()
+        {
+            foreach (var b in buildings)
+            {
+                if (b.doorSide < 0 || b.type == "castle") continue;
+                var r = b.r;
+                bool Interior(P2 p) => p.x > r.x && p.x < r.x + r.w - 1 && p.y > r.y && p.y < r.y + r.h - 1
+                                       && !(lv.jailX0 >= 0 && p.x >= lv.jailX0 && p.x <= lv.jailX1 && p.y >= lv.jailY0 && p.y <= lv.jailY1);
+                bool Furniture(P2 p) => m.HasF(p.x, p.y) && !IsBuildingTile(m.FId(p.x, p.y)) && lv.ObjectAt(p.x, p.y) == null && m.G(p.x, p.y).walk;
+                var inner = new P2(b.door.x - SideDir[b.doorSide].x, b.door.y - SideDir[b.doorSide].y);
+                if (!Interior(inner)) continue;
+                // wejście zastawione przedmiotem – przenieś go jak najdalej od drzwi
+                var blocker = lv.ObjectAt(inner.x, inner.y);
+                if (blocker != null && blocker.blocks && blocker.kind != "door")
+                {
+                    P2 best = inner; int bestD = -1;
+                    for (int y = r.y + 1; y < r.y + r.h - 1; y++)
+                        for (int x = r.x + 1; x < r.x + r.w - 1; x++)
+                        {
+                            var q = new P2(x, y);
+                            if (!Interior(q) || m.HasF(x, y) || lv.ObjectAt(x, y) != null || b.npcSpots.Contains(q) || !m.G(x, y).walk) continue;
+                            int dd = P2.Cheb(q, b.door);
+                            if (dd > bestD) { bestD = dd; best = q; }
+                        }
+                    if (bestD >= 0) { blocker.x = best.x; blocker.y = best.y; }
+                }
+                if (Furniture(inner)) m.SetF(inner.x, inner.y, null);
+                // cele: miejsca do których trzeba dojść (0), stanąć obok (1) albo podejść na rozmowę (2)
+                var targets = new List<(P2 p, int near)>();
+                foreach (var o in lv.objects)
+                    if (Interior(new P2(o.x, o.y)) && (o.kind == "altar" || o.kind == "station" || o.kind == "bed" || o.kind == "chest") && o.data2 != "deposit") targets.Add((new P2(o.x, o.y), 1));
+                foreach (var sp in b.npcSpots) if (Interior(sp)) targets.Add((sp, 2));
+                foreach (var e in lv.entries.Values) if (Interior(e)) targets.Add((e, 0));
+                for (int y = r.y + 1; y < r.y + r.h - 1; y++)
+                    for (int x = r.x + 1; x < r.x + r.w - 1; x++)
+                    { var q = new P2(x, y); if (Interior(q) && !lv.Blocked(x, y) && !Furniture(q)) targets.Add((q, 0)); }
+                for (int guard = 0; guard < 12; guard++)
+                {
+                    // najtańsze dojście: zwykłe pole 0, mebel 1 (do usunięcia); ściany i przedmioty – nieprzechodnie
+                    int W = r.w, H = r.h;
+                    var cost = new int[W * H]; var prev = new int[W * H];
+                    for (int i = 0; i < cost.Length; i++) { cost[i] = int.MaxValue; prev[i] = -1; }
+                    int Idx(P2 q) => (q.y - r.y) * W + (q.x - r.x);
+                    var dq = new LinkedList<P2>();
+                    cost[Idx(inner)] = 0; dq.AddFirst(inner);
+                    while (dq.Count > 0)
+                    {
+                        var c = dq.First.Value; dq.RemoveFirst();
+                        foreach (var d in P2.Dirs8)
+                        {
+                            var n = c + d;
+                            if (!Interior(n)) continue;
+                            bool furn = Furniture(n);
+                            if (!furn && lv.Blocked(n.x, n.y)) continue;
+                            if (d.x != 0 && d.y != 0 && lv.Blocked(c.x + d.x, c.y) && lv.Blocked(c.x, c.y + d.y)) continue;
+                            int nc = cost[Idx(c)] + (furn ? 1 : 0);
+                            if (nc >= cost[Idx(n)]) continue;
+                            cost[Idx(n)] = nc; prev[Idx(n)] = Idx(c);
+                            if (furn) dq.AddLast(n); else dq.AddFirst(n);
+                        }
+                    }
+                    // pierwszy cel, do którego nie da się dojść bez usuwania mebli
+                    int fixAt = -1;
+                    foreach (var t in targets)
+                    {
+                        int bestC = int.MaxValue, bestI = -1;
+                        for (int dy = -t.near; dy <= t.near; dy++)
+                            for (int dx = -t.near; dx <= t.near; dx++)
+                            {
+                                var q = new P2(t.p.x + dx, t.p.y + dy);
+                                if (!Interior(q) || cost[Idx(q)] == int.MaxValue) continue;
+                                if (cost[Idx(q)] < bestC) { bestC = cost[Idx(q)]; bestI = Idx(q); }
+                            }
+                        if (bestC > 0 && bestI >= 0) { fixAt = bestI; break; }
+                    }
+                    if (fixAt < 0) break;
+                    // usuń meble na najtańszej ścieżce
+                    for (int i = fixAt; i >= 0; i = prev[i])
+                    {
+                        var q = new P2(r.x + i % W, r.y + i / W);
+                        if (Furniture(q)) m.SetF(q.x, q.y, null);
+                    }
+                }
+            }
+        }
+
         /// <summary>Cechy osady + areszt w miastach, miasteczkach, portach i fortach bez koszar.</summary>
         static List<string> SettlementFeatures(LocationDef d)
         {
@@ -436,14 +527,31 @@ namespace Arthalion
                     break;
                 case "temple":
                     {
+                        // ołtarz zawsze pod ścianą naprzeciw drzwi, ławki w nawie, miejsce przebudzenia przy drzwiach
                         string god = b.god ?? "pansus";
-                        var p = Inside(b, r.w / 2, 1);
+                        int side = b.doorSide < 0 ? 2 : b.doorSide;
+                        bool ns = side == 0 || side == 2;
+                        int wid = ns ? r.w : r.h, len = ns ? r.h : r.w;
+                        // a – w poprzek nawy, d – odległość od ściany z ołtarzem (1 = tuż przy niej)
+                        P2 At(int a, int dd)
+                        {
+                            switch (side)
+                            {
+                                case 0: return new P2(r.x + a, r.y + r.h - 1 - dd);
+                                case 1: return new P2(r.x + dd, r.y + a);
+                                case 3: return new P2(r.x + r.w - 1 - dd, r.y + a);
+                                default: return new P2(r.x + a, r.y + dd);
+                            }
+                        }
+                        void FeatAt(P2 q, string t) { if (FreeInside(b, q)) m.SetF(q.x, q.y, t); }
+                        var p = At(wid / 2, 1);
+                        m.SetF(p.x, p.y, null);
                         var a = lv.AddObject("altar", p.x, p.y, "altar_" + god, true, false); a.data = god;
                         a.name = "Ołtarz " + db.GodGen(god);
-                        b.npcSpots.Add(Inside(b, r.w / 2 + 1, 2));
-                        for (int y = 3; y < r.h - 2; y += 2) { Feat(2, y, "bench"); Feat(-3, y, "bench"); }
-                        Feat(1, 1, "brazier"); Feat(-2, 1, "brazier");
-                        lv.entries["temple"] = Inside(b, r.w / 2, -2);
+                        b.npcSpots.Add(At(wid / 2 + 1, 2));
+                        for (int dd = 3; dd < len - 2; dd += 2) { FeatAt(At(2, dd), "bench"); FeatAt(At(wid - 3, dd), "bench"); }
+                        FeatAt(At(1, 1), "brazier"); FeatAt(At(wid - 2, 1), "brazier");
+                        lv.entries["temple"] = At(wid / 2, len - 2);
                         break;
                     }
                 case "smith":
@@ -845,6 +953,24 @@ namespace Arthalion
             return false;
         }
 
+        /// <summary>Miejsce na obiekt krajobrazu (pulpit, kapliczka, krąg, obóz…): poza budynkami z marginesem, z dala od drzwi
+        /// i punktów wejścia, nie na drodze – żeby nie zastawić przejścia. Gdy brak takiego miejsca – zwykłe wolne pole.</summary>
+        P2 RandomSpot(P2 near, int radius, int clear)
+        {
+            for (int t = 0; t < 300; t++)
+            {
+                int x = near.x + rng.Range(-radius, radius), y = near.y + rng.Range(-radius, radius);
+                if (!m.In(x, y) || !m.TileWalkable(x, y) || lv.ObjectAt(x, y) != null || m.G(x, y).water || m.zone[m.I(x, y)] == 2) continue;
+                if (IsRoadNear(x, y)) continue;
+                var sq = new RectI(x - clear, y - clear, 2 * clear + 1, 2 * clear + 1);
+                bool ok = true;
+                foreach (var b in buildings) if (b.r.Overlaps(sq, 1)) { ok = false; break; }
+                if (ok) foreach (var e in lv.entries.Values) if (P2.Cheb(e, new P2(x, y)) <= clear + 1) { ok = false; break; }
+                if (ok) return new P2(x, y);
+            }
+            return RandomOpen(near, radius);
+        }
+
         P2 RandomOpen(P2 near, int radius)
         {
             for (int t = 0; t < 200; t++)
@@ -924,7 +1050,16 @@ namespace Arthalion
             if (d.type == "fort" || d.features.Contains("walls"))
             {
                 int pr = rad + 7;
-                Palisade(new RectI(Math.Max(2, center.x - pr - 2), Math.Max(2, center.y - pr + 2), Math.Min(w - 4, pr * 2 + 4), Math.Min(h - 4, pr * 2 - 4)), d.type == "fort" ? "wall_stone" : "palisade");
+                var pal = new RectI(Math.Max(2, center.x - pr - 2), Math.Max(2, center.y - pr + 2), Math.Min(w - 4, pr * 2 + 4), Math.Min(h - 4, pr * 2 - 4));
+                // palisada obejmuje wszystkie budynki z odstępem 2 pól (domy na obrzeżach bywały przecięte murem i bez wyjścia)
+                int px0 = pal.x, py0 = pal.y, px1 = pal.x + pal.w - 1, py1 = pal.y + pal.h - 1;
+                foreach (var b in buildings)
+                {
+                    px0 = Math.Min(px0, b.r.x - 2); py0 = Math.Min(py0, b.r.y - 2);
+                    px1 = Math.Max(px1, b.r.x + b.r.w + 1); py1 = Math.Max(py1, b.r.y + b.r.h + 1);
+                }
+                px0 = Math.Max(1, px0); py0 = Math.Max(1, py0); px1 = Math.Min(w - 2, px1); py1 = Math.Min(h - 2, py1);
+                Palisade(new RectI(px0, py0, px1 - px0 + 1, py1 - py0 + 1), d.type == "fort" ? "wall_stone" : "palisade");
             }
             // pola i płoty dla wsi
             if (d.type == "village" && !biome.hot && !winter) Fields(center, rad + 5, taken);
@@ -938,6 +1073,7 @@ namespace Arthalion
             foreach (var pp in new[] { new P2(center.x - 5, center.y + 2), new P2(center.x + 5, center.y + 2), new P2(center.x - 5, center.y - 2), new P2(center.x + 5, center.y - 2) })
                 if (FreeOutside(pp.x, pp.y) && rng.Chance(0.7)) m.SetF(pp.x, pp.y, rng.Chance(0.6) ? "bench" : (biome.hot ? "barrel" : "flowers_red"));
             FixUnreachableDoors(new P2(center.x + 1, center.y + 2));
+            FixBlockedInteriors();
             PlaceNamedNpcs();
             DefaultTownNpcs(d, center, rad);
             // drobna zwierzyna i nocne istoty na obrzeżach
@@ -950,7 +1086,34 @@ namespace Arthalion
             lv.AddLabel("Trakt", 2, center.y - 2, "gate", 1, center.y);
             lv.entries["start"] = new P2(center.x + 1, center.y + 2);
             if (!lv.entries.ContainsKey("temple")) lv.entries["temple"] = new P2(center.x, center.y + 1);
+            FinalizeSettlement(lv.entries["start"]);
             return lv;
+        }
+
+        /// <summary>Ostatnie sprawdzenie osady po postawieniu obiektów krajobrazu: drzwi z dostępem z ulicy, drożne wnętrza,
+        /// punkty wejścia (np. miejsce przebudzenia w świątyni) na wolnych polach.</summary>
+        void FinalizeSettlement(P2 start)
+        {
+            FixUnreachableDoors(start);
+            FixBlockedInteriors();
+            foreach (var key in new List<string>(lv.entries.Keys))
+            {
+                var e = lv.entries[key];
+                if (!m.In(e) || !lv.Blocked(e.x, e.y)) continue;
+                // najbliższe wolne pole (w tym samym budynku, jeśli punkt jest w środku)
+                var home = buildings.Find(b => b.r.Contains(e.x, e.y));
+                P2 best = e; int bestD = int.MaxValue;
+                for (int dy = -4; dy <= 4; dy++)
+                    for (int dx = -4; dx <= 4; dx++)
+                    {
+                        var q = new P2(e.x + dx, e.y + dy);
+                        if (!m.In(q) || lv.Blocked(q.x, q.y)) continue;
+                        if (home != null && !(q.x > home.r.x && q.x < home.r.x + home.r.w - 1 && q.y > home.r.y && q.y < home.r.y + home.r.h - 1)) continue;
+                        int dd = Math.Abs(dx) + Math.Abs(dy);
+                        if (dd < bestD) { bestD = dd; best = q; }
+                    }
+                lv.entries[key] = best;
+            }
         }
 
         void MakeCoast()
@@ -1023,7 +1186,13 @@ namespace Arthalion
             for (int x = r.x; x < r.x + r.w; x++) foreach (int y in new[] { r.y, r.y + r.h - 1 }) if (IsRoadNear(x, y)) Gate(x, y);
             for (int y = r.y; y < r.y + r.h; y++) foreach (int x in new[] { r.x, r.x + r.w - 1 }) if (IsRoadNear(x, y)) Gate(x, y);
         }
-        void Wall(int x, int y, string wall) { if (!m.In(x, y)) return; if (m.G(x, y).water) return; m.SetF(x, y, wall); }
+        void Wall(int x, int y, string wall)
+        {
+            if (!m.In(x, y)) return;
+            if (m.G(x, y).water) return;
+            foreach (var b in buildings) if (b.r.Contains(x, y)) return;   // mur nie przecina budynków (ich ściany domykają obwód)
+            m.SetF(x, y, wall);
+        }
         string roadTile;   // kafel drogi w bieżącej osadzie
         bool IsRoadNear(int x, int y) { var g = m.GId(x, y); return g != null && (g.Contains("road") || g == "cobble" || g == "bridge" || (roadTile != null && g == roadTile)); }
         void Gate(int x, int y) { m.SetF(x, y, null); }
@@ -1275,6 +1444,7 @@ namespace Arthalion
             ScatterFeatures(biome.featureDensity * 0.6f, (x, y) => !IsRoadNear(x, y) && (x < wallR.x - 1 || x > wallR.x + wallR.w || y < wallR.y - 1 || y > wallR.y + wallR.h));
             if (isPort) Docks(new P2(center.x, wallR.y + wallR.h - 4));
             FixUnreachableDoors(new P2(center.x + 1, center.y + 3));
+            FixBlockedInteriors();
             PlaceNamedNpcs();
             DefaultTownNpcs(d, center, 26);
             for (int i = 0; i < 4; i++) AddNpc("guard", new P2(i < 2 ? wallR.x + 2 : wallR.x + wallR.w - 3, center.y + (i % 2 == 0 ? -1 : 1)));
@@ -1285,6 +1455,7 @@ namespace Arthalion
             lv.entries["edge"] = new P2(1, center.y);
             lv.entries["start"] = new P2(center.x + 1, center.y + 3);
             if (!lv.entries.ContainsKey("temple")) lv.entries["temple"] = center;
+            FinalizeSettlement(lv.entries["start"]);
             return lv;
         }
 
@@ -1419,7 +1590,7 @@ namespace Arthalion
             {
                 if (f == "menhirs")
                 {
-                    var mc = RandomOpen(c, 10); Clear(mc, 5);
+                    var mc = RandomSpot(c, 10, 5); Clear(mc, 5);
                     for (int i = 0; i < 8; i++)
                     {
                         double a = i / 8.0 * Math.PI * 2;
@@ -1431,19 +1602,19 @@ namespace Arthalion
                 else if (f.StartsWith("shrine:"))
                 {
                     string god = f.Substring(7);
-                    var p = RandomOpen(c, 12); Clear(p, 2);
+                    var p = RandomSpot(c, 12, 2); Clear(p, 2);
                     var a = lv.AddObject("altar", p.x, p.y, "altar_" + god, true, false); a.data = god; a.name = "Kapliczka " + db.GodGen(god); lv.AddLabel(a.name, p.x, p.y - 1, "landmark");
                     if (!lv.entries.ContainsKey("temple")) lv.entries["temple"] = new P2(p.x, p.y + 1);
                 }
                 else if (f == "kainer_altar")
                 {
-                    var p = RandomOpen(c, 14); Clear(p, 2);
+                    var p = RandomSpot(c, 14, 2); Clear(p, 2);
                     var a = lv.AddObject("altar", p.x, p.y, "altar_kainer", true, false); a.data = "kainer"; a.name = "Ołtarz Kainera"; lv.AddLabel(a.name, p.x, p.y - 1, "landmark");
                     for (int i = 0; i < 5; i++) { var q = RandomOpen(p, 3); m.SetF(q.x, q.y, "bones"); }
                 }
                 else if (f == "graves" || f == "cemetery")
                 {
-                    var p = RandomOpen(c, 12);
+                    var p = RandomSpot(c, 12, 5); p = new P2(p.x - 4, p.y - 2);   // środek cmentarza z dala od budynków
                     for (int y = 0; y < 3; y++) for (int x = 0; x < 5; x++) { int gx = p.x + x * 2, gy = p.y + y * 2; if (m.In(gx, gy) && m.TileWalkable(gx, gy)) m.SetF(gx, gy, "gravestone"); }
                     lv.AddLabel("Cmentarz", p.x + 4, p.y - 1, "landmark");
                 }
@@ -1453,28 +1624,28 @@ namespace Arthalion
                 }
                 else if (f == "willow_stump")
                 {
-                    var p = RandomOpen(c, 6); m.SetF(p.x, p.y, "golden_stump");
+                    var p = RandomSpot(c, 6, 1); m.SetF(p.x, p.y, "golden_stump");
                 }
                 else if (f == "camp")
                 {
-                    var p = RandomOpen(c, 10); Clear(p, 3);
+                    var p = RandomSpot(c, 10, 3); Clear(p, 3);
                     lv.AddObject("campfire", p.x, p.y, "campfire", true, false);
                     m.SetF(p.x + 2, p.y, "tent");
                 }
                 else if (f == "mine_ore")
                 {
-                    for (int i = 0; i < 6; i++) { var p = RandomOpen(c, 20); var o = lv.AddObject("mine", p.x, p.y, "ore_vein", true, false); o.data2 = "iron_ore:0.9:2,coal:0.5:2"; }
+                    for (int i = 0; i < 6; i++) { var p = RandomSpot(c, 20, 1); var o = lv.AddObject("mine", p.x, p.y, "ore_vein", true, false); o.data2 = "iron_ore:0.9:2,coal:0.5:2"; }
                 }
                 else if (f.StartsWith("book:"))
                 {
-                    var p = RandomOpen(c, 10);
+                    var p = RandomSpot(c, 10, 1);
                     var o = lv.AddObject("book", p.x, p.y, "lectern", true, false); o.data = f.Substring(5); o.name = "Stary pulpit z księgą";
                 }
                 else if (f.StartsWith("special:"))
                 {
                     // special:sprite:script – obiekt fabularny
                     var parts = f.Split(new[] { ':' }, 3);
-                    var p = lv.entries.ContainsKey("plaza") ? RandomOpen(lv.entries["plaza"], 8) : RandomOpen(c, 8);
+                    var p = lv.entries.ContainsKey("plaza") ? RandomSpot(lv.entries["plaza"], 8, 1) : RandomSpot(c, 8, 1);
                     var o = lv.AddObject("special", p.x, p.y, parts.Length > 1 ? parts[1] : "statue", true, false);
                     o.script = parts.Length > 2 ? parts[2] : null;
                     o.name = db.Text("special_" + d.id, "");

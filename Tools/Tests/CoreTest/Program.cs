@@ -29,10 +29,42 @@ class Program {
     return false;
   }
 
+  static void Dump(Level lv, P2 c, int rad) {
+    if (Environment.GetEnvironmentVariable("DEBUG_INTERIOR") == null) return;
+    var m = lv.map;
+    for (int y = c.y - rad; y <= c.y + rad; y++) { var sb = new System.Text.StringBuilder();
+      for (int x = c.x - rad; x <= c.x + rad; x++) {
+        if (!m.In(x,y)) { sb.Append(' '); continue; }
+        var o = lv.ObjectAt(x,y); char ch;
+        if (x==c.x && y==c.y) ch='@';
+        else if (o != null) ch = o.kind=="door" ? 'D' : o.kind=="altar" ? 'A' : o.kind=="bed" ? 'B' : o.kind=="station" ? 'S' : o.kind=="chest" ? 'C' : 'o';
+        else if (m.HasF(x,y)) { var f = m.FId(x,y); ch = f.StartsWith("wall") ? '#' : f=="bench" ? 'b' : !lv.Blocked(x,y) ? ',' : 'f'; }
+        else ch = lv.Blocked(x,y) ? '~' : '.';
+        sb.Append(ch); }
+      Console.WriteLine("   " + sb); }
+  }
+
+  static void InteriorChecks(string id, Level lv, P2 start) {
+    if (lv.entries.TryGetValue("temple", out var te)) { bool ok = !lv.Blocked(te.x, te.y) && Reachable(lv, te, start); Check(ok, $"{id}: ze świątyni (miejsce przebudzenia {te.x},{te.y}) nie da się wyjść"); if (!ok) { Dump(lv, te, int.TryParse(Environment.GetEnvironmentVariable("DUMP_RAD"), out var dr) ? dr : 8); if (Environment.GetEnvironmentVariable("DEBUG_INTERIOR") != null) { Console.WriteLine($"   start {start.x},{start.y} blocked={lv.Blocked(start.x,start.y)} te blocked={lv.Blocked(te.x,te.y)} f={lv.map.FId(te.x,te.y)} g={lv.map.GId(te.x,te.y)} obj={lv.ObjectAt(te.x,te.y)?.kind} rev={Reachable(lv,start,te)}"); Dump(lv, start, 6); } } }
+    foreach (var o in lv.objects)
+      if ((o.kind=="altar"||o.kind=="station"||o.kind=="bed") && !(lv.jailX0>=0 && o.x>=lv.jailX0 && o.x<=lv.jailX1 && o.y>=lv.jailY0 && o.y<=lv.jailY1))
+        { bool ok = Reachable(lv, start, new P2(o.x,o.y)); Check(ok, $"{id}: {o.kind} {o.name} ({o.x},{o.y}) nieosiągalny"); if (!ok) Dump(lv, new P2(o.x,o.y), 6); }
+  }
+
   static int Main(string[] args) {
     var db = LoadDB();
     Console.WriteLine("validate: " + db.Validate().Count);
     var gen = new MapGenerator(db);
+    // 0. wnętrza osad przy wielu ziarnach (drzwi z różnych stron, przeniesione drzwi, ołtarz naprzeciw wejścia)
+    { int n0 = fails, cnt = 0;
+      foreach (var l in db.locations.Values.Where(x => x.type=="village"||x.type=="town"||x.type=="port"||x.type=="fort"||x.type=="city"||x.type=="capital"))
+        for (int sd = 0; sd < (int.TryParse(Environment.GetEnvironmentVariable("INTERIOR_SEEDS"), out var ns) ? ns : 6); sd++) {
+          Level lv; try { lv = gen.Generate(l, 0, 777 + sd * 1013, false); } catch (Exception e) { Check(false, $"gen {l.id} ziarno {sd}: {e.Message}"); continue; }
+          cnt++;
+          InteriorChecks(l.id + "#" + sd, lv, lv.entries.ContainsKey("start") ? lv.entries["start"] : new P2(1,1));
+        }
+      Console.WriteLine($"  wnętrza osad: {cnt} map, błędów {fails - n0}");
+      if (Environment.GetEnvironmentVariable("ONLY_INTERIOR") != null) return fails == 0 ? 0 : 1; }
     // 1. generowanie wszystkich lokacji
     int lvls = 0; var sw = System.Diagnostics.Stopwatch.StartNew();
     foreach (var l in db.locations.Values) {
@@ -55,6 +87,8 @@ class Program {
         // NPC osiągalni
         foreach (var n in lv.pendingNpcs) if (!string.IsNullOrEmpty(n.npc)) Check(Reachable(lv, start, new P2(n.x,n.y)), $"{l.id}: NPC {n.npc} nieosiągalny ({n.x},{n.y})");
         if (depth>0 && depth==l.dungeon.levels) { var sp = lv.spawns.FirstOrDefault(s=>s.id>=9000); if (l.dungeon.boss!=null) Check(sp!=null && Reachable(lv,start,new P2(sp.x,sp.y)), $"{l.id}/{depth}: boss nieosiągalny"); }
+        // wnętrza: z miejsca przebudzenia w świątyni da się wyjść, do ołtarzy, stanowisk, łóżek i skrzyń da się podejść
+        if (depth==0) InteriorChecks(l.id, lv, start);
         // krawędź osiągalna (wyjście)
         if (depth==0) { bool edge=false; var m=lv.map; for(int x=0;x<m.w&&!edge;x++) foreach(int y in new[]{0,m.h-1}) if(!lv.Blocked(x,y)&&Reachable(lv,start,new P2(x,y))){edge=true;break;}
           for(int y=0;y<m.h&&!edge;y++) foreach(int x in new[]{0,m.w-1}) if(!lv.Blocked(x,y)&&Reachable(lv,start,new P2(x,y))){edge=true;break;}

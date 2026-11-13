@@ -294,7 +294,7 @@ namespace Arthalion.UnityGame
         }
 
         static GUIStyle mapTextStyle, mapTextShadow;
-        void MapText(Vector2 c, string text, Color col)
+        Rect MapText(Vector2 c, string text, Color col, Rect bounds = default)
         {
             if (mapTextStyle == null)
             {
@@ -303,10 +303,16 @@ namespace Arthalion.UnityGame
             }
             var size = mapTextStyle.CalcSize(new GUIContent(text));
             var rr = new Rect(c.x - size.x / 2, c.y - size.y / 2, size.x, size.y);
+            if (bounds.width > 0)   // podpis przy krawędzi widoku przesuwa się do środka zamiast się urywać
+            {
+                rr.x = Mathf.Clamp(rr.x, bounds.x + 4, Mathf.Max(bounds.x + 4, bounds.xMax - rr.width - 4));
+                rr.y = Mathf.Clamp(rr.y, bounds.y + 2, Mathf.Max(bounds.y + 2, bounds.yMax - rr.height - 2));
+            }
             GUI.color = new Color(0, 0, 0, 0.45f); GUI.DrawTexture(new Rect(rr.x - 3, rr.y + 1, rr.width + 6, rr.height - 2), SpriteLib.White); GUI.color = Color.white;
             foreach (var o in new[] { new Vector2(1, 1), new Vector2(-1, 1), new Vector2(1, -1), new Vector2(-1, -1) }) GUI.Label(new Rect(rr.x + o.x, rr.y + o.y, rr.width, rr.height), text, mapTextShadow);
             mapTextStyle.normal.textColor = col;
             GUI.Label(rr, text, mapTextStyle);
+            return rr;
         }
 
         static P2 DoorFront(RoofDef rd)
@@ -371,6 +377,32 @@ namespace Arthalion.UnityGame
             worldCenter.y = mh <= hy * 2 ? mh / 2 : Mathf.Clamp(worldCenter.y, hy, mh - hy);
         }
 
+        /// <summary>Przycina odcinek do prostokąta (Liang–Barsky). Fałsz, gdy odcinek leży całkiem poza nim.</summary>
+        static bool ClipSegment(ref Vector2 a, ref Vector2 b, Rect r)
+        {
+            float t0 = 0, t1 = 1; var d = b - a;
+            bool Edge(float p, float q)
+            {
+                if (Mathf.Abs(p) < 1e-6f) return q >= 0;
+                float t = q / p;
+                if (p < 0) { if (t > t1) return false; if (t > t0) t0 = t; }
+                else { if (t < t0) return false; if (t < t1) t1 = t; }
+                return true;
+            }
+            if (!Edge(-d.x, a.x - r.xMin) || !Edge(d.x, r.xMax - a.x) || !Edge(-d.y, a.y - r.yMin) || !Edge(d.y, r.yMax - a.y)) return false;
+            var a0 = a; a = a0 + d * t0; b = a0 + d * t1;
+            return true;
+        }
+
+        /// <summary>Linia przycięta do widocznego obszaru – początek obróconego paska zawsze leży w widoku,
+        /// więc IMGUI nie gubi odcinków, których koniec wychodzi poza okno (znikające trasy przy przybliżeniu).</summary>
+        static void LineGUIClipped(Vector2 a, Vector2 b, Color col, float width, Rect view, Vector2 groupOffset)
+        {
+            var v = new Rect(view.x - width, view.y - width, view.width + 2 * width, view.height + 2 * width);
+            if (!ClipSegment(ref a, ref b, v)) return;
+            LineGUI(a, b, col, width, groupOffset);
+        }
+
         static void LineGUI(Vector2 a, Vector2 b, Color col, float width, Vector2 groupOffset = default)
         {
             var d = b - a; float len = d.magnitude;
@@ -414,8 +446,25 @@ namespace Arthalion.UnityGame
             var mr = new Rect(inner.width / 2 - worldCenter.x * sc, inner.height / 2 - worldCenter.y * sc, mw * sc, mh * sc);
             if (worldMapTex != null) GUI.DrawTexture(mr, worldMapTex);
             var clipOff = inner.position;
+            var localView = new Rect(0, 0, inner.width, inner.height);
             string hereId = game.state.mode == "world" ? game.state.worldNode : game.state.location;
             if (selectedNode == hereId) selectedNode = null;
+            // sieć dróg, ścieżek i szlaków wodnych (jak na mapie podróży) – widoczna przy każdym przybliżeniu
+            if (ev.type == EventType.Repaint)
+            {
+                float rw = worldZoom >= 2f ? 3f : 2f;
+                foreach (var rt in db.routes)
+                {
+                    var la = db.Location(rt.a); var lb = db.Location(rt.b);
+                    if (la == null || lb == null) continue;
+                    if (la.hidden && !game.Loc(la.id).discovered || lb.hidden && !game.Loc(lb.id).discovered) continue;
+                    Color rc = rt.type == "road" ? new Color(0.45f, 0.3f, 0.15f, 0.8f) : rt.type == "trail" ? new Color(0.5f, 0.42f, 0.25f, 0.7f) : rt.type == "river" ? new Color(0.2f, 0.45f, 0.8f, 0.75f)
+                             : rt.type == "sea" ? new Color(0.9f, 0.95f, 1f, 0.55f) : rt.type == "pass" ? new Color(0.85f, 0.85f, 0.9f, 0.75f) : new Color(0.35f, 0.25f, 0.15f, 0.55f);
+                    var prevP = new Vector2(mr.x + la.x * sc, mr.y + la.y * sc);
+                    foreach (var q in rt.path) { var cur = new Vector2(mr.x + q.x * sc, mr.y + q.y * sc); LineGUIClipped(prevP, cur, rc, rw, localView, clipOff); prevP = cur; }
+                    LineGUIClipped(prevP, new Vector2(mr.x + lb.x * sc, mr.y + lb.y * sc), rc, rw, localView, clipOff);
+                }
+            }
             // zaplanowana trasa
             var shownPlan = plan != null && plan.error == null && plan.legs.Count > 0 && (game.Traveling || plan.legs[plan.legs.Count - 1].to == selectedNode) ? plan : null;
             if (shownPlan != null)
@@ -432,14 +481,14 @@ namespace Arthalion.UnityGame
                     foreach (var q in pts)
                     {
                         var cur = new Vector2(mr.x + q.x * sc, mr.y + q.y * sc);
-                        LineGUI(prev, cur, new Color(0, 0, 0, 0.7f), 5f, clipOff);
-                        LineGUI(prev, cur, lc, 2.5f, clipOff);
+                        LineGUIClipped(prev, cur, new Color(0, 0, 0, 0.7f), 5f, localView, clipOff);
+                        LineGUIClipped(prev, cur, lc, 2.5f, localView, clipOff);
                         prev = cur;
                     }
                 }
             }
             // wszystkie miejsca (jak na mapie świata) – poza ukrytymi, których jeszcze nie odkryłeś
-            string hoverTip = null, hoverId = null; float bd = 12f * 12f;
+            string hoverTip = null, hoverId = null, labelHoverId = null, labelTip = null; float bd = 12f * 12f;
             int known = 0, visited = 0;
             bool allNames = worldZoom >= 2.4f;
             foreach (var l in db.locations.Values)
@@ -460,13 +509,21 @@ namespace Arthalion.UnityGame
                 GUI.color = col; GUI.DrawTexture(new Rect(c.x - d / 2, c.y - d / 2, d, d), SpriteLib.White);
                 if (!ls.discovered) { GUI.color = new Color(0.1f, 0.1f, 0.1f, 0.85f); GUI.DrawTexture(new Rect(c.x - d / 2 + 2, c.y - d / 2 + 2, d - 4, d - 4), SpriteLib.White); }   // nieodkryte – pusty środek
                 GUI.color = Color.white;
-                if (big || allNames || l.id == hereId || selHere) MapText(c + new Vector2(0, -12), l.name, l.id == hereId ? new Color(1f, 0.95f, 0.5f) : selHere ? UIStyle.gold : ls.discovered ? new Color(0.95f, 0.92f, 0.85f) : new Color(0.8f, 0.78f, 0.72f));
-                float dd = (c - mouse).sqrMagnitude;
-                if (dd < bd)
+                bool onLabel = false;
+                // nazwy poza paskiem podpowiedzi u dołu (ten zostaje czytelny)
+                if ((big || allNames || l.id == hereId || selHere) && (c.y < inner.height - 34 || l.id == hereId || selHere))
                 {
-                    bd = dd; hoverId = l.id;
-                    hoverTip = "<b>" + l.name + "</b>\n" + KindName(l) + (ls.visited ? UIStyle.Col("  · odwiedzone", UIStyle.good) : ls.discovered ? UIStyle.Col("  · jeszcze nie odwiedzone", UIStyle.dim) : UIStyle.Col("  · znane tylko ze słyszenia", UIStyle.dim)) +
-                               (l.id == hereId ? UIStyle.Col("\nJesteś tutaj.", UIStyle.gold) : UIStyle.Col("\nKliknij, aby zaplanować podróż.", UIStyle.dim));
+                    var lr = MapText(c + new Vector2(0, -12), l.name, l.id == hereId ? new Color(1f, 0.95f, 0.5f) : selHere ? UIStyle.gold : ls.discovered ? new Color(0.95f, 0.92f, 0.85f) : new Color(0.8f, 0.78f, 0.72f), new Rect(0, 0, inner.width, inner.height - 24));
+                    onLabel = new Rect(lr.x - 3, lr.y - 1, lr.width + 6, lr.height + 2).Contains(mouse);   // nazwa też jest klikalna
+                    if (onLabel) labelHoverId = l.id;
+                }
+                float dd = (c - mouse).sqrMagnitude;
+                if (dd < bd || onLabel)
+                {
+                    string tip = "<b>" + l.name + "</b>\n" + KindName(l) + (ls.visited ? UIStyle.Col("  · odwiedzone", UIStyle.good) : ls.discovered ? UIStyle.Col("  · jeszcze nie odwiedzone", UIStyle.dim) : UIStyle.Col("  · znane tylko ze słyszenia", UIStyle.dim)) +
+                                 (l.id == hereId ? UIStyle.Col("\nJesteś tutaj.", UIStyle.gold) : UIStyle.Col("\nKliknij, aby zaplanować podróż.", UIStyle.dim));
+                    if (onLabel) labelTip = tip;
+                    else { bd = dd; hoverId = l.id; hoverTip = tip; }
                 }
             }
             // gracz
@@ -477,6 +534,7 @@ namespace Arthalion.UnityGame
                 GUI.color = new Color(1f, 0.92f, 0.4f, 0.5f); GUI.DrawTexture(new Rect(c.x - pulse / 2, c.y - pulse / 2, pulse, pulse), SpriteLib.White); GUI.color = Color.white;
                 UIStyle.Icon(new Rect(c.x - 12, c.y - 22, 24, 24), PlayerSprite());
             }
+            if (labelHoverId != null) { hoverId = labelHoverId; hoverTip = labelTip; }   // podpis ma pierwszeństwo przed sąsiednim znacznikiem
             var localArea = new Rect(0, 0, inner.width, inner.height);
             if (localArea.Contains(mouse) && !worldDragging && hoverTip != null) tooltipText = hoverTip;
             // przeciąganie mapy (LPM) albo klik w miejsce

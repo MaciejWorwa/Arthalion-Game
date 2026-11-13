@@ -18,7 +18,7 @@
  {
   "id": "poison",
   "name": "Zatrucie",
-  "desc": "Trucizna sączy się w żyłach: 2 obrażenia na turę za każdy stopień mocy (kolejne dawki się sumują). Napar z Szarzycy osłabia zatrucie, Odtrutka usuwa je całkiem.",
+  "desc": "Trucizna sączy się w żyłach, a kolejne dawki się sumują. Napar z Szarzycy osłabia zatrucie, Odtrutka usuwa je całkiem.",
   "color": "#7ac040",
   "good": false,
   "dot": 2,

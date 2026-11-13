@@ -246,7 +246,7 @@ namespace Arthalion.UnityGame
         }
 
         // ------------------------------------------------------------------ rzemiosło
-        static string CraftRequirementShort(string st) => st == "alchemy" ? "Potrzebny stół alchemiczny (do 2 pól) albo Zestaw alchemika." : st == "forge" ? "Potrzebne kowadło w kuźni (do 2 pól)." : "Potrzebny ogień: ognisko, palenisko albo kociołek w plecaku.";
+        static string CraftRequirementShort(string st) => st == "alchemy" ? "Potrzebny stół alchemiczny albo Zestaw alchemika." : st == "forge" ? "Potrzebne kowadło w kuźni." : "Potrzebny ogień: ognisko, palenisko albo kociołek w plecaku.";
 
         string CraftButtonTip(RecipeDef rc, bool near, List<string> miss, float power)
         {
@@ -275,9 +275,9 @@ namespace Arthalion.UnityGame
         {
             switch (st)
             {
-                case "cooking": return "Wymagania: ogień w zasięgu 2 pól – ognisko, palenisko w domu lub karczmie, kuźnia – albo kociołek w plecaku. Na mapie świata gotujesz przy obozowym ognisku.\nGotowane jedzenie syci mocniej niż surowe i lepiej nadaje się na prowiant.";
-                case "forge": return "Wymagania: kowadło w kuźni (w zasięgu 2 pól) – kuźnie są w większości osad, a kowal może nauczyć podstaw.\nJakość wyrobu zależy od umiejętności Kowalstwo (" + (int)game.stats.Skill("smithing") + ") i Siły: im wyższe, tym częściej powstają przedmioty ze ★.";
-                default: return "Wymagania: stół alchemiczny (pracownie alchemików, niektóre świątynie) w zasięgu 2 pól albo Zestaw alchemika w plecaku.\nZnane receptury warzysz od razu; łącząc 2–5 składników odkrywasz nowe. Umiejętność Alchemia: " + (int)game.stats.Skill("alchemy") + ".";
+                case "cooking": return "Wymagania: ogień w pobliżu – ognisko, palenisko w domu lub karczmie, kuźnia – albo kociołek w plecaku. Na mapie świata gotujesz przy obozowym ognisku.\nGotowane jedzenie syci mocniej niż surowe i lepiej nadaje się na prowiant.";
+                case "forge": return "Wymagania: kowadło w kuźni – kuźnie są w większości osad, a kowal może nauczyć podstaw.\nJakość wyrobu zależy od umiejętności Kowalstwo (" + (int)game.stats.Skill("smithing") + ") i Siły: im wyższe, tym częściej powstają przedmioty ze ★.";
+                default: return "Wymagania: stół alchemiczny (pracownie alchemików, niektóre świątynie) albo Zestaw alchemika w plecaku.\nZnane receptury warzysz od razu; łącząc 2–5 składników odkrywasz nowe. Umiejętność Alchemia: " + (int)game.stats.Skill("alchemy") + ".";
             }
         }
 

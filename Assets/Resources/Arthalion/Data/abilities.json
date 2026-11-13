@@ -2,7 +2,7 @@
  {
   "id": "power_strike",
   "name": "Potężny cios",
-  "desc": "Cios z całej siły (×1.6 obrażeń), może ogłuszyć.",
+  "desc": "Cios z całej siły, prosto w głowę.",
   "kind": "melee",
   "target": "enemy",
   "range": 1,
@@ -62,7 +62,7 @@
  {
   "id": "charge",
   "name": "Szarża",
-  "desc": "Doskok do wroga oddalonego o maks. 4 pola i mocne uderzenie.",
+  "desc": "Pędzisz na wroga i uderzasz z impetem.",
   "kind": "melee",
   "target": "enemy",
   "range": 1,
@@ -206,7 +206,7 @@
  {
   "id": "executioner",
   "name": "Cios kata",
-  "desc": "Morderczy cios (×2.5) – najlepiej na rannych.",
+  "desc": "Morderczy cios – najlepiej na rannych.",
   "kind": "melee",
   "target": "enemy",
   "range": 1,
@@ -236,7 +236,7 @@
  {
   "id": "iron_skin",
   "name": "Żelazna skóra",
-  "desc": "Pasywnie: +1 pancerza, +10 PZ.",
+  "desc": "Ciało zahartowane w niezliczonych potyczkach.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -262,7 +262,7 @@
  {
   "id": "weapon_master",
   "name": "Mistrz oręża",
-  "desc": "Pasywnie: +5 celności, +3% trafień krytycznych.",
+  "desc": "Lata ćwiczeń z każdym rodzajem oręża.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -288,7 +288,7 @@
  {
   "id": "aimed_shot",
   "name": "Strzał mierzony",
-  "desc": "Starannie wymierzony strzał (×1.5).",
+  "desc": "Starannie wymierzony strzał.",
   "kind": "ranged",
   "target": "enemy",
   "range": 0,
@@ -486,7 +486,7 @@
  {
   "id": "trailblazer",
   "name": "Tropiciel szlaków",
-  "desc": "Pasywnie: szybsze podróże, mniej zasadzek.",
+  "desc": "Znasz bezdroża jak własną kieszeń – wiesz, którędy iść i gdzie czają się zbóje.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -513,7 +513,7 @@
  {
   "id": "skinner",
   "name": "Myśliwy",
-  "desc": "Pasywnie: częstszy łup ze zwierząt.",
+  "desc": "Oprawiasz zwierzynę tak, że nic się nie marnuje.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -538,7 +538,7 @@
  {
   "id": "eagle_eye",
   "name": "Sokole oko",
-  "desc": "Pasywnie: +2 do pola widzenia, +4% krytyków.",
+  "desc": "Wypatrujesz wroga z daleka i dostrzegasz luki w jego obronie.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -683,7 +683,7 @@
  {
   "id": "devotion",
   "name": "Gorliwość",
-  "desc": "Pasywnie: modlitwy i błogosławieństwa są silniejsze, +10% mocy zaklęć.",
+  "desc": "Żarliwa wiara wzmacnia modlitwy i daje oparcie w chwili próby.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -769,7 +769,7 @@
  {
   "id": "strain_mastery",
   "name": "Panowanie nad Piętnem",
-  "desc": "Pasywnie: Piętno żywiołów narasta o 20% wolniej.",
+  "desc": "Przepuszczasz moc żywiołów przez ciało, nie pozwalając jej w nim osiadać.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -794,7 +794,7 @@
  {
   "id": "focus_mind",
   "name": "Skupiony umysł",
-  "desc": "Pasywnie: +10% mocy zaklęć, +10 energii.",
+  "desc": "Wyćwiczona koncentracja – zaklęcia płyną pewniej, a sił starcza na dłużej.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -820,7 +820,7 @@
  {
   "id": "shadow_caster",
   "name": "Ukryty czarownik",
-  "desc": "Pasywnie: +20 do skradania – mniej świadków twoich czarów.",
+  "desc": "Czarujesz tak, by nikt nie widział – mniej świadków, mniej oskarżeń o herezję.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -881,7 +881,7 @@
  {
   "id": "long_throw",
   "name": "Daleki rzut",
-  "desc": "Pasywnie: +2 do zasięgu rzucanych mikstur.",
+  "desc": "Pewna ręka – fiolki i bomby lecą dalej.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -906,7 +906,7 @@
  {
   "id": "potent_brews",
   "name": "Mocne wywary",
-  "desc": "Pasywnie: +10 alchemii, rzadsze porażki.",
+  "desc": "Twoje wywary są mocniejsze i rzadziej psują się w kotle.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -932,7 +932,7 @@
  {
   "id": "venom_tolerance",
   "name": "Odporność na jady",
-  "desc": "Pasywnie: lata pracy z truciznami (+40% odporności).",
+  "desc": "Lata pracy z truciznami uodporniły twoje ciało.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -957,7 +957,7 @@
  {
   "id": "field_medic",
   "name": "Polowy medyk",
-  "desc": "Pasywnie: szybsza regeneracja zdrowia.",
+  "desc": "Wiesz, jak opatrzyć ranę, by szybciej się goiła.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -982,7 +982,7 @@
  {
   "id": "herb_sense",
   "name": "Zielarski węch",
-  "desc": "Pasywnie: +15 zielarstwa.",
+  "desc": "Węchem wyczuwasz zioła z daleka.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -1157,7 +1157,7 @@
  {
   "id": "evasion_master",
   "name": "Nieuchwytny",
-  "desc": "Pasywnie: +8 do uniku.",
+  "desc": "Zawsze o krok z boku – trudno cię dosięgnąć.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -1182,7 +1182,7 @@
  {
   "id": "haggler",
   "name": "Targowanie",
-  "desc": "Pasywnie: lepsze ceny u kupców.",
+  "desc": "Kupcy wiedzą, że z tobą nie pójdzie im łatwo.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -1207,7 +1207,7 @@
  {
   "id": "tough",
   "name": "Twardziel",
-  "desc": "Pasywnie: +12 PZ.",
+  "desc": "Wytrzymasz więcej niż inni.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -1232,7 +1232,7 @@
  {
   "id": "quick_learner",
   "name": "Pojętny",
-  "desc": "Pasywnie: +10% doświadczenia, szybsza nauka umiejętności.",
+  "desc": "Szybko chwytasz nowe rzeczy.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -1258,7 +1258,7 @@
  {
   "id": "survivalist",
   "name": "Obieżyświat",
-  "desc": "Pasywnie: szybsze podróże i lepsze przetrwanie.",
+  "desc": "Wędrówka to twój żywioł.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -1285,7 +1285,7 @@
  {
   "id": "herbal_lore",
   "name": "Wiedza zielarska",
-  "desc": "Pasywnie: +15 zielarstwa.",
+  "desc": "Znasz właściwości setek roślin.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -1310,7 +1310,7 @@
  {
   "id": "iron_will",
   "name": "Żelazna wola",
-  "desc": "Pasywnie: odporność na Piętno i ogłuszenie.",
+  "desc": "Niełatwo cię złamać – ani żywiołom, ani ciosom.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -1336,7 +1336,7 @@
  {
   "id": "mule",
   "name": "Juczny",
-  "desc": "Pasywnie: +25 kg udźwigu.",
+  "desc": "Dźwigasz więcej niż inni i nie narzekasz.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -1361,7 +1361,7 @@
  {
   "id": "hammer_blow",
   "name": "Cios młotem",
-  "desc": "Uderzenie z całym ciężarem ramienia kowala (×1.4 obrażeń) – często ogłusza.",
+  "desc": "Uderzenie z całym ciężarem ramienia kowala.",
   "kind": "melee",
   "target": "enemy",
   "range": 1,
@@ -1391,7 +1391,7 @@
  {
   "id": "master_smith",
   "name": "Mistrz kuźni",
-  "desc": "Pasywnie: +10 do Kowalstwa (naprawy, ulepszenia, runy, jakość wyrobów).",
+  "desc": "Mistrzostwo przy kowadle – lepsze naprawy, ulepszenia, runy i wyroby.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -1416,7 +1416,7 @@
  {
   "id": "quick_hands",
   "name": "Sprawne ręce",
-  "desc": "Pasywnie: naprawa, ulepszanie i rycie run trwają o 40% krócej.",
+  "desc": "Naprawiasz, ulepszasz i ryjesz runy sprawniej niż inni kowale.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -1441,7 +1441,7 @@
  {
   "id": "tough_gear",
   "name": "Dbały o sprzęt",
-  "desc": "Pasywnie: twoja broń i pancerz zużywają się o 40% wolniej.",
+  "desc": "Ostrzysz, oliwisz i łatasz sprzęt na każdym postoju.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -1466,7 +1466,7 @@
  {
   "id": "runesmith",
   "name": "Runmistrz",
-  "desc": "Pasywnie: +20% szansy na udane wyrycie runy.",
+  "desc": "Znasz stare znaki lepiej niż większość kowali.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -1491,7 +1491,7 @@
  {
   "id": "forge_born",
   "name": "Dziecię kuźni",
-  "desc": "Pasywnie: +25% odporności na ogień, +10 PZ.",
+  "desc": "Wyrosłeś przy palenisku – żar ci niestraszny.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -1517,7 +1517,7 @@
  {
   "id": "field_smith",
   "name": "Kowal polowy",
-  "desc": "Pasywnie: zestaw naprawczy przywraca więcej (+20%) i do wyższej granicy (+15%).",
+  "desc": "Zestawem naprawczym łatasz sprzęt w polu prawie jak przy kowadle.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -1542,7 +1542,7 @@
  {
   "id": "keen_eye",
   "name": "Bystre oko",
-  "desc": "Pasywnie: +1 pola widzenia, +3% krytyków.",
+  "desc": "Dostrzegasz więcej i trafiasz w czułe miejsca.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -1568,7 +1568,7 @@
  {
   "id": "silver_tongue",
   "name": "Gładka mowa",
-  "desc": "Pasywnie: +1 Ogłady.",
+  "desc": "Wiesz, co powiedzieć i jak to powiedzieć.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -1593,7 +1593,7 @@
  {
   "id": "mountain_born",
   "name": "Dziecko gór",
-  "desc": "Pasywnie: odporność na mróz.",
+  "desc": "Mróz gór to dla ciebie codzienność.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,

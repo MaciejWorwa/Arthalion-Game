@@ -175,7 +175,7 @@ namespace Arthalion.UnityGame
                 GUI.color = SpriteLib.Hex(sd.color);
                 GUI.DrawTexture(sr, SpriteLib.White);
                 GUI.color = Color.white;
-                if (sr.Contains(Event.current.mousePosition)) tooltipText = "<b>" + sd.name + "</b>" + (s.turns < 9999 ? " (" + s.turns + " tur)" : "") + "\n" + sd.desc + "\n" + UIStyle.Col(StatusEffectText(sd, s.power), sd.good ? UIStyle.good : UIStyle.bad);
+                if (sr.Contains(Event.current.mousePosition)) tooltipText = "<b>" + sd.name + "</b>" + (s.turns < 9999 ? " (" + Tury(s.turns) + ")" : "") + "\n" + sd.desc + "\n" + UIStyle.Col(StatusEffectText(sd, s.power), sd.good ? UIStyle.good : UIStyle.bad);
                 stx += 22;
                 if (stx > r.xMax - 20) break;
             }
@@ -483,14 +483,14 @@ namespace Arthalion.UnityGame
         {
             var parts = new List<string>();
             int pw = sd.stack ? Math.Max(1, power) : 1;
-            if (sd.dot > 0) parts.Add(sd.dot * Math.Max(1, power) + " obrażeń (" + GameDB.DamageTypeName(sd.dotType) + ") na turę");
+            if (sd.dot > 0) { int n = sd.dot * Math.Max(1, power); parts.Add(n + (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? " obrażenia (" : n == 1 ? " obrażenie (" : " obrażeń (") + GameDB.DamageTypeName(sd.dotType) + ") na turę" + (sd.stack && power <= 1 ? " za każdy stopień mocy" : "")); }
             if (sd.hot > 0) parts.Add("leczy " + sd.hot * Math.Max(1, power) + " zdrowia na turę");
             if (sd.stun) parts.Add("traci kolejne tury");
             if (sd.root) parts.Add("nie może się przemieszczać");
             if (sd.fear) parts.Add("ucieka w strachu");
             if (sd.stealth) parts.Add("trudniej cię dostrzec");
             foreach (var kv in sd.mods) parts.Add(ModValue(kv.Key, kv.Value * pw));
-            if (sd.id.StartsWith("coat_")) { var inner = db.Status(sd.id.Substring(5)); if (inner != null) parts.Add("trafienia bronią w zwarciu mogą nałożyć: " + inner.name); }
+            if (sd.id.StartsWith("coat_")) { var inner = db.Status(sd.id.Substring(5)); if (inner != null) parts.Add("przy trafieniu w zwarciu 70% szansy na " + inner.name + (power > 0 ? " (moc " + power + ")" : "")); }
             return parts.Count > 0 ? string.Join(", ", parts) : sd.desc;
         }
 
@@ -543,19 +543,19 @@ namespace Arthalion.UnityGame
                 {
                     var sd = db.Status(e.status); if (sd == null) continue;
                     sb.Append("\n").Append(ab.target == "self" && ab.radius == 0 ? "Na ciebie: " : "Nakłada: ").Append(UIStyle.Col(sd.name, sd.good ? UIStyle.good : UIStyle.bad))
-                      .Append(" (").Append(e.duration >= 9999 ? "do przerwania" : e.duration + " tur").Append(e.chance < 0.999f ? ", szansa " + Mathf.RoundToInt(e.chance * 100) + "%" : "").Append(") – ").Append(StatusEffectText(sd, e.power));
+                      .Append(" (").Append(e.duration >= 9999 ? "do przerwania" : Tury(e.duration)).Append(e.chance < 0.999f ? ", szansa " + Mathf.RoundToInt(e.chance * 100) + "%" : "").Append(") – ").Append(StatusEffectText(sd, e.power));
                 }
                 foreach (var e in ab.selfEffects)
                 {
                     var sd = db.Status(e.status); if (sd == null) continue;
-                    sb.Append("\nNa ciebie: ").Append(UIStyle.Col(sd.name, UIStyle.good)).Append(" (").Append(e.duration >= 9999 ? "do przerwania" : e.duration + " tur").Append(") – ").Append(StatusEffectText(sd, e.power));
+                    sb.Append("\nNa ciebie: ").Append(UIStyle.Col(sd.name, UIStyle.good)).Append(" (").Append(e.duration >= 9999 ? "do przerwania" : Tury(e.duration)).Append(") – ").Append(StatusEffectText(sd, e.power));
                 }
                 if (!string.IsNullOrEmpty(ab.summon)) { var md = db.Monster(ab.summon); sb.Append("\nPrzywołuje: ").Append(md != null ? md.name : ab.summon).Append(" (25 tur)"); }
                 if (!string.IsNullOrEmpty(ab.reqWeapon)) sb.Append("\nWymaga broni: ").Append(Game.WeaponClassName(ab.reqWeapon));
                 // koszty
                 sb.Append("\n");
                 if (ab.energy > 0) sb.Append("Energia: ").Append(ab.energy).Append("   ");
-                if (ab.cooldown > 0) sb.Append("Odnowienie: ").Append(ab.cooldown).Append(" tur   ");
+                if (ab.cooldown > 0) sb.Append("Odnowienie: ").Append(Tury(ab.cooldown)).Append("   ");
                 if (ab.strain > 0 && !string.IsNullOrEmpty(ab.element)) sb.Append(UIStyle.Col("Piętno: +" + Num(ab.strain * stt.StrainMult(ab.element)) + " (" + GameDB.ElementName(ab.element).ToLower() + ")", UIStyle.bad));
                 if (ab.kind == "spell" && ab.hostileMagic && !string.IsNullOrEmpty(ab.element) && !game.state.pc.licences.Contains(ab.element)) sb.Append("\n").Append(UIStyle.Col("Bez Znamienia – czarowanie przy świadkach to herezja.", UIStyle.bad));
             }
@@ -587,7 +587,8 @@ namespace Arthalion.UnityGame
                 if (d.slot == "weapon" && game?.stats != null)
                 {
                     float m = w.range > 1 ? game.stats.RangedMult : game.stats.MeleeMult;
-                    sb.Append(UIStyle.Col("  (u ciebie " + Mathf.RoundToInt(w.min * m) + "–" + Mathf.RoundToInt(w.max * m) + ")", UIStyle.dim));
+                    int mn = Mathf.RoundToInt(w.min * m), mx = Mathf.RoundToInt(w.max * m);
+                    if (mn != w.min || mx != w.max) sb.Append(UIStyle.Col("  (u ciebie " + mn + "–" + mx + ")", UIStyle.dim));   // tylko gdy różni się od bazowych
                 }
                 sb.Append("\n").Append(Game.WeaponClassName(w.cls)).Append(w.twoHanded ? ", dwuręczna" : ", jednoręczna");
                 if (w.range > 1) sb.Append(", zasięg ").Append(w.range).Append(" pól");
@@ -595,7 +596,7 @@ namespace Arthalion.UnityGame
                 if (w.crit != 0) sb.Append("\nTrafienia krytyczne: ").Append(Signed(w.crit, 0)).Append("%");
                 if (w.armorPen > 0) sb.Append("\nPrzebicie pancerza: ignoruje ").Append((int)Math.Round(w.armorPen * 100)).Append("% pancerza celu");
                 if (!string.IsNullOrEmpty(w.ammo)) sb.Append("\nAmunicja: ").Append(db.ItemName(w.ammo));
-                if (d.use != null) foreach (var s in d.use.statuses) { var sd = db.Status(s.status); if (sd != null) sb.Append("\nPrzy trafieniu: ").Append(UIStyle.Col(sd.name, UIStyle.bad)).Append(" (").Append(Mathf.RoundToInt(s.chance * 100)).Append("% szansy, ").Append(s.duration).Append(" tur)"); }
+                if (d.use != null) foreach (var s in d.use.statuses) { var sd = db.Status(s.status); if (sd != null) sb.Append("\nPrzy trafieniu: ").Append(UIStyle.Col(sd.name, UIStyle.bad)).Append(" (").Append(Mathf.RoundToInt(s.chance * 100)).Append("% szansy, ").Append(Tury(s.duration)).Append(")"); }
                 var hint = DamageTypeHint(w.type);
                 if (hint != null) sb.Append("\n").Append(UIStyle.Col(hint, UIStyle.dim));
             }
@@ -622,7 +623,7 @@ namespace Arthalion.UnityGame
                 if (d.use.energy > 0) sb.Append("\nEnergia: +").Append(d.use.energy);
                 if (d.use.food > 0) sb.Append("\nSytość: +").Append(d.use.food).Append(game.IsTravelFood(d) ? UIStyle.Col("  (prowiant: " + Num(d.use.food / (float)Game.DailyRation, 2) + " dnia drogi)", UIStyle.dim) : "");
                 if (d.use.fatigue != 0) sb.Append("\nWypoczęcie: ").Append(d.use.fatigue < 0 ? "+" + (-d.use.fatigue) : "−" + d.use.fatigue);
-                if (d.weapon == null) foreach (var s in d.use.statuses) { var sd = db.Status(s.status); if (sd != null) sb.Append("\n").Append(UIStyle.Col(sd.name, sd.good ? UIStyle.good : UIStyle.bad)).Append(" (").Append(s.duration).Append(" tur): ").Append(StatusEffectText(sd, s.power)); }
+                if (d.weapon == null) foreach (var s in d.use.statuses) { var sd = db.Status(s.status); if (sd != null) sb.Append("\n").Append(UIStyle.Col(sd.name, sd.good ? UIStyle.good : UIStyle.bad)).Append(" (").Append(Tury(s.duration)).Append("): ").Append(StatusEffectText(sd, s.power)); }
                 if (d.use.cure.Count > 0) { sb.Append("\nUsuwa: "); var cl = new List<string>(); foreach (var cu in d.use.cure) cl.Add(db.Status(cu)?.name ?? cu); sb.Append(string.Join(", ", cl)); }
                 if (d.use.weaken.Count > 0) { sb.Append("\nOsłabia: "); var wl = new List<string>(); foreach (var kv in d.use.weaken) wl.Add((db.Status(kv.Key)?.name ?? kv.Key) + " (−" + kv.Value + " mocy)"); sb.Append(string.Join(", ", wl)); }
                 if (!string.IsNullOrEmpty(d.use.throwAbility)) sb.Append("\n").Append(UIStyle.Col("Rzucana – wskaż cel.", UIStyle.gold));
@@ -661,14 +662,21 @@ namespace Arthalion.UnityGame
             }
             if (d.light > 0)
             {
-                sb.Append("\nŚwiatło: promień ").Append(d.light).Append(" pól (nocą i w podziemiach)");
+                sb.Append("\nŚwiatło: promień ").Append(d.light).Append(" pól").Append(UIStyle.Col(d.burn > 0 ? " – świeci i zużywa się tylko nocą i w podziemiach" : " – nocą i w podziemiach", UIStyle.dim));
                 if (d.burn > 0)
                 {
                     int fuel = inst != null ? Gear.Fuel(db, inst) : d.burn;
                     sb.Append("\n").Append(fuel <= 0 ? UIStyle.Col(string.IsNullOrEmpty(d.fuelItem) ? "Wypalona." : "Pusta – napełnij: " + db.ItemName(d.fuelItem) + ".", UIStyle.bad)
-                        : "Pali się jeszcze: " + BurnTime(fuel) + UIStyle.Col(" (z " + BurnTime(d.burn) + "; tylko gdy jest ciemno)", UIStyle.dim));
+                        : fuel >= d.burn ? "Pali się: " + BurnTime(d.burn) : "Pali się jeszcze: " + BurnTime(fuel) + " z " + BurnTime(d.burn));
                 }
             }
+        }
+
+        /// <summary>„1 tura”, „3 tury”, „5 tur”, „22 tury”.</summary>
+        public static string Tury(int n)
+        {
+            int a = Math.Abs(n);
+            return n + (a == 1 ? " tura" : a % 10 >= 2 && a % 10 <= 4 && (a % 100 < 10 || a % 100 >= 20) ? " tury" : " tur");
         }
 
         string BurnTime(int turns)
@@ -953,8 +961,17 @@ namespace Arthalion.UnityGame
             return l.dungeon != null ? "dzicz (podziemia)" : "dzicz";
         }
 
+        /// <summary>Podpisy miejsc na mapie podróży (prostokąt w pikselach GUI, id) – klik w nazwę wyznacza trasę jak klik w znacznik.</summary>
+        readonly List<KeyValuePair<Rect, string>> mapLabelHits = new List<KeyValuePair<Rect, string>>();
+        public string MapLabelAt(Vector2 guiPos)
+        {
+            for (int i = mapLabelHits.Count - 1; i >= 0; i--) if (mapLabelHits[i].Key.Contains(guiPos)) return mapLabelHits[i].Value;
+            return null;
+        }
+
         void DrawMapLabels()
         {
+            mapLabelHits.Clear();
             var st = new GUIStyle(UIStyle.labelSmall) { alignment = TextAnchor.UpperCenter, fontStyle = FontStyle.Bold };
             var sh = new GUIStyle(st) { normal = { textColor = new Color(0, 0, 0, 0.9f) } };
             bool zoomed = cam.orthographicSize < 520;
@@ -972,6 +989,10 @@ namespace Arthalion.UnityGame
                 GUI.Label(new Rect(r.x + 1, r.y + 1, r.width, r.height), l.name, sh);
                 st.normal.textColor = col;
                 GUI.Label(r, l.name, st);
+                float tw = Mathf.Min(r.width, st.CalcSize(new GUIContent(l.name)).x);
+                var hit = new Rect(x - tw / 2 - 3, r.y, tw + 6, 20);
+                mapLabelHits.Add(new KeyValuePair<Rect, string>(hit, l.id));
+                if (hit.Contains(Event.current.mousePosition) && panel == Panel.None) tooltipText = "<b>" + l.name + "</b>\n" + UIStyle.Col(l.id == game.state.worldNode ? "Jesteś tutaj." : "Kliknij, aby zaplanować podróż.", UIStyle.dim);
                 // podpowiedź z zadaniem
                 foreach (var qs in game.state.quests.Values)
                 {

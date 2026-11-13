@@ -313,6 +313,9 @@ class Program
                 foreach (var l in db.locations.Values) game.Loc(l.id).discovered = true;
                 Frame(tag + locId + "/Mapa świata", () => { root.panel = Panel.Map; Set("mapTab", 1); root.selectedNode = null; root.plan = null; });
                 Frame(tag + locId + "/Mapa świata+plan", () => { root.panel = Panel.Map; Set("mapTab", 1); root.selectedNode = dest.id; root.RecalcPlan(); });
+                // przybliżenie: wszystkie nazwy, sieć dróg i trasa przycinane do widoku
+                Frame(tag + locId + "/Mapa świata ×4", () => { root.panel = Panel.Map; Set("mapTab", 1); Set("worldZoom", 4f); var l0 = root.db.Location(locId); Set("worldCenter", new Vector2(l0.x, l0.y)); root.selectedNode = dest.id; root.RecalcPlan(); });
+                Set("worldZoom", 1f);
             }
             // mapa świata (tryb world)
             game.LeaveToWorld();
@@ -329,11 +332,73 @@ class Program
                 Frame(tag + "Tworzenie/" + info, () => { Set("cc", new Game.NewGameOptions { name = "Bożydar", race = "human", profession = "priest", homeland = "ligort", gender = "m", god = "pansus" }); Set("ccInfo", info); }, drawCreate);
         }
 
+        // ---- powtórzenia: ta sama liczba (ze znakiem, procentem albo dwucyfrowa) dwa razy w jednym dymku
+        if (root != null)
+        {
+            Event.current.mousePosition = new Vector2(-5000, -5000);
+            T Call<T>(string m, params object[] a) => (T)typeof(GameRoot).GetMethod(m, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).Invoke(root, a);
+            var dump = Environment.GetEnvironmentVariable("TIPS");   // podgląd wybranych dymków: TIPS=torch,iron_skin,dwarf_tough
+            if (!string.IsNullOrEmpty(dump))
+                foreach (var id in dump.Split(','))
+                {
+                    if (root.db.items.TryGetValue(id, out var it0)) Console.WriteLine("=== " + id + "\n" + GUIStyle.Strip(Call<string>("ItemTip", it0, 0, null), true));
+                    if (root.db.abilities.TryGetValue(id, out var ab0)) Console.WriteLine("=== " + id + "\n" + GUIStyle.Strip(Call<string>("AbilityTip", ab0), true));
+                    if (root.db.traits.TryGetValue(id, out var tr0)) Console.WriteLine("=== " + id + "\n" + GUIStyle.Strip(Call<string>("TraitTip", tr0, "cecha", 1), true));
+                }
+            foreach (var td in root.db.traits.Values) CheckDup("cecha " + td.id, td.desc, Call<string>("TraitTip", td, "cecha", 1));
+            foreach (var ab in root.db.abilities.Values) CheckDup("zdolność " + ab.id, ab.desc, Call<string>("AbilityTip", ab));
+            foreach (var it in root.db.items.Values.Where(x => x.id != "gold")) CheckDup("przedmiot " + it.id, it.desc ?? "", Call<string>("ItemTip", it, 0, null));
+            foreach (var sd in root.db.statuses.Values) CheckDup("status " + sd.id, sd.desc, sd.desc + "\n" + Call<string>("StatusEffectText", sd, 1));
+            foreach (var g in root.db.gods.Values) CheckDup("modlitwa " + g.id, g.desc, Call<string>("PrayTip", g, 0));
+            // ekran tworzenia postaci: opis rasy / profesji / ojczyzny vs wyliczone cechy i zdolności
+            var cc = new Game.NewGameOptions { name = "Test", homeland = "ligort", god = "pansus", gender = "m" };
+            Set("cc", cc);
+            foreach (var race in root.db.races.Keys)
+                foreach (var prof in root.db.professions.Keys)
+                {
+                    cc.race = race; cc.profession = prof;
+                    string all = Call<string>("CreateDesc");
+                    CheckDup("tworzenie " + race + " – rasa", root.db.races[race].desc, all);
+                    CheckDup("tworzenie " + race + "/" + prof + " – profesja", root.db.professions[prof].desc, all);
+                }
+            Console.WriteLine($"powtórzeń w dymkach: {dupCount}");
+        }
+
         foreach (var g in issues.Values.OrderBy(i => i.where))
             Console.WriteLine($"{g.where,-48} [{g.kind}] {g.info} ×{g.count}  «{Trunc(g.text, 70)}»  ({g.scenario})");
         Console.WriteLine($"\nsprawdzonych napisów: {analyzed}, najciaśniejszy: {worstRatio:0.00} ({worstTxt})");
         Console.WriteLine($"{issues.Count} miejsc z przyciętym tekstem, {exceptions} wyjątków.");
         return 0;
+    }
+
+    static int dupCount;
+    static readonly System.Text.RegularExpressions.Regex NumRx = new System.Text.RegularExpressions.Regex(@"(?<![\w.,])([+−-]?)(\d+(?:[.,]\d+)?)(\s?%)?");
+    // liczba z opisu (obrazu) powtórzona w wyliczonej części dymku – ta sama informacja dwa razy
+    static void CheckDup(string what, string desc, string tip)
+    {
+        if (string.IsNullOrEmpty(tip) || string.IsNullOrEmpty(desc)) return;
+        string plain = GUIStyle.Strip(tip, true), pdesc = GUIStyle.Strip(desc, true);
+        int at = plain.IndexOf(pdesc, StringComparison.Ordinal);
+        string rest = at >= 0 ? plain.Remove(at, pdesc.Length) : plain;
+        var a = Nums(pdesc); var b = Nums(rest);
+        var d = a.Where(b.Contains).ToList();
+        // „u ciebie” takie samo jak bazowe
+        var m = System.Text.RegularExpressions.Regex.Match(plain, @"(\d+–\d+)[^\n(]*\(u ciebie (\d+–\d+)");
+        if (m.Success && m.Groups[1].Value == m.Groups[2].Value) d.Add("u ciebie = bazowe");
+        if (d.Count == 0) return;
+        dupCount++;
+        Console.WriteLine($"[powtórzenie] {what}: {string.Join(", ", d)}  «{Trunc(plain, 260)}»");
+    }
+    static HashSet<string> Nums(string s)
+    {
+        var r = new HashSet<string>();
+        foreach (System.Text.RegularExpressions.Match m in NumRx.Matches(s))
+        {
+            bool signed = m.Groups[1].Value.Length > 0, pct = m.Groups[3].Success;
+            if (!signed && !pct && m.Groups[2].Value.Length < 2 && m.Groups[2].Value != "0") { r.Add(m.Groups[2].Value); continue; }
+            r.Add(m.Groups[2].Value + (pct ? "%" : ""));
+        }
+        return r;
     }
 
     static string Trunc(string s, int n) { s = s.Replace("\n", "⏎"); return s.Length <= n ? s : s.Substring(0, n) + "…"; }

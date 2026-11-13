@@ -2,7 +2,7 @@
  {
   "id": "human_versatile",
   "name": "Wszechstronność",
-  "desc": "Ludzie uczą się szybciej (+10% doświadczenia) i łatwiej się dogadują (+5 Handlu).",
+  "desc": "Ludzie szybko się uczą i łatwo dogadują z obcymi.",
   "mods": {
    "xp": 0.1,
    "skill_trade": 5
@@ -11,7 +11,7 @@
  {
   "id": "elf_keen",
   "name": "Przenikliwe spojrzenie",
-  "desc": "Elfy patrzą jak łucznicy z Zielonej Grani – wypatrują słabych punktów: +1 pole widzenia, +4% trafień krytycznych, +5 Strzelectwa.",
+  "desc": "Elfy patrzą jak łucznicy z Zielonej Grani – daleko i prosto w słabe punkty.",
   "mods": {
    "sight": 1,
    "crit": 4,
@@ -21,7 +21,7 @@
  {
   "id": "elf_grace",
   "name": "Elfia gracja",
-  "desc": "Lekkość ruchów: +3% uniku.",
+  "desc": "Lekkość ruchów, której ludzie mogą tylko pozazdrościć.",
   "mods": {
    "evasion": 3
   }
@@ -29,7 +29,7 @@
  {
   "id": "halfelf_worlds",
   "name": "Dziecko dwóch światów",
-  "desc": "Rozumie różne perspektywy i unika skrajności: ceny korzystniejsze o 5%, +5% doświadczenia, a żywioły naznaczają je słabiej (Piętno narasta o 10% wolniej).",
+  "desc": "Rozumie różne perspektywy i unika skrajności – dogada się z każdym, a żywioły naznaczają je słabiej.",
   "mods": {
    "trade": 0.05,
    "xp": 0.05,
@@ -39,7 +39,7 @@
  {
   "id": "dwarf_dark",
   "name": "Widzenie w ciemności",
-  "desc": "Krasnoludy widzą w podziemiach i nocą (+3 pola widzenia w ciemności).",
+  "desc": "Krasnoludy widzą w podziemiach i nocą.",
   "mods": {
    "darkvision": 3
   }
@@ -47,7 +47,7 @@
  {
   "id": "dwarf_tough",
   "name": "Krasnoludzka wytrwałość",
-  "desc": "Odporność na trucizny +25%, 20% szansy na oparcie się ogłuszeniu, +10 Kowalstwa (kuźnie Durvanu słyną na cały kontynent).",
+  "desc": "Krasnoludzki organizm znosi trucizny i ciosy, a fach kowalski wynosi się z domu – kuźnie Durvanu słyną na cały kontynent.",
   "mods": {
    "resist_poison": 0.25,
    "stun_resist": 0.2,
@@ -57,7 +57,7 @@
  {
   "id": "gnome_wit",
   "name": "Gnomia pomysłowość",
-  "desc": "Talent do alchemii i handlu: +10 Alchemii, +5 Handlu.",
+  "desc": "Wrodzony talent do alchemii i targowania się.",
   "mods": {
    "skill_alchemy": 10,
    "skill_trade": 5
@@ -66,7 +66,7 @@
  {
   "id": "gnome_small",
   "name": "Drobna postura",
-  "desc": "Trudniej trafić (+4% uniku), ale mniej się udźwignie (−8 kg).",
+  "desc": "Małego trudniej trafić, ale i mniej udźwignie.",
   "mods": {
    "evasion": 4,
    "carry": -8
@@ -75,7 +75,7 @@
  {
   "id": "drimhar_giant",
   "name": "Olbrzym",
-  "desc": "3-4 metry wzrostu: +40 kg udźwigu i +20 zdrowia, ale −4% uniku i −25 Skradania. Żaden koń cię nie uniesie.",
+  "desc": "Trzy, cztery metry wzrostu – siła i zdrowie olbrzyma, ale trudno się schować i łatwo trafić. Żaden koń cię nie uniesie.",
   "mods": {
    "carry": 40,
    "hp": 20,
@@ -86,7 +86,7 @@
  {
   "id": "drimhar_frost",
   "name": "Dziecko mrozu",
-  "desc": "Drimharowie znoszą lód Gór Północnych (+35% odporności na lód).",
+  "desc": "Drimharowie znoszą lód Gór Północnych.",
   "mods": {
    "resist_ice": 0.35
   }

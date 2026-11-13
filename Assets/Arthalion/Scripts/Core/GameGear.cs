@@ -129,7 +129,7 @@ namespace Arthalion
             float restore = p.to - p.from;
             p.units = Math.Max(1, (int)Math.Ceiling(restore / per - 0.001f));
             p.minutes = WorkMinutes(restore * 240f);
-            if (!NearStation("forge")) { p.why = "Potrzebne kowadło w kuźni (do 2 pól)."; return p; }
+            if (!NearStation("forge")) { p.why = "Potrzebne kowadło w kuźni."; return p; }
             if (restore <= 0.005f) { p.why = "Twoje Kowalstwo (" + (int)stats.Skill("smithing") + ") pozwala naprawić najwyżej do " + Pct(fcap) + ". Resztę zrobi kowal za opłatą."; return p; }
             if (CountItem(p.material) < p.units) { p.why = "Brakuje: " + db.ItemName(p.material) + " (" + CountItem(p.material) + "/" + p.units + ")."; return p; }
             p.can = true; return p;
@@ -202,7 +202,7 @@ namespace Arthalion
             foreach (var kv in p.mats) U.Add(merged, kv.Key, kv.Value);
             p.mats.Clear(); foreach (var kv in merged) p.mats.Add(kv);
             p.minutes = WorkMinutes(UpMinutes[n]);
-            if (!NearStation("forge")) { p.why = "Potrzebne kowadło w kuźni (do 2 pól)."; return p; }
+            if (!NearStation("forge")) { p.why = "Potrzebne kowadło w kuźni."; return p; }
             if (stats.Skill("smithing") < p.skillReq) { p.why = "Wymaga Kowalstwa " + p.skillReq + " (masz " + (int)stats.Skill("smithing") + ")."; return p; }
             if (Gear.Cond(db, s) < 0.75f) { p.why = "Najpierw napraw przedmiot (stan co najmniej 75%)."; return p; }
             foreach (var kv in p.mats) if (CountItem(kv.Key) < kv.Value) { p.why = "Brakuje: " + db.ItemName(kv.Key) + " (" + CountItem(kv.Key) + "/" + kv.Value + ")."; return p; }
@@ -259,7 +259,7 @@ namespace Arthalion
                 p.can = true; return p;
             }
             p.chance = RuneChance(); p.minutes = WorkMinutes(60);
-            if (!NearStation("forge")) { p.why = "Potrzebne kowadło w kuźni (do 2 pól)."; return p; }
+            if (!NearStation("forge")) { p.why = "Potrzebne kowadło w kuźni."; return p; }
             if (stats.Skill("smithing") < 20) { p.why = "Rycie run wymaga Kowalstwa 20 (masz " + (int)stats.Skill("smithing") + ")."; return p; }
             p.can = true; return p;
         }

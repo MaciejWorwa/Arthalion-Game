@@ -407,8 +407,13 @@ namespace Arthalion.UnityGame
         public static string ModValue(string k, float v)
         {
             string name = ModName(k);
+            // wartości, które same w sobie nie są „punktami” – opis zgodny z tym, jak działają w grze
+            if (k == "skinning") return "+50% " + name;                                        // ×1,5 szansy na łup ze zwierzyny
+            if (k == "craft_speed") return Pct(-v) + " " + name;                                 // 0,4 = praca o 40% krótsza
+            if (k == "rune_luck") return Signed(v * 100, 0) + "% " + name;                      // punkty procentowe szansy
+            if (k == "field_repair") return Pct(v) + " " + name + " (granica naprawy " + Signed(v * 75, 0) + "%)";
             bool frac = k.StartsWith("resist_") || k.StartsWith("spell") || k == "dmg" || k == "dmg_ranged" || k == "xp" || k == "trade" || k == "regen" || k == "energy_regen" || k == "energy_pct"
-                        || k == "strain_resist" || k == "stun_resist" || k == "mind_resist" || k == "travel_speed" || k == "ambush_avoid" || k == "learn" || k == "alchemy_luck";
+                        || k == "strain_resist" || k == "stun_resist" || k == "mind_resist" || k == "travel_speed" || k == "ambush_avoid" || k == "learn" || k == "alchemy_luck" || k == "wear";
             bool pctPts = k == "acc" || k == "evasion" || k == "crit" || k == "block";
             if (frac) return Pct(v) + " " + name;
             if (pctPts) return Signed(v, 0) + "% " + name;
