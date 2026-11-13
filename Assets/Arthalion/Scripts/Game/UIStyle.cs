@@ -69,7 +69,9 @@ namespace Arthalion.UnityGame
         /// <summary>Skraca tekst (po słowach, w ostateczności po znakach) i dodaje „…”, aż zmieści się w polu w danym stylu.</summary>
         public static string Fit(GUIStyle st, string text, float w, float h)
         {
-            bool Ok(string t) => st.CalcHeight(new GUIContent(t), w) <= h + 0.5f && (st.wordWrap || st.CalcSize(new GUIContent(t)).x <= w + 0.5f);
+            // styl bez zawijania to zawsze jeden wiersz – liczy się tylko szerokość (skracanie i tak nie zmieni wysokości;
+            // wcześniej czcionka z większym odstępem wierszy w Unity 6 zamieniała każdą nazwę w „…”)
+            bool Ok(string t) => st.wordWrap ? st.CalcHeight(new GUIContent(t), w) <= h + 0.5f : st.CalcSize(new GUIContent(t)).x <= w + 0.5f;
             if (string.IsNullOrEmpty(text) || Ok(text)) return text;
             var words = text.Split(' ');
             for (int n = words.Length - 1; n >= 1; n--) { var t = string.Join(" ", words, 0, n).TrimEnd(',', '(', ' ') + "…"; if (Ok(t)) return t; }

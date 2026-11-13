@@ -21,7 +21,8 @@ namespace Arthalion
             {
                 if (IsHostileToPlayer(a) || (a is MonsterActor ma && (ma.def.ai == "aggressive" || ma.def.ai == "ambush")))
                 {
-                    if (stats.RangedWeapon && P2.Cheb(player.Pos, a.Pos) <= 1) { Attack(player, a, null, false); EndPlayerAction(110); return true; }
+                    // z łukiem/kuszą w rękach: strzał z bliska (zużywa amunicję, kara do celności), bez amunicji – cios kolbą
+                    if (stats.RangedWeapon) { RangedCloseAttack(a); return true; }
                     Attack(player, a);
                     BreakStealth();
                     EndPlayerAction(100);
@@ -64,6 +65,11 @@ namespace Arthalion
                     return true;
                 }
                 // otwarte drzwi są przejściem – wcześniej wejście w nie ponownie je zamykało (nie dało się przejść)
+                if (IsOwnedContainer(o) && !player.Has("stealth"))
+                {
+                    Msg(o.name + " – cudza własność. Przeszukasz ją, skradając się (X), albo z menu pod PPM (to kradzież).", MsgType.Info);
+                    return false;
+                }
                 if (o.blocks && !(o.kind == "door" && o.open)) { Interact(o); return false; }
             }
             if (level.Blocked(np.x, np.y))
@@ -85,6 +91,7 @@ namespace Arthalion
             if (!PlayerCanAct) return;
             var a = level.ActorAt(player.x + dx, player.y + dy);
             if (a == null) return;
+            if (stats.RangedWeapon) { RangedCloseAttack(a); return; }
             if (a is NpcActor n && !n.hostile)
             {
                 Attack(player, a);
@@ -116,7 +123,7 @@ namespace Arthalion
                             int dmg = rng.Range(6, 12) + level.depth * 3 + state.pc.level * 2;
                             Msg("Wpadasz w pułapkę! Kolce przebijają się przez pancerz.", MsgType.Bad);
                             ApplyDamage(player, dmg, "pierce", null, 0.5f);
-                            if (rng.Chance(0.3)) AddStatus(player, "bleed", 4, 1, "pułapka");
+                            if (rng.Chance(0.3)) AddStatus(player, "bleed", 6, 1, "pułapka");
                         }
                         break;
                 }
@@ -255,7 +262,8 @@ namespace Arthalion
             foreach (var d in P2.Dirs8)
             {
                 var oo = level.ObjectAt(player.x + d.x, player.y + d.y);
-                if (oo != null && oo.kind != "door" && oo.kind != "trap") { Interact(oo); return; }
+                // cudzą szafę czy kufer E przeszukuje tylko przy skradaniu – żeby rozmowa z karczmarzem nie kończyła się kradzieżą
+                if (oo != null && oo.kind != "door" && oo.kind != "trap" && (!IsOwnedContainer(oo) || player.Has("stealth"))) { Interact(oo); return; }
                 var n = level.ActorAt(player.x + d.x, player.y + d.y) as NpcActor;
                 if (n != null && !n.hostile) { StartDialogue(n); return; }
             }
@@ -310,7 +318,8 @@ namespace Arthalion
                     return;
                 case "chest":
                     if (o.data2 == "deposit") { ClaimDeposit(o); SaveObjectState(o); return; }
-                    if (o.locked && !TryLockpick(o)) { Msg("Skrzynia jest zamknięta. Potrzebujesz wytrycha.", MsgType.Info); return; }
+                    if (IsOwnedContainer(o)) { LootOwnedContainer(o); return; }
+                    if (o.locked && !TryLockpick(o)) { if (CountItem("lockpick") <= 0) Msg("Skrzynia jest zamknięta. Potrzebujesz wytrycha.", MsgType.Info); return; }
                     if (!o.open)
                     {
                         o.open = true;
@@ -341,11 +350,7 @@ namespace Arthalion
                 case "bed":
                     OnOpenScreen?.Invoke("rest"); return;
                 case "campfire": OnOpenScreen?.Invoke("rest"); return;
-                case "well":
-                    Msg("Pijesz zimną wodę ze studni.", MsgType.Info);
-                    state.pc.fatigue = Math.Max(0, state.pc.fatigue - 2);
-                    if (CountItem("empty_flask") > 0) { RemoveItem("empty_flask", 1); AddItem("water", 1); }
-                    EndPlayerAction(100); return;
+                case "well": DrinkFromWell(o); return;
                 case "sign": case "book":
                     Msg(o.name ?? "", MsgType.Lore);
                     if (!string.IsNullOrEmpty(o.data) && db.books.TryGetValue(o.data, out var b)) { currentBook = b; OnOpenScreen?.Invoke("book"); }
@@ -372,33 +377,33 @@ namespace Arthalion
         }
         public BookDef currentBook;
 
+        /// <summary>Szansa otwarcia zamka wytrychem (%): Zręczność, Skradanie, trudność zamka.</summary>
+        public int LockpickChance(MapObject o) => Math.Max(5, Math.Min(95, 35 + stats.Attr("zrecznosc") * 4 + (int)stats.Skill("stealth") / 2 - o.lockLevel * 10));
+
         bool TryLockpick(MapObject o)
         {
             if (CountItem("lockpick") <= 0) return false;
-            int chance = 35 + stats.Attr("zrecznosc") * 4 + (int)stats.Skill("stealth") / 2 - o.lockLevel * 10;
-            if (rng.Next(100) < chance)
+            if (rng.Next(100) < LockpickChance(o))
             {
                 o.locked = false; Msg("Udało ci się otworzyć zamek wytrychem.", MsgType.Good); TrainSkill("stealth", 0.8f, 15 + o.lockLevel * 20);
-                if (level.settlement && o.kind == "chest") HeresyOrTheftWitness();
+                if (level.settlement && o.kind == "chest" && o.data2 != "deposit") HeresyOrTheftWitness();
                 return true;
             }
             if (rng.Chance(0.35)) { RemoveItem("lockpick", 1); Msg("Wytrych pęka.", MsgType.Bad); }
             else Msg("Zamek nie ustępuje.", MsgType.Info);
             EndPlayerAction(100);
+            // zgrzyt wytrycha w cudzym domu też może ktoś usłyszeć
+            if (IsOwnedContainer(o) && arrest == null) { var w = TheftWitness(0.2f); if (w != null) { Msg(w.name + " przyłapuje cię przy cudzym zamku!", MsgType.Bad); Caught(w, "włamanie", 0, null, w); } }
             return false;
         }
 
         void HeresyOrTheftWitness()
         {
-            // skradając się masz szansę, że nikt nie spojrzy (zależy od Skradania); jawnie – świadek zawsze reaguje
-            foreach (var a in level.actors)
-                if (a is NpcActor n && !n.dead && !n.hostile && P2.Cheb(n.Pos, player.Pos) <= 6 && Fov.LineOfSight(level, n.Pos, player.Pos))
-                {
-                    if (player.Has("stealth") && !rng.Chance(Math.Max(0.05f, 0.35f - stats.Skill("stealth") / 250f))) continue;
-                    Msg(n.name + " widzi, jak majstrujesz przy cudzym zamku!", MsgType.Bad);
-                    Caught(n, "włamanie", 0, null, n);
-                    return;
-                }
+            // skradając się masz szansę, że nikt nie spojrzy (zależy od Skradania, czujności i pory); jawnie – świadek zawsze reaguje
+            var n = TheftWitness(0.35f);
+            if (n == null) return;
+            Msg(n.name + " widzi, jak majstrujesz przy cudzym zamku!", MsgType.Bad);
+            Caught(n, "włamanie", 0, null, n);
         }
 
         void Harvest(MapObject o)
@@ -413,7 +418,7 @@ namespace Arthalion
             }
             if (!string.IsNullOrEmpty(pd.dangerStatus) && rng.Chance(0.3 - stats.Skill("herbalism") / 400f))
             {
-                AddStatus(player, pd.dangerStatus, 5);
+                AddStatus(player, pd.dangerStatus, pd.dangerStatus == "poison" ? 12 : pd.dangerStatus == "bleed" ? 6 : 5);
                 Msg(pd.name + " okazuje się zdradliwa!", MsgType.Bad);
             }
             int got = 0;
@@ -508,6 +513,14 @@ namespace Arthalion
         {
             var c = state.pc;
             var d = db.Item(s.id);
+            // za duży stos (np. dwie nadpalone latarnie podniesione z ziemi) – rozdziel na stosy w limicie
+            int lim = Math.Max(1, d?.stack ?? 1);
+            while (s.count > lim && s.BasePlain)
+            {
+                var part = s.Clone(); part.count = lim; part.fuel = -1;
+                s.count -= lim;
+                ReturnToInventory(part, insertAt);
+            }
             if (d != null && d.stack > 1)
                 foreach (var t in c.inventory)
                     if (t != s && t.Stacks(s) && t.count + s.count <= d.stack) { t.Absorb(s); return; }
@@ -577,8 +590,9 @@ namespace Arthalion
 
         public void DropItem(int x, int y, ItemStack s)
         {
+            int lim = Math.Max(1, db.Item(s.id)?.stack ?? 1);
             foreach (var gi in level.items)
-                if (gi.x == x && gi.y == y && gi.stack.Stacks(s)) { gi.stack.Absorb(s); return; }
+                if (gi.x == x && gi.y == y && gi.stack.Stacks(s) && gi.stack.count + s.count <= lim) { gi.stack.Absorb(s); return; }
             level.items.Add(new GroundItem { x = x, y = y, stack = s });
         }
 
@@ -658,8 +672,10 @@ namespace Arthalion
             if (d.tags.Contains("repair_kit")) { OnOpenScreen?.Invoke("repair_kit"); return; }
             if (d.use == null) { Msg("Nie można tego użyć.", MsgType.Info); return; }
             if (!string.IsNullOrEmpty(d.use.throwAbility)) { Msg("Wybierz cel rzutu (kliknij pole).", MsgType.Info); pendingThrow = s.id; OnOpenScreen?.Invoke("target"); return; }
+            bool wasDrunk = player.Has("drunk");
             ApplyUse(d, s.q);
-            if (d.use.consumed) RemoveItem(s.id, 1);
+            if (d.use.consumed) { RemoveItem(s.id, 1); ReturnVialAfterUse(d); }
+            AfterAlcohol(d, wasDrunk);
             if (state.mode == "local") EndPlayerAction(100);
         }
         public string pendingThrow;
@@ -703,7 +719,12 @@ namespace Arthalion
             }
             foreach (var kv in u.strain) c.strain[kv.Key] = Math.Max(0, U.GetOr(c.strain, kv.Key) + kv.Value);
             if (!string.IsNullOrEmpty(u.script)) RunScript(u.script, null);
-            Msg("Używasz: " + d.name + ".", MsgType.Info);
+            bool coat = false; foreach (var e in u.statuses) if (e.status.StartsWith("coat_")) coat = true;
+            bool vial = IsVialItem(d) && u.consumed;
+            string left = vial ? " Zostaje pusta fiolka." : "";
+            if (IsDrink(d)) Msg("Pijesz: " + d.name + "." + left, MsgType.Info);
+            else if (coat) Msg("Nakładasz na broń: " + d.name + "." + left, MsgType.Info);
+            else Msg("Używasz: " + d.name + "." + left, MsgType.Info);
             stats.Recalc();
         }
 
@@ -851,6 +872,25 @@ namespace Arthalion
         }
         public MapObject pendingAltar;
 
+        public const int FaithPrayerGain = 3, FaithOfferingMax = 5, FaithDecayAfterDays = 5;
+        /// <summary>Wiara za modlitwę przy ołtarzu swojego boga: +3, ofiara dodaje do +5 (1 za każde 10 talorów).</summary>
+        public float PrayerFaithGain(int offering) => FaithPrayerGain + Math.Min(FaithOfferingMax, Math.Max(0, offering) / 10f);
+        /// <summary>Ile dni temu modliłeś się przy ołtarzu swojego boga (−1 = nigdy).</summary>
+        public int DaysSincePrayer => Var("prayed_day") > 0 ? state.time.day + 1 - Var("prayed_day") : -1;
+
+        /// <summary>Raz na dobę: żarliwość powyżej 50 gaśnie bez praktyki – po 5 dniach bez modlitwy wiara spada o 1 dziennie (do 50).</summary>
+        void FaithUpkeep()
+        {
+            var c = state.pc;
+            if (string.IsNullOrEmpty(c.god) || c.faith <= 50) return;
+            int since = DaysSincePrayer;
+            if (since >= 0 && since < FaithDecayAfterDays) return;
+            if (since < 0 && Var("faith_grace") == 0) { SetVar("faith_grace", state.time.day + 1); return; }   // nowa gra / stary zapis – liczymy od dziś
+            if (since < 0 && state.time.day + 1 - Var("faith_grace") < FaithDecayAfterDays) return;
+            c.faith = Math.Max(50, c.faith - 1);
+            if ((int)c.faith % 5 == 0) Msg("Dawno nie modliłeś się przy ołtarzu " + db.GodGen(c.god) + " – twoja wiara słabnie (" + (int)c.faith + ").", MsgType.Info);
+        }
+
         /// <summary>Modlitwa przy ołtarzu – raz na dobę błogosławieństwo, wzrost wiary, odpuszczenie piętna.</summary>
         public void PrayAt(MapObject altar, int offering)
         {
@@ -870,9 +910,15 @@ namespace Arthalion
             else if (c.god == g.id)
             {
                 string key = "prayed_day";
-                if (Var(key) == state.time.day + 1 && offering <= 0) { Msg("Modliłeś się już dziś. " + g.name + " nie lubi natręctwa.", MsgType.Info); return; }
+                // raz na dobę – także z ofiarą (wcześniej każda ofiara pozwalała modlić się znowu: wiarę dało się kupić)
+                if (Var(key) == state.time.day + 1)
+                {
+                    Msg("Modliłeś się już dziś. " + g.name + " nie lubi natręctwa." + (offering > 0 ? " Ofiarę zachowaj na jutro." : ""), MsgType.Info);
+                    if (offering > 0) c.gold += offering;
+                    return;
+                }
                 SetVar(key, state.time.day + 1);
-                ChangeFaith(3 + offering / 10f);
+                ChangeFaith(PrayerFaithGain(offering));
                 if (!string.IsNullOrEmpty(g.blessing)) AddStatus(player, g.blessing, 600 + (int)c.faith * 10);
                 string el = g.element;
                 if (!string.IsNullOrEmpty(el)) c.strain[el] = Math.Max(0, U.GetOr(c.strain, el) - 25);

@@ -255,7 +255,15 @@ class Program
             Frame(tag + "Postać", () => root.panel = Panel.Character);
             Frame(tag + "Zdolności", () => root.panel = Panel.Abilities);
             for (int t = 0; t < 5; t++) { int tt = t; Frame(tag + "Dziennik/" + t, () => { root.panel = Panel.Journal; Set("journalTab", tt); }); }
-            Frame(tag + "Bestiariusz", () => root.panel = Panel.Bestiary);
+            Frame(tag + "Bestiariusz (pusty)", () => { root.panel = Panel.Bestiary; c.killsByType.Clear(); });
+            // pokonane istoty: najdłuższe nazwy, najwięcej odporności, zdolności i łupów (Piaskun miał ucięte odporności)
+            foreach (var md in db.monsters.Values.OrderByDescending(m => m.resist.Count * 3 + m.abilities.Count + m.loot.Count + m.name.Length / 4).Take(24)) c.killsByType[md.id] = 1 + md.level % 6;
+            foreach (var md in db.monsters.Values.OrderByDescending(m => m.name.Length).Take(6)) c.killsByType[md.id] = 4;
+            if (db.monsters.ContainsKey("piaskun")) c.killsByType["piaskun"] = 3;
+            for (int so = 0; so < Game.BestiarySorts.Length; so++) { int s0 = so; Frame(tag + "Bestiariusz/sort " + so, () => { root.panel = Panel.Bestiary; Set("bestSort", s0); Set("bestSel", null); }); }
+            foreach (var mid in c.killsByType.Keys.ToList()) { var m0 = mid; Frame(tag + "Bestiariusz/" + mid, () => { root.panel = Panel.Bestiary; Set("bestSel", m0); }); }
+            Frame(tag + "Bestiariusz/szukaj", () => { root.panel = Panel.Bestiary; Set("bestSearch", "zzz"); });
+            Set("bestSearch", ""); Set("bestSort", 0);
             foreach (var st in new[] { "alchemy", "forge", "cooking" }) Frame(tag + "Rzemiosło/" + st, () => { root.panel = Panel.Craft; root.craftStation = st; });
             // kuźnia: naprawa, ulepszanie, runy (samodzielnie i u kowala), zestaw naprawczy
             game.AddItem("rune_ember", 1, false); game.AddItem("rune_guard", 2, false); game.AddItem("repair_kit", 2, false);
@@ -279,13 +287,29 @@ class Program
             Frame(tag + "Śmierć", () => root.panel = Panel.Death);
 
             // stolica: sklepy, ołtarz, dialog, mapa
-            foreach (var locId in new[] { "marwen", "ligort", "przylesie" })
+            foreach (var locId in new[] { "marwen", "ligort", "przylesie", "graven" })
             {
                 if (!db.locations.ContainsKey(locId)) continue;
                 try { game.EnterLocation(locId, "edge"); } catch (Exception e) { Console.WriteLine("EnterLocation " + locId + ": " + e.Message); continue; }
                 foreach (var a in game.level.actors) if (a is MonsterActor) a.dead = true;
                 Frame(tag + locId + "/HUD", () => root.panel = Panel.None);
                 Frame(tag + locId + "/Mapa lokacji", () => { root.panel = Panel.Map; Set("mapTab", 0); });
+                // cała osada odkryta: długie nazwy (karczma „Pod Wesołym Niedźwiedziem”) na liście miejsc
+                for (int ei = 0; ei < game.level.map.explored.Length; ei++) game.level.map.explored[ei] = true;
+                { int li = game.level.labels.FindIndex(l => l.text.StartsWith("Karczma")); if (li >= 0) { var lb = game.level.labels[li]; lb.text = "Karczma „Pod Wesołym Niedźwiedziem”"; game.level.labels[li] = lb; } }
+                Frame(tag + locId + "/Mapa lokacji (odkryta)", () => { root.panel = Panel.Map; Set("mapTab", 0); });
+                // menu pod PPM: studnia, cudzy schowek, budynek z długą nazwą
+                var openMenu = typeof(GameRoot).GetMethod("OpenTileMenu", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+                if (openMenu != null)
+                {
+                    foreach (var o in new[] { game.level.objects.FirstOrDefault(x => x.kind == "well"), game.level.objects.FirstOrDefault(x => game.IsOwnedContainer(x) && x.locked), game.level.objects.FirstOrDefault(x => game.IsOwnedContainer(x) && !x.locked) })
+                    {
+                        if (o == null) continue;
+                        var oo = o;
+                        Frame(tag + locId + "/Menu PPM " + (o.name ?? o.kind), () => { root.panel = Panel.None; Set("ctx", null); openMenu.Invoke(root, new object[] { new P2(oo.x, oo.y) }); });
+                    }
+                    Set("ctx", null);
+                }
                 foreach (var n in game.level.actors.OfType<NpcActor>().Where(n => !string.IsNullOrEmpty(n.shop)).GroupBy(n => n.shop).Select(g => g.First()))
                 {
                     var nn = n;

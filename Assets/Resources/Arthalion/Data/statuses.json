@@ -2,7 +2,7 @@
  {
   "id": "bleed",
   "name": "Krwawienie",
-  "desc": "Traci krew co turę.",
+  "desc": "Rana broczy krwią, dopóki nie zakrzepnie – kolejne rany się sumują. Bandaż albo maść z szarzycy tamuje krwawienie od razu.",
   "color": "#c02020",
   "good": false,
   "dot": 2,
@@ -18,10 +18,10 @@
  {
   "id": "poison",
   "name": "Zatrucie",
-  "desc": "Trucizna sączy się w żyłach, a kolejne dawki się sumują. Napar z Szarzycy osłabia zatrucie, Odtrutka usuwa je całkiem.",
+  "desc": "Trucizna długo sączy się w żyłach, a kolejne dawki się sumują. Napar z Szarzycy osłabia zatrucie, Odtrutka usuwa je całkiem.",
   "color": "#7ac040",
   "good": false,
-  "dot": 2,
+  "dot": 1,
   "dotType": "poison",
   "hot": 0,
   "stun": false,

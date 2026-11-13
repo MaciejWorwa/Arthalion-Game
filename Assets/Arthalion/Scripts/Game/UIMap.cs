@@ -265,12 +265,19 @@ namespace Arthalion.UnityGame
             GUI.Label(new Rect(sr.x + 10, y, side - 20, 20), UIStyle.Col("Miejsca (kliknij, by pójść):", UIStyle.dim), UIStyle.labelSmall); y += 22;
             float listH = sr.height - 250;
             var lr = new Rect(sr.x + 6, y, side - 12, listH);
-            float rowH = 24, total = Mathf.Max(listH, placeList.Count * rowH);
+            // długie nazwy (karczma „Pod Wesołym Niedźwiedziem”) zawijają się w dwa wiersze zamiast wychodzić poza przycisk
+            if (placeBtnBase != UIStyle.buttonSmall) { placeBtnBase = UIStyle.buttonSmall; placeBtn = new GUIStyle(UIStyle.buttonSmall) { wordWrap = true }; }
+            float bw = side - 32, total = 0;
+            var rowHs = new float[placeList.Count];
+            for (int i = 0; i < placeList.Count; i++) { rowHs[i] = Mathf.Max(24, Mathf.Ceil(placeBtn.CalcHeight(new GUIContent(placeList[i].text), bw)) + 2); total += rowHs[i]; }
+            total = Mathf.Max(listH, total);
             mapPlacesScroll = GUI.BeginScrollView(lr, mapPlacesScroll, new Rect(0, 0, side - 30, total));
+            float ry = 0;
             for (int i = 0; i < placeList.Count; i++)
             {
                 var lb = placeList[i];
-                if (GUI.Button(new Rect(0, i * rowH, side - 32, rowH - 2), lb.text, UIStyle.buttonSmall)) { GoTo(new P2(lb.tx, lb.ty)); }
+                if (GUI.Button(new Rect(0, ry, bw, rowHs[i] - 2), lb.text, placeBtn)) { GoTo(new P2(lb.tx, lb.ty)); }
+                ry += rowHs[i];
             }
             if (placeList.Count == 0) GUI.Label(new Rect(4, 0, side - 36, 60), UIStyle.Col("Nic tu jeszcze nie odkryłeś.", UIStyle.dim), UIStyle.wrapSmall);
             GUI.EndScrollView();
@@ -284,6 +291,7 @@ namespace Arthalion.UnityGame
             GUI.Label(new Rect(sr.x + 10, y + 2, side - 20, 40), UIStyle.Col("Dachy chowają się, gdy wejdziesz do budynku.", UIStyle.dim), UIStyle.wrapSmall);
         }
         Vector2 mapPlacesScroll;
+        static GUIStyle placeBtn, placeBtnBase;
 
         void LegendRow(float x, ref float y, Sprite s, Color? c, string text)
         {

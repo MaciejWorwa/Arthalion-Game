@@ -1,4 +1,5 @@
-from common import write, clean
+from common import write, clean, OUT
+import os
 P = []
 def plant(id, name, desc, biomes, yields, rarity=1.0, skill=0, regrow=7, months=None, locations=None, danger=None, underground=False, wiki=None):
     P.append(clean({"id":id,"name":name,"desc":desc,"biomes":biomes,"yields":[{"item":i,"chance":c,"min":a,"max":b} for i,c,a,b in yields],"rarity":rarity,"skill":skill,"regrowDays":regrow,"seasonMonths":months or [],"locations":locations or [],"dangerStatus":danger,"underground":underground,"wiki":wiki}))
@@ -157,4 +158,31 @@ rec("r_rune_endurance","Runa Trwałości","rune_endurance",["rune_stone","iron_i
 rec("c_meat","Pieczone mięso","cooked_meat",["raw_meat"],0,True,"cooking")
 rec("c_ration","Racje podróżne (3)","ration",["raw_meat","bread","salt"],0,True,"cooking",count=3)
 rec("c_fish","Wędzona ryba","smoked_fish",["szronica_fin","salt"],0,True,"cooking")
+
+# ---- normy czasu pracy (minuty gry; talent „Sprawne ręce” i podobne skracają je w grze)
+#   kuchnia: pieczeń 20 min, wędzona ryba 30 min, racje (suszenie, 3 szt.) 1 h
+#   alchemia: napar/wywar 15 min, maść/pasta/spoiwo 30 min, mikstura/eliksir 40 min, trucizna/olej na broń 45 min,
+#             ciecz/proszek do rzucania 60 min (+0,75 min za każdy punkt trudności), esencja żywiołu 8 h
+#   kuźnia: wytop sztaby 1–3 h, wyprawianie skóry 2 h, amunicja 1 h, zestaw naprawczy 45 min, sztylet 1,5 h, miecz 3 h,
+#           tarcza 2,5 h, płaszcz 2 h, pancerz 4–8 h (wg materiału), runa w kamieniu 1,5 h
+import json as _json
+_items = {i["id"]: i for i in _json.load(open(os.path.join(OUT, "items.json"), encoding="utf-8"))}
+FORGE_MIN = {"f_iron_ingot": 60, "f_steel_ingot": 90, "f_red_steel": 180, "f_leather": 120, "f_arrows": 60, "f_bolts": 60, "f_repair_kit": 45,
+             "f_steel_dagger": 90, "f_steel_sword": 180, "f_red_sword": 240, "f_morgras_sword": 180, "f_iron_shield": 150, "f_sun_shield": 180,
+             "f_fur_cloak": 120, "f_chainmail": 360, "f_zmijorosl_armor": 240, "f_sun_armor": 300, "f_red_plate": 480}
+COOK_MIN = {"c_meat": 20, "c_fish": 30, "c_ration": 60}
+def _r5(v): return int(round(v / 5.0) * 5)
+for r in R:
+    st = r.get("station", "alchemy")
+    if st == "cooking": r["minutes"] = COOK_MIN.get(r["id"], 30); continue
+    if st == "forge":
+        r["minutes"] = FORGE_MIN.get(r["id"], 90 if r["id"].startswith("r_rune") else 120); continue
+    it = _items.get(r["product"], {}); u = it.get("use") or {}; nm = it.get("name", "")
+    if r["product"].startswith("essence_"): m = 480
+    elif nm.startswith(("Napar", "Wywar")): m = 15
+    elif u.get("throwAbility"): m = 60 + r["skill"] * 0.75
+    elif any(sx.get("status", "").startswith("coat_") for sx in u.get("statuses", [])): m = 45 + r["skill"] * 0.75
+    elif nm.startswith(("Maść", "Balsam", "Pasta", "Wosk", "Klej", "Górniczy", "Żmijowy", "Atrament", "Świetlista", "Lodowa")) or u.get("consumed") is False: m = 30 + r["skill"] * 0.5
+    else: m = 40 + r["skill"] * 0.75
+    r["minutes"] = max(15, _r5(m))
 write("recipes", R)

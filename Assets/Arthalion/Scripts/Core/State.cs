@@ -58,6 +58,8 @@ namespace Arthalion
         public float faith = 10;
         public List<ItemStack> inventory = new List<ItemStack>();
         public Dictionary<string, ItemStack> equip = new Dictionary<string, ItemStack>();
+        public Dictionary<string, ItemStack> altEquip = new Dictionary<string, ItemStack>();   // drugi zestaw broni (weapon, offhand) – zamiana klawiszem T
+        public int weaponSet;                                                                   // który zestaw jest w rękach: 0 = I, 1 = II
         public List<StatusInstance> statuses = new List<StatusInstance>();
         public Dictionary<string, int> cooldowns = new Dictionary<string, int>();
         public int gold;
@@ -192,6 +194,7 @@ namespace Arthalion
         public int playTimeSeconds;
         public JailState jail;             // wyrok w areszcie (null = wolność)
         public Dictionary<string, int> robbed = new Dictionary<string, int>();   // okradzeni mieszkańcy → dzień (raz na dzień)
+        public Dictionary<string, int> waits = new Dictionary<string, int>();    // działania z odnowieniem (studnia) → minuta gry, od której znów można
     }
 
     /// <summary>Pobyt w areszcie: kiedy koniec wyroku, co zabrano do depozytu, czy więzień uciekł.</summary>

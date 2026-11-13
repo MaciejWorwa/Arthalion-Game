@@ -63,6 +63,8 @@ namespace Arthalion.UnityGame
             if (d.tags.Contains("lamp_fuel")) return "Napełnij latarnię";
             if (d.tags.Contains("repair_kit")) return "Napraw sprzęt…";
             if (d.use != null && !string.IsNullOrEmpty(d.use.throwAbility)) return "Rzuć";
+            if (d.use != null && d.tags.Contains("drink")) return "Wypij";
+            if (d.use != null && d.use.statuses.Exists(e => e.status.StartsWith("coat_"))) return "Nałóż na broń";
             if (d.use != null && (d.use.consumed || d.use.food > 0 || d.use.heal > 0 || d.use.statuses.Count > 0 || !string.IsNullOrEmpty(d.use.script))) return d.type == "food" ? "Zjedz" : "Użyj";
             return null;
         }
@@ -279,7 +281,17 @@ namespace Arthalion.UnityGame
 
             // ---- założone (lewa kolumna, ułożone jak sylwetka)
             float lx = r.x + 16, ly = r.y + 48, lw = 252;
-            GUI.Label(new Rect(lx, ly, lw, 22), "Założone", UIStyle.labelBold); ly += 26;
+            GUI.Label(new Rect(lx, ly, 96, 22), "Założone", UIStyle.labelBold);
+            // dwa zestawy broni (jak w Titan Quest): przycisk drugiego zestawu zamienia broń w rękach; zakładasz zawsze do zestawu w rękach
+            for (int k = 0; k < 2; k++)
+            {
+                var sb = new Rect(lx + lw - 152 + k * 76, ly - 1, 74, 24);
+                bool act = c.weaponSet == k;
+                if (GUI.Button(sb, "Zestaw " + (k == 0 ? "I" : "II"), act ? UIStyle.buttonSel : UIStyle.buttonSmall) && !act) SwapWeaponSetsUI();
+                if (sb.Contains(mouse)) tooltipText = "<b>Zestaw broni " + (k == 0 ? "I" : "II") + "</b>" + (act ? " – w rękach: " + game.ActiveSetDesc() : " – na plecach: " + game.OtherSetDesc())
+                    + UIStyle.Col("\nDwa zestawy broni i drugiej ręki – np. kusza oraz miecz z tarczą. Klawisz T (albo ten przycisk) zamienia je w pół tury.\nŻeby ustawić drugi zestaw: przełącz się na niego i załóż broń jak zwykle.", UIStyle.dim);
+            }
+            ly += 26;
             string[] doll = { "weapon", "offhand", "head", "body", "cloak", "legs", "amulet", "ring" };
             float slotH = Mathf.Clamp((r.yMax - ly - 120) / doll.Length, 40, 50);
             if (slotNameStyle == null)
@@ -648,7 +660,11 @@ namespace Arthalion.UnityGame
             if (CloseButton(r)) return;
             string[] tabs = { "Zadania", "Kontrakty", "Zapiski", "Ukończone" };
             for (int i = 0; i < tabs.Length; i++) if (GUI.Button(new Rect(r.x + 200 + i * 130, r.y + 12, 124, 28), tabs[i], journalTab == i ? UIStyle.buttonSel : UIStyle.buttonSmall)) journalTab = i;
-            var cr = new Rect(r.x + 16, r.y + 50, r.width - 32, r.height - 66);
+            // bestiariusz to osobne okno (B) – przejście z dziennika i z powrotem
+            var bb = new Rect(r.x + 200 + tabs.Length * 130 + 16, r.y + 12, 150, 28);
+            if (GUI.Button(bb, "Bestiariusz (B) ›", UIStyle.buttonSmall)) { panel = Panel.Bestiary; return; }
+            if (bb.Contains(Event.current.mousePosition)) tooltipText = "<b>Bestiariusz</b>\nIstoty, które pokonałeś: opisy, odporności i podatności, zdolności, łupy i miejsca występowania.";
+            var cr = new Rect(r.x + 16, r.y + 50, r.width - 32, r.height - (journalTab == 1 ? 96 : 66));
             GUI.Box(cr, "", UIStyle.panelDark);
             var sb = new System.Text.StringBuilder();
             if (journalTab == 0 || journalTab == 3)
@@ -680,7 +696,7 @@ namespace Arthalion.UnityGame
             else if (journalTab == 1)
             {
                 // kontrakty jako wiersze: postęp, termin, rezygnacja; zakończone ukryte, chyba że zaznaczono filtr
-                showDoneContracts = GUI.Toggle(new Rect(r.x + 726, r.y + 16, 200, 22), showDoneContracts, " Pokaż zakończone", UIStyle.toggle);
+                showDoneContracts = GUI.Toggle(new Rect(cr.x + 4, cr.yMax + 6, 240, 22), showDoneContracts, " Pokaż zakończone kontrakty", UIStyle.toggle);
                 var list = new List<ContractState>();
                 foreach (var c in game.state.contracts) if (c.accepted && (showDoneContracts || !c.done)) list.Add(c);
                 float rowH = 92;
@@ -715,31 +731,6 @@ namespace Arthalion.UnityGame
             float h = UIStyle.wrap.CalcHeight(new GUIContent(txt), cr.width - 40);
             journalScroll = GUI.BeginScrollView(new Rect(cr.x + 8, cr.y + 8, cr.width - 16, cr.height - 16), journalScroll, new Rect(0, 0, cr.width - 40, h + 20));
             GUI.Label(new Rect(0, 0, cr.width - 40, h + 20), txt, UIStyle.wrap);
-            GUI.EndScrollView();
-        }
-
-        void DrawBestiary()
-        {
-            var r = PanelRect(Mathf.Min(980, VW - 20), Mathf.Min(660, VH - 40));
-            GUI.Label(new Rect(r.x + 16, r.y + 10, 600, 28), "Bestiariusz – istoty, które pokonałeś", UIStyle.header);
-            if (CloseButton(r)) return;
-            var list = new List<MonsterDef>();
-            foreach (var m in db.monsters.Values) if (U.GetOr(game.state.pc.killsByType, m.id) > 0) list.Add(m);
-            var cr = new Rect(r.x + 16, r.y + 50, r.width - 32, r.height - 66);
-            GUI.Box(cr, "", UIStyle.panelDark);
-            float rowH = 74;
-            bestScroll = GUI.BeginScrollView(new Rect(cr.x + 6, cr.y + 6, cr.width - 12, cr.height - 12), bestScroll, new Rect(0, 0, cr.width - 36, Mathf.Max(cr.height - 20, list.Count * rowH)));
-            for (int i = 0; i < list.Count; i++)
-            {
-                var m = list[i];
-                var row = new Rect(0, i * rowH, cr.width - 40, rowH - 4);
-                UIStyle.Icon(new Rect(row.x + 4, row.y + 4, 60, 60), SpriteLib.Get("actors", m.sprite));
-                var res = new List<string>();
-                foreach (var kv in m.resist) if (Mathf.Abs(kv.Value) >= 0.2f) res.Add(GameDB.DamageTypeName(kv.Key) + (kv.Value > 0 ? " +" : " ") + (int)(kv.Value * 100) + "%");
-                GUI.Label(new Rect(row.x + 72, row.y + 2, row.width - 80, 22), "<b>" + m.name + "</b>  poz. " + m.level + " · zabite: " + U.GetOr(game.state.pc.killsByType, m.id) + (res.Count > 0 ? UIStyle.Col("  Odporności: " + string.Join(", ", res), UIStyle.dim) : ""), UIStyle.label);
-                GUI.Label(new Rect(row.x + 72, row.y + 24, row.width - 80, 46), UIStyle.Col(m.desc ?? "", UIStyle.dim), UIStyle.wrapSmall);
-            }
-            if (list.Count == 0) GUI.Label(new Rect(10, 10, 600, 30), "Jeszcze nikogo nie pokonałeś.", UIStyle.label);
             GUI.EndScrollView();
         }
     }

@@ -115,6 +115,11 @@ namespace Arthalion.UnityGame
                 (ws.armorPen > 0 ? "\nIgnoruje " + Mathf.RoundToInt(ws.armorPen * 100) + "% pancerza celu." : "") + (DamageTypeHint(ws.type) != null ? "\n" + UIStyle.Col(DamageTypeHint(ws.type), UIStyle.dim) : ""));
             float sp = stt.SpellPowerBase;
             StatLine(x, ref y, colW, "Moc zaklęć", Pct(sp - 1), "<b>Moc zaklęć</b>\nMnoży obrażenia i leczenie zaklęć (×" + Num(sp, 2) + ").\nSiła Woli " + Pct((stt.Attr("wola") - 5) * 0.07f) + " · Magia " + Pct(stt.Skill("magic") * 0.004f) + " · inne " + Pct(stt.Mod("spell")) + ".\nDodatkowo +25% dla żywiołu boga, którego pora trwa, i +15% dla powietrza przy pełni. Niektóre przedmioty wzmacniają tylko jeden żywioł.", ValCol(sp - 1));
+            if (c.abilities.Exists(a => db.Ability(a)?.holy == true))
+            {
+                float pp = stt.PrayerPower;
+                StatLine(x, ref y, colW, "Moc modlitw", Pct(pp - 1), "<b>Moc modlitw</b>\nMnoży leczenie i obrażenia modlitw kapłana – Modlitwy o zdrowie, Egzorcyzmu (×" + Num(pp, 2) + "). Czas trwania i szanse stanów się nie zmieniają.\nSiła Woli " + Pct((stt.Attr("wola") - 5) * 0.07f) + " · Magia " + Pct(stt.Skill("magic") * 0.004f) + " · inne " + Pct(stt.Mod("spell")) + " · wiara " + Pct(stt.FaithPowerBonus) + " (" + (int)c.faith + "/100).\nWiara 50 nie zmienia nic, 100 daje +25%, 0 – −25%. Pora roku nie ma wpływu.", ValCol(pp - 1));
+            }
             StatLine(x, ref y, colW, "Szybkość", stt.Speed.ToString(), "<b>Szybkość</b>\n100 = zwykłe tempo. Przy 125 działasz o 25% częściej niż przeciwnik o szybkości 100; poniżej 100 wrogowie zdążą więcej.\nObniża ją przeciążenie, mróz, ciężkie Piętno; podnosi Wicher i pobudzenie.", stt.Speed == 100 ? (Color?)null : ValCol(stt.Speed - 100));
             // cechy i stany pod spodem
             y += 6;
@@ -269,7 +274,7 @@ namespace Arthalion.UnityGame
             var sb = new StringBuilder();
             sb.Append("<b>Celność ").Append(ranged ? "dystansowa" : "w zwarciu").Append("</b>\n");
             sb.Append("Szansa trafienia przeciwnika bez uniku. Faktyczna szansa = celność − unik celu (od 5% do 97%); +30%, gdy cel cię nie widzi lub jest bezbronny");
-            if (ranged) sb.Append("; −3% za każde pole powyżej 4");
+            if (ranged) sb.Append("; −3% za każde pole powyżej 4; wróg tuż obok: " + (stt.RangedWeapon ? "−" + Game.CloseShotPenaltyFor(stt.Weapon) + "%" : "kara") + " (łuk −25, kusza −15, pistolet −5)");
             sb.Append(".\nPodstawa 68% · Zręczność ").Append(Signed((zr - 5) * 3, 0)).Append("% · ").Append(skill).Append(" ").Append(Signed(stt.Skill(ranged ? "ranged" : "melee") * 0.25f)).Append("% · broń ").Append(Signed(ws.acc, 0)).Append("% · inne ").Append(Signed(stt.Mod("acc"), 0)).Append("%");
             if (ranged && !stt.RangedWeapon) sb.Append("\n").Append(UIStyle.Col("Nie masz broni dystansowej.", UIStyle.dim));
             return sb.ToString();
@@ -360,8 +365,11 @@ namespace Arthalion.UnityGame
             sb.Append("• Błogosławieństwo z modlitwy trwa dłużej: ").Append(DurationText(600 + f * 10)).Append(bl != null ? " (" + bl.name + ": " + StatusEffectText(bl) + ")" : "").Append("\n");
             sb.Append("• W Ostatniej Podróży światło boga jest bliżej: ok. ").Append(dist).Append(" pól (przy 0 wiary – 72, przy 100 – 27)\n");
             sb.Append("• Poniżej 20: dwa dodatkowe cienie Kainera na drodze duszy").Append(c.faith < 20 ? UIStyle.Col(" – dotyczy cię teraz!", UIStyle.bad) : "").Append("\n");
+            sb.Append("• Moc modlitw kapłana: ").Append(Pct(game.stats.FaithPowerBonus)).Append(" (wiara 50 – bez zmian, 100 – +25%, 0 – −25%)\n");
             sb.Append("• Niektóre zadania i rozmowy z kapłanami wymagają silnej wiary\n");
-            sb.Append(UIStyle.Col("Rośnie: modlitwa przy ołtarzu twojego boga (+3 raz dziennie, ofiara +1 za każde 10 " + db.config.currencyShort + "), niszczenie ołtarzy Kainera (+5), zadania kultu.", UIStyle.dim));
+            sb.Append(UIStyle.Col("Rośnie: modlitwa przy ołtarzu twojego boga raz dziennie (+" + Game.FaithPrayerGain + ", ofiara do +" + Game.FaithOfferingMax + ": +1 za każde 10 " + db.config.currencyShort + "), niszczenie ołtarzy Kainera (+5), zadania kultu.", UIStyle.dim)).Append("\n");
+            int since = game.DaysSincePrayer;
+            sb.Append(UIStyle.Col("Słabnie: powyżej 50 – gdy nie modlisz się dłużej niż " + Game.FaithDecayAfterDays + " dni (−1 dziennie, do 50)" + (since >= 0 ? "; ostatnia modlitwa: " + (since == 0 ? "dziś" : since == 1 ? "wczoraj" : since + " dni temu") : "") + ". Grzechy: zabicie mieszkańca −5, magia śmierci −10, zabicie świętego stworzenia Pansusa −20.", UIStyle.dim));
             return sb.ToString();
         }
 

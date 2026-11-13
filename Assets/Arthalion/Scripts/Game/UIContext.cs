@@ -17,7 +17,7 @@ namespace Arthalion.UnityGame
             public Action act;
             public bool enabled = true, header, danger, sub;
         }
-        class CtxMenu { public Vector2 pos; public string title; public List<CtxItem> items = new List<CtxItem>(); public Rect rect; }
+        class CtxMenu { public Vector2 pos; public string title; public List<CtxItem> items = new List<CtxItem>(); public Rect rect; public float width; }
         CtxMenu ctx;
 
         // akcja wykonywana po dojściu do celu (menu kontekstowe: „Rozmawiaj”, „Handluj”… z daleka)
@@ -38,12 +38,32 @@ namespace Arthalion.UnityGame
         static GUIStyle ctxItemStyle, ctxTitleStyle;
         const float CtxRowH = 26f, CtxW = 250f;
 
+        static void EnsureCtxStyles()
+        {
+            if (ctxItemStyle != null) return;
+            ctxItemStyle = new GUIStyle(UIStyle.label) { fontSize = 14, alignment = TextAnchor.MiddleLeft, padding = new RectOffset(10, 6, 0, 0), richText = true };
+            ctxTitleStyle = new GUIStyle(UIStyle.labelBold) { fontSize = 14, alignment = TextAnchor.MiddleLeft, padding = new RectOffset(10, 6, 0, 0), normal = { textColor = UIStyle.gold }, clipping = TextClipping.Clip };
+        }
+
+        /// <summary>Szerokość menu: co najmniej 250 px, szersze dla długiego tytułu (np. nazwy karczmy) lub pozycji.</summary>
+        float CtxWidth(CtxMenu m)
+        {
+            if (m.width > 0) return m.width;
+            EnsureCtxStyles();
+            float w = CtxW;
+            if (m.title != null) w = Mathf.Max(w, ctxTitleStyle.CalcSize(new GUIContent(m.title)).x + 8);
+            foreach (var it in m.items) w = Mathf.Max(w, ctxItemStyle.CalcSize(new GUIContent(it.label + (it.sub ? "  ›" : ""))).x + 12);
+            m.width = Mathf.Min(Mathf.Ceil(w), Mathf.Max(CtxW, VW - 8));
+            return m.width;
+        }
+
         void LayoutMenu()
         {
             if (ctx == null) return;
+            float cw = CtxWidth(ctx);
             float h = (ctx.title != null ? 30 : 6) + ctx.items.Count * CtxRowH + 6;
-            float x = Mathf.Min(ctx.pos.x + 2, VW - CtxW - 4), y = Mathf.Min(ctx.pos.y + 2, VH - h - 4);
-            ctx.rect = new Rect(Mathf.Max(4, x), Mathf.Max(4, y), CtxW, h);
+            float x = Mathf.Min(ctx.pos.x + 2, VW - cw - 4), y = Mathf.Min(ctx.pos.y + 2, VH - h - 4);
+            ctx.rect = new Rect(Mathf.Max(4, x), Mathf.Max(4, y), cw, h);
         }
 
         /// <summary>Kliknięcia trafiające w otwarte menu (albo poza nie) obsługujemy przed resztą interfejsu.</summary>
@@ -75,12 +95,8 @@ namespace Arthalion.UnityGame
         void DrawContextMenu()
         {
             if (ctx == null) return;
+            EnsureCtxStyles();
             LayoutMenu();
-            if (ctxItemStyle == null)
-            {
-                ctxItemStyle = new GUIStyle(UIStyle.label) { fontSize = 14, alignment = TextAnchor.MiddleLeft, padding = new RectOffset(10, 6, 0, 0), richText = true };
-                ctxTitleStyle = new GUIStyle(UIStyle.labelBold) { fontSize = 14, alignment = TextAnchor.MiddleLeft, padding = new RectOffset(10, 6, 0, 0), normal = { textColor = UIStyle.gold }, clipping = TextClipping.Clip };
-            }
             var r = ctx.rect;
             UIRect(r);
             GUI.color = new Color(0, 0, 0, 0.35f); GUI.DrawTexture(new Rect(r.x + 4, r.y + 5, r.width, r.height), SpriteLib.White); GUI.color = Color.white;
@@ -222,7 +238,7 @@ namespace Arthalion.UnityGame
                         }
                     }
                     menu.items.Add(Item("Obejrzyj", () => Examine(DescribeNpc(n))));
-                    if (game.stats.RangedWeapon && d > 1) menu.items.Add(new CtxItem { label = n.hostile ? "Strzel" : "Strzel (przestępstwo!)", danger = !n.hostile, act = () => { game.ShootAt(n.Pos); AfterPlayerAction(); } });
+                    if (game.stats.RangedWeapon && d > 1) menu.items.Add(new CtxItem { label = (n.hostile ? "Strzel" : "Strzel (przestępstwo!)") + " (" + game.HitChance(n, true) + "%)", danger = !n.hostile, tip = ShotTip(n), act = () => { game.ShootAt(n.Pos); AfterPlayerAction(); } });
                     menu.items.Add(new CtxItem
                     {
                         label = n.hostile ? "Atakuj" : "Atakuj (przestępstwo!)", danger = !n.hostile,
@@ -234,8 +250,14 @@ namespace Arthalion.UnityGame
                 else if (a is MonsterActor mo)
                 {
                     menu.title = mo.def.name + " (poz. " + mo.def.level + ")";
-                    menu.items.Add(Item(d <= 1 ? "Atakuj" : "Atakuj (podejdź)", () => AttackOrApproach(mo)));
-                    if (game.stats.RangedWeapon) menu.items.Add(Item("Strzel", () => { game.ShootAt(mo.Pos); AfterPlayerAction(); }));
+                    if (game.stats.RangedWeapon)
+                    {
+                        bool ammo = game.HasAmmo();
+                        if (ammo) menu.items.Add(new CtxItem { label = (d <= 1 ? "Strzel z bliska" : "Strzel") + " (" + game.HitChance(mo, true) + "%)", tip = ShotTip(mo), act = () => { game.ShootAt(mo.Pos); AfterPlayerAction(); } });
+                        if (d <= 1 && !ammo) menu.items.Add(new CtxItem { label = "Uderz kolbą (brak amunicji)", tip = "Bez amunicji łuk czy kusza to tylko kij: 1–3 obrażeń obuchowych.", act = () => AttackOrApproach(mo) });
+                        else if (d > 1) menu.items.Add(Item("Podejdź i atakuj", () => AttackOrApproach(mo)));
+                    }
+                    else menu.items.Add(Item(d <= 1 ? "Atakuj" : "Atakuj (podejdź)", () => AttackOrApproach(mo)));
                     AddAbilityItems(menu, a.Pos);
                     menu.items.Add(Item("Obejrzyj", () => Examine(DescribeMonster(mo))));
                 }
@@ -268,7 +290,9 @@ namespace Arthalion.UnityGame
             switch (o.kind)
             {
                 case "door": main = o.open ? "Zamknij drzwi" : (o.locked ? "Otwórz (zamknięte na klucz)" : "Otwórz drzwi"); break;
-                case "chest": main = o.locked ? "Otwórz (zamek)" : "Przeszukaj skrzynię"; break;
+                case "chest":
+                    if (game.IsOwnedContainer(o)) { AddOwnedContainerItem(menu, o, t); main = null; break; }
+                    main = o.locked ? "Otwórz (zamek)" : "Przeszukaj skrzynię"; break;
                 case "corpse": main = "Przeszukaj"; break;
                 case "plant": main = o.used ? null : "Zbierz"; break;
                 case "altar": main = "Módl się"; break;
@@ -276,7 +300,14 @@ namespace Arthalion.UnityGame
                 case "station": main = o.data == "forge" ? "Kuj (kowalstwo)" : o.data == "alchemy" ? "Warz mikstury" : "Użyj"; break;
                 case "bed": main = "Odpocznij w łóżku"; break;
                 case "campfire": main = "Odpocznij przy ognisku"; break;
-                case "well": main = "Napij się"; break;
+                case "well":
+                    {
+                        string wd = game.WellDrinkBlocker(), wf = game.WellFillBlocker(o);
+                        menu.items.Add(new CtxItem { label = "Napij się", enabled = wd == null, tip = wd ?? "<b>Napij się</b>\nZimna woda orzeźwia: Wypoczęcie +" + Game.WellDrinkRest + ", Sytość +" + Game.WellDrinkFood + ".\nPotem przez " + Game.Dur(Game.WellDrinkCooldown) + " nie będzie ci się chciało pić.", act = () => ApproachThen(t, () => game.DrinkFromWell(o)) });
+                        int vials = game.CountItem(Game.EmptyVial);
+                        menu.items.Add(new CtxItem { label = "Nabierz wody" + (vials > 0 ? " (" + Mathf.Min(vials, Game.WellFillMax) + " fiol.)" : ""), enabled = wf == null, tip = wf ?? "<b>Nabierz wody</b>\nNapełniasz wodą do " + Game.WellFillMax + " pustych fiolek naraz (masz " + vials + "). Z tej samej studni znów – za " + Game.Dur(Game.WellFillCooldown) + ".", act = () => ApproachThen(t, () => game.FillAtWell(o)) });
+                        break;
+                    }
                 case "sign": main = "Przeczytaj szyld"; break;
                 case "book": main = "Czytaj"; break;
                 case "stairs_down": main = "Zejdź w dół"; onto = true; break;
@@ -293,6 +324,39 @@ namespace Arthalion.UnityGame
             }
             menu.items.Add(Item("Obejrzyj", () => Examine(DescribeObject(o))));
         }
+
+        /// <summary>Cudza szafa, komoda, kufer czy skrzynia kupiecka: wytrych, ryzyko przyłapania, kradzież.</summary>
+        void AddOwnedContainerItem(CtxMenu menu, MapObject o, P2 t)
+        {
+            bool empty = o.open && o.items.Count == 0;
+            if (empty) { menu.items.Add(new CtxItem { label = "Pusto", enabled = false, tip = "Już tu zaglądałeś. Mieszkańcy z czasem znów coś tu schowają." }); return; }
+            int lp = game.CountItem("lockpick");
+            bool sneak = game.player.Has("stealth");
+            var sb = new System.Text.StringBuilder("<b>" + o.name + "</b> – cudza własność. Zabranie zawartości to kradzież.\n");
+            if (o.locked) sb.Append("Zamek: ").Append(LockName(o.lockLevel)).Append(" – szansa wytrycha ").Append(game.LockpickChance(o)).Append("% (Zręczność, Skradanie). ")
+                           .Append(lp > 0 ? "Masz wytrychy: " + lp + ". Nieudana próba może złamać wytrych." : UIStyle.Col("Nie masz wytrycha.", UIStyle.bad)).Append("\n");
+            int safe = game.TheftSafeChance();
+            sb.Append("Szansa, że nikt cię nie przyłapie: ").Append(UIStyle.Col(safe + "%", safe >= 70 ? UIStyle.good : safe >= 35 ? UIStyle.gold : UIStyle.bad)).Append(" (teraz, przy tych świadkach)");
+            sb.Append(sneak ? "." : ".\n" + UIStyle.Col("Bez skradania (X) zauważy cię każdy, kto patrzy.", UIStyle.dim));
+            sb.Append("\n").Append(UIStyle.Col("Przyłapany: grzywna, areszt, wykręcenie się albo walka.", UIStyle.dim));
+            string label = o.locked ? "Otwórz wytrychem (" + game.LockpickChance(o) + "%) – kradzież" : "Przeszukaj – kradzież";
+            menu.items.Add(new CtxItem { label = label, danger = true, enabled = !o.locked || lp > 0, tip = sb.ToString(), act = () => ApproachThen(t, () => game.Interact(o)) });
+        }
+
+        /// <summary>Dymek strzału: szansa trafienia, kara za wroga tuż obok, amunicja.</summary>
+        string ShotTip(Actor target)
+        {
+            var sb = new System.Text.StringBuilder("<b>Strzał</b> – szansa trafienia " + game.HitChance(target, true) + "% (celność dystansowa − unik celu");
+            if (P2.Cheb(target.Pos, game.player.Pos) > 4) sb.Append(", −3% za każde pole dalej niż 4");
+            sb.Append(").");
+            int close = game.CloseShotPenalty(game.player);
+            if (close > 0) sb.Append("\n").Append(UIStyle.Col("Wróg tuż obok: −" + close + "% celności (łuk −25, kusza −15, pistolet −5). Odsuń się albo zmień broń (T).", UIStyle.bad));
+            var ws = game.stats.WeaponStats;
+            if (!string.IsNullOrEmpty(ws.ammo)) sb.Append("\nAmunicja: ").Append(db.ItemName(ws.ammo)).Append(" ×").Append(game.CountItem(ws.ammo)).Append(" (strzał zużywa 1).");
+            return sb.ToString();
+        }
+
+        static string LockName(int lv) => lv <= 0 ? "prosty" : lv == 1 ? "porządny" : lv == 2 ? "solidny" : "mistrzowski";
 
         /// <summary>Zdolności z paska, których można użyć na tym celu.</summary>
         void AddAbilityItems(CtxMenu menu, P2 target)
@@ -344,11 +408,14 @@ namespace Arthalion.UnityGame
             switch (o.kind)
             {
                 case "door": return o.locked ? "Zamknięte drzwi. Potrzebny klucz albo wytrych." : "Drzwi.";
-                case "chest": return o.locked ? "Zamknięta skrzynia – wytrych może pomóc. W osadzie to kradzież." : "Skrzynia.";
+                case "chest":
+                    if (game.IsOwnedContainer(o))
+                        return o.name + (o.open && o.items.Count == 0 ? " – pusta." : o.locked ? " zamknięta na zamek (" + LockName(o.lockLevel) + "). Ktoś tu trzyma swoje rzeczy – wytrych otworzy zamek, ale to kradzież." : ". Cudza własność – zabranie czegoś to kradzież.");
+                    return o.locked ? "Zamknięta skrzynia – wytrych może pomóc." : "Skrzynia.";
                 case "altar": return (o.name ?? "Ołtarz") + ". Modlitwa wzmacnia wiarę, a ofiara – łaskę boga.";
                 case "notice": return "Tablica ogłoszeń: kontrakty na potwory i zlecenia mieszkańców.";
                 case "station": return o.data == "forge" ? "Kowadło i palenisko – tu kujesz broń i pancerze (umiejętność Kowalstwo)." : "Stół alchemiczny – tu warzysz mikstury.";
-                case "well": return "Studnia z zimną wodą. Napełnisz tu pustą flaszkę.";
+                case "well": return "Studnia z zimną wodą. Napijesz się tu (raz na " + Game.Dur(Game.WellDrinkCooldown) + ") albo nabierzesz wody do pustych fiolek (z tej studni raz na " + Game.Dur(Game.WellFillCooldown) + ").";
                 case "sign": return o.name ?? "Szyld.";
                 case "stairs_down": return (o.name ?? "Zejście") + " – prowadzi głębiej.";
             }
@@ -371,7 +438,7 @@ namespace Arthalion.UnityGame
             if (U.GetOr(game.state.pc.killsByType, mo.def.id) > 0)
             {
                 var res = new List<string>();
-                foreach (var kv in mo.def.resist) if (Mathf.Abs(kv.Value) >= 0.2f) res.Add(GameDB.DamageTypeName(kv.Key) + (kv.Value > 0 ? " +" : " ") + (int)(kv.Value * 100) + "%");
+                foreach (var kv in mo.def.resist) if (Mathf.Abs(kv.Value) >= 0.2f) res.Add(GameDB.DamageTypeName(kv.Key) + (kv.Value > 0 ? " +" : " −") + Mathf.RoundToInt(Mathf.Abs(kv.Value) * 100) + "%");
                 if (res.Count > 0) s += " Odporności: " + string.Join(", ", res) + ".";
             }
             return s;

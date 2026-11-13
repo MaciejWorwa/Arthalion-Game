@@ -38,6 +38,7 @@ namespace Arthalion
         bool winter;
         int spawnCounter;
         List<Building> buildings = new List<Building>();
+        long genSeed;
 
         public MapGenerator(GameDB db) { this.db = db; }
 
@@ -46,6 +47,7 @@ namespace Arthalion
         void Init(int w, int h, long seed, string biomeId)
         {
             rng = new Rng(seed);
+            genSeed = seed;
             lv = new Level();
             m = new MapGrid(db, w, h);
             lv.map = m;
@@ -892,6 +894,161 @@ namespace Arthalion
         static readonly string[] LootRare = { "gold", "regen_potion", "blessed_elixir", "steel_sword", "amber_amulet", "lanar_fragment", "noctus_flower", "elixir_luck", "red_steel_ingot", "spellbook_random",
             "rune_ember", "rune_frost", "rune_storm", "rune_edge", "rune_guard", "rune_hearth", "rune_life", "rune_endurance", "rune_blood", "book_runes", "rune_stone" };
 
+        // ================================================================= cudze skrzynie, szafy i kufry (do okradania)
+        /// <summary>Wyposażenie budynków w osadach w schowki mieszkańców: szafy, komody, kufry, skrzynie kupieckie.
+        /// Zwykle zamknięte na zamek (wytrych), zabranie czegokolwiek to kradzież. Osobne losowanie (genSeed), żeby nie przestawiać
+        /// reszty osady (identyfikatory obiektów w starych zapisach zostają te same – nowe schowki dostają kolejne numery).</summary>
+        void AddOwnedContainers()
+        {
+            var crng = new Rng(genSeed * 31 + 4242);
+            // skrzynie z wcześniejszego wyposażenia (domy, magazyny) też mają właściciela
+            foreach (var o in lv.objects)
+            {
+                if (o.kind != "chest" || o.data2 != null) continue;
+                var home = buildings.Find(b => o.x > b.r.x && o.x < b.r.x + b.r.w - 1 && o.y > b.r.y && o.y < b.r.y + b.r.h - 1);
+                if (home == null) continue;
+                o.data2 = "owned"; o.data = home.type; o.name = "Skrzynia";
+                if (!o.locked && crng.Chance(0.5)) o.locked = true;
+            }
+            foreach (var b in buildings)
+            {
+                if (b.wall == null || b.wall.StartsWith("ruin")) continue;
+                foreach (var (sprite, name, tier, lockCh) in ContainerPlan(b.type, crng))
+                {
+                    if (lv.objects.Exists(o => o.kind == "chest" && o.data2 == "owned" && b.r.Contains(o.x, o.y) && o.sprite == sprite && sprite == "chest")) continue;
+                    var p = ContainerSpot(b, crng, sprite == "wardrobe");
+                    if (p == null) continue;
+                    var c = lv.AddObject("chest", p.Value.x, p.Value.y, sprite, true, false);
+                    c.data = b.type; c.data2 = "owned"; c.name = name; c.lockLevel = tier; c.locked = crng.Chance(lockCh);
+                    c.items = OwnedLoot(db, crng, b.type, tier);
+                }
+            }
+        }
+
+        /// <summary>Jakie schowki stoją w budynku danego rodzaju: (grafika, nazwa, poziom zamka 0–3, szansa, że zamknięty).</summary>
+        static List<(string, string, int, float)> ContainerPlan(string type, Rng r)
+        {
+            var res = new List<(string, string, int, float)>();
+            switch (type)
+            {
+                case "inn":
+                    res.Add(("strongbox", "Szkatuła karczmarza", 2, 0.9f));
+                    res.Add(("trunk", "Kufer podróżnego", r.Chance(0.5) ? 0 : 1, 0.7f));
+                    break;
+                case "shop": case "guild":
+                    res.Add(("strongbox", "Skrzynia kupiecka", 2, 0.9f));
+                    if (r.Chance(0.5)) res.Add(("chest", "Skrzynia z towarem", 1, 0.7f));
+                    break;
+                case "smith": res.Add(("chest", "Skrzynia kowala", 1, 0.7f)); break;
+                case "alchemist": case "herbalist": res.Add(("dresser", "Szafka z ingrediencjami", 1, 0.75f)); break;
+                case "castle":
+                    res.Add(("strongbox", "Skarbczyk", 3, 0.95f));
+                    res.Add(("wardrobe", "Szafa", 1, 0.6f));
+                    if (r.Chance(0.5)) res.Add(("trunk", "Kufer", 2, 0.85f));
+                    break;
+                case "barracks": res.Add(("trunk", "Żołnierski kufer", 1, 0.7f)); break;
+                case "warehouse": res.Add(("chest", "Skrzynia", 1, 0.75f)); break;
+                case "stable": if (r.Chance(0.4)) res.Add(("trunk", "Kufer z uprzężą", 0, 0.5f)); break;
+                case "house": case null: case "":
+                    if (r.Chance(0.85))
+                    {
+                        int k = r.Next(3);
+                        res.Add(k == 0 ? ("wardrobe", "Szafa", r.Chance(0.7) ? 0 : 1, 0.6f) : k == 1 ? ("dresser", "Komoda", r.Chance(0.7) ? 0 : 1, 0.6f) : ("trunk", "Kufer", r.Chance(0.6) ? 0 : 1, 0.7f));
+                    }
+                    break;
+            }
+            return res;
+        }
+
+        /// <summary>Wolne pole przy ścianie w środku budynku: nie przy drzwiach, nie na miejscu mieszkańca i nie odcina żadnej części wnętrza.</summary>
+        P2? ContainerSpot(Building b, Rng r, bool northWall)
+        {
+            var rr = b.r;
+            bool In(int x, int y) => x > rr.x && x < rr.x + rr.w - 1 && y > rr.y && y < rr.y + rr.h - 1
+                                     && !(lv.jailX0 >= 0 && x >= lv.jailX0 && x <= lv.jailX1 && y >= lv.jailY0 && y <= lv.jailY1);
+            var cand = new List<P2>();
+            for (int y = rr.y + 1; y < rr.y + rr.h - 1; y++)
+                for (int x = rr.x + 1; x < rr.x + rr.w - 1; x++)
+                {
+                    if (!In(x, y)) continue;
+                    bool wallSide = northWall ? y == rr.y + 1 : (x == rr.x + 1 || x == rr.x + rr.w - 2 || y == rr.y + 1 || y == rr.y + rr.h - 2);
+                    if (!wallSide) continue;
+                    var q = new P2(x, y);
+                    if (!FreeInside(b, q) || !m.G(x, y).walk || lv.Blocked(x, y)) continue;
+                    if (b.npcSpots.Exists(n => P2.Cheb(n, q) <= 0) || lv.pendingNpcs.Exists(n => n.x == x && n.y == y)) continue;
+                    bool entry = false; foreach (var e in lv.entries.Values) if (e == q) entry = true;
+                    if (entry) continue;
+                    cand.Add(q);
+                }
+            if (cand.Count == 0 && northWall) return ContainerSpot(b, r, false);
+            r.Shuffle(cand);
+            // dostępność: z pola przy drzwiach dojdziesz do wszystkich wolnych pól wnętrza także z nowym schowkiem
+            P2 inner = b.doorSide >= 0 ? new P2(b.door.x - SideDir[b.doorSide].x, b.door.y - SideDir[b.doorSide].y) : b.door;
+            int Reach(P2? skip)
+            {
+                if (!In(inner.x, inner.y) || lv.Blocked(inner.x, inner.y) || (skip != null && skip.Value == inner)) return -1;
+                var seen = new HashSet<P2> { inner }; var q = new Queue<P2>(); q.Enqueue(inner);
+                while (q.Count > 0)
+                {
+                    var c = q.Dequeue();
+                    foreach (var d in SideDir)
+                    {
+                        var n = c + d;
+                        if (!In(n.x, n.y) || seen.Contains(n) || lv.Blocked(n.x, n.y) || (skip != null && n == skip.Value)) continue;
+                        seen.Add(n); q.Enqueue(n);
+                    }
+                }
+                return seen.Count;
+            }
+            int before = Reach(null);
+            if (before < 0) return null;
+            foreach (var q in cand)
+            {
+                // schowek przy ścianie nie może też przyklejać się do innego obiektu tak, by zasłonić mu dojście
+                if (Reach(q) != before - 1) continue;
+                bool crowd = false;
+                foreach (var o in lv.objects) if (o.blocks && o.kind != "door" && P2.Cheb(new P2(o.x, o.y), q) <= 1) { crowd = true; break; }
+                if (crowd) continue;
+                return q;
+            }
+            return null;
+        }
+
+        /// <summary>Zawartość cudzego schowka wg rodzaju budynku (też przy uzupełnianiu po kilkunastu dniach).</summary>
+        public static List<ItemStack> OwnedLoot(GameDB db, Rng r, string type, int tier)
+        {
+            string[] pool; int g0, g1;
+            switch (type)
+            {
+                case "inn": pool = new[] { "ale", "wine", "bread", "cheese", "candle", "dried_meat", "blekitnik", "salt", "honey", "knife" }; g0 = 5; g1 = 30; break;
+                case "shop": case "guild": pool = new[] { "lockpick", "candle", "lamp_oil", "silver_ring", "amber_amulet", "cloth", "wax", "salt", "bandage", "repair_kit", "travel_cloak" }; g0 = 20; g1 = 90; break;
+                case "smith": pool = new[] { "iron_ingot", "steel_ingot", "coal", "repair_kit", "iron_dagger", "knife", "rune_stone", "leather" }; g0 = 10; g1 = 45; break;
+                case "alchemist": case "herbalist": pool = new[] { "healing_potion", "healing_ointment", "antidote", "empty_flask", "alcohol", "milk_root", "zimnica_leaf", "szarzyca_leaf", "honey", "elixir_awareness", "wax" }; g0 = 10; g1 = 40; break;
+                case "castle": pool = new[] { "silver_ring", "amber_amulet", "golden_ring_council", "wine", "blessed_elixir", "regen_potion", "steel_dagger", "fur_cloak", "red_steel_ingot", "luck_elixir" }; g0 = 60; g1 = 200; break;
+                case "barracks": pool = new[] { "bolts", "arrows", "bandage", "ration", "iron_dagger", "leather_cap", "healing_ointment", "lockpick" }; g0 = 5; g1 = 25; break;
+                case "warehouse": pool = new[] { "ration", "salt", "timber", "coal", "cloth", "leather", "lamp_oil", "horse_feed", "iron_ingot" }; g0 = 0; g1 = 15; break;
+                case "stable": pool = new[] { "horse_feed", "leather", "leather_scraps", "apple", "bread" }; g0 = 0; g1 = 10; break;
+                default: pool = new[] { "bread", "cheese", "apple", "candle", "linen_shirt", "linen_trousers", "knife", "bandage", "ale", "honey", "salt", "silver_ring", "leather_scraps", "dried_meat", "empty_flask" }; g0 = 2; g1 = 20; break;
+            }
+            var res = new List<ItemStack>();
+            float mult = 1 + tier * 0.5f;
+            if (g1 > 0 && r.Chance(0.75)) res.Add(new ItemStack("gold", Math.Max(1, (int)(r.Range(g0, g1) * mult))));
+            int n = r.Range(1, 2 + (tier >= 2 ? 1 : 0));
+            for (int i = 0; i < n; i++)
+            {
+                string id = r.Pick(pool);
+                if ((id == "golden_ring_council" || id == "luck_elixir") && !r.Chance(0.12)) id = "silver_ring";
+                if (id == "silver_ring" && type != "castle" && !r.Chance(0.35)) id = "candle";
+                if (db == null || !db.items.TryGetValue(id, out var d)) continue;
+                int cnt = d.stack > 1 ? (id == "arrows" || id == "bolts" ? r.Range(5, 15) : r.Range(1, Math.Min(3, d.stack))) : 1;
+                var st = new ItemStack(id, cnt);
+                if (d.durability > 0) Gear.SetCond(db, st, 0.55f + r.Next(45) / 100f);
+                var same = res.Find(x => x.id == id && x.Plain);
+                if (same != null && d.stack > 1) same.count = Math.Min(d.stack, same.count + cnt); else res.Add(st);
+            }
+            return res;
+        }
+
         // ================================================================= osoby
         void AddNpc(string role, P2 p, string race = null, string npcId = null, string shop = null, string dialogue = null, string god = null, string reqVar = null)
         {
@@ -1094,6 +1251,7 @@ namespace Arthalion
         /// punkty wejścia (np. miejsce przebudzenia w świątyni) na wolnych polach.</summary>
         void FinalizeSettlement(P2 start)
         {
+            AddOwnedContainers();
             FixUnreachableDoors(start);
             FixBlockedInteriors();
             foreach (var key in new List<string>(lv.entries.Keys))
@@ -1828,7 +1986,7 @@ namespace Arthalion
                 int x = r.x - 1 + rng.Next(r.w + 2), y = r.y - 1 + rng.Next(r.h + 2);
                 if (!m.In(x, y)) continue;
                 if (m.HasF(x, y) && !m.F(x, y).walk)
-                    foreach (var d in P2.Dirs4) if (m.In(x + d.x, y + d.y) && m.TileWalkable(x + d.x, y + d.y)) return new P2(x, y);
+                    foreach (var d in SideDir) if (m.In(x + d.x, y + d.y) && m.TileWalkable(x + d.x, y + d.y)) return new P2(x, y);
             }
             return new P2(-1, -1);
         }
@@ -1899,7 +2057,7 @@ namespace Arthalion
                 {
                     int c = q.Dequeue(); sz++;
                     int cx = c % m.w, cy = c / m.w;
-                    foreach (var d in P2.Dirs4)
+                    foreach (var d in SideDir)
                     {
                         int nx2 = cx + d.x, ny2 = cy + d.y;
                         if (!m.In(nx2, ny2)) continue;

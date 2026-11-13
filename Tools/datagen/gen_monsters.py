@@ -110,4 +110,31 @@ EXTRA_LOOT = {"goblin_archer":[L("short_bow",0.1)], "krwawe_piora_rider":[L("sho
 for m in M:
     if m["id"] in EXTRA_LOOT:
         m.setdefault("loot", []).extend(EXTRA_LOOT[m["id"]])
+# opisy do bestiariusza dla istot, które ich nie miały
+DESC = {
+ "wild_dog": "Zdziczały pies z porzuconych zagród. Poluje w sforze i rzuca się na słabszych.",
+ "boar": "Odyniec o długich szablach. Ranny szarżuje bez opamiętania.",
+ "deer": "Płochliwy jeleń – ucieka na widok człowieka. Mięso i skóra warte są pościgu.",
+ "bear": "Brunatny niedźwiedź. Zwykle omija ludzi, ale zaciekle broni swojego terenu.",
+ "cave_bat": "Nietoperz wielkości kota. Całe stada zrywają się z sufitów jaskiń przy każdym hałasie.",
+ "bog_leech": "Pijawka długa jak ramię. Czeka w mętnej wodzie i przysysa się do każdego, kto brodzi.",
+ "mammoth": "Kudłaty olbrzym północnych pustkowi. Spokojny, dopóki ktoś go nie zaczepi – wtedy tratuje wszystko.",
+ "woolly_rhino": "Kolos tundry w gęstym futrze. Pasie się w spokoju, ale rozdrażniony szarżuje z rogiem na przedzie.",
+ "cave_troll": "Ślepawy troll z podziemi – silny jak głaz, powolny i nieustępliwy.",
+ "bandit_archer": "Zbój z łukiem. Strzela z ukrycia, zanim zdążysz go dostrzec.",
+ "bandit_leader": "Przywódca bandy z traktów – lepiej uzbrojony i bezwzględny. Reszta słucha go ze strachu.",
+ "poacher": "Myśliwy, który poluje tam, gdzie nie wolno – także na święte zwierzęta Pansusa.",
+ "goblin_archer": "Goblin z krótkim łukiem. Sam tchórzliwy, w gromadzie niebezpieczny.",
+ "goblin_warlord": "Największy i najbardziej podstępny z goblinów Bastionu. Nosi trofea z pokonanych wrogów.",
+ "skeleton_archer": "Kości dawnego strzelca poruszane plugawą magią. Nie męczy się i nie zna strachu.",
+}
+
+# ---- trucizna i krwawienie: zatrucie trwa długo (1 obrażenie na turę za każdy stopień mocy – bez odtrutki
+#      potrafi zabrać sporo zdrowia), krwawienie jest gwałtowniejsze (2 na turę za stopień), ale krótsze – do opatrzenia ran
+def _dot_turns(e):
+    if e.get("status") == "poison": e["duration"] = max(10, e["duration"] * 3)
+    elif e.get("status") == "bleed": e["duration"] = max(5, int(round(e["duration"] * 1.6)))
+for m in M:
+    if not m.get("desc") and m["id"] in DESC: m["desc"] = DESC[m["id"]]
+    for e in m.get("onHit", []): _dot_turns(e)
 write("monsters", M)

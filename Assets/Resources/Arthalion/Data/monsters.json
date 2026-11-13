@@ -53,7 +53,7 @@
  {
   "id": "wild_dog",
   "name": "Zdziczały pies",
-  "desc": "",
+  "desc": "Zdziczały pies z porzuconych zagród. Poluje w sforze i rzuca się na słabszych.",
   "level": 1,
   "hp": 14,
   "attack": {
@@ -96,7 +96,7 @@
  {
   "id": "boar",
   "name": "Dzik",
-  "desc": "",
+  "desc": "Odyniec o długich szablach. Ranny szarżuje bez opamiętania.",
   "level": 2,
   "hp": 26,
   "attack": {
@@ -146,7 +146,7 @@
  {
   "id": "deer",
   "name": "Jeleń",
-  "desc": "",
+  "desc": "Płochliwy jeleń – ucieka na widok człowieka. Mięso i skóra warte są pościgu.",
   "level": 1,
   "hp": 16,
   "attack": {
@@ -195,7 +195,7 @@
  {
   "id": "bear",
   "name": "Niedźwiedź",
-  "desc": "",
+  "desc": "Brunatny niedźwiedź. Zwykle omija ludzi, ale zaciekle broni swojego terenu.",
   "level": 5,
   "hp": 62,
   "attack": {
@@ -246,7 +246,7 @@
  {
   "id": "cave_bat",
   "name": "Nietoperz jaskiniowy",
-  "desc": "",
+  "desc": "Nietoperz wielkości kota. Całe stada zrywają się z sufitów jaskiń przy każdym hałasie.",
   "level": 1,
   "hp": 9,
   "attack": {
@@ -344,7 +344,7 @@
   "onHit": [
    {
     "status": "poison",
-    "duration": 4,
+    "duration": 12,
     "chance": 0.4,
     "power": 1
    }
@@ -395,7 +395,7 @@
   "onHit": [
    {
     "status": "poison",
-    "duration": 4,
+    "duration": 12,
     "chance": 0.35,
     "power": 2
    }
@@ -412,7 +412,7 @@
  {
   "id": "bog_leech",
   "name": "Pijawka bagienna",
-  "desc": "",
+  "desc": "Pijawka długa jak ramię. Czeka w mętnej wodzie i przysysa się do każdego, kto brodzi.",
   "level": 1,
   "hp": 16,
   "attack": {
@@ -445,7 +445,7 @@
   "onHit": [
    {
     "status": "bleed",
-    "duration": 3,
+    "duration": 5,
     "chance": 0.5,
     "power": 1
    }
@@ -519,7 +519,7 @@
  {
   "id": "mammoth",
   "name": "Mamut",
-  "desc": "",
+  "desc": "Kudłaty olbrzym północnych pustkowi. Spokojny, dopóki ktoś go nie zaczepi – wtedy tratuje wszystko.",
   "level": 10,
   "hp": 182,
   "attack": {
@@ -578,7 +578,7 @@
  {
   "id": "woolly_rhino",
   "name": "Nosorożec włochaty",
-  "desc": "",
+  "desc": "Kolos tundry w gęstym futrze. Pasie się w spokoju, ale rozdrażniony szarżuje z rogiem na przedzie.",
   "level": 8,
   "hp": 124,
   "attack": {
@@ -1362,7 +1362,7 @@
    },
    {
     "status": "bleed",
-    "duration": 3,
+    "duration": 5,
     "chance": 0.4,
     "power": 1
    }
@@ -1585,7 +1585,7 @@
  {
   "id": "cave_troll",
   "name": "Troll jaskiniowy",
-  "desc": "",
+  "desc": "Ślepawy troll z podziemi – silny jak głaz, powolny i nieustępliwy.",
   "level": 8,
   "hp": 104,
   "attack": {
@@ -1674,7 +1674,7 @@
   "onHit": [
    {
     "status": "poison",
-    "duration": 5,
+    "duration": 15,
     "chance": 0.5,
     "power": 2
    }
@@ -2097,7 +2097,7 @@
  {
   "id": "bandit_archer",
   "name": "Zbój z łukiem",
-  "desc": "",
+  "desc": "Zbój z łukiem. Strzela z ukrycia, zanim zdążysz go dostrzec.",
   "level": 3,
   "hp": 23,
   "attack": {
@@ -2141,7 +2141,7 @@
  {
   "id": "bandit_leader",
   "name": "Herszt zbójców",
-  "desc": "",
+  "desc": "Przywódca bandy z traktów – lepiej uzbrojony i bezwzględny. Reszta słucha go ze strachu.",
   "level": 6,
   "hp": 72,
   "attack": {
@@ -2205,7 +2205,7 @@
  {
   "id": "poacher",
   "name": "Kłusownik",
-  "desc": "",
+  "desc": "Myśliwy, który poluje tam, gdzie nie wolno – także na święte zwierzęta Pansusa.",
   "level": 3,
   "hp": 31,
   "attack": {
@@ -2311,7 +2311,7 @@
  {
   "id": "goblin_archer",
   "name": "Goblin łucznik",
-  "desc": "",
+  "desc": "Goblin z krótkim łukiem. Sam tchórzliwy, w gromadzie niebezpieczny.",
   "level": 2,
   "hp": 14,
   "attack": {
@@ -2361,7 +2361,7 @@
  {
   "id": "goblin_warlord",
   "name": "Goblini wódz z Bastionu",
-  "desc": "",
+  "desc": "Największy i najbardziej podstępny z goblinów Bastionu. Nosi trofea z pokonanych wrogów.",
   "level": 8,
   "hp": 85,
   "attack": {
@@ -2551,7 +2551,7 @@
   "onHit": [
    {
     "status": "poison",
-    "duration": 4,
+    "duration": 12,
     "chance": 0.4,
     "power": 1
    }
@@ -2608,7 +2608,7 @@
   "onHit": [
    {
     "status": "poison",
-    "duration": 4,
+    "duration": 12,
     "chance": 0.4,
     "power": 2
    }
@@ -3083,7 +3083,7 @@
  {
   "id": "skeleton_archer",
   "name": "Szkielet łucznik",
-  "desc": "",
+  "desc": "Kości dawnego strzelca poruszane plugawą magią. Nie męczy się i nie zna strachu.",
   "level": 4,
   "hp": 26,
   "attack": {
@@ -3178,7 +3178,7 @@
   "onHit": [
    {
     "status": "poison",
-    "duration": 4,
+    "duration": 12,
     "chance": 0.4,
     "power": 1
    },
@@ -3464,7 +3464,7 @@
   "onHit": [
    {
     "status": "poison",
-    "duration": 5,
+    "duration": 15,
     "chance": 0.6,
     "power": 2
    }
@@ -3800,7 +3800,7 @@
   "onHit": [
    {
     "status": "poison",
-    "duration": 4,
+    "duration": 12,
     "chance": 0.5,
     "power": 4
    }
@@ -4274,7 +4274,7 @@
   "onHit": [
    {
     "status": "poison",
-    "duration": 4,
+    "duration": 12,
     "chance": 0.4,
     "power": 2
    }
@@ -4696,7 +4696,7 @@
   "onHit": [
    {
     "status": "poison",
-    "duration": 3,
+    "duration": 10,
     "chance": 0.2,
     "power": 1
    }

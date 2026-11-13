@@ -132,9 +132,11 @@ namespace Arthalion
             foreach (var o in level.objects)
             {
                 if (!ls.objects.TryGetValue(o.id, out var so)) continue;
+                bool genLocked = o.locked;
                 o.open = so.open; o.used = so.used; o.regrowDay = so.regrowDay;
                 if (o.kind == "chest" || o.kind == "corpse") { o.items = new List<ItemStack>(); foreach (var it in so.items) o.items.Add(it.Clone()); }
                 if (o.kind == "chest" && so.open) o.locked = false;
+                if (o.kind == "chest" && o.data2 == "owned" && o.open && o.regrowDay >= 0 && state.time.day >= o.regrowDay) RestockContainer(o, genLocked);
                 if ((o.kind == "plant" || o.kind == "mine") && o.used && o.regrowDay >= 0 && state.time.day >= o.regrowDay) { o.used = false; o.regrowDay = -1; }
             }
             level.items.Clear();

@@ -20,7 +20,8 @@
   "count": 1,
   "optional": [],
   "xp": 8,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 40
  },
  {
   "id": "healing_ointment",
@@ -40,7 +41,8 @@
   "count": 1,
   "optional": [],
   "xp": 8,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 30
  },
  {
   "id": "szarzyca_tea",
@@ -60,7 +62,8 @@
   "count": 1,
   "optional": [],
   "xp": 8,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 15
  },
  {
   "id": "szarzyca_ointment",
@@ -81,7 +84,8 @@
   "count": 1,
   "optional": [],
   "xp": 8,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 30
  },
  {
   "id": "zimnica_tea",
@@ -101,7 +105,8 @@
   "count": 1,
   "optional": [],
   "xp": 8,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 15
  },
  {
   "id": "szarzyca_balm",
@@ -124,7 +129,8 @@
   "count": 1,
   "optional": [],
   "xp": 14,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 40
  },
  {
   "id": "regen_potion",
@@ -150,7 +156,8 @@
   "count": 1,
   "optional": [],
   "xp": 18,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 60
  },
  {
   "id": "miners_sleep",
@@ -176,7 +183,8 @@
   "count": 1,
   "optional": [],
   "xp": 16,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 60
  },
  {
   "id": "hydration_gel",
@@ -202,7 +210,8 @@
   "count": 1,
   "optional": [],
   "xp": 13,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 50
  },
  {
   "id": "zmijorosl_ointment",
@@ -222,7 +231,8 @@
   "count": 1,
   "optional": [],
   "xp": 9,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 30
  },
  {
   "id": "antidote",
@@ -249,7 +259,8 @@
   "count": 1,
   "optional": [],
   "xp": 9,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 45
  },
  {
   "id": "hasai_antitoxin",
@@ -273,7 +284,8 @@
   "count": 1,
   "optional": [],
   "xp": 18,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 60
  },
  {
   "id": "spider_antitoxin",
@@ -299,7 +311,8 @@
   "count": 1,
   "optional": [],
   "xp": 13,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 50
  },
  {
   "id": "innkeeper_grace",
@@ -325,7 +338,8 @@
   "count": 1,
   "optional": [],
   "xp": 13,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 50
  },
  {
   "id": "last_chance",
@@ -355,7 +369,8 @@
   "count": 1,
   "optional": [],
   "xp": 28,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 85
  },
  {
   "id": "sleep_elixir",
@@ -382,7 +397,8 @@
   "count": 1,
   "optional": [],
   "xp": 9,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 45
  },
  {
   "id": "sleep_tea",
@@ -403,7 +419,8 @@
   "count": 1,
   "optional": [],
   "xp": 8,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 15
  },
  {
   "id": "sleep_powder",
@@ -426,7 +443,8 @@
   "count": 1,
   "optional": [],
   "xp": 14,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 75
  },
  {
   "id": "calm_elixir",
@@ -452,7 +470,8 @@
   "count": 1,
   "optional": [],
   "xp": 13,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 50
  },
  {
   "id": "dream_gate",
@@ -478,7 +497,8 @@
   "count": 1,
   "optional": [],
   "xp": 23,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 75
  },
  {
   "id": "echo_past",
@@ -504,7 +524,8 @@
   "count": 1,
   "optional": [],
   "xp": 24,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 80
  },
  {
   "id": "prophetic_dream",
@@ -531,7 +552,8 @@
   "count": 1,
   "optional": [],
   "xp": 28,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 85
  },
  {
   "id": "elixir_awareness",
@@ -554,7 +576,8 @@
   "count": 1,
   "optional": [],
   "xp": 13,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 50
  },
  {
   "id": "night_essence",
@@ -577,7 +600,8 @@
   "count": 1,
   "optional": [],
   "xp": 11,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 50
  },
  {
   "id": "vigilance_elixir",
@@ -604,7 +628,8 @@
   "count": 1,
   "optional": [],
   "xp": 18,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 60
  },
  {
   "id": "tracker_elixir",
@@ -630,7 +655,8 @@
   "count": 1,
   "optional": [],
   "xp": 14,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 55
  },
  {
   "id": "glow_paint",
@@ -654,7 +680,8 @@
   "count": 1,
   "optional": [],
   "xp": 11,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 35
  },
  {
   "id": "glow_ink",
@@ -678,7 +705,8 @@
   "count": 1,
   "optional": [],
   "xp": 11,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 35
  },
  {
   "id": "szelma_draught",
@@ -701,7 +729,8 @@
   "count": 1,
   "optional": [],
   "xp": 11,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 50
  },
  {
   "id": "illusion_smoke",
@@ -724,7 +753,8 @@
   "count": 1,
   "optional": [],
   "xp": 16,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 80
  },
  {
   "id": "illusion_elixir",
@@ -750,7 +780,8 @@
   "count": 1,
   "optional": [],
   "xp": 19,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 65
  },
  {
   "id": "masking_ink",
@@ -773,7 +804,8 @@
   "count": 1,
   "optional": [],
   "xp": 16,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 40
  },
  {
   "id": "false_memories",
@@ -799,7 +831,8 @@
   "count": 1,
   "optional": [],
   "xp": 26,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 80
  },
  {
   "id": "paralyzing_gas",
@@ -822,7 +855,8 @@
   "count": 1,
   "optional": [],
   "xp": 11,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 70
  },
  {
   "id": "paralyzing_capsule",
@@ -848,7 +882,8 @@
   "count": 1,
   "optional": [],
   "xp": 18,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 80
  },
  {
   "id": "spider_venom",
@@ -871,7 +906,8 @@
   "count": 1,
   "optional": [],
   "xp": 11,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 50
  },
  {
   "id": "hasai_venom",
@@ -894,7 +930,8 @@
   "count": 1,
   "optional": [],
   "xp": 16,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 65
  },
  {
   "id": "scorpion_venom",
@@ -917,7 +954,8 @@
   "count": 1,
   "optional": [],
   "xp": 14,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 60
  },
  {
   "id": "zmijorosl_venom",
@@ -940,7 +978,8 @@
   "count": 1,
   "optional": [],
   "xp": 13,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 55
  },
  {
   "id": "wolf_poison",
@@ -964,7 +1003,8 @@
   "count": 1,
   "optional": [],
   "xp": 9,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 50
  },
  {
   "id": "last_breath",
@@ -988,7 +1028,8 @@
   "count": 1,
   "optional": [],
   "xp": 14,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 60
  },
  {
   "id": "blood_salve",
@@ -1009,7 +1050,8 @@
   "count": 1,
   "optional": [],
   "xp": 13,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 55
  },
  {
   "id": "mycelium_touch",
@@ -1035,7 +1077,8 @@
   "count": 1,
   "optional": [],
   "xp": 21,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 90
  },
  {
   "id": "second_life_salve",
@@ -1061,7 +1104,8 @@
   "count": 1,
   "optional": [],
   "xp": 24,
-  "forbidden": true
+  "forbidden": true,
+  "minutes": 55
  },
  {
   "id": "acid_all",
@@ -1085,7 +1129,8 @@
   "count": 1,
   "optional": [],
   "xp": 19,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 85
  },
  {
   "id": "rust_ointment",
@@ -1106,7 +1151,8 @@
   "count": 1,
   "optional": [],
   "xp": 11,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 70
  },
  {
   "id": "corroding_paste",
@@ -1129,7 +1175,8 @@
   "count": 1,
   "optional": [],
   "xp": 14,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 75
  },
  {
   "id": "dragon_acid",
@@ -1152,7 +1199,8 @@
   "count": 1,
   "optional": [],
   "xp": 31,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 110
  },
  {
   "id": "rock_eater",
@@ -1176,7 +1224,8 @@
   "count": 1,
   "optional": [],
   "xp": 18,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 45
  },
  {
   "id": "alchemical_fire",
@@ -1199,7 +1248,8 @@
   "count": 1,
   "optional": [],
   "xp": 9,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 65
  },
  {
   "id": "flash_bomb",
@@ -1222,7 +1272,8 @@
   "count": 1,
   "optional": [],
   "xp": 14,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 75
  },
  {
   "id": "wrzatnik_foam",
@@ -1245,7 +1296,8 @@
   "count": 1,
   "optional": [],
   "xp": 14,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 75
  },
  {
   "id": "dragon_fire",
@@ -1268,7 +1320,8 @@
   "count": 1,
   "optional": [],
   "xp": 31,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 110
  },
  {
   "id": "dragon_oil",
@@ -1291,7 +1344,8 @@
   "count": 1,
   "optional": [],
   "xp": 31,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 100
  },
  {
   "id": "miners_glue",
@@ -1314,7 +1368,8 @@
   "count": 1,
   "optional": [],
   "xp": 13,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 40
  },
  {
   "id": "viper_bond",
@@ -1338,7 +1393,8 @@
   "count": 1,
   "optional": [],
   "xp": 14,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 40
  },
  {
   "id": "alchemical_wax",
@@ -1361,7 +1417,8 @@
   "count": 1,
   "optional": [],
   "xp": 9,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 30
  },
  {
   "id": "sun_salve",
@@ -1384,7 +1441,8 @@
   "count": 1,
   "optional": [],
   "xp": 11,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 35
  },
  {
   "id": "mirror_salve",
@@ -1407,7 +1465,8 @@
   "count": 1,
   "optional": [],
   "xp": 14,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 40
  },
  {
   "id": "fireproof_salve",
@@ -1431,7 +1490,8 @@
   "count": 1,
   "optional": [],
   "xp": 16,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 40
  },
  {
   "id": "acidproof_salve",
@@ -1454,7 +1514,8 @@
   "count": 1,
   "optional": [],
   "xp": 24,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 55
  },
  {
   "id": "insulating_salve",
@@ -1477,7 +1538,8 @@
   "count": 1,
   "optional": [],
   "xp": 24,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 55
  },
  {
   "id": "frost_salve",
@@ -1501,7 +1563,8 @@
   "count": 1,
   "optional": [],
   "xp": 13,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 40
  },
  {
   "id": "hibernation_elixir",
@@ -1527,7 +1590,8 @@
   "count": 1,
   "optional": [],
   "xp": 28,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 85
  },
  {
   "id": "depth_potion",
@@ -1553,7 +1617,8 @@
   "count": 1,
   "optional": [],
   "xp": 28,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 85
  },
  {
   "id": "ice_seal",
@@ -1580,7 +1645,8 @@
   "count": 1,
   "optional": [],
   "xp": 16,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 40
  },
  {
   "id": "thunder_oil",
@@ -1603,7 +1669,8 @@
   "count": 1,
   "optional": [],
   "xp": 29,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 95
  },
  {
   "id": "storm_blood",
@@ -1626,7 +1693,8 @@
   "count": 1,
   "optional": [],
   "xp": 28,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 85
  },
  {
   "id": "insulating_paste",
@@ -1649,7 +1717,8 @@
   "count": 1,
   "optional": [],
   "xp": 24,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 55
  },
  {
   "id": "blessed_elixir",
@@ -1676,7 +1745,8 @@
   "count": 1,
   "optional": [],
   "xp": 14,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 55
  },
  {
   "id": "magic_incense",
@@ -1702,7 +1772,8 @@
   "count": 1,
   "optional": [],
   "xp": 16,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 60
  },
  {
   "id": "desert_whisper",
@@ -1725,7 +1796,8 @@
   "count": 1,
   "optional": [],
   "xp": 19,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 65
  },
  {
   "id": "earth_weight",
@@ -1752,7 +1824,8 @@
   "count": 1,
   "optional": [],
   "xp": 19,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 65
  },
  {
   "id": "stoneskin_salve",
@@ -1778,7 +1851,8 @@
   "count": 1,
   "optional": [],
   "xp": 18,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 45
  },
  {
   "id": "luck_elixir",
@@ -1804,7 +1878,8 @@
   "count": 1,
   "optional": [],
   "xp": 24,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 80
  },
  {
   "id": "essence_fire",
@@ -1830,7 +1905,8 @@
   "count": 1,
   "optional": [],
   "xp": 38,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 480
  },
  {
   "id": "essence_earth",
@@ -1856,7 +1932,8 @@
   "count": 1,
   "optional": [],
   "xp": 38,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 480
  },
  {
   "id": "essence_storm",
@@ -1882,7 +1959,8 @@
   "count": 1,
   "optional": [],
   "xp": 38,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 480
  },
  {
   "id": "essence_frost",
@@ -1908,7 +1986,8 @@
   "count": 1,
   "optional": [],
   "xp": 38,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 480
  },
  {
   "id": "essence_water",
@@ -1934,7 +2013,8 @@
   "count": 1,
   "optional": [],
   "xp": 38,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 480
  },
  {
   "id": "f_iron_ingot",
@@ -1954,7 +2034,8 @@
   "count": 1,
   "optional": [],
   "xp": 8,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 60
  },
  {
   "id": "f_steel_ingot",
@@ -1977,7 +2058,8 @@
   "count": 1,
   "optional": [],
   "xp": 11,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 90
  },
  {
   "id": "f_red_steel",
@@ -2003,7 +2085,8 @@
   "count": 1,
   "optional": [],
   "xp": 21,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 180
  },
  {
   "id": "f_steel_sword",
@@ -2026,7 +2109,8 @@
   "count": 1,
   "optional": [],
   "xp": 13,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 180
  },
  {
   "id": "f_steel_dagger",
@@ -2046,7 +2130,8 @@
   "count": 1,
   "optional": [],
   "xp": 11,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 90
  },
  {
   "id": "f_iron_shield",
@@ -2069,7 +2154,8 @@
   "count": 1,
   "optional": [],
   "xp": 11,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 150
  },
  {
   "id": "f_chainmail",
@@ -2095,7 +2181,8 @@
   "count": 1,
   "optional": [],
   "xp": 14,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 360
  },
  {
   "id": "f_red_sword",
@@ -2118,7 +2205,8 @@
   "count": 1,
   "optional": [],
   "xp": 23,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 240
  },
  {
   "id": "f_red_plate",
@@ -2147,7 +2235,8 @@
   "count": 1,
   "optional": [],
   "xp": 26,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 480
  },
  {
   "id": "f_sun_shield",
@@ -2173,7 +2262,8 @@
   "count": 1,
   "optional": [],
   "xp": 16,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 180
  },
  {
   "id": "f_sun_armor",
@@ -2205,7 +2295,8 @@
   "count": 1,
   "optional": [],
   "xp": 19,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 300
  },
  {
   "id": "f_zmijorosl_armor",
@@ -2234,7 +2325,8 @@
   "count": 1,
   "optional": [],
   "xp": 16,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 240
  },
  {
   "id": "f_leather",
@@ -2257,7 +2349,8 @@
   "count": 1,
   "optional": [],
   "xp": 8,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 120
  },
  {
   "id": "f_fur_cloak",
@@ -2284,7 +2377,8 @@
   "count": 1,
   "optional": [],
   "xp": 9,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 120
  },
  {
   "id": "f_arrows",
@@ -2309,7 +2403,8 @@
   "count": 20,
   "optional": [],
   "xp": 8,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 60
  },
  {
   "id": "f_bolts",
@@ -2330,7 +2425,8 @@
   "count": 15,
   "optional": [],
   "xp": 9,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 60
  },
  {
   "id": "f_morgras_sword",
@@ -2356,7 +2452,8 @@
   "count": 1,
   "optional": [],
   "xp": 18,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 180
  },
  {
   "id": "f_repair_kit",
@@ -2383,7 +2480,8 @@
   "optional": [],
   "xp": 11,
   "forbidden": false,
-  "desc": "Nity, dratwa i smar do naprawy sprzętu w drodze."
+  "desc": "Nity, dratwa i smar do naprawy sprzętu w drodze.",
+  "minutes": 45
  },
  {
   "id": "r_rune_ember",
@@ -2408,7 +2506,8 @@
   "count": 1,
   "optional": [],
   "xp": 18,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 90
  },
  {
   "id": "r_rune_frost",
@@ -2433,7 +2532,8 @@
   "count": 1,
   "optional": [],
   "xp": 18,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 90
  },
  {
   "id": "r_rune_storm",
@@ -2457,7 +2557,8 @@
   "count": 1,
   "optional": [],
   "xp": 21,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 90
  },
  {
   "id": "r_rune_edge",
@@ -2480,7 +2581,8 @@
   "count": 1,
   "optional": [],
   "xp": 19,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 90
  },
  {
   "id": "r_rune_blood",
@@ -2504,7 +2606,8 @@
   "count": 1,
   "optional": [],
   "xp": 24,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 90
  },
  {
   "id": "r_rune_guard",
@@ -2530,7 +2633,8 @@
   "count": 1,
   "optional": [],
   "xp": 16,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 90
  },
  {
   "id": "r_rune_hearth",
@@ -2555,7 +2659,8 @@
   "count": 1,
   "optional": [],
   "xp": 18,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 90
  },
  {
   "id": "r_rune_life",
@@ -2580,7 +2685,8 @@
   "count": 1,
   "optional": [],
   "xp": 21,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 90
  },
  {
   "id": "r_rune_endurance",
@@ -2605,7 +2711,8 @@
   "count": 1,
   "optional": [],
   "xp": 14,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 90
  },
  {
   "id": "c_meat",
@@ -2622,7 +2729,8 @@
   "count": 1,
   "optional": [],
   "xp": 8,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 20
  },
  {
   "id": "c_ration",
@@ -2645,7 +2753,8 @@
   "count": 3,
   "optional": [],
   "xp": 8,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 60
  },
  {
   "id": "c_fish",
@@ -2665,6 +2774,7 @@
   "count": 1,
   "optional": [],
   "xp": 8,
-  "forbidden": false
+  "forbidden": false,
+  "minutes": 30
  }
 ]

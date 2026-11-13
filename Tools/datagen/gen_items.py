@@ -28,7 +28,7 @@ weapon("red_steel_axe","Topór z Czerwonej Stali","Dwuręczny topór krasnoludzk
 weapon("mace","Buzdygan","Obuch skuteczny przeciw pancerzom i kościom nieumarłych.",40,2.0,W(4,8,"blunt","mace"))
 weapon("warhammer","Młot bojowy","Ciężki, dwuręczny młot krasnoludzki.",130,4.0,W(8,15,"blunt","mace",two=True),"uncommon")
 weapon("spear","Włócznia","Długie drzewce z grotem – trzyma wroga na dystans.",30,2.2,W(4,9,"pierce","spear",two=True,acc=6))
-weapon("morgras_sword","Morgraski miecz","Drewniany rdzeń z rzędami obsydianowych płytek – zadaje głębokie rany cięte. Kruchy, ale bezlitosny.",170,2.0,W(6,12,"cut","sword",crit=6),"uncommon",use=U(st=[("bleed",4,2)]),wiki="Morgraski miecz")
+weapon("morgras_sword","Morgraski miecz","Drewniany rdzeń z rzędami obsydianowych płytek – zadaje głębokie rany cięte. Kruchy, ale bezlitosny.",170,2.0,W(6,12,"cut","sword",crit=6),"uncommon",use=U(st=[("bleed",6,2)]),wiki="Morgraski miecz")
 weapon("narwhal_lance","Lanca z kła narwala","Spiralny kieł narwala na drzewcu – broń mamucich jeźdźców Drimharów. Tylko dla olbrzymów.",720,9.0,W(12,22,"pierce","spear",two=True,acc=4,crit=6),"rare",tags=["giant"],wiki="Lanca z kła narwala")
 weapon("giant_club","Maczuga olbrzyma","Pień drzewa okuty żelazem. Dla Drimhara – w sam raz.",60,10.0,W(9,16,"blunt","mace",two=True),tags=["giant"])
 weapon("lodowy_kat","Lodowy Kat","Lanarski topór z lodu zahartowanego oddechem śnieżnego smoka. Ostrze w kształcie orła z rozłożonymi skrzydłami.",2200,3.0,W(14,24,"ice","axe",two=True,acc=5,crit=8,pen=0.3),"legendary",mods={"resist_ice":0.3,"spell_ice":0.15},use=U(st=[("frozen",2,1)]),wiki="Lodowy Kat")
@@ -147,7 +147,7 @@ food("ale","Piwo","",2,8,0.6,[("drunk",60)])
 food("wine","Wino z Winnych Stopni","Słynne wino z Kazalfell.",25,8,0.8,[("drunk",80)])
 food("dates","Daktyle","Z oaz Barin-Amal.",4,20,0.2)
 item("horse_feed","Obrok","Owies dla konia – na zimę i pustynię.","food",3,1.0,30)
-item("water","Woda","Bukłak wody. Podstawowy rozpuszczalnik – i ratunek na pustyni.","ingredient",1,0.5,20,cats=["Woda"],use={"food":2,"fatigue":-2})
+item("water","Woda","Fiolka czystej wody – podstawowy rozpuszczalnik alchemików i ratunek na pustyni.","ingredient",1,0.5,20,cats=["Woda"],use={"food":2,"fatigue":-2})
 
 # ===================== SKŁADNIKI (Alchemia z wiki)
 def ing(id,name,desc,value,cats,w=0.05,rarity="common",use=None,tags=None):
@@ -232,7 +232,7 @@ ing("blue_dragon_organ","Organ elektryczny niebieskiego smoka","Magazynuje potę
 ing("white_dragon_glands","Gruczoły białego smoka","Gwałtownie pochłaniają ciepło.",900,["Lód"],rarity="rare")
 ing("sulfur","Siarka","",3,["Ogień"])
 ing("animal_fat","Tłuszcz zwierzęcy","Baza maści i substancji palnych.",2,["Ogień","Ochrona"])
-ing("alcohol","Alkohol","Rozpuszczalnik i konserwant.",3,["Ogień","Uspokojenie","Trucizna"])
+ing("alcohol","Alkohol","Mocny spirytus w fiolce – rozpuszczalnik i konserwant alchemików. Wypity pali w gardle, rozgrzewa i dodaje animuszu, ale mąci wzrok.",3,["Ogień","Uspokojenie","Trucizna"],use={"statuses":[{"status":"warmth","duration":200,"chance":1,"power":1},{"status":"drunk","duration":150,"chance":1,"power":1}],"cure":["fear"],"fatigue":-5})
 ing("resin","Żywica","Zagęszczacz i stabilizator.",3,["Przyczepność","Ochrona"])
 ing("honey","Miód","Stabilizuje wywary, maskuje smak.",4,["Leczenie","Uspokojenie"],use={"food":8})
 ing("ash_powder","Popiół","Mineralny nośnik.",1,["Ogień","Ziemia"])
@@ -336,7 +336,7 @@ item("alchemy_kit","Zestaw alchemika","Przenośne naczynia, moździerz i palnik 
 item("cooking_pot","Kociołek","Z kociołkiem ugotujesz strawę wszędzie – wystarczy rozpalić pod nim małe ognisko (panel Rzemiosło, O).","tool",15,2.0)
 item("lockpick","Wytrych","Do zamków w drzwiach i skrzyniach. Może pęknąć.","tool",6,0.05,20)
 item("pickaxe","Kilof","Do wydobywania rudy.","tool",30,3.0)
-item("empty_flask","Pusta fiolka","","tool",1,0.1,20)
+item("empty_flask","Pusta fiolka","Szklana fiolka z korkiem. Nabierzesz do niej wody ze studni, a przy warzeniu zlejesz do niej miksturę – bez pustej fiolki nie uwarzysz napoju. Zostaje po wypitej miksturze.","tool",1,0.1,20)
 item("parcel","Przesyłka","Zapieczętowana paczka do dostarczenia (kontrakt).","quest",0,1.0,5)
 item("horse","Koń wierzchowy","Wierzchowiec – podróże konno są dwa razy szybsze.","mount",150,0)
 item("gold","Talory","Srebrne monety – najczęstszy pieniądz kontynentu (1 smok = 10 talorów = 100 łusek).","misc",1,0,99999)
@@ -434,6 +434,24 @@ for it in I:
     if it["id"].startswith(("lodowy_kat","storm_blade","rowny_sword")): mult *= 1.3
     it["material"] = mat
     it["durability"] = int(round(base * mult / 5.0) * 5)
+# ---- naczynia: co jest w fiolce (po wypiciu / nałożeniu na broń zostaje pusta fiolka, a warzenie wymaga pustej fiolki),
+#      co się pije (w ekwipunku „Wypij”) i co jest alkoholem (kolejny łyk po pijanemu grozi zamroczeniem)
+VIAL_DRINKS = ("water","alcohol","healing_potion","szarzyca_tea","zimnica_tea","regen_potion","miners_sleep","antidote","hasai_antitoxin",
+    "spider_antitoxin","innkeeper_grace","last_chance","sleep_elixir","sleep_tea","calm_elixir","dream_gate","echo_past","prophetic_dream",
+    "elixir_awareness","night_essence","vigilance_elixir","tracker_elixir","szelma_draught","illusion_elixir","false_memories","hibernation_elixir",
+    "depth_potion","storm_blood","blessed_elixir","desert_whisper","earth_weight","luck_elixir",
+    "essence_fire","essence_earth","essence_storm","essence_frost","essence_water")
+VIAL_COATS = ("spider_venom","hasai_venom","scorpion_venom","zmijorosl_venom","wolf_poison","last_breath","dragon_oil","thunder_oil")
+VIAL_THROWN = ("alchemical_fire","acid_all","dragon_acid","dragon_fire","holy_water","paralyzing_gas")   # fiolka pęka przy rzucie
+VIAL_INGREDIENTS = ("blood_vial",)                                                                      # przy warzeniu oddaje fiolkę
+ALCOHOL = ("alcohol","ale","wine","blekitnik")
+for it in I:
+    tags = it.setdefault("tags", [])
+    def tag(t):
+        if t not in tags: tags.append(t)
+    if it["id"] in VIAL_DRINKS + VIAL_COATS + VIAL_THROWN + VIAL_INGREDIENTS: tag("vial")
+    if it["id"] in VIAL_DRINKS or it["id"] in ("ale","wine","blekitnik"): tag("drink")
+    if it["id"] in ALCOHOL: tag("alcohol")
 for it in I:
     if it["id"] == "torch": it["burn"] = 240
     if it["id"] == "candle": it["burn"] = 480

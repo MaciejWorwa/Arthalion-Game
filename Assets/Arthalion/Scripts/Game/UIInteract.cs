@@ -262,6 +262,7 @@ namespace Arthalion.UnityGame
                 sb.Append(UIStyle.Col((sOk ? "✔ " : "✖ ") + "Trudność " + rc.skill + " – masz " + Mathf.FloorToInt(power), sOk ? UIStyle.good : UIStyle.bad))
                   .Append(UIStyle.Col("\n   (" + skillName + " + 2×Percepcja + 10)", UIStyle.dim)).Append("\n");
             }
+            sb.Append("Czas pracy: ").Append(Game.Dur(game.CraftMinutes(rc))).Append(craftStation == "forge" && game.stats.Mod("craft_speed") > 0 ? UIStyle.Col(" (szybciej dzięki talentowi)", UIStyle.dim) : "").Append(UIStyle.Col(" – wróg w pobliżu przerywa pracę.", UIStyle.dim)).Append("\n");
             if (ok)
             {
                 sb.Append(UIStyle.Col("✔ Wszystko gotowe.", UIStyle.good));
@@ -277,9 +278,9 @@ namespace Arthalion.UnityGame
         {
             switch (st)
             {
-                case "cooking": return "Wymagania: ogień w pobliżu – ognisko, palenisko w domu lub karczmie, kuźnia – albo kociołek w plecaku. Na mapie świata gotujesz przy obozowym ognisku.\nGotowane jedzenie syci mocniej niż surowe i lepiej nadaje się na prowiant.";
-                case "forge": return "Wymagania: kowadło w kuźni – kuźnie są w większości osad, a kowal może nauczyć podstaw.\nJakość wyrobu zależy od umiejętności Kowalstwo (" + (int)game.stats.Skill("smithing") + ") i Siły: im wyższe, tym częściej powstają przedmioty ze ★.";
-                default: return "Wymagania: stół alchemiczny (pracownie alchemików, niektóre świątynie) albo Zestaw alchemika w plecaku.\nZnane receptury warzysz od razu; łącząc 2–5 składników odkrywasz nowe. Umiejętność Alchemia: " + (int)game.stats.Skill("alchemy") + ".";
+                case "cooking": return "Wymagania: ogień w pobliżu – ognisko, palenisko w domu lub karczmie, kuźnia – albo kociołek w plecaku. Na mapie świata gotujesz przy obozowym ognisku.\nGotowane jedzenie syci mocniej niż surowe i lepiej nadaje się na prowiant. Pieczeń zajmuje ok. 20 min, wędzenie i suszenie – do godziny.";
+                case "forge": return "Wymagania: kowadło w kuźni – kuźnie są w większości osad, a kowal może nauczyć podstaw.\nJakość wyrobu zależy od umiejętności Kowalstwo (" + (int)game.stats.Skill("smithing") + ") i Siły: im wyższe, tym częściej powstają przedmioty ze ★.\nKucie trwa godzinami: amunicja i sztaby ok. 1 h, broń 1,5–4 h, pancerz 4–8 h.";
+                default: return "Wymagania: stół alchemiczny (pracownie alchemików, niektóre świątynie) albo Zestaw alchemika w plecaku.\nZnane receptury warzysz od razu; łącząc 2–5 składników odkrywasz nowe. Umiejętność Alchemia: " + (int)game.stats.Skill("alchemy") + ".\nWarzenie trwa: napar 15 min, maść 30 min, mikstura 40–90 min, esencja żywiołu 8 h; eksperyment 30 min.";
             }
         }
 
@@ -318,7 +319,9 @@ namespace Arthalion.UnityGame
                 var miss = game.MissingIngredients(rc);
                 var parts = new List<string>();
                 foreach (var grp in rc.ingredients) parts.Add(string.Join(" / ", grp.ConvertAll(db.ItemName)));
-                GUI.Label(new Rect(row.x + 44, row.y + 2, row.width - 150, 20), "<b>" + rc.name + "</b>" + (rc.count > 1 ? " ×" + rc.count : "") + (rc.skill > 0 ? UIStyle.Col("  (trudność " + rc.skill + ")", UIStyle.dim) : ""), UIStyle.label);
+                int vialsNeed = game.VialsNeeded(rc);
+                if (vialsNeed > 0) parts.Add(db.ItemName(Game.EmptyVial) + (vialsNeed > 1 ? " ×" + vialsNeed : ""));
+                GUI.Label(new Rect(row.x + 44, row.y + 2, row.width - 150, 20), "<b>" + rc.name + "</b>" + (rc.count > 1 ? " ×" + rc.count : "") + UIStyle.Col("  (" + (rc.skill > 0 ? "trudność " + rc.skill + " · " : "") + Game.Dur(game.CraftMinutes(rc)) + ")", UIStyle.dim), UIStyle.label);
                 if (ingStyle == null) ingStyle = new GUIStyle(UIStyle.wrapSmall) { padding = new RectOffset(2, 2, 0, 0) };
                 GUI.Label(new Rect(row.x + 44, row.y + 19, row.width - 150, 31), UIStyle.Col(UIStyle.Fit(ingStyle, string.Join(" + ", parts), row.width - 150, 31), miss.Count == 0 ? UIStyle.good : UIStyle.dim), ingStyle);
                 float power = game.CraftPower(craftStation);
@@ -336,12 +339,18 @@ namespace Arthalion.UnityGame
             // eksperymenty
             var er = new Rect(lr.xMax + 12, top, r.width - lw - 44, r.yMax - 16 - top);
             GUI.Box(er, "", UIStyle.panelDark);
-            GUI.Label(new Rect(er.x + 8, er.y + 4, er.width - 16, 22), "Eksperyment (2–5 składników)", UIStyle.labelBold);
+            GUI.Label(new Rect(er.x + 8, er.y + 4, er.width - 100, 22), "Eksperyment (2–5 składników)", UIStyle.labelBold);
+            int vialsHave = game.CountItem(Game.EmptyVial);
+            var vr = new Rect(er.xMax - 90, er.y + 4, 82, 22);
+            GUI.Label(vr, UIStyle.Col("fiolki: " + vialsHave, vialsHave > 0 ? UIStyle.dim : UIStyle.bad), new GUIStyle(UIStyle.labelSmall) { alignment = TextAnchor.MiddleRight });
+            if (vr.Contains(Event.current.mousePosition)) tooltipText = "<b>Puste fiolki</b>\nUdaną mieszaninę trzeba w coś zlać: do eksperymentu potrzebujesz co najmniej jednej pustej fiolki (masz " + vialsHave + "). Napoje, oleje i ciecze do rzucania zużywają fiolkę, maści i proszki – nie.\nWoda, alkohol i krew po przelaniu oddają swoją fiolkę, a po wypiciu mikstury zostaje pusta.";
             string sel = experiment.Count == 0 ? UIStyle.Col("Kliknij składniki poniżej.", UIStyle.dim) : string.Join(" + ", experiment.ConvertAll(db.ItemName));
             GUI.Label(new Rect(er.x + 8, er.y + 28, er.width - 16, 44), sel, UIStyle.wrapSmall);
-            GUI.enabled = near && experiment.Count >= 2;
-            if (GUI.Button(new Rect(er.x + 8, er.y + 74, er.width / 2 - 12, 30), "Połącz", UIStyle.buttonSmall)) { experimentResult = game.Experiment(new List<string>(experiment)); experiment.Clear(); audio?.Play("brew", 0.8f); AfterPlayerAction(); }
+            GUI.enabled = near && experiment.Count >= 2 && vialsHave > 0;
+            var pb = new Rect(er.x + 8, er.y + 74, er.width / 2 - 12, 30);
+            if (GUI.Button(pb, "Połącz", UIStyle.buttonSmall)) { experimentResult = game.Experiment(new List<string>(experiment)); experiment.Clear(); audio?.Play("brew", 0.8f); AfterPlayerAction(); }
             GUI.enabled = true;
+            if (pb.Contains(Event.current.mousePosition)) tooltipText = "<b>Połącz</b>\nEksperyment trwa " + Game.Dur(Game.ExperimentMinutes) + ". Pasujące połączenie odkrywa recepturę, nieudane – marnuje składniki.";
             if (GUI.Button(new Rect(er.x + er.width / 2 + 4, er.y + 74, er.width / 2 - 12, 30), "Wyczyść", UIStyle.buttonSmall)) { experiment.Clear(); experimentResult = null; }
             if (experimentResult != null) GUI.Label(new Rect(er.x + 8, er.y + 108, er.width - 16, 50), UIStyle.Col(experimentResult, UIStyle.gold), UIStyle.wrapSmall);
             var ings = new List<ItemStack>();
@@ -475,11 +484,11 @@ namespace Arthalion.UnityGame
             else if (c.god == g.id)
             {
                 bool prayed = game.Var("prayed_day") == game.state.time.day + 1;
-                if (off == 0 && prayed) sb.Append(UIStyle.Col("Modliłeś się już dziś – zwykła modlitwa nic nie da. Ofiara działa zawsze.\n", UIStyle.bad));
-                float gain = 3 + off / 10f;
+                if (prayed) { sb.Append(UIStyle.Col("Modliłeś się już dziś – wróć jutro (ofiary też raz na dobę).", UIStyle.bad)); return sb.ToString(); }
+                float gain = game.PrayerFaithGain(off);
                 var bl = db.Status(g.blessing);
                 int turns = 600 + (int)Mathf.Min(100, c.faith + gain) * 10;
-                sb.Append("• Wiara +").Append(Num(gain)).Append(" (teraz ").Append((int)c.faith).Append("/100)\n");
+                sb.Append("• Wiara +").Append(Num(gain)).Append(" (teraz ").Append((int)c.faith).Append("/100)").Append(off > Game.FaithOfferingMax * 10 ? UIStyle.Col(" – ofiara ponad " + Game.FaithOfferingMax * 10 + " " + db.config.currencyShort + " nie dodaje już wiary", UIStyle.dim) : "").Append("\n");
                 if (bl != null) sb.Append("• ").Append(bl.name).Append(" na ok. ").Append(Mathf.RoundToInt(turns * db.config.secondsPerTurn / 3600f)).Append(" h: ").Append(StatusEffectText(bl)).Append("\n");
                 if (!string.IsNullOrEmpty(g.element)) sb.Append("• Piętno ").Append(GameDB.ElementName(g.element)).Append(" −25\n");
                 sb.Append("• Miejsce powrotu po Ostatniej Podróży\n• Trwa 3 tury");

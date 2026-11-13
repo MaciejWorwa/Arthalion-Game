@@ -140,6 +140,11 @@ namespace Arthalion
         public float RangedMult => Math.Max(0.3f, 1 + (Attr("zrecznosc") - 5) * 0.05f + Skill("ranged") * 0.003f + Mod("dmg") + Mod("dmg_ranged"));
         /// <summary>Moc zaklęć bez premii żywiołu i pory roku (do wyświetlania).</summary>
         public float SpellPowerBase => Math.Max(0.2f, 1 + (Attr("wola") - 5) * 0.07f + Skill("magic") * 0.004f + Mod("spell"));
+        /// <summary>Wpływ wiary na modlitwy: (wiara − 50) / 200 – od −25% przy wierze 0 do +25% przy 100; kapłan zaczyna z 50 (bez zmian).</summary>
+        public float FaithPowerBonus => (c.faith - 50f) / 200f;
+        /// <summary>Moc modlitw kapłana (Modlitwa o zdrowie, Egzorcyzm…): jak zaklęcia – Siła Woli, Magia, bonusy „do zaklęć” – ale zamiast
+        /// żywiołu i pory roku liczy się wiara.</summary>
+        public float PrayerPower => Math.Max(0.3f, 1 + (Attr("wola") - 5) * 0.07f + Skill("magic") * 0.004f + Mod("spell") + FaithPowerBonus);
         public float SpellPower(string element)
         {
             float p = 1 + (Attr("wola") - 5) * 0.07f + Skill("magic") * 0.004f + Mod("spell") + Mod("spell_" + element);
@@ -183,6 +188,7 @@ namespace Arthalion
             float w = 0;
             foreach (var s in c.inventory) { var d = db.Item(s.id); if (d != null) w += d.weight * s.count; }
             foreach (var kv in c.equip) { var d = db.Item(kv.Value?.id); if (d != null) w += d.weight * 0.5f; }
+            if (c.altEquip != null) foreach (var kv in c.altEquip) { var d = db.Item(kv.Value?.id); if (d != null) w += d.weight * 0.5f; }   // drugi zestaw broni na plecach
             return w;
         }
 

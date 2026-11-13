@@ -362,7 +362,7 @@
    "statuses": [
     {
      "status": "bleed",
-     "duration": 4,
+     "duration": 6,
      "chance": 1,
      "power": 2
     }
@@ -3067,7 +3067,10 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "drink",
+   "alcohol"
+  ],
   "light": 0
  },
  {
@@ -3092,7 +3095,10 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "drink",
+   "alcohol"
+  ],
   "light": 0
  },
  {
@@ -3117,7 +3123,10 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "drink",
+   "alcohol"
+  ],
   "light": 0
  },
  {
@@ -3154,7 +3163,7 @@
  {
   "id": "water",
   "name": "Woda",
-  "desc": "Bukłak wody. Podstawowy rozpuszczalnik – i ratunek na pustyni.",
+  "desc": "Fiolka czystej wody – podstawowy rozpuszczalnik alchemików i ratunek na pustyni.",
   "type": "ingredient",
   "value": 1,
   "weight": 0.5,
@@ -3168,7 +3177,10 @@
   "categories": [
    "Woda"
   ],
-  "tags": [],
+  "tags": [
+   "vial",
+   "drink"
+  ],
   "light": 0
  },
  {
@@ -4793,19 +4805,43 @@
  {
   "id": "alcohol",
   "name": "Alkohol",
-  "desc": "Rozpuszczalnik i konserwant.",
+  "desc": "Mocny spirytus w fiolce – rozpuszczalnik i konserwant alchemików. Wypity pali w gardle, rozgrzewa i dodaje animuszu, ale mąci wzrok.",
   "type": "ingredient",
   "value": 3,
   "weight": 0.05,
   "stack": 50,
   "rarity": "common",
+  "use": {
+   "statuses": [
+    {
+     "status": "warmth",
+     "duration": 200,
+     "chance": 1,
+     "power": 1
+    },
+    {
+     "status": "drunk",
+     "duration": 150,
+     "chance": 1,
+     "power": 1
+    }
+   ],
+   "cure": [
+    "fear"
+   ],
+   "fatigue": -5
+  },
   "mods": {},
   "categories": [
    "Ogień",
    "Uspokojenie",
    "Trucizna"
   ],
-  "tags": [],
+  "tags": [
+   "vial",
+   "drink",
+   "alcohol"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -4933,7 +4969,9 @@
    "Regeneracja",
    "Magia"
   ],
-  "tags": [],
+  "tags": [
+   "vial"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -5021,7 +5059,10 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial",
+   "drink"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -5071,7 +5112,10 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial",
+   "drink"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -5120,7 +5164,10 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial",
+   "drink"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -5168,7 +5215,10 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial",
+   "drink"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -5200,7 +5250,10 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial",
+   "drink"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -5271,7 +5324,10 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial",
+   "drink"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -5300,7 +5356,10 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial",
+   "drink"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -5320,7 +5379,10 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial",
+   "drink"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -5341,7 +5403,10 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial",
+   "drink"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -5365,7 +5430,10 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial",
+   "drink"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -5383,7 +5451,10 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial",
+   "drink"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -5402,7 +5473,10 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial",
+   "drink"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -5449,7 +5523,10 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial",
+   "drink"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -5468,7 +5545,10 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial",
+   "drink"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -5486,7 +5566,10 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial",
+   "drink"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -5504,7 +5587,10 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial",
+   "drink"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -5529,7 +5615,10 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial",
+   "drink"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -5554,7 +5643,10 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial",
+   "drink"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -5586,7 +5678,10 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial",
+   "drink"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -5611,7 +5706,10 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial",
+   "drink"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -5686,7 +5784,10 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial",
+   "drink"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -5735,7 +5836,10 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial",
+   "drink"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -5771,7 +5875,10 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial",
+   "drink"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -5789,7 +5896,9 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -5832,7 +5941,9 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -5857,7 +5968,9 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -5882,7 +5995,9 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -5907,7 +6022,9 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -5932,7 +6049,9 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -5957,7 +6076,9 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -6047,7 +6168,9 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -6101,7 +6224,9 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -6137,7 +6262,9 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -6191,7 +6318,9 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -6216,7 +6345,9 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -6452,7 +6583,10 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial",
+   "drink"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -6480,7 +6614,10 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial",
+   "drink"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -6523,7 +6660,9 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -6549,7 +6688,10 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial",
+   "drink"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -6600,7 +6742,10 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial",
+   "drink"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -6651,7 +6796,10 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial",
+   "drink"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -6682,7 +6830,10 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial",
+   "drink"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -6732,7 +6883,10 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial",
+   "drink"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -6758,7 +6912,10 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial",
+   "drink"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -6784,7 +6941,10 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial",
+   "drink"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -6810,7 +6970,10 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial",
+   "drink"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -6836,7 +6999,10 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial",
+   "drink"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -6862,7 +7028,10 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial",
+   "drink"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -6880,7 +7049,9 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -6998,7 +7169,7 @@
  {
   "id": "empty_flask",
   "name": "Pusta fiolka",
-  "desc": "",
+  "desc": "Szklana fiolka z korkiem. Nabierzesz do niej wody ze studni, a przy warzeniu zlejesz do niej miksturę – bez pustej fiolki nie uwarzysz napoju. Zostaje po wypitej miksturze.",
   "type": "tool",
   "value": 1,
   "weight": 0.1,

@@ -1,7 +1,7 @@
 from common import write, clean
 A = []
-def ab(id, name, desc, kind="melee", element=None, target="enemy", range=1, radius=0, energy=0, strain=0, cooldown=0, reqLevel=1, reqWeapon=None, dmgMult=1.0, damage=None, heal=0, effects=None, selfEffects=None, passive=None, knockback=0, moveTo=0, sneakBonus=False, summon=None, price=0, projectile=None, hostileMagic=True):
-    A.append(clean({"id":id,"name":name,"desc":desc,"kind":kind,"element":element,"target":target,"range":range,"radius":radius,"energy":energy,"strain":strain,"cooldown":cooldown,"reqLevel":reqLevel,"reqWeapon":reqWeapon,"dmgMult":dmgMult,"damage":damage,"heal":heal,"effects":effects or [],"selfEffects":selfEffects or [],"passive":passive or {},"knockback":knockback,"moveTo":moveTo,"sneakBonus":sneakBonus,"summon":summon,"price":price,"projectile":projectile,"hostileMagic":hostileMagic}))
+def ab(id, name, desc, kind="melee", element=None, target="enemy", range=1, radius=0, energy=0, strain=0, cooldown=0, reqLevel=1, reqWeapon=None, dmgMult=1.0, damage=None, heal=0, effects=None, selfEffects=None, passive=None, knockback=0, moveTo=0, sneakBonus=False, summon=None, price=0, projectile=None, hostileMagic=True, holy=False):
+    A.append(clean({"id":id,"name":name,"desc":desc,"kind":kind,"element":element,"target":target,"range":range,"radius":radius,"energy":energy,"strain":strain,"cooldown":cooldown,"reqLevel":reqLevel,"reqWeapon":reqWeapon,"dmgMult":dmgMult,"damage":damage,"heal":heal,"effects":effects or [],"selfEffects":selfEffects or [],"passive":passive or {},"knockback":knockback,"moveTo":moveTo,"sneakBonus":sneakBonus,"summon":summon,"price":price,"projectile":projectile,"hostileMagic":hostileMagic,"holy":holy or None}))
 def d(mn, mx, t): return {"min":mn,"max":mx,"type":t}
 def e(s, dur=3, ch=1.0, p=1): return {"status":s,"duration":dur,"chance":ch,"power":p}
 
@@ -28,11 +28,11 @@ ab("trailblazer","Tropiciel szlaków","Znasz bezdroża jak własną kieszeń –
 ab("skinner","Myśliwy","Oprawiasz zwierzynę tak, że nic się nie marnuje.",kind="passive",passive={"skinning":1})
 ab("eagle_eye","Sokole oko","Wypatrujesz wroga z daleka i dostrzegasz luki w jego obronie.",kind="passive",passive={"sight":2,"crit":4},reqLevel=4)
 # ===== Kapłan
-ab("prayer_heal","Modlitwa o zdrowie","Prosisz boga o uleczenie ran.",kind="spell",target="self",energy=8,cooldown=6,heal=16,hostileMagic=False)
-ab("exorcism","Egzorcyzm","Święte słowa ranią nieumarłych i sługi Kainera.",kind="spell",range=6,energy=10,cooldown=4,damage=d(9,16,"holy"),effects=[e("fear",3,0.4)],hostileMagic=False,reqLevel=2,projectile="holy")
-ab("sanctify","Uświęcenie","Moc bogów chroni przed śmiercią i ciosami.",kind="spell",target="self",energy=10,cooldown=20,selfEffects=[e("sanctified",20)],hostileMagic=False,reqLevel=4)
-ab("divine_light","Boskie światło","Rozbłysk oślepia wrogów wokół ciebie.",kind="spell",target="self",radius=3,energy=12,cooldown=12,effects=[e("blind",3,0.6)],hostileMagic=False,reqLevel=6)
-ab("devotion","Gorliwość","Żarliwa wiara wzmacnia modlitwy i daje oparcie w chwili próby.",kind="passive",passive={"spell":0.1,"stun_resist":0.15},reqLevel=3)
+ab("prayer_heal","Modlitwa o zdrowie","Prosisz boga o uleczenie ran.",kind="spell",target="self",energy=8,cooldown=6,heal=16,hostileMagic=False,holy=True)
+ab("exorcism","Egzorcyzm","Święte słowa palą nieumarłych i sługi Kainera; żywym szkodzą słabiej.",kind="spell",range=6,energy=10,cooldown=4,damage=d(9,16,"holy"),effects=[e("fear",3,0.4)],hostileMagic=False,reqLevel=2,projectile="holy",holy=True)
+ab("sanctify","Uświęcenie","Moc bogów chroni przed śmiercią i ciosami.",kind="spell",target="self",energy=10,cooldown=20,selfEffects=[e("sanctified",20)],hostileMagic=False,reqLevel=4,holy=True)
+ab("divine_light","Boskie światło","Rozbłysk oślepia wrogów wokół ciebie.",kind="spell",target="self",radius=3,energy=12,cooldown=12,effects=[e("blind",3,0.6)],hostileMagic=False,reqLevel=6,holy=True)
+ab("devotion","Gorliwość","Żarliwa wiara wzmacnia modlitwy i zaklęcia, daje oparcie w chwili próby.",kind="passive",passive={"spell":0.1,"stun_resist":0.15},reqLevel=3)
 # ===== Guślarz
 ab("wild_surge","Dziki przypływ","Uwalniasz moc bez hamulców: zaklęcia silniejsze, Piętno groźniejsze.",kind="self",target="self",energy=6,cooldown=20,selfEffects=[e("surge",12)],reqLevel=2)
 ab("elemental_ward","Osłona żywiołów","Bariera chroni przed wszystkimi żywiołami.",kind="self",target="self",energy=10,cooldown=20,selfEffects=[e("elemental_ward",20)],reqLevel=3)
@@ -64,7 +64,7 @@ ab("mule","Juczny","Dźwigasz więcej niż inni i nie narzekasz.",kind="passive"
 # --- Kowal (część 7)
 ab("hammer_blow","Cios młotem","Uderzenie z całym ciężarem ramienia kowala.",energy=6,cooldown=4,dmgMult=1.4,effects=[e("stun",1,0.35)])
 ab("master_smith","Mistrz kuźni","Mistrzostwo przy kowadle – lepsze naprawy, ulepszenia, runy i wyroby.",kind="passive",passive={"skill_smithing":10},reqLevel=2)
-ab("quick_hands","Sprawne ręce","Naprawiasz, ulepszasz i ryjesz runy sprawniej niż inni kowale.",kind="passive",passive={"craft_speed":0.4})
+ab("quick_hands","Sprawne ręce","Naprawiasz, ulepszasz, kujesz i ryjesz runy sprawniej niż inni kowale.",kind="passive",passive={"craft_speed":0.4})
 ab("tough_gear","Dbały o sprzęt","Ostrzysz, oliwisz i łatasz sprzęt na każdym postoju.",kind="passive",passive={"wear":-0.4})
 ab("runesmith","Runmistrz","Znasz stare znaki lepiej niż większość kowali.",kind="passive",passive={"rune_luck":0.2},reqLevel=3)
 ab("forge_born","Dziecię kuźni","Wyrosłeś przy palenisku – żar ci niestraszny.",kind="passive",passive={"resist_fire":0.25,"hp":10},reqLevel=2)
@@ -148,6 +148,15 @@ ab("m_storm_blade","Ostrze Burzy","Błękitny łuk wyładowania przeskakuje po m
 ab("m_blood_suck","Wysysanie krwi","Ryjek wbija się w skórę.",kind="melee",cooldown=3,dmgMult=1.0,effects=[e("bleed",3,0.7,1)],selfEffects=[e("regeneration",2,1,1)])
 ab("m_terror","Groza","Szept bez słów, od którego cierpnie skóra.",kind="spell",target="self",radius=3,cooldown=8,effects=[e("fear",3,0.6)],hostileMagic=False)
 ab("m_magma_burst","Wybuch magmy","Z pęknięć golema tryska żar.",kind="spell",target="self",radius=1,cooldown=6,damage=d(6,11,"fire"),effects=[e("burning",3,0.5)],hostileMagic=False)
+
+# ---- trucizna i krwawienie: zatrucie trwa długo (1 obrażenie na turę za każdy stopień mocy – bez odtrutki
+#      potrafi zabrać sporo zdrowia), krwawienie jest gwałtowniejsze (2 na turę za stopień), ale krótsze – do opatrzenia ran
+def _dot_turns(e):
+    if e.get("status") == "poison": e["duration"] = max(10, e["duration"] * 3)
+    elif e.get("status") == "bleed": e["duration"] = max(5, int(round(e["duration"] * 1.6)))
+for a in A:
+    for key in ("effects", "selfEffects"):
+        for e in a.get(key) or []: _dot_turns(e)
 write("abilities", A)
 
 # ---------------- profesje ----------------
@@ -172,7 +181,7 @@ prof("wildmage","Guślarz","Dar objawił się poza świątynią. Bez Znamienia k
  ["wild_surge","elemental_ward","strain_mastery","focus_mind","shadow_caster","iron_will"],20,"#3a3050",wildMage=True)
 prof("alchemist","Alchemik","Uczeń gnomich mistrzów z Kazalfell. Zna składniki z całego kontynentu i receptury – od mikstur leczniczych po Ogień Alchemiczny. W walce rzuca fiolkami.",
  {"percepcja":2,"wola":1},{"alchemy":25,"herbalism":20,"trade":5},{"weapon":"iron_dagger","body":"leather_jacket","legs":"leather_trousers"},
- [("alchemy_kit",1),("alchemical_fire",3),("paralyzing_gas",2),("healing_potion",2),("antidote",1),("milk_root",3),("bone_dust",2),("water",3),("animal_fat",2),("alcohol",2),("honey",1),("resin",1)],["acid_flask"],
+ [("alchemy_kit",1),("alchemical_fire",3),("paralyzing_gas",2),("healing_potion",2),("antidote",1),("milk_root",3),("bone_dust",2),("water",3),("animal_fat",2),("alcohol",2),("honey",1),("resin",1),("empty_flask",6)],["acid_flask"],
  ["long_throw","potent_brews","venom_tolerance","field_medic","herb_sense"],40,"#5a6a3a",
  recipes=["healing_potion","healing_ointment","szarzyca_tea","szarzyca_ointment","zimnica_tea","zmijorosl_ointment","antidote","sleep_elixir","sleep_tea","elixir_awareness","night_essence","szelma_draught","paralyzing_gas","spider_venom","hasai_venom","scorpion_venom","last_breath","blood_salve","acid_all","rust_ointment","alchemical_fire","blessed_elixir"])
 prof("smuggler","Przemytnik","Ktoś musi przewozić towary, których nie lubią celnicy – i fałszywe Znamiona, których nie lubią kapłani. Zwinny, wygadany, groźny z ukrycia.",

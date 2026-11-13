@@ -133,6 +133,8 @@ namespace Arthalion
             player = new PlayerActor { uid = NewUid(), name = c.name, faction = Faction.Player, data = c };
             player.statuses = c.statuses;
             stats = new Stats(db, state);
+            SetupStartingWeaponSets();   // tropiciel: łuk w rękach, sztylet w drugim zestawie (T)
+            stats.Recalc();
             c.hp = stats.MaxHp; c.energy = stats.MaxEnergy;
             c.food = 80; c.fatigue = 10;
             // pasek szybkiego dostępu
@@ -290,6 +292,7 @@ namespace Arthalion
                 if (k.StartsWith("wanted_")) { state.vars[k] = Math.Max(0, state.vars[k] - 20); }
             CheckFestival();
             CheckContractsDeadline();
+            FaithUpkeep();
         }
 
         void CheckFestival()

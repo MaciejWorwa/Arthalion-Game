@@ -134,6 +134,112 @@ def chest(open_=False):
     return c
 
 
+def trunk(open_=False):
+    """Kufer podróżny: zaokrąglone wieko, skórzane pasy, mosiężne okucia."""
+    c = Canvas(32, 32)
+    p = F.wood_pal('#5e3a1e')
+    strap = (58, 40, 26, 255); brass = (200, 160, 70, 255)
+    c.shadow(16, 28, 12, 3, 80)
+    c.rect(5, 16, 26, 27, p[2]); c.hline(5, 26, 27, p[0]); c.vline(26, 16, 27, p[1]); c.vline(5, 16, 27, p[3])
+    for y in (20, 24):
+        c.hline(6, 25, y, p[1])
+    if open_:
+        c.rect(6, 14, 25, 17, (28, 18, 12, 255))
+        c.rect(6, 15, 25, 16, (110, 40, 40, 255))                    # czerwona podszewka
+        for x in range(5, 27):
+            c.px(x, 6, p[4]); c.vline(x, 7, 12, p[3] if (x - 5) % 7 else p[1])
+        c.hline(5, 26, 13, p[0])
+    else:
+        for y in range(9, 16):
+            k = (y - 9) / 6
+            x0 = 5 + (1 if y < 11 else 0); x1 = 26 - (1 if y < 11 else 0)
+            c.hline(x0, x1, y, p[4] if y < 11 else p[3] if y < 14 else p[2])
+        c.hline(5, 26, 16, p[0])
+        c.rect(14, 15, 17, 19, brass); c.px(15, 17, (60, 40, 20, 255)); c.px(16, 17, (60, 40, 20, 255))
+    for x in (9, 22):
+        c.vline(x, 9 if not open_ else 17, 27, strap); c.vline(x + 1, 9 if not open_ else 17, 27, mul(strap, 1.3))
+    for x, y in ((5, 27), (26, 27), (5, 16), (26, 16)):
+        c.px(x, y, brass)
+    c.outline(k=0.4)
+    return c
+
+
+def strongbox(open_=False):
+    """Skrzynia kupiecka / szkatuła: ciężka, okuta żelazem, z dużym zamkiem."""
+    c = Canvas(32, 32)
+    p = F.wood_pal('#4a2c18')
+    iron = ramp((96, 96, 104, 255), 4, 0.3)
+    c.shadow(16, 28, 11, 3, 90)
+    c.rect(6, 16, 25, 27, p[2]); c.hline(6, 25, 27, p[0]); c.vline(25, 16, 27, p[1]); c.vline(6, 16, 27, p[3])
+    for x in range(6, 26):
+        c.px(x, 16, iron[3]); c.px(x, 26, iron[1])
+    for x in (6, 7, 24, 25):
+        c.vline(x, 16, 27, iron[2])
+    for y in (19, 23):
+        for x in (8, 12, 16, 20, 23):
+            c.px(x, y, iron[3])
+    if open_:
+        c.rect(7, 13, 24, 16, (24, 16, 10, 255))
+        for x in range(8, 24, 2):
+            c.px(x, 15, (230, 190, 80, 255)); c.px(x + 1, 14, (255, 230, 130, 255))   # monety
+        c.rect(6, 5, 25, 12, p[3]); c.hline(6, 25, 5, iron[3]); c.hline(6, 25, 12, iron[1])
+        for x in (6, 7, 24, 25):
+            c.vline(x, 5, 12, iron[2])
+    else:
+        c.rect(6, 10, 25, 15, p[3]); c.hline(6, 25, 10, iron[3]); c.hline(6, 25, 15, iron[1])
+        for x in (6, 7, 24, 25):
+            c.vline(x, 10, 15, iron[2])
+        c.rect(13, 13, 18, 20, iron[2]); c.rect(14, 14, 17, 19, iron[1]); c.vline(15, 16, 18, (20, 20, 22, 255)); c.px(15, 15, (20, 20, 22, 255))
+    c.outline(k=0.45)
+    return c
+
+
+def dresser(open_=False):
+    """Komoda z szufladami (otwarta – wysunięta szuflada)."""
+    c = Canvas(32, 32)
+    p = F.wood_pal('#8a5a32')
+    knob = (215, 185, 110, 255)
+    c.shadow(16, 29, 13, 3, 70)
+    c.rect(4, 7, 27, 9, p[4]); c.hline(4, 27, 7, mix(p[4], (255, 255, 255, 255), 0.15))
+    c.rect(5, 10, 26, 28, p[2]); c.vline(26, 10, 28, p[1]); c.vline(5, 10, 28, p[3]); c.hline(5, 26, 28, p[0])
+    for i, y in enumerate((11, 17, 23)):
+        c.rect(7, y, 24, y + 4, p[3]); c.hline(7, 24, y + 4, p[1])
+        if open_ and i == 1:
+            c.rect(7, y, 24, y + 4, (30, 20, 12, 255))
+            c.rect(6, y + 2, 25, y + 6, p[3]); c.hline(6, 25, y + 6, p[0]); c.px(15, y + 4, knob); c.px(16, y + 4, knob)
+        else:
+            c.px(12, y + 2, knob); c.px(19, y + 2, knob)
+    c.px(9, 6, (230, 225, 210, 255)); c.px(9, 5, (255, 220, 120, 255))      # świeczka
+    c.outline(k=0.4)
+    return c
+
+
+def wardrobe(open_=False):
+    """Szafa (32×48 – stoi pod północną ścianą), otwarta: drzwi uchylone, w środku ubrania."""
+    c = Canvas(32, 48)
+    p = F.wood_pal('#6e4426')
+    knob = (215, 185, 110, 255)
+    c.shadow(16, 45, 13, 3, 70)
+    c.rect(4, 4, 27, 7, p[4]); c.hline(3, 28, 4, mix(p[4], (255, 255, 255, 255), 0.15))
+    c.rect(5, 8, 26, 44, p[2]); c.vline(26, 8, 44, p[1]); c.vline(5, 8, 44, p[3]); c.hline(5, 26, 44, p[0])
+    if open_:
+        c.rect(7, 9, 24, 42, (30, 22, 16, 255))
+        c.hline(7, 24, 12, (120, 110, 100, 255))                           # drążek
+        for x, col in ((9, (120, 40, 40, 255)), (13, (60, 80, 120, 255)), (17, (90, 110, 60, 255)), (21, (150, 130, 90, 255))):
+            c.rect(x, 13, x + 2, 30, col); c.vline(x, 13, 30, mul(col, 1.25))
+        c.rect(1, 9, 6, 42, p[3]); c.vline(1, 9, 42, p[1])                 # uchylone skrzydło
+        c.rect(25, 9, 30, 42, p[3]); c.vline(30, 9, 42, p[1])
+    else:
+        c.vline(15, 9, 42, p[0]); c.vline(16, 9, 42, p[1])
+        for x0, x1 in ((7, 14), (17, 24)):
+            c.rect(x0, 11, x1, 25, p[3]); c.rect(x0 + 1, 12, x1 - 1, 24, p[2])
+            c.rect(x0, 28, x1, 41, p[3]); c.rect(x0 + 1, 29, x1 - 1, 40, p[2])
+        c.px(14, 26, knob); c.px(17, 26, knob)
+    c.rect(5, 43, 7, 45, p[0]); c.rect(24, 43, 26, 45, p[0])
+    c.outline(k=0.4)
+    return c
+
+
 def door(stone=False, open_=False):
     c = Canvas(32, 48)
     frame = ramp((120, 115, 110, 255) if stone else (90, 62, 38, 255), 4, 0.3)
@@ -523,12 +629,19 @@ def signpost(kind):
     return c
 
 
+def containers():
+    """Cudze schowki w domach: kufer, skrzynia kupiecka, komoda, szafa (z wariantami „_open”)."""
+    for name, fn in (('trunk', trunk), ('strongbox', strongbox), ('dresser', dresser), ('wardrobe', wardrobe)):
+        fn().save('objects', name); fn(True).save('objects', name + '_open')
+
+
 def build(db_plants):
     n = 0
     for g in GODS:
         altar(g).save('objects', 'altar_' + g); n += 1
     lectern().save('objects', 'lectern'); campfire().save('objects', 'campfire')
     chest().save('objects', 'chest'); chest(True).save('objects', 'chest_open')
+    containers()
     door().save('objects', 'door_wood'); door(open_=True).save('objects', 'door_wood_open')
     door(True).save('objects', 'door_stone'); door(True, True).save('objects', 'door_stone_open')
     ore_vein().save('objects', 'ore_vein'); ore_vein(True).save('objects', 'ore_vein_used')

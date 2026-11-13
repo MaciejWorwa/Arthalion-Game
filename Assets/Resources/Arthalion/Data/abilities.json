@@ -220,7 +220,7 @@
   "effects": [
    {
     "status": "bleed",
-    "duration": 4,
+    "duration": 6,
     "chance": 0.6,
     "power": 2
    }
@@ -380,7 +380,7 @@
   "effects": [
    {
     "status": "poison",
-    "duration": 6,
+    "duration": 18,
     "chance": 0.9,
     "power": 2
    }
@@ -582,12 +582,13 @@
   "moveTo": 0,
   "sneakBonus": false,
   "price": 0,
-  "hostileMagic": false
+  "hostileMagic": false,
+  "holy": true
  },
  {
   "id": "exorcism",
   "name": "Egzorcyzm",
-  "desc": "Święte słowa ranią nieumarłych i sługi Kainera.",
+  "desc": "Święte słowa palą nieumarłych i sługi Kainera; żywym szkodzą słabiej.",
   "kind": "spell",
   "target": "enemy",
   "range": 6,
@@ -618,7 +619,8 @@
   "sneakBonus": false,
   "price": 0,
   "projectile": "holy",
-  "hostileMagic": false
+  "hostileMagic": false,
+  "holy": true
  },
  {
   "id": "sanctify",
@@ -648,7 +650,8 @@
   "moveTo": 0,
   "sneakBonus": false,
   "price": 0,
-  "hostileMagic": false
+  "hostileMagic": false,
+  "holy": true
  },
  {
   "id": "divine_light",
@@ -678,12 +681,13 @@
   "moveTo": 0,
   "sneakBonus": false,
   "price": 0,
-  "hostileMagic": false
+  "hostileMagic": false,
+  "holy": true
  },
  {
   "id": "devotion",
   "name": "Gorliwość",
-  "desc": "Żarliwa wiara wzmacnia modlitwy i daje oparcie w chwili próby.",
+  "desc": "Żarliwa wiara wzmacnia modlitwy i zaklęcia, daje oparcie w chwili próby.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -1022,7 +1026,7 @@
   "effects": [
    {
     "status": "bleed",
-    "duration": 3,
+    "duration": 5,
     "chance": 0.5,
     "power": 1
    }
@@ -1416,7 +1420,7 @@
  {
   "id": "quick_hands",
   "name": "Sprawne ręce",
-  "desc": "Naprawiasz, ulepszasz i ryjesz runy sprawniej niż inni kowale.",
+  "desc": "Naprawiasz, ulepszasz, kujesz i ryjesz runy sprawniej niż inni kowale.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -2800,7 +2804,7 @@
    },
    {
     "status": "poison",
-    "duration": 5,
+    "duration": 15,
     "chance": 0.9,
     "power": 2
    }
@@ -3346,7 +3350,7 @@
    },
    {
     "status": "poison",
-    "duration": 4,
+    "duration": 12,
     "chance": 0.8,
     "power": 2
    }
@@ -3500,7 +3504,7 @@
   "effects": [
    {
     "status": "bleed",
-    "duration": 4,
+    "duration": 6,
     "chance": 0.8,
     "power": 2
    }
@@ -3639,7 +3643,7 @@
   "effects": [
    {
     "status": "poison",
-    "duration": 5,
+    "duration": 15,
     "chance": 0.9,
     "power": 2
    }
@@ -3737,7 +3741,7 @@
   "effects": [
    {
     "status": "bleed",
-    "duration": 3,
+    "duration": 5,
     "chance": 0.7,
     "power": 1
    }

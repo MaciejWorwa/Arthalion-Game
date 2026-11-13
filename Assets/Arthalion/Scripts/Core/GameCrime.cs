@@ -103,6 +103,93 @@ namespace Arthalion
             TrainSkill("stealth", 0.3f, 25 + RoleAlertness(n.role) * 1.5f);
         }
 
+        // ================================================================= cudze schowki (szafy, komody, kufry, skrzynie kupieckie)
+        public bool IsOwnedContainer(MapObject o) => o != null && o.kind == "chest" && o.data2 == "owned" && level != null && level.settlement;
+
+        /// <summary>Mieszkaniec, który widzi, jak grzebiesz w cudzych rzeczach (null = nikt). Jawnie – widzi każdy w pobliżu z linią wzroku;
+        /// skradając się – szansa zależy od Skradania, czujności (strażnik, kupiec…), odległości i pory. Śpiący i ogłuszeni nie widzą.</summary>
+        public NpcActor TheftWitness(float sneakBase)
+        {
+            bool sneak = player.Has("stealth");
+            bool dark = Calendar.IsNight(state.time) || level.dark;
+            foreach (var a in level.actors)
+            {
+                if (!(a is NpcActor n) || n.dead || n.hostile) continue;
+                if (n.Has("sleep") || n.Has("stun") || n.Has("paralyze") || n.Has("blind")) continue;
+                int d = P2.Cheb(n.Pos, player.Pos);
+                if (d > 7 || !Fov.LineOfSight(level, n.Pos, player.Pos)) continue;
+                float p = !sneak ? (d <= 5 ? 1f : 0.7f)
+                    : sneakBase - stats.Skill("stealth") / 250f + RoleAlertness(n.role) / 100f - (dark ? 0.1f : 0f) - (d - 1) * 0.03f;
+                if (rng.Chance(Math.Max(0.05f, Math.Min(1f, p)))) return n;
+            }
+            return null;
+        }
+
+        /// <summary>Szansa (%), że nikt nie przyłapie cię przy tym schowku – do podpowiedzi w menu (przybliżona, bez losowania).</summary>
+        public int TheftSafeChance(float sneakBase = 0.3f)
+        {
+            if (level == null) return 100;
+            bool sneak = player.Has("stealth");
+            bool dark = Calendar.IsNight(state.time) || level.dark;
+            double safe = 1;
+            foreach (var a in level.actors)
+            {
+                if (!(a is NpcActor n) || n.dead || n.hostile) continue;
+                if (n.Has("sleep") || n.Has("stun") || n.Has("paralyze") || n.Has("blind")) continue;
+                int d = P2.Cheb(n.Pos, player.Pos);
+                if (d > 7 || !Fov.LineOfSight(level, n.Pos, player.Pos)) continue;
+                float p = !sneak ? (d <= 5 ? 1f : 0.7f) : sneakBase - stats.Skill("stealth") / 250f + RoleAlertness(n.role) / 100f - (dark ? 0.1f : 0f) - (d - 1) * 0.03f;
+                safe *= 1 - Math.Max(0.05f, Math.Min(1f, p));
+            }
+            return (int)Math.Round(safe * 100);
+        }
+
+        /// <summary>Otwarcie cudzego schowka: wytrych (gdy zamknięty), świadkowie, zabranie zawartości. Opróżniony uzupełnia się po kilkunastu dniach.</summary>
+        public void LootOwnedContainer(MapObject o)
+        {
+            if (!PlayerCanAct) return;
+            if (o.locked)
+            {
+                if (CountItem("lockpick") <= 0) { Msg(o.name + " jest zamknięta na zamek. Potrzebujesz wytrycha.", MsgType.Info); return; }
+                if (!TryLockpick(o)) return;
+                if (arrest != null) { SaveObjectState(o); return; }   // przyłapany przy zamku – zawartość zostaje
+            }
+            if (o.items.Count == 0)
+            {
+                o.open = true; SaveObjectState(o);
+                Msg(o.name + " – nic tu nie ma.", MsgType.Info);
+                EndPlayerAction(100);
+                return;
+            }
+            var w = TheftWitness(0.3f);
+            if (w != null)
+            {
+                EndPlayerAction(100);
+                Msg(w.name + " przyłapuje cię, gdy przetrząsasz cudze rzeczy (" + o.name.ToLowerInvariant() + ")!", MsgType.Bad);
+                SaveObjectState(o);
+                Caught(w, "kradzież", 0, null, w);
+                return;
+            }
+            int value = 0;
+            foreach (var it in o.items) { value += it.id == "gold" ? it.count : (db.Item(it.id)?.value ?? 0) * it.count; AddStack(it, true); }
+            o.items.Clear();
+            o.open = true;
+            o.regrowDay = state.time.day + rng.Range(10, 20);
+            SaveObjectState(o);
+            TrainSkill("stealth", 0.6f, 20 + o.lockLevel * 15);
+            Msg("Nikt nie widział, jak opróżniasz: " + o.name.ToLowerInvariant() + ".", MsgType.Good);
+            EndPlayerAction(150);
+        }
+
+        /// <summary>Po kilkunastu dniach mieszkańcy znów chowają coś do szaf i kufrów – zamek jest jak dawniej.</summary>
+        void RestockContainer(MapObject o, bool wasLocked)
+        {
+            var r = new Rng(o.id * 7919L + o.regrowDay * 31L + Rng.Hash(level?.locationId ?? "?"));
+            o.items = MapGenerator.OwnedLoot(db, r, o.data, o.lockLevel);
+            o.open = false; o.locked = wasLocked; o.regrowDay = -1;
+            SaveObjectState(o);
+        }
+
         // ================================================================= przyłapanie
         public class ArrestInfo
         {
@@ -249,6 +336,7 @@ namespace Arthalion
             bool hidLockpick = CountItem("lockpick") > 0 && rng.Chance(0.2f + stats.Skill("stealth") / 250f);
             j.depositGold = c.gold; c.gold = 0;
             foreach (var sl in new[] { "weapon", "offhand" }) if (c.equip.TryGetValue(sl, out var e) && e != null) { j.depositEquip[sl] = e; c.equip.Remove(sl); }
+            foreach (var sl in new[] { "weapon", "offhand" }) if (c.altEquip.TryGetValue(sl, out var e2) && e2 != null) { j.depositEquip["alt_" + sl] = e2; c.altEquip.Remove(sl); }
             for (int i = c.inventory.Count - 1; i >= 0; i--)
             {
                 var s = c.inventory[i];
@@ -316,6 +404,12 @@ namespace Arthalion
             foreach (var kv in j.depositEquip)
             {
                 if (kv.Value == null) continue;
+                if (kv.Key.StartsWith("alt_"))
+                {
+                    string sl = kv.Key.Substring(4);
+                    if (!c.altEquip.ContainsKey(sl) || c.altEquip[sl] == null) c.altEquip[sl] = kv.Value; else c.inventory.Add(kv.Value);
+                    continue;
+                }
                 if (!c.equip.ContainsKey(kv.Key) || c.equip[kv.Key] == null) c.equip[kv.Key] = kv.Value; else c.inventory.Add(kv.Value);
             }
             Msg("Odbierasz swoje rzeczy z depozytu" + (j.depositGold > 0 ? " i sakiewkę (" + Money(j.depositGold) + ")" : "") + ".", MsgType.Good);

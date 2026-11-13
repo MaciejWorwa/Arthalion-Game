@@ -23,13 +23,14 @@ class Program {
       g.OnPlayerDied += () => { if (!g.gameOver) g.BeginLastJourney(); };
       g.AddItem("ration", 30, false); g.state.pc.gold = 5000;
       foreach (var loc in locs.OrderBy(x => rnd.Next()).Take(18)) {
-        void Try(string what, Action a) { try { a(); total++; } catch (Exception e) { var key = what + ": " + e.GetType().Name + " " + e.Message + "\n" + string.Join("\n", (e.StackTrace ?? "").Split('\n').Take(4)); errors[key] = errors.TryGetValue(key, out var c) ? c + 1 : 1; } }
+        string lastWhat = null;
+        void Try(string what, Action a) { lastWhat = what; try { a(); total++; } catch (Exception e) { var key = what + ": " + e.GetType().Name + " " + e.Message + "\n" + string.Join("\n", (e.StackTrace ?? "").Split('\n').Take(4)); errors[key] = errors.TryGetValue(key, out var c) ? c + 1 : 1; } }
         Try("enter " + loc, () => g.EnterLocation(loc, "edge"));
         for (int i = 0; i < per; i++) {
           if (g.gameOver) break;
           if (g.state.mode != "local" || g.level == null) { Try("reenter", () => g.EnterLocation(loc, "edge")); continue; }
           g.state.pc.hp = Math.Max(g.state.pc.hp, 15);
-          int k = rnd.Next(26);
+          int k = rnd.Next(30);
           var lv = g.level; var p = g.player.Pos;
           P2 near = new P2(p.x + rnd.Next(7) - 3, p.y + rnd.Next(7) - 3);
           if (g.dialogue != null) { var dl = g.dialogue; Try("dialog " + dl.def.id + "/" + dl.node?.id, () => { if (dl.options.Count > 0) g.ChooseOption(rnd.Next(dl.options.Count)); else g.EndDialogue(); }); continue; }
@@ -62,8 +63,18 @@ class Program {
                                     var ei = inv.FindIndex(x => !string.IsNullOrEmpty(db.Item(x.id)?.slot)); if (ei >= 0 && rnd.Next(2) == 0) g.Equip(ei);
                                     foreach (var st in inv) if (st.count <= 0 || st.count > Math.Max(1, db.Item(st.id)?.stack ?? 1) && st.BasePlain) throw new Exception("zły stos " + st.id + " ×" + st.count); }); break;
             case 24: Try("light", () => { if (rnd.Next(2) == 0) g.AddItem(rnd.Next(2) == 0 ? "torch" : "lantern", 1, false); else g.AddItem("lamp_oil", 1, false); var li = g.state.pc.inventory.FindIndex(x => db.Item(x.id)?.light > 0); if (li >= 0) g.Equip(li); var oil = g.state.pc.inventory.FindIndex(x => x.id == "lamp_oil"); if (oil >= 0 && rnd.Next(3) == 0) g.UseInventoryItem(oil); }); break;
+            case 26: Try("swapsets", () => { g.SwapWeaponSets(); var ei = g.state.pc.inventory.FindIndex(x => db.Item(x.id)?.slot == "weapon" || db.Item(x.id)?.slot == "offhand"); if (ei >= 0 && rnd.Next(2) == 0) g.Equip(ei); }); break;
+            case 27: Try("well", () => { var w = lv.objects.FirstOrDefault(o => o.kind == "well"); if (w == null) return; var sp = g.FreeSpotNear(new P2(w.x, w.y + 1)); g.player.x = sp.x; g.player.y = sp.y; if (rnd.Next(3) == 0) g.AddItem("empty_flask", rnd.Next(1, 5), false); if (rnd.Next(2) == 0) g.DrinkFromWell(w); else g.FillAtWell(w); }); break;
+            case 28: Try("stash", () => { var cs = lv.objects.Where(o => g.IsOwnedContainer(o)).ToList(); if (cs.Count == 0) return; var o = cs[rnd.Next(cs.Count)]; var sp = g.FreeSpotNear(new P2(o.x, o.y + 1)); if (P2.Cheb(sp, new P2(o.x, o.y)) <= 1) { g.player.x = sp.x; g.player.y = sp.y; } if (rnd.Next(3) == 0) g.AddItem("lockpick", 2, false); if (rnd.Next(2) == 0) g.ToggleStealth(); g.Interact(o); }); break;
+            case 29: Try("brew/shoot", () => { if (rnd.Next(2) == 0) { g.AddItem("empty_flask", 1, false); var rs = db.recipes.Values.Where(r => (r.station ?? "alchemy") == "alchemy").ToList(); var r0 = rs[rnd.Next(rs.Count)]; foreach (var grp in r0.ingredients) g.AddItem(grp[0], 1, false); if (!g.state.pc.recipes.Contains(r0.id)) g.state.pc.recipes.Add(r0.id); g.AddItem("alchemy_kit", 1, false); g.Craft(r0.id); }
+                                         else { var bow = rnd.Next(2) == 0 ? "crossbow" : "hunting_bow"; g.AddItem(bow, 1, false); g.AddItem(bow == "crossbow" ? "bolts" : "arrows", rnd.Next(0, 3), false); var bi = g.state.pc.inventory.FindIndex(x => x.id == bow); if (bi >= 0) g.Equip(bi); g.AttackDirection(rnd.Next(3)-1, rnd.Next(3)-1); g.TryMove(rnd.Next(3)-1, rnd.Next(3)-1); } }); break;
             case 21: Try("save/load", () => { if (rnd.Next(10) == 0) { var js = g.SaveToJson(); var g2 = new Game(db); g2.LoadFromJson(js); } }); break;
           }
+          // stosy w plecaku po każdej akcji: nie więcej niż limit (zwykłe egzemplarze)
+          foreach (var st in g.state.pc.inventory)
+            if (st.count <= 0 || st.count > Math.Max(1, db.Item(st.id)?.stack ?? 1) && st.BasePlain) {
+              string key = "stos po akcji " + lastWhat + ": " + st.id + " ×" + st.count + " fuel=" + st.fuel;
+              errors[key] = errors.TryGetValue(key, out var ce) ? ce + 1 : 1; st.count = Math.Max(1, Math.Min(st.count, Math.Max(1, db.Item(st.id)?.stack ?? 1))); }
         }
         if (g.dialogue != null) g.EndDialogue();
       }

@@ -276,6 +276,10 @@
    {
     "item": "resin",
     "min": 1
+   },
+   {
+    "item": "empty_flask",
+    "min": 6
    }
   ],
   "startAbilities": [

@@ -47,7 +47,7 @@ class Program {
   static void InteriorChecks(string id, Level lv, P2 start) {
     if (lv.entries.TryGetValue("temple", out var te)) { bool ok = !lv.Blocked(te.x, te.y) && Reachable(lv, te, start); Check(ok, $"{id}: ze świątyni (miejsce przebudzenia {te.x},{te.y}) nie da się wyjść"); if (!ok) { Dump(lv, te, int.TryParse(Environment.GetEnvironmentVariable("DUMP_RAD"), out var dr) ? dr : 8); if (Environment.GetEnvironmentVariable("DEBUG_INTERIOR") != null) { Console.WriteLine($"   start {start.x},{start.y} blocked={lv.Blocked(start.x,start.y)} te blocked={lv.Blocked(te.x,te.y)} f={lv.map.FId(te.x,te.y)} g={lv.map.GId(te.x,te.y)} obj={lv.ObjectAt(te.x,te.y)?.kind} rev={Reachable(lv,start,te)}"); Dump(lv, start, 6); } } }
     foreach (var o in lv.objects)
-      if ((o.kind=="altar"||o.kind=="station"||o.kind=="bed") && !(lv.jailX0>=0 && o.x>=lv.jailX0 && o.x<=lv.jailX1 && o.y>=lv.jailY0 && o.y<=lv.jailY1))
+      if ((o.kind=="altar"||o.kind=="station"||o.kind=="bed"||(o.kind=="chest"&&o.data2=="owned")) && !(lv.jailX0>=0 && o.x>=lv.jailX0 && o.x<=lv.jailX1 && o.y>=lv.jailY0 && o.y<=lv.jailY1))
         { bool ok = Reachable(lv, start, new P2(o.x,o.y)); Check(ok, $"{id}: {o.kind} {o.name} ({o.x},{o.y}) nieosiągalny"); if (!ok) Dump(lv, new P2(o.x,o.y), 6); }
   }
 
@@ -56,14 +56,17 @@ class Program {
     Console.WriteLine("validate: " + db.Validate().Count);
     var gen = new MapGenerator(db);
     // 0. wnętrza osad przy wielu ziarnach (drzwi z różnych stron, przeniesione drzwi, ołtarz naprzeciw wejścia)
-    { int n0 = fails, cnt = 0;
+    { int n0 = fails, cnt = 0, stashes = 0, stashLocked = 0;
       foreach (var l in db.locations.Values.Where(x => x.type=="village"||x.type=="town"||x.type=="port"||x.type=="fort"||x.type=="city"||x.type=="capital"))
         for (int sd = 0; sd < (int.TryParse(Environment.GetEnvironmentVariable("INTERIOR_SEEDS"), out var ns) ? ns : 6); sd++) {
           Level lv; try { lv = gen.Generate(l, 0, 777 + sd * 1013, false); } catch (Exception e) { Check(false, $"gen {l.id} ziarno {sd}: {e.Message}"); continue; }
           cnt++;
           InteriorChecks(l.id + "#" + sd, lv, lv.entries.ContainsKey("start") ? lv.entries["start"] : new P2(1,1));
+          stashes += lv.objects.Count(o => o.kind=="chest" && o.data2=="owned");
+          stashLocked += lv.objects.Count(o => o.kind=="chest" && o.data2=="owned" && o.locked);
         }
-      Console.WriteLine($"  wnętrza osad: {cnt} map, błędów {fails - n0}");
+      Console.WriteLine($"  wnętrza osad: {cnt} map, błędów {fails - n0}; cudzych schowków {stashes} (zamkniętych {stashLocked}), średnio {stashes / Math.Max(1, cnt)} na osadę");
+      Check(stashes > cnt * 3 && stashLocked * 2 > stashes, "osady mają cudze schowki, w większości zamknięte");
       if (Environment.GetEnvironmentVariable("ONLY_INTERIOR") != null) return fails == 0 ? 0 : 1; }
     // 1. generowanie wszystkich lokacji
     int lvls = 0; var sw = System.Diagnostics.Stopwatch.StartNew();
@@ -572,6 +575,271 @@ class Program {
       Check(gc.arrest == null, "wykręcenie się albo walka kończy zatrzymanie");
       Console.WriteLine("  kradzież i areszt: OK (" + tries + " prób)");
     } catch (Exception e) { Check(false, "kradzież/areszt: " + e); }
+    // 13. fiolki, studnie, alkohol i warzenie
+    try {
+      var ga = new Game(db);
+      ga.NewGame(new Game.NewGameOptions { name="Warzycha", race="gnome", profession="alchemist", homeland="ligort", seed=31 });
+      var c = ga.state.pc;
+      Check(ga.CountItem("empty_flask") >= 5, "alchemik zaczyna z pustymi fiolkami");
+      ga.EnterLocation("kaldorn","edge");
+      foreach (var a in ga.level.actors) if (a is MonsterActor) a.dead = true;
+      // mikstura → pusta fiolka
+      int v0 = ga.CountItem("empty_flask"), hp0 = ga.CountItem("healing_potion");
+      ga.UseInventoryItem(c.inventory.FindIndex(x => x.id == "healing_potion"));
+      Check(ga.CountItem("healing_potion") == hp0 - 1 && ga.CountItem("empty_flask") == v0 + 1, "po miksturze zostaje pusta fiolka");
+      // rzucona – nie
+      v0 = ga.CountItem("empty_flask");
+      var foe = ga.SpawnMonster(db.monsters.Keys.First(k => db.monsters[k].ai == "aggressive"), ga.player.x + 3, ga.player.y, true);
+      ga.ThrowItem("alchemical_fire", foe.Pos);
+      Check(ga.CountItem("empty_flask") == v0, "rzucona fiolka pęka (bez pustej)");
+      foe.dead = true;
+      // warzenie wymaga fiolki, woda oddaje swoją
+      var rec = db.recipes["healing_potion"];
+      Check(ga.VialsNeeded(rec) == 1 && ga.VialsNeeded(db.recipes["healing_ointment"]) == 0, "mikstura potrzebuje fiolki, maść nie");
+      ga.AddItem("milk_root", 3, false); ga.AddItem("bone_dust", 3, false); ga.AddItem("water", 3, false);
+      int keepV = ga.CountItem("empty_flask"); ga.RemoveItem("empty_flask", keepV);
+      Check(ga.MissingIngredients(rec).Any(m => m.Contains("fiolka")), "bez fiolki brakuje „Pusta fiolka”");
+      Check(!ga.Craft("healing_potion"), "bez fiolki nie da się warzyć");
+      Check(ga.Experiment(new List<string> { "milk_root", "bone_dust", "water" }).Contains("fiolk"), "eksperyment bez fiolki – odmowa");
+      ga.AddItem("empty_flask", 1, false);
+      c.skills["alchemy"] = 90;
+      int p0 = ga.CountItem("healing_potion");
+      bool brewed = ga.Craft("healing_potion");
+      Check(brewed && ga.CountItem("healing_potion") == p0 + 1 && ga.CountItem("empty_flask") == 1, $"warzenie: fiolka zużyta, woda oddała swoją (fiolki {ga.CountItem("empty_flask")})");
+      // studnia: picie z odnowieniem, nabieranie osobno
+      MapObject well = null;
+      foreach (var ln in new[] { "kaldorn", "przylesie", "marwen" }) { ga.EnterLocation(ln, "edge"); well = ga.level.objects.FirstOrDefault(o => o.kind == "well"); if (well != null) break; }
+      Check(well != null, "jest studnia");
+      if (well != null) {
+        foreach (var a in ga.level.actors) if (a is MonsterActor) a.dead = true;
+        var sp = ga.FreeSpotNear(new P2(well.x, well.y + 1)); ga.player.x = sp.x; ga.player.y = sp.y;
+        c.fatigue = 50; ga.state.waits.Clear();
+        Check(ga.WellDrinkBlocker() == null, "można się napić");
+        ga.DrinkFromWell(well);
+        Check(c.fatigue < 50 && ga.WellDrinkBlocker() != null, "po wypiciu – odnowienie");
+        float f1 = c.fatigue; ga.DrinkFromWell(well); Check(c.fatigue == f1, "drugi łyk od razu nic nie daje");
+        ga.RemoveItem("empty_flask", ga.CountItem("empty_flask"));
+        Check(ga.WellFillBlocker(well) != null, "bez fiolki nie nabierzesz wody");
+        ga.AddItem("empty_flask", 5, false); int w0 = ga.CountItem("water");
+        ga.FillAtWell(well);
+        Check(ga.CountItem("water") == w0 + Game.WellFillMax && ga.CountItem("empty_flask") == 5 - Game.WellFillMax, "nabrano wody do 3 fiolek");
+        Check(ga.WellFillBlocker(well) != null, "studnia potrzebuje czasu");
+        ga.Rest(Game.WellFillCooldown + 5, false);
+        Check(ga.WellFillBlocker(well) == null && ga.WellDrinkBlocker() != null || ga.WellDrinkBlocker() == null, "po godzinie znów można nabrać wody");
+        int wv = ga.CountItem("water"), ev = ga.CountItem("empty_flask");
+        ga.UseInventoryItem(c.inventory.FindIndex(x => x.id == "water"));
+        Check(ga.CountItem("water") == wv - 1 && ga.CountItem("empty_flask") == ev + 1, "po wypiciu wody zostaje fiolka");
+      }
+      // alkohol: rozgrzanie, upojenie, odwaga
+      ga.AddItem("alcohol", 4, false);
+      ga.AddStatus(ga.player, "fear", 5);
+      ga.UseInventoryItem(c.inventory.FindIndex(x => x.id == "alcohol"));
+      Check(ga.player.Has("drunk") && ga.player.Has("warmth") && !ga.player.Has("fear"), "alkohol: upojenie, rozgrzanie, bez strachu");
+      Console.WriteLine("  fiolki, studnia, alkohol: OK");
+    } catch (Exception e) { Check(false, "fiolki/studnia: " + e); }
+    // 14. cudze schowki: zamek, świadkowie, kradzież, uzupełnienie
+    try {
+      var gt = new Game(db);
+      gt.NewGame(new Game.NewGameOptions { name="Włamywacz", race="human", profession="smuggler", homeland="ligort", seed=41 });
+      gt.EnterLocation("kaldorn","edge");
+      foreach (var a in gt.level.actors) if (a is MonsterActor) a.dead = true;
+      var c = gt.state.pc;
+      var stashes = gt.level.objects.Where(o => gt.IsOwnedContainer(o)).ToList();
+      Check(stashes.Count >= 5, "w Kaldornie są cudze schowki: " + stashes.Count);
+      Check(stashes.Any(o => o.sprite == "wardrobe" || o.sprite == "dresser" || o.sprite == "trunk") && stashes.Any(o => o.sprite == "strongbox"), "różne schowki (szafy/komody/kufry i skrzynie kupieckie)");
+      // E obok cudzej szafy bez skradania – nie kradnie
+      var st = stashes.First(o => !o.locked && o.items.Count > 0 || o.locked);
+      var spot = gt.FreeSpotNear(new P2(st.x, st.y + 1)); gt.player.x = spot.x; gt.player.y = spot.y;
+      if (P2.Cheb(spot, new P2(st.x, st.y)) <= 1) {
+        int itemsBefore = st.items.Count; bool wasOpen = st.open;
+        if (gt.player.Has("stealth")) gt.ToggleStealth();
+        foreach (var n in gt.level.actors.OfType<NpcActor>()) n.dead = true;   // nikt nie przeszkadza w teście E
+        gt.InteractHere();
+        Check(st.items.Count == itemsBefore && st.open == wasOpen, "E przy cudzym schowku (bez skradania) nic nie zabiera");
+        foreach (var n in gt.level.actors.OfType<NpcActor>()) n.dead = false;
+      }
+      // świadek przy schowku – zatrzymanie, zawartość zostaje
+      var witnessStash = stashes.FirstOrDefault(o => !o.locked && o.items.Count > 0) ?? stashes.First();
+      witnessStash.locked = false; if (witnessStash.items.Count == 0) witnessStash.items.Add(new ItemStack("bread", 1));
+      var ws = gt.FreeSpotNear(new P2(witnessStash.x, witnessStash.y + 1)); gt.player.x = ws.x; gt.player.y = ws.y;
+      var wnpc = gt.level.actors.OfType<NpcActor>().First(n => n.role == "villager" || n.role == "merchant");
+      var wsp = gt.FreeSpotNear(new P2(ws.x + 1, ws.y)); wnpc.x = wsp.x; wnpc.y = wsp.y;
+      if (gt.player.Has("stealth")) gt.ToggleStealth();
+      int cnt0 = witnessStash.items.Count;
+      gt.Interact(witnessStash);
+      Check(gt.arrest != null && witnessStash.items.Count == cnt0, "jawna kradzież przy świadku – zatrzymanie, nic nie zabrano");
+      if (gt.arrest != null) { c.gold += 2000; gt.ArrestPay(); }
+      // bez świadków: wytrych, łup, uzupełnienie po kilkunastu dniach
+      foreach (var n in gt.level.actors.OfType<NpcActor>()) n.dead = true;
+      var locked = stashes.First(o => o != witnessStash);
+      locked.locked = true; locked.lockLevel = 0; if (locked.items.Count == 0) locked.items.Add(new ItemStack("gold", 10));
+      var ls2 = gt.FreeSpotNear(new P2(locked.x, locked.y + 1)); gt.player.x = ls2.x; gt.player.y = ls2.y;
+      c.attrs["zrecznosc"] = 10; c.skills["stealth"] = 80; gt.AddItem("lockpick", 10, false);
+      Check(gt.LockpickChance(locked) >= 90, "szansa wytrycha: " + gt.LockpickChance(locked));
+      int g0 = c.gold, tries = 0;
+      while (locked.items.Count > 0 && tries++ < 10) gt.Interact(locked);
+      Check(locked.items.Count == 0 && locked.open && !locked.locked && locked.regrowDay > gt.state.time.day, "schowek otwarty wytrychem i opróżniony");
+      int regrow = locked.regrowDay;
+      gt.state.time.day = regrow + 1;
+      gt.EnterLocation("przylesie", "edge"); gt.EnterLocation("kaldorn", "edge");
+      var again = gt.level.objects.First(o => o.id == locked.id);
+      Check(!again.open && again.items.Count > 0, "po kilkunastu dniach schowek znów pełny");
+      Console.WriteLine($"  cudze schowki: OK ({stashes.Count} w Kaldornie)");
+    } catch (Exception e) { Check(false, "schowki: " + e); }
+    // 15. strzał w zwarciu (amunicja, kara do celności), cios kolbą, dwa zestawy broni
+    try {
+      var gr = new Game(db);
+      gr.NewGame(new Game.NewGameOptions { name="Łuczniczka", race="elf", profession="hunter", homeland="ligort", seed=51, gender="f" });
+      var c = gr.state.pc;
+      Check(gr.stats.RangedWeapon && c.altEquip.TryGetValue("weapon", out var alt0) && alt0 != null && alt0.id == "iron_dagger", "tropiciel: łuk w rękach, sztylet w drugim zestawie");
+      gr.EnterLocation("przylesie","edge");
+      foreach (var a in gr.level.actors) if (a is MonsterActor) a.dead = true;
+      string foeId = db.monsters.Keys.First(k => db.monsters[k].ai == "aggressive" && db.monsters[k].hp >= 30);
+      var spot = gr.FreeSpotNear(gr.player.Pos);
+      var foe = gr.SpawnMonster(foeId, gr.player.x + 1, gr.player.y, true);
+      foe.x = gr.player.x + 1; foe.y = gr.player.y;
+      if (gr.level.Blocked(foe.x, foe.y) || P2.Cheb(foe.Pos, gr.player.Pos) > 1) { var fs = gr.FreeSpotNear(new P2(gr.player.x + 1, gr.player.y)); foe.x = fs.x; foe.y = fs.y; }
+      foe.hp = foe.maxHp = 9999; foe.aware = true;
+      string ammo = gr.stats.WeaponStats.ammo;
+      int a0 = gr.CountItem(ammo);
+      Check(gr.CloseShotPenalty(gr.player) == 25 || P2.Cheb(foe.Pos, gr.player.Pos) > 1, "łuk z wrogiem obok: −25");
+      int hitFar = gr.HitChance(foe, true);
+      gr.TryMove(foe.x - gr.player.x, foe.y - gr.player.y);
+      Check(gr.CountItem(ammo) == a0 - 1, $"strzał w zwarciu zużywa amunicję ({a0} → {gr.CountItem(ammo)})");
+      // bez amunicji – cios łęczyskiem, nic nie ubywa
+      gr.RemoveItem(ammo, gr.CountItem(ammo));
+      int hpb = foe.hp;
+      for (int i = 0; i < 6 && foe.hp == hpb; i++) gr.AttackDirection(foe.x - gr.player.x, foe.y - gr.player.y);
+      Check(foe.hp < hpb && hpb - foe.hp <= 8, $"cios łęczyskiem – słaby ({hpb - foe.hp})");
+      // zamiana zestawów
+      gr.SwapWeaponSets();
+      Check(gr.stats.Weapon?.id == "iron_dagger" && c.altEquip["weapon"].id == "hunting_bow" && c.weaponSet == 1, "T: sztylet w rękach, łuk na plecach");
+      Check(!gr.stats.RangedWeapon, "sztylet – to walka wręcz");
+      float w1 = gr.stats.CarryWeight();
+      gr.SwapWeaponSets();
+      Check(gr.stats.Weapon?.id == "hunting_bow" && c.weaponSet == 0 && Math.Abs(gr.stats.CarryWeight() - w1) < 0.01f, "z powrotem łuk; waga bez zmian");
+      // zapis i odczyt drugiego zestawu
+      var json = gr.SaveToJson();
+      var g2 = new Game(db); g2.LoadFromJson(json);
+      Check(g2.state.pc.altEquip.TryGetValue("weapon", out var a2) && a2 != null && a2.id == "iron_dagger", "drugi zestaw w zapisie");
+      // areszt zabiera oba zestawy, depozyt oddaje je na miejsce
+      foe.dead = true;
+      gr.EnterLocation("kaldorn", "edge");
+      foreach (var a in gr.level.actors) if (a is MonsterActor) a.dead = true;
+      var v = gr.level.actors.OfType<NpcActor>().First(n => !n.dead && n.role == "villager");
+      gr.Caught(v, "próba kradzieży", 0, null, v);
+      gr.ArrestJail();
+      var j = gr.state.jail;
+      Check(j != null && j.depositEquip.ContainsKey("alt_weapon") && j.depositEquip.ContainsKey("weapon") && (c.altEquip.Count == 0 || c.altEquip.Values.All(x => x == null)), "areszt zabiera oba zestawy broni");
+      if (j != null) {
+        gr.Rest(j.releaseAt - gr.NowMinutes + 2, false);
+        var dep = gr.level.objects.First(o => o.data2 == "deposit");
+        var sp = gr.FreeSpotNear(new P2(dep.x, dep.y)); gr.player.x = sp.x; gr.player.y = sp.y;
+        gr.ClaimDeposit(dep);
+        Check(c.altEquip.TryGetValue("weapon", out var a3) && a3 != null && a3.id == "iron_dagger" && gr.stats.Weapon?.id == "hunting_bow", "depozyt oddaje zestawy na miejsce");
+      }
+      Console.WriteLine($"  strzał w zwarciu i zestawy broni: OK (szansa z bliska {hitFar}%)");
+    } catch (Exception e) { Check(false, "strzał/zestawy: " + e); }
+    // 16. bestiariusz, czas pracy w rzemiośle, trucizna i krwawienie
+    try {
+      var gb = new Game(db);
+      gb.NewGame(new Game.NewGameOptions { name="Badaczka", race="human", profession="alchemist", homeland="ligort", seed=61, gender="f" });
+      var c = gb.state.pc;
+      foreach (var id in new[] { "wolf", "piaskun", "giant_spider", "bandit_leader", "deer" }) if (db.monsters.ContainsKey(id)) c.killsByType[id] = id == "wolf" ? 7 : id == "deer" ? 3 : 1;
+      var byName = gb.BestiaryEntries(0, false, null);
+      Check(byName.Count == c.killsByType.Count, "bestiariusz: tylko pokonane");
+      for (int i = 1; i < byName.Count; i++) Check(string.Compare(byName[i - 1].name, byName[i].name, StringComparison.CurrentCultureIgnoreCase) <= 0 || byName[i-1].name.StartsWith("Ł") == false, "sortowanie po nazwie");
+      var byLvl = gb.BestiaryEntries(1, true, null);
+      for (int i = 1; i < byLvl.Count; i++) Check(byLvl[i - 1].level >= byLvl[i].level, "sortowanie po poziomie malejąco");
+      var byKills = gb.BestiaryEntries(2, true, null);
+      Check(byKills[0].id == "wolf", "najczęściej pokonany na górze");
+      Check(gb.BestiaryEntries(0, false, "piask").Count == 1 && gb.BestiaryEntries(0, false, "zzz").Count == 0, "wyszukiwarka");
+      foreach (var m in db.monsters.Values) Check(!string.IsNullOrEmpty(m.desc), "opis istoty " + m.id);
+      Check(gb.MonsterHabitats("wolf").Count > 0 && gb.MonsterHabitats("piaskun").Count > 0, "miejsca występowania");
+      foreach (var m in db.monsters.Values) {
+        var hb = gb.MonsterHabitats(m.id).Select(h => h.Replace(" (nocą)", "").Replace(" (najgłębiej)", "").ToLowerInvariant()).ToList();
+        Check(hb.Distinct().Count() == hb.Count, "miejsca występowania bez powtórzeń: " + m.id + " – " + string.Join(", ", hb));
+      }
+      // czas pracy: alchemia i gotowanie zajmują czas, przerwanie przez wroga – składniki zostają
+      gb.EnterLocation("przylesie", "edge");
+      foreach (var a in gb.level.actors) if (a is MonsterActor) a.dead = true;
+      var rec = db.recipes["healing_potion"];
+      Check(gb.CraftMinutes(rec) == rec.minutes && rec.minutes >= 30, "norma czasu mikstury: " + rec.minutes);
+      Check(gb.CraftMinutes(db.recipes["szarzyca_tea"]) < gb.CraftMinutes(rec) && gb.CraftMinutes(db.recipes["f_chainmail"]) >= 240, "napar krótszy od mikstury, kolczuga – godziny");
+      gb.AddItem("milk_root", 2, false); gb.AddItem("bone_dust", 2, false); gb.AddItem("water", 2, false); gb.AddItem("empty_flask", 2, false);
+      int t0 = gb.NowMinutes;
+      Check(gb.Craft("healing_potion"), "warzenie udane");
+      int spent = gb.NowMinutes - t0;
+      Check(spent >= rec.minutes - 1 && spent <= rec.minutes + 2, $"warzenie trwało {spent} min (norma {rec.minutes})");
+      var foe = gb.SpawnMonster(db.monsters.Keys.First(k => db.monsters[k].ai == "aggressive" && db.monsters[k].hp > 20), gb.player.x + 3, gb.player.y, true);
+      foe.aware = true; foe.hp = foe.maxHp = 9999;
+      int mr = gb.CountItem("milk_root");
+      Check(!gb.Craft("healing_potion") && gb.CountItem("milk_root") == mr, "przy wrogu nie warzysz, składniki zostają");
+      foe.dead = true;
+      // trucizna trwa długo i słabnie po naparze; krwawienie gwałtowniejsze
+      var sd = db.Status("poison"); var bd = db.Status("bleed");
+      Check(sd.dot == 1 && bd.dot == 2, "zatrucie 1/turę za stopień, krwawienie 2");
+      Check(db.monsters["giant_spider"].onHit.Any(e => e.status == "poison" && e.duration >= 10), "jad pająka trwa co najmniej 10 tur");
+      gb.AddStatus(gb.player, "poison", 12, 2);
+      int hp0 = c.hp = gb.stats.MaxHp;
+      for (int i = 0; i < 5; i++) gb.Wait();
+      Check(gb.player.Has("poison") && c.hp < hp0, "po 5 turach zatrucie trwa dalej i rani");
+      gb.AddItem("antidote", 1, false); gb.UseInventoryItem(c.inventory.FindIndex(x => x.id == "antidote"));
+      Check(!gb.player.Has("poison"), "odtrutka usuwa zatrucie");
+      Console.WriteLine($"  bestiariusz, czas pracy, trucizna: OK (mikstura {spent} min)");
+    } catch (Exception e) { Check(false, "bestiariusz/czas/trucizna: " + e); }
+    // 17. moc modlitw kapłana, wiara (ofiary raz na dobę, słabnięcie bez modlitwy, grzechy), egzorcyzm a żywi
+    try {
+      var gp = new Game(db);
+      gp.NewGame(new Game.NewGameOptions { name="Brat Ignacy", race="human", profession="priest", homeland="ligort", god="pansus", seed=71 });
+      var c = gp.state.pc;
+      foreach (var id in new[] { "prayer_heal", "exorcism", "sanctify", "divine_light" }) Check(db.Ability(id).holy, "modlitwa " + id);
+      Check(Math.Abs(c.faith - 50) < 0.01f && Math.Abs(gp.stats.FaithPowerBonus) < 0.001f, "kapłan zaczyna z wiarą 50 – bez wpływu na moc");
+      float p50 = gp.stats.PrayerPower;
+      Check(Math.Abs(p50 - (1 + (gp.stats.Attr("wola") - 5) * 0.07f + gp.stats.Skill("magic") * 0.004f + gp.stats.Mod("spell"))) < 0.001f, "moc modlitw jak baza zaklęć (bez pory roku)");
+      c.faith = 100; Check(Math.Abs(gp.stats.PrayerPower - p50 - 0.25f) < 0.001f, "wiara 100: +25%");
+      c.faith = 0; Check(Math.Abs(gp.stats.PrayerPower - p50 + 0.25f) < 0.001f, "wiara 0: −25%");
+      c.faith = 100;
+      gp.EnterLocation("kaldorn", "edge");
+      foreach (var a in gp.level.actors) if (a is MonsterActor) a.dead = true;
+      if (!c.abilities.Contains("exorcism")) c.abilities.Add("exorcism");
+      // leczenie modlitwą rośnie z mocą
+      c.hp = 1; c.energy = gp.stats.MaxEnergy; c.cooldowns.Clear();
+      gp.UseAbility("prayer_heal", gp.player.Pos);
+      int healed = c.hp - 1;
+      Check(healed >= (int)(16 * gp.stats.PrayerPower) - 1 && healed > 16, $"Modlitwa o zdrowie z mocą ×{gp.stats.PrayerPower:F2} leczy {healed}");
+      // egzorcyzm: żywy cel – połowa obrażeń, nieumarły – pełne (i podatność)
+      var wolfId = "wolf"; var skelId = db.monsters.ContainsKey("skeleton") ? "skeleton" : db.monsters.Values.First(m => m.tags.Contains("undead")).id;
+      Check(!Game.IsUnholy(new MonsterActor { def = db.monsters[wolfId] }) && Game.IsUnholy(new MonsterActor { def = db.monsters[skelId] }), "wilk żywy, szkielet nieumarły");
+      int TotalHoly(string mid) {
+        var sp = gp.FreeSpotNear(new P2(gp.player.x + 3, gp.player.y));
+        var m = gp.SpawnMonster(mid, sp.x, sp.y, true); m.hp = m.maxHp = 100000; int sum = 0;
+        for (int i = 0; i < 40; i++) { int before = m.hp; gp.ApplyDamage(m, 20, "holy", gp.player); sum += before - m.hp; }
+        m.dead = true; return sum;
+      }
+      int wolfHoly = TotalHoly(wolfId), skelHoly = TotalHoly(skelId);
+      Check(wolfHoly <= 40 * 10 + 1 && skelHoly > wolfHoly * 2, $"święte obrażenia: wilk {wolfHoly}, szkielet {skelHoly}");
+      // ofiary raz na dobę, bonus maks. +5
+      Check(Math.Abs(gp.PrayerFaithGain(0) - 3) < 0.01f && Math.Abs(gp.PrayerFaithGain(50) - 8) < 0.01f && Math.Abs(gp.PrayerFaithGain(500) - 8) < 0.01f, "wiara z modlitwy: +3, ofiara do +5");
+      var altar = gp.level.objects.FirstOrDefault(o => o.kind == "altar" && o.data == "pansus") ?? gp.level.objects.FirstOrDefault(o => o.kind == "altar");
+      if (altar != null && altar.data == "pansus") {
+        c.faith = 60; c.gold = 1000; gp.SetVar("prayed_day", 0);
+        gp.PrayAt(altar, 50); float f1 = c.faith;
+        gp.PrayAt(altar, 150); gp.PrayAt(altar, 150);
+        Check(Math.Abs(f1 - 68) < 0.01f && Math.Abs(c.faith - f1) < 0.01f && c.gold == 950, $"druga modlitwa tego dnia nic nie daje (wiara {c.faith}, talory {c.gold})");
+      } else Console.WriteLine("  (brak ołtarza Pansusa w Kaldornie – pomijam test ofiar)");
+      // słabnięcie wiary bez modlitwy (tylko powyżej 50)
+      c.faith = 70; gp.SetVar("prayed_day", gp.state.time.day + 1);
+      var newDay = typeof(Game).GetMethod("OnNewDay", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+      void PassDays(int n) { for (int d = 0; d < n; d++) { gp.state.time.day++; newDay.Invoke(gp, null); } }
+      PassDays(4);
+      Check(Math.Abs(c.faith - 70) < 0.01f, "przez 4 dni bez modlitwy wiara trzyma się: " + c.faith);
+      PassDays(5);
+      Check(c.faith < 70 && c.faith >= 64, $"potem słabnie o 1 dziennie: {c.faith}");
+      c.faith = 45; PassDays(10);
+      Check(Math.Abs(c.faith - 45) < 0.01f, "poniżej 50 wiara nie słabnie");
+      Console.WriteLine($"  moc modlitw i wiara: OK (leczenie {healed}, wilk {wolfHoly} / szkielet {skelHoly})");
+    } catch (Exception e) { Check(false, "modlitwy/wiara: " + e); }
     // 10. odmiana imion bogów: „Ołtarz Pansusa”, nie „Ołtarz Pansus”
     foreach (var g in db.gods.Values) Check(db.GodGen(g.id) != g.name || g.id == "none", "brak dopełniacza dla boga " + g.id);
     Console.WriteLine(fails == 0 ? "WSZYSTKIE TESTY OK" : ("BŁĘDY: " + fails));

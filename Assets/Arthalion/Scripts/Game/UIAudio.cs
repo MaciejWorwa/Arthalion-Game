@@ -82,7 +82,8 @@ namespace Arthalion.UnityGame
         public void UseSound(ItemDef d)
         {
             if (audio == null || d == null) return;
-            if (d.type == "food") audio.Play(d.id == "ale" || d.id == "wine" || d.id == "water" ? "drink" : "eat", 0.7f);
+            if (d.tags.Contains("drink")) audio.Play("drink", 0.7f);
+            else if (d.type == "food") audio.Play("eat", 0.7f);
             else if (d.type == "book") audio.Play("page", 0.8f);
             else if (d.type == "consumable" && d.use != null && string.IsNullOrEmpty(d.use.throwAbility)) audio.Play("drink", 0.7f);
             else if (!string.IsNullOrEmpty(d.slot)) audio.Play("pickup", 0.5f);

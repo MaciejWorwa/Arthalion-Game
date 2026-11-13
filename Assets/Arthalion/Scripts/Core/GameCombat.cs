@@ -84,7 +84,57 @@ namespace Arthalion
         // -------------------------------------------------- atak bronią
         public class AttackResult { public bool hit, crit, blocked, killed; public int dmg; }
 
-        public AttackResult Attack(Actor att, Actor def, AbilityDef ab = null, bool ranged = false)
+        // -------------------------------------------------- strzał w zwarciu
+        /// <summary>Wróg (przytomny), który stoi tuż obok strzelca – łuk czy kuszę trudno wtedy porządnie wymierzyć.</summary>
+        public Actor AdjacentThreat(Actor shooter)
+        {
+            if (level == null || shooter == null) return null;
+            foreach (var a in level.actors)
+            {
+                if (a == shooter || a.dead || P2.Cheb(a.Pos, shooter.Pos) > 1) continue;
+                if (a.Has("sleep") || a.Has("stun") || a.Has("paralyze")) continue;
+                bool threat = shooter == player
+                    ? IsHostileToPlayer(a) || (a is MonsterActor ma && (ma.def.ai == "aggressive" || ma.def.ai == "ambush"))
+                    : a == player || AreHostile(shooter, a);
+                if (threat) return a;
+            }
+            return null;
+        }
+
+        /// <summary>Kara do celności (punkty %) za strzał z wrogiem tuż obok: łuk −25, kusza i arkebuz −15, pistolet −5.</summary>
+        public static int CloseShotPenaltyFor(ItemDef w)
+        {
+            if (w?.weapon == null) return 20;
+            if (w.weapon.cls == "bow") return 25;
+            return w.weapon.twoHanded ? 15 : 5;
+        }
+        public int CloseShotPenalty(Actor shooter) => AdjacentThreat(shooter) == null ? 0 : shooter == player ? CloseShotPenaltyFor(stats.Weapon) : 20;
+
+        public bool HasAmmo() { var ws = stats.WeaponStats; return string.IsNullOrEmpty(ws.ammo) || CountItem(ws.ammo) > 0; }
+
+        /// <summary>Wróg tuż obok, a w rękach broń dystansowa: strzał z bliska (zużywa amunicję, kara do celności),
+        /// a bez amunicji – uderzenie kolbą lub łęczyskiem (słabe, obuchowe).</summary>
+        void RangedCloseAttack(Actor t)
+        {
+            if (HasAmmo()) { ShootAt(t.Pos); return; }
+            Attack(player, t, null, false, true);
+            BreakStealth();
+            EndPlayerAction(100);
+        }
+
+        /// <summary>Przybliżona szansa trafienia (%) bronią gracza – do podpowiedzi przy celu.</summary>
+        public int HitChance(Actor def, bool ranged)
+        {
+            if (def == null) return 0;
+            int hit = ActorAccuracy(player, ranged) - ActorEvasion(def);
+            bool unaware = def is MonsterActor dm && !dm.aware;
+            bool helpless = def.Has("stun") || def.Has("paralyze") || def.Has("sleep") || def.Has("root");
+            if (unaware || helpless) hit += 30;
+            if (ranged) { hit -= Math.Max(0, P2.Cheb(player.Pos, def.Pos) - 4) * 3; hit -= CloseShotPenalty(player); }
+            return U.Clamp(hit, 5, 97);
+        }
+
+        public AttackResult Attack(Actor att, Actor def, AbilityDef ab = null, bool ranged = false, bool bash = false)
         {
             var res = new AttackResult();
             if (def == null || def.dead) return res;
@@ -99,7 +149,14 @@ namespace Arthalion
             WeaponStats ws = null;
             float mult = 1f;
             int dmin, dmax; string dtype; float pen = 0;
-            if (att == player)
+            if (att == player && bash)
+            {
+                // kolba kuszy, łęczysko łuku – improwizowany obuch, gdy skończyła się amunicja
+                dmin = 1; dmax = 3; dtype = "blunt";
+                mult = stats.MeleeMult;
+                TrainSkill("melee", 0.06f, FoeDifficulty(def));
+            }
+            else if (att == player)
             {
                 ws = stats.WeaponStats;
                 dmin = ws.min; dmax = ws.max; dtype = ws.type; pen = ws.armorPen + stats.runePen;
@@ -116,12 +173,14 @@ namespace Arthalion
             int hit = ActorAccuracy(att, ranged) - ActorEvasion(def);
             if (unaware || helpless) hit += 30;
             if (ranged) hit -= Math.Max(0, P2.Cheb(att.Pos, def.Pos) - 4) * 3;
+            int close = ranged && (ab == null || ab.kind == "ranged") ? CloseShotPenalty(att) : 0;   // strzał z wrogiem tuż obok
+            hit -= close;
             hit = U.Clamp(hit, 5, 97);
             Wake(def, att);
             if (rng.Next(100) >= hit)
             {
                 Fx("miss", att.Pos, def.Pos, "pudło", "#bbbbbb");
-                if (att == player) Msg("Chybiasz: " + def.name + ".", MsgType.Combat);
+                if (att == player) Msg("Chybiasz: " + def.name + "." + (close > 0 ? " (Strzał w zwarciu: −" + close + "% celności.)" : ""), MsgType.Combat);
                 else if (def == player) Msg(att.name + " chybia.", MsgType.Combat);
                 return res;
             }
@@ -141,30 +200,40 @@ namespace Arthalion
             int final = ApplyDamage(def, dmg, dtype, att, pen);
             res.dmg = final;
             // zużycie sprzętu i runy na broni
-            if (att == player && stats.Weapon != null && (ab == null || ab.kind != "spell")) { WearWeaponOnHit(ranged, res.crit, def); ApplyWeaponRunes(def, final); }
+            if (att == player && !bash && stats.Weapon != null && (ab == null || ab.kind != "spell")) { WearWeaponOnHit(ranged, res.crit, def); ApplyWeaponRunes(def, final); }
             if (def == player && (dtype == "cut" || dtype == "pierce" || dtype == "blunt" || dtype == "acid")) WearArmorOnHit(dmg, dtype, res.blocked);
             // efekty przy trafieniu
             if (ab != null) foreach (var e in ab.effects) TryApply(def, e, att);
             if (att is MonsterActor mm) foreach (var e in mm.def.onHit) TryApply(def, e, att);
             if (att == player)
             {
-                var wpn = stats.Weapon;
+                var wpn = bash ? null : stats.Weapon;
                 if (wpn != null && wpn.use != null && wpn.type == "weapon") foreach (var e in wpn.use.statuses) TryApply(def, e, att);
                 // nałożona trucizna/olej na broń
                 // statusy "coat_X" (trucizna/olej na broni) nakładają status X na trafionego
                 foreach (var s in player.statuses.ToArray())
                 {
                     if (s.id.StartsWith("coat_") && !ranged)
-                        TryApply(def, new EffectRef { status = s.id.Substring(5), duration = 4 + s.power, chance = 0.7f, power = s.power }, att);
+                    {
+                        // trucizna na ostrzu działa długo, krwawienie – krócej, ale mocniej (jak u potworów)
+                        string cs = s.id.Substring(5);
+                        int dur = cs == "poison" ? 10 + 2 * s.power : cs == "bleed" ? 5 + s.power : 4 + s.power;
+                        TryApply(def, new EffectRef { status = cs, duration = dur, chance = 0.7f, power = s.power }, att);
+                    }
                 }
             }
             if (ab != null && ab.knockback > 0 && !def.dead) Knockback(att, def, ab.knockback);
             string critTxt = res.crit ? " Trafienie krytyczne!" : "";
-            if (att == player) Msg("Trafiasz: " + def.name + " (" + final + ")." + critTxt, MsgType.Combat);
+            if (att == player && bash) Msg("Brak amunicji – uderzasz " + (stats.Weapon?.weapon?.cls == "bow" ? "łęczyskiem" : "kolbą") + ": " + def.name + " (" + final + ")." + critTxt, MsgType.Combat);
+            else if (att == player) Msg("Trafiasz: " + def.name + " (" + final + ")." + critTxt, MsgType.Combat);
             else if (def == player) Msg(att.name + " trafia cię za " + final + (res.blocked ? " (zablokowano)" : "") + "." + critTxt, MsgType.Damage);
             res.killed = def.dead;
             return res;
         }
+
+        public const float HolyVsLiving = 0.5f;
+        /// <summary>Nieumarli, demony i sługi Kainera – na nich święte obrażenia działają w pełni.</summary>
+        public static bool IsUnholy(Actor a) => a is MonsterActor m && (m.def.tags.Contains("undead") || m.def.tags.Contains("demonic") || m.def.tags.Contains("undead_touched") || m.def.tags.Contains("cultist") || (m.def.id ?? "").Contains("kainer"));
 
         /// <summary>Zadaje obrażenia z uwzględnieniem pancerza i odporności. Zwraca faktyczne obrażenia.</summary>
         public int ApplyDamage(Actor def, float dmg, string type, Actor src, float armorPen = 0)
@@ -172,6 +241,7 @@ namespace Arthalion
             if (def.dead) return 0;
             float resist = ActorResist(def, type);
             dmg *= 1 - resist;
+            if (type == "holy" && !IsUnholy(def)) dmg *= HolyVsLiving;   // święta moc pali nieumarłych i sługi Kainera, żywym szkodzi słabiej
             bool physical = type == "cut" || type == "pierce" || type == "blunt";
             if (physical)
             {
@@ -422,6 +492,7 @@ namespace Arthalion
                 {
                     GainXp(10 + n.Level * 5);
                     if (!n.generic && n.npcId != null) SetVar("dead_" + n.npcId, 1);
+                    if (n.faction == Faction.Town && !string.IsNullOrEmpty(state.pc.god)) ChangeFaith(-5);   // zabicie mieszkańca to grzech
                     if (n.faction == Faction.Town && !n.hostile) Crime(n, "morderstwo");
                     else if (n.faction == Faction.Town) { var loc = db.Location(level.locationId); if (loc != null && loc.kingdom != null) U.Add(state.reputation, loc.kingdom, -5); }
                 }
@@ -571,7 +642,10 @@ namespace Arthalion
             bool isPlayer = caster == player;
             float power = 1f;
             if (isPlayer && !string.IsNullOrEmpty(ab.element)) power = stats.SpellPower(ab.element);
+            else if (isPlayer && ab.holy) power = stats.PrayerPower;
             else if (!isPlayer) power = 1 + caster.Level * 0.05f;
+            // magia śmierci to grzech wobec każdego boga (poza Kainerem)
+            if (isPlayer && ab.element == "death" && !string.IsNullOrEmpty(state.pc.god) && state.pc.god != "kainer") ChangeFaith(-10);
             string col = ElementColor(ab.element);
             if (isPlayer || CanSee(caster)) Msg((isPlayer ? "Używasz: " : caster.name + " używa: ") + ab.name + ".", isPlayer ? MsgType.Magic : MsgType.Combat);
             // samoleczenie / buffy

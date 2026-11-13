@@ -466,6 +466,7 @@ namespace Arthalion.UnityGame
                 case KeyCode.M: ToggleMap(); return true;
                 case KeyCode.O: ToggleCraft(); return true;
                 case KeyCode.L: logExpanded = !logExpanded; logStick = true; return true;
+                case KeyCode.T: SwapWeaponSetsUI(); return true;
                 case KeyCode.H: case KeyCode.F1: Toggle(Panel.Help); return true;
                 case KeyCode.F5: SaveGame("quick"); return true;
                 case KeyCode.F9: LoadGame("quick"); return true;

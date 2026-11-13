@@ -304,7 +304,8 @@ namespace Arthalion
         void ApplyWeaponRunes(Actor def, int dealt)
         {
             if (stats.weaponRunes.Count == 0) return;
-            foreach (var r in stats.weaponRunes)
+            // kopia listy: zabójstwo runą (PD, awans) przelicza statystyki i podmienia listę run w trakcie pętli
+            foreach (var r in stats.weaponRunes.ToArray())
             {
                 if (r.dmg != null && !def.dead) ApplyDamage(def, rng.Range(r.dmg.min, r.dmg.max), r.dmg.type, player);
                 if (!def.dead) foreach (var e in r.onHit) TryApply(def, e, player);
@@ -369,6 +370,52 @@ namespace Arthalion
             Msg("Napełniasz latarnię olejem – wystarczy na ok. " + Gear.MaxFuel(db, lamp) * db.config.secondsPerTurn / 3600 + " godzin.", MsgType.Good);
             stats.Recalc();
             return true;
+        }
+    
+        // ================================================================= dwa zestawy broni (jak w Titan Quest)
+        public static readonly string[] WeaponSetSlots = { "weapon", "offhand" };
+
+        /// <summary>Opis zestawu: „Kusza” albo „Żelazny miecz + Drewniana tarcza”, pusty – „pięści”.</summary>
+        public string WeaponSetDesc(Dictionary<string, ItemStack> set)
+        {
+            var parts = new List<string>();
+            foreach (var sl in WeaponSetSlots) if (set != null && set.TryGetValue(sl, out var st) && st != null) parts.Add(db.ItemName(st.id));
+            return parts.Count == 0 ? "gołe pięści" : string.Join(" + ", parts);
+        }
+        public string ActiveSetDesc() => WeaponSetDesc(state.pc.equip);
+        public string OtherSetDesc() => WeaponSetDesc(state.pc.altEquip);
+
+        /// <summary>Zamiana zestawów broni (klawisz T): broń i druga ręka z rąk trafiają na plecy, a drugi zestaw – do rąk.
+        /// W walce kosztuje pół tury.</summary>
+        public void SwapWeaponSets()
+        {
+            if (state.mode == "local" && !PlayerCanAct) return;
+            var c = state.pc;
+            foreach (var sl in WeaponSetSlots)
+            {
+                c.equip.TryGetValue(sl, out var cur);
+                c.altEquip.TryGetValue(sl, out var alt);
+                if (cur != null) c.altEquip[sl] = cur; else c.altEquip.Remove(sl);
+                if (alt != null) c.equip[sl] = alt; else c.equip.Remove(sl);
+            }
+            c.weaponSet = 1 - c.weaponSet;
+            stats.Recalc();
+            Msg("Zestaw " + (c.weaponSet == 0 ? "I" : "II") + " w rękach: " + ActiveSetDesc() + ".", MsgType.Info);
+            if (state.mode == "local" && level != null) EndPlayerAction(50);
+        }
+
+        /// <summary>Nowa postać z bronią dystansową w rękach dostaje broń do walki wręcz z plecaka do drugiego zestawu.</summary>
+        void SetupStartingWeaponSets()
+        {
+            var c = state.pc;
+            var w = stats.Weapon;
+            if (w?.weapon == null || w.weapon.range <= 1 || (c.altEquip.TryGetValue("weapon", out var a) && a != null)) return;
+            int k = c.inventory.FindIndex(s => { var d = db.Item(s.id); return d?.weapon != null && d.slot == "weapon" && d.weapon.range <= 1; });
+            if (k < 0) return;
+            var st = c.inventory[k];
+            ItemStack one;
+            if (st.count > 1) one = st.TakeOne(); else { one = st; c.inventory.RemoveAt(k); }
+            c.altEquip["weapon"] = one;
         }
     }
 }

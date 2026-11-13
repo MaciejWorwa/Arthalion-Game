@@ -4,8 +4,8 @@ from common import write, clean
 S = []
 def st(id, name, desc, color, good=False, dot=0, dotType=None, hot=0, stun=False, root=False, stealth=False, fear=False, mods=None, stack=False):
     S.append(clean({"id":id,"name":name,"desc":desc,"color":color,"good":good,"dot":dot,"dotType":dotType,"hot":hot,"stun":stun,"root":root,"stealth":stealth,"fear":fear,"mods":mods or {},"stack":stack}))
-st("bleed","Krwawienie","Traci krew co turę.","#c02020",dot=2,dotType="bleed",stack=True)
-st("poison","Zatrucie","Trucizna sączy się w żyłach, a kolejne dawki się sumują. Napar z Szarzycy osłabia zatrucie, Odtrutka usuwa je całkiem.","#7ac040",dot=2,dotType="poison",stack=True)
+st("bleed","Krwawienie","Rana broczy krwią, dopóki nie zakrzepnie – kolejne rany się sumują. Bandaż albo maść z szarzycy tamuje krwawienie od razu.","#c02020",dot=2,dotType="bleed",stack=True)
+st("poison","Zatrucie","Trucizna długo sączy się w żyłach, a kolejne dawki się sumują. Napar z Szarzycy osłabia zatrucie, Odtrutka usuwa je całkiem.","#7ac040",dot=1,dotType="poison",stack=True)
 st("burning","Podpalenie","Płonie!","#ff7a20",dot=3,dotType="fire")
 st("chill","Szron","Ruchy spowalnia chłód.","#a0e0ff",mods={"speed":-20})
 st("frozen","Wychłodzenie","Zesztywniałe od mrozu ciało.","#80d0ff",mods={"speed":-40,"evasion":-6})

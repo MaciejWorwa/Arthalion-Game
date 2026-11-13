@@ -125,6 +125,7 @@ namespace Arthalion
         public int price = 0;              // cena nauki w świątyni / u nauczyciela
         public string projectile;          // kolor/rodzaj pocisku
         public bool hostileMagic = true;   // czy wywołuje podejrzenie herezji
+        public bool holy;                  // modlitwa kapłana (bez żywiołu) – siła wg mocy modlitw (Wola, Magia, wiara)
     }
 
     [Serializable]
@@ -293,6 +294,7 @@ namespace Arthalion
         public bool forbidden;
         public string station = "alchemy"; // alchemy, cooking, forge
         public int xp = 10;
+        public int minutes;                // norma czasu pracy w minutach gry (0 = domyślna wg stanowiska)
     }
 
     // ---------- świat ----------
