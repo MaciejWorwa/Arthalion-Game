@@ -8318,7 +8318,7 @@
  {
   "id": "courier_letter",
   "name": "List z pieczęcią Durvanu",
-  "desc": "Zakrwawiony list galithijskiego kuriera, zaadresowany do arcykapłana.",
+  "desc": "Zakrwawiony list Hadrika z Durvanu. Na pieczęci archiwum odcisnęły się ślady palców.",
   "type": "quest",
   "value": 0,
   "weight": 0.2,
@@ -8331,8 +8331,8 @@
  },
  {
   "id": "kaldorn_seal",
-  "name": "Glejt królewski Ligortu",
-  "desc": "Dokument z pieczęcią króla Ladrigala – otwiera wiele drzwi.",
+  "name": "Glejt do Wysokiej Akademii",
+  "desc": "Zapieczętowany dokument. Noszący go może prosić Magistrę Ilse Varn o wgląd w zbiory.",
   "type": "quest",
   "value": 0,
   "weight": 0.2,

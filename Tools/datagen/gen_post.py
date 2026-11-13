@@ -3,8 +3,13 @@ import json
 import os
 from common import OUT
 D=OUT + os.sep
-def load(n): return json.load(open(D+n+".json"))
-def save(n,d): json.dump(d,open(D+n+".json","w"),ensure_ascii=False,indent=1)
+def load(name):
+    with open(D + name + ".json", encoding="utf-8") as source:
+        return json.load(source)
+
+def save(name, data):
+    with open(D + name + ".json", "w", encoding="utf-8") as output:
+        json.dump(data, output, ensure_ascii=False, indent=1)
 items=load("items"); ids={i["id"] for i in items}
 def add(i):
     if i["id"] not in ids: items.append(i); ids.add(i["id"])

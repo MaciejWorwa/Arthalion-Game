@@ -50,6 +50,7 @@ namespace Arthalion
 
         int MonsterTurn(MonsterActor m)
         {
+            if (ChampionYielded(m)) return 100;
             var def = m.def;
             if (ShadeWaits(m)) return 100;   // dar „Cień Kainera”: cienie chwilę biorą cię za swojego
             if (m.abilityCd > 0) m.abilityCd--;

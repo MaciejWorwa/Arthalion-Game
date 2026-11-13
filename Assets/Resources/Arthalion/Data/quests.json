@@ -84,7 +84,7 @@
      }
     ],
     "next": "bormfar",
-    "onComplete": "journal:W najgłębszej hali Twierdzy wyryto: «Klucz Płonącego Oka powierzyliśmy ostatniemu z Burzowych. Niech czeka na tego, kto ma Oko.» Ostatni smok?",
+    "onComplete": "journal:Za lodowymi halami Twierdzy pozostał napis, który wskazuje ostatniego z Burzowych i Oko Lanara.",
     "marker": "skrzydlata_twierdza"
    },
    {
@@ -170,13 +170,14 @@
   "stages": [
    {
     "id": "hunt",
-    "text": "Zabij 3 torfuny w Hebanowych Moczarach.",
+    "text": "Upoluj torfuny w Hebanowych Moczarach albo uzgodnij z Olkiem bezpieczne przejście.",
     "objectives": [
      {
       "type": "kill",
       "target": "torfun",
       "count": 3,
-      "text": "Zabij torfuny"
+      "text": "Zabij torfuny",
+      "location": "hebanowe_moczary"
      }
     ],
     "next": "report",
@@ -212,7 +213,14 @@
       "text": "Płatki modrzenicy"
      }
     ],
+    "next": "report",
     "marker": "modre_wzgorza"
+   },
+   {
+    "id": "report",
+    "text": "Zanieś płatki Pimowi.",
+    "objectives": [],
+    "marker": "ankandil"
    }
   ],
   "xp": 120,
@@ -235,7 +243,7 @@
   "stages": [
    {
     "id": "get",
-    "text": "Pokonaj Skamieniałego Drwala w jaskini pod menhirem (Kamienne Ostępy) i odzyskaj odłamek.",
+    "text": "Odzyskaj odłamek z jaskini pod menhirem (Kamienne Ostępy).",
     "objectives": [
      {
       "type": "collect",
@@ -244,7 +252,14 @@
       "text": "Odłamek menhiru"
      }
     ],
+    "next": "report",
     "marker": "kamienne_ostepy"
+   },
+   {
+    "id": "report",
+    "text": "Oddaj odłamek Fenwickowi.",
+    "objectives": [],
+    "marker": "grassdren"
    }
   ],
   "xp": 350,
@@ -271,7 +286,7 @@
   "stages": [
    {
     "id": "hunt",
-    "text": "Zabij herszta kłusowników i jego ludzi w Bezkresnej Puszczy.",
+    "text": "Rozbij obóz kłusowników albo uwolnij ptaki i zabezpiecz dowód skupu piór.",
     "objectives": [
      {
       "type": "kill",
@@ -284,7 +299,8 @@
       "type": "kill",
       "target": "poacher",
       "count": 2,
-      "text": "Kłusownicy"
+      "text": "Kłusownicy",
+      "location": "bezkresna_puszcza"
      }
     ],
     "next": "report",
@@ -371,6 +387,13 @@
       "text": "Pęcherze migotnika"
      }
     ],
+    "next": "report",
+    "marker": "kazalfell"
+   },
+   {
+    "id": "report",
+    "text": "Wróć ze składnikami do Vexry.",
+    "objectives": [],
     "marker": "kazalfell"
    }
   ],
@@ -407,7 +430,14 @@
       "text": "Kamień Przodków"
      }
     ],
+    "next": "report",
     "marker": "bastion_sepow"
+   },
+   {
+    "id": "report",
+    "text": "Oddaj kamień Bornowi.",
+    "objectives": [],
+    "marker": "kazalfell"
    }
   ],
   "xp": 500,
@@ -430,7 +460,7 @@
   "stages": [
    {
     "id": "hunt",
-    "text": "Zabij topielicę na Wiedźmich Torfowiskach (pojawia się nocą).",
+    "text": "Poszukaj topielicy na Wiedźmich Torfowiskach po zmroku.",
     "objectives": [
      {
       "type": "kill",
@@ -478,7 +508,14 @@
       "text": "Oczyść doki Słonogrodu"
      }
     ],
+    "next": "report",
     "marker": "slonogrod"
+   },
+   {
+    "id": "report",
+    "text": "Przynieś Gunnarowi wieści z doków.",
+    "objectives": [],
+    "marker": "durvan"
    }
   ],
   "xp": 800,
@@ -507,7 +544,8 @@
       "type": "kill",
       "target": "cult_leader",
       "count": 1,
-      "text": "Arcykapłan kultu śmierci"
+      "text": "Arcykapłan kultu śmierci",
+      "location": "elonhall"
      }
     ],
     "next": "report",
@@ -549,7 +587,14 @@
       "text": "Piasek z piaskuna"
      }
     ],
+    "next": "report",
     "marker": "barin_amal"
+   },
+   {
+    "id": "report",
+    "text": "Zanieś piasek do klasztoru.",
+    "objectives": [],
+    "marker": "cienista_skala"
    }
   ],
   "xp": 350,
@@ -576,13 +621,14 @@
   "stages": [
    {
     "id": "kill",
-    "text": "Zniszcz 3 żmijorośle w Smoczych Lasach.",
+    "text": "Oczyść trzy przejścia w Smoczych Lasach albo wytycz obejścia.",
     "objectives": [
      {
       "type": "kill",
       "target": "zmijorosl",
       "count": 3,
-      "text": "Żmijorośle"
+      "text": "Żmijorośle",
+      "location": "smocze_lasy"
      }
     ],
     "next": "report",
@@ -623,6 +669,13 @@
       "text": "Oczyść Serce Lasu"
      }
     ],
+    "next": "report",
+    "marker": "las_ostatniej_piesni"
+   },
+   {
+    "id": "report",
+    "text": "W Sercu Lasu zdecyduj, co zrobić z tiarą, a potem wróć do Hrodvara.",
+    "objectives": [],
     "marker": "las_ostatniej_piesni"
    }
   ],
@@ -644,11 +697,10 @@
     "text": "Pokonaj czempiona Drimharów przed grodem.",
     "objectives": [
      {
-      "type": "kill",
-      "target": "drimhar_warrior",
+      "type": "flag",
+      "target": "flag:duel_yielded",
       "count": 1,
-      "text": "Czempion Drimharów",
-      "location": "grody_drimharow"
+      "text": "Walcz z Harekiem, aż się podda"
      }
     ],
     "next": "report",

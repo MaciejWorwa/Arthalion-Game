@@ -8,7 +8,7 @@
     "text": "{greeting}",
     "options": [
      {
-      "text": "Co słychać w okolicy?",
+      "text": "Co ostatnio mówią ludzie?",
       "next": "rumor",
       "once": false
      },
@@ -18,12 +18,12 @@
       "once": false
      },
      {
-      "text": "Opowiedz o tym miejscu.",
+      "text": "Na co uważać za wsią?",
       "next": "about",
       "once": false
      },
      {
-      "text": "[Ogłada] Wyglądasz na kogoś, kto wie więcej, niż mówi.",
+      "text": "[Ogłada] Możemy pogadać z dala od drogi?",
       "next": "secret",
       "cond": "oglada>=6",
       "once": true
@@ -34,6 +34,7 @@
       "once": false
      }
     ],
+    "returnText": "Rozmówca odkłada to, co trzyma w rękach. „Co jeszcze?”",
     "alts": [
      {
       "cond": "heresy>=30",
@@ -47,7 +48,7 @@
    },
    {
     "id": "life",
-    "text": "„Jak wszędzie: robota od świtu do zmroku, a podatki rosną szybciej niż zboże.”||„Byle do żniw. Potem byle do wiosny. I tak w kółko.”||„Spokojnie. Za spokojnie. Ludzie mówią, że to cisza przed burzą.”",
+    "text": "„Nie ma kiedy łatać dachu. Jak kończę u siebie, sąsiad woła do swojego.”||„Byle do żniw. Potem byle do wiosny. I tak w kółko.”||„Od kiedy żona poszła do młyna, chodzę po wodę i odbieram dzieci. Więcej z nimi gadam niż przez całą zeszłą zimę.”",
     "options": [
      {
       "text": "Co was najbardziej martwi?",
@@ -85,7 +86,7 @@
    },
    {
     "id": "worry",
-    "text": "„Umarli z Galithii. Na razie daleko, ale kto wie, ile jeszcze.”||„Ceny. Sól droższa niż w zeszłym roku o połowę, a kupcy mówią, że drogi niebezpieczne.”||„Moja córka chce iść do miasta. A tam same nieszczęścia.”||„Że kapłani przestaną nas słuchać, a bogowie razem z nimi.”",
+    "text": "„Mam siostrę w Lipowym Gaju. Dawniej pisaliśmy raz na święto. Teraz jedno z nas co tydzień szuka kogoś, kto jedzie w tamtą stronę.”||„Ceny. Sól droższa niż w zeszłym roku o połowę, a kupcy mówią, że drogi niebezpieczne.”||„Moja córka chce iść do miasta. A tam same nieszczęścia.”||„Ojciec nie może wstać z łóżka, a kapłan ostatnio zostaje u ludzi, którzy mogą mu zapłacić.”",
     "options": [
      {
       "text": "Rozumiem.",
@@ -108,7 +109,7 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "text": "„{rumor}”",
     "options": [
      {
       "text": "A coś jeszcze?",
@@ -116,12 +117,12 @@
       "once": false
      },
      {
-      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
      {
-      "text": "Dzięki, bywaj.",
+      "text": "Dzięki za wieści.",
       "next": "end",
       "once": false
      }
@@ -129,10 +130,10 @@
    },
    {
     "id": "rumor2",
-    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "text": "„{rumor}”",
     "options": [
      {
-      "text": "Dzięki.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
@@ -145,10 +146,10 @@
    },
    {
     "id": "about",
-    "text": "{locdesc}||„Co tu dużo mówić.” Rozgląda się. „{locdesc}”",
+    "text": "„{rumor}”",
     "options": [
      {
-      "text": "Rozumiem.",
+      "text": "Dzięki za radę.",
       "next": "start",
       "once": false
      }
@@ -219,7 +220,7 @@
    },
    {
     "id": "story",
-    "text": "„Z okolic Słonogrodu. Port upadł w trzydziestym trzecim i od tamtej pory żyliśmy w Lipowym Gaju. Ale noce robią się coraz dłuższe, a palisada niewiele daje na to, co wychodzi z Rubieży.” Milknie na chwilę. „Najgorsze, że niektórych z nich znaliśmy. Sąsiad. Kowal. Szli w naszą stronę i nie mrugali.”",
+    "text": "„Spod Słonogrodu. Potem przez lata mieszkaliśmy w Lipowym Gaju. Wyszliśmy, jak młody poznał za palisadą starego kowala.” Milknie na chwilę. „Najgorsze, że niektórych z nich znaliśmy. Sąsiad. Kowal. Szli w naszą stronę i nie mrugali.”",
     "options": [
      {
       "text": "A Wrota Wymiarów?",
@@ -235,7 +236,7 @@
    },
    {
     "id": "gates",
-    "text": "„Stoją otworem od osiemdziesiątego dziewiątego – ponad pół wieku. Nikt, kto tam poszedł, nie wrócił. Ojciec mówił, że kiedyś ktoś je zamknie. Umarł, nie doczekawszy.”",
+    "text": "„Ojciec całe życie mówił, że kiedyś je zamkną. Do końca nosił klucz do domu, choć dom od dawna stał pusty.”",
     "options": [
      {
       "text": "Może ktoś jeszcze zdąży.",
@@ -294,12 +295,18 @@
       "once": false
      },
      {
+      "text": "Co z Olkiem z moczarów?",
+      "next": "olek",
+      "cond": "loc:przylesie",
+      "once": false
+     },
+     {
       "text": "Kto tu bywa?",
       "next": "regulars",
       "once": false
      },
      {
-      "text": "Opowiedz o tej okolicy.",
+      "text": "Czego wypatrywać po drodze?",
       "next": "about",
       "once": false
      },
@@ -309,6 +316,7 @@
       "once": false
      }
     ],
+    "returnText": "„Co jeszcze podać?”",
     "alts": [
      {
       "cond": "night",
@@ -362,6 +370,27 @@
     ]
    },
    {
+    "id": "olek",
+    "text": "„Od tygodnia Olek wraca, zanim wystygnie mu zupa. Mówi, że po zmroku z kładki widać same oczy.”",
+    "options": [
+     {
+      "text": "Zajrzę do niego.",
+      "next": "start",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "questdone:sq_torfun;flag:torfun_bypass",
+      "text": "„Olek wrócił od strony trzcin. Stamtąd idzie się dłużej. Pierwszy raz od tygodnia muszę odgrzać mu zupę.”"
+     },
+     {
+      "cond": "questdone:sq_torfun",
+      "text": "„Olek znowu wraca po ciemku. Zostawiłam garnek pod pokrywą, niech sobie sam odgrzeje.”"
+     }
+    ]
+   },
+   {
     "id": "regulars",
     "text": "„Woźnice, bagniarze, czasem jakiś najemnik. Kapłani przychodzą udawać, że nie piją.”||„Kupcy, co czekają na eskortę. Myśliwi. I ten stary w kącie – siedzi tu od trzech dni i nic nie mówi.”||„Wszyscy, co mają dwie miedziaki i suche gardło.”",
     "options": [
@@ -374,7 +403,7 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "text": "„{rumor}”",
     "options": [
      {
       "text": "A coś jeszcze?",
@@ -382,12 +411,12 @@
       "once": false
      },
      {
-      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
      {
-      "text": "Dzięki, bywaj.",
+      "text": "Dzięki za wieści.",
       "next": "end",
       "once": false
      }
@@ -395,10 +424,10 @@
    },
    {
     "id": "rumor2",
-    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "text": "„{rumor}”",
     "options": [
      {
-      "text": "Dzięki.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
@@ -411,10 +440,10 @@
    },
    {
     "id": "about",
-    "text": "{locdesc}||„Co tu dużo mówić.” Rozgląda się. „{locdesc}”",
+    "text": "„{rumor}”",
     "options": [
      {
-      "text": "Rozumiem.",
+      "text": "Dzięki za radę.",
       "next": "start",
       "once": false
      }
@@ -452,7 +481,7 @@
       "once": false
      },
      {
-      "text": "Co słychać w okolicy?",
+      "text": "Co ostatnio mówią ludzie?",
       "next": "rumor",
       "once": false
      },
@@ -462,6 +491,7 @@
       "once": false
      }
     ],
+    "returnText": "Kowal przestawia szczypce. „Jeszcze coś?”",
     "alts": [
      {
       "cond": "night",
@@ -488,7 +518,7 @@
    },
    {
     "id": "teach",
-    "text": "Kowal mierzy cię wzrokiem, potem podaje młot. „Nie z barku, z biodra. Patrz na kolor żelaza, nie na kowadło. Wiśniowe – kujesz, słomkowe – hartujesz.” Przez dwie godziny poprawia każdy twój ruch.||„Dobra. Najpierw nauczysz się dmuchać miechem, potem trzymać szczypce, a na końcu – może – uderzysz.” Kowal nie żartuje, ale po dwóch godzinach coś zaczyna ci wychodzić.",
+    "text": "Kowal mierzy cię wzrokiem, potem podaje młot. „Ty prowadź młot, bark nic ci nie pomoże. Widzisz, jak się zmienia kolor? Znowu. Wyjmij z ognia wcześniej.” Przez dwie godziny poprawia każdy twój ruch.||„Dobra. Najpierw nauczysz się dmuchać miechem, potem trzymać szczypce, a na końcu – może – uderzysz.” Kowal nie żartuje, ale po dwóch godzinach coś zaczyna ci wychodzić.",
     "options": [
      {
       "text": "Dziękuję, mistrzu.",
@@ -536,7 +566,7 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "text": "„{rumor}”",
     "options": [
      {
       "text": "A coś jeszcze?",
@@ -544,12 +574,12 @@
       "once": false
      },
      {
-      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
      {
-      "text": "Dzięki, bywaj.",
+      "text": "Dzięki za wieści.",
       "next": "end",
       "once": false
      }
@@ -557,10 +587,10 @@
    },
    {
     "id": "rumor2",
-    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "text": "„{rumor}”",
     "options": [
      {
-      "text": "Dzięki.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
@@ -597,7 +627,7 @@
       "once": false
      },
      {
-      "text": "Co słychać w okolicy?",
+      "text": "Co ostatnio mówią ludzie?",
       "next": "rumor",
       "once": false
      },
@@ -607,6 +637,7 @@
       "once": false
      }
     ],
+    "returnText": "Kupiec nie zamyka księgi. „Co jeszcze?”",
     "alts": [
      {
       "cond": "night",
@@ -649,7 +680,7 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "text": "„{rumor}”",
     "options": [
      {
       "text": "A coś jeszcze?",
@@ -657,12 +688,12 @@
       "once": false
      },
      {
-      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
      {
-      "text": "Dzięki, bywaj.",
+      "text": "Dzięki za wieści.",
       "next": "end",
       "once": false
      }
@@ -670,10 +701,10 @@
    },
    {
     "id": "rumor2",
-    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "text": "„{rumor}”",
     "options": [
      {
-      "text": "Dzięki.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
@@ -715,7 +746,7 @@
       "once": false
      },
      {
-      "text": "Co słychać w okolicy?",
+      "text": "Co ostatnio mówią ludzie?",
       "next": "rumor",
       "once": false
      },
@@ -724,7 +755,8 @@
       "next": "end",
       "once": false
      }
-    ]
+    ],
+    "returnText": "Z kąta słychać, jak woda dochodzi do wrzenia. „Jeszcze coś?”"
    },
    {
     "id": "table",
@@ -756,7 +788,7 @@
    },
    {
     "id": "strain",
-    "text": "„Piętno to cena za żywioł. Ogień zostawia blizny, lód ziębi od środka, ziemia sztywni stawy. Mija z czasem – sen, modlitwa, spokój. Kapłan może je zmyć, jeśli zapłacisz. Ale przy setce…” Kręci głową. „Przy setce ciało zapamiętuje na zawsze.”",
+    "text": "„Jeden od lodu wkładał dłonie do wrzątku i nic nie czuł. Kapłan mu w końcu pomógł. Wcześniej kazał odłożyć czary i porządnie się przespać. Jak już zostanie blizna, zostanie na dobre.”",
     "options": [
      {
       "text": "Będę uważać.",
@@ -778,7 +810,7 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "text": "„{rumor}”",
     "options": [
      {
       "text": "A coś jeszcze?",
@@ -786,12 +818,12 @@
       "once": false
      },
      {
-      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
      {
-      "text": "Dzięki, bywaj.",
+      "text": "Dzięki za wieści.",
       "next": "end",
       "once": false
      }
@@ -799,10 +831,10 @@
    },
    {
     "id": "rumor2",
-    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "text": "„{rumor}”",
     "options": [
      {
-      "text": "Dzięki.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
@@ -839,7 +871,7 @@
       "once": false
      },
      {
-      "text": "Co słychać w okolicy?",
+      "text": "Co ostatnio mówią ludzie?",
       "next": "rumor",
       "once": false
      },
@@ -848,11 +880,12 @@
       "next": "end",
       "once": false
      }
-    ]
+    ],
+    "returnText": "Rozmówca odsuwa susz od łokcia. „O co jeszcze chcesz zapytać?”"
    },
    {
     "id": "danger",
-    "text": "„Złudokwiatu nie wąchaj, bo zobaczysz rzeczy, których nie ma. Zastojnicy nie depcz, bo zarodniki są ciężkie jak ołów i wpychają się w płuca. A liściopióra nie zabijaj – Pansus nie wybacza.”",
+    "text": "„Widzę po nosie, że pierwszy raz zbierasz? To trzymaj go z dala od złudokwiatu. Raz klient kłócił się z własną czapką. Omijaj też zastojnicę. Jak zakaszlesz, już po sprawie.”",
     "options": [
      {
       "text": "Zapamiętam.",
@@ -885,7 +918,7 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "text": "„{rumor}”",
     "options": [
      {
       "text": "A coś jeszcze?",
@@ -893,12 +926,12 @@
       "once": false
      },
      {
-      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
      {
-      "text": "Dzięki, bywaj.",
+      "text": "Dzięki za wieści.",
       "next": "end",
       "once": false
      }
@@ -906,10 +939,10 @@
    },
    {
     "id": "rumor2",
-    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "text": "„{rumor}”",
     "options": [
      {
-      "text": "Dzięki.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
@@ -967,7 +1000,7 @@
       "once": true
      },
      {
-      "text": "Co słychać w okolicy?",
+      "text": "Co ostatnio mówią ludzie?",
       "next": "rumor",
       "once": false
      },
@@ -977,6 +1010,7 @@
       "once": false
      }
     ],
+    "returnText": "Strażnik zerka wzdłuż traktu. „Co jeszcze?”",
     "alts": [
      {
       "cond": "wanted",
@@ -1033,7 +1067,7 @@
    },
    {
     "id": "directions",
-    "text": "„Świątynię poznasz po dymie kadzideł. Karczmę – po krzykach. A tablicę ogłoszeń po tym, że nikt jej nie czyta.”",
+    "text": "„Zajrzyj na plac. Za dnia do świątyni chodzą z koszykami. Jeśli szukasz łóżka, idź za tymi, co już koszyków nie mają.”",
     "options": [
      {
       "text": "Dzięki.",
@@ -1055,7 +1089,7 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "text": "„{rumor}”",
     "options": [
      {
       "text": "A coś jeszcze?",
@@ -1063,12 +1097,12 @@
       "once": false
      },
      {
-      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
      {
-      "text": "Dzięki, bywaj.",
+      "text": "Dzięki za wieści.",
       "next": "end",
       "once": false
      }
@@ -1076,10 +1110,10 @@
    },
    {
     "id": "rumor2",
-    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "text": "„{rumor}”",
     "options": [
      {
-      "text": "Dzięki.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
@@ -1158,7 +1192,7 @@
       "once": false
      },
      {
-      "text": "Co słychać w okolicy?",
+      "text": "Co ostatnio mówią ludzie?",
       "next": "rumor",
       "once": false
      },
@@ -1168,6 +1202,7 @@
       "once": false
      }
     ],
+    "returnText": "„Pytaj. Mamy chwilę.”",
     "alts": [
      {
       "cond": "heresy>=30",
@@ -1264,10 +1299,10 @@
    },
    {
     "id": "initiation",
-    "text": "„Próba Żywiołu jest bolesna: ogień, woda, ziemia albo mróz sprawdzą, czy twoje ciało i dusza zniosą dotyk boga. Potem przysięga i Znamię na lewym przedramieniu. Od tej chwili wolno ci czarować – ale tylko mocą {npcgod_gen}. Inne żywioły staną się dla ciebie zakazane. Kult przyjmuje ofiarę w wysokości stu talorów i wymaga doświadczenia (poziom 3).”",
+    "text": "„Najpierw próba, potem przysięga. Znamię dostaniesz na lewym przedramieniu, jeśli wytrzymasz dotyk {npcgod_gen}. Od tej chwili odpowiadasz za to, co robisz tą mocą. Po inne żywioły nie sięgaj. Ofiara wynosi sto talorów.”",
     "options": [
      {
-      "text": "Jestem {g:gotów|gotowa}. (100 talorów)",
+      "text": "Jestem {g:gotów|gotowa}. (100 talorów, poziom 3)",
       "next": "initiated",
       "cond": "level>=3;gold>=100;heresy<40",
       "act": "gold:-100;initiate:@npc",
@@ -1293,7 +1328,7 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "text": "„{rumor}”",
     "options": [
      {
       "text": "A coś jeszcze?",
@@ -1301,12 +1336,12 @@
       "once": false
      },
      {
-      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
      {
-      "text": "Dzięki, bywaj.",
+      "text": "Dzięki za wieści.",
       "next": "end",
       "once": false
      }
@@ -1314,10 +1349,10 @@
    },
    {
     "id": "rumor2",
-    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "text": "„{rumor}”",
     "options": [
      {
-      "text": "Dzięki.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
@@ -1349,7 +1384,7 @@
       "once": false
      },
      {
-      "text": "Co słychać w okolicy?",
+      "text": "Co ostatnio mówią ludzie?",
       "next": "rumor",
       "once": false
      },
@@ -1359,6 +1394,7 @@
       "once": false
      }
     ],
+    "returnText": "Stajenny prowadzi konia za uzdę. „Mów dalej.”",
     "alts": [
      {
       "cond": "race:drimhar",
@@ -1394,7 +1430,7 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "text": "„{rumor}”",
     "options": [
      {
       "text": "A coś jeszcze?",
@@ -1402,12 +1438,12 @@
       "once": false
      },
      {
-      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
      {
-      "text": "Dzięki, bywaj.",
+      "text": "Dzięki za wieści.",
       "next": "end",
       "once": false
      }
@@ -1415,10 +1451,10 @@
    },
    {
     "id": "rumor2",
-    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "text": "„{rumor}”",
     "options": [
      {
-      "text": "Dzięki.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
@@ -1437,7 +1473,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "{greeting} Statki płyną do każdego większego portu – Durvan, Atelborn, Amalren, Graven. Rejs opłacasz, wybierając trasę na mapie świata.||Kapitan portu żuje tytoń i patrzy na morze. „{hello}. Płyniesz gdzieś czy {g:przyszedłeś|przyszłaś} popatrzeć na mewy?”",
+    "text": "Kapitan przyciska mokrą listę do skrzyni. „Uważaj na linę pod nogami. Od cumy nie odejdziemy, dopóki nie wyciągną beczki spod pokładu.”||Kapitan portu żuje tytoń i patrzy na morze. „{hello}. Płyniesz gdzieś czy {g:przyszedłeś|przyszłaś} popatrzeć na mewy?”",
     "options": [
      {
       "text": "Dokąd płyną statki?",
@@ -1455,7 +1491,7 @@
       "once": false
      },
      {
-      "text": "Co słychać w okolicy?",
+      "text": "Co ostatnio mówią ludzie?",
       "next": "rumor",
       "once": false
      },
@@ -1464,11 +1500,12 @@
       "next": "end",
       "once": false
      }
-    ]
+    ],
+    "returnText": "Kapitan trzyma dłoń na mokrej liście. „Jeszcze jakiś port?”"
    },
    {
     "id": "routes",
-    "text": "„Durvan, Atelborn, Amalren, Graven – i każda dziura po drodze, jak kto dopłaci. Trasę wybierasz na mapie świata, a ja ci powiem, czy jest statek.”",
+    "text": "„Wymień port. Popytam załogi, kto bierze ludzi. Kupcy mają pierwszeństwo, chyba że któryś woli wozić pod pokładem człowieka niż kolejną beczkę.”",
     "options": [
      {
       "text": "Rozumiem.",
@@ -1507,7 +1544,7 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "text": "„{rumor}”",
     "options": [
      {
       "text": "A coś jeszcze?",
@@ -1515,12 +1552,12 @@
       "once": false
      },
      {
-      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
      {
-      "text": "Dzięki, bywaj.",
+      "text": "Dzięki za wieści.",
       "next": "end",
       "once": false
      }
@@ -1528,10 +1565,10 @@
    },
    {
     "id": "rumor2",
-    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "text": "„{rumor}”",
     "options": [
      {
-      "text": "Dzięki.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
@@ -1550,7 +1587,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "{greeting} Uczę tych, którzy płacą. Pięćdziesiąt talorów za lekcję – podstawy, do 50 punktów. Dalej uczy już tylko doświadczenie.||Nauczyciel zakłada ręce na piersi. „Chcesz się czegoś nauczyć, czy tylko pomachać kijem? Pięćdziesiąt talorów za lekcję. Podstawy pokażę, mistrzem zrobi cię dopiero droga.”",
+    "text": "{greeting} Uczę tych, którzy płacą. Pięćdziesiąt talorów za lekcję. Pokażę ci, od czego zaczynałem. Dalej trzeba ćwiczyć w drodze.||Nauczyciel zakłada ręce na piersi. „Chcesz się czegoś nauczyć, czy tylko pomachać kijem? Pięćdziesiąt talorów za lekcję. Podstawy pokażę, mistrzem zrobi cię dopiero droga.”",
     "options": [
      {
       "text": "Trening walki wręcz. (50 talorów)",
@@ -1632,7 +1669,7 @@
     "text": "{greeting}||Szlachcic unosi brew, jakby zobaczył plamę na kaftanie. „Tak? Czego?”||„Ach, podróżnik.” Szlachcic wącha chusteczkę nasączoną perfumą. „Mów, byle krótko.”",
     "options": [
      {
-      "text": "Co słychać w okolicy?",
+      "text": "Co ostatnio mówią ludzie?",
       "next": "rumor",
       "once": false
      },
@@ -1701,7 +1738,7 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "text": "„{rumor}”",
     "options": [
      {
       "text": "A coś jeszcze?",
@@ -1709,12 +1746,12 @@
       "once": false
      },
      {
-      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
      {
-      "text": "Dzięki, bywaj.",
+      "text": "Dzięki za wieści.",
       "next": "end",
       "once": false
      }
@@ -1722,10 +1759,10 @@
    },
    {
     "id": "rumor2",
-    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "text": "„{rumor}”",
     "options": [
      {
-      "text": "Dzięki.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
@@ -1758,7 +1795,7 @@
       "once": false
      },
      {
-      "text": "Co słychać w okolicy?",
+      "text": "Co ostatnio mówią ludzie?",
       "next": "rumor",
       "once": false
      },
@@ -1767,7 +1804,8 @@
       "next": "end",
       "once": false
      }
-    ]
+    ],
+    "returnText": "Myśliwy sprawdza cięciwę. „Słucham.”"
    },
    {
     "id": "beasts",
@@ -1794,7 +1832,7 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "text": "„{rumor}”",
     "options": [
      {
       "text": "A coś jeszcze?",
@@ -1802,12 +1840,12 @@
       "once": false
      },
      {
-      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
      {
-      "text": "Dzięki, bywaj.",
+      "text": "Dzięki za wieści.",
       "next": "end",
       "once": false
      }
@@ -1815,10 +1853,10 @@
    },
    {
     "id": "rumor2",
-    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "text": "„{rumor}”",
     "options": [
      {
-      "text": "Dzięki.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
@@ -1850,7 +1888,7 @@
       "once": false
      },
      {
-      "text": "Co słychać w okolicy?",
+      "text": "Co ostatnio mówią ludzie?",
       "next": "rumor",
       "once": false
      },
@@ -1859,7 +1897,8 @@
       "next": "end",
       "once": false
      }
-    ]
+    ],
+    "returnText": "Druid przymyka oczy. „Mów.”"
    },
    {
     "id": "earth",
@@ -1885,7 +1924,7 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "text": "„{rumor}”",
     "options": [
      {
       "text": "A coś jeszcze?",
@@ -1893,12 +1932,12 @@
       "once": false
      },
      {
-      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
      {
-      "text": "Dzięki, bywaj.",
+      "text": "Dzięki za wieści.",
       "next": "end",
       "once": false
      }
@@ -1906,10 +1945,10 @@
    },
    {
     "id": "rumor2",
-    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "text": "„{rumor}”",
     "options": [
      {
-      "text": "Dzięki.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
@@ -1931,7 +1970,7 @@
     "text": "„Czego chcesz od korony?”||Władca przygląda ci się zmęczonym wzrokiem. „Mów. Mam jeszcze trzy audiencje przed wieczerzą.”",
     "options": [
      {
-      "text": "Co słychać w okolicy?",
+      "text": "Co ostatnio mówią ludzie?",
       "next": "rumor",
       "once": false
      },
@@ -1944,7 +1983,7 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "text": "„{rumor}”",
     "options": [
      {
       "text": "A coś jeszcze?",
@@ -1952,12 +1991,12 @@
       "once": false
      },
      {
-      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
      {
-      "text": "Dzięki, bywaj.",
+      "text": "Dzięki za wieści.",
       "next": "end",
       "once": false
      }
@@ -1965,10 +2004,10 @@
    },
    {
     "id": "rumor2",
-    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "text": "„{rumor}”",
     "options": [
      {
-      "text": "Dzięki.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
@@ -2017,7 +2056,7 @@
       "once": false
      },
      {
-      "text": "Co słychać w okolicy?",
+      "text": "Co ostatnio mówią ludzie?",
       "next": "rumor",
       "once": false
      },
@@ -2026,7 +2065,8 @@
       "next": "end",
       "once": false
      }
-    ]
+    ],
+    "returnText": "Górnik wyciąga z kieszeni knot. „Co jeszcze?”"
    },
    {
     "id": "work",
@@ -2052,7 +2092,7 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "text": "„{rumor}”",
     "options": [
      {
       "text": "A coś jeszcze?",
@@ -2060,12 +2100,12 @@
       "once": false
      },
      {
-      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
      {
-      "text": "Dzięki, bywaj.",
+      "text": "Dzięki za wieści.",
       "next": "end",
       "once": false
      }
@@ -2073,10 +2113,10 @@
    },
    {
     "id": "rumor2",
-    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "text": "„{rumor}”",
     "options": [
      {
-      "text": "Dzięki.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
@@ -2108,7 +2148,7 @@
       "once": false
      },
      {
-      "text": "Co słychać w okolicy?",
+      "text": "Co ostatnio mówią ludzie?",
       "next": "rumor",
       "once": false
      },
@@ -2117,7 +2157,8 @@
       "next": "end",
       "once": false
      }
-    ]
+    ],
+    "returnText": "Rybak przeciąga sznur przez pętelkę. „Pytaj dalej.”"
    },
    {
     "id": "catch",
@@ -2143,7 +2184,7 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "text": "„{rumor}”",
     "options": [
      {
       "text": "A coś jeszcze?",
@@ -2151,12 +2192,12 @@
       "once": false
      },
      {
-      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
      {
-      "text": "Dzięki, bywaj.",
+      "text": "Dzięki za wieści.",
       "next": "end",
       "once": false
      }
@@ -2164,10 +2205,10 @@
    },
    {
     "id": "rumor2",
-    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "text": "„{rumor}”",
     "options": [
      {
-      "text": "Dzięki.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
@@ -2186,88 +2227,86 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Krasnolud leży na ławie przy ogniu. Bandaż na jego boku jest czarny od krwi, a skóra wokół rany szara jak popiół. Karczmarz stoi obok z miską wody i bezradną miną.\n„Ty… nie wyglądasz na kogoś z Rady…” Krasnolud łapie cię za rękaw. „Ale nie mam już czasu wybierać.”",
+    "text": "Karczmarz przyciska szmatę do boku krasnoluda. Miska pod ławą od dawna jest pełna. Ranny trzyma zapieczętowany list pod koszulą. „Zamknij drzwi. Ci z przełęczy mogą jeszcze tu zajrzeć.”",
     "options": [
      {
-      "text": "Kim jesteś? Co ci się stało?",
+      "text": "Kim byli ludzie z przełęczy?",
       "next": "who",
       "once": false
      },
      {
-      "text": "Spokojnie. Mogę jakoś pomóc?",
+      "text": "[Przytrzymaj opatrunek] Oddychaj. Jestem tu.",
       "next": "help",
+      "cond": "!prof:priest",
       "once": false
      },
      {
-      "text": "[Leczenie] Pokaż ranę.",
+      "text": "[Kapłan] Odsłoń ranę.",
       "next": "wound",
       "cond": "prof:priest",
       "once": false
-     }
-    ]
-   },
-   {
-    "id": "wound",
-    "text": "Odsłaniasz bandaż. Rana nie krwawi – sączy się z niej coś ciemnego i zimnego. Szara skóra pełznie wzdłuż żeber jak szron po szybie. Znasz takie rany tylko z opowieści kapłanów. Twoja modlitwa jej nie zatrzyma.\nHadrik patrzy na twoją twarz i rozumie. „Tak myślałem.”",
-    "options": [
+     },
      {
-      "text": "Kim jesteś?",
-      "next": "who",
+      "text": "Nie mogę teraz zostać.",
+      "next": "end",
       "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "flag:got_letter",
+      "text": "Na ławie leży zwinięty bandaż Hadrika."
      }
     ]
    },
    {
     "id": "who",
-    "text": "„Hadrik. Kurier archiwisty Thorena z Durvanu.” Krzywi się z bólu. „Ostrze nieumarłego… one nie goją się jak zwykłe rany.” Kaszle, na brodzie zostaje czarna plama. „Licze… szukają piątego klucza. Klucza Lanarów. Znaleźliśmy ich zapiski w Gravefell.”",
+    "text": "„Gdy jeden spadł z konia, drugi przejechał po nim, nawet się nie obejrzał. Tak jeżdżą tylko umarli.” Krasnolud poprawia chwyt na liście. „Hadrik. W Durvanie zapytaj o Thorena. Będzie wiedział, co przekazujesz.”",
     "options": [
      {
-      "text": "Piąty klucz? Do Twierdzy Arthal?",
-      "next": "key",
-      "once": false
-     },
-     {
-      "text": "Licze? Tutaj, w głębi kraju?",
-      "next": "liches",
-      "once": false
-     }
-    ]
-   },
-   {
-    "id": "liches",
-    "text": "„Nie tutaj. Jeszcze nie.” Uśmiecha się krzywo. „Mnie dopadli przy przełęczy. Trzech jeźdźców bez twarzy. Uciekłem… prawie.”",
-    "options": [
-     {
-      "text": "Mów o kluczu.",
-      "next": "key",
+      "text": "Komu mam oddać list?",
+      "next": "letter",
       "once": false
      }
     ]
    },
    {
     "id": "help",
-    "text": "„Nie mnie.” Wciska ci w dłoń zakrwawiony pergamin z pieczęcią Durvanu. „Mnie już nikt nie pomoże. Weź list.”",
+    "text": "Pod twoją dłonią przestaje sączyć się krew. Hadrik odzyskuje oddech. „Jeszcze jedno. Widziałem na odpisie z Gravefell oko z trzema kreskami. Thoren je pozna. Zapamiętasz?”",
     "options": [
      {
-      "text": "Co mam z nim zrobić?",
-      "next": "key",
+      "text": "Oko z trzema kreskami. Zapamiętam.",
+      "next": "letter",
+      "act": "flag:hadrik_glyph",
+      "once": false
+     },
+     {
+      "text": "Podaj mi list.",
+      "next": "letter",
       "once": false
      }
     ]
    },
    {
-    "id": "key",
-    "text": "„Cztery klucze mają królowie. Piąty zaginął z Lanarami. Jeśli słudzy Kainera go znajdą…” Recytuje słabnącym głosem: „«Gdy bóg śmierci znów postawi stopę na ziemi, serce świata zostanie otwarte». Zanieś list do króla. Któregokolwiek. A potem… do Akademii w Elonhall. Thoren mówił, że tam wiedzą o Lanarach najwięcej.”",
+    "id": "wound",
+    "text": "Spod bandaża ciągnie zimno. Widzisz, że skóra już szarzeje powyżej rany. Zmieniasz opatrunek i Hadrik wreszcie nabiera powietrza. „Oko z trzema kreskami. Tak wyglądał znak na odpisie. Powiedz Thorenowi, zanim reszta się zatrze.”",
     "options": [
      {
-      "text": "Zrobię to. Odpoczywaj.",
-      "next": "dying",
-      "act": "give:courier_letter;flag:got_letter",
+      "text": "Powiem mu. Kto ma dostać list?",
+      "next": "letter",
+      "act": "flag:hadrik_glyph",
       "once": false
-     },
+     }
+    ]
+   },
+   {
+    "id": "letter",
+    "text": "„Król. Falham, jeśli dasz radę dojechać do Durvanu. Inny też się nada, byle otworzył list przy tobie.” Hadrik przyciska pieczęć kciukiem. „Licze szukają klucza, którego nie ma w żadnym skarbcu. Thoren wie dlaczego.”",
+    "options": [
      {
-      "text": "Daję słowo.",
+      "text": "Wezmę list. Nie musisz już go pilnować.",
       "next": "dying",
+      "cond": "!flag:got_letter",
       "act": "give:courier_letter;flag:got_letter",
       "once": false
      }
@@ -2275,15 +2314,15 @@
    },
    {
     "id": "dying",
-    "text": "Hadrik puszcza twój rękaw. „Dobrze… Dobrze.” Zamyka oczy. Jego oddech cichnie… i po chwili ustaje. Ktoś w karczmie szepcze modlitwę do Vinriego, ktoś inny zdejmuje czapkę.\n\n(Zadanie: zanieś list do władcy – w Kaldornie, Durvanie, Elonhall albo Kentrahs.)",
+    "text": "Hadrik rozluźnia palce. Karczmarz odstawia miskę, czeka chwilę i dopiero wtedy zdejmuje czapkę.",
     "options": [
      {
-      "text": "[Zamknij mu oczy]",
+      "text": "[Zamknij Hadrikowi oczy]",
       "next": "end",
-      "act": "leave;journal:Kurier Hadrik zmarł, przekazując mi list. Licze szukają piątego klucza.",
       "once": false
      }
-    ]
+    ],
+    "act": "leave;journal:Hadrik z Durvanu zmarł, przekazując mi list o poszukiwaniach piątego klucza."
    }
   ]
  },
@@ -2296,7 +2335,7 @@
     "text": "Król Ligortu siedzi na tronie ze zmęczoną twarzą. Obok szepcze dwóch doradców w futrach. „Mów krótko. Mam na głowie rody, gildie i kapłanów – a teraz jeszcze ciebie.”",
     "options": [
      {
-      "text": "[Główny wątek] Niosę list z Durvanu. Licze szukają piątego klucza.",
+      "text": "Niosę list z Durvanu. Licze szukają piątego klucza.",
       "next": "capital",
       "cond": "quest:main=capital;item:courier_letter",
       "once": false
@@ -2330,7 +2369,16 @@
       "once": false
      }
     ],
+    "returnText": "Ladrigal zostawia dłoń na poręczy. „Masz jeszcze sprawę do korony?”",
     "alts": [
+     {
+      "cond": "questdone:sq_rowni;flag:rowni_public",
+      "text": "Ladrigal odsuwa od siebie kartkę. „Ogłosiliśmy nazwiska i wyrok. Jedni przychodzą stawiać świece, inni do mnie z pytaniem o swoich dziadków.”"
+     },
+     {
+      "cond": "questdone:sq_rowni;flag:rowni_quiet",
+      "text": "„Rodziny przyszły przed świtem. Nikt nie bił w dzwony.”"
+     },
      {
       "cond": "flag:capital_done",
       "text": "Ladrigal unosi wzrok znad dokumentów. „Znowu ty. Wieści z Elonhall? Mów – tym razem mam czas.”"
@@ -2343,12 +2391,12 @@
    },
    {
     "id": "capital",
-    "text": "Ladrigal czyta długo, a doradcy próbują zajrzeć mu przez ramię. Odprawia ich gestem. „Mój przodek, Erwin Żelaznoręki, mówił, że korona to klucz, nie miecz. Teraz rozumiem.” Podaje ci glejt z królewską pieczęcią. „Klucz Pansusa jest bezpieczny w Kaldornie. Ale piąty… Jedź do Elonhall, do Wysokiej Akademii. Magistra Varn zna ruiny Lanarów lepiej niż ktokolwiek. Weź też to – na drogę.”",
+    "text": "Ladrigal czyta długo, a doradcy próbują zajrzeć mu przez ramię. Odprawia ich gestem. „Doradcy przekażą rodom to, co sami wymyślą. List zostanie u mnie. Z glejtem trafisz do Akademii, a Ilse będzie wiedziała, kogo wpuścić.” Podaje ci glejt z królewską pieczęcią. „Klucz Pansusa jest bezpieczny w Kaldornie. Ale piąty… Jedź do Elonhall, do Wysokiej Akademii. Magistra Varn zna ruiny Lanarów lepiej niż ktokolwiek. Weź też to – na drogę.”",
     "options": [
      {
       "text": "Ruszam natychmiast.",
       "next": "end",
-      "act": "take:courier_letter;give:kaldorn_seal;gold:120;flag:capital_done;rep:ligort:10",
+      "act": "take:courier_letter;give:kaldorn_seal;gold:120;flag:sponsor_ligort;flag:capital_done;rep:ligort:10",
       "once": false
      }
     ]
@@ -2394,13 +2442,25 @@
    },
    {
     "id": "rowni_done",
-    "text": "Król wstaje z tronu – pierwszy raz od twojego przybycia. „Pięć mieczy…” Głos mu się łamie. „Długo czekał Ligort na ten dzień. Erwin wygnał ich, ja ich pochowam. Z honorami – bo kiedyś byli bohaterami.”",
+    "text": "Na widok pięciu mieczy Ladrigal wstaje. „Rodziny proszą o pochówek. Ci, którym Równi zabrali dobytek, proszą, żeby nie bić w dzwony. Pochowam ich tak czy inaczej. Powiedz mi, co mam przy tym powiedzieć.”",
     "options": [
      {
-      "text": "Dla Ligortu.",
+      "text": "Pochowaj ich jawnie. Powiedz ludziom także, za co musieli odejść.",
       "next": "end",
-      "act": "complete:sq_rowni",
+      "act": "flag:rowni_public;complete:sq_rowni",
       "once": false
+     },
+     {
+      "text": "Pochowaj ich po cichu. Rodziny dość już przeszły.",
+      "next": "end",
+      "act": "flag:rowni_quiet;complete:sq_rowni",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "flag:rowny_testimony_fire",
+      "text": "Ladrigal słucha tego, co zapisano w jaskini. „Tamten głos znał imiona ludzi, których zostawili po drodze? My mamy pięć mieczy, oni mieli tylko imiona. Kogo wymienić, kiedy będziemy ich chować?”"
      }
     ]
    }
@@ -2415,15 +2475,21 @@
     "text": "Król Galithii, krasnolud o siwej brodzie zaplecionej w warkocze, stoi nad mapą pełną czarnych znaków. Każdy znak to utracona osada. „Kolejny ochotnik? Mów. Krótko.”",
     "options": [
      {
-      "text": "[Główny wątek] Niosę list Thorena. Kurier Hadrik nie żyje.",
+      "text": "Niosę list Thorena. Kurier Hadrik nie żyje.",
       "next": "capital",
       "cond": "quest:main=capital;item:courier_letter",
       "once": false
      },
      {
-      "text": "[Główny wątek] Mam Klucz Tigarusa. Idę do Wrót.",
+      "text": "Mam Klucz Tigarusa. Idę do Wrót.",
       "next": "gates",
-      "cond": "quest:main=gates",
+      "cond": "quest:main=gates;!flag:falham_aid",
+      "once": false
+     },
+     {
+      "text": "Co będzie z Lipowym Gajem?",
+      "next": "aftermath",
+      "cond": "flag:ending_chosen;var:story_ending<3",
       "once": false
      },
      {
@@ -2442,6 +2508,7 @@
       "once": false
      }
     ],
+    "returnText": "Falham odsuwa dłonią krawędź mapy. „Mów dalej.”",
     "alts": [
      {
       "cond": "race:dwarf",
@@ -2456,7 +2523,7 @@
      {
       "text": "Ruszam.",
       "next": "end",
-      "act": "take:courier_letter;give:kaldorn_seal;gold:120;flag:capital_done;rep:galithia:10",
+      "act": "take:courier_letter;give:kaldorn_seal;gold:120;flag:sponsor_galithia;flag:capital_done;rep:galithia:10",
       "once": false
      }
     ]
@@ -2473,6 +2540,23 @@
     ]
    },
    {
+    "id": "aftermath",
+    "text": "Falham odwraca leżący na mapie meldunek. „Z Lipowego Gaju. Tej nocy po raz pierwszy zdjęli pół warty z palisady.”",
+    "options": [
+     {
+      "text": "Oby jutro też mogli.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "var:story_ending=2",
+      "text": "Falham stawia łokcie na mapie. „Przywiozę Klucz Vinriego na naradę osobiście. Dopóki się nie zgodzimy, nikt z moich ludzi nie odjedzie z twoim.”"
+     }
+    ]
+   },
+   {
     "id": "map",
     "text": "„Wsie. Kopalnie. Porty.” Przesuwa palcem po znakach. „Tu był Lipowy Gaj. Tu Słonogród. Tu moja siostra miała dom.” Odwraca wzrok. „Każdy znak to obietnica, której nie dotrzymałem.”",
     "options": [
@@ -2485,12 +2569,12 @@
    },
    {
     "id": "gates",
-    "text": "Falham patrzy na ciebie długo. „Klucz Vinriego noszę od dnia koronacji i nigdy nie czułem, żeby grzał. Twój… pulsuje.” Kładzie ciężką dłoń na twoim ramieniu. „Galithia da ci ludzi do Lipowego Gaju. Dalej idziesz {g:sam|sama}. Niech Vinri prowadzi twoją duszę.”",
+    "text": "Falham patrzy na ciebie długo. „Klucz Vinriego noszę od dnia koronacji i nigdy nie czułem, żeby grzał. Twój… pulsuje.” Kładzie ciężką dłoń na twoim ramieniu. „Moi ludzie pilnują palisady Lipowego Gaju. Im pierwszym powiedz, czy Wrota nadal stoją.”",
     "options": [
      {
       "text": "Dziękuję, panie.",
       "next": "end",
-      "act": "gold:200;give:healing_potion:3;rep:galithia:10",
+      "act": "flag:falham_aid;gold:200;give:healing_potion:3;rep:galithia:10",
       "once": false
      }
     ]
@@ -2506,7 +2590,7 @@
     "text": "Eldric XIX w ciężkiej koronie siedzi otoczony doradcami z Rady Złotych Pierścieni. Każdy z nich nosi więcej złota niż król. „Witaj w Elonhall. Mów, zanim Rada znów zacznie się kłócić.”",
     "options": [
      {
-      "text": "[Główny wątek] Niosę list z Durvanu. Licze szukają piątego klucza.",
+      "text": "Niosę list z Durvanu. Licze szukają piątego klucza.",
       "next": "capital",
       "cond": "quest:main=capital;item:courier_letter",
       "once": false
@@ -2526,7 +2610,8 @@
       "next": "end",
       "once": false
      }
-    ]
+    ],
+    "returnText": "Eldric patrzy na doradców. „Co jeszcze?”"
    },
    {
     "id": "capital",
@@ -2535,7 +2620,7 @@
      {
       "text": "Dziękuję.",
       "next": "end",
-      "act": "take:courier_letter;give:kaldorn_seal;gold:100;flag:capital_done;rep:antryian:10",
+      "act": "take:courier_letter;give:kaldorn_seal;gold:100;flag:sponsor_antryian;flag:capital_done;rep:antryian:10",
       "once": false
      }
     ]
@@ -2573,7 +2658,7 @@
     "text": "Młodo wyglądający półelf o zimnych, zielonych oczach siedzi na tronie z ciemnego drewna. Ani elfi, ani mardański – jak on sam. „Przybywasz z daleka. Czego chcesz od Mardanii?”",
     "options": [
      {
-      "text": "[Główny wątek] Niosę list z Durvanu. Licze szukają piątego klucza.",
+      "text": "Niosę list z Durvanu. Licze szukają piątego klucza.",
       "next": "capital",
       "cond": "quest:main=capital;item:courier_letter",
       "once": false
@@ -2594,7 +2679,8 @@
       "next": "end",
       "once": false
      }
-    ]
+    ],
+    "returnText": "Keldaros odchyla się na krześle. „Słucham.”"
    },
    {
     "id": "capital",
@@ -2603,7 +2689,7 @@
      {
       "text": "Tak zrobię.",
       "next": "end",
-      "act": "take:courier_letter;give:kaldorn_seal;gold:120;flag:capital_done;rep:mardania:10",
+      "act": "take:courier_letter;give:kaldorn_seal;gold:120;flag:sponsor_mardania;flag:capital_done;rep:mardania:10",
       "once": false
      }
     ]
@@ -2652,7 +2738,7 @@
       "once": false
      },
      {
-      "text": "Co słychać w okolicy?",
+      "text": "Co ostatnio mówią ludzie?",
       "next": "rumor",
       "once": false
      },
@@ -2687,7 +2773,7 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "text": "„{rumor}”",
     "options": [
      {
       "text": "A coś jeszcze?",
@@ -2695,12 +2781,12 @@
       "once": false
      },
      {
-      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
      {
-      "text": "Dzięki, bywaj.",
+      "text": "Dzięki za wieści.",
       "next": "end",
       "once": false
      }
@@ -2708,10 +2794,10 @@
    },
    {
     "id": "rumor2",
-    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "text": "„{rumor}”",
     "options": [
      {
-      "text": "Dzięki.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
@@ -2733,33 +2819,45 @@
     "text": "Gnomka w okularach z grubego szkła, otoczona stosami zwojów i kawałkami kamieni z wyrytymi znakami. „Tylko niczego nie dotykaj! Te fragmenty pamiętają I Erę. I nie oddychaj na ten zwój. W ogóle oddychaj w drugą stronę.”",
     "options": [
      {
-      "text": "[Główny wątek] Przysłał mnie król. Licze szukają piątego klucza.",
+      "text": "Przysłał mnie król. Licze szukają piątego klucza.",
       "next": "brief",
       "cond": "quest:main=academy",
       "once": false
      },
      {
-      "text": "[Główny wątek] Mam gwiezdną mapę Lanarów.",
+      "text": "Mam gwiezdną mapę Lanarów.",
       "next": "map",
       "cond": "quest:main=map_return;item:lanar_star_map",
       "once": false
      },
      {
-      "text": "[Główny wątek] Biała Pani nie żyje. Na ścianie Twierdzy był napis o smoku.",
+      "text": "W Twierdzy jest napis o smoku. Kto może pomóc?",
       "next": "bormfar_hint",
       "cond": "quest:main=bormfar",
       "once": false
      },
      {
-      "text": "[Główny wątek] Mam Klucz Tigarusa.",
+      "text": "Mam Klucz Tigarusa.",
       "next": "key",
       "cond": "quest:main=return_key;item:tigarus_key",
       "once": false
      },
      {
-      "text": "[Główny wątek] Gdzie mam szukać mapy?",
+      "text": "Gdzie mam szukać mapy?",
       "next": "map_where",
       "cond": "quest:main=star_map",
+      "once": false
+     },
+     {
+      "text": "Biała Pani mówiła o karze za odmowę.",
+      "next": "white_answer",
+      "cond": "flag:white_lady_heard;!flag:ilse_white_record",
+      "once": false
+     },
+     {
+      "text": "Co z Kluczem po decyzji przy Wrotach?",
+      "next": "after",
+      "cond": "flag:ending_chosen;var:story_ending<3",
       "once": false
      },
      {
@@ -2778,6 +2876,7 @@
       "once": false
      }
     ],
+    "returnText": "Ilse odsuwa zwój, żeby zrobić miejsce na stole. „Co jeszcze mamy na nim położyć?”",
     "alts": [
      {
       "cond": "flag:ilse_key",
@@ -2803,6 +2902,24 @@
       "text": "Jak przetrwać na pustyni?",
       "next": "desert",
       "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "flag:sponsor_galithia",
+      "text": "Ilse czyta dopisek Falhama. „Na froncie czekają na odpowiedź. Najpierw Martwe Kotliny. W zasypanym mieście szukaj płyty z kręgami.”"
+     },
+     {
+      "cond": "flag:sponsor_antryian",
+      "text": "Ilse zatrzaskuje drzwi archiwum. „Eldric kazał wpuścić cię bokiem. Na głos nic tu nie znaleźliśmy. A teraz spójrz na Martwe Kotliny. W ruinach szukaj płyty z kręgami.”"
+     },
+     {
+      "cond": "flag:sponsor_mardania",
+      "text": "Ilse podsuwa mapę. „Keldaros chce miejsca przy stole, jeśli znajdziesz Klucz. Zacznijmy od płyty z kręgami w ruinach pod Martwymi Kotlinami.”"
+     },
+     {
+      "cond": "flag:sponsor_ligort",
+      "text": "Ilse zakrywa pieczęć Ladrigala. „Prosi, żeby rody nie dostały odpisu. Pod Martwymi Kotlinami szukaj miasta i płyty z kręgami.”"
      }
     ]
    },
@@ -2830,22 +2947,30 @@
    },
    {
     "id": "map",
-    "text": "Ilse rozkłada kamienną płytę na stole. Jej palce drżą. „Słońce – Wymiar Ognia… a obok płonące oko Tigarusa wyryte nad Orlimi Górami. Strzelisty Wierch. Skrzydlata Twierdza! Zakon Tchnienia Orillana… Lanarowie zanieśli klucz do ostatniego bastionu.” Milknie. „Wejście ma być pod zachodnią ścianą Wierchu, przez Korytarz Bogów. Ale uważaj – morgrasy mówią, że pod Orlimi Górami mieszka Biała Pani.”",
+    "text": "Ilse obraca płytę. Wyryte słońce trafia nad samotny ząb skały. „Przytrzymaj ją. Widzisz poprzeczną rysę pod górą? Na moim odpisie jej nie było.”",
     "options": [
      {
-      "text": "Kim jest Biała Pani?",
+      "text": "Pokaż mi, gdzie jest to wejście.",
       "next": "whitelady",
+      "once": false
+     },
+     {
+      "text": "Porównaj znak ze szkicem Thorena.",
+      "next": "whitelady",
+      "cond": "flag:thoren_glyph",
+      "act": "flag:matched_lanar_eye",
       "once": false
      }
     ]
    },
    {
     "id": "whitelady",
-    "text": "„Lanarka, która zdradziła swój lud dla Kainera. Wycięto jej trzecie oko – Kainer dał jej dziesiątki nowych.” Ilse wzdryga się. „Jeśli przetrwała… to ona będzie szukać klucza tak samo jak licze. Albo już go pilnuje.”",
+    "text": "„Strzelisty Wierch. Rysa wypada przy zachodniej ścianie, przy Korytarzu Bogów. Tam szukaj Skrzydlatej Twierdzy.” Ilse przygniata odpis kubkiem. „Morgrasi mówią, że w lodzie wciąż mieszka Biała Pani. Jeśli ją usłyszysz, patrz przede wszystkim pod nogi.”",
     "options": [
      {
       "text": "Wyruszam do Skrzydlatej Twierdzy.",
       "next": "end",
+      "cond": "item:lanar_star_map",
       "act": "take:lanar_star_map;flag:map_read;flag:know_fortress;discover:skrzydlata_twierdza;discover:korytarz_bogow;xp:200",
       "once": false
      }
@@ -2872,6 +2997,53 @@
       "next": "end",
       "act": "flag:ilse_key;flag:know_gates;discover:wrota_wymiarow;discover:rubieze_umarlych;give:wrota_seal;xp:300",
       "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "flag:sponsor_ligort",
+      "text": "Ilse odkłada liścik z Kaldornu pod pusty kałamarz. „Ladrigal prosi, żeby w razie zachowania Klucza zawiadomić go przed rodami. Ja proszę, żebyś przed decyzją mieć w pamięci Rubieże. Weź pieczęć. Oprawka utrzyma ją we Wrotach.”"
+     },
+     {
+      "cond": "flag:sponsor_galithia",
+      "text": "Ilse pokazuje ślad marszu na mapie. „Posłaniec Falhama przywiózł świeży meldunek z Rubieży. Wyjdź od strony palisady. Weź pieczęć. Żar Klucza może zamknąć Wrota, ale Klucz wtedy przepadnie.”"
+     },
+     {
+      "cond": "flag:sponsor_antryian",
+      "text": "„Ludzie Eldrica zrobili odpis, zanim zdążyłam schować zwój. Rada będzie pytać o Klucz. Niech pyta. To pieczęć do zamknięcia Wrót. Klucz po użyciu się z nią zespoli.”"
+     },
+     {
+      "cond": "flag:sponsor_mardania",
+      "text": "Ilse podsuwa list spod szkatuły. „Keldaros dalej chce narady. Nie umie odpowiedzieć, kto będzie trzymał warty na Rubieżach, póki naradzają się królowie. Weź pieczęć. Jeśli zamkniesz Wrota, Klucz się w niej stopi.”"
+     }
+    ]
+   },
+   {
+    "id": "white_answer",
+    "text": "Ilse odkłada pióro. „W odpisie jest wyrok. Spisał go człowiek, który go wykonał. Jego wersji uczę od dwudziestu lat.”",
+    "options": [
+     {
+      "text": "Zapisz obie wersje.",
+      "next": "start",
+      "act": "flag:ilse_white_record",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "after",
+    "text": "Ilse odsuwa pustą szkatułę. „Miałam tu miejsce na Klucz. Chodź. Zróbmy w nim miejsce na listy od tych, którzy przeżyli.”",
+    "options": [
+     {
+      "text": "Bywaj, Ilse.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "var:story_ending=2",
+      "text": "Ilse przysuwa krzesło. „Korony będą cztery. Krzesło przy krótszym boku jest dla ciebie.”"
      }
     ]
    },
@@ -2905,68 +3077,96 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Brodaty mężczyzna z blizną przez pół twarzy siedzi nad pustym kuflem. Wokół niego wolne ławy – nikt nie chce siedzieć obok szaleńca. „Kolejny, który chce słuchać o smoku? Opowieść kosztuje kufel. Najlepiej Błękitnika.”",
+    "text": "Bormfar rozplata na stole dwa końce przetartej liny. „Jeśli chodzi ci o tamtą wyprawę, siadaj po tej stronie. Stąd widać drzwi.”",
     "options": [
      {
-      "text": "[Główny wątek] Postawię ci Błękitnik. Gdzie jest leże?",
+      "text": "Postawię ci Błękitnik. Pokażesz mi drogę?",
       "next": "story",
-      "cond": "quest:main=bormfar;item:blekitnik",
-      "act": "take:blekitnik:1",
+      "cond": "quest:main=bormfar;item:blekitnik;!flag:bormfar_paid",
+      "act": "take:blekitnik;flag:bormfar_paid",
       "once": false
      },
      {
-      "text": "[Główny wątek] Nie mam Błękitnika. Weź 60 talorów.",
+      "text": "Zapłacę za twój czas. (60 talorów)",
       "next": "story",
-      "cond": "quest:main=bormfar;gold>=60",
-      "act": "gold:-60",
+      "cond": "quest:main=bormfar;gold>=60;!flag:bormfar_paid",
+      "act": "gold:-60;flag:bormfar_paid",
       "once": false
      },
      {
-      "text": "[Główny wątek] [Ogłada] Nie {g:przyszedłem|przyszłam} słuchać bajek. Ktoś musi go odnaleźć, zanim zrobią to licze.",
-      "next": "story_free",
-      "cond": "quest:main=bormfar;oglada>=8;!gold>=60;!item:blekitnik",
+      "text": "Wróćmy do twojego szkicu.",
+      "next": "story",
+      "cond": "quest:main=bormfar;flag:bormfar_paid",
       "once": false
      },
      {
-      "text": "Skąd ta blizna?",
+      "text": "W Twierdzy wyryli oko z trzema kreskami. Znasz ten znak?",
+      "next": "glyph",
+      "cond": "quest:main=bormfar;flag:read_glyphs",
+      "once": false
+     },
+     {
+      "text": "[Łowca] Gdzie znaleźliście pierwszy świeży trop?",
+      "next": "scar",
+      "cond": "quest:main=bormfar;prof:hunter",
+      "once": false
+     },
+     {
+      "text": "[Ogłada] Licze szukają tej samej drogi. Pokaż mi, którędy iść.",
+      "next": "story",
+      "cond": "quest:main=bormfar;oglada>=8",
+      "once": false
+     },
+     {
+      "text": "Co się stało z ludźmi z wyprawy?",
       "next": "scar",
       "once": false
      },
      {
-      "text": "Opowiedz o Łowcach Smoków.",
-      "next": "hunters",
-      "once": false
-     },
-     {
-      "text": "Nie dziś.",
+      "text": "Innym razem.",
       "next": "end",
       "once": false
      }
     ],
+    "returnText": "Bormfar przytrzymuje palcem róg mapy. „No więc?”",
     "alts": [
      {
-      "cond": "flag:bormfar_told",
-      "text": "Bormfar unosi kufel na twój widok. „Żyjesz! {g:Widziałeś|Widziałaś} go? …Nie mów. Lepiej nie mów. Napij się ze mną.”"
+      "cond": "flag:dragon_slain",
+      "text": "Bormfar odkłada nóż. „Umarł? Czy przy nim ktoś jeszcze zginął?”"
+     },
+     {
+      "cond": "flag:dragon_peace",
+      "text": "Bormfar składa mapę. „Odleciał? Więc można wrócić z tych gór bez pogrzebu.”"
+     },
+     {
+      "cond": "flag:pim_delivery;item:blekitnik",
+      "text": "Bormfar zerka na butelkę. „Wosk Pima. Po drodze przez Ankandil jeszcze był w porządku?”"
      }
     ]
    },
    {
     "id": "scar",
-    "text": "„Lód. Nie pazur, nie ząb – lód.” Dotyka blizny. „Smok nawet na mnie nie spojrzał, gdy spadałem ze ściany. Szukał czegoś innego. Tylko ja wiem, że nie zginąłem dlatego, że byłem nieważny.”",
+    "text": "„Zielony Cień zabił moją wyprawę. Błękitnego widziałem, kiedy wróciłem sam. Czy to dwa smoki, czy raz oczy mnie oszukały? Spytałbym człowieka, który trzymał drugi koniec liny. Gdyby żył.”",
     "options": [
      {
-      "text": "Rozumiem.",
-      "next": "start",
+      "text": "Pokaż, gdzie wróciłeś. Szukam leża błękitnego.",
+      "next": "story",
+      "cond": "quest:main=bormfar",
+      "once": false
+     },
+     {
+      "text": "Zostawię cię w spokoju.",
+      "next": "end",
       "once": false
      }
     ]
    },
    {
-    "id": "story_free",
-    "text": "Bormfar mruży oczy, długo ci się przygląda. „Licze, mówisz… No dobrze. Za darmo, bo masz w oczach to samo, co ja kiedyś.”",
+    "id": "glyph",
+    "text": "Bormfar odwraca mapę. Na odwrocie są trzy węglowe kreski. „To było w lodzie nad wejściem. Myślałem, że to pęknięcie.”",
     "options": [
      {
-      "text": "Mów.",
+      "text": "Pokaż gdzie.",
       "next": "story",
       "once": false
      }
@@ -2974,23 +3174,13 @@
    },
    {
     "id": "story",
-    "text": "Bormfar pije i patrzy w ogień. „Wichrowe Grzbiety. Trzy doliny na południe od Aethren, tam gdzie wiatr wyje jak potępieniec. Jaskinia w lodzie. Widziałem go – niebieski jak błyskawica, wielki jak katedra Pansusa. Nie zaatakował mnie. Patrzył. Jakby… szukał czegoś na moim czole.” Śmieje się gorzko. „Wszyscy mówią, że zwariowałem. Ale żyję.”",
+    "text": "„Trzy doliny na południe od Aethren. Szukasz półki, na której nagle przestaje wiać. Za nią jest lód i rozpadlina.” Przesuwa szkic. „Patrzył mi na czoło. Do dziś nie wiem, czego szukał.”",
     "options": [
      {
-      "text": "Na czole… trzeciego oka. Dziękuję, Bormfar.",
+      "text": "[Weź szkic leża]",
       "next": "end",
+      "cond": "quest:main=bormfar",
       "act": "flag:bormfar_told;flag:know_lair;discover:wichrowe_grzbiety;give:bormfar_journal",
-      "once": false
-     }
-    ]
-   },
-   {
-    "id": "hunters",
-    "text": "„To nie zakon z pieśni. Banda szaleńców, którzy zbierają smocze kości i łuski w Dolinie Kości i Smoczych Lasach. Nikt w znanej historii nie zabił smoka. Nikt.” Uderza kuflem w stół. „I dobrze.”",
-    "options": [
-     {
-      "text": "Rozumiem.",
-      "next": "start",
       "once": false
      }
     ]
@@ -3008,12 +3198,13 @@
      {
       "text": "[Oko Lanara] Dotknij kryształu i przemów myślą.",
       "next": "speak",
-      "cond": "has:lanar_eye",
+      "cond": "quest:main=dragon;!flag:dragon_peace;!flag:dragon_slain;near:blue_dragon;has:lanar_eye",
       "once": false
      },
      {
       "text": "Wyciągnij broń.",
       "next": "fight",
+      "cond": "quest:main=dragon;!flag:dragon_peace;!flag:dragon_slain;near:blue_dragon",
       "once": false
      },
      {
@@ -3021,11 +3212,25 @@
       "next": "end",
       "once": false
      }
+    ],
+    "alts": [
+     {
+      "cond": "flag:dragon_peace",
+      "text": "Został tylko wiatr w szczelinie."
+     },
+     {
+      "cond": "flag:dragon_slain",
+      "text": "Na lodzie zastygła smocza krew."
+     },
+     {
+      "cond": "!near:blue_dragon",
+      "text": "Smok jest poza zasięgiem głosu."
+     }
     ]
    },
    {
     "id": "speak",
-    "text": "Kryształ rozgrzewa się. W twojej głowie rozbrzmiewa głos jak grom w oddali:\n„TRZY ERY CZEKAŁEM NA KOGOŚ Z OKIEM. LANAROWIE ODESZLI. SMOKI ODESZŁY. ZOSTAŁEM TYLKO JA – I TO, CO MI POWIERZYLI.”\nSpod jego skrzydła wysuwa się metal rozżarzony do czerwoności.",
+    "text": "Kryształ rozgrzewa się. W twojej głowie rozbrzmiewa głos jak grom w oddali:\n„Słowa Lanarów w twojej głowie. Dawno ich nie słyszałem. Czy wiesz, czego ode mnie chcesz?”\nSpod jego skrzydła wysuwa się metal rozżarzony do czerwoności.",
     "options": [
      {
       "text": "Przysięgam, że klucz nie trafi do Kainera.",
@@ -3033,15 +3238,26 @@
       "once": false
      },
      {
-      "text": "Dlaczego Lanarowie oddali go tobie?",
+      "text": "W Twierdzy wyryli, że czekasz na tego, kto nosi Oko.",
+      "next": "gift",
+      "cond": "flag:read_glyphs",
+      "once": false
+     },
+     {
+      "text": "Bormfar mówił, że patrzyłeś mu na czoło. Szukałeś Oka?",
       "next": "why",
+      "once": false
+     },
+     {
+      "text": "Wycofaj się.",
+      "next": "end",
       "once": false
      }
     ]
    },
    {
     "id": "why",
-    "text": "„BO SMOKI NIE UMIERAJĄ ZE STAROŚCI. UMIERAJĄ Z SAMOTNOŚCI.” Coś jak westchnienie przechodzi przez jaskinię. „MIAŁEM CZEKAĆ. CZEKAŁEM.”",
+    "text": "„Każda ich twarz z czasem znika mi z pamięci. Ich ostatnie słowa jeszcze słyszę.” Coś jak westchnienie przechodzi przez jaskinię. „Miałem czekać. Czekałem.”",
     "options": [
      {
       "text": "Przysięgam, że klucz nie trafi do Kainera.",
@@ -3052,12 +3268,13 @@
    },
    {
     "id": "gift",
-    "text": "„PRZYSIĘGI ŚMIERTELNYCH SĄ KRÓTKIE JAK ICH ŻYCIE. ALE TWOJE OKO NIE KŁAMIE.” Smok kładzie klucz przed tobą. „ZAMKNIJ WROTA ALBO OTWÓRZ SERCE ŚWIATA. WYBÓR NALEŻY DO ŻYWYCH.”\nPotem rozpościera skrzydła i odlatuje przez szczelinę w lodzie, w burzę.",
+    "text": "„Dowiem się, po co ci Klucz, gdy go użyjesz. Oni też prosili, żebym im uwierzył.” Smok przesuwa Klucz po lodzie.\nPotem rozpościera skrzydła i odlatuje przez szczelinę w lodzie, w burzę.",
     "options": [
      {
       "text": "[Weź Klucz Tigarusa]",
       "next": "end",
-      "act": "give:tigarus_key;flag:dragon_peace;despawn:blue_dragon;xp:1500;journal:Ostatni smok powierzył mi Klucz Tigarusa i odleciał w burzę.",
+      "cond": "quest:main=dragon;!flag:dragon_peace;!flag:dragon_slain;near:blue_dragon;!item:tigarus_key",
+      "act": "flag:dragon_peace;give:tigarus_key;despawn:blue_dragon;xp:1500;journal:Ostatni smok powierzył mi Klucz Tigarusa i odleciał w burzę.",
       "once": false
      }
     ]
@@ -3069,7 +3286,13 @@
      {
       "text": "Do walki!",
       "next": "end",
+      "cond": "quest:main=dragon;!flag:dragon_peace;!flag:dragon_slain;near:blue_dragon",
       "act": "provoke:blue_dragon",
+      "once": false
+     },
+     {
+      "text": "Odstąp.",
+      "next": "end",
       "once": false
      }
     ]
@@ -3082,69 +3305,92 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Wrota Wymiarów wznoszą się nad tobą – kamień, którego nie da się objąć wzrokiem. Za nimi pulsuje czarna pustka Wymiaru Umarłych. Klucz Tigarusa w twojej dłoni płonie żarem Słońca.",
+    "text": "We wnęce między skrzydłami Wrót jest miejsce na pieczęć Ilse. Z drugiej strony ktoś oddycha, choć przez szczelinę nie przechodzi powietrze.",
     "options": [
      {
-      "text": "Osadź Klucz w Pieczęci Wrót i zamknij przejście.",
+      "text": "[Zapieczętuj Wrota] Zużyję Klucz.",
       "next": "seal",
-      "cond": "item:tigarus_key;item:wrota_seal",
+      "cond": "quest:main=choice;flag:lich_lord_dead;!flag:ending_chosen;item:tigarus_key;item:wrota_seal",
       "once": false
      },
      {
-      "text": "Zachowaj Klucz. Zaniosę go czterem królom – razem otworzymy Twierdzę Arthal.",
+      "text": "[Zachowaj Klucz] Sprawa Arthal wciąż jest otwarta.",
       "next": "keep",
-      "cond": "item:tigarus_key",
+      "cond": "quest:main=choice;flag:lich_lord_dead;!flag:ending_chosen;item:tigarus_key",
       "once": false
      },
      {
-      "text": "Usłysz szept zza Wrót…",
+      "text": "Posłuchaj głosu zza Wrót.",
       "next": "dark",
-      "cond": "item:tigarus_key",
+      "cond": "quest:main=choice;flag:lich_lord_dead;!flag:ending_chosen;item:tigarus_key",
       "once": false
      },
      {
-      "text": "Jeszcze nie teraz.",
+      "text": "Odstąp.",
       "next": "end",
       "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "flag:ending_chosen",
+      "text": "Decyzja przy Wrotach już zapadła."
+     },
+     {
+      "cond": "!flag:lich_lord_dead",
+      "text": "Wrota drżą. Morvath wciąż strzeże przejścia."
      }
     ]
    },
    {
     "id": "seal",
-    "text": "Wkładasz klucz w pieczęć. Ogień Tigarusa rozlewa się po kamieniu jak złota lawa. Wrota drżą – i z hukiem, który słychać aż w Durvanie, zatrzaskują się.",
+    "text": "Żar zaczyna spajać Klucz z pieczęcią. Jeśli puścisz, Klucz przepadnie, a Twierdza Arthal pozostanie zamknięta.",
     "options": [
      {
-      "text": "[Zakończ]",
+      "text": "[Zamknij Wrota]",
       "next": "end",
+      "cond": "quest:main=choice;flag:lich_lord_dead;!flag:ending_chosen;item:tigarus_key;item:wrota_seal",
       "act": "take:tigarus_key;flag:ending_chosen;endgame:seal",
+      "once": false
+     },
+     {
+      "text": "Cofnij rękę.",
+      "next": "start",
       "once": false
      }
     ]
    },
    {
     "id": "keep",
-    "text": "Odwracasz się od Wrót. Pustka za nimi szepcze twoje imię, ale klucz pozostaje w twojej dłoni. Cztery klucze królów. Piąty u ciebie.",
+    "text": "Chowasz Klucz. Przejście pozostanie otwarte. Na zachodzie są cztery korony i każda zechce rozmawiać o tym, co trzymasz.",
     "options": [
      {
-      "text": "[Zakończ]",
+      "text": "[Odejdź z Kluczem]",
       "next": "end",
+      "cond": "quest:main=choice;flag:lich_lord_dead;!flag:ending_chosen;item:tigarus_key",
       "act": "flag:ending_chosen;endgame:keep",
+      "once": false
+     },
+     {
+      "text": "Zostań przy Wrotach.",
+      "next": "start",
       "once": false
      }
     ]
    },
    {
     "id": "dark",
-    "text": "„Oddaj go mnie” – głos jest zimny jak lód Orillana i łagodny jak sen. „Uwolnię cię od starości. Od strachu. Od Ostatniej Podróży. Wiem, kogo {g:straciłeś|straciłaś}. Mogę ci ich oddać.”",
+    "text": "„W Durvanie mówią, że kiedyś spotkacie się w świetle. Ja mogę otworzyć im drogę dzisiaj. Podaj Klucz.”",
     "options": [
      {
-      "text": "[Oddaj klucz Kainerowi]",
+      "text": "[Oddaj Klucz Kainerowi]",
       "next": "end",
+      "cond": "quest:main=choice;flag:lich_lord_dead;!flag:ending_chosen;item:tigarus_key",
       "act": "take:tigarus_key;flag:ending_chosen;endgame:dark",
       "once": false
      },
      {
-      "text": "Nie!",
+      "text": "Zostaw mnie.",
       "next": "start",
       "once": false
      }
@@ -3152,7 +3398,11 @@
     "alts": [
      {
       "cond": "var:kainer_debt>=3",
-      "text": "„Znam cię” – głos jest zimny jak lód Orillana i czuły jak wspomnienie. „{g:Klękałeś|Klękałaś} przy moich ołtarzach. Twoja krew wciąż pachnie moim kamieniem.” Coś jakby uśmiech przechodzi przez pustkę. „Nie musisz udawać przed nimi, że jesteś ich. Oddaj klucz – i dokończ to, co {g:zacząłeś|zaczęłaś}.”"
+      "text": "„Znam cię. Twoja krew wciąż jest na ołtarzu. Kiedy {g:klękałeś|klękałaś} przed moim kamieniem, {g:prosiłeś|prosiłaś} o coś, czego twoi bogowie nie dali. Teraz możesz dokończyć to, co {g:zacząłeś|zaczęłaś}. Podaj Klucz.”"
+     },
+     {
+      "cond": "marks>=1",
+      "text": "„Pamiętasz zimno w Ostatniej Podróży? To był mój dotyk. Podaj Klucz. Następnym razem nie będziesz szukać powrotu po omacku.”"
      }
     ]
    }
@@ -3167,6 +3417,12 @@
     "text": "Krasnolud w okularach z mosiądzu, z palcami poplamionymi atramentem. „Hadrik… nie dotarł?” Jego głos łamie się, gdy słyszy twoją opowieść. Długo milczy. „Zapiski z Gravefell wskazują, że licze szukają klucza w ruinach Lanarów. Akademia w Elonhall ma resztę wiedzy.”",
     "options": [
      {
+      "text": "Hadrik kazał opowiedzieć o oku z trzema kreskami.",
+      "next": "glyph",
+      "cond": "flag:hadrik_glyph;!flag:thoren_glyph",
+      "once": false
+     },
+     {
       "text": "Co dokładnie znaleźliście w Gravefell?",
       "next": "gravefell",
       "once": false
@@ -3174,10 +3430,11 @@
      {
       "text": "Hadrik dotrzymał słowa do końca.",
       "next": "hadrik",
+      "cond": "flag:got_letter;!flag:thoren_condolences",
       "once": false
      },
      {
-      "text": "Co słychać w okolicy?",
+      "text": "Co ostatnio mówią ludzie?",
       "next": "rumor",
       "once": false
      },
@@ -3187,10 +3444,27 @@
       "once": false
      }
     ],
+    "returnText": "Thoren odkłada pióro na brzeg kałamarza. „Słucham cię.”",
     "alts": [
      {
+      "cond": "!flag:got_letter",
+      "text": "Thoren nie odrywa pióra od kartki. „Czekam na kuriera z przełęczy. Jeśli masz dla mnie wiadomość, mów.”"
+     },
+     {
       "cond": "flag:capital_done",
-      "text": "Thoren poprawia okulary. „Słyszałem, że list dotarł do króla. Dziękuję. Hadrik… byłby rad.”"
+      "text": "Thoren poprawia okulary. „Dotarł do króla ten list. Dziękuję. Hadrik… byłby rad.”"
+     }
+    ]
+   },
+   {
+    "id": "glyph",
+    "text": "Thoren zatrzymuje rękę nad kałamarzem. „Trzy kreski? Hadrik sam robił ten odpis.” Odtwarza znak na skrawku papieru. „Myślałem, że razem z nim przepadł.”",
+    "options": [
+     {
+      "text": "Schowaj szkic.",
+      "next": "start",
+      "act": "flag:thoren_glyph;journal:Thoren rozpoznał znak oka z odpisu Hadrika.",
+      "once": false
      }
     ]
    },
@@ -3211,15 +3485,15 @@
     "options": [
      {
       "text": "Przykro mi.",
-      "next": "start",
-      "act": "rep:galithia:1",
-      "once": false
+      "next": "end",
+      "act": "flag:thoren_condolences;rep:galithia:1",
+      "once": true
      }
     ]
    },
    {
     "id": "rumor",
-    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "text": "„{rumor}”",
     "options": [
      {
       "text": "A coś jeszcze?",
@@ -3227,12 +3501,12 @@
       "once": false
      },
      {
-      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
      {
-      "text": "Dzięki, bywaj.",
+      "text": "Dzięki za wieści.",
       "next": "end",
       "once": false
      }
@@ -3240,10 +3514,10 @@
    },
    {
     "id": "rumor2",
-    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "text": "„{rumor}”",
     "options": [
      {
-      "text": "Dzięki.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
@@ -3271,9 +3545,15 @@
       "once": false
      },
      {
-      "text": "[Torfuny] {g:Zabiłem|Zabiłam} je.",
+      "text": "Grzbiet jest gotów na pierwszy wóz.",
       "next": "done",
-      "cond": "quest:sq_torfun=report",
+      "cond": "quest:sq_torfun=report;flag:torfun_bypass",
+      "once": false
+     },
+     {
+      "text": "{g:Zabiłem|Zabiłam} torfuny.",
+      "next": "done",
+      "cond": "quest:sq_torfun=report;!flag:torfun_bypass",
       "once": false
      },
      {
@@ -3283,12 +3563,18 @@
       "once": false
      },
      {
+      "text": "Olek pokazał mi suche przejście.",
+      "next": "bypass",
+      "cond": "quest:sq_torfun=hunt;flag:torfun_route",
+      "once": false
+     },
+     {
       "text": "Jak się żyje w Przylesiu?",
       "next": "village",
       "once": false
      },
      {
-      "text": "Co słychać w okolicy?",
+      "text": "Co ostatnio mówią ludzie?",
       "next": "rumor",
       "once": false
      },
@@ -3298,7 +3584,12 @@
       "once": false
      }
     ],
+    "returnText": "Bogumił nadal trzyma rachunek w dłoni. „To co jeszcze ustalamy?”",
     "alts": [
+     {
+      "cond": "questdone:sq_torfun;flag:torfun_bypass",
+      "text": "Bogumił wykreśla z rachunku trzy tyczki. „Pierwszy wóz wrócił. Olek kazał zamówić jeszcze dwie.”"
+     },
      {
       "cond": "questdone:sq_torfun",
       "text": "„O, nasz {g:obrońca|obrończyni}! Bagniarze piją za twoje zdrowie co wieczór – a raczej za darmo, na mój koszt.” Wójt się krzywi. „Czym mogę służyć?”"
@@ -3319,6 +3610,12 @@
       "text": "[Ogłada] Sto dwadzieścia za trzy potwory? Trzech bagniarzy już zginęło.",
       "next": "haggle",
       "cond": "oglada>=6;!flag:torfun_haggle",
+      "once": false
+     },
+     {
+      "text": "Zapytam Olka, czy da się obejść legowiska.",
+      "next": "hint",
+      "act": "quest:sq_torfun",
       "once": false
      },
      {
@@ -3367,6 +3664,24 @@
       "cond": "flag:torfun_haggle",
       "once": false
      }
+    ],
+    "alts": [
+     {
+      "cond": "flag:torfun_bypass",
+      "text": "„Postawimy tyczki przed świtem. Olek sprawdzi, czy wozy zmieszczą się na zakręcie.”"
+     }
+    ]
+   },
+   {
+    "id": "bypass",
+    "text": "Bogumił wyciąga rachunek za torf. „Dłuższa droga. Kupiec będzie miał coś do powiedzenia.” Chowa rachunek. „Niech sam spróbuje po ciemku zejść z kładki.”",
+    "options": [
+     {
+      "text": "Ustal z Olkiem, którędy poprowadzicie ludzi.",
+      "next": "done",
+      "act": "flag:torfun_bypass;stage:sq_torfun:report",
+      "once": false
+     }
     ]
    },
    {
@@ -3394,7 +3709,7 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "text": "„{rumor}”",
     "options": [
      {
       "text": "A coś jeszcze?",
@@ -3402,12 +3717,12 @@
       "once": false
      },
      {
-      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
      {
-      "text": "Dzięki, bywaj.",
+      "text": "Dzięki za wieści.",
       "next": "end",
       "once": false
      }
@@ -3415,10 +3730,10 @@
    },
    {
     "id": "rumor2",
-    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "text": "„{rumor}”",
     "options": [
      {
-      "text": "Dzięki.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
@@ -3440,6 +3755,12 @@
     "text": "Mężczyzna po pas w błocie, z łopatą do torfu. „Uważaj, gdzie stawiasz stopy. Torfun ma kilkanaście oczu i widzi każdy ruch. Najlepiej podejść cicho – albo spalić go ogniem, bo mokre korzenie i tak się palą.”",
     "options": [
      {
+      "text": "Da się wytyczyć przejście z dala od nich?",
+      "next": "route",
+      "cond": "quest:sq_torfun=hunt;!flag:torfun_route",
+      "once": false
+     },
+     {
       "text": "Jak wygląda torfun?",
       "next": "looks",
       "once": false
@@ -3450,7 +3771,7 @@
       "once": false
      },
      {
-      "text": "Co słychać w okolicy?",
+      "text": "Co ostatnio mówią ludzie?",
       "next": "rumor",
       "once": false
      },
@@ -3460,10 +3781,27 @@
       "once": false
      }
     ],
+    "returnText": "Olek opiera łopatę o udo. „Jeszcze coś?”",
     "alts": [
+     {
+      "cond": "questdone:sq_torfun;flag:torfun_bypass",
+      "text": "Olek obiera korę z tyczki. „Pierwszą ktoś ukradł na opał. Druga stoi. Dziś wszyscy wrócili.”"
+     },
      {
       "cond": "questdone:sq_torfun",
       "text": "Olek uśmiecha się szeroko, pokazując brak dwóch zębów. „To ty je {g:ubiłeś|ubiłaś}! Pierwszy raz od miesiąca kopię bez oglądania się za siebie.”"
+     }
+    ]
+   },
+   {
+    "id": "route",
+    "text": "Olek kreśli trzonkiem łopaty linię na błocie. „Tu jest suchy grzbiet. Nadłożysz drogi, ale trzcina zasłoni cię od wody. Jak wójt opłaci tyczki, poprowadzę pierwszy wóz.”",
+    "options": [
+     {
+      "text": "Pokażę Bogumiłowi drogę.",
+      "next": "end",
+      "act": "flag:torfun_route;journal:Olek pokazał mi suchy grzbiet w Hebanowych Moczarach.",
+      "once": false
      }
     ]
    },
@@ -3491,7 +3829,7 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "text": "„{rumor}”",
     "options": [
      {
       "text": "A coś jeszcze?",
@@ -3499,12 +3837,12 @@
       "once": false
      },
      {
-      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
      {
-      "text": "Dzięki, bywaj.",
+      "text": "Dzięki za wieści.",
       "next": "end",
       "once": false
      }
@@ -3512,10 +3850,10 @@
    },
    {
     "id": "rumor2",
-    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "text": "„{rumor}”",
     "options": [
      {
-      "text": "Dzięki.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
@@ -3537,16 +3875,21 @@
     "text": "Gnom w pszczelarskim kapeluszu z siatką, opędzający się od roju jak od natrętnych krewnych. „Błękitnik, miód, wosk! A może… {g:przyszedłeś|przyszłaś} pomóc?”",
     "options": [
      {
+      "text": "Mam płatki z Modrych Wzgórz. Potrzebujesz ich?",
+      "next": "q",
+      "cond": "!queststarted:sq_honey;item:modrzenica_petals>=6",
+      "once": false
+     },
+     {
       "text": "W czym pomóc?",
       "next": "q",
-      "cond": "!queststarted:sq_honey",
+      "cond": "!queststarted:sq_honey;!item:modrzenica_petals>=6",
       "once": false
      },
      {
       "text": "[Miód] Mam płatki modrzenicy.",
       "next": "done",
       "cond": "quest:sq_honey;item:modrzenica_petals>=6",
-      "act": "take:modrzenica_petals:6",
       "once": false
      },
      {
@@ -3561,7 +3904,7 @@
       "once": false
      },
      {
-      "text": "Co słychać w okolicy?",
+      "text": "Co ostatnio mówią ludzie?",
       "next": "rumor",
       "once": false
      },
@@ -3571,6 +3914,7 @@
       "once": false
      }
     ],
+    "returnText": "Pim odchyla głowę od roju. „Mów, dopóki tu stoję.”",
     "alts": [
      {
       "cond": "questdone:sq_honey",
@@ -3583,8 +3927,16 @@
     "text": "„Pszczoły padają tej wiosny, a bez nektaru modrzenicy nie będzie Błękitnika. Potrzebuję sześciu płatków z Modrych Wzgórz – zrobię z nich pyłek do nowych uli. Kwitnie wiosną i wczesnym latem.”",
     "options": [
      {
+      "text": "Pokaż Pimowi sześć płatków.",
+      "next": "done",
+      "cond": "item:modrzenica_petals>=6",
+      "act": "quest:sq_honey",
+      "once": false
+     },
+     {
       "text": "Przyniosę.",
       "next": "end",
+      "cond": "!item:modrzenica_petals>=6",
       "act": "quest:sq_honey",
       "once": false
      },
@@ -3619,19 +3971,20 @@
    },
    {
     "id": "done",
-    "text": "„Cudowne! Pszczoły będą zachwycone.” Pim przytula koszyk z płatkami jak niemowlę. „Masz – trzy butelki najlepszego Błękitnika i moja receptura na Esencję Nocy.”",
+    "text": "Pim ogląda płatki pod światło. „Brzeg jeszcze nie wysechł. Zostaw mi sześć. W zamian dostaniesz trzy butelki i przepis, po który chodzi tu pół wsi.”",
     "options": [
      {
-      "text": "Dziękuję.",
+      "text": "[Oddaj sześć płatków]",
       "next": "end",
-      "act": "complete:sq_honey",
+      "cond": "item:modrzenica_petals>=6",
+      "act": "take:modrzenica_petals:6;flag:pim_delivery;complete:sq_honey",
       "once": false
      }
     ]
    },
    {
     "id": "rumor",
-    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "text": "„{rumor}”",
     "options": [
      {
       "text": "A coś jeszcze?",
@@ -3639,12 +3992,12 @@
       "once": false
      },
      {
-      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
      {
-      "text": "Dzięki, bywaj.",
+      "text": "Dzięki za wieści.",
       "next": "end",
       "once": false
      }
@@ -3652,10 +4005,10 @@
    },
    {
     "id": "rumor2",
-    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "text": "„{rumor}”",
     "options": [
      {
-      "text": "Dzięki.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
@@ -3686,7 +4039,6 @@
       "text": "[Menhir] Mam odłamek menhiru.",
       "next": "done",
       "cond": "quest:sq_menhir;item:menhir_shard",
-      "act": "take:menhir_shard:1",
       "once": false
      },
      {
@@ -3696,12 +4048,18 @@
       "once": false
      },
      {
+      "text": "Mam ślad po Wojsławie.",
+      "next": "wojslaw",
+      "cond": "flag:wojslaw_clue",
+      "once": false
+     },
+     {
       "text": "Opowiedz o druidach.",
       "next": "druids",
       "once": false
      },
      {
-      "text": "Co słychać w okolicy?",
+      "text": "Co ostatnio mówią ludzie?",
       "next": "rumor",
       "once": false
      },
@@ -3711,6 +4069,7 @@
       "once": false
      }
     ],
+    "returnText": "Fenwick zbiera mech z kostura. „Masz jeszcze pytanie?”",
     "alts": [
      {
       "cond": "questdone:sq_menhir",
@@ -3748,12 +4107,29 @@
    },
    {
     "id": "done",
-    "text": "Fenwick przyciska odłamek do piersi i zamyka oczy. Przez chwilę coś drży pod twoimi stopami. „Ziemia już się uspokaja. Wojsław… niech mu Pansus da spokój.” Otwiera oczy. „Nauczę cię czegoś – i weź tę księgę.”",
+    "text": "Fenwick wyciąga obie dłonie po odłamek. Przez chwilę coś drży pod twoimi stopami. „Ziemia już się uspokaja. Wojsław… niech mu Pansus da spokój.” Otwiera oczy. „Jest tu księga, którą obiecałem komuś, kto przyniesie odłamek.”",
     "options": [
      {
       "text": "Dziękuję.",
       "next": "end",
-      "act": "complete:sq_menhir",
+      "cond": "item:menhir_shard",
+      "act": "take:menhir_shard:1;complete:sq_menhir",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "wojslaw",
+    "text": "Fenwick obraca trzonek. „Jego siostra rozpozna nacięcia. Co wiosnę zaznaczał tu, ile urosły jej dzieci. W Grassdren znajdziesz ją przy kuźni.”",
+    "options": [
+     {
+      "text": "Powiem jej, co się stało.",
+      "next": "end",
+      "once": false
+     },
+     {
+      "text": "Zostawmy to na razie.",
+      "next": "end",
       "once": false
      }
     ]
@@ -3776,7 +4152,7 @@
    },
    {
     "id": "penitent",
-    "text": "„Druid, który sprzedał tajemnice kręgu kapłanom w Kaldornie. Ziemia przyjęła go do siebie. Dosłownie.” Fenwick wskazuje na pochylony głaz przy ścieżce. „Kłaniaj mu się, przechodząc. Na wszelki wypadek.”",
+    "text": "„Sprzedał przysięgę kręgu za glejt z Kaldornu. Glejt znaleźliśmy pod głazem. Ręka wystawała jeszcze przez tydzień.” Fenwick wskazuje na pochylony głaz przy ścieżce. „Kłaniaj mu się, przechodząc. Na wszelki wypadek.”",
     "options": [
      {
       "text": "Rozumiem.",
@@ -3787,7 +4163,7 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "text": "„{rumor}”",
     "options": [
      {
       "text": "A coś jeszcze?",
@@ -3795,12 +4171,12 @@
       "once": false
      },
      {
-      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
      {
-      "text": "Dzięki, bywaj.",
+      "text": "Dzięki za wieści.",
       "next": "end",
       "once": false
      }
@@ -3808,10 +4184,10 @@
    },
    {
     "id": "rumor2",
-    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "text": "„{rumor}”",
     "options": [
      {
-      "text": "Dzięki.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
@@ -3845,9 +4221,21 @@
       "once": false
      },
      {
-      "text": "[Kłusownicy] Kłusownicy nie żyją.",
+      "text": "Ptaki są wolne. Mam też rachunek za pióra.",
       "next": "done",
-      "cond": "quest:sq_lisciopior=report",
+      "cond": "quest:sq_lisciopior=report;flag:poachers_released",
+      "once": false
+     },
+     {
+      "text": "Kłusownicy nie żyją.",
+      "next": "done",
+      "cond": "quest:sq_lisciopior=report;!flag:poachers_released",
+      "once": false
+     },
+     {
+      "text": "Muszę ci powiedzieć, że {g:zabiłem|zabiłam} liściopióra.",
+      "next": "refuse",
+      "cond": "quest:sq_lisciopior;killed:lisciopior;!flag:aelira_admitted",
       "once": false
      },
      {
@@ -3856,7 +4244,7 @@
       "once": false
      },
      {
-      "text": "Co słychać w okolicy?",
+      "text": "Co ostatnio mówią ludzie?",
       "next": "rumor",
       "once": false
      },
@@ -3866,6 +4254,7 @@
       "once": false
      }
     ],
+    "returnText": "Aelira czeka, aż odezwiesz się ponownie.",
     "alts": [
      {
       "cond": "race:elf",
@@ -3901,7 +4290,13 @@
      {
       "text": "…",
       "next": "end",
-      "act": "rep:ligort:-2",
+      "cond": "!flag:aelira_admitted",
+      "act": "flag:aelira_admitted;rep:ligort:-2",
+      "once": false
+     },
+     {
+      "text": "Odejdź.",
+      "next": "end",
       "once": false
      }
     ]
@@ -3927,11 +4322,21 @@
       "act": "complete:sq_lisciopior",
       "once": false
      }
+    ],
+    "alts": [
+     {
+      "cond": "flag:poachers_released",
+      "text": "Aelira rozpoznaje pieczęć na rachunku. „Ptaki wrócą same. Do człowieka, który za nie płacił, pójdę osobiście.”"
+     },
+     {
+      "cond": "killed:lisciopior",
+      "text": "„Umowę wypełniono. Płaszcz ci się należy. Następnym razem spójrz, co siedzi na gałęzi, zanim puścisz cięciwę.”"
+     }
     ]
    },
    {
     "id": "rumor",
-    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "text": "„{rumor}”",
     "options": [
      {
       "text": "A coś jeszcze?",
@@ -3939,12 +4344,12 @@
       "once": false
      },
      {
-      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
      {
-      "text": "Dzięki, bywaj.",
+      "text": "Dzięki za wieści.",
       "next": "end",
       "once": false
      }
@@ -3952,10 +4357,10 @@
    },
    {
     "id": "rumor2",
-    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "text": "„{rumor}”",
     "options": [
      {
-      "text": "Dzięki.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
@@ -3983,10 +4388,15 @@
       "once": false
      },
      {
-      "text": "[Iskra] Mam gruczoły i pęcherze.",
-      "next": "done",
+      "text": "Mam składniki. Gdzie zrobisz próbę?",
+      "next": "test",
       "cond": "quest:sq_vexra;item:wrzatnik_glands>=3;item:migotnik_bladder>=3",
-      "act": "take:wrzatnik_glands:3;take:migotnik_bladder:3",
+      "once": false
+     },
+     {
+      "text": "Jak poszła próba?",
+      "next": "after",
+      "cond": "questdone:sq_vexra",
       "once": false
      },
      {
@@ -4000,7 +4410,7 @@
       "once": false
      },
      {
-      "text": "Co słychać w okolicy?",
+      "text": "Co ostatnio mówią ludzie?",
       "next": "rumor",
       "once": false
      },
@@ -4010,6 +4420,7 @@
       "once": false
      }
     ],
+    "returnText": "Vexra przytrzymuje butelkę mosiężną dłonią. „Jeszcze jedna rzecz?”",
     "alts": [
      {
       "cond": "prof:alchemist",
@@ -4046,14 +4457,44 @@
     ]
    },
    {
-    "id": "done",
-    "text": "„Doskonałe!” Vexra wącha pęcherz z miną znawcy win. „Masz tu moje notatki i coś na drogę. I… nikomu ani słowa, zwłaszcza Thorgarowi.”",
+    "id": "test",
+    "text": "Vexra dzwoni mosiężnym palcem o fiolkę. „Przy starej sztolni echo da mi znać, czy pękła zatyczka. Mogę tam zajść przed świtem. Chyba że wolisz tłumaczyć się Thorgarowi.”",
     "options": [
      {
-      "text": "Moje usta milczą.",
-      "next": "end",
-      "act": "complete:sq_vexra",
+      "text": "Zrób próbę o świcie. (Oddaj składniki)",
+      "next": "after",
+      "cond": "quest:sq_vexra=report;item:wrzatnik_glands>=3;item:migotnik_bladder>=3",
+      "act": "take:wrzatnik_glands:3;take:migotnik_bladder:3;flag:vexra_private;complete:sq_vexra",
       "once": false
+     },
+     {
+      "text": "Filipus załatwi pusty plac. Thorgar pójdzie z nami. (Oddaj składniki)",
+      "next": "after",
+      "cond": "quest:sq_vexra=report;flag:thorgar_warning;flag:filipus_mediation;item:wrzatnik_glands>=3;item:migotnik_bladder>=3",
+      "act": "take:wrzatnik_glands:3;take:migotnik_bladder:3;flag:vexra_supervised;time:60;complete:sq_vexra",
+      "once": false
+     },
+     {
+      "text": "Wcześniej porozmawiam z Thorgarem i Filipusem.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "after",
+    "text": "Vexra stawia na stole pękniętą kapsułkę. „Zadziałała. Thorgar poczuł drganie pod nogami. Chce przejść z lampą wzdłuż stropu.”",
+    "options": [
+     {
+      "text": "Bywaj, Vexro.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "flag:vexra_supervised",
+      "text": "Vexra stawia na stole pękniętą kapsułkę. „Dziewięć uderzeń serca. Thorgar policzył osiem, Filipus pogubił się po trzech. Plac nadal w jednym kawałku.”"
      }
     ]
    },
@@ -4070,7 +4511,7 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "text": "„{rumor}”",
     "options": [
      {
       "text": "A coś jeszcze?",
@@ -4078,12 +4519,12 @@
       "once": false
      },
      {
-      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
      {
-      "text": "Dzięki, bywaj.",
+      "text": "Dzięki za wieści.",
       "next": "end",
       "once": false
      }
@@ -4091,10 +4532,10 @@
    },
    {
     "id": "rumor2",
-    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "text": "„{rumor}”",
     "options": [
      {
-      "text": "Dzięki.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
@@ -4125,7 +4566,12 @@
       "text": "[Kamień Przodków] {g:Odzyskałem|Odzyskałam} go.",
       "next": "done",
       "cond": "quest:sq_born;item:born_stone",
-      "act": "take:born_stone:1",
+      "once": false
+     },
+     {
+      "text": "Mam wieści o karawanie twojego brata.",
+      "next": "brother",
+      "cond": "flag:born_manifest;!flag:born_brother_told",
       "once": false
      },
      {
@@ -4134,7 +4580,7 @@
       "once": false
      },
      {
-      "text": "Co słychać w okolicy?",
+      "text": "Co ostatnio mówią ludzie?",
       "next": "rumor",
       "once": false
      },
@@ -4144,6 +4590,7 @@
       "once": false
      }
     ],
+    "returnText": "Born ociera dłonie o fartuch. „Powiedz, co ci jeszcze trzeba.”",
     "alts": [
      {
       "cond": "questdone:sq_born",
@@ -4153,7 +4600,7 @@
    },
    {
     "id": "q",
-    "text": "Born pochmurnieje. „Gobliny z Bastionu Sępów napadły na karawanę mojego brata. Zabrały Kamień Przodków naszego rodu.” Zaciska szczęki. „Wiesz, co to znaczy? Jeśli go rozbiją, dusza dziada trafi prosto do Kainera.”",
+    "text": "Born pochmurnieje. „Gobliny z Bastionu Sępów napadły na karawanę mojego brata. Zabrały Kamień Przodków naszego rodu.” Zaciska szczęki. „Wiesz, co to znaczy? Podobno trzymają go w skrzyni, bo ciężki. Jeśli się przemkniesz bokiem, możesz go zabrać bez rozgłosu. Byle go nie rozbili.”",
     "options": [
      {
       "text": "Odzyskam go.",
@@ -4170,12 +4617,36 @@
    },
    {
     "id": "done",
-    "text": "Krasnolud bierze kamień w obie dłonie i milczy długo. „Dziadku…” Potem chrząka i ociera oczy, udając, że to sadza. „Dług honorowy. Nauczę cię wytopu Czerwonej Stali – a to jest tajemnica Durvanu, więc gęba na kłódkę. I weź ten miecz.”",
+    "text": "Krasnolud wyciąga obie dłonie i przez chwilę patrzy na kamień. „Mam dług wobec ciebie. Nauczę cię wytopu Czerwonej Stali – a to jest tajemnica Durvanu, więc gęba na kłódkę. I weź ten miecz.”",
     "options": [
      {
-      "text": "Dziękuję, mistrzu.",
+      "text": "[Oddaj kamień]",
+      "next": "returned",
+      "cond": "item:born_stone",
+      "act": "take:born_stone:1;complete:sq_born",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "returned",
+    "text": "Born przyciska kamień obiema dłońmi do fartucha. „Dziadku…” Odwraca głowę i ociera oczy, jakby weszła mu w nie sadza.",
+    "options": [
+     {
+      "text": "Zostawię cię na chwilę.",
       "next": "end",
-      "act": "complete:sq_born",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "brother",
+    "text": "Born rozpoznaje rękę magazyniera. „Ostatni wóz zdążył zawrócić. Mój brat zawsze jeździł na ostatnim.” Wsuwa zapis pod kowadło, żeby nie porwał go przeciąg.",
+    "options": [
+     {
+      "text": "Oby wrócił.",
+      "next": "end",
+      "act": "flag:born_brother_told",
       "once": false
      }
     ]
@@ -4193,7 +4664,7 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "text": "„{rumor}”",
     "options": [
      {
       "text": "A coś jeszcze?",
@@ -4201,12 +4672,12 @@
       "once": false
      },
      {
-      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
      {
-      "text": "Dzięki, bywaj.",
+      "text": "Dzięki za wieści.",
       "next": "end",
       "once": false
      }
@@ -4214,10 +4685,10 @@
    },
    {
     "id": "rumor2",
-    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "text": "„{rumor}”",
     "options": [
      {
-      "text": "Dzięki.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
@@ -4249,7 +4720,7 @@
       "once": false
      },
      {
-      "text": "Co słychać w okolicy?",
+      "text": "Co ostatnio mówią ludzie?",
       "next": "rumor",
       "once": false
      },
@@ -4264,6 +4735,13 @@
     "id": "council",
     "text": "„Sadzam ich przy jednym stole i nalewam. Po trzecim kielichu Thorgar przestaje krzyczeć, a Vexra przestaje tykać.” Wzrusza ramionami. „Po piątym oboje śpiewają. To jest polityka, przyjacielu.”",
     "options": [
+     {
+      "text": "Pogodzisz ich przed próbą Vexry?",
+      "next": "start",
+      "cond": "quest:sq_vexra=report;!flag:filipus_mediation",
+      "act": "flag:filipus_mediation;journal:Filipus zgodził się zwołać oboje i wynająć plac na próbę.",
+      "once": false
+     },
      {
       "text": "Sprytne.",
       "next": "start",
@@ -4284,7 +4762,7 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "text": "„{rumor}”",
     "options": [
      {
       "text": "A coś jeszcze?",
@@ -4292,12 +4770,12 @@
       "once": false
      },
      {
-      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
      {
-      "text": "Dzięki, bywaj.",
+      "text": "Dzięki za wieści.",
       "next": "end",
       "once": false
      }
@@ -4305,10 +4783,10 @@
    },
    {
     "id": "rumor2",
-    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "text": "„{rumor}”",
     "options": [
      {
-      "text": "Dzięki.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
@@ -4340,7 +4818,7 @@
       "once": false
      },
      {
-      "text": "Co słychać w okolicy?",
+      "text": "Co ostatnio mówią ludzie?",
       "next": "rumor",
       "once": false
      },
@@ -4355,6 +4833,13 @@
     "id": "why",
     "text": "„Bo strop nie wybacza. Pięćdziesiąt lat kopię i pochowałem więcej braci, niż mam palców. Każdy wybuch to pęknięcie, którego nie widać. Aż widać.”",
     "options": [
+     {
+      "text": "Gdzie można bezpiecznie przeprowadzić próbę Vexry?",
+      "next": "start",
+      "cond": "quest:sq_vexra=report;!flag:thorgar_warning",
+      "act": "flag:thorgar_warning;journal:Thorgar wskazał plac z dala od używanych sztolni.",
+      "once": false
+     },
      {
       "text": "Rozumiem.",
       "next": "start",
@@ -4375,7 +4860,7 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "text": "„{rumor}”",
     "options": [
      {
       "text": "A coś jeszcze?",
@@ -4383,12 +4868,12 @@
       "once": false
      },
      {
-      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
      {
-      "text": "Dzięki, bywaj.",
+      "text": "Dzięki za wieści.",
       "next": "end",
       "once": false
      }
@@ -4396,10 +4881,10 @@
    },
    {
     "id": "rumor2",
-    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "text": "„{rumor}”",
     "options": [
      {
-      "text": "Dzięki.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
@@ -4427,6 +4912,12 @@
       "once": false
      },
      {
+      "text": "Znalazł się sznur twojej siostry.",
+      "next": "sister",
+      "cond": "flag:wiesna_rope;!flag:wiesna_truth",
+      "once": false
+     },
+     {
       "text": "[Topielica] Nie żyje.",
       "next": "done",
       "cond": "quest:sq_topielica=report",
@@ -4439,7 +4930,7 @@
       "once": false
      },
      {
-      "text": "Co słychać w okolicy?",
+      "text": "Co ostatnio mówią ludzie?",
       "next": "rumor",
       "once": false
      },
@@ -4449,6 +4940,7 @@
       "once": false
      }
     ],
+    "returnText": "Wiesna poprawia uchwyt koszyka. „Słucham.”",
     "alts": [
      {
       "cond": "questdone:sq_topielica",
@@ -4458,7 +4950,7 @@
    },
    {
     "id": "q",
-    "text": "„Przy pełni z rozlewiska wychodzi topielica. Moja siostra poszła za jej śmiechem i już nie wróciła.” Ściska koszyk tak, że trzeszczy wiklina. „Kto spojrzy jej w oczy, zapomina, kim jest. Zabij ją – przyjdź nocą, gdy księżyc będzie pełny.”",
+    "text": "„Była pełnia, kiedy usłyszałam śmiech. Siostra wyszła po sznur do łodzi i już nie wróciła.” Ściska koszyk tak, że trzeszczy wiklina. „Stary przewoźnik mówił, żeby patrzeć jej na dłonie, nie w oczy. Znajdź ją – przyjdź po zmroku. Ja słyszałam ją przy pełni.”",
     "options": [
      {
       "text": "Zrobię to.",
@@ -4475,11 +4967,23 @@
    },
    {
     "id": "when",
-    "text": "„Tylko przy pełni i tylko nocą. Gdy usłyszysz śmiech nad wodą – nie patrz jej w oczy. Patrz na ręce. Ręce ma zawsze mokre, nawet w słońcu.”",
+    "text": "„W dzień nad wodą nic nie usłyszysz. Gdy usłyszysz śmiech nad wodą – nie patrz jej w oczy. Patrz na ręce. Ręce ma zawsze mokre, nawet w słońcu.”",
     "options": [
      {
       "text": "Zapamiętam.",
       "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "sister",
+    "text": "Wiesna obraca sznur krótszym końcem ku sobie. „Ten węzeł wiązałam ja. To ja ją posłałam po łódź. Wolałam myśleć, że usłyszała śmiech i sama za nim poszła.”",
+    "options": [
+     {
+      "text": "Kiedy będzie bezpiecznie, pokażę ci miejsce.",
+      "next": "end",
+      "act": "flag:wiesna_truth;journal:Wiesna chce wrócić na brzeg, kiedy będzie bezpiecznie.",
       "once": false
      }
     ]
@@ -4494,11 +4998,17 @@
       "act": "complete:sq_topielica",
       "once": false
      }
+    ],
+    "alts": [
+     {
+      "cond": "flag:wiesna_truth",
+      "text": "Wiesna bierze ze sobą sznur. „Pokażesz mi brzeg? Pójdę za dnia. O takiej porze zwykle stawiałyśmy łódź na wodę.”"
+     }
     ]
    },
    {
     "id": "rumor",
-    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "text": "„{rumor}”",
     "options": [
      {
       "text": "A coś jeszcze?",
@@ -4506,12 +5016,12 @@
       "once": false
      },
      {
-      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
      {
-      "text": "Dzięki, bywaj.",
+      "text": "Dzięki za wieści.",
       "next": "end",
       "once": false
      }
@@ -4519,10 +5029,10 @@
    },
    {
     "id": "rumor2",
-    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "text": "„{rumor}”",
     "options": [
      {
-      "text": "Dzięki.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
@@ -4556,12 +5066,18 @@
       "once": false
      },
      {
+      "text": "Mam księgę z zatopionych doków.",
+      "next": "manifest",
+      "cond": "flag:slonogrod_manifest;!flag:gunnar_manifest",
+      "once": false
+     },
+     {
       "text": "Jak wyglądał Słonogród przed upadkiem?",
       "next": "before",
       "once": false
      },
      {
-      "text": "Co słychać w okolicy?",
+      "text": "Co ostatnio mówią ludzie?",
       "next": "rumor",
       "once": false
      },
@@ -4607,6 +5123,18 @@
     ]
    },
    {
+    "id": "manifest",
+    "text": "Gunnar czyta nazwiska załóg, jak przy odprawie. Przy jednym się zatrzymuje. „Rodzina mieszka dziś w Walenhall. Od lat pytają, czy chłopak był wtedy na statku. Mogę wreszcie odpowiedzieć.”",
+    "options": [
+     {
+      "text": "Zatrzymaj księgę.",
+      "next": "end",
+      "act": "flag:gunnar_manifest",
+      "once": false
+     }
+    ]
+   },
+   {
     "id": "done",
     "text": "„Na brodę Ostilgara!” Gunnar uderza pięścią w barierkę. „Galithia tego nie zapomni. Ja tego nie zapomnę.”",
     "options": [
@@ -4620,7 +5148,7 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "text": "„{rumor}”",
     "options": [
      {
       "text": "A coś jeszcze?",
@@ -4628,12 +5156,12 @@
       "once": false
      },
      {
-      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
      {
-      "text": "Dzięki, bywaj.",
+      "text": "Dzięki za wieści.",
       "next": "end",
       "once": false
      }
@@ -4641,10 +5169,10 @@
    },
    {
     "id": "rumor2",
-    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "text": "„{rumor}”",
     "options": [
      {
-      "text": "Dzięki.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
@@ -4672,8 +5200,14 @@
       "once": false
      },
      {
-      "text": "[Uśpieni] Krypty są czyste.",
-      "next": "done",
+      "text": "Co wyszło z twojej ostatniej wizyty w krypcie?",
+      "next": "wake",
+      "cond": "questdone:sq_uspieni",
+      "once": false
+     },
+     {
+      "text": "Kultyści już nie wrócą. Co z sarkofagami?",
+      "next": "crypt_choice",
       "cond": "quest:sq_uspieni=report",
       "once": false
      },
@@ -4688,7 +5222,7 @@
       "once": false
      },
      {
-      "text": "Co słychać w okolicy?",
+      "text": "Co ostatnio mówią ludzie?",
       "next": "rumor",
       "once": false
      },
@@ -4723,6 +5257,31 @@
     ]
    },
    {
+    "id": "crypt_choice",
+    "text": "Hostomił obraca klucz w dłoniach. „Zamknąć i zaufać Orillanowi? Można. Tylko skąd wiedzieć, kiedy po drugiej stronie ktoś spróbuje otworzyć?”",
+    "options": [
+     {
+      "text": "{g:Widziałem|Widziałam} rysę w sarkofagu. Biegła od wewnątrz.",
+      "next": "done",
+      "cond": "flag:uspieni_observed",
+      "act": "flag:uspieni_examined",
+      "once": false
+     },
+     {
+      "text": "Zabezpiecz wejście. Pozwól im spać.",
+      "next": "done",
+      "act": "flag:uspieni_closed",
+      "once": false
+     },
+     {
+      "text": "Wrócę, kiedy obejrzę sarkofag.",
+      "next": "end",
+      "cond": "!flag:uspieni_observed",
+      "once": false
+     }
+    ]
+   },
+   {
     "id": "done",
     "text": "„Orillan widzi twoje czyny. Uśpieni śpią spokojnie.” Kapłan kreśli w powietrzu znak orła. „Niech lód strzeże także ciebie.”",
     "options": [
@@ -4731,6 +5290,12 @@
       "next": "end",
       "act": "complete:sq_uspieni",
       "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "flag:uspieni_examined",
+      "text": "Hostomił wkłada klucz z powrotem do szuflady. „Wrócę jutro z dwiema lampami. Wezmę kogoś młodszego. Jeśli lód trzaśnie, chcę wiedzieć, czy on też to usłyszy.”"
      }
     ]
    },
@@ -4754,11 +5319,21 @@
       "next": "start",
       "once": false
      }
+    ],
+    "alts": [
+     {
+      "cond": "flag:uspieni_examined",
+      "text": "„Wziąłem drugą lampę i drugiego świadka. Tym razem lód milczał. Świadek chce wrócić jutro.”"
+     },
+     {
+      "cond": "flag:uspieni_closed",
+      "text": "„Wymieniłem zamek. Drugiego klucza nie ma w szufladzie. Dostał go człowiek, który czuwa przy drzwiach.”"
+     }
     ]
    },
    {
     "id": "rumor",
-    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "text": "„{rumor}”",
     "options": [
      {
       "text": "A coś jeszcze?",
@@ -4766,12 +5341,12 @@
       "once": false
      },
      {
-      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
      {
-      "text": "Dzięki, bywaj.",
+      "text": "Dzięki za wieści.",
       "next": "end",
       "once": false
      }
@@ -4779,10 +5354,10 @@
    },
    {
     "id": "rumor2",
-    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "text": "„{rumor}”",
     "options": [
      {
-      "text": "Dzięki.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
@@ -4813,7 +5388,7 @@
       "text": "[Grom] {g:Przyniosłem|Przyniosłam} piasek z piaskunów.",
       "next": "done",
       "cond": "quest:sq_monastery;item:piaskun_sand>=3",
-      "act": "take:piaskun_sand:3",
+      "act": "take:piaskun_sand:3;complete:sq_monastery",
       "once": false
      },
      {
@@ -4882,12 +5457,11 @@
    },
    {
     "id": "done",
-    "text": "„Słuchaj…” Przez klasztor przechodzi czysty, wysoki dźwięk wiatru, jak głos fletu. Mnisi przerywają pracę i zamykają oczy. „Buaan znów śpiewa. Przyjmij jego błogosławieństwo.”",
+    "text": "Opat rozsypuje piasek przy kratkach. Słychać skrobanie, potem pojedynczy czysty ton. Ktoś przestaje zamiatać, a po nim milknie drugi koniec korytarza. Opat czeka, aż wiatr ucichnie. „Od tej szczeliny zaczynali budowę.”",
     "options": [
      {
-      "text": "Dziękuję.",
+      "text": "Posłuchaj, aż ton ucichnie.",
       "next": "end",
-      "act": "complete:sq_monastery",
       "once": false
      }
     ]
@@ -4909,7 +5483,13 @@
       "once": false
      },
      {
-      "text": "[Żmijorośl] {g:Zniszczyłem|Zniszczyłam} je.",
+      "text": "Przejście do strumienia jest gotowe.",
+      "next": "first",
+      "cond": "quest:sq_zmijorosl=kill;flag:zmij_trail_creek;!flag:tamir_first",
+      "once": false
+     },
+     {
+      "text": "W lesie znowu można przejść.",
       "next": "done",
       "cond": "quest:sq_zmijorosl=report",
       "once": false
@@ -4920,7 +5500,7 @@
       "once": false
      },
      {
-      "text": "Co słychać w okolicy?",
+      "text": "Co ostatnio mówią ludzie?",
       "next": "rumor",
       "once": false
      },
@@ -4939,7 +5519,7 @@
    },
    {
     "id": "q",
-    "text": "„Żmijorośl rozrasta się przy ścieżkach. Wielkie białe kwiaty, kolczaste pnącza – wciągają dzieci i kozy.” Zaciska dłoń na trzonku siekiery. „Gdy kwiat czerwienieje, wiemy, że znowu się najadł. Wytęp trzy.”",
+    "text": "„Żmijorośl rozrasta się przy ścieżkach. Wielkie białe kwiaty, kolczaste pnącza – wciągają dzieci i kozy.” Zaciska dłoń na trzonku siekiery. „Po wodę chodzimy do strumienia, z drewnem przez grzbiet, a po jagody starym traktem. Jeśli możesz, zacznij od wody.”",
     "options": [
      {
       "text": "Zajmę się tym.",
@@ -4966,6 +5546,18 @@
     ]
    },
    {
+    "id": "first",
+    "text": "Tamir chowa siekierę za pas. „Po wodę wyślę dorosłych. Dzieci zaczekają, aż jutro sprawdzę, czy pnącza znowu nie zeszły do strumienia.”",
+    "options": [
+     {
+      "text": "Sprawdzę pozostałe przejścia.",
+      "next": "end",
+      "act": "flag:tamir_first;journal:Tamir otworzył dojście do strumienia dla dorosłych.",
+      "once": false
+     }
+    ]
+   },
+   {
     "id": "done",
     "text": "„Dziękujemy!” Tamir podaje ci słoiki z gęstą maścią. „Weź te maści – z płatków żmijorośli, na ironię.”",
     "options": [
@@ -4979,7 +5571,7 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "text": "„{rumor}”",
     "options": [
      {
       "text": "A coś jeszcze?",
@@ -4987,12 +5579,12 @@
       "once": false
      },
      {
-      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
      {
-      "text": "Dzięki, bywaj.",
+      "text": "Dzięki za wieści.",
       "next": "end",
       "once": false
      }
@@ -5000,10 +5592,10 @@
    },
    {
     "id": "rumor2",
-    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "text": "„{rumor}”",
     "options": [
      {
-      "text": "Dzięki.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
@@ -5031,9 +5623,20 @@
       "once": false
      },
      {
-      "text": "[Las] Serce Lasu jest oczyszczone.",
+      "text": "Serce Lasu ucichło.",
       "next": "done",
-      "cond": "quest:sq_tiara;flag:arenda_grove_cleansed",
+      "cond": "quest:sq_tiara=report;flag:arenda_tiara_decided",
+      "once": false
+     },
+     {
+      "text": "Strażnik padł. Wrócę jeszcze po ślad Arendy.",
+      "next": "arenda",
+      "cond": "quest:sq_tiara=report;!flag:arenda_tiara_decided",
+      "once": false
+     },
+     {
+      "text": "Co się stało z Arendą?",
+      "next": "arenda",
       "once": false
      },
      {
@@ -5042,7 +5645,7 @@
       "once": false
      },
      {
-      "text": "Co słychać w okolicy?",
+      "text": "Co ostatnio mówią ludzie?",
       "next": "rumor",
       "once": false
      },
@@ -5088,6 +5691,17 @@
     ]
    },
    {
+    "id": "arenda",
+    "text": "Hrodvar spuszcza głos. „Jedni mówią, że sama zdjęła tiarę w środku lasu. Inni, że napadli na nią miejscowi. Żadnego z tych miejscowych nie ma tu, żeby o tym mówić.”",
+    "options": [
+     {
+      "text": "Poszukam śladów.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
     "id": "done",
     "text": "„Drzewa ucichły.” Kasztelan opiera się o blanki i oddycha głęboko, jakby pierwszy raz od miesięcy. „Dziękuję ci, wędrowcze.”",
     "options": [
@@ -5097,11 +5711,21 @@
       "act": "complete:sq_tiara",
       "once": false
      }
+    ],
+    "alts": [
+     {
+      "cond": "flag:arenda_tiara_left",
+      "text": "Hrodvar słucha do końca. „Pod korzeniami? Zostanie tam. Nie znajdę nikogo, kto po tym wszystkim zechce pójść jej szukać.”"
+     },
+     {
+      "cond": "flag:arenda_tiara_taken",
+      "text": "Hrodvar cofa ręce. „Schowaj ją przed ludźmi ze spichlerza. Dawniej czekali tam na Arendę. Najpierw porozmawiamy z jej kręgiem.”"
+     }
     ]
    },
    {
     "id": "rumor",
-    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "text": "„{rumor}”",
     "options": [
      {
       "text": "A coś jeszcze?",
@@ -5109,12 +5733,12 @@
       "once": false
      },
      {
-      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
      {
-      "text": "Dzięki, bywaj.",
+      "text": "Dzięki za wieści.",
       "next": "end",
       "once": false
      }
@@ -5122,10 +5746,10 @@
    },
    {
     "id": "rumor2",
-    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "text": "„{rumor}”",
     "options": [
      {
-      "text": "Dzięki.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
@@ -5153,9 +5777,15 @@
       "once": false
      },
      {
-      "text": "[Pojedynek] {g:Pokonałem|Pokonałam} twojego czempiona.",
+      "text": "Harek się poddał.",
       "next": "done",
-      "cond": "quest:sq_skadra=report",
+      "cond": "quest:sq_skadra=report;!flag:duel_killed",
+      "once": false
+     },
+     {
+      "text": "Harek nie żyje.",
+      "next": "done",
+      "cond": "quest:sq_skadra=report;flag:duel_killed",
       "once": false
      },
      {
@@ -5187,12 +5817,12 @@
    },
    {
     "id": "q",
-    "text": "„Szacunek zdobywa się siłą. Mój czempion czeka na ciebie przed grodem. Pokonaj go – albo zgiń z honorem.”",
+    "text": "„Harek czeka przy bramie. W zeszłym roku wyniósł dwóch ludzi spod lawiny. Walczy, żeby przyjęto cię przy ich ogniu. Gdy opuści broń, pojedynek się kończy.”",
     "options": [
      {
       "text": "Walczmy!",
       "next": "end",
-      "act": "quest:sq_skadra;spawn:drimhar_warrior:1",
+      "act": "quest:sq_skadra;flag:duel_started;duel",
       "once": false
      },
      {
@@ -5218,10 +5848,28 @@
     "text": "Skadra śmieje się tak, że drżą kości w jej warkoczach. „Mały człowiek o wielkim sercu! Weź to – i powiedz w swoich grodach, że Burza Północy cię szanuje.”",
     "options": [
      {
-      "text": "To zaszczyt.",
+      "text": "Przyjmuję twoje słowo.",
       "next": "end",
-      "act": "complete:sq_skadra",
+      "cond": "!flag:duel_killed",
+      "act": "flag:duel_honored;complete:sq_skadra",
       "once": false
+     },
+     {
+      "text": "Odejdę.",
+      "next": "end",
+      "cond": "flag:duel_killed",
+      "act": "fail:sq_skadra;rep:galithia:-5",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "flag:duel_killed",
+      "text": "Skadra zdejmuje z haka pas Harka. „Powiem jego dzieciom, że stanął przed tobą i odłożył broń. Resztę powiedz im samemu.”"
+     },
+     {
+      "cond": "flag:duel_yielded",
+      "text": "Skadra odwraca się do ludzi przy bramie. „Harek wróci do ognia o własnych siłach. Zróbcie mu miejsce. Nasz gość siada obok.”"
      }
     ]
    },
@@ -5257,7 +5905,7 @@
       "once": false
      },
      {
-      "text": "Co słychać w okolicy?",
+      "text": "Co ostatnio mówią ludzie?",
       "next": "rumor",
       "once": false
      },
@@ -5292,7 +5940,7 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "text": "„{rumor}”",
     "options": [
      {
       "text": "A coś jeszcze?",
@@ -5300,12 +5948,12 @@
       "once": false
      },
      {
-      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
      {
-      "text": "Dzięki, bywaj.",
+      "text": "Dzięki za wieści.",
       "next": "end",
       "once": false
      }
@@ -5313,10 +5961,10 @@
    },
    {
     "id": "rumor2",
-    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "text": "„{rumor}”",
     "options": [
      {
-      "text": "Dzięki.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
@@ -5349,7 +5997,7 @@
       "once": false
      },
      {
-      "text": "Co słychać w okolicy?",
+      "text": "Co ostatnio mówią ludzie?",
       "next": "rumor",
       "once": false
      },
@@ -5383,7 +6031,7 @@
    },
    {
     "id": "mark",
-    "text": "„Pomagam? Ja tylko rysuję. Znak wygląda jak prawdziwy, świadkowie się mylą… o połowę rzadziej. Dwieście talorów.” Pochyla się. „Kapłani mówią, że fałszywy znak sprowadza przekleństwo. Ale kapłani dużo mówią.”",
+    "text": "„Pomagam? Ja tylko rysuję. Znak wygląda jak prawdziwy, z daleka strażnik może się pomylić. Kto zna te znaki, będzie ci patrzeć na ręce. Dwieście talorów.” Pochyla się. „Kapłani mówią, że fałszywy znak sprowadza przekleństwo. Ale kapłani dużo mówią.”",
     "options": [
      {
       "text": "Biorę. (200 talorów)",
@@ -5401,7 +6049,7 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "text": "„{rumor}”",
     "options": [
      {
       "text": "A coś jeszcze?",
@@ -5409,12 +6057,12 @@
       "once": false
      },
      {
-      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
      {
-      "text": "Dzięki, bywaj.",
+      "text": "Dzięki za wieści.",
       "next": "end",
       "once": false
      }
@@ -5422,10 +6070,10 @@
    },
    {
     "id": "rumor2",
-    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "text": "„{rumor}”",
     "options": [
      {
-      "text": "Dzięki.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
@@ -5462,7 +6110,7 @@
       "once": false
      },
      {
-      "text": "Co słychać w okolicy?",
+      "text": "Co ostatnio mówią ludzie?",
       "next": "rumor",
       "once": false
      },
@@ -5497,7 +6145,7 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "text": "„{rumor}”",
     "options": [
      {
       "text": "A coś jeszcze?",
@@ -5505,12 +6153,12 @@
       "once": false
      },
      {
-      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
      {
-      "text": "Dzięki, bywaj.",
+      "text": "Dzięki za wieści.",
       "next": "end",
       "once": false
      }
@@ -5518,10 +6166,10 @@
    },
    {
     "id": "rumor2",
-    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "text": "„{rumor}”",
     "options": [
      {
-      "text": "Dzięki.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
@@ -5558,7 +6206,7 @@
       "once": false
      },
      {
-      "text": "Co słychać w okolicy?",
+      "text": "Co ostatnio mówią ludzie?",
       "next": "rumor",
       "once": false
      },
@@ -5599,7 +6247,7 @@
    },
    {
     "id": "rumor",
-    "text": "{rumor}||„Ludzie mówią coś takiego…” Rozmówca ścisza głos. „{rumor}”||„Ludzie gadają. Ile w tym prawdy, nie wiem, ale…” {rumor}",
+    "text": "„{rumor}”",
     "options": [
      {
       "text": "A coś jeszcze?",
@@ -5607,12 +6255,12 @@
       "once": false
      },
      {
-      "text": "Ciekawe. Wróćmy do rzeczy.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
      {
-      "text": "Dzięki, bywaj.",
+      "text": "Dzięki za wieści.",
       "next": "end",
       "once": false
      }
@@ -5620,10 +6268,10 @@
    },
    {
     "id": "rumor2",
-    "text": "„Hm… no dobrze, jeszcze jedno.” {rumor}||Wzrusza ramionami. „Więcej nie wiem. Chociaż… {rumor}”||„Tyle, co wszyscy. No, może jeszcze to: {rumor}”",
+    "text": "„{rumor}”",
     "options": [
      {
-      "text": "Dzięki.",
+      "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
      },
@@ -5733,6 +6381,617 @@
     "options": [
      {
       "text": "…",
+      "next": "end",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_white_lady",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Biały jedwab porusza się na lodzie. „Akademia mówi, że zdradziłam. Spytaj ich kiedyś, co robili tym, którzy nie chcieli otworzyć trzeciego oka.”",
+    "options": [
+     {
+      "text": "Czego im odmówiłaś?",
+      "next": "answer",
+      "cond": "near:biala_pani;!flag:white_lady_dead",
+      "once": false
+     },
+     {
+      "text": "[Przeczytaj glify]",
+      "next": "glyph",
+      "once": false
+     },
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "flag:white_lady_dead",
+      "text": "Spod opadłych nici wyłania się napis."
+     },
+     {
+      "cond": "!near:biala_pani",
+      "text": "Za przegrodą widać ślady glifów i biały jedwab."
+     }
+    ]
+   },
+   {
+    "id": "answer",
+    "text": "„Najpierw rozkazu. Potem kary.” W jedwabiu rozwierają się oczy. „Jak wrócisz do uczonych, spytaj, kto spisał ich wyrok.”",
+    "options": [
+     {
+      "text": "[Zapamiętaj jej słowa]",
+      "next": "glyph",
+      "act": "flag:white_lady_heard",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "glyph",
+    "text": "Pod trzema kreskami wyryto oko. Napis głosi, że Klucz Płonącego Oka powierzono ostatniemu z Burzowych. Ma go oddać temu, kto umie przemówić przez Oko.",
+    "options": [
+     {
+      "text": "[Zapisz glify]",
+      "next": "end",
+      "cond": "!flag:read_glyphs",
+      "act": "flag:read_glyphs;journal:Glify z Twierdzy łączą ostatniego z Burzowych z Okiem Lanara.",
+      "once": false
+     },
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "flag:matched_lanar_eye",
+      "text": "Trzy kreski, tak jak na szkicu Thorena. Pod nimi napis: Klucz Płonącego Oka powierzono ostatniemu z Burzowych. Ma czekać na kogoś, kto umie przemówić przez Oko."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_wojslaw_clue",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Pod przegniłym płaszczem leży trzonek siekiery. Z jednej strony są różnej długości kreski, obok nich imiona napisane ręką dziecka.",
+    "options": [
+     {
+      "text": "[Zapisz w dzienniku]",
+      "next": "end",
+      "cond": "!flag:wojslaw_clue",
+      "act": "flag:wojslaw_clue;journal:W jaskini leży trzonek siekiery Wojsława z imionami dzieci i kreskami ich wzrostu.",
+      "once": false
+     },
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_wojslaw_family",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Pod ścianą kuźni stoi kubek z uchem przewiązanym sznurkiem. Kobieta odgarnia z niego trociny. „Wojsław zawsze pił z tego. Mówił, że ucho naprawi po robocie.”",
+    "options": [
+     {
+      "text": "W jaskini został trzonek z imionami dzieci.",
+      "next": "told",
+      "cond": "flag:wojslaw_clue;!flag:wojslaw_family_told",
+      "once": false
+     },
+     {
+      "text": "Czy ktoś poszedł go szukać?",
+      "next": "search",
+      "cond": "!flag:wojslaw_family_told",
+      "once": false
+     },
+     {
+      "text": "Zostawię cię na chwilę.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "flag:wojslaw_family_told",
+      "text": "Kubek wciąż stoi pod ścianą, teraz odwrócony dnem do góry."
+     }
+    ]
+   },
+   {
+    "id": "search",
+    "text": "„Fenwick poszedł. Wrócił sam. Za każdym razem, kiedy słyszę kroki przy kuźni, jeszcze wyglądam.”",
+    "options": [
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "told",
+    "text": "„Tę najkrótszą kreskę wyciął dla najmłodszej. Powiem im dziś po kolacji.”",
+    "options": [
+     {
+      "text": "Niech ktoś z tobą posiedzi.",
+      "next": "end",
+      "act": "flag:wojslaw_family_told;journal:Moja rozmowa przy kuźni zakończyła czekanie rodziny Wojsława.",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_born_manifest",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Na liście ładunków ostatni wóz dopisano ołówkiem. Obok ktoś zaznaczył, że zawrócił przed napaścią.",
+    "options": [
+     {
+      "text": "[Zapisz w dzienniku]",
+      "next": "end",
+      "cond": "!flag:born_manifest",
+      "act": "flag:born_manifest;journal:Rejestr z Bastionu potwierdza, że ostatni wóz karawany Borna zawrócił.",
+      "once": false
+     },
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_wiesna_rope",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Sznur tkwi w trzcinie, wysoko nad wodą. Jeden koniec spuchł od wilgoci, w drugim węzeł obwiązano dwiema nitkami.",
+    "options": [
+     {
+      "text": "[Zabierz sznur do Wiesny]",
+      "next": "end",
+      "cond": "!flag:wiesna_rope",
+      "act": "flag:wiesna_rope;journal:Na brzegu rozlewiska został sznur z węzłem przewiązanym dwiema nitkami.",
+      "once": false
+     },
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_slonogrod_manifest",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Spod przewróconej ławy wychyla się oprawiona w skórę księga. Spis załóg da się odczytać tam, gdzie kartki ocalił przyschnięty wosk.",
+    "options": [
+     {
+      "text": "[Zabierz księgę]",
+      "next": "end",
+      "cond": "!flag:slonogrod_manifest",
+      "act": "flag:slonogrod_manifest;journal:Z doków udało się wydobyć księgę załóg Słonogrodu.",
+      "once": false
+     },
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_uspieni_sarcophagus",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Spod oszronionego wieku ciągnie się pęknięcie. Zaczyna się od wewnątrz, na wysokości dłoni.",
+    "options": [
+     {
+      "text": "[Zapisz w dzienniku]",
+      "next": "end",
+      "cond": "!flag:uspieni_observed",
+      "act": "flag:uspieni_observed;journal:W sarkofagu Uśpionego jest rysa biegnąca od wewnątrz.",
+      "once": false
+     },
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_poacher_camp",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Pod brezentem trzepoczą ptaki. Zasuwę można podnieść od strony lasu. Na skrzyni leży rachunek z odciskiem kupieckiej pieczęci.",
+    "options": [
+     {
+      "text": "[Uwolnij liściopióry i zabierz rachunek]",
+      "next": "freed",
+      "cond": "quest:sq_lisciopior=hunt;!flag:poachers_released",
+      "act": "release_birds;journal:Liściopióry wróciły do puszczy. Rachunek wskaże Aelirze nabywcę piór.",
+      "once": false
+     },
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "flag:poachers_released",
+      "text": "Klatki stoją otwarte. Na jednej zasuwie zostało pióro."
+     }
+    ]
+   },
+   {
+    "id": "freed",
+    "text": "Pierwszy ptak przysiada na zasuwie. Dopiero kiedy pozostałe trzepoczą w krzakach, sam podrywa się do lotu.",
+    "options": [
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_granndil_creek",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Tu widać ślad po wiadrze ciągniętym po ziemi. Można odsunąć przejście na twardy brzeg.",
+    "options": [
+     {
+      "text": "[Wytycz bezpieczne obejście]",
+      "next": "end",
+      "cond": "quest:sq_zmijorosl=kill;!flag:zmij_trail_creek",
+      "act": "clear_trail:creek;journal:Wytyczono obejście. Kładka przy strumieniu.",
+      "once": false
+     },
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_granndil_ridge",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Obok płytkich korzeni zmieści się przejście wokół zwalonego drzewa.",
+    "options": [
+     {
+      "text": "[Wytycz bezpieczne obejście]",
+      "next": "end",
+      "cond": "quest:sq_zmijorosl=kill;!flag:zmij_trail_ridge",
+      "act": "clear_trail:ridge;journal:Wytyczono obejście. Droga przez grzbiet.",
+      "once": false
+     },
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_granndil_berries",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Pnącza przecinają stare przejście. Od strony kamieni można oznaczyć objazd wąskim przesmykiem.",
+    "options": [
+     {
+      "text": "[Wytycz bezpieczne obejście]",
+      "next": "end",
+      "cond": "quest:sq_zmijorosl=kill;!flag:zmij_trail_berries",
+      "act": "clear_trail:berries;journal:Wytyczono obejście. Ścieżka po jagody.",
+      "once": false
+     },
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_arenda_tiara",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Między korzeniami tkwi ciemna obręcz. Srebro prześwituje tylko na krawędzi. Przy kamieniu powietrze drży, jakby las wciąż próbował wyrównać oddech.",
+    "options": [
+     {
+      "text": "[Zostaw tiarę pod korzeniami]",
+      "next": "end",
+      "cond": "flag:arenda_grove_cleansed;!flag:arenda_tiara_taken;!flag:arenda_tiara_left;!has:stone_tiara",
+      "act": "leave_tiara;journal:Kamienna Tiara została w Sercu Lasu.",
+      "once": false
+     },
+     {
+      "text": "[Zabierz tiarę]",
+      "next": "end",
+      "cond": "flag:arenda_grove_cleansed;!flag:arenda_tiara_taken;!flag:arenda_tiara_left;!has:stone_tiara",
+      "act": "take_tiara;journal:Kamienna Tiara zabrana z korzeni w Sercu Lasu.",
+      "once": false
+     },
+     {
+      "text": "[Masz już tiarę] Obejrzyj miejsce, w którym leżała.",
+      "next": "end",
+      "cond": "flag:arenda_grove_cleansed;has:stone_tiara;!flag:arenda_tiara_decided",
+      "act": "take_tiara",
+      "once": false
+     },
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "flag:arenda_tiara_taken",
+      "text": "Na kamieniu został ślad w kształcie obręczy."
+     },
+     {
+      "cond": "flag:arenda_tiara_left",
+      "text": "Korzenie zakryły już część srebra."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_galithia_followup",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Na desce przybito nowe wieści spod Lipowego Gaju i z Walenhall.",
+    "options": [
+     {
+      "text": "Przeczytaj meldunek spod palisady.",
+      "next": "gates",
+      "cond": "flag:ending_chosen;var:story_ending>0",
+      "once": false
+     },
+     {
+      "text": "Przeczytaj ogłoszenie o Słonogrodzie.",
+      "next": "port",
+      "cond": "flag:gunnar_manifest;questdone:sq_slonogrod",
+      "once": false
+     },
+     {
+      "text": "Spytaj o ludzi z traktu.",
+      "next": "refugees",
+      "cond": "flag:road_refugees_helped;loc:walenhall",
+      "once": false
+     },
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "gates",
+    "text": "Pierwsza warta od dawna wróciła bez meldunku o umarłych. Kto może, ma pomóc przy odbudowie kładki.",
+    "options": [
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "var:story_ending=2",
+      "text": "Warty pozostają podwojone. Falham wysłał ludzi z wiadomością, że piąty Klucz jest w rękach żywych."
+     },
+     {
+      "cond": "var:story_ending=3",
+      "text": "Zachodnia droga została zamknięta po zmierzchu. Z Rubieży idą kolumny. Straż każe nocować wewnątrz palisady."
+     }
+    ]
+   },
+   {
+    "id": "port",
+    "text": "Gunnar szuka ludzi, którzy poznają stare nabrzeże po znakach pod wodą. Przy ogłoszeniu przypięto odpis listy załóg.",
+    "options": [
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "refugees",
+    "text": "Ktoś woła cię zza wozu. Poznajesz tę samą rodzinę. Dziecko ściska pod pachą worek mąki. „Do portu doszliśmy na tych racjach. Teraz pomagam przy noszeniu, patrz.”",
+    "options": [
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_rowny_ice",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "„Na wygnanie wziąłem ciepły płaszcz. Handlarz, któremu zabrałem konia, został bez niczego. Nadal pamiętam, na którą nogę kulał.”",
+    "options": [
+     {
+      "text": "[Zapisz w dzienniku]",
+      "next": "end",
+      "cond": "!flag:rowny_testimony_ice",
+      "act": "flag:rowny_testimony_ice;journal:„Na wygnanie wziąłem ciepły płaszcz. Handlarz, któremu zabrałem konia, został bez niczego. Nadal pamiętam, na którą nogę kulał.”",
+      "once": false
+     },
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_rowny_water",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "„Gdy ludzie Erwina zapytali o przysięgę, jeden z nas umiał ją jeszcze powtórzyć bez wahania. To od niego nauczyłem się, jak brzmi kłamstwo na głos.”",
+    "options": [
+     {
+      "text": "[Zapisz w dzienniku]",
+      "next": "end",
+      "cond": "!flag:rowny_testimony_water",
+      "act": "flag:rowny_testimony_water;journal:„Gdy ludzie Erwina zapytali o przysięgę, jeden z nas umiał ją jeszcze powtórzyć bez wahania. To od niego nauczyłem się, jak brzmi kłamstwo na głos.”",
+      "once": false
+     },
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_rowny_earth",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "„Wyrok przeczytano przy wszystkich. Potem zamknęli drzwi i mieliśmy przejść przez miasto tak, jakby nikt nie wiedział dlaczego.”",
+    "options": [
+     {
+      "text": "[Zapisz w dzienniku]",
+      "next": "end",
+      "cond": "!flag:rowny_testimony_earth",
+      "act": "flag:rowny_testimony_earth;journal:„Wyrok przeczytano przy wszystkich. Potem zamknęli drzwi i mieliśmy przejść przez miasto tak, jakby nikt nie wiedział dlaczego.”",
+      "once": false
+     },
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_rowny_air",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "„Na dworze układali o nas pieśni. Moi ludzie śpiewali je, zanim otworzyli cudzy spichlerz.”",
+    "options": [
+     {
+      "text": "[Zapisz w dzienniku]",
+      "next": "end",
+      "cond": "!flag:rowny_testimony_air",
+      "act": "flag:rowny_testimony_air;journal:„Na dworze układali o nas pieśni. Moi ludzie śpiewali je, zanim otworzyli cudzy spichlerz.”",
+      "once": false
+     },
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_rowny_fire",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "„Pierwszy raz w tej jaskini wołaliśmy o ogień. Odezwało się coś, co znało imiona ludzi, których zostawiliśmy po drodze.”",
+    "options": [
+     {
+      "text": "[Zapisz w dzienniku]",
+      "next": "end",
+      "cond": "!flag:rowny_testimony_fire",
+      "act": "flag:rowny_testimony_fire;journal:„Pierwszy raz w tej jaskini wołaliśmy o ogień. Odezwało się coś, co znało imiona ludzi, których zostawiliśmy po drodze.”",
+      "once": false
+     },
+     {
+      "text": "Odejdź.",
       "next": "end",
       "once": false
      }

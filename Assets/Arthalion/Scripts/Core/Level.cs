@@ -122,6 +122,7 @@ namespace Arthalion
         public bool fleeing;
         public int fleeTurns;      // ile tur jeszcze ucieka
         public bool rallied;       // już raz uciekał – teraz walczy do końca
+        public bool duelChampion;
         public bool provoked;   // neutralne istoty atakują dopiero sprowokowane
         public override string Sprite => def.sprite;
         public override int Speed => def.speed;

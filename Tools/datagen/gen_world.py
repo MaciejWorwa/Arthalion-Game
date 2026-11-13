@@ -122,7 +122,7 @@ loc("tharwern","Tharwern","town","antryian","jungle",1,1,["inn","smith","market"
 loc("korytarz_bogow","Korytarz Bogów","pass","antryian","eagle_mountains",1,3,["road"],monsters={"hasai":1.5,"rogodziob":0.6,"murahin":1},desc="Jedyne dogodne przejście przez Orle Góry – naturalny korytarz między stromymi ścianami.")
 loc("orle_gory","Orle Góry","wild","antryian","eagle_mountains",2,4,[],bosses=["mountain_troll"],monsters={"hasai":2,"mountain_troll":1,"rogodziob":1},desc="Najwyższe pasmo kontynentu. Pod nimi – według morgrasów – mieszka Biała Pani.")
 loc("skrzydlata_twierdza","Skrzydlata Twierdza","ruin","antryian","eagle_mountains",1,5,["bones"],monsters={"hasai":2,"ice_wraith":1},
-    dungeon=D("winged_fortress","Lodowe hale Lanarów","ice",3,{"ice_wraith":2,"hasai":1.5,"giant_spider":1.5,"lanar_guardian":1},boss="biala_pani",danger=5,treasure=[T("lodowy_kat",1),T("lanar_eye",1),T("lanar_fragment",1,1,2)],bossScript="lore:Na lodowej ścianie płoną lanarskie glify: «Klucz Płonącego Oka powierzyliśmy ostatniemu z Burzowych. Niech czeka na tego, kto nosi Oko.»;flag:read_glyphs"),
+    dungeon=D("winged_fortress","Lodowe hale Lanarów","ice",3,{"ice_wraith":2,"hasai":1.5,"giant_spider":1.5,"lanar_guardian":1},boss="biala_pani",danger=5,treasure=[T("lodowy_kat",1),T("lanar_eye",1),T("lanar_fragment",1,1,2)],bossScript="dialogue:dlg_white_lady"),
     desc="Pogrzebana pod lodem twierdza Lanarów pod Strzelistym Wierchem – siedziba Zakonu Tchnienia Orillana.",hidden=True,reqFlag="know_fortress")
 loc("plemiona_murahinow","Plemiona Murahinów","camp","antryian","steppe",1,4,[],monsters={"murahin":3,"spider_rider":1.5,"scorpion_rider":1},desc="Jurty barbarzyńców Wielkiego Stepu u podnóża Orlich Gór.",hidden=True)
 loc("plaskowyz_cieni","Płaskowyż Cieni","wild","antryian","highlands",2,3,[],monsters={"wolf":2,"giant_spider":1,"rogodziob":0.5},desc="Chłodna kraina po wschodniej stronie Orlich Gór – góry zasłaniają tu słońce przez większość dnia.")
@@ -143,6 +143,42 @@ loc("placzacy_las","Płaczący Las","wild","mardania","rainforest",2,2,[],monste
 loc("wietrzne_pustkowia","Wietrzne Pustkowia","wild","mardania","steppe",2,2,[],monsters={"kurhaniec":1,"wild_dog":2,"bandit":1,"orox":1},desc="Suchy obszar na północnym wschodzie Mardanii.")
 loc("gory_wschodnie","Góry Wschodnie","wild","mardania","mountains",1,3,[],monsters={"rogodziob":1,"mountain_troll":1,"wolf":1,"wywerna":0.4},desc="Niewielkie, skaliste pasmo na końcu Półwyspu Mardańskiego.")
 loc("wyspa_thadwen","Wyspa Thadwen","village","mardania","coast",1,1,["inn","market","alchemist","port","notice"],[],monsters={"tarczogrzbiet":2},desc="Słoneczna Wyspa – autonomiczna enklawa gnomów. Żyją tu złociste tarczogrzbiety.",races=["gnome"],god="tigarus",port=True)
+# Opcjonalne ślady są dokładane po generowaniu mapy.
+STORY_OBJECTS = {
+    "grassdren": [(0,"Kubek przy kuźni","wojslaw_family")],
+    "kamienne_ostepy": [(-1,"Trzonek siekiery","wojslaw_clue"),(0,"Ślad Równego: ziemia","rowny_earth")],
+    "bastion_sepow": [(-1,"Rejestr karawany","born_manifest")],
+    "wiedzmie_torfowiska": [(0,"Sznur u brzegu","wiesna_rope")],
+    "slonogrod": [(-1,"Księga załóg","slonogrod_manifest")],
+    "elonhall": [(-1,"Sarkofag ze śladem pęknięcia","uspieni_sarcophagus")],
+    "bezkresna_puszcza": [(0,"Ukryte klatki kłusowników","poacher_camp"),(-1,"Słowa Równego: ogień","rowny_fire")],
+    "smocze_lasy": [(0,"Kładka do strumienia","granndil_creek"),(0,"Droga przez grzbiet","granndil_ridge"),(0,"Ścieżka po jagody","granndil_berries")],
+    "las_ostatniej_piesni": [(-1,"Obręcz między korzeniami","arenda_tiara")],
+    "lipowy_gaj": [(0,"Wieści spod palisady","galithia_followup")],
+    "walenhall": [(0,"Wieści z nabrzeża","galithia_followup")],
+    "wilcze_bory": [(0,"Ślad Równego: lód","rowny_ice")],
+    "hebanowe_moczary": [(0,"Ślad Równego: woda","rowny_water")],
+    "zlota_knieja": [(0,"Ślad Równego: powietrze","rowny_air")]
+}
+STORY_LANDMARKS = {"wojslaw_family": "smith", "galithia_followup": "notice"}
+STORY_MONSTERS = {
+    "poacher_camp": "poacher", "wiesna_rope": "topielica",
+    "rowny_earth": "rowny_earth", "rowny_ice": "rowny_ice",
+    "rowny_water": "rowny_water", "rowny_air": "rowny_air",
+}
+STORY_SPRITES = {
+    "wojslaw_family": "sign_smith", "poacher_camp": "chest", "galithia_followup": "notice_board",
+    "born_manifest": "sign_generic", "slonogrod_manifest": "sign_generic",
+    "granndil_creek": "sign_generic", "granndil_ridge": "sign_generic", "granndil_berries": "sign_generic",
+}
+for location in L:
+    if location["id"] in STORY_OBJECTS:
+        location["storyObjects"] = [
+            clean({"depth":depth,"name":name,"dialogue":"dlg_"+dialogue,
+                   "landmark":STORY_LANDMARKS.get(dialogue),"monster":STORY_MONSTERS.get(dialogue),
+                   "sprite":STORY_SPRITES.get(dialogue)})
+            for depth,name,dialogue in STORY_OBJECTS[location["id"]]]
+
 write("locations", L)
 
 # ============================ TRASY

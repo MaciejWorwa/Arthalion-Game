@@ -431,6 +431,11 @@ namespace Arthalion
         public void LoadFromJson(string json)
         {
             state = JsonMapper.FromJson<GameState>(json);
+            level = null;
+            currentNpc = null;
+            dialogue = null;
+            if (CheckSavedQuestStage("sq_skadra", "duel")) SetVar("duel_started", 1);
+            if (CheckSavedQuestStage("sq_skadra", "report") && Var("duel_started") == 0) SetVar("duel_yielded", 1);
             gameOver = false;
             rng = new Rng(state.seed + state.time.day * 1000 + state.time.minute);
             player = new PlayerActor { uid = NewUid(), name = state.pc.name, faction = Faction.Player, data = state.pc };
@@ -438,6 +443,7 @@ namespace Arthalion
             player.statuses = state.pc.statuses;
             stats = new Stats(db, state);
             log.Clear();
+            RestoreStoryEnding();
             if (state.mode == "world")
             {
                 level = null;
@@ -454,6 +460,25 @@ namespace Arthalion
                 Msg("Wczytano grę: " + LocName(state.location) + ".", MsgType.System);
             }
         }
+
+        void RestoreStoryEnding()
+        {
+            if (Var("ending_chosen") == 0 || Var("story_ending") > 0) return;
+            for (int i = state.journal.Count - 1; i >= 0; i--)
+            {
+                string entry = state.journal[i];
+                int ending = entry.EndsWith("Zakończenie: seal", StringComparison.Ordinal) ? 1
+                    : entry.EndsWith("Zakończenie: keep", StringComparison.Ordinal) ? 2
+                    : entry.EndsWith("Zakończenie: dark", StringComparison.Ordinal) ? 3 : 0;
+                if (ending == 0) continue;
+                SetVar("story_ending", ending);
+                if (CheckSavedQuestStage("main", "gates")) CompleteQuest("main");
+                break;
+            }
+        }
+
+        bool CheckSavedQuestStage(string id, string stage) =>
+            state.quests.TryGetValue(id, out var quest) && !quest.done && !quest.failed && quest.stage == stage;
 
         public string LocName(string id) => db.Location(id)?.name ?? id;
 

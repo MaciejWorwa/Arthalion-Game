@@ -8,7 +8,7 @@ namespace Arthalion.UnityGame
 {
     public partial class GameRoot
     {
-        Vector2 dialogueScroll, shopScrollA, shopScrollB, craftScroll, craftScroll2, bookScroll, trainScroll, contractScroll;
+        Vector2 dialogueScroll, dialogueOptionsScroll, shopScrollA, shopScrollB, craftScroll, craftScroll2, bookScroll, trainScroll, contractScroll;
         readonly List<string> experiment = new List<string>();
         string experimentResult;
 
@@ -47,7 +47,7 @@ namespace Arthalion.UnityGame
             else if (!string.IsNullOrEmpty(d.speaker)) GUI.Label(new Rect(r.x + 20, r.y + 10, w - 40, 24), UIStyle.Col("<b>" + d.speaker + "</b>", UIStyle.gold), UIStyle.label);
             float tx = r.x + tx0;
             float tw = r.xMax - tx - 20;
-            float tvh = Mathf.Min(th, 300);
+            float tvh = Mathf.Min(th, 300, Mathf.Max(48, h - 150));
             float fullH = UIStyle.wrap.CalcHeight(new GUIContent(text), tw - 20) + 4;
             var textRect = new Rect(tx, r.y + 36, tw, tvh + 4);
             if (shown < text.Length && Event.current.type == EventType.MouseDown && textRect.Contains(Event.current.mousePosition)) { dlgStart = -999f; Event.current.Use(); }
@@ -56,16 +56,30 @@ namespace Arthalion.UnityGame
             string visible = shown >= text.Length ? text : text.Substring(0, shown) + "<color=#00000000>" + text.Substring(shown) + "</color>";
             GUI.Label(new Rect(0, 0, tw - 20, fullH), visible, UIStyle.wrap);
             GUI.EndScrollView();
-            float y = r.y + 44 + Mathf.Max(tvh, hasNpc ? 84 : 0);
-            for (int i = 0; i < d.options.Count; i++)
+            float optionY = r.y + 44 + Mathf.Max(tvh, hasNpc ? 84 : 0);
+            float visibleHeight = Mathf.Max(24, r.yMax - optionY - 12);
+            var labels = new string[d.options.Count];
+            var heights = new float[labels.Length];
+            float optionWidth = w - 80, total = 0;
+            for (int i = 0; i < labels.Length; i++)
             {
-                string ot = (i + 1) + ". " + game.Substitute(d.options[i].text);
-                float bh = Mathf.Max(30, UIStyle.wrapSmall.CalcHeight(new GUIContent(ot), w - 80) + 8);
-                var br = new Rect(r.x + 30, y, w - 60, bh);
-                if (GUI.Button(br, "", UIStyle.buttonSmall)) { game.ChooseOption(i); AfterPlayerAction(); return; }
-                GUI.Label(new Rect(br.x + 10, br.y + 4, br.width - 20, bh - 8), ot, UIStyle.wrapSmall);
-                y += bh + 4;
+                labels[i] = (i + 1) + ". " + game.Substitute(d.options[i].text);
+                heights[i] = Mathf.Max(30, UIStyle.wrapSmall.CalcHeight(new GUIContent(labels[i]), optionWidth - 20) + 8);
+                total += heights[i] + 4;
             }
+            var optionRect = new Rect(r.x + 30, optionY, w - 60, visibleHeight);
+            dialogueOptionsScroll = GUI.BeginScrollView(optionRect, dialogueOptionsScroll, new Rect(0, 0, optionWidth, total));
+            int choice = -1;
+            float y = 0;
+            for (int i = 0; i < labels.Length; i++)
+            {
+                var br = new Rect(0, y, optionWidth, heights[i]);
+                if (GUI.Button(br, "", UIStyle.buttonSmall)) choice = i;
+                GUI.Label(new Rect(10, y + 4, optionWidth - 20, heights[i] - 8), labels[i], UIStyle.wrapSmall);
+                y += heights[i] + 4;
+            }
+            GUI.EndScrollView();
+            if (choice >= 0) { game.ChooseOption(choice); AfterPlayerAction(); }
         }
 
         // ------------------------------------------------------------------ handel

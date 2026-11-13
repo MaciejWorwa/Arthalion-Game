@@ -386,7 +386,15 @@ namespace Arthalion
         public string onEnter;             // akcje DSL przy pierwszym wejściu
         public string label;               // krótki podpis
         public int seasonClosed = -1;
+        public List<StoryObjectDef> storyObjects = new List<StoryObjectDef>();
         public List<string> bosses = new List<string>();      // unikalne potwory zawsze obecne w lokacji
+    }
+
+    [Serializable]
+    public class StoryObjectDef
+    {
+        public string name, dialogue, landmark, monster, sprite;
+        public int depth;  // −1: ostatni poziom lochu
     }
 
     [Serializable]
@@ -483,6 +491,7 @@ namespace Arthalion
     {
         public string id;
         public string text;                // „A||B||C” – losowany jeden wariant
+        public string returnText;
         public List<DialogueAlt> alts;     // pierwszy pasujący zastępuje tekst (np. nocą, po zadaniu)
         public string speaker;
         public string act;                 // akcje przy wejściu w węzeł

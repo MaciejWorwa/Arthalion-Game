@@ -463,7 +463,7 @@ namespace Arthalion
             if (id == null) return false;
             var enc = db.encounters[id];
             pendingEvent = new TravelEventInfo { title = enc.name, text = Substitute(enc.text), enc = enc, biome = biome };
-            if (enc.options.Count > 0) pendingEvent.options.AddRange(enc.options);
+            if (enc.options.Count > 0) pendingEvent.options.AddRange(enc.options.FindAll(o => CheckCond(o.cond)));
             else
             {
                 switch (enc.type)
@@ -539,6 +539,12 @@ namespace Arthalion
             var ev = pendingEvent;
             if (ev == null || i < 0 || i >= ev.options.Count) return;
             var o = ev.options[i];
+            if (!CheckCond(o.cond))
+            {
+                ev.options.RemoveAt(i);
+                OnTravelEvent?.Invoke(ev);
+                return;
+            }
             pendingEvent = null;
             string act = o.act ?? "continue";
             foreach (var part in act.Split(';'))

@@ -12,6 +12,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 
 namespace Arthalion
 {
@@ -21,6 +22,8 @@ namespace Arthalion
         public DialogueNode node;
         public NpcActor npc;
         public List<DialogueOption> options = new List<DialogueOption>();
+        public readonly HashSet<string> heardRumors = new HashSet<string>();
+        public bool enteredStart;
         public string text;
         public string speaker;
         public bool ended;
@@ -100,6 +103,7 @@ namespace Arthalion
                 case "item": { if (SplitOp(arg, out var l, out var op, out var r)) return Compare(CountItem(l), op, r); return CountItem(arg) > 0; }
                 // „masz przy sobie” – w plecaku, na sobie albo w drugim zestawie broni (np. Oko Lanara noszone jako amulet)
                 case "has": { if (SplitOp(arg, out var l, out var op, out var r)) return Compare(CountOwned(l), op, r); return CountOwned(arg) > 0; }
+                case "near": return player != null && level != null && level.actors.Exists(a => a is MonsterActor m && !m.dead && m.def.id == arg && P2.Cheb(m.Pos, player.Pos) <= 8);
                 case "race": return pc.race == arg;
                 case "prof": return pc.profession == arg;
                 case "god": return pc.god == arg;
@@ -278,6 +282,11 @@ namespace Arthalion
                 case "teleport": EndDialogue(); EnterLocation(args[0], args.Length > 1 ? args[1] : "start"); break;
                 case "end": EndDialogue(); break;
                 case "endgame": EndDialogue(); Victory(arg); break;
+                case "duel": EnsureDuelChampion(); break;
+                case "clear_trail": ClearGranndilTrail(arg); break;
+                case "release_birds": ReleasePoacherCamp(); break;
+                case "take_tiara": ResolveArendaTiara(true); break;
+                case "leave_tiara": ResolveArendaTiara(false); break;
                 case "sethome": if (level != null) state.lastShrine = level.locationId; break;
                 case "kill_npc": if (npc != null) { npc.dead = true; } break;
                 case "hostile": if (npc != null) { npc.hostile = true; npc.faction = Faction.Bandit; } EndDialogue(); break;
@@ -300,6 +309,8 @@ namespace Arthalion
 
         void Victory(string id)
         {
+            if (Var("story_ending") > 0) return;
+            SetVar("story_ending", id == "seal" ? 1 : id == "keep" ? 2 : 3);
             victoryText = Substitute(db.Text("ending_" + id, "Koniec."));
             Journal("Zakończenie: " + id);
             OnOpenScreen?.Invoke("victory");
@@ -380,7 +391,10 @@ namespace Arthalion
 
         void SetQuestStage(string id, string stage)
         {
+            var definition = db.Quest(id);
+            if (definition == null || !definition.stages.Any(s => s.id == stage)) return;
             if (!state.quests.TryGetValue(id, out var qs)) { StartQuest(id, true); qs = state.quests[id]; }
+            if (qs.done || qs.failed || qs.stage == stage) return;
             qs.stage = stage;
             qs.progress.Clear();
             var st = CurrentStage(qs);
@@ -512,10 +526,72 @@ namespace Arthalion
         public void OnCollectHook() { if (state != null) ForEachActiveQuest((qs, st) => CheckQuestProgress(qs)); }
         public void OnFlagHook() { if (state != null) ForEachActiveQuest((qs, st) => CheckQuestProgress(qs)); }
 
+        bool ChampionYielded(MonsterActor m) => m.duelChampion && Var("duel_yielded") > 0 && Var("duel_killed") == 0;
+
+        void EnsureDuelChampion()
+        {
+            if (level == null || level.depth != 0 || level.locationId != "grody_drimharow"
+                || Var("duel_started") == 0 || Var("duel_killed") > 0 || Var("duel_honored") > 0
+                || (!CheckCond("quest:sq_skadra=duel") && !CheckCond("quest:sq_skadra=report"))) return;
+            if (level.actors.Exists(a => a is MonsterActor m && m.duelChampion && !m.dead)) return;
+            foreach (var actor in level.actors)
+            {
+                if (!(actor is MonsterActor old) || old.dead || old.def.id != "drimhar_warrior" || old.spawnId >= 0) continue;
+                old.duelChampion = true;
+                old.name = "Harek, czempion Skadry";
+                return;
+            }
+            var spot = level.entries.TryGetValue("gate", out var gate) ? gate : player.Pos;
+            var champion = SpawnMonster("drimhar_warrior", spot.x + 2, spot.y, true);
+            if (champion == null) return;
+            champion.duelChampion = true;
+            champion.name = "Harek, czempion Skadry";
+            if (ChampionYielded(champion)) champion.hp = Math.Max(1, champion.maxHp / 4);
+        }
+
+        bool HandleDuelDamage(MonsterActor champion, int damage, Actor source)
+        {
+            if (damage <= 0) return false;
+            if (ChampionYielded(champion)) return source != player;
+            if (champion.hp - damage > champion.maxHp / 4) return false;
+            champion.hp = Math.Max(1, champion.maxHp / 4);
+            champion.aware = false;
+            champion.statuses.Clear();
+            RunScript("flag:duel_yielded", null);
+            Msg("Harek opuszcza broń. „Dość. Poddaję się.”", MsgType.Lore);
+            return true;
+        }
+
+        void ClearGranndilTrail(string trail)
+        {
+            if (trail != "creek" && trail != "ridge" && trail != "berries") return;
+            RunScript("flag:zmij_trail_" + trail, null);
+            if (Var("zmij_trail_creek") > 0 && Var("zmij_trail_ridge") > 0 && Var("zmij_trail_berries") > 0)
+                RunScript("stage:sq_zmijorosl:report", null);
+        }
+
+        void ResolveArendaTiara(bool take)
+        {
+            if (level == null || level.locationId != "las_ostatniej_piesni" || Var("arenda_tiara_decided") > 0) return;
+            // Starsze zapisy mogły zachować tiarę w skrzyni ze skarbem.
+            foreach (var o in level.objects)
+            {
+                if (o.kind == "chest" && o.items.RemoveAll(s => s.id == "stone_tiara") > 0) SaveObjectState(o);
+            }
+            RunScript(take ? "flag:arenda_tiara_taken;flag:arenda_tiara_decided" : "flag:arenda_tiara_left;flag:arenda_tiara_decided", null);
+            if (take && !CheckCond("has:stone_tiara")) AddItem("stone_tiara");
+        }
+
+        void ReleasePoacherCamp()
+        {
+            if (Var("poachers_released") > 0) return;
+            RunScript("flag:poachers_released;stage:sq_lisciopior:report", null);
+        }
+
         // ================================================================= dialogi
         public void StartDialogue(NpcActor npc)
         {
-            if (npc == null || npc.hostile) return;
+            if (npc == null || npc.dead || npc.hostile) return;
             currentNpc = npc;
             OnTalkHook(npc.npcId);
             string did = npc.dialogue;
@@ -554,10 +630,18 @@ namespace Arthalion
             if (node == null) { EndDialogue(); return; }
             dialogue.node = node;
             dialogue.speaker = node.speaker ?? dialogue.npc?.name;
-            string txt = node.text;
-            if (node.alts != null)
+            bool start = node.id == dialogue.def.start;
+            string visit = start && node.returnText != null && dialogue.npc?.npcId != null ? "met_" + dialogue.npc.npcId : null;
+            bool returning = start && node.returnText != null && (dialogue.enteredStart || (visit != null && Var(visit) > 0));
+            string txt = returning ? node.returnText : node.text;
+            if (node.alts != null && !(returning && dialogue.enteredStart))
                 foreach (var alt in node.alts)
                     if (alt != null && CheckCond(alt.cond)) { txt = alt.text; break; }
+            if (start)
+            {
+                dialogue.enteredStart = true;
+                if (visit != null) SetVar(visit, 1);
+            }
             dialogue.text = Substitute(PickVariant(txt));
             if (!string.IsNullOrEmpty(node.act)) RunScript(node.act, dialogue.npc);
             if (dialogue == null) return;
@@ -591,9 +675,14 @@ namespace Arthalion
         {
             if (dialogue == null || i < 0 || i >= dialogue.options.Count) return;
             var o = dialogue.options[i];
-            if (o.once) SetVar("dlgonce_" + dialogue.def.id + "_" + dialogue.node.id + "_" + Rng.Hash(o.text), 1);
             var npc = dialogue.npc;
             string next = o.next;
+            if (o.cond != null && !o.cond.Contains("chance:") && !CheckCond(o.cond))
+            {
+                GotoNode(dialogue.node.id);
+                return;
+            }
+            if (o.once) SetVar("dlgonce_" + dialogue.def.id + "_" + dialogue.node.id + "_" + Rng.Hash(o.text), 1);
             if (!string.IsNullOrEmpty(o.act)) RunScript(o.act, npc);
             if (dialogue == null) return;
             if (string.IsNullOrEmpty(next)) next = dialogue.node.id;
@@ -629,7 +718,13 @@ namespace Arthalion
             if (t.Contains("{npcgod}")) t = t.Replace("{npcgod}", db.God(snpc?.god ?? db.Location(state.location)?.god)?.name ?? "Pansus");
             if (t.Contains("{season}")) t = t.Replace("{season}", Calendar.Season(state.time));
             if (t.Contains("{date}")) t = t.Replace("{date}", Calendar.DateString(state.time));
-            if (t.Contains("{rumor}")) t = t.Replace("{rumor}", Rumor());
+            int rumorIndex = t.IndexOf("{rumor}", StringComparison.Ordinal);
+            while (rumorIndex >= 0)
+            {
+                string rumor = Rumor();
+                t = t.Substring(0, rumorIndex) + rumor + t.Substring(rumorIndex + 7);
+                rumorIndex = t.IndexOf("{rumor}", rumorIndex + rumor.Length, StringComparison.Ordinal);
+            }
             if (t.Contains("{greeting}")) t = t.Replace("{greeting}", Greeting());
             if (t.Contains("{currency}")) t = t.Replace("{currency}", db.config.currency);
             if (t.Contains("{locdesc}")) { var ld = db.Location(state.location); t = t.Replace("{locdesc}", ld != null && !string.IsNullOrEmpty(ld.desc) ? ld.desc : "Zwyczajne miejsce, jak wiele innych."); }
@@ -689,12 +784,21 @@ namespace Arthalion
             var opts = new List<string>();
             var ld = db.Location(state.location);
             void Collect(string prefix) { for (int i = 1; i <= 12; i++) { if (db.texts.TryGetValue(prefix + i, out var t)) opts.Add(t); } }
-            if (ld != null) { Collect("rumor_" + ld.id + "_"); Collect("rumor_" + ld.kingdom + "_"); }
-            Collect("rumor_any_");
-            string season = Calendar.SeasonGodId(state.time);
-            Collect("rumor_season_" + season + "_");
-            if (opts.Count == 0) return "Nic ciekawego nie słyszałem.";
-            return rng.Pick(opts);
+            var npc = dialogue?.npc;
+            if (npc?.npcId != null) Collect("rumor_npc_" + npc.npcId + "_");
+            if (opts.Count == 0 && ld != null)
+            {
+                if (npc?.role != null) Collect("rumor_" + ld.id + "_" + npc.role + "_");
+                if (opts.Count == 0) Collect("rumor_" + ld.id + "_");
+            }
+            if (opts.Count == 0 && npc?.role != null) Collect("rumor_role_" + npc.role + "_");
+            if (opts.Count == 0 && ld?.kingdom != null) Collect("rumor_" + ld.kingdom + "_");
+            if (opts.Count == 0) Collect("rumor_any_");
+            if (dialogue != null) opts.RemoveAll(dialogue.heardRumors.Contains);
+            if (opts.Count == 0) return "Tyle wiem.";
+            var line = rng.Pick(opts);
+            dialogue?.heardRumors.Add(line);
+            return line;
         }
 
         // ================================================================= kontrakty

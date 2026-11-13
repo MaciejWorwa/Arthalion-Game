@@ -87,9 +87,13 @@ namespace Arthalion
             level = Gen.Generate(ld, depth, LevelSeed(locId, depth), Calendar.IsWinter(state.time));
             var ls = CurrentLevelState();
             ApplyLevelState(ls);
+            if (locId == "las_ostatniej_piesni" && Var("arenda_tiara_decided") > 0)
+                foreach (var o in level.objects)
+                    if (o.kind == "chest" && o.items.RemoveAll(s => s.id == "stone_tiara") > 0) SaveObjectState(o);
             ApplyJailToLevel();
             PopulateLevel(ls, ld);
             PlacePlayer(entry);
+            EnsureDuelChampion();
             ls.lastVisitDay = state.time.day;
             UpdateVisibility();
         }
@@ -174,7 +178,7 @@ namespace Arthalion
                 if (a is MonsterActor m)
                 {
                     if (m.summoned) continue;
-                    ls.actors.Add(new SavedActor { kind = "monster", def = m.def.id, x = m.x, y = m.y, hp = m.hp, spawn = m.spawnId, homeX = m.home.x, homeY = m.home.y });
+                    ls.actors.Add(new SavedActor { kind = "monster", def = m.def.id, x = m.x, y = m.y, hp = m.hp, spawn = m.spawnId, homeX = m.home.x, homeY = m.home.y, provoked = m.provoked, duelChampion = m.duelChampion });
                 }
                 else if (a is NpcActor n)
                 {
@@ -217,10 +221,12 @@ namespace Arthalion
                         var m = SpawnMonster(sa.def, sa.x, sa.y, false);
                         if (m == null) continue;
                         m.hp = Math.Max(1, sa.hp); m.spawnId = sa.spawn; m.home = new P2(sa.homeX, sa.homeY);
+                        m.provoked = sa.provoked; m.duelChampion = sa.duelChampion;
+                        if (m.duelChampion) m.name = "Harek, czempion Skadry";
                     }
                     else if (sa.kind == "npc")
                     {
-                        if (!sa.generic && !string.IsNullOrEmpty(sa.npc) && Var("dead_" + sa.npc) > 0) continue;
+                        if (!sa.generic && !string.IsNullOrEmpty(sa.npc) && (Var("dead_" + sa.npc) > 0 || Var("gone_" + sa.npc) > 0)) continue;
                         var n = CreateNpc(sa.npc, sa.role, sa.race, sa.x, sa.y, sa.shop, sa.dialogue, sa.god, sa.name, sa.generic, sa.outfit, sa.gender);
                         n.hostile = sa.hostile; n.home = new P2(sa.homeX, sa.homeY); n.hp = Math.Max(1, sa.hp);
                     }
@@ -307,6 +313,7 @@ namespace Arthalion
 
         void SpawnNightCreatures()
         {
+            if (!Calendar.IsNight(state.time)) return;
             int h = Calendar.Hour(state.time);
             if (h != 21 && h != 22) return;
             if (level.depth > 0 || level.dark) return;

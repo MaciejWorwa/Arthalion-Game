@@ -94,10 +94,64 @@ namespace Arthalion
                     bi++;
                 }
             }
+            PlaceStoryObjects(def, depth);
             res.locationId = def.id;
             res.depth = depth;
             res.name = depth > 0 ? (def.dungeon?.name ?? def.name) + " – poziom " + depth : def.name;
             return res;
+        }
+
+        void PlaceStoryObjects(LocationDef def, int depth)
+        {
+            if (def.storyObjects.Count == 0 || !lv.entries.TryGetValue("start", out var anchor)) return;
+            bool last = depth > 0 && depth == def.dungeon?.levels;
+            if (last)
+                foreach (var spawn in lv.spawns)
+                    if (spawn.id == 9000 + depth) { anchor = new P2(spawn.x, spawn.y); break; }
+
+            foreach (var story in def.storyObjects)
+            {
+                if (story.depth != depth && !(story.depth == -1 && last)) continue;
+                // Dodawane po generowaniu, aby istniejące obiekty zachowały identyfikatory w zapisach.
+                var target = anchor;
+                if (depth == 0 && story.landmark != null)
+                {
+                    foreach (var label in lv.labels)
+                        if (label.kind == story.landmark) { target = new P2(label.tx >= 0 ? label.tx : label.x, label.ty >= 0 ? label.ty : label.y); break; }
+                }
+                if (depth == 0 && story.monster != null)
+                {
+                    foreach (var spawn in lv.spawns)
+                        if (spawn.monster == story.monster) { target = new P2(spawn.x, spawn.y); break; }
+                }
+                var point = StoryObjectSpot(target);
+                if (point.HasValue && depth == 0 && PathFinder.Find(lv, anchor, point.Value, 7000, true) == null) point = null;
+                if (!point.HasValue) point = StoryObjectSpot(anchor);
+                if (!point.HasValue) continue;
+                var o = lv.AddObject("special", point.Value.x, point.Value.y, story.sprite ?? "lanar_sigil");
+                o.name = story.name;
+                o.script = "dialogue:" + story.dialogue;
+                lv.AddLabel(story.name, o.x, o.y, "landmark", o.x, o.y);
+                if (story.dialogue == "dlg_arenda_tiara")
+                    foreach (var chest in lv.objects)
+                        if (chest.kind == "chest") chest.items.RemoveAll(s => s.id == "stone_tiara");
+            }
+        }
+
+        P2? StoryObjectSpot(P2 anchor)
+        {
+            for (int radius = 1; radius <= 8; radius++)
+                for (int dy = -radius; dy <= radius; dy++)
+                for (int dx = -radius; dx <= radius; dx++)
+                {
+                    if (Math.Max(Math.Abs(dx), Math.Abs(dy)) != radius) continue;
+                    var p = new P2(anchor.x + dx, anchor.y + dy);
+                    if (!m.In(p) || lv.Blocked(p.x, p.y) || m.G(p.x, p.y).water || lv.ObjectAt(p.x, p.y) != null) continue;
+                    if (lv.entries.ContainsValue(p) || lv.pendingNpcs.Exists(n => n.x == p.x && n.y == p.y)) continue;
+                    if (lv.spawns.Exists(s => s.x == p.x && s.y == p.y)) continue;
+                    if (PathFinder.Find(lv, anchor, p, 600, true) != null) return p;
+                }
+            return null;
         }
 
         // ================================================================= podłoże
@@ -654,7 +708,7 @@ namespace Arthalion
 
         // ================================================================= nazwy, szyldy i otoczenie budynków
         static readonly string[] InnAdj = { "Złotym", "Srebrnym", "Pijanym", "Wesołym", "Starym", "Czarnym", "Rudym", "Zielonym", "Kulawym", "Śpiącym", "Krzywym", "Ślepym", "Siwym", "Tłustym" };
-        static readonly string[] InnNoun = { "Kuflem", "Dzikiem", "Smokiem", "Gryfem", "Koniem", "Kogutem", "Rycerzem", "Wędrowcem", "Niedźwiedziem", "Toporem", "Dzbanem", "Jeleniem", "Krukiem", "Kotłem", "Wilkiem", "Baranem" };
+        static readonly string[] InnNoun = { "Kuflem", "Dzikiem", "Smokiem", "Kurhańcem", "Koniem", "Kogutem", "Rycerzem", "Wędrowcem", "Niedźwiedziem", "Toporem", "Dzbanem", "Jeleniem", "Krukiem", "Kotłem", "Wilkiem", "Baranem" };
 
         public static string BuildingLabel(string type)
         {
@@ -685,7 +739,8 @@ namespace Arthalion
                 case "inn":
                     {
                         string custom = ld != null ? db.Text("inn_" + ld.id, null) : null;
-                        b.name = !string.IsNullOrEmpty(custom) ? custom : "Karczma „Pod " + rng.Pick(InnAdj) + " " + rng.Pick(InnNoun) + "”";
+                        string adjective = rng.Pick(InnAdj), noun = rng.Pick(InnNoun);
+                        b.name = !string.IsNullOrEmpty(custom) ? custom : "Karczma „Pod " + adjective + " " + noun + "”";
                         break;
                     }
                 case "temple":
