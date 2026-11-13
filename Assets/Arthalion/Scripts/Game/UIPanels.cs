@@ -282,7 +282,12 @@ namespace Arthalion.UnityGame
             GUI.Label(new Rect(lx, ly, lw, 22), "Założone", UIStyle.labelBold); ly += 26;
             string[] doll = { "weapon", "offhand", "head", "body", "cloak", "legs", "amulet", "ring" };
             float slotH = Mathf.Clamp((r.yMax - ly - 120) / doll.Length, 40, 50);
-            if (slotNameStyle == null) { slotNameStyle = new GUIStyle(UIStyle.labelSmall) { fontSize = 11 }; slotItemStyle = new GUIStyle(UIStyle.wrapSmall) { fontSize = 13, clipping = TextClipping.Clip }; }
+            if (slotNameStyle == null)
+            {
+                slotNameStyle = new GUIStyle(UIStyle.labelSmall) { fontSize = 11, padding = new RectOffset(2, 2, 0, 0) };
+                slotItemStyle = new GUIStyle(UIStyle.wrapSmall) { fontSize = 13, padding = new RectOffset(2, 2, 0, 0), clipping = TextClipping.Clip };
+                slotItemSmall = new GUIStyle(slotItemStyle) { fontSize = 12 };
+            }
             for (int row = 0; row < doll.Length; row++)
                 {
                     string slot = doll[row];
@@ -304,10 +309,14 @@ namespace Arthalion.UnityGame
                         GUI.DrawTexture(slotCell, SpriteLib.White); GUI.color = Color.white;
                     }
                     float tx = slotCell.x + bs + 8, tw = lw - bs - 10;
-                    GUI.Label(new Rect(tx, slotCell.y, tw, 15), UIStyle.Col(Game.SlotName(slot), UIStyle.dim), slotNameStyle);
+                    GUI.Label(new Rect(tx, slotCell.y + 1, tw, 14), UIStyle.Col(Game.SlotName(slot), UIStyle.dim), slotNameStyle);
                     string nm = d != null ? Gear.DisplayName(db, st) + (st.q > 0 ? " " + new string('★', st.q) : "") : "—";
                     if (d != null) GearBar(new Rect(box.x + 3, box.yMax - 5, bs - 6, 3), st);
-                    GUI.Label(new Rect(tx, slotCell.y + 14, tw, slotH - 18), UIStyle.Col(nm, d != null ? UIStyle.RarityColor(d.rarity) : UIStyle.dim), slotItemStyle);
+                    // nazwa w dwóch wierszach; gdy się nie mieści – mniejsza czcionka, a w ostateczności skrót „…” (pełna nazwa w dymku)
+                    var nr = new Rect(tx, slotCell.y + 15, tw, slotCell.yMax - slotCell.y - 15);
+                    var ns = slotItemStyle;
+                    if (ns.CalcHeight(new GUIContent(nm), nr.width) > nr.height + 0.5f) { ns = slotItemSmall; nm = UIStyle.Fit(ns, nm, nr.width, nr.height); }
+                    GUI.Label(nr, UIStyle.Col(nm, d != null ? UIStyle.RarityColor(d.rarity) : UIStyle.dim), ns);
                     if (slotCell.Contains(mouse) && d != null && !dragActive)
                     {
                         tooltipText = ItemTip(d, st.q, st) + "\n" + UIStyle.Col("Klik – szczegóły · dwuklik – zdejmij · PPM – opcje\nPrzeciągnij do plecaka – zdejmij", UIStyle.dim);
@@ -403,7 +412,7 @@ namespace Arthalion.UnityGame
                 if (s == invSelStack) { GUI.color = new Color(1, 0.85f, 0.4f, 0.32f); GUI.DrawTexture(cr, SpriteLib.White); GUI.color = Color.white; }
                 RarityFrame(cr, d.rarity);
                 UIStyle.Icon(new Rect(cr.x + 7, cr.y + 7, 42, 42), SpriteLib.Get("items", d.icon));
-                if (s.count > 1) GUI.Label(new Rect(cr.x, cr.yMax - 18, cell - 4, 16), "<b>" + s.count + "</b>", new GUIStyle(UIStyle.labelSmall) { alignment = TextAnchor.LowerRight, fontSize = 12 });
+                if (s.count > 1) GUI.Label(new Rect(cr.x, cr.yMax - 19, cell - 4, 17), "<b>" + s.count + "</b>", new GUIStyle(UIStyle.labelSmall) { alignment = TextAnchor.LowerRight, fontSize = 12 });
                 if (s.q > 0) GUI.Label(new Rect(cr.x + 3, cr.y + 1, cell, 14), UIStyle.Col(new string('★', s.q), UIStyle.gold), new GUIStyle(UIStyle.labelSmall) { fontSize = 10 });
                 if (s.up > 0) GUI.Label(new Rect(cr.x, cr.y + 1, cell - 4, 14), UIStyle.Col("<b>+" + s.up + "</b>", UIStyle.gold), new GUIStyle(UIStyle.labelSmall) { fontSize = 11, alignment = TextAnchor.UpperRight });
                 GearBar(new Rect(cr.x + 4, cr.yMax - 5, cell - 8, 3), s);
@@ -476,7 +485,7 @@ namespace Arthalion.UnityGame
             }
         }
 
-        GUIStyle slotNameStyle, slotItemStyle;
+        GUIStyle slotNameStyle, slotItemStyle, slotItemSmall;
 
         /// <summary>Cienki pasek stanu pod ikoną: wytrzymałość (zielony→czerwony) albo paliwo światła (pomarańczowy). Pełne – bez paska.</summary>
         void GearBar(Rect r, ItemStack s)

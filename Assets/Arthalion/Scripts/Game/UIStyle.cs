@@ -39,7 +39,9 @@ namespace Arthalion.UnityGame
             var font = GUI.skin.font;
             panel = new GUIStyle(GUI.skin.box) { normal = { background = T("panel", new Color(0.13f, 0.11f, 0.09f, 0.94f)), textColor = parchment }, border = new RectOffset(10, 10, 10, 10), padding = new RectOffset(12, 12, 10, 10) };
             panelDark = new GUIStyle(panel) { normal = { background = T("panel_dark", new Color(0.07f, 0.06f, 0.05f, 0.92f)), textColor = parchment } };
-            button = new GUIStyle(GUI.skin.button) { fontSize = 15, alignment = TextAnchor.MiddleCenter, border = new RectOffset(6, 6, 6, 6), padding = new RectOffset(8, 8, 4, 4) };
+            // napisy nigdy nie są obcinane przez własne pole (TextClipping.Overflow) – przycięte ogonki „ę”, „g”, „y” przy ciasnych polach;
+            // szerokość i wysokość pól pilnuje audyt Tools/Tests/UiAudit
+            button = new GUIStyle(GUI.skin.button) { fontSize = 15, alignment = TextAnchor.MiddleCenter, border = new RectOffset(6, 6, 6, 6), padding = new RectOffset(8, 8, 4, 4), clipping = TextClipping.Overflow };
             button.normal.background = T("button", new Color(0.32f, 0.24f, 0.15f, 1)); button.normal.textColor = parchment;
             button.hover.background = T("button_hover", new Color(0.45f, 0.34f, 0.2f, 1)); button.hover.textColor = Color.white;
             button.active.background = T("button_active", new Color(0.22f, 0.17f, 0.1f, 1)); button.active.textColor = gold;
@@ -48,7 +50,7 @@ namespace Arthalion.UnityGame
             // zaznaczony przycisk: ta sama czcionka co zwykły mały (bez „powiększania” napisu) – inny kolor tła i ramka
             selCache.Clear();
             buttonSel = Sel(buttonSmall);
-            label = new GUIStyle(GUI.skin.label) { fontSize = 15, normal = { textColor = parchment }, wordWrap = false, richText = true };
+            label = new GUIStyle(GUI.skin.label) { fontSize = 15, normal = { textColor = parchment }, wordWrap = false, richText = true, clipping = TextClipping.Overflow };
             labelSmall = new GUIStyle(label) { fontSize = 13 };
             labelBold = new GUIStyle(label) { fontStyle = FontStyle.Bold };
             title = new GUIStyle(label) { fontSize = 40, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, normal = { textColor = gold } };
@@ -61,7 +63,18 @@ namespace Arthalion.UnityGame
             centerBig = new GUIStyle(center) { fontSize = 22 };
             textField = new GUIStyle(GUI.skin.textField) { fontSize = 18, normal = { textColor = Color.white }, focused = { textColor = Color.white } };
             log = new GUIStyle(labelSmall) { wordWrap = true, richText = true };
-            toggle = new GUIStyle(GUI.skin.toggle) { fontSize = 15, normal = { textColor = parchment }, onNormal = { textColor = gold } };
+            toggle = new GUIStyle(GUI.skin.toggle) { fontSize = 15, normal = { textColor = parchment }, onNormal = { textColor = gold }, clipping = TextClipping.Overflow };
+        }
+
+        /// <summary>Skraca tekst (po słowach, w ostateczności po znakach) i dodaje „…”, aż zmieści się w polu w danym stylu.</summary>
+        public static string Fit(GUIStyle st, string text, float w, float h)
+        {
+            bool Ok(string t) => st.CalcHeight(new GUIContent(t), w) <= h + 0.5f && (st.wordWrap || st.CalcSize(new GUIContent(t)).x <= w + 0.5f);
+            if (string.IsNullOrEmpty(text) || Ok(text)) return text;
+            var words = text.Split(' ');
+            for (int n = words.Length - 1; n >= 1; n--) { var t = string.Join(" ", words, 0, n).TrimEnd(',', '(', ' ') + "…"; if (Ok(t)) return t; }
+            for (int k = text.Length - 1; k >= 1; k--) { var t = text.Substring(0, k).TrimEnd() + "…"; if (Ok(t)) return t; }
+            return "…";
         }
 
         /// <summary>Usuwa znaczniki rich text (&lt;b&gt;, &lt;color=…&gt;).</summary>
@@ -100,7 +113,7 @@ namespace Arthalion.UnityGame
             if (text != null)
             {
                 int fs = Mathf.Min(13, (int)r.height - 2);
-                if (!barStyles.TryGetValue(fs, out var bs)) { bs = new GUIStyle(labelSmall) { alignment = TextAnchor.MiddleCenter, fontSize = fs, normal = { textColor = Color.white } }; barStyles[fs] = bs; }
+                if (!barStyles.TryGetValue(fs, out var bs)) { bs = new GUIStyle(labelSmall) { alignment = TextAnchor.MiddleCenter, fontSize = fs, padding = new RectOffset(2, 2, 0, 0), normal = { textColor = Color.white } }; barStyles[fs] = bs; }
                 if (!barShadow.TryGetValue(fs, out var sh)) { sh = new GUIStyle(bs) { richText = false, normal = { textColor = new Color(0, 0, 0, 0.9f) } }; barShadow[fs] = sh; }
                 // obrys: czytelny napis na jasnym i ciemnym wypełnieniu
                 string plain = StripTags(text);

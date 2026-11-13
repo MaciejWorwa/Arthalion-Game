@@ -163,8 +163,8 @@ namespace Arthalion.UnityGame
             }
             // stany w jednym wierszu, a gdy się nie mieszczą – drobniej w dwóch
             bool twoLines = UIStyle.labelSmall.CalcSize(new GUIContent(conds)).x > r.width - 16;
-            if (twoLines && condSmall == null) condSmall = new GUIStyle(UIStyle.labelSmall) { fontSize = 11, wordWrap = true };
-            GUI.Label(new Rect(r.x + 8, r.y + 104, r.width - 16, twoLines ? 28 : 20), conds, twoLines ? condSmall : UIStyle.labelSmall);
+            if (twoLines && condSmall == null) condSmall = new GUIStyle(UIStyle.labelSmall) { fontSize = 11, wordWrap = true, padding = new RectOffset(2, 2, 1, 1) };
+            GUI.Label(new Rect(r.x + 8, r.y + 104, r.width - 16, twoLines ? 28 : 20), twoLines ? UIStyle.Fit(condSmall, conds, r.width - 16, 28) : conds, twoLines ? condSmall : UIStyle.labelSmall);
             // statusy
             float stx = r.x + 8;
             foreach (var s in game.player.statuses)
@@ -440,7 +440,7 @@ namespace Arthalion.UnityGame
                         {
                             UIStyle.Icon(new Rect(sr.x + 4, sr.y + 4, s - 8, s - 8), SpriteLib.Get("items", d.icon));
                             int n = game.CountItem(d.id);
-                            GUI.Label(new Rect(sr.x, sr.yMax - 18, s - 3, 16), n.ToString(), UIStyle.labelSmall.Clone(TextAnchor.LowerRight));
+                            GUI.Label(new Rect(sr.x, sr.yMax - 20, s - 3, 18), n.ToString(), UIStyle.labelSmall.Clone(TextAnchor.LowerRight));
                             if (n == 0) { GUI.color = new Color(0, 0, 0, 0.6f); GUI.DrawTexture(sr, SpriteLib.White); GUI.color = Color.white; }
                             if (sr.Contains(Event.current.mousePosition)) tooltipText = ItemTip(d, 0);
                         }
@@ -743,7 +743,9 @@ namespace Arthalion.UnityGame
             DrawMapLabels();
             // przybliżanie mapy świata przyciskami (oprócz kółka myszy i +/−)
             {
-                var zr = new Rect(VW - 408 - 54, VH - 150, 44, 140);   // na lewo od panelu podróży
+                // przy prawej krawędzi ekranu; tylko gdy panel miejsca/planera sięga aż do nich – na lewo od niego
+                var zr = new Rect(VW - 54, VH - 150, 44, 140);
+                if (worldPanelBottom > zr.y - 8) zr.x = VW - 408 - 54;
                 UIRect(zr);
                 string[] zl = { "+", "−", "◎" };
                 string[] zt = { "Przybliż mapę (kółko myszy, +)", "Oddal mapę (kółko myszy, −)", "Pokaż, gdzie jesteś (Spacja)" };
@@ -764,7 +766,7 @@ namespace Arthalion.UnityGame
             var pr = new Rect(VW - 408, 8, 400, 0);
             if (game.Traveling)
             {
-                pr.height = 96; UIRect(pr);
+                pr.height = 96; UIRect(pr); worldPanelBottom = pr.yMax;
                 GUI.Box(pr, "", UIStyle.panel);
                 GUI.Label(new Rect(pr.x + 12, pr.y + 8, 380, 24), "Podróż: " + game.LocName(game.state.worldNode) + " → " + game.LocName(game.state.travelDest), UIStyle.labelBold);
                 GUI.Label(new Rect(pr.x + 12, pr.y + 32, 380, 22), "Przystanki: " + string.Join(", ", game.state.travelPath.ConvertAll(x => game.LocName(x))), UIStyle.labelSmall);
@@ -774,7 +776,7 @@ namespace Arthalion.UnityGame
             }
             string node = selectedNode ?? game.state.worldNode;
             var l = db.Location(node);
-            if (l == null) return;
+            if (l == null) { worldPanelBottom = 0; return; }
             bool here = node == game.state.worldNode;
             var ls = game.Loc(node);
             string desc = l.desc ?? "";
@@ -782,7 +784,7 @@ namespace Arthalion.UnityGame
             List<string> nbrs = here ? Neighbours(node) : null;
             float extra = here ? 150 + (nbrs.Count > 0 ? 26 + ((nbrs.Count + 1) / 2) * 30 : 0) : 0;
             pr.height = here ? 60 + dh + extra : Mathf.Min(VH - 20, Mathf.Max(200, worldPanelH));
-            UIRect(pr);
+            UIRect(pr); worldPanelBottom = pr.yMax;
             GUI.Box(pr, "", UIStyle.panel);
             float y = pr.y + 8;
             GUI.Label(new Rect(pr.x + 12, y, 376, 26), "<b>" + l.name + "</b>  " + UIStyle.Col(KindName(l) + (l.kingdom != null ? " · " + game.KingdomName(l.kingdom) : ""), UIStyle.dim), UIStyle.label); y += 26;
@@ -813,6 +815,7 @@ namespace Arthalion.UnityGame
             worldPanelH = y - pr.y + 8;
         }
         float worldPanelH = 420;
+        float worldPanelBottom = 9999;   // dół panelu miejsca/podróży z poprzedniej klatki (gdzie postawić przyciski przybliżenia)
 
         /// <summary>Planer podróży (sposób po lądzie, warianty trasy, odcinki, prowiant, „Wyrusz w drogę”) –
         /// wspólny dla panelu mapy świata i zakładki „Mapa świata” pod M. Zwraca y pod ostatnim elementem.</summary>

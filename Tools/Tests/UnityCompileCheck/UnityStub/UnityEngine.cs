@@ -128,6 +128,13 @@ namespace UnityEngine
         public Material(Shader s) { } public Material(Material m) { }
         public Color color; public Texture mainTexture; public Shader shader; public int renderQueue;
         public void SetColor(string n, Color c) { } public void SetFloat(string n, float v) { } public void SetTexture(string n, Texture t) { }
+        public void SetInt(string n, int v) { } public bool SetPass(int pass) => true;
+    }
+    public static class GL
+    {
+        public const int LINES = 1, TRIANGLES = 4, QUADS = 7;
+        public static void PushMatrix() { } public static void PopMatrix() { } public static void LoadPixelMatrix() { } public static void LoadOrtho() { }
+        public static void Begin(int mode) { } public static void End() { } public static void Color(Color c) { } public static void Vertex3(float x, float y, float z) { } public static void Vertex(Vector3 v) { }
     }
     public class TextAsset : Object { public string text; public byte[] bytes; public TextAsset() { } public TextAsset(string t) { } }
     public class Font : Object { public Font() { } public Font(string n) { } public static Font CreateDynamicFontFromOSFont(string n, int s) => null; public static string[] GetOSInstalledFontNames() => null; }
@@ -426,4 +433,10 @@ namespace UnityEngine.SceneManagement
     public struct Scene { public string name; public bool IsValid() => true; }
     public enum LoadSceneMode { Single, Additive }
     public static class SceneManager { public static Scene GetActiveScene() => default; public static void LoadScene(string n) { } public static void LoadScene(int i) { } public static Scene CreateScene(string n) => default; }
+}
+namespace UnityEngine.Rendering
+{
+    public enum BlendMode { Zero = 0, One = 1, DstColor = 2, SrcColor = 3, OneMinusDstColor = 4, SrcAlpha = 5, OneMinusSrcColor = 6, DstAlpha = 7, OneMinusDstAlpha = 8, SrcAlphaSaturate = 9, OneMinusSrcAlpha = 10 }
+    public enum CullMode { Off = 0, Front = 1, Back = 2 }
+    public enum CompareFunction { Disabled = 0, Never = 1, Less = 2, Equal = 3, LessEqual = 4, Greater = 5, NotEqual = 6, GreaterEqual = 7, Always = 8 }
 }

@@ -72,6 +72,8 @@ class Program
     static int exceptions;
 
     static int analyzed; static float worstRatio; static string worstTxt;
+    // styl bez przycinania: tekst może wyjść poza pole o tyle pikseli (np. ogonki liter); UIAUDIT_TOL=0 – ściśle
+    static readonly float OverflowTol = float.TryParse(Environment.GetEnvironmentVariable("UIAUDIT_TOL"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var tol) ? tol : 0.5f;
     static void Analyze(string scenario)
     {
         if (Environment.GetEnvironmentVariable("UIAUDIT_DUMP") == scenario)
@@ -88,27 +90,25 @@ class Program
             float tw = s.TextW(r.text);
             analyzed++; if (!s.wordWrap && tw / Math.Max(1, avail) > worstRatio) { worstRatio = tw / Math.Max(1, avail); worstTxt = plain + " @ " + r.where; }
             string kind = null, info = null;
-            if (!s.wordWrap)
-            {
-                if (tw > avail + 1.5f) { kind = "szerokość"; info = $"tekst {tw:0} > {avail:0} px"; }
-            }
-            else
-            {
-                int lines = s.Lines(r.text, avail);
-                float need = lines * s.lineHeight + s.padding.vertical;
-                if (need > r.rect.height + 4) { kind = "wysokość"; info = $"{lines} wiersz(e) = {need:0} > {r.rect.height:0} px (szer. {avail:0})"; }
-            }
+            int lines = s.wordWrap ? s.Lines(r.text, avail) : Math.Max(1, plain.Split('\n').Length);
+            float need = lines * s.lineHeight + s.padding.vertical;
+            bool clipStyle = s.clipping == TextClipping.Clip;
+            if (!s.wordWrap && tw > avail + 1.5f) { kind = "szerokość"; info = $"tekst {tw:0} > {avail:0} px"; }
+            // wysokość: styl przycinający tnie ogonki liter (ę, g, y) już przy 1 px; styl bez przycinania – tekst wychodzi poza pole
+            else if (clipStyle ? need > r.rect.height + 0.5f : need > r.rect.height + OverflowTol)
+            { kind = "wysokość"; info = $"{lines} wiersz(e) = {need:0} > {r.rect.height:0} px{(clipStyle ? " (przycina)" : "")}" + (s.wordWrap ? $" (szer. {avail:0})" : ""); }
             // przycięcie przez kontener (scroll/grupa) – tylko faktyczny zasięg tekstu
             if (kind == null)
             {
                 float textRight = s.alignment == TextAnchor.MiddleCenter || s.alignment == TextAnchor.UpperCenter || s.alignment == TextAnchor.LowerCenter
                     ? r.rect.center.x + Math.Min(tw, avail) / 2 : s.alignment == TextAnchor.MiddleRight || s.alignment == TextAnchor.UpperRight || s.alignment == TextAnchor.LowerRight
                     ? r.rect.xMax - s.padding.right : r.rect.x + s.padding.left + Math.Min(tw, avail);
-                float textBottom = r.rect.y + Math.Min(r.rect.height, s.lineHeight + s.padding.vertical);
+                var tb = TextBox(r);
+                float textBottom = tb.yMax;
                 if (textRight > r.clip.xMax + 2 && r.rect.x < r.clip.xMax) { kind = "kontener"; info = $"tekst do x={textRight:0}, obszar kończy się na {r.clip.xMax:0}"; }
-                else if (textBottom > r.clip.yMax + 2 && r.rect.y < r.clip.yMax && r.rect.y > r.clip.y - 1) { kind = "kontener-dół"; info = $"tekst do y={textBottom:0}, obszar kończy się na {r.clip.yMax:0}"; }
+                else if (!r.inScroll && textBottom > r.clip.yMax + 1 && tb.y < r.clip.yMax) { kind = "kontener-dół"; info = $"tekst do y={textBottom:0}, grupa kończy się na {r.clip.yMax:0}"; }
+                else if (r.inScroll && textBottom > r.content.yMax + 1 && tb.y < r.content.yMax) { kind = "poza przewijaniem"; info = $"tekst do y={textBottom:0}, treść przewijana kończy się na {r.content.yMax:0}"; }
             }
-            if (kind == "kontener-dół") kind = null;   // częściowo widoczny wiersz w przewijanej liście – normalne
             if (kind == null) continue;
             string key = r.where + "|" + kind;
             if (!issues.TryGetValue(key, out var iss)) issues[key] = iss = new Issue { where = r.where, kind = kind, text = plain, info = info, scenario = scenario };
@@ -123,7 +123,7 @@ class Program
         float avail = r.rect.width - s.padding.horizontal;
         float tw = Math.Min(s.TextW(r.text), avail);
         int lines = s.wordWrap ? s.Lines(r.text, avail) : Math.Max(1, GUIStyle.Strip(r.text, s.richText).Split('\n').Length);
-        float th = Math.Min(lines * s.lineHeight, r.rect.height - s.padding.vertical);
+        float th = s.clipping == TextClipping.Clip ? Math.Min(lines * s.lineHeight, r.rect.height - s.padding.vertical) : lines * s.lineHeight;
         var al = s.alignment;
         bool cx = al == TextAnchor.UpperCenter || al == TextAnchor.MiddleCenter || al == TextAnchor.LowerCenter;
         bool rx = al == TextAnchor.UpperRight || al == TextAnchor.MiddleRight || al == TextAnchor.LowerRight;
@@ -324,6 +324,22 @@ class Program
             var far = db.locations.Values.OrderByDescending(l => l.name.Length).First(l => l.id != game.state.worldNode);
             Frame(tag + "Świat/plan", () => { root.panel = Panel.None; root.selectedNode = far.id; root.RecalcPlan(); });
             Frame(tag + "Świat/zakładka mapy", () => { root.panel = Panel.Map; Set("mapTab", 1); });
+            // w trakcie podróży: przyciski przybliżenia przy prawej krawędzi ekranu
+            {
+                var nb = db.routes.FirstOrDefault(r0 => r0.a == game.state.worldNode || r0.b == game.state.worldNode);
+                if (nb != null)
+                {
+                    root.selectedNode = nb.a == game.state.worldNode ? nb.b : nb.a; root.RecalcPlan();
+                    if (root.plan != null && root.plan.error == null && game.StartTravel(root.plan))
+                    {
+                        Frame(tag + "Świat/podróż", () => root.panel = Panel.None);
+                        var plus = GUI.Records.LastOrDefault(r0 => r0.kind == "button" && r0.text == "+" && r0.where.Contains("DrawWorldHud"));
+                        if (plus == null || plus.rect.x < root.VW - 60) { Console.WriteLine($"[{tag}Świat/podróż] przyciski przybliżenia nie przy krawędzi (x={(plus == null ? -1 : plus.rect.x)})"); exceptions++; }
+                        game.CancelTravel();
+                    }
+                }
+                root.selectedNode = null; root.plan = null;
+            }
             // menu główne i tworzenie postaci
             root.screen = Screen2.Menu;
             Frame(tag + "Menu", null, drawMainMenu);

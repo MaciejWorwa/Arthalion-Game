@@ -271,6 +271,8 @@ namespace Arthalion.UnityGame
             return sb.ToString().TrimEnd('\n');
         }
 
+        GUIStyle ingStyle;   // składniki receptury: dwa wiersze bez odstępów
+
         string CraftRequirement(string st)
         {
             switch (st)
@@ -317,7 +319,8 @@ namespace Arthalion.UnityGame
                 var parts = new List<string>();
                 foreach (var grp in rc.ingredients) parts.Add(string.Join(" / ", grp.ConvertAll(db.ItemName)));
                 GUI.Label(new Rect(row.x + 44, row.y + 2, row.width - 150, 20), "<b>" + rc.name + "</b>" + (rc.count > 1 ? " ×" + rc.count : "") + (rc.skill > 0 ? UIStyle.Col("  (trudność " + rc.skill + ")", UIStyle.dim) : ""), UIStyle.label);
-                GUI.Label(new Rect(row.x + 44, row.y + 20, row.width - 150, 32), UIStyle.Col(string.Join(" + ", parts), miss.Count == 0 ? UIStyle.good : UIStyle.dim), UIStyle.wrapSmall);
+                if (ingStyle == null) ingStyle = new GUIStyle(UIStyle.wrapSmall) { padding = new RectOffset(2, 2, 0, 0) };
+                GUI.Label(new Rect(row.x + 44, row.y + 19, row.width - 150, 31), UIStyle.Col(UIStyle.Fit(ingStyle, string.Join(" + ", parts), row.width - 150, 31), miss.Count == 0 ? UIStyle.good : UIStyle.dim), ingStyle);
                 float power = game.CraftPower(craftStation);
                 bool skillOk = power >= rc.skill;
                 var cb = new Rect(row.xMax - 96, row.y + 10, 92, 30);

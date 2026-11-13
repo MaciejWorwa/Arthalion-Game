@@ -394,13 +394,69 @@ namespace Arthalion.UnityGame
             return true;
         }
 
-        /// <summary>Linia przycięta do widocznego obszaru – początek obróconego paska zawsze leży w widoku,
-        /// więc IMGUI nie gubi odcinków, których koniec wychodzi poza okno (znikające trasy przy przybliżeniu).</summary>
-        static void LineGUIClipped(Vector2 a, Vector2 b, Color col, float width, Rect view, Vector2 groupOffset)
+        // ---- linie mapy świata rysowane przez GL: IMGUI przycina obrócony pasek PRZED obrotem (do prostokąta grupy),
+        // więc długie połączenia urywały się w połowie przy przybliżeniu. GL rysuje dokładnie odcinek przycięty do widoku.
+        struct MapLine { public Vector2 a, b; public Color c; public float w; }
+        readonly List<MapLine> mapLines = new List<MapLine>();
+        static Material lineMat; static bool lineMatTried;
+        static Material LineMat()
         {
-            var v = new Rect(view.x - width, view.y - width, view.width + 2 * width, view.height + 2 * width);
-            if (!ClipSegment(ref a, ref b, v)) return;
-            LineGUI(a, b, col, width, groupOffset);
+            if (lineMatTried) return lineMat;
+            lineMatTried = true;
+            var sh = Shader.Find("Hidden/Internal-Colored");
+            if (sh == null) return null;
+            lineMat = new Material(sh) { hideFlags = HideFlags.HideAndDontSave };
+            lineMat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            lineMat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            lineMat.SetInt("_Cull", (int)UnityEngine.Rendering.CullMode.Off);
+            lineMat.SetInt("_ZWrite", 0);
+            lineMat.SetInt("_ZTest", (int)UnityEngine.Rendering.CompareFunction.Always);
+            return lineMat;
+        }
+
+        /// <summary>Dodaje odcinek (współrzędne lokalne grupy) przycięty do widoku; rysuje go FlushMapLines.</summary>
+        void MapLineAdd(Vector2 a, Vector2 b, Color col, float width, Rect view)
+        {
+            if (!ClipSegment(ref a, ref b, view)) return;
+            mapLines.Add(new MapLine { a = a, b = b, c = col, w = width });
+        }
+
+        void FlushMapLines(Vector2 groupOffset, Rect view)
+        {
+            if (mapLines.Count == 0) return;
+            if (Event.current.type == EventType.Repaint)
+            {
+                var mat = LineMat();
+                if (mat != null && mat.SetPass(0))
+                {
+                    var gm = GUI.matrix; float sh = UnityEngine.Screen.height;
+                    GL.PushMatrix(); GL.LoadPixelMatrix();
+                    GL.Begin(GL.QUADS);
+                    foreach (var l in mapLines)
+                    {
+                        // GUI (lewy górny róg, przed skalowaniem) → piksele ekranu (lewy dolny róg)
+                        var pa = gm.MultiplyPoint3x4(new Vector3(l.a.x + groupOffset.x, l.a.y + groupOffset.y, 0));
+                        var pb = gm.MultiplyPoint3x4(new Vector3(l.b.x + groupOffset.x, l.b.y + groupOffset.y, 0));
+                        var A = new Vector2(pa.x, sh - pa.y); var B = new Vector2(pb.x, sh - pb.y);
+                        var d = B - A; float len = d.magnitude;
+                        if (len < 0.01f) continue;
+                        float hw = l.w * 0.5f * guiScale;
+                        var n = new Vector2(-d.y, d.x) / len * hw;
+                        GL.Color(l.c);
+                        GL.Vertex3(A.x + n.x, A.y + n.y, 0); GL.Vertex3(B.x + n.x, B.y + n.y, 0);
+                        GL.Vertex3(B.x - n.x, B.y - n.y, 0); GL.Vertex3(A.x - n.x, A.y - n.y, 0);
+                    }
+                    GL.End(); GL.PopMatrix();
+                }
+                else
+                    // awaryjnie (brak shadera): krótkie kawałki obróconych pasków – błąd przycinania najwyżej kilka pikseli przy krawędzi
+                    foreach (var l in mapLines)
+                    {
+                        var d = l.b - l.a; float len = d.magnitude; int n = Mathf.Max(1, Mathf.CeilToInt(len / 10f));
+                        for (int i = 0; i < n; i++) LineGUI(l.a + d * (i / (float)n), l.a + d * ((i + 1) / (float)n), l.c, l.w, groupOffset);
+                    }
+            }
+            mapLines.Clear();
         }
 
         static void LineGUI(Vector2 a, Vector2 b, Color col, float width, Vector2 groupOffset = default)
@@ -461,12 +517,13 @@ namespace Arthalion.UnityGame
                     Color rc = rt.type == "road" ? new Color(0.45f, 0.3f, 0.15f, 0.8f) : rt.type == "trail" ? new Color(0.5f, 0.42f, 0.25f, 0.7f) : rt.type == "river" ? new Color(0.2f, 0.45f, 0.8f, 0.75f)
                              : rt.type == "sea" ? new Color(0.9f, 0.95f, 1f, 0.55f) : rt.type == "pass" ? new Color(0.85f, 0.85f, 0.9f, 0.75f) : new Color(0.35f, 0.25f, 0.15f, 0.55f);
                     var prevP = new Vector2(mr.x + la.x * sc, mr.y + la.y * sc);
-                    foreach (var q in rt.path) { var cur = new Vector2(mr.x + q.x * sc, mr.y + q.y * sc); LineGUIClipped(prevP, cur, rc, rw, localView, clipOff); prevP = cur; }
-                    LineGUIClipped(prevP, new Vector2(mr.x + lb.x * sc, mr.y + lb.y * sc), rc, rw, localView, clipOff);
+                    foreach (var q in rt.path) { var cur = new Vector2(mr.x + q.x * sc, mr.y + q.y * sc); MapLineAdd(prevP, cur, rc, rw, localView); prevP = cur; }
+                    MapLineAdd(prevP, new Vector2(mr.x + lb.x * sc, mr.y + lb.y * sc), rc, rw, localView);
                 }
             }
             // zaplanowana trasa
             var shownPlan = plan != null && plan.error == null && plan.legs.Count > 0 && (game.Traveling || plan.legs[plan.legs.Count - 1].to == selectedNode) ? plan : null;
+            var planCol = new List<MapLine>();   // kolor trasy rysowany nad czarnym obrysem
             if (shownPlan != null)
             {
                 var st0 = db.Location(shownPlan.legs[0].from);
@@ -481,12 +538,14 @@ namespace Arthalion.UnityGame
                     foreach (var q in pts)
                     {
                         var cur = new Vector2(mr.x + q.x * sc, mr.y + q.y * sc);
-                        LineGUIClipped(prev, cur, new Color(0, 0, 0, 0.7f), 5f, localView, clipOff);
-                        LineGUIClipped(prev, cur, lc, 2.5f, localView, clipOff);
+                        MapLineAdd(prev, cur, new Color(0, 0, 0, 0.7f), 5f, localView);
+                        planCol.Add(new MapLine { a = prev, b = cur, c = lc, w = 2.5f });
                         prev = cur;
                     }
                 }
             }
+            foreach (var pl in planCol) MapLineAdd(pl.a, pl.b, pl.c, pl.w, localView);
+            FlushMapLines(clipOff, localView);
             // wszystkie miejsca (jak na mapie świata) – poza ukrytymi, których jeszcze nie odkryłeś
             string hoverTip = null, hoverId = null, labelHoverId = null, labelTip = null; float bd = 12f * 12f;
             int known = 0, visited = 0;

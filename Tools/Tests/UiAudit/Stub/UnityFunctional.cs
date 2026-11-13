@@ -129,6 +129,13 @@ namespace UnityEngine
         public Material(Shader s) { } public Material(Material m) { }
         public Color color; public Texture mainTexture; public Shader shader; public int renderQueue;
         public void SetColor(string n, Color c) { } public void SetFloat(string n, float v) { } public void SetTexture(string n, Texture t) { }
+        public void SetInt(string n, int v) { } public bool SetPass(int pass) => true;
+    }
+    public static class GL
+    {
+        public const int LINES = 1, TRIANGLES = 4, QUADS = 7;
+        public static void PushMatrix() { } public static void PopMatrix() { } public static void LoadPixelMatrix() { } public static void LoadOrtho() { }
+        public static void Begin(int mode) { } public static void End() { } public static void Color(Color c) { } public static void Vertex3(float x, float y, float z) { } public static void Vertex(Vector3 v) { }
     }
     public class TextAsset : Object { public string text; public byte[] bytes; public TextAsset() { } public TextAsset(string t) { } }
     public class Font : Object { public Font() { } public Font(string n) { } public static Font CreateDynamicFontFromOSFont(string n, int s) => null; public static string[] GetOSInstalledFontNames() => null; }
@@ -392,13 +399,15 @@ namespace UnityEngine
     public static class GUIUtility { public static int hotControl, keyboardControl; public static Vector2 GUIToScreenPoint(Vector2 p) => p; public static Vector2 ScreenToGUIPoint(Vector2 p) => p; public static int GetControlID(FocusType f) => 0; public static void ExitGUI() { } public static string systemCopyBuffer; public static void ScaleAroundPivot(Vector2 s, Vector2 p) { } }
     public static class GUI
     {
-        public class Rec { public string kind, text; public Rect rect, clip; public GUIStyle style; public string where; public bool enabled; }
+        public class Rec { public string kind, text; public Rect rect, clip, content; public GUIStyle style; public string where; public bool enabled, inScroll; }
         public static System.Collections.Generic.List<Rec> Records = new System.Collections.Generic.List<Rec>();
         public static bool Capture;
-        static readonly System.Collections.Generic.List<(Vector2 off, Rect clip)> stack = new System.Collections.Generic.List<(Vector2, Rect)>();
+        static readonly System.Collections.Generic.List<(Vector2 off, Rect clip, bool scroll, Rect content)> stack = new System.Collections.Generic.List<(Vector2, Rect, bool, Rect)>();
         public static void ResetFrame() { stack.Clear(); }
         static Vector2 Off => stack.Count > 0 ? stack[stack.Count - 1].off : Vector2.zero;
         static Rect Clip => stack.Count > 0 ? stack[stack.Count - 1].clip : new Rect(-100000, -100000, 200000, 200000);
+        static bool InScroll => stack.Count > 0 && stack[stack.Count - 1].scroll;
+        static Rect Content => stack.Count > 0 ? stack[stack.Count - 1].content : new Rect(-100000, -100000, 200000, 200000);
         static void Rec_(string kind, Rect r, string t, GUIStyle s)
         {
             if (!Capture || (string.IsNullOrEmpty(t) && kind != "box")) return;
@@ -412,14 +421,16 @@ namespace UnityEngine
                 where = System.IO.Path.GetFileName(fn) + ":" + f.GetFileLineNumber() + " " + f.GetMethod()?.Name;
                 if (!fn.EndsWith("UIStyle.cs")) break;
             }
-            Records.Add(new Rec { kind = kind, text = t, rect = new Rect(r.x + o.x, r.y + o.y, r.width, r.height), clip = Clip, style = s, where = where, enabled = enabled });
+            Records.Add(new Rec { kind = kind, text = t, rect = new Rect(r.x + o.x, r.y + o.y, r.width, r.height), clip = Clip, style = s, where = where, enabled = enabled, inScroll = InScroll, content = Content });
         }
-        static void Push(Rect r, Vector2 scroll)
+        static void Push(Rect r, Vector2 scroll, bool isScroll = false, Rect view = default)
         {
             var o = Off; var c = Clip;
             var abs = new Rect(r.x + o.x, r.y + o.y, r.width, r.height);
             float x0 = System.Math.Max(abs.x, c.x), y0 = System.Math.Max(abs.y, c.y), x1 = System.Math.Min(abs.xMax, c.xMax), y1 = System.Math.Min(abs.yMax, c.yMax);
-            stack.Add((new Vector2(abs.x - scroll.x, abs.y - scroll.y), new Rect(x0, y0, x1 - x0, y1 - y0)));
+            // obszar treści: dla przewijanego – cały widok (view), który da się przewinąć; dla grupy – sama grupa
+            var content = isScroll ? new Rect(abs.x - scroll.x, abs.y - scroll.y, System.Math.Max(view.width, abs.width), System.Math.Max(view.height, abs.height)) : abs;
+            stack.Add((new Vector2(abs.x - scroll.x, abs.y - scroll.y), new Rect(x0, y0, x1 - x0, y1 - y0), isScroll, content));
         }
         static void Pop() { if (stack.Count > 0) stack.RemoveAt(stack.Count - 1); }
         public static Color color = Color.white, backgroundColor = Color.white, contentColor = Color.white; public static bool enabled = true, changed; public static GUISkin skin; public static Matrix4x4 matrix; public static int depth; public static string tooltip;
@@ -435,7 +446,7 @@ namespace UnityEngine
         public static int Toolbar(Rect r, int sel, string[] t) => sel; public static int SelectionGrid(Rect r, int sel, string[] t, int x) => sel;
         public static void DrawTexture(Rect r, Texture t) { } public static void DrawTexture(Rect r, Texture t, ScaleMode m) { } public static void DrawTexture(Rect r, Texture t, ScaleMode m, bool a) { } public static void DrawTexture(Rect r, Texture t, ScaleMode m, bool a, float aspect) { }
         public static void DrawTextureWithTexCoords(Rect r, Texture t, Rect uv) { } public static void DrawTextureWithTexCoords(Rect r, Texture t, Rect uv, bool a) { }
-        public static Vector2 BeginScrollView(Rect r, Vector2 p, Rect v) { Push(new Rect(r.x, r.y, v.height > r.height ? r.width - 16 : r.width, r.height), p); return p; } public static Vector2 BeginScrollView(Rect r, Vector2 p, Rect v, bool h, bool vv) => BeginScrollView(r, p, v); public static Vector2 BeginScrollView(Rect r, Vector2 p, Rect v, GUIStyle h, GUIStyle vs) => BeginScrollView(r, p, v); public static Vector2 BeginScrollView(Rect r, Vector2 p, Rect v, bool ah, bool av, GUIStyle h, GUIStyle vs) => BeginScrollView(r, p, v);
+        public static Vector2 BeginScrollView(Rect r, Vector2 p, Rect v) { Push(new Rect(r.x, r.y, v.height > r.height ? r.width - 16 : r.width, r.height), p, true, v); return p; } public static Vector2 BeginScrollView(Rect r, Vector2 p, Rect v, bool h, bool vv) => BeginScrollView(r, p, v); public static Vector2 BeginScrollView(Rect r, Vector2 p, Rect v, GUIStyle h, GUIStyle vs) => BeginScrollView(r, p, v); public static Vector2 BeginScrollView(Rect r, Vector2 p, Rect v, bool ah, bool av, GUIStyle h, GUIStyle vs) => BeginScrollView(r, p, v);
         public static void EndScrollView() => Pop(); public static void EndScrollView(bool b) => Pop();
         public static void BeginGroup(Rect r) => Push(r, Vector2.zero); public static void BeginGroup(Rect r, GUIStyle s) => Push(r, Vector2.zero); public static void EndGroup() => Pop();
         public static void BeginClip(Rect r) => Push(r, Vector2.zero); public static void EndClip() => Pop();
@@ -509,4 +520,10 @@ namespace UnityEngine.SceneManagement
     public struct Scene { public string name; public bool IsValid() => true; }
     public enum LoadSceneMode { Single, Additive }
     public static class SceneManager { public static Scene GetActiveScene() => default; public static void LoadScene(string n) { } public static void LoadScene(int i) { } public static Scene CreateScene(string n) => default; }
+}
+namespace UnityEngine.Rendering
+{
+    public enum BlendMode { Zero = 0, One = 1, DstColor = 2, SrcColor = 3, OneMinusDstColor = 4, SrcAlpha = 5, OneMinusSrcColor = 6, DstAlpha = 7, OneMinusDstAlpha = 8, SrcAlphaSaturate = 9, OneMinusSrcAlpha = 10 }
+    public enum CullMode { Off = 0, Front = 1, Back = 2 }
+    public enum CompareFunction { Disabled = 0, Never = 1, Less = 2, Equal = 3, LessEqual = 4, Greater = 5, NotEqual = 6, GreaterEqual = 7, Always = 8 }
 }
