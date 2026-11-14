@@ -84,7 +84,7 @@
      }
     ],
     "next": "bormfar",
-    "onComplete": "journal:Za lodowymi halami Twierdzy pozostał napis, który wskazuje ostatniego z Burzowych i Oko Lanara.",
+    "onComplete": "journal:Biała Pani nie żyje. Za lodowymi halami Twierdzy zostały glify Lanarów.",
     "marker": "skrzydlata_twierdza"
    },
    {
@@ -204,7 +204,7 @@
   "stages": [
    {
     "id": "gather",
-    "text": "Zbierz 6 płatków modrzenicy na Modrych Wzgórzach (kwitnie wiosną i latem).",
+    "text": "Zbierz 6 płatków modrzenicy na Modrych Wzgórzach (kwitnie od Wodnia do Skwarca).",
     "objectives": [
      {
       "type": "collect",
@@ -293,14 +293,16 @@
       "target": "bandit_leader",
       "count": 1,
       "text": "Herszt kłusowników",
-      "location": "bezkresna_puszcza"
+      "location": "bezkresna_puszcza",
+      "prior": true
      },
      {
       "type": "kill",
       "target": "poacher",
       "count": 2,
       "text": "Kłusownicy",
-      "location": "bezkresna_puszcza"
+      "location": "bezkresna_puszcza",
+      "prior": true
      }
     ],
     "next": "report",
@@ -333,7 +335,7 @@
   "stages": [
    {
     "id": "hunt",
-    "text": "Zgładź pięciu Równych Żywiołom: w Wilczych Borach, Hebanowych Moczarach, Kamiennych Ostępach, Złotej Kniei i w Jaskini Równych w Bezkresnej Puszczy.",
+    "text": "Zgładź pięciu Równych Żywiołom: w Wilczych Borach, Hebanowych Moczarach, Kamiennych Ostępach, Złotej Kniei i w Jaskini Równych Żywiołom w Bezkresnej Puszczy.",
     "objectives": [
      {
       "type": "flag",
@@ -669,14 +671,28 @@
       "text": "Oczyść Serce Lasu"
      }
     ],
+    "next": "decide",
+    "marker": "las_ostatniej_piesni"
+   },
+   {
+    "id": "decide",
+    "text": "W Sercu Lasu zdecyduj, co zrobić z tiarą Arendy.",
+    "objectives": [
+     {
+      "type": "flag",
+      "target": "flag:arenda_tiara_decided",
+      "count": 1,
+      "text": "Zdecyduj o tiarze między korzeniami"
+     }
+    ],
     "next": "report",
     "marker": "las_ostatniej_piesni"
    },
    {
     "id": "report",
-    "text": "W Sercu Lasu zdecyduj, co zrobić z tiarą, a potem wróć do Hrodvara.",
+    "text": "Wróć do Hrodvara do Walenhall.",
     "objectives": [],
-    "marker": "las_ostatniej_piesni"
+    "marker": "walenhall"
    }
   ],
   "xp": 900,
@@ -690,7 +706,7 @@
  {
   "id": "sq_skadra",
   "name": "Burza Północy",
-  "desc": "Skadra, wodzowa Drimharów, wystawia cię na próbę.",
+  "desc": "Skadra, przywódczyni Drimharów, wystawia cię na próbę.",
   "stages": [
    {
     "id": "duel",
@@ -733,5 +749,53 @@
   "onComplete": "rep:galithia:5",
   "level": 8,
   "region": "galithia"
+ },
+ {
+  "id": "sq_kurrak",
+  "name": "Czaszki z kurhanów",
+  "desc": "Starszy Orvald z Graven chce odzyskać czaszki wykopane z valorańskich kurhanów.",
+  "stages": [
+   {
+    "id": "barrow",
+    "text": "Obejrzyj rozkopany kurhan na Wzgórzach Kurhanów.",
+    "objectives": [
+     {
+      "type": "flag",
+      "target": "flag:kurrak_barrow",
+      "count": 1,
+      "text": "Zbadaj rozkopany kurhan"
+     }
+    ],
+    "next": "skulls",
+    "marker": "wzgorza_kurhanow"
+   },
+   {
+    "id": "skulls",
+    "text": "Ślady prowadzą do obozu Krwawych Piór. Zdejmij czaszki ze stelaża szamana Kurraka – pokonaj go albo zakradnij się do ogniska.",
+    "objectives": [
+     {
+      "type": "collect",
+      "target": "valoran_skulls",
+      "count": 1,
+      "text": "Czaszki z kurhanów"
+     }
+    ],
+    "next": "report",
+    "marker": "krwawe_piora"
+   },
+   {
+    "id": "report",
+    "text": "Zanieś czaszki Orvaldowi do Graven.",
+    "objectives": [],
+    "marker": "graven"
+   }
+  ],
+  "xp": 650,
+  "gold": 200,
+  "rewards": [],
+  "main": false,
+  "onComplete": "rep:antryian:8",
+  "level": 6,
+  "region": "antryian"
  }
 ]

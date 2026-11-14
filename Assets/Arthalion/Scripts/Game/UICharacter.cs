@@ -98,9 +98,7 @@ namespace Arthalion.UnityGame
             int zr = stt.Attr("zrecznosc"), per = stt.Attr("percepcja");
             StatLine(x, ref y, colW, "Celność w zwarciu", accM + "%", AccTip(false));
             StatLine(x, ref y, colW, "Celność dystansowa", accR + "%", AccTip(true));
-            StatLine(x, ref y, colW, "Unik", stt.Evasion + "%",
-                "<b>Unik</b>\nOdejmowany od celności atakującego: wróg z celnością 75% trafi cię z szansą " + Mathf.Clamp(75 - stt.Evasion, 5, 97) + "%.\n" +
-                "Podstawa 5% · Zręczność " + Signed((zr - 5) * 2, 0) + "% · Percepcja " + Signed(per - 5, 0) + "% · Skradanie " + Signed(stt.Skill("stealth") * 0.05f) + "% · ekwipunek, cechy i stany " + Signed(stt.Mod("evasion"), 0) + "% (ciężki pancerz obniża unik).");
+            StatLine(x, ref y, colW, "Unik", stt.Evasion + "%", EvasionTip());
             StatLine(x, ref y, colW, "Blok", stt.Block + "%",
                 "<b>Blok</b>\nSzansa, że tarcza przyjmie cios w walce wręcz – zablokowany cios zadaje tylko 30% obrażeń. Strzały i zaklęcia nie są blokowane.\nDaje go tarcza i Postawa obronna (maks. 75%).", stt.Block > 0 ? (Color?)null : UIStyle.dim);
             StatLine(x, ref y, colW, "Trafienie krytyczne", stt.Crit + "%",
@@ -118,7 +116,7 @@ namespace Arthalion.UnityGame
             if (c.abilities.Exists(a => db.Ability(a)?.holy == true))
             {
                 float pp = stt.PrayerPower;
-                StatLine(x, ref y, colW, "Moc modlitw", Pct(pp - 1), "<b>Moc modlitw</b>\nMnoży leczenie i obrażenia modlitw kapłana – Modlitwy o zdrowie, Egzorcyzmu (×" + Num(pp, 2) + "). Czas trwania i szanse stanów się nie zmieniają.\nSiła Woli " + Pct((stt.Attr("wola") - 5) * 0.07f) + " · Magia " + Pct(stt.Skill("magic") * 0.004f) + " · inne " + Pct(stt.Mod("spell")) + " · wiara " + Pct(stt.FaithPowerBonus) + " (" + (int)c.faith + "/100).\nWiara 50 nie zmienia nic, 100 daje +25%, 0 – −25%. Pora roku nie ma wpływu.", ValCol(pp - 1));
+                StatLine(x, ref y, colW, "Moc modlitw", Pct(pp - 1), "<b>Moc modlitw</b>\nMnoży leczenie i obrażenia modlitw kapłana (×" + Num(pp, 2) + "). Zależy głównie od wiary.\n" + UIStyle.Col("Wiara " + Pct(stt.FaithPowerBonus) + " (" + (int)c.faith + "/100)" + (Mathf.Abs(stt.Attr("wola") - 5) > 0 ? " · Siła Woli " + Pct((stt.Attr("wola") - 5) * Stats.PrayerWillPerPoint) : "") + (Mathf.Abs(stt.Mod("prayer")) > 0.001f ? " · Gorliwość " + Pct(stt.Mod("prayer")) : "") + ".", UIStyle.dim), ValCol(pp - 1));
             }
             StatLine(x, ref y, colW, "Szybkość", stt.Speed.ToString(), "<b>Szybkość</b>\n100 = zwykłe tempo. Przy 125 działasz o 25% częściej niż przeciwnik o szybkości 100; poniżej 100 wrogowie zdążą więcej.\nObniża ją przeciążenie, mróz, ciężkie Piętno; podnosi Wicher i pobudzenie.", stt.Speed == 100 ? (Color?)null : ValCol(stt.Speed - 100));
             // cechy i stany pod spodem
@@ -169,7 +167,7 @@ namespace Arthalion.UnityGame
                 float v = stt.Skill(GameDB.Skills[i]);
                 float baseV = U.GetOr(c.skills, GameDB.Skills[i]);
                 var rr = new Rect(x2, y2, colW, 21);
-                if (rr.Contains(Event.current.mousePosition)) { GUI.color = new Color(1f, 0.85f, 0.45f, 0.12f); GUI.DrawTexture(rr, SpriteLib.White); GUI.color = Color.white; tooltipText = GameDB.SkillTips[i] + "\n" + UIStyle.Col("Im wyższa umiejętność, tym wolniej rośnie; najwięcej uczą wyzwania na miarę twoich umiejętności lub trudniejsze.", UIStyle.dim) + (Mathf.Abs(v - baseV) > 0.5f ? "\n" + UIStyle.Col("Wyuczone: " + (int)baseV + ", premie z cech i ekwipunku: " + Signed(v - baseV, 0) + ".", UIStyle.dim) : ""); }
+                if (rr.Contains(Event.current.mousePosition)) { GUI.color = new Color(1f, 0.85f, 0.45f, 0.12f); GUI.DrawTexture(rr, SpriteLib.White); GUI.color = Color.white; tooltipText = GameDB.SkillTips[i] + (Mathf.Abs(v - baseV) > 0.5f ? "\n" + UIStyle.Col("Wyuczone: " + (int)baseV + ", premie z cech i ekwipunku: " + Signed(v - baseV, 0) + ".", UIStyle.dim) : ""); }
                 GUI.Label(new Rect(x2 + 2, y2, 130, 21), GameDB.SkillNames[i], UIStyle.labelSmall);
                 UIStyle.Bar(new Rect(x2 + 130, y2 + 4, colW - 132, 13), v / 100f, new Color(0.6f, 0.5f, 0.3f), ((int)v).ToString());
                 y2 += 21;
@@ -205,12 +203,12 @@ namespace Arthalion.UnityGame
             Section(x3, ref y3, colW, "Stan postaci");
             float hpH = PerHour(stt.HpRegenPer100Turns), enH = PerHour(stt.EnergyRegenPer100Turns);
             StatLine(x3, ref y3, colW, "Zdrowie", c.hp + " / " + stt.MaxHp, "<b>Zdrowie</b>\nGdy spadnie do zera – Ostatnia Podróż.\nMaksimum: 20 + 5 za punkt Kondycji + 5 za poziom + premie.\nRegeneracja: ok. " + Num(hpH, 0) + " na godzinę.");
-            StatLine(x3, ref y3, colW, "Regeneracja zdrowia", "+" + Num(hpH, 0) + " / godz.", "<b>Regeneracja zdrowia</b>\nOk. " + Num(hpH, 1) + " PZ na godzinę gry (" + stt.HpRegenPer100Turns + " na 100 tur, tura = " + db.config.secondsPerTurn + " s).\nPodstawa: 2 + 0,6 za punkt Kondycji" + (Mathf.Abs(stt.Mod("regen")) > 0.001f ? ", modyfikatory " + Pct(stt.Mod("regen")) : "") + ".\nW walce (wróg w zasięgu wzroku) tylko 25% tego tempa. Głód je spowalnia, wygłodzenie zatrzymuje.\nSen leczy dodatkowo: +1 PZ co 4 tury (w łóżku +2).", stt.HpRegenPer100Turns <= 1 ? UIStyle.bad : (Color?)null);
+            StatLine(x3, ref y3, colW, "Regeneracja zdrowia", "+" + Num(hpH, 0) + " / godz.", "<b>Regeneracja zdrowia</b>\nOk. " + Num(hpH, 1) + " PZ na godzinę gry (" + Num(stt.HpRegenPer100Turns) + " na 100 tur).\nW walce tempo spada do 25%. Głód je zmniejsza o połowę. Sen przyspiesza leczenie. Przy wygłodzeniu zdrowie się nie odnawia.", stt.HpRegenPer100Turns <= 1 ? UIStyle.bad : (Color?)null);
             StatLine(x3, ref y3, colW, "Energia", c.energy + " / " + stt.MaxEnergy, "<b>Energia</b>\nZużywają ją zdolności i zaklęcia.\nMaksimum: 15 + 3 za punkt Siły Woli + Kondycja + 2 za poziom.\nOdnowa: ok. " + Num(enH, 0) + " na godzinę.");
-            StatLine(x3, ref y3, colW, "Regeneracja energii", "+" + Num(enH, 0) + " / godz.", "<b>Regeneracja energii</b>\nOk. " + Num(enH, 1) + " energii na godzinę gry (" + stt.EnergyRegenPer100Turns + " na 100 tur), także w walce.\nPodstawa: 8 + 1,5 za punkt Siły Woli" + (Mathf.Abs(stt.Mod("energy_regen")) > 0.001f ? ", modyfikatory " + Pct(stt.Mod("energy_regen")) : "") + ".\nZmęczenie i wyczerpanie ją spowalniają.");
-            StatLine(x3, ref y3, colW, "Sytość", (int)c.food + " / 100", FoodTip(), c.food < 20 ? UIStyle.bad : (Color?)null);
-            StatLine(x3, ref y3, colW, "Wypoczęcie", (int)(100 - c.fatigue) + " / 100", FatigueTip(), c.fatigue >= 75 ? UIStyle.bad : (Color?)null);
-            StatLine(x3, ref y3, colW, "Doświadczenie", c.xp + " / " + game.XpForLevel(c.level), "<b>Doświadczenie</b>\nZa pokonanych wrogów, zadania i odkrycia. Awans daje punkt atrybutu (co drugi poziom) i punkt talentu.\nZabite istoty: " + c.kills + ".");
+            StatLine(x3, ref y3, colW, "Regeneracja energii", "+" + Num(enH, 0) + " / godz.", "<b>Regeneracja energii</b>\nOk. " + Num(enH, 1) + " energii na godzinę gry (" + Num(stt.EnergyRegenPer100Turns, 2) + " na 100 tur), także w walce.\nGłód i zmęczenie zmniejszają tempo o połowę każde. Wyczerpanie je zatrzymuje.");
+            StatLine(x3, ref y3, colW, "Sytość", NeedValue(c.food) + " / 100", FoodTip(), Stats.HungerCondition(c.food) != null ? UIStyle.bad : (Color?)null);
+            StatLine(x3, ref y3, colW, "Wypoczęcie", NeedValue(100 - c.fatigue) + " / 100", FatigueTip(), Stats.FatigueCondition(c.fatigue) != null ? UIStyle.bad : (Color?)null);
+            StatLine(x3, ref y3, colW, "Doświadczenie", c.xp + " / " + game.XpForLevel(c.level), "<b>Doświadczenie</b>\nZa pokonanych wrogów, zadania i odkrycia. Każdy awans daje punkt atrybutu i punkt talentu.\nZabite istoty: " + c.kills + ".");
             StatLine(x3, ref y3, colW, "Udźwig", stt.CarryWeight().ToString("0") + " / " + stt.CarryCapacity().ToString("0") + " kg", "<b>Udźwig</b>\n30 kg + 4 kg za punkt Siły + premie. Założony ekwipunek waży połowę.\nPo przekroczeniu: Przeciążenie (−35 szybkości, −10% uniku).", stt.CarryWeight() > stt.CarryCapacity() ? UIStyle.bad : (Color?)null);
             StatLine(x3, ref y3, colW, "Pole widzenia", stt.Sight(1, false) + " pól", "<b>Pole widzenia</b> za dnia: 8 + połowa Percepcji powyżej 5 + premie. Nocą i w podziemiach widzisz tylko tyle, ile oświetla pochodnia lub latarnia" + (stt.Mod("darkvision") > 0 ? ", a twoje widzenie w ciemności dodaje " + Num(stt.Mod("darkvision"), 0) + " pola" : "") + ".");
             StatLine(x3, ref y3, colW, "Ceny u kupców", "×" + Num(stt.PriceFactor(), 2), "<b>Ceny u kupców</b>\nMnożnik cen przy kupowaniu (sprzedajesz proporcjonalnie drożej). Obniża go Ogłada (−3% za punkt powyżej 5) i Handel (−0,3% za punkt). Kupcy dyktują też ceny wg reputacji i pory roku.");
@@ -240,15 +238,15 @@ namespace Arthalion.UnityGame
                 }
                 y3 += 24;
             }
-            Section(x3, ref y3, colW, "Piętno żywiołów");
-            for (int i = 0; i < GameDB.Elements.Length; i++)
+            if (game.ShowStrain) Section(x3, ref y3, colW, "Piętno żywiołów");
+            if (game.ShowStrain) for (int i = 0; i < GameDB.Elements.Length; i++)
             {
                 string el = GameDB.Elements[i];
                 float v = U.GetOr(c.strain, el);
                 var br = new Rect(x3, y3, colW, 20);
                 GUI.Label(new Rect(x3 + 2, y3, 90, 20), GameDB.ElementNames[i], UIStyle.labelSmall);
                 UIStyle.Bar(new Rect(x3 + 90, y3 + 4, colW - 92, 12), v / 100f, SpriteLib.Hex(Game.ElementColor(el)), ((int)v) + "/100");
-                if (br.Contains(Event.current.mousePosition)) tooltipText = "<b>Piętno: " + GameDB.ElementNames[i] + "</b>\nRośnie z każdym zaklęciem tego żywiołu (×" + Num(stt.StrainMult(el), 2) + " u ciebie). Przy 40 i 70 pojawiają się skutki uboczne, przy 100 – trwała przemiana ciała (blizna).\nSłabnie z czasem, podczas snu i modlitwy.";
+                if (br.Contains(Event.current.mousePosition)) tooltipText = StrainTip(i);
                 y3 += 20;
             }
             y3 += 6;
@@ -258,7 +256,9 @@ namespace Arthalion.UnityGame
             {
                 int rep = U.GetOr(game.state.reputation, ks[i]);
                 string wanted = game.Var("wanted_" + ks[i]) > 0 ? UIStyle.Col(" (list gończy!)", UIStyle.bad) : "";
-                GUI.Label(new Rect(x3 + (i % 2) * (colW / 2), y3 + (i / 2) * 20, colW / 2, 20), game.KingdomName(ks[i]) + ": " + UIStyle.Col(rep.ToString(), rep >= 0 ? UIStyle.good : UIStyle.bad) + wanted, UIStyle.labelSmall);
+                var kr = new Rect(x3 + (i % 2) * (colW / 2), y3 + (i / 2) * 20, colW / 2, 20);
+                if (kr.Contains(Event.current.mousePosition)) { GUI.color = new Color(1f, 0.85f, 0.45f, 0.12f); GUI.DrawTexture(kr, SpriteLib.White); GUI.color = Color.white; tooltipText = RepTip(ks[i]); }
+                GUI.Label(kr, game.KingdomName(ks[i]) + ": " + UIStyle.Col(rep.ToString(), rep >= 0 ? UIStyle.good : UIStyle.bad) + wanted, UIStyle.labelSmall);
             }
             y3 += 44;
             GUI.Label(new Rect(x3, y3, colW, 20), "Ojczyzna: " + db.homelands[c.homeland].name, UIStyle.labelSmall);
@@ -266,18 +266,37 @@ namespace Arthalion.UnityGame
 
         static string Cap(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpper(s[0]) + s.Substring(1);
 
+        /// <summary>Składnik wartości w rozbiciu („Zręczność +6%”) – tylko gdy coś zmienia.</summary>
+        static void Part(List<string> parts, string name, float v, int dec = 0)
+        {
+            if (Mathf.Abs(v) >= (dec == 0 ? 0.5f : 0.05f)) parts.Add(name + " " + Signed(v, dec) + "%");
+        }
+
         string AccTip(bool ranged)
         {
             var stt = game.stats; var ws = stt.WeaponStats;
-            int zr = stt.Attr("zrecznosc");
-            string skill = ranged ? "Strzelectwo" : "Walka wręcz";
+            var parts = new List<string> { "podstawa 68%" };
+            Part(parts, "Zręczność", (stt.Attr("zrecznosc") - 5) * 3);
+            Part(parts, ranged ? "Strzelectwo" : "Walka wręcz", stt.Skill(ranged ? "ranged" : "melee") * 0.25f, 1);
+            Part(parts, "broń", ws.acc);
+            Part(parts, "cechy, sprzęt i stany", stt.Mod("acc"));
             var sb = new StringBuilder();
-            sb.Append("<b>Celność ").Append(ranged ? "dystansowa" : "w zwarciu").Append("</b>\n");
-            sb.Append("Szansa trafienia przeciwnika bez uniku. Faktyczna szansa = celność − unik celu (od 5% do 97%); +30%, gdy cel cię nie widzi lub jest bezbronny");
-            if (ranged) sb.Append("; −3% za każde pole powyżej 4; wróg tuż obok: " + (stt.RangedWeapon ? "−" + Game.CloseShotPenaltyFor(stt.Weapon) + "%" : "kara") + " (łuk −25, kusza −15, pistolet −5)");
-            sb.Append(".\nPodstawa 68% · Zręczność ").Append(Signed((zr - 5) * 3, 0)).Append("% · ").Append(skill).Append(" ").Append(Signed(stt.Skill(ranged ? "ranged" : "melee") * 0.25f)).Append("% · broń ").Append(Signed(ws.acc, 0)).Append("% · inne ").Append(Signed(stt.Mod("acc"), 0)).Append("%");
+            sb.Append("<b>Celność ").Append(ranged ? "dystansowa " : "w zwarciu ").Append(stt.Accuracy(ranged)).Append("%</b>\nSzansa trafienia = celność − unik celu.");
+            if (ranged && stt.RangedWeapon) sb.Append("\nCel dalej niż 4 pola: −3% za każde pole. Wróg tuż obok: −").Append(Game.CloseShotPenaltyFor(stt.Weapon)).Append("%.");
+            sb.Append("\n").Append(UIStyle.Col(Cap(string.Join(" · ", parts)) + ".", UIStyle.dim));
             if (ranged && !stt.RangedWeapon) sb.Append("\n").Append(UIStyle.Col("Nie masz broni dystansowej.", UIStyle.dim));
             return sb.ToString();
+        }
+
+        string EvasionTip()
+        {
+            var stt = game.stats;
+            var parts = new List<string> { "podstawa 5%" };
+            Part(parts, "Zręczność", (stt.Attr("zrecznosc") - 5) * 2);
+            Part(parts, "Percepcja", stt.Attr("percepcja") - 5);
+            Part(parts, "Skradanie", stt.Skill("stealth") * 0.05f, 1);
+            Part(parts, "sprzęt, cechy i stany", stt.Mod("evasion"));
+            return "<b>Unik " + stt.Evasion + "%</b>\nOdejmowany od celności atakującego – o tyle rzadziej cię trafia.\n" + UIStyle.Col(Cap(string.Join(" · ", parts)) + ".", UIStyle.dim);
         }
 
         string ArmorTip(string t)
@@ -317,21 +336,61 @@ namespace Arthalion.UnityGame
             return sb.ToString();
         }
 
+        string CondLine(string traitId) => db.traits.TryGetValue(traitId, out var td) ? td.name + (td.mods.Count > 0 ? " · " + TraitModsText(td) : "") : traitId;
+        string TraitName(string traitId) => db.traits.TryGetValue(traitId, out var td) ? td.name : traitId;
+
+        static string NeedValue(float value) => value > 0 && value < 1 ? "poniżej 1" : ((int)value).ToString();
+
+        // paski stanu: to, co działa teraz; przy pełnym pasku – krótkie objaśnienie i próg, od którego zaczyna szkodzić
         string FoodTip()
         {
             var c = game.state.pc;
-            return "<b>Sytość " + (int)c.food + "/100</b>\nSpada z czasem i w podróży. Jedz racje, chleb, mięso – w ekwipunku przycisk „Użyj”.\n" +
-                "Poniżej 20: Głód (−3% celności, wolniejsza regeneracja).\nPrzy 0: Wygłodzenie (−10% celności, −1 Siły, brak regeneracji).";
+            string cond = Stats.HungerCondition(c.food);
+            return "<b>Sytość " + NeedValue(c.food) + "/100</b>\n" + (cond != null
+                ? UIStyle.Col(CondLine(cond), UIStyle.bad) + (c.food <= 0 ? "\nNa jawie co turę masz " + Game.StarvationDamagePercent + "% szans stracić 1 PZ." : "\nPrzy 0 zacznie ubywać zdrowia.")
+                : "Poniżej " + Stats.LowNeed + " – głód. Przy 0 – wygłodzenie.");
         }
 
         string FatigueTip()
         {
             var c = game.state.pc;
-            return "<b>Wypoczęcie " + (int)(100 - c.fatigue) + "/100</b>\nSpada z czasem (ok. 3 na godzinę), w marszu i w walce. Sen (R) w łóżku, karczmie albo w obozie je odnawia.\n" +
-                "Poniżej 25: Zmęczenie (−5% celności, wolniejsza regeneracja energii).\nPoniżej 5: Wyczerpanie (−12% celności, −10 szybkości).";
+            string cond = Stats.FatigueCondition(c.fatigue);
+            return "<b>Wypoczęcie " + NeedValue(100 - c.fatigue) + "/100</b>\n" + (cond != null
+                ? UIStyle.Col(CondLine(cond), UIStyle.bad) + "\nPrześpij się (R)."
+                : "Poniżej " + Stats.LowNeed + " – zmęczenie. Przy 0 – wyczerpanie.");
         }
 
-        float PerHour(int per100) => per100 / 100f * 3600f / Mathf.Max(1, db.config.secondsPerTurn);
+        /// <summary>Piętno żywiołu: bieżący skutek i najbliższy próg (przy 70+ – ostrzeżenie przed trwałą blizną).</summary>
+        string StrainTip(int i)
+        {
+            var c = game.state.pc;
+            string el = GameDB.Elements[i];
+            float v = U.GetOr(c.strain, el), mult = game.stats.StrainMult(el);
+            var sb = new StringBuilder("<b>Piętno: " + GameDB.ElementNames[i] + " " + (int)v + "/100</b>\n");
+            sb.Append("Rośnie z zaklęciami tego żywiołu").Append(Mathf.Abs(mult - 1) > 0.01f ? " (u ciebie ×" + Num(mult, 2) + ")" : "").Append(", słabnie z czasem, we śnie i po modlitwie.");
+            if (v >= 70) sb.Append("\n").Append(UIStyle.Col(CondLine("strain_" + el + "_2"), UIStyle.bad));
+            else if (v >= 40) sb.Append("\n").Append(UIStyle.Col(CondLine("strain_" + el + "_1"), UIStyle.bad));
+            if (v < 40) sb.Append("\n").Append(UIStyle.Col("Od 40: " + CondLine("strain_" + el + "_1"), UIStyle.dim));
+            else if (v < 70) sb.Append("\n").Append(UIStyle.Col("Od 70: " + CondLine("strain_" + el + "_2"), UIStyle.dim));
+            else sb.Append("\n").Append(UIStyle.Col(c.scars.Contains("scar_" + el) ? "Przy 100 żywioł cię zrani (−10 PZ)." : "Przy 100: trwała blizna – " + TraitName("scar_" + el) + ".", UIStyle.bad));
+            return sb.ToString();
+        }
+
+        /// <summary>Reputacja w królestwie: na co wpływa (ceny u kupców), bieżący mnożnik i najbliższy próg.</summary>
+        string RepTip(string k)
+        {
+            int rep = U.GetOr(game.state.reputation, k);
+            float f = Game.RepPriceFactor(rep);
+            var sb = new StringBuilder("<b>Reputacja: " + game.KingdomName(k) + " " + Num(rep, 0) + "</b>\n");
+            sb.Append("Opinia o tobie w tym królestwie. Od niej zależą ceny u tamtejszych kupców – teraz ").Append(Mathf.Abs(f - 1) < 0.001f ? "bez zmian" : Pct(f - 1)).Append(".");
+            string next = rep >= 40 ? null : rep >= 20 ? "Od 40: ceny −15%." : rep > -5 ? "Od 20: ceny −8%." : rep > -20 ? "Od −4: ceny bez zmian." : "Od −19: ceny +12%.";
+            if (next != null) sb.Append("\n").Append(UIStyle.Col(next, UIStyle.dim));
+            sb.Append("\n").Append(UIStyle.Col("Rośnie za kontrakty i zadania, spada za przestępstwa.", UIStyle.dim));
+            if (game.Var("wanted_" + k) > 0) sb.Append("\n").Append(UIStyle.Col("List gończy: straż w osadach tego królestwa cię rozpozna. Wygasa z czasem.", UIStyle.bad));
+            return sb.ToString();
+        }
+
+        float PerHour(float per100) => per100 / 100f * 3600f / Mathf.Max(1, db.config.secondsPerTurn);
 
         string DurationText(int turns)
         {
@@ -347,47 +406,56 @@ namespace Arthalion.UnityGame
             if (!string.IsNullOrEmpty(td.desc)) sb.Append("\n").Append(td.desc);
             if (td.mods.Count > 0)
             {
-                var m = new Dictionary<string, float>();
-                foreach (var kv in td.mods) m[kv.Key] = kv.Value * stacks;
-                sb.Append("\n").Append(UIStyle.Col("Skutki: " + ModsText(m), UIStyle.gold));
+                string effects = TraitModsText(td);
+                if (stacks > 1)
+                {
+                    var m = new Dictionary<string, float>();
+                    foreach (var kv in td.mods) m[kv.Key] = kv.Value * stacks;
+                    effects = ModsText(m);
+                }
+                sb.Append("\n").Append(UIStyle.Col("Skutki: " + effects, UIStyle.gold));
             }
             return sb.ToString();
         }
 
+        /// <summary>Wiara: kiedy ostatnia modlitwa, czy słabnie, co teraz daje (łaska, moc modlitw) i ostrzeżenia tylko wtedy, gdy dotyczą postaci.</summary>
         string FaithTip(GodDef god)
         {
             var c = game.state.pc;
             int f = (int)c.faith;
             var bl = db.Status(god.blessing);
-            int dist = Mathf.Clamp((int)(72 - c.faith * 0.45f), 26, 74);
-            var sb = new StringBuilder("<b>Wiara w " + db.GodGen(god.id) + ": " + f + "/100</b>\n");
-            sb.Append("Siła więzi z patronem. Daje:\n");
-            sb.Append("• Błogosławieństwo z modlitwy trwa dłużej: ").Append(DurationText(600 + f * 10)).Append(bl != null ? " (" + bl.name + ": " + StatusEffectText(bl) + ")" : "").Append("\n");
-            sb.Append("• W Ostatniej Podróży światło boga jest bliżej: ok. ").Append(dist).Append(" pól (przy 0 wiary – 72, przy 100 – 27)\n");
-            sb.Append("• Poniżej 20: dwa dodatkowe cienie Kainera na drodze duszy").Append(c.faith < 20 ? UIStyle.Col(" – dotyczy cię teraz!", UIStyle.bad) : "").Append("\n");
-            sb.Append("• Moc modlitw kapłana: ").Append(Pct(game.stats.FaithPowerBonus)).Append(" (wiara 50 – bez zmian, 100 – +25%, 0 – −25%)\n");
-            sb.Append("• Niektóre zadania i rozmowy z kapłanami wymagają silnej wiary\n");
-            sb.Append(UIStyle.Col("Rośnie: modlitwa przy ołtarzu twojego boga raz dziennie (+" + Game.FaithPrayerGain + ", ofiara do +" + Game.FaithOfferingMax + ": +1 za każde 10 " + db.config.currencyShort + "), niszczenie ołtarzy Kainera (+5), zadania kultu.", UIStyle.dim)).Append("\n");
+            var sb = new StringBuilder("<b>Wiara w " + db.GodGen(god.id) + " " + f + "/100</b>");
             int since = game.DaysSincePrayer;
-            sb.Append(UIStyle.Col("Słabnie: powyżej 50 – gdy nie modlisz się dłużej niż " + Game.FaithDecayAfterDays + " dni (−1 dziennie, do 50)" + (since >= 0 ? "; ostatnia modlitwa: " + (since == 0 ? "dziś" : since == 1 ? "wczoraj" : since + " dni temu") : "") + ". Grzechy: zabicie mieszkańca −5, magia śmierci −10, zabicie świętego stworzenia Pansusa −20, modlitwa przy ołtarzu Kainera −10, ofiara krwi −20, Piętno −30.", UIStyle.dim));
-            if (db.professions.TryGetValue(c.profession, out var pf) && pf.needsGod) sb.Append("\n").Append(UIStyle.Col(game.Var("mark_lost") > 0 ? game.Substitute("Wiara spadła do zera – {g:straciłeś|straciłaś} Znamię kapłańskie. Odzyskasz je pokutą w świątyni.") : "Przy wierze 0 kapłan traci Znamię kapłańskie (odzyska je pokutą w świątyni).", game.Var("mark_lost") > 0 ? UIStyle.bad : UIStyle.dim));
-            if (game.KainerDebt > 0) sb.Append("\n").Append(UIStyle.Col("Kainer o tobie pamięta. W Ostatniej Podróży jego cienie są szybsze; pokuta w świątyni i rozbijanie jego ołtarzy pomagają zapomnieć.", UIStyle.bad));
+            sb.Append("\n").Append(since < 0 ? game.Substitute("Jeszcze nie {g:modliłeś|modliłaś} się przy ołtarzu " + db.GodGen(god.id) + ".")
+                : "Ostatnia modlitwa przy ołtarzu: " + (since == 0 ? "dziś" : since == 1 ? "wczoraj" : since + " dni temu"));
+            if (game.FaithDecaying) sb.Append("\n").Append(UIStyle.Col("Wiara słabnie o 1 pkt dziennie – pomódl się przy ołtarzu.", UIStyle.bad));
+            if (bl != null) sb.Append("\n").Append(bl.name).Append(" po modlitwie: ok. ").Append(DurationText(600 + f * 10));
+            if (c.abilities.Exists(a => db.Ability(a)?.holy == true)) sb.Append("\nPremia z wiary do mocy modlitw: ").Append(Pct(game.stats.FaithPowerBonus));
+            if (c.faith < 20) sb.Append("\n").Append(UIStyle.Col("Wiara poniżej 20: w Ostatniej Podróży czekają dwa dodatkowe cienie Kainera.", UIStyle.bad));
+            if (db.professions.TryGetValue(c.profession, out var pf) && pf.needsGod)
+            {
+                if (game.Var("mark_lost") > 0) sb.Append("\n").Append(UIStyle.Col(game.Substitute("{g:Straciłeś|Straciłaś} Znamię kapłańskie – odzyskasz je pokutą w świątyni."), UIStyle.bad));
+                else if (c.faith <= 20) sb.Append("\n").Append(UIStyle.Col("Przy wierze 0 stracisz Znamię kapłańskie.", UIStyle.bad));
+            }
+            if (game.KainerDebt > 0) sb.Append("\n").Append(UIStyle.Col("Dług wobec Kainera " + game.KainerDebt + ": jego cienie są szybsze. Zmniejsza go pokuta i rozbijanie jego ołtarzy.", UIStyle.bad));
+            if (!game.FaithDecaying) sb.Append("\n").Append(UIStyle.Col("Rośnie, gdy modlisz się przy ołtarzu " + db.GodGen(god.id) + " (raz dziennie).", UIStyle.dim));
             return sb.ToString();
         }
 
+        /// <summary>Herezja: skutki, które działają teraz, i najwyżej jeden następny próg.</summary>
         string HeresyTip()
         {
             var c = game.state.pc;
-            var sb = new StringBuilder("<b>Herezja (podejrzenie): " + (int)c.heresy + "/100</b>\n");
-            sb.Append("Rośnie, gdy świadkowie widzą, jak czarujesz bez Znamienia kapłańskiego (+12 i +2 za każdego świadka; magia śmierci +40), gdy kapłan, strażnik lub inkwizytor wyczuje od ciebie Woń grobu (+" + Game.ScentHeresy + "), oraz za zakazane praktyki.\n");
-            sb.Append("Maleje o 2 dziennie; wyświęcenie na kapłana zdejmuje 30.\n");
-            sb.Append(Thr(c.heresy, 30, "od 30: ceny +20%, kapłani i strażnicy patrzą podejrzliwie")).Append("\n");
-            sb.Append(Thr(c.heresy, 40, "od 40: na traktach szukają cię inkwizytorzy (+10% szans na zdarzenia)")).Append("\n");
-            sb.Append(Thr(c.heresy, 50, "od 50: czarując przy świadkach – straż i kapłani atakują, list gończy w królestwie"));
+            float h = c.heresy;
+            var sb = new StringBuilder("<b>Herezja " + (int)h + "/100</b>\nPodejrzenie, które rośnie, gdy ktoś widzi, jak czarujesz bez Znamienia kapłańskiego. Maleje o 2 dziennie.");
+            if (h >= 30) sb.Append("\n").Append(UIStyle.Col("Zakupy droższe o 20%, kapłani i strażnicy patrzą podejrzliwie.", UIStyle.bad));
+            if (h >= 40) sb.Append("\n").Append(UIStyle.Col("Na traktach mogą cię spotkać inkwizytorzy.", UIStyle.bad));
+            if (h >= Game.HeresyAccuseAt) sb.Append("\n").Append(UIStyle.Col("Czarowanie przy świadkach skończy się oskarżeniem: straż i kapłani zaatakują.", UIStyle.bad));
+            string next = h < 30 ? "Od 30: zakupy droższe o 20%." : h < 40 ? "Od 40: inkwizytorzy mogą cię spotkać na traktach." : h < Game.HeresyAccuseAt ? "Od 50: czarowanie przy świadkach skończy się oskarżeniem." : null;
+            if (next != null) sb.Append("\n").Append(UIStyle.Col(next, UIStyle.dim));
+            if (game.player.Has("grave_scent")) sb.Append("\n").Append(UIStyle.Col("Woń grobu: kapłan, strażnik albo inkwizytor, który cię zobaczy, podniesie herezję o " + Game.ScentHeresy + ".", UIStyle.bad));
             return sb.ToString();
         }
-
-        static string Thr(float v, float t, string txt) => v >= t ? UIStyle.Col("● " + txt, UIStyle.bad) : UIStyle.Col("○ " + txt, UIStyle.dim);
 
         string KainerTip()
         {
@@ -399,11 +467,22 @@ namespace Arthalion.UnityGame
                    UIStyle.Col("Trzecie Piętno – koniec gry: dusza przepada na zawsze.", UIStyle.bad);
         }
 
+        /// <summary>Zgony i Ostatnia Podróż – z tym, jak daleko jest teraz światło boga i ile cieni czeka.</summary>
         string DeathsTip()
         {
-            return "<b>Zgony: " + game.state.deaths + "</b>\nIle razy twoje ciało padło. Po śmierci dusza wyrusza w Ostatnią Podróż: biegnij do światła swojego boga, unikając cieni Kainera.\n" +
-                   "Udany powrót: budzisz się w świątyni, w której ostatnio się modliłeś, z połową zdrowia, osłabiony, a kapłani biorą 10% złota.\n" +
-                   "Złapany przez cień: to samo, ale dostajesz Piętno Kainera i tracisz 20% złota." + (game.state.hardcore ? UIStyle.Col("\nTryb hardkorowy: pierwsza śmierć kończy grę.", UIStyle.bad) : "");
+            var c = game.state.pc;
+            var god = db.God(c.god);
+            var sb = new StringBuilder("<b>Zgony: " + game.state.deaths + "</b>\nPo śmierci dusza biegnie przez Wymiar Umarłych do światła " + (god != null ? db.GodGen(god.id) : "nieznanego boga") + ", uciekając przed cieniami Kainera.");
+            if (game.state.hardcore) sb.Append("\n").Append(UIStyle.Col("Tryb hardkorowy: pierwsza śmierć kończy grę.", UIStyle.bad));
+            else
+            {
+                sb.Append("\nŚwiatło: ok. ").Append(MapGenerator.SoulLightDistance(c.faith, c.god)).Append(" pól od startu").Append(god == null ? " (bez patrona – tylko słaby blask)" : "");
+                sb.Append("\nCienie Kainera: ").Append(MapGenerator.KainerShadeCount(c.faith, c.kainerMarks, c.god))
+                  .Append(game.KainerDebt > 0 ? ", szybsze o " + Mathf.RoundToInt(game.KainerDebt * Game.KainerDebtShadeSpeed * 100) + "%" : "")
+                  .Append(c.kainerGifts.Contains("shadow") ? ", stoją przez pierwsze " + Tury(Game.KainerShadowGiftTurns) : "");
+                sb.Append("\n").Append(UIStyle.Col("Po powrocie budzisz się w świątyni z połową zdrowia, a kapłani biorą 10% złota. Złapany przez cień – 20% i Piętno Kainera.", UIStyle.dim));
+            }
+            return sb.ToString();
         }
 
         /// <summary>Modyfikatory jako czytelny tekst, np. „+3% uniku, −8 kg udźwigu”.</summary>
@@ -414,6 +493,12 @@ namespace Arthalion.UnityGame
             return string.Join(", ", parts);
         }
 
+        static string TraitModsText(TraitDef trait)
+        {
+            if (trait.id != "exhausted") return ModsText(trait.mods);
+            return ModValue("energy_regen_pct", U.GetOr(trait.mods, "energy_regen_pct")) + ", " + ModValue("speed_pct", U.GetOr(trait.mods, "speed_pct")) + ", −1 do wszystkich atrybutów";
+        }
+
         public static string ModValue(string k, float v)
         {
             string name = ModName(k);
@@ -421,9 +506,14 @@ namespace Arthalion.UnityGame
             if (k == "skinning") return "+50% " + name;                                        // ×1,5 szansy na łup ze zwierzyny
             if (k == "craft_speed") return Pct(-v) + " " + name;                                 // 0,4 = praca o 40% krótsza
             if (k == "rune_luck") return Signed(v * 100, 0) + "% " + name;                      // punkty procentowe szansy
+            if (k == "witness_range") return "Świadkowie dostrzegą twój czar tylko z " + Math.Max(2, 9 + (int)v) + " pól (zamiast 9)";
             if (k == "field_repair") return Pct(v) + " " + name + " (granica naprawy " + Signed(v * 75, 0) + "%)";
-            bool frac = k.StartsWith("resist_") || k.StartsWith("spell") || k == "dmg" || k == "dmg_ranged" || k == "xp" || k == "trade" || k == "regen" || k == "energy_regen" || k == "energy_pct"
-                        || k == "strain_resist" || k == "stun_resist" || k == "mind_resist" || k == "travel_speed" || k == "ambush_avoid" || k == "learn" || k == "alchemy_luck" || k == "wear";
+            if (k == "persuade" || k == "pickpocket") return Signed(v * 100, 0) + "% " + name;   // punkty procentowe szansy
+            if (k == "lockpick_break") return Pct(v) + " " + name;
+            if (k == "relentless") return Pct(v) + " " + name + " i odporność na strach";
+            if (k == "fine_discount" || k == "dot_short") return Pct(-v) + " " + name;          // 0,3 = o 30% mniej / krócej
+            bool frac = k.StartsWith("resist_") || k.StartsWith("spell") || k == "dmg" || k == "dmg_ranged" || k == "xp" || k == "trade" || k == "regen" || k == "energy_regen" || k.EndsWith("_pct")
+                        || k == "prayer" || k == "extra_harvest" || k == "strain_resist" || k == "stun_resist" || k == "mind_resist" || k == "travel_speed" || k == "ambush_avoid" || k == "learn" || k == "alchemy_luck" || k == "wear" || k == "rep_gain" || k == "dressing_heal" || k == "brew_power";
             bool pctPts = k == "acc" || k == "evasion" || k == "crit" || k == "block";
             if (frac) return Pct(v) + " " + name;
             if (pctPts) return Signed(v, 0) + "% " + name;

@@ -132,17 +132,24 @@ rec("f_red_steel","Czerwona Stal (sekret Durvanu)","red_steel_ingot",["red_ore",
 rec("f_steel_sword","Stalowy miecz","steel_sword",["steel_ingot","steel_ingot","leather"],15,True,"forge")
 rec("f_steel_dagger","Stalowy sztylet","steel_dagger",["steel_ingot","leather_scraps"],10,True,"forge")
 rec("f_iron_shield","Żelazna tarcza","iron_shield",["iron_ingot","iron_ingot","leather"],10,True,"forge")
+rec("f_spear","Włócznia","spear",["iron_ingot","timber"],5,True,"forge")
+rec("f_iron_helm","Żelazny hełm","iron_helm",["iron_ingot","leather"],10,True,"forge")
+rec("f_gambeson","Przeszywanica","gambeson",["cloth","cloth","cloth","leather_scraps"],5,True,"forge")
 rec("f_chainmail","Kolczuga","chainmail",["iron_ingot","iron_ingot","iron_ingot","leather"],20,True,"forge")
+rec("f_plate_greaves","Nagolenniki płytowe","plate_greaves",["steel_ingot","steel_ingot","leather"],30,False,"forge")
+rec("f_steel_breastplate","Stalowy napierśnik","steel_breastplate",["steel_ingot","steel_ingot","steel_ingot","leather"],40,False,"forge")
 rec("f_red_sword","Miecz z Czerwonej Stali","red_steel_sword",["red_steel_ingot","red_steel_ingot","leather"],45,False,"forge")
 rec("f_red_plate","Zbroja z Czerwonej Stali","red_steel_plate",["red_steel_ingot","red_steel_ingot","red_steel_ingot","red_steel_ingot","leather"],55,False,"forge")
-rec("f_sun_shield","Słoneczna Tarcza","sun_shield",["tarczogrzbiet_plate","tarczogrzbiet_plate","tarczogrzbiet_plate","leather"],25,True,"forge")
-rec("f_sun_armor","Słoneczny Pancerz","sun_armor",["tarczogrzbiet_plate","tarczogrzbiet_plate","tarczogrzbiet_plate","tarczogrzbiet_plate","tarczogrzbiet_plate","leather"],35,True,"forge")
-rec("f_zmijorosl_armor","Pancerz ze żmijorośli","zmijorosl_armor",["zmijorosl_petal","zmijorosl_petal","zmijorosl_petal","leather_jacket","resin"],25,True,"forge")
+rec("f_sun_shield","Słoneczna Tarcza","sun_shield",["tarczogrzbiet_plate","tarczogrzbiet_plate","tarczogrzbiet_plate","leather"],35,False,"forge")
+rec("f_sun_armor","Słoneczny Pancerz","sun_armor",["tarczogrzbiet_plate","tarczogrzbiet_plate","tarczogrzbiet_plate","tarczogrzbiet_plate","tarczogrzbiet_plate","leather"],45,False,"forge")
+rec("f_zmijorosl_armor","Pancerz ze żmijorośli","zmijorosl_armor",["zmijorosl_petal","zmijorosl_petal","zmijorosl_petal","leather_jacket","resin"],35,False,"forge")
 rec("f_leather","Wyprawianie skóry","leather",["leather_scraps","leather_scraps","salt"],0,True,"forge")
 rec("f_fur_cloak","Futrzany płaszcz","fur_cloak",[["wolf_pelt","bear_pelt","mammoth_fur"],["wolf_pelt","bear_pelt","mammoth_fur"],"leather"],5,True,"forge")
 rec("f_arrows","Strzały (20)","arrows",["resin","leather_scraps",["iron_ingot","obsidian_shard","bone_shards"]],0,True,"forge",count=20)
 rec("f_bolts","Bełty (15)","bolts",["resin",["iron_ingot","obsidian_shard"]],5,True,"forge",count=15)
-rec("f_morgras_sword","Morgraski miecz","morgras_sword",["obsidian_shard","obsidian_shard","obsidian_shard","drenir_heartwood"],30,True,"forge")
+rec("f_morgras_sword","Morgraski miecz","morgras_sword",["obsidian_shard","obsidian_shard","obsidian_shard","drenir_heartwood"],30,False,"forge")
+rec("f_lockpick","Wytrychy (3)","lockpick",["iron_ingot"],5,True,"forge",count=3)
+rec("f_crossbow","Kusza","crossbow",["timber","steel_ingot","leather"],30,False,"forge")
 rec("f_repair_kit","Zestaw naprawczy","repair_kit",["iron_ingot",["leather_scraps","cloth"],["resin","animal_fat","wax"]],10,True,"forge",desc="Nity, dratwa i smar do naprawy sprzętu w drodze.")
 # runy – wymagają kamienia runicznego i składnika żywiołu; poznaje się je z „Księgi run lanarskich” (Kowal zna trzy od początku)
 rec("r_rune_ember","Runa Żaru","rune_ember",["rune_stone",["wrzatnik_glands","migotnik_bladder","red_dragon_scale"],"sulfur"],30,False,"forge")
@@ -169,6 +176,7 @@ import json as _json
 _items = {i["id"]: i for i in _json.load(open(os.path.join(OUT, "items.json"), encoding="utf-8"))}
 FORGE_MIN = {"f_iron_ingot": 60, "f_steel_ingot": 90, "f_red_steel": 180, "f_leather": 120, "f_arrows": 60, "f_bolts": 60, "f_repair_kit": 45,
              "f_steel_dagger": 90, "f_steel_sword": 180, "f_red_sword": 240, "f_morgras_sword": 180, "f_iron_shield": 150, "f_sun_shield": 180,
+             "f_spear": 90, "f_iron_helm": 120, "f_gambeson": 120, "f_plate_greaves": 240, "f_steel_breastplate": 360, "f_lockpick": 45, "f_crossbow": 180,
              "f_fur_cloak": 120, "f_chainmail": 360, "f_zmijorosl_armor": 240, "f_sun_armor": 300, "f_red_plate": 480}
 COOK_MIN = {"c_meat": 20, "c_fish": 30, "c_ration": 60}
 def _r5(v): return int(round(v / 5.0) * 5)

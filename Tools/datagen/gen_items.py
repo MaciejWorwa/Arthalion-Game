@@ -120,6 +120,7 @@ arm("amber_amulet","Bursztynowy amulet","Ciepły bursztyn zatrzymujący światł
 for g, n, m in [("vinri","Symbol Vinriego (krąg z kroplą)",{"resist_water":0.1,"energy":5}),("tigarus","Symbol Tigarusa (płonące oko)",{"resist_fire":0.1,"dmg":0.05}),("pansus","Symbol Pansusa (runa skały)",{"armor":1,"resist_poison":0.1}),("buaan","Symbol Buaana (tornado)",{"evasion":3,"resist_air":0.1}),("orillan","Symbol Orillana (lodowy pióropusz)",{"resist_ice":0.15,"hp":5})]:
     arm("symbol_"+g,n,"Święty symbol. Wierni noszą go na szyi.","amulet",40,0.1,A(0),mods=m)
 arm("lanar_eye","Oko Lanara","Kryształ z trzecim okiem wyrzeźbionym w środku. Pozwala dostrzec przepływy energii.","amulet",950,0.1,A(0),"legendary",mods={"sight":2,"spell":0.12,"darkvision":3})
+arm("ash_feather","Popielne Pióro","Amulet Kurraka: pióro kurhańca zatopione w zastygłym popiele z kości. Ciepłe w dotyku – płomienie ustępują przed tym, kto je nosi, i chętniej go słuchają.","amulet",340,0.1,A(0),"rare",mods={"resist_fire":0.25,"spell_fire":0.1,"wola":1})
 arm("ancestor_stone","Kamień Przodków","Krasnoludzki kamień, w którym ukryto duszę przodka. Szepcze, gdy grozi niebezpieczeństwo.","amulet",300,0.5,A(0),"rare",mods={"resist_death":0.3,"wola":1})
 arm("silver_ring","Srebrny pierścień","","ring",60,0.05,A(0),mods={"oglada":1})
 arm("ring_vigor","Pierścień krzepy","","ring",220,0.05,A(0),"uncommon",mods={"hp":10,"kondycja":1})
@@ -138,10 +139,10 @@ food("bread","Chleb","Bochenek chleba.",2,25)
 food("cheese","Ser","Krąg sera.",4,25)
 food("apple","Jabłko","",1,10,0.1)
 food("dried_meat","Suszone mięso","",5,35)
-food("smoked_fish","Wędzona ryba","Specjalność Vindilu.",4,30)
+food("smoked_fish","Wędzona ryba","Specjalność Vindilu.",4,50)
 food("raw_meat","Surowe mięso","Lepiej upiec przy ogniu.",2,10,0.5)
 food("cooked_meat","Pieczone mięso","",6,40,0.5)
-food("szronica_fin","Płetwa szronicy","Lokalny przysmak Galithii.",12,35)
+food("szronica_fin","Płetwa szronicy","Lokalny przysmak Galithii.",12,25)
 food("blekitnik","Błękitnik","Miód pitny z Ankandilu – ciemnozłoty z błękitnym połyskiem, z nektaru modrzenicy. Rozgrzewa i uspokaja.",40,10,0.8,[("warmth",300),("calm",200),("drunk",100)])
 food("ale","Piwo","",2,8,0.6,[("drunk",60)])
 food("wine","Wino z Winnych Stopni","Słynne wino z Kazalfell.",25,8,0.8,[("drunk",80)])
@@ -356,7 +357,7 @@ recipes_books = [("book_healing","Zielnik ligortański","healing_potion"),("book
 for bid, bn, rid in recipes_books:
     item(bid,"Receptura: "+bn,"Uczy receptury alchemicznej.","book",80,0.3,1,rarity="uncommon",use={"teachRecipe":rid},icon="recipe_book")
 # fabularne
-for qid,nm,desc in [("courier_letter","List z pieczęcią Durvanu","Zakrwawiony list Hadrika z Durvanu. Na pieczęci archiwum odcisnęły się ślady palców."),("kaldorn_seal","Glejt do Wysokiej Akademii","Zapieczętowany dokument. Noszący go może prosić Magistrę Ilse Varn o wgląd w zbiory."),("lanar_star_map","Gwiezdna mapa Lanarów","Kamienna płyta z układem ciał niebieskich – Wymiarów. Jedno miejsce zaznaczono płonącym okiem."),("tigarus_key_shard","Odłamek Klucza Tigarusa","Rozgrzany do czerwoności fragment metalu, który nigdy nie stygnie."),("tigarus_key","Klucz Tigarusa","Piąty Klucz do Twierdzy Arthal – zaginiony wraz z Lanarami. Pulsuje żarem Słońca."),("lich_orders","Rozkazy licza","Pergamin z rozkazami dla armii Kainera. Pismo wije się jak robaki."),("born_stone","Kamień Przodków rodu Żelazobrodych","Kamień, w którym ukryto duszę przodka Borna."),("bormfar_journal","Dziennik Bormfara","Notatki Łowcy Smoków o leżu w Wichrowych Grzbietach."),("vexra_sample","Próbka dla Vexry","Szczelnie zamknięta fiolka."),("blekitnik_cask","Beczułka Błękitnika","Beczułka miodu dla karczmy."),("refugee_amulet","Amulet uchodźczyni","Mały symbol Vinriego na rzemyku."),("menhir_shard","Odłamek menhiru","Kamień z kręgu druidów, pulsujący magią ziemi."),("white_lady_silk","Biały jedwab","Nić Białej Pani – zimna jak lód."),("wrota_seal","Pieczęć Wrót","Kamień, który – według Lanarów – może zamknąć przejście między wymiarami.")]:
+for qid,nm,desc in [("courier_letter","List z pieczęcią Durvanu","Zakrwawiony list Hadrika z Durvanu. Na pieczęci archiwum odcisnęły się ślady palców."),("kaldorn_seal","Glejt do Wysokiej Akademii","Zapieczętowany dokument. Noszący go może prosić Magistrę Ilse Varn o wgląd w zbiory."),("lanar_star_map","Gwiezdna mapa Lanarów","Kamienna płyta z układem ciał niebieskich – Wymiarów. Jedno miejsce zaznaczono płonącym okiem."),("tigarus_key_shard","Odłamek Klucza Tigarusa","Rozgrzany do czerwoności fragment metalu, który nigdy nie stygnie."),("tigarus_key","Klucz Tigarusa","Piąty Klucz do Twierdzy Arthal – zaginiony wraz z Lanarami. Pulsuje żarem Słońca."),("lich_orders","Rozkazy licza","Pergamin z rozkazami dla armii Kainera. Pismo wije się jak robaki."),("born_stone","Kamień Przodków rodu Żelazobrodych","Kamień, w którym ukryto duszę przodka Borna."),("bormfar_journal","Dziennik Bormfara","Notatki Łowcy Smoków o leżu w Wichrowych Grzbietach."),("vexra_sample","Próbka dla Vexry","Szczelnie zamknięta fiolka."),("blekitnik_cask","Beczułka Błękitnika","Beczułka miodu dla karczmy."),("refugee_amulet","Amulet uchodźczyni","Mały symbol Vinriego na rzemyku."),("menhir_shard","Odłamek menhiru","Kamień z kręgu druidów, pulsujący magią ziemi."),("white_lady_silk","Biały jedwab","Nić Białej Pani – zimna jak lód."),("wrota_seal","Pieczęć Wrót","Kamień, który – według Lanarów – może zamknąć przejście między wymiarami."),("valoran_skulls","Czaszki z kurhanów","Siedem valorańskich czaszek owiniętych w rzemień z czerwonymi piórami. Na każdej ktoś wymalował popiołem znak ognia.")]:
     item(qid,nm,desc,"quest",0,0.2,1,rarity="rare")
 # --- skuteczność pancerzy wobec obrażeń cięte / kłute / obuchowe (1.0 = 100%; domyślnie 100% / 80% / 70%)
 #     Kolczuga świetnie zatrzymuje cięcia, ale grot i obuch przechodzą; przeszywanica i futra tłumią uderzenia;
@@ -452,6 +453,8 @@ for it in I:
     if it["id"] in VIAL_DRINKS + VIAL_COATS + VIAL_THROWN + VIAL_INGREDIENTS: tag("vial")
     if it["id"] in VIAL_DRINKS or it["id"] in ("ale","wine","blekitnik"): tag("drink")
     if it["id"] in ALCOHOL: tag("alcohol")
+    # opatrunki: bandaż i lecznicze maści/balsamy (talent Znachor leczy nimi mocniej)
+    if (it.get("use") or {}).get("heal") and (it["id"] == "bandage" or it["id"].endswith(("_ointment", "_salve", "_balm"))): tag("dressing")
 for it in I:
     if it["id"] == "torch": it["burn"] = 240
     if it["id"] == "candle": it["burn"] = 480

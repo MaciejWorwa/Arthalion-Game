@@ -39,9 +39,10 @@ namespace Arthalion.UnityGame
                 if (smithService && i == 0) continue;
                 if (GUI.Button(rects[i], ForgeTabs[i], forgeTab == i ? UIStyle.buttonSel : UIStyle.buttonSmall)) { forgeTab = i; gearSel = null; runeSel = null; }
                 if (rects[i].Contains(Event.current.mousePosition))
-                    tooltipText = i == 0 ? "Wykuwanie przedmiotów, sztab i run z receptur." : i == 1 ? "<b>Naprawa</b>\nBroń i pancerz zużywają się w walce. Uszkodzone (≤25%) tracą skuteczność, zniszczone (0%) prawie nie działają.\nPrzy kowadle naprawisz do granicy zależnej od Kowalstwa (50% + pół punktu za każdy jego punkt); zestawem naprawczym – mniej, ale w drodze; kowal – do pełna, za opłatą."
-                        : i == 2 ? "<b>Ulepszanie</b>\n+1/+2/+3: broń +7% obrażeń i +1 celności na poziom, pancerz +1 pancerza, tarcza +3% bloku; +10% wytrzymałości. Poziom +3 daje drugie gniazdo na runę."
-                        : "<b>Runy</b>\nWyryta runa daje stały efekt: ogień, lód lub grom na broni, kradzież życia, ochronę, odporności, wytrzymałość. Przy kowadle szansa zależy od Kowalstwa i Percepcji (nieudana runa pęka); kowal ryje ją bez ryzyka za opłatą.";
+                    // krótko – szczegóły (stan po naprawie, materiał, czas, szansa, cena) pokazuje panel wybranego przedmiotu
+                    tooltipText = i == 0 ? "Wykuwanie przedmiotów, sztab i run z receptur." : i == 1 ? "<b>Naprawa</b>\nPrzywraca wytrzymałość broni i pancerza zużytych w walce."
+                        : i == 2 ? "<b>Ulepszanie</b>\nWzmacnia broń lub pancerz o poziom, do +3. Poziom +3 daje drugie gniazdo na runę."
+                        : "<b>Runy</b>\nRuna wyryta w broni lub pancerzu daje stały efekt.";
             }
             if (smithService)
             {
@@ -225,7 +226,10 @@ namespace Arthalion.UnityGame
             var p = game.PlanRune(gearSel, runeSel, smithService);
             string info = smithService ? "Cena: " + UIStyle.Col(p.price + " " + db.config.currencyShort, c.gold >= p.price ? UIStyle.gold : UIStyle.bad) + " · zawsze się udaje · 1 h"
                 : "Szansa powodzenia: " + UIStyle.Col(p.chance + "%", p.chance >= 75 ? UIStyle.good : p.chance >= 50 ? UIStyle.gold : UIStyle.bad) + " · czas: " + Hours(p.minutes) + UIStyle.Col(" (nieudana runa pęka)", UIStyle.dim);
+            float infoY = y;
             Line(x, ref y, w, info);
+            if (!smithService && new Rect(x, infoY, w, y - infoY).Contains(Event.current.mousePosition))
+                tooltipText = "Kowalstwo i Siła Woli zwiększają szansę. Przy porażce pęka runa.";
             ActionButton(new Rect(x, dr.yMax - 50, w, 36), smithService ? "Zleć wyrycie (" + p.price + " " + db.config.currencyShort + ")" : "Wyryj runę", p.can, p.why, () => { if (game.InscribeRune(gearSel, runeSel, smithService)) audio?.Play("craft", 0.8f); });
         }
     }

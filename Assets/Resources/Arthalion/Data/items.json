@@ -2738,6 +2738,31 @@
   "light": 0
  },
  {
+  "id": "ash_feather",
+  "name": "Popielne Pióro",
+  "desc": "Amulet Kurraka: pióro kurhańca zatopione w zastygłym popiele z kości. Ciepłe w dotyku – płomienie ustępują przed tym, kto je nosi, i chętniej go słuchają.",
+  "type": "armor",
+  "value": 340,
+  "weight": 0.1,
+  "stack": 1,
+  "slot": "amulet",
+  "rarity": "rare",
+  "armor": {
+   "armor": 0,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {
+   "resist_fire": 0.25,
+   "spell_fire": 0.1,
+   "wola": 1
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
   "id": "ancestor_stone",
   "name": "Kamień Przodków",
   "desc": "Krasnoludzki kamień, w którym ukryto duszę przodka. Szepcze, gdy grozi niebezpieczeństwo.",
@@ -2975,7 +3000,7 @@
   "stack": 20,
   "rarity": "common",
   "use": {
-   "food": 30
+   "food": 50
   },
   "mods": {},
   "categories": [],
@@ -3026,7 +3051,7 @@
   "stack": 20,
   "rarity": "common",
   "use": {
-   "food": 35
+   "food": 25
   },
   "mods": {},
   "categories": [],
@@ -5088,7 +5113,9 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "dressing"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -5136,7 +5163,9 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "dressing"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -5189,7 +5218,9 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "dressing"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -5303,7 +5334,9 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "dressing"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -6149,7 +6182,8 @@
   "mods": {},
   "categories": [],
   "tags": [
-   "forbidden"
+   "forbidden",
+   "dressing"
   ],
   "light": 0,
   "wiki": "Alchemia"
@@ -7072,7 +7106,9 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "dressing"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -8512,6 +8548,20 @@
   "light": 0
  },
  {
+  "id": "valoran_skulls",
+  "name": "Czaszki z kurhanów",
+  "desc": "Siedem valorańskich czaszek owiniętych w rzemień z czerwonymi piórami. Na każdej ktoś wymalował popiołem znak ognia.",
+  "type": "quest",
+  "value": 0,
+  "weight": 0.2,
+  "stack": 1,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
   "id": "repair_kit",
   "name": "Zestaw naprawczy",
   "desc": "Młotek, nity, igła z dratwą, smar i osełka. Naprawa w polu (bez kowadła): przywraca ok. 35% wytrzymałości, ale tylko do pewnej granicy zależnej od Kowalstwa. Trwa pół godziny.",
@@ -8899,7 +8949,7 @@
   "id": "rowny_sword_fire",
   "material": "red_steel",
   "durability": 595,
-  "name": "Miecz Równego: Ognia",
+  "name": "Miecz ognia Równego Żywiołom",
   "desc": "Miecz paladyna Erwina Żelaznorękiego, w którym zaklęto żywioł. Jeden z pięciu.",
   "type": "weapon",
   "slot": "weapon",
@@ -8929,7 +8979,7 @@
   "id": "rowny_sword_ice",
   "material": "red_steel",
   "durability": 595,
-  "name": "Miecz Równego: Lodu",
+  "name": "Miecz lodu Równego Żywiołom",
   "desc": "Miecz paladyna Erwina Żelaznorękiego, w którym zaklęto żywioł. Jeden z pięciu.",
   "type": "weapon",
   "slot": "weapon",
@@ -8959,7 +9009,7 @@
   "id": "rowny_sword_water",
   "material": "red_steel",
   "durability": 595,
-  "name": "Miecz Równego: Wody",
+  "name": "Miecz wody Równego Żywiołom",
   "desc": "Miecz paladyna Erwina Żelaznorękiego, w którym zaklęto żywioł. Jeden z pięciu.",
   "type": "weapon",
   "slot": "weapon",
@@ -8989,7 +9039,7 @@
   "id": "rowny_sword_earth",
   "material": "red_steel",
   "durability": 595,
-  "name": "Miecz Równego: Ziemi",
+  "name": "Miecz ziemi Równego Żywiołom",
   "desc": "Miecz paladyna Erwina Żelaznorękiego, w którym zaklęto żywioł. Jeden z pięciu.",
   "type": "weapon",
   "slot": "weapon",
@@ -9019,7 +9069,7 @@
   "id": "rowny_sword_air",
   "material": "red_steel",
   "durability": 595,
-  "name": "Miecz Równego: Powietrza",
+  "name": "Miecz powietrza Równego Żywiołom",
   "desc": "Miecz paladyna Erwina Żelaznorękiego, w którym zaklęto żywioł. Jeden z pięciu.",
   "type": "weapon",
   "slot": "weapon",

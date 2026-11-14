@@ -325,6 +325,11 @@ def armor_icon(c, slot, col, iid):
         c.line(9, 4, 14, 16, (210, 190, 120, 255)); c.line(23, 4, 18, 16, (190, 170, 100, 255))
         c.blob(16, 21, 6, 6, p)
         c.px(14, 18, (255, 255, 255, 230))
+        if iid == 'ash_feather':   # pióro kurhańca w popiele, czerwona końcówka
+            c.blob(16, 21, 6, 6, ramp((96, 90, 86, 255), 4, 0.35))
+            c.line(12, 26, 21, 15, (225, 215, 195, 255)); c.line(13, 26, 22, 16, (180, 170, 150, 255))
+            c.px(21, 14, (200, 50, 40, 255)); c.px(22, 15, (200, 50, 40, 255)); c.px(22, 14, (230, 90, 50, 255))
+            c.px(15, 22, (255, 150, 60, 255)); c.px(18, 24, (255, 120, 40, 255))
     elif slot == 'ring':
         c.ellipse(16, 18, 7, 7, p[3]); c.ellipse(16, 18, 4.5, 4.5, (0, 0, 0, 0))
         c.a[c.ellipse_mask(16, 18, 4.5, 4.5)] = 0
@@ -638,7 +643,10 @@ def make(item):
              'bormfar_journal': lambda: book_icon(c, 'b', (90, 60, 40, 255)), 'vexra_sample': lambda: potion(c, (160, 220, 120, 255), 'vial'),
              'blekitnik_cask': lambda: [c.blob(16, 17, 9, 10, ramp((120, 84, 50, 255), 5, 0.35)), c.hline(7, 25, 12, (70, 70, 74, 255)), c.hline(7, 25, 22, (70, 70, 74, 255)), c.ellipse(16, 17, 2, 2, (70, 110, 220, 255))],
              'refugee_amulet': lambda: armor_icon(c, 'amulet', (200, 160, 80, 255), 'x'), 'menhir_shard': lambda: part_icon(c, 'shards', (130, 140, 120, 255), rng),
-             'white_lady_silk': lambda: part_icon(c, 'fibers' if False else 'pelt', (240, 240, 235, 255), rng)}
+             'white_lady_silk': lambda: part_icon(c, 'fibers' if False else 'pelt', (240, 240, 235, 255), rng),
+             'valoran_skulls': lambda: [[c.blob(x, y, 4.2, 4, ramp((222, 212, 188, 255), 4, 0.32)) for (x, y) in ((11, 19), (21, 19), (16, 12))],
+                                        [c.px(x + dx, y, (40, 30, 26, 255)) for (x, y) in ((11, 19), (21, 19), (16, 12)) for dx in (-1, 2)],
+                                        c.line(6, 25, 26, 25, (150, 40, 30, 255)), c.line(25, 25, 28, 21, (190, 50, 40, 255)), c.px(28, 20, (30, 24, 20, 255))]}
         Q.get(iid, lambda: letter(c, (150, 60, 40, 255)))()
     elif t == 'rune':
         rune_icon(c, iid)

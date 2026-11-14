@@ -30,6 +30,7 @@
   "hostileMagic": true
  },
  {
+  "reqShield": true,
   "id": "shield_bash",
   "name": "Uderzenie tarczą",
   "desc": "Słabszy cios, który niemal zawsze ogłusza.",
@@ -204,9 +205,11 @@
   "hostileMagic": true
  },
  {
+  "execMult": 2.5,
+  "execBelow": 0.35,
   "id": "executioner",
   "name": "Cios kata",
-  "desc": "Morderczy cios – najlepiej na rannych.",
+  "desc": "Morderczy cios – dobija rannych.",
   "kind": "melee",
   "target": "enemy",
   "range": 1,
@@ -215,7 +218,7 @@
   "strain": 0,
   "cooldown": 10,
   "reqLevel": 10,
-  "dmgMult": 2.5,
+  "dmgMult": 1.4,
   "heal": 0,
   "effects": [
    {
@@ -380,7 +383,7 @@
   "effects": [
    {
     "status": "poison",
-    "duration": 18,
+    "duration": 12,
     "chance": 0.9,
     "power": 2
    }
@@ -424,6 +427,7 @@
   "hostileMagic": false
  },
  {
+  "ammo": 5,
   "id": "volley",
   "name": "Grad strzał",
   "desc": "Zasypujesz obszar strzałami.",
@@ -454,9 +458,10 @@
   "hostileMagic": false
  },
  {
+  "noCombat": true,
   "id": "camouflage",
   "name": "Kamuflaż",
-  "desc": "Wtapiasz się w otoczenie.",
+  "desc": "Wtapiasz się w otoczenie, zanim wróg cię dostrzeże – podejście do zwierzyny albo zasadzki.",
   "kind": "self",
   "target": "self",
   "range": 1,
@@ -472,6 +477,12 @@
    {
     "status": "stealth",
     "duration": 9999,
+    "chance": 1.0,
+    "power": 1
+   },
+   {
+    "status": "camouflaged",
+    "duration": 40,
     "chance": 1.0,
     "power": 1
    }
@@ -702,6 +713,7 @@
   "selfEffects": [],
   "passive": {
    "spell": 0.1,
+   "prayer": 0.1,
    "stun_resist": 0.15
   },
   "knockback": 0,
@@ -838,7 +850,8 @@
   "effects": [],
   "selfEffects": [],
   "passive": {
-   "skill_stealth": 20
+   "skill_stealth": 20,
+   "witness_range": -5
   },
   "knockback": 0,
   "moveTo": 0,
@@ -986,7 +999,7 @@
  {
   "id": "herb_sense",
   "name": "Zielarski węch",
-  "desc": "Węchem wyczuwasz zioła z daleka.",
+  "desc": "Wiesz, które łodygi ściąć, a które zostawić – z jednej rośliny bierzesz więcej.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -1000,7 +1013,7 @@
   "effects": [],
   "selfEffects": [],
   "passive": {
-   "skill_herbalism": 15
+   "extra_harvest": 0.3
   },
   "knockback": 0,
   "moveTo": 0,
@@ -1069,14 +1082,15 @@
   "hostileMagic": false
  },
  {
+  "breakPursuit": true,
   "id": "vanish",
   "name": "Zniknięcie",
-  "desc": "Znikasz w cieniu nawet w trakcie walki.",
+  "desc": "Dym, skok w cień i już cię nie ma – zrywasz pościg nawet w środku walki.",
   "kind": "self",
   "target": "self",
   "range": 1,
   "radius": 0,
-  "energy": 8,
+  "energy": 12,
   "strain": 0,
   "cooldown": 20,
   "reqLevel": 4,
@@ -1087,6 +1101,12 @@
    {
     "status": "stealth",
     "duration": 9999,
+    "chance": 1.0,
+    "power": 1
+   },
+   {
+    "status": "vanished",
+    "duration": 3,
     "chance": 1.0,
     "power": 1
    }
@@ -1250,7 +1270,6 @@
   "effects": [],
   "selfEffects": [],
   "passive": {
-   "xp": 0.1,
    "learn": 0.25
   },
   "knockback": 0,
@@ -1288,8 +1307,8 @@
  },
  {
   "id": "herbal_lore",
-  "name": "Wiedza zielarska",
-  "desc": "Znasz właściwości setek roślin.",
+  "name": "Znachor",
+  "desc": "Wiesz, jak opatrzyć ranę i wyciągnąć z niej jad – czysty opatrunek i stara maść robią w twoich rękach więcej.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -1303,7 +1322,8 @@
   "effects": [],
   "selfEffects": [],
   "passive": {
-   "skill_herbalism": 15
+   "dressing_heal": 0.5,
+   "dot_short": 0.3
   },
   "knockback": 0,
   "moveTo": 0,
@@ -1339,7 +1359,7 @@
  },
  {
   "id": "mule",
-  "name": "Juczny",
+  "name": "Tragarz",
   "desc": "Dźwigasz więcej niż inni i nie narzekasz.",
   "kind": "passive",
   "target": "enemy",
@@ -1374,6 +1394,7 @@
   "strain": 0,
   "cooldown": 4,
   "reqLevel": 1,
+  "reqWeapon": "mace",
   "dmgMult": 1.4,
   "heal": 0,
   "effects": [
@@ -1381,6 +1402,37 @@
     "status": "stun",
     "duration": 1,
     "chance": 0.35,
+    "power": 1
+   }
+  ],
+  "selfEffects": [],
+  "passive": {},
+  "knockback": 0,
+  "moveTo": 0,
+  "sneakBonus": false,
+  "price": 0,
+  "hostileMagic": true
+ },
+ {
+  "id": "sunder",
+  "name": "Kruszący cios",
+  "desc": "Obuch miażdży blachy i ogniwa kolczugi – pancerz celu na kilka tur słabnie.",
+  "kind": "melee",
+  "target": "enemy",
+  "range": 1,
+  "radius": 0,
+  "energy": 7,
+  "strain": 0,
+  "cooldown": 6,
+  "reqLevel": 3,
+  "reqWeapon": "mace",
+  "dmgMult": 1.0,
+  "heal": 0,
+  "effects": [
+   {
+    "status": "sundered",
+    "duration": 5,
+    "chance": 0.85,
     "power": 1
    }
   ],
@@ -1572,7 +1624,7 @@
  {
   "id": "silver_tongue",
   "name": "Gładka mowa",
-  "desc": "Wiesz, co powiedzieć i jak to powiedzieć.",
+  "desc": "Wiesz, co powiedzieć i jak to powiedzieć – strażnik słucha, sędzia mięknie, a o twoich czynach mówi się głośniej.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -1586,7 +1638,9 @@
   "effects": [],
   "selfEffects": [],
   "passive": {
-   "oglada": 1
+   "persuade": 0.15,
+   "fine_discount": 0.3,
+   "rep_gain": 0.2
   },
   "knockback": 0,
   "moveTo": 0,
@@ -1596,8 +1650,8 @@
  },
  {
   "id": "mountain_born",
-  "name": "Dziecko gór",
-  "desc": "Mróz gór to dla ciebie codzienność.",
+  "name": "Zahartowany",
+  "desc": "Mróz, żar i zepsute jedzenie – twoje ciało przeszło już wszystko i niewiele je rusza.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -1611,7 +1665,9 @@
   "effects": [],
   "selfEffects": [],
   "passive": {
-   "resist_ice": 0.25
+   "resist_ice": 0.15,
+   "resist_poison": 0.15,
+   "resist_fire": 0.15
   },
   "knockback": 0,
   "moveTo": 0,
@@ -2820,7 +2876,6 @@
  },
  {
   "id": "throw_rust",
-  "icon": "ab_throw_acid",
   "name": "Rzut: Maść z Rdzawnika",
   "desc": "Zarodniki rdzawnika wżerają się w metal – pancerz kruszeje, ciało ledwie piecze.",
   "kind": "throw",
@@ -2857,7 +2912,6 @@
  },
  {
   "id": "throw_corrode",
-  "icon": "ab_throw_acid",
   "name": "Rzut: Pasta Korodująca",
   "desc": "Lepka pasta przywiera do metalu i go przeżera.",
   "kind": "throw",
@@ -2894,7 +2948,6 @@
  },
  {
   "id": "throw_dragon_acid",
-  "icon": "ab_throw_acid",
   "name": "Rzut: Smoczy Kwas",
   "desc": "Wydzielina gruczołów zielonego smoka rozbryzguje się i przeżera stal i kość.",
   "kind": "throw",
@@ -2958,6 +3011,346 @@
   "price": 0,
   "projectile": "flask",
   "hostileMagic": false
+ },
+ {
+  "id": "poison_cloud",
+  "name": "Opar duszący",
+  "desc": "Rozgniatasz w dłoni kulkę z siarki i zarodników i ciskasz ją przed siebie – nad wskazanym miejscem wykwita duszący, zielony obłok. Nie zużywa fiolki.",
+  "kind": "throw",
+  "target": "tile",
+  "range": 5,
+  "radius": 1,
+  "energy": 8,
+  "strain": 0,
+  "cooldown": 12,
+  "reqLevel": 2,
+  "dmgMult": 1.0,
+  "heal": 0,
+  "effects": [
+   {
+    "status": "poison",
+    "duration": 12,
+    "chance": 0.9,
+    "power": 1
+   },
+   {
+    "status": "confused",
+    "duration": 2,
+    "chance": 0.6,
+    "power": 1
+   }
+  ],
+  "selfEffects": [],
+  "passive": {},
+  "knockback": 0,
+  "moveTo": 0,
+  "sneakBonus": false,
+  "price": 0,
+  "projectile": "flask",
+  "hostileMagic": false
+ },
+ {
+  "id": "acid_coating",
+  "name": "Kwasowa powłoka",
+  "desc": "Smarujesz ostrze żrącą mazią z własnych zapasów – na jakiś czas każde trafienie przeżera pancerz i parzy kwasem.",
+  "kind": "self",
+  "target": "self",
+  "range": 1,
+  "radius": 0,
+  "energy": 6,
+  "strain": 0,
+  "cooldown": 15,
+  "reqLevel": 4,
+  "dmgMult": 1.0,
+  "heal": 0,
+  "effects": [],
+  "selfEffects": [
+   {
+    "status": "coat_corroded",
+    "duration": 20,
+    "chance": 1.0,
+    "power": 1
+   }
+  ],
+  "passive": {},
+  "knockback": 0,
+  "moveTo": 0,
+  "sneakBonus": false,
+  "price": 0,
+  "hostileMagic": true
+ },
+ {
+  "id": "master_distiller",
+  "name": "Mistrz destylacji",
+  "desc": "Twoje mikstury i eliksiry są czystsze niż u innych alchemików – leczą mocniej i działają dłużej.",
+  "kind": "passive",
+  "target": "enemy",
+  "range": 1,
+  "radius": 0,
+  "energy": 0,
+  "strain": 0,
+  "cooldown": 0,
+  "reqLevel": 6,
+  "dmgMult": 1.0,
+  "heal": 0,
+  "effects": [],
+  "selfEffects": [],
+  "passive": {
+   "brew_power": 0.25
+  },
+  "knockback": 0,
+  "moveTo": 0,
+  "sneakBonus": false,
+  "price": 0,
+  "hostileMagic": true
+ },
+ {
+  "sneakEffects": [
+   {
+    "status": "root",
+    "duration": 2,
+    "chance": 1.0,
+    "power": 1
+   }
+  ],
+  "id": "hamstring",
+  "name": "Cios w ścięgno",
+  "desc": "Celujesz w ścięgno – słabszy cios, który spowalnia i otwiera ranę. Zadany z ukrycia przygważdża ofiarę do ziemi.",
+  "kind": "melee",
+  "target": "enemy",
+  "range": 1,
+  "radius": 0,
+  "energy": 6,
+  "strain": 0,
+  "cooldown": 8,
+  "reqLevel": 3,
+  "dmgMult": 0.8,
+  "heal": 0,
+  "effects": [
+   {
+    "status": "slow",
+    "duration": 4,
+    "chance": 1.0,
+    "power": 1
+   },
+   {
+    "status": "bleed",
+    "duration": 5,
+    "chance": 0.7,
+    "power": 1
+   }
+  ],
+  "selfEffects": [],
+  "passive": {},
+  "knockback": 0,
+  "moveTo": 0,
+  "sneakBonus": false,
+  "price": 0,
+  "hostileMagic": true
+ },
+ {
+  "id": "smoke_screen",
+  "name": "Zasłona dymna",
+  "desc": "Rzucasz bombę dymną – wrogowie w chmurze nic nie widzą, a ty przez chwilę możesz zniknąć w dymie i zacząć się skradać mimo walki.",
+  "kind": "throw",
+  "target": "tile",
+  "range": 4,
+  "radius": 1,
+  "energy": 10,
+  "strain": 0,
+  "cooldown": 18,
+  "reqLevel": 5,
+  "dmgMult": 1.0,
+  "heal": 0,
+  "effects": [
+   {
+    "status": "blind",
+    "duration": 2,
+    "chance": 0.85,
+    "power": 1
+   }
+  ],
+  "selfEffects": [
+   {
+    "status": "smoke_cover",
+    "duration": 3,
+    "chance": 1.0,
+    "power": 1
+   }
+  ],
+  "passive": {},
+  "knockback": 0,
+  "moveTo": 0,
+  "sneakBonus": false,
+  "price": 0,
+  "projectile": "flask",
+  "hostileMagic": false
+ },
+ {
+  "id": "sticky_fingers",
+  "name": "Lepkie palce",
+  "desc": "Sakiewki same wpadają ci w dłoń, a wytrych w twoich palcach rzadko pęka.",
+  "kind": "passive",
+  "target": "enemy",
+  "range": 1,
+  "radius": 0,
+  "energy": 0,
+  "strain": 0,
+  "cooldown": 0,
+  "reqLevel": 2,
+  "dmgMult": 1.0,
+  "heal": 0,
+  "effects": [],
+  "selfEffects": [],
+  "passive": {
+   "pickpocket": 0.15,
+   "lockpick_break": -0.5
+  },
+  "knockback": 0,
+  "moveTo": 0,
+  "sneakBonus": false,
+  "price": 0,
+  "hostileMagic": true
+ },
+ {
+  "id": "ward_circle",
+  "name": "Krąg ochronny",
+  "desc": "Kreślisz wokół siebie święty krąg. Nieumarli i demony nie przekroczą go, a w jego wnętrzu moc śmierci słabnie.",
+  "kind": "spell",
+  "target": "self",
+  "range": 1,
+  "radius": 1,
+  "energy": 12,
+  "strain": 0,
+  "cooldown": 25,
+  "reqLevel": 5,
+  "dmgMult": 1.0,
+  "heal": 0,
+  "effects": [],
+  "selfEffects": [],
+  "passive": {
+   "ward_turns": 8,
+   "ward_death": 0.2
+  },
+  "knockback": 0,
+  "moveTo": 0,
+  "sneakBonus": false,
+  "price": 0,
+  "hostileMagic": false,
+  "holy": true
+ },
+ {
+  "id": "heated_iron",
+  "name": "Rozżarzone żelazo",
+  "desc": "Rozgrzany obuch spada z sykiem – parzy, podpala i bywa, że ogłusza.",
+  "kind": "melee",
+  "target": "enemy",
+  "range": 1,
+  "radius": 0,
+  "energy": 8,
+  "strain": 0,
+  "cooldown": 10,
+  "reqLevel": 4,
+  "reqWeapon": "mace",
+  "dmgMult": 1.1,
+  "heal": 0,
+  "effects": [
+   {
+    "status": "burning",
+    "duration": 3,
+    "chance": 0.9,
+    "power": 1
+   },
+   {
+    "status": "stun",
+    "duration": 1,
+    "chance": 0.4,
+    "power": 1
+   }
+  ],
+  "selfEffects": [],
+  "passive": {},
+  "knockback": 0,
+  "moveTo": 0,
+  "sneakBonus": false,
+  "price": 0,
+  "hostileMagic": true
+ },
+ {
+  "id": "relentless",
+  "name": "Nieustępliwy",
+  "desc": "Ranny najemnik walczy najzacieklej – gdy krew zalewa oczy, nie ma już miejsca na strach.",
+  "kind": "passive",
+  "target": "enemy",
+  "range": 1,
+  "radius": 0,
+  "energy": 0,
+  "strain": 0,
+  "cooldown": 0,
+  "reqLevel": 12,
+  "dmgMult": 1.0,
+  "heal": 0,
+  "effects": [],
+  "selfEffects": [],
+  "passive": {
+   "relentless": 0.15
+  },
+  "knockback": 0,
+  "moveTo": 0,
+  "sneakBonus": false,
+  "price": 0,
+  "hostileMagic": true
+ },
+ {
+  "id": "heart_shot",
+  "name": "Strzał w serce",
+  "desc": "Długie mierzenie i jedna strzała – podwójne obrażenia, a w nieświadomy cel zawsze trafienie krytyczne.",
+  "kind": "ranged",
+  "target": "enemy",
+  "range": 0,
+  "radius": 0,
+  "energy": 10,
+  "strain": 0,
+  "cooldown": 10,
+  "reqLevel": 10,
+  "dmgMult": 2.0,
+  "heal": 0,
+  "effects": [],
+  "selfEffects": [],
+  "passive": {
+   "crit_unaware": 1
+  },
+  "knockback": 0,
+  "moveTo": 0,
+  "sneakBonus": false,
+  "price": 0,
+  "hostileMagic": true
+ },
+ {
+  "id": "veteran",
+  "name": "Weteran",
+  "desc": "Setki potyczek nauczyły cię, jak przyjąć cios i iść dalej.",
+  "kind": "passive",
+  "target": "enemy",
+  "range": 1,
+  "radius": 0,
+  "energy": 0,
+  "strain": 0,
+  "cooldown": 0,
+  "reqLevel": 15,
+  "dmgMult": 1.0,
+  "heal": 0,
+  "effects": [],
+  "selfEffects": [],
+  "passive": {
+   "hp": 10,
+   "armor": 1
+  },
+  "knockback": 0,
+  "moveTo": 0,
+  "sneakBonus": false,
+  "price": 0,
+  "hostileMagic": true
  },
  {
   "id": "m_howl",
@@ -3053,7 +3446,7 @@
  {
   "id": "m_acid_spit",
   "name": "Kwasowa plwocina",
-  "desc": "Żrąca wydzielina.",
+  "desc": "Żrąca wydzielina z gruczołów pod pyskiem – przeżera pancerz.",
   "kind": "spell",
   "target": "enemy",
   "range": 4,
@@ -3238,7 +3631,6 @@
  },
  {
   "id": "kainer_drain",
-  "icon": "ab_m_drain_life",
   "name": "Wyssanie życia",
   "desc": "Dar Kainera: zimny dotyk wysysa życie z wroga i wlewa je w ciebie.",
   "kind": "spell",
@@ -3314,9 +3706,10 @@
   "hostileMagic": true
  },
  {
+  "windup": 1,
   "id": "m_frost_breath",
   "name": "Mroźny oddech",
-  "desc": "Lodowy oddech.",
+  "desc": "Upiór nabiera powietrza, a szron pokrywa ziemię przed nim – po chwili wydmuchuje lodowy podmuch.",
   "kind": "spell",
   "element": "ice",
   "target": "line",
@@ -3350,6 +3743,7 @@
   "hostileMagic": true
  },
  {
+  "windup": 1,
   "id": "m_fire_breath",
   "name": "Smoczy ogień",
   "desc": "Rzeka ognia.",
@@ -3374,6 +3768,43 @@
     "status": "burning",
     "duration": 4,
     "chance": 0.9,
+    "power": 1
+   }
+  ],
+  "selfEffects": [],
+  "passive": {},
+  "knockback": 0,
+  "moveTo": 0,
+  "sneakBonus": false,
+  "price": 0,
+  "hostileMagic": true
+ },
+ {
+  "windup": 1,
+  "id": "m_arc_line",
+  "name": "Lanarskie wyładowanie",
+  "desc": "Runy na piersi strażnika rozjarzają się błękitem, a po chwili wzdłuż linii przeskakuje łuk wyładowania.",
+  "kind": "spell",
+  "element": "air",
+  "target": "line",
+  "range": 6,
+  "radius": 0,
+  "energy": 0,
+  "strain": 0,
+  "cooldown": 7,
+  "reqLevel": 1,
+  "dmgMult": 1.0,
+  "damage": {
+   "min": 11,
+   "max": 18,
+   "type": "air"
+  },
+  "heal": 0,
+  "effects": [
+   {
+    "status": "shocked",
+    "duration": 3,
+    "chance": 0.7,
     "power": 1
    }
   ],
@@ -3709,7 +4140,7 @@
  {
   "id": "m_water_burst",
   "name": "Fala",
-  "desc": "Uderzenie wody.",
+  "desc": "Topielica wyrzuca przed siebie ścianę mętnej wody, która zbija z nóg.",
   "kind": "spell",
   "element": "water",
   "target": "enemy",
@@ -3944,9 +4375,187 @@
   "hostileMagic": false
  },
  {
+  "windup": 2,
+  "id": "m_ember_feathers",
+  "name": "Płonące pióra",
+  "desc": "Szaman ciska garść piór nasączonych olejem – ziemia we wskazanym miejscu żarzy się na czerwono, a po chwili spada na nią płonący deszcz.",
+  "kind": "spell",
+  "element": "fire",
+  "target": "tile",
+  "range": 6,
+  "radius": 1,
+  "energy": 0,
+  "strain": 0,
+  "cooldown": 5,
+  "reqLevel": 1,
+  "dmgMult": 1.0,
+  "damage": {
+   "min": 6,
+   "max": 11,
+   "type": "fire"
+  },
+  "heal": 0,
+  "effects": [
+   {
+    "status": "burning",
+    "duration": 3,
+    "chance": 0.7,
+    "power": 1
+   }
+  ],
+  "selfEffects": [],
+  "passive": {},
+  "knockback": 0,
+  "moveTo": 0,
+  "sneakBonus": false,
+  "price": 0,
+  "projectile": "fire",
+  "hostileMagic": false
+ },
+ {
+  "windup": 2,
+  "id": "m_flame_ring",
+  "name": "Krąg popiołu",
+  "desc": "Kurrak wbija kij w ziemię i zaczyna zawodzić – popiół wokół niego żarzy się, zanim wybuchnie pierścieniem ognia.",
+  "kind": "spell",
+  "element": "fire",
+  "target": "self",
+  "range": 1,
+  "radius": 2,
+  "energy": 0,
+  "strain": 0,
+  "cooldown": 7,
+  "reqLevel": 1,
+  "dmgMult": 1.0,
+  "damage": {
+   "min": 8,
+   "max": 14,
+   "type": "fire"
+  },
+  "heal": 0,
+  "effects": [
+   {
+    "status": "burning",
+    "duration": 3,
+    "chance": 0.6,
+    "power": 1
+   }
+  ],
+  "selfEffects": [],
+  "passive": {},
+  "knockback": 0,
+  "moveTo": 0,
+  "sneakBonus": false,
+  "price": 0,
+  "hostileMagic": false
+ },
+ {
+  "id": "m_tribal_brew",
+  "name": "Wywar z krwi kurhańca",
+  "desc": "Szaman chlusta na rannego towarzysza gorzkim wywarem z krwi kurhańca i popiołu – rany zasklepiają się na oczach.",
+  "kind": "spell",
+  "target": "ally",
+  "range": 5,
+  "radius": 0,
+  "energy": 0,
+  "strain": 0,
+  "cooldown": 6,
+  "reqLevel": 1,
+  "dmgMult": 1.0,
+  "heal": 14,
+  "effects": [],
+  "selfEffects": [],
+  "passive": {},
+  "knockback": 0,
+  "moveTo": 0,
+  "sneakBonus": false,
+  "price": 0,
+  "projectile": "flask",
+  "hostileMagic": false
+ },
+ {
+  "id": "m_frost_claw",
+  "name": "Lodowy szpon",
+  "desc": "Szaman Murahinów woła ducha mrozu z Orlich Gór – szpon ze szronu rozdziera cel i skuwa mu nogi.",
+  "kind": "spell",
+  "element": "ice",
+  "target": "enemy",
+  "range": 6,
+  "radius": 0,
+  "energy": 0,
+  "strain": 0,
+  "cooldown": 4,
+  "reqLevel": 1,
+  "dmgMult": 1.0,
+  "damage": {
+   "min": 7,
+   "max": 12,
+   "type": "ice"
+  },
+  "heal": 0,
+  "effects": [
+   {
+    "status": "frozen",
+    "duration": 3,
+    "chance": 0.6,
+    "power": 1
+   }
+  ],
+  "selfEffects": [],
+  "passive": {},
+  "knockback": 0,
+  "moveTo": 0,
+  "sneakBonus": false,
+  "price": 0,
+  "projectile": "ice",
+  "hostileMagic": false
+ },
+ {
+  "allyTags": [
+   "beast",
+   "rider"
+  ],
+  "id": "m_pheromone_brew",
+  "name": "Feromonowy napar",
+  "desc": "Flakon z wydzieliną pajęczycy rozbity na grzbiecie wierzchowca – bestia wpada w szał i rusza szybciej.",
+  "kind": "spell",
+  "target": "ally",
+  "range": 5,
+  "radius": 0,
+  "energy": 0,
+  "strain": 0,
+  "cooldown": 7,
+  "reqLevel": 1,
+  "dmgMult": 1.0,
+  "heal": 0,
+  "effects": [
+   {
+    "status": "battle_fury",
+    "duration": 6,
+    "chance": 1.0,
+    "power": 1
+   },
+   {
+    "status": "haste",
+    "duration": 4,
+    "chance": 1.0,
+    "power": 1
+   }
+  ],
+  "selfEffects": [],
+  "passive": {},
+  "knockback": 0,
+  "moveTo": 0,
+  "sneakBonus": false,
+  "price": 0,
+  "projectile": "flask",
+  "hostileMagic": false
+ },
+ {
+  "windup": 1,
   "id": "m_magma_burst",
   "name": "Wybuch magmy",
-  "desc": "Z pęknięć golema tryska żar.",
+  "desc": "Pęknięcia golema rozjarzają się, a po chwili tryska z nich żar na wszystko wokół.",
   "kind": "spell",
   "target": "self",
   "range": 1,

@@ -254,6 +254,7 @@ class Program
             Event.current.mousePosition = new Vector2(-5000, -5000); Set("dragActive", false); Set("dragStack", null);
             Frame(tag + "Postać", () => root.panel = Panel.Character);
             Frame(tag + "Zdolności", () => root.panel = Panel.Abilities);
+            Frame(tag + "Zdolności/talenty do nauki", () => { root.panel = Panel.Abilities; c.talentPoints = 3; c.level = 6; });
             for (int t = 0; t < 5; t++) { int tt = t; Frame(tag + "Dziennik/" + t, () => { root.panel = Panel.Journal; Set("journalTab", tt); }); }
             Frame(tag + "Bestiariusz (pusty)", () => { root.panel = Panel.Bestiary; c.killsByType.Clear(); });
             // pokonane istoty: najdłuższe nazwy, najwięcej odporności, zdolności i łupów (Piaskun miał ucięte odporności)
@@ -297,6 +298,7 @@ class Program
             Frame(tag + "Pauza", () => root.panel = Panel.Pause);
             Frame(tag + "Zapis", () => root.panel = Panel.SaveLoad);
             Frame(tag + "Kontrakty", () => root.panel = Panel.Contracts);
+            Frame(tag + "Kontrakty/przyjęty w dzienniku", () => { var cl = game.BoardContracts(game.state.location); var cc = cl.FirstOrDefault(x => x.hint != null && !x.accepted); if (cc != null) game.AcceptContract(cc); root.panel = Panel.Journal; Set("journalTab", 1); });
             Frame(tag + "Trening", () => root.panel = Panel.Train);
             Frame(tag + "Proroctwo", () => root.panel = Panel.Prophecy);
             Frame(tag + "Śmierć", () => root.panel = Panel.Death);
@@ -323,6 +325,16 @@ class Program
                         var oo = o;
                         Frame(tag + locId + "/Menu PPM " + (o.name ?? o.kind), () => { root.panel = Panel.None; Set("ctx", null); openMenu.Invoke(root, new object[] { new P2(oo.x, oo.y) }); });
                     }
+                    // wykryta pułapka obok gracza (część 25): menu z rozbrojeniem i dymkiem zagrożenia
+                    if (locId == "przylesie")
+                        foreach (var tk in new[] { "lightning", "gas", "acid" })
+                        {
+                            var tp = game.FreeSpotNear(new P2(game.player.x + 1, game.player.y));
+                            if (game.level.ObjectAt(tp.x, tp.y) != null) continue;
+                            var trap = game.level.AddObject("trap", tp.x, tp.y, "trap_" + tk, false, false); trap.data = tk; trap.open = true;
+                            Frame(tag + locId + "/Menu PPM pułapka " + tk, () => { root.panel = Panel.None; Set("ctx", null); openMenu.Invoke(root, new object[] { new P2(trap.x, trap.y) }); });
+                            game.level.objects.Remove(trap);
+                        }
                     Set("ctx", null);
                 }
                 foreach (var n in game.level.actors.OfType<NpcActor>().Where(n => !string.IsNullOrEmpty(n.shop)).GroupBy(n => n.shop).Select(g => g.First()))
@@ -343,6 +355,14 @@ class Program
                     Frame(tag + locId + "/Zatrzymanie", () => { game.Caught(victim, "kradzież kieszonkowa", 37, new List<ItemStack> { new ItemStack("silver_ring") }, victim); root.panel = Panel.Arrest; });
                     Frame(tag + locId + "/Zatrzymanie po wykręcaniu", () => { if (game.arrest != null) game.arrest.talkTried = true; root.panel = Panel.Arrest; });
                     game.arrest = null;
+                }
+                var guardW = game.level.actors.OfType<NpcActor>().FirstOrDefault(n => n.role == "guard" && !n.dead);
+                var kingdomW = root.db.Location(locId)?.kingdom;
+                if (guardW != null && kingdomW != null)
+                {
+                    var posW = game.player.Pos;
+                    Frame(tag + locId + "/Zatrzymanie z listu gończego", () => { game.SetVar("wanted_" + kingdomW, 90); var sp = game.FreeSpotNear(guardW.Pos); game.player.x = sp.x; game.player.y = sp.y; game.CheckWantedGuards(); root.panel = Panel.Arrest; });
+                    game.arrest = null; game.SetVar("wanted_" + kingdomW, 0); game.player.x = posW.x; game.player.y = posW.y;
                 }
                 var altar = game.level.objects.FirstOrDefault(o => o.kind == "altar");
                 if (altar != null) Frame(tag + locId + "/Ołtarz", () => { game.pendingAltar = altar; root.panel = Panel.Altar; });
@@ -399,8 +419,8 @@ class Program
             foreach (var info in new[] { "race", "prof", "god", "home" })
                 Frame(tag + "Tworzenie/" + info, () => { Set("cc", new Game.NewGameOptions { name = "Bożydar", race = "human", profession = "priest", homeland = "ligort", gender = "m", god = "pansus" }); Set("ccInfo", info); }, drawCreate);
             // najdłuższe nazwy w wierszach wyglądu (fryzura, zarost, oczy z próbką koloru, znak)
-            Frame(tag + "Tworzenie/wygląd", () => { Set("cc", new Game.NewGameOptions { name = "Bożydar", race = "dwarf", profession = "priest", homeland = "ligort", gender = "m", god = "pansus", hairStyle = "wild", beard = "braided", eyes = "amber", mark = "warpaint" }); Set("ccInfo", "race"); }, drawCreate);
-            Frame(tag + "Tworzenie/wygląd kobiety", () => { Set("cc", new Game.NewGameOptions { name = "Bożena", race = "drimhar", profession = "wildmage", homeland = "ligort", gender = "f", hairStyle = "bob", eyes = "violet", mark = "freckles" }); Set("ccInfo", "prof"); }, drawCreate);
+            Frame(tag + "Tworzenie/wygląd", () => { Set("cc", new Game.NewGameOptions { name = "Bożydar", race = "dwarf", profession = "priest", homeland = "ligort", gender = "m", god = "pansus", hairStyle = "wild", beard = "braided", eyes = "amber", outfit = "prof" }); Set("ccInfo", "race"); }, drawCreate);
+            Frame(tag + "Tworzenie/wygląd kobiety", () => { Set("cc", new Game.NewGameOptions { name = "Bożena", race = "drimhar", profession = "wildmage", homeland = "ligort", gender = "f", hairStyle = "bob", eyes = "violet", outfit = "festive" }); Set("ccInfo", "prof"); }, drawCreate);
         }
 
         // ---- powtórzenia: ta sama liczba (ze znakiem, procentem albo dwucyfrowa) dwa razy w jednym dymku
@@ -433,6 +453,41 @@ class Program
                     CheckDup("tworzenie " + race + "/" + prof + " – profesja", root.db.professions[prof].desc, all);
                 }
             Console.WriteLine($"powtórzeń w dymkach: {dupCount}");
+        }
+
+        // muzyka: pula utworów – zmiana miejsca zmienia utwór, po ok. 2 minutach następny albo chwila ciszy
+        {
+            var am = new AudioManager(new GameObject("t"));
+            Time.unscaledTime = 0;
+            string[] pool = { "village_dwarf", "village_dwarf", "village", "village_calm" };
+            am.SetMusicPool("settle@durvan", pool, 0, true);
+            string first = am.CurrentMusic;
+            am.SetMusicPool("settle@durvan", pool, 2, true);
+            bool keep = am.CurrentMusic == first;
+            am.SetMusicPool("settle@kazalfell", pool, 1, true);
+            keep &= am.CurrentMusic != first;   // sąsiednia osada z tym samym utworem w puli – i tak inny utwór
+            string before = am.CurrentMusic;
+            am.SetMusicPool("settle@hondfell", pool, 2, true);
+            bool change = am.CurrentMusic != null && am.CurrentMusic != before;
+            string beforeRest = am.CurrentMusic;
+            Time.unscaledTime = AudioManager.MinPlay + 1; UnityEngine.Random.value = 0f; am.Tick(0.1f);
+            bool rest = am.CurrentMusic == null;
+            Time.unscaledTime += 61; am.Tick(0.1f);
+            bool next = am.CurrentMusic != null && am.CurrentMusic != beforeRest;   // po ciszy inny utwór niż przed nią
+            Time.unscaledTime += AudioManager.MinPlay + 1; UnityEngine.Random.value = 0.9f; am.Tick(0.1f);
+            bool noRest = am.CurrentMusic != null;
+            am.SetMusicPool("combat", new[] { "combat", "combat_2" }, 0, false);
+            Time.unscaledTime += AudioManager.MinPlay + 1; UnityEngine.Random.value = 0f; am.Tick(0.1f);
+            bool combatNoRest = am.CurrentMusic == "combat_2";
+            Console.WriteLine($"muzyka: ten sam klucz {(keep ? "OK" : "BŁĄD")}, nowe miejsce {(change ? "OK" : "BŁĄD")}, cisza {(rest ? "OK" : "BŁĄD")}, następny {(next ? "OK" : "BŁĄD")}, bez ciszy {(noRest ? "OK" : "BŁĄD")}, walka bez przerw {(combatNoRest ? "OK" : "BŁĄD")}");
+            if (!(keep && change && rest && next && noRest && combatNoRest)) exceptions++;
+            // każdy utwór z pul ma plik
+            var musDir = Path.Combine(FindDir("Assets/Resources/Arthalion/Audio/music"));
+            var src = File.ReadAllText(Path.Combine(FindDir("Assets/Arthalion/Scripts/Game"), "UIAudio.cs"));
+            var missing = System.Text.RegularExpressions.Regex.Matches(src, "\"((?:village|city|wild|travel|dungeon|combat|menu|death)[a-z_]*)\"").Cast<System.Text.RegularExpressions.Match>()
+                .Select(m => m.Groups[1].Value).Distinct().Where(n => !File.Exists(Path.Combine(musDir, n + ".ogg"))).ToList();
+            Console.WriteLine("muzyka: brak plików " + (missing.Count == 0 ? "– żadnego" : string.Join(", ", missing)));
+            if (missing.Count > 0) exceptions++;
         }
 
         foreach (var g in issues.Values.OrderBy(i => i.where))

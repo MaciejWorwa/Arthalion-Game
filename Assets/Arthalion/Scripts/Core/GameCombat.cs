@@ -44,7 +44,7 @@ namespace Arthalion
             if (a == player) v = stats.Accuracy(ranged);
             else if (a is MonsterActor m) v = m.def.acc;
             else v = 70 + a.Level * 2;
-            v += (int)StatusMod(a, "acc");
+            if (a != player) v += (int)StatusMod(a, "acc");   // u gracza stany są już w stats.Accuracy (wcześniej np. Dezorientacja liczyła się dwa razy)
             return v;
         }
         public int ActorEvasion(Actor a)
@@ -166,9 +166,10 @@ namespace Arthalion
             }
             else if (att is MonsterActor m) { dmin = m.def.attack.min; dmax = m.def.attack.max; dtype = m.def.attack.type; }
             else { dmin = 2 + att.Level; dmax = 5 + att.Level * 2; dtype = "cut"; }
-            mult *= 1 + StatusMod(att, "dmg");
-            if (ab != null) mult *= ab.dmgMult;
+            if (att != player) mult *= 1 + StatusMod(att, "dmg");   // u gracza „dmg” ze stanów jest już w MeleeMult/RangedMult
+            if (ab != null) mult *= ab.execBelow > 0 && ActorHp(def) < ActorMaxHp(def) * ab.execBelow ? ab.execMult : ab.dmgMult;   // Cios kata dobija rannych
             if (att == player && player.Has("kainer_grace") && !IsUnholy(def)) mult *= 1 + KainerDmgVsLiving;   // Łaska Kainera
+            if (att == player && RelentlessActive) mult *= 1 + stats.Mod("relentless");   // Nieustępliwy: ranny bije mocniej
 
             bool unaware = def is MonsterActor dm && !dm.aware;
             bool helpless = def.Has("stun") || def.Has("paralyze") || def.Has("sleep") || def.Has("root");
@@ -192,7 +193,8 @@ namespace Arthalion
             if (att == player && unaware && player.Has("stealth")) TrainSkill("stealth", 0.8f, FoeDifficulty(def));
             if (att == player && unaware && (ab?.sneakBonus ?? false)) { dmg *= 2.5f; Msg("Cios z ukrycia!", MsgType.Good); }
             else if (att == player && unaware) dmg *= 1.4f;
-            if (rng.Next(100) < critChance) { dmg *= 1.75f; res.crit = true; }
+            bool sureCrit = att == player && unaware && ab != null && U.GetOr(ab.passive, "crit_unaware") > 0;   // Strzał w serce
+            if (sureCrit || rng.Next(100) < critChance) { dmg *= 1.75f; res.crit = true; }
             // blok tarczą
             if (def == player && stats.Block > 0 && !ranged && rng.Next(100) < stats.Block)
             {
@@ -207,6 +209,7 @@ namespace Arthalion
             if (def == player && (dtype == "cut" || dtype == "pierce" || dtype == "blunt" || dtype == "acid")) WearArmorOnHit(dmg, dtype, res.blocked);
             // efekty przy trafieniu
             if (ab != null) foreach (var e in ab.effects) TryApply(def, e, att);
+            if (ab != null && att == player && unaware && !def.dead) foreach (var e in ab.sneakEffects) TryApply(def, e, att);   // z ukrycia (Cios w ścięgno)
             if (att is MonsterActor mm) foreach (var e in mm.def.onHit) TryApply(def, e, att);
             if (att == player)
             {
@@ -222,6 +225,7 @@ namespace Arthalion
                         string cs = s.id.Substring(5);
                         int dur = cs == "poison" ? 10 + 2 * s.power : cs == "bleed" ? 5 + s.power : 4 + s.power;
                         TryApply(def, new EffectRef { status = cs, duration = dur, chance = 0.7f, power = s.power }, att);
+                        if (cs == "corroded" && !def.dead) ApplyDamage(def, rng.Range(2, 4), "acid", att);   // Kwasowa powłoka parzy kwasem
                     }
                 }
             }
@@ -234,6 +238,9 @@ namespace Arthalion
             return res;
         }
 
+        /// <summary>Nieustępliwy działa poniżej 30% zdrowia.</summary>
+        public bool RelentlessActive => stats != null && stats.Mod("relentless") > 0 && state.pc.hp < stats.MaxHp * 0.3f;
+
         public const float HolyVsLiving = 0.5f;
         /// <summary>Nieumarli, demony i sługi Kainera – na nich święte obrażenia działają w pełni.</summary>
         public static bool IsUnholy(Actor a) => a is MonsterActor m && (m.def.tags.Contains("undead") || m.def.tags.Contains("demonic") || m.def.tags.Contains("undead_touched") || m.def.tags.Contains("cultist") || (m.def.id ?? "").Contains("kainer"));
@@ -244,6 +251,7 @@ namespace Arthalion
             if (def.dead) return 0;
             float resist = ActorResist(def, type);
             dmg *= 1 - resist;
+            if (type == "death" && wards.Count > 0 && !IsUnholy(def)) { var wd = WardAt(def.Pos); if (wd != null) dmg *= 1 - wd.deathResist; }   // Krąg ochronny
             if (type == "holy" && !IsUnholy(def)) dmg *= HolyVsLiving;   // święta moc pali nieumarłych i sługi Kainera, żywym szkodzi słabiej
             bool physical = type == "cut" || type == "pierce" || type == "blunt";
             if (physical)
@@ -293,6 +301,8 @@ namespace Arthalion
                     break;
                 }
                 def.x = nx; def.y = ny;
+                // odrzut na uzbrojoną pułapkę – wróg (albo ty) ją uruchamia
+                if (TriggerTrap(level.ObjectAt(nx, ny), def)) break;
             }
         }
 
@@ -326,28 +336,38 @@ namespace Arthalion
         }
 
         /// <summary>Rzucanie zaklęć bez Znamienia przy świadkach budzi podejrzenie herezji.</summary>
+        /// <summary>O ile wzrośnie herezja, jeśli rzucisz teraz to zaklęcie (0 – bez skutków), i ilu świadków to widzi.
+        /// Te same zasady co <see cref="CheckHeresy"/> – do ostrzeżeń w dymku zaklęcia i przy wskazywaniu celu.</summary>
+        public float HeresyIfCast(AbilityDef ab, out int witnesses)
+        {
+            witnesses = 0;
+            if (ab == null || ab.kind != "spell" || !ab.hostileMagic || string.IsNullOrEmpty(ab.element)) return 0;
+            var c = state.pc;
+            if (c.licences.Contains(ab.element) && ab.element != "death") return 0;
+            if (level == null || !level.settlement) return ab.element == "death" ? 5 : 0;
+            int wr = Math.Max(2, 9 + (int)stats.Mod("witness_range"));   // Ukryty czarownik: czar widać tylko z bliska
+            foreach (var a in level.actors)
+                if (a is NpcActor n && !n.dead && !n.hostile && P2.Cheb(n.Pos, player.Pos) <= wr && Fov.LineOfSight(level, n.Pos, player.Pos)) witnesses++;
+            if (witnesses == 0) return 0;
+            float add = (ab.element == "death" ? 40 : 12) + witnesses * 2;
+            if (Var("fake_mark") > 0 && ab.element != "death") add *= 0.5f;
+            return add;
+        }
+        /// <summary>Próg herezji, od którego czarowanie przy świadkach kończy się oskarżeniem (straż i kapłani atakują, list gończy).</summary>
+        public const float HeresyAccuseAt = 50;
+
         void CheckHeresy(AbilityDef ab)
         {
-            if (ab.kind != "spell" || !ab.hostileMagic || string.IsNullOrEmpty(ab.element)) return;
             var c = state.pc;
-            bool licensed = c.licences.Contains(ab.element) && ab.element != "death";
-            if (licensed) return;
-            if (level == null || !level.settlement) { if (ab.element == "death") c.heresy = Math.Min(100, c.heresy + 5); return; }
-            int witnesses = 0;
-            foreach (var a in level.actors)
-                if (a is NpcActor n && !n.dead && !n.hostile && P2.Cheb(n.Pos, player.Pos) <= 9 && Fov.LineOfSight(level, n.Pos, player.Pos)) witnesses++;
-            if (witnesses == 0) return;
-            float add = (ab.element == "death" ? 40 : 12) + witnesses * 2;
-            if (Var("fake_mark") > 0 && ab.element != "death")
-            {
-                add *= 0.5f;
-                if (rng.Chance(0.05)) { AddStatus(player, "cursed", 200); Msg("Fałszywe Znamię piecze jak żywy ogień. Może kapłani mieli rację co do klątwy…", MsgType.Bad); }
-            }
+            float add = HeresyIfCast(ab, out int witnesses);
+            if (add <= 0) return;
+            if (witnesses == 0) { c.heresy = Math.Min(100, c.heresy + add); return; }   // magia śmierci poza osadą
+            if (Var("fake_mark") > 0 && ab.element != "death" && rng.Chance(0.05)) { AddStatus(player, "cursed", 200); Msg("Fałszywe Znamię piecze jak żywy ogień. Może kapłani mieli rację co do klątwy…", MsgType.Bad); }
             c.heresy = Math.Min(100, c.heresy + add);
             Msg(witnesses == 1 ? "Ktoś widział, jak czarujesz bez Znamienia kapłańskiego!" : "Świadkowie widzieli, jak czarujesz bez Znamienia kapłańskiego!", MsgType.Bad);
-            if (c.heresy >= 50)
+            if (c.heresy >= HeresyAccuseAt)
             {
-                Msg("Wołają straż świątynną – jesteś oskarżony o herezję!", MsgType.Bad);
+                Msg("Wołają straż świątynną – jesteś {g:oskarżony|oskarżona} o herezję!", MsgType.Bad);
                 foreach (var a in level.actors) if (a is NpcActor n && (n.role == "guard" || n.role == "priest")) n.hostile = true;
                 var loc = db.Location(level.locationId);
                 if (loc != null && !string.IsNullOrEmpty(loc.kingdom)) SetVar("wanted_" + loc.kingdom, Var("wanted_" + loc.kingdom) + 40);
@@ -372,22 +392,29 @@ namespace Arthalion
                 // Siła Woli chroni umysł: strach, dezorientacja, halucynacje, uśpienie
                 if (target == player && (sd.fear || e.status == "confused" || e.status == "hallucination" || e.status == "sleep") && rng.Chance(MindResist())) { Msg("Siła woli pozwala ci się otrząsnąć (" + sd.name + ").", MsgType.Good); return; }
             }
-            AddStatus(target, e.status, e.duration, e.power, src?.name);
+            AddStatus(target, e.status, e.duration, e.power, src == player ? PlayerSource : src?.name);
         }
 
         /// <summary>Szansa gracza na oparcie się efektom umysłowym: 5% za każdy punkt Siły Woli powyżej 5 (maks. 40%).</summary>
         public float MindResist() => Math.Max(0f, Math.Min(0.4f, (stats.Attr("wola") - 5) * 0.05f + stats.Mod("mind_resist")));
 
+        /// <summary>Znacznik źródła stanu nałożonego przez gracza (StatusInstance.source).</summary>
+        public const string PlayerSource = "@gracz";
+
         public void AddStatus(Actor target, string id, int turns, int power = 1, string source = null)
         {
             if (id == "venom") { id = "poison"; power *= 2; }   // dawny „Jad” = Zatrucie o podwójnej mocy (stare zapisy)
+            if (id == "fear" && target == player && RelentlessActive) { Msg("Nie ma w tobie miejsca na strach – Nieustępliwy.", MsgType.Info); return; }
             if (id == "fear" && target == player && player.Has("grave_chill")) { Msg("Strach nie ma do ciebie dostępu – Chłód grobu.", MsgType.Info); return; }
             var sd = db.Status(id);
             if (sd == null) return;
+            // Znachor: zatrucie i krwawienie trwają u ciebie krócej
+            if (target == player && (id == "poison" || id == "bleed") && turns < 9999) { float ds = U.Clamp(stats.Mod("dot_short"), 0f, 0.8f); if (ds > 0) turns = Math.Max(1, (int)Math.Round(turns * (1 - ds))); }
             var ex = target.GetStatus(id);
             if (ex != null)
             {
                 ex.turns = Math.Max(ex.turns, turns);
+                if (source != null) ex.source = source;   // ostatnia dawka decyduje, czyje jest zabójstwo trucizną
                 if (sd.stack) ex.power = Math.Min(10, ex.power + power); else ex.power = Math.Max(ex.power, power);
             }
             else target.statuses.Add(new StatusInstance { id = id, turns = turns, power = power, source = source });
@@ -411,7 +438,8 @@ namespace Arthalion
                 if (sd.dot > 0)
                 {
                     int d = sd.dot * Math.Max(1, s.power);
-                    ApplyDamage(a, d, sd.dotType, null);
+                    // trucizna, krwawienie, ogień zadane przez gracza: zabójstwo liczy się graczowi (PD, bestiariusz, zadania)
+                    ApplyDamage(a, d, sd.dotType, s.source == PlayerSource && a != player ? player : null);
                     if (a == player && !player.dead) Msg(sd.name + ": -" + d + " PZ", MsgType.Damage);
                     if (a.dead) return;
                 }
@@ -463,7 +491,7 @@ namespace Arthalion
                     OnKillHook(m.def);
                     if (m.def.tags.Contains("sacred"))
                     {
-                        Msg("Zabiłeś święte stworzenie! Wyznawcy Pansusa nie wybaczają takich czynów.", MsgType.Bad);
+                        Msg("{g:Zabiłeś|Zabiłaś} święte stworzenie! Wyznawcy Pansusa nie wybaczają takich czynów.", MsgType.Bad);
                         if (state.pc.god == "pansus") ChangeFaith(-20);
                         U.Add(state.reputation, "ligort", -5);
                     }
@@ -532,6 +560,13 @@ namespace Arthalion
                 var ws = stats.WeaponStats;
                 if (!ab.reqWeapon.Split('|').Contains(ws.cls)) return "Wymaga broni: " + WeaponClassName(ab.reqWeapon) + ".";
             }
+            if (ab.reqShield && !(c.equip.TryGetValue("offhand", out var sh) && sh != null && db.Item(sh.id)?.type == "shield")) return "Wymaga tarczy w drugiej ręce.";
+            if (ab.ammo > 0)
+            {
+                var ws = stats.WeaponStats;
+                if (!string.IsNullOrEmpty(ws.ammo) && CountItem(ws.ammo) < ab.ammo) return "Za mało amunicji (" + db.ItemName(ws.ammo) + ": " + CountItem(ws.ammo) + "/" + ab.ammo + ").";
+            }
+            if (ab.noCombat && InCombatVisibleEnemy()) return "Nie teraz – wróg cię widzi. " + ab.name + " przygotowujesz przed walką.";
             if (ab.kind == "ranged")
             {
                 var ws = stats.WeaponStats;
@@ -542,6 +577,7 @@ namespace Arthalion
             int range = ab.kind == "ranged" ? Math.Max(ab.range, stats.WeaponStats.range) : ab.range;
             int dist = P2.Cheb(player.Pos, target);
             if (ab.moveTo > 0) range = ab.moveTo + 1;
+            if (ab.moveTo > 0 && player.Has("root") && dist > 1) return Substitute("Jesteś {g:unieruchomiony|unieruchomiona} – nie doskoczysz.");
             if (dist > range) return "Cel poza zasięgiem (" + range + ").";
             if (!level.map.In(target) || !level.map.visible[level.map.I(target.x, target.y)]) return "Nie widzisz celu.";
             if (dist > 1 && !Fov.LineOfSight(level, player.Pos, target)) return "Brak linii strzału.";
@@ -591,13 +627,15 @@ namespace Arthalion
             if (ab.cooldown > 0) c.cooldowns[abilityId] = ab.cooldown;
             if (target.x != player.x) player.flipX = target.x < player.x;
             ExecuteAbility(player, ab, target);
+            if (player.dead) return true;
+            bool hides = ab.selfEffects.Exists(e => e.status == "stealth");   // Kamuflaż, Zniknięcie – nie zdejmują same skradania
             if (ab.kind == "spell")
             {
                 TrainSkill("magic", 0.4f, SpellDifficulty(target));
                 AddStrain(ab.element, ab.strain);
                 CheckHeresy(ab);
             }
-            BreakStealth();
+            if (!hides) BreakStealth();
             EndPlayerAction(100);
             return true;
         }
@@ -605,6 +643,21 @@ namespace Arthalion
         public void BreakStealth()
         {
             if (player.Has("stealth")) RemoveStatus(player, "stealth");
+            if (player.Has("camouflaged")) RemoveStatus(player, "camouflaged");
+        }
+
+        /// <summary>Dar magii żywiołów: Znamię kapłańskie albo guślarz. Tylko z nim rzuca się zaklęcia, od których rośnie Piętno.</summary>
+        public bool HasMagicGift => state.pc.licences.Count > 0 || (db.professions.TryGetValue(state.pc.profession ?? "", out var pf) && pf.wildMage);
+
+        /// <summary>Czy pokazywać Piętno żywiołów: przy darze magii albo gdy postać ma już jakieś Piętno.</summary>
+        public bool ShowStrain
+        {
+            get
+            {
+                if (HasMagicGift) return true;
+                foreach (var kv in state.pc.strain) if (kv.Value >= 0.5f) return true;
+                return false;
+            }
         }
 
         public void AddStrain(string element, float amount)
@@ -654,13 +707,27 @@ namespace Arthalion
             if (isPlayer && ab.element == "death" && !string.IsNullOrEmpty(state.pc.god) && state.pc.god != "kainer") ChangeFaith(-10);
             string col = ElementColor(ab.element);
             if (isPlayer || CanSee(caster)) Msg((isPlayer ? "Używasz: " : caster.name + " używa: ") + ab.name + ".", isPlayer ? MsgType.Magic : MsgType.Combat);
+            // wsparcie sojusznika: wywar leczy, napar z feromonów wprawia bestię w szał
+            if (ab.target == "ally")
+            {
+                var al = level.ActorAt(target.x, target.y) ?? caster;
+                if (al != caster) Fx("projectile", caster.Pos, al.Pos, null, col, 0, ab.projectile ?? "orb");
+                if (ab.heal > 0) Heal(al, (int)(ab.heal * power), CanSee(al));
+                foreach (var e in ab.effects) TryApply(al, e, caster);
+                Fx("spell", al.Pos, al.Pos, null, col, 0);
+                if (al != caster && CanSee(al) && ab.effects.Exists(e => e.status == "battle_fury")) Msg(al.name + " wpada w szał!", MsgType.Bad);
+                return;
+            }
             // samoleczenie / buffy
             if (ab.target == "self")
             {
                 if (ab.heal > 0) Heal(caster, (int)(ab.heal * power));
                 foreach (var e in ab.selfEffects) TryApply(caster, e, caster);
-                foreach (var e in ab.effects) TryApply(caster, e, caster);
+                // „effects” zdolności obszarowej (strach, oślepienie, zamrożenie) trafiają wrogów wokół – nie rzucającego
+                if (ab.radius == 0) foreach (var e in ab.effects) TryApply(caster, e, caster);
                 if (ab.radius > 0) AreaEffect(caster, ab, caster.Pos, power, col, true);
+                if (ab.breakPursuit) BreakPursuit();
+                CreateWard(caster, ab);
                 Fx("spell", caster.Pos, caster.Pos, null, col, Math.Max(1, ab.radius));
                 return;
             }
@@ -668,14 +735,15 @@ namespace Arthalion
             if (ab.moveTo > 0)
             {
                 var line = U.Line(caster.Pos, target);
-                P2 last = caster.Pos;
                 foreach (var p in line)
                 {
                     if (p == target) break;
                     if (level.Blocked(p.x, p.y) || level.ActorAt(p.x, p.y) != null) break;
-                    last = p;
+                    var trap = level.ObjectAt(p.x, p.y);
+                    if (!isPlayer && ArmedTrap(trap)) break;
+                    caster.x = p.x; caster.y = p.y;
+                    if (TriggerTrap(trap, caster)) return;
                 }
-                caster.x = last.x; caster.y = last.y;
                 Fx("dash", caster.Pos, target, null, "#ffffff");
             }
             switch (ab.kind)
@@ -713,6 +781,7 @@ namespace Arthalion
                 case "spell":
                 case "throw":
                     {
+                        if (isPlayer && ab.ammo > 0) { var ws0 = stats.WeaponStats; if (!string.IsNullOrEmpty(ws0.ammo)) RemoveItem(ws0.ammo, Math.Min(ab.ammo, CountItem(ws0.ammo))); }
                         if (ab.target == "line")
                         {
                             var line = U.Line(caster.Pos, target);
@@ -753,9 +822,18 @@ namespace Arthalion
             }
         }
 
+        /// <summary>Zniknięcie: każdy, kto cię ścigał, traci ślad (musi cię znów wypatrzyć – a przez chwilę widzi cię tylko tuż obok).</summary>
+        void BreakPursuit()
+        {
+            int lost = 0;
+            foreach (var a in level.actors)
+                if (a is MonsterActor m && !m.dead && m.aware && !(m.summoned && m.faction == Faction.Player)) { m.aware = false; m.lostTurns = 99; m.lastSeen = m.Pos; lost++; }
+            if (lost > 0) Msg("Znikasz w cieniu – wrogowie tracą twój ślad.", MsgType.Good);
+        }
+
         bool AreHostileOrPlayerTarget(Actor caster, Actor a)
         {
-            if (caster == player) return IsHostileToPlayer(a) || (a is MonsterActor);
+            if (caster == player) return IsHostileToPlayer(a);   // wrogowie – bez własnych przywołańców i niesprowokowanych zwierząt
             return AreHostile(caster, a) || a == player;
         }
 

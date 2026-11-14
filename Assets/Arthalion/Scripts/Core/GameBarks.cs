@@ -60,11 +60,13 @@ namespace Arthalion
             if (rng.Chance(0.35)) CollectTexts(react, "bark_race_" + pc.race + "_");
             if (rng.Chance(0.35)) CollectTexts(react, "bark_prof_" + pc.profession + "_");
             if (!string.IsNullOrEmpty(npc.npcId)) CollectTexts(local, "bark_npc_" + npc.npcId + "_");
+            // wieści po zadaniu dopiero od następnego dnia (stamp przy rozliczeniu) – w dniu rozmowy ludzie jeszcze się szykują
             if (loc?.id == "przylesie" && CheckCond("questdone:sq_torfun"))
-                CollectTexts(local, Var("torfun_bypass") > 0 ? "bark_local_torfun_bypass_" : "bark_local_torfun_hunt_");
+                CollectTexts(local, Var("torfun_bypass") > 0 ? (CheckCond("since:torfun_done<1") ? "bark_local_torfun_prep_" : "bark_local_torfun_bypass_") : "bark_local_torfun_hunt_");
             else if (loc?.id == "granndil")
             {
-                if (CheckCond("questdone:sq_zmijorosl")) CollectTexts(local, "bark_local_granndil_safe_");
+                if (CheckCond("questdone:sq_zmijorosl"))
+                    CollectTexts(local, CheckCond("since:zmij_done<1") ? "bark_local_granndil_prep_" : Var("zmij_trail_berries") > 0 ? "bark_local_granndil_bypass_" : "bark_local_granndil_safe_");
                 else if (Var("tamir_first") > 0) CollectTexts(local, "bark_local_granndil_water_");
             }
             else if (loc?.id == "lipowy_gaj" || loc?.id == "walenhall")

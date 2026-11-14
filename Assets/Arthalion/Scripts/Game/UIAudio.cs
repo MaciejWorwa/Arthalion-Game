@@ -10,37 +10,89 @@ namespace Arthalion.UnityGame
         int sndGold = -1, sndItems = -1, sndLog = -1;
         Panel sndPanel;
 
+        static readonly string[] MusTravel = { "travel", "travel_road", "travel_far" };
+        static readonly string[] MusCombat = { "combat", "combat_2", "combat_3" };
+        static readonly string[] MusDungeon = { "dungeon", "dungeon_deep", "dungeon_crypt" };
+
+        /// <summary>Utwór z charakterem królestwa – w jego osadach gra częściej.</summary>
+        static string KingdomTheme(string kingdom)
+        {
+            switch (kingdom)
+            {
+                case "galithia": return "village_dwarf";
+                case "antryian": return "village_desert";
+                case "mardania": return "village_elf";
+                default: return "village_folk";
+            }
+        }
+
+        static string[] WildPool(string biome)
+        {
+            if (biome.Contains("mountain") || biome.Contains("tundra") || biome.Contains("ice") || biome.Contains("pass") || biome.Contains("highland") || biome.Contains("glacier")) return new[] { "wild_cold", "wild" };
+            if (biome.Contains("desert") || biome.Contains("savanna") || biome.Contains("steppe") || biome.Contains("bone") || biome.Contains("volcan")) return new[] { "wild_desert", "wild" };
+            if (biome.Contains("swamp") || biome.Contains("marsh") || biome.Contains("corrupt") || biome.Contains("heath") || biome.Contains("ash")) return new[] { "wild_dark", "wild" };
+            return new[] { "wild", "wild_meadow" };
+        }
+
+        static int PlaceHash(string s)
+        {
+            int h = 17;
+            if (s != null) foreach (char c in s) h = h * 31 + c;
+            return h & 0x7fffffff;
+        }
+
         void UpdateAudioContext(float dt)
         {
             string mus = "menu", amb = null;
+            string key = "menu"; string[] pool = null; int prefer = 0; bool rests = false;
             if (screen == Screen2.Game && game?.state != null)
             {
                 bool night = Calendar.Daylight(game.state.time) < 0.25f;
-                if (game.state.mode == "world") { mus = "travel"; amb = night ? "amb_night" : "amb_wind"; }
+                if (game.state.mode == "world") { mus = "travel"; amb = night ? "amb_night" : "amb_wind"; key = "travel"; pool = MusTravel; prefer = -1; rests = true; }
                 else if (game.level != null)
                 {
                     var lv = game.level;
                     if (game.InCombat) combatHold = 6f; else combatHold = Mathf.Max(0, combatHold - dt);
                     string biome = lv.biome ?? "";
+                    string loc = game.state.location;
+                    var ld = db.Location(loc);
                     if (lv.isDeathRealm) { mus = "death"; amb = "amb_wind"; }
-                    else if (combatHold > 0) { mus = "combat"; amb = lv.dark ? "amb_dungeon" : null; }
-                    else if (lv.dark || lv.depth > 0) { mus = "dungeon"; amb = "amb_dungeon"; }
+                    else if (combatHold > 0)
+                    {
+                        bool boss = false;
+                        foreach (var a in lv.actors) if (a is MonsterActor bm && !bm.dead && bm.aware && bm.def.tags.Contains("boss") && P2.Cheb(bm.Pos, game.player.Pos) <= 12) { boss = true; break; }
+                        mus = "combat"; amb = lv.dark ? "amb_dungeon" : null;
+                        key = boss ? "combat_boss" : "combat"; pool = boss ? new[] { "combat_boss" } : MusCombat; prefer = -1;
+                    }
+                    else if (lv.dark || lv.depth > 0)
+                    {
+                        mus = "dungeon"; amb = "amb_dungeon";
+                        key = "dungeon@" + loc; pool = MusDungeon; rests = true;
+                        prefer = ld?.dungeon?.theme == "crypt" ? 2 : PlaceHash(loc) % 2;
+                    }
                     else if (lv.settlement)
                     {
-                        var ld = db.Location(game.state.location);
-                        mus = ld != null && (ld.type == "city" || ld.type == "capital") ? "city" : "village";
+                        bool city = ld != null && (ld.type == "city" || ld.type == "capital");
+                        mus = city ? "city" : "village";
                         amb = night ? "amb_night" : (ld != null && (ld.port || ld.type == "port") ? "amb_sea" : "amb_town");
+                        string theme = KingdomTheme(ld?.kingdom);
+                        // utwór z charakterem królestwa dwa razy w puli – w jego osadach gra najczęściej
+                        pool = city ? new[] { theme, "city", "city_court", "city_market" } : new[] { theme, theme, "village", "village_calm" };
+                        key = "settle@" + loc; prefer = PlaceHash(loc); rests = true;
                     }
                     else
                     {
                         mus = "wild";
+                        pool = WildPool(biome); key = "wild@" + loc; prefer = PlaceHash(loc); rests = true;
                         bool windy = biome.Contains("mountain") || biome.Contains("tundra") || biome.Contains("ice") || biome.Contains("pass") || biome.Contains("highland") || biome.Contains("desert");
                         amb = windy ? "amb_wind" : night ? "amb_night" : biome.Contains("coast") ? "amb_sea" : "amb_day";
                     }
                 }
                 if (panel == Panel.Death) mus = "death";
+                if (mus == "death") { key = "death"; pool = new[] { "death" }; prefer = 0; rests = false; }
             }
-            audio.SetMusic(mus);
+            if (pool == null) { key = mus; pool = new[] { mus }; prefer = 0; }
+            audio.SetMusicPool(key, pool, prefer, rests);
             audio.SetAmbience(amb);
             // otwarcie/zamknięcie okna
             if (panel != sndPanel)

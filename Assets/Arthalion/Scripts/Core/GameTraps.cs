@@ -1,0 +1,230 @@
+// Arthalion RPG - pułapki: rodzaje (kolce, strzałki, gaz, ogień, runy piorunów i mrozu, kwas, sidła, obryw),
+// wykrywanie (Percepcja i Skradanie), ostrzeżenie przed wejściem, rozbrajanie i skutki.
+using System;
+using System.Collections.Generic;
+
+namespace Arthalion
+{
+    public class TrapDef
+    {
+        public string id, name, desc, dmgType, status, sprite;
+        public float dmgMult = 1f, statusChance = 1f;
+        public int statusTurns, statusPower = 1, radius;
+        public bool rune;                  // po rozbrojeniu może zostawić kamień lub runę
+        public TrapDef(string id, string name, string desc, string dmgType, float mult, string status, int turns, float chance = 1f, int power = 1, int radius = 0, bool rune = false)
+        {
+            this.id = id; this.name = name; this.desc = desc; this.dmgType = dmgType; dmgMult = mult; this.status = status;
+            statusTurns = turns; statusChance = chance; statusPower = power; this.radius = radius; this.rune = rune; sprite = "trap_" + id;
+        }
+    }
+
+    public partial class Game
+    {
+        public const int DisarmFailureTriggerPercent = 50;
+
+        public static readonly Dictionary<string, TrapDef> Traps = new Dictionary<string, TrapDef>
+        {
+            ["spikes"] = new TrapDef("spikes", "Kolce", "Płyta w podłodze – nadepnięta wypycha żelazne kolce.", "pierce", 1.0f, "bleed", 6, 0.35f),
+            ["darts"] = new TrapDef("darts", "Zatrute strzałki", "Otwory w ścianie – nacisk na płytę wystrzeliwuje strzałki nasączone jadem.", "pierce", 0.5f, "poison", 12, 0.9f, 2),
+            ["gas"] = new TrapDef("gas", "Trujący gaz", "Spod kratki bucha duszący, zielonkawy opar – truje każdego dookoła.", "poison", 0.35f, "poison", 12, 1f, 2, 1),
+            ["fire"] = new TrapDef("fire", "Strumień ognia", "Ukryta dysza z olejem – iskra i słup ognia.", "fire", 1.0f, "burning", 3, 0.8f),
+            ["lightning"] = new TrapDef("lightning", "Runa piorunów", "Wyryty znak Buaana – wyładowanie przeskakuje na wszystkich obok.", "air", 0.9f, "shocked", 3, 0.8f, 1, 1, true),
+            ["frost"] = new TrapDef("frost", "Runa mrozu", "Znak Orillana – lodowy podmuch skuwa nogi.", "ice", 0.8f, "frozen", 4, 0.9f, 1, 0, true),
+            ["acid"] = new TrapDef("acid", "Kwasowa pułapka", "Pęknięty zbiornik pod płytą – żrąca ciecz przeżera buty i pancerz.", "acid", 0.7f, "corroded", 10, 1f),
+            ["snare"] = new TrapDef("snare", "Sidła", "Pętla z drutu i kolców ukryta w trawie – łapie za nogę.", "pierce", 0.4f, "root", 3, 1f),
+            ["rockfall"] = new TrapDef("rockfall", "Obryw skalny", "Podpiórka puszcza i ze stropu sypią się kamienie.", "blunt", 1.2f, "stun", 1, 0.4f),
+        };
+
+        /// <summary>Jakie pułapki zastawia się w podziemiach danego rodzaju (waga).</summary>
+        public static readonly Dictionary<string, Dictionary<string, float>> TrapsByTheme = new Dictionary<string, Dictionary<string, float>>
+        {
+            ["crypt"] = new Dictionary<string, float> { ["spikes"] = 3, ["darts"] = 2, ["gas"] = 2, ["fire"] = 1 },
+            ["lanar"] = new Dictionary<string, float> { ["lightning"] = 3, ["frost"] = 2, ["fire"] = 2 },
+            ["ice"] = new Dictionary<string, float> { ["frost"] = 3, ["spikes"] = 1, ["lightning"] = 1 },
+            ["cave"] = new Dictionary<string, float> { ["rockfall"] = 2, ["gas"] = 2, ["snare"] = 1, ["spikes"] = 1 },
+            ["mine"] = new Dictionary<string, float> { ["rockfall"] = 3, ["gas"] = 1, ["fire"] = 1 },
+            ["ruins"] = new Dictionary<string, float> { ["spikes"] = 2, ["darts"] = 2, ["snare"] = 1, ["acid"] = 1 },
+            ["volcano"] = new Dictionary<string, float> { ["fire"] = 3, ["acid"] = 2, ["gas"] = 1 },
+            ["camp"] = new Dictionary<string, float> { ["snare"] = 3, ["darts"] = 1, ["fire"] = 1 },
+            // gobliny Krwawych Piór: sidła na podejściach, zatrute strzałki i garnki z olejem, które podpala szaman
+            ["goblin"] = new Dictionary<string, float> { ["snare"] = 3, ["darts"] = 2, ["fire"] = 2, ["spikes"] = 1 },
+            // Murahini: pętle z pajęczego jedwabiu, runy mrozu szamanów Orillana i kadzie z jadem
+            ["murahin"] = new Dictionary<string, float> { ["snare"] = 3, ["frost"] = 2, ["gas"] = 1, ["darts"] = 1 },
+        };
+
+        /// <summary>Jakie pułapki zastawia się w danym miejscu – liczy się rodzaj podziemi, ale bardziej to, kto je zastawia.</summary>
+        public static Dictionary<string, float> TrapTable(LocationDef def, int depth)
+        {
+            var mons = depth > 0 && def.dungeon != null ? def.dungeon.monsters : def.monsters;
+            bool gob = false, mur = false;
+            if (mons != null)
+                foreach (var k in mons.Keys)
+                {
+                    if (k.StartsWith("goblin") || k.StartsWith("krwawe_piora")) gob = true;
+                    if (k.StartsWith("murahin") || k == "spider_rider" || k == "scorpion_rider") mur = true;
+                }
+            if (gob) return TrapsByTheme["goblin"];
+            if (mur) return TrapsByTheme["murahin"];
+            if (depth > 0 && def.dungeon != null && TrapsByTheme.TryGetValue(def.dungeon.theme ?? "cave", out var t)) return t;
+            return depth > 0 ? TrapsByTheme["cave"] : TrapsByTheme["camp"];
+        }
+
+        /// <summary>Limit pułapek na poziomie lochu, wyższy w kryptach i ruinach Lanaru oraz na większej głębokości.</summary>
+        public static int TrapBudget(string theme, int depth)
+        {
+            int budget = theme == "crypt" || theme == "lanar" ? 4 : theme == "ruins" ? 3 : 2;
+            return budget + (depth >= 3 ? 1 : 0);
+        }
+
+        static P2 OPos(MapObject o) => new P2(o.x, o.y);
+
+        public static string TrapColor(TrapDef t)
+        {
+            switch (t.dmgType)
+            {
+                case "fire": return "#ff7a2a"; case "ice": return "#aeeeff"; case "air": return "#fff36b";
+                case "poison": return "#8bd450"; case "acid": return "#c8d040"; default: return "#d0c0a0";
+            }
+        }
+
+        public static TrapDef TrapOf(MapObject o) => o == null || o.kind != "trap" ? null : Traps.TryGetValue(o.data ?? "spikes", out var t) ? t : Traps["spikes"];
+
+        /// <summary>Czy pułapkę widać na mapie: wykryta albo już nieczynna (rozbrojona, uruchomiona).</summary>
+        public static bool TrapVisible(MapObject o) => o != null && o.kind == "trap" && (o.open || o.used);
+
+        static bool ArmedTrap(MapObject o) => o != null && o.kind == "trap" && !o.used;
+
+        /// <summary>Uzbrojona pułapka, którą widać (wykryta, jeszcze nie zadziałała).</summary>
+        public static bool TrapKnown(MapObject o) => ArmedTrap(o) && o.open;
+
+        P2? trapWarned;   // pole, przed którym ostrzeżono – drugi krok w to samo miejsce wchodzi świadomie
+
+        /// <summary>Szansa na turę, że zauważysz pułapkę w pobliżu (Percepcja, Skradanie i odległość).</summary>
+        public float TrapSpotChance(int dist)
+        {
+            float p = 0.02f + 0.018f * (stats.Attr("percepcja") - 5) + stats.Skill("stealth") / 650f;
+            if (player.Has("stealth")) p += 0.03f;
+            if (dist <= 1) p *= 1.5f;
+            return U.Clamp(p, 0.005f, 0.4f);
+        }
+
+        /// <summary>Co turę: czy dostrzegasz pułapki do 3 pól (z linią wzroku).</summary>
+        internal void DetectTraps()
+        {
+            if (level == null || player == null || player.dead) return;
+            foreach (var o in level.objects)
+            {
+                if (o.kind != "trap" || o.used || o.open) continue;
+                int d = P2.Cheb(OPos(o), player.Pos);
+                if (d > 3 || d == 0 || !Fov.LineOfSight(level, player.Pos, OPos(o))) continue;
+                if (!rng.Chance(TrapSpotChance(d))) continue;
+                o.open = true;
+                SaveObjectState(o);
+                var t = TrapOf(o);
+                Msg("Dostrzegasz pułapkę: " + t.name + ". (PPM – rozbrój)", MsgType.Info);
+                Fx("text", OPos(o), OPos(o), "!", "#ffb040");
+                TrainSkill("survival", 0.3f, 20 + level.depth * 10);
+            }
+        }
+
+        /// <summary>Ostrzeżenie przed wejściem na znaną pułapkę (także w marszu po kliknięciu). True – zatrzymaj ruch.</summary>
+        bool WarnKnownTrap(P2 np)
+        {
+            var o = level.ObjectAt(np.x, np.y);
+            if (!TrapKnown(o)) { trapWarned = null; return false; }
+            if (trapWarned.HasValue && trapWarned.Value == np) { trapWarned = null; return false; }
+            trapWarned = np;
+            autoPath = null;
+            Msg("Tam jest pułapka: " + TrapOf(o).name + ". Następny krok na to pole ją uruchomi. PPM – rozbrój (" + DisarmChance(o) + "%).", MsgType.Bad);
+            return true;
+        }
+
+        /// <summary>Pola znanych, uzbrojonych pułapek – marsz po kliknięciu je omija.</summary>
+        public HashSet<int> KnownTrapCells() => TrapCells(true);
+
+        HashSet<int> TrapCells(bool knownOnly)
+        {
+            HashSet<int> s = null;
+            if (level == null) return null;
+            foreach (var o in level.objects)
+                if (ArmedTrap(o) && (!knownOnly || o.open)) (s ?? (s = new HashSet<int>())).Add(level.map.I(o.x, o.y));
+            return s;
+        }
+
+        /// <summary>Rozbrojenie zależy od Zręczności oraz trudności pułapki.</summary>
+        public int DisarmChance(MapObject o)
+        {
+            var t = TrapOf(o);
+            if (t == null) return 0;
+            int chance = 25 + 7 * (stats.Attr("zrecznosc") - 5) - 4 * (level?.depth ?? 0);
+            if (t.id == "snare") chance += 10;
+            if (t.rune) chance -= 5;
+            return U.Clamp(chance, 5, 90);
+        }
+
+        public string DisarmBlocker(MapObject o)
+        {
+            if (!TrapKnown(o)) return "Nie widzisz tu uzbrojonej pułapki.";
+            if (P2.Cheb(OPos(o), player.Pos) > 1) return "Podejdź do pułapki.";
+            return null;
+        }
+
+        public void DisarmTrap(MapObject o)
+        {
+            var why = DisarmBlocker(o);
+            if (why != null) { Msg(why, MsgType.Bad); return; }
+            var t = TrapOf(o);
+            int ch = DisarmChance(o);
+            int diff = 20 + (level?.depth ?? 0) * 15 + (t.rune ? 15 : 0);
+            if (rng.Next(100) < ch)
+            {
+                o.used = true; o.data2 = "disarmed";
+                SaveObjectState(o);
+                Msg("Rozbrajasz pułapkę: " + t.name + ".", MsgType.Good);
+                TrainSkill("stealth", 0.8f, diff);
+                GainXp(8 + 6 * (level?.depth ?? 0), "rozbrojenie pułapki");
+                if (t.rune && rng.Chance(0.25)) AddItem("rune_stone", 1, true);
+                // ostrożnie zdjęta runa żywiołu czasem daje się zachować w całości
+                if (t.rune && rng.Chance(0.06 + stats.Skill("magic") / 1000f)) AddItem(t.id == "frost" ? "rune_frost" : "rune_storm", 1, true);
+                EndPlayerAction(200);
+                return;
+            }
+            if (!rng.Chance(DisarmFailureTriggerPercent / 100.0))
+            {
+                Msg("Nie udaje ci się rozbroić pułapki (" + t.name + "), ale jej nie uruchamiasz. Możesz spróbować jeszcze raz.", MsgType.Info);
+                EndPlayerAction(150);
+                return;
+            }
+            Msg("Coś klika pod palcami – pułapka się uruchamia!", MsgType.Bad);
+            TriggerTrap(o, player);
+            if (!player.dead) EndPlayerAction(100);
+        }
+
+        /// <summary>Uruchomienie pułapki: obrażenia jej rodzaju (z odpornościami) i stan; gaz i runa piorunów sięgają sąsiadów.</summary>
+        internal bool TriggerTrap(MapObject o, Actor victim)
+        {
+            if (!ArmedTrap(o)) return false;
+            var t = TrapOf(o);
+            o.used = true;
+            SaveObjectState(o);
+            int dmg = (int)Math.Round((rng.Range(6, 12) + level.depth * 3 + state.pc.level * 2) * t.dmgMult);
+            string col = TrapColor(t);
+            if (victim == player) Msg("Wpadasz w pułapkę! " + t.name + ".", MsgType.Bad);
+            else if (CanSee(victim)) Msg(victim.name + " wpada w pułapkę: " + t.name + ".", MsgType.Good);
+            Fx("spell", OPos(o), OPos(o), null, col, t.radius);
+            var hit = new List<Actor> { victim };
+            if (t.radius > 0)
+                foreach (var a in level.actors.ToArray())
+                    if (!a.dead && a != victim && P2.Cheb(a.Pos, OPos(o)) <= t.radius) hit.Add(a);
+            foreach (var a in hit)
+            {
+                if (a.dead) continue;
+                int dd = a == victim ? dmg : dmg / 2;
+                if (dd > 0 && t.dmgType != null) ApplyDamage(a, dd, t.dmgType, null, 0.5f);
+                if (a == player && t.dmgType == "acid") WearArmorOnHit(dd, "acid", false);
+                if (!a.dead && !string.IsNullOrEmpty(t.status) && rng.Chance(t.statusChance)) AddStatus(a, t.status, t.statusTurns, t.statusPower, "pułapka");
+            }
+            return true;
+        }
+    }
+}

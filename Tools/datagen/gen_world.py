@@ -37,7 +37,7 @@ loc("hebanowe_moczary","Hebanowe Moczary","wild","ligort","ebony_swamp",2,3,["ca
 loc("szepczace_rozlewisko","Szepczące Rozlewisko","wild","ligort","marsh",2,2,["camp"],monsters={"migotnik":2,"wrzatnik":2,"bog_leech":1,"krwiopij":1.5},desc="Delta Maury i Farny – mozaika jezior, trzcinowisk i okresowo zalewanych wysp.")
 loc("zlota_przystan","Złota Przystań","port","ligort","coast",1,0,["inn","market","smith","notice","port","warehouse"],[],desc="Port u ujścia Farny – przeładunek złota z Jonduru, drewna i rud.",races=LIG_R,god="vinri",port=True)
 loc("bezkresna_puszcza","Bezkresna Puszcza","wild","ligort","deep_forest",3,3,["camp","river"],monsters={"wolf":2,"bear":1.5,"forest_troll":1,"giant_spider":1.5,"lisciopior":0.6,"drenir":0.6,"bandit":1},
-    dungeon=D("rowni_cave","Jaskinia Równych","cave",2,{"wraith":2,"skeleton":2,"bies":1},boss="rowny_fire",danger=4,treasure=[T("gold",1,80,160),T("lanar_fragment",0.5)],reqFlag="know_rowni_cave"),
+    dungeon=D("rowni_cave","Jaskinia Równych Żywiołom","cave",2,{"wraith":2,"skeleton":2,"bies":1},boss="rowny_fire",danger=4,treasure=[T("gold",1,80,160),T("lanar_fragment",0.5)],reqFlag="know_rowni_cave"),
     desc="Największy zwarty las Starego Kontynentu. Im dalej od ludzi, tym rzadsze są drogi.",plants=["zludokwiat","zastojnica","szarzyca"],bosses=["poacher","poacher","bandit_leader"])
 loc("zielona_gran","Zielona Grań","village","ligort","deep_forest",1,1,["inn","shop","notice","temple:orillan"],[N("matron_aelira",role="noble",race="elf")],desc="Osada leśnych elfów na skraju Bezkresnej Puszczy – łuki, strzały i skóry.",races=["elf"],god="orillan")
 loc("walendorn","Walendorn","city","ligort","coast",2,0,["inn","smith","market","notice","port","temple:vinri","warehouse","stable"],[],desc="Jeden z najważniejszych portów Ligortu u ujścia Nawy do Zatoki Cichych Wód.",races=["dwarf","dwarf","human","gnome","elf"],god="vinri",port=True)
@@ -84,13 +84,13 @@ loc("elonhall","Elonhall","capital","antryian","plains",3,0,["temple:orillan","t
     [N("eldric",building="castle"),N("magistra_ilse",building="guild"),N("priest_uspienie",building="temple",god="orillan")],
     desc="Stolica Ant-Ryianu nad Valorą, siedziba Rady Złotych Pierścieni i Wysokiej Akademii. Okupowana przez Murahinów aż do Powstania Czarnej Gwiazdy.",races=["human","dwarf","gnome","elf"],god="orillan",
     dungeon=D("elonhall_crypts","Krypty Uśpionych","crypt",2,{"skeleton":2,"kainer_cultist":2,"ghoul":1},boss="cult_leader",danger=3,treasure=[T("gold",1,80,150),T("tome_ice_shard",0.6)],reqFlag="crypt_open"))
-loc("graven","Graven","city","antryian","savanna",2,0,["inn","smith","market","notice","port","temple:vinri","stable"],[],desc="Miasto Valoran w delcie Valory – handel rzeczny i morski.",races=["human"],god="vinri",port=True)
+loc("graven","Graven","city","antryian","savanna",2,0,["inn","smith","market","notice","port","temple:vinri","stable"],[N("starszy_orvald",role="villager",building="temple")],desc="Miasto Valoran w delcie Valory – handel rzeczny i morski.",races=["human"],god="vinri",port=True)
 loc("cienista_skala","Cienista Skała","town","antryian","savanna",1,1,["inn","smith","market","stable","notice","temple:buaan"],[N("courier",building="inn"),N("abbot_milczacy",role="priest",god="buaan",building="temple")],
     desc="Miasto karawan na Spękanych Równinach. Na szczycie skały stoi lanaryjski Klasztor Milczącego Gromu.",races=["human","human","elf"],god="buaan")
-loc("spekane_rowniny","Spękane Równiny","wild","antryian","savanna",2,2,["camp"],monsters={"kurhaniec":2,"goblin":2,"krwawe_piora_rider":1,"orox":1},desc="Sawanna ze skalnymi ostrogami na północny zachód od Barin-Amal.")
+loc("spekane_rowniny","Spękane Równiny","wild","antryian","savanna",2,2,["camp"],monsters={"kurhaniec":2,"goblin":2,"krwawe_piora_rider":1,"orox":1,"goblin_shaman":0.6},desc="Sawanna ze skalnymi ostrogami na północny zachód od Barin-Amal.")
 loc("wzgorza_kurhanow","Wzgórza Kurhanów","wild","antryian","savanna",1,3,["graves"],bosses=["mykari_host"],monsters={"wraith":1,"skeleton":1.5,"kurhaniec":1},desc="Święta nekropolia Valoran.",plants=["zlamaniec"])
-loc("krwawe_piora","Obóz Krwawych Piór","camp","antryian","savanna",1,3,[],monsters={"goblin":3,"krwawe_piora_rider":2,"goblin_archer":1.5},desc="Goblińskie plemię, jedyne, które ujeżdża kurhańce.",hidden=True)
-loc("brama_wisielcow","Brama Wisielców","wild","antryian","savanna",1,3,["bones","road"],monsters={"goblin":2,"krwawe_piora_rider":1,"kurhaniec":1},desc="Naturalny kamienny łuk na szlaku z Cienistej Skały do Kazalfell, na pograniczu ziem Krwawych Piór.")
+loc("krwawe_piora","Obóz Krwawych Piór","camp","antryian","savanna",1,3,[],monsters={"goblin":3,"krwawe_piora_rider":2,"goblin_archer":1.5,"goblin_shaman":1},bosses=["kurrak"],desc="Goblińskie plemię, jedyne, które ujeżdża kurhańce. Ich szamani palą step i noszą czaszki z cudzych grobów.",hidden=True)
+loc("brama_wisielcow","Brama Wisielców","wild","antryian","savanna",1,3,["bones","road"],monsters={"goblin":2,"krwawe_piora_rider":1,"kurhaniec":1,"goblin_shaman":0.5},desc="Naturalny kamienny łuk na szlaku z Cienistej Skały do Kazalfell, na pograniczu ziem Krwawych Piór.")
 loc("martwe_kotliny","Martwe Kotliny","ruin","antryian","desert",2,4,["bones"],monsters={"piaskun":2,"giant_scorpion":2,"kurhaniec":1},
     dungeon=D("kotliny_vault","Podpiaskowe miasto Lanarów","lanar",3,{"lanar_guardian":2,"piaskun":1.5,"giant_scorpion":1,"wraith":0.5},boss="lanar_colossus",danger=4,treasure=[T("lanar_star_map",1),T("lanar_fragment",1,1,2),T("lanar_staff",0.4)]),
     desc="Miejsce dawnego miasta Lanarów zniszczonego w Wojnie Smoków. Piaskuny zdradzają, że pod wydmami kryją się ruiny.")
@@ -108,8 +108,8 @@ loc("wieze_pansusa","Wieże Pansusa","wild","antryian","volcanic",1,2,["shrine:p
 loc("trzy_gardla","Trzy Gardła","wild","antryian","volcanic",2,4,[],monsters={"czerwiec_swarm":2,"morgras":2,"wargul":1,"magma_golem":0.5,"morgras_rider":0.5},
     dungeon=D("gardla_depths","Głębie Trzech Gardeł","volcano",2,{"morgras":2,"wargul":1.5,"czerwiec_swarm":1},boss="morgras_chieftain",danger=4,treasure=[T("obsidian_shard",1,3,6),T("morgras_sword",0.8)]),
     desc="Okresowo aktywny wulkan z trzema kraterami. W głębi – tunele Morgrasów.")
-loc("bastion_sepow","Bastion Sępów","camp","antryian","desert",2,4,[],monsters={"goblin":3,"goblin_archer":2,"krwawe_piora_rider":1},
-    dungeon=D("bastion_dungeon","Lochy Bastionu","ruins",1,{"goblin":3,"goblin_archer":1},boss="goblin_warlord",danger=3,treasure=[T("born_stone",1),T("gold",1,60,140)]),
+loc("bastion_sepow","Bastion Sępów","camp","antryian","desert",2,4,[],monsters={"goblin":3,"goblin_archer":2,"krwawe_piora_rider":1,"goblin_shaman":1},
+    dungeon=D("bastion_dungeon","Lochy Bastionu","ruins",1,{"goblin":3,"goblin_archer":1,"goblin_shaman":0.7},boss="goblin_warlord",danger=3,treasure=[T("born_stone",1),T("gold",1,60,140)]),
     desc="Dawna elficka twierdza, dziś gniazdo goblinów – łupiestwo i niewolnictwo.")
 loc("szary_jezyk","Szary Język","wild","antryian","coast",1,2,["bones"],monsters={"bandit":2,"wild_dog":1,"szronica":1},desc="Półwysep, na którym na początku II Ery wylądował Hrothmir Szary Język na Białej Arce.",port=True)
 loc("wyspy_przekletych","Wyspy Przeklętych","wild","antryian","coast",1,4,["graves"],monsters={"wraith":1,"skeleton":1.5,"ghoul":1,"nienazwany":0.8,"zombie":1,"rat":1},desc="Najdalej wysunięty na południe archipelag – odludny i zdradliwy.",hidden=True,port=True)
@@ -119,12 +119,12 @@ loc("wichrowe_grzbiety","Wichrowe Grzbiety","wild","antryian","mountains",2,5,[]
     dungeon=D("dragon_lair","Leże w Wichrowych Grzbietach","ice",3,{"rogodziob":1,"ice_wraith":1,"mountain_troll":1},boss="blue_dragon",danger=6,reqFlag="know_lair",bossScript="dialogue:dlg_dragon"),
     desc="Góry nieustających wiatrów i burz. Tutaj Bormfar Szalony spotkał smoka – i przeżył.",hidden=True)
 loc("tharwern","Tharwern","town","antryian","jungle",1,1,["inn","smith","market","notice"],[],desc="Elfickie miasto nad Kentrą, na styku Smoczych Lasów i Orlich Gór – żelazo i srebro.",races=["elf","gnome"],god="buaan")
-loc("korytarz_bogow","Korytarz Bogów","pass","antryian","eagle_mountains",1,3,["road"],monsters={"hasai":1.5,"rogodziob":0.6,"murahin":1},desc="Jedyne dogodne przejście przez Orle Góry – naturalny korytarz między stromymi ścianami.")
+loc("korytarz_bogow","Korytarz Bogów","pass","antryian","eagle_mountains",1,3,["road"],monsters={"hasai":1.5,"rogodziob":0.6,"murahin":1,"murahin_shaman":0.4},desc="Jedyne dogodne przejście przez Orle Góry – naturalny korytarz między stromymi ścianami.")
 loc("orle_gory","Orle Góry","wild","antryian","eagle_mountains",2,4,[],bosses=["mountain_troll"],monsters={"hasai":2,"mountain_troll":1,"rogodziob":1},desc="Najwyższe pasmo kontynentu. Pod nimi – według morgrasów – mieszka Biała Pani.")
 loc("skrzydlata_twierdza","Skrzydlata Twierdza","ruin","antryian","eagle_mountains",1,5,["bones"],monsters={"hasai":2,"ice_wraith":1},
     dungeon=D("winged_fortress","Lodowe hale Lanarów","ice",3,{"ice_wraith":2,"hasai":1.5,"giant_spider":1.5,"lanar_guardian":1},boss="biala_pani",danger=5,treasure=[T("lodowy_kat",1),T("lanar_eye",1),T("lanar_fragment",1,1,2)],bossScript="dialogue:dlg_white_lady"),
     desc="Pogrzebana pod lodem twierdza Lanarów pod Strzelistym Wierchem – siedziba Zakonu Tchnienia Orillana.",hidden=True,reqFlag="know_fortress")
-loc("plemiona_murahinow","Plemiona Murahinów","camp","antryian","steppe",1,4,[],monsters={"murahin":3,"spider_rider":1.5,"scorpion_rider":1},desc="Jurty barbarzyńców Wielkiego Stepu u podnóża Orlich Gór.",hidden=True)
+loc("plemiona_murahinow","Plemiona Murahinów","camp","antryian","steppe",1,4,[],monsters={"murahin":3,"spider_rider":1.5,"scorpion_rider":1,"murahin_shaman":1,"giant_spider":0.6},desc="Jurty barbarzyńców Wielkiego Stepu u podnóża Orlich Gór. Między nimi stoją klatki z pająkami, które szamani karmią i wprawiają w szał wywarami.",hidden=True)
 loc("plaskowyz_cieni","Płaskowyż Cieni","wild","antryian","highlands",2,3,[],monsters={"wolf":2,"giant_spider":1,"rogodziob":0.5},desc="Chłodna kraina po wschodniej stronie Orlich Gór – góry zasłaniają tu słońce przez większość dnia.")
 loc("zlota_knieja","Złota Knieja","wild","ligort","golden_forest",2,2,["willow_stump","camp"],bosses=["rowny_air"],monsters={"deer":2,"boar":2,"wolf":1.5,"lisciopior":0.8,"bandit":1},desc="Las, którego liście nawet poza jesienią mienią się złotem i bursztynem.",plants=["szarzyca","zludokwiat"])
 loc("argent","Argent","city","ligort","mountains",2,0,["inn","smith","market","notice","guild","temple:pansus"],[],desc="Wiszące miasto Krasnoludów ze Szczeliny w Przełomie Gniewu – Czerwona Stal, solaryt i lustra.",races=["dwarf","dwarf","gnome"],god="pansus")
@@ -146,29 +146,31 @@ loc("wyspa_thadwen","Wyspa Thadwen","village","mardania","coast",1,1,["inn","mar
 # Opcjonalne ślady są dokładane po generowaniu mapy.
 STORY_OBJECTS = {
     "grassdren": [(0,"Kubek przy kuźni","wojslaw_family")],
-    "kamienne_ostepy": [(-1,"Trzonek siekiery","wojslaw_clue"),(0,"Ślad Równego: ziemia","rowny_earth")],
+    "kamienne_ostepy": [(-1,"Trzonek siekiery","wojslaw_clue"),(0,"Ślad Równego Żywiołom: ziemia","rowny_earth")],
     "bastion_sepow": [(-1,"Rejestr karawany","born_manifest")],
+    "wzgorza_kurhanow": [(0,"Rozkopany kurhan","kurrak_barrow")],
+    "krwawe_piora": [(0,"Stelaż z czaszkami","kurrak_skulls")],
     "wiedzmie_torfowiska": [(0,"Sznur u brzegu","wiesna_rope")],
     "slonogrod": [(-1,"Księga załóg","slonogrod_manifest")],
     "elonhall": [(-1,"Sarkofag ze śladem pęknięcia","uspieni_sarcophagus")],
-    "bezkresna_puszcza": [(0,"Ukryte klatki kłusowników","poacher_camp"),(-1,"Słowa Równego: ogień","rowny_fire")],
+    "bezkresna_puszcza": [(0,"Ukryte klatki kłusowników","poacher_camp"),(-1,"Słowa Równego Żywiołom: ogień","rowny_fire")],
     "smocze_lasy": [(0,"Kładka do strumienia","granndil_creek"),(0,"Droga przez grzbiet","granndil_ridge"),(0,"Ścieżka po jagody","granndil_berries")],
     "las_ostatniej_piesni": [(-1,"Obręcz między korzeniami","arenda_tiara")],
     "lipowy_gaj": [(0,"Wieści spod palisady","galithia_followup")],
     "walenhall": [(0,"Wieści z nabrzeża","galithia_followup")],
-    "wilcze_bory": [(0,"Ślad Równego: lód","rowny_ice")],
-    "hebanowe_moczary": [(0,"Ślad Równego: woda","rowny_water")],
-    "zlota_knieja": [(0,"Ślad Równego: powietrze","rowny_air")]
+    "wilcze_bory": [(0,"Ślad Równego Żywiołom: lód","rowny_ice")],
+    "hebanowe_moczary": [(0,"Ślad Równego Żywiołom: woda","rowny_water")],
+    "zlota_knieja": [(0,"Ślad Równego Żywiołom: powietrze","rowny_air")]
 }
 STORY_LANDMARKS = {"wojslaw_family": "smith", "galithia_followup": "notice"}
 STORY_MONSTERS = {
-    "poacher_camp": "poacher", "wiesna_rope": "topielica",
+    "poacher_camp": "poacher", "wiesna_rope": "topielica", "kurrak_skulls": "kurrak",
     "rowny_earth": "rowny_earth", "rowny_ice": "rowny_ice",
     "rowny_water": "rowny_water", "rowny_air": "rowny_air",
 }
 STORY_SPRITES = {
     "wojslaw_family": "sign_smith", "poacher_camp": "chest", "galithia_followup": "notice_board",
-    "born_manifest": "sign_generic", "slonogrod_manifest": "sign_generic",
+    "born_manifest": "sign_generic", "slonogrod_manifest": "sign_generic", "kurrak_barrow": "barrow_dug", "kurrak_skulls": "skull_rack",
     "granndil_creek": "sign_generic", "granndil_ridge": "sign_generic", "granndil_berries": "sign_generic",
 }
 for location in L:

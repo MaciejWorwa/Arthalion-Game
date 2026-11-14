@@ -487,7 +487,7 @@ namespace Arthalion.UnityGame
                 }
                 var sr = ov.sr;
                 bool explored = m.explored[m.I(o.x, o.y)];
-                bool hidden = o.kind == "trap" && !o.used;
+                bool hidden = o.kind == "trap" && !Game.TrapVisible(o);
                 sr.enabled = explored && !hidden;
                 string spr = o.sprite;
                 if (o.kind == "door" && SideDoor(m, o.x, o.y) && SpriteLib.Has("objects", o.sprite + "_side")) spr += "_side";
@@ -507,7 +507,7 @@ namespace Arthalion.UnityGame
                     if (wasDoor && m.visible[m.I(o.x, o.y)]) { Puff(W(o.x, o.y) + new Vector3(0, -0.3f, 0), new Color(0.75f, 0.68f, 0.55f, 0.8f), 5); root.audio?.Play(o.open ? "door_open" : "door_close", Near(o.Pos(), true) * 0.8f); }
                     else if (hadSpr && o.kind == "chest" && o.open && m.visible[m.I(o.x, o.y)]) root.audio?.Play("chest", Near(o.Pos(), true) * 0.8f);
                 }
-                sr.color = (o.kind == "plant" || o.kind == "mine") && o.used && !SpriteLib.Has("objects", o.sprite + "_used") ? new Color(0.5f, 0.45f, 0.4f) : (o.kind == "altar" && o.used ? new Color(0.4f, 0.4f, 0.4f) : Color.white);
+                sr.color = (o.kind == "plant" || o.kind == "mine") && o.used && !SpriteLib.Has("objects", o.sprite + "_used") ? new Color(0.5f, 0.45f, 0.4f) : (o.kind == "altar" && o.used ? new Color(0.4f, 0.4f, 0.4f) : o.kind == "trap" && o.used ? new Color(0.5f, 0.48f, 0.46f, 0.75f) : Color.white);
                 bool flat = o.kind == "plant" || o.kind == "trap" || o.kind == "stairs_down" || o.kind == "stairs_up" || o.kind == "exit" || o.kind == "portal";
                 sr.sortingOrder = o.y * 4 + (flat ? 0 : 1);
             }
@@ -839,10 +839,55 @@ namespace Arthalion.UnityGame
         }
 
         // ================================================================== klatka
+        // pola zapowiedzianych ataków (oddech, wyładowanie, wybuch magmy) – pulsujące czerwone kafle
+        readonly List<SpriteRenderer> dangerPool = new List<SpriteRenderer>();
+        void DrawDangerTiles(float time)
+        {
+            var tiles = game.DangerTiles();
+            var m = game.level.map;
+            int used = 0;
+            float a = 0.22f + 0.14f * Mathf.Sin(time * 9f);
+            foreach (var p in tiles)
+            {
+                if (!m.In(p) || !m.visible[m.I(p.x, p.y)]) continue;
+                if (used >= dangerPool.Count)
+                {
+                    var sr = NewFx(SpriteLib.Square, W(p));
+                    sr.sortingOrder = 31400;
+                    dangerPool.Add(sr);
+                }
+                var d = dangerPool[used++];
+                d.gameObject.SetActive(true);
+                d.transform.position = W(p);
+                d.color = new Color(1f, 0.15f, 0.1f, a);
+            }
+            // Krąg ochronny kapłana – złote pola (pod czerwienią zapowiedzianych ataków)
+            if (game.wards.Count > 0)
+            {
+                float wa = 0.16f + 0.06f * Mathf.Sin(time * 3f);
+                foreach (var p in game.WardTiles())
+                {
+                    if (!m.In(p) || !m.visible[m.I(p.x, p.y)]) continue;
+                    if (used >= dangerPool.Count)
+                    {
+                        var sr = NewFx(SpriteLib.Square, W(p));
+                        sr.sortingOrder = 31400;
+                        dangerPool.Add(sr);
+                    }
+                    var d = dangerPool[used++];
+                    d.gameObject.SetActive(true);
+                    d.transform.position = W(p);
+                    d.color = new Color(1f, 0.85f, 0.35f, wa);
+                }
+            }
+            for (int i = used; i < dangerPool.Count; i++) if (dangerPool[i] != null) dangerPool[i].gameObject.SetActive(false);
+        }
+
         public void Tick(float dt)
         {
             if (game.level == null) return;
             float time = Time.time;
+            DrawDangerTiles(time);
             // istoty: ruch z podskokiem, oddech, wypad, drżenie
             foreach (var a in game.level.actors)
             {
@@ -1107,6 +1152,9 @@ namespace Arthalion.UnityGame
                         Flash(e.to, new Color(col.r, col.g, col.b, 0.75f), Mathf.Max(1, e.radius), 0.5f);
                         Burst(W(e.to), col, 10 + e.radius * 8, 1.4f + e.radius * 1.1f, 0.5f, 0f, true);
                         AddDynamicLight(W(e.to), col, 2.5f + e.radius * 1.5f, 0.6f, 1.2f);
+                        break;
+                    case "warn":
+                        if (seen) Flash(e.to, new Color(1f, 0.25f, 0.15f, 0.6f), 0, 0.5f);
                         break;
                     case "dash":
                         Puff(W(e.from) + new Vector3(0, -0.3f, 0), new Color(0.8f, 0.75f, 0.65f, 0.8f), 8);

@@ -4,6 +4,7 @@ import numpy as np
 from core import *
 import features as F
 
+TRAP_KINDS = ('spikes', 'darts', 'gas', 'fire', 'lightning', 'frost', 'acid', 'snare', 'rockfall')
 GODS = {'vinri': '#4aa3ff', 'tigarus': '#ff7a2a', 'pansus': '#c49a5a', 'buaan': '#e8e8a0', 'orillan': '#bfefff', 'kainer': '#9a5cff'}
 
 
@@ -454,6 +455,117 @@ def trap():
     return c
 
 
+def _plate(c, base=(92, 86, 80, 255)):
+    """Płyta naciskowa – lekko wystający kamienny kwadrat."""
+    pal = ramp(base, 4, 0.3)
+    c.rect(8, 13, 23, 24, pal[1]); c.rect(8, 13, 23, 13, pal[3]); c.vline(8, 14, 24, pal[2]); c.hline(8, 23, 24, pal[0]); c.vline(23, 14, 24, pal[0])
+    c.hline(10, 21, 18, mul(pal[1], 0.85)); c.vline(15, 14, 23, mul(pal[1], 0.85))
+    return pal
+
+
+def _rune_ring(c, col, glow):
+    for a in range(28):
+        ang = a / 28 * math.tau
+        c.px(16 + math.cos(ang) * 8, 19 + math.sin(ang) * 5, col)
+        c.px(16 + math.cos(ang) * 9, 19 + math.sin(ang) * 5.6, glow)
+
+
+def trap_kind(kind):
+    """Wykryte pułapki – każdy rodzaj inaczej, żeby z daleka było wiadomo, czego się spodziewać."""
+    c = Canvas(32, 32)
+    if kind == 'spikes':
+        return trap()
+    if kind == 'darts':
+        _plate(c)
+        for x in (11, 16, 21):
+            c.px(x, 16, (30, 26, 24, 255)); c.px(x, 21, (30, 26, 24, 255))
+        c.line(4, 27, 9, 25, (150, 120, 80, 255)); c.px(9, 25, (120, 200, 80, 255)); c.px(4, 27, (200, 60, 50, 255)); c.px(3, 28, (200, 60, 50, 255))
+    elif kind == 'gas':
+        iron = ramp((100, 104, 108, 255), 4, 0.3)
+        c.rect(9, 14, 22, 24, (34, 36, 32, 255))
+        for x in range(10, 23, 3):
+            c.vline(x, 14, 24, iron[2])
+        c.hline(9, 22, 14, iron[3]); c.hline(9, 22, 24, iron[0])
+        mist = (130, 210, 90, 150)
+        for (x, y, r) in ((13, 11, 2.5), (18, 9, 3), (22, 12, 2)):
+            c.ellipse(x, y, r, r * 0.8, mist)
+    elif kind == 'fire':
+        _plate(c, (80, 70, 64, 255))
+        c.ellipse(16, 19, 6, 3.5, (40, 30, 26, 200))
+        c.ellipse(16, 19, 2, 1.5, (20, 16, 14, 255))
+        c.px(16, 15, (255, 200, 80, 255)); c.px(15, 16, (255, 140, 40, 255)); c.px(17, 16, (255, 140, 40, 255)); c.px(16, 14, (255, 230, 150, 255))
+    elif kind == 'lightning':
+        _rune_ring(c, (250, 240, 120, 255), (250, 240, 120, 110))
+        for (x0, y0, x1, y1) in ((17, 14, 14, 19), (14, 19, 18, 19), (18, 19, 15, 24)):
+            c.line(x0, y0, x1, y1, (255, 250, 170, 255))
+    elif kind == 'frost':
+        _rune_ring(c, (190, 240, 255, 255), (190, 240, 255, 110))
+        col = (225, 250, 255, 255)
+        c.vline(16, 15, 23, col); c.hline(12, 20, 19, col); c.line(13, 16, 19, 22, col); c.line(19, 16, 13, 22, col)
+    elif kind == 'acid':
+        pal = _plate(c, (96, 92, 70, 255))
+        c.line(10, 15, 14, 19, pal[0]); c.line(14, 19, 12, 23, pal[0])
+        c.ellipse(20, 22, 5, 2.5, (170, 200, 60, 220)); c.ellipse(19, 21, 2, 1, (220, 240, 120, 255)); c.px(24, 19, (200, 230, 80, 255))
+    elif kind == 'snare':
+        rope = (150, 120, 70, 255); dark = (90, 70, 40, 255)
+        for a in range(30):
+            ang = a / 30 * math.tau
+            c.px(16 + math.cos(ang) * 6, 20 + math.sin(ang) * 3.5, rope if a % 3 else dark)
+        c.line(22, 20, 27, 17, rope)
+        for (x, y) in ((27, 15), (8, 17)):
+            c.vline(x, y, y + 4, (110, 80, 50, 255)); c.px(x, y - 1, (170, 140, 90, 255))
+        c.line(9, 19, 12, 19, rope)
+        for (x, y) in ((12, 23), (20, 23), (15, 17)):
+            c.px(x, y, (90, 120, 50, 255)); c.px(x, y - 1, (110, 150, 60, 255))
+    elif kind == 'rockfall':
+        c.line(4, 18, 27, 21, (190, 180, 150, 255))
+        for x in (4, 27):
+            c.vline(x, 16 + (x > 10) * 3, 22, (110, 80, 50, 255))
+        stone = ramp((120, 112, 104, 255), 4, 0.35)
+        for (x, y, r) in ((11, 24, 2), (18, 25, 2.5), (23, 15, 1.6), (8, 13, 1.4)):
+            c.ellipse(x, y, r, r * 0.8, stone[1]); c.px(x - 1, y - 1, stone[3])
+    c.outline(k=0.45)
+    return c
+
+
+def barrow_dug():
+    """Rozkopany kurhan: kopiec ziemi z wyrwą, wokół rozrzucone kości i popiół."""
+    c = Canvas(32, 32)
+    c.shadow(16, 27, 12, 3, 70)
+    earth = ramp((118, 96, 66, 255), 5, 0.35)
+    c.shaded(c.ellipse_mask(16, 21, 13, 7), earth)
+    grass = (110, 120, 60, 255)
+    for x in range(5, 28, 3):
+        c.px(x, 15 + abs(16 - x) // 4, grass)
+    c.ellipse(15, 20, 5, 3, (36, 28, 22, 255)); c.ellipse(15, 19, 3.5, 1.6, (22, 16, 12, 255))
+    bone = (225, 215, 190, 255)
+    c.line(23, 24, 27, 22, bone); c.px(23, 23, bone); c.px(27, 23, bone)
+    c.line(5, 25, 8, 26, bone)
+    for (x, y) in ((20, 27), (11, 27), (25, 26)):
+        c.px(x, y, (60, 56, 52, 255)); c.px(x + 1, y, (90, 86, 80, 255))
+    c.outline(k=0.4)
+    return c
+
+
+def skull_rack():
+    """Stelaż Kurraka: drewniana rama z czaszkami i czerwonymi piórami."""
+    c = Canvas(32, 48)
+    c.shadow(16, 45, 11, 2, 80)
+    wood = ramp((110, 78, 48, 255), 4, 0.3)
+    for x in (6, 25):
+        c.rect(x, 12, x + 1, 45, wood[2]); c.vline(x + 1, 12, 45, wood[1])
+    for y in (15, 28):
+        c.rect(5, y, 27, y + 1, wood[2]); c.hline(5, 27, y, wood[3])
+    bone = ramp((220, 210, 186, 255), 4, 0.3)
+    for (x, y) in ((10, 20), (16, 20), (22, 20), (13, 33), (19, 33)):
+        c.blob(x, y, 2.6, 2.6, bone); c.px(x - 1, y, (30, 24, 20, 255)); c.px(x + 1, y, (30, 24, 20, 255)); c.hline(x - 1, x + 1, y + 2, bone[1])
+        c.px(x, y - 3, (190, 50, 40, 255))
+    for (x, y) in ((6, 10), (26, 9), (16, 12)):
+        c.line(x, y + 3, x + 1, y - 2, (190, 40, 30, 255)); c.px(x + 1, y - 3, (30, 24, 20, 255))
+    c.outline(k=0.4)
+    return c
+
+
 # ------------------------------------------------------------------ rośliny zbieralne
 def herb(c, rng, leaf, flower=None, petals=4, h=12, n=5, drooping=False):
     # liściasta kępa + łodygi z kwiatami (dobrze widoczna z daleka)
@@ -653,6 +765,9 @@ def build(db_plants):
     stairs('down').save('objects', 'stairs_down'); stairs('up').save('objects', 'stairs_up'); stairs('out').save('objects', 'stairs_out')
     entrance('cave').save('objects', 'cave_entrance'); entrance('crypt').save('objects', 'crypt_entrance'); entrance('ruin').save('objects', 'ruin_entrance')
     trap().save('objects', 'trap_hidden')
+    barrow_dug().save('objects', 'barrow_dug'); skull_rack().save('objects', 'skull_rack')
+    for k in TRAP_KINDS:
+        trap_kind(k).save('objects', 'trap_' + k); n += 1
     F.statue('statue', '#9a9a9a').save('objects', 'statue')
     for k in ('inn', 'smith', 'alchemist', 'herbalist', 'shop', 'stable', 'guild', 'generic'):
         signpost(k).save('objects', 'sign_' + k); n += 1

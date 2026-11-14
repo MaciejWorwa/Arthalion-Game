@@ -46,6 +46,7 @@ namespace Arthalion
         public string race = "human", profession = "mercenary", god = "", homeland = "ligort", gender = "m";
         public int skin, hair;
         public string hairStyle, beard, eyes, mark;   // wygląd z kreatora (puste = domyślne dla rasy i płci, jak w dawnych zapisach)
+        public string outfit;                         // ubiór (Looks.Outfits; puste = strój profesji); znaków (mark) kreator już nie oferuje – zostają z dawnych zapisów
         public int level = 1, xp, attrPoints, talentPoints;
         public Dictionary<string, int> attrs = new Dictionary<string, int>();
         public Dictionary<string, float> skills = new Dictionary<string, float>();
@@ -152,6 +153,8 @@ namespace Arthalion
         public int reward, xp;
         public int deadlineDay;
         public string title, text;
+        public string hint;                                   // „Gdzie szukać: …” (miejsca w okolicy tablicy)
+        public List<string> hintLocs = new List<string>();     // te miejsca – odkrywane na mapie po przyjęciu
         public bool accepted, done, abandoned;
     }
 

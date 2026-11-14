@@ -138,7 +138,7 @@ namespace UnityEngine
     }
     public class TextAsset : Object { public string text; public byte[] bytes; public TextAsset() { } public TextAsset(string t) { } }
     public class Font : Object { public Font() { } public Font(string n) { } public static Font CreateDynamicFontFromOSFont(string n, int s) => null; public static string[] GetOSInstalledFontNames() => null; }
-    public class AudioClip : Object { }
+    public class AudioClip : Object { public float length; }
     public class AudioSource : Behaviour { public AudioClip clip; public float volume, pitch, time; public bool loop, playOnAwake, isPlaying; public void Play() { } public void Stop() { } public void PlayOneShot(AudioClip c) { } public void PlayOneShot(AudioClip c, float v) { } }
     public class AudioListener : Behaviour { public static float volume; }
     public static class Resources

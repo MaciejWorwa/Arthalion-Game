@@ -3,7 +3,7 @@
   "id": "hunt_wolves",
   "type": "hunt",
   "title": "Plaga wilków",
-  "text": "Wilki porywają owce i psy. Ubij {count} sztuk. Płacimy {reward} talorów.",
+  "text": "Wilki porywają owce i psy. Do ubicia: {count}. Płacimy {reward}.",
   "targets": [
    "wolf"
   ],
@@ -20,7 +20,7 @@
   "id": "hunt_bandits",
   "type": "hunt",
   "title": "Zbóje na trakcie",
-  "text": "Zbóje napadają kupców. Rozpraw się z {count} z nich. Nagroda: {reward} talorów.",
+  "text": "Zbóje napadają kupców. Rozpraw się z {count} z nich. Nagroda: {reward}.",
   "targets": [
    "bandit"
   ],
@@ -33,7 +33,7 @@
   "id": "hunt_torfun",
   "type": "hunt",
   "title": "Torfuny z moczarów",
-  "text": "Skup torfu wstrzymał odbiór po napaściach na bagniarzy. Za {count} torfunów kupcy wypłacą {reward} talorów.",
+  "text": "Skup torfu płaci za ubite torfuny – bagniarze chcą kopać bez oglądania się za siebie. Kupcy wypłacą {reward} za sztuk: {count}.",
   "targets": [
    "torfun"
   ],
@@ -50,7 +50,7 @@
   "id": "hunt_undead",
   "type": "hunt",
   "title": "Umarli u bram",
-  "text": "Dowódca warty szuka pomocy przy rozbijaniu patroli umarłych. Za {count} sztuk wypłaci {reward} talorów.",
+  "text": "Dowódca warty szuka pomocy przy rozbijaniu patroli umarłych. Do zniszczenia: {count}. Zapłata: {reward}.",
   "targets": [
    "skeleton",
    "ghoul"
@@ -67,7 +67,7 @@
   "id": "hunt_goblins",
   "type": "hunt",
   "title": "Gobliny",
-  "text": "Gobliny znów napadają karawany. Zabij {count}. Nagroda: {reward} talorów.",
+  "text": "Gobliny znów napadają karawany. Do ubicia: {count}. Nagroda: {reward}.",
   "targets": [
    "goblin"
   ],
@@ -83,7 +83,7 @@
   "id": "hunt_scorpions",
   "type": "hunt",
   "title": "Skorpiony przy studniach",
-  "text": "Olbrzymie skorpiony gnieżdżą się przy studniach. Zabij {count}. Nagroda: {reward} talorów.",
+  "text": "Olbrzymie skorpiony gnieżdżą się przy studniach. Do ubicia: {count}. Nagroda: {reward}.",
   "targets": [
    "giant_scorpion"
   ],
@@ -100,7 +100,7 @@
   "id": "hunt_spiders",
   "type": "hunt",
   "title": "Pająki w lesie",
-  "text": "Drwale boją się wchodzić do lasu. Zabij {count} olbrzymich pająków. {reward} talorów.",
+  "text": "Drwale boją się wchodzić do lasu. Olbrzymie pająki do ubicia: {count}. Nagroda: {reward}.",
   "targets": [
    "giant_spider"
   ],
@@ -117,7 +117,7 @@
   "id": "hunt_bies",
   "type": "hunt",
   "title": "Bies",
-  "text": "Nocą coś drapie w drzwi. Kapłan mówi, że to bies. Zgładź {count}. {reward} talorów.",
+  "text": "Nocą coś drapie w drzwi. Kapłan mówi, że to bies. Do zgładzenia: {count}. Nagroda: {reward}.",
   "targets": [
    "bies"
   ],
@@ -131,7 +131,7 @@
   "id": "gather_herbs",
   "type": "gather",
   "title": "Zioła dla uzdrowiciela",
-  "text": "Uzdrowiciel potrzebuje {count}× {target}. Płaci {reward} talorów.",
+  "text": "Uzdrowiciel potrzebuje: {target} ×{count}. Płaci {reward}.",
   "targets": [
    "milk_root",
    "zimnica_leaf",
@@ -145,7 +145,7 @@
   "id": "gather_rare",
   "type": "gather",
   "title": "Składniki dla alchemika",
-  "text": "Alchemik kupi {count}× {target} za {reward} talorów.",
+  "text": "Alchemik kupi: {target} ×{count}. Zapłaci {reward}.",
   "targets": [
    "spider_venom_gland",
    "bat_eye",
@@ -163,7 +163,7 @@
   "id": "gather_meat",
   "type": "gather",
   "title": "Mięso na zimę",
-  "text": "Karczma potrzebuje {count}× surowego mięsa. {reward} talorów.",
+  "text": "Karczma potrzebuje surowego mięsa na zimę. Sztuk: {count}. Zapłata: {reward}.",
   "targets": [
    "raw_meat"
   ],
@@ -173,10 +173,21 @@
   "xp": 20
  },
  {
+  "id": "hunt_local",
+  "type": "hunt",
+  "title": "",
+  "text": "",
+  "targets": [],
+  "minCount": 1,
+  "maxCount": 1,
+  "rewardPer": 0,
+  "xp": 0
+ },
+ {
   "id": "deliver",
   "type": "deliver",
-  "title": "Przesyłka do {dest}",
-  "text": "Zapieczętowana paczka musi trafić do {dest}. Zapłata przy odbiorze: {reward} talorów.",
+  "title": "Przesyłka – {dest}",
+  "text": "Zapieczętowana paczka. Miejsce doręczenia: {dest}. Zapłata przy odbiorze: {reward}.",
   "rewardPer": 15,
   "xp": 40
  }

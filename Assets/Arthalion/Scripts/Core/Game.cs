@@ -53,6 +53,7 @@ namespace Arthalion
         // -------------------------------------------------- komunikaty
         public void Msg(string text, MsgType type = MsgType.Info)
         {
+            if (text != null && text.Contains("{g:") && state?.pc != null) text = GenderForms(text, state.pc.gender == "f", "{g:");
             var m = new LogMsg { text = text, type = type, day = state?.time.day ?? 0, minute = state?.time.minute ?? 0 };
             log.Add(m);
             if (log.Count > 400) log.RemoveRange(0, 100);
@@ -65,6 +66,7 @@ namespace Arthalion
         }
         public void Journal(string text)
         {
+            if (text != null && text.Contains("{g:") && state?.pc != null) text = GenderForms(text, state.pc.gender == "f", "{g:");
             state.journal.Add(Calendar.DateString(state.time) + ": " + text);
             Msg(text, MsgType.Quest);
         }
@@ -77,7 +79,7 @@ namespace Arthalion
             public string name = "Wędrowiec", race = "human", profession = "mercenary", god = "", homeland = "ligort", gender = "m";
             public Dictionary<string, int> attrs = new Dictionary<string, int>();
             public int skin, hair;
-            public string hairStyle, beard, eyes, mark;
+            public string hairStyle, beard, eyes, mark, outfit;
             public bool hardcore;
             public long seed;
             public string startElement;  // guślarz – pierwszy żywioł
@@ -95,7 +97,7 @@ namespace Arthalion
             var c = state.pc;
             c.name = string.IsNullOrWhiteSpace(o.name) ? "Wędrowiec" : o.name.Trim();
             c.race = o.race; c.profession = o.profession; c.god = o.god ?? ""; c.homeland = o.homeland; c.gender = o.gender;
-            c.skin = o.skin; c.hair = o.hair; c.hairStyle = o.hairStyle; c.beard = o.gender == "f" ? null : o.beard; c.eyes = o.eyes; c.mark = o.mark;
+            c.skin = o.skin; c.hair = o.hair; c.hairStyle = o.hairStyle; c.beard = o.gender == "f" ? null : o.beard; c.eyes = o.eyes; c.mark = o.mark; c.outfit = o.outfit;
             var race = db.races[o.race];
             var prof = db.professions[o.profession];
             foreach (var a in GameDB.Attributes)
@@ -152,7 +154,7 @@ namespace Arthalion
             Msg("Witaj w Arthalionie, " + c.name + ". " + Calendar.DateString(state.time) + ", " + Calendar.Season(state.time) + ".", MsgType.System);
             StartQuest("main", false);
             EnterLocation(start, "start");
-            RunScript("journal:Wyruszyłeś w drogę z miejsca, które zwiesz domem – " + db.locations[start].name + ".", null);
+            RunScript("journal:{g:Wyruszyłeś|Wyruszyłaś} w drogę z miejsca, które zwiesz domem – " + db.locations[start].name + ".", null);
         }
 
         // -------------------------------------------------- pomocnicze dostępy
@@ -167,6 +169,7 @@ namespace Arthalion
 
         // -------------------------------------------------- pętla tur
         public const int TurnTicks = 100;
+        public const int StarvationDamagePercent = 5;
         long lastTurnTick;
 
         public bool PlayerCanAct => !gameOver && level != null && !player.dead && state.mode == "local";
@@ -181,7 +184,7 @@ namespace Arthalion
             MaybeBark();
         }
 
-        void RunUntilPlayer()
+        void RunUntilPlayer(RestProgress rest = null)
         {
             int guard = 0;
             while (!gameOver && level != null && !player.dead && guard++ < 5000)
@@ -190,11 +193,11 @@ namespace Arthalion
                 foreach (var a in level.actors)
                     if (!a.dead && (next == null || a.nextTime < next.nextTime || (a.nextTime == next.nextTime && a == player))) next = a;
                 if (next == null) break;
-                AdvanceTo(next.nextTime);
+                AdvanceTo(next.nextTime, rest);
                 if (gameOver || player.dead) break;
                 if (next == player)
                 {
-                    if (player.Has("stun") || player.Has("paralyze") || player.Has("sleep"))
+                    if (rest == null && (player.Has("stun") || player.Has("paralyze") || player.Has("sleep")))
                     {
                         Msg("Nie możesz się ruszyć!", MsgType.Bad);
                         player.nextTime = now + 100;
@@ -210,20 +213,20 @@ namespace Arthalion
             UpdateVisibility();
         }
 
-        void AdvanceTo(long t)
+        void AdvanceTo(long t, RestProgress rest)
         {
             if (t <= now) return;
             now = t;
             while (now - lastTurnTick >= TurnTicks)
             {
                 lastTurnTick += TurnTicks;
-                TurnTick();
+                TurnTick(rest);
                 if (gameOver || player.dead) return;
             }
         }
 
         /// <summary>Raz na turę: czas, statusy, regeneracja, głód.</summary>
-        void TurnTick()
+        void TurnTick(RestProgress rest)
         {
             int prevDay = state.time.day;
             int prevHour = Calendar.Hour(state.time);
@@ -240,18 +243,19 @@ namespace Arthalion
             var keys = new List<string>(c.cooldowns.Keys);
             foreach (var k in keys) { c.cooldowns[k]--; if (c.cooldowns[k] <= 0) c.cooldowns.Remove(k); }
             // regeneracja (co turę ułamek)
-            regenAcc += stats.HpRegenPer100Turns / 100f * (InCombat ? 0.25f : 1f) * (KainerBreathActive ? 1.5f : 1f);
-            energyAcc += stats.EnergyRegenPer100Turns / 100f;
-            if (regenAcc >= 1) { int r = (int)regenAcc; regenAcc -= r; c.hp = Math.Min(stats.MaxHp, c.hp + r); }
-            if (energyAcc >= 1) { int r = (int)energyAcc; energyAcc -= r; c.energy = Math.Min(stats.MaxEnergy, c.energy + r); }
-            // głód i zmęczenie (na sekundę gry)
-            float hours = db.config.secondsPerTurn / 3600f;
-            c.food = Math.Max(0, c.food - 2.5f * hours);
+            float hpRate = stats.HpRegenPer100Turns * (InCombat ? 0.25f : 1f) * (KainerBreathActive ? 1.5f : 1f);
+            RestoreOverTime(ref c.hp, ref regenAcc, hpRate / 100f, stats.MaxHp);
+            RestoreOverTime(ref c.energy, ref energyAcc, stats.EnergyRegenPer100Turns / 100f, stats.MaxEnergy);
+            double hours = db.config.secondsPerTurn / 3600.0;
+            c.food = rest == null ? (float)FoodAfterTurn(c.food, hours) : rest.AdvanceFood(c.food, hours);
             TickLight();
             TickJail();
             CheckGraveScent();
-            c.fatigue = Math.Min(100, c.fatigue + 3.0f * hours);
-            if (c.food <= 0 && rng.Chance(0.02)) { DamagePlayerRaw(1, "głód"); }
+            CheckWantedGuards();
+            DetectTraps();
+            TickWards();
+            c.fatigue = rest == null ? (float)FatigueAfterTurn(c.fatigue, hours, 0) : rest.AdvanceFatigue(c.fatigue, hours);
+            if (c.food <= 0 && rest?.Sleep != true && rng.Chance(StarvationDamagePercent / 100.0)) { DamagePlayerRaw(1, "głód"); }
             // piętno żywiołów słabnie z czasem
             foreach (var el in GameDB.Elements)
             {
@@ -268,6 +272,15 @@ namespace Arthalion
             if (Calendar.Hour(state.time) != prevHour) OnNewHour();
         }
         float regenAcc, energyAcc;
+
+        static void RestoreOverTime(ref int current, ref float accumulated, float perTurn, int maximum)
+        {
+            accumulated += perTurn;
+            int recovered = (int)accumulated;
+            if (recovered == 0) return;
+            accumulated -= recovered;
+            current = Math.Min(maximum, current + recovered);
+        }
 
         public bool InCombat
         {

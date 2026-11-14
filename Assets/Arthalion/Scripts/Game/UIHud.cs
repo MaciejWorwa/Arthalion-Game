@@ -128,29 +128,30 @@ namespace Arthalion.UnityGame
             UIStyle.Bar(xb, c.xp / (float)game.XpForLevel(c.level), new Color(0.62f, 0.48f, 0.12f), "PD " + c.xp + "/" + game.XpForLevel(c.level));
             if (xb.Contains(Event.current.mousePosition)) tooltipText = "<b>Doświadczenie</b> " + c.xp + "/" + game.XpForLevel(c.level) + "\nPo zapełnieniu paska – awans: punkt atrybutu i punkt talentu.";
             // sytość i wypoczęcie – oba paski: pełny = dobrze, pusty = źle (wewnętrznie zmęczenie = 100 − wypoczęcie)
+            string hunger = Stats.HungerCondition(c.food), tiredness = Stats.FatigueCondition(c.fatigue);
             var fb = new Rect(r.x + 8, r.y + 76, 140, 13);
-            Color foodCol = c.food < 20 ? new Color(0.85f, 0.3f, 0.2f) : new Color(0.55f, 0.65f, 0.25f);
-            UIStyle.Bar(fb, c.food / 100f, foodCol, "Sytość " + (int)c.food);
+            Color foodCol = hunger != null ? new Color(0.85f, 0.3f, 0.2f) : new Color(0.55f, 0.65f, 0.25f);
+            UIStyle.Bar(fb, c.food / 100f, foodCol, "Sytość " + NeedValue(c.food));
             if (fb.Contains(Event.current.mousePosition)) tooltipText = FoodTip();
             var tb = new Rect(r.x + 152, r.y + 76, 138, 13);
             float rested = 100f - c.fatigue;
-            Color fatCol = c.fatigue >= 75 ? new Color(0.85f, 0.3f, 0.2f) : new Color(0.45f, 0.55f, 0.8f);
-            UIStyle.Bar(tb, rested / 100f, fatCol, "Wypoczęcie " + (int)rested);
+            Color fatCol = tiredness != null ? new Color(0.85f, 0.3f, 0.2f) : new Color(0.45f, 0.55f, 0.8f);
+            UIStyle.Bar(tb, rested / 100f, fatCol, "Wypoczęcie " + NeedValue(rested));
             if (tb.Contains(Event.current.mousePosition)) tooltipText = FatigueTip();
-            // piętno
+            // piętno – tylko u postaci z darem magii (Znamię, guślarz) albo z Piętnem, które już ma
             float sx = r.x + 8;
-            for (int i = 0; i < GameDB.Elements.Length; i++)
+            if (game.ShowStrain) for (int i = 0; i < GameDB.Elements.Length; i++)
             {
                 string el = GameDB.Elements[i];
                 float v = U.GetOr(c.strain, el);
                 var br = new Rect(sx + i * 57, r.y + 94, 53, 9);
                 UIStyle.Bar(br, v / 100f, SpriteLib.Hex(Game.ElementColor(el)));
-                if (br.Contains(Event.current.mousePosition)) tooltipText = "Piętno: " + GameDB.ElementNames[i] + " " + (int)v + "/100\nPrzy 40 i 70 pojawiają się skutki uboczne, przy 100 – trwała przemiana ciała.";
+                if (br.Contains(Event.current.mousePosition)) tooltipText = StrainTip(i);
             }
             // stany
             string conds = "";
-            if (c.food < 20) conds += UIStyle.Col(c.food <= 0 ? "Wygłodzenie " : "Głód ", UIStyle.bad);
-            if (c.fatigue >= 75) conds += UIStyle.Col(c.fatigue >= 95 ? "Wyczerpanie " : "Zmęczenie ", UIStyle.bad);
+            if (hunger != null) conds += UIStyle.Col(TraitName(hunger) + " ", UIStyle.bad);
+            if (tiredness != null) conds += UIStyle.Col(TraitName(tiredness) + " ", UIStyle.bad);
             if (c.heresy > 0) conds += UIStyle.Col("Herezja " + (int)c.heresy + " ", c.heresy >= 30 ? UIStyle.bad : UIStyle.dim);
             if (c.kainerMarks > 0) conds += UIStyle.Col("Piętno Kainera " + c.kainerMarks + "/3 ", UIStyle.magic);
             if (game.player.Has("stealth")) conds += UIStyle.Col("Skradanie ", UIStyle.dim);
@@ -209,6 +210,9 @@ namespace Arthalion.UnityGame
             {
                 string tn = targeting == "shoot" ? "Strzał" : targeting.StartsWith("throw:") ? "Rzut: " + db.ItemName(targeting.Substring(6)) : db.Ability(targeting)?.name;
                 GUI.Label(new Rect(0, 166, VW, 26), UIStyle.Col("Wybierz cel: " + tn + "  (LPM – cel, Tab/Enter – najbliższy wróg, PPM/Esc – anuluj)", UIStyle.gold), UIStyle.center);
+                // ostrzeżenie w chwili decyzji: świadkowie widzą czarowanie bez Znamienia
+                string hw = HeresyWarning(db.Ability(targeting));
+                if (hw != null) GUI.Label(new Rect(0, 192, VW, 26), UIStyle.Col(hw, UIStyle.bad), UIStyle.center);
             }
         }
 
@@ -218,12 +222,12 @@ namespace Arthalion.UnityGame
         /// <summary>Dymek przedmiotu + (dla broni i pancerza) dymek z tym, co masz teraz założone.</summary>
         void ItemHover(ItemDef d, int q, ItemStack stack = null)
         {
-            tooltipText = ItemTip(d, q, stack);
+            tooltipText = ItemTipShort(d, q, stack);
             if (d == null || string.IsNullOrEmpty(d.slot)) return;
             if (!game.state.pc.equip.TryGetValue(d.slot, out var eq) || eq == null || eq == stack) return;
             var ed = db.Item(eq.id);
             if (ed == null) return;
-            tooltipCompare = UIStyle.Col("Założone teraz:", UIStyle.dim) + "\n" + ItemTip(ed, eq.q, eq);
+            tooltipCompare = UIStyle.Col("Założone teraz:", UIStyle.dim) + "\n" + ItemTipShort(ed, eq.q, eq);
         }
 
         void DrawTooltip()
@@ -283,9 +287,17 @@ namespace Arthalion.UnityGame
             else
             {
                 var o = lv.ObjectAt(t.x, t.y);
-                if (o != null && !(o.kind == "trap" && !o.used))
+                if (o != null && o.kind == "trap")
                 {
-                    if (o.kind == "plant" && db.plants.TryGetValue(o.data ?? "", out var pd)) sb.Append("<b>").Append(pd.name).Append("</b>").Append(o.used ? " (zebrana)" : "").Append("\n").Append(UIStyle.Col(pd.desc, UIStyle.dim));
+                    if (Game.TrapVisible(o)) sb.Append(TrapTip(o));
+                }
+                else if (o != null)
+                {
+                    if (o.kind == "plant" && db.plants.TryGetValue(o.data ?? "", out var pd))
+                    {
+                        sb.Append("<b>").Append(pd.name).Append("</b>").Append(o.used ? " (zebrana)" : !game.PlantInSeason(pd) ? " (nie kwitnie)" : "").Append("\n").Append(UIStyle.Col(pd.desc, UIStyle.dim));
+                        if (pd.seasonMonths.Count > 0) sb.Append("\n").Append(UIStyle.Col("Kwitnie " + Game.PlantSeasonText(pd) + ".", game.PlantInSeason(pd) ? UIStyle.dim : UIStyle.bad));
+                    }
                     else sb.Append("<b>").Append(ObjName(o)).Append("</b>");
                     if (game.IsOwnedContainer(o) && !(o.open && o.items.Count == 0))
                         sb.Append("\n").Append(UIStyle.Col((o.locked ? "Zamknięta na zamek · " : "") + "cudza własność (PPM – kradzież)", UIStyle.dim));
@@ -315,9 +327,25 @@ namespace Arthalion.UnityGame
                 case "campfire": return "Ognisko";
                 case "mine": return o.used ? "Wyczerpana żyła" : "Żyła rudy";
                 case "portal": return "Światło";
-                case "trap": return "Pułapka";
+                case "trap": { var td = Game.TrapOf(o); return (td?.name ?? "Pułapka") + (o.used ? (o.data2 == "disarmed" ? " (rozbrojona)" : " (uruchomiona)") : ""); }
             }
             return o.kind;
+        }
+
+        /// <summary>Dymek pułapki: zagrożenie i szansa rozbrojenia.</summary>
+        string TrapTip(MapObject o)
+        {
+            var td = Game.TrapOf(o);
+            if (td == null) return "Pułapka";
+            var sb = new System.Text.StringBuilder();
+            sb.Append("<b>").Append(ObjName(o)).Append("</b>\n").Append(UIStyle.Col(td.desc, UIStyle.dim));
+            if (o.used) return sb.ToString();
+            string dmg = td.dmgType != null ? GameDB.DamageTypeName(td.dmgType) : null;
+            string st = !string.IsNullOrEmpty(td.status) ? db.Status(td.status)?.name : null;
+            sb.Append("\n").Append(UIStyle.Col("Zagrożenie: " + (dmg ?? "") + (dmg != null && st != null ? " + " : "") + (st != null ? st.ToLower() : "") + (td.radius > 0 ? " (także wokół)" : ""), UIStyle.bad));
+            sb.Append("\n").Append(UIStyle.Col("Wejście na pole uruchomi pułapkę.", UIStyle.bad));
+            sb.Append("\n").Append(UIStyle.Col("PPM – rozbrój (" + game.DisarmChance(o) + "%, Zręczność). Po nieudanej próbie: " + Game.DisarmFailureTriggerPercent + "% szans uruchomienia.", UIStyle.dim));
+            return sb.ToString();
         }
 
         // ------------------------------------------------------------------ dziennik wiadomości: zwinięty (ostatnie wpisy) albo rozwinięty z przewijaniem
@@ -536,6 +564,17 @@ namespace Arthalion.UnityGame
             return parts.Count > 0 ? string.Join(", ", parts) : sd.desc;
         }
 
+        /// <summary>Ostrzeżenie, gdy rzucenie zaklęcia teraz podniesie herezję (świadkowie bez Znamienia, magia śmierci); null – nic nie grozi.</summary>
+        string HeresyWarning(AbilityDef ab)
+        {
+            if (ab == null || game?.state == null || game.state.mode != "local" || game.player == null) return null;
+            float add = game.HeresyIfCast(ab, out int wit);
+            if (add <= 0) return null;
+            float after = Mathf.Min(100, game.state.pc.heresy + add);
+            return (wit > 0 ? "Świadkowie (" + wit + "): herezja +" : "Magia śmierci: herezja +") + Num(add, 0)
+                + (wit > 0 && after >= Game.HeresyAccuseAt ? " – oskarżenie! Straż i kapłani zaatakują." : " (do " + (int)after + "/100).");
+        }
+
         public string AbilityTip(AbilityDef ab)
         {
             var sb = new System.Text.StringBuilder();
@@ -568,7 +607,7 @@ namespace Arthalion.UnityGame
                 if (ab.damage != null && ab.damage.max > 0)
                 {
                     sb.Append("\nObrażenia: <b>").Append(ab.damage.min).Append("–").Append(ab.damage.max).Append(" ").Append(GameDB.DamageTypeName(ab.damage.type)).Append("</b>");
-                    if (Mathf.Abs(power - 1) > 0.01f) sb.Append(UIStyle.Col("  (u ciebie " + Mathf.RoundToInt(ab.damage.min * power) + "–" + Mathf.RoundToInt(ab.damage.max * power) + ", " + (ab.holy ? "moc modlitw" : "moc") + " ×" + Num(power, 2) + ")", UIStyle.dim));
+                    if (Mathf.RoundToInt(ab.damage.min * power) != ab.damage.min || Mathf.RoundToInt(ab.damage.max * power) != ab.damage.max) sb.Append(UIStyle.Col("  (u ciebie " + Mathf.RoundToInt(ab.damage.min * power) + "–" + Mathf.RoundToInt(ab.damage.max * power) + ", " + (ab.holy ? "moc modlitw" : "moc") + " ×" + Num(power, 2) + ")", UIStyle.dim));
                     if (ab.unholyOnly) sb.Append("\n").Append(UIStyle.Col("Rani tylko nieumarłych, demony i sługi Kainera – żywym nie szkodzi.", UIStyle.dim));
                     else if (ab.damage.type == "holy") sb.Append("\n").Append(UIStyle.Col("Pełne obrażenia nieumarłym, demonom i sługom Kainera; żywym – połowa.", UIStyle.dim));
                 }
@@ -581,10 +620,19 @@ namespace Arthalion.UnityGame
                     if (shots > 1) sb.Append(", ").Append(shots).Append(" strzały");
                 }
                 if (ab.sneakBonus) sb.Append("\nZ ukrycia (cel cię nie widzi): ×2,5 obrażeń.");
+                foreach (var e in ab.sneakEffects)
+                {
+                    var sd = db.Status(e.status); if (sd == null) continue;
+                    sb.Append("\nZ ukrycia także: ").Append(UIStyle.Col(sd.name, UIStyle.bad)).Append(" (").Append(Tury(e.duration)).Append(") – ").Append(StatusEffectText(sd, e.power));
+                }
+                if (U.GetOr(ab.passive, "crit_unaware") > 0) sb.Append("\nW cel, który cię nie zauważył: zawsze trafienie krytyczne.");
+                float wardT = U.GetOr(ab.passive, "ward_turns");
+                if (wardT > 0) sb.Append("\nKrąg ").Append(ab.radius * 2 + 1).Append("×").Append(ab.radius * 2 + 1).Append(" wokół ciebie na ").Append(Tury((int)wardT)).Append(": nieumarli i demony nie wejdą do środka")
+                                .Append(U.GetOr(ab.passive, "ward_death") > 0 ? ", obrażenia od śmierci w kręgu −" + Mathf.RoundToInt(U.GetOr(ab.passive, "ward_death") * 100) + "%" : "").Append(".");
                 float drainK = U.GetOr(ab.passive, "drain");
                 if (drainK > 0) sb.Append("\nWysysa życie: ").Append(Mathf.RoundToInt(drainK * 100)).Append("% zadanych obrażeń wraca do ciebie jako zdrowie.");
-                if (ab.heal > 0) sb.Append("\nLeczy: <b>").Append(ab.heal).Append("</b>").Append(Mathf.Abs(power - 1) > 0.01f ? UIStyle.Col("  (u ciebie " + Mathf.RoundToInt(ab.heal * power) + (ab.holy ? ", moc modlitw ×" + Num(power, 2) : "") + ")", UIStyle.dim) : "").Append(" zdrowia");
-                if (ab.holy) sb.Append("\n").Append(UIStyle.Col("Modlitwa – siła rośnie z Siłą Woli, Magią i wiarą (" + (int)game.state.pc.faith + "/100), nie zostawia Piętna.", UIStyle.dim));
+                if (ab.heal > 0) sb.Append("\nLeczy: <b>").Append(ab.heal).Append("</b>").Append(Mathf.RoundToInt(ab.heal * power) != ab.heal ? UIStyle.Col("  (u ciebie " + Mathf.RoundToInt(ab.heal * power) + (ab.holy ? ", moc modlitw ×" + Num(power, 2) : "") + ")", UIStyle.dim) : "").Append(" zdrowia");
+                if (ab.holy) sb.Append("\n").Append(UIStyle.Col("Modlitwa – siła zależy od wiary (" + (int)game.state.pc.faith + "/100), nie zostawia Piętna.", UIStyle.dim));
                 if (ab.knockback > 0) sb.Append("\nOdrzuca o ").Append(ab.knockback).Append(ab.knockback == 1 ? " pole." : " pola.");
                 foreach (var e in ab.effects)
                 {
@@ -599,34 +647,49 @@ namespace Arthalion.UnityGame
                 }
                 if (!string.IsNullOrEmpty(ab.summon)) { var md = db.Monster(ab.summon); sb.Append("\nPrzywołuje: ").Append(md != null ? md.name : ab.summon).Append(" (25 tur)"); }
                 if (!string.IsNullOrEmpty(ab.reqWeapon)) sb.Append("\nWymaga broni: ").Append(Game.WeaponClassName(ab.reqWeapon));
+                if (ab.reqShield) sb.Append("\nWymaga tarczy w drugiej ręce.");
+                if (ab.ammo > 0) sb.Append("\nZużywa amunicję: ").Append(ab.ammo).Append(" ").Append(U.Plural(ab.ammo, "sztuka", "sztuki", "sztuk")).Append(".");
+                if (ab.execBelow > 0) sb.Append("\nDobicie: ×").Append(Num(ab.execMult, 1)).Append(" obrażeń broni, gdy cel ma mniej niż ").Append(Mathf.RoundToInt(ab.execBelow * 100)).Append("% zdrowia.");
+                if (ab.noCombat) sb.Append("\n").Append(UIStyle.Col("Tylko zanim wróg cię zobaczy.", UIStyle.dim));
                 // koszty
                 sb.Append("\n");
                 if (ab.energy > 0) sb.Append("Energia: ").Append(ab.energy).Append("   ");
                 if (ab.cooldown > 0) sb.Append("Odnowienie: ").Append(Tury(ab.cooldown)).Append("   ");
                 if (ab.strain > 0 && !string.IsNullOrEmpty(ab.element)) sb.Append(UIStyle.Col("Piętno: +" + Num(ab.strain * stt.StrainMult(ab.element)) + " (" + GameDB.ElementName(ab.element).ToLower() + ")", UIStyle.bad));
-                if (ab.kind == "spell" && ab.hostileMagic && !string.IsNullOrEmpty(ab.element) && !game.state.pc.licences.Contains(ab.element)) sb.Append("\n").Append(UIStyle.Col("Bez Znamienia – czarowanie przy świadkach to herezja.", UIStyle.bad));
+                if (ab.kind == "spell" && ab.hostileMagic && !string.IsNullOrEmpty(ab.element) && !game.state.pc.licences.Contains(ab.element))
+                    sb.Append("\n").Append(UIStyle.Col(HeresyWarning(ab) ?? "Bez Znamienia – czarowanie przy świadkach to herezja.", UIStyle.bad));
             }
             if (ab.reqLevel > 1) sb.Append("\n").Append(UIStyle.Col("Wymagany poziom: " + ab.reqLevel, game.state.pc.level >= ab.reqLevel ? UIStyle.dim : UIStyle.bad));
             return sb.ToString();
         }
 
-        public string ItemTip(ItemDef d, int q, ItemStack inst = null)
+        /// <summary>Broń, pancerz, tarcza, biżuteria – to, co się zakłada i porównuje dymkami obok siebie.</summary>
+        static bool IsGear(ItemDef d) => d != null && !string.IsNullOrEmpty(d.slot) && (d.type == "weapon" || d.type == "armor" || d.type == "shield");
+
+        /// <summary>Dymek pod kursorem: przy sprzęcie skrócony do tego, co się porównuje (obrażenia/ochrona, premie, stan);
+        /// opis, rozbicie jakości i ulepszeń oraz objaśnienia materiałów są w panelu szczegółów (klik).</summary>
+        public string ItemTipShort(ItemDef d, int q, ItemStack inst = null) => ItemTipBody(d, q, inst, !IsGear(d));
+
+        /// <summary>Pełny opis przedmiotu – panel szczegółów w ekwipunku i dymki rzeczy, które się nie zakłada.</summary>
+        public string ItemTip(ItemDef d, int q, ItemStack inst = null) => ItemTipBody(d, q, inst, true);
+
+        string ItemTipBody(ItemDef d, int q, ItemStack inst, bool full)
         {
             var sb = new System.Text.StringBuilder();
             sb.Append("<b>").Append(UIStyle.Col(inst != null ? Gear.DisplayName(db, inst) : d.name, UIStyle.RarityColor(d.rarity))).Append("</b>");
             if (q > 0)
             {
                 sb.Append(UIStyle.Col(" (jakość " + new string('★', q) + ")", UIStyle.gold));
-                if (d.weapon != null && d.slot == "weapon") sb.Append("\n").Append(UIStyle.Col((q == 2 ? "Mistrzowska" : "Dobra") + " robota: +" + 6 * q + "% obrażeń, +" + 2 * q + "% celności", UIStyle.gold));
-                else if (d.armor != null && d.armor.armor > 0) sb.Append("\n").Append(UIStyle.Col((q == 2 ? "Mistrzowska" : "Dobra") + " robota: +" + q + " pancerza", UIStyle.gold));
+                if (full && d.weapon != null && d.slot == "weapon") sb.Append("\n").Append(UIStyle.Col((q == 2 ? "Mistrzowska" : "Dobra") + " robota: +" + 6 * q + "% obrażeń, +" + 2 * q + "% celności", UIStyle.gold));
+                else if (full && d.armor != null && d.armor.armor > 0) sb.Append("\n").Append(UIStyle.Col((q == 2 ? "Mistrzowska" : "Dobra") + " robota: +" + q + " pancerza", UIStyle.gold));
             }
-            if (inst != null && inst.up > 0)
+            if (full && inst != null && inst.up > 0)
             {
                 if (d.weapon != null) sb.Append("\n").Append(UIStyle.Col("Ulepszenie +" + inst.up + ": +" + 7 * inst.up + "% obrażeń, +" + inst.up + " celności", UIStyle.gold));
                 else if (d.armor != null) sb.Append("\n").Append(UIStyle.Col("Ulepszenie +" + inst.up + ": " + (d.armor.armor > 0 ? "+" + inst.up + " pancerza" : "") + (d.armor.block > 0 ? (d.armor.armor > 0 ? ", " : "") + "+" + 3 * inst.up + "% bloku" : ""), UIStyle.gold));
             }
-            if (!string.IsNullOrEmpty(d.desc)) sb.Append("\n").Append(d.desc);
-            GearTip(sb, d, inst);
+            if (full && !string.IsNullOrEmpty(d.desc)) sb.Append("\n").Append(d.desc);
+            if (full) GearTip(sb, d, inst, true);
             if (d.weapon != null)
             {
                 var w = d.weapon;
@@ -645,12 +708,20 @@ namespace Arthalion.UnityGame
                 if (!string.IsNullOrEmpty(w.ammo)) sb.Append("\nAmunicja: ").Append(db.ItemName(w.ammo));
                 if (d.use != null) foreach (var s in d.use.statuses) { var sd = db.Status(s.status); if (sd != null) sb.Append("\nPrzy trafieniu: ").Append(UIStyle.Col(sd.name, UIStyle.bad)).Append(" (").Append(Mathf.RoundToInt(s.chance * 100)).Append("% szansy, ").Append(Tury(s.duration)).Append(")"); }
                 var hint = DamageTypeHint(w.type);
-                if (hint != null) sb.Append("\n").Append(UIStyle.Col(hint, UIStyle.dim));
+                if (full && hint != null) sb.Append("\n").Append(UIStyle.Col(hint, UIStyle.dim));
             }
             if (d.armor != null)
             {
                 var a = d.armor;
-                if (a.armor > 0)
+                if (a.armor > 0 && !full)
+                {
+                    // porównanie dymkami: jeden wiersz – ile ten egzemplarz zatrzymuje każdego typu obrażeń (z jakością, ulepszeniem i stanem)
+                    float arm = (a.armor + q + (inst?.up ?? 0)) * (inst != null ? Gear.ArmorEff(Gear.Cond(db, inst)) : 1f);
+                    var per = new List<string>();
+                    foreach (var t in Stats.PhysicalTypes) per.Add(GameDB.DamageTypeName(t) + " −" + Num(arm * Stats.ArmorFactor(a, t) * Stats.ArmorPerPoint));
+                    sb.Append("\nPancerz <b>").Append(Num(arm)).Append("</b>: ").Append(string.Join(" · ", per));
+                }
+                else if (a.armor > 0)
                 {
                     sb.Append("\nPancerz: <b>").Append(a.armor).Append(" pkt</b> – na trafienie zatrzymuje:");
                     foreach (var t in Stats.PhysicalTypes)
@@ -659,14 +730,20 @@ namespace Arthalion.UnityGame
                         sb.Append("\n   ").Append(GameDB.DamageTypeName(t)).Append(": −").Append(Num(a.armor * f * Stats.ArmorPerPoint)).Append(UIStyle.Col(" (skuteczność " + Mathf.RoundToInt(f * 100) + "%)", f >= 1.05f ? UIStyle.good : f <= 0.75f ? UIStyle.bad : UIStyle.dim));
                     }
                 }
-                if (a.block > 0) sb.Append("\nBlok: ").Append(a.block).Append("% szansy (zablokowany cios: 30% obrażeń)");
+                if (a.block > 0) sb.Append("\nBlok: ").Append(full ? a.block : Mathf.RoundToInt((a.block + 3 * (inst?.up ?? 0)) * (inst != null ? Gear.ArmorEff(Gear.Cond(db, inst)) : 1f))).Append(full ? "% szansy (zablokowany cios: 30% obrażeń)" : "%");
                 if (a.evasionPenalty > 0) sb.Append("\nUnik: −").Append(a.evasionPenalty).Append("%");
                 foreach (var kv in a.resist) sb.Append("\nOdporność (").Append(GameDB.DamageTypeName(kv.Key)).Append("): ").Append(Pct(kv.Value));
             }
             foreach (var kv in d.mods) sb.Append("\n").Append(ModValue(kv.Key, kv.Value));
+            if (!full) GearTip(sb, d, inst, false);   // w porównaniu: stan i runy pod obrażeniami/ochroną i premiami
             if (d.use != null)
             {
-                if (d.use.heal > 0) sb.Append("\nLeczy: ").Append(d.use.heal);
+                if (d.use.heal > 0)
+                {
+                    sb.Append("\nLeczy: ").Append(d.use.heal);
+                    float dz = d.tags.Contains("dressing") ? game.stats.Mod("dressing_heal") : 0f;
+                    if (dz > 0) sb.Append(UIStyle.Col("  (u ciebie " + Mathf.RoundToInt(d.use.heal * (1 + dz)) + " – Znachor)", UIStyle.dim));
+                }
                 if (d.use.energy > 0) sb.Append("\nEnergia: +").Append(d.use.energy);
                 if (d.use.food > 0) sb.Append("\nSytość: +").Append(d.use.food).Append(game.IsTravelFood(d) ? UIStyle.Col("  (prowiant: " + Num(d.use.food / (float)Game.DailyRation, 2) + " dnia drogi)", UIStyle.dim) : "");
                 if (d.use.fatigue != 0) sb.Append("\nWypoczęcie: ").Append(d.use.fatigue < 0 ? "+" + (-d.use.fatigue) : "−" + d.use.fatigue);
@@ -678,6 +755,13 @@ namespace Arthalion.UnityGame
                 if (d.tags.Contains("alcohol")) sb.Append("\n").Append(UIStyle.Col("Alkohol: pity po pijanemu może zamroczyć (Kondycja chroni).", UIStyle.dim));
             }
             else if (game.IsVialItem(d)) sb.Append("\n").Append(UIStyle.Col("W fiolce – po przelaniu przy warzeniu zostaje pusta fiolka.", UIStyle.dim));
+            if (d.use != null && !string.IsNullOrEmpty(d.use.teachAbility) && db.Ability(d.use.teachAbility) is AbilityDef tab && game?.state != null)
+            {
+                // księga/inkantacja: czego uczy i czy możesz to teraz pojąć
+                string tw = game.state.pc.abilities.Contains(tab.id) ? "Już to znasz." : game.SpellLearnBlocker(tab);
+                sb.Append("\nUczy: ").Append(tab.name).Append(tab.reqLevel > 1 ? UIStyle.Col("  (poziom " + tab.reqLevel + ")", UIStyle.dim) : "");
+                if (tw != null) sb.Append("\n").Append(UIStyle.Col(tw, UIStyle.bad));
+            }
             if (d.categories.Count > 0) sb.Append("\n").Append(UIStyle.Col("Alchemia: " + string.Join(" · ", d.categories), UIStyle.magic));
             if (d.tags.Contains("giant")) sb.Append("\n").Append(UIStyle.Col("Tylko dla Drimharów.", UIStyle.dim));
             if (d.tags.Contains("forbidden")) sb.Append("\n").Append(UIStyle.Col("Zakazane!", UIStyle.bad));
@@ -712,7 +796,7 @@ namespace Arthalion.UnityGame
         }
 
         /// <summary>Wytrzymałość, runy i paliwo w dymku przedmiotu.</summary>
-        void GearTip(System.Text.StringBuilder sb, ItemDef d, ItemStack inst)
+        void GearTip(System.Text.StringBuilder sb, ItemDef d, ItemStack inst, bool full = true)
         {
             if (d.durability > 0)
             {
@@ -729,10 +813,12 @@ namespace Arthalion.UnityGame
                 int used = inst?.runes?.Count ?? 0;
                 if (inst != null && inst.runes != null)
                     foreach (var r in inst.runes) { var rd = db.Item(r); if (rd?.rune != null) sb.Append("\n").Append(UIStyle.Col("◆ " + rd.name + ": " + RuneEffect(rd.rune), UIStyle.magic)); }
-                sb.Append("\n").Append(UIStyle.Col("Gniazda run: " + used + "/" + slots + (slots < 2 && (inst == null || inst.up < Gear.MaxUpgrade) ? " (drugie po ulepszeniu do +3)" : ""), UIStyle.dim));
+                if (full) sb.Append("\n").Append(UIStyle.Col("Gniazda run: " + used + "/" + slots + (slots < 2 && (inst == null || inst.up < Gear.MaxUpgrade) ? " (drugie po ulepszeniu do +3)" : ""), UIStyle.dim));
             }
             else if (d.weapon != null || (d.armor != null && (d.armor.armor > 0 || d.armor.block > 0)))
-                sb.Append("\n").Append(UIStyle.Col("Nie zużywa się – takiego dzieła żaden kowal nie przekuje: bez ulepszeń i run.", UIStyle.dim));
+            {
+                if (full) sb.Append("\n").Append(UIStyle.Col("Nie zużywa się – takiego dzieła żaden kowal nie przekuje: bez ulepszeń i run.", UIStyle.dim));
+            }
             else if (d.rune != null)
             {
                 sb.Append("\n").Append(UIStyle.Col("Runa – " + (d.rune.target == "weapon" ? "na broń" : d.rune.target == "armor" ? "na pancerz lub tarczę" : "na broń albo pancerz") + ": " + RuneEffect(d.rune), UIStyle.magic));
@@ -781,13 +867,17 @@ namespace Arthalion.UnityGame
             switch (k)
             {
                 case "hp": return "Zdrowie"; case "energy": return "Energia"; case "armor": return "Pancerz"; case "acc": return "Celność"; case "evasion": return "Unik";
-                case "crit": return "Trafienia krytyczne"; case "dmg": return "Obrażenia"; case "dmg_ranged": return "Obrażenia dystansowe"; case "spell": return "Moc zaklęć"; case "sight": return "Pole widzenia";
-                case "darkvision": return "Widzenie w ciemności"; case "speed": return "Szybkość"; case "carry": return "Udźwig"; case "trade": return "Ceny u kupców";
-                case "regen": return "Regeneracja zdrowia"; case "energy_regen": return "Regeneracja energii"; case "energy_pct": return "Energia maks."; case "strain_resist": return "Odporność na Piętno";
+                case "crit": return "Trafienia krytyczne"; case "dmg": return "Obrażenia"; case "dmg_ranged": return "Obrażenia dystansowe"; case "spell": return "Moc zaklęć"; case "prayer": return "Moc modlitw"; case "sight": return "Pole widzenia";
+                case "extra_harvest": return "Szansa na dodatkową porcję przy zbiorze"; case "witness_range": return "Zasięg, z którego świadkowie widzą czar";
+                case "darkvision": return "Widzenie w ciemności"; case "speed": case "speed_pct": return "Szybkość"; case "carry": return "Udźwig"; case "trade": return "Ceny u kupców";
+                case "regen": case "regen_pct": return "Regeneracja zdrowia"; case "energy_regen": case "energy_regen_pct": return "Regeneracja energii"; case "energy_pct": return "Energia maks."; case "strain_resist": return "Odporność na Piętno";
                 case "xp": return "Doświadczenie"; case "light": return "Światło";
                 case "stun_resist": return "Odporność na ogłuszenie"; case "mind_resist": return "Odporność umysłu"; case "throw_range": return "Zasięg rzutu"; case "block": return "Blok";
                 case "travel_speed": return "Szybkość podróży"; case "ambush_avoid": return "Unikanie zasadzek"; case "learn": return "Nauka umiejętności"; case "alchemy_luck": return "Szczęście w alchemii";
                 case "skinning": return "Łup ze zwierząt"; case "shots": return "Liczba strzałów";
+                case "persuade": return "Szansa na wykręcenie się przy zatrzymaniu"; case "pickpocket": return "Szansa na kradzież kieszonkową"; case "lockpick_break": return "Ryzyko złamania wytrycha";
+                case "brew_power": return "Moc mikstur i eliksirów (leczenie, czas działania)"; case "relentless": return "Obrażenia poniżej 30% zdrowia"; case "fine_discount": return "Grzywny i łapówki"; case "rep_gain": return "Reputacja za zadania";
+                case "dressing_heal": return "Leczenie bandaży i maści"; case "dot_short": return "Czas zatrucia i krwawienia";
                 case "wear": return "Zużycie sprzętu"; case "craft_speed": return "Czas pracy w kuźni"; case "rune_luck": return "Szansa na runę"; case "field_repair": return "Naprawa w polu";
             }
             if (k.StartsWith("resist_")) return "Odporność: " + GameDB.DamageTypeName(k.Substring(7));
@@ -873,7 +963,17 @@ namespace Arthalion.UnityGame
             {
                 if (GUI.Button(new Rect(pr.x + 12, y, 376, 34), "Wejdź (E)", UIStyle.button)) game.EnterLocation(node, "edge");
                 y += 40;
-                if (GUI.Button(new Rect(pr.x + 12, y, 184, 30), "Rozbij obóz (8 h)", UIStyle.buttonSmall)) game.CampInWild();
+                var camp = new Rect(pr.x + 12, y, 184, 30);
+                if (camp.Contains(Event.current.mousePosition))
+                {
+                    float foodAfter = game.ForecastCampSatiety();
+                    var pc = game.state.pc;
+                    tooltipText = "<b>Obóz (8 godz.)</b>\n" + NeedChange("Sytość", pc.food, foodAfter) + " · " + NeedChange("Wypoczęcie", 100 - pc.fatigue, 90);
+                    if (foodAfter <= 0) tooltipText += "\n" + UIStyle.Col("Wygłodzenie. Ryzyko utraty PZ po przebudzeniu.", UIStyle.bad);
+                    else if (foodAfter < Stats.LowNeed) tooltipText += "\n" + UIStyle.Col("Głód.", UIStyle.bad);
+                    if (l.danger > 0) tooltipText += "\nMożliwy nocny napad.";
+                }
+                if (GUI.Button(camp, "Rozbij obóz (8 h)", UIStyle.buttonSmall)) game.CampInWild();
                 if (GUI.Button(new Rect(pr.x + 204, y, 184, 30), "Ekwipunek", UIStyle.buttonSmall)) panel = Panel.Inventory;
                 y += 36;
                 if (nbrs.Count > 0)
@@ -956,13 +1056,13 @@ namespace Arthalion.UnityGame
                 float th = UIStyle.wrapSmall.CalcHeight(new GUIContent(tot), w);
                 var riskR = new Rect(x, y, w, th);
                 GUI.Label(riskR, tot, UIStyle.wrapSmall); y += th + 2;
-                if (riskR.Contains(mouse)) tooltipText = "<b>Ryzyko spotkań</b>\nSzacunkowa liczba zdarzeń w drodze (bandyci, zwierzęta, burze, kupcy…). Bezdroża, góry i pustkowia są groźniejsze od traktów; wóz i statek – bezpieczniejsze.";
+                if (riskR.Contains(mouse)) tooltipText = "<b>Ryzyko spotkań</b>\nSzacunkowa liczba zdarzeń na tej trasie.";
                 float prov = game.ProvisionDays();
                 string provTxt = "Prowiant: masz na ~" + U.F(prov, 1) + " dnia, potrzeba ~" + plan.rations + (plan.feed > 0 ? " · obrok: " + game.CountItem("horse_feed") + "/" + plan.feed : "");
                 float ph = UIStyle.wrapSmall.CalcHeight(new GUIContent(provTxt), w);
                 var provR = new Rect(x, y, w, ph);
                 GUI.Label(provR, UIStyle.Col(provTxt, prov + 0.01f >= plan.rations ? UIStyle.parchment : UIStyle.bad), UIStyle.wrapSmall); y += ph + 4;
-                if (provR.Contains(mouse)) tooltipText = "Każdy dzień marszu zjada " + Game.DailyRation + " pkt sytości z plecaka. Liczy się zwykłe jedzenie: racja podróżna (1 dzień), chleb i ser (pół dnia), pieczone i suszone mięso, ryby, owoce. Surowe mięso trzeba najpierw upiec, a drogich przysmaków postać nie rusza. Na statku wyżywienie jest w cenie.";
+                if (provR.Contains(mouse)) tooltipText = "<b>Prowiant</b>\nDzień drogi zużywa " + Game.DailyRation + " pkt sytości z prowiantu." + (plan.legs.Exists(lg => lg.mode == "ship") ? "\nNa statku wyżywienie jest w cenie rejsu." : "");
                 if (plan.warnings.Count > 0)
                 {
                     string warn = string.Join(" ", plan.warnings);
@@ -974,7 +1074,18 @@ namespace Arthalion.UnityGame
                 var gb = new Rect(x, y, w, 36);
                 if (GUI.Button(gb, "Wyrusz w drogę", UIStyle.button)) BeginPlannedTravel();
                 GUI.enabled = true;
-                if (block != null && gb.Contains(mouse)) tooltipText = UIStyle.Col(block, UIStyle.bad);
+                if (gb.Contains(mouse))
+                {
+                    if (block != null) tooltipText = UIStyle.Col(block, UIStyle.bad);
+                    else
+                    {
+                        var needs = game.ForecastTravelNeeds(plan);
+                        tooltipText = "<b>Prognoza na dotarcie</b>\n" + NeedChange("Sytość", c.food, needs.foodAfter)
+                            + " · " + NeedChange("Wypoczęcie", 100 - c.fatigue, needs.restedAfter);
+                        if (needs.starvationDamage) tooltipText += "\n" + UIStyle.Col("Ryzyko utraty PZ z głodu w drodze.", UIStyle.bad);
+                        else if (needs.foodAfter < Stats.LowNeed) tooltipText += "\n" + UIStyle.Col(needs.foodAfter <= 0 ? "Wygłodzenie." : "Głód.", UIStyle.bad);
+                    }
+                }
                 y += 40;
             }
             else

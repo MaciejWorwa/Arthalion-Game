@@ -439,6 +439,8 @@ namespace Arthalion.UnityGame
                 if (panel == Panel.Dialogue) return true;
                 if (panel == Panel.Death || panel == Panel.TravelEvent || panel == Panel.Victory || panel == Panel.Arrest) return true;
                 if (panel != Panel.None) { panel = Panel.None; return true; }
+                // zaraz po wyjściu krawędzią: Esc zawraca – postać znów stoi przy krawędzi lokacji
+                if (game.CanReturnFromEdge) { selectedNode = null; plan = null; mapView?.ShowPlan(null); game.ReturnFromEdge(); return true; }
                 panel = Panel.Pause; return true;
             }
             if (panel == Panel.Dialogue && game.dialogue != null)
@@ -607,6 +609,13 @@ namespace Arthalion.UnityGame
                 if (d == 1 && o.open) { game.autoPath = null; game.TryMove(t.x - game.player.x, t.y - game.player.y); AfterPlayerAction(); return; }
                 if (d == 0) return;
                 if (game.SetAutoPath(t)) pendingInteract = null;
+                return;
+            }
+            // wykryta, uzbrojona pułapka: z bliska – rozbrój, z daleka – podejdź do niej (nie wchodząc na nią) i rozbrój
+            if (Game.TrapKnown(o))
+            {
+                if (d <= 1) { game.DisarmTrap(o); AfterPlayerAction(); return; }
+                if (game.SetAutoPath(t)) { if (game.autoPath.Count > 0) game.autoPath.RemoveAt(game.autoPath.Count - 1); pendingInteract = t; }
                 return;
             }
             if (o != null && o.kind != "trap")

@@ -332,7 +332,7 @@ namespace Arthalion.UnityGame
                     GUI.Label(nr, UIStyle.Col(nm, d != null ? UIStyle.RarityColor(d.rarity) : UIStyle.dim), ns);
                     if (slotCell.Contains(mouse) && d != null && !dragActive)
                     {
-                        tooltipText = ItemTip(d, st.q, st) + "\n" + UIStyle.Col("Klik – szczegóły · dwuklik – zdejmij · PPM – opcje\nPrzeciągnij do plecaka – zdejmij", UIStyle.dim);
+                        tooltipText = ItemTipShort(d, st.q, st) + "\n" + UIStyle.Col("Klik – szczegóły · dwuklik – zdejmij", UIStyle.dim);
                         if (ev.type == EventType.MouseDown)
                         {
                             if (ev.button == 1)
@@ -630,12 +630,17 @@ namespace Arthalion.UnityGame
             var rr = new Rect(lr.xMax + 16, r.y + 50, half, r.height - 66);
             GUI.Box(rr, "", UIStyle.panelDark);
             GUI.Label(new Rect(rr.x + 8, rr.y + 6, 400, 22), "Talenty do nauki (1 punkt za poziom)", UIStyle.labelBold);
-            var avail = game.AvailableTalents();
-            avail.RemoveAll(x => c.abilities.Contains(x));
-            float vh = avail.Count * 42 + 10;
+            // podział: talenty profesji, zaklęcia, talenty ogólne – w każdej grupie od najniższego poziomu
+            var groups = game.TalentGroups();
+            float vh = 10; foreach (var gr in groups) vh += 28 + gr.Value.Count * 42;
             abScroll = GUI.BeginScrollView(new Rect(rr.x + 4, rr.y + 30, half - 8, rr.height - 36), abScroll, new Rect(0, 0, half - 30, vh));
             float yy = 0;
-            foreach (var id in avail)
+            foreach (var gr in groups)
+            {
+            GUI.Label(new Rect(4, yy + 4, half - 40, 22), UIStyle.Col(gr.Key, UIStyle.gold), UIStyle.labelBold);
+            GUI.DrawTexture(new Rect(4, yy + 25, half - 42, 1), SpriteLib.White);
+            yy += 28;
+            foreach (var id in gr.Value)
             {
                 var ab = db.Ability(id);
                 if (ab == null) continue;
@@ -643,12 +648,13 @@ namespace Arthalion.UnityGame
                 string err = game.CanLearnTalent(id);
                 UIStyle.Icon(new Rect(row.x, row.y + 2, 36, 36), SpriteLib.Get("icons", ab.icon), err == null ? Color.white : new Color(0.6f, 0.6f, 0.6f));
                 GUI.Label(new Rect(row.x + 42, row.y + 2, row.width - 150, 20), ab.name + (!string.IsNullOrEmpty(ab.element) ? " " + UIStyle.Col("[" + GameDB.ElementName(ab.element) + "]", SpriteLib.Hex(Game.ElementColor(ab.element))) : ""), UIStyle.label);
-                GUI.Label(new Rect(row.x + 42, row.y + 20, row.width - 150, 18), UIStyle.Col(err ?? "Dostępny", err == null ? UIStyle.good : UIStyle.dim), UIStyle.labelSmall);
+                GUI.Label(new Rect(row.x + 42, row.y + 20, row.width - 150, 18), (c.level < ab.reqLevel ? UIStyle.Col("Od poziomu " + ab.reqLevel, UIStyle.dim) : UIStyle.Col("poz. " + ab.reqLevel + " · ", UIStyle.dim) + UIStyle.Col(err ?? "Dostępny", err == null ? UIStyle.good : UIStyle.dim)), UIStyle.labelSmall);
                 GUI.enabled = err == null;
                 if (GUI.Button(new Rect(row.xMax - 96, row.y + 6, 92, 26), "Naucz się", UIStyle.buttonSmall)) game.LearnTalent(id);
                 GUI.enabled = true;
                 if (row.Contains(Event.current.mousePosition)) tooltipText = AbilityTip(ab);
                 yy += 42;
+            }
             }
             GUI.EndScrollView();
         }
@@ -664,7 +670,7 @@ namespace Arthalion.UnityGame
             // bestiariusz to osobne okno (B) – przejście z dziennika i z powrotem
             var bb = new Rect(r.x + 200 + tabs.Length * 130 + 16, r.y + 12, 150, 28);
             if (GUI.Button(bb, "Bestiariusz (B) ›", UIStyle.buttonSmall)) { panel = Panel.Bestiary; return; }
-            if (bb.Contains(Event.current.mousePosition)) tooltipText = "<b>Bestiariusz</b>\nIstoty, które pokonałeś: opisy, odporności i podatności, zdolności, łupy i miejsca występowania.";
+            if (bb.Contains(Event.current.mousePosition)) tooltipText = "<b>Bestiariusz</b>\nIstoty, które " + game.Substitute("{g:pokonałeś|pokonałaś}") + ": opisy, odporności i podatności, zdolności, łupy i miejsca występowania.";
             var cr = new Rect(r.x + 16, r.y + 50, r.width - 32, r.height - (journalTab == 1 ? 96 : 66));
             GUI.Box(cr, "", UIStyle.panelDark);
             var sb = new System.Text.StringBuilder();
@@ -700,7 +706,7 @@ namespace Arthalion.UnityGame
                 showDoneContracts = GUI.Toggle(new Rect(cr.x + 4, cr.yMax + 6, 240, 22), showDoneContracts, " Pokaż zakończone kontrakty", UIStyle.toggle);
                 var list = new List<ContractState>();
                 foreach (var c in game.state.contracts) if (c.accepted && (showDoneContracts || !c.done)) list.Add(c);
-                float rowH = 92;
+                float rowH = 112;
                 journalScroll = GUI.BeginScrollView(new Rect(cr.x + 8, cr.y + 8, cr.width - 16, cr.height - 16), journalScroll, new Rect(0, 0, cr.width - 40, Mathf.Max(cr.height - 20, list.Count * rowH)));
                 for (int i = 0; i < list.Count; i++)
                 {
@@ -710,11 +716,12 @@ namespace Arthalion.UnityGame
                     string status = c.abandoned ? UIStyle.Col("  (porzucony)", UIStyle.bad) : c.done ? UIStyle.Col("  (zakończony)", UIStyle.good) : "";
                     GUI.Label(new Rect(row.x + 10, row.y + 4, row.width - 180, 22), UIStyle.Col("<b>" + c.title + "</b>", c.done ? UIStyle.dim : UIStyle.gold) + status, UIStyle.label);
                     GUI.Label(new Rect(row.x + 10, row.y + 26, row.width - 180, 36), c.text, UIStyle.wrapSmall);
+                    if (!c.done) ContractHintLine(c, new Rect(row.x + 10, row.y + 64, row.width - 180, 18));
                     if (!c.done)
                     {
                         string prog = c.type == "hunt" ? "Postęp: " + c.progress + "/" + c.count : c.type == "gather" ? "Masz: " + game.CountItem(c.target) + "/" + c.count : "Cel: " + game.LocName(c.destLocation);
                         int left = c.deadlineDay - game.state.time.day;
-                        GUI.Label(new Rect(row.x + 10, row.y + 64, row.width - 180, 18), UIStyle.Col(prog + " · zlecający: " + game.LocName(c.giverLocation) + " · nagroda " + c.reward + " " + db.config.currencyShort + " · " + (left >= 0 ? "zostało " + left + " dni" : "po terminie"), left < 2 ? UIStyle.bad : UIStyle.dim), UIStyle.labelSmall);
+                        GUI.Label(new Rect(row.x + 10, row.y + 84, row.width - 180, 18), UIStyle.Col(prog + " · zlecający: " + game.LocName(c.giverLocation) + " · nagroda " + c.reward + " " + db.config.currencyShort + " · " + (left >= 0 ? "zostało " + left + " dni" : "po terminie"), left < 2 ? UIStyle.bad : UIStyle.dim), UIStyle.labelSmall);
                         var br = new Rect(row.xMax - 160, row.y + 28, 150, 28);
                         if (GUI.Button(br, "Zrezygnuj", UIStyle.buttonSmall)) { game.AbandonContract(c); GUI.EndScrollView(); return; }
                         if (br.Contains(Event.current.mousePosition)) tooltipText = "Porzucasz kontrakt – zwalnia miejsce (możesz mieć 5 naraz), ale zleceniodawcy zapamiętają (reputacja −1).";

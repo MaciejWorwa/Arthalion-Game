@@ -58,7 +58,8 @@ namespace Arthalion.UnityGame
             wrap = new GUIStyle(label) { wordWrap = true };
             wrapSmall = new GUIStyle(labelSmall) { wordWrap = true };
             slot = new GUIStyle(GUI.skin.box) { normal = { background = T("slot", new Color(0.18f, 0.15f, 0.12f, 1)) }, border = new RectOffset(4, 4, 4, 4), padding = new RectOffset(2, 2, 2, 2) };
-            tooltip = new GUIStyle(panelDark) { fontSize = 13, wordWrap = true, richText = true, padding = new RectOffset(8, 8, 6, 6), normal = { background = T("panel_dark", new Color(0.05f, 0.05f, 0.04f, 0.95f)), textColor = parchment } };
+            // dymki wyrównane do lewej (panel dziedziczy wyśrodkowanie po GUI.skin.box – trudno było przebiegać wzrokiem wiersze)
+            tooltip = new GUIStyle(panelDark) { fontSize = 13, wordWrap = true, richText = true, alignment = TextAnchor.UpperLeft, padding = new RectOffset(8, 8, 6, 6), normal = { background = T("panel_dark", new Color(0.05f, 0.05f, 0.04f, 0.95f)), textColor = parchment } };
             center = new GUIStyle(label) { alignment = TextAnchor.MiddleCenter, wordWrap = true };
             centerBig = new GUIStyle(center) { fontSize = 22 };
             textField = new GUIStyle(GUI.skin.textField) { fontSize = 18, normal = { textColor = Color.white }, focused = { textColor = Color.white } };

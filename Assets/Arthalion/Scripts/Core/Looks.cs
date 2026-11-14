@@ -1,5 +1,5 @@
 // Arthalion RPG - wygląd postaci składany z warstw: ciało (spód + wierzch: nakrycie głowy, broń) oraz nakładki
-// (fryzura, zarost, znak na twarzy). Grafiki warstw generuje Tools/artgen/actors.py; tutaj – katalog opcji,
+// (fryzura, zarost, znak na twarzy; ubiór gracza – wariant ciała). Grafiki warstw generuje Tools/artgen/actors.py; tutaj – katalog opcji,
 // wygląd mieszkańców (zależny od płci i losowany z imienia) i samo składanie (czysty C#, testowane w CoreTest).
 using System;
 using System.Collections.Generic;
@@ -10,7 +10,8 @@ namespace Arthalion
     public class Look
     {
         public string race = "human", gender = "m";
-        public string body;                 // np. "pc_human_mercenary_m", "npc_elf_guard_f" (plik body_<body>)
+        public string body;                 // np. "pc_human_mercenary_m", "pc_elf_hunter_f_dark", "npc_elf_guard_f" (plik body_<body>)
+        public string bodyBase;             // ciało bez wariantu ubioru – gdy grafiki wariantu brak
         public int skin, hair;              // indeksy kolorów rasy
         public string hairStyle, beard = "none", eyes = "brown", mark = "none";
         public bool hideHair;               // kaptur/hełm zakrywa włosy (kultyści)
@@ -28,6 +29,15 @@ namespace Arthalion
         public static readonly string[] EyeColors = { "#281e1e", "#3a64b4", "#2e8040", "#7a828c", "#b47a1e", "#7a3aa0" };
         public static readonly string[] Marks = { "none", "scar", "warpaint", "tattoo", "freckles" };
         public static readonly string[] MarkNames = { "Brak", "Blizna", "Malunek wojenny", "Tatuaż", "Piegi" };
+        /// <summary>Ubiór postaci gracza (kreator): barwy i dodatki stroju profesji, krój i broń zostają. Tools/artgen/actors.py: OUTFITS.</summary>
+        public static readonly string[] Outfits = { "prof", "travel", "dark", "festive", "fur" };
+        public static readonly string[] OutfitNames = { "Strój profesji", "Podróżny", "Ciemny", "Odświętny", "Futra" };
+        public static readonly string[] OutfitTips = {
+            "Strój typowy dla twojej profesji.",
+            "Barwy ziemi i wełniany płaszcz – strój na długie trakty.",
+            "Czerń i grafit, ciemny płaszcz – nie rzuca się w oczy.",
+            "Głęboka barwa i złote obszycia – strój na dwór i święta.",
+            "Ciepłe skóry i futrzany płaszcz – strój z północy." };
 
         /// <summary>Role mieszkańców, dla których są osobne ciała (pozostałe – jak wieśniak).</summary>
         public static readonly HashSet<string> NpcBodies = new HashSet<string> { "villager", "refugee", "guard", "captain", "innkeeper", "smith", "merchant", "alchemist", "herbalist", "priest", "stablemaster", "trainer", "noble", "king", "hunter", "druid", "bandit", "cultist" };
@@ -44,17 +54,19 @@ namespace Arthalion
         public static string Valid(string v, string[] list, string def) => !string.IsNullOrEmpty(v) && Array.IndexOf(list, v) >= 0 ? v : def;
         public static string Name(string v, string[] ids, string[] names) { int i = Array.IndexOf(ids, v); return i >= 0 ? names[i] : v; }
 
-        public static Look ForCharacter(string race, string profession, string gender, int skin, int hair, string hairStyle, string beard, string eyes, string mark)
+        public static Look ForCharacter(string race, string profession, string gender, int skin, int hair, string hairStyle, string beard, string eyes, string mark, string outfit = null)
         {
+            string body = "pc_" + race + "_" + profession + "_" + gender;
+            string of = Valid(outfit, Outfits, "prof");
             return new Look
             {
-                race = race, gender = gender, body = "pc_" + race + "_" + profession + "_" + gender, skin = skin, hair = hair,
+                race = race, gender = gender, body = of == "prof" ? body : body + "_" + of, bodyBase = body, skin = skin, hair = hair,
                 hairStyle = Valid(hairStyle, HairStyles, DefaultHair(race, gender)),
                 beard = gender == "f" ? "none" : Valid(beard, Beards, DefaultBeard(race, gender)),
                 eyes = Valid(eyes, Eyes, "brown"), mark = Valid(mark, Marks, "none")
             };
         }
-        public static Look ForPlayer(CharacterData c) => ForCharacter(c.race, c.profession, c.gender, c.skin, c.hair, c.hairStyle, c.beard, c.eyes, c.mark);
+        public static Look ForPlayer(CharacterData c) => ForCharacter(c.race, c.profession, c.gender, c.skin, c.hair, c.hairStyle, c.beard, c.eyes, c.mark, c.outfit);
 
         // ------------------------------------------------------------------ mieszkańcy
         /// <summary>Szansa, że przypadkowy mieszkaniec w tej roli jest kobietą.</summary>
@@ -172,6 +184,7 @@ namespace Arthalion
         public static Layer Build(Look lk, RaceDef rd, Func<string, Layer> load)
         {
             var strip = load("body_" + lk.body);
+            if ((strip == null || strip.px == null) && lk.bodyBase != null && lk.bodyBase != lk.body) strip = load("body_" + lk.bodyBase);
             if (strip == null || strip.px == null) return null;
             int w = strip.w / 2, h = strip.h;
             byte[] Cut(int x0)

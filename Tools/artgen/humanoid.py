@@ -421,6 +421,13 @@ class Hum:
             ey = int(cy)
             c.hline(int(cx - r), int(cx + r), ey, (90, 60, 40, 255))
             c.rect(cx - 3, ey, cx - 2, ey + 1, (180, 220, 200, 255)); c.rect(cx + 1, ey, cx + 2, ey + 1, (180, 220, 200, 255))
+        elif kind == 'feather_crest':
+            # pióropusz szamana Krwawych Piór: pióra kurhańca sterczące wachlarzem, czerwone końcówki
+            self.headgear('bandana', col)
+            for k, dx in enumerate((-3, -1, 1, 3)):
+                x0 = cx + dx
+                tip = (190, 40, 30, 255) if k % 2 == 0 else (30, 24, 20, 255)
+                c.line(x0, top + 1, x0 + dx // 2, top - 5 + abs(dx) // 2, (215, 200, 180, 255)); c.px(x0 + dx // 2, top - 5 + abs(dx) // 2, tip); c.px(x0 + dx // 2, top - 4 + abs(dx) // 2, tip)
         elif kind == 'antlers':
             ap = (200, 180, 140, 255)
             for s in (-1, 1):

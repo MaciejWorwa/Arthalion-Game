@@ -124,6 +124,9 @@ namespace Arthalion
         public bool rallied;       // już raz uciekał – teraz walczy do końca
         public bool duelChampion;
         public bool provoked;   // neutralne istoty atakują dopiero sprowokowane
+        public string pendingAb;   // zapowiedziany atak (windup): id zdolności
+        public P2 pendingTarget;   // punkt, w który uderzy (linia przedłużona do zasięgu)
+        public int pendingTurns;   // ile tur jeszcze zbiera moc
         public override string Sprite => def.sprite;
         public override int Speed => def.speed;
         public override int Level => def.level;

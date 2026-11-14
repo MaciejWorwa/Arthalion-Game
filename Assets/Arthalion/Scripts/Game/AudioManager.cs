@@ -20,6 +20,18 @@ namespace Arthalion.UnityGame
 
         public float master = 0.8f, music = 0.55f, effects = 0.8f, ambience = 0.6f;
 
+        // ---- zmienna muzyka: pula utworów dla sytuacji (miejsce, walka, podróż); po utworze następny albo chwila ciszy
+        string poolKey;
+        string[] pool;
+        bool poolRests;
+        float trackStart, playFor, restUntil = -1f;
+        string lastTrack;   // ostatni utwór przed ciszą – po przerwie zagra inny
+        /// <summary>Utwór, który teraz gra (null – cisza).</summary>
+        public string CurrentMusic => musName;
+
+        /// <summary>Utwór gra co najmniej tyle sekund (krótkie pętle – 2–3 razy), potem zmiana.</summary>
+        public const float MinPlay = 120f;
+
         public AudioManager(GameObject parent)
         {
             go = new GameObject("Audio");
@@ -57,6 +69,63 @@ namespace Arthalion.UnityGame
             return c;
         }
 
+        /// <summary>Muzyka dla sytuacji: key – sytuacja i miejsce (zmiana klucza = nowe miejsce), tracks – pula utworów,
+        /// prefer – który utwór zagra najpierw (np. stały dla danego miejsca; &lt;0 – losowo), rests – przerwy ciszy między utworami.</summary>
+        public void SetMusicPool(string key, string[] tracks, int prefer, bool rests)
+        {
+            if (key == poolKey) return;
+            poolKey = key; pool = tracks; poolRests = rests; restUntil = -1f;
+            if (tracks == null || tracks.Length == 0) { SetMusic(null); return; }
+            string want = tracks[prefer < 0 ? Random.Range(0, tracks.Length) : prefer % tracks.Length];
+            // nowe miejsce – nowy utwór (gdy wypada ten sam, co gra, np. sąsiednia wieś tego samego królestwa – inny z puli)
+            if (want == musName) { var other = NextInPool(); if (other == musName) { ScheduleNext(); return; } want = other; }
+            StartTrack(want);
+        }
+
+        void StartTrack(string name)
+        {
+            lastTrack = name;
+            SetMusic(name);
+            ScheduleNext();
+        }
+
+        void ScheduleNext()
+        {
+            trackStart = Time.unscaledTime;
+            var clip = mus[musCur].clip;
+            float len = clip != null ? clip.length : 60f;
+            playFor = Mathf.Max(len, Mathf.Ceil(MinPlay / Mathf.Max(1f, len)) * len) - MusFade * 0.5f;
+        }
+
+        string NextInPool()
+        {
+            if (pool == null || pool.Length == 0) return null;
+            var other = new List<string>();
+            foreach (var t in pool) if (t != musName && t != lastTrack && !other.Contains(t)) other.Add(t);
+            if (other.Count == 0) foreach (var t in pool) if (t != musName && !other.Contains(t)) other.Add(t);
+            return other.Count > 0 ? other[Random.Range(0, other.Count)] : pool[0];
+        }
+
+        void TickPool()
+        {
+            if (pool == null || pool.Length == 0) return;
+            float now = Time.unscaledTime;
+            if (restUntil > 0f)
+            {
+                if (now >= restUntil) { restUntil = -1f; StartTrack(NextInPool()); }
+                return;
+            }
+            if (musName == null || now - trackStart < playFor) return;
+            bool single = pool.Length == 1 || NextInPool() == musName;
+            if (poolRests && Random.value < 0.6f)
+            {
+                SetMusic(null);                                   // chwila samego tła otoczenia
+                restUntil = now + Random.Range(25f, 60f);
+            }
+            else if (!single) StartTrack(NextInPool());
+            else ScheduleNext();                                  // jeden utwór (menu, Wymiar Umarłych) – gra dalej w pętli
+        }
+
         /// <summary>Ustaw utwór (null = cisza); zmiana płynnie przenika.</summary>
         public void SetMusic(string name)
         {
@@ -84,6 +153,7 @@ namespace Arthalion.UnityGame
 
         public void Tick(float dt)
         {
+            TickPool();
             musT = Mathf.Min(1f, musT + dt / MusFade);
             ambT = Mathf.Min(1f, ambT + dt / AmbFade);
             float mv = master * music, av = master * ambience;

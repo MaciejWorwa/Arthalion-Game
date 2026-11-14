@@ -6,9 +6,16 @@ namespace Arthalion
 {
     public partial class Game
     {
+        internal int ActorTakeTurnPublic(Actor a) => ActorTakeTurn(a);
+
         int ActorTakeTurn(Actor a)
         {
-            if (a.Has("stun") || a.Has("paralyze") || a.Has("sleep")) return 100;
+            if (a.Has("stun") || a.Has("paralyze") || a.Has("sleep"))
+            {
+                // ogłuszenie, paraliż i sen przerywają zbieranie mocy – zapowiedziany atak przepada
+                if (a is MonsterActor pm && pm.pendingAb != null) { pm.pendingAb = null; if (CanSee(pm)) Msg(pm.def.name + " traci skupienie – atak przepada.", MsgType.Good); }
+                return 100;
+            }
             if (a is MonsterActor m) return MonsterTurn(m);
             if (a is NpcActor n) return NpcTurn(n);
             return 100;
@@ -21,6 +28,8 @@ namespace Arthalion
             if (target == player)
             {
                 if (player.Has("stealth")) r = Math.Max(1, (int)(r * 0.4f - stats.Skill("stealth") / 25f));
+                if (player.Has("stealth") && player.Has("camouflaged")) r = Math.Max(1, r / 2);   // Kamuflaż: podejście przed walką
+                if (player.Has("vanished")) r = 1;                                                 // Zniknięcie: przez chwilę tylko tuż obok
                 if (level.dark || Calendar.Daylight(state.time) < 0.3f)
                 {
                     bool darkvision = a is MonsterActor mm && (mm.def.tags.Contains("darkvision") || mm.def.tags.Contains("undead") || mm.def.nightOnly);
@@ -48,12 +57,27 @@ namespace Arthalion
             return best;
         }
 
-        int MonsterTurn(MonsterActor m)
+        internal int MonsterTurn(MonsterActor m)
         {
             if (ChampionYielded(m)) return 100;
             var def = m.def;
             if (ShadeWaits(m)) return 100;   // dar „Cień Kainera”: cienie chwilę biorą cię za swojego
             if (m.abilityCd > 0) m.abilityCd--;
+            // zapowiedziany atak: zbiera moc, potem uderza w zaznaczone pola
+            if (m.pendingAb != null)
+            {
+                var pab = db.Ability(m.pendingAb);
+                if (pab == null) { m.pendingAb = null; }
+                else if (--m.pendingTurns > 0) return 100;
+                else
+                {
+                    m.pendingAb = null;
+                    m.flipX = m.pendingTarget.x < m.x;
+                    ExecuteAbility(m, pab, m.pendingTarget);
+                    m.abilityCd = Math.Max(2, pab.cooldown);
+                    return 100;
+                }
+            }
             // przywołane istoty znikają po czasie
             if (m.summoned && !m.Has("summoned") && m.faction == Faction.Player) { m.dead = true; Fx("death", m.Pos, m.Pos, null, "#ffffff", 0, m.Sprite); return 100; }
             if (def.ai == "critter")
@@ -92,16 +116,31 @@ namespace Arthalion
                         return FleeCost(m);
                     }
                 }
-                // zdolności
+                // zdolności: losowana tylko spośród tych, które w tej turze mogą zadziałać (zasięg, linia wzroku, sens)
                 if (def.abilities.Count > 0 && m.abilityCd <= 0 && rng.Chance(def.abilityChance))
                 {
-                    var ab = db.Ability(rng.Pick(def.abilities));
-                    if (ab != null)
+                    var usable = new List<AbilityDef>();
+                    foreach (var id in def.abilities) { var a0 = db.Ability(id); if (a0 != null && MonsterCanUse(m, a0, target, dist)) usable.Add(a0); }
+                    if (usable.Count > 0)
                     {
-                        int rng2 = ab.target == "self" ? 99 : ab.range;
-                        if (dist <= rng2 && (dist <= 1 || Fov.LineOfSight(level, m.Pos, target.Pos)))
+                        var ab = rng.Pick(usable);
+                        m.flipX = target.x < m.x;
+                        // wsparcie sojusznika (wywar szamana, feromony): leczy albo wzmacnia kogoś ze swoich
+                        if (ab.target == "ally")
                         {
-                            m.flipX = target.x < m.x;
+                            var al = FindAllyFor(m, ab);
+                            if (al != null) { ExecuteAbility(m, ab, al.Pos); m.abilityCd = Math.Max(2, ab.cooldown); return 100; }
+                        }
+                        else if (ab.windup > 0)
+                        {
+                            m.pendingAb = ab.id; m.pendingTurns = ab.windup;
+                            m.pendingTarget = ab.target == "line" ? LineEnd(m.Pos, target.Pos, ab.range) : target.Pos;
+                            if (CanSee(m)) Msg(def.name + " zbiera moc: " + ab.name + "! " + (ab.target == "line" ? "Zejdź z linii." : "Odsuń się."), MsgType.Bad);
+                            foreach (var p in DangerTilesOf(m)) Fx("warn", p, p, null, ElementColor(ab.element));
+                            return 100;
+                        }
+                        else
+                        {
                             ExecuteAbility(m, ab, target.Pos);
                             m.abilityCd = Math.Max(2, ab.cooldown);
                             return 100;
@@ -121,11 +160,19 @@ namespace Arthalion
                     m.abilityCd = 8;
                     return 100;
                 }
+                // strzelec przy wrogu: czasem odskakuje, żeby znów mieć pole do strzału (nie gdy unieruchomiony albo przyparty)
+                if (def.ranged > 1 && dist <= 1 && !m.Has("root") && rng.Chance(0.5))
+                {
+                    var before = m.Pos;
+                    StepAway(m, target.Pos);
+                    if (m.Pos != before) return 100;
+                }
                 // atak dystansowy
                 if (def.ranged > 1 && dist > 1 && dist <= def.ranged && Fov.LineOfSight(level, m.Pos, target.Pos))
                 {
                     m.flipX = target.x < m.x;
-                    Fx("projectile", m.Pos, target.Pos, null, "#d0d0d0", 0, def.projectile ?? "arrow");
+                    bool magic = def.projectile != null && def.projectile != "arrow" && def.projectile != "bolt" && def.projectile != "knife";   // szamani miotają iskry i odłamki lodu w barwie żywiołu
+                    Fx("projectile", m.Pos, target.Pos, null, magic ? ElementColor(def.attack.type) : "#d0d0d0", 0, def.projectile ?? "arrow");
                     Attack(m, target, null, true);
                     return 100;
                 }
@@ -192,6 +239,112 @@ namespace Arthalion
             return 100;
         }
 
+        /// <summary>Czy zdolność w tej turze ma sens: cel w zasięgu i w polu widzenia, obszar wokół siebie sięga celu,
+        /// leczenie tylko rannej istoty, wzmocnienie i unieruchomienie nie nakładane drugi raz.</summary>
+        internal bool MonsterCanUse(MonsterActor m, AbilityDef ab, Actor target, int dist)
+        {
+            if (ab.target == "ally") return FindAllyFor(m, ab) != null;
+            bool los = dist <= 1 || Fov.LineOfSight(level, m.Pos, target.Pos);
+            string firstEffect = ab.effects.Count > 0 ? ab.effects[0].status : null;
+            bool hasDamage = ab.damage != null || ab.kind == "melee" || ab.kind == "ranged";
+            if (ab.target == "self")
+            {
+                if (ab.radius > 0) return dist <= ab.radius && (hasDamage || firstEffect == null || !target.Has(firstEffect));
+                if (ab.heal > 0) return m.hp < m.maxHp * 0.6f;
+                if (ab.selfEffects.Count > 0) return !ab.selfEffects.Exists(e => m.Has(e.status));
+                return false;
+            }
+            if (ab.moveTo > 0)
+            {
+                if (dist > Math.Min(ab.range, ab.moveTo + 1) || !los || m.Has("root")) return false;
+                foreach (var p in U.Line(m.Pos, target.Pos))
+                {
+                    if (p == target.Pos) break;
+                    if (ArmedTrap(level.ObjectAt(p.x, p.y))) return false;
+                }
+                return true;
+            }
+            if (ab.kind == "melee") return dist <= Math.Max(1, ab.radius);
+            if (dist > ab.range || !los) return false;
+            // sama kontrola (sieć, spojrzenie) – nie na kogoś, kto już ją ma
+            if (!hasDamage && firstEffect != null && target.Has(firstEffect)) return false;
+            return true;
+        }
+
+        /// <summary>Komu pomóc zdolnością „ally”: leczenie – najbardziej rannemu (wódz ma pierwszeństwo), wzmocnienie – najsilniejszemu
+        /// walczącemu sojusznikowi, który go jeszcze nie ma. W zasięgu i w polu widzenia; siebie też, jeśli pasuje.</summary>
+        internal MonsterActor FindAllyFor(MonsterActor m, AbilityDef ab)
+        {
+            MonsterActor best = null; float bestScore = float.MinValue;
+            foreach (var a in level.actors)
+            {
+                if (!(a is MonsterActor o) || o.dead || (o.summoned && o.faction == Faction.Player)) continue;
+                if (P2.Cheb(o.Pos, m.Pos) > Math.Max(1, ab.range)) continue;
+                if (o != m && (!o.aware || !Fov.LineOfSight(level, m.Pos, o.Pos))) continue;
+                if (ab.allyTags.Count > 0) { if (!ab.allyTags.Exists(t => o.def.tags.Contains(t) || o.def.id.Contains(t))) continue; }
+                else if (o.faction != m.faction) continue;
+                float score;
+                if (ab.heal > 0)
+                {
+                    float miss = 1f - o.hp / (float)Math.Max(1, o.maxHp);
+                    if (miss < 0.3f) continue;
+                    score = miss + (o.def.tags.Contains("boss") ? 0.3f : 0f);
+                }
+                else
+                {
+                    if (ab.effects.Count == 0 || o.Has(ab.effects[0].status)) continue;
+                    score = o.def.level + (o == m ? -5 : 0);
+                }
+                if (score > bestScore) { best = o; bestScore = score; }
+            }
+            return best;
+        }
+
+        /// <summary>Koniec linii od a przez b przedłużony do zasięgu (zapowiedziany oddech leci w tym samym kierunku, choćby cel zszedł).</summary>
+        static P2 LineEnd(P2 a, P2 b, int range)
+        {
+            int dx = b.x - a.x, dy = b.y - a.y;
+            int len = Math.Max(Math.Abs(dx), Math.Abs(dy));
+            if (len == 0) return b;
+            return new P2(a.x + (int)Math.Round(dx * (double)range / len), a.y + (int)Math.Round(dy * (double)range / len));
+        }
+
+        /// <summary>Pola, w które uderzy zapowiedziany atak tej istoty.</summary>
+        public List<P2> DangerTilesOf(MonsterActor m)
+        {
+            var res = new List<P2>();
+            var ab = m.pendingAb != null ? db.Ability(m.pendingAb) : null;
+            if (ab == null || level == null) return res;
+            if (ab.target == "line")
+            {
+                int n = 0;
+                foreach (var p in U.Line(m.Pos, m.pendingTarget))
+                {
+                    if (p == m.Pos) continue;
+                    if (++n > ab.range || !level.map.In(p) || level.Opaque(p.x, p.y)) break;
+                    res.Add(p);
+                }
+            }
+            else
+            {
+                var c = ab.target == "self" ? m.Pos : m.pendingTarget;
+                int r = Math.Max(ab.radius, ab.target == "self" ? 1 : 0);
+                for (int y = c.y - r; y <= c.y + r; y++)
+                    for (int x = c.x - r; x <= c.x + r; x++)
+                        if (level.map.In(new P2(x, y)) && !(x == m.x && y == m.y && ab.target == "self")) res.Add(new P2(x, y));
+            }
+            return res;
+        }
+
+        /// <summary>Wszystkie pola zagrożone zapowiedzianymi atakami (rysowane na mapie).</summary>
+        public List<P2> DangerTiles()
+        {
+            var res = new List<P2>();
+            if (level == null) return res;
+            foreach (var a in level.actors) if (a is MonsterActor m && !m.dead && m.pendingAb != null) res.AddRange(DangerTilesOf(m));
+            return res;
+        }
+
         /// <summary>Ranny uciekinier porusza się wolniej: najwyżej 85% zwykłej szybkości postaci (da się go dogonić).</summary>
         int FleeCost(MonsterActor m) => (int)(100 * Math.Max(1f, m.def.speed / 85f));
 
@@ -207,7 +360,7 @@ namespace Arthalion
                 if (cd < bd || (cd == bd && fd < bdist - 0.01f)) { best = p; bd = cd; bdist = fd; }
             }
             if (best != a.Pos && bd < P2.Cheb(a.Pos, target)) { StepActor(a, best); return; }
-            var path = PathFinder.Find(level, a.Pos, target, 1500);
+            var path = PathFinder.Find(level, a.Pos, target, 1500, avoid: TrapCells(false), blockAvoided: true);
             if (path != null && path.Count > 0 && CanStep(a, path[0])) { StepActor(a, path[0]); return; }
             if (best != a.Pos) StepActor(a, best);
         }
@@ -244,6 +397,8 @@ namespace Arthalion
             if (!level.map.In(p)) return false;
             if (level.ActorAt(p.x, p.y) != null) return false;
             var o = level.ObjectAt(p.x, p.y);
+            if (ArmedTrap(o)) return false;
+            if (WardBlocks(a, p)) return false;   // Krąg ochronny kapłana
             if (o != null && o.kind == "door" && !o.open)
             {
                 if (o.locked) return false;

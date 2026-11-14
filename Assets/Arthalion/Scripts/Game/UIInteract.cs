@@ -256,7 +256,7 @@ namespace Arthalion.UnityGame
 
         string CraftButtonTip(RecipeDef rc, bool near, List<string> miss, float power)
         {
-            string skillName = craftStation == "alchemy" ? "Alchemia" : craftStation == "forge" ? "Kowalstwo (+2×Siła)" : "Przetrwanie";
+            string formula = craftStation == "alchemy" ? "Alchemia" : craftStation == "forge" ? "Kowalstwo + 2×(Siła − 5)" : "Przetrwanie + 2×Percepcja + 10";
             var sb = new System.Text.StringBuilder("<b>" + rc.name + "</b>\n");
             bool ok = near && miss.Count == 0 && power >= rc.skill;
             if (!ok) sb.Append(UIStyle.Col("Nie możesz teraz tego wytworzyć:", UIStyle.bad)).Append("\n");
@@ -266,14 +266,13 @@ namespace Arthalion.UnityGame
             {
                 bool sOk = power >= rc.skill;
                 sb.Append(UIStyle.Col((sOk ? "✔ " : "✖ ") + "Trudność " + rc.skill + " – masz " + Mathf.FloorToInt(power), sOk ? UIStyle.good : UIStyle.bad))
-                  .Append(UIStyle.Col("\n   (" + skillName + " + 2×Percepcja + 10)", UIStyle.dim)).Append("\n");
+                  .Append(UIStyle.Col("\n   (" + formula + ")", UIStyle.dim)).Append("\n");
             }
             sb.Append("Czas pracy: ").Append(Game.Dur(game.CraftMinutes(rc))).Append(craftStation == "forge" && game.stats.Mod("craft_speed") > 0 ? UIStyle.Col(" (szybciej dzięki talentowi)", UIStyle.dim) : "").Append(UIStyle.Col(" – wróg w pobliżu przerywa pracę.", UIStyle.dim)).Append("\n");
             if (ok)
             {
                 sb.Append(UIStyle.Col("✔ Wszystko gotowe.", UIStyle.good));
-                float fc = game.CraftFailChance(rc);
-                if (craftStation == "alchemy") sb.Append("\nSzansa niepowodzenia: ").Append(Mathf.RoundToInt(Mathf.Clamp01(fc) * 100)).Append("%");
+                if (craftStation == "alchemy") sb.Append("\nSzansa powodzenia ").Append(Num(game.BrewSuccessChance(rc) * 100f)).Append("% · porażka zużywa składniki.");
             }
             return sb.ToString().TrimEnd('\n');
         }
@@ -285,8 +284,8 @@ namespace Arthalion.UnityGame
             switch (st)
             {
                 case "cooking": return "Wymagania: ogień w pobliżu – ognisko, palenisko w domu lub karczmie, kuźnia – albo kociołek w plecaku. Na mapie świata gotujesz przy obozowym ognisku.\nGotowane jedzenie syci mocniej niż surowe i lepiej nadaje się na prowiant. Pieczeń zajmuje ok. 20 min, wędzenie i suszenie – do godziny.";
-                case "forge": return "Wymagania: kowadło w kuźni – kuźnie są w większości osad, a kowal może nauczyć podstaw.\nJakość wyrobu zależy od umiejętności Kowalstwo (" + (int)game.stats.Skill("smithing") + ") i Siły: im wyższe, tym częściej powstają przedmioty ze ★.\nKucie trwa godzinami: amunicja i sztaby ok. 1 h, broń 1,5–4 h, pancerz 4–8 h.";
-                default: return "Wymagania: stół alchemiczny (pracownie alchemików, niektóre świątynie) albo Zestaw alchemika w plecaku.\nZnane receptury warzysz od razu; łącząc 2–5 składników odkrywasz nowe. Umiejętność Alchemia: " + (int)game.stats.Skill("alchemy") + ".\nWarzenie trwa: napar 15 min, maść 30 min, mikstura 40–90 min, esencja żywiołu 8 h; eksperyment 30 min.";
+                case "forge": return "Wymagania: kowadło w kuźni – kuźnie są w większości osad, a kowal może nauczyć podstaw.\nKowalstwo (" + (int)game.stats.Skill("smithing") + ") i Siła decydują, co wykujesz. Broń i zbroje zyskują ★ od Kowalstwa " + Game.CraftQualityOne + " i ★★ od " + Game.CraftQualityTwo + ".\nKucie trwa godzinami: amunicja i sztaby ok. 1 h, broń 1,5–4 h, pancerz 4–8 h.";
+                default: return "Potrzebujesz stołu lub zestawu alchemika. Trudność receptury to wymagana Alchemia (masz " + (int)game.stats.Skill("alchemy") + "). Wyższa Alchemia i Percepcja poprawiają szansę warzenia.\nŁącząc 2–5 składników, możesz odkryć recepturę i od razu otrzymać wyrób.";
             }
         }
 
@@ -349,14 +348,14 @@ namespace Arthalion.UnityGame
             int vialsHave = game.CountItem(Game.EmptyVial);
             var vr = new Rect(er.xMax - 90, er.y + 4, 82, 22);
             GUI.Label(vr, UIStyle.Col("fiolki: " + vialsHave, vialsHave > 0 ? UIStyle.dim : UIStyle.bad), new GUIStyle(UIStyle.labelSmall) { alignment = TextAnchor.MiddleRight });
-            if (vr.Contains(Event.current.mousePosition)) tooltipText = "<b>Puste fiolki</b>\nUdaną mieszaninę trzeba w coś zlać: do eksperymentu potrzebujesz co najmniej jednej pustej fiolki (masz " + vialsHave + "). Napoje, oleje i ciecze do rzucania zużywają fiolkę, maści i proszki – nie.\nWoda, alkohol i krew po przelaniu oddają swoją fiolkę, a po wypiciu mikstury zostaje pusta.";
+            if (vr.Contains(Event.current.mousePosition)) tooltipText = "<b>Puste fiolki</b>\nDo odkrywania receptur przygotuj pustą fiolkę. Przy znanej recepturze fiolki zużywają tylko napoje, oleje i ciecze do rzucania. Woda, alkohol i krew oddają fiolki po przelaniu.";
             string sel = experiment.Count == 0 ? UIStyle.Col("Kliknij składniki poniżej.", UIStyle.dim) : string.Join(" + ", experiment.ConvertAll(db.ItemName));
             GUI.Label(new Rect(er.x + 8, er.y + 28, er.width - 16, 44), sel, UIStyle.wrapSmall);
-            GUI.enabled = near && experiment.Count >= 2 && vialsHave > 0;
+            GUI.enabled = near && experiment.Count >= 2;
             var pb = new Rect(er.x + 8, er.y + 74, er.width / 2 - 12, 30);
             if (GUI.Button(pb, "Połącz", UIStyle.buttonSmall)) { experimentResult = game.Experiment(new List<string>(experiment)); experiment.Clear(); audio?.Play("brew", 0.8f); AfterPlayerAction(); }
             GUI.enabled = true;
-            if (pb.Contains(Event.current.mousePosition)) tooltipText = "<b>Połącz</b>\nEksperyment trwa " + Game.Dur(Game.ExperimentMinutes) + ". Pasujące połączenie odkrywa recepturę, nieudane – marnuje składniki.";
+            if (pb.Contains(Event.current.mousePosition)) tooltipText = "<b>Połącz</b>\nNowa mieszanka daje wyrób i odkrywa recepturę. Znana mieszanka podlega wymaganiom i ryzyku zwykłego warzenia. Złe połączenie zużywa składniki.";
             if (GUI.Button(new Rect(er.x + er.width / 2 + 4, er.y + 74, er.width / 2 - 12, 30), "Wyczyść", UIStyle.buttonSmall)) { experiment.Clear(); experimentResult = null; }
             if (experimentResult != null) GUI.Label(new Rect(er.x + 8, er.y + 108, er.width - 16, 50), UIStyle.Col(experimentResult, UIStyle.gold), UIStyle.wrapSmall);
             var ings = new List<ItemStack>();
@@ -398,42 +397,32 @@ namespace Arthalion.UnityGame
             }
             bool bed = false;
             if (game.level != null) foreach (var o in game.level.objects) if ((o.kind == "bed" || o.kind == "campfire") && P2.Cheb(new P2(o.x, o.y), game.player.Pos) <= 1) bed = true;
-            GUI.Label(new Rect(r.x + 16, r.y + 44, 400, 22), "Wypoczęcie: " + (int)(100 - c.fatigue) + "/100 · Sytość: " + (int)c.food + "/100", UIStyle.labelSmall);
+            GUI.Label(new Rect(r.x + 16, r.y + 44, 400, 22), "Wypoczęcie " + NeedValue(100 - c.fatigue) + "/100 · Sytość " + NeedValue(c.food) + "/100", UIStyle.labelSmall);
             var restInfo = new Rect(r.x + 16, r.y + 66, 400, 22 + extra);
             GUI.Label(restInfo, !canRest ? UIStyle.Col(restWhy, UIStyle.bad) : bed ? UIStyle.Col("Łóżko/ognisko obok – sen będzie lepszy.", UIStyle.good) : UIStyle.Col("Śpiąc na gołej ziemi, odpoczniesz gorzej.", UIStyle.dim), UIStyle.wrapSmall);
             if (!canRest && restInfo.Contains(Event.current.mousePosition))
-                tooltipText = "<b>Kiedy nie odpoczniesz</b>\nGdy widzisz wroga (do " + Game.RestSeenRange + " pól) albo gdy niewidoczny wróg może do ciebie dojść: ten, który cię szuka – w " + Game.RestHuntSteps + " krokach, nieświadomy (śpi, krąży po swoim kącie) – w " + Game.RestLurkSteps + ", przyczajony w zasadzce – tuż obok. Liczy się droga, nie odległość przez ściany. Pułapki i rośliny nie przeszkadzają.\nOdejdź dalej, zamknij się za drzwiami albo pokonaj wroga.";
+                tooltipText = "<b>Nie odpoczniesz</b>\nOddal się od zagrożenia i spróbuj ponownie.";
             float y = r.y + 96 + extra;
             bool restEnabled = canRest || jailed;
-            var stt = game.stats;
-            string waitTip = "Czas płynie, a ty stoisz w miejscu: zdrowie i energia odnawiają się w zwykłym tempie (ok. " + Num(stt.HpRegenPer100Turns * 1.2f, 0) + " PZ i " + Num(stt.EnergyRegenPer100Turns * 1.2f, 0) + " energii na godzinę), ale Sytość i Wypoczęcie powoli spadają. Gdy pojawi się wróg – przerwiesz.";
             var w1 = new Rect(r.x + 20, y, 400, 32);
             GUI.enabled = restEnabled;
             if (GUI.Button(w1, "Czekaj 1 godzinę", UIStyle.buttonSmall)) { panel = Panel.None; game.Rest(60, false); AfterPlayerAction(); }
-            if (w1.Contains(Event.current.mousePosition)) tooltipText = "<b>Czekaj 1 godzinę</b>\n" + waitTip;
+            if (w1.Contains(Event.current.mousePosition)) tooltipText = "<b>Czekaj 1 godzinę</b>\n" + (restEnabled ? RestEffects(60, false, 1) : restWhy);
             y += 38;
             var w2 = new Rect(r.x + 20, y, 400, 32);
-            if (w2.Contains(Event.current.mousePosition)) tooltipText = "<b>Czekaj do zmierzchu / świtu</b>\nPrzydatne, gdy np. sklepy są zamknięte albo nocą wychodzą potwory, na które polujesz.\n" + waitTip;
-            if (GUI.Button(w2, "Czekaj do zmierzchu / świtu", UIStyle.buttonSmall))
-            {
-                panel = Panel.None;
-                int h = Calendar.Hour(game.state.time);
-                int target = h >= 6 && h < 20 ? 20 : 6;
-                int minutes = ((target - h + 24) % 24) * 60 - game.state.time.minute % 60;
-                game.Rest(Mathf.Max(30, minutes), false); AfterPlayerAction();
-            }
+            int hNow = Calendar.Hour(game.state.time);
+            bool toDusk = hNow >= 6 && hNow < 20;
+            int waitMin = (((toDusk ? 20 : 6) - hNow + 24) % 24) * 60 - game.state.time.minute % 60;
+            string waitLbl = "Czekaj do " + (toDusk ? "zmierzchu" : "świtu") + " (" + Game.Dur(waitMin) + ")";
+            if (w2.Contains(Event.current.mousePosition)) tooltipText = "<b>" + waitLbl + "</b>\n" + (restEnabled ? RestEffects(waitMin, false, 1) : restWhy);
+            if (GUI.Button(w2, waitLbl, UIStyle.buttonSmall)) { panel = Panel.None; game.Rest(waitMin, false); AfterPlayerAction(); }
             y += 38;
             GUI.enabled = restEnabled && c.fatigue > 20;
             var w3 = new Rect(r.x + 20, y, 400, 32);
             if (GUI.Button(w3, "Śpij 8 godzin", UIStyle.buttonSmall)) { panel = Panel.None; game.Rest(480, true, bed ? 2 : 1); AfterPlayerAction(); }
             GUI.enabled = true;
             if (w3.Contains(Event.current.mousePosition))
-            {
-                int q = bed ? 2 : 1;
-                tooltipText = "<b>Sen (8 godzin)</b>\n" + (bed ? "W łóżku lub przy ognisku sen jest dwa razy skuteczniejszy.\n" : "Na gołej ziemi – połowa skuteczności łóżka.\n") +
-                    "• Wypoczęcie: +" + Mathf.Min(100, 240 * q) + " (do pełna)\n• Zdrowie: +" + 240 * q + " (do maksimum)\n• Piętno każdego żywiołu: −" + 12 * q + "\n• Sytość spada jak zwykle – zjedz przed snem\n" +
-                    (c.fatigue <= 20 ? UIStyle.Col("Nie jesteś zmęczony (Wypoczęcie powyżej 80).", UIStyle.bad) : "Wróg w pobliżu przerwie sen.");
-            }
+                tooltipText = "<b>Sen (8 godzin)</b>\n" + (!restEnabled ? restWhy : c.fatigue <= 20 ? UIStyle.Col(game.Substitute("Nie jesteś {g:zmęczony|zmęczona} (Wypoczęcie co najmniej 80)."), UIStyle.bad) : RestEffects(480, true, bed ? 2 : 1));
             y += 38;
             var food = new List<ItemStack>(); foreach (var s in c.inventory) { var d = db.Item(s.id); if (d != null && d.type == "food" && d.use != null && d.use.food > 0) food.Add(s); }
             GUI.Label(new Rect(r.x + 20, y, 400, 22), food.Count > 0 ? "Zjedz:" : UIStyle.Col("Nie masz jedzenia.", UIStyle.dim), UIStyle.labelSmall); y += 22;
@@ -448,6 +437,34 @@ namespace Arthalion.UnityGame
                 fx += 44;
                 if (fx > r.xMax - 50) break;
             }
+        }
+
+        string RestEffects(int minutes, bool sleep, int q)
+        {
+            var c = game.state.pc;
+            var f = game.ForecastRest(minutes, sleep, q);
+            string hunger = Stats.HungerCondition(f.foodAfter), tiredness = Stats.FatigueCondition(f.fatigueAfter);
+            string food = NeedChange("Sytość", c.food, f.foodAfter);
+            string rest = NeedChange("Wypoczęcie", 100 - c.fatigue, 100 - f.fatigueAfter);
+            var lines = new List<string> { (hunger == null ? food : UIStyle.Col(food, UIStyle.bad)) + " · " + (tiredness == null ? rest : UIStyle.Col(rest, UIStyle.bad)) };
+            string risk = f.foodAfter <= 0 ? (sleep ? "Wygłodzenie. Ryzyko utraty PZ po przebudzeniu." : "Wygłodzenie. Ryzyko utraty PZ podczas czekania.")
+                : hunger != null ? "Głód." : "";
+            if (tiredness != null) risk += (risk.Length == 0 ? "" : " ") + TraitName(tiredness) + ".";
+            if (risk.Length > 0) lines.Add(UIStyle.Col(risk, UIStyle.bad));
+            var gains = new List<string>();
+            if (f.hpGain > 0 && (sleep || f.foodAfter > 0)) gains.Add("Zdrowie +" + f.hpGain);
+            if (f.energyGain > 0 && !sleep) gains.Add("Energia +" + f.energyGain);
+            float strain = 0; foreach (var el in GameDB.Elements) strain = Mathf.Max(strain, U.GetOr(c.strain, el));
+            if (strain > 0 && f.strainDrop >= 1) gains.Add(strain <= f.strainDrop ? "Piętno zniknie" : "Piętno −" + Mathf.RoundToInt(f.strainDrop));
+            if (gains.Count > 0) lines.Add(UIStyle.Col(string.Join(" · ", gains), UIStyle.dim));
+            return string.Join("\n", lines);
+        }
+
+        static string NeedChange(string label, float before, float after)
+        {
+            float delta = after - before;
+            string value = after > 0 && after < 1 ? NeedValue(after) : Num(after, 2);
+            return label + " " + value + (Math.Abs(delta) >= 0.05f ? " (" + Signed(delta) + ")" : "");
         }
 
         // ------------------------------------------------------------------ ołtarze
@@ -603,7 +620,7 @@ namespace Arthalion.UnityGame
             else if (c.god == g.id)
             {
                 bool prayed = game.Var("prayed_day") == game.state.time.day + 1;
-                if (prayed) { sb.Append(UIStyle.Col("Modliłeś się już dziś – wróć jutro (ofiary też raz na dobę).", UIStyle.bad)); return sb.ToString(); }
+                if (prayed) { sb.Append(UIStyle.Col(game.Substitute("{g:Modliłeś|Modliłaś}") + " się już dziś – wróć jutro (ofiary też raz na dobę).", UIStyle.bad)); return sb.ToString(); }
                 float gain = game.PrayerFaithGain(off);
                 var bl = db.Status(g.blessing);
                 int turns = 600 + (int)Mathf.Min(100, c.faith + gain) * 10;
@@ -630,7 +647,7 @@ namespace Arthalion.UnityGame
             var list = game.BoardContracts(game.state.location);
             var cr = new Rect(r.x + 16, r.y + 50, r.width - 32, r.height - 66);
             GUI.Box(cr, "", UIStyle.panelDark);
-            float rowH = 90;
+            float rowH = 110;
             contractScroll = GUI.BeginScrollView(new Rect(cr.x + 4, cr.y + 4, cr.width - 8, cr.height - 8), contractScroll, new Rect(0, 0, cr.width - 30, Mathf.Max(cr.height - 10, list.Count * rowH)));
             for (int i = 0; i < list.Count; i++)
             {
@@ -639,14 +656,23 @@ namespace Arthalion.UnityGame
                 GUI.Box(row, "", UIStyle.slot);
                 GUI.Label(new Rect(row.x + 10, row.y + 4, row.width - 180, 22), "<b>" + c.title + "</b>" + (c.accepted ? UIStyle.Col("  (przyjęty)", UIStyle.good) : ""), UIStyle.label);
                 GUI.Label(new Rect(row.x + 10, row.y + 26, row.width - 180, 40), c.text, UIStyle.wrapSmall);
+                ContractHintLine(c, new Rect(row.x + 10, row.y + 66, row.width - 180, 18));
                 string prog = c.type == "hunt" ? "Postęp: " + c.progress + "/" + c.count : c.type == "gather" ? "Masz: " + game.CountItem(c.target) + "/" + c.count : "Dostarcz do: " + game.LocName(c.destLocation);
-                GUI.Label(new Rect(row.x + 10, row.y + 64, row.width - 180, 18), UIStyle.Col(prog + " · nagroda " + c.reward + " " + db.config.currencyShort + " · termin: " + Math.Max(0, c.deadlineDay - game.state.time.day) + " dni", UIStyle.dim), UIStyle.labelSmall);
+                GUI.Label(new Rect(row.x + 10, row.y + 84, row.width - 180, 18), UIStyle.Col(prog + " · nagroda " + c.reward + " " + db.config.currencyShort + " · termin: " + Math.Max(0, c.deadlineDay - game.state.time.day) + " dni", UIStyle.dim), UIStyle.labelSmall);
                 if (!c.accepted) { if (GUI.Button(new Rect(row.xMax - 160, row.y + 26, 150, 32), "Przyjmij", UIStyle.buttonSmall)) game.AcceptContract(c); }
                 else if (game.CanTurnIn(c)) { if (GUI.Button(new Rect(row.xMax - 160, row.y + 26, 150, 32), "Rozlicz", UIStyle.button)) game.TurnInContract(c); }
                 else if (!c.done) { if (GUI.Button(new Rect(row.xMax - 160, row.y + 30, 150, 26), "Zrezygnuj", UIStyle.buttonSmall)) { game.AbandonContract(c); GUI.EndScrollView(); return; } }
             }
             if (list.Count == 0) GUI.Label(new Rect(10, 10, 500, 30), "Brak ogłoszeń. Zajrzyj za kilka dni.", UIStyle.label);
             GUI.EndScrollView();
+        }
+
+        /// <summary>Wskazówka „Gdzie szukać” – jeden wiersz (skrócony), pełna w dymku.</summary>
+        void ContractHintLine(ContractState c, Rect hr)
+        {
+            if (string.IsNullOrEmpty(c.hint)) return;
+            GUI.Label(hr, UIStyle.Col(UIStyle.Fit(UIStyle.labelSmall, c.hint, hr.width, hr.height), UIStyle.gold), UIStyle.labelSmall);
+            if (hr.Contains(Event.current.mousePosition)) tooltipText = c.hint + (c.accepted ? "" : "\nPo przyjęciu te miejsca pojawią się na mapie świata.");
         }
 
         // ------------------------------------------------------------------ księga
@@ -716,8 +742,11 @@ namespace Arthalion.UnityGame
                 var row = new Rect(r.x + 20, y, r.width - 40, 40);
                 UIStyle.Icon(new Rect(row.x, row.y + 2, 36, 36), SpriteLib.Get("icons", ab.icon));
                 GUI.Label(new Rect(row.x + 44, row.y + 8, row.width - 200, 24), ab.name + " " + UIStyle.Col("[" + GameDB.ElementName(ab.element) + "]", SpriteLib.Hex(Game.ElementColor(ab.element))), UIStyle.label);
-                if (GUI.Button(new Rect(row.xMax - 140, row.y + 6, 136, 28), "Odczytaj", UIStyle.buttonSmall)) { if (game.LearnFromFragment(id)) panel = Panel.None; }
-                if (row.Contains(Event.current.mousePosition)) tooltipText = AbilityTip(ab);
+                string fwhy = game.SpellLearnBlocker(ab);   // np. wymagany poziom – zwój zostaje na później
+                GUI.enabled = fwhy == null;
+                if (GUI.Button(new Rect(row.xMax - 140, row.y + 6, 136, 28), fwhy == null ? "Odczytaj" : "Poziom " + ab.reqLevel, UIStyle.buttonSmall)) { if (game.LearnFromFragment(id)) panel = Panel.None; }
+                GUI.enabled = true;
+                if (row.Contains(Event.current.mousePosition)) tooltipText = AbilityTip(ab) + (fwhy != null ? "\n" + UIStyle.Col(fwhy, UIStyle.bad) : "");
                 y += 44;
                 if (y > r.yMax - 50) break;
             }
@@ -729,7 +758,7 @@ namespace Arthalion.UnityGame
             var r = PanelRect(620, 300);
             GUI.Label(new Rect(r.x + 16, r.y + 10, 500, 28), "Proroczy Sen", UIStyle.header);
             if (CloseButton(r)) return;
-            string t = "Śnisz o miejscu, w którym nigdy nie byłeś…";
+            string t = game.Substitute("Śnisz o miejscu, w którym nigdy nie {g:byłeś|byłaś}…");
             if (game.state.quests.TryGetValue("main", out var qs) && !qs.done)
             {
                 var st = game.CurrentStage(qs);
@@ -758,7 +787,7 @@ namespace Arthalion.UnityGame
             {
                 var br = new Rect(r.x + 30, y, w - 60, 34);
                 if (br.Contains(Event.current.mousePosition)) { var eff = game.DescribeEffects(ev.options[i].act); if (eff != null) tooltipText = "Skutki: " + eff + "."; }
-                if (GUI.Button(br, (i + 1) + ". " + ev.options[i].text, UIStyle.buttonSmall))
+                if (GUI.Button(br, (i + 1) + ". " + game.Substitute(ev.options[i].text), UIStyle.buttonSmall))
                 {
                     game.ResolveTravelEvent(i);
                     if (panel == Panel.TravelEvent && game.pendingEvent == null) panel = Panel.None;

@@ -15,6 +15,7 @@ namespace Arthalion
             if (!PlayerCanAct) return false;
             var np = new P2(player.x + dx, player.y + dy);
             if (dx != 0) player.flipX = dx < 0;
+            if (!level.map.In(np) && RootedMsg()) return false;
             if (!level.map.In(np)) { lastExitDir = new P2(dx, dy); TryLeaveByEdge(); if (state.mode != "world") lastExitDir = null; return false; }
             var a = level.ActorAt(np.x, np.y);
             if (a != null)
@@ -33,18 +34,16 @@ namespace Arthalion
                     // wejście na mieszkańca nie zaczyna rozmowy (to robi kliknięcie) – zwykli przechodnie ustępują miejsca
                     if (CanSwapWith(n, dx, dy))
                     {
-                        int ox = n.x, oy = n.y; n.x = player.x; n.y = player.y; player.x = ox; player.y = oy;
+                        if (RootedMsg() || WarnKnownTrap(np)) return false;
                         if (rng.Chance(0.25)) Msg(n.name + " ustępuje ci drogi.", MsgType.Info);
-                        EndPlayerAction(100);
-                        AfterStep();
-                        return true;
+                        return SwapWithActor(n, np);
                     }
                     Msg(n.name + " stoi ci na drodze. Kliknij, aby porozmawiać.", MsgType.Info);
                     return false;
                 }
                 if (a is MonsterActor m2)
                 {
-                    if (m2.summoned) { int ox = a.x, oy = a.y; a.x = player.x; a.y = player.y; player.x = ox; player.y = oy; EndPlayerAction(100); return true; }
+                    if (m2.summoned) return !RootedMsg() && !WarnKnownTrap(np) && SwapWithActor(m2, np);
                     Msg(m2.def.name + " stoi ci na drodze. (Shift + kierunek, aby zaatakować)", MsgType.Info);
                     return false;
                 }
@@ -78,11 +77,39 @@ namespace Arthalion
             }
             // nie przecinaj narożników
             if (dx != 0 && dy != 0 && level.Blocked(player.x + dx, player.y) && level.Blocked(player.x, player.y + dy)) return false;
+            if (WarnKnownTrap(np)) return false;
+            if (RootedMsg()) return false;
             player.x = np.x; player.y = np.y;
             float cost = level.map.MoveCost(np.x, np.y);
             if (player.Has("stealth")) { cost *= 1.3f; PracticeStealth(); }
-            EndPlayerAction((int)(100 * cost));
+            FinishPlayerStep((int)(100 * cost));
+            return true;
+        }
+
+        bool SwapWithActor(Actor actor, P2 destination)
+        {
+            actor.x = player.x; actor.y = player.y;
+            player.x = destination.x; player.y = destination.y;
+            TriggerTrap(level.ObjectAt(actor.x, actor.y), actor);
+            FinishPlayerStep(100);
+            return true;
+        }
+
+        void FinishPlayerStep(int cost)
+        {
+            if (player.dead) return;
+            TriggerTrap(level.ObjectAt(player.x, player.y), player);
+            if (player.dead) return;
+            EndPlayerAction(cost);
             AfterStep();
+        }
+
+        /// <summary>Unieruchomiony gracz (sieć pająka, pnącza…) nie zmienia pola – może walczyć, czarować i czekać. Wcześniej stan działał tylko na potwory.</summary>
+        bool RootedMsg()
+        {
+            var st = player.statuses.Find(s => s.id == "root");
+            if (st == null) return false;
+            Msg("Nie możesz się ruszyć – " + (db.Status("root")?.name ?? "unieruchomienie") + (st.turns < 9999 ? " (jeszcze " + st.turns + " " + U.Plural(st.turns, "tura", "tury", "tur") + ")" : "") + ". Możesz walczyć albo czekać (Spacja).", MsgType.Bad);
             return true;
         }
 
@@ -115,17 +142,6 @@ namespace Arthalion
                     case "stairs_down": Msg("Schody w dół. (E – zejdź)", MsgType.Info); break;
                     case "stairs_up": Msg("Schody w górę. (E – wejdź)", MsgType.Info); break;
                     case "portal": Interact(o); break;
-                    case "trap":
-                        if (!o.used)
-                        {
-                            // pułapki rosną z głębokością lochu i poziomem postaci (wcześniej 4–10 niezależnie od wszystkiego)
-                            o.used = true;
-                            int dmg = rng.Range(6, 12) + level.depth * 3 + state.pc.level * 2;
-                            Msg("Wpadasz w pułapkę! Kolce przebijają się przez pancerz.", MsgType.Bad);
-                            ApplyDamage(player, dmg, "pierce", null, 0.5f);
-                            if (rng.Chance(0.3)) AddStatus(player, "bleed", 6, 1, "pułapka");
-                        }
-                        break;
                 }
             }
             foreach (var gi in level.items)
@@ -141,7 +157,9 @@ namespace Arthalion
             if (level.isDeathRealm) return;
             if (level.depth > 0) return;
             if (InCombat && !level.isEncounter) { Msg("Nie uciekniesz w trakcie walki – wrogowie są zbyt blisko.", MsgType.Bad); return; }
+            var er = level.isEncounter ? null : new EdgeReturnInfo { loc = state.location, pos = player.Pos };
             LeaveToWorld();
+            if (er != null && state.mode == "world") { edgeReturn = er; Msg("Esc – wracasz na skraj: " + LocName(er.loc) + ".", MsgType.Info); }
         }
 
         public string StackName(ItemStack s)
@@ -162,7 +180,7 @@ namespace Arthalion
         public bool SetAutoPath(P2 target)
         {
             if (!PlayerCanAct) return false;
-            var path = PathFinder.Find(level, player.Pos, target, 6000, true);
+            var path = PathFinder.Find(level, player.Pos, target, 6000, true, true, KnownTrapCells());
             if (path == null || path.Count == 0) { autoPath = null; return false; }
             autoPath = path;
             return true;
@@ -258,7 +276,7 @@ namespace Arthalion
         {
             if (!PlayerCanAct) return;
             var o = level.ObjectAt(player.x, player.y);
-            if (o != null) { Interact(o); return; }
+            if (o != null && o.kind != "trap") { Interact(o); return; }
             foreach (var d in P2.Dirs8)
             {
                 var oo = level.ObjectAt(player.x + d.x, player.y + d.y);
@@ -310,6 +328,10 @@ namespace Arthalion
             if (!PlayerCanAct) return;
             switch (o.kind)
             {
+                case "trap":
+                    if (TrapKnown(o)) DisarmTrap(o);
+                    else if (o.used) Msg(o.data2 == "disarmed" ? "Rozbrojona pułapka – już nikomu nie zaszkodzi." : "Pułapka już zadziałała.", MsgType.Info);
+                    return;
                 case "door":
                     if (o.locked && !TryLockpick(o)) { Msg("Zamknięte.", MsgType.Info); return; }
                     o.open = !o.open;
@@ -378,7 +400,11 @@ namespace Arthalion
         public BookDef currentBook;
 
         /// <summary>Szansa otwarcia zamka wytrychem (%): Zręczność, Skradanie, trudność zamka.</summary>
-        public int LockpickChance(MapObject o) => Math.Max(5, Math.Min(95, 35 + stats.Attr("zrecznosc") * 4 + (int)stats.Skill("stealth") / 2 - o.lockLevel * 10));
+        public int LockpickChance(MapObject o) => Math.Max(5, Math.Min(95, 30 + stats.Attr("zrecznosc") * 4 + (int)stats.Skill("stealth") / 2 - o.lockLevel * 10));
+
+        public const int LockpickBreakPercent = 40; // po nieudanej próbie
+        /// <summary>Szansa pęknięcia wytrycha po nieudanej próbie (Lepkie palce: o połowę mniej).</summary>
+        public int LockpickBreakChance() => (int)Math.Round(LockpickBreakPercent * U.Clamp(1 + stats.Mod("lockpick_break"), 0f, 1f));
 
         bool TryLockpick(MapObject o)
         {
@@ -389,7 +415,7 @@ namespace Arthalion
                 if (level.settlement && o.kind == "chest" && o.data2 != "deposit") HeresyOrTheftWitness();
                 return true;
             }
-            if (rng.Chance(0.35)) { RemoveItem("lockpick", 1); Msg("Wytrych pęka.", MsgType.Bad); }
+            if (rng.Chance(LockpickBreakChance() / 100.0)) { RemoveItem("lockpick", 1); Msg("Wytrych pęka.", MsgType.Bad); }
             else Msg("Zamek nie ustępuje.", MsgType.Info);
             EndPlayerAction(100);
             // zgrzyt wytrycha w cudzym domu też może ktoś usłyszeć
@@ -406,11 +432,24 @@ namespace Arthalion
             Caught(n, "włamanie", 0, null, n);
         }
 
+        /// <summary>Roślina z porą kwitnienia daje plony tylko w swoich miesiącach.</summary>
+        public bool PlantInSeason(PlantDef pd) => pd.seasonMonths.Count == 0 || pd.seasonMonths.Contains(Calendar.Month(state.time));
+
+        /// <summary>„od Wodnia do Skwarca” – kiedy roślina kwitnie (miesiące po kolei).</summary>
+        public static string PlantSeasonText(PlantDef pd)
+        {
+            if (pd.seasonMonths.Count == 0) return "przez cały rok";
+            var m = new List<int>(pd.seasonMonths); m.Sort();
+            if (m.Count == 1) return "w miesiącu " + Calendar.Months[m[0]];
+            return "od " + Calendar.MonthsGen[m[0]] + " do " + Calendar.MonthsGen[m[m.Count - 1]];
+        }
+
         void Harvest(MapObject o)
         {
             var pd = db.plants.TryGetValue(o.data ?? "", out var p) ? p : null;
             if (pd == null) return;
             if (o.used) { Msg(pd.name + " – zebrano już, odrośnie za kilka dni.", MsgType.Info); return; }
+            if (!PlantInSeason(pd)) { Msg(pd.name + " teraz nie kwitnie. Zbierzesz ją " + PlantSeasonText(pd) + ".", MsgType.Info); return; }
             if (stats.Skill("herbalism") + stats.Attr("percepcja") * 2 < pd.skill)
             {
                 Msg("Nie potrafisz bezpiecznie zebrać: " + pd.name + " (wymagane zielarstwo).", MsgType.Bad);
@@ -429,6 +468,7 @@ namespace Arthalion
                 {
                     int n = rng.Range(y.min, y.max);
                     if (stats.Skill("herbalism") > 40 && rng.Chance(0.3)) n++;
+                    if (rng.Chance(stats.Mod("extra_harvest"))) n++;   // Zielarski węch (Alchemik)
                     AddItem(y.item, n, true); got++;
                 }
             }
@@ -663,8 +703,8 @@ namespace Arthalion
                 {
                     var ab = db.Ability(d.use.teachAbility);
                     if (state.pc.abilities.Contains(d.use.teachAbility)) { Msg("Znasz już: " + ab?.name + ".", MsgType.Info); return; }
-                    if (ab != null && ab.kind == "spell" && ab.element != null && !CanLearnElement(ab.element))
-                    { Msg("Twoja więź z żywiołem nie pozwala pojąć tej inkantacji (kapłan może władać tylko żywiołem swojego boga).", MsgType.Bad); return; }
+                    string why = SpellLearnBlocker(ab);   // te same zasady co fragmenty, talenty i świątynie
+                    if (why != null) { Msg(why, MsgType.Bad); return; }
                     LearnAbility(d.use.teachAbility, true);
                     RemoveItem(s.id, 1); return;
                 }
@@ -714,12 +754,14 @@ namespace Arthalion
             var u = d.use;
             var c = state.pc;
             float qm = 1 + q * 0.15f;
-            if (u.heal > 0) { Heal(player, (int)(u.heal * qm)); }
+            float dress = d.tags.Contains("dressing") ? 1 + Math.Max(0f, stats.Mod("dressing_heal")) : 1f;   // Znachor: opatrunki i maści leczą mocniej
+            float brew = d.tags.Contains("drink") && !d.tags.Contains("alcohol") ? 1 + Math.Max(0f, stats.Mod("brew_power")) : 1f;   // Mistrz destylacji
+            if (u.heal > 0) { Heal(player, (int)(u.heal * qm * dress * brew)); }
             if (u.energy > 0) c.energy = Math.Min(stats.MaxEnergy, c.energy + (int)(u.energy * qm));
             if (u.food != 0) c.food = U.Clamp(c.food + u.food, 0, 100);
             if (u.fatigue != 0) c.fatigue = U.Clamp(c.fatigue + u.fatigue, 0, 100);
             if (u.faith != 0) ChangeFaith(u.faith);
-            foreach (var e in u.statuses) AddStatus(player, e.status, (int)(e.duration * qm), e.power);
+            foreach (var e in u.statuses) AddStatus(player, e.status, (int)(e.duration * qm * (db.Status(e.status)?.good == true ? brew : 1f)), e.power);
             foreach (var cu in u.cure) RemoveStatus(player, cu);
             foreach (var kv in u.weaken)
             {
@@ -738,6 +780,24 @@ namespace Arthalion
             else if (coat) Msg("Nakładasz na broń: " + d.name + "." + left, MsgType.Info);
             else Msg("Używasz: " + d.name + "." + left, MsgType.Info);
             stats.Recalc();
+        }
+
+        /// <summary>Wspólne zasady nauki zaklęcia żywiołu (księgi, inkantacje, fragmenty grimuaru): dar magii – Znamię kapłana
+        /// albo dar guślarza (bez nich lanarskie słowa są martwe), żywioł zgodny ze Znamieniem i wymagany poziom. null = można.</summary>
+        public string SpellLearnBlocker(AbilityDef ab)
+        {
+            if (ab == null) return "Nieznana formuła.";
+            var c = state.pc;
+            bool elemental = ab.kind == "spell" && !string.IsNullOrEmpty(ab.element) && ab.element != "death";
+            if (elemental)
+            {
+                var prof = db.professions.TryGetValue(c.profession, out var p) ? p : null;
+                if (c.licences.Count == 0 && (prof == null || !prof.wildMage))
+                    return "Nie masz daru magii – bez Znamienia kapłana ani daru guślarza lanarskie słowa pozostają martwe.";
+                if (!CanLearnElement(ab.element)) return "Twoje Znamię wiąże cię z innym żywiołem – kapłan włada tylko żywiołem swojego boga.";
+            }
+            if (c.level < ab.reqLevel) return ab.name + ": wymagany poziom " + ab.reqLevel + " (masz " + c.level + "). Wróć do tej formuły później.";
+            return null;
         }
 
         public bool CanLearnElement(string element)
@@ -909,34 +969,112 @@ namespace Arthalion
             return false;
         }
 
-        /// <summary>Czekanie/odpoczynek przez określony czas (minuty). Przerywany pojawieniem się wroga.</summary>
+        static double FoodAfterTurn(double food, double hours)
+        {
+            double remaining = food - 2.5 * hours;
+            return remaining > 1e-9 ? remaining : 0;
+        }
+        static double FatigueAfterTurn(double fatigue, double hours, int sleepQuality) => Math.Max(0, Math.Min(100, fatigue + 3 * hours) - 0.25 * sleepQuality);
+
+        // Podczas odpoczynku trzymamy pełną precyzję do końca akcji, aby np. 20 Sytości po 8 h dawało dokładnie 0.
+        sealed class RestProgress
+        {
+            double food, fatigue;
+            readonly int sleepQuality;
+            public bool Sleep => sleepQuality > 0;
+
+            public RestProgress(CharacterData c, bool sleep, int quality)
+            { food = c.food; fatigue = c.fatigue; sleepQuality = sleep ? quality : 0; }
+
+            public float AdvanceFood(float current, double hours)
+            {
+                if ((float)food != current) food = current; // np. posiłek od klucznika
+                food = FoodAfterTurn(food, hours);
+                return (float)food;
+            }
+
+            public float AdvanceFatigue(float current, double hours)
+            {
+                if ((float)fatigue != current) fatigue = current;
+                fatigue = FatigueAfterTurn(fatigue, hours, sleepQuality);
+                return (float)fatigue;
+            }
+        }
+
+        /// <summary>Czekanie lub sen przez określoną liczbę minut gry, niezależnie od Szybkości.</summary>
         public void Rest(int minutes, bool sleep, int qualityMult = 1)
         {
             if (!PlayerCanAct) return;
             if (!CanRest(out var why)) { Msg(why, MsgType.Bad); return; }
             int turns = minutes * 60 / db.config.secondsPerTurn;
             var c = state.pc;
+            var rest = new RestProgress(c, sleep, qualityMult);
             int done = 0;
             for (int i = 0; i < turns; i++)
             {
-                EndPlayerAction(100);
+                player.nextTime = now + TurnTicks;
+                RunUntilPlayer(rest);
+                MaybeBark();
                 done++;
                 if (player.dead || gameOver) return;
-                if (sleep)
-                {
-                    c.fatigue = Math.Max(0, c.fatigue - 0.25f * qualityMult);
-                    if (i % 4 == 0) Heal(player, 1 * qualityMult, false);
-                }
+                if (sleep && c.food > 0 && i % 4 == 0) Heal(player, qualityMult, false);
                 if (RestInterrupted()) { Msg("Odpoczynek przerwany – zbliża się wróg!", MsgType.Bad); break; }
             }
+            int elapsedMinutes = done * db.config.secondsPerTurn / 60;
             if (sleep)
             {
-                int hours = done * db.config.secondsPerTurn / 3600;
+                int hours = elapsedMinutes / 60;
                 foreach (var el in GameDB.Elements) c.strain[el] = Math.Max(0, U.GetOr(c.strain, el) - hours * 1.5f * qualityMult);
-                Msg("Śpisz " + hours + " godz. " + (qualityMult > 1 ? "Wygodne łóżko dobrze ci robi." : ""), MsgType.Info);
+                Msg("Śpisz " + Dur(elapsedMinutes) + "." + (qualityMult > 1 ? " Wygodne łóżko dobrze ci robi." : ""), MsgType.Info);
+                if (c.food <= 0) Msg("Budzisz się z pustym żołądkiem. Głód zacznie odbierać ci zdrowie.", MsgType.Bad);
             }
-            else Msg("Czekasz " + (done * db.config.secondsPerTurn / 60) + " min.", MsgType.Info);
+            else Msg("Czekasz " + Dur(elapsedMinutes) + ".", MsgType.Info);
             stats.Recalc();
+        }
+
+        /// <summary>Prognoza spokojnego odpoczynku, z uwzględnieniem zmian głodu i zmęczenia.</summary>
+        public struct RestForecast { public int hpGain, energyGain; public float fatigueAfter, foodAfter, strainDrop; }
+        public RestForecast ForecastRest(int minutes, bool sleep, int qualityMult = 1)
+        {
+            var c = state.pc;
+            int secondsPerTurn = db.config.secondsPerTurn;
+            int turns = minutes * 60 / secondsPerTurn;
+            double hours = secondsPerTurn / 3600.0;
+            var rest = new RestProgress(c, sleep, qualityMult);
+            float food = c.food, fatigue = c.fatigue;
+            int hp = c.hp, energy = c.energy;
+            float hpAcc = regenAcc, enAcc = energyAcc;
+            var projected = new Stats(db, state);
+            long nowSeconds = (long)NowMinutes * 60 + state.time.second;
+            var time = new TimeState { minute = state.time.minute, second = state.time.second };
+            bool hasBreath = level != null && c.kainerGifts.Contains("breath");
+            var j = state.jail;
+            bool fedInJail = InJailCell;
+            for (int i = 0; i < turns; i++)
+            {
+                Calendar.AddSeconds(time, secondsPerTurn);
+                float hpRate = projected.HpRegenPer100Turns * (hasBreath && (level.dark || Calendar.IsNight(time)) ? 1.5f : 1f);
+                RestoreOverTime(ref hp, ref hpAcc, hpRate / 100f, projected.MaxHp);
+                RestoreOverTime(ref energy, ref enAcc, projected.EnergyRegenPer100Turns / 100f, projected.MaxEnergy);
+                float nextFood = rest.AdvanceFood(food, hours);
+                if (fedInJail && nowSeconds + (i + 1L) * secondsPerTurn < j.releaseAt * 60L) nextFood = Math.Max(35, nextFood);
+                float nextFatigue = rest.AdvanceFatigue(fatigue, hours);
+                if (Stats.HungerCondition(nextFood) != Stats.HungerCondition(food) || Stats.FatigueCondition(nextFatigue) != Stats.FatigueCondition(fatigue))
+                    projected.Recalc(nextFood, nextFatigue);
+                food = nextFood;
+                fatigue = nextFatigue;
+                if (sleep && food > 0 && i % 4 == 0) hp += qualityMult;
+                hp = Math.Min(projected.MaxHp, hp);
+                energy = Math.Min(projected.MaxEnergy, energy);
+            }
+            return new RestForecast
+            {
+                hpGain = Math.Max(0, hp - c.hp),
+                energyGain = Math.Max(0, energy - c.energy),
+                fatigueAfter = fatigue,
+                foodAfter = food,
+                strainDrop = 0.04f * turns + (sleep ? turns * secondsPerTurn / 3600 * 1.5f * qualityMult : 0),
+            };
         }
 
         // -------------------------------------------------- religia
@@ -972,6 +1110,18 @@ namespace Arthalion
         public float PrayerFaithGain(int offering) => FaithPrayerGain + Math.Min(FaithOfferingMax, Math.Max(0, offering) / 10f);
         /// <summary>Ile dni temu modliłeś się przy ołtarzu swojego boga (−1 = nigdy).</summary>
         public int DaysSincePrayer => Var("prayed_day") > 0 ? state.time.day + 1 - Var("prayed_day") : -1;
+        /// <summary>Czy wiara właśnie słabnie (powyżej 50 i co najmniej 5 dni bez modlitwy) – to samo, co sprawdza <see cref="FaithUpkeep"/>.</summary>
+        public bool FaithDecaying
+        {
+            get
+            {
+                var c = state.pc;
+                if (string.IsNullOrEmpty(c.god) || c.faith <= 50) return false;
+                int since = DaysSincePrayer;
+                if (since >= 0) return since >= FaithDecayAfterDays;
+                return Var("faith_grace") > 0 && state.time.day + 1 - Var("faith_grace") >= FaithDecayAfterDays;
+            }
+        }
 
         /// <summary>Raz na dobę: żarliwość powyżej 50 gaśnie bez praktyki – po 5 dniach bez modlitwy wiara spada o 1 dziennie (do 50).</summary>
         void FaithUpkeep()
@@ -983,7 +1133,7 @@ namespace Arthalion
             if (since < 0 && Var("faith_grace") == 0) { SetVar("faith_grace", state.time.day + 1); return; }   // nowa gra / stary zapis – liczymy od dziś
             if (since < 0 && state.time.day + 1 - Var("faith_grace") < FaithDecayAfterDays) return;
             c.faith = Math.Max(50, c.faith - 1);
-            if ((int)c.faith % 5 == 0) Msg("Dawno nie modliłeś się przy ołtarzu " + db.GodGen(c.god) + " – twoja wiara słabnie (" + (int)c.faith + ").", MsgType.Info);
+            if ((int)c.faith % 5 == 0) Msg("Dawno nie {g:modliłeś|modliłaś} się przy ołtarzu " + db.GodGen(c.god) + " – twoja wiara słabnie (" + (int)c.faith + ").", MsgType.Info);
         }
 
         /// <summary>Modlitwa przy ołtarzu – raz na dobę błogosławieństwo, wzrost wiary, odpuszczenie piętna.</summary>
@@ -1008,7 +1158,7 @@ namespace Arthalion
                 // raz na dobę – także z ofiarą (wcześniej każda ofiara pozwalała modlić się znowu: wiarę dało się kupić)
                 if (Var(key) == state.time.day + 1)
                 {
-                    Msg("Modliłeś się już dziś. " + g.name + " nie lubi natręctwa." + (offering > 0 ? " Ofiarę zachowaj na jutro." : ""), MsgType.Info);
+                    Msg("{g:Modliłeś|Modliłaś} się już dziś. " + g.name + " nie lubi natręctwa." + (offering > 0 ? " Ofiarę zachowaj na jutro." : ""), MsgType.Info);
                     if (offering > 0) c.gold += offering;
                     return;
                 }
@@ -1099,6 +1249,36 @@ namespace Arthalion
             return res;
         }
 
+        /// <summary>Talenty do nauki w grupach (profesji, zaklęcia, ogólne), w każdej od najniższego wymaganego poziomu. Bez już znanych.</summary>
+        public List<KeyValuePair<string, List<string>>> TalentGroups()
+        {
+            var c = state.pc;
+            var avail = AvailableTalents();
+            var prof = db.professions.TryGetValue(c.profession, out var p) ? p : null;
+            var gen = db.professions.TryGetValue("general", out var g0) ? g0 : null;
+            var own = new List<string>(); var spells = new List<string>(); var general = new List<string>();
+            foreach (var id in avail)
+            {
+                if (c.abilities.Contains(id) || db.Ability(id) == null) continue;
+                if (prof != null && prof.talents.Contains(id)) own.Add(id);
+                else if (gen != null && gen.talents.Contains(id)) general.Add(id);
+                else spells.Add(id);
+            }
+            var pl = PolishCompare;
+            Comparison<string> byLevel = (a, b) =>
+            {
+                var da = db.Ability(a); var dbb = db.Ability(b);
+                int cmp = da.reqLevel.CompareTo(dbb.reqLevel);
+                return cmp != 0 ? cmp : pl.Compare(da.name ?? a, dbb.name ?? b, System.Globalization.CompareOptions.IgnoreCase);
+            };
+            own.Sort(byLevel); spells.Sort(byLevel); general.Sort(byLevel);
+            var res = new List<KeyValuePair<string, List<string>>>();
+            if (own.Count > 0) res.Add(new KeyValuePair<string, List<string>>("Talenty profesji" + (prof != null ? " – " + prof.name : ""), own));
+            if (spells.Count > 0) res.Add(new KeyValuePair<string, List<string>>("Zaklęcia", spells));
+            if (general.Count > 0) res.Add(new KeyValuePair<string, List<string>>("Talenty ogólne", general));
+            return res;
+        }
+
         public bool LearnTalent(string id)
         {
             string err = CanLearnTalent(id);
@@ -1159,6 +1339,8 @@ namespace Arthalion
             string item = fragmentItem != null && CountItem(fragmentItem) > 0 ? fragmentItem : CountItem("lanar_fragment") > 0 ? "lanar_fragment" : CountItem("spellbook_random") > 0 ? "spellbook_random" : null;
             if (item == null) { Msg("Nie masz lanarskiego fragmentu.", MsgType.Bad); return false; }
             if (!FragmentSpells().Contains(spellId)) return false;
+            string why = SpellLearnBlocker(db.Ability(spellId));
+            if (why != null) { Msg(why, MsgType.Bad); return false; }
             var prof = db.professions.TryGetValue(state.pc.profession, out var p) ? p : null;
             int need = prof != null && prof.wildMage ? 0 : 1;
             if (state.pc.licences.Count == 0 && (prof == null || !prof.wildMage))
@@ -1176,8 +1358,9 @@ namespace Arthalion
         public void ToggleStealth()
         {
             if (!PlayerCanAct) return;
-            if (player.Has("stealth")) { RemoveStatus(player, "stealth"); Msg("Przestajesz się skradać.", MsgType.Info); return; }
-            if (InCombatVisibleEnemy() && !state.pc.abilities.Contains("vanish")) { Msg("Nie ukryjesz się, gdy wróg patrzy.", MsgType.Bad); return; }
+            if (player.Has("stealth")) { BreakStealth(); Msg("Przestajesz się skradać.", MsgType.Info); return; }
+            // w walce do cienia prowadzi tylko Zniknięcie (płatne, z odnowieniem) – samo jego poznanie nie otwiera skradania klawiszem X
+            if (InCombatVisibleEnemy() && !player.Has("smoke_cover")) { Msg("Nie ukryjesz się, gdy wróg patrzy." + (state.pc.abilities.Contains("vanish") ? " Użyj Zniknięcia." : ""), MsgType.Bad); return; }
             AddStatus(player, "stealth", 9999);
             EndPlayerAction(100);
         }

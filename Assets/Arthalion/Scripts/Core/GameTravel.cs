@@ -218,29 +218,83 @@ namespace Arthalion
             return pts / DailyRation;
         }
 
+        Dictionary<ItemDef, int> TravelFoodCounts()
+        {
+            var food = new Dictionary<ItemDef, int>();
+            foreach (var stack in state.pc.inventory)
+            {
+                var item = db.Item(stack.id);
+                if (IsTravelFood(item)) food[item] = food.TryGetValue(item, out int count) ? count + stack.count : stack.count;
+            }
+            return food;
+        }
+
         /// <summary>Zjada w drodze jedzenie warte podany ułamek dnia; zwraca, jaką część potrzeby udało się zaspokoić (0–1).</summary>
         public float EatProvisions(float dayFraction, bool announce = true)
         {
-            float need = DailyRation * dayFraction, eaten = 0;
             var names = new List<string>();
-            var cands = new List<ItemDef>();
-            foreach (var s in state.pc.inventory) { var d = db.Item(s.id); if (IsTravelFood(d) && !cands.Contains(d)) cands.Add(d); }
-            cands.Sort((a, b) => (a.value / (float)a.use.food).CompareTo(b.value / (float)b.use.food));
-            foreach (var d in cands)
+            float fed = ConsumeProvisions(TravelFoodCounts(), dayFraction, (item, count) =>
             {
-                int n = 0;
-                while (eaten < need - 0.01f && CountItem(d.id) > 0) { RemoveItem(d.id, 1); eaten += d.use.food; n++; }
-                if (n > 0) names.Add(d.name.ToLowerInvariant() + (n > 1 ? " ×" + n : ""));
+                RemoveItem(item.id, count);
+                if (announce) names.Add(item.name.ToLowerInvariant() + (count > 1 ? " ×" + count : ""));
+            });
+            if (names.Count > 0) Msg("Jesz w drodze: " + string.Join(", ", names) + ".", MsgType.Info);
+            return fed;
+        }
+
+        static float ConsumeProvisions(Dictionary<ItemDef, int> food, float dayFraction, Action<ItemDef, int> consume = null)
+        {
+            float need = DailyRation * dayFraction, eaten = 0;
+            var items = new List<ItemDef>(food.Keys);
+            items.Sort((a, b) => (a.value / (float)a.use.food).CompareTo(b.value / (float)b.use.food));
+            foreach (var item in items)
+            {
                 if (eaten >= need - 0.01f) break;
+                int count = Math.Min(food[item], (int)Math.Ceiling((need - 0.01f - eaten) / item.use.food));
+                if (count <= 0) continue;
+                food[item] -= count;
+                eaten += item.use.food * count;
+                consume?.Invoke(item, count);
             }
-            if (announce && names.Count > 0) Msg("Jesz w drodze: " + string.Join(", ", names) + ".", MsgType.Info);
             return need <= 0 ? 1f : Math.Min(1f, eaten / need);
         }
+
+        bool IncludesRations(string mode) => db.travelModes.TryGetValue(mode, out var md) && md.rationsIncluded;
+        static float FoodAfterTravelMeal(float food, float fed) => fed >= 0.99f ? Math.Max(food, 70) : Math.Max(0, food - 45 * (1 - fed));
+        static float FoodAfterCamp(float food, float fed) => fed >= 0.99f ? Math.Max(food, 70) : Math.Max(0, food - 25);
+
+        /// <summary>Sytość i wypoczęcie u celu, przy obecnym prowiancie i bez spotkań na szlaku.</summary>
+        public (float foodAfter, float restedAfter, bool starvationDamage) ForecastTravelNeeds(TravelPlan plan)
+        {
+            float food = state.pc.food, rested = 100 - state.pc.fatigue, day = travelFoodAcc;
+            bool starvationDamage = false;
+            var provisions = TravelFoodCounts();
+            foreach (var leg in plan.legs)
+            {
+                float kmLeft = leg.km, kmPerDay = KmPerDay(leg.mode, leg.route);
+                bool included = IncludesRations(leg.mode);
+                do
+                {
+                    float km = Math.Min(kmLeft, kmPerDay);
+                    kmLeft -= km;
+                    day += km / kmPerDay;
+                    if (day < 1) continue;
+                    day -= 1;
+                    food = FoodAfterTravelMeal(food, included ? 1 : ConsumeProvisions(provisions, 1));
+                    starvationDamage |= food <= 0;
+                    rested = 75;
+                } while (kmLeft > 0.01f);
+            }
+            return (food, rested, starvationDamage);
+        }
+
+        public float ForecastCampSatiety() => FoodAfterCamp(state.pc.food, ConsumeProvisions(TravelFoodCounts(), 0.5f));
 
         // ---------------------------------------------------------------- wykonanie podróży
         public bool StartTravel(TravelPlan plan)
         {
             if (plan == null || plan.error != null || plan.legs.Count == 0) return false;
+            edgeReturn = null;
             state.travelPath.Clear();
             state.travelLegModes.Clear();
             foreach (var l in plan.legs) { state.travelPath.Add(l.to); state.travelLegModes.Add(l.mode); }
@@ -370,23 +424,18 @@ namespace Arthalion
         void DailyNeeds(string mode, RouteDef r, string next, float frac)
         {
             var pc = state.pc;
-            bool included = db.travelModes.TryGetValue(mode, out var md) && md.rationsIncluded;
+            bool included = IncludesRations(mode);
             travelFoodAcc += frac;
             if (travelFoodAcc >= 1)
             {
                 travelFoodAcc -= 1;
-                if (!included)
+                float fed = included ? 1 : EatProvisions(1f);
+                pc.food = FoodAfterTravelMeal(pc.food, fed);
+                if (fed < 0.99f)
                 {
-                    float fed = EatProvisions(1f);
-                    if (fed >= 0.99f) pc.food = Math.Max(pc.food, 70);
-                    else
-                    {
-                        pc.food = Math.Max(0, pc.food - 45 * (1f - fed));
-                        Msg(fed > 0 ? "Prowiant się kończy – jesz za mało." : "Brak prowiantu – głodujesz.", MsgType.Bad);
-                        if (pc.food <= 0) { pc.hp -= Math.Max(3, stats.MaxHp / 8); Msg("Głód wyniszcza twoje ciało.", MsgType.Bad); }
-                    }
+                    Msg(fed > 0 ? "Prowiant się kończy – jesz za mało." : "Brak prowiantu – głodujesz.", MsgType.Bad);
+                    if (pc.food <= 0) { pc.hp -= Math.Max(3, stats.MaxHp / 8); Msg("Głód wyniszcza twoje ciało.", MsgType.Bad); }
                 }
-                else pc.food = Math.Max(pc.food, 70);
                 if (mode == "horse" && (Calendar.IsWinter(state.time) || db.Location(next)?.biome == "desert"))
                 {
                     if (!RemoveItem("horse_feed", 1)) Msg("Koń nie ma obroku – słabnie i zwalnia.", MsgType.Bad);
@@ -402,7 +451,8 @@ namespace Arthalion
                 }
                 // nocleg – regeneracja
                 pc.fatigue = 25;
-                pc.hp = Math.Min(stats.MaxHp, pc.hp + stats.MaxHp / 5);
+                stats.Recalc();
+                if (pc.food > 0) pc.hp = Math.Min(stats.MaxHp, pc.hp + stats.MaxHp / 5);
                 pc.energy = stats.MaxEnergy;
                 foreach (var el in GameDB.Elements) pc.strain[el] = Math.Max(0, U.GetOr(pc.strain, el) - 12);
                 player.statuses.RemoveAll(s => s.turns < 9999 && s.id != "weakened");
@@ -515,6 +565,7 @@ namespace Arthalion
                     case "xp": res.Add("+" + ParseInt(arg) + " PD"); break;
                     case "gold": { int g = ParseInt(arg); res.Add(g >= 0 ? "+" + Money(g) : "−" + Money(-g)); break; }
                     case "pay": res.Add("płacisz " + Money(ParseInt(arg))); break;
+                    case "fine": res.Add("płacisz grzywnę " + Money(FineCost(ParseInt(arg)))); break;
                     case "take": case "removeitem": res.Add("oddajesz: " + db.ItemName(args[0]) + (args.Length > 1 && args[1] != "1" ? " ×" + args[1] : "")); break;
                     case "give": res.Add("dostajesz: " + db.ItemName(args[0]) + (args.Length > 1 && args[1] != "1" ? " ×" + args[1] : "")); break;
                     case "rep": res.Add("reputacja: " + KingdomName(args[0]) + " " + (args.Length > 1 ? (args[1].StartsWith("-") ? args[1] : "+" + args[1]) : "+1")); break;
@@ -545,6 +596,14 @@ namespace Arthalion
                 OnTravelEvent?.Invoke(ev);
                 return;
             }
+            // reply:tekst – rozmówca odpowiada, okno zostaje otwarte, a pytanie znika z listy (można dalej pomóc albo odejść)
+            if (o.act != null && o.act.StartsWith("reply:"))
+            {
+                ev.text += "\n\n" + Substitute(PickVariant(o.act.Substring(6)));
+                ev.options.RemoveAt(i);
+                OnTravelEvent?.Invoke(ev);
+                return;
+            }
             pendingEvent = null;
             string act = o.act ?? "continue";
             foreach (var part in act.Split(';'))
@@ -553,7 +612,7 @@ namespace Arthalion
                 if (a == "fight")
                 {
                     int n = rng.Range(ev.enc.minCount, ev.enc.maxCount);
-                    StartEncounterBattle(ev.biome, ev.enc.monsters, n, ev.enc.name, null);
+                    StartEncounterBattle(ev.biome, ev.enc.monsters, n, ev.enc.name, null, ev.enc.must);
                     return;
                 }
                 if (a == "evade")
@@ -565,16 +624,24 @@ namespace Arthalion
                         float ed = 20; foreach (var mid in ev.enc.monsters.Keys) { var md = db.Monster(mid); if (md != null) ed = Math.Max(ed, 10 + 5 * md.level); }
                         TrainSkill("survival", 1f, ed);
                     }
-                    else { Msg("Nie udało się – zauważyli cię!", MsgType.Bad); int n = rng.Range(ev.enc.minCount, ev.enc.maxCount); StartEncounterBattle(ev.biome, ev.enc.monsters, n, ev.enc.name, null); return; }
+                    else { Msg("Nie udało się – zauważyli cię!", MsgType.Bad); int n = rng.Range(ev.enc.minCount, ev.enc.maxCount); StartEncounterBattle(ev.biome, ev.enc.monsters, n, ev.enc.name, null, ev.enc.must); return; }
                     continue;
                 }
                 if (a == "continue" || a.Length == 0) continue;
                 if (a.StartsWith("shop:")) { OnOpenShop?.Invoke(a.Substring(5), null); continue; }
+                if (a.StartsWith("fine:"))
+                {
+                    // grzywna na trakcie (inkwizytorzy) – tańsza z Gładką mową
+                    int fg = FineCost(int.Parse(a.Substring(5)));
+                    if (state.pc.gold >= fg) { state.pc.gold -= fg; Msg("Płacisz grzywnę: " + Money(fg) + ".", MsgType.Info); }
+                    else { Msg("Nie masz tyle – dochodzi do walki!", MsgType.Bad); int n = rng.Range(ev.enc.minCount, ev.enc.maxCount); StartEncounterBattle(ev.biome, ev.enc.monsters, n, ev.enc.name, null, ev.enc.must); return; }
+                    continue;
+                }
                 if (a.StartsWith("pay:"))
                 {
                     int g = int.Parse(a.Substring(4));
                     if (state.pc.gold >= g) { state.pc.gold -= g; Msg("Płacisz " + g + " " + db.config.currencyShort + ".", MsgType.Info); }
-                    else { Msg("Nie masz tyle – dochodzi do walki!", MsgType.Bad); int n = rng.Range(ev.enc.minCount, ev.enc.maxCount); StartEncounterBattle(ev.biome, ev.enc.monsters, n, ev.enc.name, null); return; }
+                    else { Msg("Nie masz tyle – dochodzi do walki!", MsgType.Bad); int n = rng.Range(ev.enc.minCount, ev.enc.maxCount); StartEncounterBattle(ev.biome, ev.enc.monsters, n, ev.enc.name, null, ev.enc.must); return; }
                     continue;
                 }
                 if (a.StartsWith("check:"))
@@ -587,7 +654,7 @@ namespace Arthalion
                     bool ok = val + rng.Range(-15, 15) >= need;
                     Msg(ok ? "Udało się!" : "Nie udało się.", ok ? MsgType.Good : MsgType.Bad);
                     string res = ok ? outcomes[0] : (outcomes.Length > 1 ? outcomes[1] : "");
-                    if (res == "fight") { int n = rng.Range(ev.enc.minCount, ev.enc.maxCount); StartEncounterBattle(ev.biome, ev.enc.monsters, n, ev.enc.name, null); return; }
+                    if (res == "fight") { int n = rng.Range(ev.enc.minCount, ev.enc.maxCount); StartEncounterBattle(ev.biome, ev.enc.monsters, n, ev.enc.name, null, ev.enc.must); return; }
                     RunScript(res.Replace(',', ';'), null);
                     continue;
                 }
@@ -602,10 +669,12 @@ namespace Arthalion
             if (state.mode != "world") return;
             var pc = state.pc;
             Calendar.AddMinutes(state.time, 8 * 60);
-            if (EatProvisions(0.5f) < 0.99f) { pc.food = Math.Max(0, pc.food - 25); Msg("Zasypiasz głodny.", MsgType.Bad); }
-            else pc.food = Math.Max(pc.food, 70);
+            float fed = EatProvisions(0.5f);
+            pc.food = FoodAfterCamp(pc.food, fed);
+            if (fed < 0.99f) Msg("Zasypiasz {g:głodny|głodna}.", MsgType.Bad);
             pc.fatigue = 10;
-            pc.hp = Math.Min(stats.MaxHp, pc.hp + stats.MaxHp / 3);
+            stats.Recalc();
+            if (pc.food > 0) pc.hp = Math.Min(stats.MaxHp, pc.hp + stats.MaxHp / 3);
             pc.energy = stats.MaxEnergy;
             foreach (var el in GameDB.Elements) pc.strain[el] = Math.Max(0, U.GetOr(pc.strain, el) - 10);
             Msg("Rozbijasz obóz przy drodze i śpisz do świtu.", MsgType.Info);

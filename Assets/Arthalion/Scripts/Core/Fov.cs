@@ -77,7 +77,7 @@ namespace Arthalion
         }
 
         /// <summary>A* w 8 kierunkach. Zwraca listę kroków (bez startu) lub null.</summary>
-        public static List<P2> Find(Level lv, P2 from, P2 to, int maxNodes = 4000, bool ignoreActors = false, bool allowTargetBlocked = true)
+        public static List<P2> Find(Level lv, P2 from, P2 to, int maxNodes = 4000, bool ignoreActors = false, bool allowTargetBlocked = true, HashSet<int> avoid = null, bool blockAvoided = false)
         {
             var m = lv.map;
             if (!m.In(to)) return null;
@@ -102,6 +102,8 @@ namespace Arthalion
                     if (!m.In(nx, ny)) continue;
                     int ni = m.I(nx, ny);
                     bool isTarget = ni == t;
+                    bool avoided = avoid != null && avoid.Contains(ni);
+                    if (blockAvoided && avoided) continue;
                     if (lv.Blocked(nx, ny))
                     {
                         // drzwi zamknięte są przechodnie dla ścieżki (otwiera się je wchodząc)
@@ -120,6 +122,7 @@ namespace Arthalion
                         if (a != null && P2.Cheb(new P2(nx, ny), from) <= 2) continue;
                     }
                     float step = (d.x != 0 && d.y != 0 ? 1.01f : 1f) * m.MoveCost(nx, ny);
+                    if (avoided && !isTarget) step += 40;   // znane pułapki – obejdź, jeśli się da
                     float ng = cg + step;
                     if (!g.TryGetValue(ni, out var old) || ng < old)
                     {

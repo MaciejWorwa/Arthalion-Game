@@ -39,7 +39,12 @@ namespace Arthalion
         {
             var ld = db.Location(state.location);
             if (ld == null || ld.kingdom == null) return 1f;
-            int rep = U.GetOr(state.reputation, ld.kingdom);
+            return RepPriceFactor(U.GetOr(state.reputation, ld.kingdom));
+        }
+
+        /// <summary>Mnożnik cen u kupców królestwa wg reputacji w nim (progi: 40, 20, −5, −20).</summary>
+        public static float RepPriceFactor(int rep)
+        {
             if (rep >= 40) return 0.85f;
             if (rep >= 20) return 0.92f;
             if (rep <= -20) return 1.3f;
@@ -233,17 +238,34 @@ namespace Arthalion
         {
             var res = new List<RecipeDef>();
             foreach (var r in db.recipes.Values)
-                if ((r.station ?? "alchemy") == station && (state.pc.recipes.Contains(r.id) || (station != "alchemy" && r.known))) res.Add(r);
+                if ((r.station ?? "alchemy") == station && KnowsRecipe(r)) res.Add(r);
             res.Sort((a, b) => string.Compare(a.name, b.name, StringComparison.Ordinal));
             return res;
         }
 
-        /// <summary>Zwraca brakujące składniki (pusta lista = można wytworzyć).</summary>
+        bool KnowsRecipe(RecipeDef r) => state.pc.recipes.Contains(r.id) || ((r.station ?? "alchemy") != "alchemy" && r.known);
+
         /// <summary>Umiejętność decydująca o wyrobie na danym stanowisku.</summary>
-        public float CraftSkill(string station) => station == "alchemy" ? stats.Skill("alchemy") : station == "forge" ? stats.Skill("smithing") + stats.Attr("sila") * 2 : stats.Skill("survival");
-        /// <summary>Wartość porównywana z trudnością receptury (umiejętność + 2×Percepcja + 10).</summary>
-        public float CraftPower(string station) => CraftSkill(station) + stats.Attr("percepcja") * 2 + 10;
-        public float CraftFailChance(RecipeDef r) => (r.station ?? "alchemy") != "alchemy" ? 0f : Math.Max(0, (r.skill - CraftSkill("alchemy")) / 100f) + 0.03f - stats.Mod("alchemy_luck");
+        public float CraftSkill(string station) => station == "alchemy" ? stats.Skill("alchemy") : station == "forge" ? stats.Skill("smithing") : stats.Skill("survival");
+        /// <summary>Wartość porównywana z trudnością receptury.</summary>
+        public float CraftPower(string station)
+        {
+            float skill = CraftSkill(station);
+            if (station == "alchemy") return skill;
+            if (station == "forge") return skill + (stats.Attr("sila") - 5) * 2;
+            return skill + stats.Attr("percepcja") * 2 + 10;
+        }
+
+        public float BrewSuccessChance(RecipeDef r)
+        {
+            float skill = CraftSkill("alchemy");
+            if (skill < r.skill) return 0;
+            float chance = 0.5f + (skill - r.skill) * 0.015f + (stats.Attr("percepcja") - 5) * 0.03f + stats.Mod("alchemy_luck");
+            return U.Clamp(chance, 0f, 1f);
+        }
+
+        public const int CraftQualityOne = 45, CraftQualityTwo = 70;
+        static int CraftQuality(float skill) => skill >= CraftQualityTwo ? 2 : skill >= CraftQualityOne ? 1 : 0;
 
         /// <summary>Ile minut gry trwa praca nad recepturą (norma z danych; w kuźni skraca ją talent „Sprawne ręce”).
         /// Domyślnie: kuchnia 30 min, alchemia 40 min, kuźnia 2 h.</summary>
@@ -264,7 +286,9 @@ namespace Arthalion
             return why != null;
         }
 
-        public List<string> MissingIngredients(RecipeDef r)
+        public List<string> MissingIngredients(RecipeDef r) => SelectIngredients(r, null);
+
+        List<string> SelectIngredients(RecipeDef r, List<string> ingredients)
         {
             var miss = new List<string>();
             var reserved = new Dictionary<string, int>();
@@ -274,6 +298,7 @@ namespace Arthalion
                 foreach (var alt in grp) if (CountItem(alt) - U.GetOr(reserved, alt) > 0) { found = alt; break; }
                 if (found == null) { miss.Add(string.Join(" / ", grp.ConvertAll(x => db.ItemName(x)))); continue; }
                 U.Add(reserved, found, 1);
+                ingredients?.Add(found);
             }
             int vials = VialsNeeded(r);
             if (vials > 0 && CountItem(EmptyVial) - U.GetOr(reserved, EmptyVial) < vials) miss.Add(db.ItemName(EmptyVial) + (vials > 1 ? " ×" + vials : ""));
@@ -283,32 +308,43 @@ namespace Arthalion
         public bool Craft(string recipeId)
         {
             if (!db.recipes.TryGetValue(recipeId, out var r)) return false;
+            string error = CraftRecipe(r);
+            if (error == null) return true;
+            Msg(error, MsgType.Bad);
+            return false;
+        }
+
+        string CraftRecipe(RecipeDef r, List<string> ingredients = null)
+        {
             string station = r.station ?? "alchemy";
-            if (!NearStation(station)) { Msg(station == "alchemy" ? "Potrzebujesz stołu alchemicznego lub zestawu alchemika." : station == "forge" ? "Potrzebujesz kowadła i paleniska." : "Potrzebujesz ognia.", MsgType.Bad); return false; }
-            if (station == "alchemy" && !state.pc.recipes.Contains(recipeId)) { Msg("Nie znasz tej receptury.", MsgType.Bad); return false; }
-            var miss = MissingIngredients(r);
-            if (miss.Count > 0) { Msg("Brakuje: " + string.Join(", ", miss), MsgType.Bad); return false; }
+            if (!NearStation(station)) return station == "alchemy" ? "Potrzebujesz stołu alchemicznego lub zestawu alchemika." : station == "forge" ? "Potrzebujesz kowadła i paleniska." : "Potrzebujesz ognia.";
+            if (!KnowsRecipe(r)) return "Nie znasz tej receptury.";
+            if (CraftPower(station) < r.skill)
+                return station == "alchemy" ? "Wymagana Alchemia " + r.skill + "." : "Ta receptura przekracza twoje umiejętności (trudność " + r.skill + ").";
+            if (ingredients == null)
+            {
+                ingredients = new List<string>();
+                var miss = SelectIngredients(r, ingredients);
+                if (miss.Count > 0) return "Brakuje: " + string.Join(", ", miss);
+            }
+            else if (CountItem(EmptyVial) - ingredients.FindAll(id => id == EmptyVial).Count < VialsNeeded(r))
+                return "Brakuje pustych fiolek na gotowy wyrób.";
+            if (CraftInterrupted(out var busy)) return busy;
             float skill = CraftSkill(station);
-            if (CraftPower(station) < r.skill) { Msg("Ta receptura przekracza twoje umiejętności (wymagane ok. " + r.skill + ").", MsgType.Bad); return false; }
-            if (CraftInterrupted(out var busy)) { Msg(busy, MsgType.Bad); return false; }
+            float successChance = station == "alchemy" ? BrewSuccessChance(r) : 1f;
             // praca trwa (norma czasu receptury); przerwana przez wroga – składniki zostają nietknięte
             int minutes = CraftMinutes(r);
-            if (WorkFor(minutes) < 0.999f) { Msg("Praca przerwana – składniki zostają nietknięte.", MsgType.Bad); return false; }
-            var used = new List<string>();
-            foreach (var grp in r.ingredients) foreach (var alt in grp) if (CountItem(alt) > 0) { RemoveItem(alt, 1); used.Add(alt); break; }
-            ReturnIngredientVials(used);   // woda, alkohol i krew zostawiają po przelaniu pustą fiolkę
+            if (WorkFor(minutes) < 0.999f) return "Praca przerwana – składniki zostają nietknięte.";
+            ConsumeCraftIngredients(ingredients);
             int q = 0;
             if (station == "alchemy")
             {
-                if (skill >= 35) q++;
-                if (skill >= 70) q++;
+                q = CraftQuality(skill);
                 foreach (var opt in r.optional) if (CountItem(opt) > 0) { RemoveItem(opt, 1); q++; break; }
-                float failChance = Math.Max(0, (r.skill - skill) / 100f) + 0.03f - stats.Mod("alchemy_luck");
-                if (rng.Chance(failChance))
+                if (rng.Chance(1f - successChance))
                 {
-                    Msg("Mikstura mętnieje i syczy – coś poszło nie tak. Składniki zmarnowane.", MsgType.Bad);
                     TrainSkill("alchemy", 0.4f, r.skill + 15);
-                    return false;
+                    return "Mikstura mętnieje i syczy – coś poszło nie tak. Składniki zmarnowane.";
                 }
             }
             if (station == "forge")
@@ -316,7 +352,7 @@ namespace Arthalion
                 // jakość wyrobów kowalskich zależy od samego Kowalstwa (broń i zbroje; surowce zawsze zwykłe)
                 var pd = db.Item(r.product);
                 float sm = stats.Skill("smithing");
-                if (pd != null && (pd.weapon != null || pd.armor != null)) { if (sm >= 35) q++; if (sm >= 70) q++; }
+                if (pd != null && (pd.weapon != null || pd.armor != null)) q = CraftQuality(sm);
                 if (q > 0) Msg(q == 2 ? "Mistrzowska robota! Wyrób wychodzi spod młota bez skazy." : "Dobra robota – wyrób jest lepszej jakości.", MsgType.Good);
             }
             int vials = VialsNeeded(r);
@@ -326,7 +362,13 @@ namespace Arthalion
             TrainSkill(station == "alchemy" ? "alchemy" : station == "cooking" ? "survival" : "smithing", station == "alchemy" ? 0.6f : station == "forge" ? 1.0f : 0.3f, r.skill + 15);
             GainXp(r.xp);
             Msg("Praca zajęła " + Dur(minutes) + ".", MsgType.Info);
-            return true;
+            return null;
+        }
+
+        void ConsumeCraftIngredients(List<string> ingredients)
+        {
+            foreach (var id in ingredients) RemoveItem(id, 1);
+            ReturnIngredientVials(ingredients);
         }
 
         /// <summary>Eksperyment alchemiczny: łączenie dowolnych składników. Jeśli pasują do nieznanej receptury – odkrycie.</summary>
@@ -334,12 +376,10 @@ namespace Arthalion
         {
             if (!NearStation("alchemy")) return "Potrzebujesz stołu alchemicznego lub zestawu alchemika.";
             if (ingredientIds.Count < 2) return "Połącz co najmniej dwa składniki.";
-            if (CountItem(EmptyVial) <= 0) return "Potrzebujesz pustej fiolki – udaną mieszaninę trzeba w coś zlać.";
             var have = new Dictionary<string, int>();
             foreach (var id in ingredientIds) U.Add(have, id, 1);
             foreach (var kv in have) if (CountItem(kv.Key) < kv.Value) return "Nie masz wystarczająco: " + db.ItemName(kv.Key);
-            if (CraftInterrupted(out var busy)) return busy;
-            if (WorkFor(ExperimentMinutes) < 0.999f) return "Eksperyment przerwany – składniki zostają nietknięte.";
+            RecipeDef match = null;
             foreach (var r in db.recipes.Values)
             {
                 if ((r.station ?? "alchemy") != "alchemy") continue;
@@ -355,22 +395,27 @@ namespace Arthalion
                     pool.RemoveAt(idx);
                 }
                 if (!ok) continue;
-                if (r.forbidden && rng.Chance(0.5)) { Msg("Pod twoimi palcami zarodniki zaczynają się poruszać... To zakazana sztuka.", MsgType.Bad); state.pc.heresy = Math.Min(100, state.pc.heresy + 10); }
-                bool newR = !state.pc.recipes.Contains(r.id);
-                if (newR) { state.pc.recipes.Add(r.id); GainXp(25, "odkrycie receptury"); }
-                foreach (var id in ingredientIds) RemoveItem(id, 1);
-                ReturnIngredientVials(ingredientIds);
-                int q = stats.Skill("alchemy") >= 35 ? 1 : 0;
-                int vials = Math.Min(VialsNeeded(r), CountItem(EmptyVial));
-                if (VialsNeeded(r) > 0) RemoveItem(EmptyVial, vials);
-                AddItem(r.product, VialsNeeded(r) > 0 ? Math.Max(1, vials) : r.count, true, q);
-                if (newR) TrainSkill("alchemy", 2f, r.skill + 30);   // odkrycie uczy najwięcej
-                else TrainSkill("alchemy", 0.6f, r.skill + 15);       // znana receptura – jak zwykłe warzenie
-                return newR ? "Odkrywasz nową recepturę: " + r.name + "!" : "Udało się: " + r.name + ".";
+                if (state.pc.recipes.Contains(r.id)) return CraftRecipe(r, ingredientIds) ?? "Udało się: " + r.name + ".";
+                if (match == null) match = r;
+            }
+
+            if (CountItem(EmptyVial) <= 0) return "Potrzebujesz pustej fiolki – udaną mieszaninę trzeba w coś zlać.";
+            if (CraftInterrupted(out var busy)) return busy;
+            if (WorkFor(ExperimentMinutes) < 0.999f) return "Eksperyment przerwany – składniki zostają nietknięte.";
+            ConsumeCraftIngredients(ingredientIds);
+            if (match != null)
+            {
+                if (match.forbidden && rng.Chance(0.5)) { Msg("Pod twoimi palcami zarodniki zaczynają się poruszać... To zakazana sztuka.", MsgType.Bad); state.pc.heresy = Math.Min(100, state.pc.heresy + 10); }
+                state.pc.recipes.Add(match.id);
+                GainXp(25, "odkrycie receptury");
+                int q = CraftQuality(CraftSkill("alchemy"));
+                int needed = VialsNeeded(match), vials = Math.Min(needed, CountItem(EmptyVial));
+                if (vials > 0) RemoveItem(EmptyVial, vials);
+                AddItem(match.product, needed > 0 ? vials : match.count, true, q);
+                TrainSkill("alchemy", 2f, match.skill + 30);
+                return "Odkrywasz nową recepturę: " + match.name + "!";
             }
             // porażka – wskazówka wg kategorii (fiolka zostaje pusta, a składniki w fiolkach oddają swoje)
-            foreach (var id in ingredientIds) RemoveItem(id, 1);
-            ReturnIngredientVials(ingredientIds);
             TrainSkill("alchemy", 0.3f, 25);   // nieudane próby uczą tylko na początku
             var cats = new Dictionary<string, int>();
             foreach (var id in ingredientIds) { var d = db.Item(id); if (d != null) foreach (var c in d.categories) U.Add(cats, c, 1); }

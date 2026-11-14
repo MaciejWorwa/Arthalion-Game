@@ -35,6 +35,29 @@ namespace Arthalion.EditorTools
         }
     }
 
+    /// <summary>Muzyka strumieniowo (kilkadziesiąt długich utworów nie może siedzieć rozpakowana w pamięci),
+    /// tła otoczenia skompresowane w pamięci, krótkie efekty rozpakowane przy wczytaniu.</summary>
+    public class ArthalionAudioImporter : AssetPostprocessor
+    {
+        const string Root = "Assets/Resources/Arthalion/Audio/";
+
+        public override uint GetVersion() => 1;
+
+        void OnPreprocessAudio()
+        {
+            string p = assetPath.Replace('\\', '/');
+            if (!p.StartsWith(Root)) return;
+            var ai = (AudioImporter)assetImporter;
+            var s = ai.defaultSampleSettings;
+            s.compressionFormat = AudioCompressionFormat.Vorbis;
+            if (p.Contains("/music/")) { s.loadType = AudioClipLoadType.Streaming; s.quality = 0.6f; }
+            else if (p.Contains("/ambient/")) { s.loadType = AudioClipLoadType.CompressedInMemory; s.quality = 0.5f; }
+            else { s.loadType = AudioClipLoadType.DecompressOnLoad; s.quality = 0.7f; }
+            ai.defaultSampleSettings = s;
+            ai.loadInBackground = p.Contains("/music/") || p.Contains("/ambient/");
+        }
+    }
+
     public static class ArthalionMenu
     {
         const string ScenePath = "Assets/Arthalion/Arthalion.unity";

@@ -279,7 +279,7 @@ namespace Arthalion.UnityGame
                 if (GUI.Button(new Rect(0, ry, bw, rowHs[i] - 2), lb.text, placeBtn)) { GoTo(new P2(lb.tx, lb.ty)); }
                 ry += rowHs[i];
             }
-            if (placeList.Count == 0) GUI.Label(new Rect(4, 0, side - 36, 60), UIStyle.Col("Nic tu jeszcze nie odkryłeś.", UIStyle.dim), UIStyle.wrapSmall);
+            if (placeList.Count == 0) GUI.Label(new Rect(4, 0, side - 36, 60), UIStyle.Col(game.Substitute("Nic tu jeszcze nie {g:odkryłeś|odkryłaś}."), UIStyle.dim), UIStyle.wrapSmall);
             GUI.EndScrollView();
             y = sr.yMax - 214;
             GUI.Label(new Rect(sr.x + 10, y, side - 20, 20), "Legenda", UIStyle.labelBold); y += 24;

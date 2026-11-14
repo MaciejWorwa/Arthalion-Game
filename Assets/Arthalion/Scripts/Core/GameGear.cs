@@ -248,7 +248,7 @@ namespace Arthalion
         // ================================================================= runy
         public class RunePlan { public bool can; public string why; public int chance, minutes, price; }
 
-        public int RuneChance() => Math.Max(5, Math.Min(98, (int)(55 + stats.Skill("smithing") * 0.6f + (stats.Attr("percepcja") - 5) * 3 + stats.Mod("rune_luck") * 100)));
+        public int RuneChance() => Math.Max(5, Math.Min(98, (int)(40 + stats.Skill("smithing") * 0.6f + (stats.Attr("wola") - 5) * 3 + stats.Mod("rune_luck") * 100)));
 
         public RunePlan PlanRune(ItemStack target, string runeId, bool npc)
         {

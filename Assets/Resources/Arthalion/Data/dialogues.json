@@ -42,13 +42,13 @@
      },
      {
       "cond": "night",
-      "text": "Ziewa szeroko. „O tej porze? Mów, tylko szybko – jutro wstaję przed świtem.”||„Ciemno już. Lepiej nie łaź po nocy, wędrowcze – noc należy do umarłych.”||Ktoś zerka na ciebie spod kaptura. „Nie śpisz? Ja też nie mogę. Za dużo myśli.”"
+      "text": "Ziewa szeroko. „O tej porze? Mów, tylko szybko – jutro wstaję przed świtem.”||„Ciemno już. Lepiej nie łaź po nocy, {g:wędrowcze|wędrowczyni} – noc należy do umarłych.”||Ktoś zerka na ciebie spod kaptura. „Nie śpisz? Ja też nie mogę. Za dużo myśli.”"
      }
     ]
    },
    {
     "id": "life",
-    "text": "„Nie ma kiedy łatać dachu. Jak kończę u siebie, sąsiad woła do swojego.”||„Byle do żniw. Potem byle do wiosny. I tak w kółko.”||„Od kiedy żona poszła do młyna, chodzę po wodę i odbieram dzieci. Więcej z nimi gadam niż przez całą zeszłą zimę.”",
+    "text": "„Nie ma kiedy łatać dachu. Jak kończę u siebie, sąsiad woła do swojego.”||„Byle do żniw. Potem byle do wiosny. I tak w kółko.”||„Od kiedy {n:żona|mąż} robi przy młynie, to ja noszę wodę i pilnuję dzieci. Więcej z nimi gadam niż przez całą zeszłą zimę.”",
     "options": [
      {
       "text": "Co was najbardziej martwi?",
@@ -86,7 +86,7 @@
    },
    {
     "id": "worry",
-    "text": "„Mam siostrę w Lipowym Gaju. Dawniej pisaliśmy raz na święto. Teraz jedno z nas co tydzień szuka kogoś, kto jedzie w tamtą stronę.”||„Ceny. Sól droższa niż w zeszłym roku o połowę, a kupcy mówią, że drogi niebezpieczne.”||„Moja córka chce iść do miasta. A tam same nieszczęścia.”||„Ojciec nie może wstać z łóżka, a kapłan ostatnio zostaje u ludzi, którzy mogą mu zapłacić.”",
+    "text": "„Mam siostrę w Lipowym Gaju. Dawniej słaliśmy sobie wieści raz na święto. Teraz co tydzień wypytuję każdego, kto jedzie w tamtą stronę.”||„Ceny. Sól o połowę droższa niż w zeszłym roku, a kupcy mówią, że drogi niebezpieczne.”||„Moja córka chce iść do miasta. A tam same nieszczęścia.”||„Ojciec nie może wstać z łóżka, a kapłan chodzi teraz tylko do tych, co mogą zapłacić.”",
     "options": [
      {
       "text": "Rozumiem.",
@@ -97,7 +97,7 @@
    },
    {
     "id": "secret",
-    "text": "Rozmówca rozgląda się, po czym nachyla. „Skoro pytasz… {rumor}” Prostuje się. „Ale ode mnie tego nie wiesz.”",
+    "text": "Rozmówca rozgląda się, po czym nachyla. „Skoro pytasz… {secret}” Prostuje się. „Ale ode mnie tego nie wiesz.”",
     "options": [
      {
       "text": "Nic nie {g:słyszałem|słyszałam}.",
@@ -146,7 +146,7 @@
    },
    {
     "id": "about",
-    "text": "„{rumor}”",
+    "text": "„{advice}”",
     "options": [
      {
       "text": "Dzięki za radę.",
@@ -220,7 +220,7 @@
    },
    {
     "id": "story",
-    "text": "„Spod Słonogrodu. Potem przez lata mieszkaliśmy w Lipowym Gaju. Wyszliśmy, jak młody poznał za palisadą starego kowala.” Milknie na chwilę. „Najgorsze, że niektórych z nich znaliśmy. Sąsiad. Kowal. Szli w naszą stronę i nie mrugali.”",
+    "text": "„Spod Słonogrodu. Potem przez lata mieszkaliśmy w Lipowym Gaju. Wyszliśmy, kiedy syn rozpoznał za palisadą starego kowala.” Milknie na chwilę. „Najgorsze, że wielu z nich znaliśmy. Sąsiad. Szwagier. Szli w naszą stronę i nie mrugali.”",
     "options": [
      {
       "text": "A Wrota Wymiarów?",
@@ -241,7 +241,20 @@
      {
       "text": "Może ktoś jeszcze zdąży.",
       "next": "start",
+      "cond": "!var:story_ending=1",
       "once": false
+     },
+     {
+      "text": "Oby się udało.",
+      "next": "start",
+      "cond": "var:story_ending=1",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "var:story_ending=1",
+      "text": "„Mówią, że je zamknęli. Ojciec by nie uwierzył. Do końca nosił klucz do domu – może teraz da się wrócić i go użyć.”"
      }
     ]
    },
@@ -319,12 +332,16 @@
     "returnText": "„Co jeszcze podać?”",
     "alts": [
      {
+      "cond": "night;fullmoon",
+      "text": "{n:Karczmarz|Karczmarka} zasuwa rygiel za twoimi plecami. „Pełnia… W taką noc lepiej siedzieć przy ogniu niż włóczyć się nad wodą. Kuchnia zimna, ale łóżko się znajdzie.”"
+     },
+     {
       "cond": "night",
-      "text": "Karczmarz przeciera oczy. „Kuchnia już zimna, ale łóżko się znajdzie. Wchodź, nie wpuszczaj chłodu.”"
+      "text": "{n:Karczmarz|Karczmarka} przeciera oczy. „Kuchnia już zimna, ale łóżko się znajdzie. Wchodź, nie wpuszczaj chłodu.”"
      },
      {
       "cond": "fullmoon",
-      "text": "„Pełnia… W taką noc lepiej siedzieć przy ogniu niż włóczyć się nad wodą. Co podać?”"
+      "text": "„Dziś pełnia. Wieczorem lepiej będzie siedzieć przy ogniu niż włóczyć się nad wodą. Co podać?”"
      }
     ]
    },
@@ -381,18 +398,22 @@
     ],
     "alts": [
      {
+      "cond": "questdone:sq_torfun;flag:torfun_bypass;since:torfun_done<1",
+      "text": "„Olek siedzi przy tyczkach do zmroku. Jutro rano ma prowadzić pierwszy wóz.”"
+     },
+     {
       "cond": "questdone:sq_torfun;flag:torfun_bypass",
       "text": "„Olek wrócił od strony trzcin. Stamtąd idzie się dłużej. Pierwszy raz od tygodnia muszę odgrzać mu zupę.”"
      },
      {
       "cond": "questdone:sq_torfun",
-      "text": "„Olek znowu wraca po ciemku. Zostawiłam garnek pod pokrywą, niech sobie sam odgrzeje.”"
+      "text": "„Olek znowu wraca po ciemku. {n:Zostawiłem|Zostawiłam} garnek pod pokrywą, niech sobie sam odgrzeje.”"
      }
     ]
    },
    {
     "id": "regulars",
-    "text": "„Woźnice, bagniarze, czasem jakiś najemnik. Kapłani przychodzą udawać, że nie piją.”||„Kupcy, co czekają na eskortę. Myśliwi. I ten stary w kącie – siedzi tu od trzech dni i nic nie mówi.”||„Wszyscy, co mają dwie miedziaki i suche gardło.”",
+    "text": "„Woźnice, bagniarze, czasem jakiś najemnik. Kapłani przychodzą udawać, że nie piją.”||„Kupcy, co czekają na eskortę. Myśliwi. I ten stary w kącie – siedzi tu od trzech dni i nic nie mówi.”||„Wszyscy, co mają dwa miedziaki i suche gardło.”",
     "options": [
      {
       "text": "Rozumiem.",
@@ -440,7 +461,7 @@
    },
    {
     "id": "about",
-    "text": "„{rumor}”",
+    "text": "„{advice}”",
     "options": [
      {
       "text": "Dzięki za radę.",
@@ -457,7 +478,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Uderzenia młota cichną. {greeting} Potrzebujesz ostrza czy pancerza?||Kowal ociera pot z czoła. „{hello}. Tylko szybko, żelazo stygnie.”||„Hm? Klient czy gapia?” {greeting}",
+    "text": "Uderzenia młota cichną. {greeting} Potrzebujesz ostrza czy pancerza?||{n:Kowal|Kowalka} ociera pot z czoła. „{hello}. Tylko szybko, żelazo stygnie.”||„Hm? Klient czy {g:ciekawski|ciekawska}?” {greeting}",
     "options": [
      {
       "text": "Czy mogę skorzystać z twojej kuźni?",
@@ -465,9 +486,21 @@
       "once": false
      },
      {
-      "text": "Nauczysz mnie fachu? (40 talorów)",
+      "text": "Nauczysz mnie fachu? ({lessonprice:smithing:40}, jedna lekcja dziennie)",
       "next": "teach",
-      "cond": "gold>=40;smithing<50",
+      "cond": "lesson:smithing:40",
+      "once": false
+     },
+     {
+      "text": "Nauczysz mnie fachu? (dziś już była lekcja)",
+      "next": "tomorrow",
+      "cond": "lessondone:smithing",
+      "once": false
+     },
+     {
+      "text": "Pokażesz mi, jak zrobić kuszę?",
+      "next": "crossbow",
+      "cond": "!recipe:f_crossbow",
       "once": false
      },
      {
@@ -491,11 +524,11 @@
       "once": false
      }
     ],
-    "returnText": "Kowal przestawia szczypce. „Jeszcze coś?”",
+    "returnText": "{n:Kowal|Kowalka} przestawia szczypce. „Jeszcze coś?”",
     "alts": [
      {
       "cond": "night",
-      "text": "Kowal gasi palenisko. „Na dziś koniec. Ale mów, skoro już jesteś.”"
+      "text": "{n:Kowal|Kowalka} gasi palenisko. „Na dziś koniec. Ale mów, skoro już jesteś.”"
      }
     ]
    },
@@ -518,12 +551,35 @@
    },
    {
     "id": "teach",
-    "text": "Kowal mierzy cię wzrokiem, potem podaje młot. „Ty prowadź młot, bark nic ci nie pomoże. Widzisz, jak się zmienia kolor? Znowu. Wyjmij z ognia wcześniej.” Przez dwie godziny poprawia każdy twój ruch.||„Dobra. Najpierw nauczysz się dmuchać miechem, potem trzymać szczypce, a na końcu – może – uderzysz.” Kowal nie żartuje, ale po dwóch godzinach coś zaczyna ci wychodzić.",
+    "text": "{n:Kowal|Kowalka} mierzy cię wzrokiem, potem podaje młot. „Młot prowadzi nadgarstek, nie bark. Widzisz, jak zmienia się kolor? Za późno. Następnym razem wyjmij wcześniej.” Przez dwie godziny poprawia każdy twój ruch.||„Dobra. Najpierw nauczysz się dmuchać miechem, potem trzymać szczypce, a na końcu – może – uderzysz.” {n:Kowal|Kowalka} nie żartuje, ale po dwóch godzinach coś zaczyna ci wychodzić.",
     "options": [
      {
-      "text": "Dziękuję, mistrzu.",
+      "text": "Dziękuję, {n:mistrzu|mistrzyni}.",
       "next": "start",
-      "act": "gold:-40;skill:smithing:8;time:120;msg:Twoje Kowalstwo rośnie.",
+      "act": "lesson:smithing:8:40",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "tomorrow",
+    "text": "„Na dziś dość. Ręka musi zapamiętać, czego się nauczyła. Wróć jutro.”||{n:Kowal|Kowalka} kręci głową. „Jedna lekcja dziennie. Więcej i tak byś nie {g:spamiętał|spamiętała}.”",
+    "options": [
+     {
+      "text": "Dobrze.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "crossbow",
+    "text": "{n:Kowal|Kowalka} kładzie na stole stalowy język spustu. „Najpierw dopasuj go do łoża. Jeśli będzie miał luz, kusza wypuści bełt przy naciąganiu.”",
+    "options": [
+     {
+      "text": "Przerysuję mechanizm.",
+      "next": "start",
+      "act": "recipe:f_crossbow",
       "once": false
      }
     ]
@@ -541,7 +597,7 @@
    },
    {
     "id": "weapon",
-    "text": "Kowal bierze broń, waży ją w dłoni i ogląda ostrze pod światło. „Nie najgorsza. Zadbana. Sporo już widziała, co?”||„Hm. Hartowanie byle jakie, ale ostrze trzyma. Dbaj o nie, a ono zadba o ciebie.”",
+    "text": "{n:Kowal|Kowalka} bierze broń, waży ją w dłoni i ogląda ostrze pod światło. „Nie najgorsza. Zadbana. Sporo już widziała, co?”||„Hm. Hartowanie byle jakie, ale ostrze trzyma. Dbaj o nie, a ono zadba o ciebie.”",
     "options": [
      {
       "text": "Dzięki.",
@@ -551,16 +607,32 @@
     ],
     "alts": [
      {
+      "cond": "wield:none",
+      "text": "{n:Kowal|Kowalka} patrzy na twoje puste dłonie. „Pokaż mi, czego używasz. Z pustych rąk odczytam tylko odciski.”"
+     },
+     {
+      "cond": "wieldmat:red_steel",
+      "text": "„Czerwona Stal z Durvanu.” {n:Kowal|Kowalka} gwiżdże z podziwem. „Do takiej to ja się nie dotknę, bo jeszcze zepsuję.”"
+     },
+     {
+      "cond": "wield:bow",
+      "text": "{n:Kowal|Kowalka} przesuwa palcem po cięciwie. „Łuku ci nie poprawię, ale groty mogę. Na grubego zwierza bierz szerokie, nie te igły.”"
+     },
+     {
+      "cond": "wield:crossbow",
+      "text": "„Zamek chodzi ciężko.” {n:Kowal|Kowalka} naciska spust i nasłuchuje. „Nasmaruj go, zanim zatnie się w deszczu.”"
+     },
+     {
+      "cond": "wield:staff",
+      "text": "„Kij to kij.” {n:Kowal|Kowalka} stuka paznokciem w drewno. „Okuj go na końcach, to przeżyje jeszcze jedną zimę.”"
+     },
+     {
+      "cond": "wield:mace,axe",
+      "text": "{n:Kowal|Kowalka} ogląda miejsce, gdzie głowica styka się z trzonkiem. „Obuch trzyma, ale tu jest rysa. Sprawdzaj ją po każdej walce.”"
+     },
+     {
       "cond": "prof:mercenary",
       "text": "„Najemnik, co? Widać po tym, jak trzymasz rękojeść. Ostrze stępione na kościach – nieumarli?” Kiwa głową. „Celuj w stawy.”"
-     },
-     {
-      "cond": "prof:hunter",
-      "text": "„Łowca. Grot ci się wyszczerbił. Na grubego zwierza bierz szerokie groty, nie te igły.”"
-     },
-     {
-      "cond": "race:dwarf",
-      "text": "„Krasnoludzka robota.” Kowal gwiżdże z podziwem. „Do takiej to ja się nie dotknę, bo jeszcze zepsuję.”"
      }
     ]
    },
@@ -609,7 +681,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "{greeting} Najlepsze towary w okolicy – no, może jedyne!||„Proszę, proszę, oglądaj! Za oglądanie nie biorę.” {greeting}||Kupiec podnosi wzrok znad liczydła. „{hello}. Kupujesz czy sprzedajesz?”",
+    "text": "{greeting} Najlepsze towary w okolicy – no, może jedyne!||„Proszę, proszę, oglądaj! Za oglądanie nie biorę.” {greeting}||{n:Kupiec|Kupcowa} podnosi wzrok znad liczydła. „{hello}. Kupujesz czy sprzedajesz?”",
     "options": [
      {
       "text": "Jak idą interesy?",
@@ -637,11 +709,11 @@
       "once": false
      }
     ],
-    "returnText": "Kupiec nie zamyka księgi. „Co jeszcze?”",
+    "returnText": "{n:Kupiec|Kupcowa} nie zamyka księgi. „Co jeszcze?”",
     "alts": [
      {
       "cond": "night",
-      "text": "Kupiec zamyka okiennice. „Zamknięte, zamknięte… no, dla ciebie mogę uchylić. Tylko szybko.”"
+      "text": "{n:Kupiec|Kupcowa} zamyka okiennice. „Zamknięte, zamknięte… no, dla ciebie mogę uchylić. Tylko szybko.”"
      }
     ]
    },
@@ -723,7 +795,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "{greeting} Uważaj, czego dotykasz – połowa tych fiolek wybucha.||Pracownia pachnie siarką i miętą. „Nie dotykaj tego zielonego! …Ani tego. Właściwie niczego.” {greeting}||Alchemik nie odrywa wzroku od kolby. „Mów. Słucham. Mniej więcej.”",
+    "text": "{greeting} Uważaj, czego dotykasz – połowa tych fiolek wybucha.||Pracownia pachnie siarką i miętą. „Nie dotykaj tego zielonego! …Ani tego. Właściwie niczego.” {greeting}||{n:Alchemik|Alchemiczka} nie odrywa wzroku od kolby. „Mów. Słucham. Mniej więcej.”",
     "options": [
      {
       "text": "Mogę skorzystać z twojego stołu alchemicznego?",
@@ -853,7 +925,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "{greeting} Zioła, maści, napary – czego szukasz?||Zielarka układa pęki suszu. „{hello}. Jeśli boli, mam coś na to. Jeśli nie boli – też coś mam.”||„Pachnie ci jak las po deszczu? To mięta. Albo moje skarpety.” Śmieje się. {greeting}",
+    "text": "{greeting} Zioła, maści, napary – czego szukasz?||{n:Zielarz|Zielarka} układa pęki suszu. „{hello}. Jeśli boli, mam coś na to. Jeśli nie boli – też coś mam.”||„Pachnie ci jak las po deszczu? To mięta. Albo moje onuce.” Śmieje się. {greeting}",
     "options": [
      {
       "text": "Czego unikać w dziczy?",
@@ -885,7 +957,7 @@
    },
    {
     "id": "danger",
-    "text": "„Widzę po nosie, że pierwszy raz zbierasz? To trzymaj go z dala od złudokwiatu. Raz klient kłócił się z własną czapką. Omijaj też zastojnicę. Jak zakaszlesz, już po sprawie.”",
+    "text": "„Pierwszy raz idziesz po zioła? To trzymaj nos z dala od złudokwiatu – jeden mój klient kłócił się potem z własną czapką. I omijaj zastojnicę. Jak zaczniesz kaszleć, będzie za późno.”",
     "options": [
      {
       "text": "Zapamiętam.",
@@ -961,10 +1033,10 @@
   "nodes": [
    {
     "id": "start",
-    "text": "{greeting} Trzymaj broń w pochwie, a nie będzie kłopotów.||Strażnik mierzy cię wzrokiem od butów po czubek głowy. „Nowa twarz. Czego?”||„{hello}. Masz jakiś interes czy tylko się gapisz?”",
+    "text": "{greeting} Trzymaj broń w pochwie, a nie będzie kłopotów.||{n:Strażnik|Strażniczka} mierzy cię wzrokiem od butów po czubek głowy. „Nowa twarz. Czego?”||„{hello}. Masz jakiś interes czy tylko się gapisz?”",
     "options": [
      {
-      "text": "[Grzywna] Chcę zapłacić grzywnę i oczyścić swoje imię.",
+      "text": "[Grzywna] Chcę zapłacić grzywnę ({fine}) i oczyścić swoje imię.",
       "next": "fine_paid",
       "cond": "wanted",
       "act": "payfine",
@@ -986,17 +1058,22 @@
       "once": false
      },
      {
-      "text": "[Przemytnik] Może zapomnisz, że mnie widziałeś? (40 talorów)",
+      "text": "Na co uważać na drodze?",
+      "next": "about",
+      "once": false
+     },
+     {
+      "text": "[Przemytnik] Może zapomnisz, że mnie {n:widziałeś|widziałaś}? ({bribe:40})",
       "next": "bribe",
-      "cond": "prof:smuggler;heresy>=10;gold>=40",
-      "act": "gold:-40;heresy:-15",
+      "cond": "prof:smuggler;heresy>=10;bribe:40",
+      "act": "bribe:40;heresy:-15",
       "once": true
      },
      {
-      "text": "[Ogłada] {g:Słyszałem|Słyszałam}, że plotki o mnie to bzdury. Prawda? (40 talorów)",
+      "text": "[Ogłada] {g:Słyszałem|Słyszałam}, że plotki o mnie to bzdury. Prawda? ({bribe:40})",
       "next": "bribe",
-      "cond": "oglada>=7;heresy>=10;gold>=40;!prof:smuggler",
-      "act": "gold:-40;heresy:-10",
+      "cond": "oglada>=7;heresy>=10;bribe:40;!prof:smuggler",
+      "act": "bribe:40;heresy:-10",
       "once": true
      },
      {
@@ -1010,25 +1087,25 @@
       "once": false
      }
     ],
-    "returnText": "Strażnik zerka wzdłuż traktu. „Co jeszcze?”",
+    "returnText": "{n:Strażnik|Strażniczka} zerka wzdłuż traktu. „Co jeszcze?”",
     "alts": [
      {
       "cond": "wanted",
-      "text": "Strażnik kładzie dłoń na rękojeści. „To ty. Słyszałem o tobie. Zapłać grzywnę albo zejdź mi z oczu, póki jestem w dobrym humorze.”"
+      "text": "{n:Strażnik|Strażniczka} kładzie dłoń na rękojeści. „To ty. {n:Słyszałem|Słyszałam} o tobie. Zapłać grzywnę albo zejdź mi z oczu, póki jestem w dobrym humorze.”"
      },
      {
       "cond": "heresy>=30",
-      "text": "„Stój.” Strażnik przygląda się twojemu przedramieniu. „Gadają o tobie w koszarach. Jeden fałszywy ruch i wołam inkwizytora.”"
+      "text": "„Stój.” {n:Strażnik|Strażniczka} przygląda się twojemu przedramieniu. „Gadają o tobie w koszarach. Jeden fałszywy ruch i wołam inkwizytora.”"
      },
      {
       "cond": "night",
-      "text": "„Stój! Kto idzie?” Strażnik podnosi latarnię. „…Aha. Po nocy się nie włóczy, wędrowcze. Mów, czego chcesz.”"
+      "text": "„Stój! Kto idzie?” {n:Strażnik|Strażniczka} podnosi latarnię. „…Aha. Po nocy się nie włóczy, {g:wędrowcze|wędrowczyni}. Mów, czego chcesz.”"
      }
     ]
    },
    {
     "id": "fine_paid",
-    "text": "Strażnik chowa monety i coś skrobie w zeszycie. „Dobra. Czysto. Ale następnym razem nie skończy się na pieniądzach.”",
+    "text": "{n:Strażnik|Strażniczka} chowa monety i coś skrobie w zeszycie. „Dobra. Czysto. Ale następnym razem nie skończy się na pieniądzach.”",
     "options": [
      {
       "text": "Rozumiem.",
@@ -1039,7 +1116,7 @@
     "alts": [
      {
       "cond": "wanted",
-      "text": "Strażnik kręci głową. „Za mało. Wróć z pełną kwotą, to porozmawiamy.”"
+      "text": "{n:Strażnik|Strażniczka} kręci głową. „Za mało. Wróć z pełną kwotą, to porozmawiamy.”"
      }
     ]
    },
@@ -1067,22 +1144,47 @@
    },
    {
     "id": "directions",
-    "text": "„Zajrzyj na plac. Za dnia do świątyni chodzą z koszykami. Jeśli szukasz łóżka, idź za tymi, co już koszyków nie mają.”",
+    "text": "„Świątyni ani karczmy tu nie ma. Kapłana i łóżko znajdziesz w najbliższym mieście.”",
     "options": [
      {
       "text": "Dzięki.",
       "next": "start",
       "once": false
      }
+    ],
+    "alts": [
+     {
+      "cond": "feature:temple;feature:inn",
+      "text": "„Świątynia stoi przy placu – za dnia chodzą tam z koszykami. Karczmę poznasz po dymie z komina i wozach pod ścianą.”"
+     },
+     {
+      "cond": "feature:temple",
+      "text": "„Świątynia stoi przy placu. Karczmy u nas nie ma – nocleg znajdziesz u ludzi, jak zapłacisz.”"
+     },
+     {
+      "cond": "feature:inn",
+      "text": "„Świątyni u nas nie ma, po kapłana trzeba jechać do miasta. Karczmę poznasz po dymie z komina i wozach pod ścianą.”"
+     }
     ]
    },
    {
     "id": "bribe",
-    "text": "Strażnik zerka w lewo, w prawo, a monety znikają w jego rękawicy. „Pierwszy raz cię widzę. I ostatni, jasne?”",
+    "text": "{n:Strażnik|Strażniczka} zerka w lewo, w prawo, a monety znikają w {n:jego|jej} rękawicy. „Idź. W raporcie cię nie będzie.”",
     "options": [
      {
       "text": "Jasne.",
       "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "about",
+    "text": "„{advice}”",
+    "options": [
+     {
+      "text": "Dzięki.",
+      "next": "start",
       "once": false
      }
     ]
@@ -1132,27 +1234,33 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Niech {npcgod} ma cię w opiece. W czym mogę pomóc, wędrowcze?||Kapłan unosi dłoń w geście błogosławieństwa. „{npcgod} widzi wszystkich, którzy przekraczają ten próg. Mów, dziecko.”",
+    "text": "Niech {npcgod} ma cię w opiece. W czym mogę pomóc, {g:wędrowcze|wędrowczyni}?||{n:Kapłan|Kapłanka} unosi dłoń w geście błogosławieństwa. „{npcgod} widzi wszystkich, którzy przekraczają ten próg. Mów, dziecko.”",
     "options": [
      {
       "text": "Ulecz moje rany. (15 talorów)",
       "next": "healed",
-      "cond": "gold>=15",
+      "cond": "gold>=15;!status:grave_scent",
       "act": "gold:-15;heal",
       "once": false
      },
      {
       "text": "Oczyść mnie z Piętna żywiołów. (30 talorów)",
       "next": "cleansed",
-      "cond": "gold>=30",
+      "cond": "gold>=30;!status:grave_scent",
       "act": "gold:-30;cure",
       "once": false
      },
      {
       "text": "Pobłogosław mnie przed drogą. (5 talorów)",
       "next": "blessed",
-      "cond": "!nogod;gold>=5",
+      "cond": "!nogod;gold>=5;!status:grave_scent",
       "act": "gold:-5;bless",
+      "once": false
+     },
+     {
+      "text": "Potrzebuję uzdrowienia i błogosławieństwa.",
+      "next": "scent",
+      "cond": "status:grave_scent",
       "once": false
      },
      {
@@ -1175,7 +1283,7 @@
       "once": false
      },
      {
-      "text": "Wyznaję winy – oskarżają mnie o herezję. (Pokuta: 50 talorów)",
+      "text": "Proszę o publiczne rozgrzeszenie z oskarżeń o herezję. (50 talorów)",
       "next": "penance",
       "cond": "heresy>=20;gold>=50",
       "act": "gold:-50;heresy:-40",
@@ -1206,17 +1314,17 @@
     "alts": [
      {
       "cond": "heresy>=30",
-      "text": "Kapłan nie podaje ci ręki. „Wiem, co mówią o tobie w mieście. Bogowie przyjmują skruchę – ale ja nie jestem bogiem. Mów, czego chcesz.”"
+      "text": "{n:Kapłan|Kapłanka} nie podaje ci ręki. „Wiem, co mówią o tobie w mieście. Bogowie przyjmują skruchę – ale ja nie jestem bogiem. Mów, czego chcesz.”"
      },
      {
       "cond": "prof:priest",
-      "text": "„{g:Brat|Siostra} w służbie! Witaj w domu {npcgod_gen}. Czego potrzebujesz, kapłanie?”"
+      "text": "„{g:Brat|Siostra} w służbie! Witaj w domu {npcgod_gen}. Czego potrzebujesz, {g:kapłanie|kapłanko}?”"
      }
     ]
    },
    {
     "id": "healed",
-    "text": "Ciepłe dłonie dotykają ran, a kapłan mruczy modlitwę. „Rany się zasklepiają. Idź w pokoju – i nie wracaj tak szybko.”",
+    "text": "Ciepłe dłonie dotykają ran, a {n:kapłan|kapłanka} mruczy modlitwę. „Rany się zasklepiają. Idź w pokoju – i nie wracaj tak szybko.”",
     "options": [
      {
       "text": "Dziękuję.",
@@ -1227,7 +1335,7 @@
    },
    {
     "id": "blessed",
-    "text": "Kapłan kreśli w powietrzu znak twojego boga. „Niech prowadzi twoje kroki i odwraca od ciebie ostrza.”",
+    "text": "{n:Kapłan|Kapłanka} kreśli w powietrzu znak twojego boga. „Niech prowadzi twoje kroki i odwraca od ciebie ostrza.”",
     "options": [
      {
       "text": "Dziękuję.",
@@ -1238,10 +1346,27 @@
    },
    {
     "id": "penance",
-    "text": "Kapłan kreśli nad tobą znak żywiołu. „Bogowie widzą skruchę. Ludzie zapomną szybciej, niż myślisz – o ile nie dasz im nowego powodu.”",
+    "text": "{n:Kapłan|Kapłanka} kreśli nad tobą znak żywiołu przy wszystkich w świątyni. „Ludzie widzieli, że się {g:ukorzyłeś|ukorzyłaś}. Zapomną szybciej, niż myślisz – o ile nie dasz im nowego powodu.”",
     "options": [
      {
       "text": "Dziękuję.",
+      "next": "start",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "var:kainer_debt>=1|status:grave_scent",
+      "text": "{n:Kapłan|Kapłanka} kreśli nad tobą znak żywiołu przy wszystkich w świątyni. „Ludzie przestaną szeptać. Ale to, co ciągnie się za tobą od czarnego kamienia, odpokutujesz tylko przy ołtarzu swojego boga – dobą postu i modlitwy.”"
+     }
+    ]
+   },
+   {
+    "id": "scent",
+    "text": "{n:Kapłan|Kapłanka} cofa się o krok. „Czuć od ciebie grób. Nie położę na tobie rąk, póki się nie oczyścisz – woda święcona albo pokuta przy ołtarzu twojego boga.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
       "next": "start",
       "once": false
      }
@@ -1260,7 +1385,7 @@
    },
    {
     "id": "patron",
-    "text": "„Uklęknij.” Kapłan kładzie ci dłoń na głowie. „Od dziś twoja dusza będzie zmierzać ku domenie {npcgod_gen} – o ile wiara będzie silna. Módl się przy ołtarzach, a gdy przyjdzie Ostatnia Podróż, światło twojego boga będzie bliżej.”",
+    "text": "„Uklęknij.” {n:Kapłan|Kapłanka} kładzie ci dłoń na głowie. „Od dziś twoja dusza będzie zmierzać ku domenie {npcgod_gen} – o ile wiara będzie silna. Módl się przy ołtarzach, a gdy przyjdzie Ostatnia Podróż, światło twojego boga będzie bliżej.”",
     "options": [
      {
       "text": "Przysięgam.",
@@ -1288,7 +1413,7 @@
    },
    {
     "id": "doubt",
-    "text": "Kapłan milczy chwilę. „Słyszą. Ale bogowie odeszli z tego świata przez Wrota, gdy Kainer zabił Kirgona. Mówimy do nich jak do kogoś w sąsiedniej izbie – nie zawsze odpowiadają, ale zawsze słyszą.”||„Gdyby nie słyszeli, nie byłoby Znamion ani zaklęć. Ale słyszeć to nie to samo, co pomagać. Resztę musimy zrobić sami.”",
+    "text": "{n:Kapłan|Kapłanka} milczy chwilę. „Słyszą. Ale bogowie odeszli z tego świata przez Wrota pod koniec Pierwszej Ery, po Wojnie Smoków. Mówimy do nich jak do kogoś w sąsiedniej izbie – nie zawsze odpowiadają, ale zawsze słyszą.”||„Gdyby nie słyszeli, nie byłoby Znamion ani zaklęć. Ale słyszeć to nie to samo, co pomagać. Resztę musimy zrobić sami.”",
     "options": [
      {
       "text": "Rozumiem.",
@@ -1317,7 +1442,7 @@
    },
    {
     "id": "initiated",
-    "text": "Ból jest krótki i oślepiający. Gdy wraca ci wzrok, na przedramieniu krwawi świeży znak. „Wstań, kapłanie. Już nikt nie nazwie cię heretykiem – dopóki władasz tylko naszym żywiołem.”",
+    "text": "Ból jest krótki i oślepiający. Gdy wraca ci wzrok, na przedramieniu krwawi świeży znak. „Wstań, {g:kapłanie|kapłanko}. Już nikt nie nazwie cię heretykiem – dopóki władasz tylko naszym żywiołem.”",
     "options": [
      {
       "text": "Dziękuję.",
@@ -1371,11 +1496,12 @@
   "nodes": [
    {
     "id": "start",
-    "text": "{greeting} Konie, obrok, siodła – wszystko u mnie.||Stajenny poklepuje gniadosza po szyi. „Spokojnie, mały… {hello}. Szukasz wierzchowca?”||Pachnie sianem i końskim potem. „Uważaj na tego karego, gryzie. Czego trzeba?”",
+    "text": "{greeting} Konie, obrok, siodła – wszystko u mnie.||{n:Stajenny|Stajenna} poklepuje gniadosza po szyi. „Spokojnie, mały… {hello}. Szukasz wierzchowca?”||Pachnie sianem i końskim potem. „Uważaj na tego karego, gryzie. Czego trzeba?”",
     "options": [
      {
       "text": "Ile za konia?",
       "next": "price",
+      "cond": "!race:drimhar",
       "once": false
      },
      {
@@ -1394,11 +1520,11 @@
       "once": false
      }
     ],
-    "returnText": "Stajenny prowadzi konia za uzdę. „Mów dalej.”",
+    "returnText": "{n:Stajenny|Stajenna} prowadzi konia za uzdę. „Mów dalej.”",
     "alts": [
      {
       "cond": "race:drimhar",
-      "text": "Stajenny zadziera głowę, coraz wyżej. „Na Pansusa… Olbrzymie, żaden koń cię nie uniesie. Ale obrok sprzedam, jak masz osła.”"
+      "text": "{n:Stajenny|Stajenna} zadziera głowę, coraz wyżej. „Na Pansusa… {g:Olbrzymie|Olbrzymko}, żaden koń cię nie uniesie. Ale obrok sprzedam, jak masz osła.”"
      },
      {
       "cond": "horse",
@@ -1408,7 +1534,7 @@
    },
    {
     "id": "price",
-    "text": "„Dobry wierzchowiec to sto pięćdziesiąt talorów, z siodłem. Konno pojedziesz dwa razy szybciej niż na piechotę. Pamiętaj tylko o obroku – zimą i na pustyni koń nie znajdzie trawy.”",
+    "text": "„Cena zależy od konia. Pokażę ci, co dziś mam. Konno pojedziesz dwa razy szybciej niż na piechotę. Pamiętaj tylko o obroku – zimą i na pustyni koń nie znajdzie trawy.”",
     "options": [
      {
       "text": "Rozumiem.",
@@ -1473,7 +1599,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Kapitan przyciska mokrą listę do skrzyni. „Uważaj na linę pod nogami. Od cumy nie odejdziemy, dopóki nie wyciągną beczki spod pokładu.”||Kapitan portu żuje tytoń i patrzy na morze. „{hello}. Płyniesz gdzieś czy {g:przyszedłeś|przyszłaś} popatrzeć na mewy?”",
+    "text": "Kapitan przyciska do skrzyni zawilgły spis ładunku. „Uważaj na linę pod nogami. Nie odbijemy, dopóki nie wyciągną beczki spod pokładu.”||Kapitan portu żuje tytoń i patrzy na morze. „{hello}. Płyniesz gdzieś czy {g:przyszedłeś|przyszłaś} popatrzeć na mewy?”",
     "options": [
      {
       "text": "Dokąd płyną statki?",
@@ -1505,7 +1631,7 @@
    },
    {
     "id": "routes",
-    "text": "„Wymień port. Popytam załogi, kto bierze ludzi. Kupcy mają pierwszeństwo, chyba że któryś woli wozić pod pokładem człowieka niż kolejną beczkę.”",
+    "text": "„Do portów na naszych trasach – które to, zobaczysz na mapie przy przystani. Powiedz, dokąd chcesz, a popytam załogi, kto bierze ludzi. Kupcy mają pierwszeństwo, chyba że któryś woli wieźć pod pokładem człowieka niż kolejną beczkę.”",
     "options": [
      {
       "text": "Rozumiem.",
@@ -1516,7 +1642,7 @@
    },
    {
     "id": "storms",
-    "text": "„W Czasie Burz lepiej siedzieć w porcie. Sztormy zatapiają co trzeci statek… no, może co dziesiąty. Ale spóźnienia murowane.”",
+    "text": "„W porze Buaana zawsze licz dzień zapasu. Jak wiatr obróci, załoga przeczeka w zatoce.”",
     "options": [
      {
       "text": "Dzięki.",
@@ -1527,7 +1653,7 @@
     "alts": [
      {
       "cond": "season:buaan",
-      "text": "„Spójrz na niebo. Właśnie teraz jest pora Buaana – kto wypływa, ten modli się dwa razy. Wypływam tylko za podwójną stawkę.”"
+      "text": "Kapitan pokazuje brodą na chmury. „Właśnie trwa pora Buaana. Licz dzień zapasu. Jak wiatr obróci, załoga przeczeka w zatoce.”"
      }
     ]
    },
@@ -1587,41 +1713,71 @@
   "nodes": [
    {
     "id": "start",
-    "text": "{greeting} Uczę tych, którzy płacą. Pięćdziesiąt talorów za lekcję. Pokażę ci, od czego zaczynałem. Dalej trzeba ćwiczyć w drodze.||Nauczyciel zakłada ręce na piersi. „Chcesz się czegoś nauczyć, czy tylko pomachać kijem? Pięćdziesiąt talorów za lekcję. Podstawy pokażę, mistrzem zrobi cię dopiero droga.”",
+    "text": "{greeting} Uczę tych, którzy płacą – jedna lekcja dziennie, a im więcej umiesz, tym drożej. Pokażę ci, od czego {n:zaczynałem|zaczynałam}. Dalej trzeba ćwiczyć w drodze.||{n:Nauczyciel|Nauczycielka} zakłada ręce na piersi. „Chcesz się czegoś nauczyć, czy tylko pomachać kijem? Jedna lekcja dziennie, cena rośnie z tym, co już umiesz. Podstawy pokażę, mistrzem zrobi cię dopiero droga.”",
     "options": [
      {
-      "text": "Trening walki wręcz. (50 talorów)",
-      "next": "done",
-      "cond": "gold>=50;melee<50",
-      "act": "gold:-50;skill:melee:4;time:120",
+      "text": "Trening walki wręcz. ({lessonprice:melee:50})",
+      "next": "done_melee",
+      "cond": "lesson:melee:50",
+      "act": "lesson:melee:4:50",
       "once": false
      },
      {
-      "text": "Trening strzelectwa. (50 talorów)",
-      "next": "done",
-      "cond": "gold>=50;ranged<50",
-      "act": "gold:-50;skill:ranged:4;time:120",
+      "text": "Trening walki wręcz – następna lekcja jutro.",
+      "next": "tomorrow",
+      "cond": "lessondone:melee",
       "once": false
      },
      {
-      "text": "Nauka przetrwania. (50 talorów)",
-      "next": "done",
-      "cond": "gold>=50;survival<50",
-      "act": "gold:-50;skill:survival:4;time:120",
+      "text": "Trening strzelectwa. ({lessonprice:ranged:50})",
+      "next": "done_ranged",
+      "cond": "lesson:ranged:50",
+      "act": "lesson:ranged:4:50",
       "once": false
      },
      {
-      "text": "Lekcja handlu i targowania. (50 talorów)",
-      "next": "done",
-      "cond": "gold>=50;trade<50",
-      "act": "gold:-50;skill:trade:4;time:120",
+      "text": "Trening strzelectwa – następna lekcja jutro.",
+      "next": "tomorrow",
+      "cond": "lessondone:ranged",
       "once": false
      },
      {
-      "text": "Nauka skradania. (50 talorów)",
-      "next": "done",
-      "cond": "gold>=50;stealth<50",
-      "act": "gold:-50;skill:stealth:4;time:120",
+      "text": "Nauka przetrwania. ({lessonprice:survival:50})",
+      "next": "done_survival",
+      "cond": "lesson:survival:50",
+      "act": "lesson:survival:4:50",
+      "once": false
+     },
+     {
+      "text": "Nauka przetrwania – następna lekcja jutro.",
+      "next": "tomorrow",
+      "cond": "lessondone:survival",
+      "once": false
+     },
+     {
+      "text": "Lekcja handlu i targowania. ({lessonprice:trade:50})",
+      "next": "done_trade",
+      "cond": "lesson:trade:50",
+      "act": "lesson:trade:4:50",
+      "once": false
+     },
+     {
+      "text": "Lekcja handlu i targowania – następna lekcja jutro.",
+      "next": "tomorrow",
+      "cond": "lessondone:trade",
+      "once": false
+     },
+     {
+      "text": "Nauka skradania. ({lessonprice:stealth:50})",
+      "next": "done_stealth",
+      "cond": "lesson:stealth:50",
+      "act": "lesson:stealth:4:50",
+      "once": false
+     },
+     {
+      "text": "Nauka skradania – następna lekcja jutro.",
+      "next": "tomorrow",
+      "cond": "lessondone:stealth",
       "once": false
      },
      {
@@ -1637,11 +1793,66 @@
     ]
    },
    {
-    "id": "done",
-    "text": "Dwie godziny potu, siniaków i przekleństw. „Dobrze. Lepiej niż myślałem. Wróć, gdy będziesz chciał więcej.”||„No! Wreszcie coś. Jeszcze kilka lekcji i może przestaniesz się wstydzić.”",
+    "id": "done_melee",
+    "text": "Dwie godziny potu, siniaków i przekleństw. „Dobrze. Lepiej, niż {n:myślałem|myślałam}. Wróć, gdy {g:będziesz chciał|będziesz chciała} więcej.”||„No! Wreszcie coś. Jeszcze kilka lekcji i może przestaniesz się wstydzić.”",
     "options": [
      {
       "text": "Dziękuję.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "done_ranged",
+    "text": "Dwie godziny przy tarczy na sianie. Palce masz otarte od cięciwy, ale ostatnie strzały siedzą blisko środka. „Oddychaj przed strzałem, nie po.”",
+    "options": [
+     {
+      "text": "Dziękuję.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "done_survival",
+    "text": "Dwie godziny za palisadą: ogień z mokrego drewna, węzły, chmury przed deszczem. „Jak zgubisz drogę, najpierw usiądź. Panika chodzi w kółko.”",
+    "options": [
+     {
+      "text": "Dziękuję.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "done_trade",
+    "text": "Dwie godziny przy straganie. {n:Nauczyciel|Nauczycielka} gra kupca, który nie chce zejść z ceny ani o miedziaka. W końcu schodzi o trzy. „Kto pierwszy poda cenę, ten zwykle przegrywa.”",
+    "options": [
+     {
+      "text": "Dziękuję.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "done_stealth",
+    "text": "Dwie godziny skradania się po skrzypiącej podłodze. Za każdym razem, gdy deska trzeszczy, dostajesz kijem w łydkę. Pod koniec kij odzywa się rzadziej.",
+    "options": [
+     {
+      "text": "Dziękuję.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "tomorrow",
+    "text": "„Na dziś wystarczy. Mięśnie muszą zapamiętać, czego się nauczyły – wróć jutro.”",
+    "options": [
+     {
+      "text": "Dobrze.",
       "next": "start",
       "once": false
      }
@@ -1666,7 +1877,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "{greeting}||Szlachcic unosi brew, jakby zobaczył plamę na kaftanie. „Tak? Czego?”||„Ach, podróżnik.” Szlachcic wącha chusteczkę nasączoną perfumą. „Mów, byle krótko.”",
+    "text": "{greeting}||{n:Szlachcic|Szlachcianka} unosi brew, jakby zobaczył plamę na kaftanie. „Tak? Czego?”||„Ach, podróżnik.” {n:Szlachcic|Szlachcianka} wącha chusteczkę nasączoną perfumą. „Mów, byle krótko.”",
     "options": [
      {
       "text": "Co ostatnio mówią ludzie?",
@@ -1684,7 +1895,7 @@
       "once": false
      },
      {
-      "text": "[Ogłada] Wasza wysokość raczy… żartować z biednego wędrowca?",
+      "text": "[Ogłada] Wasza wysokość raczy… żartować z {g:biednego wędrowca|biednej wędrowczyni}?",
       "next": "flatter",
       "cond": "oglada>=7",
       "once": true
@@ -1698,13 +1909,13 @@
     "alts": [
      {
       "cond": "level>=8",
-      "text": "Szlachcic prostuje się na twój widok. „Wieści o tobie dotarły i tutaj. Ludzie mówią o twoich czynach przy stołach. Czym mogę służyć?”"
+      "text": "{n:Szlachcic|Szlachcianka} prostuje się na twój widok. „Wieści o tobie dotarły i tutaj. Ludzie mówią o twoich czynach przy stołach. Czym mogę służyć?”"
      }
     ]
    },
    {
     "id": "why",
-    "text": "„Interesy. Mój ród ma tu ziemię, którą ktoś musi doglądać.”||„Uciekam od żony, jeśli musisz wiedzieć.”||„Polowanie. A raczej – udawanie, że poluję, podczas gdy służba robi resztę.”",
+    "text": "„Interesy. Mój ród ma tu ziemię, którą ktoś musi doglądać.”||„Uciekam od {n:żony|męża}, jeśli musisz wiedzieć.”||„Polowanie. A raczej – udawanie, że poluję, podczas gdy służba robi resztę.”",
     "options": [
      {
       "text": "Rozumiem.",
@@ -1726,10 +1937,10 @@
    },
    {
     "id": "flatter",
-    "text": "Szlachcic śmieje się mimo woli. „Masz język, wędrowcze! Lubię takich.” Rzuca ci sakiewkę. „Masz – za poprawę humoru.”",
+    "text": "{n:Szlachcic|Szlachcianka} śmieje się mimo woli. „Masz język, {g:wędrowcze|wędrowczyni}! Lubię takich ludzi.” Rzuca ci sakiewkę. „Masz – za poprawę humoru.”",
     "options": [
      {
-      "text": "Dziękuję, panie.",
+      "text": "Dziękuję, {n:panie|pani}.",
       "next": "start",
       "act": "gold:15",
       "once": false
@@ -1781,7 +1992,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "{greeting} Tropię zwierzynę, czasem coś gorszego.||Myśliwy czyści łuk i nawet nie podnosi wzroku. „Mów cicho. Zwierzyna słyszy dalej, niż myślisz.”||„{hello}. Wracasz z lasu? {g:Widziałeś|Widziałaś} coś?”",
+    "text": "{greeting} Tropię zwierzynę, czasem coś gorszego.||{n:Myśliwy|Myśliwa} czyści łuk i nawet nie podnosi wzroku. „Mów cicho. Zwierzyna słyszy dalej, niż myślisz.”||„{hello}. Wracasz z lasu? {g:Widziałeś|Widziałaś} coś?”",
     "options": [
      {
       "text": "Co poluje w okolicy?",
@@ -1805,7 +2016,7 @@
       "once": false
      }
     ],
-    "returnText": "Myśliwy sprawdza cięciwę. „Słucham.”"
+    "returnText": "{n:Myśliwy|Myśliwa} sprawdza cięciwę. „Słucham.”"
    },
    {
     "id": "beasts",
@@ -1820,7 +2031,7 @@
    },
    {
     "id": "teach",
-    "text": "Myśliwy przykuca i rysuje palcem w błocie. „Patrz. Złamana gałązka, ale liście jeszcze zielone – przeszło rano. Odcisk głębszy z przodu, bo biegło. A tu…” Godzinę później wiesz więcej niż rano.",
+    "text": "{n:Myśliwy|Myśliwa} przykuca i rysuje palcem w błocie. „Patrz. Złamana gałązka, ale liście jeszcze zielone – przeszło rano. Odcisk głębszy z przodu, bo biegło. A tu…” Godzinę później wiesz więcej niż rano.",
     "options": [
      {
       "text": "Dziękuję za lekcję.",
@@ -1875,7 +2086,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Ziemia słyszy twoje kroki, wędrowcze.||Druid stoi bez ruchu jak drzewo. Dopiero po chwili otwiera oczy. „Długo {g:szedłeś|szłaś}. Las to wie.”||„Cicho. Słuchaj.” Wiatr w gałęziach. „Teraz możesz mówić.”",
+    "text": "Ziemia słyszy twoje kroki, {g:wędrowcze|wędrowczyni}.||{n:Druid|Druidka} stoi bez ruchu jak drzewo. Dopiero po chwili otwiera oczy. „Długo {g:szedłeś|szłaś}. Las to wie.”||„Cicho. Słuchaj.” Wiatr w gałęziach. „Teraz możesz mówić.”",
     "options": [
      {
       "text": "Co mówi ziemia?",
@@ -1898,7 +2109,7 @@
       "once": false
      }
     ],
-    "returnText": "Druid przymyka oczy. „Mów.”"
+    "returnText": "{n:Druid|Druidka} przymyka oczy. „Mów.”"
    },
    {
     "id": "earth",
@@ -1967,7 +2178,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "„Czego chcesz od korony?”||Władca przygląda ci się zmęczonym wzrokiem. „Mów. Mam jeszcze trzy audiencje przed wieczerzą.”",
+    "text": "„Czego chcesz od korony?”||{n:Władca|Władczyni} przygląda ci się zmęczonym wzrokiem. „Mów. Mam jeszcze trzy audiencje przed wieczerzą.”",
     "options": [
      {
       "text": "Co ostatnio mówią ludzie?",
@@ -1975,7 +2186,7 @@
       "once": false
      },
      {
-      "text": "Wybacz, {sir}.",
+      "text": "Wybacz, {n:panie|pani}.",
       "next": "end",
       "once": false
      }
@@ -2026,7 +2237,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "„Czego?” Zbój bawi się nożem. „Idź swoją drogą, póki możesz.”",
+    "text": "„Czego?” {n:Zbój|Zbójniczka} bawi się nożem. „Idź swoją drogą, póki możesz.”",
     "options": [
      {
       "text": "Już idę.",
@@ -2043,7 +2254,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "{greeting}||Górnik wyciera czarne od pyłu ręce. „Na Pansusa, dzień jasny jak cholera. Czego?”||„Uważaj na głowę – tu wszystko jest za nisko.” {greeting}",
+    "text": "{greeting}||{n:Górnik|Górniczka} wyciera czarne od pyłu ręce. „Na Pansusa, dzień jasny jak cholera. Czego?”||„Uważaj na głowę – tu wszystko jest za nisko.” {greeting}",
     "options": [
      {
       "text": "Jak praca w kopalni?",
@@ -2066,7 +2277,7 @@
       "once": false
      }
     ],
-    "returnText": "Górnik wyciąga z kieszeni knot. „Co jeszcze?”"
+    "returnText": "{n:Górnik|Górniczka} wyciąga z kieszeni knot. „Co jeszcze?”"
    },
    {
     "id": "work",
@@ -2135,7 +2346,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "{greeting}||Rybak naprawia sieć, nie przerywając pracy. „Bierze dziś słabo. Może ty mi przynosisz szczęście?”||„{hello}. Ryby nie lubią hałasu, więc mów cicho.”",
+    "text": "{greeting}||{n:Rybak|Rybaczka} naprawia sieć, nie przerywając pracy. „Bierze dziś słabo. Może ty mi przynosisz szczęście?”||„{hello}. Ryby nie lubią hałasu, więc mów cicho.”",
     "options": [
      {
       "text": "Jak połowy?",
@@ -2158,7 +2369,7 @@
       "once": false
      }
     ],
-    "returnText": "Rybak przeciąga sznur przez pętelkę. „Pytaj dalej.”"
+    "returnText": "{n:Rybak|Rybaczka} przeciąga sznur przez pętelkę. „Pytaj dalej.”"
    },
    {
     "id": "catch",
@@ -2227,7 +2438,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Karczmarz przyciska szmatę do boku krasnoluda. Miska pod ławą od dawna jest pełna. Ranny trzyma zapieczętowany list pod koszulą. „Zamknij drzwi. Ci z przełęczy mogą jeszcze tu zajrzeć.”",
+    "text": "Parobek z karczmy przyciska szmatę do boku krasnoluda. Woda w misce pod ławą dawno zrobiła się czerwona. Ranny trzyma zapieczętowany list pod koszulą. „Zamknij drzwi. Ci z przełęczy mogą jeszcze tu zajrzeć.”",
     "options": [
      {
       "text": "Kim byli ludzie z przełęczy?",
@@ -2314,7 +2525,7 @@
    },
    {
     "id": "dying",
-    "text": "Hadrik rozluźnia palce. Karczmarz odstawia miskę, czeka chwilę i dopiero wtedy zdejmuje czapkę.",
+    "text": "Hadrik rozluźnia palce. Parobek odstawia miskę, czeka chwilę i dopiero wtedy zdejmuje czapkę.",
     "options": [
      {
       "text": "[Zamknij Hadrikowi oczy]",
@@ -2380,12 +2591,12 @@
       "text": "„Rodziny przyszły przed świtem. Nikt nie bił w dzwony.”"
      },
      {
-      "cond": "flag:capital_done",
+      "cond": "flag:sponsor_ligort",
       "text": "Ladrigal unosi wzrok znad dokumentów. „Znowu ty. Wieści z Elonhall? Mów – tym razem mam czas.”"
      },
      {
       "cond": "questdone:sq_rowni",
-      "text": "Król wstaje, gdy wchodzisz – zaszczyt, którego nie dostępują nawet hrabiowie. „Pogromca Równych. Czym mogę służyć?”"
+      "text": "Król wstaje, gdy wchodzisz – zaszczyt, którego nie dostępują nawet hrabiowie. „{g:Pogromca|Pogromczyni} Równych Żywiołom. Czym mogę służyć?”"
      }
     ]
    },
@@ -2442,7 +2653,7 @@
    },
    {
     "id": "rowni_done",
-    "text": "Na widok pięciu mieczy Ladrigal wstaje. „Rodziny proszą o pochówek. Ci, którym Równi zabrali dobytek, proszą, żeby nie bić w dzwony. Pochowam ich tak czy inaczej. Powiedz mi, co mam przy tym powiedzieć.”",
+    "text": "Ladrigal słucha twojej relacji do końca. Przy piątym imieniu odkłada pióro i wstaje. „Rodziny proszą o pochówek. Ci, którym Równi Żywiołom zabrali dobytek, proszą, żeby nie bić w dzwony. Pochowam ich tak czy inaczej. Powiedz mi, co mam przy tym powiedzieć.”",
     "options": [
      {
       "text": "Pochowaj ich jawnie. Powiedz ludziom także, za co musieli odejść.",
@@ -2460,7 +2671,7 @@
     "alts": [
      {
       "cond": "flag:rowny_testimony_fire",
-      "text": "Ladrigal słucha tego, co zapisano w jaskini. „Tamten głos znał imiona ludzi, których zostawili po drodze? My mamy pięć mieczy, oni mieli tylko imiona. Kogo wymienić, kiedy będziemy ich chować?”"
+      "text": "Ladrigal słucha tego, co zapisano w jaskini. „Tamten głos znał imiona ludzi, których zostawili po drodze? Imiona paladynów zna w Ligorcie każde dziecko. Tamtych nikt nie spisał. Kogo wymienić, kiedy będziemy ich chować?”"
      }
     ]
    }
@@ -2475,7 +2686,7 @@
     "text": "Król Galithii, krasnolud o siwej brodzie zaplecionej w warkocze, stoi nad mapą pełną czarnych znaków. Każdy znak to utracona osada. „Kolejny ochotnik? Mów. Krótko.”",
     "options": [
      {
-      "text": "Niosę list Thorena. Kurier Hadrik nie żyje.",
+      "text": "Niosę list Hadrika. Kurier nie żyje.",
       "next": "capital",
       "cond": "quest:main=capital;item:courier_letter",
       "once": false
@@ -2483,13 +2694,19 @@
      {
       "text": "Mam Klucz Tigarusa. Idę do Wrót.",
       "next": "gates",
-      "cond": "quest:main=gates;!flag:falham_aid",
+      "cond": "quest:main=gates;!flag:falham_aid;has:tigarus_key",
       "once": false
      },
      {
-      "text": "Co będzie z Lipowym Gajem?",
+      "text": "Co z Lipowym Gajem?",
       "next": "aftermath",
       "cond": "flag:ending_chosen;var:story_ending<3",
+      "once": false
+     },
+     {
+      "text": "Co z naradą królów?",
+      "next": "council",
+      "cond": "var:story_ending=2",
       "once": false
      },
      {
@@ -2541,18 +2758,29 @@
    },
    {
     "id": "aftermath",
-    "text": "Falham odwraca leżący na mapie meldunek. „Z Lipowego Gaju. Tej nocy po raz pierwszy zdjęli pół warty z palisady.”",
+    "text": "Falham odwraca leżący na mapie meldunek. „Z Lipowego Gaju. Tej nocy po raz pierwszy zdjęli pół warty z palisady. Pierwszy raz od lat nikt ich do tego nie zmuszał.”",
     "options": [
      {
       "text": "Oby jutro też mogli.",
-      "next": "end",
+      "next": "start",
       "once": false
      }
     ],
     "alts": [
      {
       "cond": "var:story_ending=2",
-      "text": "Falham stawia łokcie na mapie. „Przywiozę Klucz Vinriego na naradę osobiście. Dopóki się nie zgodzimy, nikt z moich ludzi nie odjedzie z twoim.”"
+      "text": "Falham odwraca leżący na mapie meldunek. „Z Lipowego Gaju. Warty na palisadzie wciąż podwójne. Ludzie pytają, czy Klucz coś zmienił. Odpowiadam, że jeszcze nie.”"
+     }
+    ]
+   },
+   {
+    "id": "council",
+    "text": "Falham stawia łokcie na mapie. „Przywiozę Klucz Vinriego na naradę osobiście. Dopóki się nie zgodzimy, nikt z moich ludzi nie odjedzie z twoim.”",
+    "options": [
+     {
+      "text": "Rozumiem, panie.",
+      "next": "start",
+      "once": false
      }
     ]
    },
@@ -2671,7 +2899,13 @@
      {
       "text": "Ty też jesteś półelfem. Jak to jest?",
       "next": "halfelf",
-      "cond": "race:halfelf",
+      "cond": "race:halfelf;!flag:keldaros_halfelf",
+      "once": false
+     },
+     {
+      "text": "Wszędzie gość, nigdzie domownik?",
+      "next": "halfelf_again",
+      "cond": "race:halfelf;flag:keldaros_halfelf",
       "once": false
      },
      {
@@ -2684,7 +2918,7 @@
    },
    {
     "id": "capital",
-    "text": "Keldaros czyta bez wyrazu. „Klucz Tigarusa… Tigarus był bogiem Lanarów i opiekunem tych ziem. Jeśli ktoś ma prawo go szukać, to Mardania.” Uśmiecha się chłodno. „Ale ja jestem królem, nie poszukiwaczem. Jedź do Elonhall, do Akademii. I wróć, gdy będziesz wiedział więcej.”",
+    "text": "Keldaros czyta bez wyrazu. „Klucz Tigarusa… Tigarus był bogiem Lanarów i opiekunem tych ziem. Jeśli ktoś ma prawo go szukać, to Mardania.” Uśmiecha się chłodno. „Ale ja jestem królem, nie poszukiwaczem. Jedź do Elonhall, do Akademii. I wróć, gdy {g:będziesz wiedział|będziesz wiedziała} więcej.”",
     "options": [
      {
       "text": "Tak zrobię.",
@@ -2712,7 +2946,18 @@
      {
       "text": "Zapamiętam.",
       "next": "start",
-      "act": "rep:mardania:2",
+      "act": "flag:keldaros_halfelf;rep:mardania:2",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "halfelf_again",
+    "text": "Keldaros unosi kącik ust. „Ale za to widzimy, gdzie obie strony kłamią. Mówiłem ci.”",
+    "options": [
+     {
+      "text": "Pamiętam.",
+      "next": "start",
       "once": false
      }
     ]
@@ -2733,7 +2978,7 @@
       "once": false
      },
      {
-      "text": "Dlaczego abdykowałaś?",
+      "text": "Dlaczego zrzekłaś się korony, pani?",
       "next": "abdication",
       "once": false
      },
@@ -2831,9 +3076,15 @@
       "once": false
      },
      {
-      "text": "W Twierdzy jest napis o smoku. Kto może pomóc?",
+      "text": "Glify w Twierdzy mówią o ostatnim z Burzowych i o Oku. Kto może pomóc?",
       "next": "bormfar_hint",
-      "cond": "quest:main=bormfar",
+      "cond": "quest:main=bormfar;flag:read_glyphs",
+      "once": false
+     },
+     {
+      "text": "Biała Pani nie żyje. Ale nie wiem, czego dalej szukać.",
+      "next": "bormfar_unread",
+      "cond": "quest:main=bormfar;!flag:read_glyphs",
       "once": false
      },
      {
@@ -2849,9 +3100,15 @@
       "once": false
      },
      {
-      "text": "Biała Pani mówiła o karze za odmowę.",
+      "text": "Biała Pani kazała mi zapytać, kto spisał jej wyrok.",
       "next": "white_answer",
       "cond": "flag:white_lady_heard;!flag:ilse_white_record",
+      "once": false
+     },
+     {
+      "text": "Czy Biała Pani zawarła pakt z Kainerem?",
+      "next": "white_pact",
+      "cond": "flag:ilse_white_record",
       "once": false
      },
      {
@@ -2879,6 +3136,18 @@
     "returnText": "Ilse odsuwa zwój, żeby zrobić miejsce na stole. „Co jeszcze mamy na nim położyć?”",
     "alts": [
      {
+      "cond": "var:story_ending=1",
+      "text": "Ilse przypina do ściany meldunek z Rubieży. „Wrota zamknięte. Piszę to trzeci raz i trzeci raz nie wierzę. Siadaj. Chcę zapisać, jak to wyglądało.”"
+     },
+     {
+      "cond": "var:story_ending=2",
+      "text": "Ilse układa na stole cztery puste kartki – po jednej dla każdej korony. „Klucz po stronie żywych. Teraz najtrudniejsze: żeby żywi się dogadali.”"
+     },
+     {
+      "cond": "var:story_ending=3",
+      "text": "Ilse nie wstaje zza stołu. „Na Rubieżach nowy licz prowadzi kolumny na zachód. Mówią, że szedł od Wrót.” Patrzy na ciebie długo. „Czego chcesz?”"
+     },
+     {
       "cond": "flag:ilse_key",
       "text": "Ilse nie podnosi wzroku znad lanarskich zapisków o Wrotach. „Jeszcze tu jesteś? Wrota same się nie zamkną. …Albo otworzą. Idź już.”"
      },
@@ -2890,7 +3159,7 @@
    },
    {
     "id": "brief",
-    "text": "Ilse zdejmuje okulary i przeciera je rąbkiem szaty. „Więc to prawda… W Gravefell. Lanarowie dostali klucz od Tigarusa i zaginęli z nim pod koniec I Ery. Ich miasta leżą pod piaskami Barin-Amal. Pod Martwymi Kotlinami jest jedno z nich – piaskuny krążą tam od stuleci, a to znak, że magia wciąż żyje. Lanarowie zapisywali ważne miejsca na gwiezdnych mapach – układach Wymiarów. Przynieś mi taką mapę.”",
+    "text": "Ilse zdejmuje okulary i przeciera je rąbkiem szaty. „Więc to prawda, co wyczytali w Gravefell… Lanarowie dostali klucz od Tigarusa i zaginęli z nim pod koniec I Ery. Ich miasta leżą pod piaskami Barin-Amal. Pod Martwymi Kotlinami jest jedno z nich – piaskuny krążą tam od stuleci, a to znak, że magia wciąż żyje. Lanarowie zapisywali ważne miejsca na gwiezdnych mapach – układach Wymiarów. Przynieś mi taką mapę.”",
     "options": [
      {
       "text": "Ruszam do Martwych Kotlin.",
@@ -2907,19 +3176,19 @@
     "alts": [
      {
       "cond": "flag:sponsor_galithia",
-      "text": "Ilse czyta dopisek Falhama. „Na froncie czekają na odpowiedź. Najpierw Martwe Kotliny. W zasypanym mieście szukaj płyty z kręgami.”"
+      "text": "Ilse zdejmuje okulary i przeciera je rąbkiem szaty. „Więc to prawda, co wyczytali w Gravefell… Lanarowie dostali klucz od Tigarusa i zaginęli z nim pod koniec I Ery. Ich miasta leżą pod piaskami Barin-Amal. Pod Martwymi Kotlinami jest jedno z nich – piaskuny krążą tam od stuleci, a to znak, że magia wciąż żyje. Lanarowie zapisywali ważne miejsca na gwiezdnych mapach – układach Wymiarów. Przynieś mi taką mapę.” Zerka na dopisek Falhama. „Na froncie czekają na odpowiedź. Nie każ im czekać dłużej, niż trzeba.”"
      },
      {
       "cond": "flag:sponsor_antryian",
-      "text": "Ilse zatrzaskuje drzwi archiwum. „Eldric kazał wpuścić cię bokiem. Na głos nic tu nie znaleźliśmy. A teraz spójrz na Martwe Kotliny. W ruinach szukaj płyty z kręgami.”"
+      "text": "Ilse zdejmuje okulary i przeciera je rąbkiem szaty. „Więc to prawda, co wyczytali w Gravefell… Lanarowie dostali klucz od Tigarusa i zaginęli z nim pod koniec I Ery. Ich miasta leżą pod piaskami Barin-Amal. Pod Martwymi Kotlinami jest jedno z nich – piaskuny krążą tam od stuleci, a to znak, że magia wciąż żyje. Lanarowie zapisywali ważne miejsca na gwiezdnych mapach – układach Wymiarów. Przynieś mi taką mapę.” Zatrzaskuje drzwi archiwum. „Eldric kazał wpuścić cię bokiem. Oficjalnie niczego tu nie znaleźliśmy – i niech tak zostanie.”"
      },
      {
       "cond": "flag:sponsor_mardania",
-      "text": "Ilse podsuwa mapę. „Keldaros chce miejsca przy stole, jeśli znajdziesz Klucz. Zacznijmy od płyty z kręgami w ruinach pod Martwymi Kotlinami.”"
+      "text": "Ilse zdejmuje okulary i przeciera je rąbkiem szaty. „Więc to prawda, co wyczytali w Gravefell… Lanarowie dostali klucz od Tigarusa i zaginęli z nim pod koniec I Ery. Ich miasta leżą pod piaskami Barin-Amal. Pod Martwymi Kotlinami jest jedno z nich – piaskuny krążą tam od stuleci, a to znak, że magia wciąż żyje. Lanarowie zapisywali ważne miejsca na gwiezdnych mapach – układach Wymiarów. Przynieś mi taką mapę.” Stuka palcem w pieczęć Keldarosa. „Keldaros chce miejsca przy stole, jeśli znajdziesz Klucz. Zapamiętaj to.”"
      },
      {
       "cond": "flag:sponsor_ligort",
-      "text": "Ilse zakrywa pieczęć Ladrigala. „Prosi, żeby rody nie dostały odpisu. Pod Martwymi Kotlinami szukaj miasta i płyty z kręgami.”"
+      "text": "Ilse zdejmuje okulary i przeciera je rąbkiem szaty. „Więc to prawda, co wyczytali w Gravefell… Lanarowie dostali klucz od Tigarusa i zaginęli z nim pod koniec I Ery. Ich miasta leżą pod piaskami Barin-Amal. Pod Martwymi Kotlinami jest jedno z nich – piaskuny krążą tam od stuleci, a to znak, że magia wciąż żyje. Lanarowie zapisywali ważne miejsca na gwiezdnych mapach – układach Wymiarów. Przynieś mi taką mapę.” Zakrywa dłonią pieczęć Ladrigala. „Król prosi, żeby rody nie dostały odpisu. Rozumiem go lepiej, niż bym chciała.”"
      }
     ]
    },
@@ -2978,10 +3247,28 @@
    },
    {
     "id": "bormfar_hint",
-    "text": "„Smok? Ostatni smok?” Ilse siada ciężko na stosie ksiąg, nie zważając na kurz. „W Aethren pije Bormfar Szalony – jedyny człowiek, który przeżył spotkanie ze smokiem. W Wichrowych Grzbietach. Jeśli ktoś wie, gdzie jest leże, to on.” Patrzy na kryształ na twojej szyi. „A to… Oko Lanara. Lanarowie rozmawiali ze smokami przez trzecie oko. Może ty też zdołasz.”",
+    "text": "„Ostatni z Burzowych – tak Lanarowie nazywali smoki Tigarusa. Smok? Ostatni smok?” Ilse siada ciężko na stosie ksiąg, nie zważając na kurz. „W Aethren pije Bormfar Szalony – jedyny człowiek, który przeżył spotkanie ze smokiem. W Wichrowych Grzbietach. Jeśli ktoś wie, gdzie jest leże, to on. A Oko… jeśli w skarbcu Twierdzy leżał kryształ z wyrytym okiem, to było Oko Lanara. Lanarowie rozmawiali ze smokami przez trzecie oko.”",
     "options": [
      {
       "text": "Idę do Aethren.",
+      "next": "end",
+      "act": "discover:aethren",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "has:lanar_eye",
+      "text": "„Ostatni z Burzowych – tak Lanarowie nazywali smoki Tigarusa. Smok? Ostatni smok?” Ilse siada ciężko na stosie ksiąg, nie zważając na kurz. „W Aethren pije Bormfar Szalony – jedyny człowiek, który przeżył spotkanie ze smokiem. W Wichrowych Grzbietach. Jeśli ktoś wie, gdzie jest leże, to on.” Spogląda na kryształ, który {g:przyniosłeś|przyniosłaś} z Twierdzy. „A to… Oko Lanara. Lanarowie rozmawiali ze smokami przez trzecie oko. Może ty też zdołasz.”"
+     }
+    ]
+   },
+   {
+    "id": "bormfar_unread",
+    "text": "Ilse marszczy brwi. „Lanarowie nie budowali hal bez napisów. Przy leżu Białej Pani na pewno coś wyryli – wróć i przepisz glify.” Zastanawia się. „Najstarsze odpisy łączą Twierdzę z Burzowymi, smokami Tigarusa. Jeśli to prawda, w Aethren pije Bormfar Szalony. On jeden przeżył spotkanie ze smokiem.”",
+    "options": [
+     {
+      "text": "Przepiszę glify i pójdę do Aethren.",
       "next": "end",
       "act": "discover:aethren",
       "once": false
@@ -2990,7 +3277,7 @@
    },
    {
     "id": "key",
-    "text": "Ilse długo nie może wydobyć głosu. „Piąty Klucz…” Wyciąga rękę, ale nie dotyka. Wreszcie wyjmuje z szuflady zwój. „Lanarskie zapiski o Wrotach Wymiarów. Bogowie zbudowali je, by opuścić świat. Klucz to fragment mocy Kirgona – osadzony w pieczęci Wrót mógłby je zamknąć. Na jakiś czas. Albo…” Urywa. „Albo możesz zatrzymać go dla królów. Z pięcioma kluczami Twierdzę Arthal da się otworzyć. Nie wiem, co jest gorsze.”",
+    "text": "Ilse długo nie może wydobyć głosu. „Piąty Klucz…” Wyciąga rękę, ale nie dotyka. Wreszcie wyjmuje z szuflady zwój. „Lanarskie zapiski o Wrotach Wymiarów. Ludzie mówią na nie Wrota Śmierci – te otwarte na Rubieżach. Bogowie połączyli nimi swoje domeny ze światem – i przez nie odeszli. Klucz to fragment mocy Kirgona – osadzony w pieczęci Wrót mógłby je zamknąć. Na jakiś czas. Albo…” Urywa. „Albo możesz zatrzymać go dla królów. Z pięcioma kluczami Twierdzę Arthal da się otworzyć. Nie wiem, co jest gorsze.” Podsuwa ci kamienną oprawę. „Pieczęć Wrót. Jeśli osadzisz w niej Klucz, żar go stopi i przejście się zamknie. Klucza już nie odzyskasz.”",
     "options": [
      {
       "text": "Ruszam do Wrót Wymiarów.",
@@ -3002,25 +3289,25 @@
     "alts": [
      {
       "cond": "flag:sponsor_ligort",
-      "text": "Ilse odkłada liścik z Kaldornu pod pusty kałamarz. „Ladrigal prosi, żeby w razie zachowania Klucza zawiadomić go przed rodami. Ja proszę, żebyś przed decyzją mieć w pamięci Rubieże. Weź pieczęć. Oprawka utrzyma ją we Wrotach.”"
+      "text": "Ilse długo nie może wydobyć głosu. „Piąty Klucz…” Wyciąga rękę, ale nie dotyka. Wreszcie wyjmuje z szuflady zwój. „Lanarskie zapiski o Wrotach Wymiarów. Ludzie mówią na nie Wrota Śmierci – te otwarte na Rubieżach. Bogowie połączyli nimi swoje domeny ze światem – i przez nie odeszli. Klucz to fragment mocy Kirgona – osadzony w pieczęci Wrót mógłby je zamknąć. Na jakiś czas. Albo…” Urywa. „Albo możesz zatrzymać go dla królów. Z pięcioma kluczami Twierdzę Arthal da się otworzyć. Nie wiem, co jest gorsze.” Podsuwa ci kamienną oprawę. „Pieczęć Wrót. Jeśli osadzisz w niej Klucz, żar go stopi i przejście się zamknie. Klucza już nie odzyskasz.” Odkłada liścik z Kaldornu pod pusty kałamarz. „Ladrigal prosi, żeby w razie zachowania Klucza zawiadomić go przed rodami. Ja proszę tylko, żebyś przed decyzją {g:pamiętał|pamiętała} o Rubieżach.”"
      },
      {
       "cond": "flag:sponsor_galithia",
-      "text": "Ilse pokazuje ślad marszu na mapie. „Posłaniec Falhama przywiózł świeży meldunek z Rubieży. Wyjdź od strony palisady. Weź pieczęć. Żar Klucza może zamknąć Wrota, ale Klucz wtedy przepadnie.”"
+      "text": "Ilse długo nie może wydobyć głosu. „Piąty Klucz…” Wyciąga rękę, ale nie dotyka. Wreszcie wyjmuje z szuflady zwój. „Lanarskie zapiski o Wrotach Wymiarów. Ludzie mówią na nie Wrota Śmierci – te otwarte na Rubieżach. Bogowie połączyli nimi swoje domeny ze światem – i przez nie odeszli. Klucz to fragment mocy Kirgona – osadzony w pieczęci Wrót mógłby je zamknąć. Na jakiś czas. Albo…” Urywa. „Albo możesz zatrzymać go dla królów. Z pięcioma kluczami Twierdzę Arthal da się otworzyć. Nie wiem, co jest gorsze.” Podsuwa ci kamienną oprawę. „Pieczęć Wrót. Jeśli osadzisz w niej Klucz, żar go stopi i przejście się zamknie. Klucza już nie odzyskasz.” Pokazuje ślad marszu na mapie. „Posłaniec Falhama przywiózł świeży meldunek z Rubieży. Idź od strony palisady Lipowego Gaju – tam cię przepuszczą.”"
      },
      {
       "cond": "flag:sponsor_antryian",
-      "text": "„Ludzie Eldrica zrobili odpis, zanim zdążyłam schować zwój. Rada będzie pytać o Klucz. Niech pyta. To pieczęć do zamknięcia Wrót. Klucz po użyciu się z nią zespoli.”"
+      "text": "Ilse długo nie może wydobyć głosu. „Piąty Klucz…” Wyciąga rękę, ale nie dotyka. Wreszcie wyjmuje z szuflady zwój. „Lanarskie zapiski o Wrotach Wymiarów. Ludzie mówią na nie Wrota Śmierci – te otwarte na Rubieżach. Bogowie połączyli nimi swoje domeny ze światem – i przez nie odeszli. Klucz to fragment mocy Kirgona – osadzony w pieczęci Wrót mógłby je zamknąć. Na jakiś czas. Albo…” Urywa. „Albo możesz zatrzymać go dla królów. Z pięcioma kluczami Twierdzę Arthal da się otworzyć. Nie wiem, co jest gorsze.” Podsuwa ci kamienną oprawę. „Pieczęć Wrót. Jeśli osadzisz w niej Klucz, żar go stopi i przejście się zamknie. Klucza już nie odzyskasz.” „Ludzie Eldrica zrobili odpis zwoju, zanim zdążyłam go schować. Rada będzie pytać o Klucz. Niech pyta.”"
      },
      {
       "cond": "flag:sponsor_mardania",
-      "text": "Ilse podsuwa list spod szkatuły. „Keldaros dalej chce narady. Nie umie odpowiedzieć, kto będzie trzymał warty na Rubieżach, póki naradzają się królowie. Weź pieczęć. Jeśli zamkniesz Wrota, Klucz się w niej stopi.”"
+      "text": "Ilse długo nie może wydobyć głosu. „Piąty Klucz…” Wyciąga rękę, ale nie dotyka. Wreszcie wyjmuje z szuflady zwój. „Lanarskie zapiski o Wrotach Wymiarów. Ludzie mówią na nie Wrota Śmierci – te otwarte na Rubieżach. Bogowie połączyli nimi swoje domeny ze światem – i przez nie odeszli. Klucz to fragment mocy Kirgona – osadzony w pieczęci Wrót mógłby je zamknąć. Na jakiś czas. Albo…” Urywa. „Albo możesz zatrzymać go dla królów. Z pięcioma kluczami Twierdzę Arthal da się otworzyć. Nie wiem, co jest gorsze.” Podsuwa ci kamienną oprawę. „Pieczęć Wrót. Jeśli osadzisz w niej Klucz, żar go stopi i przejście się zamknie. Klucza już nie odzyskasz.” Podsuwa list spod szkatuły. „Keldaros dalej chce narady. Tylko nie umie powiedzieć, kto będzie trzymał warty na Rubieżach, póki królowie się naradzają.”"
      }
     ]
    },
    {
     "id": "white_answer",
-    "text": "Ilse odkłada pióro. „W odpisie jest wyrok. Spisał go człowiek, który go wykonał. Jego wersji uczę od dwudziestu lat.”",
+    "text": "Ilse odkłada pióro i wyciąga z szuflady pożółkły odpis. „To kopia kopii. Oryginał spisał Lanar, który wykonał wyrok – jej kat. Nasz egzemplarz przywieźli z Ashdath trzysta lat temu. I tylko tę wersję powtarzam studentom od dwudziestu lat.”",
     "options": [
      {
       "text": "Zapisz obie wersje.",
@@ -3031,8 +3318,19 @@
     ]
    },
    {
+    "id": "white_pact",
+    "text": "Ilse przewraca kartkę odpisu. „Tak stoi w wyroku. Kat tak napisał.” Zamyka teczkę. „Zapytaj mnie jeszcze raz, kiedy znajdziesz coś, czego nie spisał kat.”",
+    "options": [
+     {
+      "text": "Zapamiętam.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
     "id": "after",
-    "text": "Ilse odsuwa pustą szkatułę. „Miałam tu miejsce na Klucz. Chodź. Zróbmy w nim miejsce na listy od tych, którzy przeżyli.”",
+    "text": "Ilse odsuwa pustą szkatułę. „Miałam tu miejsce na Klucz. Chodź. Zróbmy w niej miejsce na listy od tych, którzy przeżyli.”",
     "options": [
      {
       "text": "Bywaj, Ilse.",
@@ -3080,14 +3378,14 @@
     "text": "Bormfar rozplata na stole dwa końce przetartej liny. „Jeśli chodzi ci o tamtą wyprawę, siadaj po tej stronie. Stąd widać drzwi.”",
     "options": [
      {
-      "text": "Postawię ci Błękitnik. Pokażesz mi drogę?",
+      "text": "Postawię ci Błękitnik za szkic drogi do leża.",
       "next": "story",
       "cond": "quest:main=bormfar;item:blekitnik;!flag:bormfar_paid",
       "act": "take:blekitnik;flag:bormfar_paid",
       "once": false
      },
      {
-      "text": "Zapłacę za twój czas. (60 talorów)",
+      "text": "Zapłacę za szkic drogi do leża. (60 talorów)",
       "next": "story",
       "cond": "quest:main=bormfar;gold>=60;!flag:bormfar_paid",
       "act": "gold:-60;flag:bormfar_paid",
@@ -3107,7 +3405,7 @@
      },
      {
       "text": "[Łowca] Gdzie znaleźliście pierwszy świeży trop?",
-      "next": "scar",
+      "next": "first_trail",
       "cond": "quest:main=bormfar;prof:hunter",
       "once": false
      },
@@ -3146,17 +3444,45 @@
    },
    {
     "id": "scar",
-    "text": "„Zielony Cień zabił moją wyprawę. Błękitnego widziałem, kiedy wróciłem sam. Czy to dwa smoki, czy raz oczy mnie oszukały? Spytałbym człowieka, który trzymał drugi koniec liny. Gdyby żył.”",
+    "text": "„Zielony Cień zabił moją wyprawę. Błękitnego widziałem, kiedy wracałem sam. Dwa smoki? Czy oczy mnie oszukały? Spytałbym człowieka, który trzymał drugi koniec liny. Gdyby żył.”",
     "options": [
      {
-      "text": "Pokaż, gdzie wróciłeś. Szukam leża błękitnego.",
+      "text": "Pokaż, gdzie go widziałeś. Szukam leża błękitnego.",
       "next": "story",
-      "cond": "quest:main=bormfar",
+      "cond": "quest:main=bormfar;flag:bormfar_paid",
+      "once": false
+     },
+     {
+      "text": "Pokaż, gdzie go widziałeś. Szukam leża błękitnego.",
+      "next": "price",
+      "cond": "quest:main=bormfar;!flag:bormfar_paid",
       "once": false
      },
      {
       "text": "Zostawię cię w spokoju.",
       "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "price",
+    "text": "Bormfar zwija mapę. „O tym, kto zginął, opowiadam za darmo. Drogę rysuję za butelkę Błękitnika albo sześćdziesiąt talorów. Tyle kosztowała mnie lina.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "first_trail",
+    "text": "Bormfar mruży oczy i pierwszy raz patrzy na ciebie uważnie. „Pierwsze świeże bruzdy znaleźliśmy na skalnym progu. Wtedy wszyscy patrzyliśmy pod nogi. Trzeba było spojrzeć w górę.”",
+    "options": [
+     {
+      "text": "Pokaż mi ten próg na szkicu.",
+      "next": "story",
       "once": false
      }
     ]
@@ -3193,7 +3519,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Smok podnosi łeb. Łuski trzeszczą od wyładowań, a powietrze pachnie burzą. Ogromne oczy skupiają się na tobie – a potem na twoim czole.",
+    "text": "Smok podnosi łeb. Łuski trzeszczą od wyładowań, a powietrze pachnie burzą. Między jego szponami, na lodzie, żarzy się kawałek metalu. Ogromne oczy skupiają się na tobie – a potem na twoim czole.",
     "options": [
      {
       "text": "[Oko Lanara] Dotknij kryształu i przemów myślą.",
@@ -3230,16 +3556,16 @@
    },
    {
     "id": "speak",
-    "text": "Kryształ rozgrzewa się. W twojej głowie rozbrzmiewa głos jak grom w oddali:\n„Słowa Lanarów w twojej głowie. Dawno ich nie słyszałem. Czy wiesz, czego ode mnie chcesz?”\nSpod jego skrzydła wysuwa się metal rozżarzony do czerwoności.",
+    "text": "Kryształ rozgrzewa się. W twojej głowie rozbrzmiewa głos jak grom w oddali:\n„Słowa Lanarów w twojej głowie. Dawno ich nie słyszałem. Czy wiesz, o co prosisz?”\nSmok przysuwa łapę bliżej rozżarzonego metalu.",
     "options": [
      {
       "text": "Przysięgam, że klucz nie trafi do Kainera.",
-      "next": "gift",
+      "next": "gift_oath",
       "once": false
      },
      {
       "text": "W Twierdzy wyryli, że czekasz na tego, kto nosi Oko.",
-      "next": "gift",
+      "next": "gift_glyph",
       "cond": "flag:read_glyphs",
       "once": false
      },
@@ -3261,20 +3587,44 @@
     "options": [
      {
       "text": "Przysięgam, że klucz nie trafi do Kainera.",
-      "next": "gift",
+      "next": "gift_oath",
       "once": false
      }
     ]
    },
    {
-    "id": "gift",
-    "text": "„Dowiem się, po co ci Klucz, gdy go użyjesz. Oni też prosili, żebym im uwierzył.” Smok przesuwa Klucz po lodzie.\nPotem rozpościera skrzydła i odlatuje przez szczelinę w lodzie, w burzę.",
+    "id": "gift_oath",
+    "text": "„Przysięga żywego. Lanarowie też przysięgali.” Smok długo patrzy ci w oczy. „Dowiem się, ile była warta, gdy użyjesz Klucza. Oni też prosili, żebym im uwierzył.” Szpon przesuwa Klucz po lodzie w twoją stronę.",
     "options": [
      {
       "text": "[Weź Klucz Tigarusa]",
-      "next": "end",
+      "next": "flown",
       "cond": "quest:main=dragon;!flag:dragon_peace;!flag:dragon_slain;near:blue_dragon;!item:tigarus_key",
       "act": "flag:dragon_peace;give:tigarus_key;despawn:blue_dragon;xp:1500;journal:Ostatni smok powierzył mi Klucz Tigarusa i odleciał w burzę.",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "gift_glyph",
+    "text": "„Sami to wyryli. Sami kazali mi czekać.” W głosie słychać coś jak śmiech, suchy jak trzask lodu. „Nosisz ich Oko i znasz ich słowa. Tyle mi wystarczy.” Szpon przesuwa Klucz po lodzie w twoją stronę.",
+    "options": [
+     {
+      "text": "[Weź Klucz Tigarusa]",
+      "next": "flown",
+      "cond": "quest:main=dragon;!flag:dragon_peace;!flag:dragon_slain;near:blue_dragon;!item:tigarus_key",
+      "act": "flag:dragon_peace;give:tigarus_key;despawn:blue_dragon;xp:1500;journal:Ostatni smok oddał mi Klucz Tigarusa, gdy {g:powtórzyłem|powtórzyłam} słowa z Twierdzy, i odleciał w burzę.",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "flown",
+    "text": "Gdy podnosisz Klucz, smok rozpościera skrzydła. Podmuch rzuca cię na kolana. Przez szczelinę w lodzie widzisz jeszcze błękit w chmurach, potem już tylko burzę.",
+    "options": [
+     {
+      "text": "[Odejdź]",
+      "next": "end",
       "once": false
      }
     ]
@@ -3314,7 +3664,7 @@
       "once": false
      },
      {
-      "text": "[Zachowaj Klucz] Sprawa Arthal wciąż jest otwarta.",
+      "text": "[Zachowaj Klucz] O Twierdzy Arthal muszą zdecydować żywi.",
       "next": "keep",
       "cond": "quest:main=choice;flag:lich_lord_dead;!flag:ending_chosen;item:tigarus_key",
       "once": false
@@ -3380,7 +3730,7 @@
    },
    {
     "id": "dark",
-    "text": "„W Durvanie mówią, że kiedyś spotkacie się w świetle. Ja mogę otworzyć im drogę dzisiaj. Podaj Klucz.”",
+    "text": "„W Durvanie mówią, że kiedyś spotkacie się ze swoimi zmarłymi w świetle. Ja mogę otworzyć im drogę dzisiaj. Podaj Klucz.”",
     "options": [
      {
       "text": "[Oddaj Klucz Kainerowi]",
@@ -3397,12 +3747,16 @@
     ],
     "alts": [
      {
-      "cond": "var:kainer_debt>=3",
+      "cond": "var:kainer_blood>=1",
       "text": "„Znam cię. Twoja krew wciąż jest na ołtarzu. Kiedy {g:klękałeś|klękałaś} przed moim kamieniem, {g:prosiłeś|prosiłaś} o coś, czego twoi bogowie nie dali. Teraz możesz dokończyć to, co {g:zacząłeś|zaczęłaś}. Podaj Klucz.”"
      },
      {
       "cond": "marks>=1",
       "text": "„Pamiętasz zimno w Ostatniej Podróży? To był mój dotyk. Podaj Klucz. Następnym razem nie będziesz szukać powrotu po omacku.”"
+     },
+     {
+      "cond": "var:kainer_debt>=3",
+      "text": "„Tyle razy wracało do mnie twoje wołanie. Teraz ja proszę. Podaj Klucz.”"
      }
     ]
    }
@@ -3414,23 +3768,36 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Krasnolud w okularach z mosiądzu, z palcami poplamionymi atramentem. „Hadrik… nie dotarł?” Jego głos łamie się, gdy słyszy twoją opowieść. Długo milczy. „Zapiski z Gravefell wskazują, że licze szukają klucza w ruinach Lanarów. Akademia w Elonhall ma resztę wiedzy.”",
+    "text": "Krasnolud w okularach z mosiądzu, z palcami poplamionymi atramentem, nie odrywa pióra od kartki. „Czekam na kuriera z przełęczy. Jeśli masz dla mnie wiadomość, mów.”",
     "options": [
      {
-      "text": "Hadrik kazał opowiedzieć o oku z trzema kreskami.",
+      "text": "Hadrik nie dotarł. Zmarł w karczmie, kiedy oddał mi list.",
+      "next": "news",
+      "cond": "flag:got_letter;!flag:thoren_told",
+      "once": false
+     },
+     {
+      "text": "Hadrik żył, kiedy go {g:spotkałem|spotkałam}. Leży ranny w karczmie.",
+      "next": "alive",
+      "cond": "!flag:got_letter;flag:hadrik_glyph",
+      "once": false
+     },
+     {
+      "text": "Hadrik prosił, żebym ci {g:przekazał|przekazała}: oko z trzema kreskami.",
       "next": "glyph",
-      "cond": "flag:hadrik_glyph;!flag:thoren_glyph",
+      "cond": "flag:thoren_told;flag:hadrik_glyph;!flag:thoren_glyph",
       "once": false
      },
      {
       "text": "Co dokładnie znaleźliście w Gravefell?",
       "next": "gravefell",
+      "cond": "flag:thoren_told",
       "once": false
      },
      {
       "text": "Hadrik dotrzymał słowa do końca.",
       "next": "hadrik",
-      "cond": "flag:got_letter;!flag:thoren_condolences",
+      "cond": "flag:thoren_told;!flag:thoren_condolences",
       "once": false
      },
      {
@@ -3447,18 +3814,47 @@
     "returnText": "Thoren odkłada pióro na brzeg kałamarza. „Słucham cię.”",
     "alts": [
      {
-      "cond": "!flag:got_letter",
-      "text": "Thoren nie odrywa pióra od kartki. „Czekam na kuriera z przełęczy. Jeśli masz dla mnie wiadomość, mów.”"
+      "cond": "flag:thoren_told;flag:capital_done",
+      "text": "Thoren poprawia okulary. „Dotarł do króla ten list. Dziękuję. Hadrik… byłby rad.”"
      },
      {
+      "cond": "flag:thoren_told",
+      "text": "Thoren przesuwa na brzeg stołu odpisy z Gravefell. „Mów. Słucham.”"
+     }
+    ]
+   },
+   {
+    "id": "news",
+    "text": "Pióro zostawia na kartce kleks. Thoren długo milczy. „Zapiski z Gravefell wskazują, że licze szukają klucza w ruinach Lanarów. Hadrik wiózł to, co zdążyliśmy przepisać. Akademia w Elonhall ma resztę wiedzy.”",
+    "options": [
+     {
+      "text": "Zaniosę list królowi.",
+      "next": "start",
+      "act": "flag:thoren_told",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
       "cond": "flag:capital_done",
-      "text": "Thoren poprawia okulary. „Dotarł do króla ten list. Dziękuję. Hadrik… byłby rad.”"
+      "text": "Pióro zostawia na kartce kleks. Thoren długo milczy. „Zapiski z Gravefell wskazują, że licze szukają klucza w ruinach Lanarów. Hadrik wiózł to, co zdążyliśmy przepisać.” Kiwa głową, gdy mówisz o królu. „Dobrze. Akademia w Elonhall ma resztę wiedzy.”"
+     }
+    ]
+   },
+   {
+    "id": "alive",
+    "text": "„Żyje?” Thoren zrywa się od stołu i zaraz siada z powrotem. „Ma przy sobie list z pieczęcią archiwum. Niech nie oddaje go nikomu poza królem albo komuś, komu sam zaufa. Wracaj do niego, zanim zrobią to ci z przełęczy.”",
+    "options": [
+     {
+      "text": "Wracam do niego.",
+      "next": "end",
+      "once": false
      }
     ]
    },
    {
     "id": "glyph",
-    "text": "Thoren zatrzymuje rękę nad kałamarzem. „Trzy kreski? Hadrik sam robił ten odpis.” Odtwarza znak na skrawku papieru. „Myślałem, że razem z nim przepadł.”",
+    "text": "Thoren zatrzymuje rękę nad kałamarzem. „Trzy kreski? Hadrik sam robił ten odpis.” Odtwarza znak na skrawku papieru. „Myślałem, że ten znak przepadł razem z nim.”",
     "options": [
      {
       "text": "Schowaj szkic.",
@@ -3587,8 +3983,16 @@
     "returnText": "Bogumił nadal trzyma rachunek w dłoni. „To co jeszcze ustalamy?”",
     "alts": [
      {
+      "cond": "questdone:sq_torfun;flag:torfun_bypass;since:torfun_done<1",
+      "text": "Bogumił liczy tyczki na wozie. „Olek wbija je od rana. Jutro puścimy grzbietem pierwszy wóz.”"
+     },
+     {
       "cond": "questdone:sq_torfun;flag:torfun_bypass",
       "text": "Bogumił wykreśla z rachunku trzy tyczki. „Pierwszy wóz wrócił. Olek kazał zamówić jeszcze dwie.”"
+     },
+     {
+      "cond": "questdone:sq_torfun;since:torfun_done<1",
+      "text": "Bogumił liczy na palcach. „Jutro wszyscy bagniarze wracają do kopania. Dziś jeszcze nikt nie chce iść pierwszy.”"
      },
      {
       "cond": "questdone:sq_torfun",
@@ -3650,12 +4054,12 @@
    },
    {
     "id": "done",
-    "text": "„Bogowie, dzięki ci! Bagniarze wrócą do pracy, a torf znów pojedzie do miasta.”",
+    "text": "„Bogom niech będą dzięki – i tobie! Bagniarze wrócą do pracy, a torf znów pojedzie do miasta.”",
     "options": [
      {
       "text": "Proszę bardzo.",
       "next": "end",
-      "act": "complete:sq_torfun",
+      "act": "complete:sq_torfun;stamp:torfun_done",
       "once": false
      },
      {
@@ -3691,7 +4095,7 @@
      {
       "text": "Dziękuję.",
       "next": "end",
-      "act": "complete:sq_torfun;gold:40;unflag:torfun_haggle",
+      "act": "complete:sq_torfun;stamp:torfun_done;gold:40;unflag:torfun_haggle",
       "once": false
      }
     ]
@@ -3752,7 +4156,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Mężczyzna po pas w błocie, z łopatą do torfu. „Uważaj, gdzie stawiasz stopy. Torfun ma kilkanaście oczu i widzi każdy ruch. Najlepiej podejść cicho – albo spalić go ogniem, bo mokre korzenie i tak się palą.”",
+    "text": "Mężczyzna po pas w błocie, z łopatą do torfu. „Uważaj, gdzie stawiasz stopy. Torfun ma kilkanaście oczu i widzi każdy ruch. Najlepiej podejść cicho – albo przypalić go ogniem. Choć mokry, pali się jak torf.”",
     "options": [
      {
       "text": "Da się wytyczyć przejście z dala od nich?",
@@ -3783,6 +4187,10 @@
     ],
     "returnText": "Olek opiera łopatę o udo. „Jeszcze coś?”",
     "alts": [
+     {
+      "cond": "questdone:sq_torfun;flag:torfun_bypass;since:torfun_done<1",
+      "text": "Olek ostrzy tyczki siekierą. „Do wieczora wbiję wszystkie. Jutro pierwszy wóz pójdzie grzbietem.”"
+     },
      {
       "cond": "questdone:sq_torfun;flag:torfun_bypass",
       "text": "Olek obiera korę z tyczki. „Pierwszą ktoś ukradł na opał. Druga stoi. Dziś wszyscy wrócili.”"
@@ -3924,7 +4332,7 @@
    },
    {
     "id": "q",
-    "text": "„Pszczoły padają tej wiosny, a bez nektaru modrzenicy nie będzie Błękitnika. Potrzebuję sześciu płatków z Modrych Wzgórz – zrobię z nich pyłek do nowych uli. Kwitnie wiosną i wczesnym latem.”",
+    "text": "„Pszczoły padają tej wiosny, a bez nektaru modrzenicy nie będzie Błękitnika. Potrzebuję sześciu płatków z Modrych Wzgórz – wyłożę je w nowych ulach, żeby młode roje poznały zapach. Modrzenica kwitnie od Wodnia do Skwarca. Poza tym zostają same liście.”",
     "options": [
      {
       "text": "Pokaż Pimowi sześć płatków.",
@@ -3949,7 +4357,7 @@
    },
    {
     "id": "where",
-    "text": "„Na Modrych Wzgórzach, na stokach od słońca. Niebieskie kwiatki, małe jak paznokieć. Pszczoły za nimi szaleją – idź za pszczołami!” Zamyśla się. „Tylko nie za tymi, które żądlą.”",
+    "text": "„Na Modrych Wzgórzach, na stokach od słońca, od Wodnia do Skwarca. Niebieskie kwiatki, małe jak paznokieć. Pszczoły za nimi szaleją – idź za pszczołami!” Zamyśla się. „Tylko nie za tymi, które żądlą.”",
     "options": [
      {
       "text": "Dzięki.",
@@ -3960,7 +4368,7 @@
    },
    {
     "id": "mead",
-    "text": "„Miód pitny z nektaru modrzenicy! Błękitny jak niebo o świcie i dwa razy mocniejszy. Bormfar Szalony w Aethren pije tylko to – powiada, że przypomina mu smoka.” Chichocze. „Nikt nie wie, co to znaczy.”",
+    "text": "Pim podaje ci butelkę. „Podnieś pod światło. Widzisz ten błękit po brzegu? To nektar modrzenicy. Dwa razy mocniejszy od zwykłego miodu. Bormfar Szalony w Aethren pije tylko to – powiada, że przypomina mu smoka.” Chichocze. „Nikt nie wie, co to znaczy.”",
     "options": [
      {
       "text": "Ciekawe.",
@@ -3971,7 +4379,7 @@
    },
    {
     "id": "done",
-    "text": "Pim ogląda płatki pod światło. „Brzeg jeszcze nie wysechł. Zostaw mi sześć. W zamian dostaniesz trzy butelki i przepis, po który chodzi tu pół wsi.”",
+    "text": "Pim ogląda płatki pod światło. „Brzeg jeszcze nie wysechł. Zostaw mi sześć. W zamian dostaniesz trzy butelki i przepis mojej babki na Esencję Nocy.”",
     "options": [
      {
       "text": "[Oddaj sześć płatków]",
@@ -4152,7 +4560,7 @@
    },
    {
     "id": "penitent",
-    "text": "„Sprzedał przysięgę kręgu za glejt z Kaldornu. Glejt znaleźliśmy pod głazem. Ręka wystawała jeszcze przez tydzień.” Fenwick wskazuje na pochylony głaz przy ścieżce. „Kłaniaj mu się, przechodząc. Na wszelki wypadek.”",
+    "text": "„Sprzedał przysięgę kręgu za glejt z Kaldornu. Krąg wydał wyrok, a ziemia go wykonała – palce wrosły mu w korzenie, zanim zdążył uciec. Glejt znaleźliśmy pod głazem. Ręka wystawała jeszcze przez tydzień.” Fenwick wskazuje na pochylony głaz przy ścieżce. „Kłaniaj mu się, przechodząc. Na wszelki wypadek.”",
     "options": [
      {
       "text": "Rozumiem.",
@@ -4211,7 +4619,13 @@
      {
       "text": "Czy las potrzebuje pomocy?",
       "next": "q",
-      "cond": "!queststarted:sq_lisciopior;!killed:lisciopior",
+      "cond": "!queststarted:sq_lisciopior;!killed:lisciopior;!var:slain_bezkresna_puszcza_bandit_leader>=1",
+      "once": false
+     },
+     {
+      "text": "Herszt kłusowników z Bezkresnej Puszczy już nie żyje.",
+      "next": "chief_dead",
+      "cond": "!queststarted:sq_lisciopior;!killed:lisciopior;var:slain_bezkresna_puszcza_bandit_leader>=1",
       "once": false
      },
      {
@@ -4234,8 +4648,9 @@
      },
      {
       "text": "Muszę ci powiedzieć, że {g:zabiłem|zabiłam} liściopióra.",
-      "next": "refuse",
+      "next": "confessed",
       "cond": "quest:sq_lisciopior;killed:lisciopior;!flag:aelira_admitted",
+      "act": "flag:aelira_admitted;rep:ligort:-2",
       "once": false
      },
      {
@@ -4257,12 +4672,28 @@
     "returnText": "Aelira czeka, aż odezwiesz się ponownie.",
     "alts": [
      {
-      "cond": "race:elf",
-      "text": "„Witaj, siostrzane dziecko lasu.” Matrona kłania się lekko. „Rzadko widuję tu kogoś z naszych, kto przyszedł z miasta.”"
+      "cond": "questdone:sq_lisciopior;killed:lisciopior",
+      "text": "Aelira kiwa ci głową, ale nie podchodzi bliżej. „Las pamięta, co dla niego {g:zrobiłeś|zrobiłaś}. Pamięta też resztę.”"
+     },
+     {
+      "cond": "questdone:sq_lisciopior;flag:poachers_released;race:elf",
+      "text": "„Siostrzane dziecko lasu.” Aelira kładzie dłoń na sercu. „Ptaki z twoich klatek śpiewają przy strumieniach. Pierwszy raz od dawna ktoś z miasta przyniósł nam dobrą wieść.”"
+     },
+     {
+      "cond": "questdone:sq_lisciopior;flag:poachers_released",
+      "text": "„{g:Przyjacielu|Przyjaciółko} lasu.” Aelira kładzie dłoń na sercu. „Liściopióry znów śpiewają przy strumieniach.”"
+     },
+     {
+      "cond": "questdone:sq_lisciopior;race:elf",
+      "text": "„Siostrzane dziecko lasu.” Aelira kładzie dłoń na sercu. „Obóz w puszczy zarasta. Ptaki jeszcze go omijają, ale wracają do strumieni.”"
      },
      {
       "cond": "questdone:sq_lisciopior",
-      "text": "„Przyjacielu lasu.” Aelira kładzie dłoń na sercu. „Liściopióry znów śpiewają przy strumieniach.”"
+      "text": "„{g:Przyjacielu|Przyjaciółko} lasu.” Aelira kładzie dłoń na sercu. „Obóz w puszczy zarasta. Ptaki jeszcze go omijają, ale wracają do strumieni.”"
+     },
+     {
+      "cond": "race:elf",
+      "text": "„Witaj, siostrzane dziecko lasu.” Matrona kłania się lekko. „Rzadko widuję tu kogoś z naszych, kto przyszedł z miasta.”"
      }
     ]
    },
@@ -4284,16 +4715,26 @@
     ]
    },
    {
+    "id": "chief_dead",
+    "text": "Aelira unosi brwi. „Ty? Słyszałyśmy, że w obozie ktoś narobił hałasu.” Przez chwilę milczy. „Herszt to nie wszystko. Jego ludzie i klatki zostali w puszczy. Dokończ, co {g:zacząłeś|zaczęłaś}.”",
+    "options": [
+     {
+      "text": "Dokończę to.",
+      "next": "end",
+      "act": "quest:sq_lisciopior",
+      "once": false
+     },
+     {
+      "text": "Jeszcze nie teraz.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
     "id": "refuse",
     "text": "Elfka mruży oczy, a jej dłoń wędruje do cięciwy. „Czuję na tobie krew liściopióra. Odejdź, zanim zapomnę o gościnności.”",
     "options": [
-     {
-      "text": "…",
-      "next": "end",
-      "cond": "!flag:aelira_admitted",
-      "act": "flag:aelira_admitted;rep:ligort:-2",
-      "once": false
-     },
      {
       "text": "Odejdź.",
       "next": "end",
@@ -4302,8 +4743,19 @@
     ]
    },
    {
+    "id": "confessed",
+    "text": "Aelira długo milczy. „Wolę to usłyszeć od ciebie niż od kłusowników.” Jej dłoń zostaje na cięciwie. „Pióra z tego ptaka nie trafią do żadnego alchemika. Dopilnuj tego – i dokończ, co {g:obiecałeś|obiecałaś}.”",
+    "options": [
+     {
+      "text": "Dopilnuję.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
     "id": "bird",
-    "text": "„Ptaki o skrzydłach jak liście buku. Zimą zrzucają pióra, a wiosną odrastają im zielone. Pansus zesłał je, by przypominały, że wszystko wraca.” Spogląda w korony drzew. „Kto zabija liściopióra, zabija obietnicę.”",
+    "text": "„Ptaki o skrzydłach jak liście buku. Latem wypatruj ruchu między zielonymi liśćmi. Zimą popatrz na suche gałęzie. Liściopiór umie zniknąć w obu.” Spogląda w korony drzew. „Pansus zesłał je, by przypominały, że wszystko wraca. Kto zabija liściopióra, zabija obietnicę.”",
     "options": [
      {
       "text": "Rozumiem.",
@@ -4325,8 +4777,12 @@
     ],
     "alts": [
      {
+      "cond": "flag:poachers_released;killed:lisciopior",
+      "text": "Aelira rozpoznaje pieczęć na rachunku. „Ptaki wrócą same. Do człowieka, który za nie płacił, pójdę osobiście.” Podaje ci płaszcz w barwach mchu, nie patrząc ci w oczy. „Umowę wypełniono. Następnym razem spójrz, co siedzi na gałęzi, zanim puścisz cięciwę.”"
+     },
+     {
       "cond": "flag:poachers_released",
-      "text": "Aelira rozpoznaje pieczęć na rachunku. „Ptaki wrócą same. Do człowieka, który za nie płacił, pójdę osobiście.”"
+      "text": "Aelira rozpoznaje pieczęć na rachunku. „Ptaki wrócą same. Do człowieka, który za nie płacił, pójdę osobiście.” Podaje ci płaszcz w barwach mchu. „Weź go. Tkały go nasze matki.”"
      },
      {
       "cond": "killed:lisciopior",
@@ -4458,13 +4914,13 @@
    },
    {
     "id": "test",
-    "text": "Vexra dzwoni mosiężnym palcem o fiolkę. „Przy starej sztolni echo da mi znać, czy pękła zatyczka. Mogę tam zajść przed świtem. Chyba że wolisz tłumaczyć się Thorgarowi.”",
+    "text": "Vexra dzwoni mosiężnym palcem o fiolkę. „Przy starej sztolni echo da mi znać, czy pękła zatyczka. Pójdę tam sama i nikt nie musi o niczym wiedzieć. Chyba że wolisz tłumaczyć się Thorgarowi.”",
     "options": [
      {
-      "text": "Zrób próbę o świcie. (Oddaj składniki)",
+      "text": "Zrób próbę po cichu, przy starej sztolni. (Oddaj składniki)",
       "next": "after",
       "cond": "quest:sq_vexra=report;item:wrzatnik_glands>=3;item:migotnik_bladder>=3",
-      "act": "take:wrzatnik_glands:3;take:migotnik_bladder:3;flag:vexra_private;complete:sq_vexra",
+      "act": "take:wrzatnik_glands:3;take:migotnik_bladder:3;flag:vexra_private;time:60;complete:sq_vexra",
       "once": false
      },
      {
@@ -4483,7 +4939,7 @@
    },
    {
     "id": "after",
-    "text": "Vexra stawia na stole pękniętą kapsułkę. „Zadziałała. Thorgar poczuł drganie pod nogami. Chce przejść z lampą wzdłuż stropu.”",
+    "text": "Po próbie Vexra kładzie na stole pękniętą kapsułkę. „Zadziałała. Thorgar poczuł drganie pod nogami. Chce przejść z lampą wzdłuż stropu.”",
     "options": [
      {
       "text": "Bywaj, Vexro.",
@@ -4494,7 +4950,7 @@
     "alts": [
      {
       "cond": "flag:vexra_supervised",
-      "text": "Vexra stawia na stole pękniętą kapsułkę. „Dziewięć uderzeń serca. Thorgar policzył osiem, Filipus pogubił się po trzech. Plac nadal w jednym kawałku.”"
+      "text": "Po próbie Vexra kładzie na stole pękniętą kapsułkę. „Dziewięć uderzeń serca. Thorgar policzył osiem, Filipus pogubił się po trzech. Plac nadal w jednym kawałku.”"
      }
     ]
    },
@@ -4506,6 +4962,205 @@
       "text": "Rozumiem.",
       "next": "start",
       "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "„{rumor}”",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor2",
+      "once": false
+     },
+     {
+      "text": "Wróćmy do rozmowy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki za wieści.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor2",
+    "text": "„{rumor}”",
+    "options": [
+     {
+      "text": "Wróćmy do rozmowy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_starszy_orvald",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Siwy Valoranin w płaszczu barwy rzecznego mułu. Na rzemieniu na szyi nosi kościane paciorki – po jednym za każde pokolenie przodków. „Valora pamięta wszystkich, którzy z niej pili. My pamiętamy tych, których pochowaliśmy.”",
+    "options": [
+     {
+      "text": "Wyglądasz na zatroskanego.",
+      "next": "q",
+      "cond": "!queststarted:sq_kurrak;!item:valoran_skulls",
+      "once": false
+     },
+     {
+      "text": "[Czaszki] Mam czaszki z kurhanów na Wzgórzach.",
+      "next": "done",
+      "cond": "!queststarted:sq_kurrak;item:valoran_skulls",
+      "act": "quest:sq_kurrak",
+      "once": false
+     },
+     {
+      "text": "[Czaszki] {g:Odzyskałem|Odzyskałam} je.",
+      "next": "done",
+      "cond": "quest:sq_kurrak;item:valoran_skulls",
+      "once": false
+     },
+     {
+      "text": "Gdzie szukać Krwawych Piór?",
+      "next": "feathers",
+      "cond": "quest:sq_kurrak;!item:valoran_skulls",
+      "once": false
+     },
+     {
+      "text": "Kim są Valoranie?",
+      "next": "valoran",
+      "once": false
+     },
+     {
+      "text": "Co ostatnio mówią ludzie?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "returnText": "Orvald przesuwa paciorki na rzemieniu. „Słucham.”",
+    "alts": [
+     {
+      "cond": "questdone:sq_kurrak;flag:kurrak_dead",
+      "text": "Orvald unosi dłoń na powitanie. Na jego rzemieniu przybył nowy paciorek – szary od popiołu. „Na Wzgórzach znowu cicho. Gobliny omijają kurhany szerokim łukiem.”"
+     },
+     {
+      "cond": "questdone:sq_kurrak",
+      "text": "Orvald unosi dłoń na powitanie. „Czaszki leżą tam, gdzie ich miejsce. Strażnik grobów śpi z włócznią przy posłaniu – Kurrak pewnie jeszcze wróci.”"
+     }
+    ]
+   },
+   {
+    "id": "q",
+    "text": "„Ktoś rozkopuje kurhany na Wzgórzach. Strażnik grobów przyniósł mi garść popiołu i pióro – czerwone na końcu.” Orvald obraca pióro w palcach. „Kurhańca. Gobliny z Krwawych Piór. Z grobów zniknęły czaszki – tylko czaszki. Odzyskaj je, zanim pójdą do ognia.”",
+    "options": [
+     {
+      "text": "Odzyskam je.",
+      "next": "end",
+      "act": "quest:sq_kurrak;journal:Orvald z Graven prosi o odzyskanie czaszek wykopanych z kurhanów Valoran. Najpierw trzeba obejrzeć rozkopany kurhan na Wzgórzach.",
+      "once": false
+     },
+     {
+      "text": "Po co goblinom czaszki?",
+      "next": "why",
+      "once": false
+     },
+     {
+      "text": "Nie teraz.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "why",
+    "text": "„Gobliny wierzą, że w kości zostaje ogień tego, kto żył. Ich szamani palą czaszki i wcierają popiół w pióra – mówią, że wtedy płomień ich słucha.” Spluwa w bok. „A my wierzymy, że kto nie leży w kurhanie, nie trafi do Vinriego. Wybierz, w co wolisz wierzyć – ale przynieś je.”",
+    "options": [
+     {
+      "text": "Odzyskam je.",
+      "next": "end",
+      "act": "quest:sq_kurrak;journal:Orvald z Graven prosi o odzyskanie czaszek wykopanych z kurhanów Valoran. Najpierw trzeba obejrzeć rozkopany kurhan na Wzgórzach.",
+      "once": false
+     },
+     {
+      "text": "Muszę się zastanowić.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "feathers",
+    "text": "„Obóz Krwawych Piór leży na południe od Spękanych Równin, za skalnymi ostrogami. Rządzi tam szaman – Kurrak, którego nazywają Popielnym Piórem. Strażnik mówi, że zbiera czaszki na stelaż przy swoim ognisku.” Orvald zniża głos. „Jego gobliny zastawiają sidła na podejściu, a szamani rzucają ogniem tak, że ziemia się żarzy, zanim zapłonie. Gdy zobaczysz żar pod nogami – zejdź z niego.”",
+    "options": [
+     {
+      "text": "Zapamiętam.",
+      "next": "start",
+      "act": "discover:krwawe_piora",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "valoran",
+    "text": "„Lud znad Valory. Byliśmy tu przed Radą, przed Akademią i przed królami.” Uśmiecha się krzywo. „Dziś jesteśmy przewoźnikami, rybakami i tymi, którzy pamiętają, gdzie kto leży. Na Wzgórzach Kurhanów śpi dwadzieścia pokoleń. Gobliny wiedzą o tym od zawsze. Dotąd się bały.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "done",
+    "text": "Orvald bierze zawiniątko obiema rękami i rozwiązuje rzemień tak ostrożnie, jakby czaszki mogły się obudzić. Liczy je szeptem. „Siedem. Wszystkie.” Popiół zostaje mu na palcach, ale go nie ściera.",
+    "options": [
+     {
+      "text": "[Oddaj czaszki] Kurrak nie żyje.",
+      "next": "returned",
+      "cond": "flag:kurrak_dead;item:valoran_skulls",
+      "act": "take:valoran_skulls:1;complete:sq_kurrak;rep:antryian:5;journal:Czaszki wróciły do Orvalda, a Kurrak Popielne Pióro nie żyje.",
+      "once": false
+     },
+     {
+      "text": "[Oddaj czaszki]",
+      "next": "returned",
+      "cond": "!flag:kurrak_dead;item:valoran_skulls",
+      "act": "take:valoran_skulls:1;complete:sq_kurrak;journal:Czaszki wróciły do Orvalda. Kurrak Popielne Pióro wciąż żyje.",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "returned",
+    "text": "„Złożymy je z powrotem przy pełni, kiedy woda w Valorze stoi najwyżej.” Orvald odwiązuje z rzemienia jeden kościany paciorek i wkłada ci go w dłoń razem z sakiewką. „Paciorek jest za pamięć. Srebro – za drogę. Valora zapamięta i ciebie.”",
+    "options": [
+     {
+      "text": "Dziękuję, Orvaldzie.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "flag:kurrak_dead",
+      "text": "„Kurrak… Mój dziadek mówił, że szaman, który pali cudze kości, sam kiedyś spłonie.” Orvald odwiązuje z rzemienia jeden kościany paciorek i wkłada ci go w dłoń razem z sakiewką. „Paciorek jest za pamięć. Srebro – za drogę. Valora zapamięta i ciebie.”"
      }
     ]
    },
@@ -4580,6 +5235,18 @@
       "once": false
      },
      {
+      "text": "Pokażesz mi szkice stalowego pancerza?",
+      "next": "platework",
+      "cond": "!flag:born_platework",
+      "once": false
+     },
+     {
+      "text": "Jak Morgrasi osadzają obsydian na drzewcu?",
+      "next": "morgras",
+      "cond": "!recipe:f_morgras_sword",
+      "once": false
+     },
+     {
       "text": "Co ostatnio mówią ludzie?",
       "next": "rumor",
       "once": false
@@ -4594,7 +5261,7 @@
     "alts": [
      {
       "cond": "questdone:sq_born",
-      "text": "Born uderza pięścią w pierś na powitanie. „Przyjaciel rodu Żelazobrodych! Kuźnia jest twoja, jeśli zechcesz.”"
+      "text": "Born uderza pięścią w pierś na powitanie. „{g:Przyjaciel|Przyjaciółka} rodu Żelazobrodych! Kuźnia jest twoja, jeśli zechcesz.”"
      }
     ]
    },
@@ -4657,6 +5324,36 @@
     "options": [
      {
       "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "platework",
+    "text": "Born rozwija na kowadle dwa arkusze. „Tu dopasujesz blachę do piersi, a tu odegniesz brzeg nad kolanem. Zostaw miejsce na skórę, inaczej pierwszy marsz obedrze ci nogi.”",
+    "options": [
+     {
+      "text": "Przerysuję oba wykroje.",
+      "next": "start",
+      "act": "recipe:f_plate_greaves;recipe:f_steel_breastplate;flag:born_platework",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "morgras",
+    "text": "„Przynieś odłamek obsydianu, pokażę ci, jak go zaklinować w drenirie.” Born stuka w szczelinę na starym ostrzu. „Dociśniesz za mocno i kamień pęknie.”",
+    "options": [
+     {
+      "text": "Pokaż mi na tym odłamku.",
+      "next": "start",
+      "cond": "item:obsidian_shard",
+      "act": "recipe:f_morgras_sword",
+      "once": false
+     },
+     {
+      "text": "Wrócę z obsydianem.",
       "next": "start",
       "once": false
      }
@@ -4733,18 +5430,29 @@
    },
    {
     "id": "council",
-    "text": "„Sadzam ich przy jednym stole i nalewam. Po trzecim kielichu Thorgar przestaje krzyczeć, a Vexra przestaje tykać.” Wzrusza ramionami. „Po piątym oboje śpiewają. To jest polityka, przyjacielu.”",
+    "text": "„Sadzam ich przy jednym stole i nalewam. Po trzecim kielichu Thorgar przestaje krzyczeć, a Vexra przestaje tykać.” Wzrusza ramionami. „Po piątym oboje śpiewają. To jest polityka, {g:przyjacielu|przyjaciółko}.”",
     "options": [
      {
       "text": "Pogodzisz ich przed próbą Vexry?",
-      "next": "start",
+      "next": "mediation",
       "cond": "quest:sq_vexra=report;!flag:filipus_mediation",
-      "act": "flag:filipus_mediation;journal:Filipus zgodził się zwołać oboje i wynająć plac na próbę.",
       "once": false
      },
      {
       "text": "Sprytne.",
       "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "mediation",
+    "text": "„Pogodzić? Nie. Posadzić przy jednym stole – owszem.” Filipus już pisze dwa liściki. „Thorgar wskaże plac, Vexra przyniesie swoje szkło, a ja wino. Przyprowadzę oboje. Jak zaczną się kłócić, przynajmniej będą to robić w jednym miejscu.”",
+    "options": [
+     {
+      "text": "Dziękuję.",
+      "next": "start",
+      "act": "flag:filipus_mediation;journal:Filipus zgodził się przyprowadzić Thorgara i Vexrę na próbę.",
       "once": false
      }
     ]
@@ -4835,14 +5543,25 @@
     "options": [
      {
       "text": "Gdzie można bezpiecznie przeprowadzić próbę Vexry?",
-      "next": "start",
+      "next": "test_site",
       "cond": "quest:sq_vexra=report;!flag:thorgar_warning",
-      "act": "flag:thorgar_warning;journal:Thorgar wskazał plac z dala od używanych sztolni.",
       "once": false
      },
      {
       "text": "Rozumiem.",
       "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "test_site",
+    "text": "Thorgar rozwija mapę i stuka w puste pole za starą hałdą. „Tu. Plac poza czynnymi szybami, pod spodem lita skała, żadnych chodników. Jeśli już musi wybuchać, niech wybucha tam.” Zwija mapę. „I niech przyjdzie z kimś, kto umie liczyć.”",
+    "options": [
+     {
+      "text": "Przekażę jej.",
+      "next": "start",
+      "act": "flag:thorgar_warning;journal:Thorgar wskazał plac z dala od czynnych szybów.",
       "once": false
      }
     ]
@@ -4943,6 +5662,10 @@
     "returnText": "Wiesna poprawia uchwyt koszyka. „Słucham.”",
     "alts": [
      {
+      "cond": "questdone:sq_topielica;flag:wiesna_truth;since:wiesna_shore>=1",
+      "text": "Wiesna wiąże na koszyku ten sam podwójny węzeł. „Byłam za dnia przy starym zejściu. Teraz już wiem, gdzie stawiać łódź.”"
+     },
+     {
       "cond": "questdone:sq_topielica",
       "text": "Wiesna kiwa ci głową znad koszyka. „Pierwszą noc od miesięcy przespałam bez jej śmiechu. Dziękuję.”"
      }
@@ -4950,7 +5673,7 @@
    },
    {
     "id": "q",
-    "text": "„Była pełnia, kiedy usłyszałam śmiech. Siostra wyszła po sznur do łodzi i już nie wróciła.” Ściska koszyk tak, że trzeszczy wiklina. „Stary przewoźnik mówił, żeby patrzeć jej na dłonie, nie w oczy. Znajdź ją – przyjdź po zmroku. Ja słyszałam ją przy pełni.”",
+    "text": "„Była pełnia, kiedy usłyszałam śmiech. Siostra wyszła po sznur do łodzi i już nie wróciła.” Ściska koszyk tak, że trzeszczy wiklina. „Stary przewoźnik mówił, żeby patrzeć jej na dłonie, nie w oczy. Znajdź ją – przyjdź po zmroku.”",
     "options": [
      {
       "text": "Zrobię to.",
@@ -4967,7 +5690,7 @@
    },
    {
     "id": "when",
-    "text": "„W dzień nad wodą nic nie usłyszysz. Gdy usłyszysz śmiech nad wodą – nie patrz jej w oczy. Patrz na ręce. Ręce ma zawsze mokre, nawet w słońcu.”",
+    "text": "„Za dnia nic nie usłyszysz. Przyjdź po zmroku, a gdy usłyszysz śmiech – nie patrz jej w oczy. Po ciemku wypatruj dłoni. Woda kapie z nich, choćby stała daleko od brzegu.”",
     "options": [
      {
       "text": "Zapamiętam.",
@@ -4981,9 +5704,9 @@
     "text": "Wiesna obraca sznur krótszym końcem ku sobie. „Ten węzeł wiązałam ja. To ja ją posłałam po łódź. Wolałam myśleć, że usłyszała śmiech i sama za nim poszła.”",
     "options": [
      {
-      "text": "Kiedy będzie bezpiecznie, pokażę ci miejsce.",
+      "text": "Sznur wisiał w trzcinach przy starym zejściu. Za dnia łatwo je poznać.",
       "next": "end",
-      "act": "flag:wiesna_truth;journal:Wiesna chce wrócić na brzeg, kiedy będzie bezpiecznie.",
+      "act": "flag:wiesna_truth;stamp:wiesna_shore;journal:{g:Powiedziałem|Powiedziałam} Wiesnie, gdzie wisiał sznur jej siostry.",
       "once": false
      }
     ]
@@ -5002,7 +5725,7 @@
     "alts": [
      {
       "cond": "flag:wiesna_truth",
-      "text": "Wiesna bierze ze sobą sznur. „Pokażesz mi brzeg? Pójdę za dnia. O takiej porze zwykle stawiałyśmy łódź na wodę.”"
+      "text": "Wiesna płacze cicho, nie ocierając łez. Sznur siostry trzyma owinięty wokół nadgarstka. „Stare zejście… Pójdę tam za dnia. O takiej porze zwykle stawiałyśmy łódź na wodę.” Wciska ci w dłonie pęk ciemnych kwiatów. „Weź Noctusa – kwitnie tylko tutaj i w Płaczącym Lesie.”"
      }
     ]
    },
@@ -5096,7 +5819,7 @@
    },
    {
     "id": "q",
-    "text": "„Upadł w trzydziestym trzecim. Umarli przyszli od strony Gravefell. W zatopionych dokach zagnieździł się plugawy troll – największy, jakiego widziałem.” Splunął do wody. „Póki on tam jest, nikt nie odzyska nawet łodzi. Zabij go.”",
+    "text": "„Upadł w trzydziestym trzecim. Umarli przyszli od strony Gravefell. W zatopionych dokach zagnieździł się plugawy troll – największy, jakiego widziałem.” Spluwa do wody. „Póki on tam jest, nikt nie odzyska nawet łodzi. Zabij go.”",
     "options": [
      {
       "text": "Zabiję go.",
@@ -5136,7 +5859,7 @@
    },
    {
     "id": "done",
-    "text": "„Na brodę Ostilgara!” Gunnar uderza pięścią w barierkę. „Galithia tego nie zapomni. Ja tego nie zapomnę.”",
+    "text": "„Na brodę Ostilgara!” Gunnar uderza pięścią w belkę nabrzeża. „Galithia tego nie zapomni. Ja tego nie zapomnę.”",
     "options": [
      {
       "text": "Dla Galithii.",
@@ -5191,7 +5914,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Brat Hostomił, kapłan w szarej szacie z lodowym pióropuszem na piersi. Mówi cicho, jakby bał się kogoś obudzić. „Tu, pod świątynią, śpią Uśpieni – arcykapłani zachowani w lodzie Orillana do dnia przebudzenia.”",
+    "text": "Brat Hostomił, kapłan w szarej szacie z lodowym orłem Orillana wyszytym na piersi. Mówi cicho, jakby bał się kogoś obudzić. „Tu, pod świątynią, śpią Uśpieni – arcykapłani zachowani w lodzie Orillana do dnia przebudzenia.”",
     "options": [
      {
       "text": "Coś cię trapi.",
@@ -5200,8 +5923,8 @@
       "once": false
      },
      {
-      "text": "Co wyszło z twojej ostatniej wizyty w krypcie?",
-      "next": "wake",
+      "text": "Co słychać w krypcie?",
+      "next": "crypt",
       "cond": "questdone:sq_uspieni",
       "once": false
      },
@@ -5262,15 +5985,13 @@
     "options": [
      {
       "text": "{g:Widziałem|Widziałam} rysę w sarkofagu. Biegła od wewnątrz.",
-      "next": "done",
+      "next": "examine",
       "cond": "flag:uspieni_observed",
-      "act": "flag:uspieni_examined",
       "once": false
      },
      {
       "text": "Zabezpiecz wejście. Pozwól im spać.",
-      "next": "done",
-      "act": "flag:uspieni_closed",
+      "next": "secure",
       "once": false
      },
      {
@@ -5282,20 +6003,63 @@
     ]
    },
    {
-    "id": "done",
-    "text": "„Orillan widzi twoje czyny. Uśpieni śpią spokojnie.” Kapłan kreśli w powietrzu znak orła. „Niech lód strzeże także ciebie.”",
+    "id": "examine",
+    "text": "Hostomił wkłada klucz z powrotem do szuflady. „Zejdę jutro z dwiema lampami. Wezmę brata Radosza, młodszego ode mnie. Jeśli lód trzaśnie, chcę wiedzieć, czy on też to usłyszy.”",
+    "options": [
+     {
+      "text": "Niech zejdą we dwóch.",
+      "next": "end",
+      "cond": "quest:sq_uspieni=report",
+      "act": "flag:uspieni_examined;stamp:uspieni_done;complete:sq_uspieni",
+      "once": false
+     },
+     {
+      "text": "Zastanówmy się jeszcze.",
+      "next": "crypt_choice",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "secure",
+    "text": "Hostomił kiwa głową. „Postawię człowieka przy wejściu. Jeśli zechcesz zejść, zgłoś się najpierw do mnie.” Kreśli w powietrzu znak orła. „Niech lód strzeże także ciebie.”",
     "options": [
      {
       "text": "Niech śpią.",
       "next": "end",
-      "act": "complete:sq_uspieni",
+      "cond": "quest:sq_uspieni=report",
+      "act": "flag:uspieni_closed;stamp:uspieni_done;complete:sq_uspieni",
+      "once": false
+     },
+     {
+      "text": "Zastanówmy się jeszcze.",
+      "next": "crypt_choice",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "crypt",
+    "text": "„Od tamtej pory przy wejściu nie znaleźliśmy nowych śladów.” Hostomił spogląda w dół, ku kryptom.",
+    "options": [
+     {
+      "text": "Dobrze to słyszeć.",
+      "next": "start",
       "once": false
      }
     ],
     "alts": [
      {
+      "cond": "flag:uspieni_examined;since:uspieni_done<1",
+      "text": "„Zejdziemy jutro, ja i brat Radosz. Lampy już napełnione.”"
+     },
+     {
       "cond": "flag:uspieni_examined",
-      "text": "Hostomił wkłada klucz z powrotem do szuflady. „Wrócę jutro z dwiema lampami. Wezmę kogoś młodszego. Jeśli lód trzaśnie, chcę wiedzieć, czy on też to usłyszy.”"
+      "text": "„Zeszliśmy we dwóch. Rysa nadal jest, ale tej nocy lód milczał.” Hostomił odkłada lampę. „Radosz chce schodzić co tydzień. Nie zabraniam mu.”"
+     },
+     {
+      "cond": "flag:uspieni_closed",
+      "text": "„Przy wejściu czuwa brat Radosz. O zmierzchu zmienia go drugi. Nikt nie schodzi bez mojej wiedzy – a od tamtej pory nikt nie próbował.”"
      }
     ]
    },
@@ -5318,16 +6082,6 @@
       "text": "Rozumiem.",
       "next": "start",
       "once": false
-     }
-    ],
-    "alts": [
-     {
-      "cond": "flag:uspieni_examined",
-      "text": "„Wziąłem drugą lampę i drugiego świadka. Tym razem lód milczał. Świadek chce wrócić jutro.”"
-     },
-     {
-      "cond": "flag:uspieni_closed",
-      "text": "„Wymieniłem zamek. Drugiego klucza nie ma w szufladzie. Dostał go człowiek, który czuwa przy drzwiach.”"
      }
     ]
    },
@@ -5394,8 +6148,14 @@
      {
       "text": "Ulecz moje rany. (15 talorów)",
       "next": "healed",
-      "cond": "gold>=15",
+      "cond": "gold>=15;!status:grave_scent",
       "act": "gold:-15;heal",
+      "once": false
+     },
+     {
+      "text": "Ulecz moje rany.",
+      "next": "scent",
+      "cond": "status:grave_scent",
       "once": false
      },
      {
@@ -5412,7 +6172,7 @@
     "alts": [
      {
       "cond": "questdone:sq_monastery",
-      "text": "Opat słucha wiatru w szczelinach i uśmiecha się. „Słyszysz? To twoja pieśń, wędrowcze. Buaan jej nie zapomni.”"
+      "text": "Opat słucha wiatru w szczelinach i uśmiecha się. „Słyszysz? To twoja pieśń, {g:wędrowcze|wędrowczyni}. Buaan jej nie zapomni.”"
      }
     ]
    },
@@ -5439,6 +6199,17 @@
     "options": [
      {
       "text": "Dziękuję.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "scent",
+    "text": "Opat cofa dłoń, zanim dotknie twojej rany. Wiatr w szczelinach milknie. „Niesiesz zapach grobu. Buaan go nie zabierze. Najpierw woda święcona albo pokuta przy ołtarzu twojego boga.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
       "next": "start",
       "once": false
      }
@@ -5495,6 +6266,12 @@
       "once": false
      },
      {
+      "text": "Jak utwardzacie płatki żmijorośli na pancerz?",
+      "next": "petal_armor",
+      "cond": "questdone:sq_zmijorosl;!recipe:f_zmijorosl_armor",
+      "once": false
+     },
+     {
       "text": "Dlaczego Smocze Lasy?",
       "next": "forest",
       "once": false
@@ -5512,8 +6289,16 @@
     ],
     "alts": [
      {
+      "cond": "questdone:sq_zmijorosl;since:zmij_done<1",
+      "text": "Tamir rozdaje dzieciom koszyki na jutro. „Rano sam przejdę ścieżkę, potem je puszczę. W Granndilu zawsze znajdzie się dla ciebie miska.”"
+     },
+     {
+      "cond": "questdone:sq_zmijorosl;flag:zmij_trail_berries",
+      "text": "„Dzieci chodzą po jagody objazdem przy kamieniach!” Tamir klepie cię w ramię. „Starą ścieżką już nikt. W Granndilu zawsze znajdzie się dla ciebie miska.”"
+     },
+     {
       "cond": "questdone:sq_zmijorosl",
-      "text": "„Dzieci znów chodzą po jagody!” Tamir klepie cię w ramię. „W Granndilu zawsze znajdzie się dla ciebie miska.”"
+      "text": "„Dzieci znów chodzą po jagody starą ścieżką!” Tamir klepie cię w ramię. „W Granndilu zawsze znajdzie się dla ciebie miska.”"
      }
     ]
    },
@@ -5559,12 +6344,24 @@
    },
    {
     "id": "done",
-    "text": "„Dziękujemy!” Tamir podaje ci słoiki z gęstą maścią. „Weź te maści – z płatków żmijorośli, na ironię.”",
+    "text": "„Dziękujemy!” Tamir podaje ci gliniane garnuszki z gęstą maścią. „Weź te maści – z płatków żmijorośli, na ironię. Jutro rano sam przejdę wszystkie ścieżki, a potem puszczę dzieci.”",
     "options": [
      {
       "text": "Proszę bardzo.",
       "next": "end",
-      "act": "complete:sq_zmijorosl",
+      "act": "complete:sq_zmijorosl;stamp:zmij_done",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "petal_armor",
+    "text": "Tamir pokazuje ci stary napierśnik. „Najpierw prasujesz płatki, potem przyklejasz je żywicą do skórzni. Układaj od dołu, żeby deszcz spływał po zakładkach.”",
+    "options": [
+     {
+      "text": "Zapiszę to sobie.",
+      "next": "start",
+      "act": "recipe:f_zmijorosl_armor",
       "once": false
      }
     ]
@@ -5614,7 +6411,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Krasnolud w zbroi pokrytej solą morską. Za jego plecami w porcie tłoczą się uchodźcy. „Walenhall trzyma się, póki statki płyną. Czego chcesz?”",
+    "text": "Kasztelan Hrodvar, krasnolud w zbroi pokrytej solą morską. Za jego plecami w porcie tłoczą się uchodźcy. „Walenhall trzyma się, póki statki płyną. Czego chcesz?”",
     "options": [
      {
       "text": "{g:Słyszałem|Słyszałam} o Lesie Ostatniej Pieśni.",
@@ -5623,15 +6420,21 @@
       "once": false
      },
      {
-      "text": "Serce Lasu ucichło.",
+      "text": "Serce Lasu ucichło. Tiarę Arendy {g:zostawiłem|zostawiłam} pod korzeniami.",
       "next": "done",
-      "cond": "quest:sq_tiara=report;flag:arenda_tiara_decided",
+      "cond": "quest:sq_tiara=report;flag:arenda_tiara_left",
       "once": false
      },
      {
-      "text": "Strażnik padł. Wrócę jeszcze po ślad Arendy.",
-      "next": "arenda",
-      "cond": "quest:sq_tiara=report;!flag:arenda_tiara_decided",
+      "text": "Serce Lasu ucichło. {g:Zabrałem|Zabrałam} tiarę Arendy.",
+      "next": "done",
+      "cond": "quest:sq_tiara=report;flag:arenda_tiara_taken",
+      "once": false
+     },
+     {
+      "text": "Strażnik padł. Między korzeniami została obręcz. Co mam z nią zrobić?",
+      "next": "circlet",
+      "cond": "quest:sq_tiara=decide|quest:sq_tiara=report;!flag:arenda_tiara_decided",
       "once": false
      },
      {
@@ -5664,7 +6467,7 @@
    },
    {
     "id": "q",
-    "text": "„Kiedyś strzegła go druidka, Arenda Szarokora. Po otwarciu Wrót drzewa zaczęły śpiewać po nocach – a ci, którzy poszli słuchać, wracali jako coś innego. W sercu lasu siedzi coś, co kiedyś było strażnikiem.” Kasztelan zaciska szczęki. „Spacz zabił las, zabije i Walenhall.”",
+    "text": "„Kiedyś strzegła go druidka, Arenda Szarokora. Po otwarciu Wrót drzewa zaczęły śpiewać po nocach – a ci, którzy poszli słuchać, wracali jako coś innego. W sercu lasu siedzi coś, co kiedyś było strażnikiem.” Kasztelan zaciska szczęki. „Spaczenie zabiło las. Zabije i Walenhall.”",
     "options": [
      {
       "text": "Oczyszczę las.",
@@ -5691,8 +6494,19 @@
     ]
    },
    {
+    "id": "circlet",
+    "text": "„Obręcz? To tiara Arendy.” Hrodvar długo milczy. „Jej krąg chciałby ją z powrotem. Starzy przy spichlerzu woleliby, żeby została z nią w lesie. Ty ją {g:znalazłeś|znalazłaś}, ty zdecyduj. Potem wróć i powiedz mi, co {g:zrobiłeś|zrobiłaś}.”",
+    "options": [
+     {
+      "text": "Zdecyduję na miejscu.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
     "id": "arenda",
-    "text": "Hrodvar spuszcza głos. „Jedni mówią, że sama zdjęła tiarę w środku lasu. Inni, że napadli na nią miejscowi. Żadnego z tych miejscowych nie ma tu, żeby o tym mówić.”",
+    "text": "Hrodvar ścisza głos. „Jedni mówią, że sama zdjęła tiarę w środku lasu. Inni, że napadli na nią miejscowi. Żadnego z tych miejscowych nie ma tu, żeby o tym mówić.”",
     "options": [
      {
       "text": "Poszukam śladów.",
@@ -5703,7 +6517,7 @@
    },
    {
     "id": "done",
-    "text": "„Drzewa ucichły.” Kasztelan opiera się o blanki i oddycha głęboko, jakby pierwszy raz od miesięcy. „Dziękuję ci, wędrowcze.”",
+    "text": "„Drzewa ucichły.” Kasztelan opiera się o blanki i oddycha głęboko, jakby pierwszy raz od miesięcy. „Dziękuję ci, {g:wędrowcze|wędrowczyni}.”",
     "options": [
      {
       "text": "Dla Galithii.",
@@ -5719,7 +6533,7 @@
      },
      {
       "cond": "flag:arenda_tiara_taken",
-      "text": "Hrodvar cofa ręce. „Schowaj ją przed ludźmi ze spichlerza. Dawniej czekali tam na Arendę. Najpierw porozmawiamy z jej kręgiem.”"
+      "text": "Hrodvar cofa ręce. „Schowaj ją. Starzy przy spichlerzu pamiętają ją na głowie Arendy. Zanim ktoś ją zobaczy, porozmawiam z jej kręgiem.”"
      }
     ]
    },
@@ -5806,18 +6620,22 @@
     ],
     "alts": [
      {
-      "cond": "race:drimhar",
-      "text": "Skadra uderza się pięścią w pierś. „Krew z gór! Co cię sprowadza do grodów, {g:bracie|siostro}? Mów jak równy z równą.”"
+      "cond": "questdone:sq_skadra;race:drimhar",
+      "text": "Skadra uderza się pięścią w pierś. „{g:Bracie|Siostro}. Harek zrobił ci miejsce przy ogniu.”"
      },
      {
       "cond": "questdone:sq_skadra",
       "text": "„Mały człowiek o wielkim sercu!” Skadra śmieje się tak, że drżą kości w jej warkoczach. „Siadaj przy ogniu, jesteś tu u siebie.”"
+     },
+     {
+      "cond": "race:drimhar",
+      "text": "Skadra uderza się pięścią w pierś. „Krew z gór! Co cię sprowadza do grodów, {g:bracie|siostro}? Mów jak {g:równy|równa} z równą.”"
      }
     ]
    },
    {
     "id": "q",
-    "text": "„Harek czeka przy bramie. W zeszłym roku wyniósł dwóch ludzi spod lawiny. Walczy, żeby przyjęto cię przy ich ogniu. Gdy opuści broń, pojedynek się kończy.”",
+    "text": "„Harek czeka przy bramie. W zeszłym roku wyniósł dwóch ludzi spod lawiny. Stań z nim do walki. Jeśli wytrzymasz, przyjmą cię przy naszym ogniu. Kto pierwszy opuści broń, przegrywa.”",
     "options": [
      {
       "text": "Walczmy!",
@@ -5865,7 +6683,7 @@
     "alts": [
      {
       "cond": "flag:duel_killed",
-      "text": "Skadra zdejmuje z haka pas Harka. „Powiem jego dzieciom, że stanął przed tobą i odłożył broń. Resztę powiedz im samemu.”"
+      "text": "Skadra zdejmuje z haka pas Harka. „Powiem jego dzieciom, że stanął przed tobą i odłożył broń. Resztę powiedz im {g:sam|sama}.”"
      },
      {
       "cond": "flag:duel_yielded",
@@ -5875,7 +6693,7 @@
    },
    {
     "id": "hrothmir",
-    "text": "„Duch Lodu. Wy, z południa, nazywacie go Orillanem. Bóg gór, mrozu i walki. Śmierć w bitwie zanosi duszę prosto do niego.”",
+    "text": "„Duch Lodu. Na południu mówią na niego Orillan. U nas śpiewa się o wodzu, który przeprowadził pierwszą arkę przez lód, a po śmierci został bogiem gór, mrozu i walki. Kto ginie w bitwie, idzie prosto do niego.”",
     "options": [
      {
       "text": "Rozumiem.",
@@ -5902,6 +6720,12 @@
      {
       "text": "Kim są Strażnicy Wydm?",
       "next": "guardians",
+      "once": false
+     },
+     {
+      "text": "Pokażesz mi, jak robicie tarcze i pancerze z płyt tarczogrzbietów?",
+      "next": "sun_gear",
+      "cond": "!flag:ashdath_sun_gear",
       "once": false
      },
      {
@@ -5933,6 +6757,24 @@
     "options": [
      {
       "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "sun_gear",
+    "text": "„Pokaż mi płytę tarczogrzbieta.” Ishara wskazuje klamry pod brzegiem tarczy. „Wierć przy krawędzi, tam skorupa jest cieńsza. W pancerzu zostaw luz między płytami, inaczej w upale będą się o siebie opierać.”",
+    "options": [
+     {
+      "text": "Mam płytę. Zapiszę, gdzie wiercić.",
+      "next": "start",
+      "cond": "item:tarczogrzbiet_plate",
+      "act": "recipe:f_sun_shield;recipe:f_sun_armor;flag:ashdath_sun_gear",
+      "once": false
+     },
+     {
+      "text": "Przyniosę płytę.",
       "next": "start",
       "once": false
      }
@@ -6134,7 +6976,7 @@
    },
    {
     "id": "willow",
-    "text": "„Rosła tu, gdzie dziś stoi Kaldorn. Jej korzenie sięgały do serca ziemi, a liście były ze złota.” Spuszcza wzrok. „Ludzie ją ścięli. Jej złoto wciąż krąży w monetach. I podobno wciąż pamięta.”",
+    "text": "„Rosła tu, gdzie dziś stoi Kaldorn. Jej korzenie sięgały do serca ziemi, a liście były ze złota.” Spuszcza wzrok. „Najpierw zbierali liście z ziemi. Potem zabrakło im cierpliwości. Jej złoto wciąż krąży w monetach. I podobno wciąż pamięta.”",
     "options": [
      {
       "text": "Rozumiem.",
@@ -6188,7 +7030,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Arcykapłanka Iriel, elfka o włosach w kolorze żaru, stoi przy wiecznym ogniu. „Płomień oczyszcza, wędrowcze. Tigarus był bogiem Lanarów i smoków – i wciąż patrzy na Mardanię.”",
+    "text": "Arcykapłanka Iriel, elfka o włosach w kolorze żaru, stoi przy wiecznym ogniu. „Płomień oczyszcza, {g:wędrowcze|wędrowczyni}. Tigarus był bogiem Lanarów i smoków – i wciąż patrzy na Mardanię.”",
     "options": [
      {
       "text": "[Kapłan] Chcę rozmawiać o wierze.",
@@ -6219,7 +7061,7 @@
     "alts": [
      {
       "cond": "item:tigarus_key",
-      "text": "Iriel zamiera w pół gestu. Ogień za jej plecami unosi się wyżej, choć nikt go nie podsycił. „Ty… niesiesz coś, co płonie jak On. Bądź ostrożny, wędrowcze. Bardzo ostrożny.”"
+      "text": "Iriel zamiera w pół gestu. Ogień za jej plecami unosi się wyżej, choć nikt go nie podsycił. „Ty… niesiesz coś, co płonie jak On. Bądź {g:ostrożny|ostrożna}, {g:wędrowcze|wędrowczyni}. Bardzo {g:ostrożny|ostrożna}.”"
      }
     ]
    },
@@ -6231,6 +7073,16 @@
       "text": "Może to prawda.",
       "next": "start",
       "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "flag:dragon_peace",
+      "text": "„Smoki były jego dziećmi, Lanarowie – jego uczniami. Gdy jedni i drudzy zginęli w Wojnie Smoków, Tigarus zapłakał ogniem.” Patrzy w płomienie. „Nad Wichrowymi Grzbietami znów widziano błękit w burzy. Ostatni smok żyje. Tego wieczoru płomień palił się wyżej.”"
+     },
+     {
+      "cond": "flag:dragon_slain",
+      "text": "„Smoki były jego dziećmi, Lanarowie – jego uczniami. Gdy jedni i drudzy zginęli w Wojnie Smoków, Tigarus zapłakał ogniem.” Długo patrzy w płomienie. „Ostatni smok nie żyje. Dziś o zmierzchu dołożę do ognia dwa polana zamiast jednego.”"
      }
     ]
    },
@@ -6293,7 +7145,7 @@
     "text": "Mężczyzna w szarym płaszczu z symbolami pięciu żywiołów. Ma oczy człowieka, który dawno przestał się dziwić. „Pokaż przedramię.” Patrzy długo. „…Idź.”",
     "options": [
      {
-      "text": "[Grzywna] Chcę zapłacić grzywnę i oczyścić swoje imię.",
+      "text": "[Grzywna] Chcę zapłacić grzywnę ({fine}) i oczyścić swoje imię.",
       "next": "fine_paid",
       "cond": "wanted",
       "act": "payfine",
@@ -6326,13 +7178,13 @@
      },
      {
       "cond": "!nolicence",
-      "text": "Inkwizytor zerka na Znamię i kiwa głową z szacunkiem. „Kapłan. Dobrze. Idź z bogami.”"
+      "text": "Inkwizytor zerka na Znamię i kiwa głową z szacunkiem. „{g:Kapłan|Kapłanka}. Dobrze. Idź z bogami.”"
      }
     ]
    },
    {
     "id": "fine_paid",
-    "text": "Strażnik chowa monety i coś skrobie w zeszycie. „Dobra. Czysto. Ale następnym razem nie skończy się na pieniądzach.”",
+    "text": "Inkwizytor chowa monety do sakwy i coś zapisuje w księdze. „Twoje imię jest czyste. Następnym razem nie skończy się na pieniądzach.”",
     "options": [
      {
       "text": "Rozumiem.",
@@ -6343,7 +7195,7 @@
     "alts": [
      {
       "cond": "wanted",
-      "text": "Strażnik kręci głową. „Za mało. Wróć z pełną kwotą, to porozmawiamy.”"
+      "text": "Inkwizytor kręci głową. „Za mało. Wróć z pełną kwotą.”"
      }
     ]
    },
@@ -6394,10 +7246,10 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Biały jedwab porusza się na lodzie. „Akademia mówi, że zdradziłam. Spytaj ich kiedyś, co robili tym, którzy nie chcieli otworzyć trzeciego oka.”",
+    "text": "Biały jedwab porusza się na lodzie. „Akademia mówi, że zdradziłam. Spytaj ich kiedyś, ilu Lanarów by przeżyło, gdyby słuchali mnie, a nie swojej dumy.”",
     "options": [
      {
-      "text": "Czego im odmówiłaś?",
+      "text": "Co naprawdę zrobiłaś?",
       "next": "answer",
       "cond": "near:biala_pani;!flag:white_lady_dead",
       "once": false
@@ -6426,7 +7278,7 @@
    },
    {
     "id": "answer",
-    "text": "„Najpierw rozkazu. Potem kary.” W jedwabiu rozwierają się oczy. „Jak wrócisz do uczonych, spytaj, kto spisał ich wyrok.”",
+    "text": "„Policzyłam, ilu nas zostało. Oni woleli umierać pięknie.” W jedwabiu rozwierają się oczy – dziesiątki oczu. „Za to wycięli mi trzecie. Jak wrócisz do uczonych, spytaj, kto spisał ich wyrok.”",
     "options": [
      {
       "text": "[Zapamiętaj jej słowa]",
@@ -6438,7 +7290,7 @@
    },
    {
     "id": "glyph",
-    "text": "Pod trzema kreskami wyryto oko. Napis głosi, że Klucz Płonącego Oka powierzono ostatniemu z Burzowych. Ma go oddać temu, kto umie przemówić przez Oko.",
+    "text": "Pod trzema kreskami wyryto oko. Napis głosi, że Klucz Płonącego Oka – tak Lanarowie nazywali Klucz Tigarusa – powierzono ostatniemu z Burzowych. Ma go oddać temu, kto umie przemówić przez Oko.",
     "options": [
      {
       "text": "[Zapisz glify]",
@@ -6456,7 +7308,7 @@
     "alts": [
      {
       "cond": "flag:matched_lanar_eye",
-      "text": "Trzy kreski, tak jak na szkicu Thorena. Pod nimi napis: Klucz Płonącego Oka powierzono ostatniemu z Burzowych. Ma czekać na kogoś, kto umie przemówić przez Oko."
+      "text": "Trzy kreski, tak jak na szkicu Thorena. Pod nimi napis: Klucz Płonącego Oka – Klucz Tigarusa – powierzono ostatniemu z Burzowych. Ma czekać na kogoś, kto umie przemówić przez Oko."
      }
     ]
    }
@@ -6537,7 +7389,7 @@
      {
       "text": "Niech ktoś z tobą posiedzi.",
       "next": "end",
-      "act": "flag:wojslaw_family_told;journal:Moja rozmowa przy kuźni zakończyła czekanie rodziny Wojsława.",
+      "act": "flag:wojslaw_family_told;journal:{g:Powiedziałem|Powiedziałam} siostrze Wojsława, co się z nim stało.",
       "once": false
      }
     ]
@@ -6550,7 +7402,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Na liście ładunków ostatni wóz dopisano ołówkiem. Obok ktoś zaznaczył, że zawrócił przed napaścią.",
+    "text": "Na liście ładunków ostatni wóz dopisano węglem. Obok ktoś zaznaczył, że zawrócił przed napaścią.",
     "options": [
      {
       "text": "[Zapisz w dzienniku]",
@@ -6641,17 +7493,116 @@
   ]
  },
  {
+  "id": "dlg_kurrak_barrow",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Kopiec rozkopano od zachodu – tam, gdzie Valoranie kładą głowy zmarłych. W wyrwie leżą piszczele i żebra, ale ani jednej czaszki. Na ziemi zastygł popiół, a w nim tkwi pióro kurhańca z końcówką umoczoną w czerwieni.",
+    "options": [
+     {
+      "text": "[Weź pióro i zapisz w dzienniku]",
+      "next": "end",
+      "cond": "!flag:kurrak_barrow",
+      "act": "flag:kurrak_barrow;discover:krwawe_piora;journal:Na Wzgórzach Kurhanów ktoś wykopał czaszki z grobów Valoran. Popiół i czerwone pióro kurhańca prowadzą do obozu Krwawych Piór.",
+      "once": false
+     },
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "questdone:sq_kurrak",
+      "text": "Ktoś zasypał wyrwę i ułożył na kopcu krąg z rzecznych kamieni."
+     },
+     {
+      "cond": "flag:kurrak_barrow",
+      "text": "Wyrwa w kopcu zdążyła się już obsypać. Popiół rozwiał wiatr."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_kurrak_skulls",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Na stelażu z wierzbowych gałęzi wisi siedem czaszek. Każdą pomalowano popiołem w znak ognia, a spod oczodołów zwisają czerwone pióra. Pod stelażem tli się żar.",
+    "options": [
+     {
+      "text": "[Zdejmij czaszki]",
+      "next": "taken",
+      "cond": "flag:kurrak_dead;!flag:valoran_skulls_taken",
+      "act": "flag:valoran_skulls_taken;give:valoran_skulls:1;journal:Czaszki z kurhanów są u mnie. Trzeba je oddać Orvaldowi w Graven.",
+      "once": false
+     },
+     {
+      "text": "[Po cichu zdejmij czaszki]",
+      "next": "taken",
+      "cond": "!flag:kurrak_dead;status:stealth;!flag:valoran_skulls_taken",
+      "act": "flag:valoran_skulls_taken;give:valoran_skulls:1;journal:{g:Zdjąłem|Zdjęłam} czaszki ze stelaża, zanim Kurrak się zorientował. Trzeba je oddać Orvaldowi w Graven.",
+      "once": false
+     },
+     {
+      "text": "[Sięgnij po czaszki]",
+      "next": "guarded",
+      "cond": "!flag:kurrak_dead;!status:stealth;!flag:valoran_skulls_taken",
+      "once": false
+     },
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "flag:valoran_skulls_taken",
+      "text": "Stelaż stoi pusty. Żar pod nim zgasł, zostały tylko czerwone pióra."
+     }
+    ]
+   },
+   {
+    "id": "guarded",
+    "text": "Ledwie wyciągasz rękę, gobliny przy ognisku podnoszą głowy, a szaman zaczyna zawodzić. Na stelaż patrzy cały obóz. Bez rozprawy z Kurrakiem – albo bez skradania się (X) – czaszek nie zdejmiesz.",
+    "options": [
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "taken",
+    "text": "Owijasz czaszki rzemieniem. Są lżejsze, niż się {g:spodziewałeś|spodziewałaś} – i ciepłe od żaru.",
+    "options": [
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
   "id": "dlg_poacher_camp",
   "start": "start",
   "nodes": [
    {
     "id": "start",
-    "text": "Pod brezentem trzepoczą ptaki. Zasuwę można podnieść od strony lasu. Na skrzyni leży rachunek z odciskiem kupieckiej pieczęci.",
+    "text": "Pod płótnem trzepoczą ptaki. Zasuwę można podnieść od strony lasu. Na skrzyni leży rachunek z odciskiem kupieckiej pieczęci.",
     "options": [
      {
       "text": "[Uwolnij liściopióry i zabierz rachunek]",
       "next": "freed",
-      "cond": "quest:sq_lisciopior=hunt;!flag:poachers_released",
+      "cond": "!flag:poachers_released;!questdone:sq_lisciopior",
       "act": "release_birds;journal:Liściopióry wróciły do puszczy. Rachunek wskaże Aelirze nabywcę piór.",
       "once": false
      },
@@ -6807,7 +7758,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Na desce przybito nowe wieści spod Lipowego Gaju i z Walenhall.",
+    "text": "Na desce wiszą stare ogłoszenia. Papier zdążył zżółknąć.",
     "options": [
      {
       "text": "Przeczytaj meldunek spod palisady.",
@@ -6832,6 +7783,20 @@
       "next": "end",
       "once": false
      }
+    ],
+    "alts": [
+     {
+      "cond": "flag:ending_chosen;var:story_ending>0",
+      "text": "Na desce przybito nowe wieści spod Lipowego Gaju i z Walenhall."
+     },
+     {
+      "cond": "flag:gunnar_manifest;questdone:sq_slonogrod",
+      "text": "Na desce przybito nowe wieści spod Lipowego Gaju i z Walenhall."
+     },
+     {
+      "cond": "flag:road_refugees_helped;loc:walenhall",
+      "text": "Na desce przybito nowe wieści spod Lipowego Gaju i z Walenhall."
+     }
     ]
    },
    {
@@ -6851,7 +7816,7 @@
      },
      {
       "cond": "var:story_ending=3",
-      "text": "Zachodnia droga została zamknięta po zmierzchu. Z Rubieży idą kolumny. Straż każe nocować wewnątrz palisady."
+      "text": "Straż ostrzega: po zmroku na zachodnią drogę wychodzi się na własną odpowiedzialność. Z Rubieży idą kolumny. Kto może, niech nocuje wewnątrz palisady."
      }
     ]
    },
@@ -6885,7 +7850,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "„Na wygnanie wziąłem ciepły płaszcz. Handlarz, któremu zabrałem konia, został bez niczego. Nadal pamiętam, na którą nogę kulał.”",
+    "text": "Pod lodem przy porzuconym hełmie słychać głos, jakby ktoś mówił przez zamarzniętą wodę: „Na wygnanie wziąłem ciepły płaszcz. Handlarz, któremu zabrałem konia, został bez niczego. Nadal pamiętam, na którą nogę kulał.”",
     "options": [
      {
       "text": "[Zapisz w dzienniku]",
@@ -6909,7 +7874,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "„Gdy ludzie Erwina zapytali o przysięgę, jeden z nas umiał ją jeszcze powtórzyć bez wahania. To od niego nauczyłem się, jak brzmi kłamstwo na głos.”",
+    "text": "Na płaskim kamieniu nad wodą wyryto rząd słów. Litery wypełnił muł: „Gdy ludzie Erwina zapytali o przysięgę, jeden z nas umiał ją jeszcze powtórzyć bez wahania. To od niego nauczyłem się, jak brzmi kłamstwo na głos.”",
     "options": [
      {
       "text": "[Zapisz w dzienniku]",
@@ -6933,7 +7898,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "„Wyrok przeczytano przy wszystkich. Potem zamknęli drzwi i mieliśmy przejść przez miasto tak, jakby nikt nie wiedział dlaczego.”",
+    "text": "W korzeniach przewróconego dębu tkwi zbutwiała tarcza. Na jej wewnętrznej stronie ktoś wyciął nożem: „Wyrok przeczytano przy wszystkich. Potem zamknęli drzwi i mieliśmy przejść przez miasto tak, jakby nikt nie wiedział dlaczego.”",
     "options": [
      {
       "text": "[Zapisz w dzienniku]",
@@ -6957,7 +7922,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "„Na dworze układali o nas pieśni. Moi ludzie śpiewali je, zanim otworzyli cudzy spichlerz.”",
+    "text": "Na suchej gałęzi wisi strzęp chorągwi. Na płótnie wypisano węglem: „Na dworze układali o nas pieśni. Moi ludzie śpiewali je, zanim otworzyli cudzy spichlerz.”",
     "options": [
      {
       "text": "[Zapisz w dzienniku]",
@@ -6981,7 +7946,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "„Pierwszy raz w tej jaskini wołaliśmy o ogień. Odezwało się coś, co znało imiona ludzi, których zostawiliśmy po drodze.”",
+    "text": "Na okopconej ścianie jaskini, nad dawnym paleniskiem, wydrapano słowa: „Pierwszy raz w tej jaskini wołaliśmy o ogień. Odezwało się coś, co znało imiona ludzi, których zostawiliśmy po drodze.”",
     "options": [
      {
       "text": "[Zapisz w dzienniku]",

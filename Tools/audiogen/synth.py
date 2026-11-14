@@ -131,6 +131,22 @@ def brass(f, dur):
     return x * 0.12
 
 
+def viol(f, dur, rng=None):
+    """Smyczek solo (skrzypce ludowe/fidel): piła z wibratem narastającym w trakcie dźwięku, ciepły filtr."""
+    t = t_axis(dur)
+    rng = rng or np.random.default_rng(int(f * 7))
+    vibr = 1 + 0.006 * np.sin(2 * np.pi * 5.6 * t + rng.random() * 6) * np.minimum(1, t / 0.5)
+    ph = 2 * np.pi * np.cumsum(f * vibr) / SR
+    x = np.zeros_like(t)
+    for k in range(1, 10):
+        if f * k > SR / 2.5:
+            break
+        x += np.sin(k * ph) / k
+    x += 0.03 * highpass(rng.standard_normal(len(t)), 2500)
+    e = env_adsr(len(t), a=0.09, d=0.2, s=0.8, r=min(0.3, dur * 0.4))
+    return lowpass(x * e, 2600) * 0.2
+
+
 def drone(f, dur):
     t = t_axis(dur)
     x = np.sin(2 * np.pi * f * t) + 0.5 * np.sin(2 * np.pi * f * 1.5 * t) + 0.3 * np.sin(2 * np.pi * f * 2 * t)

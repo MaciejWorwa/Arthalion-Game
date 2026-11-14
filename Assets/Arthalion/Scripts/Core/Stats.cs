@@ -20,9 +20,15 @@ namespace Arthalion
         /// <summary>Wszystkie typy obrażeń, na które postać może mieć odporność (kolejność jak w panelu postaci).</summary>
         public static readonly string[] ResistTypes = { "cut", "pierce", "blunt", "fire", "ice", "water", "earth", "air", "poison", "acid", "death" };
 
+        public const int LowNeed = 25;
+        public static string HungerCondition(float food) => food <= 0 ? "starving" : food < LowNeed ? "hungry" : null;
+        public static string FatigueCondition(float fatigue) => fatigue >= 100 ? "exhausted" : fatigue > 100 - LowNeed ? "tired" : null;
+
         public Stats(GameDB db, GameState gs) { this.db = db; this.gs = gs; Recalc(); }
 
-        public void Recalc()
+        public void Recalc() => Recalc(c.food, c.fatigue);
+
+        internal void Recalc(float food, float fatigue)
         {
             mods.Clear();
             activeConditions.Clear();
@@ -82,8 +88,9 @@ namespace Arthalion
                 else if (v >= 40) Cond("strain_" + el + "_1");
             }
             // głód i zmęczenie
-            if (c.food <= 0) Cond("starving"); else if (c.food < 20) Cond("hungry");
-            if (c.fatigue >= 95) Cond("exhausted"); else if (c.fatigue >= 75) Cond("tired");
+            string hunger = HungerCondition(food), tiredness = FatigueCondition(fatigue);
+            if (hunger != null) Cond(hunger);
+            if (tiredness != null) Cond(tiredness);
             // przeciążenie
             if (CarryWeight() > CarryCapacity()) Cond("overloaded");
             if (c.kainerMarks > 0) for (int i = 0; i < c.kainerMarks; i++) AddTrait("kainer_mark");
@@ -94,7 +101,12 @@ namespace Arthalion
 
         void AddTrait(string id)
         {
-            if (db.traits.TryGetValue(id, out var t)) foreach (var m in t.mods) U.Add(mods, m.Key, m.Value);
+            if (!db.traits.TryGetValue(id, out var t)) return;
+            foreach (var m in t.mods)
+            {
+                if (m.Key == "energy_regen_pct") mods[m.Key] = (1 + Mod(m.Key)) * (1 + m.Value) - 1;
+                else U.Add(mods, m.Key, m.Value);
+            }
         }
 
         public RaceDef Race => db.races.TryGetValue(c.race, out var r) ? r : null;
@@ -143,9 +155,10 @@ namespace Arthalion
         public float SpellPowerBase => Math.Max(0.2f, 1 + (Attr("wola") - 5) * 0.07f + Skill("magic") * 0.004f + Mod("spell"));
         /// <summary>Wpływ wiary na modlitwy: (wiara − 50) / 200 – od −25% przy wierze 0 do +25% przy 100; kapłan zaczyna z 50 (bez zmian).</summary>
         public float FaithPowerBonus => (c.faith - 50f) / 200f;
-        /// <summary>Moc modlitw kapłana (Modlitwa o zdrowie, Egzorcyzm…): jak zaklęcia – Siła Woli, Magia, bonusy „do zaklęć” – ale zamiast
-        /// żywiołu i pory roku liczy się wiara.</summary>
-        public float PrayerPower => Math.Max(0.3f, 1 + (Attr("wola") - 5) * 0.07f + Skill("magic") * 0.004f + Mod("spell") + FaithPowerBonus);
+        /// <summary>Moc modlitw kapłana (Modlitwa o zdrowie, Egzorcyzm…): przede wszystkim wiara (±25%), w małym stopniu Siła Woli
+        /// (2% za punkt powyżej 5) i premie „do modlitw” (Gorliwość). Magia, kostury i pora roku nie mają wpływu – to łaska boga, nie czar.</summary>
+        public const float PrayerWillPerPoint = 0.02f;
+        public float PrayerPower => Math.Max(0.3f, 1 + FaithPowerBonus + (Attr("wola") - 5) * PrayerWillPerPoint + Mod("prayer"));
         public float SpellPower(string element)
         {
             float p = 1 + (Attr("wola") - 5) * 0.07f + Skill("magic") * 0.004f + Mod("spell") + Mod("spell_" + element);
@@ -170,7 +183,7 @@ namespace Arthalion
             return Math.Max(0.2f, m);
         }
         public float Resist(string type) => U.Clamp(Mod("resist_" + type), -1f, 0.8f);
-        public int Speed => Math.Max(30, (int)(100 + Mod("speed")));
+        public int Speed => Math.Max(30, (int)((100 + Mod("speed")) * (1 + Mod("speed_pct"))));
 
         public int Sight(float daylight, bool dark)
         {
@@ -200,7 +213,7 @@ namespace Arthalion
             return Math.Max(0.6f, f);
         }
 
-        public int HpRegenPer100Turns => Math.Max(0, (int)((2 + Attr("kondycja") * 0.6f) * (1 + Mod("regen"))));
-        public int EnergyRegenPer100Turns => Math.Max(1, (int)((8 + Attr("wola") * 1.5f) * (1 + Mod("energy_regen"))));
+        public float HpRegenPer100Turns => Math.Max(0, (int)((2 + Attr("kondycja") * 0.6f) * (1 + Mod("regen")))) * (1 + Mod("regen_pct"));
+        public float EnergyRegenPer100Turns => Math.Max(1, (int)((8 + Attr("wola") * 1.5f) * (1 + Mod("energy_regen")))) * (1 + Mod("energy_regen_pct"));
     }
 }

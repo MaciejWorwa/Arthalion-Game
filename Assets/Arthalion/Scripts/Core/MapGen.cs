@@ -95,10 +95,65 @@ namespace Arthalion
                 }
             }
             PlaceStoryObjects(def, depth);
+            PlaceTraps(def, depth, seed);
             res.locationId = def.id;
             res.depth = depth;
             res.name = depth > 0 ? (def.dungeon?.name ?? def.name) + " – poziom " + depth : def.name;
             return res;
+        }
+
+        /// <summary>Pułapki: w podziemiach wg rodzaju lochu (i jego mieszkańców), w obozach wokół palisady poza drogą do bramy.
+        /// Dodawane na samym końcu, osobnym generatorem losowym – identyfikatory i układ pozostałych obiektów (oraz dawne zapisy) się nie zmieniają.</summary>
+        void PlaceTraps(LocationDef def, int depth, long seed)
+        {
+            bool dungeon = depth > 0 && def.dungeon != null;
+            if (!dungeon && def.type != "camp") return;
+            var table = Game.TrapTable(def, depth);
+            var trng = new Rng(seed * 13 + 7717);
+            int want = dungeon ? Game.TrapBudget(def.dungeon.theme ?? "cave", depth) : (def.danger >= 4 ? 4 : 3);
+            int have = 0;
+            // Przerzedzamy dawne pułapki po dodaniu obiektów fabularnych, żeby zachować identyfikatory w zapisach.
+            lv.objects.RemoveAll(o => o.kind == "trap" && ++have > want);
+            foreach (var o in lv.objects)
+                if (o.kind == "trap" && o.data == null) { o.data = trng.Weighted(table); o.sprite = "trap_" + o.data; }
+            var start = lv.entries.TryGetValue("start", out var sp) ? sp : new P2(m.w / 2, m.h / 2);
+            P2 c = new P2(m.w / 2, m.h / 2);
+            foreach (var o in lv.objects) if (o.kind == "campfire") { c = new P2(o.x, o.y); break; }
+            for (int t = 0; t < 600 && have < want; t++)
+            {
+                int x, y;
+                if (dungeon) { x = trng.Range(1, m.w - 2); y = trng.Range(1, m.h - 2); }
+                else if (trng.Chance(0.5)) { x = trng.Range(4, c.x - 13); y = c.y + trng.Range(-3, 3); }       // teren obok podejścia
+                else { x = c.x + trng.Range(-17, 17); y = c.y + trng.Range(-14, 14); if (Math.Abs(x - c.x) < 13 && Math.Abs(y - c.y) < 11) continue; }   // wokół palisady
+                if (!TrapSpotOk(x, y, start, dungeon ? 6 : 4)) continue;
+                if (!dungeon && IsRoadNear(x, y)) continue;
+                if (dungeon && !Corridorish(x, y) && trng.Chance(0.55)) continue;   // chętniej w przejściach i korytarzach
+                var tr = lv.AddObject("trap", x, y, "trap_hidden", false, false);
+                tr.data = trng.Weighted(table); tr.sprite = "trap_" + tr.data;
+                have++;
+            }
+        }
+
+        bool TrapSpotOk(int x, int y, P2 start, int minDist)
+        {
+            if (!m.In(x, y) || x < 1 || y < 1 || x >= m.w - 1 || y >= m.h - 1) return false;
+            if (!m.TileWalkable(x, y) || m.HasF(x, y) || m.G(x, y).water || m.MoveCost(x, y) > 1.3f) return false;
+            if (P2.Cheb(new P2(x, y), start) < minDist) return false;
+            if (m.zone[m.I(x, y)] != 0) return false;
+            for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++)
+                {
+                    var o = lv.ObjectAt(x + dx, y + dy);
+                    if (o != null) return false;          // nie pod drzwiami, schodami, skrzynią ani obok innej pułapki
+                }
+            return true;
+        }
+
+        bool Corridorish(int x, int y)
+        {
+            bool W(int a, int b) => m.In(a, b) && m.TileWalkable(a, b);
+            bool h = W(x - 1, y) && W(x + 1, y) && !W(x, y - 1) && !W(x, y + 1);
+            bool v = W(x, y - 1) && W(x, y + 1) && !W(x - 1, y) && !W(x + 1, y);
+            return h || v;
         }
 
         void PlaceStoryObjects(LocationDef def, int depth)
@@ -1687,7 +1742,7 @@ namespace Arthalion
             ScatterFeatures(biome.featureDensity, (x, y) => P2.Cheb(new P2(x, y), c) > 12);
             var r = new RectI(c.x - 11, c.y - 9, 22, 18);
             for (int y = r.y; y < r.y + r.h; y++) for (int x = r.x; x < r.x + r.w; x++) { m.SetF(x, y, null); if (rng.Chance(0.4)) m.SetG(x, y, "dirt"); }
-            Road(new P2(0, c.y), new P2(c.x, c.y), "dirt", 2);
+            Road(new P2(0, c.y), c, "dirt", 2);
             Palisade(r, "palisade");
             for (int i = 0; i < 7; i++) { var p = RandomOpen(c, 7); m.SetF(p.x, p.y, "tent"); }
             lv.AddObject("campfire", c.x, c.y, "campfire", true, false);
@@ -1698,6 +1753,14 @@ namespace Arthalion
             for (int i = 0; i < n; i++) { var p = RandomOpen(c, 8); string mid = rng.Weighted(mons); if (mid != null) lv.spawns.Add(new SpawnPoint { id = spawnCounter++, x = p.x, y = p.y, monster = mid }); }
             PlaceNamedNpcs();
             lv.entries["gate"] = new P2(1, c.y); lv.entries["edge"] = new P2(1, c.y); lv.entries["start"] = new P2(2, c.y);
+            // Droga gruntowa i namioty powstają jak wcześniej. Po nich otwieramy stałe dojście przez palisadę.
+            for (int x = 0; x < c.x; x++)
+                for (int y = c.y - 1; y <= c.y; y++)
+                {
+                    m.SetG(x, y, "dirt_road");
+                    Gate(x, y);
+                }
+            lv.AddLabel("Brama", r.x + 1, c.y - 3, "gate", r.x, c.y);
             DungeonEntrance(d, c, 14);
             return lv;
         }
@@ -2229,6 +2292,11 @@ namespace Arthalion
         }
 
         // ================================================================= Wymiar Umarłych
+        /// <summary>Odległość światła boga od startu w Ostatniej Podróży (pola): im większa wiara, tym bliżej; bez patrona – najdalej.</summary>
+        public static int SoulLightDistance(float faith, string god) => string.IsNullOrEmpty(god) ? 74 : U.Clamp((int)(72 - faith * 0.45f), 26, 74);
+        /// <summary>Liczba cieni Kainera w Ostatniej Podróży: 3, +2 za każde Piętno Kainera, +3 bez patrona, +2 przy wierze poniżej 20.</summary>
+        public static int KainerShadeCount(float faith, int marks, string god) => 3 + marks * 2 + (string.IsNullOrEmpty(god) ? 3 : 0) + (faith < 20 ? 2 : 0);
+
         public Level GenerateDeathRealm(long seed, float faith, int marks, string god)
         {
             ld = null; winter = false;
@@ -2242,13 +2310,12 @@ namespace Arthalion
             Clear(start, 2);
             lv.entries["start"] = start;
             // im większa wiara, tym bliżej światło
-            int dist = U.Clamp((int)(72 - faith * 0.45f), 26, 74);
-            if (string.IsNullOrEmpty(god)) dist = 74;
+            int dist = SoulLightDistance(faith, god);
             var portal = new P2(Math.Min(m.w - 3, start.x + dist), m.h / 2 + rng.Range(-8, 8));
             Clear(portal, 2);
             var o = lv.AddObject("portal", portal.x, portal.y, "soul_light_" + (god ?? "none"), false, false);
             o.name = "Światło " + (god != null ? db.GodGen(god) : "nieznanego boga");
-            int shades = 3 + marks * 2 + (string.IsNullOrEmpty(god) ? 3 : 0) + (faith < 20 ? 2 : 0);
+            int shades = KainerShadeCount(faith, marks, god);
             for (int i = 0; i < shades; i++)
             {
                 var p = new P2(start.x + 15 + rng.Next(Math.Max(1, dist - 10)), rng.Range(3, m.h - 4));

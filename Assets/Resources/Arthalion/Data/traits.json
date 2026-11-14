@@ -240,18 +240,19 @@
   "name": "Głód",
   "desc": "Burczy ci w brzuchu.",
   "mods": {
-   "regen": -0.5,
-   "acc": -3
+   "regen_pct": -0.5,
+   "energy_regen_pct": -0.5,
+   "acc": -5
   }
  },
  {
   "id": "starving",
   "name": "Wygłodzenie",
-  "desc": "Głód wyniszcza ciało.",
+  "desc": "Głód odbiera zdrowie, gdy nie śpisz.",
   "mods": {
-   "regen": -1.0,
-   "acc": -10,
-   "sila": -1
+   "regen_pct": -1.0,
+   "energy_regen_pct": -0.5,
+   "acc": -10
   }
  },
  {
@@ -259,8 +260,8 @@
   "name": "Zmęczenie",
   "desc": "Przydałby się sen.",
   "mods": {
-   "acc": -5,
-   "energy_regen": -0.3
+   "energy_regen_pct": -0.5,
+   "speed_pct": -0.1
   }
  },
  {
@@ -268,9 +269,14 @@
   "name": "Wyczerpanie",
   "desc": "Ledwo stoisz na nogach.",
   "mods": {
-   "acc": -12,
-   "speed": -10,
-   "energy_regen": -0.6
+   "energy_regen_pct": -1.0,
+   "speed_pct": -0.2,
+   "sila": -1,
+   "zrecznosc": -1,
+   "kondycja": -1,
+   "percepcja": -1,
+   "wola": -1,
+   "oglada": -1
   }
  },
  {

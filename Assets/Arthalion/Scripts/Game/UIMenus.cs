@@ -157,7 +157,7 @@ namespace Arthalion.UnityGame
             Rect pv = new Rect(x2, y2, 96, 96);
             GUI.Box(pv, "", UIStyle.slot);
             UIStyle.Icon(new Rect(pv.x + 8, pv.y + 8, 80, 80), PreviewSprite());
-            // wygląd: kolory rasy, fryzura, zarost (mężczyźni), oczy, znak na twarzy
+            // wygląd: kolory rasy, fryzura, zarost (mężczyźni), oczy, ubiór
             if (GUI.Button(new Rect(pv.x, pv.y + pv.height + 6, pv.width, 26), "Losowo", UIStyle.buttonSmall)) RandomLook(race0);
             float lx = x2 + 110, ly = y2;
             int nSkin = Mathf.Max(1, race0.skinColors.Count), nHair = Mathf.Max(1, race0.hairColors.Count);
@@ -169,8 +169,10 @@ namespace Arthalion.UnityGame
             LookRow(lx, ly, "Zarost", cc.gender == "f" ? "—" : Looks.Name(bd, Looks.Beards, Looks.BeardNames), d => cc.beard = Step(Looks.Beards, bd, d), cc.gender != "f"); ly += 28;
             string ey = Looks.Valid(cc.eyes, Looks.Eyes, "brown");
             LookRow(lx, ly, "Oczy", Looks.Name(ey, Looks.Eyes, Looks.EyeNames), d => cc.eyes = Step(Looks.Eyes, ey, d), true, Looks.EyeColors[System.Array.IndexOf(Looks.Eyes, ey)]); ly += 28;
-            string mk = Looks.Valid(cc.mark, Looks.Marks, "none");
-            LookRow(lx, ly, "Znak", Looks.Name(mk, Looks.Marks, Looks.MarkNames), d => cc.mark = Step(Looks.Marks, mk, d)); ly += 28;
+            string of = Looks.Valid(cc.outfit, Looks.Outfits, "prof");
+            LookRow(lx, ly, "Ubiór", Looks.Name(of, Looks.Outfits, Looks.OutfitNames), d => cc.outfit = Step(Looks.Outfits, of, d));
+            if (new Rect(lx, ly, 254, 26).Contains(Event.current.mousePosition)) tooltipText = "<b>Ubiór: " + Looks.Name(of, Looks.Outfits, Looks.OutfitNames) + "</b>\n" + Looks.OutfitTips[System.Array.IndexOf(Looks.Outfits, of)] + "\nTylko wygląd – nie zmienia ochrony ani statystyk.";
+            ly += 28;
             y2 += 172;
             cc.hardcore = GUI.Toggle(new Rect(x2, y2, 380, 26), cc.hardcore, " Tryb hardkorowy (śmierć jest ostateczna)", UIStyle.toggle);
             y2 += 34;
@@ -227,12 +229,13 @@ namespace Arthalion.UnityGame
             cc.hair = UnityEngine.Random.Range(0, Mathf.Max(1, race.hairColors.Count));
             var lk = Looks.ForNpc(null, "los" + UnityEngine.Random.Range(0, 1000000), cc.race, "villager", cc.gender, race);
             cc.hairStyle = lk.hairStyle; cc.beard = cc.gender == "f" ? null : lk.beard; cc.eyes = lk.eyes;
-            cc.mark = UnityEngine.Random.value < 0.25f ? Looks.Marks[UnityEngine.Random.Range(1, Looks.Marks.Length)] : "none";
+            cc.mark = null;
+            cc.outfit = Looks.Outfits[UnityEngine.Random.Range(0, Looks.Outfits.Length)];
         }
 
         Sprite PreviewSprite()
         {
-            var lsp = LookSprites.Get(Looks.ForCharacter(cc.race, cc.profession, cc.gender, cc.skin, cc.hair, cc.hairStyle, cc.beard, cc.eyes, cc.mark), db);
+            var lsp = LookSprites.Get(Looks.ForCharacter(cc.race, cc.profession, cc.gender, cc.skin, cc.hair, cc.hairStyle, cc.beard, cc.eyes, null, cc.outfit), db);
             if (lsp != null) return lsp;
             string name = "pc_" + cc.race + "_" + cc.profession + "_" + cc.gender;
             var race = db.races[cc.race];
@@ -491,10 +494,10 @@ namespace Arthalion.UnityGame
                 string t =
                 "<b>Statystyki.</b> Celność, unik i blok są w procentach – szansa trafienia = celność atakującego − unik celu. Broń zadaje obrażenia cięte, kłute albo obuchowe; 1 punkt pancerza zatrzymuje 1 obrażenie, mnożone przez skuteczność materiału (kolczuga – cięcia, płyty – cięcia i pchnięcia, przeszywanica – obuch).\n\n" +
                 "<b>Zaklęcia i Piętno.</b> Zaklęcia kosztują energię i zostawiają Piętno żywiołu – przy 40 i 70 pojawiają się skutki uboczne, przy 100 ciało przemienia się na zawsze. Piętno słabnie z czasem, snem i modlitwą.\n\n" +
-                "<b>Modlitwy i wiara.</b> Modlitwy kapłana (Modlitwa o zdrowie, Egzorcyzm, Uświęcenie, Boskie światło) rosną z Siłą Woli, Magią i wiarą: przy wierze 50 bez zmian, przy 100 o 25% silniejsze, przy 0 o 25% słabsze. Nie zostawiają Piętna. Święte obrażenia w pełni ranią nieumarłych i sługi Kainera, żywych – w połowie; woda święcona żywym w ogóle nie szkodzi. Wiarę daje modlitwa przy ołtarzu twojego boga raz na dobę (ofiara dodaje do +5); powyżej 50 słabnie, gdy nie modlisz się dłużej niż 5 dni, a grzechy (zabicie mieszkańca, magia śmierci) ją obniżają.\n\n" +
+                "<b>Modlitwy i wiara.</b> Modlitwy kapłana (Modlitwa o zdrowie, Egzorcyzm, Uświęcenie, Boskie światło) zależą przede wszystkim od wiary: przy wierze 50 bez zmian, przy 100 o 25% silniejsze, przy 0 o 25% słabsze; Siła Woli dodaje niewiele (2% za punkt powyżej 5), a Magia i kostury nie mają wpływu. Nie zostawiają Piętna. Święte obrażenia w pełni ranią nieumarłych i sługi Kainera, żywych – w połowie; woda święcona żywym w ogóle nie szkodzi. Wiarę daje modlitwa przy ołtarzu twojego boga raz na dobę (ofiara dodaje do +5); powyżej 50 słabnie, gdy nie modlisz się dłużej niż 5 dni, a grzechy (zabicie mieszkańca, magia śmierci) ją obniżają.\n\n" +
                 "<b>Ołtarze Kainera.</b> Można je zniszczyć (wiara +5) albo ulec pokusie – każdy przyjmuje jeden dar. Modlitwa (wiara −10) daje na dobę Chłód grobu: strach nie działa, nieumarli widzą cię z bliska. Ofiara krwi (30% zdrowia, wiara −20) daje Łaskę Kainera: kradzież życia, mocniejsze ciosy przeciw żywym, jedno odroczenie śmierci, kultyści cię nie atakują. Piętno (wiara −30, na zawsze) daje trwały dar. Każdy rytuał zostawia Woń grobu – kapłan, strażnik czy inkwizytor, który ją wyczuje, podnosi herezję, a kapłani odmawiają usług (zmywa ją woda święcona) – i Dług wobec Kainera: w Ostatniej Podróży jego cienie są szybsze. Dług zmniejsza rozbicie ołtarza, który przyjął twój dar, i pokuta przy ołtarzu twojego boga w świątyni. Kapłan, którego wiara spadnie do zera, traci Znamię – odzyska je pokutą.\n\n" +
                 "<b>Herezja.</b> Czarowanie w osadzie bez Znamienia kapłańskiego przy świadkach budzi podejrzenia. Kapłan może legalnie władać tylko żywiołem swojego boga, guślarz – wieloma, ale zawsze nielegalnie.\n\n" +
-                "<b>Sytość i Wypoczęcie.</b> Oba paski: im więcej, tym lepiej. Jedz (I → Zjedz) i śpij (R). Głód i zmęczenie obniżają celność i regenerację. Nie odpoczniesz, gdy widzisz wroga albo gdy wróg może do ciebie dojść (ten, który cię szuka – w 16 krokach, nieświadomy – w 6); liczy się droga, nie odległość przez ściany. Pułapki nie przeszkadzają.\n\n" +
+                "<b>Sytość i Wypoczęcie.</b> Jedz (I → Zjedz) i śpij (R). Poniżej 25 Sytości głód osłabia celność i regenerację. Poniżej 25 Wypoczęcia zmęczenie spowalnia akcje i regenerację energii. Przy 0 pojawia się wygłodzenie lub wyczerpanie. Najedz się przed długim snem. Nie odpoczniesz, gdy widzisz wroga albo gdy wróg może do ciebie dojść (ten, który cię szuka – w 16 krokach, nieświadomy – w 6); liczy się droga, nie odległość przez ściany. Pułapki nie przeszkadzają.\n\n" +
                 "<b>Podróże.</b> Na mapie świata wybierz cel, sposób podróży (pieszo, konno, wozem) i wariant trasy (najszybsza, tylko lądem, najbezpieczniejsza). Każdy dzień drogi zjada prowiant – liczy się każde zwykłe jedzenie. W drodze zdarzają się spotkania.\n\n" +
                 "<b>Rzemiosło.</b> Przycisk „Rzemiosło” (prawy dolny róg): gotowanie przy ogniu, kowalstwo przy kowadle, alchemia przy stole alchemicznym lub z Zestawem alchemika. Praca zajmuje czas: napar 15 min, mikstura 40–90 min, pieczeń 20 min, broń 1,5–4 h, pancerz 4–8 h. Wróg w pobliżu przerywa ją, ale składniki zostają.\n\n" +
                 "<b>Trucizna i krwawienie.</b> Zatrucie długo sączy się w żyłach (1 obrażenie na turę za stopień, zwykle kilkanaście tur) – Odtrutka je usuwa, Napar z Szarzycy osłabia. Krwawienie rani mocniej, ale krócej – bandaż albo maść je tamuje. Kolejne dawki się sumują.\n\n" +
@@ -502,6 +505,7 @@ namespace Arthalion.UnityGame
                 "<b>Ulepszenia i runy.</b> W kuźni (Rzemiosło → Kowalstwo) ulepszysz broń i pancerz do +3 i wyryjesz runy: ogień, lód, grom, kradzież życia, ochronę, odporności, trwałość. Runy znajdziesz w ruinach, kupisz u mistrzów albo wykujesz z kamienia runicznego.\n\n" +
                 "<b>Strzelanie.</b> Łuk, kusza i broń prochowa zużywają przy każdym strzale amunicję (strzały, bełty, kule). Gdy wróg stoi tuż obok, trudno porządnie wymierzyć: łuk −25% celności, kusza i arkebuz −15%, pistolet −5% – także gdy strzelasz do kogoś dalej. Bez amunicji łuk czy kusza to tylko kij (cios kolbą, 1–3 obrażeń). Dlatego warto mieć drugi zestaw broni do walki wręcz – klawisz T zamienia zestawy.\n\n" +
                 "<b>Kradzież.</b> Skradając się (X), stań obok mieszkańca i wybierz PPM → „Okradnij”. W domach, sklepach, karczmach i zamkach stoją cudze szafy, komody, kufry i skrzynie kupieckie – zwykle zamknięte na zamek, który otworzysz wytrychem. Kto cię zobaczy przy cudzym zamku albo rzeczach, wzywa straż: grzywna, areszt, wykręcenie się albo walka. Skradanie, noc i brak świadków pomagają; opróżnione schowki mieszkańcy po kilkunastu dniach znów zapełniają. W areszcie odsiedzisz wyrok (R) albo uciekniesz – wtedy czeka cię list gończy, a rzeczy trzeba wykraść z depozytu.\n\n" +
+                "<b>Pułapki.</b> Pomagają je dostrzec Percepcja, umiejętność Skradanie i poruszanie się w ukryciu. Gra ostrzega przed krokiem na wykrytą pułapkę, a marsz po kliknięciu szuka obejścia. Wejście na uzbrojone pole zawsze uruchamia pułapkę. Rozbrajasz z PPM albo klikając pułapkę. Liczy się Zręczność. Po nieudanej próbie pułapka uruchamia się z szansą 50%. Udane rozbrojenie daje PD i ćwiczy Skradanie.\n\n" +
                 "<b>Fiolki i studnie.</b> Mikstury, woda i alkohol są w fiolkach – po wypiciu zostaje pusta fiolka, a warzenie napoju wymaga pustej fiolki. Ze studni napijesz się raz na 2 godziny, a wodę do pustych fiolek nabierzesz (PPM → „Nabierz wody”) z tej samej studni raz na godzinę. Alkohol rozgrzewa i dodaje odwagi, ale mąci celność; pity po pijanemu może zamroczyć.\n\n" +
                 "<b>Światło.</b> Pochodnie, świece i latarnie palą się tylko po zmroku i w podziemiach. Pochodnia starcza na ok. 2 h (potem zapalasz następną z plecaka), świeca na 4 h, latarnia na 8 h na jednym flakonie oleju.\n\n" +
                 "<b>Pory roku.</b> Rok ma 5 pór bogów; w porze danego boga jego żywioł jest silniejszy. Roztopy spowalniają drogi, zimą przełęcze bywają zamknięte, jesienią na morzu szaleją sztormy. Przy pełni wychodzą topielice.\n\n" +

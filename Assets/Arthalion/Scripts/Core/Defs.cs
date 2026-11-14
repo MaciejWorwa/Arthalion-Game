@@ -127,6 +127,14 @@ namespace Arthalion
         public bool hostileMagic = true;   // czy wywołuje podejrzenie herezji
         public bool holy;                  // modlitwa kapłana (bez żywiołu) – siła wg mocy modlitw (Wola, Magia, wiara)
         public bool unholyOnly;            // rani tylko nieumarłych, demony i sługi Kainera – żywym nie szkodzi (woda święcona)
+        public bool reqShield;             // wymaga tarczy w drugiej ręce (Uderzenie tarczą)
+        public int ammo;                   // ile amunicji broni zużywa (Grad strzał)
+        public bool noCombat;              // tylko gdy żaden wróg cię nie widzi (Kamuflaż – przed walką)
+        public bool breakPursuit;          // zrywa pościg: wrogowie tracą twój ślad (Zniknięcie)
+        public float execMult, execBelow;  // dobicie: mnożnik execMult zamiast dmgMult, gdy cel ma mniej niż execBelow zdrowia (Cios kata)
+        public int windup;                 // istoty: tyle tur zbiera moc przed uderzeniem (pola trafienia są widoczne – można zejść)
+        public List<string> allyTags = new List<string>();
+        public List<EffectRef> sneakEffects = new List<EffectRef>();   // dodatkowe skutki ciosu zadanego z ukrycia (Cios w ścięgno)   // target "ally": komu istota pomaga (znacznik albo fragment id); pusto – własnej frakcji
     }
 
     [Serializable]
@@ -431,6 +439,7 @@ namespace Arthalion
         public List<string> routeTypes = new List<string>();
         public List<string> kingdoms = new List<string>();
         public Dictionary<string, float> monsters = new Dictionary<string, float>();
+        public Dictionary<string, int> must = new Dictionary<string, int>();   // skład gwarantowany (reszta losowana z monsters)
         public int minCount = 1, maxCount = 3;
         public float weight = 1f;
         public bool night;
@@ -516,6 +525,7 @@ namespace Arthalion
         public string location;            // opcjonalne zawężenie
         public string text;
         public string tag;                 // kill: tag potwora zamiast id
+        public bool prior;                 // kill z lokacją: liczą się też zabici przed przyjęciem zadania
     }
 
     [Serializable]

@@ -1,4 +1,4 @@
-// Arthalion RPG - składanie sprite'ów postaci z warstw (ciało, fryzura, zarost, znak na twarzy) wg Looks.
+// Arthalion RPG - składanie sprite'ów postaci z warstw (ciało w wariancie ubioru, fryzura, zarost, znak na twarzy) wg Looks.
 // Warstwy: actors/body_<ciało> (spód | wierzch obok siebie), hair_<rasa>_<fryzura>, beard_<rasa>_<zarost>, mark_<rasa>_<znak>.
 using System.Collections.Generic;
 using UnityEngine;

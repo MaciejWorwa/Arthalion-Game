@@ -2158,6 +2158,75 @@
   "minutes": 150
  },
  {
+  "id": "f_spear",
+  "name": "Włócznia",
+  "product": "spear",
+  "ingredients": [
+   [
+    "iron_ingot"
+   ],
+   [
+    "timber"
+   ]
+  ],
+  "skill": 5,
+  "known": true,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 9,
+  "forbidden": false,
+  "minutes": 90
+ },
+ {
+  "id": "f_iron_helm",
+  "name": "Żelazny hełm",
+  "product": "iron_helm",
+  "ingredients": [
+   [
+    "iron_ingot"
+   ],
+   [
+    "leather"
+   ]
+  ],
+  "skill": 10,
+  "known": true,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 11,
+  "forbidden": false,
+  "minutes": 120
+ },
+ {
+  "id": "f_gambeson",
+  "name": "Przeszywanica",
+  "product": "gambeson",
+  "ingredients": [
+   [
+    "cloth"
+   ],
+   [
+    "cloth"
+   ],
+   [
+    "cloth"
+   ],
+   [
+    "leather_scraps"
+   ]
+  ],
+  "skill": 5,
+  "known": true,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 9,
+  "forbidden": false,
+  "minutes": 120
+ },
+ {
   "id": "f_chainmail",
   "name": "Kolczuga",
   "product": "chainmail",
@@ -2181,6 +2250,57 @@
   "count": 1,
   "optional": [],
   "xp": 14,
+  "forbidden": false,
+  "minutes": 360
+ },
+ {
+  "id": "f_plate_greaves",
+  "name": "Nagolenniki płytowe",
+  "product": "plate_greaves",
+  "ingredients": [
+   [
+    "steel_ingot"
+   ],
+   [
+    "steel_ingot"
+   ],
+   [
+    "leather"
+   ]
+  ],
+  "skill": 30,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 18,
+  "forbidden": false,
+  "minutes": 240
+ },
+ {
+  "id": "f_steel_breastplate",
+  "name": "Stalowy napierśnik",
+  "product": "steel_breastplate",
+  "ingredients": [
+   [
+    "steel_ingot"
+   ],
+   [
+    "steel_ingot"
+   ],
+   [
+    "steel_ingot"
+   ],
+   [
+    "leather"
+   ]
+  ],
+  "skill": 40,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 21,
   "forbidden": false,
   "minutes": 360
  },
@@ -2256,12 +2376,12 @@
     "leather"
    ]
   ],
-  "skill": 25,
-  "known": true,
+  "skill": 35,
+  "known": false,
   "station": "forge",
   "count": 1,
   "optional": [],
-  "xp": 16,
+  "xp": 19,
   "forbidden": false,
   "minutes": 180
  },
@@ -2289,12 +2409,12 @@
     "leather"
    ]
   ],
-  "skill": 35,
-  "known": true,
+  "skill": 45,
+  "known": false,
   "station": "forge",
   "count": 1,
   "optional": [],
-  "xp": 19,
+  "xp": 23,
   "forbidden": false,
   "minutes": 300
  },
@@ -2319,12 +2439,12 @@
     "resin"
    ]
   ],
-  "skill": 25,
-  "known": true,
+  "skill": 35,
+  "known": false,
   "station": "forge",
   "count": 1,
   "optional": [],
-  "xp": 16,
+  "xp": 19,
   "forbidden": false,
   "minutes": 240
  },
@@ -2447,7 +2567,49 @@
    ]
   ],
   "skill": 30,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 18,
+  "forbidden": false,
+  "minutes": 180
+ },
+ {
+  "id": "f_lockpick",
+  "name": "Wytrychy (3)",
+  "product": "lockpick",
+  "ingredients": [
+   [
+    "iron_ingot"
+   ]
+  ],
+  "skill": 5,
   "known": true,
+  "station": "forge",
+  "count": 3,
+  "optional": [],
+  "xp": 9,
+  "forbidden": false,
+  "minutes": 45
+ },
+ {
+  "id": "f_crossbow",
+  "name": "Kusza",
+  "product": "crossbow",
+  "ingredients": [
+   [
+    "timber"
+   ],
+   [
+    "steel_ingot"
+   ],
+   [
+    "leather"
+   ]
+  ],
+  "skill": 30,
+  "known": false,
   "station": "forge",
   "count": 1,
   "optional": [],

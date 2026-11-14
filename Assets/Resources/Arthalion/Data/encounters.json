@@ -35,8 +35,11 @@
  {
   "id": "bandits",
   "name": "Zbóje na trakcie",
-  "text": "Kilku obdartych ludzi zagradza drogę. „Widzisz ten wóz z pękniętą osią? Zatrzymał się na chwilę. Zapłać, to tobie nie będziemy kazali.”",
+  "text": "Kilku obdartych ludzi zagradza drogę. „Widzisz tamten wóz z pękniętą osią? Jego właściciel też nie chciał płacić. Dwadzieścia pięć talorów i jedziesz dalej w jednym kawałku.”",
   "type": "toll",
+  "must": {
+   "bandit_archer": 1
+  },
   "biomes": [
    "plains",
    "forest",
@@ -86,6 +89,9 @@
   "name": "Goblińska banda",
   "text": "Piskliwe wrzaski i świst strzał. Gobliny!",
   "type": "fight",
+  "must": {
+   "goblin_archer": 1
+  },
   "biomes": [
    "steppe",
    "savanna",
@@ -111,10 +117,48 @@
   "seasonMonths": []
  },
  {
+  "id": "ember_shaman",
+  "name": "Szaman Krwawych Piór",
+  "text": "Nad trawą unosi się dym. Goblin w pióropuszu z kurhańca zawodzi nad ogniskiem, a jego banda już sięga po broń.",
+  "type": "fight",
+  "must": {
+   "goblin_shaman": 1
+  },
+  "biomes": [
+   "savanna",
+   "steppe",
+   "desert"
+  ],
+  "routeTypes": [
+   "road",
+   "trail",
+   "wild",
+   "pass"
+  ],
+  "kingdoms": [
+   "antryian"
+  ],
+  "monsters": {
+   "goblin": 3,
+   "goblin_archer": 1,
+   "goblin_shaman": 1
+  },
+  "minCount": 3,
+  "maxCount": 5,
+  "weight": 1.5,
+  "minDanger": 2,
+  "loot": [],
+  "options": [],
+  "seasonMonths": []
+ },
+ {
   "id": "blood_feathers",
   "name": "Jeźdźcy Krwawych Piór",
   "text": "Tętent szponiastych nóg – gobliny na kurhańcach pędzą prosto na ciebie!",
   "type": "ambush",
+  "must": {
+   "krwawe_piora_rider": 1
+  },
   "biomes": [
    "savanna",
    "steppe"
@@ -134,6 +178,42 @@
   "maxCount": 3,
   "weight": 2,
   "minDanger": 2,
+  "loot": [],
+  "options": [],
+  "seasonMonths": []
+ },
+ {
+  "id": "murahin_shaman",
+  "name": "Szaman stepu",
+  "text": "Murahini prowadzą na łańcuchu olbrzymiego pająka. Za nimi idzie szaman z lodowym kosturem i rzędem flakonów na szyi.",
+  "type": "fight",
+  "must": {
+   "murahin_shaman": 1,
+   "giant_spider": 1
+  },
+  "biomes": [
+   "steppe",
+   "highlands",
+   "eagle_mountains"
+  ],
+  "routeTypes": [
+   "road",
+   "trail",
+   "wild",
+   "pass"
+  ],
+  "kingdoms": [
+   "antryian"
+  ],
+  "monsters": {
+   "murahin": 2,
+   "murahin_shaman": 1,
+   "giant_spider": 1
+  },
+  "minCount": 3,
+  "maxCount": 4,
+  "weight": 1.2,
+  "minDanger": 3,
   "loot": [],
   "options": [],
   "seasonMonths": []
@@ -175,6 +255,9 @@
   "name": "Patrol umarłych",
   "text": "Po trakcie ciągnie kolumna szkieletów. Pustymi oczodołami wpatrują się w ciebie.",
   "type": "fight",
+  "must": {
+   "skeleton_archer": 1
+  },
   "biomes": [
    "corrupted",
    "heath",
@@ -315,7 +398,7 @@
  {
   "id": "troll",
   "name": "Troll",
-  "text": "To, co wziąłeś za omszały pień, otwiera oczy.",
+  "text": "To, co {g:wziąłeś|wzięłaś} za omszały pień, otwiera oczy.",
   "type": "ambush",
   "biomes": [
    "forest",
@@ -394,7 +477,7 @@
   "options": [
    {
     "text": "Pozdrów ich jak wojownik (Siła)",
-    "act": "check:sila:80:xp:30,rep:galithia:1,msg:Olbrzym klepie cię w ramię tak mocno że ledwo stoisz.|fight"
+    "act": "check:sila:80:xp:30,rep:galithia:1,msg:Olbrzym klepie cię w ramię tak mocno, że ledwo stoisz.|fight"
    },
    {
     "text": "Ustąp im z drogi",
@@ -476,7 +559,7 @@
    },
    {
     "text": "Co się dzieje pod Lipowym Gajem?",
-    "act": "lore:„Zmienili ludzi na palisadzie. Ci nowi nie wiedzą, czy wołać po imieniu kogoś, kogo poznają po drugiej stronie.”"
+    "act": "reply:Kobieta poprawia dziecku chustę. „Na palisadzie stoją sami nowi. Starzy nie wytrzymali – po drugiej stronie rozpoznawali sąsiadów.”"
    },
    {
     "text": "Ruszaj dalej.",
@@ -588,7 +671,7 @@
  {
   "id": "storm",
   "name": "Burza",
-  "text": "Niebo czernieje, wicher Buaana przewraca drzewa. Tracisz pół dnia, szukając schronienia.",
+  "text": "Niebo czernieje, wicher Buaana przewraca drzewa. Tracisz kilka godzin, szukając schronienia.",
   "type": "weather",
   "biomes": [],
   "routeTypes": [
@@ -614,7 +697,7 @@
  {
   "id": "mud",
   "name": "Roztopy",
-  "text": "Drogę zamieniły w błoto roztopy. Brniesz po kolana.",
+  "text": "Roztopy zamieniły drogę w błoto. Brniesz po kolana.",
   "type": "weather",
   "biomes": [],
   "routeTypes": [
@@ -689,6 +772,9 @@
   "name": "Piraci",
   "text": "Na horyzoncie żagiel bez bandery. Abordaż!",
   "type": "fight",
+  "must": {
+   "bandit_archer": 1
+  },
   "biomes": [],
   "routeTypes": [
    "sea"
@@ -729,7 +815,7 @@
  {
   "id": "inquisitors",
   "name": "Inkwizytorzy",
-  "text": "Jeźdźcy w barwach świątynnych zagradzają drogę. „W imię pięciu bogów – stój, heretyku!”",
+  "text": "Jeźdźcy w barwach świątynnych zagradzają drogę. „W imię pięciu bogów – stój, {g:heretyku|heretyczko}!”",
   "type": "toll",
   "biomes": [],
   "routeTypes": [
@@ -747,8 +833,14 @@
   "loot": [],
   "options": [
    {
-    "text": "Zapłać grzywnę (60 talorów)",
-    "act": "pay:60;heresy:-30"
+    "text": "Zapłać grzywnę ({bribe:60})",
+    "act": "fine:60;heresy:-30",
+    "cond": "bribe:60"
+   },
+   {
+    "text": "Nie mam tylu talorów.",
+    "act": "reply:Inkwizytor zerka na twoją sakiewkę i kręci głową. „Bogowie nie targują się o skruchę. Przekonaj nas albo dobądź broni.”",
+    "cond": "!bribe:60"
    },
    {
     "text": "Walcz!",
@@ -787,6 +879,7 @@
   "minDanger": 0,
   "loot": [],
   "script": "lore:Łowcy Smoków mówią o Bormfarze Szalonym – jedynym, który przeżył spotkanie ze smokiem. Podobno pije teraz w Aethren.",
+  "reqFlag": "!flag:dragon_peace;!flag:dragon_slain",
   "options": [],
   "seasonMonths": []
  },
@@ -816,7 +909,7 @@
   "options": [
    {
     "text": "Posłuchaj ostrzeżenia i zmień ścieżkę",
-    "act": "time:180;msg:Nadkładasz drogi, ale coś mówi ci, że uniknąłeś czegoś złego."
+    "act": "time:180;msg:Nadkładasz drogi, ale coś mówi ci, że {g:uniknąłeś|uniknęłaś} czegoś złego."
    },
    {
     "text": "Idź dalej",
@@ -886,6 +979,9 @@
   "name": "Patrol morgrasów",
   "text": "Ziemia drży, a z rozpadliny wyłaniają się ślepe łby warguli. Na ich grzbietach siedzą szarzy wojownicy z buzdyganami.",
   "type": "fight",
+  "must": {
+   "morgras_rider": 1
+  },
   "biomes": [
    "volcanic",
    "mountains"
@@ -947,6 +1043,9 @@
   "name": "Psy kultu",
   "text": "Ujadanie, a potem pochodnie. Kultyści Kainera puścili po twoich śladach wygłodzone ogary.",
   "type": "ambush",
+  "must": {
+   "kainer_cultist": 1
+  },
   "biomes": [
    "corrupted",
    "heath",

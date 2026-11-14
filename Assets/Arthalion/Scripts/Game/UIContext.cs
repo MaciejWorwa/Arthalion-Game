@@ -264,7 +264,7 @@ namespace Arthalion.UnityGame
                 ShowMenu(menu); return;
             }
             var o = lv.ObjectAt(t.x, t.y);
-            if (o != null && !(o.kind == "trap" && !o.used))
+            if (o != null && !(o.kind == "trap" && !Game.TrapVisible(o)))
             {
                 menu.title = ObjName(o);
                 AddObjectItems(menu, o, t, d);
@@ -317,6 +317,14 @@ namespace Arthalion.UnityGame
                 case "lever": main = "Pociągnij dźwignię"; break;
                 case "portal": main = "Wejdź w światło"; onto = true; break;
                 case "special": main = "Zbadaj"; break;
+                case "trap":
+                    if (Game.TrapKnown(o))
+                    {
+                        string why = game.DisarmBlocker(o);
+                        bool farOnly = why != null && why.StartsWith("Podejdź");
+                        menu.items.Add(new CtxItem { label = "Rozbrój (" + game.DisarmChance(o) + "%)", enabled = why == null || farOnly, tip = TrapTip(o) + (why != null && !farOnly ? "\n" + UIStyle.Col(why, UIStyle.bad) : ""), act = () => ApproachThen(t, () => game.DisarmTrap(o)) });
+                    }
+                    break;
             }
             if (main != null)
             {
@@ -329,12 +337,12 @@ namespace Arthalion.UnityGame
         void AddOwnedContainerItem(CtxMenu menu, MapObject o, P2 t)
         {
             bool empty = o.open && o.items.Count == 0;
-            if (empty) { menu.items.Add(new CtxItem { label = "Pusto", enabled = false, tip = "Już tu zaglądałeś. Mieszkańcy z czasem znów coś tu schowają." }); return; }
+            if (empty) { menu.items.Add(new CtxItem { label = "Pusto", enabled = false, tip = game.Substitute("Już tu {g:zaglądałeś|zaglądałaś}. Mieszkańcy z czasem znów coś tu schowają.") }); return; }
             int lp = game.CountItem("lockpick");
             bool sneak = game.player.Has("stealth");
             var sb = new System.Text.StringBuilder("<b>" + o.name + "</b> – cudza własność. Zabranie zawartości to kradzież.\n");
             if (o.locked) sb.Append("Zamek: ").Append(LockName(o.lockLevel)).Append(" – szansa wytrycha ").Append(game.LockpickChance(o)).Append("% (Zręczność, Skradanie). ")
-                           .Append(lp > 0 ? "Masz wytrychy: " + lp + ". Nieudana próba może złamać wytrych." : UIStyle.Col("Nie masz wytrycha.", UIStyle.bad)).Append("\n");
+                           .Append(lp > 0 ? "Wytrychy: " + lp + ". Po porażce " + game.LockpickBreakChance() + "% ryzyka złamania." : UIStyle.Col("Nie masz wytrycha.", UIStyle.bad)).Append("\n");
             int safe = game.TheftSafeChance();
             sb.Append("Szansa, że nikt cię nie przyłapie: ").Append(UIStyle.Col(safe + "%", safe >= 70 ? UIStyle.good : safe >= 35 ? UIStyle.gold : UIStyle.bad)).Append(" (teraz, przy tych świadkach)");
             sb.Append(sneak ? "." : ".\n" + UIStyle.Col("Bez skradania (X) zauważy cię każdy, kto patrzy.", UIStyle.dim));
@@ -343,16 +351,19 @@ namespace Arthalion.UnityGame
             menu.items.Add(new CtxItem { label = label, danger = true, enabled = !o.locked || lp > 0, tip = sb.ToString(), act = () => ApproachThen(t, () => game.Interact(o)) });
         }
 
-        /// <summary>Dymek strzału: szansa trafienia, kara za wroga tuż obok, amunicja.</summary>
+        /// <summary>Dymek strzału (szansa jest już w nazwie akcji): bieżące kary i premie do celności oraz zapas amunicji.</summary>
         string ShotTip(Actor target)
         {
-            var sb = new System.Text.StringBuilder("<b>Strzał</b> – szansa trafienia " + game.HitChance(target, true) + "% (celność dystansowa − unik celu");
-            if (P2.Cheb(target.Pos, game.player.Pos) > 4) sb.Append(", −3% za każde pole dalej niż 4");
-            sb.Append(").");
+            var sb = new System.Text.StringBuilder("<b>Strzał</b>");
+            int dist = P2.Cheb(target.Pos, game.player.Pos);
+            if (dist > 4) sb.Append("\nOdległość ").Append(dist).Append(" ").Append(U.Plural(dist, "pole", "pola", "pól")).Append(" · −").Append((dist - 4) * 3).Append("% celności");
             int close = game.CloseShotPenalty(game.player);
-            if (close > 0) sb.Append("\n").Append(UIStyle.Col("Wróg tuż obok: −" + close + "% celności (łuk −25, kusza −15, pistolet −5). Odsuń się albo zmień broń (T).", UIStyle.bad));
+            if (close > 0) sb.Append("\n").Append(UIStyle.Col("Wróg tuż obok · −" + close + "% celności. Odsuń się albo zmień broń (T).", UIStyle.bad));
+            bool unaware = target is MonsterActor tm && !tm.aware;
+            bool helpless = target.Has("stun") || target.Has("paralyze") || target.Has("sleep") || target.Has("root");
+            if (unaware || helpless) sb.Append("\n").Append(UIStyle.Col((unaware ? "Cel cię nie widzi" : "Cel jest bezbronny") + " · +30% celności", UIStyle.good));
             var ws = game.stats.WeaponStats;
-            if (!string.IsNullOrEmpty(ws.ammo)) sb.Append("\nAmunicja: ").Append(db.ItemName(ws.ammo)).Append(" ×").Append(game.CountItem(ws.ammo)).Append(" (strzał zużywa 1).");
+            if (!string.IsNullOrEmpty(ws.ammo)) { int n = game.CountItem(ws.ammo); sb.Append("\n").Append(UIStyle.Col(db.ItemName(ws.ammo) + " ×" + n, n > 0 ? UIStyle.parchment : UIStyle.bad)); }
             return sb.ToString();
         }
 
@@ -404,10 +415,11 @@ namespace Arthalion.UnityGame
 
         string DescribeObject(MapObject o)
         {
-            if (o.kind == "plant" && db.plants.TryGetValue(o.data ?? "", out var pd)) return pd.name + (o.used ? " (zebrana)" : "") + ". " + pd.desc;
+            if (o.kind == "plant" && db.plants.TryGetValue(o.data ?? "", out var pd)) return pd.name + (o.used ? " (zebrana)" : !game.PlantInSeason(pd) ? " (nie kwitnie)" : "") + ". " + pd.desc + (pd.seasonMonths.Count > 0 ? " Kwitnie " + Game.PlantSeasonText(pd) + "." : "");
             switch (o.kind)
             {
                 case "door": return o.locked ? "Zamknięte drzwi. Potrzebny klucz albo wytrych." : "Drzwi.";
+                case "trap": return UIStyle.StripTags(TrapTip(o)).Replace("\n", " ");
                 case "chest":
                     if (game.IsOwnedContainer(o))
                         return o.name + (o.open && o.items.Count == 0 ? " – pusta." : o.locked ? " zamknięta na zamek (" + LockName(o.lockLevel) + "). Ktoś tu trzyma swoje rzeczy – wytrych otworzy zamek, ale to kradzież." : ". Cudza własność – zabranie czegoś to kradzież.");

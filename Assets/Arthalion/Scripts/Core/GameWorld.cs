@@ -36,13 +36,15 @@ namespace Arthalion
             }
             OnLeaveJailLocation();
             SaveLevelState();
+            bool back = edgeReturning; edgeReturning = false; edgeReturn = null;
             state.mode = "local";
             state.location = locId;
             state.worldNode = locId;
             state.depth = 0;
             var ls = Loc(locId);
             bool first = !ls.visited;
-            ls.discovered = true; ls.visited = true; ls.visitCount++;
+            ls.discovered = true; ls.visited = true; if (!back) ls.visitCount++;
+            if (Var("wanted_pass_" + locId) > 0) SetVar("wanted_pass_" + locId, 0);
             LoadLevel(locId, 0, entry);
             if (first)
             {
@@ -51,12 +53,9 @@ namespace Arthalion
                 if (!string.IsNullOrEmpty(ld.onEnter)) RunScript(ld.onEnter, null);
                 if (!string.IsNullOrEmpty(ld.desc)) Msg(ld.desc, MsgType.Lore);
             }
-            Msg("Przybywasz: " + ld.name + ".", MsgType.System);
+            Msg(back ? "Zawracasz – " + ld.name + "." : "Przybywasz: " + ld.name + ".", MsgType.System);
             if (ld.kingdom != null && Var("wanted_" + ld.kingdom) > 0 && level.settlement)
-            {
-                Msg("Jesteś tu poszukiwany! Straż cię rozpozna.", MsgType.Bad);
-                foreach (var a in level.actors) if (a is NpcActor n && n.role == "guard") n.hostile = true;
-            }
+                Msg("Jesteś tu {g:poszukiwany|poszukiwana}! Strażnik, który cię zobaczy, każe ci się zatrzymać – grzywna, areszt albo walka.", MsgType.Bad);
             OnReachHook(locId);
             OnLevelChanged?.Invoke();
             return true;
@@ -84,6 +83,7 @@ namespace Arthalion
         {
             var ld = db.Location(locId);
             tempLevelState = null;
+            wards.Clear();
             level = Gen.Generate(ld, depth, LevelSeed(locId, depth), Calendar.IsWinter(state.time));
             var ls = CurrentLevelState();
             ApplyLevelState(ls);
@@ -98,10 +98,27 @@ namespace Arthalion
             UpdateVisibility();
         }
 
+        // powrót z mapy świata na skraj lokacji (Esc zaraz po wyjściu krawędzią) – postać staje tam, skąd wyszła
+        public class EdgeReturnInfo { public string loc; public P2 pos; }
+        public EdgeReturnInfo edgeReturn;
+        bool edgeReturning;
+        P2? placeOverride;
+        public bool CanReturnFromEdge => edgeReturn != null && state.mode == "world" && !Traveling && state.worldNode == edgeReturn.loc;
+        public bool ReturnFromEdge()
+        {
+            if (!CanReturnFromEdge) return false;
+            var er = edgeReturn;
+            edgeReturning = true; placeOverride = er.pos;
+            bool ok = EnterLocation(er.loc, "edge");
+            edgeReturning = false; placeOverride = null;
+            return ok;
+        }
+
         void PlacePlayer(string entry)
         {
             P2 p;
-            if (entry == null || !level.entries.TryGetValue(entry, out p))
+            if (placeOverride != null && level.map.In(placeOverride.Value)) { p = placeOverride.Value; placeOverride = null; }
+            else if (entry == null || !level.entries.TryGetValue(entry, out p))
             {
                 if (!level.entries.TryGetValue("start", out p) && !level.entries.TryGetValue("gate", out p))
                     p = new P2(level.map.w / 2, level.map.h / 2);
@@ -163,7 +180,7 @@ namespace Arthalion
             if (level == null || level.isEncounter || level.isDeathRealm) return;
             var ls = CurrentLevelState();
             foreach (var o in level.objects)
-                if (o.kind == "door" || o.kind == "chest" || o.kind == "plant" || o.kind == "corpse" || o.kind == "lever" || o.kind == "special" || o.kind == "mine" || o.kind == "altar")
+                if (o.kind == "door" || o.kind == "chest" || o.kind == "plant" || o.kind == "corpse" || o.kind == "lever" || o.kind == "special" || o.kind == "mine" || o.kind == "altar" || o.kind == "trap")
                     if (o.open || o.used || o.kind == "chest" || o.kind == "corpse") SaveObjectState(o);
             ls.groundItems.Clear(); ls.groundX.Clear(); ls.groundY.Clear();
             foreach (var gi in level.items)
@@ -359,6 +376,7 @@ namespace Arthalion
             SaveLevelState();
             var c = state.pc;
             state.mode = "local";
+            wards.Clear();
             level = Gen.GenerateDeathRealm(state.seed + state.deaths * 977, c.faith, c.kainerMarks, string.IsNullOrEmpty(c.god) ? null : c.god);
             tempLevelState = new LevelState();
             player.dead = false;
@@ -419,20 +437,27 @@ namespace Arthalion
         }
 
         // -------------------------------------------------- walka w drodze
-        public void StartEncounterBattle(string biome, Dictionary<string, float> monsters, int count, string name, string kingdom)
+        public void StartEncounterBattle(string biome, Dictionary<string, float> monsters, int count, string name, string kingdom, Dictionary<string, int> must = null)
         {
             SaveLevelState();
             state.mode = "local";
+            wards.Clear();
             level = Gen.GenerateEncounter(biome, state.seed + state.time.day * 13 + state.time.minute, Calendar.IsWinter(state.time));
             level.name = name;
             tempLevelState = new LevelState();
             PlacePlayer("start");
             var center = level.entries.TryGetValue("enemies", out var ec) ? ec : new P2(level.map.w / 2, level.map.h / 2);
-            for (int i = 0; i < count; i++)
+            // skład: najpierw gwarantowani (np. łucznik bandy), potem losowani; strzelcy stają za walczącymi wręcz
+            var ids = new List<string>();
+            if (must != null) foreach (var kv in must) for (int i = 0; i < kv.Value; i++) ids.Add(kv.Key);
+            while (ids.Count < count) { string mid = rng.Weighted(monsters); if (mid == null) break; ids.Add(mid); }
+            int bx = Math.Sign(center.x - player.x), by = Math.Sign(center.y - player.y);
+            foreach (var mid in ids)
             {
-                string mid = rng.Weighted(monsters);
-                if (mid == null) continue;
-                var m = SpawnMonster(mid, center.x + rng.Range(-3, 3), center.y + rng.Range(-3, 3), true);
+                var md = db.Monster(mid);
+                int back = md != null && md.ranged > 1 ? 3 : 0;
+                int sx = U.Clamp(center.x + bx * back + rng.Range(-3, 3), 1, level.map.w - 2), sy = U.Clamp(center.y + by * back + rng.Range(-3, 3), 1, level.map.h - 2);
+                var m = SpawnMonster(mid, sx, sy, true);
                 if (m != null) { m.aware = true; m.lastSeen = player.Pos; }
             }
             UpdateVisibility();

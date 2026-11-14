@@ -4,11 +4,13 @@
 // WARUNKI (oddzielone ';' – wszystkie muszą być spełnione):
 //   flag:X  !flag:X  var:X>=N  quest:Q  quest:Q=etap  !quest:Q  questdone:Q  !questdone:Q  item:ID>=N  gold>=N  level>=N
 //   race:R  prof:P  god:G  !god:G  licence:EL  home:H  rep:K>=N  faith>=N  heresy>=N  season:G  night  day  chance:0.5  loc:L
+//   since:X>=N (dni od akcji stamp:X)  status:S  wield:KLASA[,KLASA]|none  wieldmat:M  feature:F (budynek w osadzie)
+//   „A|B” w jednym członie – wystarczy jeden z wariantów (np. flag:dragon_peace|flag:dragon_slain)
 // AKCJE (oddzielone ';'):
 //   flag:X  unflag:X  var:X=N  var:X+=N  give:ID:N  take:ID:N  gold:N  xp:N  quest:Q  stage:Q:S  complete:Q  fail:Q
 //   rep:K:N  faith:N  heresy:N  shop  shop:ID  inn:CENA  train  initiate:BÓG  heal  heal:N  teach:ZDOLNOŚĆ  recipe:R
 //   msg:tekst  lore:tekst  journal:tekst  spawn:POTWÓR:N  discover:LOK  contracts  horse:CENA  cure  bless  teleport:LOK
-//   end  endgame:ID  alchemy  setgod:BÓG  licence:EL  sethome  mark:LOK  removeitem:ID
+//   end  endgame:ID  alchemy  setgod:BÓG  licence:EL  sethome  mark:LOK  removeitem:ID  stamp:X (zapamiętuje dzień)
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -42,6 +44,13 @@ namespace Arthalion
             {
                 string c = raw.Trim();
                 if (c.Length == 0) continue;
+                if (c.IndexOf('|') > 0)
+                {
+                    bool any = false;
+                    foreach (var alt in c.Split('|')) if (alt.Trim().Length > 0 && CheckOne(alt.Trim())) { any = true; break; }
+                    if (!any) return false;
+                    continue;
+                }
                 if (!CheckOne(c)) return false;
             }
             return true;
@@ -99,6 +108,9 @@ namespace Arthalion
                         return st == null || qs.stage == st;
                     }
                 case "questdone": return state.quests.TryGetValue(arg, out var qd) && qd.done;
+                // lekcja u nauczyciela: lesson:umiejętność:cena_bazowa – dziś jeszcze nie było, poniżej 50 i stać cię
+                case "lesson": { var la = arg.Split(':'); return LessonOpen(la[0]) && pc.gold >= LessonPrice(la[0], la.Length > 1 ? ParseInt(la[1], 50) : 50); }
+                case "lessondone": return LessonToday(arg) && U.GetOr(pc.skills, arg) < LessonCap;
                 case "queststarted": return state.quests.ContainsKey(arg);
                 case "item": { if (SplitOp(arg, out var l, out var op, out var r)) return Compare(CountItem(l), op, r); return CountItem(arg) > 0; }
                 // „masz przy sobie” – w plecaku, na sobie albo w drugim zestawie broni (np. Oko Lanara noszone jako amulet)
@@ -127,7 +139,19 @@ namespace Arthalion
                 case "npclicence": { var g = db.God(currentNpc?.god); return g != null && pc.licences.Contains(g.element); }
                 case "wanted": { var l = db.Location(state.location); return l != null && l.kingdom != null && Var("wanted_" + l.kingdom) > 0; }
                 case "killed": return U.GetOr(pc.killsByType, arg) > 0;
+                case "bribe": return pc.gold >= FineCost(ParseInt(arg));   // stać cię na łapówkę (po zniżce z Gładkiej mowy)
                 case "dead": return Var("dead_" + arg) > 0;
+                // since:X>=N – ile pełnych dni minęło od akcji stamp:X (bez stempla zawsze fałsz)
+                case "since": { if (SplitOp(arg, out var l, out var op, out var r)) return Var(l) > 0 && Compare(DaysSince(l), op, r); return Var(arg) > 0; }
+                case "status": return player != null && player.Has(arg);
+                case "wield":
+                    {
+                        var w = WieldedWeapon();
+                        if (arg == "none") return w == null;
+                        return w != null && Array.IndexOf(arg.Split(','), w.weapon.cls) >= 0;
+                    }
+                case "wieldmat": { var w = WieldedWeapon(); return w != null && w.material == arg; }
+                case "feature": { var l = db.Location(state.location); return l != null && l.features.Exists(f => f == arg || f.StartsWith(arg + ":")); }
             }
             // formy z operatorem: gold>=N, level>=N, faith>=N, heresy>=N
             if (SplitOp(c, out var left, out var op2, out var right))
@@ -148,6 +172,17 @@ namespace Arthalion
             }
             return false;
         }
+
+        /// <summary>Broń w ręku gracza (null – gołe ręce).</summary>
+        ItemDef WieldedWeapon()
+        {
+            if (!state.pc.equip.TryGetValue("weapon", out var e) || e == null) return null;
+            var d = db.Item(e.id);
+            return d != null && d.weapon != null ? d : null;
+        }
+
+        /// <summary>Ile dni minęło od stamp:X.</summary>
+        public int DaysSince(string var) => Var(var) > 0 ? state.time.day + 1 - Var(var) : -1;
 
         // ================================================================= akcje
         public void RunScript(string script, NpcActor npc)
@@ -200,6 +235,13 @@ namespace Arthalion
                         if (RemoveItem(args[0], n)) Msg("Oddajesz: " + db.ItemName(args[0]) + (n > 1 ? " ×" + n : "") + ".", MsgType.Info);
                         break;
                     }
+                case "bribe":
+                    {
+                        int b = FineCost(ParseInt(arg));
+                        if (pc.gold < b) { Msg("Nie masz tylu pieniędzy.", MsgType.Bad); break; }
+                        pc.gold -= b; Msg("Wsuwasz " + Money(b) + ".", MsgType.Info);
+                        break;
+                    }
                 case "gold":
                     {
                         int g = ParseInt(arg);
@@ -212,7 +254,7 @@ namespace Arthalion
                 case "stage": SetQuestStage(args[0], args.Length > 1 ? args[1] : null); break;
                 case "complete": CompleteQuest(arg); break;
                 case "fail": FailQuest(arg); break;
-                case "rep": U.Add(state.reputation, args[0], args.Length > 1 ? ParseInt(args[1]) : 1); Msg("Reputacja (" + KingdomName(args[0]) + "): " + U.GetOr(state.reputation, args[0]), MsgType.Info); break;
+                case "rep": U.Add(state.reputation, args[0], RepGain(args.Length > 1 ? ParseInt(args[1]) : 1)); Msg("Reputacja (" + KingdomName(args[0]) + "): " + U.GetOr(state.reputation, args[0]), MsgType.Info); break;
                 case "faith": ChangeFaith(ParseFloat(arg)); break;
                 case "heresy": pc.heresy = U.Clamp(pc.heresy + ParseFloat(arg), 0, 100); break;
                 case "shop": if (ScentRefused(npc)) { EndDialogue(); break; } OnOpenShop?.Invoke(string.IsNullOrEmpty(arg) ? npc?.shop : arg, npc); EndDialogue(); break;
@@ -234,9 +276,10 @@ namespace Arthalion
                     else Heal(player, ParseInt(arg));
                     break;
                 case "cure":
-                    player.statuses.RemoveAll(s => { var sd = db.Status(s.id); return sd != null && !sd.good; });
+                    // Woń grobu zmywa tylko woda święcona albo pokuta przy ołtarzu własnego boga
+                    player.statuses.RemoveAll(s => { var sd = db.Status(s.id); return sd != null && !sd.good && s.id != "grave_scent"; });
                     foreach (var el in GameDB.Elements) pc.strain[el] = Math.Max(0, U.GetOr(pc.strain, el) - 30);
-                    Msg("Czujesz się oczyszczony.", MsgType.Good); stats.Recalc();
+                    Msg("Czujesz się {g:oczyszczony|oczyszczona}.", MsgType.Good); stats.Recalc();
                     break;
                 case "teach": LearnAbility(arg, true); break;
                 case "recipe":
@@ -249,7 +292,7 @@ namespace Arthalion
                     {
                         var l = db.Location(state.location);
                         if (l == null || l.kingdom == null) break;
-                        int fine = Math.Max(20, Var("wanted_" + l.kingdom) * 2);
+                        int fine = WantedFine(l.kingdom);
                         if (pc.gold < fine) { Msg("Grzywna wynosi " + fine + " " + db.config.currencyShort + ". Nie masz tyle.", MsgType.Bad); break; }
                         pc.gold -= fine; SetVar("wanted_" + l.kingdom, 0);
                         if (level != null) foreach (var a2 in level.actors) if (a2 is NpcActor n2 && n2.faction == Faction.Town) n2.hostile = false;
@@ -294,7 +337,9 @@ namespace Arthalion
                 case "strain": if (args.Length > 1) pc.strain[args[0]] = Math.Max(0, U.GetOr(pc.strain, args[0]) + ParseFloat(args[1])); break;
                 case "attr": if (args.Length > 1) { pc.attrs[args[0]] = U.GetOr(pc.attrs, args[0]) + ParseInt(args[1]); stats.Recalc(); Msg(GameDB.AttrName(args[0]) + " +" + args[1], MsgType.Good); } break;
                 case "skill": if (args.Length > 1) TrainSkill(args[0], ParseFloat(args[1])); break;
+                case "lesson": Lesson(args[0], args.Length > 1 ? ParseFloat(args[1]) : 4, args.Length > 2 ? ParseInt(args[2], 50) : 50); break;
                 case "time": Calendar.AddMinutes(state.time, ParseInt(arg)); break;
+                case "stamp": SetVar(arg, state.time.day + 1); break;
                 case "dungeon": ChangeDepth(ParseInt(arg, 1), "stairs_up"); break;
                 case "screen": OnOpenScreen?.Invoke(arg); break;
                 default: Msg("Nieznana akcja: " + key, MsgType.System); break;
@@ -351,7 +396,7 @@ namespace Arthalion
             pc.hp = stats.MaxHp; pc.energy = stats.MaxEnergy;
             foreach (var el in GameDB.Elements) pc.strain[el] = Math.Max(0, U.GetOr(pc.strain, el) - 15);
             if (level != null) state.lastShrine = state.lastShrine ?? level.locationId;
-            Msg("Budzisz się wypoczęty. " + Calendar.ClockString(state.time) + ", " + Calendar.DateString(state.time) + ".", MsgType.Good);
+            Msg("Budzisz się {g:wypoczęty|wypoczęta}. " + Calendar.ClockString(state.time) + ", " + Calendar.DateString(state.time) + ".", MsgType.Good);
             stats.Recalc();
         }
 
@@ -378,7 +423,35 @@ namespace Arthalion
             state.quests[id] = qs;
             if (announce) Msg("Nowe zadanie: " + q.name, MsgType.Quest);
             if (q.stages.Count > 0) qs.log.Add(q.stages[0].text);
+            PrefillPriorKills(qs);
             CheckQuestProgress(qs);
+        }
+
+        static string SlainVar(string loc, string monster) => "slain_" + loc + "_" + monster;
+
+        /// <summary>Cele „zabij w tym miejscu” oznaczone prior liczą też tych, których gracz zabił przed przyjęciem zadania.</summary>
+        void PrefillPriorKills(QuestState qs)
+        {
+            var st = CurrentStage(qs);
+            if (st == null) return;
+            for (int i = 0; i < st.objectives.Count; i++)
+            {
+                var o = st.objectives[i];
+                if (o.type != "kill" || !o.prior || string.IsNullOrEmpty(o.location)) continue;
+                int had = Math.Min(o.count, Var(SlainVar(o.location, o.target)));
+                if (had > U.GetOr(qs.progress, i.ToString())) qs.progress[i.ToString()] = had;
+            }
+        }
+
+        /// <summary>Zabicie potwora, na którego czeka cel z prior – zapamiętane na wypadek późniejszego przyjęcia zadania.</summary>
+        void RecordPriorKill(MonsterDef md)
+        {
+            if (level == null || level.isEncounter || string.IsNullOrEmpty(state.location)) return;
+            foreach (var q in db.quests.Values)
+                foreach (var st in q.stages)
+                    foreach (var o in st.objectives)
+                        if (o.prior && o.type == "kill" && o.target == md.id && o.location == state.location)
+                        { SetVar(SlainVar(state.location, md.id), Var(SlainVar(state.location, md.id)) + 1); return; }
         }
 
         public QuestStage CurrentStage(QuestState qs)
@@ -476,6 +549,7 @@ namespace Arthalion
 
         void OnKillHook(MonsterDef md)
         {
+            RecordPriorKill(md);
             ForEachActiveQuest((qs, st) =>
             {
                 for (int i = 0; i < st.objectives.Count; i++)
@@ -696,14 +770,38 @@ namespace Arthalion
             OnDialogue?.Invoke(null);
         }
 
+        // -------------------------------------------------- lekcje u nauczycieli (kowal, nauczyciel walki…)
+        /// <summary>Nauczyciel uczy podstaw – do tej wartości umiejętności.</summary>
+        public const int LessonCap = 50;
+        public const int LessonMinutes = 120;
+        /// <summary>Cena lekcji rośnie z umiejętnością: bazowa przy 0, ×2 przy 20, ×3 przy 40 (zaokrąglona do 5).</summary>
+        public int LessonPrice(string skill, int basePrice) => Math.Max(5, (int)Math.Round(basePrice * (1 + U.GetOr(state.pc.skills, skill) / 20f) / 5f) * 5);
+        /// <summary>Lekcja tej umiejętności była już dziś (jedna dziennie – ręka i głowa muszą odpocząć).</summary>
+        public bool LessonToday(string skill) => Var("lesson_" + skill) == state.time.day + 1;
+        public bool LessonOpen(string skill) => !LessonToday(skill) && U.GetOr(state.pc.skills, skill) < LessonCap;
+
+        public bool Lesson(string skill, float gain, int basePrice)
+        {
+            var pc = state.pc;
+            if (!LessonOpen(skill)) { Msg(LessonToday(skill) ? "Na dziś dość nauki – następna lekcja jutro." : "Podstawy już znasz – dalej ucz się {g:sam|sama}, w praktyce.", MsgType.Info); return false; }
+            int price = LessonPrice(skill, basePrice);
+            if (pc.gold < price) { Msg("Nie stać cię na lekcję (" + Money(price) + ").", MsgType.Bad); return false; }
+            pc.gold -= price;
+            float before = U.GetOr(pc.skills, skill);
+            TrainSkill(skill, gain);
+            if (U.GetOr(pc.skills, skill) > LessonCap) pc.skills[skill] = LessonCap;
+            SetVar("lesson_" + skill, state.time.day + 1);
+            Calendar.AddMinutes(state.time, LessonMinutes);
+            Msg("Lekcja: " + GameDB.SkillName(skill) + " " + (int)before + " → " + (int)U.GetOr(pc.skills, skill) + " (" + Money(price) + "). Następna lekcja jutro.", MsgType.Good);
+            return true;
+        }
+
         /// <summary>Podstawienia w tekstach dialogów: {name} {race} {npc} {loc} {god} {season} {date} {rumor}.</summary>
         public string Substitute(string t)
         {
             if (string.IsNullOrEmpty(t)) return t;
             var pc = state.pc;
             var snpc = dialogue?.npc ?? barkNpc;
-            // {g:forma męska|forma żeńska} – odmiana zależna od płci gracza
-            if (t.Contains("{g:")) t = GenderForms(t, pc.gender == "f");
             if (t.Contains("{sir}")) t = t.Replace("{sir}", pc.gender == "f" ? "pani" : "panie");
             if (t.Contains("{Sir}")) t = t.Replace("{Sir}", pc.gender == "f" ? "Pani" : "Panie");
             if (t.Contains("{hello}")) t = t.Replace("{hello}", Hello());
@@ -718,33 +816,51 @@ namespace Arthalion
             if (t.Contains("{npcgod}")) t = t.Replace("{npcgod}", db.God(snpc?.god ?? db.Location(state.location)?.god)?.name ?? "Pansus");
             if (t.Contains("{season}")) t = t.Replace("{season}", Calendar.Season(state.time));
             if (t.Contains("{date}")) t = t.Replace("{date}", Calendar.DateString(state.time));
-            int rumorIndex = t.IndexOf("{rumor}", StringComparison.Ordinal);
-            while (rumorIndex >= 0)
+            // {lessonprice:umiejętność:cena_bazowa} – cena lekcji rośnie z umiejętnością
+            for (int li = t.IndexOf("{lessonprice:", StringComparison.Ordinal); li >= 0; li = t.IndexOf("{lessonprice:", StringComparison.Ordinal))
             {
-                string rumor = Rumor();
-                t = t.Substring(0, rumorIndex) + rumor + t.Substring(rumorIndex + 7);
-                rumorIndex = t.IndexOf("{rumor}", rumorIndex + rumor.Length, StringComparison.Ordinal);
+                int le = t.IndexOf('}', li); if (le < 0) break;
+                var lp = t.Substring(li + 13, le - li - 13).Split(':');
+                t = t.Substring(0, li) + Money(LessonPrice(lp[0], lp.Length > 1 ? ParseInt(lp[1], 50) : 50)) + t.Substring(le + 1);
+            }
+            // {rumor} – wieści, {advice} – praktyczna rada na drogę, {secret} – coś mówionego w zaufaniu
+            foreach (var kind in RumorKinds)
+            {
+                string token = "{" + kind + "}";
+                int rumorIndex = t.IndexOf(token, StringComparison.Ordinal);
+                while (rumorIndex >= 0)
+                {
+                    string rumor = Rumor(kind);
+                    t = t.Substring(0, rumorIndex) + rumor + t.Substring(rumorIndex + token.Length);
+                    rumorIndex = t.IndexOf(token, rumorIndex + rumor.Length, StringComparison.Ordinal);
+                }
             }
             if (t.Contains("{greeting}")) t = t.Replace("{greeting}", Greeting());
             if (t.Contains("{currency}")) t = t.Replace("{currency}", db.config.currency);
+            if (t.Contains("{bribe:")) t = System.Text.RegularExpressions.Regex.Replace(t, @"\{bribe:(\d+)\}", mm => Money(FineCost(int.Parse(mm.Groups[1].Value))));
+            if (t.Contains("{fine}")) { var fl = db.Location(state.location); t = t.Replace("{fine}", fl?.kingdom != null ? Money(WantedFine(fl.kingdom)) : "grzywna"); }
             if (t.Contains("{locdesc}")) { var ld = db.Location(state.location); t = t.Replace("{locdesc}", ld != null && !string.IsNullOrEmpty(ld.desc) ? ld.desc : "Zwyczajne miejsce, jak wiele innych."); }
             if (t.Contains("{npcgoddesc}")) { var g = db.God(snpc?.god ?? db.Location(state.location)?.god); t = t.Replace("{npcgoddesc}", g != null ? g.desc + (g.tenets.Count > 0 ? " Mówimy: „" + string.Join(" ", g.tenets) + "”" : "") : ""); }
+            // Odmiana na końcu, bo plotki i powitania wstawione wyżej też mogą jej używać:
+            // {g:forma męska|forma żeńska} – zależnie od płci gracza, {n:…|…} – od płci rozmówcy (mieszkańca).
+            if (t.Contains("{g:")) t = GenderForms(t, pc.gender == "f", "{g:");
+            if (t.Contains("{n:")) t = GenderForms(t, snpc != null && snpc.gender == "f", "{n:");
             return t;
         }
 
-        static string GenderForms(string t, bool female)
+        static string GenderForms(string t, bool female, string tag)
         {
             var sb = new System.Text.StringBuilder(t.Length);
             int i = 0;
             while (i < t.Length)
             {
-                int a = t.IndexOf("{g:", i, StringComparison.Ordinal);
+                int a = t.IndexOf(tag, i, StringComparison.Ordinal);
                 if (a < 0) { sb.Append(t, i, t.Length - i); break; }
                 int bar = t.IndexOf('|', a);
                 int end = t.IndexOf('}', a);
                 if (bar < 0 || end < 0 || bar > end) { sb.Append(t, i, t.Length - i); break; }
                 sb.Append(t, i, a - i);
-                sb.Append(female ? t.Substring(bar + 1, end - bar - 1) : t.Substring(a + 3, bar - a - 3));
+                sb.Append(female ? t.Substring(bar + 1, end - bar - 1) : t.Substring(a + tag.Length, bar - a - tag.Length));
                 i = end + 1;
             }
             return sb.ToString();
@@ -774,29 +890,50 @@ namespace Arthalion
                 for (int i = 1; i <= 6; i++) { string k = "greet_night_" + i; if (db.texts.ContainsKey(k)) opts.Add(db.texts[k]); }
                 if (db.texts.ContainsKey("greet_night")) opts.Add(db.texts["greet_night"]);
             }
-            if (state.pc.heresy >= 30) for (int i = 1; i <= 4; i++) { string k = "greet_heretic_" + i; if (db.texts.ContainsKey(k)) { opts.Clear(); opts.Add(db.texts[k]); } }
+            if (state.pc.heresy >= 30)
+            {
+                var heretic = new List<string>();
+                for (int i = 1; i <= 4; i++) { string k = "greet_heretic_" + i; if (db.texts.ContainsKey(k)) heretic.Add(db.texts[k]); }
+                if (heretic.Count > 0) opts = heretic;
+            }
             return opts.Count > 0 ? Substitute(PickVariant(rng.Pick(opts))) : "Witaj, wędrowcze.";
         }
 
         /// <summary>Plotki – fragmenty wiedzy z wiki dopasowane do miejsca i królestwa.</summary>
-        public string Rumor()
+        /// <summary>Plotka dla bieżącego rozmówcy. Najczęściej mówi o tym, co zna z bliska (własne sprawy, miejsce, fach),
+        /// ale sięga też po wieści z królestwa, pory roku i świata – bez powtórzeń w jednej rozmowie.</summary>
+        static readonly string[] RumorKinds = { "rumor", "advice", "secret" };
+
+        /// <summary>Plotka, rada albo zwierzenie. Wpis „klucz_if” w tekstach to warunek – wieści, które stan świata
+        /// już unieważnił (np. pokonani Równi Żywiołom), przestają krążyć, a ich miejsce zajmują nowe.</summary>
+        public string Rumor(string kind = "rumor")
         {
-            var opts = new List<string>();
             var ld = db.Location(state.location);
-            void Collect(string prefix) { for (int i = 1; i <= 12; i++) { if (db.texts.TryGetValue(prefix + i, out var t)) opts.Add(t); } }
-            var npc = dialogue?.npc;
-            if (npc?.npcId != null) Collect("rumor_npc_" + npc.npcId + "_");
-            if (opts.Count == 0 && ld != null)
+            var npc = dialogue?.npc ?? barkNpc;
+            var pool = new List<string>();
+            var seen = new HashSet<string>();
+            void Collect(string prefix, int weight)
             {
-                if (npc?.role != null) Collect("rumor_" + ld.id + "_" + npc.role + "_");
-                if (opts.Count == 0) Collect("rumor_" + ld.id + "_");
+                for (int i = 1; i <= 16; i++)
+                {
+                    if (!db.texts.TryGetValue(prefix + i, out var t)) continue;
+                    if (db.texts.TryGetValue(prefix + i + "_if", out var cond) && !CheckCond(cond)) continue;
+                    if (!seen.Add(t)) continue;
+                    if (dialogue != null && dialogue.heardRumors.Contains(t)) continue;
+                    for (int w = 0; w < weight; w++) pool.Add(t);
+                }
             }
-            if (opts.Count == 0 && npc?.role != null) Collect("rumor_role_" + npc.role + "_");
-            if (opts.Count == 0 && ld?.kingdom != null) Collect("rumor_" + ld.kingdom + "_");
-            if (opts.Count == 0) Collect("rumor_any_");
-            if (dialogue != null) opts.RemoveAll(dialogue.heardRumors.Contains);
-            if (opts.Count == 0) return "Tyle wiem.";
-            var line = rng.Pick(opts);
+            string k = kind + "_";
+            if (npc?.npcId != null) Collect(k + "npc_" + npc.npcId + "_", 6);
+            if (ld != null && npc?.role != null) Collect(k + ld.id + "_" + npc.role + "_", 5);
+            if (ld != null) Collect(k + ld.id + "_", 4);
+            if (npc?.role != null) Collect(k + "role_" + npc.role + "_", 3);
+            if (ld?.kingdom != null) Collect(k + ld.kingdom + "_", 2);
+            if (ld != null && kind == "advice") Collect(k + "biome_" + ld.biome + "_", 3);
+            Collect(k + "season_" + Calendar.SeasonGodId(state.time) + "_", 1);
+            Collect(k + "any_", 1);
+            if (pool.Count == 0) return kind == "rumor" ? "Tyle wiem." : kind == "secret" ? Rumor("rumor") : "Trzymaj się traktu i nie wychodź po zmroku.";
+            var line = rng.Pick(pool);
             dialogue?.heardRumors.Add(line);
             return line;
         }
@@ -816,41 +953,6 @@ namespace Arthalion
             return res;
         }
 
-        void GenerateContracts(string locId, int n)
-        {
-            var ld = db.Location(locId);
-            if (ld == null) return;
-            var r = new Rng(state.seed + Rng.Hash(locId) + state.time.day / 7 * 101);
-            var templates = new List<ContractTemplate>();
-            foreach (var t in db.contracts.Values) if ((t.kingdoms.Count == 0 || t.kingdoms.Contains(ld.kingdom)) && t.minLevel <= state.pc.level + 2) templates.Add(t);
-            if (templates.Count == 0) return;
-            for (int i = 0; i < n; i++)
-            {
-                var t = r.Pick(templates);
-                var c = new ContractState { id = "c" + (++state.contractCounter), template = t.id, type = t.type, giverLocation = locId, xp = t.xp };
-                c.count = r.Range(t.minCount, t.maxCount);
-                if (t.type == "deliver")
-                {
-                    var dests = new List<string>();
-                    foreach (var l in db.locations.Values) if (l.id != locId && (l.type == "village" || l.type == "town" || l.type == "city" || l.type == "capital" || l.type == "port") && !l.hidden && Math.Abs(l.x - ld.x) + Math.Abs(l.y - ld.y) < 900) dests.Add(l.id);
-                    if (dests.Count == 0) continue;
-                    c.destLocation = r.Pick(dests); c.target = c.destLocation; c.count = 1;
-                    float dist = (Math.Abs(db.locations[c.destLocation].x - ld.x) + Math.Abs(db.locations[c.destLocation].y - ld.y)) * db.config.kmPerPixel;
-                    c.reward = (int)(t.rewardPer + dist * 0.25f);
-                    c.deadlineDay = state.time.day + 8 + (int)(dist / 20);
-                }
-                else
-                {
-                    c.target = r.Pick(t.targets);
-                    c.reward = t.rewardPer * c.count;
-                    c.deadlineDay = state.time.day + 14;
-                }
-                c.title = Substitute(t.title.Replace("{target}", TargetName(c)).Replace("{count}", c.count.ToString()).Replace("{dest}", LocName(c.destLocation)));
-                c.text = Substitute(t.text.Replace("{target}", TargetName(c)).Replace("{count}", c.count.ToString()).Replace("{dest}", LocName(c.destLocation)).Replace("{reward}", c.reward.ToString()));
-                state.contracts.Add(c);
-            }
-        }
-
         string TargetName(ContractState c)
         {
             if (c.type == "hunt") return db.Monster(c.target)?.name ?? c.target;
@@ -867,6 +969,7 @@ namespace Arthalion
             c.deadlineDay = Math.Max(c.deadlineDay, state.time.day + 7);
             if (c.type == "deliver") AddItem("parcel", 1, true);
             Msg("Przyjmujesz kontrakt: " + c.title, MsgType.Quest);
+            if (c.hintLocs != null) foreach (var hl in c.hintLocs) RunScript("discover:" + hl, null);
         }
 
         /// <summary>Rezygnacja z przyjętego kontraktu: zwalnia miejsce (limit 5), kosztuje odrobinę reputacji u zleceniodawcy.</summary>

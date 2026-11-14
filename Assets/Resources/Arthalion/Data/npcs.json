@@ -317,6 +317,18 @@
   "wiki": "Bagniarze"
  },
  {
+  "id": "starszy_orvald",
+  "name": "Orvald",
+  "title": "Starszy rodu Valoran",
+  "race": "human",
+  "role": "villager",
+  "desc": "Stary Valoranin, który pilnuje, by w Graven pamiętano o kurhanach przodków.",
+  "dialogue": "dlg_starszy_orvald",
+  "gender": "m",
+  "teaches": [],
+  "location": "graven"
+ },
+ {
   "id": "bagniarka_wiesna",
   "name": "Wiesna",
   "title": "Bagniarka-zielarka",

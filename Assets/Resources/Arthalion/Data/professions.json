@@ -47,7 +47,8 @@
    "whirlwind",
    "executioner",
    "iron_skin",
-   "weapon_master"
+   "weapon_master",
+   "relentless"
   ],
   "startGold": 35,
   "outfitColor": "#7a3a2a",
@@ -105,7 +106,8 @@
    "volley",
    "trailblazer",
    "skinner",
-   "eagle_eye"
+   "eagle_eye",
+   "heart_shot"
   ],
   "startGold": 25,
   "outfitColor": "#3a5a2a",
@@ -156,7 +158,8 @@
    "sanctify",
    "divine_light",
    "devotion",
-   "iron_will"
+   "iron_will",
+   "ward_circle"
   ],
   "startGold": 30,
   "outfitColor": "#c0b080",
@@ -290,7 +293,10 @@
    "potent_brews",
    "venom_tolerance",
    "field_medic",
-   "herb_sense"
+   "herb_sense",
+   "poison_cloud",
+   "acid_coating",
+   "master_distiller"
   ],
   "startGold": 40,
   "outfitColor": "#5a6a3a",
@@ -366,7 +372,10 @@
    "poisoned_blade",
    "vanish",
    "evasion_master",
-   "haggler"
+   "haggler",
+   "hamstring",
+   "smoke_screen",
+   "sticky_fingers"
   ],
   "startGold": 60,
   "outfitColor": "#2a2a3a",
@@ -430,6 +439,7 @@
    "hammer_blow"
   ],
   "talents": [
+   "sunder",
    "master_smith",
    "quick_hands",
    "tough_gear",
@@ -437,7 +447,7 @@
    "forge_born",
    "field_smith",
    "iron_skin",
-   "weapon_master"
+   "heated_iron"
   ],
   "startGold": 30,
   "outfitColor": "#6a4a30",
@@ -467,7 +477,8 @@
    "mule",
    "keen_eye",
    "silver_tongue",
-   "mountain_born"
+   "mountain_born",
+   "veteran"
   ],
   "startGold": 0,
   "outfitColor": "#000000",

@@ -682,9 +682,12 @@ def build(db_monsters):
     gob = lambda n, o: hm(n, 'goblin', '#6a9a4a', '#2a2a1a', o, hs='bald')
     M['goblin'] = lambda: gob('goblin', dict(shirt='#6a4a2a', style='rags', pants='#4a3a2a', boots='#3a2a1a', weapon='dagger'))
     M['goblin_archer'] = lambda: gob('goblin_archer', dict(shirt='#5a5a3a', style='rags', pants='#4a3a2a', boots='#3a2a1a', weapon='bow'))
+    M['goblin_shaman'] = lambda: gob('goblin_shaman', dict(shirt='#5a2a1a', style='rags', pants='#3a2a1a', boots='#2a1a10', weapon='staff_orb', weapon_col='#ff8a30', hat='feather_crest', hat_col='#7a1a1a', belt='#c0a060'))
+    M['kurrak'] = lambda: gob('kurrak', dict(shirt='#3a1a14', style='rags', pants='#2a1a10', boots='#2a1a10', weapon='staff_orb', weapon_col='#ffb040', hat='feather_crest', hat_col='#4a4440', cloak='#5a1a10', belt='#d0b070'))
     M['goblin_warlord'] = lambda: gob('goblin_warlord', dict(shirt='#6a6a70', style='chain', pants='#4a3a2a', boots='#2a2018', hat='horned', hat_col='#5a5a60', weapon='axe', cloak='#7a1a1a'))
     M['krwawe_piora_rider'] = lambda: rider('krwawe_piora_rider', bird_ground('kurh_m', '#4a3a30', '#c8a090', '#b07060', H=36), '#6a9a4a',
                                             dict(shirt='#7a2020', style='rags', pants='#4a3a2a', weapon='spear', hat='feather_cap', hat_col='#8a1a1a'), race='goblin')
+    M['murahin_shaman'] = lambda: hm('murahin_shaman', 'human', '#a87150', '#d8d8e0', dict(shirt='#c8d8e0', style='robe', pants='#6a4a2a', boots='#3a2a1a', weapon='staff_orb', weapon_col='#bfefff', hat='hood', hat_col='#9ab8c8', belt='#7a2a1a', bare_arms=True), hs='mohawk', beard='braided')
     M['murahin'] = lambda: hm('murahin', 'human', '#a87150', '#1a1410', dict(shirt='#8a6a40', style='leather', bare_arms=True, pants='#6a4a2a', boots='#3a2a1a', weapon='axe', hat='bandana', hat_col='#c0a050', belt='#7a2a1a'), hs='mohawk')
     M['spider_rider'] = lambda: rider('spider_rider', spider('sp_m', '#3a3030', s=0.95), '#a87150', dict(shirt='#8a6a40', style='leather', weapon='spear', hat='bandana', hat_col='#c0a050'))
     M['scorpion_rider'] = lambda: rider('scorpion_rider', scorpion('sc_m', '#8a5a2a'), '#a87150', dict(shirt='#8a6a40', style='leather', weapon='spear', hat='bandana', hat_col='#a03a20'))

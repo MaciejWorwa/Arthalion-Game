@@ -86,6 +86,7 @@ namespace Arthalion
             KainerRite(altar, KainerBloodFaith, 2);
             AddStatus(player, "kainer_grace", KainerGiftTurns);
             SetVar("kainer_ward", 1);
+            SetVar("kainer_blood", 1);   // przy Wrotach Kainer przypomni krew na ołtarzu
             EndPlayerAction(300);
         }
 

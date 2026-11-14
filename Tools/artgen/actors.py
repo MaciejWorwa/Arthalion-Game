@@ -37,6 +37,67 @@ ROLE = {
     'cultist':      dict(shirt='#2a2030', style='robe', pants='#1e1a22', boots='#1a1418', hat='hood_dark', hat_col='#2a2232', weapon='dagger', trim='#6a2a8a'),
 }
 
+# --------------------------------------------------------------------------- ubiór postaci gracza (kreator: „Ubiór”)
+# Każdy wariant zmienia barwy i dodatki stroju profesji, ale zostawia jej krój (kolczuga, szata, fartuch) i broń –
+# postać nadal widać, kim jest. Grafiki: body_pc_<rasa>_<profesja>_<płeć>[_<ubiór>] (domyślny – bez dopisku).
+# Core/Looks.cs ma tę samą listę (Outfits).
+OUTFITS = ['prof', 'travel', 'dark', 'festive', 'fur']
+GARMENTS = ('shirt', 'sleeve', 'pants', 'boots', 'cloak', 'skirt')
+
+
+def _hex(c):
+    return '#%02x%02x%02x' % tuple(int(v) for v in c[:3])
+
+
+def _blend(o, key, target, t):
+    if o.get(key):
+        o[key] = _hex(mix(hx(o[key]), hx(target), t))
+
+
+def outfit_variant(o, kind):
+    """Strój profesji o w wariancie kind (słownik dla dress)."""
+    o = dict(o)
+    metal = o.get('style') in ('chain', 'plate')
+    if kind == 'travel':      # podróżny: barwy ziemi, płaszcz z wełny
+        for k, tgt, t in (('shirt', '#6a5a3a', 0.55), ('sleeve', '#5e5034', 0.6), ('pants', '#4e4030', 0.7), ('boots', '#3a2a1c', 0.6), ('skirt', '#5a4a34', 0.6)):
+            if not (metal and k == 'shirt'):
+                _blend(o, k, tgt, t)
+        o['cloak'] = '#5a4a32' if not o.get('cloak') else _hex(mix(hx(o['cloak']), hx('#5a4a32'), 0.6))
+        o['belt'] = '#4a3420'
+    elif kind == 'dark':      # ciemny: czerń i grafit, ciemny płaszcz
+        for k in GARMENTS:
+            if o.get(k):
+                o[k] = _hex(mix(mul(hx(o[k]), 0.5), hx('#22202a'), 0.45))
+        if metal:
+            o['shirt'] = '#4a4c54'
+        o['cloak'] = '#1c1a22'
+        o['belt'] = '#2a2220'
+        if o.get('style') == 'apron':      # fartuch: obszycie to sam fartuch – ciemna skóra zamiast szarego płótna
+            o['trim'] = _hex(mix(mul(hx(o['trim']), 0.55), hx('#2a2220'), 0.35))
+        elif o.get('trim'):
+            o['trim'] = '#8a8a96'
+    elif kind == 'festive':   # odświętny: głęboki kolor, złote obszycia
+        main = '#2a3a6a' if o.get('style') == 'robe' else '#6a1e2a'
+        if not metal:
+            o['shirt'] = main
+        o['sleeve'] = _hex(mul(hx(main), 0.9))
+        o['pants'] = '#2a2230'; o['boots'] = '#1e1a18'
+        if o.get('skirt'):
+            o['skirt'] = _hex(mul(hx(main), 0.85))
+        o['trim'] = '#ece4d0' if o.get('style') == 'apron' else '#e0c060'   # fartuch odświętny – bielony len
+        o['belt'] = '#c8a040'
+        if o.get('cloak'):
+            o['cloak'] = '#24203a' if main == '#2a3a6a' else '#3a1018'
+    elif kind == 'fur':       # futra: ciepłe skóry, futrzany płaszcz
+        for k, tgt, t in (('shirt', '#7a5a3a', 0.4), ('sleeve', '#8a6a48', 0.55), ('pants', '#4a3a2a', 0.6), ('boots', '#6a5038', 0.7), ('skirt', '#6a5038', 0.5)):
+            if not (metal and k == 'shirt'):
+                _blend(o, k, tgt, t)
+        o['cloak'] = '#8a6a48'
+        o['trim'] = o.get('trim') or '#d8ccb0'
+        o['belt'] = '#3a2a18'
+    return o
+
+
 RACE_TWEAK = {
     'dwarf': dict(beard='full'),
     'gnome': dict(),
@@ -129,6 +190,9 @@ def build():
                 c.save('actors', 'pc_%s_%s_%s' % (rid, prof, g)); n += 1
                 u, ov, _ = make_humanoid(rid, g == 'f', o, skin, hair, 'pc' + rid + prof + g, layers=True)
                 save_strip(u, ov, 'body_pc_%s_%s_%s' % (rid, prof, g)); n += 1
+                for kind in OUTFITS[1:]:
+                    u, ov, _ = make_humanoid(rid, g == 'f', outfit_variant(o, kind), skin, hair, 'pc' + rid + prof + g, layers=True)
+                    save_strip(u, ov, 'body_pc_%s_%s_%s_%s' % (rid, prof, g, kind)); n += 1
         # mieszkańcy: każda rola w obu płciach
         for role, o in ROLE.items():
             for g in ('m', 'f'):

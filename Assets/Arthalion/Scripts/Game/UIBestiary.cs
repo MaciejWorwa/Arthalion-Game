@@ -60,7 +60,7 @@ namespace Arthalion.UnityGame
             GUI.Box(dr, "", UIStyle.panelDark);
             if (known == 0)
             {
-                GUI.Label(new Rect(lr.x + 10, lr.y + 10, lw - 20, 60), "Jeszcze nikogo nie pokonałeś. Każda pokonana istota trafi tutaj.", UIStyle.wrap);
+                GUI.Label(new Rect(lr.x + 10, lr.y + 10, lw - 20, 60), game.Substitute("Jeszcze nikogo nie {g:pokonałeś|pokonałaś}. Każda pokonana istota trafi tutaj."), UIStyle.wrap);
                 return;
             }
             if (bestSel == null || game.Kills(bestSel) <= 0 || (list.Count > 0 && !list.Exists(m => m.id == bestSel))) bestSel = list.Count > 0 ? list[0].id : null;
@@ -151,7 +151,6 @@ namespace Arthalion.UnityGame
             if (res.Count == 0 && weak.Count == 0) y += Para("Brak szczególnych – wszystkie rodzaje obrażeń działają normalnie.", UIStyle.wrapSmall, UIStyle.dim, x, y, w - 16, draw);
             if (res.Count > 0) y += Para("<b>Odporny:</b> " + string.Join(", ", res), UIStyle.wrapSmall, UIStyle.bad, x, y, w - 16, draw);
             if (weak.Count > 0) y += Para("<b>Podatny:</b> " + string.Join(", ", weak), UIStyle.wrapSmall, UIStyle.good, x, y, w - 16, draw);
-            if (m.armor > 0) y += Para("Pancerz " + m.armor + " zatrzymuje część każdego ciosu bronią (cięcia w pełni, pchnięcia i obuch słabiej).", UIStyle.wrapSmall, UIStyle.dim, x, y, w - 16, draw);
             y += 6;
 
             // zdolności i ciosy
@@ -256,6 +255,7 @@ namespace Arthalion.UnityGame
                   .Append(Mathf.RoundToInt(m.attack.min * ab.dmgMult)).Append("–").Append(Mathf.RoundToInt(m.attack.max * ab.dmgMult)).Append(" ").Append(GameDB.DamageTypeName(m.attack.type)).Append(")");
             if (ab.heal > 0) sb.Append("\nLeczy się o ").Append(Mathf.RoundToInt(ab.heal * power)).Append(" PZ");
             if (ab.knockback > 0) sb.Append("\nOdrzuca o ").Append(ab.knockback).Append(ab.knockback == 1 ? " pole." : " pola.");
+            if (ab.windup > 0) sb.Append("\n").Append(UIStyle.Col("Zapowiada atak: przez " + Tury(ab.windup) + " zbiera moc, a pola trafienia świecą na czerwono – zdążysz zejść. Ogłuszenie przerywa.", UIStyle.gold));
             foreach (var e in ab.effects)
             {
                 var sd = db.Status(e.status); if (sd == null) continue;

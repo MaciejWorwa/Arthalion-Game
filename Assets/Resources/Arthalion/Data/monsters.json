@@ -1083,9 +1083,10 @@
   "xp": 97,
   "resist": {},
   "abilities": [
-   "m_charge"
+   "m_charge",
+   "m_acid_spit"
   ],
-  "abilityChance": 0.2,
+  "abilityChance": 0.3,
   "onHit": [],
   "gold": 0,
   "nightOnly": false,
@@ -1255,7 +1256,7 @@
  {
   "id": "czerwiec_swarm",
   "name": "Rój czerwców",
-  "desc": "Chmara rdzawoczerwonych chrząszczy z Kazallachu.",
+  "desc": "Chmara rdzawoczerwonych chrząszczy z Kazallachu. Żywią się rdzawnikami – a przy okazji metalem, który ktoś ma na sobie.",
   "level": 2,
   "hp": 16,
   "attack": {
@@ -1288,7 +1289,14 @@
   },
   "abilities": [],
   "abilityChance": 0.25,
-  "onHit": [],
+  "onHit": [
+   {
+    "status": "corroded",
+    "duration": 4,
+    "chance": 0.25,
+    "power": 1
+   }
+  ],
   "gold": 0,
   "nightOnly": false,
   "fullMoonOnly": false,
@@ -1458,9 +1466,10 @@
    "fire": -0.3
   },
   "abilities": [
-   "m_gaze"
+   "m_gaze",
+   "m_water_burst"
   ],
-  "abilityChance": 0.35,
+  "abilityChance": 0.4,
   "onHit": [
    {
     "status": "drown",
@@ -2359,6 +2368,138 @@
   "light": 0
  },
  {
+  "id": "goblin_shaman",
+  "name": "Goblin szaman",
+  "desc": "Szaman Krwawych Piór w pióropuszu z kurhańca. Zamiast łuku nosi kij z żarzącym się węglem w czaszce i sakwę piór nasączonych olejem – to on podpala stepy na rozkaz wodzów i to jego wywary stawiają rannych na nogi.",
+  "level": 4,
+  "hp": 31,
+  "attack": {
+   "min": 5,
+   "max": 9,
+   "type": "fire"
+  },
+  "acc": 77,
+  "evasion": 10,
+  "armor": 0,
+  "speed": 105,
+  "sight": 8,
+  "ai": "aggressive",
+  "tags": [
+   "humanoid",
+   "bandit",
+   "caster"
+  ],
+  "loot": [
+   {
+    "item": "kurhaniec_feathers",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "sulfur",
+    "chance": 0.4,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "goblin_trinket",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 36,
+  "resist": {
+   "fire": 0.3
+  },
+  "abilities": [
+   "m_ember_feathers",
+   "m_tribal_brew"
+  ],
+  "abilityChance": 0.4,
+  "onHit": [],
+  "gold": 14,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 5,
+  "projectile": "fire",
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Krwawe Pióra"
+ },
+ {
+  "id": "kurrak",
+  "name": "Kurrak Popielne Pióro",
+  "desc": "Najstarszy szaman Krwawych Piór. Na jego stelażu wiszą czaszki wykopane z valorańskich kurhanów – wierzy, że ich popiół daje władzę nad ogniem stepu. Kto podejdzie zbyt blisko, staje w kręgu żaru.",
+  "level": 9,
+  "hp": 120,
+  "attack": {
+   "min": 8,
+   "max": 12,
+   "type": "fire"
+  },
+  "acc": 78,
+  "evasion": 12,
+  "armor": 1,
+  "speed": 105,
+  "sight": 9,
+  "ai": "aggressive",
+  "tags": [
+   "humanoid",
+   "bandit",
+   "caster",
+   "boss",
+   "unique"
+  ],
+  "loot": [
+   {
+    "item": "kurhaniec_feathers",
+    "chance": 1,
+    "min": 2,
+    "max": 3
+   },
+   {
+    "item": "sulfur",
+    "chance": 1,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "tome_fire_ring",
+    "chance": 0.35,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 155,
+  "resist": {
+   "fire": 0.6
+  },
+  "abilities": [
+   "m_ember_feathers",
+   "m_flame_ring",
+   "m_tribal_brew"
+  ],
+  "abilityChance": 0.5,
+  "onHit": [],
+  "gold": 90,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 6,
+  "projectile": "fire",
+  "summons": [
+   "goblin"
+  ],
+  "scale": 1.1,
+  "deathScript": "flag:kurrak_dead",
+  "light": 0,
+  "wiki": "Krwawe Pióra"
+ },
+ {
   "id": "goblin_warlord",
   "name": "Goblini wódz z Bastionu",
   "desc": "Największy i najbardziej podstępny z goblinów Bastionu. Nosi trofea z pokonanych wrogów.",
@@ -2402,7 +2543,7 @@
  {
   "id": "krwawe_piora_rider",
   "name": "Jeździec Krwawych Piór",
-  "desc": "Goblin dosiadający kurhańca – postrach Spękanych Równin.",
+  "desc": "Goblin dosiadający kurhańca – postrach Spękanych Równin. Strzela z siodła i rozjeżdża tych, którzy podejdą.",
   "level": 5,
   "hp": 52,
   "attack": {
@@ -2451,7 +2592,8 @@
   "nightOnly": false,
   "fullMoonOnly": false,
   "camouflage": false,
-  "ranged": 0,
+  "ranged": 6,
+  "projectile": "arrow",
   "summons": [],
   "scale": 1.0,
   "light": 0,
@@ -2497,6 +2639,72 @@
   "camouflage": false,
   "ranged": 0,
   "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Murahini"
+ },
+ {
+  "id": "murahin_shaman",
+  "name": "Szaman Murahinów",
+  "desc": "Szaman stepowych plemion, który rozmawia z duchami mrozu Orlich Gór. Na szyi nosi flakony z wydzieliną pajęczyc – jedną kroplą wprawia wierzchowce w szał, inną przywołuje pająki z ciemności. W walce ciska lodowe szpony.",
+  "level": 7,
+  "hp": 55,
+  "attack": {
+   "min": 6,
+   "max": 12,
+   "type": "ice"
+  },
+  "acc": 81,
+  "evasion": 8,
+  "armor": 1,
+  "speed": 100,
+  "sight": 9,
+  "ai": "aggressive",
+  "tags": [
+   "humanoid",
+   "bandit",
+   "caster"
+  ],
+  "loot": [
+   {
+    "item": "spider_silk_gland",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "spider_venom_gland",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "rune_stone",
+    "chance": 0.15,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 93,
+  "resist": {
+   "ice": 0.4,
+   "poison": 0.3
+  },
+  "abilities": [
+   "m_frost_claw",
+   "m_pheromone_brew"
+  ],
+  "abilityChance": 0.4,
+  "onHit": [],
+  "gold": 25,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 6,
+  "projectile": "ice",
+  "summons": [
+   "giant_spider"
+  ],
   "scale": 1.0,
   "light": 0,
   "wiki": "Murahini"
@@ -3571,9 +3779,10 @@
    "blunt": -0.2
   },
   "abilities": [
-   "m_earth_burst"
+   "m_earth_burst",
+   "m_arc_line"
   ],
-  "abilityChance": 0.2,
+  "abilityChance": 0.3,
   "onHit": [],
   "gold": 0,
   "nightOnly": false,
