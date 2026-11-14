@@ -1487,8 +1487,8 @@ class Program {
       void NextDay(Game g) => Calendar.AddMinutes(g.state.time, 1440);
 
       var smithing = NG();
-      Go(smithing, "kaldorn"); smithing.StartDialogue(Npc(smithing, "role:smith")); Pick(smithing, "crossbow"); Pick(smithing, "start");
-      Check(smithing.CheckCond("recipe:f_crossbow"), "kowal uczy przepisu na kuszę"); smithing.EndDialogue();
+      Go(smithing, "kaldorn"); smithing.StartDialogue(Npc(smithing, "role:smith")); Pick(smithing, "masters"); Pick(smithing, "start");
+      Check(smithing.UnknownRecipes("forge").Count > 0, "kowal mówi, gdzie poznać receptury – pojawiają się w kuźni"); smithing.EndDialogue();
       Go(smithing, "kazalfell"); smithing.StartDialogue(Npc(smithing, "born")); Pick(smithing, "platework"); Pick(smithing, "start");
       smithing.AddItem("obsidian_shard", 1, false); Pick(smithing, "morgras"); Pick(smithing, "start");
       Check(smithing.CheckCond("recipe:f_plate_greaves;recipe:f_steel_breastplate;recipe:f_morgras_sword"), "Born uczy dwóch stalowych części pancerza i Morgraskiego miecza"); smithing.EndDialogue();
@@ -1743,7 +1743,7 @@ class Program {
       Check(!g.PlantInSeason(mod) && Game.PlantSeasonText(mod) == "od Wodnia do Skwarca", "modrzenica poza sezonem: " + Game.PlantSeasonText(mod));
 
       // słownik DSL: każdy warunek i akcja w dialogach, plotkach i zdarzeniach są znane silnikowi
-      var condKeys = new HashSet<string> { "flag","var","quest","questdone","lesson","lessondone","queststarted","item","has","near","race","prof","god","nogod","licence","home","rep","season","night","day","fullmoon","chance","loc","ability","recipe","horse","hardcore","marks","contract","nolicence","npclicence","wanted","killed","dead","since","status","wield","wieldmat","feature" };
+      var condKeys = new HashSet<string> { "flag","var","quest","questdone","lesson","lessondone","queststarted","item","has","near","race","prof","god","nogod","licence","home","rep","season","night","day","fullmoon","chance","loc","ability","recipe","horse","hardcore","marks","contract","nolicence","npclicence","wanted","killed","dead","since","status","wield","wieldmat","feature","npcpick" };
       var cmpKeys = new HashSet<string> { "gold","level","faith","heresy","day","marks" };
       var actKeys = new HashSet<string> { "flag","unflag","var","give","take","removeitem","gold","xp","quest","stage","complete","fail","rep","faith","heresy","shop","inn","train","alchemy","contracts","initiate","setgod","licence","heal","cure","teach","recipe","msg","lore","journal","payfine","despawn","provoke","dialogue","spawn","discover","horse","bless","teleport","end","endgame","duel","clear_trail","release_birds","take_tiara","leave_tiara","sethome","kill_npc","hostile","leave","strain","attr","skill","lesson","time","stamp","dungeon","screen" };
       condKeys.Add("bribe");
@@ -2276,13 +2276,111 @@ class Program {
       var deer = Near(g, "boar", 4, false); bool crit = true; int tries = 0;
       for (int i = 0; i < 12 && deer != null && !deer.dead; i++) { deer.aware = false; deer.hp = deer.maxHp; var res = g.Attack(g.player, deer, db.abilities["heart_shot"], true); if (res.hit) { tries++; crit &= res.crit; } }
       Check(tries > 0 && crit, "Strzał w serce: w nieświadomy cel zawsze krytyk (" + tries + ")");
-      g = NT("hunter", 73); int hp0 = g.stats.MaxHp; g.LearnTalent("veteran"); g.stats.Recalc();
-      Check(g.stats.MaxHp == hp0 + 10, "Weteran +10 PZ");
+      g = NT("hunter", 73, 14);
+      Check(!g.LearnTalent("veteran"), "Weteran dostępny od poziomu 15");
+      g.state.pc.level = 15;
+      int hp0 = g.stats.MaxHp, armor0 = g.stats.Armor, xp0 = g.state.pc.xp;
+      g.GainXp(100);
+      int xpBeforeVeteran = g.state.pc.xp - xp0;
+      xp0 = g.state.pc.xp;
+      Check(g.LearnTalent("veteran"), "Weteran dostępny na poziomie 15");
+      g.GainXp(100);
+      Check(g.stats.MaxHp == hp0 * 11 / 10 && g.stats.Armor == armor0, "Weteran zwiększa maksymalne zdrowie o 10%");
+      Check(g.state.pc.xp == xp0 + xpBeforeVeteran + 5, "Weteran zwiększa zdobywane PD o 5%");
       Console.WriteLine("  część 28: OK (nowe zdolności, kolejność talentów)");
     } catch (Exception e) { Check(false, "część 28: " + e); }
+    // 18k. część 29: jednoręczny młot bojowy, receptury kuźni (skąd je poznać), rzadkie i legendarne łupy
+    try {
+      Game NG(string prof, int seed) {
+        var g = new Game(db);
+        g.NewGame(new Game.NewGameOptions { name="Test", race="human", profession=prof, homeland="ligort", seed=seed, god = prof == "priest" ? "vinri" : "" });
+        g.EnterLocation("przylesie", "edge");
+        foreach (var a in g.level.actors) if (a != g.player) a.dead = true;
+        g.level.actors.RemoveAll(a => a.dead);
+        return g;
+      }
+      void EquipId(Game g, string id) { g.AddItem(id, 1, false); g.Equip(g.state.pc.inventory.FindIndex(s => s.id == id)); g.stats.Recalc(); }
+      // młot bojowy: jednoręczny obuch z kuźni – mieści się z tarczą
+      var wh = db.Item("warhammer");
+      Check(wh.weapon != null && !wh.weapon.twoHanded && wh.weapon.cls == "mace" && wh.use != null && wh.use.statuses.Any(s => s.status == "stun"), "młot bojowy: jednoręczny obuch z ogłuszeniem");
+      Check(db.recipes.TryGetValue("f_warhammer", out var rwh) && rwh.product == "warhammer" && rwh.station == "forge" && rwh.known && rwh.minutes > 0, "receptura młota bojowego w kuźni");
+      var g = NG("mercenary", 81);
+      Check(g.KnownRecipes("forge").Any(r => r.id == "f_warhammer"), "młot bojowy – receptura znana od początku");
+      EquipId(g, "warhammer"); EquipId(g, "iron_shield");
+      Check(g.state.pc.equip.TryGetValue("weapon", out var ew) && ew?.id == "warhammer" && g.state.pc.equip.TryGetValue("offhand", out var eo) && eo?.id == "iron_shield", "młot bojowy i tarcza naraz");
+      // każda nieznana receptura kuźni ma źródło i wskazówkę, gdzie ją poznać
+      var taught = new HashSet<string>();
+      void Teach(string acts) { foreach (var a in (acts ?? "").Split(';')) if (a.StartsWith("recipe:")) taught.Add(a.Substring(7)); }
+      foreach (var d in db.dialogues.Values) foreach (var nd in d.nodes) foreach (var o in nd.options) Teach(o.act);
+      foreach (var q in db.quests.Values) Teach(q.onComplete);
+      foreach (var it in db.items.Values) if (it.use != null) { if (!string.IsNullOrEmpty(it.use.teachRecipe)) taught.Add(it.use.teachRecipe); Teach(it.use.script); }
+      foreach (var pr in db.professions.Values) if (pr.startRecipes != null) foreach (var r in pr.startRecipes) taught.Add(r);
+      foreach (var r in db.recipes.Values.Where(r => r.station == "forge" && !r.known)) {
+        Check(taught.Contains(r.id), "receptury kuźni nie da się poznać: " + r.id);
+        Check(!string.IsNullOrEmpty(r.learn) && !string.IsNullOrEmpty(r.learnCond), "brak wskazówki, gdzie poznać: " + r.id);
+      }
+      Check(db.recipes["f_crossbow"].known && g.KnownRecipes("forge").Any(r => r.id == "f_crossbow"), "kusza – receptura znana od początku");
+      Check(g.UnknownRecipes("forge").Count == 0 && g.UnknownRecipes("alchemy").Count == 0, "przed rozmową z kowalem nie ma nieznanych receptur");
+      // każdy kowal (zawsze ten sam) zna jedno źródło: płyty i Czerwona Stal (Born) / słoneczny komplet (Ishara) / runy (księga)
+      var smd = db.dialogues["role_smith"];
+      var mnode = smd.nodes.First(n => n.id == "masters");
+      var picks = new int[3];
+      for (int i = 0; i < 60; i++) {
+        g.currentNpc = new NpcActor { name = "Kowal " + i, role = "smith" };
+        int k = g.NpcPick(3); picks[k]++;
+        Check(k == g.NpcPick(3), "kowal zawsze mówi o tym samym");
+        Check(mnode.options.Count(o => o.text == "Zapamiętam." && g.CheckCond(o.cond)) == 1, "kowal mówi tylko o jednym źródle");
+      }
+      Check(picks.All(x => x >= 8), "kowale znają różne źródła (" + string.Join("/", picks) + ")");
+      g.currentNpc = new NpcActor { name = "Kowal 1", role = "smith" };
+      var said = mnode.options.First(o => o.text == "Zapamiętam." && g.CheckCond(o.cond));
+      g.RunScript(said.act, g.currentNpc); g.currentNpc = null;
+      var unk = g.UnknownRecipes("forge");
+      string topic = said.act.Split(';')[0].Substring(5);
+      Check(unk.Count > 0 && unk.All(r => r.learnCond == "flag:" + topic) && !unk.Any(r => r.id == "f_steel_sword" || r.id == "f_warhammer"), "po rozmowie z kowalem tylko jego źródło (" + topic + ": " + unk.Count + ")");
+      for (int i = 1; i < unk.Count; i++) Check(unk[i - 1].skill <= unk[i].skill, "nieznane receptury od najłatwiejszej");
+      Check(!g.state.journal.Any(j => (j ?? "").Contains("Kowal radzi")), "rada kowala nie trafia do dziennika");
+      g.RunScript("quest:sq_zmijorosl", null);
+      Check(g.UnknownRecipes("forge").Any(r => r.id == "f_zmijorosl_armor"), "pancerz ze żmijorośli – wskazówka po zadaniu Tamira");
+      // Ishara (Ashdath) uczy całego słonecznego kompletu – także tych, którzy znali już tarczę i pancerz
+      var dl = db.dialogues["dlg_ashdath_elder"];
+      var ask = dl.nodes.First(n => n.id == "start").options.First(o => o.next == "sun_gear");
+      var teach = dl.nodes.First(n => n.id == "sun_gear").options.First(o => (o.act ?? "").Contains("recipe:"));
+      g = NG("mercenary", 82); g.state.pc.recipes.Add("f_sun_shield"); g.state.pc.recipes.Add("f_sun_armor"); g.state.vars["ashdath_sun_gear"] = 1;
+      Check(g.CheckCond(ask.cond), "Ishara: pytanie wraca, gdy nie znasz hełmu i nagolenników");
+      Check(!g.CheckCond(teach.cond), "Ishara: bez płyty tarczogrzbieta nie uczy");
+      g.AddItem("tarczogrzbiet_plate", 1, false);
+      Check(g.CheckCond(teach.cond), "Ishara: z płytą uczy");
+      g.RunScript(teach.act, null);
+      Check(new[] { "f_sun_shield", "f_sun_armor", "f_sun_helm", "f_sun_greaves" }.All(g.state.pc.recipes.Contains) && !g.CheckCond(ask.cond), "Ishara: cały słoneczny komplet");
+      g.state.vars["forgehint_sun"] = 1;
+      Check(!g.UnknownRecipes("forge").Any(r => r.id.StartsWith("f_sun_")), "poznane receptury znikają z listy nieznanych");
+      Check(db.dialogues["role_smith"].nodes.First(n => n.id == "start").options.Any(o => o.next == "masters") && !db.dialogues["role_smith"].nodes.Any(n => n.id == "crossbow"), "kowal: pytanie o naukę, bez osobnej lekcji kuszy");
+      // rzadkie i legendarne łupy: kto je zostawia
+      var rare = new[] { "steppe_bow", "drenir_bow", "dawn_mace", "scorpion_spear", "lanar_aegis", "wraith_shroud", "thief_ring" };
+      foreach (var id in rare) {
+        var it = db.Item(id);
+        Check(it != null && (it.rarity == "rare" || it.rarity == "legendary"), id + ": rzadki lub legendarny");
+        var drops = db.monsters.Values.SelectMany(m => m.loot.Where(l => l.item == id).Select(l => (m, l.chance))).ToList();
+        Check(drops.Count > 0 && drops.All(x => x.chance <= 0.4f), id + ": wypada rzadko z określonych przeciwników");
+        Check(drops.Where(x => !x.m.tags.Contains("boss") && !db.locations.Values.Any(l => l.bosses != null && l.bosses.Contains(x.m.id))).All(x => x.chance <= 0.05f), id + ": od zwykłych przeciwników najwyżej 5%");
+        Check(it.type != "weapon" || it.durability > 0, id + ": broń ma wytrzymałość");
+      }
+      Check(db.Item("steppe_bow").weapon.cls == "bow" && db.Item("drenir_bow").weapon.cls == "bow" && db.Item("scorpion_spear").weapon.cls == "spear" && !db.Item("scorpion_spear").tags.Contains("giant"), "luki: łuki i włócznia dla nie-olbrzymów");
+      Check(db.Item("lanar_aegis").durability == 0 && db.Item("lanar_aegis").armor.block > 0, "Egida Lanarów: lanarska – nie zużywa się");
+      // Jutrzenka: mocniej przeciw nieumarłym, zwykle przeciw żywym; świeci
+      g = NG("priest", 83);
+      var skel = g.SpawnMonster("skeleton", g.player.x + 2, g.player.y, false) ?? g.SpawnMonster("skeleton", g.player.x - 2, g.player.y, false);
+      var wolf = g.SpawnMonster("wolf", g.player.x, g.player.y + 2, false) ?? g.SpawnMonster("wolf", g.player.x, g.player.y - 2, false);
+      Check(skel != null && wolf != null && Math.Abs(g.UnholyBonus(skel) - 1f) < 0.001f, "bez Jutrzenki brak premii");
+      EquipId(g, "dawn_mace");
+      Check(Math.Abs(g.UnholyBonus(skel) - 1.4f) < 0.001f && Math.Abs(g.UnholyBonus(wolf) - 1f) < 0.001f, $"Jutrzenka: +40% przeciw nieumarłym ({g.UnholyBonus(skel)}), żywym bez zmian");
+      Check(db.Item("dawn_mace").light > 0 && !db.Item("dawn_mace").weapon.twoHanded, "Jutrzenka świeci i jest jednoręczna");
+      Console.WriteLine("  część 29: OK (młot bojowy, receptury kuźni, rzadkie łupy)");
+    } catch (Exception e) { Check(false, "część 29: " + e); }
     // 19. broń i pancerze: wytrzymałość (bez niej nie ma ulepszeń, run ani naprawy) – wyjątki tylko celowe
     try {
-      var noWear = new HashSet<string> { "lanar_staff", "golden_willow_staff", "lanar_robe", "stone_tiara" };
+      var noWear = new HashSet<string> { "lanar_staff", "golden_willow_staff", "lanar_robe", "stone_tiara", "lanar_aegis" };
       var missing = db.items.Values.Where(d => (d.type == "weapon" || ((d.type == "armor" || d.type == "shield") && d.armor != null && (d.armor.armor > 0 || d.armor.block > 0)))
                                              && d.durability <= 0 && !noWear.Contains(d.id)).Select(d => d.id).ToList();
       Check(missing.Count == 0, "broń/pancerz bez wytrzymałości: " + string.Join(", ", missing));

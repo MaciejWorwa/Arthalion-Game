@@ -110,6 +110,15 @@ EXTRA_LOOT = {"goblin_archer":[L("short_bow",0.1)], "krwawe_piora_rider":[L("sho
               "bandit":[L("knife",0.12),L("spiked_club",0.06),L("cudgel",0.06)], "murahin":[L("saber",0.1)], "scorpion_rider":[L("saber",0.1)],
               "spider_rider":[L("short_bow",0.12)], "bandit_leader":[L("greatsword",0.2),L("chain_coif",0.15)], "inquisitor":[L("pistol",0.06),L("powder_shot",0.3,3,8)],
               "poacher":[L("catch_pole",0.05),L("longbow",0.04)], "morgras":[L("war_pick",0.06)], "kainer_cultist":[L("knife",0.15)]}
+# rzadkie i legendarne łupy (część 29): zwykli przeciwnicy – 1,5–4%, bossowie – 12–40%
+RARE_LOOT = {"krwawe_piora_rider":[L("steppe_bow",0.03)], "spider_rider":[L("steppe_bow",0.03)], "goblin_warlord":[L("steppe_bow",0.3)],
+             "scorpion_rider":[L("steppe_bow",0.03),L("scorpion_spear",0.04)], "murahin":[L("scorpion_spear",0.015)],
+             "drenir":[L("drenir_bow",0.015)], "corrupted_drenir":[L("drenir_bow",0.4)],
+             "inquisitor":[L("dawn_mace",0.02)], "lich":[L("dawn_mace",0.2)],
+             "lanar_guardian":[L("lanar_aegis",0.01)], "lanar_colossus":[L("lanar_aegis",0.3)],
+             "wraith":[L("wraith_shroud",0.02)], "ice_wraith":[L("wraith_shroud",0.03)], "nienazwany":[L("wraith_shroud",0.03)],
+             "thought_thief":[L("thief_ring",0.12)]}
+for k, v in RARE_LOOT.items(): EXTRA_LOOT[k] = EXTRA_LOOT.get(k, []) + v
 for m in M:
     if m["id"] in EXTRA_LOOT:
         m.setdefault("loot", []).extend(EXTRA_LOOT[m["id"]])

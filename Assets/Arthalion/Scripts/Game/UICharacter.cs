@@ -202,7 +202,7 @@ namespace Arthalion.UnityGame
             float x3 = x2 + colW + 16, y3 = r.y + 48;
             Section(x3, ref y3, colW, "Stan postaci");
             float hpH = PerHour(stt.HpRegenPer100Turns), enH = PerHour(stt.EnergyRegenPer100Turns);
-            StatLine(x3, ref y3, colW, "Zdrowie", c.hp + " / " + stt.MaxHp, "<b>Zdrowie</b>\nGdy spadnie do zera – Ostatnia Podróż.\nMaksimum: 20 + 5 za punkt Kondycji + 5 za poziom + premie.\nRegeneracja: ok. " + Num(hpH, 0) + " na godzinę.");
+            StatLine(x3, ref y3, colW, "Zdrowie", c.hp + " / " + stt.MaxHp, "<b>Zdrowie</b>\nGdy spadnie do zera – Ostatnia Podróż.\nMaksimum: 20 + 5 za punkt Kondycji + 5 za każdy awans + premie. Premie procentowe mnożą wynik.\nRegeneracja: ok. " + Num(hpH, 0) + " na godzinę.");
             StatLine(x3, ref y3, colW, "Regeneracja zdrowia", "+" + Num(hpH, 0) + " / godz.", "<b>Regeneracja zdrowia</b>\nOk. " + Num(hpH, 1) + " PZ na godzinę gry (" + Num(stt.HpRegenPer100Turns) + " na 100 tur).\nW walce tempo spada do 25%. Głód je zmniejsza o połowę. Sen przyspiesza leczenie. Przy wygłodzeniu zdrowie się nie odnawia.", stt.HpRegenPer100Turns <= 1 ? UIStyle.bad : (Color?)null);
             StatLine(x3, ref y3, colW, "Energia", c.energy + " / " + stt.MaxEnergy, "<b>Energia</b>\nZużywają ją zdolności i zaklęcia.\nMaksimum: 15 + 3 za punkt Siły Woli + Kondycja + 2 za poziom.\nOdnowa: ok. " + Num(enH, 0) + " na godzinę.");
             StatLine(x3, ref y3, colW, "Regeneracja energii", "+" + Num(enH, 0) + " / godz.", "<b>Regeneracja energii</b>\nOk. " + Num(enH, 1) + " energii na godzinę gry (" + Num(stt.EnergyRegenPer100Turns, 2) + " na 100 tur), także w walce.\nGłód i zmęczenie zmniejszają tempo o połowę każde. Wyczerpanie je zatrzymuje.");
@@ -513,7 +513,7 @@ namespace Arthalion.UnityGame
             if (k == "relentless") return Pct(v) + " " + name + " i odporność na strach";
             if (k == "fine_discount" || k == "dot_short") return Pct(-v) + " " + name;          // 0,3 = o 30% mniej / krócej
             bool frac = k.StartsWith("resist_") || k.StartsWith("spell") || k == "dmg" || k == "dmg_ranged" || k == "xp" || k == "trade" || k == "regen" || k == "energy_regen" || k.EndsWith("_pct")
-                        || k == "prayer" || k == "extra_harvest" || k == "strain_resist" || k == "stun_resist" || k == "mind_resist" || k == "travel_speed" || k == "ambush_avoid" || k == "learn" || k == "alchemy_luck" || k == "wear" || k == "rep_gain" || k == "dressing_heal" || k == "brew_power";
+                        || k == "prayer" || k == "extra_harvest" || k == "strain_resist" || k == "stun_resist" || k == "mind_resist" || k == "travel_speed" || k == "ambush_avoid" || k == "learn" || k == "alchemy_luck" || k == "wear" || k == "rep_gain" || k == "dressing_heal" || k == "brew_power" || k == "dmg_unholy";
             bool pctPts = k == "acc" || k == "evasion" || k == "crit" || k == "block";
             if (frac) return Pct(v) + " " + name;
             if (pctPts) return Signed(v, 0) + "% " + name;

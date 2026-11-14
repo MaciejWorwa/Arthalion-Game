@@ -313,8 +313,10 @@ namespace Arthalion.UnityGame
             var lr = new Rect(r.x + 16, top, lw, r.yMax - 16 - top);
             GUI.Box(lr, "", UIStyle.panelDark);
             var recs = game.KnownRecipes(craftStation);
-            float rowH = 54;
-            craftScroll = GUI.BeginScrollView(new Rect(lr.x + 4, lr.y + 4, lw - 8, lr.height - 8), craftScroll, new Rect(0, 0, lw - 30, Mathf.Max(lr.height - 10, recs.Count * rowH)));
+            var unknown = game.UnknownRecipes(craftStation);
+            float rowH = 54, headH = 30;
+            float listH = recs.Count * rowH + (unknown.Count > 0 ? headH + unknown.Count * rowH : 0);
+            craftScroll = GUI.BeginScrollView(new Rect(lr.x + 4, lr.y + 4, lw - 8, lr.height - 8), craftScroll, new Rect(0, 0, lw - 30, Mathf.Max(lr.height - 10, listH)));
             for (int i = 0; i < recs.Count; i++)
             {
                 var rc = recs[i];
@@ -338,7 +340,33 @@ namespace Arthalion.UnityGame
                 if (cb.Contains(Event.current.mousePosition)) tooltipText = CraftButtonTip(rc, near, miss, power);
                 if (pd != null && new Rect(row.x, row.y, 40, 48).Contains(Event.current.mousePosition)) tooltipText = ItemTip(pd, 0);
             }
-            if (recs.Count == 0) GUI.Label(new Rect(8, 8, lw - 40, 60), craftStation == "alchemy" ? "Nie znasz żadnych receptur. Kupuj księgi receptur albo eksperymentuj – połącz składniki po prawej." : "Brak receptur.", UIStyle.wrap);
+            // nieznane receptury kuźni – wyszarzone, z podpowiedzią, gdzie je poznać
+            if (unknown.Count > 0)
+            {
+                float uy = recs.Count * rowH;
+                GUI.Label(new Rect(4, uy + 4, lw - 40, 22), UIStyle.Col("Nieznane receptury (" + unknown.Count + ")", UIStyle.gold), UIStyle.labelBold);
+                uy += headH;
+                for (int i = 0; i < unknown.Count; i++)
+                {
+                    var rc = unknown[i];
+                    var pd = db.Item(rc.product);
+                    var row = new Rect(0, uy + i * rowH, lw - 32, rowH - 4);
+                    var oc = GUI.color; GUI.color = new Color(1, 1, 1, 0.45f);
+                    if (pd != null) UIStyle.Icon(new Rect(row.x + 2, row.y + 6, 36, 36), SpriteLib.Get("items", pd.icon));
+                    GUI.color = oc;
+                    GUI.Label(new Rect(row.x + 44, row.y + 2, row.width - 50, 20), UIStyle.Col("<b>" + rc.name + "</b>" + (rc.count > 1 ? " ×" + rc.count : "") + "  (trudność " + rc.skill + ")", UIStyle.dim), UIStyle.label);
+                    if (ingStyle == null) ingStyle = new GUIStyle(UIStyle.wrapSmall) { padding = new RectOffset(2, 2, 0, 0) };
+                    GUI.Label(new Rect(row.x + 44, row.y + 19, row.width - 50, 31), UIStyle.Col(UIStyle.Fit(ingStyle, "Gdzie poznać: " + rc.learn, row.width - 50, 31), UIStyle.dim), ingStyle);
+                    if (pd != null && new Rect(row.x, row.y, 40, 48).Contains(Event.current.mousePosition)) tooltipText = ItemTip(pd, 0);
+                    else if (row.Contains(Event.current.mousePosition))
+                    {
+                        var parts = new List<string>();
+                        foreach (var grp in rc.ingredients) parts.Add(string.Join(" / ", grp.ConvertAll(db.ItemName)));
+                        tooltipText = "<b>" + rc.name + "</b> – receptura nieznana\n" + rc.learn + "\n" + UIStyle.Col("Składniki: " + string.Join(" + ", parts) + " · " + Game.Dur(game.CraftMinutes(rc)), UIStyle.dim);
+                    }
+                }
+            }
+            if (recs.Count == 0 && unknown.Count == 0) GUI.Label(new Rect(8, 8, lw - 40, 60), craftStation == "alchemy" ? "Nie znasz żadnych receptur. Kupuj księgi receptur albo eksperymentuj – połącz składniki po prawej." : "Brak receptur.", UIStyle.wrap);
             GUI.EndScrollView();
             if (!exp) return;
             // eksperymenty

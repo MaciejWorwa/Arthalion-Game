@@ -30,8 +30,8 @@ plant("mushrooms","Grzyby jaskiniowe","",["dungeon_cave","dungeon_mine"],[("raw_
 write("plants", [p for p in P])
 
 R = []
-def rec(id, name, product, ings, skill=0, known=False, station="alchemy", count=1, optional=None, xp=None, forbidden=False, desc=None):
-    R.append(clean({"id":id,"name":name,"product":product,"ingredients":[g if isinstance(g,list) else [g] for g in ings],"skill":skill,"known":known,"station":station,"count":count,"optional":optional or [],"xp":xp if xp is not None else 8+skill//3,"forbidden":forbidden,"desc":desc}))
+def rec(id, name, product, ings, skill=0, known=False, station="alchemy", count=1, optional=None, xp=None, forbidden=False, desc=None, learn=None, learnCond=None):
+    R.append(clean({"id":id,"name":name,"product":product,"ingredients":[g if isinstance(g,list) else [g] for g in ings],"skill":skill,"known":known,"station":station,"count":count,"optional":optional or [],"xp":xp if xp is not None else 8+skill//3,"forbidden":forbidden,"desc":desc,"learn":learn,"learnCond":learnCond}))
 # 1. Leczenie
 rec("healing_potion","Mikstura Lecząca","healing_potion",["milk_root","bone_dust","water"],0,True)
 rec("healing_ointment","Maść Lecząca","healing_ointment",["milk_root","animal_fat"],0,True)
@@ -130,6 +130,7 @@ rec("f_iron_ingot","Wytop żelaza","iron_ingot",["iron_ore","coal"],0,True,"forg
 rec("f_steel_ingot","Wytop stali","steel_ingot",["iron_ingot","iron_ingot","coal"],10,True,"forge")
 rec("f_red_steel","Czerwona Stal (sekret Durvanu)","red_steel_ingot",["red_ore","red_ore","coal","czerwiec_powder"],40,False,"forge")
 rec("f_steel_sword","Stalowy miecz","steel_sword",["steel_ingot","steel_ingot","leather"],15,True,"forge")
+rec("f_warhammer","Młot bojowy","warhammer",["steel_ingot","steel_ingot","timber","leather_scraps"],20,True,"forge")
 rec("f_steel_dagger","Stalowy sztylet","steel_dagger",["steel_ingot","leather_scraps"],10,True,"forge")
 rec("f_iron_shield","Żelazna tarcza","iron_shield",["iron_ingot","iron_ingot","leather"],10,True,"forge")
 rec("f_spear","Włócznia","spear",["iron_ingot","timber"],5,True,"forge")
@@ -142,6 +143,8 @@ rec("f_red_sword","Miecz z Czerwonej Stali","red_steel_sword",["red_steel_ingot"
 rec("f_red_plate","Zbroja z Czerwonej Stali","red_steel_plate",["red_steel_ingot","red_steel_ingot","red_steel_ingot","red_steel_ingot","leather"],55,False,"forge")
 rec("f_sun_shield","Słoneczna Tarcza","sun_shield",["tarczogrzbiet_plate","tarczogrzbiet_plate","tarczogrzbiet_plate","leather"],35,False,"forge")
 rec("f_sun_armor","Słoneczny Pancerz","sun_armor",["tarczogrzbiet_plate","tarczogrzbiet_plate","tarczogrzbiet_plate","tarczogrzbiet_plate","tarczogrzbiet_plate","leather"],45,False,"forge")
+rec("f_sun_helm","Słoneczny hełm","sun_helm",["tarczogrzbiet_plate","tarczogrzbiet_plate","leather"],35,False,"forge")
+rec("f_sun_greaves","Słoneczne nagolenniki","sun_greaves",["tarczogrzbiet_plate","tarczogrzbiet_plate","leather"],35,False,"forge")
 rec("f_zmijorosl_armor","Pancerz ze żmijorośli","zmijorosl_armor",["zmijorosl_petal","zmijorosl_petal","zmijorosl_petal","leather_jacket","resin"],35,False,"forge")
 rec("f_leather","Wyprawianie skóry","leather",["leather_scraps","leather_scraps","salt"],0,True,"forge")
 rec("f_fur_cloak","Futrzany płaszcz","fur_cloak",[["wolf_pelt","bear_pelt","mammoth_fur"],["wolf_pelt","bear_pelt","mammoth_fur"],"leather"],5,True,"forge")
@@ -149,7 +152,7 @@ rec("f_arrows","Strzały (20)","arrows",["resin","leather_scraps",["iron_ingot",
 rec("f_bolts","Bełty (15)","bolts",["resin",["iron_ingot","obsidian_shard"]],5,True,"forge",count=15)
 rec("f_morgras_sword","Morgraski miecz","morgras_sword",["obsidian_shard","obsidian_shard","obsidian_shard","drenir_heartwood"],30,False,"forge")
 rec("f_lockpick","Wytrychy (3)","lockpick",["iron_ingot"],5,True,"forge",count=3)
-rec("f_crossbow","Kusza","crossbow",["timber","steel_ingot","leather"],30,False,"forge")
+rec("f_crossbow","Kusza","crossbow",["timber","steel_ingot","leather"],30,True,"forge")
 rec("f_repair_kit","Zestaw naprawczy","repair_kit",["iron_ingot",["leather_scraps","cloth"],["resin","animal_fat","wax"]],10,True,"forge",desc="Nity, dratwa i smar do naprawy sprzętu w drodze.")
 # runy – wymagają kamienia runicznego i składnika żywiołu; poznaje się je z „Księgi run lanarskich” (Kowal zna trzy od początku)
 rec("r_rune_ember","Runa Żaru","rune_ember",["rune_stone",["wrzatnik_glands","migotnik_bladder","red_dragon_scale"],"sulfur"],30,False,"forge")
@@ -175,7 +178,7 @@ rec("c_fish","Wędzona ryba","smoked_fish",["szronica_fin","salt"],0,True,"cooki
 import json as _json
 _items = {i["id"]: i for i in _json.load(open(os.path.join(OUT, "items.json"), encoding="utf-8"))}
 FORGE_MIN = {"f_iron_ingot": 60, "f_steel_ingot": 90, "f_red_steel": 180, "f_leather": 120, "f_arrows": 60, "f_bolts": 60, "f_repair_kit": 45,
-             "f_steel_dagger": 90, "f_steel_sword": 180, "f_red_sword": 240, "f_morgras_sword": 180, "f_iron_shield": 150, "f_sun_shield": 180,
+             "f_steel_dagger": 90, "f_steel_sword": 180, "f_warhammer": 180, "f_sun_helm": 150, "f_sun_greaves": 180, "f_red_sword": 240, "f_morgras_sword": 180, "f_iron_shield": 150, "f_sun_shield": 180,
              "f_spear": 90, "f_iron_helm": 120, "f_gambeson": 120, "f_plate_greaves": 240, "f_steel_breastplate": 360, "f_lockpick": 45, "f_crossbow": 180,
              "f_fur_cloak": 120, "f_chainmail": 360, "f_zmijorosl_armor": 240, "f_sun_armor": 300, "f_red_plate": 480}
 COOK_MIN = {"c_meat": 20, "c_fish": 30, "c_ration": 60}
@@ -193,4 +196,25 @@ for r in R:
     elif nm.startswith(("Maść", "Balsam", "Pasta", "Wosk", "Klej", "Górniczy", "Żmijowy", "Atrament", "Świetlista", "Lodowa")) or u.get("consumed") is False: m = 30 + r["skill"] * 0.5
     else: m = 40 + r["skill"] * 0.75
     r["minutes"] = max(15, _r5(m))
+# ---- gdzie poznać nieznane receptury kuźni (okno Rzemiosło → Kowalstwo pokazuje je wyszarzone z tą wskazówką)
+LEARN_BORN_STEEL = "Tajemnica Durvanu. Born Żelazobrody z Kazalfell zdradzi ją tylko przyjacielowi rodu – pomóż mu odzyskać Kamień Przodków."
+LEARN_SUN = "Ishara, starsza Strażników Wydm w Ashdath, pokaże, jak wiercić płyty tarczogrzbieta. Przynieś jej jedną płytę (tarczogrzbiety: Pustynia Barin-Amal, Wyspa Thadwen)."
+LEARN_RUNES = "„Księga run lanarskich” – kuźnia Borna Żelazobrodego w Kazalfell albo Biblioteka Wysokiej Akademii w Elonhall."
+LEARN = {"f_red_steel": LEARN_BORN_STEEL, "f_red_sword": LEARN_BORN_STEEL, "f_red_plate": LEARN_BORN_STEEL,
+         "f_plate_greaves": "Wykroje płatnerskie pokaże Born Żelazobrody w swojej kuźni w Kazalfell.",
+         "f_steel_breastplate": "Wykroje płatnerskie pokaże Born Żelazobrody w swojej kuźni w Kazalfell.",
+         "f_sun_shield": LEARN_SUN, "f_sun_armor": LEARN_SUN, "f_sun_helm": LEARN_SUN, "f_sun_greaves": LEARN_SUN,
+         "f_zmijorosl_armor": "Sołtys Tamir z Granndilu wie, jak utwardzać płatki żmijorośli. Powie ci, gdy pomożesz wsi oczyścić ścieżki.",
+         "f_morgras_sword": "Born Żelazobrody z Kazalfell pokaże, jak osadzić obsydian w drenirze. Przynieś mu odłamek obsydianu (zostawiają go Morgrasi)."}
+# kiedy receptura pojawia się na liście nieznanych: po rozmowie z kowalem, który zna dane źródło (każdy kowal zna jedno),
+# pancerz ze żmijorośli – gdy Tamir z Granndilu da zadanie
+LEARN_COND = {"f_red_steel": "flag:forgehint_born", "f_red_sword": "flag:forgehint_born", "f_red_plate": "flag:forgehint_born",
+              "f_plate_greaves": "flag:forgehint_born", "f_steel_breastplate": "flag:forgehint_born", "f_morgras_sword": "flag:forgehint_born",
+              "f_sun_shield": "flag:forgehint_sun", "f_sun_armor": "flag:forgehint_sun", "f_sun_helm": "flag:forgehint_sun", "f_sun_greaves": "flag:forgehint_sun",
+              "f_zmijorosl_armor": "queststarted:sq_zmijorosl"}
+for r in R:
+    if r.get("station") == "forge" and not r.get("known"):
+        rune = r["id"].startswith("r_rune")
+        r["learn"] = LEARN.get(r["id"]) or (LEARN_RUNES if rune else None)
+        r["learnCond"] = LEARN_COND.get(r["id"]) or ("flag:forgehint_runes" if rune else None)
 write("recipes", R)

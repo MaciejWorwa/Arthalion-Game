@@ -498,9 +498,8 @@
       "once": false
      },
      {
-      "text": "Pokażesz mi, jak zrobić kuszę?",
-      "next": "crossbow",
-      "cond": "!recipe:f_crossbow",
+      "text": "Gdzie nauczę się kuć coś lepszego?",
+      "next": "masters",
       "once": false
      },
      {
@@ -573,14 +572,57 @@
     ]
    },
    {
-    "id": "crossbow",
-    "text": "{n:Kowal|Kowalka} kładzie na stole stalowy język spustu. „Najpierw dopasuj go do łoża. Jeśli będzie miał luz, kusza wypuści bełt przy naciąganiu.”",
+    "id": "masters",
+    "text": "{n:Kowal|Kowalka} odkłada szczypce. „Na płyty idź do Borna Żelazobrodego w Kazalfell. Rysuje wykroje napierśników i nagolenników, a jak przyniesiesz obsydian, pokaże, jak go osadzić w drenirze. Czerwonej Stali nie zdradzi byle komu – tylko przyjacielowi rodu.”",
     "options": [
      {
-      "text": "Przerysuję mechanizm.",
+      "text": "Zapamiętam.",
       "next": "start",
-      "act": "recipe:f_crossbow",
+      "cond": "npcpick:3:0;!flag:forgehint_born",
+      "act": "flag:forgehint_born;msg:Nowe receptury do poznania widać w oknie kuźni (Rzemiosło → Kowalstwo).",
       "once": false
+     },
+     {
+      "text": "Zapamiętam.",
+      "next": "start",
+      "cond": "npcpick:3:1;!flag:forgehint_sun",
+      "act": "flag:forgehint_sun;msg:Nowe receptury do poznania widać w oknie kuźni (Rzemiosło → Kowalstwo).",
+      "once": false
+     },
+     {
+      "text": "Zapamiętam.",
+      "next": "start",
+      "cond": "npcpick:3:2;!flag:forgehint_runes",
+      "act": "flag:forgehint_runes;msg:Nowe receptury do poznania widać w oknie kuźni (Rzemiosło → Kowalstwo).",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "cond": "npcpick:3:0;flag:forgehint_born",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "cond": "npcpick:3:1;flag:forgehint_sun",
+      "once": false
+     },
+     {
+      "text": "Dzięki.",
+      "next": "start",
+      "cond": "npcpick:3:2;flag:forgehint_runes",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "npcpick:3:1",
+      "text": "{n:Kowal|Kowalka} odkłada szczypce. „Słoneczne tarcze i pancerze robią Strażnicy Wydm w Ashdath, z płyt tarczogrzbietów. Starsza Ishara pokaże ci, gdzie je wiercić, jeśli przyniesiesz jej płytę. Tarczogrzbiety żyją na Pustyni Barin-Amal i na Wyspie Thadwen.”"
+     },
+     {
+      "cond": "npcpick:3:2",
+      "text": "{n:Kowal|Kowalka} odkłada szczypce. „Runy? Ich znaki spisano w lanarskiej księdze. Szukaj jej u Borna Żelazobrodego w Kazalfell albo w bibliotece Wysokiej Akademii w Elonhall.”"
      }
     ]
    },
@@ -6725,7 +6767,7 @@
      {
       "text": "Pokażesz mi, jak robicie tarcze i pancerze z płyt tarczogrzbietów?",
       "next": "sun_gear",
-      "cond": "!flag:ashdath_sun_gear",
+      "cond": "!recipe:f_sun_helm",
       "once": false
      },
      {
@@ -6764,13 +6806,13 @@
    },
    {
     "id": "sun_gear",
-    "text": "„Pokaż mi płytę tarczogrzbieta.” Ishara wskazuje klamry pod brzegiem tarczy. „Wierć przy krawędzi, tam skorupa jest cieńsza. W pancerzu zostaw luz między płytami, inaczej w upale będą się o siebie opierać.”",
+    "text": "„Pokaż mi płytę tarczogrzbieta.” Ishara wskazuje klamry pod brzegiem tarczy. „Wierć przy krawędzi, tam skorupa jest cieńsza. W pancerzu zostaw luz między płytami, inaczej w upale będą się o siebie opierać. Na hełm i nagolenniki płytę wyginasz nad żarem, póki jest miękka.”",
     "options": [
      {
       "text": "Mam płytę. Zapiszę, gdzie wiercić.",
       "next": "start",
       "cond": "item:tarczogrzbiet_plate",
-      "act": "recipe:f_sun_shield;recipe:f_sun_armor;flag:ashdath_sun_gear",
+      "act": "recipe:f_sun_shield;recipe:f_sun_armor;recipe:f_sun_helm;recipe:f_sun_greaves;flag:ashdath_sun_gear",
       "once": false
      },
      {

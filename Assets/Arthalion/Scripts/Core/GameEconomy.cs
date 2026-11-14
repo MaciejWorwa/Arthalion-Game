@@ -243,6 +243,17 @@ namespace Arthalion
             return res;
         }
 
+        /// <summary>Receptury kuźni, których postać jeszcze nie zna, a już wie, gdzie je poznać (kowal jej powiedział) – od najłatwiejszej.</summary>
+        public List<RecipeDef> UnknownRecipes(string station)
+        {
+            var res = new List<RecipeDef>();
+            if (station != "forge") return res;   // alchemię odkrywa się eksperymentami
+            foreach (var r in db.recipes.Values)
+                if ((r.station ?? "alchemy") == station && !KnowsRecipe(r) && !string.IsNullOrEmpty(r.learn) && !string.IsNullOrEmpty(r.learnCond) && CheckCond(r.learnCond)) res.Add(r);
+            res.Sort((a, b) => a.skill != b.skill ? a.skill.CompareTo(b.skill) : string.Compare(a.name, b.name, StringComparison.Ordinal));
+            return res;
+        }
+
         bool KnowsRecipe(RecipeDef r) => state.pc.recipes.Contains(r.id) || ((r.station ?? "alchemy") != "alchemy" && r.known);
 
         /// <summary>Umiejętność decydująca o wyrobie na danym stanowisku.</summary>

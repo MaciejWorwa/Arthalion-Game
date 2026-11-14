@@ -1730,6 +1730,12 @@
     "chance": 1,
     "min": 1,
     "max": 2
+   },
+   {
+    "item": "drenir_bow",
+    "chance": 0.015,
+    "min": 1,
+    "max": 1
    }
   ],
   "xp": 125,
@@ -1949,6 +1955,12 @@
    {
     "item": "thief_wing",
     "chance": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "thief_ring",
+    "chance": 0.12,
     "min": 1,
     "max": 1
    }
@@ -2522,7 +2534,14 @@
    "boss",
    "unique"
   ],
-  "loot": [],
+  "loot": [
+   {
+    "item": "steppe_bow",
+    "chance": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
   "xp": 122,
   "resist": {},
   "abilities": [
@@ -2579,6 +2598,12 @@
     "chance": 0.6,
     "min": 3,
     "max": 8
+   },
+   {
+    "item": "steppe_bow",
+    "chance": 0.03,
+    "min": 1,
+    "max": 1
    }
   ],
   "xp": 54,
@@ -2624,6 +2649,12 @@
    {
     "item": "saber",
     "chance": 0.1,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "scorpion_spear",
+    "chance": 0.015,
     "min": 1,
     "max": 1
    }
@@ -2748,6 +2779,12 @@
     "chance": 0.12,
     "min": 1,
     "max": 1
+   },
+   {
+    "item": "steppe_bow",
+    "chance": 0.03,
+    "min": 1,
+    "max": 1
    }
   ],
   "xp": 152,
@@ -2805,6 +2842,18 @@
    {
     "item": "saber",
     "chance": 0.1,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "steppe_bow",
+    "chance": 0.03,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "scorpion_spear",
+    "chance": 0.04,
     "min": 1,
     "max": 1
    }
@@ -3154,6 +3203,12 @@
     "chance": 0.3,
     "min": 3,
     "max": 8
+   },
+   {
+    "item": "dawn_mace",
+    "chance": 0.02,
+    "min": 1,
+    "max": 1
    }
   ],
   "xp": 123,
@@ -3428,7 +3483,14 @@
    "flying",
    "darkvision"
   ],
-  "loot": [],
+  "loot": [
+   {
+    "item": "wraith_shroud",
+    "chance": 0.02,
+    "min": 1,
+    "max": 1
+   }
+  ],
   "xp": 118,
   "resist": {
    "cut": 0.5,
@@ -3475,7 +3537,14 @@
    "flying",
    "darkvision"
   ],
-  "loot": [],
+  "loot": [
+   {
+    "item": "wraith_shroud",
+    "chance": 0.03,
+    "min": 1,
+    "max": 1
+   }
+  ],
   "xp": 179,
   "resist": {
    "cut": 0.5,
@@ -3537,6 +3606,12 @@
    {
     "item": "lich_orders",
     "chance": 1,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "dawn_mace",
+    "chance": 0.2,
     "min": 1,
     "max": 1
    }
@@ -3769,6 +3844,12 @@
     "chance": 0.4,
     "min": 1,
     "max": 1
+   },
+   {
+    "item": "lanar_aegis",
+    "chance": 0.01,
+    "min": 1,
+    "max": 1
    }
   ],
   "xp": 153,
@@ -3825,6 +3906,12 @@
    {
     "item": "lanar_fragment",
     "chance": 1,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "lanar_aegis",
+    "chance": 0.3,
     "min": 1,
     "max": 1
    }
@@ -3934,7 +4021,14 @@
    "boss",
    "unique"
   ],
-  "loot": [],
+  "loot": [
+   {
+    "item": "drenir_bow",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ],
   "xp": 266,
   "resist": {
    "fire": -0.4,
@@ -4583,6 +4677,12 @@
    {
     "item": "bone_dust",
     "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "wraith_shroud",
+    "chance": 0.03,
     "min": 1,
     "max": 1
    }

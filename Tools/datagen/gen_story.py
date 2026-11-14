@@ -82,7 +82,7 @@ dlg("role_smith",
         o("Czy mogę skorzystać z twojej kuźni?","forge"),
         o("Nauczysz mnie fachu? ({lessonprice:smithing:40}, jedna lekcja dziennie)","teach","lesson:smithing:40"),
         o("Nauczysz mnie fachu? (dziś już była lekcja)","tomorrow","lessondone:smithing"),
-        o("Pokażesz mi, jak zrobić kuszę?","crossbow","!recipe:f_crossbow"),
+        o("Gdzie nauczę się kuć coś lepszego?","masters"),
         o("Jak idzie robota?","work"),
         o("Co powiesz o mojej broni?","weapon"),
         RUM, o("Bywaj.","end")],
@@ -92,8 +92,14 @@ dlg("role_smith",
     n("teach","{n:Kowal|Kowalka} mierzy cię wzrokiem, potem podaje młot. „Młot prowadzi nadgarstek, nie bark. Widzisz, jak zmienia się kolor? Za późno. Następnym razem wyjmij wcześniej.” Przez dwie godziny poprawia każdy twój ruch.||„Dobra. Najpierw nauczysz się dmuchać miechem, potem trzymać szczypce, a na końcu – może – uderzysz.” {n:Kowal|Kowalka} nie żartuje, ale po dwóch godzinach coś zaczyna ci wychodzić.",[
         o("Dziękuję, {n:mistrzu|mistrzyni}.","start",None,"lesson:smithing:8:40")]),
     n("tomorrow","„Na dziś dość. Ręka musi zapamiętać, czego się nauczyła. Wróć jutro.”||{n:Kowal|Kowalka} kręci głową. „Jedna lekcja dziennie. Więcej i tak byś nie {g:spamiętał|spamiętała}.”",[o("Dobrze.","start")]),
-    n("crossbow","{n:Kowal|Kowalka} kładzie na stole stalowy język spustu. „Najpierw dopasuj go do łoża. Jeśli będzie miał luz, kusza wypuści bełt przy naciąganiu.”",[
-        o("Przerysuję mechanizm.","start",None,"recipe:f_crossbow")]),
+    # każdy kowal (losowo, ale zawsze ten sam – npcpick) zna jedno źródło receptur; rozmowa odsłania je w oknie kuźni
+    n("masters","{n:Kowal|Kowalka} odkłada szczypce. „Na płyty idź do Borna Żelazobrodego w Kazalfell. Rysuje wykroje napierśników i nagolenników, a jak przyniesiesz obsydian, pokaże, jak go osadzić w drenirze. Czerwonej Stali nie zdradzi byle komu – tylko przyjacielowi rodu.”",[
+        o("Zapamiętam.","start","npcpick:3:0;!flag:forgehint_born","flag:forgehint_born;msg:Nowe receptury do poznania widać w oknie kuźni (Rzemiosło → Kowalstwo)."),
+        o("Zapamiętam.","start","npcpick:3:1;!flag:forgehint_sun","flag:forgehint_sun;msg:Nowe receptury do poznania widać w oknie kuźni (Rzemiosło → Kowalstwo)."),
+        o("Zapamiętam.","start","npcpick:3:2;!flag:forgehint_runes","flag:forgehint_runes;msg:Nowe receptury do poznania widać w oknie kuźni (Rzemiosło → Kowalstwo)."),
+        o("Dzięki.","start","npcpick:3:0;flag:forgehint_born"), o("Dzięki.","start","npcpick:3:1;flag:forgehint_sun"), o("Dzięki.","start","npcpick:3:2;flag:forgehint_runes")],
+      alts=[("npcpick:3:1","{n:Kowal|Kowalka} odkłada szczypce. „Słoneczne tarcze i pancerze robią Strażnicy Wydm w Ashdath, z płyt tarczogrzbietów. Starsza Ishara pokaże ci, gdzie je wiercić, jeśli przyniesiesz jej płytę. Tarczogrzbiety żyją na Pustyni Barin-Amal i na Wyspie Thadwen.”"),
+            ("npcpick:3:2","{n:Kowal|Kowalka} odkłada szczypce. „Runy? Ich znaki spisano w lanarskiej księdze. Szukaj jej u Borna Żelazobrodego w Kazalfell albo w bibliotece Wysokiej Akademii w Elonhall.”")]),
     n("work","„Roboty jak nigdy. Wojsko kupuje groty i podkowy, a żelaza jak na lekarstwo.”||„Kiepsko. Węgla brak, a ruda z gór idzie dwa razy dłużej przez te przełęcze.”||„Same naprawy. Ludzie łatają stare zamiast kupować nowe – czasy takie.”",[o("Rozumiem.","start")]),
     n("weapon","{n:Kowal|Kowalka} bierze broń, waży ją w dłoni i ogląda ostrze pod światło. „Nie najgorsza. Zadbana. Sporo już widziała, co?”||„Hm. Hartowanie byle jakie, ale ostrze trzyma. Dbaj o nie, a ono zadba o ciebie.”",[o("Dzięki.","start")],
       alts=[("wield:none","{n:Kowal|Kowalka} patrzy na twoje puste dłonie. „Pokaż mi, czego używasz. Z pustych rąk odczytam tylko odciski.”"),
@@ -847,12 +853,12 @@ dlg("dlg_ashdath_elder",
     n("start","Elfka w pustynnej chuście, z zakrzywionym ostrzem u pasa. Jej oczy są wąskie od lat patrzenia w słońce. „Strażnicy Wydm pilnują wody i honoru. Szanuj jedno i drugie, a przejdziesz przez Barin-Amal.”",[
         o("Jak przetrwać na pustyni?","desert"),
         o("Kim są Strażnicy Wydm?","guardians"),
-        o("Pokażesz mi, jak robicie tarcze i pancerze z płyt tarczogrzbietów?","sun_gear","!flag:ashdath_sun_gear"),
+        o("Pokażesz mi, jak robicie tarcze i pancerze z płyt tarczogrzbietów?","sun_gear","!recipe:f_sun_helm"),
         RUM, o("Bywaj.","end")]),
     n("desert","„W porze Tigarusa piasek zabija szybciej niż skorpion. Woda, chusta, maść na słońce. Na piaskuny – woda.” Zniża głos. „A w Martwych Kotlinach… tam nawet my nie chodzimy.”",[o("Dzięki.","start")]),
     n("guardians","„Potomkowie tych, którzy zostali, gdy Lanarowie odeszli. Pilnujemy studni i grobów. Studnie dają życie, groby – pamięć. Jedno bez drugiego nic nie znaczy.”",[o("Rozumiem.","start")]),
-    n("sun_gear","„Pokaż mi płytę tarczogrzbieta.” Ishara wskazuje klamry pod brzegiem tarczy. „Wierć przy krawędzi, tam skorupa jest cieńsza. W pancerzu zostaw luz między płytami, inaczej w upale będą się o siebie opierać.”",[
-        o("Mam płytę. Zapiszę, gdzie wiercić.","start","item:tarczogrzbiet_plate","recipe:f_sun_shield;recipe:f_sun_armor;flag:ashdath_sun_gear"),
+    n("sun_gear","„Pokaż mi płytę tarczogrzbieta.” Ishara wskazuje klamry pod brzegiem tarczy. „Wierć przy krawędzi, tam skorupa jest cieńsza. W pancerzu zostaw luz między płytami, inaczej w upale będą się o siebie opierać. Na hełm i nagolenniki płytę wyginasz nad żarem, póki jest miękka.”",[
+        o("Mam płytę. Zapiszę, gdzie wiercić.","start","item:tarczogrzbiet_plate","recipe:f_sun_shield;recipe:f_sun_armor;recipe:f_sun_helm;recipe:f_sun_greaves;flag:ashdath_sun_gear"),
         o("Przyniosę płytę.","start")]),
     RUMN, RUMN2)
 

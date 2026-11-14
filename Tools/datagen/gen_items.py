@@ -26,7 +26,8 @@ weapon("iron_axe","Topór","Topór drwala, który awansował na broń.",30,1.8,W
 weapon("battle_axe","Topór bojowy","Dwuręczny topór o szerokim ostrzu.",115,3.5,W(7,14,"cut","axe",two=True,crit=6),"uncommon")
 weapon("red_steel_axe","Topór z Czerwonej Stali","Dwuręczny topór krasnoludzkich mistrzów.",460,3.6,W(11,19,"cut","axe",two=True,crit=8,pen=0.25),"rare")
 weapon("mace","Buzdygan","Obuch skuteczny przeciw pancerzom i kościom nieumarłych.",40,2.0,W(4,8,"blunt","mace"))
-weapon("warhammer","Młot bojowy","Ciężki, dwuręczny młot krasnoludzki.",130,4.0,W(8,15,"blunt","mace",two=True),"uncommon")
+# Młot bojowy – jednoręczny (część 29; wcześniej dwuręczny i prawie taki sam jak „Młot dwuręczny”)
+weapon("warhammer","Młot bojowy","Jednoręczny młot o kwadratowym obuchu z krótkim dziobem z tyłu. Wgniata hełmy, a w drugiej ręce zostaje miejsce na tarczę.",110,2.4,W(5,10,"blunt","mace",crit=2,pen=0.1),"uncommon",use={"statuses":[{"status":"stun","duration":1,"chance":0.1,"power":1}]})
 weapon("spear","Włócznia","Długie drzewce z grotem – trzyma wroga na dystans.",30,2.2,W(4,9,"pierce","spear",two=True,acc=6))
 weapon("morgras_sword","Morgraski miecz","Drewniany rdzeń z rzędami obsydianowych płytek – zadaje głębokie rany cięte. Kruchy, ale bezlitosny.",170,2.0,W(6,12,"cut","sword",crit=6),"uncommon",use=U(st=[("bleed",6,2)]),wiki="Morgraski miecz")
 weapon("narwhal_lance","Lanca z kła narwala","Spiralny kieł narwala na drzewcu – broń mamucich jeźdźców Drimharów. Tylko dla olbrzymów.",720,9.0,W(12,22,"pierce","spear",two=True,acc=4,crit=6),"rare",tags=["giant"],wiki="Lanca z kła narwala")
@@ -349,10 +350,14 @@ item("spellbook_random","Zapieczętowany zwój","Zwój z lanarską inkantacją p
 spells = {"fire":["fire_bolt","searing_blade","fire_ring","conflagration","sun_wrath"],"ice":["ice_shard","frost_armor","frost_nova","blizzard","orillan_breath"],"water":["water_whip","healing_stream","drown","mist","tidal_wave"],"earth":["earth_spike","stone_skin","entangle","boulder","quake"],"air":["lightning","gust","tailwind","storm","cyclone"]}
 import json
 abil = {a["id"]:a for a in json.load(open(os.path.join(OUT, "abilities.json"), encoding="utf-8"))}
+rare_spell_tomes = {
+    "conflagration", "sun_wrath", "blizzard", "orillan_breath", "tidal_wave",
+    "boulder", "quake", "storm", "cyclone",
+}
 for el, lst in spells.items():
     for sid in lst:
         a = abil[sid]
-        item("tome_"+sid,"Inkantacja: "+a["name"],"Zapis lanarskiej formuły. "+a["desc"]+" (Kapłan może nauczyć się tylko zaklęć swojego żywiołu.)","book",max(40,a.get("price",100)),0.3,1,rarity="uncommon" if a.get("reqLevel",1)<7 else "rare",use={"teachAbility":sid},icon="tome_"+el)
+        item("tome_"+sid,"Inkantacja: "+a["name"],"Zapis lanarskiej formuły. "+a["desc"]+" (Kapłan może nauczyć się tylko zaklęć swojego żywiołu.)","book",max(40,a.get("price",100)),0.3,1,rarity="rare" if sid in rare_spell_tomes else "uncommon",use={"teachAbility":sid},icon="tome_"+el)
 recipes_books = [("book_healing","Zielnik ligortański","healing_potion"),("book_regen","Notatki uzdrowicielki","regen_potion"),("book_awareness","O piórach liściopióra","elixir_awareness"),("book_fire","Receptury Dzielnicy Prochowej","flash_bomb"),("book_acid","Traktat o rdzawniku","acid_all"),("book_frost","Zapiski z Gór Północnych","frost_salve"),("book_luck","Mardańskie przesądy","luck_elixir"),("book_stone","Księga druidów","stoneskin_salve"),("book_blessed","Brewiarz świątynny","magic_incense"),("book_sun","Sekrety Pustynnych Elfów","sun_salve"),("book_capsule","Notatnik Vexry Ningal","paralyzing_capsule"),("book_hasai","O dwugłowych wężach","hasai_antitoxin")]
 for bid, bn, rid in recipes_books:
     item(bid,"Receptura: "+bn,"Uczy receptury alchemicznej.","book",80,0.3,1,rarity="uncommon",use={"teachRecipe":rid},icon="recipe_book")
@@ -405,6 +410,17 @@ item("book_runes","Księga run lanarskich","Szkice znaków wyrytych na lanarskic
 weapon("smith_hammer","Młot kowalski","Ciężki młot z kuźni – narzędzie i broń. Uderzenie potrafi ogłuszyć.",25,1.6,W(3,7,"blunt","mace"),use=ST(("stun",1,0.1,1)))
 arm("smith_apron","Skórzany fartuch kowalski","Gruba, przypalona skóra – chroni przed iskrami i żarem.","body",30,2.5,A(2,0,0,{"fire":0.15}))
 
+# ===================== RZADKIE I LEGENDARNE ŁUPY (część 29) – luki: łuki, obuchy, włócznie dla nie-olbrzymów, tarcze, płaszcze, pierścienie
+#     Wypadają rzadko z określonych przeciwników (gen_monsters.py), częściej z bossów.
+weapon("steppe_bow","Rogowy łuk stepowy","Łuk refleksyjny z rogu, ścięgien i klonu – jeźdźcy stepów strzelają z niego w pełnym galopie. Krótki, a bije dalej niż niejeden długi łuk.",380,0.9,W(6,11,"pierce","bow",rng=8,two=True,acc=5,crit=6,ammo="arrows",pen=0.1),"rare")
+weapon("drenir_bow","Cierń Puszczy","Łuk, który wyrósł sam – z gałęzi drenira, nie z ręki łuczarza. Cięciwą jest żywe pnącze, a trafiony czuje, jak ziemia chwyta go za nogi.",1700,1.0,W(8,14,"pierce","bow",rng=10,two=True,acc=6,crit=8,ammo="arrows",pen=0.2),"legendary",mods={"sight":1,"skill_stealth":5},use=ST(("root",1,0.15,1)))
+weapon("dawn_mace","Jutrzenka","Buzdygan inkwizytorów z Kaldornu. Głowica z białego mosiądzu jaśnieje jak niebo przed świtem, a nieumarli boją się jej bardziej niż ognia. Ten blask widać jednak nocą z daleka.",1800,2.0,W(7,13,"blunt","mace",acc=4,crit=4,pen=0.15),"legendary",mods={"dmg_unholy":0.4,"prayer":0.1,"resist_death":0.15},use=ST(("stun",1,0.12,1)))
+I[-1]["light"] = 3
+weapon("scorpion_spear","Żądło Pustyni","Włócznia Skorpionich Jeźdźców. Zamiast grotu ma żądło olbrzymiego skorpiona, na którym wciąż zbiera się kropla jadu.",420,2.6,W(7,13,"pierce","spear",two=True,acc=5,crit=4,pen=0.15),"rare",use=ST(("poison",10,0.3,2)))
+arm("lanar_aegis","Egida Lanarów","Tarcza z błękitnego kamienia, lżejsza niż drewno. Lanarscy strażnicy zasłaniali się nią przed wyładowaniami. Glify na brzegu tłumią też Piętno żywiołów.","offhand",1600,3.5,A(2,30,1,{"air":0.25,"death":0.1}),"legendary",mods={"strain_resist":0.1,"energy":5})
+arm("wraith_shroud","Całun Upiora","Szary całun, który został po upiorze. Jest zimny w dotyku, nie szeleści i wtapia się w cień.","cloak",380,0.4,A(0,0,0,{"death":0.2,"ice":0.15}),"rare",mods={"skill_stealth":6,"evasion":2},tags=["fits_all"])
+arm("thief_ring","Pierścień Złodzieja Myśli","Pierścień z oczkiem z łuski Złodzieja Myśli. Cudze myśli odbijają się od niego, a własne układają szybciej.","ring",520,0.05,A(0),"rare",mods={"mind_resist":0.2,"spell":0.06,"learn":0.1})
+
 # --- materiał i wytrzymałość broni i pancerzy (0 = nie zużywa się)
 MATERIAL = [
     (("red_steel",), "red_steel"),
@@ -412,13 +428,13 @@ MATERIAL = [
     (("morgras",), "obsidian"),
     (("narwhal",), "bone"),
     (("lodowy_kat","storm_blade","rowny_sword"), "red_steel"),
-    (("steel_","rapier","greatsword","halberd","glaive","flail","plate_greaves","pistol","arquebus","heavy_crossbow"), "steel"),
-    (("iron_","mace","warhammer","battle_axe","saber","knuckles","knife","spear","chainmail","chain_","giant_mail","scale_armor","great_maul","war_pick","drimhar_helm","smith_hammer","buckler"), "iron"),
+    (("steel_","rapier","greatsword","halberd","glaive","flail","plate_greaves","pistol","arquebus","heavy_crossbow","warhammer","dawn_mace"), "steel"),
+    (("iron_","mace","battle_axe","saber","knuckles","knife","spear","chainmail","chain_","giant_mail","scale_armor","great_maul","war_pick","drimhar_helm","smith_hammer","buckler"), "iron"),
     (("staff","cudgel","giant_club","bow","wooden_shield","pavise","spiked_club","catch_pole","crossbow"), "wood"),
     (("leather","studded","drimhar_furs","giant_leggings","zmijorosl","smith_apron"), "leather"),
     (("gambeson","robe"), "cloth"),
 ]
-NO_WEAR = ("lanar_staff","golden_willow_staff","lanar_robe","stone_tiara")
+NO_WEAR = ("lanar_staff","golden_willow_staff","lanar_robe","stone_tiara","lanar_aegis")
 BASE_W = {"dagger":90,"sword":120,"axe":110,"mace":150,"spear":100,"staff":90,"bow":80,"crossbow":100}
 BASE_A = {"body":160,"head":110,"legs":130,"offhand":140}
 MAT_MULT = {"wood":0.75,"leather":0.85,"cloth":0.7,"bone":0.9,"iron":1.0,"steel":1.3,"red_steel":1.9,"plate":1.5,"obsidian":0.8}

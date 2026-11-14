@@ -321,6 +321,14 @@ def armor_icon(c, slot, col, iid):
             c.vline(x, 18, 27, mul(col, 0.8))
         if 'fur' in iid:
             c.hline(9, 23, 6, (200, 190, 170, 255)); c.hline(10, 22, 7, (180, 170, 150, 255))
+        if 'wraith' in iid:   # postrzępiony, półprzejrzysty dół całunu
+            for x in range(5, 28):
+                d = 1 + (x * 7) % 4
+                for y in range(29 - d, 30):
+                    c.a[y, x] = 0
+            for y in range(18, 27):
+                for x in range(6, 27):
+                    if c.a[y, x, 3] > 0 and (x + y) % 3 == 0: c.a[y, x, 3] = 170
     elif slot == 'amulet':
         c.line(9, 4, 14, 16, (210, 190, 120, 255)); c.line(23, 4, 18, 16, (190, 170, 100, 255))
         c.blob(16, 21, 6, 6, p)
@@ -334,6 +342,9 @@ def armor_icon(c, slot, col, iid):
         c.ellipse(16, 18, 7, 7, p[3]); c.ellipse(16, 18, 4.5, 4.5, (0, 0, 0, 0))
         c.a[c.ellipse_mask(16, 18, 4.5, 4.5)] = 0
         c.blob(16, 10, 3, 3, ramp(col, 4, 0.3) if 'silver' not in iid else ramp((120, 200, 255, 255), 4, 0.3))
+        if 'thief' in iid:   # złota obrączka, fioletowe oczko jak źrenica
+            c.ellipse(16, 18, 7, 7, (220, 180, 70, 255)); c.a[c.ellipse_mask(16, 18, 4.5, 4.5)] = 0
+            c.blob(16, 10, 3.5, 3, ramp((150, 100, 220, 255), 4, 0.3)); c.vline(16, 8, 12, (30, 20, 40, 255))
 
 
 def book_icon(c, iid, col):
@@ -448,6 +459,57 @@ def special_weapon(c, iid):
             for a in range(0, 14, 2):
                 ang = a / 14 * math.tau
                 c.px(25 + math.cos(ang) * 3, 7 + math.sin(ang) * 3, st[4])
+    elif iid == 'warhammer':   # jednoręczny: krótki trzonek, kwadratowy obuch i dziób z tyłu
+        c.thick(8, 28, 18, 14, w[2], 2); c.line(8, 27, 17, 14, w[3])
+        c.rect(7, 26, 9, 28, dk[2])
+        c.poly([(19, 10), (27, 18), (17, 13)], dk[2]); c.line(20, 10, 27, 18, st[3])
+        hd = c.mask_poly([(11, 11), (15, 5), (21, 9), (17, 15)])
+        c.shaded(hd, dk)
+        c.line(11, 11, 15, 5, st[4]); c.line(12, 11, 16, 5, st[3]); c.line(17, 15, 21, 9, dk[0])
+        c.px(16, 10, st[2]); c.px(17, 9, st[2])
+    elif iid == 'dawn_mace':   # Jutrzenka: biały mosiądz, piórowa głowica, poświata
+        gl = ramp((246, 232, 180, 255), 5, 0.35)
+        for a in range(16):
+            ang = a / 16 * math.tau
+            c.px(21 + math.cos(ang) * 9, 10 + math.sin(ang) * 9, (255, 240, 170, 70))
+            c.px(21 + math.cos(ang) * 7.5, 10 + math.sin(ang) * 7.5, (255, 245, 200, 120))
+        c.thick(7, 28, 18, 14, (90, 70, 50, 255), 2); c.line(7, 27, 17, 14, (150, 120, 80, 255))
+        c.rect(6, 26, 9, 29, gold)
+        c.blob(21, 10, 4.5, 4.5, gl)
+        for a in range(6):
+            ang = a / 6 * math.tau + 0.3
+            c.line(21 + math.cos(ang) * 3, 10 + math.sin(ang) * 3, 21 + math.cos(ang) * 6.5, 10 + math.sin(ang) * 6.5, gl[3])
+        c.px(21, 4, (255, 255, 230, 255)); c.px(20, 9, (255, 255, 255, 255))
+    elif iid == 'scorpion_spear':   # drzewce z żądłem skorpiona zamiast grotu
+        c.thick(4, 29, 21, 12, w[2], 2)
+        c.rect(19, 12, 22, 15, (60, 50, 40, 255))
+        sp = ramp((150, 96, 40, 255), 5, 0.4)
+        c.shaded(c.mask_poly([(20, 12), (24, 6), (28, 3), (27, 8), (23, 13)]), sp)
+        c.poly([(27, 3), (29, 1), (29, 5)], (40, 30, 24, 255))
+        c.px(29, 6, (130, 230, 70, 255)); c.px(29, 7, (90, 190, 50, 255))
+        for k in range(3):
+            c.px(21 + k * 2, 10 - k * 2, sp[0])
+    elif iid in ('steppe_bow', 'drenir_bow'):
+        if iid == 'steppe_bow':   # łuk refleksyjny: rogowe ramiona z odgiętymi końcami, ciemny majdan
+            lim = ramp((200, 170, 120, 255), 4, 0.3); grip = (70, 40, 30, 255); strg = (235, 235, 225, 255)
+        else:                      # Cierń Puszczy: żywe drewno, liście i pnącze zamiast cięciwy
+            lim = ramp((96, 80, 48, 255), 4, 0.3); grip = (70, 110, 50, 255); strg = (120, 200, 90, 255)
+        if iid == 'steppe_bow':   # ramiona cofają się ku cięciwie, końce odginają się do przodu
+            half = [(21, 16), (21, 15), (21, 14), (20, 13), (20, 12), (19, 11), (19, 10), (18, 9), (17, 8), (16, 7), (15, 6), (14, 5), (14, 4), (15, 3), (16, 2), (17, 2)]
+        else:
+            half = [(15 + int(round((1 - (k / 12) ** 2) * 6)), 16 - k) for k in range(0, 13)]
+        pts = [(x, 32 - y) for (x, y) in reversed(half)] + half
+        for (x, y) in pts:
+            c.px(x, y, lim[2]); c.px(x + 1, y, lim[1])
+        st_top = (14, 5) if iid == 'steppe_bow' else half[-1]
+        c.vline(st_top[0], st_top[1], 32 - st_top[1], strg)
+        c.rect(20, 14, 22, 18, grip)
+        if iid == 'drenir_bow':
+            for (x, y) in ((17, 7), (20, 10), (17, 25), (20, 22), (22, 15)):
+                c.px(x, y, (90, 170, 60, 255)); c.px(x + 1, y - 1, (140, 210, 90, 255))
+            c.px(13, 4, (200, 60, 50, 255)); c.px(13, 28, (200, 60, 50, 255))
+        else:
+            c.px(pts[0][0], pts[0][1], (240, 230, 210, 255)); c.px(pts[-1][0], pts[-1][1], (240, 230, 210, 255))
     elif iid == 'great_maul':
         c.thick(6, 28, 19, 13, w[2], 3)
         c.poly([(13, 6), (24, 4), (27, 13), (17, 16)], dk[2]); c.line(24, 4, 27, 13, dk[4]); c.line(13, 6, 24, 4, dk[3])
@@ -487,6 +549,17 @@ def make(item):
     elif t == 'shield':
         colr = {'wooden_shield': (130, 90, 50, 255), 'iron_shield': (150, 154, 162, 255), 'red_steel_shield': (180, 70, 50, 255), 'sun_shield': (230, 190, 80, 255),
                 'buckler': (160, 164, 172, 255), 'pavise': (120, 40, 36, 255)}.get(iid, (140, 110, 70, 255))
+        if iid == 'lanar_aegis':   # błękitny kamień, pierścień glifów, kryształ w środku
+            c.blob(16, 16, 11, 12, ramp((80, 130, 170, 255), 5, 0.4))
+            for a in range(32):
+                ang = a / 32 * math.tau
+                c.px(16 + math.cos(ang) * 11, 16 + math.sin(ang) * 12, (200, 230, 245, 255))
+            for a in range(0, 24, 2):
+                ang = a / 24 * math.tau
+                c.px(16 + math.cos(ang) * 8, 16 + math.sin(ang) * 8.5, (150, 230, 255, 255))
+            c.blob(16, 16, 3.5, 3.5, ramp((140, 225, 255, 255), 4, 0.3)); c.px(15, 15, (240, 252, 255, 255))
+            c.outline(k=0.3)
+            return c
         if iid == 'pavise':   # wysoka prostokątna tarcza piechoty
             m = c.mask_poly([(7, 3), (25, 3), (26, 22), (16, 30), (6, 22)])
             c.shaded(m, ramp(colr, 5, 0.38))
@@ -513,7 +586,7 @@ def make(item):
                 'drimhar': '#8a6a48', 'giant': '#9a9ca4', 'iron': '#a0a4ac', 'stone': '#9a9a90', 'travel': '#6a5a40', 'fur': '#8a6a48', 'dark': '#2e2a2a',
                 'elven': '#4a7a4a', 'desert': '#d0b080', 'amber': '#e09030', 'symbol_vinri': ELEM['water'], 'symbol_tigarus': ELEM['fire'], 'symbol_pansus': ELEM['earth'],
                 'symbol_buaan': ELEM['air'], 'symbol_orillan': ELEM['ice'], 'lanar_eye': '#80d8ff', 'ancestor': '#8a8478', 'silver': '#d0d4dc', 'vigor': '#c04030',
-                'focus': '#4060c0', 'shadow': '#3a3040', 'golden': '#e0b84a', 'plate': '#c0c4cc', 'smith_apron': '#6a4a30'}
+                'focus': '#4060c0', 'shadow': '#3a3040', 'golden': '#e0b84a', 'plate': '#c0c4cc', 'smith_apron': '#6a4a30', 'wraith': '#7c8494', 'thief': '#9a6ad8'}
         col = None
         for k, v in sorted(cmap.items(), key=lambda kv: -len(kv[0])):   # najdłuższe dopasowanie (red_steel przed steel)
             if k in iid:

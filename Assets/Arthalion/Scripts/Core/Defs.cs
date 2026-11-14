@@ -304,6 +304,8 @@ namespace Arthalion
         public string station = "alchemy"; // alchemy, cooking, forge
         public int xp = 10;
         public int minutes;                // norma czasu pracy w minutach gry (0 = domyślna wg stanowiska)
+        public string learn;               // kuźnia: gdzie poznać nieznaną recepturę (wskazówka w oknie Rzemiosło)
+        public string learnCond;           // kiedy wskazówka się pojawia (DSL, np. flag:forgehint_sun – po rozmowie z kowalem)
     }
 
     // ---------- świat ----------

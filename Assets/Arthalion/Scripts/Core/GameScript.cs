@@ -37,6 +37,15 @@ namespace Arthalion
         public NpcActor currentNpc;
 
         // ================================================================= warunki
+        /// <summary>Stały „los” bieżącego rozmówcy (miejsce + imię, FNV-1a) w zakresie 0…n−1.</summary>
+        public int NpcPick(int n)
+        {
+            string key = (state.location ?? "") + "/" + (currentNpc?.npcId ?? currentNpc?.name ?? "");
+            uint h = 2166136261;
+            foreach (char ch in key) { h ^= ch; h *= 16777619; }
+            return (int)(h % (uint)n);
+        }
+
         public bool CheckCond(string cond)
         {
             if (string.IsNullOrWhiteSpace(cond)) return true;
@@ -136,6 +145,8 @@ namespace Arthalion
                 case "marks": { if (SplitOp("m" + arg, out var l, out var op, out var r)) return Compare(pc.kainerMarks, op, r); return pc.kainerMarks > 0; }
                 case "contract": return HasCompletableContract(arg);
                 case "nolicence": return pc.licences.Count == 0;
+                case "npcpick":   // npcpick:N:k – ten rozmówca (zawsze ten sam) należy do k-tej z N grup, np. który kowal zna które źródło receptur
+                    { var pp = arg.Split(':'); return pp.Length == 2 && int.TryParse(pp[0], out int pn) && int.TryParse(pp[1], out int pk) && pn > 0 && NpcPick(pn) == pk; }
                 case "npclicence": { var g = db.God(currentNpc?.god); return g != null && pc.licences.Contains(g.element); }
                 case "wanted": { var l = db.Location(state.location); return l != null && l.kingdom != null && Var("wanted_" + l.kingdom) > 0; }
                 case "killed": return U.GetOr(pc.killsByType, arg) > 0;

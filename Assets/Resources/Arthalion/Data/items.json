@@ -284,30 +284,40 @@
  {
   "id": "warhammer",
   "name": "Młot bojowy",
-  "desc": "Ciężki, dwuręczny młot krasnoludzki.",
+  "desc": "Jednoręczny młot o kwadratowym obuchu z krótkim dziobem z tyłu. Wgniata hełmy, a w drugiej ręce zostaje miejsce na tarczę.",
   "type": "weapon",
-  "value": 130,
-  "weight": 4.0,
+  "value": 110,
+  "weight": 2.4,
   "stack": 1,
   "slot": "weapon",
   "rarity": "uncommon",
   "weapon": {
-   "min": 8,
-   "max": 15,
+   "min": 5,
+   "max": 10,
    "type": "blunt",
    "cls": "mace",
    "range": 1,
-   "twoHanded": true,
+   "twoHanded": false,
    "acc": 0,
-   "crit": 0,
-   "armorPen": 0
+   "crit": 2,
+   "armorPen": 0.1
+  },
+  "use": {
+   "statuses": [
+    {
+     "status": "stun",
+     "duration": 1,
+     "chance": 0.1,
+     "power": 1
+    }
+   ]
   },
   "mods": {},
   "categories": [],
   "tags": [],
   "light": 0,
-  "material": "iron",
-  "durability": 150
+  "material": "steel",
+  "durability": 195
  },
  {
   "id": "spear",
@@ -8944,6 +8954,238 @@
   "light": 0,
   "material": "leather",
   "durability": 135
+ },
+ {
+  "id": "steppe_bow",
+  "name": "Rogowy łuk stepowy",
+  "desc": "Łuk refleksyjny z rogu, ścięgien i klonu – jeźdźcy stepów strzelają z niego w pełnym galopie. Krótki, a bije dalej niż niejeden długi łuk.",
+  "type": "weapon",
+  "value": 380,
+  "weight": 0.9,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "rare",
+  "weapon": {
+   "min": 6,
+   "max": 11,
+   "type": "pierce",
+   "cls": "bow",
+   "range": 8,
+   "twoHanded": true,
+   "acc": 5,
+   "crit": 6,
+   "ammo": "arrows",
+   "armorPen": 0.1
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "material": "wood",
+  "durability": 70
+ },
+ {
+  "id": "drenir_bow",
+  "name": "Cierń Puszczy",
+  "desc": "Łuk, który wyrósł sam – z gałęzi drenira, nie z ręki łuczarza. Cięciwą jest żywe pnącze, a trafiony czuje, jak ziemia chwyta go za nogi.",
+  "type": "weapon",
+  "value": 1700,
+  "weight": 1.0,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "legendary",
+  "weapon": {
+   "min": 8,
+   "max": 14,
+   "type": "pierce",
+   "cls": "bow",
+   "range": 10,
+   "twoHanded": true,
+   "acc": 6,
+   "crit": 8,
+   "ammo": "arrows",
+   "armorPen": 0.2
+  },
+  "use": {
+   "statuses": [
+    {
+     "status": "root",
+     "duration": 1,
+     "chance": 0.15,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {
+   "sight": 1,
+   "skill_stealth": 5
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "material": "wood",
+  "durability": 120
+ },
+ {
+  "id": "dawn_mace",
+  "name": "Jutrzenka",
+  "desc": "Buzdygan inkwizytorów z Kaldornu. Głowica z białego mosiądzu jaśnieje jak niebo przed świtem, a nieumarli boją się jej bardziej niż ognia. Ten blask widać jednak nocą z daleka.",
+  "type": "weapon",
+  "value": 1800,
+  "weight": 2.0,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "legendary",
+  "weapon": {
+   "min": 7,
+   "max": 13,
+   "type": "blunt",
+   "cls": "mace",
+   "range": 1,
+   "twoHanded": false,
+   "acc": 4,
+   "crit": 4,
+   "armorPen": 0.15
+  },
+  "use": {
+   "statuses": [
+    {
+     "status": "stun",
+     "duration": 1,
+     "chance": 0.12,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {
+   "dmg_unholy": 0.4,
+   "prayer": 0.1,
+   "resist_death": 0.15
+  },
+  "categories": [],
+  "tags": [],
+  "light": 3,
+  "material": "steel",
+  "durability": 390
+ },
+ {
+  "id": "scorpion_spear",
+  "name": "Żądło Pustyni",
+  "desc": "Włócznia Skorpionich Jeźdźców. Zamiast grotu ma żądło olbrzymiego skorpiona, na którym wciąż zbiera się kropla jadu.",
+  "type": "weapon",
+  "value": 420,
+  "weight": 2.6,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "rare",
+  "weapon": {
+   "min": 7,
+   "max": 13,
+   "type": "pierce",
+   "cls": "spear",
+   "range": 1,
+   "twoHanded": true,
+   "acc": 5,
+   "crit": 4,
+   "armorPen": 0.15
+  },
+  "use": {
+   "statuses": [
+    {
+     "status": "poison",
+     "duration": 10,
+     "chance": 0.3,
+     "power": 2
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "material": "iron",
+  "durability": 115
+ },
+ {
+  "id": "lanar_aegis",
+  "name": "Egida Lanarów",
+  "desc": "Tarcza z błękitnego kamienia, lżejsza niż drewno. Lanarscy strażnicy zasłaniali się nią przed wyładowaniami. Glify na brzegu tłumią też Piętno żywiołów.",
+  "type": "shield",
+  "value": 1600,
+  "weight": 3.5,
+  "stack": 1,
+  "slot": "offhand",
+  "rarity": "legendary",
+  "armor": {
+   "armor": 2,
+   "block": 30,
+   "evasionPenalty": 1,
+   "resist": {
+    "air": 0.25,
+    "death": 0.1
+   }
+  },
+  "mods": {
+   "strain_resist": 0.1,
+   "energy": 5
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "wraith_shroud",
+  "name": "Całun Upiora",
+  "desc": "Szary całun, który został po upiorze. Jest zimny w dotyku, nie szeleści i wtapia się w cień.",
+  "type": "armor",
+  "value": 380,
+  "weight": 0.4,
+  "stack": 1,
+  "slot": "cloak",
+  "rarity": "rare",
+  "armor": {
+   "armor": 0,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {
+    "death": 0.2,
+    "ice": 0.15
+   }
+  },
+  "mods": {
+   "skill_stealth": 6,
+   "evasion": 2
+  },
+  "categories": [],
+  "tags": [
+   "fits_all"
+  ],
+  "light": 0
+ },
+ {
+  "id": "thief_ring",
+  "name": "Pierścień Złodzieja Myśli",
+  "desc": "Pierścień z oczkiem z łuski Złodzieja Myśli. Cudze myśli odbijają się od niego, a własne układają szybciej.",
+  "type": "armor",
+  "value": 520,
+  "weight": 0.05,
+  "stack": 1,
+  "slot": "ring",
+  "rarity": "rare",
+  "armor": {
+   "armor": 0,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {
+   "mind_resist": 0.2,
+   "spell": 0.06,
+   "learn": 0.1
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0
  },
  {
   "id": "rowny_sword_fire",

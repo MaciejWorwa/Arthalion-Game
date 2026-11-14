@@ -2086,7 +2086,9 @@
   "optional": [],
   "xp": 21,
   "forbidden": false,
-  "minutes": 180
+  "minutes": 180,
+  "learn": "Tajemnica Durvanu. Born Żelazobrody z Kazalfell zdradzi ją tylko przyjacielowi rodu – pomóż mu odzyskać Kamień Przodków.",
+  "learnCond": "flag:forgehint_born"
  },
  {
   "id": "f_steel_sword",
@@ -2109,6 +2111,33 @@
   "count": 1,
   "optional": [],
   "xp": 13,
+  "forbidden": false,
+  "minutes": 180
+ },
+ {
+  "id": "f_warhammer",
+  "name": "Młot bojowy",
+  "product": "warhammer",
+  "ingredients": [
+   [
+    "steel_ingot"
+   ],
+   [
+    "steel_ingot"
+   ],
+   [
+    "timber"
+   ],
+   [
+    "leather_scraps"
+   ]
+  ],
+  "skill": 20,
+  "known": true,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 14,
   "forbidden": false,
   "minutes": 180
  },
@@ -2275,7 +2304,9 @@
   "optional": [],
   "xp": 18,
   "forbidden": false,
-  "minutes": 240
+  "minutes": 240,
+  "learn": "Wykroje płatnerskie pokaże Born Żelazobrody w swojej kuźni w Kazalfell.",
+  "learnCond": "flag:forgehint_born"
  },
  {
   "id": "f_steel_breastplate",
@@ -2302,7 +2333,9 @@
   "optional": [],
   "xp": 21,
   "forbidden": false,
-  "minutes": 360
+  "minutes": 360,
+  "learn": "Wykroje płatnerskie pokaże Born Żelazobrody w swojej kuźni w Kazalfell.",
+  "learnCond": "flag:forgehint_born"
  },
  {
   "id": "f_red_sword",
@@ -2326,7 +2359,9 @@
   "optional": [],
   "xp": 23,
   "forbidden": false,
-  "minutes": 240
+  "minutes": 240,
+  "learn": "Tajemnica Durvanu. Born Żelazobrody z Kazalfell zdradzi ją tylko przyjacielowi rodu – pomóż mu odzyskać Kamień Przodków.",
+  "learnCond": "flag:forgehint_born"
  },
  {
   "id": "f_red_plate",
@@ -2356,7 +2391,9 @@
   "optional": [],
   "xp": 26,
   "forbidden": false,
-  "minutes": 480
+  "minutes": 480,
+  "learn": "Tajemnica Durvanu. Born Żelazobrody z Kazalfell zdradzi ją tylko przyjacielowi rodu – pomóż mu odzyskać Kamień Przodków.",
+  "learnCond": "flag:forgehint_born"
  },
  {
   "id": "f_sun_shield",
@@ -2383,7 +2420,9 @@
   "optional": [],
   "xp": 19,
   "forbidden": false,
-  "minutes": 180
+  "minutes": 180,
+  "learn": "Ishara, starsza Strażników Wydm w Ashdath, pokaże, jak wiercić płyty tarczogrzbieta. Przynieś jej jedną płytę (tarczogrzbiety: Pustynia Barin-Amal, Wyspa Thadwen).",
+  "learnCond": "flag:forgehint_sun"
  },
  {
   "id": "f_sun_armor",
@@ -2416,7 +2455,61 @@
   "optional": [],
   "xp": 23,
   "forbidden": false,
-  "minutes": 300
+  "minutes": 300,
+  "learn": "Ishara, starsza Strażników Wydm w Ashdath, pokaże, jak wiercić płyty tarczogrzbieta. Przynieś jej jedną płytę (tarczogrzbiety: Pustynia Barin-Amal, Wyspa Thadwen).",
+  "learnCond": "flag:forgehint_sun"
+ },
+ {
+  "id": "f_sun_helm",
+  "name": "Słoneczny hełm",
+  "product": "sun_helm",
+  "ingredients": [
+   [
+    "tarczogrzbiet_plate"
+   ],
+   [
+    "tarczogrzbiet_plate"
+   ],
+   [
+    "leather"
+   ]
+  ],
+  "skill": 35,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 19,
+  "forbidden": false,
+  "minutes": 150,
+  "learn": "Ishara, starsza Strażników Wydm w Ashdath, pokaże, jak wiercić płyty tarczogrzbieta. Przynieś jej jedną płytę (tarczogrzbiety: Pustynia Barin-Amal, Wyspa Thadwen).",
+  "learnCond": "flag:forgehint_sun"
+ },
+ {
+  "id": "f_sun_greaves",
+  "name": "Słoneczne nagolenniki",
+  "product": "sun_greaves",
+  "ingredients": [
+   [
+    "tarczogrzbiet_plate"
+   ],
+   [
+    "tarczogrzbiet_plate"
+   ],
+   [
+    "leather"
+   ]
+  ],
+  "skill": 35,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 19,
+  "forbidden": false,
+  "minutes": 180,
+  "learn": "Ishara, starsza Strażników Wydm w Ashdath, pokaże, jak wiercić płyty tarczogrzbieta. Przynieś jej jedną płytę (tarczogrzbiety: Pustynia Barin-Amal, Wyspa Thadwen).",
+  "learnCond": "flag:forgehint_sun"
  },
  {
   "id": "f_zmijorosl_armor",
@@ -2446,7 +2539,9 @@
   "optional": [],
   "xp": 19,
   "forbidden": false,
-  "minutes": 240
+  "minutes": 240,
+  "learn": "Sołtys Tamir z Granndilu wie, jak utwardzać płatki żmijorośli. Powie ci, gdy pomożesz wsi oczyścić ścieżki.",
+  "learnCond": "queststarted:sq_zmijorosl"
  },
  {
   "id": "f_leather",
@@ -2573,7 +2668,9 @@
   "optional": [],
   "xp": 18,
   "forbidden": false,
-  "minutes": 180
+  "minutes": 180,
+  "learn": "Born Żelazobrody z Kazalfell pokaże, jak osadzić obsydian w drenirze. Przynieś mu odłamek obsydianu (zostawiają go Morgrasi).",
+  "learnCond": "flag:forgehint_born"
  },
  {
   "id": "f_lockpick",
@@ -2609,7 +2706,7 @@
    ]
   ],
   "skill": 30,
-  "known": false,
+  "known": true,
   "station": "forge",
   "count": 1,
   "optional": [],
@@ -2669,7 +2766,9 @@
   "optional": [],
   "xp": 18,
   "forbidden": false,
-  "minutes": 90
+  "minutes": 90,
+  "learn": "„Księga run lanarskich” – kuźnia Borna Żelazobrodego w Kazalfell albo Biblioteka Wysokiej Akademii w Elonhall.",
+  "learnCond": "flag:forgehint_runes"
  },
  {
   "id": "r_rune_frost",
@@ -2695,7 +2794,9 @@
   "optional": [],
   "xp": 18,
   "forbidden": false,
-  "minutes": 90
+  "minutes": 90,
+  "learn": "„Księga run lanarskich” – kuźnia Borna Żelazobrodego w Kazalfell albo Biblioteka Wysokiej Akademii w Elonhall.",
+  "learnCond": "flag:forgehint_runes"
  },
  {
   "id": "r_rune_storm",
@@ -2720,7 +2821,9 @@
   "optional": [],
   "xp": 21,
   "forbidden": false,
-  "minutes": 90
+  "minutes": 90,
+  "learn": "„Księga run lanarskich” – kuźnia Borna Żelazobrodego w Kazalfell albo Biblioteka Wysokiej Akademii w Elonhall.",
+  "learnCond": "flag:forgehint_runes"
  },
  {
   "id": "r_rune_edge",
@@ -2744,7 +2847,9 @@
   "optional": [],
   "xp": 19,
   "forbidden": false,
-  "minutes": 90
+  "minutes": 90,
+  "learn": "„Księga run lanarskich” – kuźnia Borna Żelazobrodego w Kazalfell albo Biblioteka Wysokiej Akademii w Elonhall.",
+  "learnCond": "flag:forgehint_runes"
  },
  {
   "id": "r_rune_blood",
@@ -2769,7 +2874,9 @@
   "optional": [],
   "xp": 24,
   "forbidden": false,
-  "minutes": 90
+  "minutes": 90,
+  "learn": "„Księga run lanarskich” – kuźnia Borna Żelazobrodego w Kazalfell albo Biblioteka Wysokiej Akademii w Elonhall.",
+  "learnCond": "flag:forgehint_runes"
  },
  {
   "id": "r_rune_guard",
@@ -2796,7 +2903,9 @@
   "optional": [],
   "xp": 16,
   "forbidden": false,
-  "minutes": 90
+  "minutes": 90,
+  "learn": "„Księga run lanarskich” – kuźnia Borna Żelazobrodego w Kazalfell albo Biblioteka Wysokiej Akademii w Elonhall.",
+  "learnCond": "flag:forgehint_runes"
  },
  {
   "id": "r_rune_hearth",
@@ -2822,7 +2931,9 @@
   "optional": [],
   "xp": 18,
   "forbidden": false,
-  "minutes": 90
+  "minutes": 90,
+  "learn": "„Księga run lanarskich” – kuźnia Borna Żelazobrodego w Kazalfell albo Biblioteka Wysokiej Akademii w Elonhall.",
+  "learnCond": "flag:forgehint_runes"
  },
  {
   "id": "r_rune_life",
@@ -2848,7 +2959,9 @@
   "optional": [],
   "xp": 21,
   "forbidden": false,
-  "minutes": 90
+  "minutes": 90,
+  "learn": "„Księga run lanarskich” – kuźnia Borna Żelazobrodego w Kazalfell albo Biblioteka Wysokiej Akademii w Elonhall.",
+  "learnCond": "flag:forgehint_runes"
  },
  {
   "id": "r_rune_endurance",
@@ -2874,7 +2987,9 @@
   "optional": [],
   "xp": 14,
   "forbidden": false,
-  "minutes": 90
+  "minutes": 90,
+  "learn": "„Księga run lanarskich” – kuźnia Borna Żelazobrodego w Kazalfell albo Biblioteka Wysokiej Akademii w Elonhall.",
+  "learnCond": "flag:forgehint_runes"
  },
  {
   "id": "c_meat",

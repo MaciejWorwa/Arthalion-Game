@@ -170,6 +170,7 @@ namespace Arthalion
             if (ab != null) mult *= ab.execBelow > 0 && ActorHp(def) < ActorMaxHp(def) * ab.execBelow ? ab.execMult : ab.dmgMult;   // Cios kata dobija rannych
             if (att == player && player.Has("kainer_grace") && !IsUnholy(def)) mult *= 1 + KainerDmgVsLiving;   // Łaska Kainera
             if (att == player && RelentlessActive) mult *= 1 + stats.Mod("relentless");   // Nieustępliwy: ranny bije mocniej
+            if (att == player) mult *= UnholyBonus(def);                                  // Jutrzenka: mocniej przeciw nieumarłym i sługom Kainera
 
             bool unaware = def is MonsterActor dm && !dm.aware;
             bool helpless = def.Has("stun") || def.Has("paralyze") || def.Has("sleep") || def.Has("root");
@@ -239,6 +240,8 @@ namespace Arthalion
         }
 
         /// <summary>Nieustępliwy działa poniżej 30% zdrowia.</summary>
+        /// <summary>Mnożnik obrażeń gracza przeciw nieumarłym, demonom i sługom Kainera (mod „dmg_unholy”, np. Jutrzenka).</summary>
+        public float UnholyBonus(Actor def) => def != null && IsUnholy(def) ? 1 + Math.Max(0f, stats.Mod("dmg_unholy")) : 1f;
         public bool RelentlessActive => stats != null && stats.Mod("relentless") > 0 && state.pc.hp < stats.MaxHp * 0.3f;
 
         public const float HolyVsLiving = 0.5f;

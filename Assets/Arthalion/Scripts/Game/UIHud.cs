@@ -871,12 +871,12 @@ namespace Arthalion.UnityGame
                 case "extra_harvest": return "Szansa na dodatkową porcję przy zbiorze"; case "witness_range": return "Zasięg, z którego świadkowie widzą czar";
                 case "darkvision": return "Widzenie w ciemności"; case "speed": case "speed_pct": return "Szybkość"; case "carry": return "Udźwig"; case "trade": return "Ceny u kupców";
                 case "regen": case "regen_pct": return "Regeneracja zdrowia"; case "energy_regen": case "energy_regen_pct": return "Regeneracja energii"; case "energy_pct": return "Energia maks."; case "strain_resist": return "Odporność na Piętno";
-                case "xp": return "Doświadczenie"; case "light": return "Światło";
+                case "hp_pct": return "Maksymalne zdrowie"; case "xp": return "Doświadczenie"; case "light": return "Światło";
                 case "stun_resist": return "Odporność na ogłuszenie"; case "mind_resist": return "Odporność umysłu"; case "throw_range": return "Zasięg rzutu"; case "block": return "Blok";
                 case "travel_speed": return "Szybkość podróży"; case "ambush_avoid": return "Unikanie zasadzek"; case "learn": return "Nauka umiejętności"; case "alchemy_luck": return "Szczęście w alchemii";
                 case "skinning": return "Łup ze zwierząt"; case "shots": return "Liczba strzałów";
                 case "persuade": return "Szansa na wykręcenie się przy zatrzymaniu"; case "pickpocket": return "Szansa na kradzież kieszonkową"; case "lockpick_break": return "Ryzyko złamania wytrycha";
-                case "brew_power": return "Moc mikstur i eliksirów (leczenie, czas działania)"; case "relentless": return "Obrażenia poniżej 30% zdrowia"; case "fine_discount": return "Grzywny i łapówki"; case "rep_gain": return "Reputacja za zadania";
+                case "brew_power": return "Moc mikstur i eliksirów (leczenie, czas działania)"; case "relentless": return "Obrażenia poniżej 30% zdrowia"; case "dmg_unholy": return "Obrażenia przeciw nieumarłym, demonom i sługom Kainera"; case "fine_discount": return "Grzywny i łapówki"; case "rep_gain": return "Reputacja za zadania";
                 case "dressing_heal": return "Leczenie bandaży i maści"; case "dot_short": return "Czas zatrucia i krwawienia";
                 case "wear": return "Zużycie sprzętu"; case "craft_speed": return "Czas pracy w kuźni"; case "rune_luck": return "Szansa na runę"; case "field_repair": return "Naprawa w polu";
             }

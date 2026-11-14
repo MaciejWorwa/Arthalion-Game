@@ -116,7 +116,7 @@ namespace Arthalion
         public int Attr(string a) => U.GetOr(c.attrs, a) + (int)Math.Round(Mod(a));
         public float Skill(string s) => U.GetOr(c.skills, s) + Mod("skill_" + s);
 
-        public int MaxHp => Math.Max(5, (int)(20 + Attr("kondycja") * 5 + (c.level - 1) * 5 + (Race?.hpBonus ?? 0) + Mod("hp")));
+        public int MaxHp => Math.Max(5, (int)((20 + Attr("kondycja") * 5 + (c.level - 1) * 5 + (Race?.hpBonus ?? 0) + Mod("hp")) * (1 + Mod("hp_pct"))));
         public int MaxEnergy => Math.Max(5, (int)((15 + Attr("wola") * 3 + Attr("kondycja") + (c.level - 1) * 2 + Mod("energy")) * (1 + Mod("energy_pct"))));
         public int Armor => Math.Max(0, (int)Mod("armor"));
 

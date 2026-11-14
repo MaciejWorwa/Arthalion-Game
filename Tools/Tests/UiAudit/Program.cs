@@ -266,6 +266,9 @@ class Program
             Frame(tag + "Bestiariusz/szukaj", () => { root.panel = Panel.Bestiary; Set("bestSearch", "zzz"); });
             Set("bestSearch", ""); Set("bestSort", 0);
             foreach (var st in new[] { "alchemy", "forge", "cooking" }) Frame(tag + "Rzemiosło/" + st, () => { root.panel = Panel.Craft; root.craftStation = st; });
+            // nieznane receptury kuźni z podpowiedzią „Gdzie poznać” (na końcu listy)
+            Frame(tag + "Rzemiosło/forge – nieznane receptury", () => { root.panel = Panel.Craft; root.craftStation = "forge"; Set("forgeTab", 0); Set("smithService", false); Set("craftScroll", new Vector2(0, 5000)); foreach (var fh in new[] { "forgehint_born", "forgehint_sun", "forgehint_runes" }) game.state.vars[fh] = 1; });
+            Set("craftScroll", Vector2.zero);
             // kuźnia: naprawa, ulepszanie, runy (samodzielnie i u kowala), zestaw naprawczy
             game.AddItem("rune_ember", 1, false); game.AddItem("rune_guard", 2, false); game.AddItem("repair_kit", 2, false);
             game.WearSlot("weapon", 60); game.WearSlot("body", 200);
