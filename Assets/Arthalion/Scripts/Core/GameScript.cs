@@ -36,6 +36,10 @@ namespace Arthalion
     {
         public DialogueSession dialogue;
         public NpcActor currentNpc;
+        /// <summary>Bóg rozmówcy (kapłana), a gdy go nie ma – bóg osady.</summary>
+        string NpcGodId => currentNpc?.god ?? db.Location(state.location)?.god;
+        /// <summary>Klucz pamięci o konkretnym mieszkańcu: osada, imię i dom (zapisywane z poziomem, więc stałe).</summary>
+        string NpcMarkKey(string tag) => "npc_" + tag + "_" + Rng.Hash((state.location ?? "") + "|" + currentNpc.name + "|" + currentNpc.home.x + "," + currentNpc.home.y);
 
         // ================================================================= warunki
         /// <summary>Stały „los” bieżącego rozmówcy (miejsce + imię, FNV-1a) w zakresie 0…n−1.</summary>
@@ -130,6 +134,9 @@ namespace Arthalion
                 case "prof": return pc.profession == arg;
                 case "god": return pc.god == arg;
                 case "nogod": return string.IsNullOrEmpty(pc.god);
+                // npcgod – rozmówca (kapłan, świątynia) służy twojemu bogu; npcblessing – jego bóg udziela łaski
+                case "npcgod": return !string.IsNullOrEmpty(pc.god) && NpcGodId == pc.god;
+                case "npcblessing": return !string.IsNullOrEmpty(db.God(NpcGodId)?.blessing);
                 case "licence": return pc.licences.Contains(arg);
                 case "home": return pc.homeland == arg;
                 case "rep": { if (SplitOp(arg, out var l, out var op, out var r)) return Compare(U.GetOr(state.reputation, l), op, r); return false; }
@@ -159,6 +166,8 @@ namespace Arthalion
                 case "killed": return U.GetOr(pc.killsByType, arg) > 0;
                 case "bribe": return pc.gold >= FineCost(ParseInt(arg));   // stać cię na łapówkę (po zniżce z Gładkiej mowy)
                 case "dead": return Var("dead_" + arg) > 0;
+                // npcmark:X – ten konkretny rozmówca (np. uchodźca) został już oznaczony akcją npcmark:X
+                case "npcmark": return currentNpc != null && Var(NpcMarkKey(arg)) > 0;
                 // since:X>=N – ile pełnych dni minęło od akcji stamp:X (bez stempla zawsze fałsz)
                 case "since": { if (SplitOp(arg, out var l, out var op, out var r)) return Var(l) > 0 && Compare(DaysSince(l), op, r); return Var(arg) > 0; }
                 case "status": return player != null && player.Has(arg);
@@ -343,7 +352,7 @@ namespace Arthalion
                     if (db.locations.ContainsKey(arg) && !Loc(arg).discovered) { Loc(arg).discovered = true; Msg("Na mapie pojawia się nowe miejsce: " + LocName(arg) + ".", MsgType.Quest); }
                     break;
                 case "horse": BuyHorse(ParseInt(arg, 120)); break;
-                case "bless": if (ScentRefused(npc)) { EndDialogue(); break; } if (!string.IsNullOrEmpty(pc.god)) { var g = db.God(pc.god); if (g != null && g.blessing != null) AddStatus(player, g.blessing, 900); } break;
+                case "bless": { if (ScentRefused(npc)) { EndDialogue(); break; } var g = db.God(NpcGodId); if (g != null) GiveBlessing(g, g.id == pc.god ? OwnBlessingTurns : ForeignBlessingTurns); break; }
                 case "teleport": EndDialogue(); EnterLocation(args[0], args.Length > 1 ? args[1] : "start"); break;
                 case "end": EndDialogue(); break;
                 case "endgame": EndDialogue(); Victory(arg); break;
@@ -368,6 +377,7 @@ namespace Arthalion
                 case "lesson": Lesson(args[0], args.Length > 1 ? ParseFloat(args[1]) : 4, args.Length > 2 ? ParseInt(args[2], 50) : 50); break;
                 case "time": AdvanceTimeMinutes(ParseInt(arg)); break;
                 case "stamp": SetVar(arg, state.time.day + 1); break;
+                case "npcmark": if (currentNpc != null) SetVar(NpcMarkKey(arg), 1); break;
                 case "dungeon": ChangeDepth(ParseInt(arg, 1), "stairs_up"); break;
                 case "screen": OnOpenScreen?.Invoke(arg); break;
                 default: Msg("Nieznana akcja: " + key, MsgType.System); break;

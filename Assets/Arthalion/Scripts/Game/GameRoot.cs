@@ -633,6 +633,8 @@ namespace Arthalion.UnityGame
                 return;
             }
             if (d == 0) { game.PickUp(); AfterPlayerAction(); return; }
+            // lawa obok: krok w nią (z ostrzeżeniem przy pierwszym kliknięciu); marsz po kliknięciu nigdy przez nią nie prowadzi
+            if (d == 1 && game.HazardAt(t.x, t.y)) { game.autoPath = null; pendingInteract = null; game.TryMove(t.x - game.player.x, t.y - game.player.y); AfterPlayerAction(); return; }
             // w walce (widać wroga) klik przesuwa tylko na sąsiednie pole – jedna tura, bez marszu
             if (game.EnemyInView)
             {

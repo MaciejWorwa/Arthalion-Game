@@ -319,6 +319,7 @@ namespace Arthalion
         public bool opaque;
         public bool water;                 // płytka/głęboka woda
         public bool deep;
+        public string hazard;              // lawa: "fire" – da się wejść celowo, trasy i przeciwnicy omijają
         public float moveCost = 1f;
         public bool feature;               // warstwa obiektów (drzewa, ściany, meble)
         public string color = "#808080";   // kolor zastępczy minimapy

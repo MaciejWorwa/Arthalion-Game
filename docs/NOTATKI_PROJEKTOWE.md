@@ -1,4 +1,4 @@
-# Arthalion RPG – notatki projektowe (stan na 15.11.2026, część 39)
+# Arthalion RPG – notatki projektowe (stan na 15.11.2026, część 43)
 
 ## Repozytorium
 - GitHub: `MaciejWorwa/Arthalion-Game` (prywatne). Kopia lokalna u Maćka: `C:\Users\macie\Documents\GitHub\Arthalion-Game`.
@@ -202,6 +202,24 @@
 - **Rzadkie obrażenia z powtarzalnym źródłem:** Wargul – Kwasowa plwocina (z gruczołów, które zostawia jako łup), Topielica – Fala z odrzutem, Lanarski strażnik – Lanarskie wyładowanie (elektryczność w linii, zapowiadane), Rój czerwców – 25% na Korozję pancerza. Jeźdźcy Krwawych Piór strzelają z siodła (zasięg 6).
 - **Skład spotkań** (`EncounterDef.must`, `StartEncounterBattle(…, must)`): zbóje i piraci zawsze z łucznikiem, gobliny z łucznikiem, patrol umarłych z łucznikiem szkieletem, psy kultu z kultystą, patrol morgrasów z jeźdźcem, Krwawe Pióra z jeźdźcem. Strzelcy stają ok. 3 pola za walczącymi wręcz, a zaatakowani wręcz w połowie przypadków odskakują, żeby znów strzelać.
 
+## Zmiany 15.11.2026, część 43 (ta sama gałąź) – błogosławieństwo kapłana
+- Kapłan błogosławi łaską **swojego** boga (`npc.god`, a bez niego – bóg osady), nie patrona gracza. Kapłan twojego boga: 15 talorów, czas jak z modlitwy (600 + 10 × Wiara tur). Kapłan obcego boga: 40 talorów, 600 tur; mogą ją kupić też postacie bez boga. Dawniej każdy kapłan dawał łaskę patrona gracza za 5 talorów (900 tur).
+- Modlitwa przy ołtarzu swojego boga bez zmian (za darmo, raz na dobę). Obcy ołtarz bez nowej opcji.
+- **Jedna łaska naraz** (`Game.GiveBlessing`): nowa łaska zastępuje łaskę innego boga, z komunikatem – dotyczy też modlitwy.
+- DSL: warunki `npcgod` (rozmówca służy twojemu bogu) i `npcblessing` (jego bóg udziela łaski). CoreTest część 43.
+## Zmiany 15.11.2026, część 42 (ta sama gałąź) – lawa
+- Kafel `lava` ma `hazard: "fire"`, ale zostaje niechodliwy dla generatora, tras (marsz po kliknięciu) i SI – przeciwnicy nigdy nie wchodzą w lawę sami. Gracz może wejść celowo: krok klawiaturą albo klik na sąsiednie pole; pierwszy krok tylko ostrzega (jak przy znanej pułapce), drugi wchodzi. Z lawy na lawę bez ostrzeżeń.
+- Wejście: komunikat i Podpalenie. Co turę w lawie: obrażenia od ognia 5 + 1/8 maks. zdrowia + 2 za poziom podziemi (odporność na ogień działa) i odnowione Podpalenie. Latające istoty unoszą się nad lawą. W lawie nie da się odpocząć.
+- Odrzut (Podmuch, Bicz wodny, Uderzenie tarczą, Cios młotem, Fala…) wpycha w lawę – przeciwnika i gracza; wepchnięty zatrzymuje się na pierwszym polu lawy.
+- Kod: `GameTraps.cs` (`HazardAt`, `HazardEnter`, `HazardTick`, `WarnHazard`), `TryMove`, `Knockback`, `TurnTick`, `CanRest`, `GameRoot.ClickTile`. CoreTest część 42.
+## Zmiany 15.11.2026, część 41 (ta sama gałąź) – nieczynne pułapki zostają na mapie
+- Zmiana części 36: rozbrojona lub uruchomiona pułapka **nie znika** – zostaje na swoim polu jako nieczynna (przyciemniona, widoczna, nie rani i nie blokuje marszu) aż do terminu odnowienia (5–9 dni). Po terminie, przy wejściu na poziom, znów jest uzbrojona i ukryta. Usunięto `RemoveSpentTraps` i zdejmowanie pułapek w `ApplyLevelState`; sprzątanie widoków w `WorldView` zostało (nieszkodliwe).
+## Zmiany 15.11.2026, część 40 (ta sama gałąź) – koniec z nabijaniem
+- **Uchodźcy:** racja albo 5 talorów – raz na danego uchodźcę (DSL `npcmark:X` – warunek i akcja; klucz: osada, imię, dom mieszkańca, który zapisuje się z poziomem). Potem uchodźca dziękuje i nie bierze więcej. Innym można pomagać.
+- **Wiara z przedmiotów** (Kadzidło, Magiczne Kadzidło, Brama Snów): rośnie najwyżej raz na dobę (`item_faith_day`); pozostałe skutki, np. oczyszczenie Piętna, działają zawsze. Wcześniej wiarę dało się kupić za 10 talorów za punkt.
+- **PD za wyroby** (`Game.CraftXp`): pełne do trudności receptury +10, maleją do zera przy +40. Wcześniej gotowanie mięsa za 2 talory dawało PD bez końca.
+- **Odkup u kupca:** cena sprzedaży najwyżej 75% ceny, za którą ten kupiec sprzedaje tę rzecz. Przy wysokiej Ogładzie, Handlu i reputacji kupno i natychmiastowa sprzedaż dawały zysk. Handel między osadami nadal może się opłacać.
+- Sprawdzone i bez zmian (już ograniczone): modlitwa raz na dobę, opcje „raz” w rozmowach (sekret, kolejka w karczmie, pochlebstwo szlachcica), ołtarze Kainera, rośliny i złoża (odrastają), pułapki (5–9 dni), skradanie (limit lekcji na wroga), łapówki i usługi (płatne).
 ## Zmiany 15.11.2026, część 39 (ta sama gałąź) – ruch myszą w walce
 - Gdy widać wroga (`Game.EnemyInView`), klik na wolne pole obok postaci robi jeden krok (jedna tura, `TryMove` – z ostrzeżeniem przed znaną pułapką). Klik dalej nie uruchamia marszu, tylko krótka podpowiedź (najwyżej co 3 s). Poza walką marsz po kliknięciu działa jak dotąd. Kompilacja Core i warstwy Unity OK.
 ## Zmiany 15.11.2026, część 38 (ta sama gałąź) – skrzynia: część stosu i sortowanie, bez napisów w menu

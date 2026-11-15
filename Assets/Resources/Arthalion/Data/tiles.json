@@ -436,6 +436,7 @@
   "opaque": false,
   "water": false,
   "deep": false,
+  "hazard": "fire",
   "moveCost": 1.0,
   "seasonal": false,
   "indoor": false,

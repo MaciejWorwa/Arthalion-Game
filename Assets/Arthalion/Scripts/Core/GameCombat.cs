@@ -314,6 +314,13 @@ namespace Arthalion
                     ApplyDamage(def, def.hp + 999, "blunt", att, 1f);
                     break;
                 }
+                // odrzut w lawę: istota (także ty) ląduje w niej i płonie – latające unoszą się nad nią
+                if (level.Blocked(nx, ny) && HazardEnterable(nx, ny) && !Hovers(def))
+                {
+                    def.x = nx; def.y = ny;
+                    HazardEnter(def);
+                    break;
+                }
                 if (level.Blocked(nx, ny) || level.ActorAt(nx, ny) != null)
                 {
                     ApplyDamage(def, 3, "blunt", att);

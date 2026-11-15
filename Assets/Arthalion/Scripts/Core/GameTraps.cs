@@ -94,18 +94,11 @@ namespace Arthalion
 
         static bool ArmedTrap(MapObject o) => o != null && o.kind == "trap" && !o.used;
 
-        /// <summary>Pułapki odnawiają się jak potwory: rozbrojona lub uruchomiona znika z mapy, a po 5–9 dniach
-        /// w tym samym miejscu (a więc bez przekraczania limitu lokacji) czeka nowa, ukryta pułapka.</summary>
+        /// <summary>Pułapki odnawiają się jak potwory: rozbrojona lub uruchomiona zostaje na mapie jako nieczynna, a po 5–9 dniach
+        /// w tym samym miejscu (a więc bez przekraczania limitu lokacji) znów jest uzbrojona i ukryta.</summary>
         int TrapRespawnDay() => state.time.day + 5 + rng.Next(5);
 
-        /// <summary>Zdejmuje z poziomu pułapki, które już zadziałały lub zostały rozbrojone (ich stan i termin odnowienia zostaje w zapisie).</summary>
-        internal void RemoveSpentTraps()
-        {
-            if (level == null) return;
-            level.objects.RemoveAll(o => o.kind == "trap" && o.used);
-        }
-
-        /// <summary>Przy wczytaniu poziomu: zużyta pułapka po terminie wraca uzbrojona i ukryta, przed terminem – nie ma jej na mapie.</summary>
+        /// <summary>Przy wczytaniu poziomu: zużyta pułapka po terminie znów jest uzbrojona i ukryta, przed terminem zostaje nieczynna.</summary>
         void RespawnOrHideTrap(MapObject o, LevelState ls)
         {
             if (!o.used) return;
@@ -244,6 +237,57 @@ namespace Arthalion
                 if (a == player && t.dmgType == "acid") WearArmorOnHit(dd, "acid", false);
                 if (!a.dead && !string.IsNullOrEmpty(t.status) && rng.Chance(t.statusChance)) AddStatus(a, t.status, t.statusTurns, t.statusPower, "pułapka");
             }
+            return true;
+        }
+
+        // ------------------------------------------------------------------ lawa
+        // Pole niechodliwe dla generatora, tras i SI (więc przeciwnicy i marsz po kliknięciu je omijają),
+        // ale gracz może wejść celowo (krok obok, z ostrzeżeniem), a odrzut może wepchnąć tam każdego.
+        P2? hazardWarned;
+
+        public bool HazardAt(int x, int y) => level != null && level.map.In(x, y) && level.map.G(x, y).hazard != null && (!level.map.HasF(x, y) || level.map.F(x, y).walk);
+
+        bool HazardEnterable(int x, int y)
+        {
+            if (!HazardAt(x, y)) return false;
+            var o = level.ObjectAt(x, y);
+            return (o == null || !o.blocks) && level.ActorAt(x, y) == null;
+        }
+
+        static bool Hovers(Actor a) => a is MonsterActor m && m.def.tags.Contains("flying");
+
+        /// <summary>Obrażenia od ognia za turę w lawie (przed odpornością): 5 + 1/8 zdrowia + 2 za poziom podziemi.</summary>
+        public int HazardDamage(Actor a) => 5 + (a == player ? stats.MaxHp : a.maxHp) / 8 + (level?.depth ?? 0) * 2;
+
+        /// <summary>Wejście (krok, odrzut) w lawę: komunikat i podpalenie; obrażenia co turę w <see cref="HazardTick"/>.</summary>
+        internal void HazardEnter(Actor a)
+        {
+            if (a.dead || Hovers(a) || !HazardAt(a.x, a.y)) return;
+            if (a == player) Msg("Wchodzisz w lawę – ogień pali cię żywcem! Wyjdź jak najszybciej.", MsgType.Bad);
+            else if (CanSee(a)) Msg(a.name + " ląduje w lawie!", MsgType.Good);
+            Fx("hit", a.Pos, a.Pos, null, "#ff7a20");
+            TryApply(a, new EffectRef { status = "burning", duration = 3, chance = 1f }, null);
+        }
+
+        /// <summary>Co turę: kto stoi w lawie, płonie (obrażenia od ognia, odporność działa; latający unoszą się nad nią).</summary>
+        internal void HazardTick(Actor a)
+        {
+            if (a.dead || Hovers(a) || !HazardAt(a.x, a.y)) return;
+            var t = level.map.G(a.x, a.y);
+            if (a == player) deathCause = "lawa";
+            Fx("hit", a.Pos, a.Pos, null, "#ff7a20");
+            ApplyDamage(a, HazardDamage(a), t.hazard, null, 1f);
+            if (!a.dead) TryApply(a, new EffectRef { status = "burning", duration = 3, chance = 1f }, null);
+        }
+
+        /// <summary>Pierwszy krok w lawę tylko ostrzega; drugi w to samo miejsce – świadomie. Z lawy na lawę bez ostrzeżeń.</summary>
+        bool WarnHazard(P2 np)
+        {
+            if (HazardAt(player.x, player.y)) return false;
+            if (hazardWarned.HasValue && hazardWarned.Value == np) { hazardWarned = null; return false; }
+            hazardWarned = np;
+            autoPath = null;
+            Msg("Tam jest lawa – podpali cię i będzie parzyć co turę. Następny krok na to pole wejdzie w nią świadomie.", MsgType.Bad);
             return true;
         }
     }

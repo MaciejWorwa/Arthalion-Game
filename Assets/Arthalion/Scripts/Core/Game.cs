@@ -209,7 +209,7 @@ namespace Arthalion
                 int cost = ActorTakeTurn(next);
                 next.nextTime = now + Math.Max(10, cost * 100 / Math.Max(20, ActorSpeed(next)));
             }
-            level?.actors.RemoveAll(a => a.dead && a != player); RemoveSpentTraps();
+            level?.actors.RemoveAll(a => a.dead && a != player);
             UpdateVisibility();
         }
 
@@ -239,6 +239,7 @@ namespace Arthalion
             {
                 if (a.dead) continue;
                 TickStatuses(a);
+                if (!a.dead) HazardTick(a);
             }
             if (player.dead) return;
             // cooldowny

@@ -1852,9 +1852,9 @@ class Program {
       g.EndDialogue();
 
       // słownik DSL: każdy warunek i akcja w dialogach, plotkach i zdarzeniach są znane silnikowi
-      var condKeys = new HashSet<string> { "flag","var","quest","questdone","lesson","lessondone","queststarted","item","has","near","race","prof","god","nogod","licence","home","rep","season","night","day","fullmoon","chance","loc","kingdom","shopstock","ability","recipe","horse","hardcore","marks","contract","nolicence","npclicence","wanted","killed","dead","since","status","wield","wieldmat","feature","npcpick","house","housefurn","festival","fair" };
+      var condKeys = new HashSet<string> { "flag","var","quest","questdone","lesson","lessondone","queststarted","item","has","near","race","prof","god","nogod","licence","home","rep","season","night","day","fullmoon","chance","loc","kingdom","shopstock","ability","recipe","horse","hardcore","marks","contract","nolicence","npclicence","wanted","killed","dead","since","status","wield","wieldmat","feature","npcpick","house","housefurn","festival","fair","npcmark","npcgod","npcblessing" };
       var cmpKeys = new HashSet<string> { "gold","level","faith","heresy","day","marks" };
-      var actKeys = new HashSet<string> { "flag","unflag","var","give","take","removeitem","gold","xp","quest","stage","complete","fail","rep","faith","heresy","shop","inn","train","alchemy","contracts","initiate","setgod","licence","heal","cure","teach","recipe","msg","lore","journal","payfine","despawn","provoke","dialogue","spawn","discover","horse","bless","teleport","end","endgame","duel","clear_trail","release_birds","take_tiara","leave_tiara","seal_grove","sethome","kill_npc","hostile","leave","strain","attr","skill","lesson","time","stamp","dungeon","screen","buy_house","buy_furn","home_sleep","scenario","contest" };
+      var actKeys = new HashSet<string> { "flag","unflag","var","give","take","removeitem","gold","xp","quest","stage","complete","fail","rep","faith","heresy","shop","inn","train","alchemy","contracts","initiate","setgod","licence","heal","cure","teach","recipe","msg","lore","journal","payfine","despawn","provoke","dialogue","spawn","discover","horse","bless","teleport","end","endgame","duel","clear_trail","release_birds","take_tiara","leave_tiara","seal_grove","sethome","kill_npc","hostile","leave","strain","attr","skill","lesson","time","stamp","dungeon","screen","buy_house","buy_furn","home_sleep","scenario","contest","npcmark" };
       condKeys.Add("bribe");
       actKeys.Add("bribe");
       var badDsl = new List<string>();
@@ -2157,7 +2157,7 @@ class Program {
       var hidden = gt.level.AddObject("trap", tp.x, tp.y, "trap_fire", false, false); hidden.data = "fire";
       int hp0 = gt.state.pc.hp;
       Check(gt.TryMove(dir.x, dir.y) && gt.player.Pos == tp && hidden.used && gt.state.pc.hp < hp0, "ukryta pułapka ognia rani po wejściu");
-      Check(!gt.level.objects.Contains(hidden) && hidden.regrowDay >= gt.state.time.day + 5 && hidden.regrowDay <= gt.state.time.day + 9, "uruchomiona pułapka znika z mapy i odnowi się za 5–9 dni");
+      Check(gt.level.objects.Contains(hidden) && !Game.TrapKnown(hidden) && hidden.regrowDay >= gt.state.time.day + 5 && hidden.regrowDay <= gt.state.time.day + 9, "uruchomiona pułapka zostaje nieczynna na mapie i odnowi się za 5–9 dni");
       Check(gt.log.Any(m => m.text.StartsWith("Wpadasz w pułapkę! Strumień ognia")), "komunikat nazywa rodzaj pułapki");
       gt = NewT(32); dir = OpenDir(gt).Value; tp = gt.player.Pos + dir; var start0 = gt.player.Pos;
       var known = gt.level.AddObject("trap", tp.x, tp.y, "trap_spikes", false, false); known.data = "spikes"; known.open = true;
@@ -2226,7 +2226,7 @@ class Program {
         gx.DisarmTrap(k);
         Check((k.data2 == "disarmed") == success && k.used == (success || triggers), "wynik osobnego rzutu po nieudanym rozbrojeniu");
         if (success) { ok++; Check(gx.state.pc.xp > xp && gx.stats.Skill("stealth") > stealth, "rozbrojenie runy daje PD i ćwiczy Skradanie");
-          Check(!gx.level.objects.Contains(k) && k.regrowDay >= gx.state.time.day + 5 && k.regrowDay <= gx.state.time.day + 9, "rozbrojona pułapka znika z mapy i odnowi się za 5–9 dni"); }
+          Check(gx.level.objects.Contains(k) && !Game.TrapKnown(k) && k.regrowDay >= gx.state.time.day + 5 && k.regrowDay <= gx.state.time.day + 9, "rozbrojona pułapka zostaje nieczynna na mapie i odnowi się za 5–9 dni"); }
         else if (triggers) boom++; else miss++; }
       Check(ok > 0 && boom > 0 && miss > 0, $"rozbrojenie: udane {ok}, bez skutku {miss}, wybuchło {boom}");
       gt = NewT(36); var rk = gt.level.AddObject("trap", gt.player.x + 1, gt.player.y, "trap_lightning", false, false); rk.data = "lightning"; rk.open = true;
@@ -2247,7 +2247,7 @@ class Program {
       var tr0 = gs.level.objects.First(o => o.kind == "trap");
       int tid = tr0.id; tr0.used = true; tr0.data2 = "disarmed";
       gs.ChangeDepth(0, "stairs_down"); gs.ChangeDepth(1, "stairs_up");
-      Check(!gs.level.objects.Any(o => o.id == tid), "rozbrojonej pułapki nie ma na mapie po powrocie (przed terminem odnowienia)");
+      Check(gs.level.objects.Single(o => o.id == tid).used, "rozbrojona pułapka po powrocie dalej nieczynna (przed terminem odnowienia)");
 
       // 4. szamani: wywar leczy rannego sojusznika, feromony wprawiają w szał tylko bestie i jeźdźców, płonące pióra są zapowiadane
       gt = NewT(37);
@@ -2931,22 +2931,21 @@ class Program {
       var ta = traps6[0]; var tb = traps6[1];
       ta.used = true; ta.data2 = "disarmed"; ta.regrowDay = day0 + 6; g6.SaveObjectState(ta);
       tb.used = true; g6.SaveObjectState(tb);   // dawny zapis: zużyta pułapka bez terminu odnowienia
-      g6.RemoveSpentTraps();
-      Check(!g6.level.objects.Contains(ta) && !g6.level.objects.Contains(tb), "zużyte pułapki znikają z mapy od razu");
+      bool Spent(Game g, int id) => g.level.objects.Single(o => o.id == id).used;
       g6.ChangeDepth(0, "stairs_down"); g6.ChangeDepth(1, "stairs_up");
-      Check(!g6.level.objects.Any(o => o.id == ta.id || o.id == tb.id) && g6.level.objects.Count(o => o.kind == "trap") == limit6 - 2, "przed terminem zużytych pułapek nie ma (także z dawnego zapisu)");
+      Check(Spent(g6, ta.id) && Spent(g6, tb.id) && g6.level.objects.Count(o => o.kind == "trap") == limit6, "przed terminem zużyte pułapki zostają na mapie, nieczynne (także z dawnego zapisu)");
       g6.state.time.day = day0 + 4;
       g6.ChangeDepth(0, "stairs_down"); g6.ChangeDepth(1, "stairs_up");
-      Check(!g6.level.objects.Any(o => o.id == ta.id || o.id == tb.id), "po 4 dniach pułapki jeszcze się nie odnowiły");
+      Check(Spent(g6, ta.id) && Spent(g6, tb.id), "po 4 dniach pułapki jeszcze nieczynne");
       g6.state.time.day = day0 + 10;
       g6.ChangeDepth(0, "stairs_down"); g6.ChangeDepth(1, "stairs_up");
       var back6 = g6.level.objects.Where(o => o.kind == "trap").ToList();
       Check(back6.Count == limit6 && back6.Select(o => o.id + ":" + o.x + "," + o.y + ":" + o.data).OrderBy(x => x).SequenceEqual(layout6), "po terminie pułapki wracają na swoje miejsca, w limicie lokacji (" + back6.Count + "/" + limit6 + ")");
       Check(back6.All(o => !o.used && !o.open && o.data2 != "disarmed"), "odnowione pułapki są uzbrojone i ukryte");
       var ta2 = back6.First(o => o.id == ta.id);
-      ta2.used = true; ta2.regrowDay = g6.state.time.day + 5; g6.SaveObjectState(ta2); g6.RemoveSpentTraps();
+      ta2.used = true; ta2.regrowDay = g6.state.time.day + 5; g6.SaveObjectState(ta2);
       g6.ChangeDepth(0, "stairs_down"); g6.ChangeDepth(1, "stairs_up");
-      Check(g6.level.objects.Count(o => o.kind == "trap") == limit6 - 1, "odnowioną pułapkę znów można zużyć – limit się nie przekracza");
+      Check(g6.level.objects.Count(o => o.kind == "trap") == limit6 && Spent(g6, ta.id), "odnowioną pułapkę znów można zużyć – limit się nie przekracza");
 
       // łaska boga: podróż po mapie świata jej nie skraca (noclegi w drodze zdejmują inne stany)
       var gb = new Game(db);
@@ -2973,7 +2972,7 @@ class Program {
       Check(gb.state.time.day > startDay6, "podróż trwała dłużej niż dzień (" + (gb.state.time.day - startDay6) + ")");
       Check(bl6 != null && bl6.turns == 900, "łaska boga po podróży nadal trwa w pełni (" + (bl6?.turns.ToString() ?? "brak") + "/900, starć: " + battles6 + ")");
       Check(!gb.player.Has("haste"), "inne stany czasowe gasną na noclegu w drodze");
-      Console.WriteLine($"  część 36: OK (pułapki odnawiają się po 5–9 dniach w limicie {limit6}, łaska {god6.blessing} przetrwała {gb.state.time.day - startDay6} dni drogi do {dest6})");
+      Console.WriteLine($"  część 36: OK (nieczynne pułapki odnawiają się po 5–9 dniach w limicie {limit6}, łaska {god6.blessing} przetrwała {gb.state.time.day - startDay6} dni drogi do {dest6})");
     } catch (Exception e) { Check(false, "część 36: " + e); }
     // 18q. część 37: Piętno – mnożnik profesji, zmniejszenia najwyżej o połowę, Rozchwianie guślarza
     try {
@@ -3008,6 +3007,113 @@ class Program {
       Check(db.traits.ContainsKey("strain_chaos"), "stan Rozchwianie w danych");
       Console.WriteLine($"  część 37: OK (Piętno ×{bp:F2}/×{bw:F2}/×{bm:F2}, minimum ×{Stats.StrainMultMin}, Rozchwianie: Płomienny pocisk {gw.SpellEnergy(bolt)} en.)");
     } catch (Exception e) { Check(false, "część 37: " + e); }
+    // 18r. część 40: bez nabijania – uchodźca raz, wiara z kadzideł raz na dobę, PD z prostych wyrobów, odkup u kupca
+    try {
+      var gr = new Game(db);
+      gr.NewGame(new Game.NewGameOptions { name="Dobrodziej", race="human", profession="priest", god="vinri", homeland="galithia", seed=40 });
+      gr.state.pc.gold = 500; gr.AddItem("ration", 5, false);
+      var refA = gr.CreateNpc(null, "refugee", "human", gr.player.x + 1, gr.player.y, null, "role_refugee", null, "Ala", true, null);
+      var refB = gr.CreateNpc(null, "refugee", "human", gr.player.x - 1, gr.player.y + 1, null, "role_refugee", null, "Bolek", true, null);
+      int rep0 = U.GetOr(gr.state.reputation, "galithia"); int gold0 = gr.state.pc.gold;
+      bool HasCoins(Game g) => g.dialogue != null && g.dialogue.options.Any(o => o.act != null && o.act.Contains("gold:-5"));
+      gr.StartDialogue(refA);
+      Check(gr.dialogue != null && gr.dialogue.def.id == "role_refugee" && HasCoins(gr), "uchodźca prosi o pomoc");
+      gr.ChooseOption(gr.dialogue.options.FindIndex(o => o.act != null && o.act.Contains("gold:-5")));
+      if (gr.dialogue != null) gr.EndDialogue();
+      gr.StartDialogue(refA);
+      Check(!HasCoins(gr) && !gr.dialogue.options.Any(o => o.act != null && o.act.Contains("take:ration")), "temu samemu uchodźcy nie da się dawać w kółko");
+      gr.EndDialogue();
+      gr.StartDialogue(refB);
+      Check(HasCoins(gr), "innemu uchodźcy można pomóc");
+      gr.EndDialogue();
+      Check(gr.state.pc.gold == gold0 - 5 && U.GetOr(gr.state.reputation, "galithia") == rep0 + 1, "reputacja i talory tylko za jedną pomoc");
+      // kadzidło: wiara raz na dobę
+      gr.state.pc.faith = 40; gr.AddItem("incense", 3, false);
+      gr.UseInventoryItem(gr.state.pc.inventory.FindIndex(x => x.id == "incense"));
+      gr.UseInventoryItem(gr.state.pc.inventory.FindIndex(x => x.id == "incense"));
+      Check(Math.Abs(gr.state.pc.faith - 41) < 0.01f, "kadzidło podnosi wiarę tylko raz na dobę (" + gr.state.pc.faith + ")");
+      gr.state.time.day++;
+      gr.UseInventoryItem(gr.state.pc.inventory.FindIndex(x => x.id == "incense"));
+      Check(Math.Abs(gr.state.pc.faith - 42) < 0.01f, "następnego dnia kadzidło znów działa");
+      // PD za wyroby słabną, gdy receptura przestaje być wyzwaniem
+      var meat = db.recipes["c_meat"];
+      Check(Game.CraftXp(meat, meat.skill) == meat.xp && Game.CraftXp(meat, meat.skill + 25) < meat.xp && Game.CraftXp(meat, meat.skill + 40) == 0, "PD za proste wyroby słabną i znikają");
+      // odkup: kupiec nie zapłaci więcej niż 75% swojej ceny, nawet przy najlepszej Ogładzie i reputacji
+      gr.state.pc.attrs["oglada"] = 30; gr.state.pc.skills["trade"] = 100; gr.state.reputation["galithia"] = 60; gr.stats.Recalc();
+      int bad = 0;
+      foreach (var sh in db.shops.Keys) foreach (var it in new[] { "healing_potion", "iron_sword", "ration", "iron_ingot" })
+        { var st = new ItemStack(it); int buy = gr.BuyPriceOf(sh, st), sell = gr.SellPrice(sh, st); if (buy > 1 && sell >= buy) bad++; }
+      Check(bad == 0, "kupno i natychmiastowa sprzedaż nie dają zysku (" + bad + " przypadków)");
+      Console.WriteLine("  część 40: OK (uchodźca raz, kadzidło raz na dobę, PD z wyrobów, odkup ≤75%)");
+    } catch (Exception e) { Check(false, "część 40: " + e); }
+    // 18s. część 42: lawa – da się wejść (ostrzeżenie), parzy co turę i podpala; trasy i przeciwnicy ją omijają; odrzut wpycha
+    try {
+      Game LavaGame() {
+        var g = new Game(db);
+        g.NewGame(new Game.NewGameOptions { name="Ognik", race="human", profession="mercenary", homeland="ligort", seed=42 });
+        g.EnterLocation("przylesie", "edge");
+        g.level = new Level { locationId = "przylesie", map = new MapGrid(db, 8, 5) };
+        for (int x = 0; x < 8; x++) for (int y = 0; y < 5; y++) g.level.map.SetG(x, y, y == 2 && x >= 1 && x <= 6 ? "basalt_floor" : "rock_wall");
+        g.level.map.SetG(3, 2, "lava");
+        g.player.x = 2; g.player.y = 2; g.level.actors.Add(g.player);
+        g.state.time.minute = 12 * 60; g.state.pc.hp = g.stats.MaxHp;
+        return g;
+      }
+      var gl = LavaGame();
+      Check(db.Tile("lava") != 0 && gl.HazardAt(3, 2) && gl.level.Blocked(3, 2), "lawa: pole zagrożenia, dla tras i generatora niechodliwe");
+      Check(!gl.SetAutoPath(new P2(5, 2)), "marsz po kliknięciu nie prowadzi przez lawę");
+      Check(!gl.TryMove(1, 0) && gl.player.Pos == new P2(2, 2), "pierwszy krok w lawę tylko ostrzega");
+      int hp0 = gl.state.pc.hp;
+      Check(gl.TryMove(1, 0) && gl.player.Pos == new P2(3, 2), "drugi krok wchodzi w lawę");
+      Check(gl.state.pc.hp < hp0 && (gl.player.Has("burning") || gl.stats.Resist("fire") > 0), $"lawa parzy i podpala ({hp0} → {gl.state.pc.hp})");
+      Check(!gl.CanRest(out _), "w lawie nie da się odpocząć");
+      Check(gl.TryMove(1, 0) && gl.player.Pos == new P2(4, 2), "z lawy można wyjść");
+      // przeciwnik nie wchodzi w lawę, nawet gdy to jedyna droga
+      gl = LavaGame();
+      gl.player.x = 1;
+      var wolf = gl.SpawnMonster("wolf", 5, 2, false); wolf.aware = true;
+      for (int i = 0; i < 6; i++) gl.ActorTakeTurnPublic(wolf);
+      Check(wolf.x > 3, "przeciwnik omija lawę (wilk na " + wolf.x + ")");
+      // odrzut wpycha w lawę
+      gl = LavaGame();
+      gl.level.map.SetG(3, 2, "basalt_floor"); gl.level.map.SetG(4, 2, "lava");
+      var brute = gl.SpawnMonster("wolf", 3, 2, false);
+      brute.maxHp = brute.hp = 500; brute.aware = true; brute.provoked = true;
+      for (int i = 0; i < 20 && brute.x == 3; i++) gl.ExecuteAbility(gl.player, db.abilities["gust"], brute.Pos);
+      int bhp = brute.hp, pushedX = brute.x;
+      if (pushedX == 4) gl.Wait();
+      Check(pushedX == 4 && brute.hp < bhp, "odrzut wpycha przeciwnika w lawę, a lawa go pali (pole " + pushedX + ", " + bhp + " → " + brute.hp + ")");
+      Console.WriteLine("  część 42: OK (lawa – ostrzeżenie, obrażenia " + gl.HazardDamage(gl.player) + "/turę u gracza, omijanie, odrzut)");
+    } catch (Exception e) { Check(false, "część 42: " + e); }
+    // 18t. część 43: błogosławieństwo kapłana – łaska jego boga, swój bóg 15, obcy 40, jedna łaska naraz
+    try {
+      var gb3 = new Game(db);
+      gb3.NewGame(new Game.NewGameOptions { name="Pątnik", race="human", profession="mercenary", god="vinri", homeland="ligort", seed=43 });
+      gb3.state.pc.gold = 200; gb3.state.pc.faith = 50;
+      var own = gb3.CreateNpc(null, "priest", "human", gb3.player.x + 1, gb3.player.y, null, "role_priest", "vinri", "Brat Ilia", true, null);
+      var foreign = gb3.CreateNpc(null, "priest", "human", gb3.player.x - 1, gb3.player.y, null, "role_priest", "tigarus", "Siostra Ruda", true, null);
+      DialogueOption BlessOpt(Game g) => g.dialogue?.options.FirstOrDefault(o => o.act != null && o.act.Contains("bless"));
+      gb3.StartDialogue(own);
+      var ob = BlessOpt(gb3);
+      Check(ob != null && ob.act.Contains("gold:-15") && gb3.Substitute(ob.text).Contains("Vinriego"), "kapłan twojego boga: łaska " + (ob == null ? "brak" : gb3.Substitute(ob.text)));
+      gb3.ChooseOption(gb3.dialogue.options.IndexOf(ob)); if (gb3.dialogue != null) gb3.EndDialogue();
+      var sv = gb3.player.statuses.FirstOrDefault(x => x.id == "blessing_vinri");
+      Check(gb3.state.pc.gold == 185 && sv != null && sv.turns == gb3.OwnBlessingTurns, "łaska Vinriego za 15 talorów, jak z modlitwy (" + sv?.turns + ")");
+      gb3.StartDialogue(foreign);
+      var fb = BlessOpt(gb3);
+      Check(fb != null && fb.act.Contains("gold:-40") && gb3.Substitute(fb.text).Contains("Tigarusa"), "kapłanka obcego boga: łaska " + (fb == null ? "brak" : gb3.Substitute(fb.text)));
+      gb3.ChooseOption(gb3.dialogue.options.IndexOf(fb)); if (gb3.dialogue != null) gb3.EndDialogue();
+      var st3 = gb3.player.statuses.FirstOrDefault(x => x.id == "blessing_tigarus");
+      Check(gb3.state.pc.gold == 145 && st3 != null && st3.turns == Game.ForeignBlessingTurns && !gb3.player.Has("blessing_vinri"), "łaska Tigarusa za 40 talorów na 600 tur zastępuje Łaskę Vinriego");
+      var gn = new Game(db);
+      gn.NewGame(new Game.NewGameOptions { name="Bezbożnik", race="human", profession="mercenary", homeland="ligort", seed=44 });
+      gn.state.pc.gold = 100;
+      var pr = gn.CreateNpc(null, "priest", "human", gn.player.x + 1, gn.player.y, null, "role_priest", "buaan", "Wiatromir", true, null);
+      gn.StartDialogue(pr);
+      var nb = BlessOpt(gn);
+      Check(nb != null && nb.act.Contains("gold:-40"), "postać bez boga może kupić łaskę za 40 talorów");
+      Console.WriteLine("  część 43: OK (swój bóg 15 / " + gb3.OwnBlessingTurns + " tur, obcy 40 / " + Game.ForeignBlessingTurns + " tur, jedna łaska naraz)");
+    } catch (Exception e) { Check(false, "część 43: " + e); }
     // 19. broń i pancerze: wytrzymałość (bez niej nie ma ulepszeń, run ani naprawy) – wyjątki tylko celowe
     try {
       var noWear = new HashSet<string> { "lanar_staff", "golden_willow_staff", "lanar_robe", "stone_tiara", "lanar_aegis" };

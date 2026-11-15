@@ -9,8 +9,8 @@ write("config", config)
 
 # ---------------- kafle ----------------
 T = []
-def g(id, name, color, walk=True, opaque=False, water=False, deep=False, cost=1.0, seasonal=False, indoor=False):
-    T.append(clean({"id": id, "name": name, "color": color, "walk": walk, "opaque": opaque, "water": water, "deep": deep, "moveCost": cost, "seasonal": seasonal, "indoor": indoor, "feature": False}))
+def g(id, name, color, walk=True, opaque=False, water=False, deep=False, cost=1.0, seasonal=False, indoor=False, hazard=None):
+    T.append(clean({"id": id, "name": name, "color": color, "walk": walk, "opaque": opaque, "water": water, "deep": deep, "hazard": hazard, "moveCost": cost, "seasonal": seasonal, "indoor": indoor, "feature": False}))
 def f(id, name, color, walk=False, opaque=False, cost=1.0):
     T.append(clean({"id": id, "name": name, "color": color, "walk": walk, "opaque": opaque, "moveCost": cost, "feature": True}))
 # podłoża
@@ -25,7 +25,7 @@ g("water_deep","głęboka woda","#24527d", water=True, deep=True, walk=False); g
 g("rock_floor","skała","#6f6a66"); g("stone_floor","kamienna posadzka","#8a8580", indoor=True); g("wood_floor","deski","#8c6239", indoor=True)
 g("temple_floor","posadzka świątyni","#a9a39a", indoor=True); g("sandstone_floor","posadzka z piaskowca","#c9ad7a", indoor=True)
 g("carpet","dywan","#7a2a2a", indoor=True); g("cave_floor","dno jaskini","#4e4842"); g("crypt_floor","posadzka krypty","#555058")
-g("ice_floor","lodowe dno","#a8cfe0", cost=1.2); g("basalt_floor","bazalt","#3a3434"); g("lava","lawa","#ff6a1a", walk=False)
+g("ice_floor","lodowe dno","#a8cfe0", cost=1.2); g("basalt_floor","bazalt","#3a3434"); g("lava","lawa","#ff6a1a", walk=False, hazard="fire")
 g("ash","popiół","#6b6662"); g("ash_dark","martwy popiół","#2c2a2e"); g("bridge","most","#7d5a36"); g("dock","pomost","#76552f")
 g("bone_field","pole kości","#bdb5a0")
 # obiekty/warstwa cech

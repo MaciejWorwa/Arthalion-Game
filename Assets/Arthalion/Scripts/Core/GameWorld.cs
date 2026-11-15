@@ -165,7 +165,6 @@ namespace Arthalion
                 if ((o.kind == "plant" || o.kind == "mine") && o.used && o.regrowDay >= 0 && state.time.day >= o.regrowDay) { o.used = false; o.regrowDay = -1; }
                 if (o.kind == "trap") RespawnOrHideTrap(o, ls);
             }
-            level.objects.RemoveAll(o => o.kind == "trap" && o.used);
             level.items.Clear();
             for (int i = 0; i < ls.groundItems.Count && i < ls.groundX.Count; i++)
                 level.items.Add(new GroundItem { x = ls.groundX[i], y = ls.groundY[i], stack = ls.groundItems[i].Clone() });

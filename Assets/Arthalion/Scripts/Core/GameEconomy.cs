@@ -95,7 +95,19 @@ namespace Arthalion
             return Math.Max(1, (int)Math.Round(p * Gear.Value(db, s) / (float)d.value));
         }
 
+        /// <summary>PD za wyrób: pełne, dopóki receptura jest wyzwaniem; słabną, gdy umiejętność przerasta jej trudność o 10–40 pkt
+        /// (wcześniej gotowanie mięsa za 2 talory dawało PD bez końca).</summary>
+        public static int CraftXp(RecipeDef r, float skill) => (int)Math.Round(r.xp * U.Clamp((r.skill + 40 - skill) / 30f, 0f, 1f));
+
+        /// <summary>Kupiec nigdy nie odkupi rzeczy drożej niż za 75% własnej ceny – kupno i natychmiastowa sprzedaż nie dają zysku.</summary>
         public int SellPrice(string shopId, ItemStack s)
+        {
+            int raw = SellPriceRaw(shopId, s);
+            if (raw <= 1) return raw;
+            return Math.Max(1, Math.Min(raw, (int)Math.Floor(BuyPriceOf(shopId, s) * 0.75f)));
+        }
+
+        int SellPriceRaw(string shopId, ItemStack s)
         {
             var d = db.Item(s.id);
             if (d == null) return 0;
@@ -390,8 +402,10 @@ namespace Arthalion
             if (vials > 0) { RemoveItem(EmptyVial, vials); Msg("Zlewasz gotowy wyrób do " + (vials == 1 ? "pustej fiolki" : vials + " pustych fiolek") + ".", MsgType.Info); }
             AddItem(r.product, r.count, true, q);
             // przyrost zależy od trudności receptury względem umiejętności – proste wyroby przestają uczyć
-            TrainSkill(station == "alchemy" ? "alchemy" : station == "cooking" ? "survival" : "smithing", station == "alchemy" ? 0.6f : station == "forge" ? 1.0f : 0.3f, r.skill + 15);
-            GainXp(r.xp);
+            string craftSkill = station == "alchemy" ? "alchemy" : station == "cooking" ? "survival" : "smithing";
+            TrainSkill(craftSkill, station == "alchemy" ? 0.6f : station == "forge" ? 1.0f : 0.3f, r.skill + 15);
+            int cxp = CraftXp(r, stats.Skill(craftSkill));
+            if (cxp > 0) GainXp(cxp);
             Msg("Praca zajęła " + Dur(minutes) + ".", MsgType.Info);
             return null;
         }

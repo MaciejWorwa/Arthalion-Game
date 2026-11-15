@@ -71,15 +71,18 @@ namespace Arthalion
                 }
                 if (o.blocks && !(o.kind == "door" && o.open)) { Interact(o); return false; }
             }
-            if (level.Blocked(np.x, np.y))
+            bool lava = level.Blocked(np.x, np.y) && HazardEnterable(np.x, np.y);
+            if (level.Blocked(np.x, np.y) && !lava)
             {
                 return false;
             }
             // nie przecinaj narożników
             if (dx != 0 && dy != 0 && level.Blocked(player.x + dx, player.y) && level.Blocked(player.x, player.y + dy)) return false;
             if (WarnKnownTrap(np)) return false;
+            if (lava && WarnHazard(np)) return false;
             if (RootedMsg()) return false;
             player.x = np.x; player.y = np.y;
+            if (lava) HazardEnter(player);
             float cost = level.map.MoveCost(np.x, np.y);
             if (player.Has("stealth")) { cost *= 1.3f; PracticeStealth(); }
             FinishPlayerStep((int)(100 * cost));
@@ -765,7 +768,13 @@ namespace Arthalion
             if (u.energy > 0) c.energy = Math.Min(stats.MaxEnergy, c.energy + (int)(u.energy * qm));
             if (u.food != 0) c.food = U.Clamp(c.food + u.food, 0, 100);
             if (u.fatigue != 0) c.fatigue = U.Clamp(c.fatigue + u.fatigue, 0, 100);
-            if (u.faith != 0) ChangeFaith(u.faith);
+            // wiara z kadzideł i wywarów rośnie najwyżej raz na dobę (wcześniej dało się ją po prostu kupić)
+            if (u.faith > 0 && !string.IsNullOrEmpty(c.god))
+            {
+                if (Var("item_faith_day") == state.time.day + 1) Msg("Wiara nie rośnie od kadzideł i wywarów częściej niż raz na dobę.", MsgType.Info);
+                else { SetVar("item_faith_day", state.time.day + 1); ChangeFaith(u.faith); }
+            }
+            else if (u.faith < 0) ChangeFaith(u.faith);
             foreach (var e in u.statuses) AddStatus(player, e.status, (int)(e.duration * qm * (db.Status(e.status)?.good == true ? brew : 1f)), e.power);
             foreach (var cu in u.cure) RemoveStatus(player, cu);
             foreach (var kv in u.weaken)
@@ -956,6 +965,7 @@ namespace Arthalion
                 foreach (var a in level.actors) if (!a.dead && IsHostileToPlayer(a) && P2.Cheb(a.Pos, player.Pos) <= 1) { reason = "Ktoś stoi tuż przy kracie – nie zaśniesz."; return false; }
                 return true;
             }
+            if (HazardAt(player.x, player.y)) { reason = "Nie odpoczniesz, stojąc w lawie."; return false; }
             reason = RestThreat(out _);
             return reason == null;
         }
@@ -1083,6 +1093,24 @@ namespace Arthalion
         }
 
         // -------------------------------------------------- religia
+        /// <summary>Łaska własnego boga (modlitwa, kapłan tego boga): 600 + 10 × Wiara tur.</summary>
+        public int OwnBlessingTurns => 600 + (int)state.pc.faith * 10;
+        public const int ForeignBlessingTurns = 600, OwnBlessingPrice = 15, ForeignBlessingPrice = 40;
+
+        /// <summary>Jedna łaska naraz: nowa zastępuje łaskę innego boga (inaczej dało się zebrać pięć łask, objeżdżając świątynie).</summary>
+        public void GiveBlessing(GodDef g, int turns)
+        {
+            if (g == null || string.IsNullOrEmpty(g.blessing)) return;
+            var old = player.statuses.Find(s => s.id != g.blessing && IsBlessing(s.id));
+            if (old != null)
+            {
+                player.statuses.RemoveAll(s => s.id != g.blessing && IsBlessing(s.id));
+                Msg((db.Status(old.id)?.name ?? "Dawna łaska") + " gaśnie – nowa łaska zajmuje jej miejsce.", MsgType.Info);
+            }
+            AddStatus(player, g.blessing, turns);
+            stats.Recalc();
+        }
+
         public void ChangeFaith(float delta)
         {
             var c = state.pc;
@@ -1169,7 +1197,7 @@ namespace Arthalion
                 }
                 SetVar(key, state.time.day + 1);
                 ChangeFaith(PrayerFaithGain(offering));
-                if (!string.IsNullOrEmpty(g.blessing)) AddStatus(player, g.blessing, 600 + (int)c.faith * 10);
+                if (!string.IsNullOrEmpty(g.blessing)) GiveBlessing(g, OwnBlessingTurns);
                 string el = g.element;
                 if (!string.IsNullOrEmpty(el)) c.strain[el] = Math.Max(0, U.GetOr(c.strain, el) - 25);
                 Msg(g.name + " wysłuchuje twojej modlitwy. Piętno " + GameDB.ElementName(el) + " słabnie.", MsgType.Good);

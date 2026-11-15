@@ -190,15 +190,15 @@
      {
       "text": "Weź rację podróżną.",
       "next": "thanks",
-      "cond": "item:ration",
-      "act": "take:ration:1;faith:1;rep:galithia:1;xp:5",
+      "cond": "item:ration;!npcmark:gift",
+      "act": "take:ration:1;faith:1;rep:galithia:1;xp:5;npcmark:gift",
       "once": false
      },
      {
       "text": "Masz tu kilka talorów. (5 talorów)",
       "next": "coins",
-      "cond": "gold>=5",
-      "act": "gold:-5;faith:1;rep:galithia:1",
+      "cond": "gold>=5;!npcmark:gift",
+      "act": "gold:-5;faith:1;rep:galithia:1;npcmark:gift",
       "once": false
      },
      {
@@ -215,6 +215,12 @@
       "text": "Przykro mi.",
       "next": "end",
       "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "npcmark:gift",
+      "text": "Poznaje cię i kiwa głową. „To ty nam {g:pomogłeś|pomogłaś}. Dzięki tobie dzieci miały co jeść. Więcej nie mogę od ciebie brać – inni też głodują.”"
      }
     ]
    },
@@ -1443,10 +1449,17 @@
       "once": false
      },
      {
-      "text": "Pobłogosław mnie przed drogą. (5 talorów)",
+      "text": "Pobłogosław mnie łaską {npcgod_gen}. (15 talorów)",
       "next": "blessed",
-      "cond": "!nogod;gold>=5;!status:grave_scent",
-      "act": "gold:-5;bless",
+      "cond": "npcblessing;npcgod;gold>=15;!status:grave_scent",
+      "act": "gold:-15;bless",
+      "once": false
+     },
+     {
+      "text": "Pobłogosław mnie łaską {npcgod_gen}. (40 talorów)",
+      "next": "blessed",
+      "cond": "npcblessing;!npcgod;gold>=40;!status:grave_scent",
+      "act": "gold:-40;bless",
       "once": false
      },
      {
@@ -1527,7 +1540,7 @@
    },
    {
     "id": "blessed",
-    "text": "{n:Kapłan|Kapłanka} kreśli w powietrzu znak twojego boga. „Niech prowadzi twoje kroki i odwraca od ciebie ostrza.”",
+    "text": "{n:Kapłan|Kapłanka} kreśli w powietrzu znak {npcgod_gen}. „Niech prowadzi twoje kroki i odwraca od ciebie ostrza.”",
     "options": [
      {
       "text": "Dziękuję.",
