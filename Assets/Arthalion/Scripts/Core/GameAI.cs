@@ -61,6 +61,7 @@ namespace Arthalion
         {
             if (ChampionYielded(m)) return 100;
             var def = m.def;
+            if (m.role != null) { int sr = ScenarioMonsterTurn(m); if (sr >= 0) return sr; }   // starcie z celem: wóz, przewodnik, posłaniec, kultyści
             if (ShadeWaits(m)) return 100;   // dar „Cień Kainera”: cienie chwilę biorą cię za swojego
             if (m.abilityCd > 0) m.abilityCd--;
             // zapowiedziany atak: zbiera moc, potem uderza w zaznaczone pola
@@ -96,6 +97,7 @@ namespace Arthalion
             if (!reactive) target = FindTarget(m, def.sight);
             else if (m.provoked) target = ActorSees(m, player, def.sight + 3) ? player : null;
             if (m.summoned && m.faction == Faction.Player) target = FindTarget(m, def.sight);
+            if (m.role != null) target = ScenarioRetarget(m, target);
             if (target != null)
             {
                 if (!m.aware && target == player && CanSee(m)) Msg(def.name + " zauważa cię!", MsgType.Bad);
@@ -342,6 +344,7 @@ namespace Arthalion
             var res = new List<P2>();
             if (level == null) return res;
             foreach (var a in level.actors) if (a is MonsterActor m && !m.dead && m.pendingAb != null) res.AddRange(DangerTilesOf(m));
+            res.AddRange(ScenarioDangerTiles());
             return res;
         }
 
@@ -394,7 +397,7 @@ namespace Arthalion
 
         bool CanStep(Actor a, P2 p)
         {
-            if (!level.map.In(p)) return false;
+            if (a.Has("root") || !level.map.In(p)) return false;
             if (level.ActorAt(p.x, p.y) != null) return false;
             var o = level.ObjectAt(p.x, p.y);
             if (ArmedTrap(o)) return false;

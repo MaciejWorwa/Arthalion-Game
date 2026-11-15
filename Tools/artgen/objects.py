@@ -344,6 +344,50 @@ def anvil():
     return c
 
 
+def fireplace():
+    """Kominek we własnym domu: kamienna obudowa, gzyms, palenisko z ogniem."""
+    c = Canvas(32, 40)
+    rng = R('fireplace')
+    stone = ramp((128, 120, 112, 255), 5, 0.38)
+    c.shadow(16, 37, 13, 2, 80)
+    c.rect(3, 8, 28, 36, stone[2])
+    for y in range(9, 36, 4):            # spoiny między kamieniami
+        c.hline(3, 28, y, stone[1])
+        off = 0 if (y // 4) % 2 else 3
+        for x in range(4 + off, 28, 6): c.vline(x, y, min(35, y + 3), stone[1])
+    c.rect(1, 5, 30, 8, stone[3]); c.hline(1, 30, 5, stone[4]); c.hline(1, 30, 8, stone[0])   # gzyms
+    c.rect(8, 20, 23, 35, (30, 24, 22, 255))                                                     # palenisko
+    c.ellipse(15.5, 20, 7.5, 3, (30, 24, 22, 255))
+    log = ramp((110, 75, 45, 255), 4, 0.3)
+    c.thick(10, 34, 21, 32, log[1], 2); c.thick(10, 32, 21, 34, log[2], 2)
+    fire = [(255, 245, 190, 255), (255, 190, 60, 255), (240, 100, 20, 255), (170, 40, 10, 255)]
+    for y in range(20, 33):
+        for x in range(10, 22):
+            d = abs(x - 15.5) / (5.2 - (32 - y) * 0.2) + (32 - y) / 13 + rng.uniform(-0.12, 0.12)
+            if d < 1:
+                c.px(x, y, fire[0] if d < 0.3 else fire[1] if d < 0.6 else fire[2] if d < 0.85 else fire[3])
+    c.rect(12, 2, 15, 4, (150, 110, 70, 255)); c.px(20, 3, (200, 190, 170, 255)); c.px(21, 3, (200, 190, 170, 255))   # drobiazgi na gzymsie
+    c.outline(k=0.4)
+    return c
+
+
+def alarm_bell():
+    """Dzwon alarmowy obozu: brązowy dzwon pod drewnianą belką na dwóch słupach."""
+    c = Canvas(32, 48)
+    p = F.wood_pal('#5a3a20')
+    c.shadow(16, 45, 11, 2, 80)
+    c.rect(5, 12, 7, 45, p[2]); c.vline(7, 12, 45, p[0]); c.rect(25, 12, 27, 45, p[2]); c.vline(27, 12, 45, p[0])
+    c.rect(3, 9, 29, 12, p[3]); c.hline(3, 29, 9, p[4])
+    bronze = ramp((176, 128, 60, 255), 5, 0.4)
+    m = c.mask_poly([(12, 16), (20, 16), (23, 29), (9, 29)])
+    c.shaded(m, bronze, 14, 19, 6, 8)
+    c.ellipse(16, 15, 4, 2, bronze[3]); c.hline(8, 24, 29, bronze[1]); c.ellipse(16, 31, 1.5, 1.5, bronze[0])
+    c.vline(16, 12, 14, (60, 50, 40, 255))
+    c.line(17, 31, 21, 41, (150, 120, 80, 255))   # sznur
+    c.outline(k=0.4)
+    return c
+
+
 def alchemy_table():
     c = Canvas(32, 32)
     p = F.wood_pal('#5a3a20')
@@ -723,6 +767,8 @@ def signpost(kind):
         c.rect(14, 22, 23, 23, dark); c.rect(16, 24, 21, 24, dark); c.line(15, 21, 22, 16, (150, 120, 80, 255)); c.rect(20, 15, 23, 17, (160, 160, 170, 255))
     elif kind in ('alchemist',):  # kolba
         c.ellipse(19, 22, 4, 3.5, (90, 180, 120, 255)); c.rect(18, 16, 20, 19, (200, 220, 230, 255)); c.hline(17, 21, 16, white)
+    elif kind == 'house':  # domek z dachem
+        c.poly([(13, 20), (19, 15), (25, 20)], red); c.rect(14, 20, 24, 25, white); c.rect(18, 22, 20, 25, (120, 80, 50, 255))
     elif kind == 'herbalist':  # liść
         c.poly([(15, 25), (19, 16), (24, 18), (20, 24)], (90, 150, 60, 255)); c.line(15, 25, 22, 18, (50, 90, 40, 255))
     elif kind == 'shop':   # mieszek z monetą
@@ -758,7 +804,7 @@ def build(db_plants):
     door(True).save('objects', 'door_stone'); door(True, True).save('objects', 'door_stone_open')
     ore_vein().save('objects', 'ore_vein'); ore_vein(True).save('objects', 'ore_vein_used')
     notice_board().save('objects', 'notice_board'); well().save('objects', 'well'); bed().save('objects', 'bed')
-    anvil().save('objects', 'anvil'); alchemy_table().save('objects', 'alchemy_table')
+    anvil().save('objects', 'anvil'); alchemy_table().save('objects', 'alchemy_table'); fireplace().save('objects', 'fireplace'); alarm_bell().save('objects', 'alarm_bell')
     for g in list(GODS) + ['none']:
         soul_light(g).save('objects', 'soul_light_' + g); n += 1
     lanar_sigil().save('objects', 'lanar_sigil')
@@ -769,7 +815,7 @@ def build(db_plants):
     for k in TRAP_KINDS:
         trap_kind(k).save('objects', 'trap_' + k); n += 1
     F.statue('statue', '#9a9a9a').save('objects', 'statue')
-    for k in ('inn', 'smith', 'alchemist', 'herbalist', 'shop', 'stable', 'guild', 'generic'):
+    for k in ('inn', 'smith', 'alchemist', 'herbalist', 'shop', 'stable', 'guild', 'generic', 'house'):
         signpost(k).save('objects', 'sign_' + k); n += 1
     n += 24
     for p in db_plants:

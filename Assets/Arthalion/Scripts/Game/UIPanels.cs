@@ -135,11 +135,13 @@ namespace Arthalion.UnityGame
         }
 
         /// <summary>Porządek wyświetlania plecaka wg wybranego sortowania (0 = własna kolejność, czyli kolejność listy).</summary>
-        Comparison<ItemStack> InvComparison(List<ItemStack> inv)
+        Comparison<ItemStack> InvComparison(List<ItemStack> inv) => InvComparison(inv, invSort);
+
+        /// <summary>Porządek listy przedmiotów wg sortowania z <see cref="InvSorts"/> (plecak, skrzynia w domu).</summary>
+        Comparison<ItemStack> InvComparison(List<ItemStack> inv, int sort)
         {
             var order = new Dictionary<ItemStack, int>();
             for (int k = 0; k < inv.Count; k++) order[inv[k]] = k;
-            int sort = invSort;
             return (a, b) =>
             {
                 var da = db.Item(a.id); var dbb = db.Item(b.id);
@@ -684,7 +686,9 @@ namespace Arthalion.UnityGame
                     if ((journalTab == 0) == done) continue;
                     var q = db.Quest(qs.id);
                     if (q == null) continue;
-                    sb.Append(UIStyle.Col((q.main ? "★ " : "") + q.name, q.main ? UIStyle.gold : new Color(0.5f, 0.85f, 1f))).Append(qs.failed ? UIStyle.Col(" (nieudane)", UIStyle.bad) : qs.done ? UIStyle.Col(" (ukończone)", UIStyle.good) : "").Append("\n");
+                    sb.Append(UIStyle.Col((q.main ? "★ " : "") + q.name, q.main ? UIStyle.gold : new Color(0.5f, 0.85f, 1f))).Append(qs.failed ? UIStyle.Col(" (nieudane)", UIStyle.bad) : qs.done ? UIStyle.Col(" (ukończone)", UIStyle.good) : "");
+                    if (!done) { int sl = game.QuestSuggestedLevel(qs); sb.Append(UIStyle.Col("  · sugerowany poziom " + sl, game.state.pc.level + 2 < sl ? UIStyle.bad : UIStyle.dim)); }
+                    sb.Append("\n");
                     sb.Append(UIStyle.Col(q.desc, UIStyle.dim)).Append("\n");
                     if (!done)
                     {
@@ -713,7 +717,10 @@ namespace Arthalion.UnityGame
                     var c = list[i];
                     var row = new Rect(0, i * rowH, cr.width - 40, rowH - 6);
                     GUI.Box(row, "", UIStyle.slot);
-                    string status = c.abandoned ? UIStyle.Col("  (porzucony)", UIStyle.bad) : c.done ? UIStyle.Col("  (zakończony)", UIStyle.good) : "";
+                    string status = "";
+                    if (c.abandoned) status = UIStyle.Col("  (porzucony)", UIStyle.bad);
+                    else if (c.outcome == ContractOutcome.Expired) status = UIStyle.Col("  (wygasł)", UIStyle.bad);
+                    else if (c.done) status = UIStyle.Col("  (zakończony)", c.outcome == ContractOutcome.Completed ? UIStyle.good : UIStyle.dim);
                     GUI.Label(new Rect(row.x + 10, row.y + 4, row.width - 180, 22), UIStyle.Col("<b>" + c.title + "</b>", c.done ? UIStyle.dim : UIStyle.gold) + status, UIStyle.label);
                     GUI.Label(new Rect(row.x + 10, row.y + 26, row.width - 180, 36), c.text, UIStyle.wrapSmall);
                     if (!c.done) ContractHintLine(c, new Rect(row.x + 10, row.y + 64, row.width - 180, 18));

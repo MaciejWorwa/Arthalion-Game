@@ -381,7 +381,9 @@
   "type": "trail",
   "danger": 0.3,
   "winterClosed": false,
-  "km": 0
+  "km": 0,
+  "safeFlag": "arenda_trail_open",
+  "safeDanger": 0.15
  },
  {
   "a": "walenhall",

@@ -24,6 +24,8 @@ namespace Arthalion.UnityGame
         Transform featureRoot, objectRoot, actorRoot, itemRoot, fxRoot, partRoot, roofRoot;
         readonly List<SpriteRenderer> featurePool = new List<SpriteRenderer>();
         readonly Dictionary<int, ObjView> objectViews = new Dictionary<int, ObjView>();
+        readonly HashSet<int> liveObjIds = new HashSet<int>();
+        readonly List<int> goneObjIds = new List<int>();
         readonly Dictionary<int, ActorView> actorViews = new Dictionary<int, ActorView>();
         readonly List<SpriteRenderer> itemPool = new List<SpriteRenderer>();
         readonly Dictionary<string, TileBase> tileCache = new Dictionary<string, TileBase>();
@@ -510,6 +512,19 @@ namespace Arthalion.UnityGame
                 sr.color = (o.kind == "plant" || o.kind == "mine") && o.used && !SpriteLib.Has("objects", o.sprite + "_used") ? new Color(0.5f, 0.45f, 0.4f) : (o.kind == "altar" && o.used ? new Color(0.4f, 0.4f, 0.4f) : o.kind == "trap" && o.used ? new Color(0.5f, 0.48f, 0.46f, 0.75f) : Color.white);
                 bool flat = o.kind == "plant" || o.kind == "trap" || o.kind == "stairs_down" || o.kind == "stairs_up" || o.kind == "exit" || o.kind == "portal";
                 sr.sortingOrder = o.y * 4 + (flat ? 0 : 1);
+            }
+            // obiekty usunięte z poziomu (np. rozbrojone lub uruchomione pułapki) – sprzątamy ich widoki
+            {
+                liveObjIds.Clear(); goneObjIds.Clear();
+                foreach (var o in lv.objects) liveObjIds.Add(o.id);
+                foreach (var kv in objectViews) if (!liveObjIds.Contains(kv.Key)) goneObjIds.Add(kv.Key);
+                foreach (int id in goneObjIds)
+                {
+                    var ov = objectViews[id];
+                    if (ov.anim != null) frameAnims.Remove(ov.anim);
+                    Object.Destroy(ov.sr.gameObject);
+                    objectViews.Remove(id);
+                }
             }
             // przedmioty na ziemi
             int ii = 0;

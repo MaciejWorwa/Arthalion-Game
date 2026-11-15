@@ -119,6 +119,7 @@ namespace Arthalion
         public Dictionary<string, float> passive = new Dictionary<string, float>();
         public int knockback;
         public int moveTo;                 // szarża: maks. dystans doskoku
+        public int sneakStep;              // doskok tylko do nieświadomego celu: podejście i cios w jednej akcji (Cios w plecy)
         public bool sneakBonus;
         public string summon;
         public string sound;
@@ -206,6 +207,7 @@ namespace Arthalion
         public string id, name, desc, icon;
         public string type = "misc";       // weapon, armor, shield, consumable, ingredient, food, ammo, material, quest, book, tool, trinket, mount
         public string slot;                // weapon, offhand, head, body, legs, amulet, ring
+        public string giantFit;            // odpowiednik dla Drimhara (pancerz na olbrzyma)
         public int value = 1;
         public float weight = 0.1f;
         public int stack = 1;
@@ -397,7 +399,18 @@ namespace Arthalion
         public string label;               // krótki podpis
         public int seasonClosed = -1;
         public List<StoryObjectDef> storyObjects = new List<StoryObjectDef>();
+        public HouseDef house;             // dom na sprzedaż (null = w tej osadzie nie kupisz domu)
         public List<string> bosses = new List<string>();      // unikalne potwory zawsze obecne w lokacji
+    }
+
+    [Serializable]
+    public class HouseDef
+    {
+        public string name, desc, tier;    // tier: village, town, city, capital
+        public int price;                  // cena bazowa (przed reputacją)
+        public int rep;                    // wymagana reputacja w królestwie
+        public Dictionary<string, int> furniture = new Dictionary<string, int>();   // id wyposażenia → cena bazowa
+        public string note;                // czym ta osada wyróżnia się przy urządzaniu domu
     }
 
     [Serializable]
@@ -417,6 +430,8 @@ namespace Arthalion
         public List<P2> path = new List<P2>();   // opcjonalne punkty pośrednie
         public bool winterClosed;
         public string reqFlag;
+        public string safeFlag;            // po tej fladze odcinek jest bezpieczniejszy (zob. Game.RouteDanger)
+        public float safeDanger;
     }
 
     [Serializable]
@@ -466,6 +481,7 @@ namespace Arthalion
         public string god;
         public List<string> teaches = new List<string>();
         public string location;
+        public bool startLocationOnly;
     }
 
     [Serializable]
@@ -539,6 +555,7 @@ namespace Arthalion
         public string onComplete;          // akcje DSL
         public string next;                // następny etap (pusty = zakończ zadanie)
         public string marker;              // lokacja do zaznaczenia na mapie
+        public int level;                  // sugerowany poziom od tego etapu (0 = jak całe zadanie)
     }
 
     [Serializable]

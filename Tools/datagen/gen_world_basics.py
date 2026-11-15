@@ -3,8 +3,7 @@ from common import write, clean
 config = {
  "currency": "talorów", "currencyShort": "tal.", "startYear": 1046, "startDayOfYear": 36, "startMinute": 480,
  "kmPerPixel": 0.4, "secondsPerTurn": 30, "maxLevel": 30, "startAttributePoints": 8, "maxStartAttribute": 10,
- "worldMapTexture": "WorldMap", "worldMapWidth": 3456, "worldMapHeight": 2784,
- "credits": ["Świat Arthalionu: Maciej Worwa (Arthalion Wiki)", "Mechanika i kod: wygenerowane z pomocą Claude", "Mapa świata: z Arthalion Wiki"]
+ "worldMapTexture": "WorldMap", "worldMapWidth": 3456, "worldMapHeight": 2784
 }
 write("config", config)
 

@@ -2191,6 +2191,258 @@
   "gold": 800
  },
  {
+  "id": "fair",
+  "name": "Kram jarmarczny",
+  "stock": [
+   {
+    "item": "honey",
+    "chance": 1,
+    "min": 3,
+    "max": 6
+   },
+   {
+    "item": "blekitnik",
+    "chance": 0.8,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "wine",
+    "chance": 0.8,
+    "min": 2,
+    "max": 4
+   },
+   {
+    "item": "cheese",
+    "chance": 1,
+    "min": 2,
+    "max": 5
+   },
+   {
+    "item": "bread",
+    "chance": 1,
+    "min": 4,
+    "max": 8
+   },
+   {
+    "item": "healing_potion",
+    "chance": 1,
+    "min": 2,
+    "max": 4
+   },
+   {
+    "item": "antidote",
+    "chance": 0.7,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "elixir_awareness",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "amber_amulet",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "dark_cloak",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "fur_cloak",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "elven_cloak",
+    "chance": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "rune_stone",
+    "chance": 0.6,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "lanar_fragment",
+    "chance": 0.35,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "spellbook_random",
+    "chance": 0.25,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "repair_kit",
+    "chance": 0.6,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "lamp_oil",
+    "chance": 0.6,
+    "min": 1,
+    "max": 3
+   }
+  ],
+  "buysTypes": [
+   "food",
+   "ingredient"
+  ],
+  "priceMod": 1.0,
+  "buyMod": 0.4,
+  "restockDays": 7,
+  "gold": 500
+ },
+ {
+  "id": "fair_tobiasz",
+  "name": "Kram Tobiasza",
+  "stock": [
+   {
+    "item": "honey",
+    "chance": 1,
+    "min": 3,
+    "max": 6
+   },
+   {
+    "item": "blekitnik",
+    "chance": 0.8,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "wine",
+    "chance": 0.8,
+    "min": 2,
+    "max": 4
+   },
+   {
+    "item": "cheese",
+    "chance": 1,
+    "min": 2,
+    "max": 5
+   },
+   {
+    "item": "bread",
+    "chance": 1,
+    "min": 4,
+    "max": 8
+   },
+   {
+    "item": "healing_potion",
+    "chance": 1,
+    "min": 2,
+    "max": 4
+   },
+   {
+    "item": "antidote",
+    "chance": 0.7,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "elixir_awareness",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "amber_amulet",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "dark_cloak",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "fur_cloak",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "elven_cloak",
+    "chance": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "rune_stone",
+    "chance": 0.6,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "lanar_fragment",
+    "chance": 0.35,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "spellbook_random",
+    "chance": 0.25,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "repair_kit",
+    "chance": 0.6,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "lamp_oil",
+    "chance": 0.6,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "steel_dagger",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "studded_leather",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "short_bow",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "buysTypes": [
+   "food",
+   "ingredient",
+   "weapon",
+   "armor"
+  ],
+  "priceMod": 0.8,
+  "buyMod": 0.4,
+  "restockDays": 7,
+  "gold": 700
+ },
+ {
   "id": "travel_merchant",
   "name": "Wędrowny kupiec",
   "stock": [

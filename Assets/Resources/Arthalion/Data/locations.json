@@ -53,7 +53,22 @@
   "hidden": false,
   "plants": [],
   "port": false,
-  "bosses": []
+  "bosses": [],
+  "house": {
+   "name": "Kamienica przy rynku",
+   "desc": "Wąska, piętrowa kamienica tuż przy rynku stolicy Ligortu. Od świtu słychać stragany, ale świątynie, kuźnia i alchemik są za rogiem.",
+   "tier": "capital",
+   "price": 6000,
+   "rep": 25,
+   "furniture": {
+    "chest": 150,
+    "chest2": 300,
+    "fireplace": 375,
+    "alchemy": 560,
+    "anvil": 750
+   },
+   "note": "W stolicy rzemieślnicy liczą sobie więcej – wyposażenie jest o jedną czwartą droższe."
+  }
  },
  {
   "id": "przylesie",
@@ -97,7 +112,22 @@
   "hidden": false,
   "plants": [],
   "port": false,
-  "bosses": []
+  "bosses": [],
+  "house": {
+   "name": "Chata pod lasem",
+   "desc": "Drewniana chata na skraju Przylesia, z oknem na las. Wystarczy przepędzić myszy i załatać strzechę.",
+   "tier": "village",
+   "price": 1800,
+   "rep": 10,
+   "furniture": {
+    "chest": 75,
+    "chest2": 150,
+    "fireplace": 215,
+    "alchemy": 405,
+    "anvil": 540
+   },
+   "note": "Cieśle z Przylesia zbiją skrzynie i obmurują kominek taniej niż gdziekolwiek."
+  }
  },
  {
   "id": "marwen",
@@ -417,7 +447,15 @@
    "czarna_szelma"
   ],
   "port": false,
-  "bosses": []
+  "bosses": [],
+  "storyObjects": [
+   {
+    "depth": 0,
+    "name": "Ścieżka do obozu rozbójników",
+    "dialogue": "dlg_camp_path",
+    "sprite": "sign_generic"
+   }
+  ]
  },
  {
   "id": "wilcze_bory",
@@ -786,7 +824,21 @@
   "hidden": false,
   "plants": [],
   "port": true,
-  "bosses": []
+  "bosses": [],
+  "house": {
+   "name": "Dom kupca przy przystani",
+   "desc": "Murowany dom po kupcu zbożowym, dwa kroki od nabrzeża. Barki z Kaldornu przypływają pod same okna.",
+   "tier": "city",
+   "price": 3600,
+   "rep": 15,
+   "furniture": {
+    "chest": 120,
+    "chest2": 240,
+    "fireplace": 300,
+    "alchemy": 450,
+    "anvil": 600
+   }
+  }
  },
  {
   "id": "vindil",
@@ -1087,7 +1139,22 @@
   "hidden": false,
   "plants": [],
   "port": true,
-  "bosses": []
+  "bosses": [],
+  "house": {
+   "name": "Dom w skale pod murami",
+   "desc": "Krasnoludzki dom wykuty w skale u stóp murów Durvanu. Grube ściany, chłód i cisza – nawet gdy pod bramą walczą z umarłymi.",
+   "tier": "capital",
+   "price": 4500,
+   "rep": 25,
+   "furniture": {
+    "chest": 150,
+    "chest2": 300,
+    "fireplace": 375,
+    "alchemy": 560,
+    "anvil": 450
+   },
+   "note": "Krasnoludzcy kowale Durvanu sprzedają kowadła o 40% taniej."
+  }
  },
  {
   "id": "walenhall",
@@ -1141,7 +1208,21 @@
     "landmark": "notice",
     "sprite": "notice_board"
    }
-  ]
+  ],
+  "house": {
+   "name": "Opuszczony dom przy nabrzeżu",
+   "desc": "Rodzina odpłynęła na zachód i zostawiła dom z zabitymi okiennicami. Kasztelan sprzeda go tanio – byle ktoś w nim mieszkał.",
+   "tier": "town",
+   "price": 2100,
+   "rep": 15,
+   "furniture": {
+    "chest": 120,
+    "chest2": 240,
+    "fireplace": 300,
+    "alchemy": 450,
+    "anvil": 600
+   }
+  }
  },
  {
   "id": "wiedzmie_torfowiska",
@@ -1330,7 +1411,21 @@
     "landmark": "notice",
     "sprite": "notice_board"
    }
-  ]
+  ],
+  "house": {
+   "name": "Zagroda za palisadą",
+   "desc": "Chałupa przy samej palisadzie, najbliżej Rubieży, jak się da. Tania, bo mało kto chce mieszkać tak blisko umarłych.",
+   "tier": "village",
+   "price": 1350,
+   "rep": 10,
+   "furniture": {
+    "chest": 110,
+    "chest2": 215,
+    "fireplace": 270,
+    "alchemy": 405,
+    "anvil": 540
+   }
+  }
  },
  {
   "id": "wzgorza_sierot",
@@ -1822,7 +1917,22 @@
     "name": "Sarkofag ze śladem pęknięcia",
     "dialogue": "dlg_uspieni_sarcophagus"
    }
-  ]
+  ],
+  "house": {
+   "name": "Dom przy Wysokiej Akademii",
+   "desc": "Kamienny dom w cieniu Akademii – sąsiedzi to magistrowie i ich uczniowie. Drogo, jak to w stolicy za murami.",
+   "tier": "capital",
+   "price": 6600,
+   "rep": 25,
+   "furniture": {
+    "chest": 150,
+    "chest2": 300,
+    "fireplace": 375,
+    "alchemy": 450,
+    "anvil": 750
+   },
+   "note": "Pracownie Akademii odsprzedają stoły alchemiczne taniej."
+  }
  },
  {
   "id": "graven",
@@ -1907,7 +2017,21 @@
   "hidden": false,
   "plants": [],
   "port": false,
-  "bosses": []
+  "bosses": [],
+  "house": {
+   "name": "Dom pod klasztorem",
+   "desc": "Dom przy drodze do klasztoru Milczącego Gromu. Mnisi nie hałasują, karawany przechodzą rzadko.",
+   "tier": "town",
+   "price": 3100,
+   "rep": 15,
+   "furniture": {
+    "chest": 120,
+    "chest2": 240,
+    "fireplace": 300,
+    "alchemy": 450,
+    "anvil": 600
+   }
+  }
  },
  {
   "id": "spekane_rowniny",
@@ -2346,7 +2470,22 @@
   "hidden": false,
   "plants": [],
   "port": false,
-  "bosses": []
+  "bosses": [],
+  "house": {
+   "name": "Gnomia kamienica",
+   "desc": "Niskie stropy, okrągłe drzwi i komin, który dymi wszystkimi kolorami. Gildia Alchemików ma warsztat po sąsiedzku.",
+   "tier": "city",
+   "price": 3950,
+   "rep": 15,
+   "furniture": {
+    "chest": 120,
+    "chest2": 240,
+    "fireplace": 300,
+    "alchemy": 270,
+    "anvil": 600
+   },
+   "note": "Gildia Alchemików sprzedaje stoły alchemiczne o 40% taniej."
+  }
  },
  {
   "id": "wieze_pansusa",
@@ -2578,7 +2717,15 @@
   "hidden": false,
   "plants": [],
   "port": true,
-  "bosses": []
+  "bosses": [],
+  "storyObjects": [
+   {
+    "depth": 0,
+    "name": "Drogowskaz: stary bród",
+    "dialogue": "dlg_ford_tracks",
+    "sprite": "sign_generic"
+   }
+  ]
  },
  {
   "id": "aethren",
@@ -2989,7 +3136,22 @@
   "hidden": false,
   "plants": [],
   "port": true,
-  "bosses": []
+  "bosses": [],
+  "house": {
+   "name": "Elfi dom na skarpie",
+   "desc": "Jasny dom z tarasem nad portem stolicy Mardanii. Elfy płacą za widok – ty też zapłacisz.",
+   "tier": "capital",
+   "price": 6000,
+   "rep": 25,
+   "furniture": {
+    "chest": 150,
+    "chest2": 300,
+    "fireplace": 375,
+    "alchemy": 560,
+    "anvil": 750
+   },
+   "note": "W stolicy rzemieślnicy liczą sobie więcej – wyposażenie jest o jedną czwartą droższe."
+  }
  },
  {
   "id": "granndil",
@@ -3031,7 +3193,22 @@
   "hidden": false,
   "plants": [],
   "port": false,
-  "bosses": []
+  "bosses": [],
+  "house": {
+   "name": "Chata drwala",
+   "desc": "Chata z bali na skraju Smoczych Lasów. Drewno na zimę leży już pod ścianą.",
+   "tier": "village",
+   "price": 1800,
+   "rep": 10,
+   "furniture": {
+    "chest": 75,
+    "chest2": 150,
+    "fireplace": 270,
+    "alchemy": 405,
+    "anvil": 540
+   },
+   "note": "Drwale z Granndilu robią mocne skrzynie za pół ceny miasta."
+  }
  },
  {
   "id": "smocze_lasy",
@@ -3184,7 +3361,22 @@
   "hidden": false,
   "plants": [],
   "port": true,
-  "bosses": []
+  "bosses": [],
+  "house": {
+   "name": "Dom z widokiem na zatokę",
+   "desc": "Dom po gnomim kupcu nad Błękitną Zatoką. Z okien widać statki na Wyspę Thadwen.",
+   "tier": "city",
+   "price": 3600,
+   "rep": 15,
+   "furniture": {
+    "chest": 120,
+    "chest2": 240,
+    "fireplace": 300,
+    "alchemy": 360,
+    "anvil": 600
+   },
+   "note": "Alchemik z portu sprzedaje stoły alchemiczne taniej."
+  }
  },
  {
   "id": "pola_popielne",

@@ -66,7 +66,7 @@ namespace Arthalion
             if (minutes <= 0) return 1f;
             if (level == null)
             {
-                Calendar.AddMinutes(state.time, minutes);
+                AdvanceTimeMinutes(minutes);
                 var c = state.pc;
                 c.food = Math.Max(0, c.food - 2.5f * minutes / 60f);
                 c.fatigue = Math.Min(100, c.fatigue + 3f * minutes / 60f);

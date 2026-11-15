@@ -11,10 +11,5 @@
  "maxStartAttribute": 10,
  "worldMapTexture": "WorldMap",
  "worldMapWidth": 3456,
- "worldMapHeight": 2784,
- "credits": [
-  "Świat Arthalionu: Maciej Worwa (Arthalion Wiki)",
-  "Mechanika i kod: wygenerowane z pomocą Claude",
-  "Mapa świata: z Arthalion Wiki"
- ]
+ "worldMapHeight": 2784
 }

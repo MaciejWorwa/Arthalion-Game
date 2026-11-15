@@ -149,4 +149,13 @@ def _dot_turns(e):
 for m in M:
     if not m.get("desc") and m["id"] in DESC: m["desc"] = DESC[m["id"]]
     for e in m.get("onHit", []): _dot_turns(e)
+# --- starcia z celem (Game.StartScenario): sprzymierzeńcy sceny i jej przeciwnicy
+mon("bandit_runner","Posłaniec bandy","Chłopak z rogiem i lekkimi butami. Nie walczy – biegnie do dzwonu, a za nim zlatuje się cała banda.",2,16,(1,3,"blunt"),60,12,0,85,9,tags=["humanoid","bandit"],gold=5,xp=24)
+mon("merchant_wagon","Wóz kupiecki","Kryty wóz zaprzężony w woły. Woły stają dęba, gdy obok jest napastnik.",1,120,(0,1,"blunt"),0,0,8,100,4,ai="passive",tags=["construct","ally"],xp=0)
+mon("guide_radosz","Brat Radosz","Młody mnich Kultu Wstrzymanego Oddechu. Zna drogę do starszych krypt i modli się, dopóki ktoś nie zmusi go do walki.",5,60,(2,4,"blunt"),70,6,2,100,7,ai="passive",tags=["humanoid","ally"],xp=0)
+mon("ritualist","Kultysta przy ołtarzu","Wyznawca Kainera odprawiający rytuał przebudzenia. Dopóki stoi w kręgu i nikt mu nie przeszkodzi, śpiewa.",6,26,(4,8,"cut"),70,6,1,90,8,tags=["humanoid","cultist"],gold=20,resist={"death":0.4},loot=[L("cultist_sigil",0.6)])
+M[-1]["sprite"] = "kainer_cultist"
+mon("awakened_sleeper","Przebudzony Uśpiony","Jeden z Uśpionych, wyrwany ze snu rytuałem. Lód jeszcze trzeszczy mu w stawach, a oczy ma otwarte i puste.",9,100,(6,11,"blunt"),76,4,4,85,8,tags=["undead","darkvision","unique"],resist={"poison":1.0,"holy":-0.5,"fire":-0.25,"death":0.8,"ice":0.6},loot=[L("tome_frost_armor",0.35),L("bone_dust",1,1,3)],scale=1.25,color="#a8c8e0")
+M[-1]["sprite"] = "zombie"
+
 write("monsters", M)

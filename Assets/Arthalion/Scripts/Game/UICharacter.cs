@@ -83,7 +83,15 @@ namespace Arthalion.UnityGame
                 if (rr.Contains(Event.current.mousePosition)) { GUI.color = new Color(1f, 0.85f, 0.45f, 0.12f); GUI.DrawTexture(rr, SpriteLib.White); GUI.color = Color.white; tooltipText = GameDB.AttributeTips[i] + (v != baseV ? "\n" + UIStyle.Col("Wartość bazowa " + baseV + ", premie i kary z cech, ekwipunku i stanów: " + Signed(v - baseV, 0) + ".", UIStyle.dim) : ""); }
                 GUI.Label(new Rect(x + 2, y, 140, 24), GameDB.AttributeNames[i], UIStyle.label);
                 GUI.Label(new Rect(x + 140, y, 80, 24), "<b>" + v + "</b>" + (v != baseV ? UIStyle.Col(" (" + baseV + ")", UIStyle.dim) : ""), UIStyle.label);
-                if (c.attrPoints > 0 && GUI.Button(new Rect(x + colW - 30, y, 26, 23), "+", UIStyle.buttonSmall)) { if (game.RaiseAttribute(a)) attrSpent[a] = U.GetOr(attrSpent, a) + 1; }
+                if (c.attrPoints > 0)
+                {
+                    var pr = new Rect(x + colW - 30, y, 26, 23);
+                    bool atMax = baseV >= Game.AttrMaxBase;
+                    GUI.enabled = !atMax;
+                    if (GUI.Button(pr, "+", UIStyle.buttonSmall)) { if (game.RaiseAttribute(a)) attrSpent[a] = U.GetOr(attrSpent, a) + 1; }
+                    GUI.enabled = true;
+                    if (atMax && pr.Contains(Event.current.mousePosition)) tooltipText = "Maksimum z awansów (" + Game.AttrMaxBase + "). Wyżej podniosą go tylko przedmioty, runy i stany.";
+                }
                 if (U.GetOr(attrSpent, a) > 0)
                 {
                     var mr = new Rect(x + colW - 60, y, 26, 23);
@@ -208,7 +216,7 @@ namespace Arthalion.UnityGame
             StatLine(x3, ref y3, colW, "Regeneracja energii", "+" + Num(enH, 0) + " / godz.", "<b>Regeneracja energii</b>\nOk. " + Num(enH, 1) + " energii na godzinę gry (" + Num(stt.EnergyRegenPer100Turns, 2) + " na 100 tur), także w walce.\nGłód i zmęczenie zmniejszają tempo o połowę każde. Wyczerpanie je zatrzymuje.");
             StatLine(x3, ref y3, colW, "Sytość", NeedValue(c.food) + " / 100", FoodTip(), Stats.HungerCondition(c.food) != null ? UIStyle.bad : (Color?)null);
             StatLine(x3, ref y3, colW, "Wypoczęcie", NeedValue(100 - c.fatigue) + " / 100", FatigueTip(), Stats.FatigueCondition(c.fatigue) != null ? UIStyle.bad : (Color?)null);
-            StatLine(x3, ref y3, colW, "Doświadczenie", c.xp + " / " + game.XpForLevel(c.level), "<b>Doświadczenie</b>\nZa pokonanych wrogów, zadania i odkrycia. Każdy awans daje punkt atrybutu i punkt talentu.\nZabite istoty: " + c.kills + ".");
+            StatLine(x3, ref y3, colW, "Doświadczenie", c.xp + " / " + game.XpForLevel(c.level), "<b>Doświadczenie</b>\nZa pokonanych wrogów, zadania i odkrycia. Każdy awans daje punkt atrybutu (atrybut do " + Game.AttrMaxBase + ") i punkt talentu – dopóki są talenty do wybrania.\nZabite istoty: " + c.kills + ".");
             StatLine(x3, ref y3, colW, "Udźwig", stt.CarryWeight().ToString("0") + " / " + stt.CarryCapacity().ToString("0") + " kg", "<b>Udźwig</b>\n30 kg + 4 kg za punkt Siły + premie. Założony ekwipunek waży połowę.\nPo przekroczeniu: Przeciążenie (−35 szybkości, −10% uniku).", stt.CarryWeight() > stt.CarryCapacity() ? UIStyle.bad : (Color?)null);
             StatLine(x3, ref y3, colW, "Pole widzenia", stt.Sight(1, false) + " pól", "<b>Pole widzenia</b> za dnia: 8 + połowa Percepcji powyżej 5 + premie. Nocą i w podziemiach widzisz tylko tyle, ile oświetla pochodnia lub latarnia" + (stt.Mod("darkvision") > 0 ? ", a twoje widzenie w ciemności dodaje " + Num(stt.Mod("darkvision"), 0) + " pola" : "") + ".");
             StatLine(x3, ref y3, colW, "Ceny u kupców", "×" + Num(stt.PriceFactor(), 2), "<b>Ceny u kupców</b>\nMnożnik cen przy kupowaniu (sprzedajesz proporcjonalnie drożej). Obniża go Ogłada (−3% za punkt powyżej 5) i Handel (−0,3% za punkt). Kupcy dyktują też ceny wg reputacji i pory roku.");
@@ -368,6 +376,7 @@ namespace Arthalion.UnityGame
             float v = U.GetOr(c.strain, el), mult = game.stats.StrainMult(el);
             var sb = new StringBuilder("<b>Piętno: " + GameDB.ElementNames[i] + " " + (int)v + "/100</b>\n");
             sb.Append("Rośnie z zaklęciami tego żywiołu").Append(Mathf.Abs(mult - 1) > 0.01f ? " (u ciebie ×" + Num(mult, 2) + ")" : "").Append(", słabnie z czasem, we śnie i po modlitwie.");
+            if (game.stats.WildMage) sb.Append("\n").Append(UIStyle.Col("Suma Piętna " + (int)game.stats.StrainSum + "/" + (int)Stats.StrainChaosSum + " – od " + (int)Stats.StrainChaosSum + " Rozchwianie: zaklęcia +25% energii i Piętna.", game.stats.StrainChaos ? UIStyle.bad : UIStyle.dim));
             if (v >= 70) sb.Append("\n").Append(UIStyle.Col(CondLine("strain_" + el + "_2"), UIStyle.bad));
             else if (v >= 40) sb.Append("\n").Append(UIStyle.Col(CondLine("strain_" + el + "_1"), UIStyle.bad));
             if (v < 40) sb.Append("\n").Append(UIStyle.Col("Od 40: " + CondLine("strain_" + el + "_1"), UIStyle.dim));

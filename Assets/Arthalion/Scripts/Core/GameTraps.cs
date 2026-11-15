@@ -94,18 +94,38 @@ namespace Arthalion
 
         static bool ArmedTrap(MapObject o) => o != null && o.kind == "trap" && !o.used;
 
+        /// <summary>Pułapki odnawiają się jak potwory: rozbrojona lub uruchomiona znika z mapy, a po 5–9 dniach
+        /// w tym samym miejscu (a więc bez przekraczania limitu lokacji) czeka nowa, ukryta pułapka.</summary>
+        int TrapRespawnDay() => state.time.day + 5 + rng.Next(5);
+
+        /// <summary>Zdejmuje z poziomu pułapki, które już zadziałały lub zostały rozbrojone (ich stan i termin odnowienia zostaje w zapisie).</summary>
+        internal void RemoveSpentTraps()
+        {
+            if (level == null) return;
+            level.objects.RemoveAll(o => o.kind == "trap" && o.used);
+        }
+
+        /// <summary>Przy wczytaniu poziomu: zużyta pułapka po terminie wraca uzbrojona i ukryta, przed terminem – nie ma jej na mapie.</summary>
+        void RespawnOrHideTrap(MapObject o, LevelState ls)
+        {
+            if (!o.used) return;
+            if (o.regrowDay < 0) { o.regrowDay = TrapRespawnDay(); SaveObjectState(o); }   // dawne zapisy: odliczanie od teraz
+            if (state.time.day >= o.regrowDay) { o.used = false; o.open = false; o.data2 = null; o.regrowDay = -1; ls.objects.Remove(o.id); }
+        }
+
         /// <summary>Uzbrojona pułapka, którą widać (wykryta, jeszcze nie zadziałała).</summary>
         public static bool TrapKnown(MapObject o) => ArmedTrap(o) && o.open;
 
         P2? trapWarned;   // pole, przed którym ostrzeżono – drugi krok w to samo miejsce wchodzi świadomie
 
-        /// <summary>Szansa na turę, że zauważysz pułapkę w pobliżu (Percepcja, Skradanie i odległość).</summary>
+        /// <summary>Szansa zauważenia pułapki na turę. Trudność rośnie wraz z poziomem postaci.</summary>
         public float TrapSpotChance(int dist)
         {
             float p = 0.02f + 0.018f * (stats.Attr("percepcja") - 5) + stats.Skill("stealth") / 650f;
             if (player.Has("stealth")) p += 0.03f;
             if (dist <= 1) p *= 1.5f;
-            return U.Clamp(p, 0.005f, 0.4f);
+            float difficulty = 1f + 0.06f * Math.Max(0, state.pc.level - 1);
+            return U.Clamp(p / difficulty, 0.005f, 0.4f);
         }
 
         /// <summary>Co turę: czy dostrzegasz pułapki do 3 pól (z linią wzroku).</summary>
@@ -178,7 +198,7 @@ namespace Arthalion
             int diff = 20 + (level?.depth ?? 0) * 15 + (t.rune ? 15 : 0);
             if (rng.Next(100) < ch)
             {
-                o.used = true; o.data2 = "disarmed";
+                o.used = true; o.data2 = "disarmed"; o.regrowDay = TrapRespawnDay();
                 SaveObjectState(o);
                 Msg("Rozbrajasz pułapkę: " + t.name + ".", MsgType.Good);
                 TrainSkill("stealth", 0.8f, diff);
@@ -205,7 +225,7 @@ namespace Arthalion
         {
             if (!ArmedTrap(o)) return false;
             var t = TrapOf(o);
-            o.used = true;
+            o.used = true; o.regrowDay = TrapRespawnDay();
             SaveObjectState(o);
             int dmg = (int)Math.Round((rng.Range(6, 12) + level.depth * 3 + state.pc.level * 2) * t.dmgMult);
             string col = TrapColor(t);

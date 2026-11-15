@@ -56,7 +56,8 @@
      }
     ],
     "next": "map_return",
-    "marker": "martwe_kotliny"
+    "marker": "martwe_kotliny",
+    "level": 9
    },
    {
     "id": "map_return",
@@ -85,7 +86,8 @@
     ],
     "next": "bormfar",
     "onComplete": "journal:Biała Pani nie żyje. Za lodowymi halami Twierdzy zostały glify Lanarów.",
-    "marker": "skrzydlata_twierdza"
+    "marker": "skrzydlata_twierdza",
+    "level": 15
    },
    {
     "id": "bormfar",
@@ -141,7 +143,8 @@
      }
     ],
     "next": "choice",
-    "marker": "wrota_wymiarow"
+    "marker": "wrota_wymiarow",
+    "level": 18
    },
    {
     "id": "choice",
@@ -194,7 +197,7 @@
   "gold": 120,
   "rewards": [],
   "main": false,
-  "level": 3,
+  "level": 5,
   "region": "ligort"
  },
  {
@@ -570,7 +573,7 @@
   ],
   "main": false,
   "onComplete": "faith:5;rep:antryian:10",
-  "level": 6,
+  "level": 8,
   "region": "antryian"
  },
  {
@@ -702,6 +705,131 @@
   "onComplete": "rep:galithia:10",
   "level": 11,
   "region": "galithia"
+ },
+ {
+  "id": "sq_tiara_seal",
+  "name": "Pieczęć bez tiary",
+  "desc": "Krąg Arendy przygotował kamienie pieczętne. Mają zatrzymać kamienienie Serca Lasu, choć tiara nie wróciła pod korzenie.",
+  "stages": [
+   {
+    "id": "seal",
+    "text": "Ułóż kamienie pieczętne wokół pustego miejsca po tiarze w Sercu Lasu. Dreniry atakują bez ostrzeżenia.",
+    "objectives": [
+     {
+      "type": "flag",
+      "target": "flag:arenda_seal_done",
+      "count": 1,
+      "text": "Ułóż kamienie pieczętne"
+     }
+    ],
+    "next": "report",
+    "marker": "las_ostatniej_piesni"
+   },
+   {
+    "id": "report",
+    "text": "Wróć do Hrodvara do Walenhall.",
+    "objectives": [],
+    "marker": "walenhall"
+   }
+  ],
+  "xp": 350,
+  "gold": 100,
+  "rewards": [],
+  "main": false,
+  "level": 9,
+  "region": "galithia"
+ },
+ {
+  "id": "sq_lost_wagon",
+  "name": "Zaginiony wóz",
+  "desc": "Podsłuchana wieść: wóz kupca Tobiasza z Elonhall zaginął w drodze do Czarnego Brodu.",
+  "stages": [
+   {
+    "id": "search",
+    "text": "Woźnice widzieli wóz Tobiasza przy starym brodzie pod Czarnym Brodem. Idź śladem kolein i przeprowadź wóz przez bród – woły nie ruszą, gdy obok jest napastnik.",
+    "objectives": [
+     {
+      "type": "flag",
+      "target": "flag:ford_done",
+      "count": 1,
+      "text": "Przeprowadź wóz przez bród"
+     }
+    ],
+    "marker": "czarny_brod"
+   }
+  ],
+  "xp": 400,
+  "gold": 0,
+  "rewards": [],
+  "main": false,
+  "level": 6,
+  "region": "antryian"
+ },
+ {
+  "id": "sq_bell_camp",
+  "name": "Dzwon w obozie",
+  "desc": "Wilhelm Karawaniarz stracił na jarmarcznym trakcie połowę wozów – zabrała je banda znad Czarnego Lustra.",
+  "stages": [
+   {
+    "id": "camp",
+    "text": "Rozbij obóz rozbójników nad Czarnym Lustrem. Zatrzymaj posłańca, zanim dobiegnie do dzwonu – inaczej zleci się reszta bandy.",
+    "objectives": [
+     {
+      "type": "flag",
+      "target": "flag:camp_done",
+      "count": 1,
+      "text": "Zabij herszta bandy"
+     }
+    ],
+    "next": "report",
+    "marker": "czarne_lustro"
+   },
+   {
+    "id": "report",
+    "text": "Wróć do Wilhelma Karawaniarza – czeka w Marwen.",
+    "objectives": [],
+    "marker": "marwen"
+   }
+  ],
+  "xp": 600,
+  "gold": 0,
+  "rewards": [],
+  "main": false,
+  "level": 7,
+  "region": "ligort"
+ },
+ {
+  "id": "sq_ritual",
+  "name": "Drugi krąg",
+  "desc": "Kultyści Kainera wrócili do krypt pod Elonhall – w starszej krypcie trwa rytuał przebudzenia.",
+  "stages": [
+   {
+    "id": "descend",
+    "text": "Zejdź z bratem Radoszem do starszej krypty. Przerwij rytuał albo chroń przewodnika – najlepiej jedno i drugie.",
+    "objectives": [
+     {
+      "type": "flag",
+      "target": "flag:crypt_done",
+      "count": 1,
+      "text": "Rozstrzygnij los rytuału"
+     }
+    ],
+    "next": "report",
+    "marker": "elonhall"
+   },
+   {
+    "id": "report",
+    "text": "Wróć do brata Hostomiła.",
+    "objectives": [],
+    "marker": "elonhall"
+   }
+  ],
+  "xp": 700,
+  "gold": 0,
+  "rewards": [],
+  "main": false,
+  "level": 8,
+  "region": "antryian"
  },
  {
   "id": "sq_skadra",

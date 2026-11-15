@@ -140,6 +140,8 @@ namespace Arthalion
         public List<string> log = new List<string>();
     }
 
+    public enum ContractOutcome { Unknown, Completed, Expired }
+
     [Serializable]
     public class ContractState
     {
@@ -152,10 +154,12 @@ namespace Arthalion
         public string destLocation;
         public int reward, xp;
         public int deadlineDay;
+        public int completionDays;
         public string title, text;
         public string hint;                                   // „Gdzie szukać: …” (miejsca w okolicy tablicy)
         public List<string> hintLocs = new List<string>();     // te miejsca – odkrywane na mapie po przyjęciu
         public bool accepted, done, abandoned;
+        public ContractOutcome outcome;
     }
 
     [Serializable]
@@ -201,6 +205,7 @@ namespace Arthalion
         public JailState jail;             // wyrok w areszcie (null = wolność)
         public Dictionary<string, int> robbed = new Dictionary<string, int>();   // okradzeni mieszkańcy → dzień (raz na dzień)
         public Dictionary<string, int> waits = new Dictionary<string, int>();    // działania z odnowieniem (studnia) → minuta gry, od której znów można
+        public Dictionary<string, List<ItemStack>> houseStorage = new Dictionary<string, List<ItemStack>>();   // skrzynie we własnych domach (lokacja → zawartość)
     }
 
     /// <summary>Pobyt w areszcie: kiedy koniec wyroku, co zabrano do depozytu, czy więzień uciekł.</summary>

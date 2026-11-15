@@ -5077,5 +5077,217 @@
   "scale": 1.0,
   "light": 0,
   "wiki": "Morgrasi"
+ },
+ {
+  "id": "bandit_runner",
+  "name": "Posłaniec bandy",
+  "desc": "Chłopak z rogiem i lekkimi butami. Nie walczy – biegnie do dzwonu, a za nim zlatuje się cała banda.",
+  "level": 2,
+  "hp": 21,
+  "attack": {
+   "min": 2,
+   "max": 5,
+   "type": "blunt"
+  },
+  "acc": 65,
+  "evasion": 12,
+  "armor": 0,
+  "speed": 85,
+  "sight": 9,
+  "ai": "aggressive",
+  "tags": [
+   "humanoid",
+   "bandit"
+  ],
+  "loot": [],
+  "xp": 24,
+  "resist": {},
+  "abilities": [],
+  "abilityChance": 0.25,
+  "onHit": [],
+  "gold": 5,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0
+ },
+ {
+  "id": "merchant_wagon",
+  "name": "Wóz kupiecki",
+  "desc": "Kryty wóz zaprzężony w woły. Woły stają dęba, gdy obok jest napastnik.",
+  "level": 1,
+  "hp": 156,
+  "attack": {
+   "min": 1,
+   "max": 2,
+   "type": "blunt"
+  },
+  "acc": 5,
+  "evasion": 0,
+  "armor": 4,
+  "speed": 100,
+  "sight": 4,
+  "ai": "passive",
+  "tags": [
+   "construct",
+   "ally"
+  ],
+  "loot": [],
+  "xp": 0,
+  "resist": {},
+  "abilities": [],
+  "abilityChance": 0.25,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0
+ },
+ {
+  "id": "guide_radosz",
+  "name": "Brat Radosz",
+  "desc": "Młody mnich Kultu Wstrzymanego Oddechu. Zna drogę do starszych krypt i modli się, dopóki ktoś nie zmusi go do walki.",
+  "level": 5,
+  "hp": 78,
+  "attack": {
+   "min": 3,
+   "max": 6,
+   "type": "blunt"
+  },
+  "acc": 75,
+  "evasion": 6,
+  "armor": 1,
+  "speed": 100,
+  "sight": 7,
+  "ai": "passive",
+  "tags": [
+   "humanoid",
+   "ally"
+  ],
+  "loot": [],
+  "xp": 0,
+  "resist": {},
+  "abilities": [],
+  "abilityChance": 0.25,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0
+ },
+ {
+  "id": "ritualist",
+  "name": "Kultysta przy ołtarzu",
+  "desc": "Wyznawca Kainera odprawiający rytuał przebudzenia. Dopóki stoi w kręgu i nikt mu nie przeszkodzi, śpiewa.",
+  "level": 6,
+  "hp": 34,
+  "attack": {
+   "min": 6,
+   "max": 12,
+   "type": "cut"
+  },
+  "acc": 75,
+  "evasion": 6,
+  "armor": 1,
+  "speed": 90,
+  "sight": 8,
+  "ai": "aggressive",
+  "tags": [
+   "humanoid",
+   "cultist"
+  ],
+  "loot": [
+   {
+    "item": "cultist_sigil",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 69,
+  "resist": {
+   "death": 0.4
+  },
+  "abilities": [],
+  "abilityChance": 0.25,
+  "onHit": [],
+  "gold": 20,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "sprite": "kainer_cultist"
+ },
+ {
+  "id": "awakened_sleeper",
+  "name": "Przebudzony Uśpiony",
+  "desc": "Jeden z Uśpionych, wyrwany ze snu rytuałem. Lód jeszcze trzeszczy mu w stawach, a oczy ma otwarte i puste.",
+  "level": 9,
+  "hp": 130,
+  "attack": {
+   "min": 9,
+   "max": 17,
+   "type": "blunt"
+  },
+  "acc": 81,
+  "evasion": 4,
+  "armor": 2,
+  "speed": 85,
+  "sight": 8,
+  "ai": "aggressive",
+  "tags": [
+   "undead",
+   "darkvision",
+   "unique"
+  ],
+  "loot": [
+   {
+    "item": "tome_frost_armor",
+    "chance": 0.35,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "bone_dust",
+    "chance": 1,
+    "min": 1,
+    "max": 3
+   }
+  ],
+  "xp": 157,
+  "resist": {
+   "poison": 1.0,
+   "holy": -0.5,
+   "fire": -0.25,
+   "death": 0.8,
+   "ice": 0.6
+  },
+  "abilities": [],
+  "abilityChance": 0.25,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.25,
+  "color": "#a8c8e0",
+  "light": 0,
+  "sprite": "zombie"
  }
 ]

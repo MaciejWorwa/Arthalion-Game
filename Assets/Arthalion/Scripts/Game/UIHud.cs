@@ -44,6 +44,7 @@ namespace Arthalion.UnityGame
                 case Panel.Help: DrawHelp(); break;
                 case Panel.Prophecy: DrawProphecy(); break;
                 case Panel.Arrest: DrawArrest(); break;
+                case Panel.Storage: DrawStorage(); break;
             }
             DrawInvDragGhost();
             if (levelUpFlash > 0) GUI.Label(new Rect(0, VH * 0.22f, VW, 50), UIStyle.Col("AWANS! Poziom " + game.state.pc.level + " – (C) atrybuty, (K) talenty", UIStyle.gold), new GUIStyle(UIStyle.centerBig) { fontSize = 26 });
@@ -112,6 +113,15 @@ namespace Arthalion.UnityGame
         {
             var c = game.state.pc;
             var stt = game.stats;
+            // starcie z celem: stan sceny u góry ekranu (wóz, posłaniec, rytuał i przewodnik)
+            string scenLine = game.ScenarioStatus();
+            if (scenLine != null)
+            {
+                var sr = new Rect(VW / 2 - 300, 8, 600, 30);
+                UIRect(sr);
+                GUI.Box(sr, "", UIStyle.panelDark);
+                GUI.Label(sr, UIStyle.Col(scenLine, UIStyle.gold), new GUIStyle(UIStyle.labelBold) { alignment = TextAnchor.MiddleCenter });
+            }
             // lewy górny: postać – zdrowie, energia, doświadczenie, sytość, zmęczenie, Piętno, stany
             var r = new Rect(8, 8, 300, 150);
             UIRect(r);
@@ -126,7 +136,7 @@ namespace Arthalion.UnityGame
             if (eb.Contains(Event.current.mousePosition)) tooltipText = "<b>Energia</b>\nZużywają ją zdolności i zaklęcia. Odnawia się z czasem.";
             var xb = new Rect(r.x + 62, r.y + 60, 228, 13);
             UIStyle.Bar(xb, c.xp / (float)game.XpForLevel(c.level), new Color(0.62f, 0.48f, 0.12f), "PD " + c.xp + "/" + game.XpForLevel(c.level));
-            if (xb.Contains(Event.current.mousePosition)) tooltipText = "<b>Doświadczenie</b> " + c.xp + "/" + game.XpForLevel(c.level) + "\nPo zapełnieniu paska – awans: punkt atrybutu i punkt talentu.";
+            if (xb.Contains(Event.current.mousePosition)) tooltipText = "<b>Doświadczenie</b> " + c.xp + "/" + game.XpForLevel(c.level) + "\nPo zapełnieniu paska – awans: punkt atrybutu i punkt talentu (gdy są jeszcze talenty do wybrania).";
             // sytość i wypoczęcie – oba paski: pełny = dobrze, pusty = źle (wewnętrznie zmęczenie = 100 − wypoczęcie)
             string hunger = Stats.HungerCondition(c.food), tiredness = Stats.FatigueCondition(c.fatigue);
             var fb = new Rect(r.x + 8, r.y + 76, 140, 13);
@@ -598,7 +608,7 @@ namespace Arthalion.UnityGame
                 if (ab.target == "self") target = ab.radius > 0 ? "wrogowie w promieniu " + ab.radius + " pól wokół ciebie" : "ty";
                 else if (ab.target == "line") target = "wszystko na linii do " + ab.range + " pól";
                 else if (ab.target == "tile" || ab.radius > 0 && ab.kind != "melee") target = "obszar o promieniu " + ab.radius + " pól, do " + ab.range + " pól od ciebie";
-                else if (ab.kind == "melee") target = ab.radius > 0 ? "wszyscy wrogowie wokół ciebie" : ab.moveTo > 0 ? "wróg do " + ab.moveTo + " pól – doskakujesz do niego" : "sąsiedni wróg";
+                else if (ab.kind == "melee") target = ab.radius > 0 ? "wszyscy wrogowie wokół ciebie" : ab.moveTo > 0 ? "wróg do " + ab.moveTo + " pól – doskakujesz do niego" : ab.sneakStep > 0 ? "sąsiedni wróg; nieświadomego dopadasz z " + (1 + ab.sneakStep) + " pól" : "sąsiedni wróg";
                 else if (ab.kind == "ranged") target = "wróg w zasięgu broni";
                 else target = "wróg w zasięgu " + ab.range + " pól";
                 sb.Append("\nCel: ").Append(target);
@@ -653,7 +663,7 @@ namespace Arthalion.UnityGame
                 if (ab.noCombat) sb.Append("\n").Append(UIStyle.Col("Tylko zanim wróg cię zobaczy.", UIStyle.dim));
                 // koszty
                 sb.Append("\n");
-                if (ab.energy > 0) sb.Append("Energia: ").Append(ab.energy).Append("   ");
+                if (ab.energy > 0) sb.Append("Energia: ").Append(game.SpellEnergy(ab)).Append("   ");
                 if (ab.cooldown > 0) sb.Append("Odnowienie: ").Append(Tury(ab.cooldown)).Append("   ");
                 if (ab.strain > 0 && !string.IsNullOrEmpty(ab.element)) sb.Append(UIStyle.Col("Piętno: +" + Num(ab.strain * stt.StrainMult(ab.element)) + " (" + GameDB.ElementName(ab.element).ToLower() + ")", UIStyle.bad));
                 if (ab.kind == "spell" && ab.hostileMagic && !string.IsNullOrEmpty(ab.element) && !game.state.pc.licences.Contains(ab.element))
@@ -948,6 +958,8 @@ namespace Arthalion.UnityGame
             bool here = node == game.state.worldNode;
             var ls = game.Loc(node);
             string desc = l.desc ?? "";
+            string fairInfo = game.FairInfo(l.id);
+            if (fairInfo != null) desc += "\n" + UIStyle.Col(fairInfo, game.FairActive(l.id) ? UIStyle.gold : UIStyle.dim);
             float dh = UIStyle.wrapSmall.CalcHeight(new GUIContent(desc), 376);
             List<string> nbrs = here ? Neighbours(node) : null;
             float extra = here ? 150 + (nbrs.Count > 0 ? 26 + ((nbrs.Count + 1) / 2) * 30 : 0) : 0;

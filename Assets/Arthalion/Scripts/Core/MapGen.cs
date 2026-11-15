@@ -95,6 +95,7 @@ namespace Arthalion
                 }
             }
             PlaceStoryObjects(def, depth);
+            if (depth == 0 && def.house != null) PlaceHouseForSale(def, seed);
             PlaceTraps(def, depth, seed);
             res.locationId = def.id;
             res.depth = depth;
@@ -154,6 +155,103 @@ namespace Arthalion
             bool h = W(x - 1, y) && W(x + 1, y) && !W(x, y - 1) && !W(x, y + 1);
             bool v = W(x, y - 1) && W(x, y + 1) && !W(x - 1, y) && !W(x + 1, y);
             return h || v;
+        }
+
+        /// <summary>Dom na sprzedaż: jeden ze zwykłych domów osady (bez nazwanych mieszkańców i śladów fabularnych) zostaje pusty –
+        /// bez lokatorów, schowków i sprzętów; zostaje łóżko. Pod drzwiami tabliczka (dialog dlg_house), na mapie podpis.
+        /// Miejsca na wyposażenie (kominek, skrzynia, kowadło, stół alchemiczny) są wyznaczone tak, by po ich zajęciu dało się dojść
+        /// do każdego pola wnętrza. Osobne losowanie – układ reszty osady i identyfikatory obiektów bez zmian.</summary>
+        void PlaceHouseForSale(LocationDef def, long seed)
+        {
+            var hr = new Rng(seed * 31 + 4241);
+            var cands = new List<Building>();
+            foreach (var b in buildings) if (b.type == "house" || b.type == null) cands.Add(b);
+            for (int i = cands.Count - 1; i > 0; i--) { int j = hr.Next(i + 1); var t = cands[i]; cands[i] = cands[j]; cands[j] = t; }
+            foreach (var b in cands)
+            {
+                var r = b.r;
+                if (r.w - 2 < 3 || r.h - 2 < 3) continue;
+                bool Interior(int x, int y) => x > r.x && x < r.x + r.w - 1 && y > r.y && y < r.y + r.h - 1;
+                if (lv.pendingNpcs.Exists(n => !string.IsNullOrEmpty(n.npc) && r.Contains(n.x, n.y))) continue;
+                if (lv.objects.Exists(o => r.Contains(o.x, o.y) && (o.kind == "special" || o.kind == "altar" || o.data2 == "deposit" || o.data2 == "cell"))) continue;
+                // wejście: drzwi, pole za nimi w środku i przed nimi na zewnątrz
+                P2 door = b.door, inner = door, outer = door;
+                foreach (var d in new[] { new P2(0, 1), new P2(0, -1), new P2(1, 0), new P2(-1, 0) })
+                {
+                    var q = new P2(door.x + d.x, door.y + d.y);
+                    if (Interior(q.x, q.y)) inner = q; else if (!r.Contains(q.x, q.y)) outer = q;
+                }
+                if (inner == door || outer == door || !m.In(outer) || !m.TileWalkable(outer.x, outer.y)) continue;
+                var tiles = new List<P2>();
+                bool ok = true;
+                for (int y = r.y + 1; y < r.y + r.h - 1 && ok; y++)
+                    for (int x = r.x + 1; x < r.x + r.w - 1; x++)
+                    {
+                        var o = lv.ObjectAt(x, y);
+                        var gr = m.G(x, y);   // sprzęty (stół, beczka) i tak zostaną usunięte – liczy się podłoga
+                        if (!gr.walk || gr.deep || (o != null && (o.kind == "door" || o.kind == "stairs_down"))) { ok = false; break; }
+                        tiles.Add(new P2(x, y));
+                    }
+                if (!ok) continue;
+                // miejsca przy ścianach, z dala od wejścia; kolejne zajmowane tylko wtedy, gdy wnętrze zostaje przechodnie
+                var wallSide = tiles.FindAll(p => (p.x == r.x + 1 || p.x == r.x + r.w - 2 || p.y == r.y + 1 || p.y == r.y + r.h - 2) && p != inner);
+                wallSide.Sort((a, c) => P2.Cheb(c, inner).CompareTo(P2.Cheb(a, inner)));
+                var spots = new Dictionary<string, P2>();
+                var taken = new HashSet<P2>();
+                foreach (var key in new[] { "bed", "fireplace", "chest", "anvil", "alchemy" })
+                {
+                    foreach (var p in wallSide)
+                    {
+                        if (taken.Contains(p)) continue;
+                        taken.Add(p);
+                        if (HouseInteriorOpen(tiles, taken, inner)) { spots[key] = p; break; }
+                        taken.Remove(p);
+                    }
+                    if (!spots.ContainsKey(key)) break;
+                }
+                if (spots.Count < 5) continue;
+                // opróżnij wnętrze: sprzęty, schowki i lokatorzy wyprowadzają się
+                foreach (var p in tiles) m.SetF(p.x, p.y, null);
+                lv.objects.RemoveAll(o => Interior(o.x, o.y));
+                lv.pendingNpcs.RemoveAll(n => r.Contains(n.x, n.y));
+                var bed = lv.AddObject("bed", spots["bed"].x, spots["bed"].y, "bed", true, false);
+                bed.data2 = "house"; bed.name = "Łóżko";
+                var signAt = StoryObjectSpot(outer) ?? outer;
+                var sign = lv.AddObject("special", signAt.x, signAt.y, "sign_house");
+                sign.name = "Dom na sprzedaż";
+                sign.script = "dialogue:dlg_house";
+                lv.AddLabel(def.house.name + " (na sprzedaż)", r.cx, r.cy, "landmark", outer.x, outer.y);
+                lv.houseLabel = lv.labels[lv.labels.Count - 1];
+                lv.houseRect = r;
+                lv.houseSpots = spots;
+                lv.houseSpots["door"] = inner;
+                return;
+            }
+        }
+
+        /// <summary>Czy po zajęciu pól 'taken' z pola przy drzwiach da się dojść do każdego wolnego pola i podejść do każdego zajętego.</summary>
+        static bool HouseInteriorOpen(List<P2> tiles, HashSet<P2> taken, P2 start)
+        {
+            var free = new HashSet<P2>(); foreach (var p in tiles) if (!taken.Contains(p)) free.Add(p);
+            if (!free.Contains(start)) return false;
+            var seen = new HashSet<P2> { start }; var q = new Queue<P2>(); q.Enqueue(start);
+            while (q.Count > 0)
+            {
+                var c = q.Dequeue();
+                foreach (var d in new[] { new P2(0, 1), new P2(0, -1), new P2(1, 0), new P2(-1, 0) })
+                {
+                    var n = new P2(c.x + d.x, c.y + d.y);
+                    if (free.Contains(n) && seen.Add(n)) q.Enqueue(n);
+                }
+            }
+            if (seen.Count != free.Count) return false;
+            foreach (var t in taken)
+            {
+                bool reach = false;
+                foreach (var d in new[] { new P2(0, 1), new P2(0, -1), new P2(1, 0), new P2(-1, 0) }) if (seen.Contains(new P2(t.x + d.x, t.y + d.y))) reach = true;
+                if (!reach) return false;
+            }
+            return true;
         }
 
         void PlaceStoryObjects(LocationDef def, int depth)
@@ -2288,6 +2386,100 @@ namespace Arthalion
             lv.entries["enemies"] = new P2(m.w / 2 + 6, m.h / 2);
             lv.isEncounter = true;
             lv.name = "Na szlaku";
+            return lv;
+        }
+
+        // ================================================================= starcia z celem
+        /// <summary>Mapy scen z celem (Game.StartScenario): bród z wozem, obóz z dzwonem, krypta z rytuałem.
+        /// Stały układ – liczy się ustawienie, odrzut i unieruchomienie, a nie losowy teren.</summary>
+        public Level GenerateScenario(string id, long seed, bool isWinter, string biomeId)
+        {
+            ld = null; winter = isWinter;
+            switch (id)
+            {
+                case "ford":
+                    {
+                        Init(42, 28, seed, string.IsNullOrEmpty(biomeId) ? "plains" : biomeId);
+                        FillGround();
+                        ScatterFeatures(biome.featureDensity * 0.6f, (x, y) => x < 15 || x > 27);
+                        int y0 = 13;
+                        // rzeka z północy na południe; bród – dwa rzędy płycizny, przy brzegach trzciny
+                        for (int y = 0; y < m.h; y++)
+                            for (int x = 18; x <= 24; x++)
+                            {
+                                m.SetF(x, y, null);
+                                bool ford = y == y0 || y == y0 + 1;
+                                m.SetG(x, y, ford ? "water_shallow" : (x == 18 || x == 24) && Math.Abs(y - y0) > 3 ? "water_shallow" : "water_deep");
+                            }
+                        for (int y = 0; y < m.h; y++) foreach (int x in new[] { 16, 17, 25, 26 })
+                                if (Math.Abs(y - y0) > 1 && rng.Chance(0.55)) { m.SetF(x, y, null); m.SetG(x, y, "mud"); if (rng.Chance(0.6)) m.SetF(x, y, "reeds"); }
+                        for (int x = 0; x < m.w; x++)
+                            for (int y = y0; y <= y0 + 1; y++)
+                                if (x < 18 || x > 24) { m.SetF(x, y, null); m.SetG(x, y, "dirt_road"); }
+                        for (int x = 1; x < m.w; x++) lv.route.Add(new P2(x, y0));
+                        Clear(new P2(4, y0), 3); Clear(new P2(33, y0), 3);
+                        lv.entries["start"] = new P2(4, y0 + 2);
+                        lv.marks["wagon"] = new P2(5, y0);
+                        lv.marks["exit"] = new P2(m.w - 2, y0);
+                        lv.marks["east"] = new P2(29, y0 - 4);
+                        lv.marks["north"] = new P2(28, 3);
+                        lv.marks["south"] = new P2(28, m.h - 4);
+                        lv.marks["west"] = new P2(2, y0 - 6);
+                        lv.name = "Stary bród";
+                        break;
+                    }
+                case "camp":
+                    {
+                        Init(52, 36, seed, string.IsNullOrEmpty(biomeId) ? "forest" : biomeId);
+                        FillGround();
+                        var c = new P2(30, 18);
+                        ScatterFeatures(biome.featureDensity, (x, y) => P2.Cheb(new P2(x, y), c) > 13);
+                        var r = new RectI(c.x - 12, c.y - 9, 24, 18);
+                        for (int y = r.y; y < r.y + r.h; y++) for (int x = r.x; x < r.x + r.w; x++) { m.SetF(x, y, null); if (rng.Chance(0.4)) m.SetG(x, y, "dirt"); }
+                        Palisade(r, "palisade");
+                        for (int x = 0; x <= r.x + 1; x++) for (int y = c.y - 1; y <= c.y; y++) { m.SetF(x, y, null); m.SetG(x, y, "dirt_road"); Gate(x, y); }
+                        var bell = new P2(r.x + r.w - 4, r.y + 3);
+                        foreach (var t in new[] { new P2(c.x - 6, c.y - 5), new P2(c.x + 1, c.y - 6), new P2(c.x - 7, c.y + 5), new P2(c.x + 2, c.y + 6), new P2(c.x + 7, c.y + 4) }) m.SetF(t.x, t.y, "tent");
+                        lv.AddObject("campfire", c.x, c.y, "campfire", true, false);
+                        var b = lv.AddObject("special", bell.x, bell.y, "alarm_bell", true, false); b.name = "Dzwon alarmowy";
+                        lv.marks["bell"] = bell;
+                        lv.marks["runner"] = new P2(c.x - 8, c.y + 2);
+                        lv.marks["leader"] = new P2(c.x + 3, c.y - 2);
+                        lv.marks["reinf"] = new P2(r.x + r.w - 3, r.y - 2);
+                        lv.marks["center"] = c;
+                        for (int x = r.x + r.w - 4; x <= r.x + r.w - 2; x++) Gate(x, r.y);   // furtka za dzwonem – stamtąd nadchodzi odsiecz
+                        lv.entries["start"] = new P2(2, c.y);
+                        lv.name = "Obóz rozbójników";
+                        break;
+                    }
+                default:   // crypt
+                    {
+                        Init(36, 30, seed, "corrupted");
+                        for (int y = 0; y < m.h; y++) for (int x = 0; x < m.w; x++) { m.SetG(x, y, "crypt_floor"); m.SetF(x, y, "crypt_wall"); }
+                        void Room(int x0, int y0, int w, int h) { for (int y = y0; y < y0 + h; y++) for (int x = x0; x < x0 + w; x++) m.SetF(x, y, null); }
+                        Room(13, 21, 10, 7);          // przedsionek – tu modli się przewodnik
+                        Room(16, 12, 4, 9);           // korytarz na północ
+                        Room(9, 2, 18, 10);           // sala rytuału
+                        Room(3, 20, 8, 6); Room(10, 22, 3, 2);    // zachodnia nisza z trumnami
+                        Room(25, 20, 8, 6); Room(23, 22, 2, 2);   // wschodnia nisza
+                        foreach (var p in new[] { new P2(4, 21), new P2(4, 23), new P2(31, 21), new P2(31, 23), new P2(10, 3), new P2(25, 3), new P2(10, 9), new P2(25, 9) }) m.SetF(p.x, p.y, "coffin");
+                        var cc = new P2(18, 6);
+                        var altar = lv.AddObject("special", cc.x, cc.y, "lanar_sigil", true, false); altar.name = "Czarny ołtarz";
+                        for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) if (dx != 0 || dy != 0) lv.circle.Add(new P2(cc.x + dx, cc.y + dy));
+                        foreach (var p in new[] { new P2(cc.x - 2, cc.y - 2), new P2(cc.x + 2, cc.y - 2), new P2(cc.x - 2, cc.y + 2), new P2(cc.x + 2, cc.y + 2) }) m.SetF(p.x, p.y, "candles");
+                        for (int i = 0; i < 6; i++) { var p = new P2(rng.Range(14, 22), rng.Range(22, 26)); if (!m.HasF(p.x, p.y)) m.SetF(p.x, p.y, "bones"); }
+                        lv.marks["circle"] = cc;
+                        lv.marks["guide"] = new P2(18, 24);
+                        lv.marks["westdoor"] = new P2(5, 22);
+                        lv.marks["eastdoor"] = new P2(30, 22);
+                        lv.entries["start"] = new P2(18, 26);
+                        lv.dark = true;
+                        lv.name = "Starsza krypta";
+                        break;
+                    }
+            }
+            lv.scenario = id;
+            lv.isEncounter = true;
             return lv;
         }
 

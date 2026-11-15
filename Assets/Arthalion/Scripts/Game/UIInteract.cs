@@ -686,7 +686,8 @@ namespace Arthalion.UnityGame
                 GUI.Label(new Rect(row.x + 10, row.y + 26, row.width - 180, 40), c.text, UIStyle.wrapSmall);
                 ContractHintLine(c, new Rect(row.x + 10, row.y + 66, row.width - 180, 18));
                 string prog = c.type == "hunt" ? "Postęp: " + c.progress + "/" + c.count : c.type == "gather" ? "Masz: " + game.CountItem(c.target) + "/" + c.count : "Dostarcz do: " + game.LocName(c.destLocation);
-                GUI.Label(new Rect(row.x + 10, row.y + 84, row.width - 180, 18), UIStyle.Col(prog + " · nagroda " + c.reward + " " + db.config.currencyShort + " · termin: " + Math.Max(0, c.deadlineDay - game.state.time.day) + " dni", UIStyle.dim), UIStyle.labelSmall);
+                int days = c.accepted ? c.deadlineDay - game.state.time.day : Math.Max(7, Math.Max(c.completionDays, c.deadlineDay - game.state.time.day));
+                GUI.Label(new Rect(row.x + 10, row.y + 84, row.width - 180, 18), UIStyle.Col(prog + " · nagroda " + c.reward + " " + db.config.currencyShort + " · termin: " + Math.Max(0, days) + " dni", UIStyle.dim), UIStyle.labelSmall);
                 if (!c.accepted) { if (GUI.Button(new Rect(row.xMax - 160, row.y + 26, 150, 32), "Przyjmij", UIStyle.buttonSmall)) game.AcceptContract(c); }
                 else if (game.CanTurnIn(c)) { if (GUI.Button(new Rect(row.xMax - 160, row.y + 26, 150, 32), "Rozlicz", UIStyle.button)) game.TurnInContract(c); }
                 else if (!c.done) { if (GUI.Button(new Rect(row.xMax - 160, row.y + 30, 150, 26), "Zrezygnuj", UIStyle.buttonSmall)) { game.AbandonContract(c); GUI.EndScrollView(); return; } }
@@ -695,12 +696,12 @@ namespace Arthalion.UnityGame
             GUI.EndScrollView();
         }
 
-        /// <summary>Wskazówka „Gdzie szukać” – jeden wiersz (skrócony), pełna w dymku.</summary>
+        /// <summary>Wskazówka kontraktu w jednym wierszu, z pełną treścią w dymku.</summary>
         void ContractHintLine(ContractState c, Rect hr)
         {
             if (string.IsNullOrEmpty(c.hint)) return;
             GUI.Label(hr, UIStyle.Col(UIStyle.Fit(UIStyle.labelSmall, c.hint, hr.width, hr.height), UIStyle.gold), UIStyle.labelSmall);
-            if (hr.Contains(Event.current.mousePosition)) tooltipText = c.hint + (c.accepted ? "" : "\nPo przyjęciu te miejsca pojawią się na mapie świata.");
+            if (hr.Contains(Event.current.mousePosition)) tooltipText = c.hint + (!c.accepted && c.hintLocs?.Count > 0 ? "\nPo przyjęciu te miejsca pojawią się na mapie świata." : "");
         }
 
         // ------------------------------------------------------------------ księga

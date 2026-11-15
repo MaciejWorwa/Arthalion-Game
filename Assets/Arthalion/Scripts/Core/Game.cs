@@ -109,7 +109,7 @@ namespace Arthalion
             foreach (var el in GameDB.Elements) c.strain[el] = 0;
             c.gold = prof.startGold;
             foreach (var li in prof.startItems) AddItem(li.item, Math.Max(1, li.min), false);
-            foreach (var kv in prof.startEquip) c.equip[kv.Key] = new ItemStack(kv.Value);
+            foreach (var kv in prof.startEquip) c.equip[kv.Key] = new ItemStack(FitForRace(kv.Value));
             foreach (var a in prof.startAbilities) LearnAbility(a, false);
             foreach (var r in prof.startRecipes) if (!c.recipes.Contains(r)) c.recipes.Add(r);
             c.faith = string.IsNullOrEmpty(c.god) ? 0 : 20;
@@ -209,7 +209,7 @@ namespace Arthalion
                 int cost = ActorTakeTurn(next);
                 next.nextTime = now + Math.Max(10, cost * 100 / Math.Max(20, ActorSpeed(next)));
             }
-            level?.actors.RemoveAll(a => a.dead && a != player);
+            level?.actors.RemoveAll(a => a.dead && a != player); RemoveSpentTraps();
             UpdateVisibility();
         }
 
@@ -231,6 +231,8 @@ namespace Arthalion
             int prevDay = state.time.day;
             int prevHour = Calendar.Hour(state.time);
             Calendar.AddSeconds(state.time, db.config.secondsPerTurn);
+            if (state.time.day > prevDay) CheckContractsDeadline();
+            if (scen != null) ScenarioTick();
             var c = state.pc;
             // statusy wszystkich istot
             foreach (var a in level.actors.ToArray())
@@ -299,6 +301,13 @@ namespace Arthalion
             if (level != null && !level.isEncounter && !level.isDeathRealm) SpawnNightCreatures();
         }
 
+        void AdvanceTimeMinutes(int minutes)
+        {
+            int previousDay = state.time.day;
+            Calendar.AddMinutes(state.time, minutes);
+            if (state.time.day > previousDay) CheckContractsDeadline();
+        }
+
         void OnNewDay()
         {
             var c = state.pc;
@@ -306,7 +315,6 @@ namespace Arthalion
             foreach (var k in new List<string>(state.vars.Keys))
                 if (k.StartsWith("wanted_")) { state.vars[k] = Math.Max(0, state.vars[k] - 20); }
             CheckFestival();
-            CheckContractsDeadline();
             FaithUpkeep();
         }
 
@@ -325,6 +333,7 @@ namespace Arthalion
             foreach (var f in db.festivals)
             {
                 if (f.month >= 0 && Calendar.Month(state.time) != f.month) continue;
+                if (f.kingdom != null && db.Location(state.location)?.kingdom != f.kingdom) continue;   // święto jednego królestwa
                 int d = Calendar.DayOfMonth(state.time);
                 if (d >= f.dayFrom && d <= f.dayTo) return f;
             }
@@ -395,10 +404,12 @@ namespace Arthalion
                 c.xp -= XpForLevel(c.level);
                 c.level++;
                 c.attrPoints += 1;
-                c.talentPoints += 1;
+                // punkt talentu tylko wtedy, gdy jest jeszcze na co go wydać (talenty, które postać kiedyś może poznać)
+                bool talent = TalentsLeftToLearn() > c.talentPoints;
+                if (talent) c.talentPoints += 1;
                 stats.Recalc();
                 c.hp = stats.MaxHp; c.energy = stats.MaxEnergy;
-                Msg("Awans! Osiągasz poziom " + c.level + ". Otrzymujesz punkt atrybutu i punkt talentu.", MsgType.Good);
+                Msg("Awans! Osiągasz poziom " + c.level + ". Otrzymujesz punkt atrybutu" + (talent ? " i punkt talentu." : ". Znasz już wszystkie dostępne talenty, więc punktu talentu nie ma."), MsgType.Good);
                 Fx("levelup", player.Pos, player.Pos, "POZIOM " + c.level, "#ffd700");
                 OnOpenScreen?.Invoke("levelup");
             }
@@ -456,6 +467,7 @@ namespace Arthalion
             player.statuses = state.pc.statuses;
             stats = new Stats(db, state);
             log.Clear();
+            RestoreContractOutcomes();
             RestoreStoryEnding();
             if (state.mode == "world")
             {

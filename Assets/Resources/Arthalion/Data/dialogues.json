@@ -18,7 +18,7 @@
       "once": false
      },
      {
-      "text": "Na co uważać za wsią?",
+      "text": "Na co uważać w okolicy?",
       "next": "about",
       "once": false
      },
@@ -48,7 +48,7 @@
    },
    {
     "id": "life",
-    "text": "„Nie ma kiedy łatać dachu. Jak kończę u siebie, sąsiad woła do swojego.”||„Byle do żniw. Potem byle do wiosny. I tak w kółko.”||„Od kiedy {n:żona|mąż} robi przy młynie, to ja noszę wodę i pilnuję dzieci. Więcej z nimi gadam niż przez całą zeszłą zimę.”",
+    "text": "„Nie ma kiedy łatać dachu. Jak kończę u siebie, sąsiad woła do swojego.”||„Roboty tyle, że ledwo znajduję chwilę, żeby usiąść i zjeść.”",
     "options": [
      {
       "text": "Co was najbardziej martwi?",
@@ -63,35 +63,57 @@
     ],
     "alts": [
      {
-      "cond": "season:vinri",
-      "text": "„Roztopy. Błoto po kolana, ale zasiewy ruszyły. Jak Vinri da deszczu w porę, będzie chleb.”||„Wiosna. Dzieci znów biegają nad rzeką, a my łatamy dachy po zimie.”"
+      "cond": "loc:ashdath",
+      "text": "„Dzień zaczynam od wody. Jeśli zaczekasz do południa, przy studni kolejka będzie aż do kramów.”"
+     },
+     {
+      "cond": "loc:granndil",
+      "text": "„Rano schodzimy do strumienia, zanim zrobi się gorąco. Resztę dnia człowiek spędza na suszeniu tego, co w lesie zdążyło przemoknąć.”"
+     },
+     {
+      "cond": "loc:walenhall",
+      "text": "„Gdy statek wchodzi do portu, kto ma siły, idzie do rozładunku. Czasem płacą zbożem i wtedy nikt nie narzeka.”"
+     },
+     {
+      "cond": "season:vinri;loc:marwen|loc:evankan|loc:wzgorza_uciekinierow",
+      "text": "„Roztopy. Błoto po kolana, ale zasiewy ruszyły. Jak Vinri da deszczu w porę, będzie chleb.”"
+     },
+     {
+      "cond": "season:pansus;loc:marwen|loc:evankan|loc:wzgorza_uciekinierow",
+      "text": "„Żniwa! Każde ręce się przydają. Byle poborcy nie zabrali połowy zbiorów.”"
      },
      {
       "cond": "season:tigarus",
-      "text": "„Upał jak w kuźni. Studnie płytsze z każdym dniem, a bydło ledwo stoi.”||„Czas Słońca. Pracujemy przed świtem i po zmroku, bo w południe nie idzie wytrzymać.”"
-     },
-     {
-      "cond": "season:pansus",
-      "text": "„Żniwa! Każde ręce się przydają. Chcesz zarobić? Nie? No tak.”||„Zbiory w tym roku niezłe. Byle poborcy nie zabrali połowy.”"
+      "text": "„Czas Słońca. Pracujemy przed świtem i po zmroku, bo w południe nie idzie wytrzymać.”"
      },
      {
       "cond": "season:buaan",
-      "text": "„Wichury. Wczoraj zerwało dach stodoły u sąsiada. Buaan się złości, mówią kapłani.”||„Czas Burz. Kto może, siedzi w domu i naprawia sieci albo uprzęże.”"
+      "text": "„Wichury. Wczoraj sąsiadowi zerwało dach. Rano poszliśmy szukać desek po całej okolicy.”"
      },
      {
       "cond": "season:orillan",
-      "text": "„Mróz trzyma, drwa się kończą. Byle do Roztopów.”||„Zima. Wilki podchodzą pod same płoty, a dzieci kaszlą.”"
+      "text": "„W porze Orillana szybko zapada zmrok. Trzeba się uwijać za dnia, póki jeszcze widać, co się robi.”"
      }
     ]
    },
    {
     "id": "worry",
-    "text": "„Mam siostrę w Lipowym Gaju. Dawniej słaliśmy sobie wieści raz na święto. Teraz co tydzień wypytuję każdego, kto jedzie w tamtą stronę.”||„Ceny. Sól o połowę droższa niż w zeszłym roku, a kupcy mówią, że drogi niebezpieczne.”||„Moja córka chce iść do miasta. A tam same nieszczęścia.”||„Ojciec nie może wstać z łóżka, a kapłan chodzi teraz tylko do tych, co mogą zapłacić.”",
+    "text": "„Ceny. Sól o połowę droższa niż w zeszłym roku. Kupcy mówią, że tyle teraz kosztuje sprowadzenie choćby worka.”||„Ojciec nie może wstać z łóżka. Pytam po sąsiadach, kto zna kogoś, kto mu pomoże.”",
     "options": [
      {
       "text": "Rozumiem.",
       "next": "start",
       "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "loc:walenhall|loc:vanzir",
+      "text": "„Mam siostrę w Lipowym Gaju. Dawniej słaliśmy sobie wieści raz na święto. Teraz co tydzień wypytuję każdego, kto jedzie w tamtą stronę.”"
+     },
+     {
+      "cond": "loc:lipowy_gaj",
+      "text": "„Siostra jest w Walenhall. Pisze, żebym do niej {n:jechał|jechała}. A kto zajmie moje miejsce na warcie?”"
      }
     ]
    },
@@ -163,7 +185,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Brudny płaszcz, zapadnięte policzki. „Wędrowcze… masz może coś do jedzenia? Cokolwiek.”||Ktoś siedzi przy drodze z tobołkiem. „Uciekamy ze wschodu. Umarli idą przez Galithię. Masz może kawałek chleba?”",
+    "text": "Brudny płaszcz, zapadnięte policzki. „{g:Wędrowcze|Wędrowczyni}… masz może coś do jedzenia? Cokolwiek.”||Ktoś siedzi z tobołkiem u stóp. „Idziemy od świtu. Masz może kawałek chleba?”",
     "options": [
      {
       "text": "Weź rację podróżną.",
@@ -180,7 +202,7 @@
       "once": false
      },
      {
-      "text": "Skąd uciekasz?",
+      "text": "Skąd przybywasz?",
       "next": "story",
       "once": false
      },
@@ -198,7 +220,7 @@
    },
    {
     "id": "thanks",
-    "text": "Chwyta rację obiema rękami, jakby bała się, że zniknie. „Niech Vinri ci to wynagrodzi, {g:dobry człowieku|dobra kobieto}. Dzieci dziś zjedzą.”",
+    "text": "Chwyta rację obiema rękami. „Niech Vinri ci to wynagrodzi, {g:dobry człowieku|dobra kobieto}. Dzieci dziś zjedzą.”",
     "options": [
      {
       "text": "Trzymajcie się.",
@@ -232,6 +254,16 @@
       "next": "start",
       "once": false
      }
+    ],
+    "alts": [
+     {
+      "cond": "loc:lipowy_gaj",
+      "text": "„Ze wschodu. W Lipowym Gaju mam kuzyna. Śpimy u niego wszyscy w jednej izbie. Dzieci mają przynajmniej dach nad głową.”"
+     },
+     {
+      "cond": "!kingdom:galithia",
+      "text": "„Z Galithii. Wyszliśmy z domu, kiedy na drodze rozpoznaliśmy starego sąsiada. Pochowaliśmy go trzy zimy wcześniej.”"
+     }
     ]
    },
    {
@@ -260,7 +292,7 @@
    },
    {
     "id": "where",
-    "text": "„Na zachód. Do Ligortu, mówią, że tam przyjmują. Albo do portu – może jakiś statek zabierze nas dalej.”||„Gdziekolwiek, byle dalej od Rubieży. Pracy szukam. Umiem prząść i kopać rowy.”",
+    "text": "„Na razie zostanę tutaj, jeśli znajdę pracę. Umiem prząść i kopać rowy.”",
     "options": [
      {
       "text": "Powodzenia.",
@@ -271,6 +303,32 @@
       "text": "Wróćmy do rozmowy.",
       "next": "start",
       "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "var:story_ending=1;kingdom:galithia",
+      "text": "„Chcę się dowiedzieć, czy dom jeszcze stoi. Spytam straż, czy ktoś już szedł traktem na wschód.”"
+     },
+     {
+      "cond": "var:story_ending=1",
+      "text": "„Chcę się dowiedzieć, czy dom jeszcze stoi. Najpierw spytam ludzi, którzy wracają z Galithii.”"
+     },
+     {
+      "cond": "loc:walenhall",
+      "text": "„Pytam w porcie o statek do Atelbornu. Jeśli nie będzie mnie stać na przeprawę, spróbuję znaleźć pracę przy rozładunku.”"
+     },
+     {
+      "cond": "loc:lipowy_gaj",
+      "text": "„Jeśli jeszcze raz przyjdą pod palisadę, wyjdziemy w stronę Vanziru. Tam jest garnizon i przystań.”"
+     },
+     {
+      "cond": "kingdom:galithia",
+      "text": "„Na zachód, do Ligortu, jeśli znajdę miejsce na statku. Pytam, którędy najłatwiej dostać się do portu.”"
+     },
+     {
+      "cond": "kingdom:ligort",
+      "text": "„Do Ligortu już dotarliśmy. Teraz szukam pracy i kąta na zimę.”"
      }
     ]
    }
@@ -413,12 +471,26 @@
    },
    {
     "id": "regulars",
-    "text": "„Woźnice, bagniarze, czasem jakiś najemnik. Kapłani przychodzą udawać, że nie piją.”||„Kupcy, co czekają na eskortę. Myśliwi. I ten stary w kącie – siedzi tu od trzech dni i nic nie mówi.”||„Wszyscy, co mają dwa miedziaki i suche gardło.”",
+    "text": "„Ludzie z okolicy i ci, którzy po drodze szukają łóżka. I ten stary w kącie – siedzi tu od trzech dni i nic nie mówi.”||„Wszyscy, co mają dwa miedziaki i suche gardło.”",
     "options": [
      {
       "text": "Rozumiem.",
       "next": "start",
       "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "loc:przylesie",
+      "text": "„Woźnice, bagniarze, czasem jakiś najemnik. Kapłani przychodzą udawać, że nie piją.”"
+     },
+     {
+      "cond": "loc:walenhall",
+      "text": "„Załogi, tragarze i ludzie, którzy czekają na miejsce na statku. Jak w porcie opóźni się odprawa, brakuje ławek.”"
+     },
+     {
+      "cond": "loc:ashdath",
+      "text": "„Przewodnicy i kupcy. Najdłużej siedzą ci, którzy jeszcze się targują, ile zapłacić za eskortę przez pustynię.”"
      }
     ]
    },
@@ -628,12 +700,30 @@
    },
    {
     "id": "work",
-    "text": "„Roboty jak nigdy. Wojsko kupuje groty i podkowy, a żelaza jak na lekarstwo.”||„Kiepsko. Węgla brak, a ruda z gór idzie dwa razy dłużej przez te przełęcze.”||„Same naprawy. Ludzie łatają stare zamiast kupować nowe – czasy takie.”",
+    "text": "„Same naprawy. Ludzie łatają stare zamiast kupować nowe – czasy takie.”||„Rano noże, po południu klamry. Wczoraj ktoś przez pół dnia czekał na zwykły zawias.”",
     "options": [
      {
       "text": "Rozumiem.",
       "next": "start",
       "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "loc:zelazny_fort;season:orillan",
+      "text": "„Mglistą Przełęcz zasypało. Dobrze, że od Durvanu jeszcze można dowieźć węgiel. Wojsko zamawia groty bez przerwy.”"
+     },
+     {
+      "cond": "loc:walenhall",
+      "text": "„Ostatni statek przywiózł żelazo z Durvanu. Ledwo wystarczy na bosaki, skoble i okucia, które zamówili w porcie.”"
+     },
+     {
+      "cond": "loc:kazalfell",
+      "text": "„Roboty tyle, że co tydzień trzeba dokupić węgla. Jak brakuje żelaza, pytam hutników, kiedy spuszczą następny wytop.”"
+     },
+     {
+      "cond": "feature:barracks",
+      "text": "„Wojsko kupuje groty i podkowy. Za ostatnią partię zapłacili, jak już schodziła z kowadła następna.”"
      }
     ]
    },
@@ -772,23 +862,83 @@
    },
    {
     "id": "goods",
-    "text": "„Część z portu, część od krasnoludów. Resztę… lepiej nie pytaj.”||„Karawana z Cienistej Skały przyszła tydzień temu. Następna za miesiąc, jak bogowie dadzą.”",
+    "text": "„Część biorę od ludzi z okolicy. Resztę zamawiam u kupców, którzy tu zaglądają.”||„Jak komuś zostanie płótna albo wosku po robocie, odkupię. Po większy towar trzeba słać zamówienie.”",
     "options": [
      {
       "text": "Rozumiem.",
       "next": "start",
       "once": false
      }
+    ],
+    "alts": [
+     {
+      "cond": "loc:walenhall;flag:arenda_trail_open",
+      "text": "„Sól i płótno dalej biorę ze statków z Atelbornu. Ale od strony Lipowego Gaju znów przyjeżdżają wozy. Łatwiej dostać drewno, odkąd można przejechać przez las.”"
+     },
+     {
+      "cond": "loc:walenhall",
+      "text": "„Sól i płótno biorę ze statków z Atelbornu. Z Durvanu przychodzą zapasy. Jak któryś statek się spóźni, najpierw schodzi prowiant. W porcie ciągle przybywa ludzi.”"
+     },
+     {
+      "cond": "loc:cienista_skala",
+      "text": "„Sól i płótno wożą mi z Graven. Woźnice wracają tam z tym, co kupią u nas albo od ludzi jadących gościńcem z Kazalfell.”"
+     },
+     {
+      "cond": "loc:marwen",
+      "text": "„Prowiant mam od ludzi z okolicznych gospodarstw. Płótno i sól zamawiam w Kaldornie. Czasem idą wozem, czasem łodzią po Nawie.”"
+     },
+     {
+      "cond": "loc:wyspa_thadwen",
+      "text": "„Większe zamówienia biorę z Xulvanu. Jak statek rzuci cumy, noszę skrzynie z nabrzeża, póki jeszcze jest jasno.”"
+     },
+     {
+      "cond": "loc:graven",
+      "text": "„Jedne skrzynie płyną z Elonhall rzeką, drugie przypływają z Winnej Przystani. Po płótno i sól idę na nabrzeże do ludzi, których znam.”"
+     },
+     {
+      "cond": "loc:atelborn",
+      "text": "„Prowiant biorę z Evankanu. Sól i płótno kupuję przy nabrzeżu, kiedy wchodzą statki.”"
+     },
+     {
+      "cond": "loc:ashdath",
+      "text": "„Część kupuję na miejscu. Sól i płótno biorę od karawan z Cienistej Skały. W drodze powrotnej zabierają daktyle i uzupełniają u nas wodę.”"
+     },
+     {
+      "cond": "feature:port",
+      "text": "„Drobiazgi kupuję na miejscu. Po cięższe skrzynie chodzę na nabrzeże, gdy załogi skończą rozładunek.”"
+     }
     ]
    },
    {
     "id": "special",
-    "text": "„Mam bandaże, racje, pochodnie. Ktoś ostatnio pytał o lampy – to też mam.” Mruga. „Zajrzyj w towary.”||„Coś na drogę? Płaszcz, prowiant, sznur. Wędrowiec bez sznura to trup z ambicjami.”",
+    "text": "„Pokażę ci, co zostało. Szukasz czegoś na drogę?”",
     "options": [
      {
       "text": "Rozumiem.",
       "next": "start",
       "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "shopstock:lantern;shopstock:lamp_oil",
+      "text": "„Mam latarnię i olej. Jeśli masz jeszcze kawał drogi przed sobą, przydadzą się po zmroku.”"
+     },
+     {
+      "cond": "shopstock:lantern",
+      "text": "„Mam latarnię. Zajrzyj na ladę, pokażę ci ją.”"
+     },
+     {
+      "cond": "shopstock:ration;shopstock:bandage;shopstock:torch",
+      "text": "„Mam racje, bandaże i pochodnie. Weź tyle, żeby ci starczyło do następnej osady.”"
+     },
+     {
+      "cond": "shopstock:torch",
+      "text": "„Pochodnie jeszcze są. Wziąć ci jedną z półki?”"
+     },
+     {
+      "cond": "shopstock:ration",
+      "text": "„Mam racje na drogę. Powiedz, na ile dni ci potrzeba.”"
      }
     ]
    },
@@ -1021,7 +1171,7 @@
    },
    {
     "id": "rare",
-    "text": "„Noctus kwitnie tylko nocą, w miejscach, gdzie umarło dużo światła. Modrzenica na Modrych Wzgórzach wiosną. A szarzyca lubi zimne doliny i cień.”",
+    "text": "„Noctusa szukaj na mokradłach. Rośnie choćby na Wiedźmich Torfowiskach, a w Mardanii znajdziesz go w Płaczącym Lesie. Modrzenica kwitnie na Modrych Wzgórzach od Wodnia do Skwarca.”",
     "options": [
      {
       "text": "Zapamiętam.",
@@ -1644,7 +1794,7 @@
     "text": "Kapitan przyciska do skrzyni zawilgły spis ładunku. „Uważaj na linę pod nogami. Nie odbijemy, dopóki nie wyciągną beczki spod pokładu.”||Kapitan portu żuje tytoń i patrzy na morze. „{hello}. Płyniesz gdzieś czy {g:przyszedłeś|przyszłaś} popatrzeć na mewy?”",
     "options": [
      {
-      "text": "Dokąd płyną statki?",
+      "text": "Dokąd można stąd popłynąć?",
       "next": "routes",
       "once": false
      },
@@ -1656,6 +1806,13 @@
      {
       "text": "Bezpiecznie na morzu?",
       "next": "danger",
+      "cond": "!loc:czarny_brod",
+      "once": false
+     },
+     {
+      "text": "Bezpiecznie na rzece?",
+      "next": "danger",
+      "cond": "loc:czarny_brod",
       "once": false
      },
      {
@@ -1669,16 +1826,40 @@
       "once": false
      }
     ],
-    "returnText": "Kapitan trzyma dłoń na mokrej liście. „Jeszcze jakiś port?”"
+    "returnText": "Kapitan trzyma dłoń na mokrej liście. „Co jeszcze chcesz wiedzieć?”",
+    "alts": [
+     {
+      "cond": "loc:czarny_brod",
+      "text": "Kapitan sprawdza zanurzenie łodzi przy nabrzeżu. „Jeśli płyniesz do Elonhall, poczekaj chwilę. Garnizon musi jeszcze zajrzeć do beczek.”"
+     }
+    ]
    },
    {
     "id": "routes",
-    "text": "„Do portów na naszych trasach – które to, zobaczysz na mapie przy przystani. Powiedz, dokąd chcesz, a popytam załogi, kto bierze ludzi. Kupcy mają pierwszeństwo, chyba że któryś woli wieźć pod pokładem człowieka niż kolejną beczkę.”",
+    "text": "„Sprawdź szlak na mapie podróży. Jeśli jest połączenie, popytam załogi, kto bierze ludzi. Kupcy mają pierwszeństwo, chyba że któryś woli zabrać pasażera niż kolejną beczkę.”",
     "options": [
      {
       "text": "Rozumiem.",
       "next": "start",
       "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "loc:czarny_brod",
+      "text": "„Do Elonhall płyniemy Atherą. Stamtąd można płynąć dalej do Graven. Tylko nie stawiaj pakunków na końcu pomostu. Zabieramy je na pokład dopiero po odprawie.”"
+     },
+     {
+      "cond": "loc:walenhall",
+      "text": "„Do Durvanu, Atelbornu i Amalren. Jeśli zależy ci na czasie, pytaj, który statek skończył już ładować.”"
+     },
+     {
+      "cond": "loc:graven",
+      "text": "„W górę rzeki płyniemy do Elonhall. Do Winnej Przystani i Walendornu wyjdziesz morzem. Sprawdź resztę połączeń na mapie, zanim zapłacisz za miejsce.”"
+     },
+     {
+      "cond": "loc:wyspa_thadwen",
+      "text": "„Stąd pływamy do Xulvanu. Jeśli chcesz się dostać dalej, tam wynajmiesz miejsce na innym statku.”"
      }
     ]
    },
@@ -1694,6 +1875,10 @@
     ],
     "alts": [
      {
+      "cond": "loc:czarny_brod",
+      "text": "„Na Atherze najgorsze są wezbrania. Po ulewie nurt potrafi nieść pnie i gałęzie. Wtedy szukamy miejsca, gdzie można bezpiecznie przybić.”"
+     },
+     {
       "cond": "season:buaan",
       "text": "Kapitan pokazuje brodą na chmury. „Właśnie trwa pora Buaana. Licz dzień zapasu. Jak wiatr obróci, załoga przeczeka w zatoce.”"
      }
@@ -1701,12 +1886,22 @@
    },
    {
     "id": "danger",
-    "text": "„Piraci rzadziej niż kiedyś – wojna wszystkich wyssała. Ale przy wybrzeżach Galithii coś pływa pod wodą. Coś dużego. Rybacy nie wypływają po zmroku.”",
+    "text": "„Na otwartej wodzie pogoda potrafi się zmienić, zanim ląd zniknie z oczu. Jak załoga każe zejść pod pokład, zejdź od razu.”",
     "options": [
      {
       "text": "Rozumiem.",
       "next": "start",
       "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "loc:czarny_brod",
+      "text": "„Trzymaj się łodzi i słuchaj przewoźnika. Z brzegu widać wodę, a z dziobu widać jeszcze, gdzie nurt wypchnął mielizny.”"
+     },
+     {
+      "cond": "loc:walenhall|loc:vanzir",
+      "text": "„Przy galithijskim brzegu coś pływa pod wodą. Coś dużego. Rybacy, których znam, nie wypływają po zmroku.”"
      }
     ]
    },
@@ -2480,10 +2675,10 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Parobek z karczmy przyciska szmatę do boku krasnoluda. Woda w misce pod ławą dawno zrobiła się czerwona. Ranny trzyma zapieczętowany list pod koszulą. „Zamknij drzwi. Ci z przełęczy mogą jeszcze tu zajrzeć.”",
+    "text": "Parobek z karczmy przyciska szmatę do boku krasnoluda. Woda w misce pod ławą dawno zrobiła się czerwona. Ranny trzyma zapieczętowany list pod koszulą. „Zamknij drzwi. Dopadli mnie na Mglistej Przełęczy. Woźnica z Hondfell wywiózł mnie na południe. Nie wiem, czy dotarli za nami aż tutaj.”",
     "options": [
      {
-      "text": "Kim byli ludzie z przełęczy?",
+      "text": "Kto cię napadł?",
       "next": "who",
       "once": false
      },
@@ -2509,6 +2704,18 @@
      {
       "cond": "flag:got_letter",
       "text": "Na ławie leży zwinięty bandaż Hadrika."
+     },
+     {
+      "cond": "loc:walenhall",
+      "text": "Parobek z karczmy przyciska szmatę do boku krasnoluda. Woda w misce pod ławą dawno zrobiła się czerwona. Ranny trzyma zapieczętowany list pod koszulą. „Dostałem pod Gravefell. W Durvanie wnieśli mnie na statek. Gdyby ktoś w porcie pytał o list, niczego nie {g:widziałeś|widziałaś}.”"
+     },
+     {
+      "cond": "loc:cienista_skala",
+      "text": "Parobek z karczmy przyciska szmatę do boku krasnoluda. Woda w misce pod ławą dawno zrobiła się czerwona. Ranny trzyma zapieczętowany list pod koszulą. „Dopłynąłem do Graven. Dopadli mnie dopiero na trakcie stamtąd. Do miasta dowieźli mnie ludzie z wozu. Zamknij drzwi.”"
+     },
+     {
+      "cond": "loc:granndil",
+      "text": "Parobek z karczmy przyciska szmatę do boku krasnoluda. Woda w misce pod ławą dawno zrobiła się czerwona. Ranny trzyma zapieczętowany list pod koszulą. „Zajechali mi drogę między Kentrahs a wsią. Uciekłem w las. Ktoś z tutejszych znalazł mnie o świcie. Zamknij drzwi.”"
      }
     ]
    },
@@ -2725,7 +2932,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Król Galithii, krasnolud o siwej brodzie zaplecionej w warkocze, stoi nad mapą pełną czarnych znaków. Każdy znak to utracona osada. „Kolejny ochotnik? Mów. Krótko.”",
+    "text": "Król Galithii, krasnolud o siwej brodzie zaplecionej w warkocze, stoi nad mapą pełną czarnych znaków. Przy kilku szpilkach leżą złożone meldunki. „Kolejny ochotnik? Mów. Krótko.”",
     "options": [
      {
       "text": "Niosę list Hadrika. Kurier nie żyje.",
@@ -2828,12 +3035,18 @@
    },
    {
     "id": "map",
-    "text": "„Wsie. Kopalnie. Porty.” Przesuwa palcem po znakach. „Tu był Lipowy Gaj. Tu Słonogród. Tu moja siostra miała dom.” Odwraca wzrok. „Każdy znak to obietnica, której nie dotrzymałem.”",
+    "text": "„Czarne krzyże oznaczają osady, które padły. Tu był Słonogród. Tu moja siostra miała dom.” Przesuwa palcem do szpilki z meldunkiem. „A tu Lipowy Gaj. Jeszcze stoi. Co noc proszą o ludzi na wartę.”",
     "options": [
      {
-      "text": "Przykro mi, panie.",
+      "text": "Rozumiem, panie.",
       "next": "start",
       "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "var:story_ending=1",
+      "text": "„Tu był Słonogród. Każdy czarny krzyż to osada, która padła.” Przesuwa palcem do szpilki. „A tu Lipowy Gaj. Przysłali meldunek, że wreszcie mogą wysłać ludzi do naprawy kładki.”"
      }
     ]
    },
@@ -3810,7 +4023,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Krasnolud w okularach z mosiądzu, z palcami poplamionymi atramentem, nie odrywa pióra od kartki. „Czekam na kuriera z przełęczy. Jeśli masz dla mnie wiadomość, mów.”",
+    "text": "Krasnolud w okularach z mosiądzu, z palcami poplamionymi atramentem, nie odrywa pióra od kartki. „Czekam na wieści od kuriera. Jeśli masz dla mnie wiadomość, mów.”",
     "options": [
      {
       "text": "Hadrik nie dotarł. Zmarł w karczmie, kiedy oddał mi list.",
@@ -3885,7 +4098,7 @@
    },
    {
     "id": "alive",
-    "text": "„Żyje?” Thoren zrywa się od stołu i zaraz siada z powrotem. „Ma przy sobie list z pieczęcią archiwum. Niech nie oddaje go nikomu poza królem albo komuś, komu sam zaufa. Wracaj do niego, zanim zrobią to ci z przełęczy.”",
+    "text": "„Żyje?” Thoren zrywa się od stołu i zaraz siada z powrotem. „Ma przy sobie list z pieczęcią archiwum. Niech oddaje go tylko królowi albo komuś, komu sam zaufa. Wróć do niego, zanim napastnicy znów go znajdą.”",
     "options": [
      {
       "text": "Wracam do niego.",
@@ -5755,7 +5968,7 @@
    },
    {
     "id": "done",
-    "text": "Wiesna płacze cicho, nie ocierając łez. „Dziękuję. Siostra… teraz może odejść spokojnie.” Wciska ci w dłonie pęk ciemnych kwiatów. „Weź Noctusa – kwitnie tylko tutaj i w Płaczącym Lesie.”",
+    "text": "Wiesna płacze cicho, nie ocierając łez. „Dziękuję. Siostra… teraz może odejść spokojnie.” Wciska ci w dłonie pęk ciemnych kwiatów. „Weź Noctusa. Te kwiaty zbierałam tu, w mokrej ziemi między kępami trzciny.”",
     "options": [
      {
       "text": "Przykro mi z powodu siostry.",
@@ -5767,7 +5980,7 @@
     "alts": [
      {
       "cond": "flag:wiesna_truth",
-      "text": "Wiesna płacze cicho, nie ocierając łez. Sznur siostry trzyma owinięty wokół nadgarstka. „Stare zejście… Pójdę tam za dnia. O takiej porze zwykle stawiałyśmy łódź na wodę.” Wciska ci w dłonie pęk ciemnych kwiatów. „Weź Noctusa – kwitnie tylko tutaj i w Płaczącym Lesie.”"
+      "text": "Wiesna płacze cicho, nie ocierając łez. Sznur siostry trzyma owinięty wokół nadgarstka. „Stare zejście… Pójdę tam za dnia. O takiej porze zwykle stawiałyśmy łódź na wodę.” Wciska ci w dłonie pęk ciemnych kwiatów. „Weź Noctusa. Zbierałyśmy go przy starym zejściu.”"
      }
     ]
    },
@@ -5825,7 +6038,7 @@
       "once": false
      },
      {
-      "text": "[Słonogród] Doki są czyste.",
+      "text": "[Słonogród] Plugawy troll nie żyje.",
       "next": "done",
       "cond": "quest:sq_slonogrod;flag:slonogrod_cleared",
       "once": false
@@ -5977,6 +6190,25 @@
       "once": false
      },
      {
+      "text": "Podobno brat Radosz coś widział w kryptach.",
+      "next": "ritual_q",
+      "cond": "questdone:sq_uspieni;!queststarted:sq_ritual",
+      "once": false
+     },
+     {
+      "text": "[Zejdź z bratem Radoszem do starszej krypty]",
+      "next": "end",
+      "cond": "quest:sq_ritual=descend",
+      "act": "scenario:crypt",
+      "once": false
+     },
+     {
+      "text": "Wróciliśmy ze starszej krypty.",
+      "next": "ritual_done",
+      "cond": "quest:sq_ritual=report",
+      "once": false
+     },
+     {
       "text": "Opowiedz o Kulcie Wstrzymanego Oddechu.",
       "next": "cult",
       "once": false
@@ -6001,6 +6233,75 @@
      {
       "cond": "questdone:sq_uspieni",
       "text": "Hostomił kłania się nisko. „Uśpieni śpią spokojnie, a my razem z nimi. Orillan pamięta twoje imię.”"
+     }
+    ]
+   },
+   {
+    "id": "ritual_q",
+    "text": "Hostomił blednie. „Radosz zszedł niżej, niż wolno – do starszej krypty, zamurowanej jeszcze za mojego mistrza. Ktoś ją otworzył. Są tam czarne świece i śpiew.” Zniża głos. „Kultyści wrócili i tym razem chcą przebudzić Uśpionego. Radosz zna drogę, ale walczyć nie umie. Musisz wybrać, czego pilnujesz – jego czy kręgu.”",
+    "options": [
+     {
+      "text": "Zejdę z nim.",
+      "next": "end",
+      "act": "quest:sq_ritual",
+      "once": false
+     },
+     {
+      "text": "Nie teraz.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "ritual_done",
+    "text": "„Mów.” Hostomił słucha w milczeniu.",
+    "options": [
+     {
+      "text": "Krąg przerwany, Radosz żyje.",
+      "next": "end",
+      "cond": "flag:crypt_ritual_stopped;flag:crypt_guide_alive",
+      "act": "complete:sq_ritual;gold:300;faith:5;rep:antryian:10",
+      "once": false
+     },
+     {
+      "text": "Krąg przerwany, ale Radosz zginął.",
+      "next": "end",
+      "cond": "flag:crypt_ritual_stopped;flag:crypt_guide_dead",
+      "act": "complete:sq_ritual;gold:200;rep:antryian:5",
+      "once": false
+     },
+     {
+      "text": "Uśpiony się przebudził. Radosz żyje.",
+      "next": "end",
+      "cond": "flag:crypt_ritual_done;flag:crypt_guide_alive",
+      "act": "complete:sq_ritual;gold:150;rep:antryian:3",
+      "once": false
+     },
+     {
+      "text": "Uśpiony się przebudził, a Radosz zginął.",
+      "next": "end",
+      "cond": "flag:crypt_ritual_done;flag:crypt_guide_dead",
+      "act": "complete:sq_ritual;gold:100",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "flag:crypt_ritual_stopped;flag:crypt_guide_alive",
+      "text": "Radosz stoi obok, blady, ale cały. Hostomił obejmuje go i długo nie puszcza. „Krąg rozbity, a mój uczeń żyje. Orillan cię prowadzi.” Wręcza ci sakiewkę ze skarbca świątyni."
+     },
+     {
+      "cond": "flag:crypt_ritual_stopped;flag:crypt_guide_dead",
+      "text": "Hostomił zamyka oczy. „Uśpieni śpią dalej. Radosz zapłacił za to najwyższą cenę.” Długo milczy. „Wezmę go na górę sam.”"
+     },
+     {
+      "cond": "flag:crypt_ritual_done;flag:crypt_guide_alive",
+      "text": "„Przebudzony…” Hostomił chwyta się pulpitu. „Lód nie trzyma już wszystkich. Dobrze, że Radosz wrócił – będzie wiedział, który sarkofag pilnować.”"
+     },
+     {
+      "cond": "flag:crypt_ritual_done;flag:crypt_guide_dead",
+      "text": "Hostomił długo nie mówi nic. „Straciłem ucznia i jednego z Uśpionych tej samej nocy.” Kładzie przed tobą kilka monet, nie patrząc ci w oczy."
      }
     ]
    },
@@ -6480,6 +6781,24 @@
       "once": false
      },
      {
+      "text": "Kamienie pieczętne leżą wokół pustego miejsca po tiarze.",
+      "next": "sealed",
+      "cond": "quest:sq_tiara_seal=report",
+      "once": false
+     },
+     {
+      "text": "Chcę dokończyć pieczęć w lesie bez tiary.",
+      "next": "seal_offer",
+      "cond": "flag:arenda_tiara_taken;questdone:sq_tiara;!queststarted:sq_tiara_seal",
+      "once": false
+     },
+     {
+      "text": "Co z pieczęcią druidów w lesie?",
+      "next": "late_seal",
+      "cond": "flag:arenda_tiara_left;questdone:sq_tiara;!flag:arenda_trail_open",
+      "once": false
+     },
+     {
       "text": "Co się stało z Arendą?",
       "next": "arenda",
       "once": false
@@ -6502,6 +6821,14 @@
     ],
     "alts": [
      {
+      "cond": "questdone:sq_tiara;flag:arenda_trail_open",
+      "text": "Hrodvar salutuje ci po żołniersku. „Wozy znowu jeżdżą traktem przez las. Walenhall ma u ciebie dług.”"
+     },
+     {
+      "cond": "questdone:sq_tiara_seal",
+      "text": "Hrodvar salutuje ci po żołniersku. „Krąg mówi, że kamień w Sercu Lasu stanął. Drzewa milczą, ludzie śpią.”"
+     },
+     {
       "cond": "questdone:sq_tiara",
       "text": "Hrodvar salutuje ci po żołniersku. „Drzewa milczą, ludzie śpią. Walenhall ma u ciebie dług.”"
      }
@@ -6522,6 +6849,12 @@
       "next": "start",
       "once": false
      }
+    ],
+    "alts": [
+     {
+      "cond": "level<9",
+      "text": "„Kiedyś strzegła go druidka, Arenda Szarokora. Po otwarciu Wrót drzewa zaczęły śpiewać po nocach – a ci, którzy poszli słuchać, wracali jako coś innego. W sercu lasu siedzi coś, co kiedyś było strażnikiem.” Kasztelan zaciska szczęki. „Spaczenie zabiło las. Zabije i Walenhall.” Hrodvar mierzy cię wzrokiem. „Tylko nie idź tam za wcześnie. Strażnik połamał już ludzi lepiej uzbrojonych niż ty. Wróć, kiedy będziesz {g:gotowy|gotowa}.”"
+     }
     ]
    },
    {
@@ -6537,7 +6870,7 @@
    },
    {
     "id": "circlet",
-    "text": "„Obręcz? To tiara Arendy.” Hrodvar długo milczy. „Jej krąg chciałby ją z powrotem. Starzy przy spichlerzu woleliby, żeby została z nią w lesie. Ty ją {g:znalazłeś|znalazłaś}, ty zdecyduj. Potem wróć i powiedz mi, co {g:zrobiłeś|zrobiłaś}.”",
+    "text": "„Obręcz? To tiara Arendy.” Hrodvar długo milczy. „Jej krąg mówi, że tiara pije nadmiar mocy ziemi. Póki leży pod korzeniami, las nie kamienieje, a druidzi mogą oprzeć na niej pieczęć i oczyścić trakt. Ale to też oręż dla kogoś, kto włada ziemią – starzy przy spichlerzu pamiętają, co Arenda nią robiła. Ty ją {g:znalazłeś|znalazłaś}, ty zdecyduj. Potem wróć i powiedz mi, co {g:zrobiłeś|zrobiłaś}.”",
     "options": [
      {
       "text": "Zdecyduję na miejscu.",
@@ -6564,6 +6897,28 @@
      {
       "text": "Dla Galithii.",
       "next": "end",
+      "cond": "flag:arenda_tiara_left",
+      "act": "complete:sq_tiara;give:arenda_amulet;flag:arenda_trail_open;journal:Hrodvar przekazał amulet kręgu Arendy. Druidzi oprą pieczęć na tiarze, a trakt z Walenhall przez Las Ostatniej Pieśni znów jest otwarty.",
+      "once": false
+     },
+     {
+      "text": "Dla Galithii. Zaniosę kamienie do Serca Lasu.",
+      "next": "end",
+      "cond": "flag:arenda_tiara_taken",
+      "act": "complete:sq_tiara;quest:sq_tiara_seal;give:arenda_seal_stones",
+      "once": false
+     },
+     {
+      "text": "Dla Galithii. Na kamienie przyjdzie czas.",
+      "next": "end",
+      "cond": "flag:arenda_tiara_taken",
+      "act": "complete:sq_tiara;journal:Hrodvar przechowa kamienie pieczętne kręgu Arendy. Bez nich korzenie w Sercu Lasu będą dalej kamienieć.",
+      "once": false
+     },
+     {
+      "text": "Dla Galithii.",
+      "next": "end",
+      "cond": "!flag:arenda_tiara_left;!flag:arenda_tiara_taken",
       "act": "complete:sq_tiara",
       "once": false
      }
@@ -6571,11 +6926,52 @@
     "alts": [
      {
       "cond": "flag:arenda_tiara_left",
-      "text": "Hrodvar słucha do końca. „Pod korzeniami? Zostanie tam. Nie znajdę nikogo, kto po tym wszystkim zechce pójść jej szukać.”"
+      "text": "Hrodvar słucha do końca, potem sięga do skrzyni pod blankami. „Krąg Arendy zostawił to u mnie na taki dzień – dla tego, kto odda lasowi to, co do niego należy.” Kładzie ci na dłoni amulet z kory zalanej srebrem. „Druidzi oprą pieczęć na tiarze. Każę ogłosić w porcie, że trakt przez las jest znowu otwarty.”"
      },
      {
       "cond": "flag:arenda_tiara_taken",
-      "text": "Hrodvar cofa ręce. „Schowaj ją. Starzy przy spichlerzu pamiętają ją na głowie Arendy. Zanim ktoś ją zobaczy, porozmawiam z jej kręgiem.”"
+      "text": "Hrodvar cofa ręce. „Schowaj ją. Starzy przy spichlerzu pamiętają ją na głowie Arendy.” Milknie na chwilę. „Krąg mówi, że bez tiary korzenie zaczną kamienieć, a dreniry poczują to pierwsze. Zostawili mi kamienie pieczętne. Taka pieczęć jest słabsza – trakt dalej będzie zły – ale las przestanie się zmieniać. Zapłatę dostaniesz tak czy inaczej.”"
+     }
+    ]
+   },
+   {
+    "id": "seal_offer",
+    "text": "„Dobrze.” Hrodvar wyjmuje z sakwy siedem płaskich kamieni owiniętych łykiem. „Krąg mówi: ułóż je wokół pustego miejsca po tiarze. Póki tego nie zrobisz, dreniry będą się na ciebie rzucać.”",
+    "options": [
+     {
+      "text": "Zajmę się tym.",
+      "next": "end",
+      "act": "quest:sq_tiara_seal;give:arenda_seal_stones",
+      "once": false
+     },
+     {
+      "text": "Jeszcze nie teraz.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "sealed",
+    "text": "Hrodvar słucha i kiwa głową. „Druidzi wyczuli to wczoraj w nocy – kamień w Sercu Lasu stanął. Trakt dalej będzie zły, bo bez tiary las nie ma gdzie oddać nadmiaru mocy. Ale przynajmniej kamień nie przyjdzie do nas.” Kładzie przed tobą sakiewkę.",
+    "options": [
+     {
+      "text": "Dziękuję.",
+      "next": "end",
+      "act": "complete:sq_tiara_seal",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "late_seal",
+    "text": "„Krąg Arendy oparł już pieczęć na tiarze.” Hrodvar sięga do skrzyni pod blankami i kładzie ci na dłoni amulet z kory zalanej srebrem. „Zostawili to u mnie dla ciebie. Trakt przez las jest otwarty – każę to ogłosić w porcie.”",
+    "options": [
+     {
+      "text": "Dziękuję.",
+      "next": "end",
+      "act": "give:arenda_amulet;flag:arenda_trail_open;journal:Hrodvar przekazał amulet kręgu Arendy. Trakt z Walenhall przez Las Ostatniej Pieśni znów jest otwarty.",
+      "once": false
      }
     ]
    },
@@ -7752,20 +8148,26 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Między korzeniami tkwi ciemna obręcz. Srebro prześwituje tylko na krawędzi. Przy kamieniu powietrze drży, jakby las wciąż próbował wyrównać oddech.",
+    "text": "Między korzeniami tkwi ciemna obręcz. Srebro prześwituje tylko na krawędzi. Korzenie, które jej dotykają, są żywe i wilgotne, ale krok dalej przechodzą w szary kamień. Granica biegnie równo wokół obręczy, jakby to ona trzymała kamień z dala od lasu.",
     "options": [
      {
-      "text": "[Zostaw tiarę pod korzeniami]",
+      "text": "[Przyjrzyj się granicy korzeni]",
+      "next": "roots",
+      "cond": "!flag:arenda_tiara_decided",
+      "once": false
+     },
+     {
+      "text": "[Zapieczętuj tiarę pod korzeniami]",
       "next": "end",
       "cond": "flag:arenda_grove_cleansed;!flag:arenda_tiara_taken;!flag:arenda_tiara_left;!has:stone_tiara",
-      "act": "leave_tiara;journal:Kamienna Tiara została w Sercu Lasu.",
+      "act": "leave_tiara;journal:Kamienna Tiara została zapieczętowana pod korzeniami w Sercu Lasu. Trzeba powiedzieć o tym Hrodvarowi.",
       "once": false
      },
      {
       "text": "[Zabierz tiarę]",
       "next": "end",
       "cond": "flag:arenda_grove_cleansed;!flag:arenda_tiara_taken;!flag:arenda_tiara_left;!has:stone_tiara",
-      "act": "take_tiara;journal:Kamienna Tiara zabrana z korzeni w Sercu Lasu.",
+      "act": "take_tiara;journal:Kamienna Tiara zabrana z korzeni w Sercu Lasu. Granica kamienia nie ma się już czego trzymać.",
       "once": false
      },
      {
@@ -7776,6 +8178,13 @@
       "once": false
      },
      {
+      "text": "[Ułóż kamienie pieczętne wokół pustego miejsca]",
+      "next": "end",
+      "cond": "flag:arenda_tiara_taken;quest:sq_tiara_seal=seal;item:arenda_seal_stones",
+      "act": "seal_grove;journal:Kamienie pieczętne kręgu leżą wokół pustego miejsca po tiarze. Kamienienie Serca Lasu stanęło.",
+      "once": false
+     },
+     {
       "text": "Odejdź.",
       "next": "end",
       "once": false
@@ -7783,12 +8192,425 @@
     ],
     "alts": [
      {
+      "cond": "flag:arenda_seal_done",
+      "text": "W miejscu po obręczy leżą kamienie kręgu, wciśnięte w mech. Szara granica stanęła – dalej nie pełznie, ale też się nie cofa."
+     },
+     {
+      "cond": "flag:arenda_roots_stone",
+      "text": "Pusty ślad po obręczy otacza szary pierścień. Kamień wspiął się po korzeniach na wysokość kolan i trzeszczy cicho, jakby rósł."
+     },
+     {
       "cond": "flag:arenda_tiara_taken",
-      "text": "Na kamieniu został ślad w kształcie obręczy."
+      "text": "Na kamieniu został ślad w kształcie obręczy. Szara granica drgnęła i przesunęła się o palec w stronę żywych korzeni."
      },
      {
       "cond": "flag:arenda_tiara_left",
-      "text": "Korzenie zakryły już część srebra."
+      "text": "Korzenie zamknęły się nad obręczą. Szara granica cofnęła się o krok, a pod korą znowu płynie sok."
+     }
+    ]
+   },
+   {
+    "id": "roots",
+    "text": "Klękasz przy granicy. Po jednej stronie kora pęka pod paznokciem, po drugiej zgrzyta jak łupek. Od obręczy bije chłód – nie zimno metalu, tylko ciężar, jakby wciągała w siebie moc ziemi, która inaczej zamieniłaby las w skałę. Gdyby ją zabrać, granica nie miałaby się czego trzymać.",
+    "options": [
+     {
+      "text": "Wróć do obręczy.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_house",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Przy drzwiach przybito tabliczkę: „Na sprzedaż. Pytać w radzie osady.” {housename}. {housedesc}\n\nCena: {houseprice}. Rada sprzeda dom komuś, kto ma w królestwie reputację co najmniej {houserep}. {housenote}\n\n{houseblock}",
+    "options": [
+     {
+      "text": "[Kup dom – {houseprice}]",
+      "next": "start",
+      "cond": "!house",
+      "act": "buy_house",
+      "once": false
+     },
+     {
+      "text": "Co dostanę razem z domem?",
+      "next": "about",
+      "cond": "!house",
+      "once": false
+     },
+     {
+      "text": "[Zamów skrzynię – {furnprice:chest}] {furndesc:chest}",
+      "next": "start",
+      "cond": "house;!housefurn:chest",
+      "act": "buy_furn:chest",
+      "once": false
+     },
+     {
+      "text": "[Okuj skrzynię – {furnprice:chest2}] {furndesc:chest2}",
+      "next": "start",
+      "cond": "house;housefurn:chest;!housefurn:chest2",
+      "act": "buy_furn:chest2",
+      "once": false
+     },
+     {
+      "text": "[Postaw kominek – {furnprice:fireplace}] {furndesc:fireplace}",
+      "next": "start",
+      "cond": "house;!housefurn:fireplace",
+      "act": "buy_furn:fireplace",
+      "once": false
+     },
+     {
+      "text": "[Zamów stół alchemiczny – {furnprice:alchemy}] {furndesc:alchemy}",
+      "next": "start",
+      "cond": "house;!housefurn:alchemy",
+      "act": "buy_furn:alchemy",
+      "once": false
+     },
+     {
+      "text": "[Zamów kowadło – {furnprice:anvil}] {furndesc:anvil}",
+      "next": "start",
+      "cond": "house;!housefurn:anvil",
+      "act": "buy_furn:anvil",
+      "once": false
+     },
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "house",
+      "text": "Na tabliczce ktoś domalował: „{name} – własność”. {housename}. {housedesc}\n\nWyposażenie zamawiasz tutaj – rzemieślnicy przyniosą je od razu. {housenote}"
+     }
+    ]
+   },
+   {
+    "id": "about",
+    "text": "Dom kupujesz raz i na zawsze. Łóżko jest w cenie: śpisz w nim za darmo i wstajesz w pełni sił, a nikt nie zakłóci ci snu.\n\nPotem możesz go urządzić: skrzynia trzyma rzeczy, które nie obciążają postaci, kominek daje ciepłe światło i pozwala gotować, a stół alchemiczny i kowadło zastąpią wizytę u alchemika czy w kuźni. W stolicach wszystko jest droższe, na wsi – najtaniej.",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_home_bed",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Twoje łóżko. We własnym domu nikt nie zakłóci ci snu.",
+    "options": [
+     {
+      "text": "[Prześpij się do rana (8 h)]",
+      "next": "end",
+      "act": "home_sleep",
+      "once": false
+     },
+     {
+      "text": "[Odpocznij krótko]",
+      "next": "end",
+      "act": "screen:rest",
+      "once": false
+     },
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "housefurn:fireplace",
+      "text": "Twoje łóżko. W kominku żarzą się węgle, a nikt nie zakłóci ci snu."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_ford_tracks",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Koleiny skręcają z traktu ku staremu brodowi. W błocie odcisk podkowy, plama smaru z osi i świeże ślady butów – kilka par.",
+    "options": [
+     {
+      "text": "[Idź śladem do brodu]",
+      "next": "end",
+      "cond": "quest:sq_lost_wagon=search",
+      "act": "scenario:ford",
+      "once": false
+     },
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "flag:ford_wagon_saved",
+      "text": "Koleiny prowadzą już prosto do miasta. Ktoś zasypał dziurę w trakcie i postawił znak: „Tędy bezpiecznie – Tobiasz”."
+     },
+     {
+      "cond": "flag:ford_wagon_lost",
+      "text": "Przy brodzie leży rozbita beczka. Nurt zabrał resztę."
+     },
+     {
+      "cond": "!queststarted:sq_lost_wagon",
+      "text": "Stary drogowskaz pokazuje bród na Atherze. Nikt tędy ostatnio nie jeździ – woźnice wolą most."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_camp_path",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Ścieżka między świerkami. Ślady wielu butów i kół wozu, na korze wycięte znaki. Zza wzgórza ciągnie dym z obozu.",
+    "options": [
+     {
+      "text": "[Podkradnij się do obozu rozbójników]",
+      "next": "end",
+      "cond": "quest:sq_bell_camp=camp",
+      "act": "scenario:camp",
+      "once": false
+     },
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "flag:camp_done",
+      "text": "Obóz za wzgórzem stoi pusty. Dzwon ktoś zdjął i zakopał w błocie."
+     },
+     {
+      "cond": "!queststarted:sq_bell_camp",
+      "text": "Ścieżka znika między świerkami. Ktoś wyciął na korze znaki – nie wyglądają przyjaźnie."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_fair_contest",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "{npc} stoi przy tablicy z kredą, za nią snopy, tarcza z wieńcem i ławka dla śpiewaków. „Jarmarczne zawody! Wpisowe dziesięć talorów, w nagrodę sakiewka i chwała. Każdy startuje raz na jarmark.”",
+    "options": [
+     {
+      "text": "[Rzut snopem – Siła i Kondycja]",
+      "next": "start",
+      "cond": "fair",
+      "act": "contest:sila",
+      "once": false
+     },
+     {
+      "text": "[Strzelanie do wieńca – Zręczność, Percepcja i Strzelectwo]",
+      "next": "start",
+      "cond": "fair",
+      "act": "contest:zrecznosc",
+      "once": false
+     },
+     {
+      "text": "[Przyśpiewki – Ogłada, Siła Woli i Handel]",
+      "next": "start",
+      "cond": "fair",
+      "act": "contest:oglada",
+      "once": false
+     },
+     {
+      "text": "Jak się wygrywa?",
+      "next": "rules",
+      "once": false
+     },
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "festival:swieto_plonow",
+      "text": "{npc} stoi przy tablicy z kredą, za nią snopy, tarcza z wieńcem i ławka dla śpiewaków. „Wielkie zawody dożynkowe! Wpisowe dziesięć talorów, dla zwycięzcy sto talorów i dożynkowy wianuszek. Każdy startuje raz na jarmark.”"
+     }
+    ]
+   },
+   {
+    "id": "rules",
+    "text": "„Trzech rywali, jeden rzut, jedna strzała, jedna przyśpiewka – zależnie, co wybierzesz. Pierwsze miejsce: sześćdziesiąt talorów, drugie: dwadzieścia pięć, trzecie: zwrot wpisowego. W Święto Plonów płacimy więcej, a zwycięzca dostaje dożynkowy wianuszek.”",
+    "options": [
+     {
+      "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_fair_wilhelm",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Wilhelm siedzi na beczce i liczy straty na palcach. „Połowa moich wozów nie dojechała na jarmark. Banda znad Czarnego Lustra.”",
+    "options": [
+     {
+      "text": "Opowiedz o bandzie.",
+      "next": "q",
+      "cond": "!queststarted:sq_bell_camp",
+      "once": false
+     },
+     {
+      "text": "Obóz nad Czarnym Lustrem rozbity.",
+      "next": "report",
+      "cond": "quest:sq_bell_camp=report",
+      "once": false
+     },
+     {
+      "text": "Obóz rozbity.",
+      "next": "thanks",
+      "cond": "questdone:sq_bell_camp",
+      "once": false
+     },
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "questdone:sq_bell_camp;flag:camp_silent",
+      "text": "Wilhelm podnosi kufel. „Wszystkie beczki całe! Na moim jarmarku zawsze masz miejsce przy stole.”"
+     },
+     {
+      "cond": "questdone:sq_bell_camp",
+      "text": "Wilhelm kiwa głową. „Część towaru spłonęła, ale wozy znów jeżdżą. Dziękuję.”"
+     },
+     {
+      "cond": "quest:sq_bell_camp=report",
+      "text": "Wilhelm zrywa się z ławy. „No i co? Mów!”"
+     },
+     {
+      "cond": "quest:sq_bell_camp=camp",
+      "text": "Wilhelm siedzi w Marwen nad stygnącym piwem. „Czekam na wieści znad Czarnego Lustra. Nie spiesz się – ale też się nie ociągaj.”"
+     }
+    ]
+   },
+   {
+    "id": "report",
+    "text": "Wilhelm słucha, nie mrugając.",
+    "options": [
+     {
+      "text": "Dzwon nawet nie drgnął. Twoje beczki są całe.",
+      "next": "end",
+      "cond": "flag:camp_silent",
+      "act": "complete:sq_bell_camp;gold:250;rep:ligort:5;give:fur_cloak",
+      "once": false
+     },
+     {
+      "text": "Zadzwonili. Zanim ich dobiłem, podpalili namiot z łupem.",
+      "next": "end",
+      "cond": "!flag:camp_silent",
+      "act": "complete:sq_bell_camp;gold:100;rep:ligort:3",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "flag:camp_silent",
+      "text": "Wilhelm łapie cię za ramiona. „Bez alarmu? Wszystko całe?” Śmieje się na całe gardło i odlicza monety. „Weź też ten płaszcz – szyty na zamówienie dla kogoś, kto już go nie odbierze.”"
+     },
+     {
+      "cond": "!flag:camp_silent",
+      "text": "Wilhelm wzdycha ciężko. „Lepiej połowa niż nic. Banda rozbita – to najważniejsze.” Odlicza monety."
+     }
+    ]
+   },
+   {
+    "id": "q",
+    "text": "„Mają obóz za palisadą nad Czarnym Lustrem, w Ligorcie. I dzwon – jak zadzwoni, z lasu zleci się reszta bandy. Trzymają przy ognisku chłopaka na posyłki, szybkiego jak zając. Złap go, zanim dobiegnie do dzwonu, a herszta weźmiesz bez odsieczy.” Zaciska pięści. „Co znajdziesz w namiocie herszta poza moimi beczkami – twoje. Ja wracam do Marwen i tam poczekam na wieści, choćby jarmark dawno się skończył. Zapłacę, jak wrócisz.”",
+    "options": [
+     {
+      "text": "Zajmę się tym.",
+      "next": "end",
+      "act": "quest:sq_bell_camp;discover:czarne_lustro;discover:marwen;journal:Wilhelm wraca do Marwen i tam czeka na wieści – także po jarmarku.",
+      "once": false
+     },
+     {
+      "text": "Nie teraz.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "thanks",
+    "text": "„Ludzie mówią, że ktoś rozbił bandę znad Czarnego Lustra. Wiem, kto.” Wilhelm uśmiecha się szeroko.",
+    "options": [
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_fair_merchant",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Kupiec jarmarczny zachwala towar z czterech królestw: miody z Ankandilu, futra z północy, kamienie runiczne z gnomich warsztatów. „Tylko na jarmarku, tylko w tym tygodniu!”",
+    "options": [
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_fair_tobiasz",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Tobiasz rozkłada towar na kramie. „{name}! Bez ciebie leżałbym na dnie brodu razem z beczkami. Dla ciebie wszystko taniej – i zawsze coś ekstra.”",
+    "options": [
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
      }
     ]
    }
@@ -7821,6 +8643,12 @@
       "once": false
      },
      {
+      "text": "Przeczytaj ogłoszenie o trakcie przez Las Ostatniej Pieśni.",
+      "next": "forest_trail",
+      "cond": "flag:arenda_trail_open",
+      "once": false
+     },
+     {
       "text": "Odejdź.",
       "next": "end",
       "once": false
@@ -7837,6 +8665,10 @@
      },
      {
       "cond": "flag:road_refugees_helped;loc:walenhall",
+      "text": "Na desce przybito nowe wieści spod Lipowego Gaju i z Walenhall."
+     },
+     {
+      "cond": "flag:arenda_trail_open",
       "text": "Na desce przybito nowe wieści spod Lipowego Gaju i z Walenhall."
      }
     ]
@@ -7865,6 +8697,17 @@
    {
     "id": "port",
     "text": "Gunnar szuka ludzi, którzy poznają stare nabrzeże po znakach pod wodą. Przy ogłoszeniu przypięto odpis listy załóg.",
+    "options": [
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "forest_trail",
+    "text": "„Z rozkazu kasztelana Hrodvara: trakt z Walenhall przez Las Ostatniej Pieśni znów jest otwarty dla wozów i pieszych. Druidzi z kręgu Arendy oparli pieczęć na tym, co zostało w Sercu Lasu. Kto zobaczy kamieniejące korzenie, niech zgłosi to straży.” Pod spodem ktoś dopisał węglem: „Nareszcie”.",
     "options": [
      {
       "text": "Odejdź.",

@@ -41,6 +41,7 @@ namespace Arthalion
             }
             if (o.sprite != null && o.sprite.StartsWith("soul_light")) return new LDef(4.5f, 1f, "#fff2c8", false, false);
             if (o.sprite == "lanar_sigil") return new LDef(2.5f, 0.6f, "#78d4ff", false, false);
+            if (o.sprite == "fireplace") return new LDef(4.5f, 0.95f, "#ff9a40", true, true);
             return null;
         }
 

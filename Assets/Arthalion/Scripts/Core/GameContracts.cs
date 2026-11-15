@@ -18,6 +18,7 @@ namespace Arthalion
         {
             public string loc;      // id lokacji
             public float km;        // odległość drogą lądową od tablicy
+            public float travelDays;
             public bool night;      // pojawia się tylko nocą
             public bool dungeon;    // w podziemiach lokacji
         }
@@ -51,7 +52,10 @@ namespace Arthalion
             return dist;
         }
 
-        bool LocationKnownForHints(LocationDef l) => l != null && (!l.hidden || Loc(l.id).discovered);
+        bool LocationKnownForHints(LocationDef l) => l != null && (!l.hidden || Loc(l.id).discovered)
+            && (string.IsNullOrEmpty(l.reqFlag) || Var(l.reqFlag) > 0);
+
+        static bool HasWildOutskirts(LocationDef l) => l.type != "city" && l.type != "capital" && l.type != "camp";
 
         /// <summary>Gdzie spotkasz potwora: powierzchnia lokacji (jej własna lista albo biom), nocą (biom), podziemia.</summary>
         public List<ContractSpot> MonsterSpots(string monster, string from)
@@ -63,8 +67,10 @@ namespace Arthalion
                 if (!LocationKnownForHints(l) || !km.TryGetValue(l.id, out var d)) continue;
                 var b = db.biomes.TryGetValue(l.biome ?? "plains", out var bb) ? bb : null;
                 var surface = l.monsters.Count > 0 ? l.monsters : b?.monsters;
-                if (surface != null && surface.ContainsKey(monster)) res.Add(new ContractSpot { loc = l.id, km = d });
-                else if (b != null && b.nightMonsters.ContainsKey(monster)) res.Add(new ContractSpot { loc = l.id, km = d, night = true });
+                if (l.type != "city" && l.type != "capital" && surface != null && surface.ContainsKey(monster))
+                    res.Add(new ContractSpot { loc = l.id, km = d, night = db.Monster(monster)?.nightOnly == true });
+                else if (HasWildOutskirts(l) && b != null && b.nightMonsters.ContainsKey(monster))
+                    res.Add(new ContractSpot { loc = l.id, km = d, night = true });
                 if (l.dungeon != null && l.dungeon.monsters.ContainsKey(monster) && (string.IsNullOrEmpty(l.dungeon.reqFlag) || Var(l.dungeon.reqFlag) > 0))
                     res.Add(new ContractSpot { loc = l.id, km = d, dungeon = true });
             }
@@ -83,7 +89,7 @@ namespace Arthalion
                 if (!p.yields.Exists(y => y.item == item) || p.underground) continue;
                 foreach (var l in db.locations.Values)
                 {
-                    if (!LocationKnownForHints(l) || !km.TryGetValue(l.id, out var d)) continue;
+                    if (!LocationKnownForHints(l) || !HasWildOutskirts(l) || !km.TryGetValue(l.id, out var d)) continue;
                     bool grows = p.locations.Count > 0 ? p.locations.Contains(l.id) : p.biomes.Contains(l.biome) || l.plants.Contains(p.id);
                     if (grows) res.Add(new ContractSpot { loc = l.id, km = d });
                 }
@@ -151,9 +157,21 @@ namespace Arthalion
             foreach (var c in state.contracts)
                 if (c.giverLocation == locId && !c.done && (c.accepted || c.deadlineDay >= state.time.day))
                 { usedKeys.Add(ContractKey(c)); if (c.template != LocalHuntTemplate) usedTemplates.Add(c.template); }
+
+            var landPlans = new Dictionary<string, TravelPlan>();
+            TravelPlan LandPlan(string destination)
+            {
+                if (!landPlans.TryGetValue(destination, out var plan))
+                {
+                    plan = destination == locId ? new TravelPlan() : PlanTravelFrom(locId, destination, "foot", "land", standardPace: true);
+                    landPlans.Add(destination, plan);
+                }
+                return plan;
+            }
+
             // okolica tablicy; w odludnych miejscach (mało celów) szersza i z trochę mocniejszymi istotami
-            var cands = ContractCandidates(ld, ContractRadiusKm, state.pc.level + 2);
-            if (cands.Count(cd => cd.t.type != "deliver") < n + 2) cands = ContractCandidates(ld, ContractRadiusKm * 2, state.pc.level + 4);
+            var cands = ContractCandidates(ld, ContractRadiusKm, state.pc.level + 2, LandPlan);
+            if (cands.Count(cd => cd.t.type != "deliver") < n + 2) cands = ContractCandidates(ld, ContractRadiusKm * 2, state.pc.level + 4, LandPlan);
 
             for (int i = 0; i < n; i++)
             {
@@ -162,7 +180,7 @@ namespace Arthalion
                 float total = pool.Sum(cd => cd.w), roll = r.Float() * total;
                 var pick = pool[pool.Count - 1];
                 foreach (var cd in pool) { roll -= cd.w; if (roll <= 0) { pick = cd; break; } }
-                var c = MakeContract(pick.t, pick.target, pick.spots, pick.via, ld, r, usedKeys);
+                var c = MakeContract(pick.t, pick.target, pick.spots, pick.via, ld, r, usedKeys, LandPlan);
                 if (c == null) { cands.Remove(pick); i--; continue; }
                 usedKeys.Add(ContractKey(c));
                 if (pick.t.id != LocalHuntTemplate) usedTemplates.Add(pick.t.id);
@@ -170,8 +188,23 @@ namespace Arthalion
             }
         }
 
-        List<(ContractTemplate t, string target, float w, List<ContractSpot> spots, string via)> ContractCandidates(LocationDef ld, float radius, int maxLevel)
+        List<(ContractTemplate t, string target, float w, List<ContractSpot> spots, string via)> ContractCandidates(LocationDef ld, float radius, int maxLevel, Func<string, TravelPlan> landPlan)
         {
+            List<ContractSpot> ReachableSpots(List<ContractSpot> candidates)
+            {
+                var list = new List<ContractSpot>();
+                foreach (var spot in candidates)
+                {
+                    if (spot.km > radius) continue;
+                    var plan = landPlan(spot.loc);
+                    if (plan.error != null || plan.km > radius) continue;
+                    var reachable = spot;
+                    reachable.km = plan.km;
+                    reachable.travelDays = plan.days;
+                    list.Add(reachable);
+                }
+                return list.OrderBy(s => s.travelDays).ToList();
+            }
 
             var cands = new List<(ContractTemplate t, string target, float w, List<ContractSpot> spots, string via)>();
             var handTargets = new HashSet<string>();
@@ -187,7 +220,7 @@ namespace Arthalion
                 {
                     string via = null;
                     var spots = t.type == "hunt" ? MonsterSpots(target, ld.id) : ItemSpots(target, ld.id, out via);
-                    spots = spots.Where(s => s.km <= radius).ToList();
+                    spots = ReachableSpots(spots);
                     if (spots.Count > 0) ok.Add((target, spots, via));
                 }
                 foreach (var (target, spots, via) in ok) cands.Add((t, target, 1f / ok.Count, spots, via));
@@ -199,7 +232,7 @@ namespace Arthalion
                 foreach (var m in db.monsters.Values)
                 {
                     if (handTargets.Contains(m.id) || !HuntableForContract(m, maxLevel)) continue;
-                    var spots = MonsterSpots(m.id, ld.id).Where(s => s.km <= radius).ToList();
+                    var spots = ReachableSpots(MonsterSpots(m.id, ld.id));
                     if (spots.Count > 0) local.Add((m.id, spots));
                 }
                 foreach (var (mid, spots) in local) cands.Add((lt, mid, 2f / local.Count, spots, null));
@@ -208,7 +241,7 @@ namespace Arthalion
             return cands;
         }
 
-        ContractState MakeContract(ContractTemplate t, string target, List<ContractSpot> spots, string via, LocationDef ld, Rng r, HashSet<string> usedKeys)
+        ContractState MakeContract(ContractTemplate t, string target, List<ContractSpot> spots, string via, LocationDef ld, Rng r, HashSet<string> usedKeys, Func<string, TravelPlan> landPlan)
         {
             var c = new ContractState { id = "c" + (++state.contractCounter), template = t.id, type = t.type, giverLocation = ld.id, xp = t.xp };
             c.count = r.Range(t.minCount, t.maxCount);
@@ -219,11 +252,22 @@ namespace Arthalion
                 foreach (var l in db.locations.Values)
                     if (l.id != ld.id && (l.type == "village" || l.type == "town" || l.type == "city" || l.type == "capital" || l.type == "port") && !l.hidden
                         && Math.Abs(l.x - ld.x) + Math.Abs(l.y - ld.y) < 900 && !usedKeys.Contains("deliver:" + l.id)) dests.Add(l.id);
-                if (dests.Count == 0) return null;
-                c.destLocation = r.Pick(dests); c.target = c.destLocation; c.count = 1;
+                TravelPlan plan = null;
+                while (dests.Count > 0)
+                {
+                    string destination = r.Pick(dests);
+                    plan = landPlan(destination);
+                    var fastest = PlanTravelFrom(ld.id, destination, "foot", "fast", standardPace: true);
+                    if (fastest.error == null && (plan.error != null || plan.days > fastest.days + 5)) plan = fastest;
+                    if (plan.error == null) { c.destLocation = destination; break; }
+                    dests.Remove(destination);
+                }
+                if (c.destLocation == null) return null;
+                c.target = c.destLocation; c.count = 1;
                 float dist = (Math.Abs(db.locations[c.destLocation].x - ld.x) + Math.Abs(db.locations[c.destLocation].y - ld.y)) * db.config.kmPerPixel;
                 c.reward = (int)(t.rewardPer + dist * 0.25f);
-                c.deadlineDay = state.time.day + 8 + (int)(dist / 20);
+                c.completionDays = Math.Max(8 + (int)(dist / 20), (int)Math.Ceiling(plan.days + 3));
+                if (plan.legs.Any(leg => leg.mode == "ship" || leg.mode == "boat")) c.hint = "Termin dostawy uwzględnia rejs.";
             }
             else
             {
@@ -238,17 +282,19 @@ namespace Arthalion
                     LocalHuntText(md, r, out title, out text);
                 }
                 else c.reward = t.rewardPer * c.count;
-                c.deadlineDay = state.time.day + 14;
-                if (spots != null && spots.Count > 0)
-                {
-                    c.hintLocs = spots.Select(s => s.loc).Distinct().Take(3).ToList();
-                    string where = SpotsHint(spots, ld.id);
-                    if (where != null)
-                        c.hint = t.type == "hunt" ? "Gdzie szukać: " + where + "."
-                            : via == "plant" || via == null ? "Gdzie rośnie: " + where + "."
-                            : "Zdobędziesz z: " + via + ". Gdzie szukać: " + where + ".";
-                }
+                var hintedSpots = spots.GroupBy(s => (s.loc, s.dungeon)).Select(group => group.First()).Take(3).ToList();
+                int workDays = 9;
+                if (via == "plant") workDays = c.count <= 5 ? 4 : 6;
+                else if (c.type == "hunt" && c.count < 4) workDays = 6;
+                float totalDays = hintedSpots.Min(s => 2 * s.travelDays + workDays + (s.night ? 1 : 0) + (s.dungeon ? 2 : 0));
+                c.completionDays = Math.Max(14, (int)Math.Ceiling(totalDays));
+                c.hintLocs = hintedSpots.Select(s => s.loc).Distinct().ToList();
+                string where = SpotsHint(hintedSpots, ld.id);
+                c.hint = t.type == "hunt" ? "Gdzie szukać: " + where + "."
+                    : via == "plant" || via == null ? "Gdzie rośnie: " + where + "."
+                    : "Zdobędziesz z: " + via + ". Gdzie szukać: " + where + ".";
             }
+            c.deadlineDay = state.time.day + c.completionDays;
             c.title = Substitute(title.Replace("{target}", TargetName(c)).Replace("{count}", c.count.ToString()).Replace("{dest}", LocName(c.destLocation)));
             c.text = Substitute(text.Replace("{target}", TargetName(c)).Replace("{count}", c.count.ToString()).Replace("{dest}", LocName(c.destLocation)).Replace("{reward}", Money(c.reward)));
             return c;

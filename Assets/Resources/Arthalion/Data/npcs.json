@@ -8,7 +8,8 @@
   "desc": "Galithijski kurier z raną od ostrza nieumarłego.",
   "dialogue": "dlg_courier",
   "gender": "m",
-  "teaches": []
+  "teaches": [],
+  "startLocationOnly": true
  },
  {
   "id": "ladrigal",
@@ -406,5 +407,51 @@
   "gender": "m",
   "teaches": [],
   "location": "atelborn"
+ },
+ {
+  "id": "fair_contest",
+  "name": "Starościna jarmarku",
+  "title": "Starościna jarmarku",
+  "race": "human",
+  "role": "villager",
+  "desc": "Prowadzi jarmarczne zawody, a w Święto Plonów każdemu zwycięzcy sama plecie wianuszek.",
+  "dialogue": "dlg_fair_contest",
+  "gender": "f",
+  "teaches": []
+ },
+ {
+  "id": "fair_wilhelm",
+  "name": "Wilhelm Karawaniarz",
+  "title": "Karawaniarz z Marwen",
+  "race": "human",
+  "role": "merchant",
+  "desc": "Wozi sukno i beczki od jarmarku do jarmarku po całym Ligorcie. Ostatnio dojechała mu tylko połowa wozów.",
+  "dialogue": "dlg_fair_wilhelm",
+  "gender": "m",
+  "teaches": []
+ },
+ {
+  "id": "fair_merchant",
+  "name": "Kupiec jarmarczny",
+  "title": "Kupiec jarmarczny",
+  "race": "gnome",
+  "role": "merchant",
+  "desc": "Przyjeżdża tylko na jarmark – z towarem z czterech królestw.",
+  "dialogue": "dlg_fair_merchant",
+  "shop": "fair",
+  "gender": "m",
+  "teaches": []
+ },
+ {
+  "id": "fair_tobiasz",
+  "name": "Tobiasz z Elonhall",
+  "title": "Kupiec jarmarczny",
+  "race": "human",
+  "role": "merchant",
+  "desc": "Kupiec, którego wóz ktoś przeprowadził przez stary bród pod Czarnym Brodem. Pamięta, kto to był.",
+  "dialogue": "dlg_fair_tobiasz",
+  "shop": "fair_tobiasz",
+  "gender": "m",
+  "teaches": []
  }
 ]

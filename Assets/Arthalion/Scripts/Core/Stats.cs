@@ -87,6 +87,7 @@ namespace Arthalion
                 if (v >= 70) Cond("strain_" + el + "_2");
                 else if (v >= 40) Cond("strain_" + el + "_1");
             }
+            if (StrainChaos) Cond("strain_chaos");
             // głód i zmęczenie
             string hunger = HungerCondition(food), tiredness = FatigueCondition(fatigue);
             if (hunger != null) Cond(hunger);
@@ -176,12 +177,34 @@ namespace Arthalion
             switch (god) { case "tigarus": return "fire"; case "orillan": return "ice"; case "vinri": return "water"; case "pansus": return "earth"; case "buaan": return "air"; case "kainer": return "death"; }
             return "";
         }
+        /// <summary>Mnożnik Piętna: atrybuty, talenty, przedmioty i pora roku zmniejszają je razem najwyżej o połowę;
+        /// potem profesja (kapłan ×1, guślarz ×1,25, inni ze Znamieniem ×1,5) i Rozchwianie guślarza (×1,25).</summary>
         public float StrainMult(string element)
         {
             float m = 1 - (Attr("kondycja") - 5) * 0.03f - (Attr("wola") - 5) * 0.03f - Mod("strain_resist");
             if (Calendar.SeasonGodId(gs.time) == GodOfElement(element)) m *= 0.75f;
-            return Math.Max(0.2f, m);
+            m = Math.Max(StrainMultMin, m);
+            m *= ProfessionStrainMult;
+            if (StrainChaos) m *= StrainChaosMult;
+            return m;
         }
+        public const float StrainMultMin = 0.5f, StrainChaosSum = 120f, StrainChaosMult = 1.25f;
+
+        /// <summary>Kapłan od młodości uczy się prowadzić moc żywiołu; guślarz ma dziki dar; inni ze Znamieniem są w magii nowicjuszami.</summary>
+        public float ProfessionStrainMult
+        {
+            get
+            {
+                var pf = db.professions.TryGetValue(c.profession ?? "", out var p) ? p : null;
+                if (pf != null && pf.wildMage) return 1.25f;
+                if (pf != null && pf.needsGod) return 1f;
+                return 1.5f;
+            }
+        }
+        public bool WildMage => db.professions.TryGetValue(c.profession ?? "", out var p) && p.wildMage;
+        public float StrainSum { get { float s = 0; foreach (var el in GameDB.Elements) s += Math.Max(0, U.GetOr(c.strain, el)); return s; } }
+        /// <summary>Rozchwianie żywiołów (tylko guślarz): suma Piętna wszystkich żywiołów od 120 – zaklęcia kosztują i naznaczają o 25% więcej.</summary>
+        public bool StrainChaos => WildMage && StrainSum >= StrainChaosSum;
         public float Resist(string type) => U.Clamp(Mod("resist_" + type), -1f, 0.8f);
         public int Speed => Math.Max(30, (int)((100 + Mod("speed")) * (1 + Mod("speed_pct"))));
 

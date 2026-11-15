@@ -127,6 +127,7 @@ namespace Arthalion
         public string pendingAb;   // zapowiedziany atak (windup): id zdolności
         public P2 pendingTarget;   // punkt, w który uderzy (linia przedłużona do zasięgu)
         public int pendingTurns;   // ile tur jeszcze zbiera moc
+        public string role;        // rola w starciu z celem: runner, escort, guide, ritualist, raider, hunter
         public override string Sprite => def.sprite;
         public override int Speed => def.speed;
         public override int Level => def.level;
@@ -226,6 +227,15 @@ namespace Arthalion
         public List<PendingNpc> pendingNpcs = new List<PendingNpc>();
         public List<MapLabel> labels = new List<MapLabel>();
         public List<RoofDef> roofs = new List<RoofDef>();      // dachy budynków (generowane z mapą, nie zapisywane)
+        // dom na sprzedaż (Game.ApplyHouse): wnętrze, miejsca na wyposażenie, podpis na mapie
+        public RectI houseRect;
+        public Dictionary<string, P2> houseSpots = new Dictionary<string, P2>();
+        public MapLabel houseLabel;
+        // starcie z celem (Game.StartScenario): punkty sceny, trasa wozu, krąg rytuału
+        public string scenario;
+        public Dictionary<string, P2> marks = new Dictionary<string, P2>();
+        public List<P2> route = new List<P2>();
+        public List<P2> circle = new List<P2>();
         public RoofDef RoofAt(int x, int y) { foreach (var r in roofs) if (r.Covers(x, y)) return r; return null; }
         public void AddLabel(string text, int x, int y, string kind, int tx = -1, int ty = -1) { labels.Add(new MapLabel { text = text, x = x, y = y, kind = kind, tx = tx < 0 ? x : tx, ty = ty < 0 ? y : ty }); }
 

@@ -237,6 +237,10 @@
     "min": 1
    },
    {
+    "item": "ration",
+    "min": 3
+   },
+   {
     "item": "alchemical_fire",
     "min": 3
    },
@@ -393,11 +397,12 @@
   },
   "skills": {
    "smithing": 30,
-   "melee": 10,
+   "melee": 15,
    "trade": 5
   },
   "startEquip": {
    "weapon": "smith_hammer",
+   "offhand": "buckler",
    "body": "smith_apron",
    "legs": "leather_trousers"
   },

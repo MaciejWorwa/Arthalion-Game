@@ -95,6 +95,7 @@ for el, n1, d1, m1, n2, d2, m2 in [
   ("water","Obrzęki","Płyny w ciele tracą równowagę.",{"energy_regen":-0.4},"Woda w płucach","Duszności jak u topielca, sine usta.",{"energy_regen":-0.8,"kondycja":-1,"energy_pct":-0.2}),
   ("air","Rozproszenie","Zawroty głowy, brakuje tchu.",{"acc":-5},"Rozwiany umysł","Bezsenność i chwile delirium.",{"acc":-12,"wola":-1,"evasion":-5})]:
     tr("strain_"+el+"_1", n1, d1, m1); tr("strain_"+el+"_2", n2, d2, m2)
+tr("strain_chaos","Rozchwianie żywiołów","Dziki dar guślarza nie ma kanału: przy sumie Piętna 120+ zaklęcia kosztują o 25% więcej energii i naznaczają o 25% mocniej.",{})
 tr("scar_fire","Blizny Tigarusa","Ciało trwale naznaczone ogniem: odporność na żar i silniejsza magia ognia, ale budzisz odrazę.",{"resist_fire":0.25,"spell_fire":0.1,"oglada":-1,"hp":-5})
 tr("scar_ice","Lodowa krew","Trwale wychłodzone ciało: odporność na mróz, silniejsza magia lodu, wolniejsze ruchy.",{"resist_ice":0.3,"spell_ice":0.1,"speed":-5})
 tr("scar_earth","Skalna skóra","Fragmenty skóry zamieniły się w kamień.",{"armor":1,"spell_earth":0.1,"speed":-8,"zrecznosc":-1})

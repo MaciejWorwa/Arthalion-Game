@@ -1,8 +1,8 @@
 from common import write, clean
 N = []
-def npc(id, name, title, race, role, desc="", dialogue=None, shop=None, gender="m", god=None, teaches=None, location=None, wiki=None, sprite=None):
-    N.append(clean({"id":id,"name":name,"title":title,"race":race,"role":role,"desc":desc,"dialogue":dialogue or ("dlg_"+id),"shop":shop,"gender":gender,"god":god,"teaches":teaches or [],"location":location,"wiki":wiki,"sprite":sprite}))
-npc("courier","Hadrik z Durvanu","Ranny kurier","dwarf","villager","Galithijski kurier z raną od ostrza nieumarłego.",location=None)
+def npc(id, name, title, race, role, desc="", dialogue=None, shop=None, gender="m", god=None, teaches=None, location=None, wiki=None, sprite=None, startLocationOnly=False):
+    N.append(clean({"id":id,"name":name,"title":title,"race":race,"role":role,"desc":desc,"dialogue":dialogue or ("dlg_"+id),"shop":shop,"gender":gender,"god":god,"teaches":teaches or [],"location":location,"wiki":wiki,"sprite":sprite,"startLocationOnly":startLocationOnly or None}))
+npc("courier","Hadrik z Durvanu","Ranny kurier","dwarf","villager","Galithijski kurier z raną od ostrza nieumarłego.",startLocationOnly=True)
 npc("ladrigal","Król Ladrigal","Król Ligortu","human","king","Potomek Erwina Żelaznorękiego. Lawiruje między możnymi rodami, gildiami i kapłanami.",location="kaldorn",wiki="Ladrigal")
 npc("falham","Król Falham","Król Galithii","dwarf","king","Potomek Ostilgara, strażnik Klucza Vinriego. Musi godzić obronę kraju z handlem.",location="durvan",wiki="Falham")
 npc("eldric","Eldric XIX","Monarcha Ant-Ryianu","human","king","Kupiecki ród, imię na cześć ostatniego prawowitego króla. Jego władza zależy od Rady Złotych Pierścieni.",location="elonhall",wiki="Eldric XIX")
@@ -33,6 +33,11 @@ npc("abbot_milczacy","Opat Aethan","Opat Klasztoru Milczącego Gromu","elf","pri
 npc("ashdath_elder","Starsza Ishara","Strażniczka Wydm","elf","noble","",gender="f",shop="desert",location="ashdath",wiki="Strażnicy Wydm")
 npc("granndil_headman","Sołtys Tamir","Sołtys Granndilu","human","villager","",location="granndil")
 npc("smuggler_ren","Ren Cichy","Handlarz „rzadkościami”","halfelf","merchant","Sprzedaje to, czego nie sprzedają świątynie.",shop="smuggler",location="atelborn")
+# goście jarmarku Święta Plonów (Game.ApplyFestival) – pojawiają się przy placu osad z targiem na czas święta
+npc("fair_contest","Starościna jarmarku","Starościna jarmarku","human","villager","Prowadzi jarmarczne zawody, a w Święto Plonów każdemu zwycięzcy sama plecie wianuszek.",gender="f")
+npc("fair_wilhelm","Wilhelm Karawaniarz","Karawaniarz z Marwen","human","merchant","Wozi sukno i beczki od jarmarku do jarmarku po całym Ligorcie. Ostatnio dojechała mu tylko połowa wozów.")
+npc("fair_merchant","Kupiec jarmarczny","Kupiec jarmarczny","gnome","merchant","Przyjeżdża tylko na jarmark – z towarem z czterech królestw.",shop="fair")
+npc("fair_tobiasz","Tobiasz z Elonhall","Kupiec jarmarczny","human","merchant","Kupiec, którego wóz ktoś przeprowadził przez stary bród pod Czarnym Brodem. Pamięta, kto to był.",shop="fair_tobiasz")
 write("npcs", N)
 
 S = []
@@ -54,6 +59,11 @@ shop("elven","Zbrojmistrzyni Zielonej Grani",[("elven_longbow",0.8,1,1),("longbo
 shop("desert","Kramy Ashdath",[("water",1,8,20),("dates",1,5,12),("desert_wrap",1,1,2),("sun_salve",0.8,1,3),("hydration_gel",0.6,1,3),("tarczogrzbiet_powder",0.5,1,3),("scorpion_gland",0.5,1,2),("piaskun_sand",0.3,1,2),("book_sun",0.4,1,1),("sun_shield",0.1,1,1),("sun_helm",0.15,1,1),("sun_greaves",0.1,1,1),("saber",0.6,1,1)],[],gold=500)
 shop("smuggler","Rzadkości",[("lockpick",1,5,15),("masking_ink",0.6,1,2),("false_memories",0.3,1,1),("tome_fire_bolt",0.5,1,1),("tome_ice_shard",0.5,1,1),("tome_water_whip",0.5,1,1),("tome_earth_spike",0.5,1,1),("tome_lightning",0.5,1,1),("tome_frost_armor",0.3,1,1),("tome_stone_skin",0.3,1,1),("tome_tailwind",0.3,1,1),("tome_mist",0.3,1,1),("tome_searing_blade",0.3,1,1),("lanar_fragment",0.4,1,1),("szelma_extract",0.6,1,3),("mykari_spores",0.15,1,1),("ring_shadow",0.2,1,1),("dark_cloak",0.6,1,1),("wolf_poison",0.8,1,3),("last_breath",0.4,1,2),("pistol",0.3,1,1),("arquebus",0.15,1,1),("powder_shot",0.8,10,30),("knuckles",0.6,1,1),("catch_pole",0.3,1,1),("rune_blood",0.2,1,1),("rune_storm",0.25,1,1),("rune_frost",0.25,1,1),("rune_stone",0.4,1,2)],[],priceMod=1.35,buyMod=0.5,gold=900)
 shop("academy","Biblioteka Wysokiej Akademii",[("lanar_fragment",0.6,1,2),("book_healing",0.6,1,1),("book_awareness",0.6,1,1),("book_luck",0.4,1,1),("book_stone",0.4,1,1),("book_hasai",0.4,1,1),("tome_ice_shard",0.5,1,1),("tome_frost_armor",0.4,1,1),("glow_ink",1,2,5),("empty_flask",1,3,8),("book_runes",0.4,1,1),("rune_stone",0.3,1,1)],["book","quest"],gold=800)
+FAIR_STOCK = [("honey",1,3,6),("blekitnik",0.8,1,3),("wine",0.8,2,4),("cheese",1,2,5),("bread",1,4,8),("healing_potion",1,2,4),("antidote",0.7,1,2),
+              ("elixir_awareness",0.5,1,1),("amber_amulet",0.5,1,1),("dark_cloak",0.4,1,1),("fur_cloak",0.5,1,1),("elven_cloak",0.15,1,1),
+              ("rune_stone",0.6,1,2),("lanar_fragment",0.35,1,1),("spellbook_random",0.25,1,1),("repair_kit",0.6,1,2),("lamp_oil",0.6,1,3)]
+shop("fair","Kram jarmarczny",FAIR_STOCK,["food","ingredient"],priceMod=1.0,restock=7,gold=500)
+shop("fair_tobiasz","Kram Tobiasza",FAIR_STOCK+[("steel_dagger",0.6,1,1),("studded_leather",0.5,1,1),("short_bow",0.5,1,1)],["food","ingredient","weapon","armor"],priceMod=0.8,restock=7,gold=700)
 shop("travel_merchant","Wędrowny kupiec",[("ration",1,4,10),("healing_potion",0.7,1,3),("bandage",1,2,6),("arrows",0.7,10,30),("torch",0.8,1,4),("fur_cloak",0.3,1,1),("antidote",0.5,1,2),("water",1,3,8),("horse_feed",0.5,3,8),("lanar_fragment",0.1,1,1),("lamp_oil",0.5,1,3),("repair_kit",0.3,1,1)],[],priceMod=1.2,gold=250)
 write("shops", S)
 
@@ -79,12 +89,12 @@ enc("sandstorm","Burza piaskowa","Horyzont ciemnieje. Burza piaskowa – a w nie
 enc("troll","Troll","To, co {g:wziąłeś|wzięłaś} za omszały pień, otwiera oczy.","ambush",["forest","deep_forest","mountains","pine_forest"],LAND,monsters={"forest_troll":1},mn=1,mx=1,weight=1,minDanger=2)
 enc("hasai_attack","Hasai","Śnieg eksploduje – dwugłowy biały wąż rzuca się na ciebie!","ambush",["eagle_mountains","mountains"],["wild","pass","trail"],monsters={"hasai":1},mn=1,mx=2,weight=2,minDanger=3)
 enc("drimhar_hunters","Łowcy Drimharów","Olbrzymi w mamucich futrach wracają z polowania. Patrzą, czy jesteś zdobyczą, czy gościem.","event",["tundra","mountains"],LAND,monsters={"drimhar_warrior":1},mn=1,mx=2,weight=1,options=[O("Pozdrów ich jak wojownik (Siła)","check:sila:80:xp:30,rep:galithia:1,msg:Olbrzym klepie cię w ramię tak mocno, że ledwo stoisz.|fight"),O("Ustąp im z drogi","msg:Olbrzymi przechodzą obok, śmiejąc się z twojej ostrożności.")])
-enc("merchant","Wędrowny kupiec","Na poboczu stoi wóz kupiecki. Kupiec macha ręką: „Najlepsze towary między Kaldornem a Elonhall!”","merchant",[],["road","trail"],weight=3)
+enc("merchant","Wędrowny kupiec","Na poboczu stoi wóz kupiecki. Kupiec podnosi płachtę. „Szukasz racji albo opatrunku? Podejdź i zobacz, co wiozę.”","merchant",[],["road","trail"],weight=3)
 enc("pilgrims","Pielgrzymi","Grupa pielgrzymów zmierza do świątyni. Dzielą się z tobą chlebem i nowinami.","rumor",[],["road"],weight=2,loot=[("bread",1,1,2)],script="lore:{rumor};faith:1")
-enc("refugees","Rodzina na trakcie","Najmłodsze dziecko niesie pusty worek po mące. Starsza kobieta pyta, gdzie droga schodzi do portu. „Jeśli trzeba, dojdziemy o suchym chlebie. Byle nie wracać do Lipowego Gaju.”","event",[],["road","trail"],weight=2,
+enc("refugees","Rodzina na trakcie","Najmłodsze dziecko niesie pusty worek po mące. Starsza kobieta pyta, którędy do Walenhall. „W Lipowym Gaju dzieci od tygodni zasypiały przy głosach warty. W porcie może znajdziemy pracę i miejsce do spania.”","event",[],["road","trail"],kingdoms=["galithia"],weight=2,
     reqFlag="!flag:road_refugees_helped",
     options=[O("Weźcie dwie racje. W Walenhall pytajcie w porcie o pracę.","take:ration:2;flag:road_refugees_helped;rep:galithia:3;faith:2;xp:20;msg:Dziecko chowa racje do worka obiema rękami.","item:ration>=2"),
-             O("Co się dzieje pod Lipowym Gajem?","reply:Kobieta poprawia dziecku chustę. „Na palisadzie stoją sami nowi. Starzy nie wytrzymali – po drugiej stronie rozpoznawali sąsiadów.”"),
+             O("Co widzieliście pod Lipowym Gajem?","reply:Kobieta poprawia dziecku chustę. „Zanim wyszliśmy, na palisadzie stali już sami nowi. Starzy nie wytrzymali – po drugiej stronie rozpoznawali sąsiadów.”"),
              O("Ruszaj dalej.","continue")])
 enc("herbs","Zioła przy drodze","Zbaczasz na chwilę i znajdujesz kępę przydatnych ziół.","find",[],LAND,weight=2,loot=[("milk_root",0.7,1,3),("zimnica_leaf",0.5,1,2),("szarzyca_leaf",0.5,1,2),("wolfflower_petals",0.3,1,2)])
 enc("abandoned_camp","Porzucony obóz","Zgaszone ognisko, rozprute juki. Ktoś uciekał w pośpiechu.","find",[],LAND,weight=1.5,loot=[("gold",0.8,5,25),("ration",0.6,1,3),("arrows",0.4,5,15),("healing_potion",0.2,1,1),("lanar_fragment",0.05,1,1)])
@@ -95,7 +105,7 @@ enc("sea_storm","Sztorm","Fale przelewają się przez pokład. Kapitan każe pł
 enc("pirates","Piraci","Na horyzoncie żagiel bez bandery. Abordaż!","fight",[],["sea"],monsters={"bandit":3,"bandit_archer":1},mn=3,mx=5,weight=1,minDanger=1,must={"bandit_archer":1})
 enc("river_peace","Spokojny nurt","Łódź płynie spokojnie. Przewoźnik opowiada stare legendy.","rumor",[],["river"],weight=3,script="lore:{rumor}")
 enc("inquisitors","Inkwizytorzy","Jeźdźcy w barwach świątynnych zagradzają drogę. „W imię pięciu bogów – stój, {g:heretyku|heretyczko}!”","toll",[],["road","trail"],monsters={"inquisitor":2},mn=1,mx=2,weight=0,options=[O("Zapłać grzywnę ({bribe:60})","fine:60;heresy:-30","bribe:60"),O("Nie mam tylu talorów.","reply:Inkwizytor zerka na twoją sakiewkę i kręci głową. „Bogowie nie targują się o skruchę. Przekonaj nas albo dobądź broni.”","!bribe:60"),O("Walcz!","fight"),O("Przekonaj ich o niewinności (Ogłada)","check:oglada:80:heresy:-15,msg:Inkwizytor odjeżdża, choć nie wygląda na przekonanego.|fight")])
-enc("dragon_hunters","Łowcy Smoków","Obdarta grupa z sieciami i włóczniami. Twierdzą, że widzieli ślady smoka „trzy doliny stąd”.","rumor",["jungle","mountains"],LAND,kingdoms=["mardania","antryian"],weight=1,reqFlag="!flag:dragon_peace;!flag:dragon_slain",script="lore:Łowcy Smoków mówią o Bormfarze Szalonym – jedynym, który przeżył spotkanie ze smokiem. Podobno pije teraz w Aethren.")
+enc("dragon_hunters","Łowcy Smoków","Obdarta grupa z sieciami i włóczniami zatrzymuje się na odpoczynek. Pokazują ci odłamek skały z Wichrowych Grzbietów. Twierdzą, że odłupał go smoczy pazur.","rumor",["jungle","mountains"],LAND,kingdoms=["mardania","antryian"],weight=1,reqFlag="!flag:dragon_peace;!flag:dragon_slain",script="lore:Łowcy Smoków mówią o Bormfarze Szalonym – jedynym, który przeżył spotkanie ze smokiem. Podobno pije teraz w Aethren.")
 enc("lisciopior_sign","Liściopiór","Na gałęzi siedzi ptak o piórach jak liście. Patrzy na ciebie długo – mówią, że ostrzega wędrowców przed niebezpieczeństwem.","event",["forest","deep_forest","golden_forest"],LAND,weight=1,options=[O("Posłuchaj ostrzeżenia i zmień ścieżkę","time:180;msg:Nadkładasz drogi, ale coś mówi ci, że {g:uniknąłeś|uniknęłaś} czegoś złego."),O("Idź dalej","continue")])
 enc("mykari","Opętany wędrowiec","Człowiek idzie chwiejnym krokiem. Z jego ust sypie się szary pył – zarodniki!","fight",["savanna","steppe","desert"],LAND,monsters={"mykari_host":1},mn=1,mx=1,weight=0.5,minDanger=3)
 enc("wyvern","Cień nad drzewami","Nad koronami drzew przesuwa się skrzydlaty cień. Słychać suchy grzechot – jak tysiąc kości w worku. Wywerna cię usłyszała.","ambush",["jungle","mountains","rainforest"],LAND,monsters={"wywerna":1},mn=1,mx=1,weight=1.2,minDanger=3)
@@ -125,7 +135,7 @@ write("contracts", C)
 
 F = [
  {"id":"przebudzenie","name":"Przebudzenie","desc":"Pierwszy dzień roku – świat ponownie otwiera oczy. Dzień zakazany dla przemocy i sądów.","month":0,"dayFrom":1,"dayTo":1,"priceMod":0.9},
- {"id":"swieto_plonow","name":"Święto Plonów","desc":"Dożynki ku czci Pansusa – jarmarki, zawody i tanie jadło w całym kraju.","month":5,"dayFrom":15,"dayTo":21,"priceMod":0.7},
+ {"id":"swieto_plonow","name":"Święto Plonów","desc":"Dożynki ku czci Pansusa – wielki jarmark w każdym mieście naraz, zawody z większymi nagrodami i tanie jadło.","month":5,"dayFrom":15,"dayTo":21,"priceMod":0.7},
  {"id":"swieto_mlota","name":"Święto Młota","desc":"Krasnoludy Galithii czczą Młot Ostilgara.","month":2,"dayFrom":10,"dayTo":12,"kingdom":"galithia","priceMod":0.85},
  {"id":"festiwal_zielonej_krwi","name":"Festiwal Zielonej Krwi","desc":"Święto lasu i krwi.","month":3,"dayFrom":20,"dayTo":22,"priceMod":0.9}
 ]

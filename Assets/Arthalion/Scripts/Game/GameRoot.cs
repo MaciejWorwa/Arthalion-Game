@@ -20,7 +20,7 @@ namespace Arthalion.UnityGame
     }
 
     public enum Screen2 { Menu, Create, Game, GameOver }
-    public enum Panel { None, Inventory, Character, Abilities, Journal, Dialogue, Shop, Craft, Rest, Altar, KainerAltar, Contracts, Book, Train, LearnFragment, TravelEvent, Death, Victory, Pause, SaveLoad, Options, Help, Prophecy, Bestiary, Map, Arrest }
+    public enum Panel { None, Inventory, Character, Abilities, Journal, Dialogue, Shop, Craft, Rest, Altar, KainerAltar, Contracts, Book, Train, LearnFragment, TravelEvent, Death, Victory, Pause, SaveLoad, Options, Help, Prophecy, Bestiary, Map, Arrest, Storage }
 
     public partial class GameRoot : MonoBehaviour
     {
@@ -166,13 +166,14 @@ namespace Arthalion.UnityGame
                 case "levelup": levelUpFlash = 4f; break;
                 case "target": targeting = "throw:" + game.pendingThrow; if (panel == Panel.Inventory) panel = Panel.None; break;
                 case "inn": break;
+                case "storage": panel = Panel.Storage; storageScrollA = storageScrollB = Vector2.zero; stQtyStack = null; break;
             }
         }
         public float levelUpFlash;
 
         void CloseTransient()
         {
-            if (panel == Panel.Shop || panel == Panel.Craft || panel == Panel.Rest || panel == Panel.Altar || panel == Panel.Contracts || panel == Panel.Dialogue || panel == Panel.KainerAltar) panel = Panel.None;
+            if (panel == Panel.Shop || panel == Panel.Craft || panel == Panel.Rest || panel == Panel.Altar || panel == Panel.Contracts || panel == Panel.Dialogue || panel == Panel.KainerAltar || panel == Panel.Storage) panel = Panel.None;
             targeting = null;
             pendingInteract = null;
         }
@@ -339,7 +340,7 @@ namespace Arthalion.UnityGame
             int r = 1;
             if (targeting == "shoot") r = game.stats.WeaponStats.range;
             else if (targeting.StartsWith("throw:")) { var d = db.Item(targeting.Substring(6)); var ab = d?.use != null ? db.Ability(d.use.throwAbility) : null; r = (ab?.range ?? 5) + (int)game.stats.Mod("throw_range"); }
-            else { var ab = db.Ability(targeting); if (ab != null) r = ab.kind == "ranged" ? Math.Max(ab.range, game.stats.WeaponStats.range) : (ab.moveTo > 0 ? ab.moveTo + 1 : ab.range); }
+            else { var ab = db.Ability(targeting); if (ab != null) r = ab.kind == "ranged" ? Math.Max(ab.range, game.stats.WeaponStats.range) : (ab.moveTo > 0 ? ab.moveTo + 1 : ab.range + ab.sneakStep); }
             var m = game.level.map;
             for (int y = game.player.y - r; y <= game.player.y + r; y++)
                 for (int x = game.player.x - r; x <= game.player.x + r; x++)
@@ -437,6 +438,8 @@ namespace Arthalion.UnityGame
                 if (dragActive) { CancelInvDrag(); return true; }
                 if (targeting != null) { targeting = null; return true; }
                 if (panel == Panel.Dialogue) return true;
+                if (panel == Panel.Storage && stQtyStack != null) { stQtyStack = null; return true; }   // Esc zamyka najpierw okno liczby sztuk
+                if (panel == Panel.Shop && qtyMode != null) { qtyMode = null; return true; }
                 if (panel == Panel.Death || panel == Panel.TravelEvent || panel == Panel.Victory || panel == Panel.Arrest) return true;
                 if (panel != Panel.None) { panel = Panel.None; return true; }
                 // zaraz po wyjściu krawędzią: Esc zawraca – postać znów stoi przy krawędzi lokacji
@@ -630,8 +633,17 @@ namespace Arthalion.UnityGame
                 return;
             }
             if (d == 0) { game.PickUp(); AfterPlayerAction(); return; }
+            // w walce (widać wroga) klik przesuwa tylko na sąsiednie pole – jedna tura, bez marszu
+            if (game.EnemyInView)
+            {
+                game.autoPath = null; pendingInteract = null;
+                if (d == 1) { game.TryMove(t.x - game.player.x, t.y - game.player.y); AfterPlayerAction(); }
+                else if (Time.unscaledTime - combatClickHintAt > 3f) { combatClickHintAt = Time.unscaledTime; game.Msg("Wróg w polu widzenia – w walce myszą przechodzisz tylko na sąsiednie pole.", MsgType.Info); }
+                return;
+            }
             if (game.SetAutoPath(t)) pendingInteract = null;
         }
+        float combatClickHintAt = -10f;
 
         void FireTarget(P2 t)
         {

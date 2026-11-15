@@ -103,7 +103,7 @@ namespace Arthalion
             return "foot";
         }
 
-        float KmPerDay(string mode, RouteDef r)
+        float KmPerDay(string mode, RouteDef r, bool standardPace = false)
         {
             if (!db.travelModes.TryGetValue(mode, out var md)) return 25;
             string rt = EffType(r, mode);
@@ -114,6 +114,7 @@ namespace Arthalion
             if (season == "orillan" && (r.type == "pass" || r.type == "wild")) v *= 0.7f;
             if (season == "buaan" && r.type == "sea") v *= 0.85f;
             if (season == "tigarus" && r.type == "pass") v *= 1.1f;
+            if (standardPace) return Math.Max(5, v);
             if (mode == "foot" || mode == "horse") v *= 1 + stats.Skill("survival") / 400f + stats.Mod("travel_speed");
             if (mode == "horse" && Calendar.IsWinter(state.time) && CountItem("horse_feed") <= 0) v *= 0.6f;
             if (stats.CarryWeight() > stats.CarryCapacity() && mode == "foot") v *= 0.6f;
@@ -123,7 +124,7 @@ namespace Arthalion
         float EncMult(string mode) => db.travelModes.TryGetValue(mode, out var md) ? md.encounterMult : 1f;
 
         /// <summary>Waga odcinka w danym wariancie trasy (dni albo dni ważone ryzykiem); zwraca wybrany środek transportu.</summary>
-        string BestLegMode(RouteDef r, string pref, string variant, out float weight, out string why)
+        string BestLegMode(RouteDef r, string pref, string variant, bool standardPace, out float weight, out string why)
         {
             weight = float.MaxValue;
             bool water = variant != "land";
@@ -134,19 +135,21 @@ namespace Arthalion
             foreach (var m in new[] { mode, landMode })
             {
                 if (m == null) continue;
-                float days = RouteKm(r) / KmPerDay(m, r);
+                float days = RouteKm(r) / KmPerDay(m, r, standardPace);
                 float w = days;
-                if (variant == "safe") w = days * (1f + r.danger * EncMult(m) * 5f) + (EffType(r, m) == "wild" ? days * 0.5f : 0f);
+                if (variant == "safe") w = days * (1f + RouteDanger(r) * EncMult(m) * 5f) + (EffType(r, m) == "wild" ? days * 0.5f : 0f);
                 if (w < weight) { weight = w; best = m; }
             }
             return best;
         }
 
         /// <summary>Planowanie trasy (Dijkstra) w jednym z wariantów: najszybsza / tylko lądem / najbezpieczniejsza.</summary>
-        public TravelPlan PlanTravel(string dest, string pref, string variant = "fast")
+        public TravelPlan PlanTravel(string dest, string pref, string variant = "fast") =>
+            PlanTravelFrom(state.worldNode, dest, pref, variant);
+
+        TravelPlan PlanTravelFrom(string start, string dest, string pref, string variant, bool standardPace = false)
         {
             var plan = new TravelPlan { variant = variant };
-            string start = state.worldNode;
             if (start == dest) { plan.error = "Już tu jesteś."; return plan; }
             var dist = new Dictionary<string, float> { [start] = 0 };
             var prev = new Dictionary<string, RouteDef>();
@@ -168,8 +171,8 @@ namespace Arthalion
                     string nx = Other(r, cur);
                     var nl = db.Location(nx);
                     if (nl == null) continue;
-                    if (nx != dest && !Loc(nx).discovered && nl.hidden) continue;
-                    string mode = BestLegMode(r, pref, variant, out float days, out var why);
+                    if (nx != dest && nl.hidden && !Loc(nx).discovered) continue;
+                    string mode = BestLegMode(r, pref, variant, standardPace, out float days, out var why);
                     if (mode == null) { lastWhy = why; continue; }
                     float nd = cd + days;
                     if (!dist.TryGetValue(nx, out var od) || nd < od) { dist[nx] = nd; prev[nx] = r; prevMode[nx] = mode; open.Add(nx); }
@@ -186,14 +189,14 @@ namespace Arthalion
                 var r = prev[n];
                 string mode = prevMode[n];
                 float km = RouteKm(r);
-                var leg = new TravelLeg { from = from, to = n, route = r, mode = mode, km = km, days = km / KmPerDay(mode, r) };
+                var leg = new TravelLeg { from = from, to = n, route = r, mode = mode, km = km, days = km / KmPerDay(mode, r, standardPace) };
                 if (db.travelModes.TryGetValue(mode, out var md)) leg.cost = (int)Math.Ceiling(km * md.costPerKm * RepFactor());
                 plan.legs.Add(leg);
-                plan.days += leg.days; plan.km += km; plan.cost += leg.cost; plan.risk += leg.days * r.danger * EncMult(mode);
+                plan.days += leg.days; plan.km += km; plan.cost += leg.cost; plan.risk += leg.days * RouteDanger(r) * EncMult(mode);
                 if (!(db.travelModes.TryGetValue(mode, out var md2) && md2.rationsIncluded)) plan.rations += (int)Math.Ceiling(leg.days);
                 if (mode == "horse" && (Calendar.IsWinter(state.time) || db.Location(n)?.biome == "desert")) plan.feed += (int)Math.Ceiling(leg.days);
                 if (r.type == "sea" && Calendar.SeasonGodId(state.time) == "buaan") { if (!plan.warnings.Contains("sztorm")) plan.warnings.Add("Pora Buaana – na morzu szaleją sztormy."); }
-                if (r.danger >= 0.35f && !plan.warnings.Contains("Niebezpieczna droga: " + LocName(n))) plan.warnings.Add("Niebezpieczna droga: " + LocName(r.a) + " – " + LocName(r.b) + ".");
+                if (RouteDanger(r) >= 0.35f && !plan.warnings.Contains("Niebezpieczna droga: " + LocName(n))) plan.warnings.Add("Niebezpieczna droga: " + LocName(r.a) + " – " + LocName(r.b) + ".");
                 from = n;
             }
             float prov = ProvisionDays();
@@ -391,7 +394,7 @@ namespace Arthalion
             float todayKm = Math.Min(state.travelKmLeft, perDay);
             float frac = todayKm / perDay;
             state.travelKmLeft -= todayKm;
-            Calendar.AddMinutes(state.time, (int)(24 * 60 * frac));
+            AdvanceTimeMinutes((int)(24 * 60 * frac));
             DailyNeeds(mode, r, next, frac);
             if (player.dead || gameOver) return TravelStatus.Stopped;
             // zdarzenia
@@ -455,16 +458,18 @@ namespace Arthalion
                 if (pc.food > 0) pc.hp = Math.Min(stats.MaxHp, pc.hp + stats.MaxHp / 5);
                 pc.energy = stats.MaxEnergy;
                 foreach (var el in GameDB.Elements) pc.strain[el] = Math.Max(0, U.GetOr(pc.strain, el) - 12);
-                player.statuses.RemoveAll(s => s.turns < 9999 && s.id != "weakened");
+                player.statuses.RemoveAll(s => s.turns < 9999 && s.id != "weakened" && !IsBlessing(s.id)); // łaska boga nie gaśnie w drodze
                 if (player.Has("weakened")) RemoveStatus(player, "weakened");
                 // dzień drogi uczy Przetrwania tym więcej, im trudniejszy szlak (bezdroża, góry, pustynia, zima, niebezpieczeństwo)
-                float sd = 25 + r.danger * 40 + (r.type == "wild" || r.type == "pass" ? 10 : 0) + (nb == "mountains" || nb == "tundra" || nb == "snow" || nb == "desert" || nb == "swamp" ? 20 : 0) + (Calendar.IsWinter(state.time) ? 10 : 0);
+                float sd = 25 + RouteDanger(r) * 40 + (r.type == "wild" || r.type == "pass" ? 10 : 0) + (nb == "mountains" || nb == "tundra" || nb == "snow" || nb == "desert" || nb == "swamp" ? 20 : 0) + (Calendar.IsWinter(state.time) ? 10 : 0);
                 TrainSkill("survival", mode == "foot" ? 0.8f : 0.3f, sd);
                 OnNewDay();
                 if (pc.hp <= 0) { pc.hp = 0; deathCause = "trudy podróży"; KillPlayer(null); }
                 stats.Recalc();
             }
         }
+        /// <summary>Status łaski któregoś z bogów (modlitwa, błogosławieństwo kapłana) – podróż po mapie świata go nie skraca.</summary>
+        bool IsBlessing(string id) { foreach (var g in db.gods.Values) if (g.blessing == id) return true; return false; }
         float travelFoodAcc;
 
         void DiscoverNearby(RouteDef r)
@@ -484,9 +489,12 @@ namespace Arthalion
             }
         }
 
+        /// <summary>Ryzyko spotkań na odcinku. Po fladze <c>safeFlag</c> (np. pieczęć druidów w Lesie Ostatniej Pieśni) spada do <c>safeDanger</c>.</summary>
+        public float RouteDanger(RouteDef r) => !string.IsNullOrEmpty(r.safeFlag) && Var(r.safeFlag) > 0 ? r.safeDanger : r.danger;
+
         bool RollEncounter(RouteDef r, string mode, string next, float frac)
         {
-            float chance = r.danger * frac;
+            float chance = RouteDanger(r) * frac;
             if (db.travelModes.TryGetValue(mode, out var md)) chance *= md.encounterMult;
             chance *= 1 - stats.Skill("survival") / 300f - stats.Mod("ambush_avoid");
             if (Calendar.IsWinter(state.time)) chance *= 0.8f;
@@ -503,7 +511,7 @@ namespace Arthalion
                 if (e.routeTypes.Count > 0 && !e.routeTypes.Contains(EffType(r, mode))) continue;
                 if (e.kingdoms.Count > 0 && (kingdom == null || !e.kingdoms.Contains(kingdom))) continue;
                 if (e.seasonMonths.Count > 0 && !e.seasonMonths.Contains(Calendar.Month(state.time))) continue;
-                if (e.minDanger > (int)(r.danger * 10)) continue;
+                if (e.minDanger > (int)(RouteDanger(r) * 10)) continue;
                 if (!string.IsNullOrEmpty(e.reqFlag) && !CheckCond(e.reqFlag)) continue;
                 float w = e.weight;
                 if (e.id == "inquisitors") w = state.pc.heresy >= 40 ? 6 : 0;
@@ -668,7 +676,7 @@ namespace Arthalion
         {
             if (state.mode != "world") return;
             var pc = state.pc;
-            Calendar.AddMinutes(state.time, 8 * 60);
+            AdvanceTimeMinutes(8 * 60);
             float fed = EatProvisions(0.5f);
             pc.food = FoodAfterCamp(pc.food, fed);
             if (fed < 0.99f) Msg("Zasypiasz {g:głodny|głodna}.", MsgType.Bad);

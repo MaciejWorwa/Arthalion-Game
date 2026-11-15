@@ -333,6 +333,12 @@ def armor_icon(c, slot, col, iid):
         c.line(9, 4, 14, 16, (210, 190, 120, 255)); c.line(23, 4, 18, 16, (190, 170, 100, 255))
         c.blob(16, 21, 6, 6, p)
         c.px(14, 18, (255, 255, 255, 230))
+        if iid == 'arenda_amulet':   # krążek kory zalanej srebrem, oplecony zielonym korzeniem
+            c.blob(16, 21, 6, 6, ramp((112, 84, 58, 255), 4, 0.35))
+            c.line(12, 18, 20, 24, (205, 212, 220, 255)); c.line(13, 24, 19, 17, (180, 188, 198, 255)); c.px(16, 21, (235, 240, 245, 255))
+            for (x, y) in ((10, 20), (11, 23), (13, 26), (16, 27), (19, 26), (21, 23), (22, 20)):
+                c.px(x, y, (96, 150, 70, 255))
+            c.px(22, 19, (130, 190, 90, 255))
         if iid == 'ash_feather':   # pióro kurhańca w popiele, czerwona końcówka
             c.blob(16, 21, 6, 6, ramp((96, 90, 86, 255), 4, 0.35))
             c.line(12, 26, 21, 15, (225, 215, 195, 255)); c.line(13, 26, 22, 16, (180, 170, 150, 255))
@@ -715,6 +721,9 @@ def make(item):
              'born_stone': lambda: [c.blob(16, 17, 9, 8, ramp((130, 120, 110, 255), 5, 0.38)), c.line(12, 14, 20, 20, (220, 180, 80, 255))],
              'bormfar_journal': lambda: book_icon(c, 'b', (90, 60, 40, 255)), 'vexra_sample': lambda: potion(c, (160, 220, 120, 255), 'vial'),
              'blekitnik_cask': lambda: [c.blob(16, 17, 9, 10, ramp((120, 84, 50, 255), 5, 0.35)), c.hline(7, 25, 12, (70, 70, 74, 255)), c.hline(7, 25, 22, (70, 70, 74, 255)), c.ellipse(16, 17, 2, 2, (70, 110, 220, 255))],
+             'arenda_seal_stones': lambda: [[c.blob(x, y, 4.5, 3.2, ramp((132, 128, 118, 255), 4, 0.34)) for (x, y) in ((10, 22), (21, 23), (16, 15))],
+                                            [c.line(x - 2, y, x + 2, y, (110, 190, 120, 255)) for (x, y) in ((10, 22), (21, 23), (16, 15))],
+                                            c.vline(16, 13, 17, (110, 190, 120, 255)), c.line(6, 26, 26, 27, (190, 160, 100, 255))],
              'refugee_amulet': lambda: armor_icon(c, 'amulet', (200, 160, 80, 255), 'x'), 'menhir_shard': lambda: part_icon(c, 'shards', (130, 140, 120, 255), rng),
              'white_lady_silk': lambda: part_icon(c, 'fibers' if False else 'pelt', (240, 240, 235, 255), rng),
              'valoran_skulls': lambda: [[c.blob(x, y, 4.2, 4, ramp((222, 212, 188, 255), 4, 0.32)) for (x, y) in ((11, 19), (21, 19), (16, 12))],

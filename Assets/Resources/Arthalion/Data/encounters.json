@@ -489,7 +489,7 @@
  {
   "id": "merchant",
   "name": "Wędrowny kupiec",
-  "text": "Na poboczu stoi wóz kupiecki. Kupiec macha ręką: „Najlepsze towary między Kaldornem a Elonhall!”",
+  "text": "Na poboczu stoi wóz kupiecki. Kupiec podnosi płachtę. „Szukasz racji albo opatrunku? Podejdź i zobacz, co wiozę.”",
   "type": "merchant",
   "biomes": [],
   "routeTypes": [
@@ -536,14 +536,16 @@
  {
   "id": "refugees",
   "name": "Rodzina na trakcie",
-  "text": "Najmłodsze dziecko niesie pusty worek po mące. Starsza kobieta pyta, gdzie droga schodzi do portu. „Jeśli trzeba, dojdziemy o suchym chlebie. Byle nie wracać do Lipowego Gaju.”",
+  "text": "Najmłodsze dziecko niesie pusty worek po mące. Starsza kobieta pyta, którędy do Walenhall. „W Lipowym Gaju dzieci od tygodni zasypiały przy głosach warty. W porcie może znajdziemy pracę i miejsce do spania.”",
   "type": "event",
   "biomes": [],
   "routeTypes": [
    "road",
    "trail"
   ],
-  "kingdoms": [],
+  "kingdoms": [
+   "galithia"
+  ],
   "monsters": {},
   "minCount": 1,
   "maxCount": 3,
@@ -558,8 +560,8 @@
     "cond": "item:ration>=2"
    },
    {
-    "text": "Co się dzieje pod Lipowym Gajem?",
-    "act": "reply:Kobieta poprawia dziecku chustę. „Na palisadzie stoją sami nowi. Starzy nie wytrzymali – po drugiej stronie rozpoznawali sąsiadów.”"
+    "text": "Co widzieliście pod Lipowym Gajem?",
+    "act": "reply:Kobieta poprawia dziecku chustę. „Zanim wyszliśmy, na palisadzie stali już sami nowi. Starzy nie wytrzymali – po drugiej stronie rozpoznawali sąsiadów.”"
    },
    {
     "text": "Ruszaj dalej.",
@@ -856,7 +858,7 @@
  {
   "id": "dragon_hunters",
   "name": "Łowcy Smoków",
-  "text": "Obdarta grupa z sieciami i włóczniami. Twierdzą, że widzieli ślady smoka „trzy doliny stąd”.",
+  "text": "Obdarta grupa z sieciami i włóczniami zatrzymuje się na odpoczynek. Pokazują ci odłamek skały z Wichrowych Grzbietów. Twierdzą, że odłupał go smoczy pazur.",
   "type": "rumor",
   "biomes": [
    "jungle",

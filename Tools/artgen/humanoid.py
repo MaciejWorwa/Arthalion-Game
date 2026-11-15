@@ -512,6 +512,8 @@ class Hum:
             c.line(x - 3, y - 3, x - 4, y - 1, steel[2]); c.line(x + 3, y - 3, x + 4, y - 1, steel[2])
         elif kind == 'flask':
             c.rect(x - 1, y - 3, x + 1, y, (120, 220, 140, 255)); c.px(x, y - 4, (210, 210, 220, 255)); c.px(x - 1, y - 2, (200, 255, 210, 255))
+        elif kind == 'horn':   # róg sygnałowy posłańca
+            c.line(x, y, x + 3, y - 3, (230, 215, 180, 255)); c.line(x + 3, y - 3, x + 4, y - 6, (230, 215, 180, 255)); c.px(x + 4, y - 7, (160, 120, 60, 255)); c.px(x, y + 1, (120, 90, 50, 255))
         elif kind == 'mug':
             c.rect(x - 1, y - 2, x + 1, y, (150, 110, 60, 255)); c.px(x + 2, y - 1, (150, 110, 60, 255)); c.hline(x - 1, x + 1, y - 3, (250, 245, 230, 255))
         elif kind == 'basket':

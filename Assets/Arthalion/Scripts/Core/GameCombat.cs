@@ -222,11 +222,18 @@ namespace Arthalion
                 {
                     if (s.id.StartsWith("coat_") && !ranged)
                     {
-                        // trucizna na ostrzu działa długo, krwawienie – krócej, ale mocniej (jak u potworów)
-                        string cs = s.id.Substring(5);
-                        int dur = cs == "poison" ? 10 + 2 * s.power : cs == "bleed" ? 5 + s.power : 4 + s.power;
-                        TryApply(def, new EffectRef { status = cs, duration = dur, chance = 0.7f, power = s.power }, att);
-                        if (cs == "corroded" && !def.dead) ApplyDamage(def, rng.Range(2, 4), "acid", att);   // Kwasowa powłoka parzy kwasem
+                        string status = s.id.Substring(5);
+                        int duration = status switch
+                        {
+                            "poison" => 10 + 2 * s.power,
+                            "bleed" => 5 + s.power,
+                            "paralyze" => 3,
+                            _ => 4 + s.power
+                        };
+                        float chance = 0.7f;
+                        if (status == "paralyze") chance *= 1f - Math.Max(0f, ActorResist(def, "poison"));
+                        TryApply(def, new EffectRef { status = status, duration = duration, chance = chance, power = s.power }, att);
+                        if (status == "corroded" && !def.dead) ApplyDamage(def, rng.Range(2, 4), "acid", att);   // Kwasowa powłoka parzy kwasem
                     }
                 }
             }
@@ -297,6 +304,16 @@ namespace Arthalion
             for (int i = 0; i < dist; i++)
             {
                 int nx = def.x + dx, ny = def.y + dy;
+                // odrzut w głęboką wodę: nurt porywa istotę (nie latającą, nie wodną i nie sprzymierzoną)
+                if (level.map.In(nx, ny) && level.map.G(nx, ny).deep && level.ActorAt(nx, ny) == null && def is MonsterActor km
+                    && !km.summoned && !km.def.tags.Contains("flying") && !km.def.tags.Contains("aquatic") && !km.def.tags.Contains("boss"))
+                {
+                    def.x = nx; def.y = ny;
+                    if (CanSee(def)) Msg("Nurt porywa: " + km.def.name + "!", MsgType.Good);
+                    Fx("hit", def.Pos, def.Pos, null, "#7ab8ff");
+                    ApplyDamage(def, def.hp + 999, "blunt", att, 1f);
+                    break;
+                }
                 if (level.Blocked(nx, ny) || level.ActorAt(nx, ny) != null)
                 {
                     ApplyDamage(def, 3, "blunt", att);
@@ -557,7 +574,7 @@ namespace Arthalion
             if (ab.kind == "passive") return "To zdolność pasywna.";
             if (!c.abilities.Contains(abilityId) && !abilityId.StartsWith("throw_")) return "Nie znasz tej zdolności.";
             if (c.cooldowns.ContainsKey(abilityId)) return "Zdolność odnawia się (" + c.cooldowns[abilityId] + " tur).";
-            if (c.energy < ab.energy) return "Za mało energii.";
+            if (c.energy < SpellEnergy(ab)) return "Za mało energii.";
             if (!string.IsNullOrEmpty(ab.reqWeapon))
             {
                 var ws = stats.WeaponStats;
@@ -581,6 +598,14 @@ namespace Arthalion
             int dist = P2.Cheb(player.Pos, target);
             if (ab.moveTo > 0) range = ab.moveTo + 1;
             if (ab.moveTo > 0 && player.Has("root") && dist > 1) return Substitute("Jesteś {g:unieruchomiony|unieruchomiona} – nie doskoczysz.");
+            if (ab.sneakStep > 0 && dist > 1 && dist <= range + ab.sneakStep)
+            {
+                var sm = level.ActorAt(target.x, target.y) as MonsterActor;
+                if (sm == null || sm.aware) return "Cel cię zauważył – doskakujesz tylko do nieświadomego wroga. Podejdź na sąsiednie pole.";
+                if (player.Has("root")) return Substitute("Jesteś {g:unieruchomiony|unieruchomiona} – nie doskoczysz.");
+                if (SneakStepSpot(player.Pos, target) == null) return "Obok celu nie ma wolnego pola, na które zdążysz doskoczyć.";
+                range += ab.sneakStep;
+            }
             if (dist > range) return "Cel poza zasięgiem (" + range + ").";
             if (!level.map.In(target) || !level.map.visible[level.map.I(target.x, target.y)]) return "Nie widzisz celu.";
             if (dist > 1 && !Fov.LineOfSight(level, player.Pos, target)) return "Brak linii strzału.";
@@ -590,6 +615,23 @@ namespace Arthalion
                 if (a == null || a == player) return "Wskaż istotę.";
             }
             return null;
+        }
+
+        /// <summary>Wolne pole obok celu, na które można wejść jednym krokiem (doskok Ciosu w plecy). Znane pułapki omija.</summary>
+        P2? SneakStepSpot(P2 from, P2 target)
+        {
+            if (P2.Cheb(from, target) != 2) return null;
+            P2? best = null; int bestD = int.MaxValue;
+            for (int dy = -1; dy <= 1; dy++)
+            for (int dx = -1; dx <= 1; dx++)
+            {
+                var p = new P2(from.x + dx, from.y + dy);
+                if ((dx == 0 && dy == 0) || P2.Cheb(p, target) != 1 || !level.map.In(p)) continue;
+                if (level.Blocked(p.x, p.y) || level.ActorAt(p.x, p.y) != null || TrapKnown(level.ObjectAt(p.x, p.y))) continue;
+                int d = Math.Abs(p.x - target.x) + Math.Abs(p.y - target.y);   // wolimy pole na wprost celu
+                if (d < bestD) { bestD = d; best = p; }
+            }
+            return best;
         }
 
         public static string WeaponClassName(string cls)
@@ -626,7 +668,7 @@ namespace Arthalion
             string err = CanUseAbility(abilityId, target, out var ab);
             if (err != null) { Msg(err, MsgType.Bad); return false; }
             var c = state.pc;
-            c.energy -= ab.energy;
+            c.energy -= SpellEnergy(ab);
             if (ab.cooldown > 0) c.cooldowns[abilityId] = ab.cooldown;
             if (target.x != player.x) player.flipX = target.x < player.x;
             ExecuteAbility(player, ab, target);
@@ -663,10 +705,19 @@ namespace Arthalion
             }
         }
 
+        /// <summary>Koszt energii zdolności gracza: zaklęcia w Rozchwianiu guślarza drożeją o 25%.</summary>
+        public int SpellEnergy(AbilityDef ab)
+        {
+            if (ab == null) return 0;
+            if (ab.kind == "spell" && ab.energy > 0 && stats.StrainChaos) return (int)Math.Ceiling(ab.energy * Stats.StrainChaosMult);
+            return ab.energy;
+        }
+
         public void AddStrain(string element, float amount)
         {
             if (string.IsNullOrEmpty(element) || element == "death" || amount <= 0) return;
             var c = state.pc;
+            bool chaosBefore = stats.StrainChaos;
             float v = U.GetOr(c.strain, element) + amount * stats.StrainMult(element);
             float before = U.GetOr(c.strain, element);
             if (before < 40 && v >= 40) Msg(StrainText(element, 1), MsgType.Magic);
@@ -690,6 +741,7 @@ namespace Arthalion
             }
             c.strain[element] = v;
             stats.Recalc();
+            if (!chaosBefore && stats.StrainChaos) Msg(db.traits.TryGetValue("strain_chaos", out var ct) ? ct.name + ": " + ct.desc : "Rozchwianie żywiołów.", MsgType.Bad);
         }
 
         string StrainText(string el, int lvl)
@@ -733,6 +785,18 @@ namespace Arthalion
                 CreateWard(caster, ab);
                 Fx("spell", caster.Pos, caster.Pos, null, col, Math.Max(1, ab.radius));
                 return;
+            }
+            // Cios w plecy: nieświadomy cel 2 pola dalej – krok i cios w tej samej akcji, zanim cel zdąży się odwrócić
+            if (ab.sneakStep > 0 && P2.Cheb(caster.Pos, target) > 1)
+            {
+                var spot = SneakStepSpot(caster.Pos, target);
+                if (spot.HasValue)
+                {
+                    var from = caster.Pos;
+                    caster.x = spot.Value.x; caster.y = spot.Value.y;
+                    Fx("dash", from, caster.Pos, null, "#ffffff");
+                    if (TriggerTrap(level.ObjectAt(caster.x, caster.y), caster)) return;
+                }
             }
             // szarża
             if (ab.moveTo > 0)

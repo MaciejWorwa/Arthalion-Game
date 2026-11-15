@@ -110,6 +110,8 @@ arm("linen_trousers","Lniane spodnie","","legs",3,0.5,A(0),tags=["fits_all"])
 arm("leather_trousers","Skórzane spodnie","","legs",18,1.5,A(1))
 arm("chain_leggings","Kolcze nogawice","","legs",90,4.0,A(2,0,1),"uncommon")
 arm("plate_greaves","Nagolenniki płytowe","","legs",160,5.0,A(2,0,2),"rare")
+arm("giant_gambeson","Przeszywanica olbrzyma","Pikowany kaftan uszyty na drimharską miarę – z płótna starczyłoby na trzy zwykłe.","body",45,6.0,A(2,0,1),tags=["giant"])
+arm("giant_leather_jacket","Skórzany kaftan olbrzyma","Utwardzana skóra mamuta, zszyta grubym rzemieniem.","body",42,5.0,A(2,0,0),tags=["giant"])
 arm("giant_leggings","Spodnie z mamuciej skóry","","legs",40,4.0,A(1),tags=["giant"])
 arm("travel_cloak","Płaszcz podróżny","Chroni przed deszczem i chłodem.","cloak",15,1.0,A(0,0,0,{"ice":0.1}),tags=["fits_all"])
 arm("fur_cloak","Futrzany płaszcz","Ciepły płaszcz – niezbędny zimą w górach.","cloak",60,2.0,A(0,0,0,{"ice":0.3}),tags=["fits_all"])
@@ -122,6 +124,8 @@ for g, n, m in [("vinri","Symbol Vinriego (krąg z kroplą)",{"resist_water":0.1
     arm("symbol_"+g,n,"Święty symbol. Wierni noszą go na szyi.","amulet",40,0.1,A(0),mods=m)
 arm("lanar_eye","Oko Lanara","Kryształ z trzecim okiem wyrzeźbionym w środku. Pozwala dostrzec przepływy energii.","amulet",950,0.1,A(0),"legendary",mods={"sight":2,"spell":0.12,"darkvision":3})
 arm("ash_feather","Popielne Pióro","Amulet Kurraka: pióro kurhańca zatopione w zastygłym popiele z kości. Ciepłe w dotyku – płomienie ustępują przed tym, kto je nosi, i chętniej go słuchają.","amulet",340,0.1,A(0),"rare",mods={"resist_fire":0.25,"spell_fire":0.1,"wola":1})
+arm("harvest_wreath","Dożynkowy wianuszek","Wianuszek z kłosów, maków i chabrów, upleciony przez starościnę dożynek dla zwycięzcy zawodów. Ludzie uśmiechają się na jego widok.","amulet",60,0.1,A(0),"uncommon",mods={"oglada":1,"trade":0.05})
+arm("arenda_amulet","Amulet kręgu Arendy","Krążek z kory zalanej srebrem, przewiązany korzeniem, który nie usycha. Druidzi z kręgu Arendy dają go tym, którzy oddali lasowi to, co do niego należy.","amulet",420,0.1,A(0),"rare",mods={"kondycja":1,"resist_death":0.15})
 arm("ancestor_stone","Kamień Przodków","Krasnoludzki kamień, w którym ukryto duszę przodka. Szepcze, gdy grozi niebezpieczeństwo.","amulet",300,0.5,A(0),"rare",mods={"resist_death":0.3,"wola":1})
 arm("silver_ring","Srebrny pierścień","","ring",60,0.05,A(0),mods={"oglada":1})
 arm("ring_vigor","Pierścień krzepy","","ring",220,0.05,A(0),"uncommon",mods={"hp":10,"kondycja":1})
@@ -287,7 +291,7 @@ pot("false_memories","Eliksir Fałszywych Wspomnień","Miesza wspomnienia z halu
 pot("paralyzing_gas","Gaz Paraliżujący","Spowalnia i obezwładnia – rzuć w cel.",35,{"throwAbility":"throw_paralyze"})
 pot("paralyzing_capsule","Kapsułka Paraliżująca","Uwalnia gaz z opóźnieniem po pęknięciu.",60,{"throwAbility":"throw_capsule"},"uncommon")
 pot("spider_venom","Jad Olbrzymiego Pająka","Jad z gruczołów olbrzymiego pająka – do nanoszenia na broń.",30,{"statuses":S(("coat_poison",40,2))})
-pot("hasai_venom","Jad Hasai","Nałóż na broń – paraliżuje.",90,{"statuses":S(("coat_paralyze",30,1))},"uncommon")
+pot("hasai_venom","Jad Hasai","Nałóż na broń. Trafienie wręcz może sparaliżować cel na 3 tury. Odporność na truciznę zmniejsza tę szansę.",90,{"statuses":S(("coat_paralyze",30,1))},"uncommon")
 pot("scorpion_venom","Jad Olbrzymiego Skorpiona","Bardzo silna trucizna do nanoszenia na broń.",60,{"statuses":S(("coat_poison",40,4))})
 pot("zmijorosl_venom","Jad Żmijorośli","Silna trucizna z nasion żmijorośli – do nanoszenia na broń.",45,{"statuses":S(("coat_poison",40,3))})
 pot("wolf_poison","Wilcza Trucizna","Osłabienie, senność i zatrucie – na broń.",25,{"statuses":S(("coat_poison",40,1))})
@@ -362,7 +366,7 @@ recipes_books = [("book_healing","Zielnik ligortański","healing_potion"),("book
 for bid, bn, rid in recipes_books:
     item(bid,"Receptura: "+bn,"Uczy receptury alchemicznej.","book",80,0.3,1,rarity="uncommon",use={"teachRecipe":rid},icon="recipe_book")
 # fabularne
-for qid,nm,desc in [("courier_letter","List z pieczęcią Durvanu","Zakrwawiony list Hadrika z Durvanu. Na pieczęci archiwum odcisnęły się ślady palców."),("kaldorn_seal","Glejt do Wysokiej Akademii","Zapieczętowany dokument. Noszący go może prosić Magistrę Ilse Varn o wgląd w zbiory."),("lanar_star_map","Gwiezdna mapa Lanarów","Kamienna płyta z układem ciał niebieskich – Wymiarów. Jedno miejsce zaznaczono płonącym okiem."),("tigarus_key_shard","Odłamek Klucza Tigarusa","Rozgrzany do czerwoności fragment metalu, który nigdy nie stygnie."),("tigarus_key","Klucz Tigarusa","Piąty Klucz do Twierdzy Arthal – zaginiony wraz z Lanarami. Pulsuje żarem Słońca."),("lich_orders","Rozkazy licza","Pergamin z rozkazami dla armii Kainera. Pismo wije się jak robaki."),("born_stone","Kamień Przodków rodu Żelazobrodych","Kamień, w którym ukryto duszę przodka Borna."),("bormfar_journal","Dziennik Bormfara","Notatki Łowcy Smoków o leżu w Wichrowych Grzbietach."),("vexra_sample","Próbka dla Vexry","Szczelnie zamknięta fiolka."),("blekitnik_cask","Beczułka Błękitnika","Beczułka miodu dla karczmy."),("refugee_amulet","Amulet uchodźczyni","Mały symbol Vinriego na rzemyku."),("menhir_shard","Odłamek menhiru","Kamień z kręgu druidów, pulsujący magią ziemi."),("white_lady_silk","Biały jedwab","Nić Białej Pani – zimna jak lód."),("wrota_seal","Pieczęć Wrót","Kamień, który – według Lanarów – może zamknąć przejście między wymiarami."),("valoran_skulls","Czaszki z kurhanów","Siedem valorańskich czaszek owiniętych w rzemień z czerwonymi piórami. Na każdej ktoś wymalował popiołem znak ognia.")]:
+for qid,nm,desc in [("courier_letter","List z pieczęcią Durvanu","Zakrwawiony list Hadrika z Durvanu. Na pieczęci archiwum odcisnęły się ślady palców."),("kaldorn_seal","Glejt do Wysokiej Akademii","Zapieczętowany dokument. Noszący go może prosić Magistrę Ilse Varn o wgląd w zbiory."),("lanar_star_map","Gwiezdna mapa Lanarów","Kamienna płyta z układem ciał niebieskich – Wymiarów. Jedno miejsce zaznaczono płonącym okiem."),("tigarus_key_shard","Odłamek Klucza Tigarusa","Rozgrzany do czerwoności fragment metalu, który nigdy nie stygnie."),("tigarus_key","Klucz Tigarusa","Piąty Klucz do Twierdzy Arthal – zaginiony wraz z Lanarami. Pulsuje żarem Słońca."),("lich_orders","Rozkazy licza","Pergamin z rozkazami dla armii Kainera. Pismo wije się jak robaki."),("born_stone","Kamień Przodków rodu Żelazobrodych","Kamień, w którym ukryto duszę przodka Borna."),("bormfar_journal","Dziennik Bormfara","Notatki Łowcy Smoków o leżu w Wichrowych Grzbietach."),("vexra_sample","Próbka dla Vexry","Szczelnie zamknięta fiolka."),("blekitnik_cask","Beczułka Błękitnika","Beczułka miodu dla karczmy."),("refugee_amulet","Amulet uchodźczyni","Mały symbol Vinriego na rzemyku."),("menhir_shard","Odłamek menhiru","Kamień z kręgu druidów, pulsujący magią ziemi."),("arenda_seal_stones","Kamienie pieczętne kręgu","Siedem płaskich kamieni z wyrytymi znakami kręgu Arendy, każdy owinięty łykiem lipowym. Ciężkie jak na swój rozmiar."),("white_lady_silk","Biały jedwab","Nić Białej Pani – zimna jak lód."),("wrota_seal","Pieczęć Wrót","Kamień, który – według Lanarów – może zamknąć przejście między wymiarami."),("valoran_skulls","Czaszki z kurhanów","Siedem valorańskich czaszek owiniętych w rzemień z czerwonymi piórami. Na każdej ktoś wymalował popiołem znak ognia.")]:
     item(qid,nm,desc,"quest",0,0.2,1,rarity="rare")
 # --- skuteczność pancerzy wobec obrażeń cięte / kłute / obuchowe (1.0 = 100%; domyślnie 100% / 80% / 70%)
 #     Kolczuga świetnie zatrzymuje cięcia, ale grot i obuch przechodzą; przeszywanica i futra tłumią uderzenia;
@@ -475,5 +479,16 @@ for it in I:
     if it["id"] == "torch": it["burn"] = 240
     if it["id"] == "candle": it["burn"] = 480
     if it["id"] == "lantern": it["burn"] = 960; it["fuelItem"] = "lamp_oil"
+
+# Drimhar nie zmieści się w zbroi dla zwykłych ludzi (body/legs/head): giantFit wskazuje odpowiednik olbrzyma –
+# start postaci dostaje odpowiednik, a kupcy mają go na stanie, gdy grasz Drimharem (Game.FitForRace, ShopStock).
+GIANT_FIT = {"gambeson":"giant_gambeson","leather_jacket":"giant_leather_jacket","studded_leather":"drimhar_furs",
+             "chainmail":"giant_mail","scale_armor":"giant_mail","leather_trousers":"giant_leggings","chain_leggings":"giant_leggings",
+             "iron_helm":"drimhar_helm","chain_coif":"drimhar_helm"}
+# luźne szaty i fartuch wiąże się rzemieniem – pasują każdemu
+LOOSE_FIT = ("priest_robe","hooded_robe","smith_apron")
+for it in I:
+    if it["id"] in GIANT_FIT: it["giantFit"] = GIANT_FIT[it["id"]]
+    if it["id"] in LOOSE_FIT and "fits_all" not in it["tags"]: it["tags"].append("fits_all")
 
 write("items", I)

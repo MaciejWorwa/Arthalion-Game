@@ -8,7 +8,7 @@ def e(s, dur=3, ch=1.0, p=1): return {"status":s,"duration":dur,"chance":ch,"pow
 
 # ===== Najemnik
 ab("power_strike","Potężny cios","Cios z całej siły, prosto w głowę.",energy=6,cooldown=3,dmgMult=1.6,effects=[e("stun",1,0.25)])
-ab("shield_bash","Uderzenie tarczą","Słabszy cios, który niemal zawsze ogłusza.",energy=5,cooldown=5,dmgMult=0.6,effects=[e("stun",2,0.7)],reqLevel=2,reqShield=True)
+ab("shield_bash","Uderzenie tarczą","Słabszy cios, który niemal zawsze ogłusza i odpycha wroga o krok.",energy=5,cooldown=5,dmgMult=0.6,effects=[e("stun",2,0.7)],reqLevel=2,reqShield=True,knockback=1)
 ab("charge","Szarża","Pędzisz na wroga i uderzasz z impetem.",energy=8,cooldown=8,dmgMult=1.3,moveTo=4,effects=[e("stun",1,0.3)],reqLevel=3)
 ab("battle_cry","Okrzyk bojowy","Zastrasza pobliskich wrogów i dodaje ci zapału.",kind="spell",target="self",radius=3,energy=8,cooldown=15,effects=[e("fear",4,0.5)],selfEffects=[e("battle_fury",8)],reqLevel=4,hostileMagic=False)
 ab("defensive_stance","Postawa obronna","Osłaniasz się: blok, unik i pancerz rosną, ruch zwalnia.",kind="self",target="self",energy=4,cooldown=6,selfEffects=[e("defensive",8)],reqLevel=3)
@@ -48,7 +48,7 @@ ab("venom_tolerance","Odporność na jady","Lata pracy z truciznami uodporniły 
 ab("field_medic","Polowy medyk","Wiesz, jak opatrzyć ranę, by szybciej się goiła.",kind="passive",passive={"regen":0.4},reqLevel=2)
 ab("herb_sense","Zielarski węch","Wiesz, które łodygi ściąć, a które zostawić – z jednej rośliny bierzesz więcej.",kind="passive",passive={"extra_harvest":0.3})
 # ===== Przemytnik
-ab("backstab","Cios w plecy","Atak z ukrycia sztyletem zadaje ogromne obrażenia.",energy=4,cooldown=2,dmgMult=1.3,sneakBonus=True,reqWeapon="dagger",effects=[e("bleed",3,0.5)])
+ab("backstab","Cios w plecy","Atak z ukrycia sztyletem zadaje ogromne obrażenia. Wroga, który cię nie zauważył, dopadasz z dwóch pól – ostatni krok i cios to jedna akcja.",energy=4,cooldown=2,dmgMult=1.3,sneakBonus=True,reqWeapon="dagger",effects=[e("bleed",3,0.5)],sneakStep=1)
 ab("throw_knife","Rzut nożem","Ciskasz nożem do rzucania.",kind="throw",range=5,energy=4,cooldown=2,damage=d(4,9,"pierce"),hostileMagic=False,projectile="knife")
 ab("vanish","Zniknięcie","Dym, skok w cień i już cię nie ma – zrywasz pościg nawet w środku walki.",kind="self",target="self",energy=12,cooldown=20,selfEffects=[e("stealth",9999),e("vanished",3)],reqLevel=8,breakPursuit=True)
 ab("poisoned_blade","Zatrute ostrze","Pokrywasz broń trucizną na jakiś czas.",kind="self",target="self",energy=6,cooldown=15,selfEffects=[e("coat_poison",30,1,2)],reqLevel=5)
@@ -64,7 +64,7 @@ ab("herbal_lore","Znachor","Wiesz, jak opatrzyć ranę i wyciągnąć z niej jad
 ab("iron_will","Żelazna wola","Niełatwo cię złamać – ani żywiołom, ani ciosom.",kind="passive",passive={"strain_resist":0.1,"stun_resist":0.2},reqLevel=3)
 ab("mule","Tragarz","Dźwigasz więcej niż inni i nie narzekasz.",kind="passive",passive={"carry":25})
 # --- Kowal (część 7)
-ab("hammer_blow","Cios młotem","Uderzenie z całym ciężarem ramienia kowala.",energy=6,cooldown=4,dmgMult=1.4,effects=[e("stun",1,0.35)],reqWeapon="mace")
+ab("hammer_blow","Cios młotem","Uderzenie z całym ciężarem ramienia kowala – odrzuca trafionego.",energy=6,cooldown=4,dmgMult=1.4,effects=[e("stun",1,0.35)],reqWeapon="mace",knockback=1)
 ab("sunder","Kruszący cios","Obuch miażdży blachy i ogniwa kolczugi – pancerz celu na kilka tur słabnie.",energy=7,cooldown=6,dmgMult=1.0,effects=[e("sundered",5,0.85)],reqLevel=3,reqWeapon="mace")
 ab("master_smith","Mistrz kuźni","Mistrzostwo przy kowadle – lepsze naprawy, ulepszenia, runy i wyroby.",kind="passive",passive={"skill_smithing":10},reqLevel=4)
 ab("quick_hands","Sprawne ręce","Naprawiasz, ulepszasz, kujesz i ryjesz runy sprawniej niż inni kowale.",kind="passive",passive={"craft_speed":0.4})
@@ -90,7 +90,7 @@ ab("frost_nova","Szron","Fala mrozu zamraża wszystkich wokół.",kind="spell",e
 ab("blizzard","Zamieć","Burza śnieżna w obszarze.",kind="spell",element="ice",target="tile",range=7,radius=3,energy=17,strain=17,cooldown=8,damage=d(6,11,"ice"),effects=[e("frozen",3,0.6)],price=260,reqLevel=7,projectile="ice")
 ab("orillan_breath","Tchnienie Orillana","Oddech lodowego orła mrozi wszystko na linii.",kind="spell",element="ice",target="line",range=8,energy=22,strain=22,cooldown=8,damage=d(12,20,"ice"),effects=[e("frozen",4,0.9)],price=450,reqLevel=8)
 # Vinri – woda
-ab("water_whip","Bicz wodny","Smagnięcie wody odpycha wroga.",kind="spell",element="water",range=4,energy=5,strain=5,damage=d(5,9,"water"),knockback=1,price=60,projectile="water")
+ab("water_whip","Bicz wodny","Smagnięcie wody odpycha wroga.",kind="spell",element="water",range=4,energy=5,strain=5,cooldown=3,damage=d(5,9,"water"),knockback=2,price=60,projectile="water")
 ab("healing_stream","Uzdrawiający strumień","Czysta woda Vinriego obmywa rany.",kind="spell",element="water",target="self",energy=10,strain=8,cooldown=5,heal=22,price=110,reqLevel=2,hostileMagic=True)
 ab("drown","Topiel","Wypełniasz płuca wroga wodą.",kind="spell",element="water",range=5,energy=10,strain=10,cooldown=5,effects=[e("drown",5,0.95,2)],price=150,reqLevel=5,projectile="water")
 ab("mist","Mgła Vinriego","Otula cię gęsta mgła.",kind="spell",element="water",target="self",energy=8,strain=6,cooldown=15,selfEffects=[e("mist_veil",10)],price=120,reqLevel=3)
@@ -103,7 +103,7 @@ ab("boulder","Głaz","Ciskasz odłamem skały.",kind="spell",element="earth",tar
 ab("quake","Gniew ziemi","Ziemia trzęsie się wokół ciebie.",kind="spell",element="earth",target="self",radius=3,energy=22,strain=22,cooldown=10,damage=d(9,15,"earth"),effects=[e("stun",2,0.45)],price=450,reqLevel=8)
 # Buaan – powietrze
 ab("lightning","Piorun","Wyładowanie Buaana razi cel.",kind="spell",element="air",range=8,energy=6,strain=6,damage=d(5,12,"air"),effects=[e("shocked",3,0.4)],price=60,projectile="lightning")
-ab("gust","Podmuch","Gwałtowny wiatr odrzuca wroga.",kind="spell",element="air",range=4,energy=5,strain=4,cooldown=3,damage=d(2,4,"air"),knockback=3,price=80,reqLevel=2,projectile="air")
+ab("gust","Podmuch","Gwałtowny wiatr odrzuca wroga.",kind="spell",element="air",range=4,energy=5,strain=4,cooldown=5,damage=d(2,4,"air"),knockback=3,price=80,reqLevel=2,projectile="air")
 ab("tailwind","Wicher","Wiatr niesie twoje kroki.",kind="spell",element="air",target="self",energy=8,strain=7,cooldown=15,selfEffects=[e("haste",15)],price=110,reqLevel=4)
 ab("storm","Burza","Pioruny biją w obszarze.",kind="spell",element="air",target="tile",range=8,radius=2,energy=17,strain=17,cooldown=7,damage=d(9,15,"air"),effects=[e("shocked",3,0.6)],price=260,reqLevel=6,projectile="lightning")
 ab("cyclone","Oko cyklonu","Wirujący wiatr rani i odrzuca wszystkich wokół.",kind="spell",element="air",target="self",radius=2,energy=20,strain=20,cooldown=9,damage=d(8,14,"air"),knockback=2,price=420,reqLevel=8)
@@ -211,7 +211,7 @@ prof("wildmage","Guślarz","Dar objawił się poza świątynią. Bez Znamienia k
  ["wild_surge","elemental_ward","strain_mastery","focus_mind","shadow_caster","iron_will"],20,"#3a3050",wildMage=True)
 prof("alchemist","Alchemik","Uczeń gnomich mistrzów z Kazalfell. Zna składniki z całego kontynentu i receptury – od mikstur leczniczych po Ogień Alchemiczny. W walce rzuca fiolkami.",
  {"percepcja":2,"wola":1},{"alchemy":25,"herbalism":20,"trade":5},{"weapon":"iron_dagger","body":"leather_jacket","legs":"leather_trousers"},
- [("alchemy_kit",1),("alchemical_fire",3),("paralyzing_gas",2),("healing_potion",2),("antidote",1),("milk_root",3),("bone_dust",2),("water",3),("animal_fat",2),("alcohol",2),("honey",1),("resin",1),("empty_flask",6)],["acid_flask"],
+ [("alchemy_kit",1),("ration",3),("alchemical_fire",3),("paralyzing_gas",2),("healing_potion",2),("antidote",1),("milk_root",3),("bone_dust",2),("water",3),("animal_fat",2),("alcohol",2),("honey",1),("resin",1),("empty_flask",6)],["acid_flask"],
  ["long_throw","potent_brews","venom_tolerance","field_medic","herb_sense","poison_cloud","acid_coating","master_distiller"],40,"#5a6a3a",
  recipes=["healing_potion","healing_ointment","szarzyca_tea","szarzyca_ointment","zimnica_tea","zmijorosl_ointment","antidote","sleep_elixir","sleep_tea","elixir_awareness","night_essence","szelma_draught","paralyzing_gas","spider_venom","hasai_venom","scorpion_venom","last_breath","blood_salve","acid_all","rust_ointment","alchemical_fire","blessed_elixir"])
 prof("smuggler","Przemytnik","Ktoś musi przewozić towary, których nie lubią celnicy – i fałszywe Znamiona, których nie lubią kapłani. Zwinny, wygadany, groźny z ukrycia.",
@@ -219,7 +219,7 @@ prof("smuggler","Przemytnik","Ktoś musi przewozić towary, których nie lubią 
  [("lockpick",5),("wolf_poison",1),("ration",3),("throwing_knives",6)],["backstab"],
  ["dirty_trick","poisoned_blade","vanish","evasion_master","haggler","hamstring","smoke_screen","sticky_fingers"],60,"#2a2a3a")
 prof("blacksmith","Kowal","Syn kuźni – zna żar, młot i kowadło. Naprawi każdy pancerz, ulepszy ostrze i wyryje na nim runę, a w walce jego młot kruszy hełmy. Bez dobrego sprzętu nie da się przeżyć na traktach Arthalionu, a kowal ma go zawsze w najlepszym stanie.",
- {"sila":2,"kondycja":1},{"smithing":30,"melee":10,"trade":5},{"weapon":"smith_hammer","body":"smith_apron","legs":"leather_trousers"},
+ {"sila":2,"kondycja":1},{"smithing":30,"melee":15,"trade":5},{"weapon":"smith_hammer","offhand":"buckler","body":"smith_apron","legs":"leather_trousers"},
  [("repair_kit",3),("iron_ingot",4),("coal",4),("timber",2),("rune_stone",1),("ration",4),("bandage",2),("torch",2)],["hammer_blow"],
  ["sunder","master_smith","quick_hands","tough_gear","runesmith","forge_born","field_smith","iron_skin","heated_iron"],30,"#6a4a30",
  recipes=["r_rune_guard","r_rune_endurance","r_rune_ember"])

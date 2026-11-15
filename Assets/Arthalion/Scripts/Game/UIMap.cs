@@ -665,6 +665,8 @@ namespace Arthalion.UnityGame
                 y += 24;
                 string danger = l.danger <= 0 ? UIStyle.Col("bezpiecznie", UIStyle.good) : l.danger <= 2 ? UIStyle.Col("umiarkowanie groźnie", UIStyle.gold) : l.danger <= 4 ? UIStyle.Col("niebezpiecznie", UIStyle.bad) : UIStyle.Col("śmiertelnie groźnie", new Color(1, 0.2f, 0.2f));
                 string info = UIStyle.Col(KindName(l) + (l.kingdom != null ? " · " + game.KingdomName(l.kingdom) : ""), UIStyle.dim) + "\nZagrożenie: " + danger + (ls.visited ? "" : UIStyle.Col(" (nieodwiedzone)", UIStyle.dim));
+                string fairInfo = game.FairInfo(l.id);
+                if (fairInfo != null) info += "\n" + UIStyle.Col(fairInfo, game.FairActive(l.id) ? UIStyle.gold : UIStyle.dim);
                 float ih = UIStyle.wrapSmall.CalcHeight(new GUIContent(info), iw);
                 GUI.Label(new Rect(x, y, iw, ih), info, UIStyle.wrapSmall); y += ih + 6;
                 y = DrawTravelPlanner(x, y, iw);

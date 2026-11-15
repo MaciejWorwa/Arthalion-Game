@@ -5,6 +5,7 @@
 //   flag:X  !flag:X  var:X>=N  quest:Q  quest:Q=etap  !quest:Q  questdone:Q  !questdone:Q  item:ID>=N  gold>=N  level>=N
 //   race:R  prof:P  god:G  !god:G  licence:EL  home:H  rep:K>=N  faith>=N  heresy>=N  season:G  night  day  chance:0.5  loc:L
 //   since:X>=N (dni od akcji stamp:X)  status:S  wield:KLASA[,KLASA]|none  wieldmat:M  feature:F (budynek w osadzie)
+//   kingdom:K (królestwo bieżącej lokacji)  shopstock:ID (towar u rozmówcy)
 //   „A|B” w jednym członie – wystarczy jeden z wariantów (np. flag:dragon_peace|flag:dragon_slain)
 // AKCJE (oddzielone ';'):
 //   flag:X  unflag:X  var:X=N  var:X+=N  give:ID:N  take:ID:N  gold:N  xp:N  quest:Q  stage:Q:S  complete:Q  fail:Q
@@ -138,6 +139,12 @@ namespace Arthalion
                 case "fullmoon": return Calendar.FullMoon(state.time);
                 case "chance": { float.TryParse(arg, NumberStyles.Float, CultureInfo.InvariantCulture, out var p); return rng.Chance(p); }
                 case "loc": return state.location == arg;
+                case "kingdom": return db.Location(state.location)?.kingdom == arg;
+                case "shopstock":
+                    {
+                        string shop = dialogue?.npc?.shop;
+                        return !string.IsNullOrEmpty(shop) && ShopStock(shop).Exists(stack => stack.id == arg && stack.count > 0);
+                    }
                 case "ability": return pc.abilities.Contains(arg);
                 case "recipe": return pc.recipes.Contains(arg);
                 case "horse": return pc.horse;
@@ -155,6 +162,10 @@ namespace Arthalion
                 // since:X>=N – ile pełnych dni minęło od akcji stamp:X (bez stempla zawsze fałsz)
                 case "since": { if (SplitOp(arg, out var l, out var op, out var r)) return Var(l) > 0 && Compare(DaysSince(l), op, r); return Var(arg) > 0; }
                 case "status": return player != null && player.Has(arg);
+                case "house": return HouseOwned(string.IsNullOrEmpty(arg) ? state.location : arg);
+                case "festival": { var fe = CurrentFestival(); return fe != null && (string.IsNullOrEmpty(arg) || fe.id == arg); }
+                case "fair": return FairHere;
+                case "housefurn": return HasFurniture(state.location, arg);
                 case "wield":
                     {
                         var w = WieldedWeapon();
@@ -341,6 +352,12 @@ namespace Arthalion
                 case "release_birds": ReleasePoacherCamp(); break;
                 case "take_tiara": ResolveArendaTiara(true); break;
                 case "leave_tiara": ResolveArendaTiara(false); break;
+                case "buy_house": BuyHouse(); break;
+                case "scenario": StartScenario(arg); break;
+                case "contest": FairContest(arg); break;
+                case "buy_furn": BuyFurniture(arg); break;
+                case "home_sleep": EndDialogue(); SleepAtHome(); break;
+                case "seal_grove": SealArendaGrove(); break;
                 case "sethome": if (level != null) state.lastShrine = level.locationId; break;
                 case "kill_npc": if (npc != null) { npc.dead = true; } break;
                 case "hostile": if (npc != null) { npc.hostile = true; npc.faction = Faction.Bandit; } EndDialogue(); break;
@@ -349,7 +366,7 @@ namespace Arthalion
                 case "attr": if (args.Length > 1) { pc.attrs[args[0]] = U.GetOr(pc.attrs, args[0]) + ParseInt(args[1]); stats.Recalc(); Msg(GameDB.AttrName(args[0]) + " +" + args[1], MsgType.Good); } break;
                 case "skill": if (args.Length > 1) TrainSkill(args[0], ParseFloat(args[1])); break;
                 case "lesson": Lesson(args[0], args.Length > 1 ? ParseFloat(args[1]) : 4, args.Length > 2 ? ParseInt(args[2], 50) : 50); break;
-                case "time": Calendar.AddMinutes(state.time, ParseInt(arg)); break;
+                case "time": AdvanceTimeMinutes(ParseInt(arg)); break;
                 case "stamp": SetVar(arg, state.time.day + 1); break;
                 case "dungeon": ChangeDepth(ParseInt(arg, 1), "stairs_up"); break;
                 case "screen": OnOpenScreen?.Invoke(arg); break;
@@ -432,7 +449,12 @@ namespace Arthalion
             if (q == null || state.quests.ContainsKey(id)) return;
             var qs = new QuestState { id = id, stage = q.stages.Count > 0 ? q.stages[0].id : null, startDay = state.time.day };
             state.quests[id] = qs;
-            if (announce) Msg("Nowe zadanie: " + q.name, MsgType.Quest);
+            if (announce)
+            {
+                int sl = QuestSuggestedLevel(qs);
+                Msg("Nowe zadanie: " + q.name + " (sugerowany poziom " + sl + ")", MsgType.Quest);
+                if (state.pc.level + 2 < sl) Msg("To zadanie jest na razie ponad twoje siły – wróć do niego, gdy nabierzesz doświadczenia.", MsgType.Bad);
+            }
             if (q.stages.Count > 0) qs.log.Add(q.stages[0].text);
             PrefillPriorKills(qs);
             CheckQuestProgress(qs);
@@ -463,6 +485,43 @@ namespace Arthalion
                     foreach (var o in st.objectives)
                         if (o.prior && o.type == "kill" && o.target == md.id && o.location == state.location)
                         { SetVar(SlainVar(state.location, md.id), Var(SlainVar(state.location, md.id)) + 1); return; }
+        }
+
+        /// <summary>Sugerowany poziom: najwyższy z poziomu zadania i poziomów etapów do bieżącego włącznie.</summary>
+        public int QuestSuggestedLevel(QuestState qs)
+        {
+            var q = db.Quest(qs?.id);
+            if (q == null) return 1;
+            int lv = Math.Max(1, q.level);
+            foreach (var s in q.stages)
+            {
+                lv = Math.Max(lv, s.level);
+                if (s.id == qs.stage) break;
+            }
+            return lv;
+        }
+
+        /// <summary>Sugerowany poziom zadania, którego jeszcze nie przyjęto (pierwszy etap).</summary>
+        public int QuestSuggestedLevel(string questId)
+        {
+            var q = db.Quest(questId);
+            if (q == null) return 1;
+            return Math.Max(Math.Max(1, q.level), q.stages.Count > 0 ? q.stages[0].level : 0);
+        }
+
+        /// <summary>Opcja rozmowy, która rozpoczyna zadanie, dostaje dopisek z sugerowanym poziomem.</summary>
+        DialogueOption WithQuestLevel(DialogueOption o)
+        {
+            if (o.once || string.IsNullOrEmpty(o.act)) return o;
+            foreach (var part in o.act.Split(';'))
+            {
+                var t = part.Trim();
+                if (!t.StartsWith("quest:")) continue;
+                string id = t.Substring(6);
+                if (db.Quest(id) == null || state.quests.ContainsKey(id)) continue;
+                return new DialogueOption { text = "[Zadanie · sugerowany poziom " + QuestSuggestedLevel(id) + "] " + o.text, next = o.next, cond = o.cond, act = o.act, once = o.once };
+            }
+            return o;
         }
 
         public QuestStage CurrentStage(QuestState qs)
@@ -602,6 +661,7 @@ namespace Arthalion
                 {
                     RemoveItem("parcel", 1);
                     c.done = true;
+                    c.outcome = ContractOutcome.Completed;
                     state.pc.gold += c.reward;
                     GainXp(c.xp, "dostawa");
                     Msg("Dostarczasz przesyłkę do " + LocName(locId) + ". Zapłata: " + c.reward + " " + db.config.currencyShort + ".", MsgType.Quest);
@@ -663,8 +723,39 @@ namespace Arthalion
             {
                 if (o.kind == "chest" && o.items.RemoveAll(s => s.id == "stone_tiara") > 0) SaveObjectState(o);
             }
-            RunScript(take ? "flag:arenda_tiara_taken;flag:arenda_tiara_decided" : "flag:arenda_tiara_left;flag:arenda_tiara_decided", null);
+            RunScript(take ? "flag:arenda_tiara_taken;flag:arenda_tiara_decided;stamp:arenda_tiara_day" : "flag:arenda_tiara_left;flag:arenda_tiara_decided", null);
             if (take && !CheckCond("has:stone_tiara")) AddItem("stone_tiara");
+        }
+
+        /// <summary>Tiara zabrana, a pieczęć z kamieni jeszcze nie ułożona: korzenie kamienieją, dreniry w Lesie Ostatniej Pieśni atakują bez prowokacji.</summary>
+        public bool ArendaRootsAngry => Var("arenda_roots_stone") > 0 && Var("arenda_seal_done") == 0;
+
+        /// <summary>Po wczytaniu poziomu Lasu Ostatniej Pieśni: przy pierwszym zejściu do Serca Lasu najwcześniej dzień po zabraniu tiary
+        /// korzenie zaczynają kamienieć (<c>arenda_roots_stone</c>); od tej chwili wszystkie dreniry w lesie są wrogie aż do pieczęci.</summary>
+        void ApplyArendaGrove()
+        {
+            if (level == null || level.locationId != "las_ostatniej_piesni" || level.isEncounter) return;
+            if (Var("arenda_tiara_taken") == 0 || Var("arenda_seal_done") > 0) return;
+            if (Var("arenda_roots_stone") == 0)
+            {
+                // dawne zapisy nie mają dnia zabrania – kamienienie zaczyna się od razu
+                bool due = Var("arenda_tiara_day") == 0 || DaysSince("arenda_tiara_day") >= 1;
+                if (level.depth == 0 || !due) return;
+                SetVar("arenda_roots_stone", 1);
+                Msg("Pod stopami chrzęści kamień. Korzenie od miejsca, w którym leżała tiara, zaczęły szarzeć – dreniry nie czekają już, aż je zaczepisz.", MsgType.Bad);
+                Journal("Bez tiary korzenie w Sercu Lasu kamienieją. Dreniry w Lesie Ostatniej Pieśni atakują bez ostrzeżenia.");
+            }
+            foreach (var a in level.actors)
+                if (a is MonsterActor m && !m.dead && m.def.id == "drenir") m.provoked = true;
+        }
+
+        void SealArendaGrove()
+        {
+            if (level == null || level.locationId != "las_ostatniej_piesni" || Var("arenda_seal_done") > 0 || CountItem("arenda_seal_stones") == 0) return;
+            RunScript("take:arenda_seal_stones;flag:arenda_seal_done", null);
+            foreach (var a in level.actors)
+                if (a is MonsterActor m && !m.dead && m.def.id == "drenir") m.provoked = false;
+            Msg("Kamienie kręgu zapadają się w mech. Szara granica staje, a dreniry cofają się między drzewa.", MsgType.Quest);
         }
 
         void ReleasePoacherCamp()
@@ -734,7 +825,7 @@ namespace Arthalion
             foreach (var o in node.options)
             {
                 if (o.once && Var("dlgonce_" + dialogue.def.id + "_" + node.id + "_" + Rng.Hash(o.text)) > 0) continue;
-                if (CheckCond(o.cond)) dialogue.options.Add(o);
+                if (CheckCond(o.cond)) dialogue.options.Add(WithQuestLevel(o));
             }
             // dynamiczne opcje
             InjectDynamicOptions(node);
@@ -802,7 +893,7 @@ namespace Arthalion
             TrainSkill(skill, gain);
             if (U.GetOr(pc.skills, skill) > LessonCap) pc.skills[skill] = LessonCap;
             SetVar("lesson_" + skill, state.time.day + 1);
-            Calendar.AddMinutes(state.time, LessonMinutes);
+            AdvanceTimeMinutes(LessonMinutes);
             Msg("Lekcja: " + GameDB.SkillName(skill) + " " + (int)before + " → " + (int)U.GetOr(pc.skills, skill) + " (" + Money(price) + "). Następna lekcja jutro.", MsgType.Good);
             return true;
         }
@@ -850,6 +941,8 @@ namespace Arthalion
             if (t.Contains("{currency}")) t = t.Replace("{currency}", db.config.currency);
             if (t.Contains("{bribe:")) t = System.Text.RegularExpressions.Regex.Replace(t, @"\{bribe:(\d+)\}", mm => Money(FineCost(int.Parse(mm.Groups[1].Value))));
             if (t.Contains("{fine}")) { var fl = db.Location(state.location); t = t.Replace("{fine}", fl?.kingdom != null ? Money(WantedFine(fl.kingdom)) : "grzywna"); }
+            if (t.Contains("{house") || t.Contains("{furn")) t = SubstituteHouse(t);
+            if (t.Contains("{fairnews}")) t = t.Replace("{fairnews}", FairNews());
             if (t.Contains("{locdesc}")) { var ld = db.Location(state.location); t = t.Replace("{locdesc}", ld != null && !string.IsNullOrEmpty(ld.desc) ? ld.desc : "Zwyczajne miejsce, jak wiele innych."); }
             if (t.Contains("{npcgoddesc}")) { var g = db.God(snpc?.god ?? db.Location(state.location)?.god); t = t.Replace("{npcgoddesc}", g != null ? g.desc + (g.tenets.Count > 0 ? " Mówimy: „" + string.Join(" ", g.tenets) + "”" : "") : ""); }
             // Odmiana na końcu, bo plotki i powitania wstawione wyżej też mogą jej używać:
@@ -934,6 +1027,12 @@ namespace Arthalion
                     for (int w = 0; w < weight; w++) pool.Add(t);
                 }
             }
+            // wieść-trop (zaginiony wóz, gość na jarmarku…) – częściej niż zwykła plotka, raz na zawsze
+            if (kind == "rumor")
+            {
+                var lead = PickLead(out var leadKey);
+                if (lead != null && rng.Chance(0.7)) { dialogue?.heardRumors.Add(lead); HearLead(leadKey, npc); return lead; }
+            }
             string k = kind + "_";
             if (npc?.npcId != null) Collect(k + "npc_" + npc.npcId + "_", 6);
             if (ld != null && npc?.role != null) Collect(k + ld.id + "_" + npc.role + "_", 5);
@@ -977,7 +1076,7 @@ namespace Arthalion
             int active = 0; foreach (var x in state.contracts) if (x.accepted && !x.done) active++;
             if (active >= 5) { Msg("Masz już zbyt wiele kontraktów.", MsgType.Bad); return; }
             c.accepted = true;
-            c.deadlineDay = Math.Max(c.deadlineDay, state.time.day + 7);
+            c.deadlineDay = Math.Max(c.deadlineDay, state.time.day + Math.Max(7, c.completionDays));
             if (c.type == "deliver") AddItem("parcel", 1, true);
             Msg("Przyjmujesz kontrakt: " + c.title, MsgType.Quest);
             if (c.hintLocs != null) foreach (var hl in c.hintLocs) RunScript("discover:" + hl, null);
@@ -1009,11 +1108,24 @@ namespace Arthalion
             if (!CanTurnIn(c)) return;
             if (c.type == "gather") RemoveItem(c.target, c.count);
             c.done = true;
+            c.outcome = ContractOutcome.Completed;
             state.pc.gold += c.reward;
             GainXp(c.xp, "kontrakt");
             var ld = db.Location(c.giverLocation);
             if (ld != null && ld.kingdom != null) U.Add(state.reputation, ld.kingdom, 1);
             Msg("Kontrakt rozliczony: " + c.title + " (+" + c.reward + " " + db.config.currencyShort + ").", MsgType.Quest);
+        }
+
+        void RestoreContractOutcomes()
+        {
+            // Starsze zapisy przechowywały wspólną flagę done dla rozliczenia i wygaśnięcia.
+            foreach (var c in state.contracts)
+            {
+                if (!c.done || c.abandoned || c.outcome != ContractOutcome.Unknown) continue;
+                if (state.time.day <= c.deadlineDay) c.outcome = ContractOutcome.Completed;
+                else if (c.type == "hunt" && c.progress < c.count) c.outcome = ContractOutcome.Expired;
+            }
+            CheckContractsDeadline();
         }
 
         void CheckContractsDeadline()
@@ -1022,8 +1134,16 @@ namespace Arthalion
                 if (c.accepted && !c.done && state.time.day > c.deadlineDay)
                 {
                     c.done = true;
-                    Msg("Kontrakt przepadł (minął termin): " + c.title, MsgType.Bad);
+                    c.outcome = ContractOutcome.Expired;
                     if (c.type == "deliver") RemoveItem("parcel", 1);
+                    string kingdom = db.Location(c.giverLocation)?.kingdom;
+                    string message = "Minął termin kontraktu „" + c.title + "”.";
+                    if (!string.IsNullOrEmpty(kingdom))
+                    {
+                        U.Add(state.reputation, kingdom, -1);
+                        message += " Reputacja (" + KingdomName(kingdom) + ") −1.";
+                    }
+                    Msg(message, MsgType.Bad);
                 }
             state.contracts.RemoveAll(c => c.done && state.time.day - c.deadlineDay > 30);
         }

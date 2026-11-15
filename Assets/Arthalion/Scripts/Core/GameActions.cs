@@ -264,6 +264,9 @@ namespace Arthalion
             return ok;
         }
 
+        /// <summary>Widać wroga – marsz po kliknięciu jest wstrzymany, myszą chodzi się po jednym polu.</summary>
+        public bool EnemyInView => level != null && InCombatVisibleEnemy();
+
         bool InCombatVisibleEnemy()
         {
             foreach (var a in level.actors)
@@ -340,6 +343,7 @@ namespace Arthalion
                     return;
                 case "chest":
                     if (o.data2 == "deposit") { ClaimDeposit(o); SaveObjectState(o); return; }
+                    if (o.data2 == "home") { OpenHomeStorage(); return; }
                     if (IsOwnedContainer(o)) { LootOwnedContainer(o); return; }
                     if (o.locked && !TryLockpick(o)) { if (CountItem("lockpick") <= 0) Msg("Skrzynia jest zamknięta. Potrzebujesz wytrycha.", MsgType.Info); return; }
                     if (!o.open)
@@ -370,6 +374,7 @@ namespace Arthalion
                     else if (o.data == "cooking") OnOpenScreen?.Invoke("cooking");
                     return;
                 case "bed":
+                    if (o.data2 == "house") { UseHouseBed(); return; }
                     OnOpenScreen?.Invoke("rest"); return;
                 case "campfire": OnOpenScreen?.Invoke("rest"); return;
                 case "well": DrinkFromWell(o); return;
@@ -1195,10 +1200,14 @@ namespace Arthalion
         }
 
         // -------------------------------------------------- rozwój postaci
+        /// <summary>Najwyższa wartość bazowa atrybutu, do której podnoszą go punkty z awansów (premie z przedmiotów, run i stanów mogą ją przekroczyć).</summary>
+        public const int AttrMaxBase = 30;
+
         public bool RaiseAttribute(string attr)
         {
             var c = state.pc;
             if (c.attrPoints <= 0) return false;
+            if (U.GetOr(c.attrs, attr) >= AttrMaxBase) { Msg(GameDB.AttrName(attr) + " osiągnęła maksimum z awansów (" + AttrMaxBase + ").", MsgType.Info); return false; }
             c.attrs[attr] = U.GetOr(c.attrs, attr) + 1;
             c.attrPoints--;
             stats.Recalc();
@@ -1227,6 +1236,20 @@ namespace Arthalion
             if (c.talentPoints <= 0) return "Brak punktów talentu.";
             if (ab.kind == "spell" && !string.IsNullOrEmpty(ab.element) && !CanLearnElement(ab.element)) return "Twoje Znamię wiąże cię z innym żywiołem.";
             return null;
+        }
+
+        /// <summary>Ile talentów postać może jeszcze kiedyś wybrać za punkty (bez znanych i bez zaklęć niezgodnych ze Znamieniem; wymagany poziom nie gra roli).</summary>
+        public int TalentsLeftToLearn()
+        {
+            int n = 0;
+            foreach (var id in AvailableTalents())
+            {
+                var ab = db.Ability(id);
+                if (ab == null || state.pc.abilities.Contains(id)) continue;
+                if (ab.kind == "spell" && !string.IsNullOrEmpty(ab.element) && !CanLearnElement(ab.element)) continue;
+                n++;
+            }
+            return n;
         }
 
         public List<string> AvailableTalents()

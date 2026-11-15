@@ -1659,7 +1659,8 @@
   "tags": [],
   "light": 0,
   "material": "cloth",
-  "durability": 110
+  "durability": 110,
+  "giantFit": "giant_gambeson"
  },
  {
   "id": "leather_jacket",
@@ -1687,7 +1688,8 @@
   "tags": [],
   "light": 0,
   "material": "leather",
-  "durability": 135
+  "durability": 135,
+  "giantFit": "giant_leather_jacket"
  },
  {
   "id": "studded_leather",
@@ -1715,7 +1717,8 @@
   "tags": [],
   "light": 0,
   "material": "leather",
-  "durability": 135
+  "durability": 135,
+  "giantFit": "drimhar_furs"
  },
  {
   "id": "zmijorosl_armor",
@@ -1774,7 +1777,8 @@
   "tags": [],
   "light": 0,
   "material": "iron",
-  "durability": 160
+  "durability": 160,
+  "giantFit": "giant_mail"
  },
  {
   "id": "scale_armor",
@@ -1802,7 +1806,8 @@
   "tags": [],
   "light": 0,
   "material": "iron",
-  "durability": 160
+  "durability": 160,
+  "giantFit": "giant_mail"
  },
  {
   "id": "steel_breastplate",
@@ -1912,7 +1917,9 @@
    "oglada": 1
   },
   "categories": [],
-  "tags": [],
+  "tags": [
+   "fits_all"
+  ],
   "light": 0
  },
  {
@@ -1936,7 +1943,9 @@
    "spell": 0.03
   },
   "categories": [],
-  "tags": [],
+  "tags": [
+   "fits_all"
+  ],
   "light": 0
  },
  {
@@ -2087,7 +2096,8 @@
   "tags": [],
   "light": 0,
   "material": "iron",
-  "durability": 110
+  "durability": 110,
+  "giantFit": "drimhar_helm"
  },
  {
   "id": "red_steel_helm",
@@ -2223,7 +2233,8 @@
   "tags": [],
   "light": 0,
   "material": "iron",
-  "durability": 110
+  "durability": 110,
+  "giantFit": "drimhar_helm"
  },
  {
   "id": "sun_helm",
@@ -2365,7 +2376,8 @@
   "tags": [],
   "light": 0,
   "material": "leather",
-  "durability": 110
+  "durability": 110,
+  "giantFit": "giant_leggings"
  },
  {
   "id": "chain_leggings",
@@ -2393,7 +2405,8 @@
   "tags": [],
   "light": 0,
   "material": "iron",
-  "durability": 130
+  "durability": 130,
+  "giantFit": "giant_leggings"
  },
  {
   "id": "plate_greaves",
@@ -2422,6 +2435,66 @@
   "light": 0,
   "material": "steel",
   "durability": 195
+ },
+ {
+  "id": "giant_gambeson",
+  "name": "Przeszywanica olbrzyma",
+  "desc": "Pikowany kaftan uszyty na drimharską miarę – z płótna starczyłoby na trzy zwykłe.",
+  "type": "armor",
+  "value": 45,
+  "weight": 6.0,
+  "stack": 1,
+  "slot": "body",
+  "rarity": "common",
+  "armor": {
+   "armor": 2,
+   "block": 0,
+   "evasionPenalty": 1,
+   "resist": {},
+   "vs": {
+    "cut": 0.8,
+    "pierce": 0.7,
+    "blunt": 1.2
+   }
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "giant"
+  ],
+  "light": 0,
+  "material": "cloth",
+  "durability": 110
+ },
+ {
+  "id": "giant_leather_jacket",
+  "name": "Skórzany kaftan olbrzyma",
+  "desc": "Utwardzana skóra mamuta, zszyta grubym rzemieniem.",
+  "type": "armor",
+  "value": 42,
+  "weight": 5.0,
+  "stack": 1,
+  "slot": "body",
+  "rarity": "common",
+  "armor": {
+   "armor": 2,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {},
+   "vs": {
+    "cut": 0.9,
+    "pierce": 0.6,
+    "blunt": 0.9
+   }
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "giant"
+  ],
+  "light": 0,
+  "material": "leather",
+  "durability": 135
  },
  {
   "id": "giant_leggings",
@@ -2767,6 +2840,54 @@
    "resist_fire": 0.25,
    "spell_fire": 0.1,
    "wola": 1
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "harvest_wreath",
+  "name": "Dożynkowy wianuszek",
+  "desc": "Wianuszek z kłosów, maków i chabrów, upleciony przez starościnę dożynek dla zwycięzcy zawodów. Ludzie uśmiechają się na jego widok.",
+  "type": "armor",
+  "value": 60,
+  "weight": 0.1,
+  "stack": 1,
+  "slot": "amulet",
+  "rarity": "uncommon",
+  "armor": {
+   "armor": 0,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {
+   "oglada": 1,
+   "trade": 0.05
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "arenda_amulet",
+  "name": "Amulet kręgu Arendy",
+  "desc": "Krążek z kory zalanej srebrem, przewiązany korzeniem, który nie usycha. Druidzi z kręgu Arendy dają go tym, którzy oddali lasowi to, co do niego należy.",
+  "type": "armor",
+  "value": 420,
+  "weight": 0.1,
+  "stack": 1,
+  "slot": "amulet",
+  "rarity": "rare",
+  "armor": {
+   "armor": 0,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {
+   "kondycja": 1,
+   "resist_death": 0.15
   },
   "categories": [],
   "tags": [],
@@ -5993,7 +6114,7 @@
  {
   "id": "hasai_venom",
   "name": "Jad Hasai",
-  "desc": "Nałóż na broń – paraliżuje.",
+  "desc": "Nałóż na broń. Trafienie wręcz może sparaliżować cel na 3 tury. Odporność na truciznę zmniejsza tę szansę.",
   "type": "consumable",
   "value": 90,
   "weight": 0.3,
@@ -8530,6 +8651,20 @@
   "light": 0
  },
  {
+  "id": "arenda_seal_stones",
+  "name": "Kamienie pieczętne kręgu",
+  "desc": "Siedem płaskich kamieni z wyrytymi znakami kręgu Arendy, każdy owinięty łykiem lipowym. Ciężkie jak na swój rozmiar.",
+  "type": "quest",
+  "value": 0,
+  "weight": 0.2,
+  "stack": 1,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
   "id": "white_lady_silk",
   "name": "Biały jedwab",
   "desc": "Nić Białej Pani – zimna jak lód.",
@@ -8950,7 +9085,9 @@
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "fits_all"
+  ],
   "light": 0,
   "material": "leather",
   "durability": 135

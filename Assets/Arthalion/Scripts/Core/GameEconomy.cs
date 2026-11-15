@@ -22,11 +22,31 @@ namespace Arthalion
                     if (!db.items.ContainsKey(e.item)) continue;
                     if (r.Chance(e.chance)) stock.Add(new ItemStack(e.item, r.Range(e.min, Math.Max(e.min, e.max))));
                 }
+                // Drimhar: kupiec ma też pancerze na olbrzyma odpowiadające zwykłym z listy (osobne losowanie – reszta towaru bez zmian)
+                if (state.pc.race == "drimhar")
+                {
+                    var rg = new Rng(state.seed + Rng.Hash(loc + shopId + "giant") + day);
+                    foreach (var e in sd.stock)
+                    {
+                        string gid = FitForRace(e.item);
+                        if (gid == e.item || !db.items.ContainsKey(gid) || stock.Exists(st => st.id == gid)) continue;
+                        if (rg.Chance(Math.Max(e.chance, 0.6f))) stock.Add(new ItemStack(gid, 1));
+                    }
+                }
                 ls.shopStock[shopId] = stock;
                 ls.shopRestockDay[shopId] = day + Math.Max(1, sd.restockDays);
                 ls.shopGold[shopId] = sd.gold;
             }
             return stock;
+        }
+
+        /// <summary>Drimhar nie zmieści się w zwykłej zbroi (tułów, nogi, głowa) – zwraca odpowiednik olbrzyma, jeśli jest.</summary>
+        public string FitForRace(string itemId)
+        {
+            var d = db.Item(itemId);
+            if (d == null || state.pc.race != "drimhar" || string.IsNullOrEmpty(d.giantFit)) return itemId;
+            if (d.tags.Contains("giant") || d.tags.Contains("fits_all")) return itemId;
+            return d.giantFit;
         }
 
         public int ShopGold(string shopId)

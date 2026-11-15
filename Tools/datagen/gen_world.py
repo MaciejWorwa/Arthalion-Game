@@ -156,6 +156,8 @@ STORY_OBJECTS = {
     "bezkresna_puszcza": [(0,"Ukryte klatki kłusowników","poacher_camp"),(-1,"Słowa Równego Żywiołom: ogień","rowny_fire")],
     "smocze_lasy": [(0,"Kładka do strumienia","granndil_creek"),(0,"Droga przez grzbiet","granndil_ridge"),(0,"Ścieżka po jagody","granndil_berries")],
     "las_ostatniej_piesni": [(-1,"Obręcz między korzeniami","arenda_tiara")],
+    "czarny_brod": [(0,"Drogowskaz: stary bród","ford_tracks")],
+    "czarne_lustro": [(0,"Ścieżka do obozu rozbójników","camp_path")],
     "lipowy_gaj": [(0,"Wieści spod palisady","galithia_followup")],
     "walenhall": [(0,"Wieści z nabrzeża","galithia_followup")],
     "wilcze_bory": [(0,"Ślad Równego Żywiołom: lód","rowny_ice")],
@@ -172,6 +174,7 @@ STORY_SPRITES = {
     "wojslaw_family": "sign_smith", "poacher_camp": "chest", "galithia_followup": "notice_board",
     "born_manifest": "sign_generic", "slonogrod_manifest": "sign_generic", "kurrak_barrow": "barrow_dug", "kurrak_skulls": "skull_rack",
     "granndil_creek": "sign_generic", "granndil_ridge": "sign_generic", "granndil_berries": "sign_generic",
+    "ford_tracks": "sign_generic", "camp_path": "sign_generic",
 }
 for location in L:
     if location["id"] in STORY_OBJECTS:
@@ -181,12 +184,43 @@ for location in L:
                    "sprite":STORY_SPRITES.get(dialogue)})
             for depth,name,dialogue in STORY_OBJECTS[location["id"]]]
 
+# ============================ DOMY NA SPRZEDAŻ
+# Cena = baza poziomu osady × królestwo (Galithia tanieje przez wojnę, za mury Ant-Ryianu się dopłaca); wyposażenie × poziom osady × lokalne rzemiosło.
+# W grze cena maleje lub rośnie jeszcze z reputacją w królestwie (Game.HousePrice, RepPriceFactor).
+HOUSE_TIER = {"village": (1800, 10, 0.9), "town": (2800, 15, 1.0), "city": (3600, 15, 1.0), "capital": (6000, 25, 1.25)}
+HOUSE_KINGDOM = {"ligort": 1.0, "galithia": 0.75, "antryian": 1.1, "mardania": 1.0}
+FURNITURE = {"chest": 120, "chest2": 240, "fireplace": 300, "alchemy": 450, "anvil": 600}
+HOUSES = {
+    "kaldorn": ("capital", "Kamienica przy rynku", "Wąska, piętrowa kamienica tuż przy rynku stolicy Ligortu. Od świtu słychać stragany, ale świątynie, kuźnia i alchemik są za rogiem.", {}, None),
+    "walendorn": ("city", "Dom kupca przy przystani", "Murowany dom po kupcu zbożowym, dwa kroki od nabrzeża. Barki z Kaldornu przypływają pod same okna.", {}, None),
+    "przylesie": ("village", "Chata pod lasem", "Drewniana chata na skraju Przylesia, z oknem na las. Wystarczy przepędzić myszy i załatać strzechę.", {"chest": 0.7, "chest2": 0.7, "fireplace": 0.8}, "Cieśle z Przylesia zbiją skrzynie i obmurują kominek taniej niż gdziekolwiek."),
+    "durvan": ("capital", "Dom w skale pod murami", "Krasnoludzki dom wykuty w skale u stóp murów Durvanu. Grube ściany, chłód i cisza – nawet gdy pod bramą walczą z umarłymi.", {"anvil": 0.6}, "Krasnoludzcy kowale Durvanu sprzedają kowadła o 40% taniej."),
+    "walenhall": ("town", "Opuszczony dom przy nabrzeżu", "Rodzina odpłynęła na zachód i zostawiła dom z zabitymi okiennicami. Kasztelan sprzeda go tanio – byle ktoś w nim mieszkał.", {}, None),
+    "lipowy_gaj": ("village", "Zagroda za palisadą", "Chałupa przy samej palisadzie, najbliżej Rubieży, jak się da. Tania, bo mało kto chce mieszkać tak blisko umarłych.", {}, None),
+    "elonhall": ("capital", "Dom przy Wysokiej Akademii", "Kamienny dom w cieniu Akademii – sąsiedzi to magistrowie i ich uczniowie. Drogo, jak to w stolicy za murami.", {"alchemy": 0.8}, "Pracownie Akademii odsprzedają stoły alchemiczne taniej."),
+    "kazalfell": ("city", "Gnomia kamienica", "Niskie stropy, okrągłe drzwi i komin, który dymi wszystkimi kolorami. Gildia Alchemików ma warsztat po sąsiedzku.", {"alchemy": 0.6}, "Gildia Alchemików sprzedaje stoły alchemiczne o 40% taniej."),
+    "cienista_skala": ("town", "Dom pod klasztorem", "Dom przy drodze do klasztoru Milczącego Gromu. Mnisi nie hałasują, karawany przechodzą rzadko.", {}, None),
+    "kentrahs": ("capital", "Elfi dom na skarpie", "Jasny dom z tarasem nad portem stolicy Mardanii. Elfy płacą za widok – ty też zapłacisz.", {}, None),
+    "xulvan": ("city", "Dom z widokiem na zatokę", "Dom po gnomim kupcu nad Błękitną Zatoką. Z okien widać statki na Wyspę Thadwen.", {"alchemy": 0.8}, "Alchemik z portu sprzedaje stoły alchemiczne taniej."),
+    "granndil": ("village", "Chata drwala", "Chata z bali na skraju Smoczych Lasów. Drewno na zimę leży już pod ścianą.", {"chest": 0.7, "chest2": 0.7}, "Drwale z Granndilu robią mocne skrzynie za pół ceny miasta."),
+}
+for location in L:
+    h = HOUSES.get(location["id"])
+    if not h: continue
+    tier, name, desc, local, note = h
+    base, rep, fmul = HOUSE_TIER[tier]
+    price = int(round(base * HOUSE_KINGDOM[location["kingdom"]] / 50.0) * 50)
+    furniture = {k: int(round(v * fmul * local.get(k, 1.0) / 5.0) * 5) for k, v in FURNITURE.items()}
+    if tier == "capital" and not note: note = "W stolicy rzemieślnicy liczą sobie więcej – wyposażenie jest o jedną czwartą droższe."
+    location["house"] = clean({"name": name, "desc": desc, "tier": tier, "price": price, "rep": rep, "furniture": furniture, "note": note})
+
 write("locations", L)
 
 # ============================ TRASY
 R = []
-def r(a,b,type="road",danger=0.1,winter=False,km=0):
-    R.append(clean({"a":a,"b":b,"type":type,"danger":danger,"winterClosed":winter,"km":km}))
+def r(a,b,type="road",danger=0.1,winter=False,km=0,safeFlag=None,safeDanger=None):
+    # safeFlag – flaga, po której odcinek staje się bezpieczniejszy (safeDanger zamiast danger)
+    R.append(clean({"a":a,"b":b,"type":type,"danger":danger,"winterClosed":winter,"km":km,"safeFlag":safeFlag,"safeDanger":safeDanger}))
 # Ligort
 r("jondur","grassdren","road",0.15); r("grassdren","ankandil","road",0.12); r("grassdren","kamienne_ostepy","trail",0.35); r("grassdren","zlota_przystan","road",0.15)
 r("ankandil","modre_wzgorza","trail",0.12); r("ankandil","przylesie","road",0.15); r("ankandil","czarne_lustro","trail",0.25)
@@ -201,7 +235,7 @@ r("kamienne_ostepy","szepczace_rozlewisko","wild",0.35); r("szepczace_rozlewisko
 r("arkwell","atelborn","road",0.12)
 # Galithia
 r("durvan","kazallach","trail",0.3); r("durvan","slonogrod","road",0.45); r("slonogrod","gravefell","wild",0.5); r("durvan","vanzir","road",0.25)
-r("vanzir","gravefell","road",0.45); r("vanzir","lipowy_gaj","road",0.3); r("vanzir","las_ostatniej_piesni","trail",0.35); r("las_ostatniej_piesni","walenhall","trail",0.3)
+r("vanzir","gravefell","road",0.45); r("vanzir","lipowy_gaj","road",0.3); r("vanzir","las_ostatniej_piesni","trail",0.35); r("las_ostatniej_piesni","walenhall","trail",0.3,safeFlag="arenda_trail_open",safeDanger=0.15)
 r("walenhall","wiedzmie_torfowiska","trail",0.25); r("lipowy_gaj","wzgorza_sierot","trail",0.45); r("wzgorza_sierot","rubieze_umarlych","wild",0.55); r("gravefell","rubieze_umarlych","wild",0.55)
 r("rubieze_umarlych","wrota_wymiarow","wild",0.65); r("lipowy_gaj","las_ostatniej_piesni","trail",0.35); r("wiedzmie_torfowiska","las_ostatniej_piesni","wild",0.35)
 r("zelazny_fort","grody_drimharow","wild",0.5,True); r("hondfell","grody_drimharow","wild",0.5,True)

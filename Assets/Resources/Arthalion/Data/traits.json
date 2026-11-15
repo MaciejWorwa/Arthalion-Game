@@ -184,6 +184,12 @@
   }
  },
  {
+  "id": "strain_chaos",
+  "name": "Rozchwianie żywiołów",
+  "desc": "Dziki dar guślarza nie ma kanału: przy sumie Piętna 120+ zaklęcia kosztują o 25% więcej energii i naznaczają o 25% mocniej.",
+  "mods": {}
+ },
+ {
   "id": "scar_fire",
   "name": "Blizny Tigarusa",
   "desc": "Ciało trwale naznaczone ogniem: odporność na żar i silniejsza magia ognia, ale budzisz odrazę.",

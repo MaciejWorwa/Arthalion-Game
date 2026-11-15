@@ -87,11 +87,23 @@ namespace Arthalion
                 if (Calendar.FullMoon(state.time)) CollectTexts(lines, "bark_fullmoon_");
                 var fest = CurrentFestival();
                 if (fest != null) CollectTexts(lines, "bark_festival_");
+                if (FairHere) CollectTexts(local, "bark_fair_");
                 if (Var("capital_done") > 0) CollectTexts(lines, "bark_story1_");
                 if (loc?.id == "aethren")
                 {
                     if (Var("dragon_peace") > 0) CollectTexts(local, "bark_story_dragon_peace_");
                     else if (Var("dragon_slain") > 0) CollectTexts(local, "bark_story_dragon_slain_");
+                }
+            }
+            // podsłuchana wieść-trop: mieszkańcy rozmawiają między sobą o tym, co się stało – ktoś bystry może z tego coś mieć
+            if (rng.Chance(0.4) && npc.role != "guard")
+            {
+                var lead = PickLead(out var leadKey);
+                if (lead != null)
+                {
+                    barkNpc = npc;
+                    try { HearLead(leadKey, npc); return Substitute(lead); }
+                    finally { barkNpc = null; }
                 }
             }
             List<string> pool = local.Count > 0 && (lines.Count == 0 || rng.Chance(0.6)) ? local

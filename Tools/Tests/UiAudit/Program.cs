@@ -302,6 +302,16 @@ class Program
             Frame(tag + "Zapis", () => root.panel = Panel.SaveLoad);
             Frame(tag + "Kontrakty", () => root.panel = Panel.Contracts);
             Frame(tag + "Kontrakty/przyjęty w dzienniku", () => { var cl = game.BoardContracts(game.state.location); var cc = cl.FirstOrDefault(x => x.hint != null && !x.accepted); if (cc != null) game.AcceptContract(cc); root.panel = Panel.Journal; Set("journalTab", 1); });
+            var closedContracts = new[] {
+                new ContractState { title = "Dostawa po terminie", accepted = true, done = true, outcome = ContractOutcome.Expired },
+                new ContractState { title = "Rozliczone polowanie", accepted = true, done = true, outcome = ContractOutcome.Completed }
+            };
+            Frame(tag + "Kontrakty/zakończone w dzienniku", () => { game.state.contracts.AddRange(closedContracts); root.panel = Panel.Journal; Set("journalTab", 1); Set("showDoneContracts", true); });
+            if (!GUI.Records.Any(rec => rec.text.Contains("<b>Dostawa po terminie</b>") && rec.text.Contains(UIStyle.Col("  (wygasł)", UIStyle.bad))) ||
+                !GUI.Records.Any(rec => rec.text.Contains("<b>Rozliczone polowanie</b>") && rec.text.Contains(UIStyle.Col("  (zakończony)", UIStyle.good))))
+            { Console.WriteLine($"[{tag}Kontrakty] błędne oznaczenia wyniku w dzienniku"); exceptions++; }
+            foreach (var contract in closedContracts) game.state.contracts.Remove(contract);
+            Set("showDoneContracts", false);
             Frame(tag + "Trening", () => root.panel = Panel.Train);
             Frame(tag + "Proroctwo", () => root.panel = Panel.Prophecy);
             Frame(tag + "Śmierć", () => root.panel = Panel.Death);

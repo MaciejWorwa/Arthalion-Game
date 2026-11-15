@@ -393,7 +393,7 @@ namespace Arthalion.UnityGame
                     {
                         string err = game.CanUseAbility(ab.id, target, out _);
                         var a2 = ab;
-                        sm.items.Add(new CtxItem { label = ab.name + UIStyle.Col("  " + ab.energy + " en.", UIStyle.dim), enabled = err == null, tip = err ?? AbilityTip(ab), act = () => { game.UseAbility(a2.id, target); AfterPlayerAction(); } });
+                        sm.items.Add(new CtxItem { label = ab.name + UIStyle.Col("  " + game.SpellEnergy(ab) + " en.", UIStyle.dim), enabled = err == null, tip = err ?? AbilityTip(ab), act = () => { game.UseAbility(a2.id, target); AfterPlayerAction(); } });
                     }
                     ShowMenu(sm);
                 }
@@ -476,7 +476,7 @@ namespace Arthalion.UnityGame
                         var ab = db.Ability(id);
                         if (ab == null || ab.kind == "passive") continue;
                         var id2 = id;
-                        sm.items.Add(new CtxItem { label = ab.name + UIStyle.Col(ab.energy > 0 ? "  " + ab.energy + " en." : "", UIStyle.dim), tip = AbilityTip(ab), act = () => SetHotbar(slot, "a:" + id2) });
+                        sm.items.Add(new CtxItem { label = ab.name + UIStyle.Col(ab.energy > 0 ? "  " + game.SpellEnergy(ab) + " en." : "", UIStyle.dim), tip = AbilityTip(ab), act = () => SetHotbar(slot, "a:" + id2) });
                     }
                     if (sm.items.Count == 0) sm.items.Add(new CtxItem { label = "Nie znasz aktywnych zdolności", enabled = false });
                     ShowMenu(sm);

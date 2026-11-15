@@ -6,7 +6,7 @@ G = ["Witaj, {g:wędrowcze|wędrowczyni}.", "Niech bogowie mają cię w opiece."
      "Nowa twarz! Rzadko kto tu zagląda.", "{hello}. Z daleka idziesz, co? Po butach widać.",
      "O, gość. Siadaj, jeśli masz chwilę – ja mam ich za dużo.", "{hello}. Ciężkie czasy, ale jeszcze stoimy.",
      "Czego? A, przepraszam – {hello}. Myślami jestem gdzie indziej.", "Witaj. Tylko nie mów, że przynosisz złe wieści.",
-     "{hello}, {g:wędrowcze|wędrowczyni}. Dobrze widzieć kogoś, kto nie ucieka ze wschodu.", "Ach, witaj. Uważaj na kałużę – jest głębsza, niż wygląda."]
+     "{hello}, {g:wędrowcze|wędrowczyni}. Masz chwilę czy już ruszasz dalej?", "Ach, witaj. Uważaj na kałużę – jest głębsza, niż wygląda."]
 for i,g in enumerate(G): T["greet_%d"%(i+1)] = g
 T["greet_night"] = "O tej porze? Uważaj na drogach po zmroku – noc należy do umarłych."
 for i,g in enumerate(["Nie śpisz? Ja też nie mogę. Za dużo myśli.", "Kto tam?! …Ach, to tylko ty. Strasznie mnie {g:wystraszyłeś|wystraszyłaś}.",
@@ -42,14 +42,16 @@ RUM = {
  "walenhall": ["Po ostatnim statku zostało w skrzyni kilka butów bez pary. Chłopak z nabrzeża pytał, czy może wziąć dwa lewe – i tak chodzi boso."],
  "kazalfell": ["Thorgar wstrzymał kiedyś zmianę o pół dnia. Ludzie klęli. Tego samego popołudnia strop puścił w miejscu, gdzie mieli stawiać lampy.", "Filipus posłał po wino, zanim do rady dotarły nowe rachunki za proch."],
  "npc_bagniarz_olek": ["Widziałem, jak coś złapało za czółno od spodu. Odtąd pcham je przed sobą z brzegu.", "Od suchego grzbietu nie schodź za światłem. Migotnik świeci tam, gdzie kończy się ziemia."],
+ "npc_bagniarka_wiesna": ["Rybak z drugiego brzegu przychodzi po maść na ten sam bark. Zgadnij, po której stronie niesie sieć."],
  "npc_magistra_ilse": ["Na marginesie odpisu ktoś zapisał, że lampa pod piaskiem wciąż świeciła. Największe litery zostawił na zdanie o tym, ile zapłacił za wodę."],
  "role_guard": ["Przed zmrokiem spójrz, którą bramę jeszcze trzymają otwartą. Po zamknięciu szukaj światła w oknie wartowni.", "Od rana każą mi sprawdzać wozy bez eskorty. Woźnicom mówię, żeby przynajmniej wracali razem."],
  "role_merchant": ["Za te ceny też bym nie {n:kupował|kupowała}, gdybym nie {n:widział|widziała} rachunku za straż na przeprawie.", "Przy ostatniej dostawie {n:dostałem|dostałam} beczkę bez dna. List przewozowy za to piękny."],
  "role_innkeeper": ["Dwie ławy dziś puste. Woźnice zawrócili spod przeprawy – mówią, że woda wezbrała.", "Jak kupiec dużo pyta o zamki w pokojach, przyjechał z czymś, czego na targu nie zobaczysz."],
  "role_smith": ["Od tygodnia przynoszą mi same połamane okucia od wozów. Ktoś przy naprawie mostu za płytko wbił gwoździe.", "Przed zimą wszyscy chcą nowych podków. Każdy chce je mieć przed pozostałymi."],
- "role_herbalist": ["Rybak z drugiego brzegu przychodzi po maść na ten sam bark. Zgadnij, po której stronie niesie sieć.", "Na mokre buty ziół jeszcze nie {n:wyhodowałem|wyhodowałam}. Wysyłam ludzi najpierw do ognia."],
+ "role_herbalist": ["Na mokre buty ziół jeszcze nie {n:wyhodowałem|wyhodowałam}. Wysyłam ludzi najpierw do ognia."],
  "role_fisher": ["Gdzie jest dno, wiem po tym, gdzie co roku rwała się sieć. W tym roku rwie się bliżej brzegu.", "Przy pełni zostawiam łódź uwiązaną. {n:Żona mówi, że jestem przesądny|Mąż mówi, że jestem przesądna}, ale za każdym razem przytrzymuje linę."],
- "role_captain": ["Jeśli wiatr obróci się po południu, ruszymy przy następnym przypływie. Na zachód nie lubię płynąć bez zapasu czasu."],
+ "role_captain": ["Przed wypłynięciem zawsze liczę beczki jeszcze raz. Kiedyś jedną zgubili przy załadunku i trzeba było tłumaczyć się po obu stronach szlaku."],
+ "czarny_brod_captain": ["Wiosną nurt zrywa tyczki. Zanim puszczę łódź z ładunkiem, wysyłam człowieka sprawdzić mielizny."],
  "role_priest": ["Od wiosny ludzie częściej proszą mnie o modlitwę za żywych niż za zmarłych. Zwykle dopiero przy drzwiach mówią za kogo."],
  "role_hunter": ["Dwie sarny wyszły dziś na drogę i nawet nie spojrzały na wóz. Coś wypłoszyło je od strony lasu."],
  "role_miner": ["W sztolni słychać stukanie za murem. Nasza zmiana nikogo tam nie wysyłała."],
@@ -92,10 +94,13 @@ RUM_WORLD = {
               "Durvan nie upadnie, póki król Falham trzyma Klucz Vinriego i stoi przy Młocie Ostilgara.",
               "Na Rubieżach Umarłych licze prowadzą armie szkieletów. Plugawe trolle karmią się tam trupami.",
               ("W Lesie Ostatniej Pieśni drzewa śpiewają nocą. Ci, którzy idą słuchać, nie wracają tacy sami.","!flag:arenda_grove_cleansed"),
-              ("Las Ostatniej Pieśni ucichł. Ludzie z Walenhall i tak omijają go po zmroku – z przyzwyczajenia.","flag:arenda_grove_cleansed"),
+              ("Las Ostatniej Pieśni ucichł. Ludzie z Walenhall i tak omijają go po zmroku – z przyzwyczajenia.","flag:arenda_grove_cleansed;!flag:arenda_trail_open;!flag:arenda_roots_stone"),
+              ("Druidzi z kręgu Arendy znowu chodzą przez Las Ostatniej Pieśni. Wozy z Walenhall jeżdżą traktem nawet o zmierzchu.","flag:arenda_trail_open"),
+              ("W Walenhall gadają, że korzenie w Sercu Lasu kamienieją, a dreniry rzucają się na każdego, kto podejdzie.","flag:arenda_roots_stone;!flag:arenda_seal_done"),
+              ("Krąg Arendy zatrzymał kamień w Sercu Lasu. Trakt przez las dalej jest zły, ale drzewa przestały szarzeć.","flag:arenda_seal_done"),
               ("Na Wiedźmich Torfowiskach przy pełni wychodzi topielica. Kto spojrzy jej w oczy, zapomina, kim jest.","!questdone:sq_topielica"),
               ("Na Wiedźmich Torfowiskach przy pełni znowu jest cicho. Wiesna sama postawiła łódź na wodę.","questdone:sq_topielica"),
-              ("Gunnar mówi, że doki Słonogrodu są czyste. Na razie wracają tam tylko mewy.","questdone:sq_slonogrod"),
+              ("Gunnar mówi, że troll z doków Słonogrodu nie żyje. Szuka załogi, która pomoże obejrzeć zatopione nabrzeże.","questdone:sq_slonogrod"),
               "Żelazny Fort trzyma Mglistą Przełęcz. Bez niego umarli zeszliby do Ligortu w tydzień."],
  "antryian": ["Armia Ant-Ryianu nie wychodzi za mury. Poza miastami rządzą gobliny i Murahini – bez eskorty nie podróżuj.",
               "Gobliny z Krwawych Piór ujeżdżają kurhańce. Jedyne plemię, które potrafi oswoić te ptaszyska.",
@@ -126,6 +131,9 @@ RUM_WORLD = {
  "season_buaan": ["Pora burz. Kapitanowie nie chcą wypływać, a jak już płyną, liczą na łaskę Buaana.", "Wichury łamią stare drzewa. Lepiej nie nocować w lesie."],
  "season_orillan": ["Mróz. Przełęcze zasypane, handel zamiera. Bez ciepłego płaszcza w góry nie idź.", "Pora Orillana. Świat zwalnia i zamyka się w sobie."],
 }
+# kalendarz jarmarków – wieść podaje, gdzie i kiedy w tym królestwie (Game.FairNews)
+for k in ("ligort", "galithia", "antryian", "mardania"):
+    RUM_WORLD[k].append(("{n:Słyszałem|Słyszałam}, że {fairnews}.", "!fair"))
 for k, lines in RUM_WORLD.items(): RUM.setdefault(k, []).extend(lines)
 
 # Rady na drogę ({advice}) – praktyczne, bez plotek; zwierzenia ({secret}) – to, czego nie mówi się przy ludziach.
@@ -180,11 +188,29 @@ for prefix, table in (("rumor", RUM), ("advice", ADVICE), ("secret", SECRET)):
             if isinstance(l, tuple): T[key], T[key+"_if"] = l
             else: T[key] = l
 
+# ---------------- wieści-tropy: podsłuchane w przelocie albo opowiedziane w rozmowie – dają wskazówkę i uruchamiają zadanie
+# (tekst, warunek, akcja przy pierwszym usłyszeniu); Game.PickLead/HearLead, klucze lead_<miejsce|królestwo|any>_N
+LEAD = {
+ "antryian": [("…a Tobiasz z Elonhall? Trzy dni temu miał być w Czarnym Brodzie i nie dojechał. Woźnice widzieli jego wóz przy starym brodzie za miastem – i tyle.","!queststarted:sq_lost_wagon",
+               "quest:sq_lost_wagon;discover:czarny_brod;journal:Podsłuchana wieść: wóz kupca Tobiasza zaginął przy starym brodzie pod Czarnym Brodem.")],
+ "elonhall": [("…brat Radosz od trzech dni nie odzywa się do nikogo. Podobno zszedł do krypt niżej, niż wolno, i coś tam zobaczył.","questdone:sq_uspieni;!queststarted:sq_ritual",
+               "journal:W Elonhall mówią, że brat Radosz zobaczył coś w starszych kryptach. Brat Hostomił może wiedzieć więcej.")],
+ "ligort": [("…na jarmarku stoi Wilhelm Karawaniarz i każdemu opowiada, jak banda znad Czarnego Lustra zabrała mu wozy. Szuka kogoś, kto się nie boi.","fair;!queststarted:sq_bell_camp",
+             "journal:Na jarmarku Wilhelm Karawaniarz szuka pomocy przeciw bandzie znad Czarnego Lustra. Jeździ po jarmarkach Ligortu.")],
+ "any": [
+         ("…starościna zapisuje chętnych do zawodów. Rzut snopem, strzelanie do wieńca i przyśpiewki – zwycięzca bierze sakiewkę!","fair",
+          "journal:Na jarmarkach odbywają się zawody – starościna zapisuje chętnych na placu.")],
+}
+for k, lines in LEAD.items():
+    for i, (t, cond, act) in enumerate(lines):
+        key = "lead_%s_%d" % (k, i + 1)
+        T[key], T[key + "_if"], T[key + "_act"] = t, cond, act
+
 # ---------------- kwestie mieszkańców w przelocie (dymki nad głową)
 BARK = {
  "villager":["Znowu podnieśli myto na moście…","Ciekawe, czy zdążę przed deszczem.","Gdzie się podziała ta motyka?","Kury nie niosą. Zła wróżba.","Sąsiad znów pędzi bimber. Czuć na pół wsi.","Byle do żniw…","Ktoś widział mojego kota? Rudy, gruby, wredny.","Dzieci, do domu! Słońce już nisko!","Mówię wam, coś wyje nocą w lesie.","Podatki, podatki… A gdzie ten król, jak go trzeba?"],
  "guard":["Spokojnie, ludzie, rozejść się.","Broń w pochwie, {g:wędrowcze|wędrowczyni}.","Jeszcze trzy godziny warty…","Kto ruszał mój chleb? {n:Zostawiłem|Zostawiłam} cały kawałek za lampą.","Widzę cię. Nic nie kombinuj.","Zimno jak w grobie na tym murze.","Mówią, że żołd przyjdzie w przyszłym tygodniu. Mówią tak od miesiąca."],
- "merchant":["Świeży towar! Prosto z karawany!","Najlepsze ceny w okolicy! No, prawie najlepsze.","Sól, przyprawy, płótno! Kto kupi?","Ech, gdyby nie te zbóje na traktach…","Za oglądanie nie biorę! Jeszcze."],
+ "merchant":["Podejdź, pokażę ci, co dziś mam!","Najlepsze ceny w okolicy! No, prawie najlepsze.","Towary na drogę! Kto kupi?","Ech, ile dziś kosztuje dostawa…","Za oglądanie nie biorę! Jeszcze."],
  "innkeeper":["Gulasz gotowy, kto głodny?","Kto stłukł ten kufel, płaci!","Piwo się kończy, trzeba posłać po beczkę.","Żadnych bójek przed północą! Ile razy można powtarzać?"],
  "smith":["Żelazo trzeba kuć, póki gorące.","Kto znowu ruszał mój młot?","Węgiel drożeje z każdym dniem…","Jeszcze jedna podkowa i koniec na dziś."],
  "priest":["Niech żywioły mają was w opiece.","Módlcie się, póki bogowie słuchają.","Ofiara na świątynię? Każda moneta się liczy.","Pamiętajcie: magia ma swoją cenę.","Cierpliwości. Bogowie widzą wszystko."],
@@ -210,6 +236,7 @@ BARK = {
  "season_orillan":["Zimno… Drwa się kończą.","Śnieg po kolana.","Byle do Roztopów."],
  "fullmoon":["Pełnia. Topielice wołają nad wodą.","Przy pełni nie chodź nad rzekę. Słyszysz?"],
  "festival":["Święto! Dziś nikt nie pracuje!","Muzykanci przyjechali! Tańczymy!"],
+ "fair":["Jarmark! Na placu zawody – rzut snopem, strzelanie, przyśpiewki!","Kupcy jarmarczni przywieźli towar, jakiego tu na co dzień nie ma.","Kto by pomyślał, że na jarmark zjedzie tylu ludzi.","Tylko dziesięć dni jarmarku – potem znów cisza do następnego."],
  "heretic":["To {g:ten|ta}, o {g:którym|której} mówią w świątyni…","Nie patrz na mnie, {g:heretyku|heretyczko}.","Ktoś powinien zawołać inkwizytora…","Odsuń się od {g:niego|niej}, dziecko."],
  "wanted":["To {g:ten poszukiwany|ta poszukiwana}! Straż!","Lepiej się nie zbliżać. Za tę głowę dają nagrodę.","Ta twarz wisi na liście gończym!"],
  "hurt":["Krwawisz! Idź do kapłana, zanim padniesz.","Wyglądasz jak śmierć na chorągwi.","Ktoś ci nieźle przyłożył, co?"],

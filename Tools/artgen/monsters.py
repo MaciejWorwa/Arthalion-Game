@@ -711,6 +711,10 @@ def build(db_monsters):
     M['shade_of_kainer'] = lambda: wraith('shade_of_kainer', '#151218', eyes=(180, 100, 255, 255), alpha=235, aura='#6a3aa0')
     for el, col in (('fire', '#ff7a2a'), ('ice', '#bfefff'), ('water', '#4aa3ff'), ('earth', '#c49a5a'), ('air', '#e8e8a0')):
         M['rowny_' + el] = (lambda col=col, el=el: wraith('rowny_' + el, '#1e1a1e', eyes=(10, 8, 10, 255), sword=col, alpha=255))
+    # --- starcia z celem: posłaniec bandy, przewodnik z krypt, wóz kupiecki
+    M['bandit_runner'] = lambda: hm('bandit_runner', 'human', '#f1c7a5', '#7a4a22', dict(shirt='#8a6a3a', style='leather', pants='#5a4a30', boots='#3a2a18', hat='bandana', hat_col='#a03a2a', weapon='horn', belt='#3a2a18'))
+    M['guide_radosz'] = lambda: hm('guide_radosz', 'human', '#f1c7a5', '#6a4a2a', dict(shirt='#9aa4ae', style='robe', sleeve='#8e98a2', pants='#7a8490', boots='#4a3a2a', trim='#cfe6f5', weapon='staff_holy', belt='#5a6a7a'))
+    M['merchant_wagon'] = lambda: wagon()
     import creatures   # grafiki rysowane na podstawie ilustracji z Lore świata
     M.update(creatures.OVERRIDES)
     n = 0
@@ -725,6 +729,27 @@ def build(db_monsters):
         c.save('actors', spr)
         n += 1
     return n
+
+
+def wagon():
+    """Kryty wóz kupiecki: płócienna buda na łukach, skrzynia, dwa koła, dyszel."""
+    c = Canvas(40, 32)
+    wood = ramp((122, 84, 50, 255), 5, 0.35)
+    canvas_col = ramp((222, 210, 180, 255), 5, 0.3)
+    c.shadow(20, 29, 17, 2, 80)
+    c.rect(4, 17, 33, 23, wood[2]); c.hline(4, 33, 17, wood[4]); c.hline(4, 33, 23, wood[0])        # skrzynia
+    for x in range(8, 33, 6): c.vline(x, 18, 22, wood[1])
+    m = c.ellipse_mask(18.5, 17, 14, 11)
+    m[17:, :] = False
+    c.shaded(m, canvas_col, 16, 9, 14, 10)                                                         # buda
+    for x in (9, 18, 27): c.vline(x, 7, 16, canvas_col[1])
+    c.rect(26, 12, 30, 16, (130, 60, 40, 255))                                                     # beczka z tyłu
+    for cx in (10, 27):                                                                            # koła
+        c.ellipse(cx, 25, 4.5, 4.5, wood[0]); c.ellipse(cx, 25, 3.2, 3.2, wood[3]); c.ellipse(cx, 25, 1.2, 1.2, wood[0])
+        c.line(cx - 3, 25, cx + 3, 25, wood[1]); c.line(cx, 22, cx, 28, wood[1])
+    c.thick(33, 21, 39, 23, wood[1], 1)                                                            # dyszel
+    c.outline(k=0.4)
+    return c
 
 
 ROLE_CULT = dict(shirt='#2a2030', style='robe', pants='#1e1a22', boots='#1a1418', hat='hood_dark', hat_col='#2a2232', weapon='dagger', trim='#6a2a8a')

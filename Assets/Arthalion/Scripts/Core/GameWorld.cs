@@ -86,12 +86,16 @@ namespace Arthalion
             wards.Clear();
             level = Gen.Generate(ld, depth, LevelSeed(locId, depth), Calendar.IsWinter(state.time));
             var ls = CurrentLevelState();
+            scen = null;
             ApplyLevelState(ls);
+            ApplyHouse();
             if (locId == "las_ostatniej_piesni" && Var("arenda_tiara_decided") > 0)
                 foreach (var o in level.objects)
                     if (o.kind == "chest" && o.items.RemoveAll(s => s.id == "stone_tiara") > 0) SaveObjectState(o);
             ApplyJailToLevel();
             PopulateLevel(ls, ld);
+            ApplyFestival();
+            ApplyArendaGrove();
             PlacePlayer(entry);
             EnsureDuelChampion();
             ls.lastVisitDay = state.time.day;
@@ -159,7 +163,9 @@ namespace Arthalion
                 if (o.kind == "chest" && so.open) o.locked = false;
                 if (o.kind == "chest" && o.data2 == "owned" && o.open && o.regrowDay >= 0 && state.time.day >= o.regrowDay) RestockContainer(o, genLocked);
                 if ((o.kind == "plant" || o.kind == "mine") && o.used && o.regrowDay >= 0 && state.time.day >= o.regrowDay) { o.used = false; o.regrowDay = -1; }
+                if (o.kind == "trap") RespawnOrHideTrap(o, ls);
             }
+            level.objects.RemoveAll(o => o.kind == "trap" && o.used);
             level.items.Clear();
             for (int i = 0; i < ls.groundItems.Count && i < ls.groundX.Count; i++)
                 level.items.Add(new GroundItem { x = ls.groundX[i], y = ls.groundY[i], stack = ls.groundItems[i].Clone() });
@@ -225,6 +231,15 @@ namespace Arthalion
         }
 
         // -------------------------------------------------- zaludnianie poziomu
+        bool CanPlaceNamedNpc(string npcId, LocationDef location)
+        {
+            if (string.IsNullOrEmpty(npcId)) return true;
+            if (Var("dead_" + npcId) > 0 || Var("gone_" + npcId) > 0) return false;
+            if (db.Npc(npcId)?.startLocationOnly != true) return true;
+            db.homelands.TryGetValue(state.pc.homeland ?? "", out var homeland);
+            return location.id == (homeland?.startLocation ?? "przylesie");
+        }
+
         void PopulateLevel(LevelState ls, LocationDef ld)
         {
             bool restore = ls.actorsSaved && state.time.day - ls.lastVisitDay < 3 && !level.isEncounter;
@@ -243,7 +258,7 @@ namespace Arthalion
                     }
                     else if (sa.kind == "npc")
                     {
-                        if (!sa.generic && !string.IsNullOrEmpty(sa.npc) && (Var("dead_" + sa.npc) > 0 || Var("gone_" + sa.npc) > 0)) continue;
+                        if (!sa.generic && !CanPlaceNamedNpc(sa.npc, ld)) continue;
                         var n = CreateNpc(sa.npc, sa.role, sa.race, sa.x, sa.y, sa.shop, sa.dialogue, sa.god, sa.name, sa.generic, sa.outfit, sa.gender);
                         n.hostile = sa.hostile; n.home = new P2(sa.homeX, sa.homeY); n.hp = Math.Max(1, sa.hp);
                     }
@@ -253,8 +268,7 @@ namespace Arthalion
             // mieszkańcy z generatora
             foreach (var np in level.pendingNpcs)
             {
-                if (!string.IsNullOrEmpty(np.npc) && Var("dead_" + np.npc) > 0) continue;
-                if (!string.IsNullOrEmpty(np.npc) && Var("gone_" + np.npc) > 0) continue;
+                if (!CanPlaceNamedNpc(np.npc, ld)) continue;
                 if (!string.IsNullOrEmpty(np.reqVar) && Var(np.reqVar) == 0) continue;
                 CreateNpc(np.npc, np.role, np.race, np.x, np.y, np.shop, np.dialogue, np.god, np.name, string.IsNullOrEmpty(np.npc), np.outfit);
             }
@@ -324,6 +338,7 @@ namespace Arthalion
                 maxHp = md.hp, hp = md.hp, nextTime = now + rng.Next(100),
                 faction = md.tags.Contains("undead") ? Faction.Undead : md.ai == "critter" ? Faction.Critter : (md.ai == "neutral" || md.ai == "passive") ? Faction.Neutral : md.tags.Contains("bandit") ? Faction.Bandit : md.tags.Contains("beast") ? Faction.Beast : Faction.Monster
             };
+            if (md.id == "drenir" && ArendaRootsAngry && level.locationId == "las_ostatniej_piesni") m.provoked = true;
             level.actors.Add(m);
             return m;
         }
@@ -355,6 +370,7 @@ namespace Arthalion
         public void LeaveToWorld()
         {
             if (level != null && level.isDeathRealm) return;
+            if (LeaveScenario()) return;
             OnLeaveJailLocation();
             bool wasEncounter = level != null && level.isEncounter;
             SaveLevelState();
@@ -425,7 +441,7 @@ namespace Arthalion
             var c = state.pc;
             string where = state.lastShrine ?? state.location ?? "przylesie";
             level = null;
-            Calendar.AddMinutes(state.time, 60 * 20);
+            AdvanceTimeMinutes(60 * 20);
             int lost = c.gold / (marked ? 5 : 10);
             c.gold -= lost;
             EnterLocation(where, "temple");
