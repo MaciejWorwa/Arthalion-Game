@@ -94,6 +94,12 @@ def quad(name, fur, belly=None, s=1.0, leg=7, snout=4, ears='pointy', tail='bush
             ang = k / 8 * math.pi * 1.4
             c.px(x0 - math.sin(ang) * 2.5 * s, y0 - math.cos(ang) * 2.5 * s + 1, hp[3 if k < 4 else 2])
             c.px(x0 - math.sin(ang) * 2.5 * s + 1, y0 - math.cos(ang) * 2.5 * s + 1, hp[1])
+    elif horns == 'ox':
+        hp = ramp((225, 215, 190, 255), 4, 0.3)
+        x0, y0 = hcx - hr * 0.2, hcy - hr * 0.8
+        # krótkie rogi wołu: najpierw na boki/do przodu, końce lekko w górę
+        c.line(x0, y0, x0 + 2.5 * s, y0 - 1, hp[2]); c.px(x0 + 3 * s, y0 - 2, hp[3])
+        c.line(x0 - 1, y0, x0 - 2.5 * s, y0 - 1, hp[1]); c.px(x0 - 3 * s, y0 - 2, hp[2])
     elif horns == 'nose':
         x0, y0 = sx0 + snout * s * 0.6, hcy - hr * 0.3
         c.poly([(x0 - 1, y0 + 1), (x0 + 1 * s, y0 - 5 * s), (x0 + 2, y0 + 1)], (210, 200, 180, 255))
@@ -732,22 +738,28 @@ def build(db_monsters):
 
 
 def wagon():
-    """Kryty wóz kupiecki: płócienna buda na łukach, skrzynia, dwa koła, dyszel."""
-    c = Canvas(40, 32)
+    """Kryty wóz kupiecki zaprzężony w parę wołów: z tyłu płócienna buda na łukach, skrzynia i koła, z przodu dyszel i jarzmo."""
+    c = Canvas(64, 32)
     wood = ramp((122, 84, 50, 255), 5, 0.35)
     canvas_col = ramp((222, 210, 180, 255), 5, 0.3)
-    c.shadow(20, 29, 17, 2, 80)
-    c.rect(4, 17, 33, 23, wood[2]); c.hline(4, 33, 17, wood[4]); c.hline(4, 33, 23, wood[0])        # skrzynia
-    for x in range(8, 33, 6): c.vline(x, 18, 22, wood[1])
-    m = c.ellipse_mask(18.5, 17, 14, 11)
+    c.rect(2, 17, 29, 23, wood[2]); c.hline(2, 29, 17, wood[4]); c.hline(2, 29, 23, wood[0])          # skrzynia
+    for x in range(6, 29, 6): c.vline(x, 18, 22, wood[1])
+    m = c.ellipse_mask(15.5, 17, 12.5, 11)
     m[17:, :] = False
-    c.shaded(m, canvas_col, 16, 9, 14, 10)                                                         # buda
-    for x in (9, 18, 27): c.vline(x, 7, 16, canvas_col[1])
-    c.rect(26, 12, 30, 16, (130, 60, 40, 255))                                                     # beczka z tyłu
-    for cx in (10, 27):                                                                            # koła
+    c.shaded(m, canvas_col, 13, 9, 12, 10)                                                         # buda
+    for x in (7, 15, 23): c.vline(x, 7, 16, canvas_col[1])
+    for cx in (8, 24):                                                                             # koła
         c.ellipse(cx, 25, 4.5, 4.5, wood[0]); c.ellipse(cx, 25, 3.2, 3.2, wood[3]); c.ellipse(cx, 25, 1.2, 1.2, wood[0])
         c.line(cx - 3, 25, cx + 3, 25, wood[1]); c.line(cx, 22, cx, 28, wood[1])
-    c.thick(33, 21, 39, 23, wood[1], 1)                                                            # dyszel
+    c.thick(29, 21, 52, 20, wood[1], 1)                                                            # dyszel do jarzma
+    # para wołów: dalszy (ciemniejszy, wyżej) i bliższy
+    far = quad('wagon_ox_far', '#4e3a2c', '#6e5644', leg=5, snout=3, ears='round', tail='tuft', bulk=1.15, horns='ox', s=0.95)
+    near = quad('wagon_ox', '#8c6a48', '#b8987a', leg=5, snout=3, ears='round', tail='tuft', bulk=1.15, horns='ox', s=0.95)
+    c.paste(far, 33, -4)
+    c.paste(near, 29, 0)
+    # jarzmo: belka na karkach obu wołów
+    yk = ramp((96, 64, 36, 255), 4, 0.3)
+    c.thick(49, 9, 53, 15, yk[1], 1); c.px(50, 9, yk[3]); c.px(52, 14, yk[0])
     c.outline(k=0.4)
     return c
 

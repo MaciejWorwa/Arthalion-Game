@@ -362,7 +362,7 @@ namespace Arthalion.UnityGame
             float cw = stt.CarryWeight(), cap = stt.CarryCapacity();
             var wb = new Rect(lx, ly, lw, 16);
             UIStyle.Bar(wb, cw / Mathf.Max(1, cap), cw > cap ? new Color(0.85f, 0.3f, 0.2f) : new Color(0.55f, 0.5f, 0.35f), "Udźwig " + cw.ToString("0.0") + " / " + cap.ToString("0") + " kg");
-            if (wb.Contains(mouse)) tooltipText = "<b>Udźwig</b>\nPo przekroczeniu: Przeciążenie (−35 szybkości, −10% uniku), wolniejsza podróż pieszo. Założony ekwipunek waży połowę.";
+            if (wb.Contains(mouse)) tooltipText = "<b>Udźwig</b>\nPo przekroczeniu: Przeciążenie (−35 szybkości, −10% uniku), wolniejsza podróż pieszo. Najwięcej " + game.CarryLimit.ToString("0") + " kg (125%) – ponad to nic nie podniesiesz i nie ruszysz się z miejsca. Założony ekwipunek waży połowę.";
             ly += 22;
             GUI.Label(new Rect(lx, ly, lw, 20), UIStyle.Col(Game.Money(c.gold), UIStyle.gold), UIStyle.labelSmall);
             if (c.horse)

@@ -16,6 +16,7 @@ namespace Arthalion
             var np = new P2(player.x + dx, player.y + dy);
             if (dx != 0) player.flipX = dx < 0;
             if (!level.map.In(np) && RootedMsg()) return false;
+            if (!level.map.In(np) && TooHeavyToMove()) return false;
             if (!level.map.In(np)) { lastExitDir = new P2(dx, dy); TryLeaveByEdge(); if (state.mode != "world") lastExitDir = null; return false; }
             var a = level.ActorAt(np.x, np.y);
             if (a != null)
@@ -34,7 +35,7 @@ namespace Arthalion
                     // wejście na mieszkańca nie zaczyna rozmowy (to robi kliknięcie) – zwykli przechodnie ustępują miejsca
                     if (CanSwapWith(n, dx, dy))
                     {
-                        if (RootedMsg() || WarnKnownTrap(np)) return false;
+                        if (RootedMsg() || WarnKnownTrap(np) || TooHeavyToMove()) return false;
                         if (rng.Chance(0.25)) Msg(n.name + " ustępuje ci drogi.", MsgType.Info);
                         return SwapWithActor(n, np);
                     }
@@ -43,7 +44,7 @@ namespace Arthalion
                 }
                 if (a is MonsterActor m2)
                 {
-                    if (m2.summoned) return !RootedMsg() && !WarnKnownTrap(np) && SwapWithActor(m2, np);
+                    if (m2.summoned) return !RootedMsg() && !WarnKnownTrap(np) && !TooHeavyToMove() && SwapWithActor(m2, np);
                     Msg(m2.def.name + " stoi ci na drodze. (Shift + kierunek, aby zaatakować)", MsgType.Info);
                     return false;
                 }
@@ -80,7 +81,7 @@ namespace Arthalion
             if (dx != 0 && dy != 0 && level.Blocked(player.x + dx, player.y) && level.Blocked(player.x, player.y + dy)) return false;
             if (WarnKnownTrap(np)) return false;
             if (lava && WarnHazard(np)) return false;
-            if (RootedMsg()) return false;
+            if (RootedMsg() || TooHeavyToMove()) return false;
             player.x = np.x; player.y = np.y;
             if (lava) HazardEnter(player);
             float cost = level.map.MoveCost(np.x, np.y);
@@ -353,10 +354,11 @@ namespace Arthalion
                     {
                         o.open = true;
                         if (o.items.Count == 0) Msg("Skrzynia jest pusta.", MsgType.Info);
-                        foreach (var it in o.items) { AddStack(it, true); }
-                        o.items.Clear();
+                        o.items = TakeAllFitting(o.items);
+                        SaveObjectState(o);
                         EndPlayerAction(100);
                     }
+                    else if (o.items.Count > 0) { o.items = TakeAllFitting(o.items); SaveObjectState(o); EndPlayerAction(100); }   // reszta, której wcześniej nie uniosłeś
                     else Msg("Pusta skrzynia.", MsgType.Info);
                     SaveObjectState(o);
                     return;
@@ -388,7 +390,7 @@ namespace Arthalion
                     return;
                 case "portal": DeathRealmPortal(o); return;
                 case "corpse":
-                    if (o.items.Count > 0) { foreach (var it in o.items) AddStack(it, true); o.items.Clear(); SaveObjectState(o); EndPlayerAction(100); }
+                    if (o.items.Count > 0) { o.items = TakeAllFitting(o.items); SaveObjectState(o); EndPlayerAction(100); }
                     else Msg("Nic tu już nie ma.", MsgType.Info);
                     return;
                 case "lever":
@@ -632,18 +634,65 @@ namespace Arthalion
             return true;
         }
 
+        // ------------------------------------------------------------------ udźwig: ponad limit (125%) nic już nie weźmiesz
+        public const float CarryLimitMult = 1.25f;
+        /// <summary>Najwięcej, ile postać może nieść: 125% udźwigu. Między 100% a 125% – Przeciążenie.</summary>
+        public float CarryLimit => stats.CarryCapacity() * CarryLimitMult;
+
+        /// <summary>Ile sztuk tego stosu jeszcze się zmieści (złoto i przedmioty fabularne zawsze).</summary>
+        public int FitCount(ItemStack s)
+        {
+            if (s == null || s.id == "gold") return s?.count ?? 0;
+            var d = db.Item(s.id);
+            if (d == null || d.weight <= 0 || d.type == "quest") return s.count;
+            float free = CarryLimit - stats.CarryWeight();
+            return Math.Max(0, Math.Min(s.count, (int)Math.Floor((free + 0.0001f) / d.weight)));
+        }
+
+        /// <summary>Bierze ze stosu tyle, ile się zmieści; zwraca resztę (null – wziął wszystko).</summary>
+        ItemStack TakeFitting(ItemStack s, bool announce = true)
+        {
+            int n = FitCount(s);
+            if (n <= 0) return s;
+            if (n >= s.count) { AddStack(s, announce); return null; }
+            var part = s.Clone(); part.count = n;
+            AddStack(part, announce);
+            var rest = s.Clone(); rest.count = s.count - n;
+            return rest;
+        }
+
+        /// <summary>Przenosi zawartość pojemnika (skrzynia, zwłoki) do plecaka w granicach limitu; reszta zostaje w środku.</summary>
+        List<ItemStack> TakeAllFitting(List<ItemStack> items)
+        {
+            var left = new List<ItemStack>();
+            foreach (var it in items) { var r = TakeFitting(it); if (r != null) left.Add(r); }
+            if (left.Count > 0) Msg("Więcej nie uniesiesz (limit " + CarryLimit.ToString("0") + " kg) – reszta zostaje.", MsgType.Bad);
+            return left;
+        }
+
+        /// <summary>Ponad limit nie zrobisz kroku – trzeba coś zostawić.</summary>
+        bool TooHeavyToMove()
+        {
+            if (stats.CarryWeight() <= CarryLimit) return false;
+            autoPath = null;
+            Msg("Nie ruszysz się z takim ciężarem (" + stats.CarryWeight().ToString("0") + " / " + CarryLimit.ToString("0") + " kg) – zostaw część rzeczy.", MsgType.Bad);
+            return true;
+        }
+
         public void PickUp()
         {
             if (!PlayerCanAct) return;
-            bool any = false;
+            bool any = false, full = false;
             foreach (var gi in level.items.ToArray())
             {
                 if (gi.x != player.x || gi.y != player.y) continue;
-                AddStack(gi.stack, true);
-                level.items.Remove(gi);
+                var rest = TakeFitting(gi.stack);
+                if (rest == gi.stack) { full = true; continue; }
                 any = true;
+                if (rest == null) level.items.Remove(gi); else { gi.stack = rest; full = true; }
             }
-            if (!any) { Msg("Nic tu nie ma.", MsgType.Info); return; }
+            if (full) Msg("Więcej nie uniesiesz (limit " + CarryLimit.ToString("0") + " kg).", MsgType.Bad);
+            if (!any) { if (!full) Msg("Nic tu nie ma.", MsgType.Info); return; }
             EndPlayerAction(50);
         }
 

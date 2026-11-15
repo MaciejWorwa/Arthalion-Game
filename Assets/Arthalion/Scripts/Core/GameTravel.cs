@@ -297,6 +297,7 @@ namespace Arthalion
         public bool StartTravel(TravelPlan plan)
         {
             if (plan == null || plan.error != null || plan.legs.Count == 0) return false;
+            if (stats.CarryWeight() > CarryLimit) { Msg("Z takim ciężarem nie wyruszysz w drogę (" + stats.CarryWeight().ToString("0") + " / " + CarryLimit.ToString("0") + " kg) – zostaw część rzeczy.", MsgType.Bad); return false; }
             edgeReturn = null;
             state.travelPath.Clear();
             state.travelLegModes.Clear();

@@ -178,6 +178,9 @@ namespace Arthalion
             }
         }
 
+        public const int WagonStepBase = 180;
+        int WagonStepCost(P2 p) => (int)(WagonStepBase * Math.Max(1f, level.map.MoveCost(p.x, p.y)));
+
         bool Chanting(MonsterActor m) => level.circle.Contains(m.Pos) && !m.Has("stun") && !m.Has("paralyze") && !m.Has("sleep") && !m.Has("fear");
 
         /// <summary>Tura istoty z rolą w scenie. −1 = zwykła tura (atak, ruch jak zawsze).</summary>
@@ -200,7 +203,8 @@ namespace Arthalion
                         int i = level.route.IndexOf(m.Pos);
                         if (i < 0 || i + 1 >= level.route.Count) return 100;
                         var next = level.route[i + 1];
-                        if (level.ActorAt(next.x, next.y) == null && !level.Blocked(next.x, next.y)) StepActor(m, next);
+                        // ciężki wóz z wołami: pole na ~1,8 tury, w wodzie brodu wolniej (koszt terenu) – gracz zdąży go dogonić i osłonić
+                        if (level.ActorAt(next.x, next.y) == null && !level.Blocked(next.x, next.y)) { StepActor(m, next); return WagonStepCost(next); }
                         return 100;
                     }
                 case "guide":

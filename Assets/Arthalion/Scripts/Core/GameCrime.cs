@@ -171,8 +171,9 @@ namespace Arthalion
                 return;
             }
             int value = 0;
-            foreach (var it in o.items) { value += it.id == "gold" ? it.count : (db.Item(it.id)?.value ?? 0) * it.count; AddStack(it, true); }
-            o.items.Clear();
+            var before = new List<ItemStack>(); foreach (var it in o.items) before.Add(it.Clone());
+            o.items = TakeAllFitting(o.items);
+            foreach (var it in before) { int kept = 0; foreach (var l in o.items) if (l.id == it.id && l.q == it.q) kept += l.count; int took = Math.Max(0, it.count - kept); value += it.id == "gold" ? took : (db.Item(it.id)?.value ?? 0) * took; }
             o.open = true;
             o.regrowDay = state.time.day + rng.Range(10, 20);
             SaveObjectState(o);

@@ -217,6 +217,10 @@ namespace Arthalion
             var box = HouseStorage(storageLoc);
             if (index < 0 || index >= box.Count) return false;
             var s = box[index];
+            int want = count > 0 ? Math.Min(count, s.count) : s.count;
+            int fit = FitCount(s);
+            if (fit <= 0) { Msg("Więcej nie uniesiesz (limit " + CarryLimit.ToString("0") + " kg).", MsgType.Bad); return false; }
+            if (fit < want) { Msg("Uniesiesz tylko " + fit + " szt.", MsgType.Info); count = fit; }
             if (count > 0 && count < s.count)
             {
                 var part = s.Clone(); part.count = count;

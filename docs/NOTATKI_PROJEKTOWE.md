@@ -1,4 +1,4 @@
-# Arthalion RPG – notatki projektowe (stan na 15.11.2026, część 43)
+# Arthalion RPG – notatki projektowe (stan na 15.11.2026, część 45)
 
 ## Repozytorium
 - GitHub: `MaciejWorwa/Arthalion-Game` (prywatne). Kopia lokalna u Maćka: `C:\Users\macie\Documents\GitHub\Arthalion-Game`.
@@ -202,6 +202,14 @@
 - **Rzadkie obrażenia z powtarzalnym źródłem:** Wargul – Kwasowa plwocina (z gruczołów, które zostawia jako łup), Topielica – Fala z odrzutem, Lanarski strażnik – Lanarskie wyładowanie (elektryczność w linii, zapowiadane), Rój czerwców – 25% na Korozję pancerza. Jeźdźcy Krwawych Piór strzelają z siodła (zasięg 6).
 - **Skład spotkań** (`EncounterDef.must`, `StartEncounterBattle(…, must)`): zbóje i piraci zawsze z łucznikiem, gobliny z łucznikiem, patrol umarłych z łucznikiem szkieletem, psy kultu z kultystą, patrol morgrasów z jeźdźcem, Krwawe Pióra z jeźdźcem. Strzelcy stają ok. 3 pola za walczącymi wręcz, a zaatakowani wręcz w połowie przypadków odskakują, żeby znów strzelać.
 
+## Zmiany 15.11.2026, część 45 (ta sama gałąź) – limit udźwigu
+- Najwięcej można nieść **125% udźwigu** (`Game.CarryLimit`, `CarryLimitMult`). Między 100% a 125% – Przeciążenie jak dotąd. Wcześniej limitu nie było.
+- Ponad limit nic się nie weźmie: podnoszenie z ziemi, skrzynie, zwłoki i cudze pojemniki biorą tylko to, co się zmieści (`FitCount`, `TakeFitting`, `TakeAllFitting`) – reszta zostaje, do skrzyni można wrócić; kupno i wyjmowanie ze skrzyni w domu ograniczone do liczby sztuk, które się uniesie. Złoto i przedmioty fabularne zawsze.
+- Nagrody i inne wymuszone dodania nie przepadają – mogą przekroczyć limit, ale wtedy postać nie zrobi kroku (`TooHeavyToMove`: ruch, zamiana miejsc, wyjście krawędzią) ani nie wyruszy w podróż, dopóki czegoś nie zostawi. Walczyć i używać przedmiotów można.
+- Dymki Udźwigu (karta postaci, ekwipunek) podają limit. CoreTest część 45.
+## Zmiany 15.11.2026, część 44 (ta sama gałąź) – wóz w brodzie
+- **Tempo wozu** (`GameScenario.WagonStepCost`): krok co 180 jednostek czasu × koszt terenu (płytka woda brodu ×2), czyli ok. 1,8 tury na pole na lądzie i 3,6 w wodzie. Wcześniej wóz szedł pole na turę i ignorował wodę, więc w brodzie był dwa razy szybszy od gracza.
+- **Grafika** `actors/merchant_wagon` (64×32, `Tools/artgen/monsters.py: wagon()`): kryty wóz z dyszlem i para wołów z jarzmem (dalszy ciemniejszy). W `quad()` nowe rogi `horns='ox'`.
 ## Zmiany 15.11.2026, część 43 (ta sama gałąź) – błogosławieństwo kapłana
 - Kapłan błogosławi łaską **swojego** boga (`npc.god`, a bez niego – bóg osady), nie patrona gracza. Kapłan twojego boga: 15 talorów, czas jak z modlitwy (600 + 10 × Wiara tur). Kapłan obcego boga: 40 talorów, 600 tur; mogą ją kupić też postacie bez boga. Dawniej każdy kapłan dawał łaskę patrona gracza za 5 talorów (900 tur).
 - Modlitwa przy ołtarzu swojego boga bez zmian (za darmo, raz na dobę). Obcy ołtarz bez nowej opcji.

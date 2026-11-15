@@ -2791,7 +2791,7 @@ class Program {
       Check(swim.dead && g.level.map.G(swim.x, swim.y).deep, "odrzut w głęboką wodę – nurt porywa napastnika");
       int goldF = g.state.pc.gold;
       for (int t = 0; t < 200 && !g.scen.resolved; t++) { foreach (var m in Mons(g, m => m.role == "raider")) m.dead = true; Tick(g, 1); }
-      Check(g.Var("ford_wagon_saved") > 0 && g.state.quests["sq_lost_wagon"].done && g.state.pc.gold >= goldF + 220, $"wóz przeprowadzony przez bród (tura {g.scen.turn}), zadanie i zapłata");
+      Check(g.Var("ford_wagon_saved") > 0 && g.state.quests["sq_lost_wagon"].done && g.state.pc.gold >= goldF + 220, $"wóz przeprowadzony przez bród (tura {g.scen.turn}), zadanie i zapłata"); Check(g.scen.turn >= (g.level.marks["exit"].x - g.level.marks["wagon"].x) * 1.7, $"wóz jedzie wolniej niż piechur ({g.scen.turn} tur na {g.level.marks["exit"].x - g.level.marks["wagon"].x} pól)");
       g.TryLeaveByEdge();
       Check(!g.InScenario && g.state.location == "czarny_brod" && g.level != null && g.level.scenario == null, "wyjście ze sceny wraca do Czarnego Brodu");
       var gf = NewG(); gf.EnterLocation("czarny_brod", "gate"); gf.StartQuest("sq_lost_wagon"); gf.RunScript("scenario:ford", null);
@@ -3114,6 +3114,36 @@ class Program {
       Check(nb != null && nb.act.Contains("gold:-40"), "postać bez boga może kupić łaskę za 40 talorów");
       Console.WriteLine("  część 43: OK (swój bóg 15 / " + gb3.OwnBlessingTurns + " tur, obcy 40 / " + Game.ForeignBlessingTurns + " tur, jedna łaska naraz)");
     } catch (Exception e) { Check(false, "część 43: " + e); }
+    // 18u. część 45: limit udźwigu 125% – ponad niego nic nie weźmiesz i nie ruszysz się
+    try {
+      var gw5 = new Game(db);
+      gw5.NewGame(new Game.NewGameOptions { name="Tragarz", race="human", profession="mercenary", homeland="ligort", seed=45 });
+      gw5.EnterLocation("przylesie", "edge");
+      foreach (var a in gw5.level.actors) if (a != gw5.player) a.dead = true;
+      gw5.level.actors.RemoveAll(a => a.dead);
+      float ingotW = db.Item("iron_ingot").weight;
+      Check(ingotW > 0, "sztaba ma wagę");
+      float lim = gw5.CarryLimit;
+      Check(Math.Abs(lim - gw5.stats.CarryCapacity() * 1.25f) < 0.01f, "limit = 125% udźwigu (" + lim.ToString("0") + " kg)");
+      // podnoszenie z ziemi: tylko tyle, ile się zmieści
+      int fitN = (int)Math.Floor((lim - gw5.stats.CarryWeight()) / ingotW);
+      gw5.DropItem(gw5.player.x, gw5.player.y, new ItemStack("iron_ingot", fitN + 5));
+      gw5.PickUp();
+      Check(gw5.CountItem("iron_ingot") == fitN && gw5.stats.CarryWeight() <= lim + 0.01f && gw5.level.items.Any(g => g.stack.id == "iron_ingot" && g.stack.count == 5), $"z ziemi bierzesz tylko to, co uniesiesz ({gw5.CountItem("iron_ingot")}/{fitN + 5})");
+      Check(gw5.FitCount(new ItemStack("iron_ingot", 3)) == 0, "przy limicie nic więcej się nie zmieści");
+      Check(gw5.FitCount(new ItemStack("gold", 50)) == 50, "złoto nic nie waży");
+      // ponad limit (np. nagroda za zadanie): nie ruszysz się, aż coś zostawisz
+      gw5.AddItem("iron_ingot", 20, false);
+      var pos5 = gw5.player.Pos;
+      bool moved = false;
+      foreach (var d5 in P2.Dirs8) { if (gw5.TryMove(d5.x, d5.y)) { moved = true; break; } }
+      Check(!moved && gw5.player.Pos == pos5 && gw5.log.Any(m => m.text.StartsWith("Nie ruszysz się z takim ciężarem")), "ponad limit postać nie zrobi kroku");
+      gw5.DropFromInventory(gw5.state.pc.inventory.FindIndex(x => x.id == "iron_ingot"), gw5.CountItem("iron_ingot"));
+      moved = false;
+      foreach (var d5 in P2.Dirs8) { if (gw5.TryMove(d5.x, d5.y)) { moved = true; break; } }
+      Check(moved, "po zostawieniu ciężaru można iść dalej");
+      Console.WriteLine("  część 45: OK (limit " + lim.ToString("0") + " kg, podnoszenie częściowe, blokada ruchu)");
+    } catch (Exception e) { Check(false, "część 45: " + e); }
     // 19. broń i pancerze: wytrzymałość (bez niej nie ma ulepszeń, run ani naprawy) – wyjątki tylko celowe
     try {
       var noWear = new HashSet<string> { "lanar_staff", "golden_willow_staff", "lanar_robe", "stone_tiara", "lanar_aegis" };

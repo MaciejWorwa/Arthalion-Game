@@ -195,9 +195,16 @@ namespace Arthalion
             if (stockIndex < 0 || stockIndex >= stock.Count) return false;
             var s = stock[stockIndex];
             count = Math.Min(count, s.count);
+            var d = db.Item(s.id);
+            if (d == null || d.type != "mount")
+            {
+                var probe = s.Clone(); probe.count = count;
+                int fit = FitCount(probe);
+                if (fit <= 0) { Msg("Więcej nie uniesiesz (limit " + CarryLimit.ToString("0") + " kg).", MsgType.Bad); return false; }
+                if (fit < count) { Msg("Uniesiesz tylko " + fit + " szt.", MsgType.Info); count = fit; }
+            }
             int price = BuyPriceOf(shopId, s) * count;
             if (state.pc.gold < price) { Msg("Nie stać cię.", MsgType.Bad); return false; }
-            var d = db.Item(s.id);
             if (d != null && d.type == "mount") { if (state.pc.race == "drimhar") { Msg("Żaden koń nie uniesie olbrzyma.", MsgType.Bad); return false; } if (state.pc.horse) { Msg("Masz już wierzchowca.", MsgType.Info); return false; } }
             state.pc.gold -= price;
             var ls = Loc(state.location ?? "travel");
