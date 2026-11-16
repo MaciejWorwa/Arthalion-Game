@@ -22,6 +22,69 @@ namespace Arthalion.UnityGame
         // ------------------------------------------------------------------ ekwipunek: założone po lewej, siatka z filtrami i sortowaniem, szczegóły po prawej
         static readonly string[] InvTabs = { "Wszystko", "Broń", "Pancerz", "Biżuteria", "Mikstury", "Jedzenie", "Składniki", "Materiały", "Przybory", "Księgi", "Inne" };
         static readonly string[] InvSorts = { "własna kolejność", "rodzaj", "nazwa", "wartość", "waga", "rzadkość", "ostatnio zdobyte" };
+        enum SortMenu { None, Inventory, Chest, StorageBackpack }
+        SortMenu sortMenu;
+        Rect sortMenuRect;
+        const int SortRowHeight = 25;
+
+        void DrawItemSortButton(Rect button, int sort, SortMenu menu, string prefix = "")
+        {
+            if (GUI.Button(button, prefix + InvSorts[sort] + "  ▾", sortMenu == menu ? UIStyle.buttonSel : UIStyle.buttonSmall))
+            {
+                GUIUtility.keyboardControl = 0;
+                sortMenu = menu;
+            }
+            if (sortMenu == menu)
+            {
+                int height = InvSorts.Length * SortRowHeight;
+                float top = button.yMax + 2 + height <= VH ? button.yMax + 2 : button.y - height - 2;
+                sortMenuRect = new Rect(button.x, top, button.width, height);
+            }
+        }
+
+        void HandleItemSortMenu()
+        {
+            if (sortMenu == SortMenu.None) return;
+            if (panel != (sortMenu == SortMenu.Inventory ? Panel.Inventory : Panel.Storage))
+            {
+                sortMenu = SortMenu.None;
+                return;
+            }
+
+            var e = Event.current;
+            if (e.type == EventType.ScrollWheel && sortMenuRect.Contains(e.mousePosition))
+            {
+                e.Use();
+                return;
+            }
+            if (e.type != EventType.MouseDown && !(e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape)) return;
+            if (e.type == EventType.MouseDown && e.button == 0 && sortMenuRect.Contains(e.mousePosition))
+            {
+                int choice = (int)(e.mousePosition.y - sortMenuRect.y) / SortRowHeight;
+                switch (sortMenu)
+                {
+                    case SortMenu.Inventory: invSort = choice; break;
+                    case SortMenu.Chest: storageSortA = choice; break;
+                    case SortMenu.StorageBackpack: storageSortB = choice; break;
+                }
+            }
+            sortMenu = SortMenu.None;
+            e.Use();
+        }
+
+        void DrawItemSortMenu()
+        {
+            if (sortMenu == SortMenu.None || Event.current.type != EventType.Repaint) return;
+            int current = sortMenu == SortMenu.Inventory ? invSort : sortMenu == SortMenu.Chest ? storageSortA : storageSortB;
+            GUI.Box(sortMenuRect, "", UIStyle.panel);
+            for (int i = 0; i < InvSorts.Length; i++)
+            {
+                var row = new Rect(sortMenuRect.x, sortMenuRect.y + i * SortRowHeight, sortMenuRect.width, SortRowHeight);
+                bool highlight = i == current || row.Contains(Event.current.mousePosition);
+                GUI.Box(row, InvSorts[i], highlight ? UIStyle.buttonSel : UIStyle.buttonSmall);
+            }
+        }
+
         int invTab, invSort;
         string invSearch = "";
         ItemStack invSelStack;
@@ -387,7 +450,7 @@ namespace Arthalion.UnityGame
             }
             gy = tabRects[tabRects.Length - 1].yMax + 6;
             GUI.Label(new Rect(gx, gy + 3, 60, 22), "Sortuj:", UIStyle.labelSmall);
-            if (GUI.Button(new Rect(gx + 52, gy, 150, 24), InvSorts[invSort] + "  ▾", UIStyle.buttonSmall)) invSort = (invSort + 1) % InvSorts.Length;
+            DrawItemSortButton(new Rect(gx + 52, gy, 150, 24), invSort, SortMenu.Inventory);
             GUI.Label(new Rect(gx + 214, gy + 3, 60, 22), "Szukaj:", UIStyle.labelSmall);
             invSearch = GUI.TextField(new Rect(gx + 268, gy, Mathf.Max(80, gw - 268), 24), invSearch ?? "", 30, new GUIStyle(UIStyle.textField) { fontSize = 13 });
             gy += 30;

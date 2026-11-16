@@ -37,12 +37,14 @@ namespace Arthalion.UnityGame
             GUI.Label(new Rect(0, VH * 0.12f + 58, VW, 30), "Piąty Klucz", new GUIStyle(UIStyle.centerBig) { normal = { textColor = UIStyle.parchment } });
             GUI.Label(new Rect(0, VH * 0.12f + 92, VW, 24), "Rok 1046 III Ery. Wrota Wymiarów stoją otworem.", new GUIStyle(UIStyle.center) { normal = { textColor = UIStyle.dim } });
             float w = 320, x = (VW - w) / 2, y = VH * 0.42f;
+            bool menuEnabled = panel != Panel.SaveLoad;
+            GUI.enabled = menuEnabled;
             if (GUI.Button(new Rect(x, y, w, 44), "Nowa gra", UIStyle.button)) { cc = new Game.NewGameOptions { name = "", race = "human", profession = "mercenary", homeland = "ligort", gender = "m" }; ccInfo = "race"; screen = Screen2.Create; }
             y += 52;
             var latest = LatestSave();
-            GUI.enabled = latest != null;
+            GUI.enabled = menuEnabled && latest != null;
             if (GUI.Button(new Rect(x, y, w, 44), "Kontynuuj", UIStyle.button)) LoadGame(latest.id);
-            GUI.enabled = true;
+            GUI.enabled = menuEnabled;
             if (latest != null && latest.kind != "auto") GUI.Label(new Rect(x, y + 44, w, 18), UIStyle.Col(latest.title + " · " + latest.When, UIStyle.dim), new GUIStyle(UIStyle.labelSmall) { alignment = TextAnchor.MiddleCenter, fontSize = 11 });
             y += 52;
             if (GUI.Button(new Rect(x, y, w, 44), "Wczytaj grę", UIStyle.button)) { panel = Panel.SaveLoad; saveMode = false; }
@@ -50,6 +52,7 @@ namespace Arthalion.UnityGame
             if (GUI.Button(new Rect(x, y, w, 44), "Opcje", UIStyle.button)) panel = Panel.Options;
             y += 52;
             if (GUI.Button(new Rect(x, y, w, 44), "Wyjście", UIStyle.button)) Application.Quit();
+            GUI.enabled = true;
             if (!string.IsNullOrEmpty(loadError)) GUI.Label(new Rect(20, VH - 60, VW - 40, 40), UIStyle.Col(loadError, UIStyle.bad), UIStyle.wrap);
             if (panel == Panel.SaveLoad) DrawSaveLoad();
             if (panel == Panel.Options) DrawOptions();

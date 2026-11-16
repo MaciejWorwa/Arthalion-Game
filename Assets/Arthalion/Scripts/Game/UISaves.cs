@@ -1,4 +1,4 @@
-// Arthalion RPG - zapisy gry bez limitu miejsc: nowy zapis z nazwą, nadpisywanie, wczytywanie, usuwanie;
+// Arthalion RPG - zapisy gry bez limitu miejsc: tworzenie, zmiana nazwy, nadpisywanie, wczytywanie i usuwanie;
 // osobno autozapis (przy zmianie lokacji) i szybki zapis (F5/F9). Każdy zapis ma plik .meta z opisem i datą.
 using System;
 using System.Collections.Generic;
@@ -18,6 +18,26 @@ namespace Arthalion.UnityGame
         }
 
         public static string MetaPath(string slot) => Path.Combine(SaveDir, slot + ".meta");
+
+        static string SaveMetaText(string title, string meta, DateTime saved, string kind)
+            => "title=" + title.Replace('\r', ' ').Replace('\n', ' ') + "\nmeta=" + meta + "\nsaved=" + saved.Ticks + "\nkind=" + kind + "\n";
+
+        static void RenameSave(string id, string title)
+        {
+            var save = ReadSaveMeta(id) ?? throw new FileNotFoundException("Zapis już nie istnieje.");
+            string path = MetaPath(id);
+            string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                File.WriteAllText(temporary, SaveMetaText(title, save.meta, save.saved, save.kind));
+                if (File.Exists(path)) File.Replace(temporary, path, null);
+                else File.Move(temporary, path);
+            }
+            finally
+            {
+                if (File.Exists(temporary)) File.Delete(temporary);
+            }
+        }
 
         public static SaveInfo ReadSaveMeta(string id)
         {
@@ -86,6 +106,8 @@ namespace Arthalion.UnityGame
         Vector2 saveScroll;
         string confirmAction, confirmId; float confirmTime;
         string saveSelected;
+        string renameSaveId, renameTitle, renameError;
+        bool focusRename;
         List<SaveInfo> saveCache; float saveCacheTime = -10;
 
         bool Confirmed(string action, string id)
@@ -98,6 +120,11 @@ namespace Arthalion.UnityGame
 
         void DrawSaveLoad()
         {
+            if (renameSaveId != null)
+            {
+                DrawRenameSave();
+                return;
+            }
             var r = Center(Mathf.Min(820, VW - 20), Mathf.Min(620, VH - 30));
             GUI.Box(r, "", UIStyle.panel);
             bool inGame = screen == Screen2.Game && game?.state != null;
@@ -139,23 +166,33 @@ namespace Arthalion.UnityGame
                 GUI.Box(row, "", UIStyle.slot);
                 if (sel) { GUI.color = new Color(1, 0.85f, 0.4f, 0.16f); GUI.DrawTexture(row, SpriteLib.White); GUI.color = Color.white; }
                 Color tagCol = si.kind == "auto" ? new Color(0.55f, 0.75f, 1f) : si.kind == "quick" ? new Color(0.7f, 0.9f, 0.6f) : UIStyle.gold;
-                GUI.Label(new Rect(row.x + 10, row.y + 5, row.width - 380, 22), UIStyle.Col("[" + si.KindName + "] ", tagCol) + "<b>" + si.title + "</b>", UIStyle.label);
-                GUI.Label(new Rect(row.x + 10, row.y + 28, row.width - 380, 20), UIStyle.Col(si.meta, UIStyle.dim), UIStyle.labelSmall);
-                GUI.Label(new Rect(row.xMax - 370, row.y + 16, 130, 22), UIStyle.Col(si.When, UIStyle.dim), UIStyle.labelSmall);
-                float bx = row.xMax - 236;
+                float bx = row.xMax - 318;
+                GUI.Label(new Rect(row.x + 10, row.y + 5, bx - row.x - 138, 22), UIStyle.Col("[" + si.KindName + "] ", tagCol) + "<b>" + si.title + "</b>", UIStyle.label);
+                GUI.Label(new Rect(row.x + 10, row.y + 28, bx - row.x - 138, 20), UIStyle.Col(si.meta, UIStyle.dim), UIStyle.labelSmall);
+                GUI.Label(new Rect(bx - 126, row.y + 16, 120, 22), UIStyle.Col(si.When, UIStyle.dim), UIStyle.labelSmall);
                 if (saveMode)
                 {
                     GUI.enabled = si.kind != "auto";
                     string lbl = Confirming("over", si.id) ? "Na pewno?" : "Nadpisz";
-                    if (GUI.Button(new Rect(bx, row.y + 12, 110, 28), lbl, UIStyle.buttonSmall) && Confirmed("over", si.id)) { SaveGame(si.id, si.title); saveCache = null; saveSelected = si.id; }
+                    if (GUI.Button(new Rect(bx, row.y + 12, 92, 28), lbl, UIStyle.buttonSmall) && Confirmed("over", si.id)) { SaveGame(si.id, si.title); saveCache = null; saveSelected = si.id; }
                     GUI.enabled = true;
                 }
                 else
                 {
-                    if (GUI.Button(new Rect(bx, row.y + 12, 110, 28), "Wczytaj", UIStyle.button)) { if (LoadGame(si.id)) { panel = Panel.None; GUI.EndScrollView(); return; } }
+                    if (GUI.Button(new Rect(bx, row.y + 12, 92, 28), "Wczytaj", UIStyle.button)) { if (LoadGame(si.id)) { panel = Panel.None; GUI.EndScrollView(); return; } }
+                }
+                if (GUI.Button(new Rect(bx + 98, row.y + 12, 110, 28), "Zmień nazwę", UIStyle.buttonSmall))
+                {
+                    renameSaveId = saveSelected = si.id;
+                    renameTitle = si.title;
+                    renameError = null;
+                    focusRename = true;
+                    confirmAction = null;
+                    GUI.EndScrollView();
+                    return;
                 }
                 string dl = Confirming("del", si.id) ? "Na pewno?" : "Usuń";
-                if (GUI.Button(new Rect(bx + 116, row.y + 12, 110, 28), dl, UIStyle.buttonSmall) && Confirmed("del", si.id)) { DeleteSave(si.id); saveCache = null; GUI.EndScrollView(); return; }
+                if (GUI.Button(new Rect(bx + 214, row.y + 12, 94, 28), dl, UIStyle.buttonSmall) && Confirmed("del", si.id)) { DeleteSave(si.id); saveCache = null; GUI.EndScrollView(); return; }
                 if (row.Contains(ev.mousePosition) && ev.type == EventType.MouseDown && ev.button == 0)
                 {
                     saveSelected = si.id;
@@ -167,6 +204,52 @@ namespace Arthalion.UnityGame
             GUI.EndScrollView();
             GUI.Label(new Rect(r.x + 20, r.yMax - 46, r.width - 200, 36), UIStyle.Col((saveMode ? "„Nowy zapis” tworzy osobny plik; „Nadpisz” zastępuje wybrany. " : "Dwuklik wczytuje. ") + "Autozapis powstaje przy każdej zmianie lokacji, szybki zapis – F5 (wczytanie: F9).", UIStyle.dim), UIStyle.wrapSmall);
             if (GUI.Button(new Rect(r.xMax - 140, r.yMax - 52, 120, 36), "Zamknij", UIStyle.button)) { panel = screen == Screen2.Game ? Panel.Pause : Panel.None; GUIUtility.keyboardControl = 0; }
+        }
+
+        void DrawRenameSave()
+        {
+            var r = Center(Mathf.Min(480, VW - 20), 168);
+            GUI.Box(r, "", UIStyle.panel);
+            GUI.Label(new Rect(r.x + 20, r.y + 12, r.width - 40, 30), "Zmień nazwę zapisu", UIStyle.header);
+
+            var e = Event.current;
+            bool enter = e.type == EventType.KeyDown && (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter);
+            bool cancel = e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape;
+            if (enter || cancel) e.Use();
+            GUI.SetNextControlName("renameSave");
+            renameTitle = GUI.TextField(new Rect(r.x + 20, r.y + 52, r.width - 40, 30), renameTitle, 60, UIStyle.textField);
+            if (focusRename && e.type == EventType.Repaint)
+            {
+                GUI.FocusControl("renameSave");
+                focusRename = false;
+            }
+            if (renameError != null) GUI.Label(new Rect(r.x + 20, r.y + 86, r.width - 40, 24), renameError, UIStyle.labelSmall);
+            string title = renameTitle.Trim();
+            GUI.enabled = title.Length > 0;
+            bool submit = GUI.Button(new Rect(r.xMax - 145, r.y + 118, 125, 30), "Zapisz nazwę", UIStyle.button);
+            GUI.enabled = true;
+            if (GUI.Button(new Rect(r.xMax - 278, r.y + 118, 125, 30), "Anuluj", UIStyle.buttonSmall) || cancel)
+                CloseRenameSave();
+            else if ((submit || enter) && title.Length > 0)
+            {
+                try
+                {
+                    RenameSave(renameSaveId, title);
+                    saveCache = null;
+                    CloseRenameSave();
+                }
+                catch (Exception ex)
+                {
+                    renameError = "Nie udało się zmienić nazwy zapisu.";
+                    Debug.LogWarning(renameError + " " + ex.Message);
+                }
+            }
+        }
+
+        void CloseRenameSave()
+        {
+            renameSaveId = null;
+            GUIUtility.keyboardControl = 0;
         }
     }
 }

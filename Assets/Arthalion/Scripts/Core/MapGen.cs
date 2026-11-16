@@ -1124,7 +1124,8 @@ namespace Arthalion
                 if (roofStyle == null) roofStyle = cold ? "slate" : (rng.Chance(0.55) ? "clay" : "slate");
                 mat = rng.Chance(0.8) ? roofStyle : (roofStyle == "clay" ? "slate" : "clay");
             }
-            var rd = new RoofDef { x = b.r.x, y = b.r.y, w = b.r.w, h = b.r.h, mat = mat, snow = (winter || cold) && mat != "flat", seed = rng.Next(1 << 30), doorSide = b.doorSide, doorX = b.door.x, doorY = b.door.y, name = b.name };
+            bool snow = winter || (cold && ld?.id != "argent");
+            var rd = new RoofDef { x = b.r.x, y = b.r.y, w = b.r.w, h = b.r.h, mat = mat, snow = snow && mat != "flat", seed = rng.Next(1 << 30), doorSide = b.doorSide, doorX = b.door.x, doorY = b.door.y, name = b.name };
             // komin nad paleniskiem / kuźnią
             for (int y = b.r.y; y < b.r.y + b.r.h && rd.chimney < 0; y++)
                 for (int x = b.r.x; x < b.r.x + b.r.w; x++)

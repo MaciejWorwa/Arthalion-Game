@@ -12,7 +12,9 @@ namespace Arthalion.UnityGame
             if (game.state == null) return;
             if (lastPanelSeen == Panel.Character && panel != Panel.Character) attrSpent.Clear();
             if (panel != lastPanelSeen && GUIUtility.keyboardControl != 0) GUIUtility.keyboardControl = 0;
+            if (panel != Panel.SaveLoad && renameSaveId != null) CloseRenameSave();
             lastPanelSeen = panel;
+            HandleItemSortMenu();
             hotbarShown = false;
             bool world = game.state.mode == "world";
             DrawFloats();
@@ -50,6 +52,7 @@ namespace Arthalion.UnityGame
             if (levelUpFlash > 0) GUI.Label(new Rect(0, VH * 0.22f, VW, 50), UIStyle.Col("AWANS! Poziom " + game.state.pc.level + " – (C) atrybuty, (K) talenty", UIStyle.gold), new GUIStyle(UIStyle.centerBig) { fontSize = 26 });
             DrawContextMenu();
             DrawTooltip();
+            DrawItemSortMenu();
         }
 
         // ------------------------------------------------------------------ pływające liczby i dymki NPC

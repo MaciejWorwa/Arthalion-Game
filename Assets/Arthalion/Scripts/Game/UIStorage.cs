@@ -29,7 +29,7 @@ namespace Arthalion.UnityGame
             var lr = new Rect(r.x + 16, top, half, r.yMax - 16 - top);
             GUI.Box(lr, "", UIStyle.panelDark);
             GUI.Label(new Rect(lr.x + 8, lr.y + 4, 200, 22), "Skrzynia", UIStyle.labelBold);
-            StorageSortButton(new Rect(lr.xMax - 196, lr.y + 3, 190, 22), ref storageSortA);
+            DrawItemSortButton(new Rect(lr.xMax - 196, lr.y + 3, 190, 22), storageSortA, SortMenu.Chest, "Sortuj: ");
             var boxList = new List<ItemStack>(box);
             boxList.Sort(InvComparison(box, storageSortA));
             storageScrollA = GUI.BeginScrollView(new Rect(lr.x + 4, lr.y + 28, half - 8, lr.height - 32), storageScrollA, new Rect(0, 0, half - 30, Mathf.Max(lr.height - 40, boxList.Count * 40)));
@@ -55,7 +55,7 @@ namespace Arthalion.UnityGame
             var rr = new Rect(lr.xMax + 16, top, half, r.yMax - 16 - top);
             GUI.Box(rr, "", UIStyle.panelDark);
             GUI.Label(new Rect(rr.x + 8, rr.y + 4, rr.width - 210, 22), "Plecak" + UIStyle.Col("  " + Num(game.stats.CarryWeight()) + " / " + Num(game.stats.CarryCapacity()) + " kg", UIStyle.dim), UIStyle.labelBold);
-            StorageSortButton(new Rect(rr.xMax - 196, rr.y + 3, 190, 22), ref storageSortB);
+            DrawItemSortButton(new Rect(rr.xMax - 196, rr.y + 3, 190, 22), storageSortB, SortMenu.StorageBackpack, "Sortuj: ");
             var invList = new List<ItemStack>(c.inventory);
             invList.Sort(InvComparison(c.inventory, storageSortB));
             storageScrollB = GUI.BeginScrollView(new Rect(rr.x + 4, rr.y + 30, half - 8, rr.height - 34), storageScrollB, new Rect(0, 0, half - 30, Mathf.Max(rr.height - 40, invList.Count * 40)));
@@ -82,11 +82,6 @@ namespace Arthalion.UnityGame
             GUI.EndScrollView();
             GUI.enabled = true;
             if (modal) DrawStorageQty(box);
-        }
-
-        void StorageSortButton(Rect r, ref int sort)
-        {
-            if (GUI.Button(r, "Sortuj: " + InvSorts[sort] + "  ▾", UIStyle.buttonSmall)) sort = (sort + 1) % InvSorts.Length;
         }
 
         void OpenStorageQty(ItemStack s, bool take)

@@ -1301,7 +1301,7 @@ namespace Arthalion.UnityGame
             if (lv.dark) return "dust";
             string season = Calendar.SeasonGodId(game.state.time);
             string b = lv.biome ?? "";
-            bool cold = b.Contains("mountain") || b == "tundra" || b == "highlands";
+            bool cold = lv.locationId != "argent" && (b.Contains("mountain") || b == "tundra" || b == "highlands");
             bool hot = b == "desert" || b == "savanna" || b == "steppe" || b == "bone_valley" || b == "volcanic";
             if (b == "volcanic" || b == "ashfields" || b == "corrupted") return "ash";
             if (cold || (season == "orillan" && !hot)) return "snow";

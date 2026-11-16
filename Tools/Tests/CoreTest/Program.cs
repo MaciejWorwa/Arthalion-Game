@@ -289,6 +289,9 @@ class Program {
           var route = PathFinder.Find(lv, gate, new P2(forge.tx, forge.ty), 6000, true, false);
           Check(route != null && route.Count(p => m.GId(p.x, p.y) == "iron_walkway") >= 10, "Argent: długa przeprawa nad przepaścią do kuźni");
           Check(m.GId(35, 64) == "chasm" && lv.Blocked(35, 64), "Argent: po otchłani nie można chodzić");
+          bool winter = seed == 311;
+          Check(lv.roofs.All(r => r.snow == winter) && (winter || !m.ground.Contains(db.Tile("snow"))),
+            "Argent: śnieg pojawia się w zimie");
         }
         if (city == "cienista_skala") {
           var abbot = lv.pendingNpcs.Single(n => n.npc == "abbot_milczacy");

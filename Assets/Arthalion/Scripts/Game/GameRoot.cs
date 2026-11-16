@@ -205,7 +205,7 @@ namespace Arthalion.UnityGame
                 string kind = slot == "auto" ? "auto" : slot == "quick" ? "quick" : "manual";
                 if (string.IsNullOrEmpty(title)) title = ReadSaveMeta(slot)?.title;
                 if (string.IsNullOrEmpty(title)) title = kind == "auto" ? "Autozapis" : kind == "quick" ? "Szybki zapis" : game.state.pc.name + " – " + game.LocName(game.state.mode == "world" ? game.state.worldNode : game.state.location);
-                File.WriteAllText(MetaPath(slot), "title=" + title.Replace("\n", " ") + "\nmeta=" + meta + "\nsaved=" + DateTime.Now.Ticks + "\nkind=" + kind + "\n");
+                File.WriteAllText(MetaPath(slot), SaveMetaText(title, meta, DateTime.Now, kind));
                 PlayerPrefs.SetString("arth_slot_" + slot, meta);
                 PlayerPrefs.Save();
                 if (slot != "auto") game.Msg("Gra zapisana: " + title + ".", MsgType.System);
@@ -586,13 +586,23 @@ namespace Arthalion.UnityGame
         void ClickTile(P2 t, bool shift)
         {
             var lv = game.level;
-            if (lv == null || !lv.map.In(t) || !lv.map.explored[lv.map.I(t.x, t.y)]) return;
-            var a = lv.ActorAt(t.x, t.y);
+            if (lv == null || !lv.map.In(t)) return;
             int d = P2.Cheb(t, game.player.Pos);
-            if (a == game.player) { game.InteractHere(); AfterPlayerAction(); return; }
-            if (a != null && game.CanSee(a))
+            bool combat = game.EnemyInView || game.InCombat;
+            bool explored = lv.map.explored[lv.map.I(t.x, t.y)];
+            if (!explored && !(combat && d > 1)) return;
+            var a = explored ? lv.ActorAt(t.x, t.y) : null;
+            bool visibleActor = a != null && game.CanSee(a);
+            bool hostile = visibleActor && (game.IsHostileToPlayer(a)
+                || a is MonsterActor ma && (ma.def.ai == "aggressive" || ma.def.ai == "ambush"));
+            if (combat && d > 1 && !(visibleActor && (hostile || shift) && game.stats.RangedWeapon))
             {
-                bool hostile = game.IsHostileToPlayer(a) || (a is MonsterActor ma && (ma.def.ai == "aggressive" || ma.def.ai == "ambush"));
+                MoveByCombatClick(t);
+                return;
+            }
+            if (a == game.player) { game.InteractHere(); AfterPlayerAction(); return; }
+            if (visibleActor)
+            {
                 // mieszkaniec: klik = rozmowa (także przez ladę, do 2 pól); atak – Shift+klik albo PPM → „Atakuj”
                 if (a is NpcActor npc && !hostile && !shift) { TalkOrApproach(npc); return; }
                 if ((hostile || shift) && game.stats.RangedWeapon && d > 1) { game.ShootAt(t); AfterPlayerAction(); return; }
@@ -636,17 +646,24 @@ namespace Arthalion.UnityGame
             if (d == 0) { game.PickUp(); AfterPlayerAction(); return; }
             // lawa obok: krok w nią (z ostrzeżeniem przy pierwszym kliknięciu); marsz po kliknięciu nigdy przez nią nie prowadzi
             if (d == 1 && game.HazardAt(t.x, t.y)) { game.autoPath = null; pendingInteract = null; game.TryMove(t.x - game.player.x, t.y - game.player.y); AfterPlayerAction(); return; }
-            // w walce (widać wroga) klik przesuwa tylko na sąsiednie pole – jedna tura, bez marszu
-            if (game.EnemyInView)
+            if (combat)
             {
-                game.autoPath = null; pendingInteract = null;
-                if (d == 1) { game.TryMove(t.x - game.player.x, t.y - game.player.y); AfterPlayerAction(); }
-                else if (Time.unscaledTime - combatClickHintAt > 3f) { combatClickHintAt = Time.unscaledTime; game.Msg("Wróg w polu widzenia – w walce myszą przechodzisz tylko na sąsiednie pole.", MsgType.Info); }
+                MoveByCombatClick(t);
                 return;
             }
             if (game.SetAutoPath(t)) pendingInteract = null;
         }
-        float combatClickHintAt = -10f;
+        void MoveByCombatClick(P2 target)
+        {
+            game.autoPath = null;
+            pendingInteract = null;
+            var delta = target - game.player.Pos;
+            const float diagonalThreshold = 0.41421356f; // tan(22,5°), granica między krokiem prostym i ukośnym
+            int dx = Math.Abs(delta.x) < Math.Abs(delta.y) * diagonalThreshold ? 0 : Math.Sign(delta.x);
+            int dy = Math.Abs(delta.y) < Math.Abs(delta.x) * diagonalThreshold ? 0 : Math.Sign(delta.y);
+            game.TryMove(dx, dy);
+            AfterPlayerAction();
+        }
 
         void FireTarget(P2 t)
         {
