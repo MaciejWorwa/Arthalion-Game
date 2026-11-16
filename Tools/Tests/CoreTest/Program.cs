@@ -1023,10 +1023,10 @@ class Program {
         Check(st.items.Count == itemsBefore && st.open == wasOpen, "E przy cudzym schowku (bez skradania) nic nie zabiera");
         bool wasLocked = st.locked;
         st.locked = false;
-        gt.ToggleStealth();
+        gt.AddStatus(gt.player, "stealth", 9999);
         Check(gt.player.Has("stealth") && !gt.TryMove(st.x - spot.x, st.y - spot.y)
           && st.items.Count == itemsBefore && st.open == wasOpen && gt.player.Pos == spot, "Próba wejścia w skrzynię podczas skradania nie otwiera schowka");
-        if (gt.player.Has("stealth")) gt.ToggleStealth();
+        gt.BreakStealth();
         st.locked = wasLocked;
         foreach (var n in gt.level.actors.OfType<NpcActor>()) n.dead = false;
       }
