@@ -241,7 +241,7 @@ namespace Arthalion
             string loc = state.location;
             var h = HouseHere;
             if (h == null) return t;
-            t = t.Replace("{housename}", h.name).Replace("{housedesc}", h.desc ?? "").Replace("{housenote}", h.note ?? "")
+            t = t.Replace("{housename}", h.name).Replace("{housedesc}", h.desc ?? "").Replace("{housenote}", h.note ?? "").Replace("{houseowneddesc}", h.ownedDesc ?? h.desc ?? "")
                  .Replace("{houseprice}", Money(HousePrice(loc))).Replace("{houserep}", h.rep.ToString())
                  .Replace("{housecap}", HouseStorageCapacity(loc).ToString());
             if (t.Contains("{houseblock}")) { var why = HouseBlocker(loc); t = t.Replace("{houseblock}", why ?? "Masz dość talorów i zaufanie rady."); }

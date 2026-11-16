@@ -67,7 +67,8 @@
     "alchemy": 560,
     "anvil": 750
    },
-   "note": "W stolicy rzemieślnicy liczą sobie więcej – wyposażenie jest o jedną czwartą droższe."
+   "note": "W stolicy rzemieślnicy liczą sobie więcej – wyposażenie jest o jedną czwartą droższe.",
+   "ownedDesc": "Wąska kamienica przy rynku – teraz twoja. Na parapecie suszą się zioła, a gwar straganów przestał przeszkadzać."
   }
  },
  {
@@ -126,7 +127,8 @@
     "alchemy": 405,
     "anvil": 540
    },
-   "note": "Cieśle z Przylesia zbiją skrzynie i obmurują kominek taniej niż gdziekolwiek."
+   "note": "Cieśle z Przylesia zbiją skrzynie i obmurują kominek taniej niż gdziekolwiek.",
+   "ownedDesc": "Chata pod lasem ma załataną strzechę i nowy skobel w drzwiach. Myszy wyprowadziły się do sąsiadów."
   }
  },
  {
@@ -638,14 +640,16 @@
     "depth": 0,
     "name": "Skrzynia w trzcinach",
     "dialogue": "dlg_seal_crate",
-    "sprite": "chest"
+    "sprite": "chest",
+    "labelIf": "queststarted:sq_seal"
    },
    {
     "depth": 0,
     "name": "Ognisko przemytników",
     "dialogue": "dlg_seal_camp",
     "monster": "wrzatnik",
-    "sprite": "campfire"
+    "sprite": "campfire",
+    "labelIf": "flag:seal_clue_boat"
    }
   ]
  },
@@ -874,7 +878,8 @@
     "fireplace": 300,
     "alchemy": 450,
     "anvil": 600
-   }
+   },
+   "ownedDesc": "Dom po kupcu zbożowym pachnie już tobą, nie zbożem. Barki z Kaldornu wciąż przypływają pod same okna."
   }
  },
  {
@@ -1190,7 +1195,8 @@
     "alchemy": 560,
     "anvil": 450
    },
-   "note": "Krasnoludzcy kowale Durvanu sprzedają kowadła o 40% taniej."
+   "note": "Krasnoludzcy kowale Durvanu sprzedają kowadła o 40% taniej.",
+   "ownedDesc": "Twój dom w skale pod murami. Grube ściany trzymają chłód i ciszę, nawet gdy pod bramą trwa walka."
   }
  },
  {
@@ -1269,7 +1275,8 @@
     "name": "Skrzynia Osmunda",
     "dialogue": "dlg_flour_shed",
     "landmark": "home:Dom Osmunda",
-    "sprite": "trunk"
+    "sprite": "trunk",
+    "labelIf": "flag:flour_osmund_talked|flag:flour_shed_known"
    }
   ],
   "house": {
@@ -1284,7 +1291,8 @@
     "fireplace": 300,
     "alchemy": 450,
     "anvil": 600
-   }
+   },
+   "ownedDesc": "Okiennice zdjęte, w oknach znowu jest światło. Sąsiedzi z nabrzeża przestali mówić o tym domu „opuszczony”."
   }
  },
  {
@@ -1487,7 +1495,8 @@
     "fireplace": 270,
     "alchemy": 405,
     "anvil": 540
-   }
+   },
+   "ownedDesc": "Zagroda za palisadą ma nowy rygiel i pełną beczkę wody. Strażnicy machają ci z palisady, kiedy przechodzą."
   }
  },
  {
@@ -1771,7 +1780,8 @@
     "depth": 0,
     "name": "Opuszczona strażnica",
     "dialogue": "dlg_pass_watchtower",
-    "sprite": "campfire"
+    "sprite": "campfire",
+    "labelIf": "flag:lamp_lead|flag:lamp_code"
    }
   ]
  },
@@ -2011,7 +2021,8 @@
     "alchemy": 450,
     "anvil": 750
    },
-   "note": "Pracownie Akademii odsprzedają stoły alchemiczne taniej."
+   "note": "Pracownie Akademii odsprzedają stoły alchemiczne taniej.",
+   "ownedDesc": "Kamienny dom w cieniu Akademii. Magistrowie z sąsiedztwa kłaniają ci się teraz jak równemu."
   }
  },
  {
@@ -2092,6 +2103,33 @@
    }
   ],
   "monsters": {},
+  "dungeon": {
+   "id": "cistern_drains",
+   "name": "Lanaryjskie kanały",
+   "theme": "ruins",
+   "levels": 1,
+   "monsters": {
+    "goblin": 3,
+    "rat": 2,
+    "goblin_archer": 1
+   },
+   "danger": 1,
+   "treasure": [
+    {
+     "item": "water",
+     "chance": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "item": "goblin_trinket",
+     "chance": 0.7,
+     "min": 1,
+     "max": 2
+    }
+   ],
+   "entrance": "story"
+  },
   "desc": "Miasto karawan na Spękanych Równinach. Na szczycie skały stoi lanaryjski Klasztor Milczącego Gromu.",
   "wiki": "Cienista Skała",
   "races": [
@@ -2110,7 +2148,9 @@
     "name": "Kratka starego kanału",
     "dialogue": "dlg_cistern_grate",
     "landmark": "plaza",
-    "sprite": "well"
+    "sprite": "drain_grate",
+    "labelIf": "queststarted:sq_cistern",
+    "entrance": true
    }
   ],
   "house": {
@@ -2125,7 +2165,8 @@
     "fireplace": 300,
     "alchemy": 450,
     "anvil": 600
-   }
+   },
+   "ownedDesc": "Dom przy drodze do klasztoru. Wieczorem słychać stąd wiatr w szczelinach na górze."
   }
  },
  {
@@ -2579,7 +2620,8 @@
     "alchemy": 270,
     "anvil": 600
    },
-   "note": "Gildia Alchemików sprzedaje stoły alchemiczne o 40% taniej."
+   "note": "Gildia Alchemików sprzedaje stoły alchemiczne o 40% taniej.",
+   "ownedDesc": "Gnomia kamienica z okrągłymi drzwiami – komin dymi już twoim dymem, choć kolory wciąż zmienia sam."
   }
  },
  {
@@ -2962,7 +3004,8 @@
     "depth": 0,
     "name": "Orzeł wykuty w skale",
     "dialogue": "dlg_cliff_eagle",
-    "sprite": "statue"
+    "sprite": "statue",
+    "labelIf": "flag:cliff_lead|flag:cliff_hint"
    }
   ]
  },
@@ -3114,7 +3157,8 @@
     "name": "Żelazny hak nad klifem",
     "dialogue": "dlg_cliff_hook",
     "monster": "giant_spider",
-    "sprite": "sign_generic"
+    "sprite": "sign_generic",
+    "labelIf": "flag:cliff_hint"
    }
   ]
  },
@@ -3262,7 +3306,8 @@
     "alchemy": 560,
     "anvil": 750
    },
-   "note": "W stolicy rzemieślnicy liczą sobie więcej – wyposażenie jest o jedną czwartą droższe."
+   "note": "W stolicy rzemieślnicy liczą sobie więcej – wyposażenie jest o jedną czwartą droższe.",
+   "ownedDesc": "Jasny dom z tarasem nad portem. Widok, za który elfy płacą fortunę, należy teraz do ciebie."
   }
  },
  {
@@ -3319,7 +3364,8 @@
     "alchemy": 405,
     "anvil": 540
    },
-   "note": "Drwale z Granndilu robią mocne skrzynie za pół ceny miasta."
+   "note": "Drwale z Granndilu robią mocne skrzynie za pół ceny miasta.",
+   "ownedDesc": "Chata z bali na skraju Smoczych Lasów. Drewno na zimę wciąż leży pod ścianą – tym razem twoje."
   }
  },
  {
@@ -3500,7 +3546,8 @@
     "alchemy": 360,
     "anvil": 600
    },
-   "note": "Alchemik z portu sprzedaje stoły alchemiczne taniej."
+   "note": "Alchemik z portu sprzedaje stoły alchemiczne taniej.",
+   "ownedDesc": "Dom nad Błękitną Zatoką. Z okien liczysz statki płynące na Thadwen."
   }
  },
  {
@@ -3538,14 +3585,16 @@
     "name": "Kopiec z mardańskimi tarczami",
     "dialogue": "dlg_names_mardan",
     "monster": "skeleton",
-    "sprite": "barrow_dug"
+    "sprite": "barrow_dug",
+    "labelIf": "queststarted:sq_names"
    },
    {
     "depth": 0,
     "name": "Spalony sztandar elfów",
     "dialogue": "dlg_names_elf",
     "monster": "bies",
-    "sprite": "sign_generic"
+    "sprite": "sign_generic",
+    "labelIf": "queststarted:sq_names"
    }
   ]
  },
@@ -3583,7 +3632,8 @@
     "depth": 0,
     "name": "Gniazdo Pamięciożercy",
     "dialogue": "dlg_names_nest",
-    "monster": "thought_thief"
+    "monster": "thought_thief",
+    "labelIf": "queststarted:sq_names"
    }
   ]
  },
@@ -3681,9 +3731,8 @@
    {
     "depth": 0,
     "name": "Zastawki kaskady",
-    "dialogue": "dlg_cascade_sluice",
-    "landmark": "open",
-    "sprite": "well"
+    "dialogue": "dlg_cascade_middle",
+    "landmark": "cascade"
    }
   ]
  }

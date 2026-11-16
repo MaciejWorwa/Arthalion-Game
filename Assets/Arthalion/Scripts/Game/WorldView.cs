@@ -510,7 +510,7 @@ namespace Arthalion.UnityGame
                     else if (hadSpr && o.kind == "chest" && o.open && m.visible[m.I(o.x, o.y)]) root.audio?.Play("chest", Near(o.Pos(), true) * 0.8f);
                 }
                 sr.color = (o.kind == "plant" || o.kind == "mine") && o.used && !SpriteLib.Has("objects", o.sprite + "_used") ? new Color(0.5f, 0.45f, 0.4f) : (o.kind == "altar" && o.used ? new Color(0.4f, 0.4f, 0.4f) : o.kind == "trap" && o.used ? new Color(0.5f, 0.48f, 0.46f, 0.75f) : Color.white);
-                bool flat = o.kind == "plant" || o.kind == "trap" || o.kind == "stairs_down" || o.kind == "stairs_up" || o.kind == "exit" || o.kind == "portal";
+                bool flat = o.kind == "plant" || o.kind == "channel" || o.kind == "trap" || o.kind == "stairs_down" || o.kind == "stairs_up" || o.kind == "exit" || o.kind == "portal";
                 sr.sortingOrder = o.y * 4 + (flat ? 0 : 1);
             }
             // obiekty usunięte z poziomu (np. rozbrojone lub uruchomione pułapki) – sprzątamy ich widoki

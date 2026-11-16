@@ -380,6 +380,9 @@ namespace Arthalion
                 for (int i = 0; i < m.visible.Length; i++) if (farSight[i] && level.litMask[i]) m.visible[i] = true;
             }
             for (int i = 0; i < m.visible.Length; i++) if (m.visible[i]) m.explored[i] = true;
+            // podpisy obiektów fabularnych: zobaczony obiekt zostaje podpisany na stałe
+            foreach (var lb in level.labels)
+                if (lb.seen != null && m.In(lb.ox, lb.oy) && m.visible[m.I(lb.ox, lb.oy)] && Var(lb.seen) == 0) SetVar(lb.seen, 1);
             // monstra z kamuflażem widoczne tylko z bliska
             foreach (var a in level.actors)
             {

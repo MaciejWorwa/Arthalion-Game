@@ -193,6 +193,7 @@ namespace Arthalion.UnityGame
             foreach (var lb in lv.labels)
             {
                 if (!Explored(lb.x, lb.y) && !Explored(lb.tx, lb.ty)) continue;
+                if (!game.LabelShown(lb)) continue;
                 placeList.Add(lb);
                 var c = S(lb.x, lb.y);
                 Color col = lb.kind == "plaza" || lb.kind == "gate" ? new Color(0.95f, 0.95f, 0.9f) : lb.kind == "dungeon" ? new Color(1f, 0.6f, 0.5f) : lb.kind == "dock" ? new Color(0.6f, 0.85f, 1f) : lb.kind == "landmark" ? new Color(0.85f, 0.8f, 1f) : UIStyle.gold;

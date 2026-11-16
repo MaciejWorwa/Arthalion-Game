@@ -1,4 +1,4 @@
-# Arthalion RPG – notatki projektowe (stan na 16.11.2026, część 49)
+# Arthalion RPG – notatki projektowe (stan na 16.11.2026, część 50)
 
 ## Repozytorium
 - GitHub: `MaciejWorwa/Arthalion-Game` (prywatne). Kopia lokalna u Maćka: `C:\Users\macie\Documents\GitHub\Arthalion-Game`.
@@ -202,6 +202,11 @@
 - **Rzadkie obrażenia z powtarzalnym źródłem:** Wargul – Kwasowa plwocina (z gruczołów, które zostawia jako łup), Topielica – Fala z odrzutem, Lanarski strażnik – Lanarskie wyładowanie (elektryczność w linii, zapowiadane), Rój czerwców – 25% na Korozję pancerza. Jeźdźcy Krwawych Piór strzelają z siodła (zasięg 6).
 - **Skład spotkań** (`EncounterDef.must`, `StartEncounterBattle(…, must)`): zbóje i piraci zawsze z łucznikiem, gobliny z łucznikiem, patrol umarłych z łucznikiem szkieletem, psy kultu z kultystą, patrol morgrasów z jeźdźcem, Krwawe Pióra z jeźdźcem. Strzelcy stają ok. 3 pola za walczącymi wręcz, a zaatakowani wręcz w połowie przypadków odskakują, żeby znów strzelać.
 
+## Zmiany 16.11.2026, część 50 (ta sama gałąź) – podpisy po wskazówce, kanały pod Cienistą Skałą, kaskada, tabliczka domu
+- **Podpisy obiektów fabularnych po wskazówce** (`StoryObjectDef.labelIf`, `MapLabel.cond/seen`, `Game.LabelShown`): podpis na mapie pojawia się, gdy warunek jest spełniony albo gdy postać zobaczy obiekt (zapamiętane na stałe, `seen_<lokacja>_<dialog>`). Ukryte do wskazówki: Dom Osmunda, krata kanału, kopiec i sztandar na Polach Popielnych, gniazdo Pamięciożercy, skrzynia w trzcinach, obóz przemytników (po śladach przy skrzyni), strażnica na przełęczy i orzeł w skale (po wieści – nowe flagi `lamp_lead`, `cliff_lead`), hak nad klifem. Miejsca publiczne (księga i rejestr przy przystaniach, lampy w forcie, zastawki, wieści z nabrzeża) podpisane od razu. Lista w `STORY_LABEL_IF` w `gen_world.py`.
+- **Krata i Lanaryjskie kanały** (Cienista Skała): nowa grafika `objects/drain_grate` (żelazna krata nad schodami w ciemność) i loch `cistern_drains` (1 poziom, ruiny, gobliny, szczury, goblin z łukiem, woda w skarbie). Wejściem jest sama krata (`DungeonDef.entrance = "story"`, `StoryObjectDef.entrance` – bez osobnego wejścia na mapie; wyjście wraca pod kratę). Zadanie: nocna zasadzka przy kracie albo gobliny w kanałach.
+- **Kaskada Thadwen jako budowla** (`MapGen.BuildCascade`): na skraju wioski (bez dróg pod zastawkami; koryto nad drogą to kładka) – źródło, kamienne koryto i trzy osobne zastawki (`dlg_cascade_upper/middle/lower`), po wschodniej stronie suche tarasy. Woda w korycie i stan zastawek widać od razu (`UpdateCascadeVisuals`, grafiki `channel_spring/water/dry`, `sluice_open/closed/jam`): na początku woda staje na zamulonej środkowej; opuszczona górna – koryto schnie itd. Dzień po odetkaniu tarasy zielenieją.
+- **Tabliczka kupionego domu**: zamiast opisu oferty („opuszczony dom…”) opis zamieszkanego domu (`HouseDef.ownedDesc`, `HOUSE_OWNED`, `{houseowneddesc}`).
 ## Zmiany 16.11.2026, część 49 (ta sama gałąź) – śmierć kluczowych postaci
 - Dotąd zabity nazwany NPC znikał na zawsze, a jego zadania wisiały w dzienniku; Hadrik, Ilse i Bormfar mogli zablokować wątek główny. Pole `essential` (nieużywane) usunięte.
 - **Przedmioty z ciała** (`NpcDef.deathDrops`: przedmiot + warunek): Hadrik upuszcza list z pieczęcią Durvanu, jeśli gracz go jeszcze nie ma. Etap „courier” zalicza teraz także samo posiadanie listu (`flag:got_letter|item:courier_letter`).

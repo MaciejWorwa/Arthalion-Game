@@ -335,6 +335,7 @@ namespace Arthalion
             if (!PlayerCanAct) return;
             switch (o.kind)
             {
+                case "channel": Msg(o.name == "Źródło kaskady" ? "Ze skały bije źródło – stąd woda spływa korytem przez trzy zastawki." : "Kamienne koryto kaskady. Zastawki otwiera się i zamyka przy samych zastawkach.", MsgType.Info); return;
                 case "trap":
                     if (TrapKnown(o)) DisarmTrap(o);
                     else if (o.used) Msg(o.data2 == "disarmed" ? "Rozbrojona pułapka – już nikomu nie zaszkodzi." : "Pułapka już zadziałała.", MsgType.Info);

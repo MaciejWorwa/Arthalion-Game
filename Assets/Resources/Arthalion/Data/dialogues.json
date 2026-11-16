@@ -8332,7 +8332,7 @@
     "alts": [
      {
       "cond": "house",
-      "text": "Na tabliczce ktoś domalował: „{name} – własność”. {housename}. {housedesc}\n\nWyposażenie zamawiasz tutaj – rzemieślnicy przyniosą je od razu. {housenote}"
+      "text": "Na tabliczce przy drzwiach wypisano: „{name} – własność”. {houseowneddesc}\n\nWyposażenie zamawiasz tutaj – rzemieślnicy przyniosą je od razu. {housenote}"
      }
     ]
    },
@@ -9224,7 +9224,7 @@
    },
    {
     "id": "hint",
-    "text": "„Przy cembrowinie jest stara kratka, jeszcze z czasów Lanarów. Mówią, że pod skałą biegną ich kanały, ale nikt tam nie schodzi.” Wzrusza ramionami. „Złodziej przychodzi nocą. Ty też przyjdź nocą.”",
+    "text": "„Przy cembrowinie jest stara krata, jeszcze z czasów Lanarów. Pod skałą biegną ich kanały – nikt tam nie schodzi od lat.” Wzrusza ramionami. „Złodziej przychodzi nocą. Możesz go przy niej przyłapać albo zejść na dół i poszukać, skąd przychodzi.”",
     "options": [
      {
       "text": "Rozumiem.",
@@ -9259,18 +9259,24 @@
   "nodes": [
    {
     "id": "start",
-    "text": "Pod cembrowiną cysterny, w cieniu skały, ziemię przecina zardzewiała kratka. Pod nią ciemność, chłód i szum wody gdzieś głęboko. Na prętach wyryto lanaryjski znak wiatru.",
+    "text": "Pod cembrowiną cysterny, w cieniu skały, w bruku tkwi żelazna krata. Pod nią schody z piaskowca znikają w ciemności, a z dołu ciągnie chłodem i szumem wody. Na prętach wyryto lanaryjski znak wiatru.",
     "options": [
      {
-      "text": "[Obejrzyj kratkę]",
+      "text": "[Obejrzyj kratę]",
       "next": "tracks",
-      "cond": "quest:sq_cistern=hunt;!night",
+      "cond": "quest:sq_cistern=hunt;!flag:cistern_tracks",
       "once": false
      },
      {
-      "text": "[Zaczaj się przy kratce]",
+      "text": "[Zaczaj się przy kracie]",
       "next": "ambush",
       "cond": "quest:sq_cistern=hunt;night;!near:goblin",
+      "once": false
+     },
+     {
+      "text": "[Podnieś kratę i zejdź do kanałów]",
+      "next": "end",
+      "act": "dungeon:1",
       "once": false
      },
      {
@@ -9282,12 +9288,12 @@
    },
    {
     "id": "tracks",
-    "text": "Jeden pręt jest wygięty na tyle, że przecisnąłby się tędy ktoś drobny. Na rdzy zostały ślady małych, szponiastych dłoni, a w szczelinie tkwi czerwone pióro – takie noszą gobliny z Krwawych Piór. Złodziej przychodzi nocą.",
+    "text": "Jeden pręt jest wygięty na tyle, że przecisnąłby się tędy ktoś drobny. Na rdzy zostały ślady małych, szponiastych dłoni, a na stopniach w dole – mokre ślady bosych stóp i czerwone pióro, takie noszą gobliny z Krwawych Piór. Złodzieje mają legowisko w kanałach albo przychodzą nimi nocą.",
     "options": [
      {
-      "text": "[Wróć po zmroku]",
+      "text": "[Zapamiętaj]",
       "next": "end",
-      "act": "flag:cistern_tracks;journal:Pod lanaryjską kratką przy cysternie są ślady goblinów i czerwone pióro Krwawych Piór. Złodzieje przychodzą nocą.",
+      "act": "flag:cistern_tracks;journal:Pod żelazną kratą przy cysternie zaczynają się stare lanaryjskie kanały. Na stopniach są ślady goblinów z Krwawych Piór – można zejść na dół albo zaczaić się przy kracie nocą.",
       "once": false
      }
     ]
@@ -9678,69 +9684,189 @@
   ]
  },
  {
-  "id": "dlg_cascade_sluice",
+  "id": "dlg_cascade_upper",
   "start": "start",
   "nodes": [
    {
     "id": "start",
-    "text": "Trzy drewniane zastawki na kamiennym korycie, jedna nad drugą. Górna stoi przy źródle, środkowa między tarasami, dolna tuż nad dachami wioski. Koryto pod środkową zapchały muł i połamane gałęzie.",
+    "text": "Górna zastawka stoi tuż pod źródłem: gruba deska w kamiennych prowadnicach, z kołowrotem do podnoszenia. Od niej woda spływa korytem w dół, do środkowej zastawki.",
     "options": [
      {
-      "text": "Górna zastawka jest otwarta. [Zamknij ją]",
-      "next": "start",
+      "text": "[Opuść zastawkę]",
+      "next": "closed",
       "cond": "quest:sq_cascade=fix;!var:cas_g=1",
-      "act": "var:cas_g=1;msg:Opuszczasz górną zastawkę. Woda w korycie opada i po chwili zostaje samo błoto.",
+      "act": "var:cas_g=1",
       "once": false
      },
      {
-      "text": "Górna zastawka jest zamknięta. [Otwórz ją]",
+      "text": "[Podnieś zastawkę]",
       "next": "g_jam",
       "cond": "quest:sq_cascade=fix;var:cas_g=1;!var:cas_s=1",
       "act": "var:cas_g=0",
       "once": false
      },
      {
-      "text": "Górna zastawka jest zamknięta. [Otwórz ją]",
+      "text": "[Podnieś zastawkę]",
       "next": "flood",
       "cond": "quest:sq_cascade=fix;var:cas_g=1;var:cas_s=1;!var:cas_d=1",
       "once": false
      },
      {
-      "text": "Górna zastawka jest zamknięta. [Otwórz ją]",
+      "text": "[Podnieś zastawkę]",
       "next": "terraces",
       "cond": "quest:sq_cascade=fix;var:cas_g=1;var:cas_s=1;var:cas_d=1",
       "act": "var:cas_g=0;flag:cas_upper_ok",
       "once": false
      },
      {
-      "text": "Środkowa zastawka jest zamulona. [Wybierz muł]",
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "flag:thadwen_irrigated",
+      "text": "Górna zastawka jest podniesiona. Woda ze źródła płynie równo w dół koryta."
+     },
+     {
+      "cond": "var:cas_g=1",
+      "text": "Górna zastawka jest opuszczona – deska siedzi w prowadnicach, a koryto poniżej schnie."
+     }
+    ]
+   },
+   {
+    "id": "closed",
+    "text": "Kręcisz kołowrotem. Deska opada w prowadnice, a woda w korycie poniżej szybko opada. Po chwili zostaje samo błoto.",
+    "options": [
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "g_jam",
+    "text": "Deska idzie w górę i woda wraca do koryta – ale staje na zamulonej środkowej zastawce. Górny taras ma jej po brzegi, reszta dalej schnie.",
+    "options": [
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "flood",
+    "text": "Woda rusza korytem, przelewa się przez oczyszczoną środkową zastawkę i przez otwartą dolną spada prosto na wioskę. Z dołu słychać krzyk, a potem przekleństwa po gnomiemu. Ktoś przybiega i w pośpiechu z powrotem opuszcza górną zastawkę.",
+    "options": [
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "terraces",
+    "text": "Woda spływa na górny taras, przelewa się przez oczyszczoną środkową zastawkę i napełnia środkowy taras. Dolna zastawka trzyma – wioska jest sucha. Został już tylko dolny taras.",
+    "options": [
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_cascade_middle",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Środkowa zastawka, między górnym a środkowym tarasem. Koryto przed nią zapchały muł i połamane gałęzie – deska ani drgnie.",
+    "options": [
+     {
+      "text": "[Wybierz muł]",
       "next": "mud_wet",
       "cond": "quest:sq_cascade=fix;!var:cas_s=1;!var:cas_g=1",
       "once": false
      },
      {
-      "text": "Środkowa zastawka jest zamulona. [Wybierz muł]",
+      "text": "[Wybierz muł]",
       "next": "mud_dry",
       "cond": "quest:sq_cascade=fix;!var:cas_s=1;var:cas_g=1",
       "act": "var:cas_s=1;time:60",
       "once": false
      },
      {
-      "text": "Dolna zastawka jest otwarta. [Zamknij ją]",
-      "next": "start",
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "flag:thadwen_irrigated",
+      "text": "Środkowa zastawka jest czysta i podniesiona. Woda przelewa się przez nią na środkowy taras."
+     },
+     {
+      "cond": "var:cas_s=1",
+      "text": "Środkowa zastawka jest czysta. Deska chodzi lekko w prowadnicach."
+     }
+    ]
+   },
+   {
+    "id": "mud_wet",
+    "text": "Wchodzisz do koryta. Nurt od razu podcina ci nogi, wyrywa z rąk łopatę i niesie ją aż do wioski. Wygrzebujesz się na brzeg {g:mokry|mokra} po pas. Z wodą w korycie nic tu nie zrobisz.",
+    "options": [
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "mud_dry",
+    "text": "W pustym korycie muł sięga ci do kolan. Wybierasz go łopatą i garściami, wyrzucasz połamane gałęzie. Po godzinie środkowa zastawka chodzi lekko jak drzwi w karczmie.",
+    "options": [
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_cascade_lower",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Dolna zastawka, tuż nad dachami wioski. Poniżej koryto skręca wąskim kanałem między chaty.",
+    "options": [
+     {
+      "text": "[Opuść zastawkę]",
+      "next": "lclosed",
       "cond": "quest:sq_cascade=fix;!var:cas_d=1",
-      "act": "var:cas_d=1;msg:Opuszczasz dolną zastawkę. Wioska pod nią jest bezpieczna.",
+      "act": "var:cas_d=1",
       "once": false
      },
      {
-      "text": "Dolna zastawka jest zamknięta. [Otwórz ją]",
-      "next": "start",
+      "text": "[Podnieś zastawkę]",
+      "next": "lopen",
       "cond": "quest:sq_cascade=fix;var:cas_d=1;!flag:cas_upper_ok",
-      "act": "var:cas_d=0;msg:Podnosisz dolną zastawkę. Kanał pod nią jest pusty – woda nie dotarła jeszcze tak nisko.",
+      "act": "var:cas_d=0",
       "once": false
      },
      {
-      "text": "Dolna zastawka jest zamknięta. [Otwórz ją]",
+      "text": "[Podnieś zastawkę]",
       "next": "success",
       "cond": "quest:sq_cascade=fix;var:cas_d=1;flag:cas_upper_ok",
       "act": "var:cas_d=0",
@@ -9755,61 +9881,32 @@
     "alts": [
      {
       "cond": "flag:thadwen_irrigated",
-      "text": "Woda płynie równo przez wszystkie trzy zastawki i rozlewa się po tarasach. W kanałach cicho pluska."
+      "text": "Dolna zastawka jest podniesiona. Nadmiar wody schodzi wąskim kanałem obok chat."
+     },
+     {
+      "cond": "var:cas_d=1",
+      "text": "Dolna zastawka jest opuszczona. Nawet cała woda z kaskady nie dotrze teraz do chat."
      }
     ]
    },
    {
-    "id": "g_jam",
-    "text": "Woda wraca do koryta i staje na zamulonej środkowej zastawce. Górny taras ma jej po brzegi, reszta dalej schnie.",
+    "id": "lclosed",
+    "text": "Opuszczasz dolną zastawkę. Teraz nawet cała woda z kaskady nie dotrze do chat.",
     "options": [
      {
-      "text": "[Wróć do zastawek]",
-      "next": "start",
+      "text": "Odejdź.",
+      "next": "end",
       "once": false
      }
     ]
    },
    {
-    "id": "flood",
-    "text": "Woda rusza wszystkimi kanałami naraz i przez otwartą dolną zastawkę spada prosto na wioskę. Z dołu słychać krzyk, a potem przekleństwa po gnomiemu. Ktoś na górze w pośpiechu z powrotem zamyka górną zastawkę.",
+    "id": "lopen",
+    "text": "Podnosisz dolną zastawkę. Kanał pod nią jest pusty – woda nie dotarła jeszcze tak nisko.",
     "options": [
      {
-      "text": "[Wróć do zastawek]",
-      "next": "start",
-      "once": false
-     }
-    ]
-   },
-   {
-    "id": "terraces",
-    "text": "Woda spływa na górny taras, przelewa się przez oczyszczoną środkową zastawkę i napełnia środkowy taras. Dolna zastawka trzyma – wioska jest sucha. Został już tylko dolny taras.",
-    "options": [
-     {
-      "text": "[Wróć do zastawek]",
-      "next": "start",
-      "once": false
-     }
-    ]
-   },
-   {
-    "id": "mud_wet",
-    "text": "Wchodzisz do koryta. Nurt od razu podcina ci nogi, wyrywa z rąk łopatę i niesie ją aż do wioski. Wygrzebujesz się na brzeg {g:mokry|mokra} po pas. Z wodą w kanale nic tu nie zrobisz.",
-    "options": [
-     {
-      "text": "[Wróć do zastawek]",
-      "next": "start",
-      "once": false
-     }
-    ]
-   },
-   {
-    "id": "mud_dry",
-    "text": "W pustym korycie muł sięga ci do kolan. Wybierasz go łopatą i garściami, wyrzucasz połamane gałęzie. Po godzinie środkowa zastawka chodzi lekko jak drzwi w karczmie.",
-    "options": [
-     {
-      "text": "[Wróć do zastawek]",
-      "next": "start",
+      "text": "Odejdź.",
+      "next": "end",
       "once": false
      }
     ]

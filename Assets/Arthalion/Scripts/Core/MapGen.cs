@@ -268,6 +268,7 @@ namespace Arthalion
                 // Dodawane po generowaniu, aby istniejące obiekty zachowały identyfikatory w zapisach.
                 // „home:Nazwa” – schowek we wnętrzu zwykłego domu (najbliższego przystani albo rynku), dom dostaje etykietę na mapie
                 if (depth == 0 && story.landmark != null && story.landmark.StartsWith("home:") && PlaceInHome(story, story.landmark.Substring(5))) continue;
+                if (depth == 0 && story.landmark == "cascade" && BuildCascade(story)) continue;
                 var target = anchor;
                 if (depth == 0 && story.landmark != null)
                 {
@@ -289,10 +290,83 @@ namespace Arthalion
                 o.name = story.name;
                 o.script = "dialogue:" + story.dialogue;
                 lv.AddLabel(story.name, o.x, o.y, "landmark", o.x, o.y);
+                StoryLabelCond(story, o);
+                if (story.entrance)
+                    foreach (var dd in P2.Dirs8) { var e = new P2(o.x + dd.x, o.y + dd.y); if (m.In(e) && !lv.Blocked(e.x, e.y) && lv.ObjectAt(e.x, e.y) == null) { lv.entries["stairs_down"] = e; break; } }
                 if (story.dialogue == "dlg_arenda_tiara")
                     foreach (var chest in lv.objects)
                         if (chest.kind == "chest") chest.items.RemoveAll(s => s.id == "stone_tiara");
             }
+        }
+
+        /// <summary>Ostatnio dodany podpis obiektu fabularnego dostaje warunek widoczności (labelIf) i klucz „zobaczone”.</summary>
+        void StoryLabelCond(StoryObjectDef story, MapObject o)
+        {
+            if (string.IsNullOrEmpty(story.labelIf) || lv.labels.Count == 0) return;
+            var lb = lv.labels[lv.labels.Count - 1];
+            lb.cond = story.labelIf; lb.seen = "seen_" + (ld?.id ?? "") + "_" + story.dialogue; lb.ox = o.x; lb.oy = o.y;
+        }
+
+        /// <summary>Kaskada zastawek (Thadwen): źródło, kamienne koryto z trzema zastawkami jedna nad drugą i tarasy po wschodniej stronie.
+        /// Stan wody i zastawek odświeża Game.UpdateCascadeVisuals (zmienne cas_g, cas_s, cas_d).</summary>
+        bool BuildCascade(StoryObjectDef story)
+        {
+            P2 from = lv.entries.TryGetValue("start", out var st) ? st : new P2(m.w / 2, m.h / 2);
+            foreach (var label in lv.labels) if (label.kind == "plaza") { from = new P2(label.tx, label.ty); break; }
+            for (int pass = 0; pass < 2; pass++)
+            for (int r = 9; r <= 32; r++)
+                for (int dy = -r; dy <= r; dy++)
+                    for (int dx = -r; dx <= r; dx++)
+                    {
+                        if (Math.Max(Math.Abs(dx), Math.Abs(dy)) != r) continue;
+                        int x = from.x + dx, y = from.y + dy;
+                        if (!CascadeFits(x, y, pass == 0)) continue;
+                        // pole uprawne (tarasy) po wschodniej stronie koryta: suchy grunt
+                        for (int k = -3; k <= 6; k++)
+                            for (int t = 1; t <= 5; t++)
+                                if (k != 0 && k != 4 && m.In(x + t, y + k) && !m.HasF(x + t, y + k) && !m.G(x + t, y + k).indoor && OpenGround.Contains(m.GId(x + t, y + k)) && lv.ObjectAt(x + t, y + k) == null)
+                                    m.SetG(x + t, y + k, "dry_grass");
+                        for (int k = -7; k <= 7; k++) for (int t = -1; t <= 1; t++) m.SetF(x + t, y + k, null);   // drzewa i krzaki przy korycie wycięte – da się je obejść
+                        string[] parts = { "spring", "seg0", "gate_g", "seg1", "seg1", "seg1", "gate_s", "seg2", "seg2", "seg2", "gate_d", "seg3", "seg3" };
+                        for (int k = 0; k < parts.Length; k++)
+                        {
+                            int yy = y - 6 + k;
+                            m.SetF(x, yy, null);
+                            bool gate = parts[k].StartsWith("gate");
+                            bool onRoad = RoadTile(x, yy);   // koryto pod drogą: kładka – da się przejść
+                            var o = lv.AddObject(gate ? "special" : "channel", x, yy, gate ? "sluice_open" : parts[k] == "spring" ? "channel_spring" : "channel_water", gate || !onRoad, false);
+                            o.data2 = "cas_" + parts[k];
+                            if (gate)
+                            {
+                                o.name = parts[k] == "gate_g" ? "Górna zastawka" : parts[k] == "gate_s" ? "Środkowa zastawka" : "Dolna zastawka";
+                                o.script = parts[k] == "gate_s" ? "dialogue:" + story.dialogue : "dialogue:dlg_cascade_" + (parts[k] == "gate_g" ? "upper" : "lower");
+                            }
+                            else o.name = parts[k] == "spring" ? "Źródło kaskady" : "Koryto kaskady";
+                        }
+                        lv.AddLabel(story.name, x, y - 7, "landmark", x - 1, y);
+                        return true;
+                    }
+            return false;
+        }
+
+        bool RoadTile(int x, int y) { var g = m.GId(x, y); return g != null && (g.Contains("road") || g == "cobble" || g == "bridge" || g == "dock"); }
+
+        /// <summary>Czy w kolumnie x (y−7..y+7) zmieści się kaskada. Najpierw bez dróg w pobliżu; w drugim przejściu koryto może przeciąć drogę (kładka), ale nie zastawka.</summary>
+        bool CascadeFits(int x, int y, bool strict)
+        {
+            foreach (int k in new[] { -4, 0, 4 }) if (RoadTile(x, y + k)) return false;
+            for (int k = -7; k <= 7; k++)
+                for (int t = -1; t <= 1; t++)
+                {
+                    int xx = x + t, yy = y + k;
+                    if (strict && RoadTile(xx, yy)) return false;
+                    if (!m.In(xx, yy) || xx < 2 || yy < 2 || xx >= m.w - 2 || yy >= m.h - 2) return false;
+                    if (m.G(xx, yy).indoor || m.G(xx, yy).water || !m.G(xx, yy).walk || lv.ObjectAt(xx, yy) != null || (m.HasF(xx, yy) && IsBuildingTile(m.FId(xx, yy)))) return false;
+                    if (lv.entries.ContainsValue(new P2(xx, yy)) || lv.pendingNpcs.Exists(n => n.x == xx && n.y == yy) || lv.spawns.Exists(s => s.x == xx && s.y == yy)) return false;
+                }
+            int open = 0, all = 0;
+            for (int k = -3; k <= 6; k++) for (int t = 1; t <= 5; t++) { all++; if (m.In(x + t, y + k) && !m.HasF(x + t, y + k) && !m.G(x + t, y + k).indoor && OpenGround.Contains(m.GId(x + t, y + k))) open++; }
+            return open * 10 >= all * 7;
         }
 
         static readonly HashSet<string> OpenGround = new HashSet<string> { "grass", "grass_lush", "sand", "dry_grass", "dirt", "farmland", "tundra", "savanna_grass" };
@@ -353,6 +427,7 @@ namespace Arthalion
                 b.name = homeName;
                 var fr = b.doorSide >= 0 ? new P2(b.door.x + SideDir[b.doorSide].x, b.door.y + SideDir[b.doorSide].y) : b.door;
                 lv.AddLabel(homeName, b.r.cx, b.r.y, "landmark", fr.x, fr.y);
+                StoryLabelCond(story, o);
                 return true;
             }
             return false;
@@ -2138,7 +2213,7 @@ namespace Arthalion
 
         void DungeonEntrance(LocationDef d, P2 c, int dist)
         {
-            if (d.dungeon == null) return;
+            if (d.dungeon == null || d.dungeon.entrance == "story") return;   // wejściem jest obiekt fabularny (np. kratka kanału)
             // wejście musi być osiągalne od wejścia na mapę (w gęstej puszczy i w twierdzy bywało odcięte)
             var reach = ReachableFrom(lv.entries.TryGetValue("start", out var from) ? from : c);
             // najpierw miejsce na otwartym terenie, potem byle osiągalne, a w ostateczności – jak dawniej

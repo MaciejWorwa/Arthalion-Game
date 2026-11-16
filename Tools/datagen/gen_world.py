@@ -5,7 +5,7 @@ def loc(id, name, type, kingdom, biome, size=1, danger=0, features=None, npcs=No
     x, y = COORDS[id]
     L.append(clean({"id":id,"name":name,"type":type,"kingdom":kingdom,"biome":biome,"x":x,"y":y,"size":size,"danger":danger,"features":features or [],"npcs":npcs or [],"monsters":monsters or {},"dungeon":dungeon,"desc":desc,"wiki":wiki or name,"races":races or [],"god":god,"hidden":hidden,"reqFlag":reqFlag,"plants":plants or [],"port":port,"onEnter":onEnter,"ground":ground,"bosses":bosses or []}))
 def N(npc=None, role=None, building=None, count=1, race=None, shop=None, dialogue=None, god=None): return clean({"npc":npc,"role":role,"building":building,"count":count,"race":race,"shop":shop,"dialogue":dialogue,"god":god})
-def D(id, name, theme, levels, monsters, boss=None, danger=2, treasure=None, reqFlag=None, bossScript=None): return clean({"id":id,"name":name,"theme":theme,"levels":levels,"monsters":monsters,"boss":boss,"danger":danger,"treasure":treasure or [],"reqFlag":reqFlag,"bossScript":bossScript})
+def D(id, name, theme, levels, monsters, boss=None, danger=2, treasure=None, reqFlag=None, bossScript=None, entrance=None): return clean({"id":id,"name":name,"theme":theme,"levels":levels,"monsters":monsters,"boss":boss,"danger":danger,"treasure":treasure or [],"reqFlag":reqFlag,"bossScript":bossScript,"entrance":entrance})
 def T(item, ch=1.0, mn=1, mx=1): return {"item":item,"chance":ch,"min":mn,"max":mx}
 LIG_R = ["human","human","human","dwarf","gnome","elf"]
 GAL_R = ["dwarf","dwarf","dwarf","gnome","human"]
@@ -86,6 +86,7 @@ loc("elonhall","Elonhall","capital","antryian","plains",3,0,["temple:orillan","t
     dungeon=D("elonhall_crypts","Krypty Uśpionych","crypt",2,{"skeleton":2,"kainer_cultist":2,"ghoul":1},boss="cult_leader",danger=3,treasure=[T("gold",1,80,150),T("tome_ice_shard",0.6)],reqFlag="crypt_open"))
 loc("graven","Graven","city","antryian","savanna",2,0,["inn","smith","market","notice","port","temple:vinri","stable"],[N("starszy_orvald",role="villager",building="temple")],desc="Miasto Valoran w delcie Valory – handel rzeczny i morski.",races=["human"],god="vinri",port=True)
 loc("cienista_skala","Cienista Skała","town","antryian","savanna",1,1,["inn","smith","market","stable","notice","temple:buaan"],[N("courier",building="inn"),N("abbot_milczacy",role="priest",god="buaan",building="temple"),N("strazniczka_aldis",role="villager",race="human")],
+    dungeon=D("cistern_drains","Lanaryjskie kanały","ruins",1,{"goblin":3,"rat":2,"goblin_archer":1},danger=1,treasure=[T("water",1,2,4),T("goblin_trinket",0.7,1,2)],entrance="story"),
     desc="Miasto karawan na Spękanych Równinach. Na szczycie skały stoi lanaryjski Klasztor Milczącego Gromu.",races=["human","human","elf"],god="buaan")
 loc("spekane_rowniny","Spękane Równiny","wild","antryian","savanna",2,2,["camp"],monsters={"kurhaniec":2,"goblin":2,"krwawe_piora_rider":1,"orox":1,"goblin_shaman":0.6},desc="Sawanna ze skalnymi ostrogami na północny zachód od Barin-Amal.")
 loc("wzgorza_kurhanow","Wzgórza Kurhanów","wild","antryian","savanna",1,3,["graves"],bosses=["mykari_host"],monsters={"wraith":1,"skeleton":1.5,"kurhaniec":1},desc="Święta nekropolia Valoran.",plants=["zlamaniec"])
@@ -163,7 +164,7 @@ STORY_OBJECTS = {
     "cienista_skala": [(0,"Kratka starego kanału","cistern_grate")],
     "pola_popielne": [(0,"Kopiec z mardańskimi tarczami","names_mardan"),(0,"Spalony sztandar elfów","names_elf")],
     "placzacy_las": [(0,"Gniazdo Pamięciożercy","names_nest")],
-    "wyspa_thadwen": [(0,"Zastawki kaskady","cascade_sluice")],
+    "wyspa_thadwen": [(0,"Zastawki kaskady","cascade_middle")],
     "szepczace_rozlewisko": [(0,"Skrzynia w trzcinach","seal_crate"),(0,"Ognisko przemytników","seal_camp")],
     "zlota_przystan": [(0,"Rejestr nabrzeża","seal_registry")],
     "mglista_przelecz": [(0,"Opuszczona strażnica","pass_watchtower")],
@@ -174,7 +175,17 @@ STORY_OBJECTS = {
     "hebanowe_moczary": [(0,"Ślad Równego Żywiołom: woda","rowny_water")],
     "zlota_knieja": [(0,"Ślad Równego Żywiołom: powietrze","rowny_air")]
 }
-STORY_LANDMARKS = {"wojslaw_family": "smith", "galithia_followup": "notice", "flour_ledger": "dock", "flour_shed": "home:Dom Osmunda", "cascade_sluice": "open", "seal_registry": "dock", "fort_lamps": "plaza", "cistern_grate": "plaza"}
+STORY_LANDMARKS = {"wojslaw_family": "smith", "galithia_followup": "notice", "flour_ledger": "dock", "flour_shed": "home:Dom Osmunda", "cascade_middle": "cascade", "seal_registry": "dock", "fort_lamps": "plaza", "cistern_grate": "plaza"}
+# podpis na mapie dopiero po wskazówce (albo gdy postać zobaczy obiekt) – miejsca publiczne podpisane od razu
+STORY_LABEL_IF = {
+    "flour_shed": "flag:flour_osmund_talked|flag:flour_shed_known",
+    "cistern_grate": "queststarted:sq_cistern",
+    "names_mardan": "queststarted:sq_names", "names_elf": "queststarted:sq_names", "names_nest": "queststarted:sq_names",
+    "seal_crate": "queststarted:sq_seal", "seal_camp": "flag:seal_clue_boat",
+    "pass_watchtower": "flag:lamp_lead|flag:lamp_code",
+    "cliff_eagle": "flag:cliff_lead|flag:cliff_hint", "cliff_hook": "flag:cliff_hint",
+}
+STORY_ENTRANCES = {"cistern_grate"}   # obiekt prowadzi do podziemi lokacji (Lanaryjskie kanały pod Cienistą Skałą)
 STORY_MONSTERS = {
     "poacher_camp": "poacher", "wiesna_rope": "topielica", "kurrak_skulls": "kurrak",
     "rowny_earth": "rowny_earth", "rowny_ice": "rowny_ice",
@@ -186,8 +197,8 @@ STORY_SPRITES = {
     "born_manifest": "sign_generic", "slonogrod_manifest": "sign_generic", "kurrak_barrow": "barrow_dug", "kurrak_skulls": "skull_rack",
     "granndil_creek": "sign_generic", "granndil_ridge": "sign_generic", "granndil_berries": "sign_generic",
     "ford_tracks": "sign_generic", "camp_path": "sign_generic",
-    "flour_ledger": "lectern", "flour_shed": "trunk", "cistern_grate": "well", "names_mardan": "barrow_dug", "names_elf": "sign_generic",
-    "cascade_sluice": "well", "seal_crate": "chest", "seal_camp": "campfire", "seal_registry": "lectern", "pass_watchtower": "campfire",
+    "flour_ledger": "lectern", "flour_shed": "trunk", "cistern_grate": "drain_grate", "names_mardan": "barrow_dug", "names_elf": "sign_generic",
+    "seal_crate": "chest", "seal_camp": "campfire", "seal_registry": "lectern", "pass_watchtower": "campfire",
     "fort_lamps": "sign_generic", "cliff_eagle": "statue", "cliff_hook": "sign_generic",
 }
 for location in L:
@@ -195,7 +206,7 @@ for location in L:
         location["storyObjects"] = [
             clean({"depth":depth,"name":name,"dialogue":"dlg_"+dialogue,
                    "landmark":STORY_LANDMARKS.get(dialogue),"monster":STORY_MONSTERS.get(dialogue),
-                   "sprite":STORY_SPRITES.get(dialogue)})
+                   "sprite":STORY_SPRITES.get(dialogue),"labelIf":STORY_LABEL_IF.get(dialogue),"entrance":dialogue in STORY_ENTRANCES or None})
             for depth,name,dialogue in STORY_OBJECTS[location["id"]]]
 
 # ============================ DOMY NA SPRZEDAŻ
@@ -204,6 +215,20 @@ for location in L:
 HOUSE_TIER = {"village": (1800, 10, 0.9), "town": (2800, 15, 1.0), "city": (3600, 15, 1.0), "capital": (6000, 25, 1.25)}
 HOUSE_KINGDOM = {"ligort": 1.0, "galithia": 0.75, "antryian": 1.1, "mardania": 1.0}
 FURNITURE = {"chest": 120, "chest2": 240, "fireplace": 300, "alchemy": 450, "anvil": 600}
+HOUSE_OWNED = {   # opis na tabliczce po kupnie
+    "kaldorn": "Wąska kamienica przy rynku – teraz twoja. Na parapecie suszą się zioła, a gwar straganów przestał przeszkadzać.",
+    "walendorn": "Dom po kupcu zbożowym pachnie już tobą, nie zbożem. Barki z Kaldornu wciąż przypływają pod same okna.",
+    "przylesie": "Chata pod lasem ma załataną strzechę i nowy skobel w drzwiach. Myszy wyprowadziły się do sąsiadów.",
+    "durvan": "Twój dom w skale pod murami. Grube ściany trzymają chłód i ciszę, nawet gdy pod bramą trwa walka.",
+    "walenhall": "Okiennice zdjęte, w oknach znowu jest światło. Sąsiedzi z nabrzeża przestali mówić o tym domu „opuszczony”.",
+    "lipowy_gaj": "Zagroda za palisadą ma nowy rygiel i pełną beczkę wody. Strażnicy machają ci z palisady, kiedy przechodzą.",
+    "elonhall": "Kamienny dom w cieniu Akademii. Magistrowie z sąsiedztwa kłaniają ci się teraz jak równemu.",
+    "kazalfell": "Gnomia kamienica z okrągłymi drzwiami – komin dymi już twoim dymem, choć kolory wciąż zmienia sam.",
+    "cienista_skala": "Dom przy drodze do klasztoru. Wieczorem słychać stąd wiatr w szczelinach na górze.",
+    "kentrahs": "Jasny dom z tarasem nad portem. Widok, za który elfy płacą fortunę, należy teraz do ciebie.",
+    "xulvan": "Dom nad Błękitną Zatoką. Z okien liczysz statki płynące na Thadwen.",
+    "granndil": "Chata z bali na skraju Smoczych Lasów. Drewno na zimę wciąż leży pod ścianą – tym razem twoje.",
+}
 HOUSES = {
     "kaldorn": ("capital", "Kamienica przy rynku", "Wąska, piętrowa kamienica tuż przy rynku stolicy Ligortu. Od świtu słychać stragany, ale świątynie, kuźnia i alchemik są za rogiem.", {}, None),
     "walendorn": ("city", "Dom kupca przy przystani", "Murowany dom po kupcu zbożowym, dwa kroki od nabrzeża. Barki z Kaldornu przypływają pod same okna.", {}, None),
@@ -226,7 +251,7 @@ for location in L:
     price = int(round(base * HOUSE_KINGDOM[location["kingdom"]] / 50.0) * 50)
     furniture = {k: int(round(v * fmul * local.get(k, 1.0) / 5.0) * 5) for k, v in FURNITURE.items()}
     if tier == "capital" and not note: note = "W stolicy rzemieślnicy liczą sobie więcej – wyposażenie jest o jedną czwartą droższe."
-    location["house"] = clean({"name": name, "desc": desc, "tier": tier, "price": price, "rep": rep, "furniture": furniture, "note": note})
+    location["house"] = clean({"name": name, "desc": desc, "tier": tier, "price": price, "rep": rep, "furniture": furniture, "note": note, "ownedDesc": HOUSE_OWNED.get(location["id"])})
 
 write("locations", L)
 

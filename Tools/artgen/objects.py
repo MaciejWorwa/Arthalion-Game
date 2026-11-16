@@ -803,6 +803,7 @@ def build(db_plants):
     door().save('objects', 'door_wood'); door(open_=True).save('objects', 'door_wood_open')
     door(True).save('objects', 'door_stone'); door(True, True).save('objects', 'door_stone_open')
     ore_vein().save('objects', 'ore_vein'); ore_vein(True).save('objects', 'ore_vein_used')
+    build_cascade()
     notice_board().save('objects', 'notice_board'); well().save('objects', 'well'); bed().save('objects', 'bed')
     anvil().save('objects', 'anvil'); alchemy_table().save('objects', 'alchemy_table'); fireplace().save('objects', 'fireplace'); alarm_bell().save('objects', 'alarm_bell')
     for g in list(GODS) + ['none']:
@@ -822,3 +823,74 @@ def build(db_plants):
         spr = p.get('sprite') or 'plant_' + p['id']
         plant(p['id']).save('objects', spr); plant(p['id'], True).save('objects', spr + '_used'); n += 2
     return n
+
+
+# ---------------------------------------------------------------- kaskada Thadwen i krata kanałów (część 50)
+def _channel(water, mud=False, spring=False):
+    """Pionowy odcinek kamiennego koryta (widok z góry): obmurowanie po bokach, w środku woda albo zaschnięty muł."""
+    c = Canvas(32, 32)
+    stone = ramp((150, 142, 128, 255), 5, 0.3)
+    for x0 in (3, 23):
+        c.rect(x0, 0, x0 + 5, 31, stone[2])
+        for y in range(0, 32, 8):
+            c.hline(x0, x0 + 5, y, stone[0]); c.vline(x0 + 2 + (y // 8 % 2) * 2, y, y + 7, stone[1])
+        c.vline(x0 + (5 if x0 == 3 else 0), 0, 31, stone[0])
+    if water:
+        wp = ramp((60, 130, 190, 255), 4, 0.35)
+        c.rect(9, 0, 22, 31, wp[1])
+        for y in range(2, 32, 6):
+            c.hline(11 + (y % 3), 15 + (y % 3), y, wp[3]); c.hline(16, 19, y + 3, wp[2])
+    else:
+        mp = ramp((120, 96, 66, 255), 4, 0.3)
+        c.rect(9, 0, 22, 31, mp[1])
+        for y in range(1, 32, 5):
+            c.line(10 + (y * 7) % 10, y, 12 + (y * 7) % 10, y + 2, mp[0])
+        if mud:
+            c.blob(15, 16, 6, 5, ramp((90, 72, 48, 255), 4, 0.3))
+    if spring:
+        c.rect(3, 0, 28, 10, stone[2]); c.ellipse(16, 8, 9, 6, (60, 130, 190, 255)); c.ellipse(16, 7, 5, 3, (150, 210, 240, 255))
+        for k in range(3): c.px(12 + k * 4, 6 + k % 2, (230, 245, 255, 255))
+    c.outline(k=0.25)
+    return c
+
+
+def _sluice(state):
+    """Zastawka w poprzek koryta: dwa słupki z kołowrotem i deska – podniesiona (open), opuszczona (closed) albo zablokowana mułem (jam)."""
+    c = _channel(state == "open", mud=state == "jam")
+    w = F.wood_pal('#7a5430')
+    c.rect(4, 4, 8, 27, w[2]); c.rect(23, 4, 27, 27, w[1])          # słupki
+    c.thick(6, 6, 25, 6, w[3], 1); c.ellipse(16, 6, 3, 3, w[0]); c.line(16, 6, 20, 2, w[3])   # belka i kołowrót
+    if state == "open":
+        c.rect(9, 8, 22, 12, w[2]); c.hline(9, 22, 8, w[3])        # deska podniesiona
+    else:
+        c.rect(9, 15, 22, 21, w[2]); c.hline(9, 22, 15, w[3]); c.hline(9, 22, 21, w[0])   # deska w prowadnicach
+        for x in (12, 16, 20): c.vline(x, 16, 20, w[1])
+    if state == "jam":
+        g = ramp((90, 72, 48, 255), 4, 0.3)
+        c.blob(13, 13, 5, 3, g); c.blob(19, 12, 4, 3, g)
+        c.line(10, 11, 21, 14, (110, 80, 40, 255)); c.line(12, 14, 18, 9, (90, 64, 34, 255))
+    c.outline(k=0.3)
+    return c
+
+
+def drain_grate():
+    """Żelazna krata w bruku nad zejściem do kanałów (widok z góry)."""
+    c = Canvas(32, 32)
+    stone = ramp((150, 140, 120, 255), 5, 0.3)
+    c.rect(3, 5, 28, 28, stone[2]); c.rect(3, 5, 28, 6, stone[3]); c.rect(3, 27, 28, 28, stone[0])
+    c.rect(7, 9, 24, 24, (24, 22, 26, 255))
+    for k in range(3): c.hline(8 + k, 23 - k, 12 + k * 4, (60, 54, 48, 255))   # stopnie w ciemności
+    iron = ramp((90, 92, 98, 255), 4, 0.35)
+    for x in range(8, 25, 4): c.vline(x, 9, 24, iron[2]); c.px(x, 9, iron[3])
+    for y in (12, 18): c.hline(7, 24, y, iron[1])
+    c.line(16, 9, 18, 24, iron[1])                                             # wygięty pręt
+    c.px(14, 20, (190, 40, 40, 255)); c.px(15, 21, (220, 60, 50, 255))         # czerwone pióro
+    c.outline(k=0.3)
+    return c
+
+
+def build_cascade():
+    _channel(True).save('objects', 'channel_water'); _channel(False).save('objects', 'channel_dry')
+    _channel(True, spring=True).save('objects', 'channel_spring')
+    for st in ('open', 'closed', 'jam'): _sluice(st).save('objects', 'sluice_' + st)
+    drain_grate().save('objects', 'drain_grate')

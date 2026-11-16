@@ -51,6 +51,9 @@ namespace Arthalion
             return (int)(h % (uint)n);
         }
 
+        /// <summary>Czy pokazać podpis na mapie: zawsze, chyba że ma warunek – wtedy po jego spełnieniu albo gdy postać zobaczyła obiekt.</summary>
+        public bool LabelShown(MapLabel lb) => lb.cond == null || (lb.seen != null && Var(lb.seen) > 0) || CheckCond(lb.cond);
+
         public bool CheckCond(string cond)
         {
             if (string.IsNullOrWhiteSpace(cond)) return true;
@@ -699,7 +702,7 @@ namespace Arthalion
         }
 
         public void OnCollectHook() { if (state != null) ForEachActiveQuest((qs, st) => CheckQuestProgress(qs)); }
-        public void OnFlagHook() { if (state != null) ForEachActiveQuest((qs, st) => CheckQuestProgress(qs)); }
+        public void OnFlagHook() { if (state != null) ForEachActiveQuest((qs, st) => CheckQuestProgress(qs)); UpdateCascadeVisuals(); }
 
         bool ChampionYielded(MonsterActor m) => m.duelChampion && Var("duel_yielded") > 0 && Var("duel_killed") == 0;
 

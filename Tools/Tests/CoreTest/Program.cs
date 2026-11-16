@@ -297,7 +297,7 @@ class Program {
         // dojście do schodów w dół
         var down = lv.objects.FirstOrDefault(o => o.kind=="stairs_down");
         if (depth>0 && depth < l.dungeon.levels) Check(down!=null && Reachable(lv, start, new P2(down.x,down.y)), $"{l.id}/{depth}: schody w dół nieosiągalne");
-        if (depth==0 && l.dungeon!=null) Check(down!=null, $"{l.id}: brak wejścia do lochu");
+        if (depth==0 && l.dungeon!=null) Check(down!=null || (l.dungeon.entrance == "story" && lv.entries.ContainsKey("stairs_down") && l.storyObjects.Any(so => so.entrance)), $"{l.id}: brak wejścia do lochu");
         if (depth==0 && down!=null) Check(Reachable(lv, start, new P2(down.x,down.y)), $"{l.id}: wejście do lochu nieosiągalne");
         // areszt w osadach z prawem: cela z kratą, skrzynia depozytu, cela osiągalna po otwarciu kraty
         if (depth==0 && (l.type=="town"||l.type=="port"||l.type=="fort"||l.type=="city"||l.type=="capital")) {
@@ -3162,6 +3162,8 @@ class Program {
       var gf = G46("galithia", 46);
       Check(gf.state.location == "walenhall", "start Galithii w Walenhall");
       TalkN(gf, "kucharka_bryn"); Go(gf, "q"); Txt(gf, "Znajdę");
+      { var home = gf.level.labels.FirstOrDefault(l => l.text == "Dom Osmunda"); var led = gf.level.labels.FirstOrDefault(l => l.text == "Księga wyładunków");
+        Check(home != null && !gf.LabelShown(home) && led != null && gf.LabelShown(led), "dom Osmunda niepodpisany, dopóki się o nim nie dowiesz; księga przy przystani podpisana"); }
       Clue6(gf, "flour_ledger"); Txt(gf, "Zapamiętaj wpis");
       TalkN(gf, "magazynier_osmund"); Go(gf, "confront"); Go(gf, "spare"); Txt(gf, "Odejdź");
       Clue6(gf, "flour_shed"); Go(gf, "sacks"); Txt(gf, "Zabierz worki");
@@ -3190,8 +3192,13 @@ class Program {
       var gc = G46("antryian", 47);
       Check(gc.state.location == "cienista_skala", "start Ant-Ryianu w Cienistej Skale");
       TalkN(gc, "strazniczka_aldis"); Go(gc, "q"); Txt(gc, "Popilnuję");
-      Clue6(gc, "cistern_grate"); Go(gc, "tracks"); Txt(gc, "Wróć po zmroku");
-      Check(gc.Var("cistern_tracks") > 0, "za dnia przy kratce tylko ślady goblinów");
+      { var lab = gc.level.labels.FirstOrDefault(l => l.text == "Kratka starego kanału"); Check(lab != null && gc.LabelShown(lab), "krata podpisana po rozmowie z Aldis"); }
+      Clue6(gc, "cistern_grate"); Go(gc, "tracks"); Txt(gc, "Zapamiętaj");
+      Check(gc.Var("cistern_tracks") > 0, "przy kracie ślady goblinów prowadzą do kanałów");
+      Clue6(gc, "cistern_grate"); Txt(gc, "zejdź do kanałów");
+      Check(gc.level.depth == 1 && gc.level.actors.OfType<MonsterActor>().Any(m => !m.dead && m.def.id.StartsWith("goblin")), "pod kratą Lanaryjskie kanały z goblinami");
+      gc.ChangeDepth(0, "stairs_down");
+      { var gr = gc.level.objects.Single(o => o.script == "dialogue:dlg_cistern_grate"); Check(P2.Cheb(gc.player.Pos, new P2(gr.x, gr.y)) <= 2, "wyjście z kanałów prowadzi z powrotem pod kratę"); }
       gc.state.time.minute = 23 * 60 + 30;
       for (int t = 0; t < 6 && gc.state.quests["sq_cistern"].stage == "hunt"; t++) {
         Clue6(gc, "cistern_grate"); Go(gc, "ambush"); Txt(gc, "Zaatakuj");
@@ -3205,14 +3212,18 @@ class Program {
       var gt = G46("mardania", 48);
       gt.EnterLocation("wyspa_thadwen", "edge"); Clear6(gt);
       TalkN(gt, "kanalarka_pippa"); Go(gt, "q"); Txt(gt, "Odetkam"); Txt(gt, "Spróbuję");
-      Clue6(gt, "cascade_sluice");
-      Txt(gt, "[Wybierz muł]"); Check(gt.Var("cas_s") == 0 && gt.dialogue.text.Contains("Nurt"), "muł przy płynącej wodzie – porywa łopatę"); Txt(gt, "Wróć do zastawek");
-      Txt(gt, "Górna zastawka jest otwarta");
-      Txt(gt, "[Wybierz muł]"); Check(gt.Var("cas_s") == 1, "muł wybrany z pustego koryta"); Txt(gt, "Wróć do zastawek");
-      Txt(gt, "Górna zastawka jest zamknięta"); Check(gt.dialogue.text.Contains("wioskę") && gt.Var("cas_g") == 1, "otwarta dolna zastawka – woda zalewa wioskę, górną znów zamknięto"); Txt(gt, "Wróć do zastawek");
-      Txt(gt, "Dolna zastawka jest otwarta");
-      Txt(gt, "Górna zastawka jest zamknięta"); Check(gt.Var("cas_upper_ok") > 0, "górny i środkowy taras pełne, wioska sucha"); Txt(gt, "Wróć do zastawek");
-      Txt(gt, "Dolna zastawka jest zamknięta"); Txt(gt, "Wróć do Pippy");
+      string Spr(Game g, string part) => g.level.objects.First(o => o.data2 == "cas_" + part).sprite;
+      Check(gt.level.objects.Count(o => o.data2 != null && o.data2.StartsWith("cas_gate")) == 3 && gt.level.objects.Count(o => o.kind == "channel") >= 8, "kaskada: źródło, koryto i trzy zastawki");
+      Check(Spr(gt, "seg1") == "channel_water" && Spr(gt, "gate_s") == "sluice_jam" && Spr(gt, "seg3") == "channel_dry", "na początku woda staje na zamulonej środkowej zastawce");
+      Clue6(gt, "cascade_middle"); Txt(gt, "[Wybierz muł]"); Check(gt.Var("cas_s") == 0 && gt.dialogue.text.Contains("Nurt"), "muł przy płynącej wodzie – porywa łopatę"); gt.EndDialogue();
+      Clue6(gt, "cascade_upper"); Txt(gt, "[Opuść zastawkę]"); gt.EndDialogue();
+      Check(Spr(gt, "gate_g") == "sluice_closed" && Spr(gt, "seg1") == "channel_dry", "opuszczona górna zastawka – koryto schnie");
+      Clue6(gt, "cascade_middle"); Txt(gt, "[Wybierz muł]"); Check(gt.Var("cas_s") == 1 && Spr(gt, "gate_s") == "sluice_open", "muł wybrany z pustego koryta"); gt.EndDialogue();
+      Clue6(gt, "cascade_upper"); Txt(gt, "[Podnieś zastawkę]"); Check(gt.dialogue.text.Contains("wioskę") && gt.Var("cas_g") == 1, "otwarta dolna zastawka – woda zalewa wioskę, górną znów opuszczono"); gt.EndDialogue();
+      Clue6(gt, "cascade_lower"); Txt(gt, "[Opuść zastawkę]"); gt.EndDialogue();
+      Clue6(gt, "cascade_upper"); Txt(gt, "[Podnieś zastawkę]"); Check(gt.Var("cas_upper_ok") > 0 && Spr(gt, "seg2") == "channel_water" && Spr(gt, "seg3") == "channel_dry", "górny i środkowy taras pełne, wioska sucha"); gt.EndDialogue();
+      Clue6(gt, "cascade_lower"); Txt(gt, "[Podnieś zastawkę]"); Txt(gt, "Wróć do Pippy");
+      Check(Spr(gt, "seg3") == "channel_water", "woda płynie całym korytem");
       Check(gt.Var("thadwen_irrigated") > 0 && gt.state.quests["sq_cascade"].stage == "report", "kaskada odetkana");
       TalkN(gt, "kanalarka_pippa"); Go(gt, "done"); Txt(gt, "Dziękuję");
       Check(gt.state.quests["sq_cascade"].done && gt.state.pc.recipes.Contains("thadwen_sun_balm") && gt.CountItem("thadwen_sun_balm") == 3, "Pippa: balsam i przepis babki");
@@ -3229,7 +3240,9 @@ class Program {
       gs.state.pc.attrs["percepcja"] = 7; gs.stats.Recalc();
       Clue6(gs, "seal_registry"); Go(gs, "scraped"); Txt(gs, "Zapamiętaj");
       gs.EnterLocation("szepczace_rozlewisko", "edge"); Clear6(gs);
+      { var camp = gs.level.labels.FirstOrDefault(l => l.text == "Ognisko przemytników"); Check(camp != null && !gs.LabelShown(camp), "obóz przemytników niepodpisany przed obejrzeniem skrzyni"); }
       Clue6(gs, "seal_crate"); Go(gs, "look"); Txt(gs, "Zapamiętaj");
+      { var camp = gs.level.labels.FirstOrDefault(l => l.text == "Ognisko przemytników"); Check(camp != null && gs.LabelShown(camp), "ślady przy skrzyni – obóz podpisany na mapie"); }
       Check(gs.Var("seal_clue_boat") > 0 && gs.Var("seal_clue_registry") > 0, "oględziny skrzyni i rejestru");
       Clue6(gs, "seal_camp"); Go(gs, "fight"); Txt(gs, "Walcz");
       Check(gs.level.actors.OfType<MonsterActor>().Count(m => !m.dead && (m.def.id == "bandit" || m.def.id == "bandit_archer")) >= 2, "przemytnicy przy ognisku");
@@ -3342,6 +3355,14 @@ class Program {
       gw7.LeaveToWorld(); gw7.EnterLocation("walenhall", "edge");
       Check(gw7.level.actors.OfType<NpcActor>().Count(n => n.npcId == "kucharka_bryn") == 1 && gw7.level.actors.OfType<NpcActor>().Count(n => n.npcId == "magazynier_osmund") == 1, "nowe postacie pojawiają się też w dawnym zapisie (stan mieszkańców sprzed zmiany)");
       Check(gw7.level.actors.OfType<NpcActor>().Count(n => n.npcId == "kasztelan_walenhall") == 1, "zapamiętani mieszkańcy nie dublują się");
+      var gh7 = new Game(db);
+      gh7.NewGame(new Game.NewGameOptions { name="Gospodarz", race="human", profession="mercenary", homeland="ligort", seed=60 });
+      gh7.EnterLocation("przylesie", "edge"); gh7.state.pc.gold = 9000; gh7.state.reputation["ligort"] = 50;
+      gh7.Interact(gh7.level.objects.First(o => o.script == "dialogue:dlg_house"));
+      gh7.ChooseOption(gh7.dialogue.options.FindIndex(o => o.act == "buy_house"));
+      if (gh7.dialogue == null) gh7.Interact(gh7.level.objects.First(o => o.script == "dialogue:dlg_house"));
+      Check(gh7.HouseOwned("przylesie") && gh7.dialogue.text.Contains("Myszy wyprowadziły się") && !gh7.dialogue.text.Contains("Wystarczy przepędzić"), "po kupnie tabliczka opisuje twój dom, nie ofertę sprzedaży");
+      gh7.EndDialogue();
       Console.WriteLine("  część 47: OK (rozkazy liczy u Thorena, sprzątanie ziemi po " + Game.GroundItemDays + " dniach)");
     } catch (Exception e) { Check(false, "część 47: " + e); }
     // 18y. część 49: śmierć kluczowych postaci – list z ciała Hadrika, następcy Ilse i Bormfara, porażka zadań pobocznych
@@ -3424,7 +3445,7 @@ class Program {
     } catch (Exception e) { Check(false, "wytrzymałość: " + e); }
     // 20. wejścia do podziemi: osiągalne i na otwartym terenie (Krypty Uśpionych w Elonhall chowały się pod okapem domu)
     { int n0 = fails, cnt = 0;
-      foreach (var l in db.locations.Values.Where(x => x.dungeon != null))
+      foreach (var l in db.locations.Values.Where(x => x.dungeon != null && x.dungeon.entrance != "story"))
         for (int sd = 0; sd < 8; sd++) {
           var lv = gen.Generate(l, 0, (1000L + sd * 7777) * 7919 + Rng.Hash(l.id) * 31, false); cnt++;
           var st = lv.objects.FirstOrDefault(o => o.kind == "stairs_down");

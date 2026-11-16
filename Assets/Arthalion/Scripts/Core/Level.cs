@@ -278,6 +278,8 @@ namespace Arthalion
         public string text, kind;   // kind: inn, temple, smith, shop, alchemist, herbalist, stable, castle, guild, barracks, warehouse, plaza, dock, dungeon, gate, landmark
         public int x, y;
         public int tx = -1, ty = -1;   // pole, do którego prowadzi kliknięcie na mapie (np. przed drzwiami)
+        public string cond, seen;      // podpis ukryty, dopóki warunek nie jest spełniony albo postać nie zobaczy pola (ox, oy)
+        public int ox = -1, oy = -1;
     }
 
     public class PendingNpc

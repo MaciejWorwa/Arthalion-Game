@@ -529,28 +529,43 @@ namespace Arthalion
             OnLevelChanged?.Invoke();
         }
 
-        /// <summary>Thadwen: dzień po odetkaniu kaskady suche pola wokół zastawek zielenieją, a obok płynie kanał (zadanie „Kaskada Thadwen”).</summary>
+        /// <summary>Thadwen: dzień po odetkaniu kaskady suche tarasy po wschodniej stronie koryta zielenieją (zadanie „Kaskada Thadwen”).</summary>
         void ApplyThadwenFields()
         {
+            UpdateCascadeVisuals();
             if (level == null || state.location != "wyspa_thadwen" || level.depth != 0 || Var("thadwen_irrigated") <= 0 || DaysSince("thadwen_irrigated") < 1) return;
             MapObject sl = null;
-            foreach (var o in level.objects) if (o.script == "dialogue:dlg_cascade_sluice") { sl = o; break; }
+            foreach (var o in level.objects) if (o.data2 == "cas_gate_s") { sl = o; break; }
             if (sl == null) return;
             var m = level.map;
-            const int R = 9;
-            for (int dy = -R; dy <= R; dy++)
-                for (int dx = -R; dx <= R; dx++)
+            for (int k = -3; k <= 6; k++)
+                for (int t = 1; t <= 5; t++)
                 {
-                    int x = sl.x + dx, y = sl.y + dy;
-                    if (!m.In(x, y) || dx * dx + dy * dy > R * R || !ThadwenDry(x, y)) continue;
-                    m.SetG(x, y, Math.Abs(dy) % 3 == 1 ? "farmland" : "grass_lush");
+                    int x = sl.x + t, y = sl.y + k;
+                    if (!m.In(x, y) || m.GId(x, y) != "dry_grass" || !ThadwenDry(x, y)) continue;
+                    m.SetG(x, y, t % 2 == 1 ? "farmland" : "grass_lush");
                 }
-            // kanał od zastawek w dół zbocza
-            for (int k = 1; k <= 7; k++)
+        }
+
+        /// <summary>Wygląd kaskady wg stanu zastawek: woda w korycie, zamulona środkowa, otwarte/zamknięte zastawki.</summary>
+        public void UpdateCascadeVisuals()
+        {
+            if (level == null || state == null || state.location != "wyspa_thadwen" || level.depth != 0) return;
+            bool done = Var("thadwen_irrigated") > 0;
+            bool gOpen = done || Var("cas_g") != 1, sClean = done || Var("cas_s") == 1, dOpen = done || Var("cas_d") != 1;
+            foreach (var o in level.objects)
             {
-                int x = sl.x + 1, y = sl.y + k;
-                if (!m.In(x, y) || !ThadwenDry(x, y)) break;
-                m.SetG(x, y, "water_shallow");
+                if (o.data2 == null || !o.data2.StartsWith("cas_")) continue;
+                switch (o.data2)
+                {
+                    case "cas_seg0": o.sprite = "channel_water"; break;
+                    case "cas_seg1": o.sprite = gOpen ? "channel_water" : "channel_dry"; break;
+                    case "cas_seg2": o.sprite = gOpen && sClean ? "channel_water" : "channel_dry"; break;
+                    case "cas_seg3": o.sprite = gOpen && sClean && dOpen ? "channel_water" : "channel_dry"; break;
+                    case "cas_gate_g": o.sprite = gOpen ? "sluice_open" : "sluice_closed"; break;
+                    case "cas_gate_s": o.sprite = sClean ? "sluice_open" : "sluice_jam"; break;
+                    case "cas_gate_d": o.sprite = dOpen ? "sluice_open" : "sluice_closed"; break;
+                }
             }
         }
 

@@ -1028,7 +1028,7 @@
   "stages": [
    {
     "id": "hunt",
-    "text": "Popilnuj cystern po zmroku i złap złodziei wody. Przy cembrowinie jest stara lanaryjska kratka.",
+    "text": "Złap złodziei wody: zaczaj się nocą przy starej lanaryjskiej kracie przy cysternie albo zejdź do kanałów pod skałą.",
     "objectives": [
      {
       "type": "kill",

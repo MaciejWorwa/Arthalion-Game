@@ -1089,7 +1089,7 @@ dlg("dlg_house",
        o("Co dostanę razem z domem?","about","!house")] +
       [o("[" + label + " – {furnprice:" + fid + "}] {furndesc:" + fid + "}","start","house;" + cond,"buy_furn:" + fid) for fid, label, cond in FURN_OPTS] +
       [LEAVE],
-      alts=[("house","Na tabliczce ktoś domalował: „{name} – własność”. {housename}. {housedesc}\n\nWyposażenie zamawiasz tutaj – rzemieślnicy przyniosą je od razu. {housenote}")]),
+      alts=[("house","Na tabliczce przy drzwiach wypisano: „{name} – własność”. {houseowneddesc}\n\nWyposażenie zamawiasz tutaj – rzemieślnicy przyniosą je od razu. {housenote}")]),
     n("about","Dom kupujesz raz i na zawsze. Łóżko jest w cenie: śpisz w nim za darmo i wstajesz w pełni sił, a nikt nie zakłóci ci snu.\n\nPotem możesz go urządzić: skrzynia trzyma rzeczy, które nie obciążają postaci, kominek daje ciepłe światło i pozwala gotować, a stół alchemiczny i kowadło zastąpią wizytę u alchemika czy w kuźni. W stolicach wszystko jest droższe, na wsi – najtaniej.",[o("Rozumiem.","start")]))
 dlg("dlg_home_bed",
     n("start","Twoje łóżko. We własnym domu nikt nie zakłóci ci snu.",[
@@ -1221,17 +1221,18 @@ dlg("dlg_strazniczka_aldis",
     n("q","„Co noc ubywa na dwie dłonie. W suchą porę to tyle, ile wypija cała karawana.” Spogląda w górę, na tarasy klasztoru. „Elfy z góry mówią, że to nie one. Ale mnisi potrzebują wody do swoich szczelin, a schodzą tu tylko nocą.” Zaciska usta. „Popilnuj cystern po zmroku. Jeśli to oni, chcę to wiedzieć. Jeśli nie – też.”",[
         o("Popilnuję.","end",None,"quest:sq_cistern;journal:Aldis, strażniczka cystern w Cienistej Skale, mówi, że co noc ubywa wody. Podejrzewa mnichów z klasztoru."),
         o("Nie teraz.","start")]),
-    n("hint","„Przy cembrowinie jest stara kratka, jeszcze z czasów Lanarów. Mówią, że pod skałą biegną ich kanały, ale nikt tam nie schodzi.” Wzrusza ramionami. „Złodziej przychodzi nocą. Ty też przyjdź nocą.”",[o("Rozumiem.","end")]),
+    n("hint","„Przy cembrowinie jest stara krata, jeszcze z czasów Lanarów. Pod skałą biegną ich kanały – nikt tam nie schodzi od lat.” Wzrusza ramionami. „Złodziej przychodzi nocą. Możesz go przy niej przyłapać albo zejść na dół i poszukać, skąd przychodzi.”",[o("Rozumiem.","end")]),
     n("done","Aldis słucha o goblinach i lanaryjskim kanale bez słowa. Potem długo patrzy w górę, na klasztor. „Dwadzieścia lat podejrzewałam nie tych, co trzeba.” Odlicza ci monety i dorzuca pełne bukłaki. „Kowal zakratuje wylot jeszcze dziś.”",[
         o("Opat powinien to usłyszeć od ciebie.","end",None,"complete:sq_cistern;flag:cistern_abbot;rep:antryian:2;journal:Aldis obiecała, że sama pójdzie do opata Aethana."),
         o("Dobrze, że już po wszystkim.","end",None,"complete:sq_cistern")]))
 dlg("dlg_cistern_grate",
-    n("start","Pod cembrowiną cysterny, w cieniu skały, ziemię przecina zardzewiała kratka. Pod nią ciemność, chłód i szum wody gdzieś głęboko. Na prętach wyryto lanaryjski znak wiatru.",[
-        o("[Obejrzyj kratkę]","tracks","quest:sq_cistern=hunt;!night"),
-        o("[Zaczaj się przy kratce]","ambush","quest:sq_cistern=hunt;night;!near:goblin"),
+    n("start","Pod cembrowiną cysterny, w cieniu skały, w bruku tkwi żelazna krata. Pod nią schody z piaskowca znikają w ciemności, a z dołu ciągnie chłodem i szumem wody. Na prętach wyryto lanaryjski znak wiatru.",[
+        o("[Obejrzyj kratę]","tracks","quest:sq_cistern=hunt;!flag:cistern_tracks"),
+        o("[Zaczaj się przy kracie]","ambush","quest:sq_cistern=hunt;night;!near:goblin"),
+        o("[Podnieś kratę i zejdź do kanałów]","end",None,"dungeon:1"),
         LEAVE]),
-    n("tracks","Jeden pręt jest wygięty na tyle, że przecisnąłby się tędy ktoś drobny. Na rdzy zostały ślady małych, szponiastych dłoni, a w szczelinie tkwi czerwone pióro – takie noszą gobliny z Krwawych Piór. Złodziej przychodzi nocą.",[
-        o("[Wróć po zmroku]","end",None,"flag:cistern_tracks;journal:Pod lanaryjską kratką przy cysternie są ślady goblinów i czerwone pióro Krwawych Piór. Złodzieje przychodzą nocą.")]),
+    n("tracks","Jeden pręt jest wygięty na tyle, że przecisnąłby się tędy ktoś drobny. Na rdzy zostały ślady małych, szponiastych dłoni, a na stopniach w dole – mokre ślady bosych stóp i czerwone pióro, takie noszą gobliny z Krwawych Piór. Złodzieje mają legowisko w kanałach albo przychodzą nimi nocą.",[
+        o("[Zapamiętaj]","end",None,"flag:cistern_tracks;journal:Pod żelazną kratą przy cysternie zaczynają się stare lanaryjskie kanały. Na stopniach są ślady goblinów z Krwawych Piór – można zejść na dół albo zaczaić się przy kracie nocą.")]),
     n("ambush","Czekasz w cieniu cembrowiny. Długo po północy kratka zgrzyta. Z ciemności wysuwają się drobne sylwetki z pustymi bukłakami – gobliny. Pierwszy zamiera, kiedy cię widzi.",[
         o("[Zaatakuj]","end",None,"flag:cistern_ambush;spawn:goblin:3;journal:Nocą lanaryjskim kanałem wchodzą do miasta gobliny z Krwawych Piór i kradną wodę z cysterny.")]))
 
@@ -1297,24 +1298,38 @@ dlg("dlg_kanalarka_pippa",
     n("rules","„Słuchaj uważnie, bo drugi raz nie wyciągnę cię z koryta.” Pippa liczy na palcach. „Muł da się wybrać tylko wtedy, gdy kanał jest pusty. Woda płynie od źródła w dół: górna zastawka puszcza ją na górny taras, a dalej przez środkową na środkowy. Dolna zastawka jest nad wioską – jeśli będzie otwarta, kiedy ruszy cała woda, zaleje chaty, zanim tarasy się napiją. Dolny taras pije na końcu, przez dolną zastawkę.” Uśmiecha się szeroko. „Proste, nie?”",[o("Spróbuję.","end")]),
     n("done","Pippa biegnie wzdłuż koryta, chlapiąc błotem, i krzyczy coś do gnomów na tarasach. Wraca zdyszana. „Wszystkie trzy tarasy! I ani jednej zalanej chaty!” Wciska ci w ręce słoiki i zwitek papieru. „Słoneczny balsam. A to przepis mojej babki – nikomu z lądu go nie dałyśmy. Do jutra zobaczysz, jak tarasy się zazielenią.”",[
         o("Dziękuję.","end",None,"complete:sq_cascade;stamp:cascade_done")]))
-dlg("dlg_cascade_sluice",
-    n("start","Trzy drewniane zastawki na kamiennym korycie, jedna nad drugą. Górna stoi przy źródle, środkowa między tarasami, dolna tuż nad dachami wioski. Koryto pod środkową zapchały muł i połamane gałęzie.",[
-        o("Górna zastawka jest otwarta. [Zamknij ją]","start","quest:sq_cascade=fix;!var:cas_g=1","var:cas_g=1;msg:Opuszczasz górną zastawkę. Woda w korycie opada i po chwili zostaje samo błoto."),
-        o("Górna zastawka jest zamknięta. [Otwórz ją]","g_jam","quest:sq_cascade=fix;var:cas_g=1;!var:cas_s=1","var:cas_g=0"),
-        o("Górna zastawka jest zamknięta. [Otwórz ją]","flood","quest:sq_cascade=fix;var:cas_g=1;var:cas_s=1;!var:cas_d=1"),
-        o("Górna zastawka jest zamknięta. [Otwórz ją]","terraces","quest:sq_cascade=fix;var:cas_g=1;var:cas_s=1;var:cas_d=1","var:cas_g=0;flag:cas_upper_ok"),
-        o("Środkowa zastawka jest zamulona. [Wybierz muł]","mud_wet","quest:sq_cascade=fix;!var:cas_s=1;!var:cas_g=1"),
-        o("Środkowa zastawka jest zamulona. [Wybierz muł]","mud_dry","quest:sq_cascade=fix;!var:cas_s=1;var:cas_g=1","var:cas_s=1;time:60"),
-        o("Dolna zastawka jest otwarta. [Zamknij ją]","start","quest:sq_cascade=fix;!var:cas_d=1","var:cas_d=1;msg:Opuszczasz dolną zastawkę. Wioska pod nią jest bezpieczna."),
-        o("Dolna zastawka jest zamknięta. [Otwórz ją]","start","quest:sq_cascade=fix;var:cas_d=1;!flag:cas_upper_ok","var:cas_d=0;msg:Podnosisz dolną zastawkę. Kanał pod nią jest pusty – woda nie dotarła jeszcze tak nisko."),
-        o("Dolna zastawka jest zamknięta. [Otwórz ją]","success","quest:sq_cascade=fix;var:cas_d=1;flag:cas_upper_ok","var:cas_d=0"),
+dlg("dlg_cascade_upper",
+    n("start","Górna zastawka stoi tuż pod źródłem: gruba deska w kamiennych prowadnicach, z kołowrotem do podnoszenia. Od niej woda spływa korytem w dół, do środkowej zastawki.",[
+        o("[Opuść zastawkę]","closed","quest:sq_cascade=fix;!var:cas_g=1","var:cas_g=1"),
+        o("[Podnieś zastawkę]","g_jam","quest:sq_cascade=fix;var:cas_g=1;!var:cas_s=1","var:cas_g=0"),
+        o("[Podnieś zastawkę]","flood","quest:sq_cascade=fix;var:cas_g=1;var:cas_s=1;!var:cas_d=1"),
+        o("[Podnieś zastawkę]","terraces","quest:sq_cascade=fix;var:cas_g=1;var:cas_s=1;var:cas_d=1","var:cas_g=0;flag:cas_upper_ok"),
         LEAVE],
-      alts=[("flag:thadwen_irrigated","Woda płynie równo przez wszystkie trzy zastawki i rozlewa się po tarasach. W kanałach cicho pluska.")]),
-    n("g_jam","Woda wraca do koryta i staje na zamulonej środkowej zastawce. Górny taras ma jej po brzegi, reszta dalej schnie.",[o("[Wróć do zastawek]","start")]),
-    n("flood","Woda rusza wszystkimi kanałami naraz i przez otwartą dolną zastawkę spada prosto na wioskę. Z dołu słychać krzyk, a potem przekleństwa po gnomiemu. Ktoś na górze w pośpiechu z powrotem zamyka górną zastawkę.",[o("[Wróć do zastawek]","start")]),
-    n("terraces","Woda spływa na górny taras, przelewa się przez oczyszczoną środkową zastawkę i napełnia środkowy taras. Dolna zastawka trzyma – wioska jest sucha. Został już tylko dolny taras.",[o("[Wróć do zastawek]","start")]),
-    n("mud_wet","Wchodzisz do koryta. Nurt od razu podcina ci nogi, wyrywa z rąk łopatę i niesie ją aż do wioski. Wygrzebujesz się na brzeg {g:mokry|mokra} po pas. Z wodą w kanale nic tu nie zrobisz.",[o("[Wróć do zastawek]","start")]),
-    n("mud_dry","W pustym korycie muł sięga ci do kolan. Wybierasz go łopatą i garściami, wyrzucasz połamane gałęzie. Po godzinie środkowa zastawka chodzi lekko jak drzwi w karczmie.",[o("[Wróć do zastawek]","start")]),
+      alts=[("flag:thadwen_irrigated","Górna zastawka jest podniesiona. Woda ze źródła płynie równo w dół koryta."),
+            ("var:cas_g=1","Górna zastawka jest opuszczona – deska siedzi w prowadnicach, a koryto poniżej schnie.")]),
+    n("closed","Kręcisz kołowrotem. Deska opada w prowadnice, a woda w korycie poniżej szybko opada. Po chwili zostaje samo błoto.",[LEAVE]),
+    n("g_jam","Deska idzie w górę i woda wraca do koryta – ale staje na zamulonej środkowej zastawce. Górny taras ma jej po brzegi, reszta dalej schnie.",[LEAVE]),
+    n("flood","Woda rusza korytem, przelewa się przez oczyszczoną środkową zastawkę i przez otwartą dolną spada prosto na wioskę. Z dołu słychać krzyk, a potem przekleństwa po gnomiemu. Ktoś przybiega i w pośpiechu z powrotem opuszcza górną zastawkę.",[LEAVE]),
+    n("terraces","Woda spływa na górny taras, przelewa się przez oczyszczoną środkową zastawkę i napełnia środkowy taras. Dolna zastawka trzyma – wioska jest sucha. Został już tylko dolny taras.",[LEAVE]))
+dlg("dlg_cascade_middle",
+    n("start","Środkowa zastawka, między górnym a środkowym tarasem. Koryto przed nią zapchały muł i połamane gałęzie – deska ani drgnie.",[
+        o("[Wybierz muł]","mud_wet","quest:sq_cascade=fix;!var:cas_s=1;!var:cas_g=1"),
+        o("[Wybierz muł]","mud_dry","quest:sq_cascade=fix;!var:cas_s=1;var:cas_g=1","var:cas_s=1;time:60"),
+        LEAVE],
+      alts=[("flag:thadwen_irrigated","Środkowa zastawka jest czysta i podniesiona. Woda przelewa się przez nią na środkowy taras."),
+            ("var:cas_s=1","Środkowa zastawka jest czysta. Deska chodzi lekko w prowadnicach.")]),
+    n("mud_wet","Wchodzisz do koryta. Nurt od razu podcina ci nogi, wyrywa z rąk łopatę i niesie ją aż do wioski. Wygrzebujesz się na brzeg {g:mokry|mokra} po pas. Z wodą w korycie nic tu nie zrobisz.",[LEAVE]),
+    n("mud_dry","W pustym korycie muł sięga ci do kolan. Wybierasz go łopatą i garściami, wyrzucasz połamane gałęzie. Po godzinie środkowa zastawka chodzi lekko jak drzwi w karczmie.",[LEAVE]))
+dlg("dlg_cascade_lower",
+    n("start","Dolna zastawka, tuż nad dachami wioski. Poniżej koryto skręca wąskim kanałem między chaty.",[
+        o("[Opuść zastawkę]","lclosed","quest:sq_cascade=fix;!var:cas_d=1","var:cas_d=1"),
+        o("[Podnieś zastawkę]","lopen","quest:sq_cascade=fix;var:cas_d=1;!flag:cas_upper_ok","var:cas_d=0"),
+        o("[Podnieś zastawkę]","success","quest:sq_cascade=fix;var:cas_d=1;flag:cas_upper_ok","var:cas_d=0"),
+        LEAVE],
+      alts=[("flag:thadwen_irrigated","Dolna zastawka jest podniesiona. Nadmiar wody schodzi wąskim kanałem obok chat."),
+            ("var:cas_d=1","Dolna zastawka jest opuszczona. Nawet cała woda z kaskady nie dotrze teraz do chat.")]),
+    n("lclosed","Opuszczasz dolną zastawkę. Teraz nawet cała woda z kaskady nie dotrze do chat.",[LEAVE]),
+    n("lopen","Podnosisz dolną zastawkę. Kanał pod nią jest pusty – woda nie dotarła jeszcze tak nisko.",[LEAVE]),
     n("success","Podnosisz dolną zastawkę. Woda z pełnego środkowego tarasu spływa łagodnie na dolny, rozlewa się między rzędami krzewów i dopiero nadmiar schodzi do wioski wąskim kanałem obok chat. Na dole ktoś klaszcze, a gnomy na tarasach podnoszą motyki.",[
         o("[Wróć do Pippy]","end",None,"flag:thadwen_irrigated;stamp:thadwen_irrigated;journal:Woda z kaskady doszła do wszystkich tarasów Thadwen, a wioska została sucha. Pippa czeka na wieści.")]))
 
@@ -1521,7 +1536,7 @@ quest("sq_flour","Mąka dla nabrzeża","Bryn z kuchni portowej w Walenhall dosta
   stage("find","Dowiedz się, gdzie podziały się cztery worki mąki z dostawy z Atelborn. Księga wyładunków leży przy przystani.",[ob("collect","flour_sack",4,"Worki mąki")],"report",marker="walenhall"),
   stage("report","Zanieś mąkę Bryn do kuchni portowej.",[],None,marker="walenhall")],xp=80,gold=15,rewards=[("ship_pass",1)],level=1,region="galithia")
 quest("sq_cistern","Woda pod skałą","Aldis, strażniczka cystern w Cienistej Skale, mówi, że co noc ubywa wody.",[
-  stage("hunt","Popilnuj cystern po zmroku i złap złodziei wody. Przy cembrowinie jest stara lanaryjska kratka.",[ob("kill","goblin",3,"Złodzieje wody",location="cienista_skala")],"report",marker="cienista_skala"),
+  stage("hunt","Złap złodziei wody: zaczaj się nocą przy starej lanaryjskiej kracie przy cysternie albo zejdź do kanałów pod skałą.",[ob("kill","goblin",3,"Złodzieje wody",location="cienista_skala")],"report",marker="cienista_skala"),
   stage("report","Wróć do Aldis.",[],None,marker="cienista_skala")],xp=110,gold=60,rewards=[("water",4)],onComplete="rep:antryian:3",level=2,region="antryian")
 quest("sq_cascade","Kaskada Thadwen","Sztorm zamulił kaskadę zastawek, która nawadnia tarasy Słonecznej Wyspy.",[
   stage("fix","Odetkaj kaskadę tak, by woda doszła do wszystkich tarasów, a wioska pod nimi została sucha.",[ob("flag","flag:thadwen_irrigated",text="Puść wodę na wszystkie tarasy")],"report",marker="wyspa_thadwen"),

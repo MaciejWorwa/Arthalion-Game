@@ -373,6 +373,7 @@ namespace Arthalion
         public List<LootEntry> treasure = new List<LootEntry>();
         public string bossScript;
         public string reqFlag;             // wejście zablokowane bez flagi
+        public string entrance;            // "story" – wejściem jest obiekt fabularny (np. kratka kanału), bez osobnego wejścia na mapie
     }
 
     [Serializable]
@@ -412,6 +413,7 @@ namespace Arthalion
         public int rep;                    // wymagana reputacja w królestwie
         public Dictionary<string, int> furniture = new Dictionary<string, int>();   // id wyposażenia → cena bazowa
         public string note;                // czym ta osada wyróżnia się przy urządzaniu domu
+        public string ownedDesc;           // opis na tabliczce po kupnie
     }
 
     [Serializable]
@@ -419,6 +421,8 @@ namespace Arthalion
     {
         public string name, dialogue, landmark, monster, sprite;
         public int depth;  // −1: ostatni poziom lochu
+        public string labelIf;   // podpis na mapie dopiero, gdy warunek spełniony (albo gdy postać zobaczy obiekt)
+        public bool entrance;    // obiekt jest wejściem do podziemi lokacji (zamiast osobnego wejścia na mapie)
     }
 
     [Serializable]
