@@ -57,12 +57,12 @@ namespace Arthalion
         }
 
         Building SettlementBuilding(string type, int x, int y, int w, int h, string name = null, string god = null,
-            string wall = "wall_stone", string floor = "wood_floor", int side = 2, string roof = null)
+            string wall = "wall_stone", string floor = "wood_floor", int side = 2, string roof = null, bool showOnMap = true)
         {
             var b = new Building { type = type, r = new RectI(x, y, w, h), name = name, god = god, roofMaterial = roof };
             BuildRoom(b, wall, god == null ? floor : "temple_floor", side);
             buildings.Add(b);
-            Furnish(b);
+            Furnish(b, showOnMap);
             return b;
         }
 
@@ -229,16 +229,16 @@ namespace Arthalion
             SettlementBuilding("temple", 47, 30, 13, 9, "Wielka Świątynia Tigarusa", "tigarus", roof: "copper");
             SettlementBuilding("inn", 40, 47, 11, 7);
             SettlementBuilding("jail", 6, 30, 10, 7, "Wielka Brama Celna");
-            SettlementBuilding("guild", 12, 49, 12, 8, "Cech Budowniczych Mostów", side: 0);
+            SettlementBuilding("guild", 12, 49, 12, 8, side: 0);
             SettlementPave(4, 20, 13, 10, "basalt_floor", replaceTerrain: true);
             SettlementBuilding("temple", 6, 21, 9, 7, "Kaplica Pansusa", "pansus", roof: "slate");
             SettlementBuilding("shop", 81, 34, 11, 7, "Wisząca Hala Handlowa");
             SettlementBuilding("warehouse", 82, 46, 9, 6, side: 0);
-            SettlementBuilding("smith", 45, 70, 8, 6, "Kuźnie Solarytu", side: 1);
+            SettlementBuilding("smith", 45, 70, 8, 6, side: 1);
             SettlementBuilding("house", 56, 70, 8, 6, side: 3);
             SettlementBuilding("house", 55, 49, 7, 6);
             SettlementBuilding("house", 58, 77, 6, 5, side: 0);
-            SettlementBuilding("guild", 45, 10, 12, 8, "Cytadela Zwierciadeł", roof: "copper");
+            SettlementBuilding("guild", 45, 10, 12, 8, roof: "copper");
             m.SetF(51, 8, "heliograph");
             m.SetF(19, 34, "heliograph");
             m.SetF(62, 44, "heliograph");
@@ -246,10 +246,8 @@ namespace Arthalion
             for (int y = 0; y < m.h - 1; y++)
                 for (int x = 0; x < m.w; x++)
                     if (m.GId(x, y) == "suspended_deck" && !m.G(x, y + 1).walk) m.SetG(x, y, "suspended_edge");
-            lv.AddLabel("Srebrny Splot", 51, 6, "landmark", 53, 18);
             lv.AddLabel("Most Pojednania", 102, 41, "landmark", 102, 43);
-            lv.AddLabel("Trzewia", 54, 67, "landmark", 53, 67);
-            SettlementEntries(new P2(53, 44), new P2(2, 43), "Korona · trakt Ligortu");
+            SettlementEntries(new P2(53, 44), new P2(2, 43), "Trakt Ligortu");
         }
 
         void BuildCienistaSkala(LocationDef d, long seed)
@@ -297,7 +295,6 @@ namespace Arthalion
             m.SetF(29, 19, "lanar_statue");
             m.SetF(46, 19, "lanar_statue");
             lv.AddLabel("Wieża Nocnego Ognia", 50, 17, "landmark", 50, 19);
-            lv.AddLabel("Podgłazie", 24, 45, "landmark", 25, 45);
             SettlementBuilding("smith", 20, 46, 9, 7, wall: adobe, floor: floor);
             SettlementBuilding("inn", 19, 59, 12, 8, wall: adobe, floor: floor, side: 0);
             SettlementBuilding("stable", 13, 69, 11, 7, wall: adobe, floor: floor, side: 0);
@@ -312,11 +309,11 @@ namespace Arthalion
             HouseRow(55, 76, 2, 9, adobe, floor, side: 0);
 
             lv.AddObject("well", 62, 57, "well", true).name = "Studnia cysterny";
-            lv.AddLabel("Studzieniec", 59, 51, "cistern", 61, 58);
+            lv.AddLabel("Cysterna", 59, 51, "cistern", 61, 58);
             lv.entries["npc:strazniczka_aldis"] = new P2(63, 56);
             SettlementWalls(new RectI(7, 43, 84, 37), adobe);
             ScatterFeatures(0.12f, (x, y) => m.zone[m.I(x, y)] == 0 && FreeOutside(x, y) && (y > 80 || x < 6 || x > 92));
-            SettlementEntries(new P2(46, 72), new P2(46, 84), "Przedmurze · trakt karawan");
+            SettlementEntries(new P2(46, 72), new P2(46, 84), "Trakt karawan");
         }
 
         void BuildElonhall(LocationDef d, long seed)
@@ -347,12 +344,8 @@ namespace Arthalion
             lv.AddObject("special", 74, 34, "statue", true).name = db.Text("statue_elonhall", "Pomnik Powstania Czarnej Gwiazdy");
             RiverPier(new P2(41, 39), 7, new P2(0, 1), "Stary Port", arrival: true);
             RiverPier(new P2(25, 54), 5, new P2(0, -1), "Przystań rybacka", arrival: false);
-            lv.AddLabel("Valora", 56, 47, "landmark", 56, 40);
             lv.AddLabel("Most Kupców", 31, 46, "landmark", 34, 46);
             lv.AddLabel("Most Pamięci", 100, 47, "landmark", 97, 47);
-            lv.AddLabel("Korona Valory", 74, 16, "landmark", 74, 19);
-            lv.AddLabel("Podrzecze", 43, 72, "landmark", 43, 72);
-            lv.AddLabel("Akademicka", 88, 72, "landmark", 88, 72);
 
             var palace = SettlementBuilding("castle", 43, 10, 20, 16, "Pałac Rady Złotych Pierścieni", roof: "copper");
             lv.entries["castle"] = new P2(palace.door.x, palace.door.y + 1);
@@ -417,8 +410,6 @@ namespace Arthalion
             RiverPier(new P2(52, 77), 7, new P2(0, 1), "Port morski", arrival: true);
             RiverPier(new P2(57, 55), 12, new P2(1, 0), "Doki rzeczne", arrival: false);
             RiverPier(new P2(36, 49), 8, new P2(1, 0), "Nabrzeże przeładunkowe", arrival: false);
-            lv.AddLabel("Mostowa", 51, 64, "landmark", 54, 64);
-            lv.AddLabel("Delta Valory", 59, 26, "landmark", 56, 36);
 
             const string adobe = "wall_sandstone", floor = "sandstone_floor";
             SettlementBuilding("temple", 24, 21, 12, 10, god: "vinri", wall: adobe, roof: "copper");
@@ -455,8 +446,7 @@ namespace Arthalion
                     if (m.G(x, y).water) m.SetG(x, y, "water_shallow");
             SettlementSquare(new P2(24, 36), "Plac garnizonu");
             RiverPier(new P2(47, 49), 7, new P2(1, 0), "Warowna przystań", arrival: true);
-            lv.AddLabel("Athera", 58, 24, "landmark", 55, 35);
-            lv.AddLabel("Most nad Atherą", 55, 33, "landmark", 55, 35);
+            lv.AddLabel("Most", 55, 33, "landmark", 55, 35);
             lv.AddLabel("Stary bród", 55, 63, "ford", 47, 66);
             SettlementBuilding("barracks", 33, 22, 13, 10, "Wieża Bródna", roof: "slate");
             SettlementBuilding("inn", 12, 23, 11, 8, wall: "wall_wood");
@@ -488,12 +478,9 @@ namespace Arthalion
             SettlementBridge(new P2(15, 43), new P2(36, 43), 5);
             SettlementBridge(new P2(56, 60), new P2(56, 77), 5);
             SettlementBridge(new P2(97, 60), new P2(97, 78), 5);
-            RiverPier(new P2(73, 60), 7, new P2(0, 1), "Przystań u zbiegu rzek", arrival: true);
+            RiverPier(new P2(73, 60), 7, new P2(0, 1), "Przystań rzeczna", arrival: true);
             SettlementSquare(new P2(65, 44), "Plac Pamięci");
             lv.AddObject("special", 65, 42, "statue", true).name = db.Text("statue_kaldorn", "Pomnik Erwina Żelaznorękiego.");
-            lv.AddLabel("Nawa", 24, 37, "landmark", 28, 43);
-            lv.AddLabel("Ishana", 86, 67, "landmark", 82, 63);
-            lv.AddLabel("Dzielnica Drewniana", 99, 43, "landmark", 98, 43);
 
             for (int x = 58; x <= 99; x++)
             {
@@ -511,7 +498,7 @@ namespace Arthalion
             SettlementBuilding("barracks", 39, 29, 13, 10, "Koszary królewskie");
             SettlementBuilding("smith", 37, 47, 8, 7);
             SettlementBuilding("shop", 64, 51, 12, 8, "Gildia Kupiecka");
-            SettlementBuilding("guild", 68, 31, 12, 8, "Cech Myśliwych");
+            SettlementBuilding("guild", 68, 31, 12, 8);
             SettlementBuilding("alchemist", 100, 24, 10, 7, wall: "wall_wood");
             SettlementBuilding("inn", 85, 49, 12, 8, wall: "wall_wood");
             SettlementBuilding("stable", 59, 78, 11, 8, wall: "wall_wood", side: 3);
@@ -551,9 +538,6 @@ namespace Arthalion
             lv.AddObject("special", 65, 92, "statue", true).name = db.Text("statue_durvan", "Pomnik Ostilgara.");
             lv.AddLabel("Molo Ostilgara", 65, 92, "landmark", 65, 90);
             lv.AddLabel("Żelazny Most", 39, 52, "landmark", 39, 55);
-            lv.AddLabel("Morawa", 28, 24, "landmark", 39, 55);
-            lv.AddLabel("Dzielnica Dymna", 56, 49, "landmark", 56, 57);
-            lv.AddLabel("Brodzisko", 19, 62, "landmark", 19, 63);
             SettlementSquare(new P2(78, 74), "Plac Kupców");
 
             for (int x = 41; x <= 118; x++)
@@ -575,7 +559,7 @@ namespace Arthalion
             SettlementBuilding("inn", 12, 73, 12, 8);
             SettlementBuilding("guild", 77, 53, 12, 10, "Archiwum Galithii");
             SettlementBuilding("shop", 80, 76, 12, 8);
-            SettlementBuilding("warehouse", 102, 74, 12, 8, "Dok Królewski");
+            SettlementBuilding("warehouse", 102, 74, 12, 8, "Dok Królewski", showOnMap: false);
             HouseRow(12, 60, 2, 8, wall: "wall_wood");
             HouseRow(45, 73, 2, 8);
             HouseRow(73, 64, 2, 8);
@@ -586,7 +570,6 @@ namespace Arthalion
             m.SetF(90, 67, "bench");
             m.SetF(113, 38, "mine_cart");
             m.SetF(115, 37, "support_beam");
-            lv.AddLabel("Dzielnica Kopalniana", 111, 36, "landmark", 111, 38);
             SettlementWalls(new RectI(7, 34, 112, 52), "wall_stone");
             for (int x = 19; x <= 23; x++) Gate(x, 85);
             for (int x = 59; x <= 70; x++) Gate(x, 85);
@@ -618,7 +601,7 @@ namespace Arthalion
             SettlementBuilding("temple", 32, 18, 10, 9, god: "buaan", roof: "slate");
             SettlementBuilding("temple", 44, 16, 10, 9, god: "pansus", roof: "slate");
             SettlementBuilding("temple", 55, 20, 10, 9, god: "tigarus", roof: "slate");
-            lv.AddLabel("Skorupa · Krąg Trzech Świątyń", 46, 31, "landmark", 46, 31);
+            lv.AddLabel("Krąg Trzech Świątyń", 46, 31, "landmark", 46, 31);
             SettlementBuilding("inn", 18, 30, 13, 9, "Karczma „Pod Pękniętym Kowadłem”", roof: "slate");
             SettlementBuilding("shop", 36, 32, 11, 7, roof: "slate");
             SettlementBuilding("jail", 14, 48, 11, 9, roof: "slate");
@@ -637,8 +620,6 @@ namespace Arthalion
                 SettlementPave(15, y, 29, 2, "farmland");
                 for (int x = 16; x <= 42; x += 2) m.SetF(x, y, "crops");
             }
-            lv.AddLabel("Dzielnica Prochowa", 88, 40, "landmark", 90, 43);
-            lv.AddLabel("Winne Stopnie", 29, 72, "landmark", 29, 73);
             SettlementWalls(new RectI(8, 12, 98, 54), "wall_stone");
             ScatterFeatures(0.15f, (x, y) => m.zone[m.I(x, y)] == 0 && FreeOutside(x, y));
             SettlementEntries(new P2(40, 45), new P2(2, 44), "Droga z Veymark");

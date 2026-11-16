@@ -988,7 +988,7 @@ namespace Arthalion
 
         bool FreeInside(Building b, P2 p) => b.r.Contains(p.x, p.y) && !m.HasF(p.x, p.y) && lv.ObjectAt(p.x, p.y) == null && P2.Cheb(p, b.door) > 1;
 
-        void Furnish(Building b)
+        void Furnish(Building b, bool showOnMap = true)
         {
             var r = b.r;
             void Feat(int x, int y, string t) { var p = Inside(b, x, y); if (FreeInside(b, p)) m.SetF(p.x, p.y, t); }
@@ -1098,7 +1098,7 @@ namespace Arthalion
                     b.npcSpots.Add(Inside(b, r.w / 2, r.h / 2));
                     break;
             }
-            NameAndLabel(b);
+            if (showOnMap) NameAndLabel(b);
             Exterior(b);
             AddRoof(b);
         }

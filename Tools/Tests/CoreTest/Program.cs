@@ -286,6 +286,7 @@ class Program {
           }
         if (city == "argent") {
           var forge = lv.labels.Single(l => l.kind == "smith");
+          Check(forge.text == "Kuźnia" && lv.labels.Where(l => l.kind == "guild").All(l => l.text == "Gildia"), "Argent: znaczniki usług mają jednoznaczne nazwy");
           var route = PathFinder.Find(lv, gate, new P2(forge.tx, forge.ty), 6000, true, false);
           Check(route != null && route.Count(p => m.GId(p.x, p.y) == "iron_walkway") >= 10, "Argent: długa przeprawa nad przepaścią do kuźni");
           Check(m.GId(35, 64) == "chasm" && lv.Blocked(35, 64), "Argent: po otchłani nie można chodzić");
@@ -293,6 +294,8 @@ class Program {
           Check(lv.roofs.All(r => r.snow == winter) && (winter || !m.ground.Contains(db.Tile("snow"))),
             "Argent: śnieg pojawia się w zimie");
         }
+        if (city == "durvan")
+          Check(lv.labels.All(l => l.text != "Morawa" && l.text != "Dok Królewski"), "Durvan: zbędne znaczniki są ukryte");
         if (city == "cienista_skala") {
           var abbot = lv.pendingNpcs.Single(n => n.npc == "abbot_milczacy");
           var monastery = lv.RoofAt(abbot.x, abbot.y);
@@ -1018,6 +1021,13 @@ class Program {
         foreach (var n in gt.level.actors.OfType<NpcActor>()) n.dead = true;   // nikt nie przeszkadza w teście E
         gt.InteractHere();
         Check(st.items.Count == itemsBefore && st.open == wasOpen, "E przy cudzym schowku (bez skradania) nic nie zabiera");
+        bool wasLocked = st.locked;
+        st.locked = false;
+        gt.ToggleStealth();
+        Check(gt.player.Has("stealth") && !gt.TryMove(st.x - spot.x, st.y - spot.y)
+          && st.items.Count == itemsBefore && st.open == wasOpen && gt.player.Pos == spot, "Próba wejścia w skrzynię podczas skradania nie otwiera schowka");
+        if (gt.player.Has("stealth")) gt.ToggleStealth();
+        st.locked = wasLocked;
         foreach (var n in gt.level.actors.OfType<NpcActor>()) n.dead = false;
       }
       // świadek przy schowku – zatrzymanie, zawartość zostaje

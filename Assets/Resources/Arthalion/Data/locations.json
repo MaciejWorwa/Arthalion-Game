@@ -2064,8 +2064,8 @@
    }
   ],
   "house": {
-   "name": "Dom przy Wysokiej Akademii",
-   "desc": "Kamienny dom w cieniu Akademii – sąsiedzi to magistrowie i ich uczniowie. Drogo, jak to w stolicy za murami.",
+   "name": "Dom w Elonhall",
+   "desc": "Dom w murach stolicy Ant-Ryianu, z łóżkiem i miejscem na własne wyposażenie.",
    "tier": "capital",
    "price": 6600,
    "rep": 25,
@@ -2077,7 +2077,7 @@
     "anvil": 750
    },
    "note": "Pracownie Akademii odsprzedają stoły alchemiczne taniej.",
-   "ownedDesc": "Kamienny dom w cieniu Akademii. Magistrowie z sąsiedztwa kłaniają ci się teraz jak równemu."
+   "ownedDesc": "Własny dach nad głową w stolicy Ant-Ryianu. Po długiej wyprawie masz gdzie odpocząć."
   }
  },
  {

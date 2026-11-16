@@ -70,7 +70,11 @@ namespace Arthalion
                     Msg(o.name + " – cudza własność. Przeszukasz ją, skradając się (X), albo z menu pod PPM (to kradzież).", MsgType.Info);
                     return false;
                 }
-                if (o.blocks && !(o.kind == "door" && o.open)) { Interact(o); return false; }
+                if (o.blocks && !(o.kind == "door" && o.open))
+                {
+                    if (o.kind != "chest") Interact(o);
+                    return false;
+                }
             }
             bool lava = level.Blocked(np.x, np.y) && HazardEnterable(np.x, np.y);
             if (level.Blocked(np.x, np.y) && !lava)
