@@ -16,6 +16,7 @@ namespace Arthalion
                 case "kaldorn": BuildKaldorn(d, seed); break;
                 case "durvan": BuildDurvan(d, seed); break;
                 case "kazalfell": BuildKazalfell(d, seed); break;
+                case "tessedorn": BuildTessedorn(d, seed); break;
                 default: return null;
             }
             var start = lv.entries["start"];
@@ -189,6 +190,41 @@ namespace Arthalion
             }
             int boatX = bank.x + 3 * direction.x + 2 * side.x, boatY = bank.y + 3 * direction.y + 2 * side.y;
             if (m.In(boatX, boatY) && m.G(boatX, boatY).water) m.SetF(boatX, boatY, "boat");
+        }
+
+        void BuildTessedorn(LocationDef d, long seed)
+        {
+            SettlementGround(d, seed, 76, 58);
+            roadTile = "cobble";
+            roofStyle = "slate";
+
+            // Estra płynie pod południową palisadą. Myrrena wpada do niej poniżej mostu.
+            SettlementChannel(false, 2, new P2(0, 44), new P2(22, 47), new P2(43, 46), new P2(61, 44), new P2(75, 41));
+            SettlementChannel(true, 1, new P2(61, 44), new P2(59, 51), new P2(55, 57));
+            SettlementPave(35, 0, 5, m.h);
+            SettlementPave(11, 23, 54, 4);
+            SettlementBridge(new P2(37, 42), new P2(37, 51), 5);
+            var square = new P2(37, 25);
+            SettlementSquare(square, "Plac nad Estrą");
+
+            SettlementBuilding("inn", 13, 13, 12, 8, "Karczma „Pod Oszronioną Belką”");
+            SettlementBuilding("smith", 43, 14, 10, 7);
+            SettlementBuilding("shop", 14, 30, 10, 6, "Skład przy Moście", side: 0);
+            SettlementBuilding("barracks", 42, 30, 11, 7, "Koszary i areszt nad Estrą", side: 0);
+            SettlementBuilding("house", 27, 14, 6, 6);
+            SettlementBuilding("house", 55, 14, 7, 6);
+            SettlementBuilding("house", 26, 30, 7, 6, side: 0);
+            SettlementBuilding("house", 55, 30, 7, 6, side: 0);
+
+            SettlementWalls(new RectI(9, 8, 58, 31), "palisade");
+            foreach (int x in new[] { 34, 40 })
+            {
+                m.SetF(x, 9, "brazier");
+                m.SetF(x, 37, "brazier");
+            }
+            ScatterFeatures(biome.featureDensity, (x, y) => m.zone[m.I(x, y)] == 0 && FreeOutside(x, y));
+            lv.AddLabel("Północna brama", 37, 6, "gate", 37, 8);
+            SettlementEntries(square, new P2(37, 55), "Trakt do Żelaznego Fortu");
         }
 
         void BuildArgent(LocationDef d, long seed)

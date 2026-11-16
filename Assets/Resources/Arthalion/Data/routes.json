@@ -458,6 +458,44 @@
   "km": 0
  },
  {
+  "a": "tessedorn",
+  "b": "zelazny_fort",
+  "type": "road",
+  "danger": 0.38,
+  "winterClosed": false,
+  "km": 0,
+  "path": [
+   {
+    "x": 1391,
+    "y": 623
+   },
+   {
+    "x": 1401,
+    "y": 653
+   },
+   {
+    "x": 1391,
+    "y": 731
+   },
+   {
+    "x": 1404,
+    "y": 802
+   },
+   {
+    "x": 1392,
+    "y": 826
+   }
+  ]
+ },
+ {
+  "a": "tessedorn",
+  "b": "grody_drimharow",
+  "type": "wild",
+  "danger": 0.55,
+  "winterClosed": true,
+  "km": 0
+ },
+ {
   "a": "graven",
   "b": "cienista_skala",
   "type": "road",

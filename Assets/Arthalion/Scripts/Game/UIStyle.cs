@@ -14,7 +14,7 @@ namespace Arthalion.UnityGame
         public static Color bad = new Color(1f, 0.45f, 0.4f);
         public static Color magic = new Color(0.7f, 0.65f, 1f);
         static bool ready;
-        static int builtFor = -1;
+        static GUISkin builtFor;
 
         static Texture2D T(string name, Color fallback)
         {
@@ -32,16 +32,16 @@ namespace Arthalion.UnityGame
 
         public static void Init()
         {
-            if (ready && builtFor == (GUI.skin != null ? GUI.skin.GetInstanceID() : 0)) return;
+            var skin = GUI.skin;
+            if (ready && builtFor == skin) return;
             ready = true;
             barStyles.Clear();
-            builtFor = GUI.skin != null ? GUI.skin.GetInstanceID() : 0;
-            var font = GUI.skin.font;
-            panel = new GUIStyle(GUI.skin.box) { normal = { background = T("panel", new Color(0.13f, 0.11f, 0.09f, 0.94f)), textColor = parchment }, border = new RectOffset(10, 10, 10, 10), padding = new RectOffset(12, 12, 10, 10) };
+            builtFor = skin;
+            panel = new GUIStyle(skin.box) { normal = { background = T("panel", new Color(0.13f, 0.11f, 0.09f, 0.94f)), textColor = parchment }, border = new RectOffset(10, 10, 10, 10), padding = new RectOffset(12, 12, 10, 10) };
             panelDark = new GUIStyle(panel) { normal = { background = T("panel_dark", new Color(0.07f, 0.06f, 0.05f, 0.92f)), textColor = parchment } };
             // napisy nigdy nie są obcinane przez własne pole (TextClipping.Overflow) – przycięte ogonki „ę”, „g”, „y” przy ciasnych polach;
             // szerokość i wysokość pól pilnuje audyt Tools/Tests/UiAudit
-            button = new GUIStyle(GUI.skin.button) { fontSize = 15, alignment = TextAnchor.MiddleCenter, border = new RectOffset(6, 6, 6, 6), padding = new RectOffset(8, 8, 4, 4), clipping = TextClipping.Overflow };
+            button = new GUIStyle(skin.button) { fontSize = 15, alignment = TextAnchor.MiddleCenter, border = new RectOffset(6, 6, 6, 6), padding = new RectOffset(8, 8, 4, 4), clipping = TextClipping.Overflow };
             button.normal.background = T("button", new Color(0.32f, 0.24f, 0.15f, 1)); button.normal.textColor = parchment;
             button.hover.background = T("button_hover", new Color(0.45f, 0.34f, 0.2f, 1)); button.hover.textColor = Color.white;
             button.active.background = T("button_active", new Color(0.22f, 0.17f, 0.1f, 1)); button.active.textColor = gold;
@@ -50,21 +50,21 @@ namespace Arthalion.UnityGame
             // zaznaczony przycisk: ta sama czcionka co zwykły mały (bez „powiększania” napisu) – inny kolor tła i ramka
             selCache.Clear();
             buttonSel = Sel(buttonSmall);
-            label = new GUIStyle(GUI.skin.label) { fontSize = 15, normal = { textColor = parchment }, wordWrap = false, richText = true, clipping = TextClipping.Overflow };
+            label = new GUIStyle(skin.label) { fontSize = 15, normal = { textColor = parchment }, wordWrap = false, richText = true, clipping = TextClipping.Overflow };
             labelSmall = new GUIStyle(label) { fontSize = 13 };
             labelBold = new GUIStyle(label) { fontStyle = FontStyle.Bold };
             title = new GUIStyle(label) { fontSize = 40, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, normal = { textColor = gold } };
             header = new GUIStyle(label) { fontSize = 20, fontStyle = FontStyle.Bold, normal = { textColor = gold } };
             wrap = new GUIStyle(label) { wordWrap = true };
             wrapSmall = new GUIStyle(labelSmall) { wordWrap = true };
-            slot = new GUIStyle(GUI.skin.box) { normal = { background = T("slot", new Color(0.18f, 0.15f, 0.12f, 1)) }, border = new RectOffset(4, 4, 4, 4), padding = new RectOffset(2, 2, 2, 2) };
+            slot = new GUIStyle(skin.box) { normal = { background = T("slot", new Color(0.18f, 0.15f, 0.12f, 1)) }, border = new RectOffset(4, 4, 4, 4), padding = new RectOffset(2, 2, 2, 2) };
             // dymki wyrównane do lewej (panel dziedziczy wyśrodkowanie po GUI.skin.box – trudno było przebiegać wzrokiem wiersze)
             tooltip = new GUIStyle(panelDark) { fontSize = 13, wordWrap = true, richText = true, alignment = TextAnchor.UpperLeft, padding = new RectOffset(8, 8, 6, 6), normal = { background = T("panel_dark", new Color(0.05f, 0.05f, 0.04f, 0.95f)), textColor = parchment } };
             center = new GUIStyle(label) { alignment = TextAnchor.MiddleCenter, wordWrap = true };
             centerBig = new GUIStyle(center) { fontSize = 22 };
-            textField = new GUIStyle(GUI.skin.textField) { fontSize = 18, normal = { textColor = Color.white }, focused = { textColor = Color.white } };
+            textField = new GUIStyle(skin.textField) { fontSize = 18, normal = { textColor = Color.white }, focused = { textColor = Color.white } };
             log = new GUIStyle(labelSmall) { wordWrap = true, richText = true };
-            toggle = new GUIStyle(GUI.skin.toggle) { fontSize = 15, normal = { textColor = parchment }, onNormal = { textColor = gold }, clipping = TextClipping.Overflow };
+            toggle = new GUIStyle(skin.toggle) { fontSize = 15, normal = { textColor = parchment }, onNormal = { textColor = gold }, clipping = TextClipping.Overflow };
         }
 
         /// <summary>Skraca tekst (po słowach, w ostateczności po znakach) i dodaje „…”, aż zmieści się w polu w danym stylu.</summary>

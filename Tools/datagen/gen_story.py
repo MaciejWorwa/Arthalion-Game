@@ -925,6 +925,30 @@ dlg("dlg_kasztelan_walenhall",
         o("Dziękuję.","end",None,"give:arenda_amulet;flag:arenda_trail_open;journal:Hrodvar przekazał amulet kręgu Arendy. Trakt z Walenhall przez Las Ostatniej Pieśni znów jest otwarty.")]),
     RUMN, RUMN2)
 
+dlg("dlg_watch_captain_dagna",
+    n("start","Dagna unosi rękę na powitanie. „Jeśli od północy słychać róg, idź prosto do miasta. Dwa krótkie sygnały oznaczają najazd.”",[
+        FINE,
+        o("Czego chcą Drimharowie?","raids"),
+        o("Jak dotrzeć do ich grodów?","grody"),
+        RUM,
+        o("Trzymajcie się.")],
+      alts=[("race:drimhar","Dagna odkłada listę wartowników i przygląda ci się uważnie. „Od rana patrzymy na północ. Jeśli znasz ludzi, którzy spalili nasz wóz, powiedz im, że następny pojedzie z eskortą.”")]),
+    n("raids","„Idą po wozy z solą, zbożem i żelazem. Kiedy zima skuje Estrę, próbują też podejść po lodzie. Po ostatnim najeździe połowę pali na północy trzeba było wymienić.”",[
+        o("Rozumiem.","start")]),
+    n("grody","Dagna kreśli palcem linię na mapie. „Za północną bramą trzymaj się niskich wzgórz. Jak zobaczysz na grzbietach grody z kamienia i kości, jesteś na miejscu. Po zimowych śnieżycach szlak jest nieprzejezdny.”",[
+        o("Dziękuję za wskazówki.","start")], act="discover:grody_drimharow"),
+    FINE_PAID, RUMN, RUMN2)
+
+dlg("dlg_innkeeper_mira",
+    n("start","Mira dorzuca do paleniska szczapę. „Miskę gulaszu mam dla każdego. Jeśli chcesz zostać do rana, jest wolne łóżko.”",[
+        o("Poproszę nocleg z posiłkiem. (10 talorów)","end","gold>=10","inn:10"),
+        o("Co robicie, kiedy straż da sygnał?","horn"),
+        RUM,
+        o("Bywaj.")]),
+    n("horn","„Dzieci z domów pod palisadą przychodzą tu się grzać. Przy ostatnim alarmie stary Borik siedział z nimi do świtu i uczył je grać w kości. Teraz, jak tylko słychać róg, maluchy wybiegają z domów z kubkami i kośćmi.”",[
+        o("Rozumiem.","start")]),
+    RUMN, RUMN2)
+
 dlg("dlg_skadra",
     n("start","Olbrzymka o bladoniebieskiej skórze, w futrze mamuta, z warkoczami spiętymi kośćmi. Musisz zadrzeć głowę, by spojrzeć jej w oczy. „Mały człowiek w moich grodach. Odważny albo głupi.”",[
         o("{g:Przyszedłem|Przyszłam} zdobyć szacunek Drimharów.","q","!queststarted:sq_skadra"),

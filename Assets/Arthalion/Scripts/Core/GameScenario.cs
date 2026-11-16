@@ -320,7 +320,6 @@ namespace Arthalion
                     }
                     RetreatRaiders();
                     return;
-                    break;
                 case "camp":
                     if (!scen.alarm)
                     {

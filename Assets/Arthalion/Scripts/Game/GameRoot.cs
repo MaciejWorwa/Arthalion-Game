@@ -13,7 +13,7 @@ namespace Arthalion.UnityGame
         static void Boot()
         {
             if (GameObject.Find("ArthalionDisableAutoBoot") != null) return;
-            if (UnityEngine.Object.FindFirstObjectByType<GameRoot>() != null) return;
+            if (UnityEngine.Object.FindAnyObjectByType<GameRoot>() != null) return;
             var go = new GameObject("Arthalion");
             go.AddComponent<GameRoot>();
         }
@@ -27,7 +27,7 @@ namespace Arthalion.UnityGame
         public GameDB db;
         public Game game;
         public Camera cam;
-        public AudioManager audio;
+        public AudioManager audioManager;
         public WorldView view;
         public WorldMapView mapView;
         public Screen2 screen = Screen2.Menu;
@@ -85,7 +85,7 @@ namespace Arthalion.UnityGame
             Application.targetFrameRate = 60;
             LoadDB();
             SetupCamera();
-            audio = new AudioManager(gameObject);
+            audioManager = new AudioManager(gameObject);
             game = new Game(db);
             view = new WorldView(this);
             mapView = new WorldMapView(this);
@@ -266,7 +266,7 @@ namespace Arthalion.UnityGame
         void Update()
         {
             float dt = Time.deltaTime;
-            if (audio != null) { UpdateAudioContext(dt); audio.Tick(Time.unscaledDeltaTime); }
+            if (audioManager != null) { UpdateAudioContext(dt); audioManager.Tick(Time.unscaledDeltaTime); }
             if (levelUpFlash > 0) levelUpFlash -= dt;
             if (screen != Screen2.Game || game.state == null) { if (view != null && view.go.activeSelf) view.go.SetActive(false); if (mapView.go.activeSelf) mapView.go.SetActive(false); return; }
             bool world = game.state.mode == "world";

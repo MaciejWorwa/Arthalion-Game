@@ -23,6 +23,8 @@ npc("filipus","Filipus Grono","Senior Bractwa Winiarzy","gnome","merchant","Jedw
 npc("thorgar","Thorgar Pamiętliwy","Nadsztygar Bractwa Głębin","dwarf","noble","Zna każdy tunel pod Kazalfell.",location="kazalfell",wiki="Thorgar Pamiętliwy")
 npc("bormfar","Bormfar Szalony","Łowca Smoków","human","hunter","Jedyny, który przeżył spotkanie ze smokiem w Wichrowych Grzbietach.",location="aethren",wiki="Bormfar Szalony")
 npc("skadra","Skadra „Burza Północy”","Wodzowa klanu Rogatych Czaszek","drimhar","noble","Wbrew tradycji stanęła na czele klanu. Dosiada mamuta Krwawego Kła.",gender="f",location="grody_drimharow",wiki="Skadra")
+npc("watch_captain_dagna","Dagna Klin","Dowódczyni straży Tessedornu","dwarf","guard","Dowodzi wartą i pilnuje dostaw z południa.",gender="f",location="tessedorn")
+npc("innkeeper_mira","Mira Węgrzyn","Karczmarka spod Oszronionej Belki","human","innkeeper","Prowadzi karczmę, w której chronią się woźnice i mieszkańcy z domów przy palisadzie.",gender="f",location="tessedorn")
 npc("soltys_przylesie","Wójt Bogumił","Wójt Przylesia","human","villager","",location="przylesie")
 npc("beekeeper_pim","Pim Miodnik","Pszczelarz z Ankandilu","gnome","merchant","",shop="honey",location="ankandil")
 npc("druid_fenwick","Fenwick Mchobrody","Druid z Kamiennych Ostępów","gnome","druid","Wie, gdzie kończy się bezpieczna ziemia.",location="grassdren",wiki="Druidzi",teaches=["entangle","stone_skin"])
@@ -114,6 +116,9 @@ enc("troll","Troll leśny","To, co {g:wziąłeś|wzięłaś} za omszały pień, 
 enc("mountain_troll","Troll górski","Głaz nad szlakiem porusza się. Dopiero gdy spada z niego śnieg, widać dłonie.", "ambush",["mountains","eagle_mountains"],LAND,monsters={"mountain_troll":1},mn=1,mx=1,weight=1,minDanger=2)
 enc("hasai_attack","Hasai","Śnieg eksploduje – dwugłowy biały wąż rzuca się na ciebie!","ambush",["eagle_mountains"],["wild","pass","trail"],monsters={"hasai":1},mn=1,mx=1,weight=1,minDanger=3)
 enc("drimhar_hunters","Łowcy Drimharów","Olbrzymi w mamucich futrach wracają z polowania. Patrzą, czy jesteś zdobyczą, czy gościem.","event",["tundra","mountains"],LAND,monsters={"drimhar_warrior":1},mn=1,mx=2,weight=1,options=[O("Pozdrów ich jak wojownik (Siła)","check:sila:80:xp:30,rep:galithia:1,msg:Olbrzym klepie cię w ramię tak mocno, że ledwo stoisz.|fight"),O("Ustąp im z drogi","msg:Olbrzymi przechodzą obok, śmiejąc się z twojej ostrożności.")])
+enc("tessedorn_raiders","Najeźdźcy spod Tessedornu","Obok rozbitego wozu Drimharowie rozcinają worki z zapasami. Jeden z olbrzymów porzuca łup, podnosi okutą maczugę i zastępuje ci drogę.",
+    "fight",links=["tessedorn|zelazny_fort","tessedorn|grody_drimharow"],
+    monsters={"drimhar_warrior":1},mn=1,mx=2,weight=4)
 enc("merchant","Wędrowny kupiec","Na poboczu stoi wóz kupiecki. Kupiec podnosi płachtę. „Szukasz racji albo opatrunku? Podejdź i zobacz, co wiozę.”","merchant",[],["road","trail"],weight=3)
 enc("pilgrims","Pielgrzymi","Grupa pielgrzymów zmierza do świątyni. Dzielą się z tobą chlebem i nowinami.","rumor",[],["road"],weight=2,loot=[("bread",1,1,2)],script="lore:{rumor};faith:1")
 enc("refugees","Rodzina na trakcie","Najmłodsze dziecko niesie pusty worek po mące. Starsza kobieta pyta, którędy do Walenhall. „W Lipowym Gaju dzieci od tygodni zasypiały przy głosach warty. W porcie może znajdziemy pracę i miejsce do spania.”","event",[],["road","trail"],kingdoms=["galithia"],weight=2,

@@ -22,7 +22,7 @@ namespace Arthalion.UnityGame
         // ------------------------------------------------------------------ ekwipunek: założone po lewej, siatka z filtrami i sortowaniem, szczegóły po prawej
         static readonly string[] InvTabs = { "Wszystko", "Broń", "Pancerz", "Biżuteria", "Mikstury", "Jedzenie", "Składniki", "Materiały", "Przybory", "Księgi", "Inne" };
         static readonly string[] InvSorts = { "własna kolejność", "rodzaj", "nazwa", "wartość", "waga", "rzadkość", "ostatnio zdobyte" };
-        enum SortMenu { None, Inventory, Chest, StorageBackpack }
+        enum SortMenu { None, Inventory, Chest, StorageBackpack, Shop }
         SortMenu sortMenu;
         Rect sortMenuRect;
         const int SortRowHeight = 25;
@@ -45,7 +45,13 @@ namespace Arthalion.UnityGame
         void HandleItemSortMenu()
         {
             if (sortMenu == SortMenu.None) return;
-            if (panel != (sortMenu == SortMenu.Inventory ? Panel.Inventory : Panel.Storage))
+            var owner = sortMenu switch
+            {
+                SortMenu.Inventory => Panel.Inventory,
+                SortMenu.Shop => Panel.Shop,
+                _ => Panel.Storage
+            };
+            if (panel != owner || (sortMenu == SortMenu.Shop && qtyMode != null))
             {
                 sortMenu = SortMenu.None;
                 return;
@@ -66,6 +72,10 @@ namespace Arthalion.UnityGame
                     case SortMenu.Inventory: invSort = choice; break;
                     case SortMenu.Chest: storageSortA = choice; break;
                     case SortMenu.StorageBackpack: storageSortB = choice; break;
+                    case SortMenu.Shop:
+                        shopSort = choice;
+                        shopScrollB = Vector2.zero;
+                        break;
                 }
             }
             sortMenu = SortMenu.None;
@@ -75,7 +85,13 @@ namespace Arthalion.UnityGame
         void DrawItemSortMenu()
         {
             if (sortMenu == SortMenu.None || Event.current.type != EventType.Repaint) return;
-            int current = sortMenu == SortMenu.Inventory ? invSort : sortMenu == SortMenu.Chest ? storageSortA : storageSortB;
+            int current = sortMenu switch
+            {
+                SortMenu.Inventory => invSort,
+                SortMenu.Chest => storageSortA,
+                SortMenu.Shop => shopSort,
+                _ => storageSortB
+            };
             GUI.Box(sortMenuRect, "", UIStyle.panel);
             for (int i = 0; i < InvSorts.Length; i++)
             {
@@ -200,7 +216,7 @@ namespace Arthalion.UnityGame
         /// <summary>Porządek wyświetlania plecaka wg wybranego sortowania (0 = własna kolejność, czyli kolejność listy).</summary>
         Comparison<ItemStack> InvComparison(List<ItemStack> inv) => InvComparison(inv, invSort);
 
-        /// <summary>Porządek listy przedmiotów wg sortowania z <see cref="InvSorts"/> (plecak, skrzynia w domu).</summary>
+        /// <summary>Porządek listy przedmiotów wg sortowania z <see cref="InvSorts"/>.</summary>
         Comparison<ItemStack> InvComparison(List<ItemStack> inv, int sort)
         {
             var order = new Dictionary<ItemStack, int>();

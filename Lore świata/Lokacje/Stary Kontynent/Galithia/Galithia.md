@@ -18,6 +18,8 @@ Podstawą gospodarki są górnictwo, obróbka [[Czerwona Stal|Czerwonej Stali]],
 
 Na południowym zachodzie, u podnóża [[Góry Północne|Gór Północnych]] i nad [[Morze Śródziemne|Morzem Śródziemnym]], leży Durvan. Wschodnie i południowo-wschodnie ziemie obejmują między innymi [[Wzgórza Sierot]], [[Las Ostatniej Pieśni]] oraz tereny prowadzące ku [[Góry Obłędu|Górom Obłędu]].
 
+Na mroźnej północy, przy ujściu Myrreny do Estry, leży [[Tessedorn]]. Mieszkańcy tego krasnoludzkiego miasteczka bronią przeprawy przed najazdami z pobliskich Grodów Drimharów.
+
 ## Wojna z Kainerem
 
 W 989 roku III Ery na wschodzie Galithii otwarto [[Wrota Wymiarów]], przez które wpływ [[Kainer|Kainera]] ponownie dosięgnął świata. Do 1046 roku wschodnia i część północno-zachodniej Galithii zostały spustoszone przez nieumarłych, licze i inne sługi boga śmierci. W 1033 roku upadł [[Słonogród]]. Durvan pozostaje niezdobytą stolicą i głównym ośrodkiem oporu, ale znaczna część królestwa utraciła kontakt z centralną władzą.

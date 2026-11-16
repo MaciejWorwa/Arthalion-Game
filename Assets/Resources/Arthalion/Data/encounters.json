@@ -518,6 +518,29 @@
   "seasonMonths": []
  },
  {
+  "id": "tessedorn_raiders",
+  "name": "Najeźdźcy spod Tessedornu",
+  "text": "Obok rozbitego wozu Drimharowie rozcinają worki z zapasami. Jeden z olbrzymów porzuca łup, podnosi okutą maczugę i zastępuje ci drogę.",
+  "type": "fight",
+  "biomes": [],
+  "routeTypes": [],
+  "routeLinks": [
+   "tessedorn|zelazny_fort",
+   "tessedorn|grody_drimharow"
+  ],
+  "kingdoms": [],
+  "monsters": {
+   "drimhar_warrior": 1
+  },
+  "minCount": 1,
+  "maxCount": 2,
+  "weight": 4,
+  "minDanger": 0,
+  "loot": [],
+  "options": [],
+  "seasonMonths": []
+ },
+ {
   "id": "merchant",
   "name": "Wędrowny kupiec",
   "text": "Na poboczu stoi wóz kupiecki. Kupiec podnosi płachtę. „Szukasz racji albo opatrunku? Podejdź i zobacz, co wiozę.”",

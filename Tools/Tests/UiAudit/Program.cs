@@ -429,11 +429,10 @@ class Program
             root.screen = Screen2.Menu;
             Frame(tag + "Menu", null, drawMainMenu);
             root.screen = Screen2.Create;
-            foreach (var info in new[] { "race", "prof", "god", "home" })
-                Frame(tag + "Tworzenie/" + info, () => { Set("cc", new Game.NewGameOptions { name = "Bożydar", race = "human", profession = "priest", homeland = "ligort", gender = "m", god = "pansus" }); Set("ccInfo", info); }, drawCreate);
+            Frame(tag + "Tworzenie", () => Set("cc", new Game.NewGameOptions { name = "Bożydar", race = "human", profession = "priest", homeland = "ligort", gender = "m", god = "pansus" }), drawCreate);
             // najdłuższe nazwy w wierszach wyglądu (fryzura, zarost, oczy z próbką koloru, znak)
-            Frame(tag + "Tworzenie/wygląd", () => { Set("cc", new Game.NewGameOptions { name = "Bożydar", race = "dwarf", profession = "priest", homeland = "ligort", gender = "m", god = "pansus", hairStyle = "wild", beard = "braided", eyes = "amber", outfit = "prof" }); Set("ccInfo", "race"); }, drawCreate);
-            Frame(tag + "Tworzenie/wygląd kobiety", () => { Set("cc", new Game.NewGameOptions { name = "Bożena", race = "drimhar", profession = "wildmage", homeland = "ligort", gender = "f", hairStyle = "bob", eyes = "violet", outfit = "festive" }); Set("ccInfo", "prof"); }, drawCreate);
+            Frame(tag + "Tworzenie/wygląd", () => Set("cc", new Game.NewGameOptions { name = "Bożydar", race = "dwarf", profession = "priest", homeland = "ligort", gender = "m", god = "pansus", hairStyle = "wild", beard = "braided", eyes = "amber", outfit = "prof" }), drawCreate);
+            Frame(tag + "Tworzenie/wygląd kobiety", () => Set("cc", new Game.NewGameOptions { name = "Bożena", race = "drimhar", profession = "wildmage", homeland = "ligort", gender = "f", hairStyle = "bob", eyes = "violet", outfit = "festive" }), drawCreate);
         }
 
         // ---- powtórzenia: ta sama liczba (ze znakiem, procentem albo dwucyfrowa) dwa razy w jednym dymku

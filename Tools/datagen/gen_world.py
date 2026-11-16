@@ -79,6 +79,10 @@ loc("kazallach","Kazallach","wild","galithia","volcanic",2,3,["mine_ore"],monste
     dungeon=D("kazallach_mine","Wnętrze Żelaznego Wulkanu","volcano",3,{"czerwiec_swarm":2,"morgras":2,"wargul":1.5},boss="morgras_chieftain",danger=4,treasure=[T("red_ore",1,3,6),T("red_steel_ingot",0.6,1,2)]),
     desc="Żelazny Wulkan na północ od Durvanu – źródło rudy Czerwonej Stali. Czerwce w szczelinach wskazują najbogatsze żyły.")
 loc("grody_drimharow","Grody Drimharów","village","galithia","tundra",1,2,["inn","notice"],[N("skadra",role="noble",race="drimhar")],races=["drimhar"],monsters={"mammoth":1,"woolly_rhino":1},desc="Twierdze z lodu, kości i kamienia na północnych krańcach – klany olbrzymów.",hidden=True)
+loc("tessedorn","Tessedorn","town","galithia","tundra",1,1,["inn","smith","shop","barracks","notice","walls"],
+    [N("watch_captain_dagna",building="barracks"),N("innkeeper_mira",building="inn")],
+    monsters={"wolf":1},races=["dwarf","dwarf","dwarf","human"],god="orillan",
+    desc="Małe miasto na mroźnej północy Galithii, na północnym brzegu Estry przy ujściu Myrreny. Wokół kamiennych domów stoi palisada. Mieszkają tu głównie krasnoludy i garstka ludzi, a straż wypatruje najeźdźców z pobliskich Grodów Drimharów.")
 # ============================ ANT-RYIAN
 loc("elonhall","Elonhall","capital","antryian","plains",3,0,["temple:orillan","temple:vinri","inn","smith","alchemist","market","stable","guild","notice","barracks"],
     [N("eldric",building="castle"),N("magistra_ilse",building="guild"),N("priest_uspienie",building="temple",god="orillan")],
@@ -284,9 +288,10 @@ write("locations", L)
 
 # ============================ TRASY
 R = []
-def r(a,b,type="road",danger=0.1,winter=False,km=0,safeFlag=None,safeDanger=None):
+def r(a,b,type="road",danger=0.1,winter=False,km=0,safeFlag=None,safeDanger=None,path=None):
     # safeFlag – flaga, po której odcinek staje się bezpieczniejszy (safeDanger zamiast danger)
-    R.append(clean({"a":a,"b":b,"type":type,"danger":danger,"winterClosed":winter,"km":km,"safeFlag":safeFlag,"safeDanger":safeDanger}))
+    R.append(clean({"a":a,"b":b,"type":type,"danger":danger,"winterClosed":winter,"km":km,"safeFlag":safeFlag,"safeDanger":safeDanger,
+                    "path":[{"x":x,"y":y} for x,y in path] if path else None}))
 # Ligort
 r("jondur","grassdren","road",0.15); r("grassdren","ankandil","road",0.12); r("grassdren","kamienne_ostepy","trail",0.35); r("grassdren","zlota_przystan","road",0.15)
 r("ankandil","modre_wzgorza","trail",0.12); r("ankandil","przylesie","road",0.15); r("ankandil","czarne_lustro","trail",0.25)
@@ -305,6 +310,8 @@ r("vanzir","gravefell","road",0.45); r("vanzir","lipowy_gaj","road",0.3); r("van
 r("walenhall","wiedzmie_torfowiska","trail",0.25); r("lipowy_gaj","wzgorza_sierot","trail",0.45); r("wzgorza_sierot","rubieze_umarlych","wild",0.55); r("gravefell","rubieze_umarlych","wild",0.55)
 r("rubieze_umarlych","wrota_wymiarow","wild",0.65); r("lipowy_gaj","las_ostatniej_piesni","trail",0.35); r("wiedzmie_torfowiska","las_ostatniej_piesni","wild",0.35)
 r("zelazny_fort","grody_drimharow","wild",0.5,True); r("hondfell","grody_drimharow","wild",0.5,True)
+r("tessedorn","zelazny_fort","road",0.38,path=[(1391,623),(1401,653),(1391,731),(1404,802),(1392,826)])
+r("tessedorn","grody_drimharow","wild",0.55,True)
 # Ant-Ryian
 r("graven","cienista_skala","road",0.15); r("cienista_skala","elonhall","road",0.12); r("elonhall","czarny_brod","road",0.15); r("czarny_brod","tharwern","road",0.2)
 r("czarny_brod","aethren","road",0.25); r("graven","elonhall","river",0.06); r("elonhall","czarny_brod","river",0.06)

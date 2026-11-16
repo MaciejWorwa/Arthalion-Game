@@ -266,7 +266,7 @@ class Program {
   }
 
   static void SettlementChecks(GameDB db, MapGenerator gen) {
-    string[] cities = { "argent", "cienista_skala", "elonhall", "graven", "czarny_brod", "kaldorn", "durvan", "kazalfell" };
+    string[] cities = { "argent", "cienista_skala", "elonhall", "graven", "czarny_brod", "kaldorn", "durvan", "kazalfell", "tessedorn" };
     foreach (string city in cities)
       foreach (int seed in new[] { 17, 311, 777, 5783 }) {
         var lv = gen.Generate(db.locations[city], 0, seed, seed == 311);
@@ -296,6 +296,15 @@ class Program {
         }
         if (city == "durvan")
           Check(lv.labels.All(l => l.text != "Morawa" && l.text != "Dok Królewski"), "Durvan: zbędne znaczniki są ukryte");
+        if (city == "tessedorn") {
+          var route = PathFinder.Find(lv, gate, start, 6000, true, false);
+          Check(route != null && route.Any(p => m.GId(p.x, p.y) == "bridge_south"),
+            $"Tessedorn/{seed}: wejście od traktu prowadzi przez most na Estrze");
+          foreach (var id in new[] { "watch_captain_dagna", "innkeeper_mira" }) {
+            var npc = lv.pendingNpcs.Single(n => n.npc == id);
+            Check(CanWalk(new P2(npc.x, npc.y)), $"Tessedorn/{seed}: można dojść do {id}");
+          }
+        }
         if (city == "cienista_skala") {
           var abbot = lv.pendingNpcs.Single(n => n.npc == "abbot_milczacy");
           var monastery = lv.RoofAt(abbot.x, abbot.y);
@@ -1348,6 +1357,31 @@ class Program {
       Check(U.Plural(1, "krok", "kroki", "kroków") == "krok" && U.Plural(3, "krok", "kroki", "kroków") == "kroki" && U.Plural(12, "krok", "kroki", "kroków") == "kroków" && U.Plural(22, "krok", "kroki", "kroków") == "kroki", "odmiana: krok/kroki/kroków");
       Console.WriteLine("  odpoczynek: OK (" + traps + " miejsc przy pułapkach)");
     } catch (Exception e) { Check(false, "odpoczynek: " + e); }
+    // Nocleg z wyżywieniem musi pomagać także przy wysokiej Sytości i niskiej Szybkości.
+    try {
+      var inn = new Game(db);
+      inn.NewGame(new Game.NewGameOptions { name="Ola", race="human", profession="mercenary", homeland="ligort", seed=82 });
+      inn.level.actors.RemoveAll(a => a != inn.player);
+      var c = inn.state.pc;
+      c.gold = 40;
+      foreach (float food in new[] { 0f, 70f, 90f, 100f }) {
+        c.food = food;
+        c.fatigue = 100;
+        c.hp = 1;
+        c.energy = 0;
+        inn.stats.Recalc();
+        int start = inn.NowMinutes, gold = c.gold;
+        inn.RunScript("inn:10", null);
+        Check(inn.NowMinutes - start == 480 && c.gold == gold - 10, $"karczma ({food} Sytości): osiem godzin snu i cena 10");
+        Check(Math.Abs(c.food - Math.Min(100, food + 15)) < 0.01f, $"karczma ({food} Sytości): po posiłkach jest {c.food}");
+        Check(!inn.player.dead && c.fatigue == 0 && c.hp == inn.stats.MaxHp && c.energy == inn.stats.MaxEnergy,
+          $"karczma ({food} Sytości): pełny odpoczynek");
+      }
+      int before = inn.NowMinutes;
+      float satiety = c.food;
+      inn.RunScript("inn:10", null);
+      Check(inn.NowMinutes == before && c.food == satiety && c.gold == 0, "karczma: brak noclegu i posiłku bez zapłaty");
+    } catch (Exception e) { Check(false, "nocleg w karczmie: " + e); }
     // 18b. dymki pokazują liczby z gry: przewidywany odpoczynek = to, co robi Rest; herezja przy zaklęciu = to, co nalicza CheckHeresy;
     //      wiara „słabnie” wtedy, gdy FaithUpkeep ją obniża; światło i cienie w dymku Zgonów = Wymiar Umarłych
     try {

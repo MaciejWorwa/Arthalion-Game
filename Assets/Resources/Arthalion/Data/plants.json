@@ -375,7 +375,7 @@
  {
   "id": "rdzawnik_surface",
   "name": "Rdzawnik",
-  "desc": "Grzyb na dawnych polach bitew i opuszczonych zbrojowniach.",
+  "desc": "Grzyb rosnący na dawnych polach bitew i w opuszczonych zbrojowniach.",
   "biomes": [
    "ashfields",
    "corrupted",
@@ -405,7 +405,7 @@
  {
   "id": "zludokwiat",
   "name": "Złudokwiat",
-  "desc": "Rzadki pasożyt najstarszych borów – fioletowo-granatowy kielich zagina percepcję.",
+  "desc": "Rzadki pasożyt najstarszych borów – jego fioletowo-granatowy kielich zagina percepcję.",
   "biomes": [
    "deep_forest",
    "golden_forest",

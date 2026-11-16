@@ -1984,6 +1984,53 @@
   "bosses": []
  },
  {
+  "id": "tessedorn",
+  "name": "Tessedorn",
+  "type": "town",
+  "kingdom": "galithia",
+  "biome": "tundra",
+  "x": 1371,
+  "y": 602,
+  "size": 1,
+  "danger": 1,
+  "features": [
+   "inn",
+   "smith",
+   "shop",
+   "barracks",
+   "notice",
+   "walls"
+  ],
+  "npcs": [
+   {
+    "npc": "watch_captain_dagna",
+    "building": "barracks",
+    "count": 1
+   },
+   {
+    "npc": "innkeeper_mira",
+    "building": "inn",
+    "count": 1
+   }
+  ],
+  "monsters": {
+   "wolf": 1
+  },
+  "desc": "Małe miasto na mroźnej północy Galithii, na północnym brzegu Estry przy ujściu Myrreny. Wokół kamiennych domów stoi palisada. Mieszkają tu głównie krasnoludy i garstka ludzi, a straż wypatruje najeźdźców z pobliskich Grodów Drimharów.",
+  "wiki": "Tessedorn",
+  "races": [
+   "dwarf",
+   "dwarf",
+   "dwarf",
+   "human"
+  ],
+  "god": "orillan",
+  "hidden": false,
+  "plants": [],
+  "port": false,
+  "bosses": []
+ },
+ {
   "id": "elonhall",
   "name": "Elonhall",
   "type": "capital",

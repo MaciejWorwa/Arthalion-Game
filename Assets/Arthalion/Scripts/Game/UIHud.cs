@@ -534,7 +534,7 @@ namespace Arthalion.UnityGame
         {
             if (game.state.mode == "local" && !game.PlayerCanAct) return;
             game.SwapWeaponSets();
-            audio?.Play("pickup", 0.6f);
+            audioManager?.Play("pickup", 0.6f);
             AfterPlayerAction();
         }
 

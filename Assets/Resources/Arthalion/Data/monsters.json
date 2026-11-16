@@ -459,63 +459,63 @@
   "scale": 1.0,
   "light": 0
  },
- {
-  "id": "orox",
-  "name": "Orox",
-  "desc": "Potężny roślinożerca o zawiniętych rogach – mieszanka bizona i tura. Groźny, gdy się go sprowokuje.",
-  "level": 6,
-  "hp": 91,
-  "attack": {
-   "min": 11,
-   "max": 20,
-   "type": "pierce"
+  {
+    "id": "orox",
+    "name": "Orox",
+    "desc": "Potężny roślinożerca o łukowato wygiętych rogach. Zwykle spokojny, lecz sprowokowany rusza do gwałtownej szarży.",
+    "level": 6,
+    "hp": 91,
+    "attack": {
+      "min": 11,
+      "max": 20,
+      "type": "pierce"
+    },
+    "acc": 75,
+    "evasion": 4,
+    "armor": 2,
+    "speed": 110,
+    "sight": 7,
+    "ai": "passive",
+    "tags": [
+      "beast"
+    ],
+    "loot": [
+      {
+        "item": "orox_horn",
+        "chance": 0.8,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "raw_meat",
+        "chance": 1,
+        "min": 2,
+        "max": 4
+      },
+      {
+        "item": "leather",
+        "chance": 1,
+        "min": 1,
+        "max": 2
+      }
+    ],
+    "xp": 78,
+    "resist": {},
+    "abilities": [
+      "m_charge"
+    ],
+    "abilityChance": 0.3,
+    "onHit": [],
+    "gold": 0,
+    "nightOnly": false,
+    "fullMoonOnly": false,
+    "camouflage": false,
+    "ranged": 0,
+    "summons": [],
+    "scale": 1.0,
+    "light": 0,
+    "wiki": "Orox"
   },
-  "acc": 75,
-  "evasion": 4,
-  "armor": 2,
-  "speed": 110,
-  "sight": 7,
-  "ai": "passive",
-  "tags": [
-   "beast"
-  ],
-  "loot": [
-   {
-    "item": "orox_horn",
-    "chance": 0.8,
-    "min": 1,
-    "max": 1
-   },
-   {
-    "item": "raw_meat",
-    "chance": 1,
-    "min": 2,
-    "max": 4
-   },
-   {
-    "item": "leather",
-    "chance": 1,
-    "min": 1,
-    "max": 2
-   }
-  ],
-  "xp": 78,
-  "resist": {},
-  "abilities": [
-   "m_charge"
-  ],
-  "abilityChance": 0.3,
-  "onHit": [],
-  "gold": 0,
-  "nightOnly": false,
-  "fullMoonOnly": false,
-  "camouflage": false,
-  "ranged": 0,
-  "summons": [],
-  "scale": 1.0,
-  "light": 0,
-  "wiki": "Orox"
- },
  {
   "id": "mammoth",
   "name": "Mamut",
@@ -628,55 +628,55 @@
   "light": 0,
   "wiki": "Nosorożec Włochaty"
  },
- {
-  "id": "bies",
-  "name": "Bies",
-  "desc": "Zdeformowany humanoid o wydłużonych kończynach i szponach – fragment woli człowieka, który umarł owładnięty jednym zamiarem.",
-  "level": 5,
-  "hp": 44,
-  "attack": {
-   "min": 8,
-   "max": 14,
-   "type": "cut"
+  {
+    "id": "bies",
+    "name": "Bies",
+    "desc": "Zniekształcona postać o nienaturalnie długich kończynach i zakrzywionych szponach. Jest pozostałością woli człowieka, który umarł owładnięty jednym pragnieniem.",
+    "level": 5,
+    "hp": 44,
+    "attack": {
+      "min": 8,
+      "max": 14,
+      "type": "cut"
+    },
+    "acc": 81,
+    "evasion": 12,
+    "armor": 1,
+    "speed": 120,
+    "sight": 8,
+    "ai": "aggressive",
+    "tags": [
+      "monster",
+      "solitary"
+    ],
+    "loot": [
+      {
+        "item": "bone_dust",
+        "chance": 0.5,
+        "min": 1,
+        "max": 1
+      }
+    ],
+    "xp": 53,
+    "resist": {
+      "holy": -0.3,
+      "poison": 0.5
+    },
+    "abilities": [
+      "m_bleed_claws"
+    ],
+    "abilityChance": 0.3,
+    "onHit": [],
+    "gold": 0,
+    "nightOnly": true,
+    "fullMoonOnly": false,
+    "camouflage": false,
+    "ranged": 0,
+    "summons": [],
+    "scale": 1.0,
+    "light": 0,
+    "wiki": "Bies"
   },
-  "acc": 81,
-  "evasion": 12,
-  "armor": 1,
-  "speed": 120,
-  "sight": 8,
-  "ai": "aggressive",
-  "tags": [
-   "monster",
-   "solitary"
-  ],
-  "loot": [
-   {
-    "item": "bone_dust",
-    "chance": 0.5,
-    "min": 1,
-    "max": 1
-   }
-  ],
-  "xp": 53,
-  "resist": {
-   "holy": -0.3,
-   "poison": 0.5
-  },
-  "abilities": [
-   "m_bleed_claws"
-  ],
-  "abilityChance": 0.3,
-  "onHit": [],
-  "gold": 0,
-  "nightOnly": true,
-  "fullMoonOnly": false,
-  "camouflage": false,
-  "ranged": 0,
-  "summons": [],
-  "scale": 1.0,
-  "light": 0,
-  "wiki": "Bies"
- },
  {
   "id": "blyskolot",
   "name": "Błyskolot",
@@ -912,69 +912,69 @@
   "light": 0,
   "wiki": "Hasai"
  },
- {
-  "id": "kurhaniec",
-  "name": "Kurhaniec",
-  "desc": "Padlinożerny ptak-nielot wielkości trzech metrów – skrzyżowanie strusia i sępa.",
-  "level": 4,
-  "hp": 39,
-  "attack": {
-   "min": 6,
-   "max": 12,
-   "type": "cut"
+  {
+    "id": "kurhaniec",
+    "name": "Kurhaniec",
+    "desc": "Trzymetrowy ptak nielot o potężnych nogach i głowie przypominającej sępią. Żeruje na padlinie, lecz potrafi też zaatakować żywą zdobycz.",
+    "level": 4,
+    "hp": 39,
+    "attack": {
+      "min": 6,
+      "max": 12,
+      "type": "cut"
+    },
+    "acc": 77,
+    "evasion": 8,
+    "armor": 1,
+    "speed": 135,
+    "sight": 9,
+    "ai": "aggressive",
+    "tags": [
+      "beast"
+    ],
+    "loot": [
+      {
+        "item": "kurhaniec_fat",
+        "chance": 0.7,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "kurhaniec_bile",
+        "chance": 0.5,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "kurhaniec_feathers",
+        "chance": 0.8,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "raw_meat",
+        "chance": 0.8,
+        "min": 1,
+        "max": 1
+      }
+    ],
+    "xp": 38,
+    "resist": {},
+    "abilities": [
+      "m_bleed_claws"
+    ],
+    "abilityChance": 0.15,
+    "onHit": [],
+    "gold": 0,
+    "nightOnly": false,
+    "fullMoonOnly": false,
+    "camouflage": false,
+    "ranged": 0,
+    "summons": [],
+    "scale": 1.0,
+    "light": 0,
+    "wiki": "Kurhaniec"
   },
-  "acc": 77,
-  "evasion": 8,
-  "armor": 1,
-  "speed": 135,
-  "sight": 9,
-  "ai": "aggressive",
-  "tags": [
-   "beast"
-  ],
-  "loot": [
-   {
-    "item": "kurhaniec_fat",
-    "chance": 0.7,
-    "min": 1,
-    "max": 1
-   },
-   {
-    "item": "kurhaniec_bile",
-    "chance": 0.5,
-    "min": 1,
-    "max": 1
-   },
-   {
-    "item": "kurhaniec_feathers",
-    "chance": 0.8,
-    "min": 1,
-    "max": 1
-   },
-   {
-    "item": "raw_meat",
-    "chance": 0.8,
-    "min": 1,
-    "max": 1
-   }
-  ],
-  "xp": 38,
-  "resist": {},
-  "abilities": [
-   "m_bleed_claws"
-  ],
-  "abilityChance": 0.15,
-  "onHit": [],
-  "gold": 0,
-  "nightOnly": false,
-  "fullMoonOnly": false,
-  "camouflage": false,
-  "ranged": 0,
-  "summons": [],
-  "scale": 1.0,
-  "light": 0,
-  "wiki": "Kurhaniec"
- },
  {
   "id": "szronica",
   "name": "Szronica",
@@ -1042,65 +1042,65 @@
   "light": 0,
   "wiki": "Szronica"
  },
- {
-  "id": "wargul",
-  "name": "Wargul",
-  "desc": "Ślepy czworonożny kopacz wielkości konia, oswojony przez morgrasów.",
-  "level": 7,
-  "hp": 81,
-  "attack": {
-   "min": 11,
-   "max": 20,
-   "type": "cut"
+  {
+    "id": "wargul",
+    "name": "Wargul",
+    "desc": "Ślepy, masywny czworonóg o potężnych pazurach, zdolny drążyć tunele w ziemi. Morgrasi wykorzystują go jako wierzchowca; zagrożony pluje żrącą wydzieliną.",
+    "level": 7,
+    "hp": 81,
+    "attack": {
+      "min": 11,
+      "max": 20,
+      "type": "cut"
+    },
+    "acc": 77,
+    "evasion": 4,
+    "armor": 2,
+    "speed": 100,
+    "sight": 8,
+    "ai": "aggressive",
+    "tags": [
+      "beast",
+      "darkvision"
+    ],
+    "loot": [
+      {
+        "item": "wargul_acid",
+        "chance": 0.6,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "wargul_milk",
+        "chance": 0.5,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "wargul_nose",
+        "chance": 0.5,
+        "min": 1,
+        "max": 1
+      }
+    ],
+    "xp": 97,
+    "resist": {},
+    "abilities": [
+      "m_charge",
+      "m_acid_spit"
+    ],
+    "abilityChance": 0.3,
+    "onHit": [],
+    "gold": 0,
+    "nightOnly": false,
+    "fullMoonOnly": false,
+    "camouflage": false,
+    "ranged": 0,
+    "summons": [],
+    "scale": 1.0,
+    "light": 0,
+    "wiki": "Wargul"
   },
-  "acc": 77,
-  "evasion": 4,
-  "armor": 2,
-  "speed": 100,
-  "sight": 8,
-  "ai": "aggressive",
-  "tags": [
-   "beast",
-   "darkvision"
-  ],
-  "loot": [
-   {
-    "item": "wargul_acid",
-    "chance": 0.6,
-    "min": 1,
-    "max": 1
-   },
-   {
-    "item": "wargul_milk",
-    "chance": 0.5,
-    "min": 1,
-    "max": 1
-   },
-   {
-    "item": "wargul_nose",
-    "chance": 0.5,
-    "min": 1,
-    "max": 1
-   }
-  ],
-  "xp": 97,
-  "resist": {},
-  "abilities": [
-   "m_charge",
-   "m_acid_spit"
-  ],
-  "abilityChance": 0.3,
-  "onHit": [],
-  "gold": 0,
-  "nightOnly": false,
-  "fullMoonOnly": false,
-  "camouflage": false,
-  "ranged": 0,
-  "summons": [],
-  "scale": 1.0,
-  "light": 0,
-  "wiki": "Wargul"
- },
  {
   "id": "wrzatnik",
   "name": "Wrzątnik",
@@ -1152,110 +1152,110 @@
   "light": 0,
   "wiki": "Wrzątnik"
  },
- {
-  "id": "tarczogrzbiet",
-  "name": "Tarczogrzbiet",
-  "desc": "Skrzyżowanie pancernika i kangura – pancerz odbija światło słońca.",
-  "level": 5,
-  "hp": 52,
-  "attack": {
-   "min": 6,
-   "max": 12,
-   "type": "blunt"
+  {
+    "id": "tarczogrzbiet",
+    "name": "Tarczogrzbiet",
+    "desc": "Krępe zwierzę o silnych tylnych łapach i grzbiecie pokrytym lśniącymi płytami pancerza. W obliczu zagrożenia osłania się twardą skorupą.",
+    "level": 5,
+    "hp": 52,
+    "attack": {
+      "min": 6,
+      "max": 12,
+      "type": "blunt"
+    },
+    "acc": 75,
+    "evasion": 6,
+    "armor": 4,
+    "speed": 115,
+    "sight": 6,
+    "ai": "passive",
+    "tags": [
+      "beast"
+    ],
+    "loot": [
+      {
+        "item": "tarczogrzbiet_plate",
+        "chance": 0.6,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "tarczogrzbiet_powder",
+        "chance": 0.8,
+        "min": 1,
+        "max": 1
+      }
+    ],
+    "xp": 54,
+    "resist": {
+      "fire": 0.3
+    },
+    "abilities": [
+      "m_shell"
+    ],
+    "abilityChance": 0.3,
+    "onHit": [],
+    "gold": 0,
+    "nightOnly": false,
+    "fullMoonOnly": false,
+    "camouflage": false,
+    "ranged": 0,
+    "summons": [],
+    "scale": 1.0,
+    "light": 0,
+    "wiki": "Tarczogrzbiet"
   },
-  "acc": 75,
-  "evasion": 6,
-  "armor": 4,
-  "speed": 115,
-  "sight": 6,
-  "ai": "passive",
-  "tags": [
-   "beast"
-  ],
-  "loot": [
-   {
-    "item": "tarczogrzbiet_plate",
-    "chance": 0.6,
-    "min": 1,
-    "max": 1
-   },
-   {
-    "item": "tarczogrzbiet_powder",
-    "chance": 0.8,
-    "min": 1,
-    "max": 1
-   }
-  ],
-  "xp": 54,
-  "resist": {
-   "fire": 0.3
+  {
+    "id": "rock_snail",
+    "name": "Ślimak skalny",
+    "desc": "Na stropach jaskiń ślimaki skalne nieruchomieją, do złudzenia przypominając stalaktyty. Gdy zdobycz znajdzie się pod nimi, chwytają ją długimi mackami.",
+    "level": 4,
+    "hp": 42,
+    "attack": {
+      "min": 5,
+      "max": 11,
+      "type": "blunt"
+    },
+    "acc": 75,
+    "evasion": 2,
+    "armor": 3,
+    "speed": 50,
+    "sight": 5,
+    "ai": "ambush",
+    "tags": [
+      "beast",
+      "darkvision"
+    ],
+    "loot": [
+      {
+        "item": "snail_slime",
+        "chance": 0.9,
+        "min": 1,
+        "max": 2
+      }
+    ],
+    "xp": 38,
+    "resist": {},
+    "abilities": [],
+    "abilityChance": 0.25,
+    "onHit": [
+      {
+        "status": "root",
+        "duration": 2,
+        "chance": 0.4,
+        "power": 1
+      }
+    ],
+    "gold": 0,
+    "nightOnly": false,
+    "fullMoonOnly": false,
+    "camouflage": true,
+    "ranged": 0,
+    "summons": [],
+    "scale": 1.0,
+    "light": 0,
+    "wiki": "Ślimak skalny"
   },
-  "abilities": [
-   "m_shell"
-  ],
-  "abilityChance": 0.3,
-  "onHit": [],
-  "gold": 0,
-  "nightOnly": false,
-  "fullMoonOnly": false,
-  "camouflage": false,
-  "ranged": 0,
-  "summons": [],
-  "scale": 1.0,
-  "light": 0,
-  "wiki": "Tarczogrzbiet"
- },
- {
-  "id": "rock_snail",
-  "name": "Ślimak skalny",
-  "desc": "Drapieżny mięczak udający stalaktyt. Chwyta ofiary czułkami.",
-  "level": 4,
-  "hp": 42,
-  "attack": {
-   "min": 5,
-   "max": 11,
-   "type": "blunt"
-  },
-  "acc": 75,
-  "evasion": 2,
-  "armor": 3,
-  "speed": 50,
-  "sight": 5,
-  "ai": "ambush",
-  "tags": [
-   "beast",
-   "darkvision"
-  ],
-  "loot": [
-   {
-    "item": "snail_slime",
-    "chance": 0.9,
-    "min": 1,
-    "max": 2
-   }
-  ],
-  "xp": 38,
-  "resist": {},
-  "abilities": [],
-  "abilityChance": 0.25,
-  "onHit": [
-   {
-    "status": "root",
-    "duration": 2,
-    "chance": 0.4,
-    "power": 1
-   }
-  ],
-  "gold": 0,
-  "nightOnly": false,
-  "fullMoonOnly": false,
-  "camouflage": true,
-  "ranged": 0,
-  "summons": [],
-  "scale": 1.0,
-  "light": 0,
-  "wiki": "Ślimak skalny"
- },
  {
   "id": "czerwiec_swarm",
   "name": "Rój czerwców",
@@ -1868,178 +1868,178 @@
   "light": 0,
   "wiki": "Skamielec"
  },
- {
-  "id": "piaskun",
-  "name": "Piaskun",
-  "desc": "Żywiołak z wirującego piasku – broń fizyczna niewiele mu robi, ale woda go skleja.",
-  "level": 8,
-  "hp": 78,
-  "attack": {
-   "min": 11,
-   "max": 19,
-   "type": "earth"
+  {
+    "id": "piaskun",
+    "name": "Piaskun",
+    "desc": "Żywiołak przybierający kształt wirującej kolumny piasku. Ostrza i groty przenikają przez jego ciało, lecz woda pozbawia go spójności.",
+    "level": 8,
+    "hp": 78,
+    "attack": {
+      "min": 11,
+      "max": 19,
+      "type": "earth"
+    },
+    "acc": 79,
+    "evasion": 10,
+    "armor": 0,
+    "speed": 105,
+    "sight": 8,
+    "ai": "aggressive",
+    "tags": [
+      "elemental"
+    ],
+    "loot": [
+      {
+        "item": "piaskun_sand",
+        "chance": 0.8,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "item": "elemental_core",
+        "chance": 0.3,
+        "min": 1,
+        "max": 1
+      }
+    ],
+    "xp": 121,
+    "resist": {
+      "cut": 0.6,
+      "pierce": 0.7,
+      "blunt": 0.5,
+      "earth": 0.8,
+      "air": 0.3,
+      "water": -0.75,
+      "poison": 1.0
+    },
+    "abilities": [
+      "m_sandstorm"
+    ],
+    "abilityChance": 0.3,
+    "onHit": [],
+    "gold": 0,
+    "nightOnly": false,
+    "fullMoonOnly": false,
+    "camouflage": false,
+    "ranged": 0,
+    "summons": [],
+    "scale": 1.0,
+    "light": 0,
+    "wiki": "Piaskun"
   },
-  "acc": 79,
-  "evasion": 10,
-  "armor": 0,
-  "speed": 105,
-  "sight": 8,
-  "ai": "aggressive",
-  "tags": [
-   "elemental"
-  ],
-  "loot": [
-   {
-    "item": "piaskun_sand",
-    "chance": 0.8,
-    "min": 1,
-    "max": 2
-   },
-   {
-    "item": "elemental_core",
-    "chance": 0.3,
-    "min": 1,
-    "max": 1
-   }
-  ],
-  "xp": 121,
-  "resist": {
-   "cut": 0.6,
-   "pierce": 0.7,
-   "blunt": 0.5,
-   "earth": 0.8,
-   "air": 0.3,
-   "water": -0.75,
-   "poison": 1.0
+  {
+    "id": "thought_thief",
+    "name": "Złodziej Myśli",
+    "desc": "Purpurowe, skrzydlate stworzenie o kocim pysku. Unika otwartej walki, a jego spojrzenie podobno wykrada wspomnienia.",
+    "level": 7,
+    "hp": 39,
+    "attack": {
+      "min": 5,
+      "max": 9,
+      "type": "cut"
+    },
+    "acc": 85,
+    "evasion": 25,
+    "armor": 0,
+    "speed": 140,
+    "sight": 9,
+    "ai": "coward",
+    "tags": [
+      "magical",
+      "flying"
+    ],
+    "loot": [
+      {
+        "item": "thief_brain",
+        "chance": 0.6,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "thief_wing",
+        "chance": 0.8,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "thief_ring",
+        "chance": 0.12,
+        "min": 1,
+        "max": 1
+      }
+    ],
+    "xp": 90,
+    "resist": {},
+    "abilities": [
+      "m_thought_steal"
+    ],
+    "abilityChance": 0.5,
+    "onHit": [],
+    "gold": 0,
+    "nightOnly": false,
+    "fullMoonOnly": false,
+    "camouflage": false,
+    "ranged": 0,
+    "summons": [],
+    "scale": 1.0,
+    "deathScript": "flag:thought_thief_slain",
+    "light": 0,
+    "wiki": "Złodziej Myśli"
   },
-  "abilities": [
-   "m_sandstorm"
-  ],
-  "abilityChance": 0.3,
-  "onHit": [],
-  "gold": 0,
-  "nightOnly": false,
-  "fullMoonOnly": false,
-  "camouflage": false,
-  "ranged": 0,
-  "summons": [],
-  "scale": 1.0,
-  "light": 0,
-  "wiki": "Piaskun"
- },
- {
-  "id": "thought_thief",
-  "name": "Złodziej Myśli",
-  "desc": "Purpurowe połączenie kota i nietoperza. Kradnie wspomnienia patrzącym mu w oczy.",
-  "level": 7,
-  "hp": 39,
-  "attack": {
-   "min": 5,
-   "max": 9,
-   "type": "cut"
+  {
+    "id": "rogodziob",
+    "name": "Rogodziób",
+    "desc": "Olbrzymi drapieżny ptak o rogowym wyrostku na czaszce. Spada na ofiary z powietrza, rozszarpując je szponami.",
+    "level": 10,
+    "hp": 124,
+    "attack": {
+      "min": 16,
+      "max": 28,
+      "type": "pierce"
+    },
+    "acc": 81,
+    "evasion": 12,
+    "armor": 2,
+    "speed": 125,
+    "sight": 10,
+    "ai": "aggressive",
+    "tags": [
+      "beast",
+      "flying",
+      "solitary"
+    ],
+    "loot": [
+      {
+        "item": "rogodziob_horn",
+        "chance": 0.7,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "raw_meat",
+        "chance": 1,
+        "min": 2,
+        "max": 3
+      }
+    ],
+    "xp": 186,
+    "resist": {},
+    "abilities": [
+      "m_charge",
+      "m_bleed_claws"
+    ],
+    "abilityChance": 0.3,
+    "onHit": [],
+    "gold": 0,
+    "nightOnly": false,
+    "fullMoonOnly": false,
+    "camouflage": false,
+    "ranged": 0,
+    "summons": [],
+    "scale": 1.05,
+    "light": 0,
+    "wiki": "Rogodziób"
   },
-  "acc": 85,
-  "evasion": 25,
-  "armor": 0,
-  "speed": 140,
-  "sight": 9,
-  "ai": "coward",
-  "tags": [
-   "magical",
-   "flying"
-  ],
-  "loot": [
-   {
-    "item": "thief_brain",
-    "chance": 0.6,
-    "min": 1,
-    "max": 1
-   },
-   {
-    "item": "thief_wing",
-    "chance": 0.8,
-    "min": 1,
-    "max": 1
-   },
-   {
-    "item": "thief_ring",
-    "chance": 0.12,
-    "min": 1,
-    "max": 1
-   }
-  ],
-  "xp": 90,
-  "resist": {},
-  "abilities": [
-   "m_thought_steal"
-  ],
-  "abilityChance": 0.5,
-  "onHit": [],
-  "gold": 0,
-  "nightOnly": false,
-  "fullMoonOnly": false,
-  "camouflage": false,
-  "ranged": 0,
-  "summons": [],
-  "scale": 1.0,
-  "deathScript": "flag:thought_thief_slain",
-  "light": 0,
-  "wiki": "Złodziej Myśli"
- },
- {
-  "id": "rogodziob",
-  "name": "Rogodziób",
-  "desc": "Smoczy Ptak – ogromny latający drapieżnik o rogowej narośli na czaszce.",
-  "level": 10,
-  "hp": 124,
-  "attack": {
-   "min": 16,
-   "max": 28,
-   "type": "pierce"
-  },
-  "acc": 81,
-  "evasion": 12,
-  "armor": 2,
-  "speed": 125,
-  "sight": 10,
-  "ai": "aggressive",
-  "tags": [
-   "beast",
-   "flying",
-   "solitary"
-  ],
-  "loot": [
-   {
-    "item": "rogodziob_horn",
-    "chance": 0.7,
-    "min": 1,
-    "max": 1
-   },
-   {
-    "item": "raw_meat",
-    "chance": 1,
-    "min": 2,
-    "max": 3
-   }
-  ],
-  "xp": 186,
-  "resist": {},
-  "abilities": [
-   "m_charge",
-   "m_bleed_claws"
-  ],
-  "abilityChance": 0.3,
-  "onHit": [],
-  "gold": 0,
-  "nightOnly": false,
-  "fullMoonOnly": false,
-  "camouflage": false,
-  "ranged": 0,
-  "summons": [],
-  "scale": 1.05,
-  "light": 0,
-  "wiki": "Rogodziób"
- },
  {
   "id": "great_vulture",
   "name": "Wielki Sęp",
@@ -2097,166 +2097,166 @@
   "wiki": "Rogodziób",
   "sprite": "rogodziob"
  },
- {
-  "id": "red_dragon",
-  "name": "Czerwony smok",
-  "desc": "Smok ognia z kraterów Kazallachu. Gruczoły przy gardle wyrzucają dwie wydzieliny, które zapalają się dopiero w powietrzu.",
-  "level": 19,
-  "hp": 520,
-  "attack": {
-   "min": 16,
-   "max": 30,
-   "type": "cut"
+  {
+    "id": "red_dragon",
+    "name": "Czerwony smok",
+    "desc": "Smok zamieszkujący kratery Kazallachu. Z jego paszczy wybucha ogień powstający z dwóch wydzielin, które zapalają się w kontakcie z powietrzem.",
+    "level": 19,
+    "hp": 520,
+    "attack": {
+      "min": 16,
+      "max": 30,
+      "type": "cut"
+    },
+    "acc": 85,
+    "evasion": 8,
+    "armor": 5,
+    "speed": 105,
+    "sight": 11,
+    "ai": "aggressive",
+    "tags": [
+      "dragon",
+      "boss",
+      "wild_dragon",
+      "flying"
+    ],
+    "loot": [
+      {
+        "item": "red_dragon_scale",
+        "chance": 1,
+        "min": 2,
+        "max": 4
+      },
+      {
+        "item": "red_dragon_blood",
+        "chance": 1,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "item": "red_dragon_glands",
+        "chance": 1,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "ruby_heart",
+        "chance": 1,
+        "min": 1,
+        "max": 1
+      }
+    ],
+    "xp": 670,
+    "resist": {
+      "fire": 0.9,
+      "ice": -0.3,
+      "cut": 0.25,
+      "pierce": 0.25,
+      "poison": 0.4
+    },
+    "abilities": [
+      "m_fire_breath",
+      "m_wing_buffet",
+      "m_tail_sweep",
+      "m_dragon_roar",
+      "m_charge"
+    ],
+    "abilityChance": 0.45,
+    "onHit": [],
+    "gold": 0,
+    "nightOnly": false,
+    "fullMoonOnly": false,
+    "camouflage": false,
+    "ranged": 0,
+    "summons": [],
+    "scale": 1.0,
+    "light": 0,
+    "wiki": "Smoki",
+    "density": 2
   },
-  "acc": 85,
-  "evasion": 8,
-  "armor": 5,
-  "speed": 105,
-  "sight": 11,
-  "ai": "aggressive",
-  "tags": [
-   "dragon",
-   "boss",
-   "wild_dragon",
-   "flying"
-  ],
-  "loot": [
-   {
-    "item": "red_dragon_scale",
-    "chance": 1,
-    "min": 2,
-    "max": 4
-   },
-   {
-    "item": "red_dragon_blood",
-    "chance": 1,
-    "min": 1,
-    "max": 2
-   },
-   {
-    "item": "red_dragon_glands",
-    "chance": 1,
-    "min": 1,
-    "max": 1
-   },
-   {
-    "item": "ruby_heart",
-    "chance": 1,
-    "min": 1,
-    "max": 1
-   }
-  ],
-  "xp": 670,
-  "resist": {
-   "fire": 0.9,
-   "ice": -0.3,
-   "cut": 0.25,
-   "pierce": 0.25,
-   "poison": 0.4
+  {
+    "id": "green_dragon",
+    "name": "Zielony smok",
+    "desc": "Potężny smok zamieszkujący Smocze Lasy. Jego omszałe łuski zlewają się z gęstą roślinnością, a oddech niesie żrący kwas i trujące opary.",
+    "level": 18,
+    "hp": 580,
+    "attack": {
+      "min": 15,
+      "max": 28,
+      "type": "cut"
+    },
+    "acc": 82,
+    "evasion": 4,
+    "armor": 6,
+    "speed": 95,
+    "sight": 10,
+    "ai": "aggressive",
+    "tags": [
+      "dragon",
+      "boss",
+      "wild_dragon"
+    ],
+    "loot": [
+      {
+        "item": "green_dragon_scale",
+        "chance": 1,
+        "min": 2,
+        "max": 4
+      },
+      {
+        "item": "green_dragon_blood",
+        "chance": 1,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "item": "green_dragon_glands",
+        "chance": 1,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "green_dragon_bile",
+        "chance": 1,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "emerald_heart",
+        "chance": 1,
+        "min": 1,
+        "max": 1
+      }
+    ],
+    "xp": 621,
+    "resist": {
+      "earth": 0.9,
+      "poison": 1.0,
+      "acid": 0.5,
+      "air": -0.3,
+      "fire": -0.15,
+      "cut": 0.2
+    },
+    "abilities": [
+      "m_acid_breath",
+      "m_poison_mist",
+      "m_tail_sweep",
+      "m_charge",
+      "m_dragon_roar"
+    ],
+    "abilityChance": 0.45,
+    "onHit": [],
+    "gold": 0,
+    "nightOnly": false,
+    "fullMoonOnly": false,
+    "camouflage": false,
+    "ranged": 0,
+    "summons": [],
+    "scale": 1.0,
+    "light": 0,
+    "wiki": "Smoki",
+    "density": 2
   },
-  "abilities": [
-   "m_fire_breath",
-   "m_wing_buffet",
-   "m_tail_sweep",
-   "m_dragon_roar",
-   "m_charge"
-  ],
-  "abilityChance": 0.45,
-  "onHit": [],
-  "gold": 0,
-  "nightOnly": false,
-  "fullMoonOnly": false,
-  "camouflage": false,
-  "ranged": 0,
-  "summons": [],
-  "scale": 1.0,
-  "light": 0,
-  "wiki": "Smoki",
-  "density": 2
- },
- {
-  "id": "green_dragon",
-  "name": "Zielony smok",
-  "desc": "Ciężki, omszały smok ziemi ze Smoczych Lasów. Zielone łuski giną wśród pnączy, a z paszczy bucha żrący kwas albo trujące opary.",
-  "level": 18,
-  "hp": 580,
-  "attack": {
-   "min": 15,
-   "max": 28,
-   "type": "cut"
-  },
-  "acc": 82,
-  "evasion": 4,
-  "armor": 6,
-  "speed": 95,
-  "sight": 10,
-  "ai": "aggressive",
-  "tags": [
-   "dragon",
-   "boss",
-   "wild_dragon"
-  ],
-  "loot": [
-   {
-    "item": "green_dragon_scale",
-    "chance": 1,
-    "min": 2,
-    "max": 4
-   },
-   {
-    "item": "green_dragon_blood",
-    "chance": 1,
-    "min": 1,
-    "max": 2
-   },
-   {
-    "item": "green_dragon_glands",
-    "chance": 1,
-    "min": 1,
-    "max": 1
-   },
-   {
-    "item": "green_dragon_bile",
-    "chance": 1,
-    "min": 1,
-    "max": 1
-   },
-   {
-    "item": "emerald_heart",
-    "chance": 1,
-    "min": 1,
-    "max": 1
-   }
-  ],
-  "xp": 621,
-  "resist": {
-   "earth": 0.9,
-   "poison": 1.0,
-   "acid": 0.5,
-   "air": -0.3,
-   "fire": -0.15,
-   "cut": 0.2
-  },
-  "abilities": [
-   "m_acid_breath",
-   "m_poison_mist",
-   "m_tail_sweep",
-   "m_charge",
-   "m_dragon_roar"
-  ],
-  "abilityChance": 0.45,
-  "onHit": [],
-  "gold": 0,
-  "nightOnly": false,
-  "fullMoonOnly": false,
-  "camouflage": false,
-  "ranged": 0,
-  "summons": [],
-  "scale": 1.0,
-  "light": 0,
-  "wiki": "Smoki",
-  "density": 2
- },
  {
   "id": "wild_blue_dragon",
   "name": "Prastary niebieski smok",
@@ -2334,82 +2334,82 @@
   "density": 2,
   "sprite": "blue_dragon"
  },
- {
-  "id": "white_dragon",
-  "name": "Biały smok",
-  "desc": "Smok lodu z Orlich Gór. Potrafi zatrzymać serce i zamarznąć na całe lata – śpiącego łatwo wziąć za ośnieżoną skałę.",
-  "level": 18,
-  "hp": 520,
-  "attack": {
-   "min": 15,
-   "max": 28,
-   "type": "cut"
+  {
+    "id": "white_dragon",
+    "name": "Biały smok",
+    "desc": "Wśród śniegów Orlich Gór łatwo pomylić go z ośnieżonym głazem. Potrafi pogrążyć swoje ciało w wieloletnim odrętwieniu, by przebudzić się po dziesiątkach lat.",
+    "level": 18,
+    "hp": 520,
+    "attack": {
+      "min": 15,
+      "max": 28,
+      "type": "cut"
+    },
+    "acc": 84,
+    "evasion": 8,
+    "armor": 5,
+    "speed": 105,
+    "sight": 11,
+    "ai": "ambush",
+    "tags": [
+      "dragon",
+      "boss",
+      "wild_dragon",
+      "flying"
+    ],
+    "loot": [
+      {
+        "item": "white_dragon_scale",
+        "chance": 1,
+        "min": 2,
+        "max": 4
+      },
+      {
+        "item": "white_dragon_blood",
+        "chance": 1,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "item": "white_dragon_glands",
+        "chance": 1,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "diamond_heart",
+        "chance": 1,
+        "min": 1,
+        "max": 1
+      }
+    ],
+    "xp": 611,
+    "resist": {
+      "ice": 1.0,
+      "water": 0.3,
+      "fire": -0.35,
+      "cut": 0.2,
+      "poison": 0.4
+    },
+    "abilities": [
+      "m_ice_breath",
+      "m_wing_buffet",
+      "m_tail_sweep",
+      "m_dragon_roar"
+    ],
+    "abilityChance": 0.45,
+    "onHit": [],
+    "gold": 0,
+    "nightOnly": false,
+    "fullMoonOnly": false,
+    "camouflage": true,
+    "ranged": 0,
+    "summons": [],
+    "scale": 1.0,
+    "light": 0,
+    "wiki": "Smoki",
+    "density": 2
   },
-  "acc": 84,
-  "evasion": 8,
-  "armor": 5,
-  "speed": 105,
-  "sight": 11,
-  "ai": "ambush",
-  "tags": [
-   "dragon",
-   "boss",
-   "wild_dragon",
-   "flying"
-  ],
-  "loot": [
-   {
-    "item": "white_dragon_scale",
-    "chance": 1,
-    "min": 2,
-    "max": 4
-   },
-   {
-    "item": "white_dragon_blood",
-    "chance": 1,
-    "min": 1,
-    "max": 2
-   },
-   {
-    "item": "white_dragon_glands",
-    "chance": 1,
-    "min": 1,
-    "max": 1
-   },
-   {
-    "item": "diamond_heart",
-    "chance": 1,
-    "min": 1,
-    "max": 1
-   }
-  ],
-  "xp": 611,
-  "resist": {
-   "ice": 1.0,
-   "water": 0.3,
-   "fire": -0.35,
-   "cut": 0.2,
-   "poison": 0.4
-  },
-  "abilities": [
-   "m_ice_breath",
-   "m_wing_buffet",
-   "m_tail_sweep",
-   "m_dragon_roar"
-  ],
-  "abilityChance": 0.45,
-  "onHit": [],
-  "gold": 0,
-  "nightOnly": false,
-  "fullMoonOnly": false,
-  "camouflage": true,
-  "ranged": 0,
-  "summons": [],
-  "scale": 1.0,
-  "light": 0,
-  "wiki": "Smoki",
-  "density": 2
- },
  {
   "id": "sea_dragon",
   "name": "Smok morski",
@@ -4511,73 +4511,73 @@
   "deathScript": "flag:arenda_grove_cleansed",
   "light": 0
  },
- {
-  "id": "biala_pani",
-  "name": "Biała Pani",
-  "desc": "Lanarka, która zdradziła swój lud dla Kainera. W miejscu trzeciego oka ma bliznę – i dziesiątki nowych oczu na całym ciele. Teraz to olbrzymi biały pająk.",
-  "level": 17,
-  "hp": 360,
-  "attack": {
-   "min": 14,
-   "max": 25,
-   "type": "pierce"
+  {
+    "id": "biala_pani",
+    "name": "Biała Pani",
+    "desc": "Lanarka, która oddała się służbie Kainera i przybrała postać olbrzymiego białego pająka. W miejscu jej trzeciego oka pozostała blizna, a dziesiątki nowych oczu pokrywają całe ciało.",
+    "level": 17,
+    "hp": 360,
+    "attack": {
+      "min": 14,
+      "max": 25,
+      "type": "pierce"
+    },
+    "acc": 84,
+    "evasion": 14,
+    "armor": 4,
+    "speed": 110,
+    "sight": 10,
+    "ai": "aggressive",
+    "tags": [
+      "undead_touched",
+      "boss",
+      "unique",
+      "darkvision"
+    ],
+    "loot": [
+      {
+        "item": "white_lady_silk",
+        "chance": 1,
+        "min": 1,
+        "max": 1
+      }
+    ],
+    "xp": 528,
+    "resist": {
+      "poison": 0.9,
+      "ice": 0.5,
+      "death": 0.7,
+      "fire": -0.3,
+      "holy": -0.3
+    },
+    "abilities": [
+      "m_web",
+      "m_paralyze_bite",
+      "m_death_bolt",
+      "m_thought_steal"
+    ],
+    "abilityChance": 0.5,
+    "onHit": [
+      {
+        "status": "poison",
+        "duration": 12,
+        "chance": 0.5,
+        "power": 4
+      }
+    ],
+    "gold": 300,
+    "nightOnly": false,
+    "fullMoonOnly": false,
+    "camouflage": false,
+    "ranged": 0,
+    "summons": [
+      "giant_spider"
+    ],
+    "scale": 1.2,
+    "deathScript": "flag:white_lady_dead",
+    "light": 0,
+    "wiki": "Biała Pani"
   },
-  "acc": 84,
-  "evasion": 14,
-  "armor": 4,
-  "speed": 110,
-  "sight": 10,
-  "ai": "aggressive",
-  "tags": [
-   "undead_touched",
-   "boss",
-   "unique",
-   "darkvision"
-  ],
-  "loot": [
-   {
-    "item": "white_lady_silk",
-    "chance": 1,
-    "min": 1,
-    "max": 1
-   }
-  ],
-  "xp": 528,
-  "resist": {
-   "poison": 0.9,
-   "ice": 0.5,
-   "death": 0.7,
-   "fire": -0.3,
-   "holy": -0.3
-  },
-  "abilities": [
-   "m_web",
-   "m_paralyze_bite",
-   "m_death_bolt",
-   "m_thought_steal"
-  ],
-  "abilityChance": 0.5,
-  "onHit": [
-   {
-    "status": "poison",
-    "duration": 12,
-    "chance": 0.5,
-    "power": 4
-   }
-  ],
-  "gold": 300,
-  "nightOnly": false,
-  "fullMoonOnly": false,
-  "camouflage": false,
-  "ranged": 0,
-  "summons": [
-   "giant_spider"
-  ],
-  "scale": 1.2,
-  "deathScript": "flag:white_lady_dead",
-  "light": 0,
-  "wiki": "Biała Pani"
- },
  {
   "id": "blue_dragon",
   "name": "Prastary niebieski smok",
@@ -4981,75 +4981,75 @@
   "light": 0,
   "wiki": "Równi Żywiołom"
  },
- {
-  "id": "wywerna",
-  "name": "Wywerna",
-  "desc": "Smukły, łuskowaty drapieżnik o błoniastych skrzydłach i grzechotce na końcu ogona. Prawie ślepa – widzi uszami. Pluje jadem.",
-  "level": 9,
-  "hp": 107,
-  "attack": {
-   "min": 12,
-   "max": 22,
-   "type": "pierce"
+  {
+    "id": "wywerna",
+    "name": "Wywerna",
+    "desc": "Smukły, niemal ślepy drapieżnik o błoniastych skrzydłach i ogonie zakończonym grzechotką. Za pomocą przenikliwych pisków wyczuwa otoczenie, a na zdobycz pluje śmiertelnym jadem.",
+    "level": 9,
+    "hp": 107,
+    "attack": {
+      "min": 12,
+      "max": 22,
+      "type": "pierce"
+    },
+    "acc": 81,
+    "evasion": 12,
+    "armor": 2,
+    "speed": 115,
+    "sight": 9,
+    "ai": "aggressive",
+    "tags": [
+      "beast",
+      "flying",
+      "darkvision"
+    ],
+    "loot": [
+      {
+        "item": "wyvern_venom_gland",
+        "chance": 0.7,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "wyvern_scale",
+        "chance": 0.6,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "item": "raw_meat",
+        "chance": 0.8,
+        "min": 1,
+        "max": 2
+      }
+    ],
+    "xp": 153,
+    "resist": {
+      "poison": 1.0
+    },
+    "abilities": [
+      "m_poison_spit",
+      "m_tail_sweep"
+    ],
+    "abilityChance": 0.3,
+    "onHit": [
+      {
+        "status": "poison",
+        "duration": 12,
+        "chance": 0.4,
+        "power": 2
+      }
+    ],
+    "gold": 0,
+    "nightOnly": false,
+    "fullMoonOnly": false,
+    "camouflage": false,
+    "ranged": 0,
+    "summons": [],
+    "scale": 1.0,
+    "light": 0,
+    "wiki": "Wywerna"
   },
-  "acc": 81,
-  "evasion": 12,
-  "armor": 2,
-  "speed": 115,
-  "sight": 9,
-  "ai": "aggressive",
-  "tags": [
-   "beast",
-   "flying",
-   "darkvision"
-  ],
-  "loot": [
-   {
-    "item": "wyvern_venom_gland",
-    "chance": 0.7,
-    "min": 1,
-    "max": 1
-   },
-   {
-    "item": "wyvern_scale",
-    "chance": 0.6,
-    "min": 1,
-    "max": 2
-   },
-   {
-    "item": "raw_meat",
-    "chance": 0.8,
-    "min": 1,
-    "max": 2
-   }
-  ],
-  "xp": 153,
-  "resist": {
-   "poison": 1.0
-  },
-  "abilities": [
-   "m_poison_spit",
-   "m_tail_sweep"
-  ],
-  "abilityChance": 0.3,
-  "onHit": [
-   {
-    "status": "poison",
-    "duration": 12,
-    "chance": 0.4,
-    "power": 2
-   }
-  ],
-  "gold": 0,
-  "nightOnly": false,
-  "fullMoonOnly": false,
-  "camouflage": false,
-  "ranged": 0,
-  "summons": [],
-  "scale": 1.0,
-  "light": 0,
-  "wiki": "Wywerna"
- },
  {
   "id": "pozeracz_dusz",
   "name": "Pożeracz Dusz",
@@ -5536,42 +5536,42 @@
   "light": 0,
   "wiki": "Morgrasi"
  },
- {
-  "id": "bandit_runner",
-  "name": "Posłaniec bandy",
-  "desc": "Chłopak z rogiem i lekkimi butami. Nie walczy – biegnie do dzwonu, a za nim zlatuje się cała banda.",
-  "level": 2,
-  "hp": 21,
-  "attack": {
-   "min": 2,
-   "max": 5,
-   "type": "blunt"
+  {
+    "id": "bandit_runner",
+    "name": "Posłaniec bandy",
+    "desc": "Lekkozbrojny posłaniec bandy. Na widok intruza zamiast walczyć biegnie do dzwonu, by zaalarmować pozostałych zbójów.",
+    "level": 2,
+    "hp": 21,
+    "attack": {
+      "min": 2,
+      "max": 5,
+      "type": "blunt"
+    },
+    "acc": 65,
+    "evasion": 12,
+    "armor": 0,
+    "speed": 85,
+    "sight": 9,
+    "ai": "aggressive",
+    "tags": [
+      "humanoid",
+      "bandit"
+    ],
+    "loot": [],
+    "xp": 24,
+    "resist": {},
+    "abilities": [],
+    "abilityChance": 0.25,
+    "onHit": [],
+    "gold": 5,
+    "nightOnly": false,
+    "fullMoonOnly": false,
+    "camouflage": false,
+    "ranged": 0,
+    "summons": [],
+    "scale": 1.0,
+    "light": 0
   },
-  "acc": 65,
-  "evasion": 12,
-  "armor": 0,
-  "speed": 85,
-  "sight": 9,
-  "ai": "aggressive",
-  "tags": [
-   "humanoid",
-   "bandit"
-  ],
-  "loot": [],
-  "xp": 24,
-  "resist": {},
-  "abilities": [],
-  "abilityChance": 0.25,
-  "onHit": [],
-  "gold": 5,
-  "nightOnly": false,
-  "fullMoonOnly": false,
-  "camouflage": false,
-  "ranged": 0,
-  "summons": [],
-  "scale": 1.0,
-  "light": 0
- },
  {
   "id": "merchant_wagon",
   "name": "Wóz kupiecki",

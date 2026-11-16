@@ -458,21 +458,33 @@ namespace Arthalion
 
         void RestAtInn(int price)
         {
+            if (!PlayerCanAct) return;
             var pc = state.pc;
             if (pc.gold < price) { Msg("Nie stać cię na nocleg (" + price + " " + db.config.currencyShort + ").", MsgType.Bad); return; }
             pc.gold -= price;
-            pc.food = Math.Min(100, pc.food + 35);
-            Msg("Płacisz za nocleg i ciepły posiłek.", MsgType.Info);
-            int minutes = 8 * 60;
-            // sen w karczmie przesuwa czas bez tur walki
-            int turns = minutes * 60 / db.config.secondsPerTurn;
-            for (int i = 0; i < turns && !gameOver; i++) EndPlayerAction(100);
-            pc.fatigue = 0;
-            pc.hp = stats.MaxHp; pc.energy = stats.MaxEnergy;
-            foreach (var el in GameDB.Elements) pc.strain[el] = Math.Max(0, U.GetOr(pc.strain, el) - 15);
-            if (level != null) state.lastShrine = state.lastShrine ?? level.locationId;
-            Msg("Budzisz się {g:wypoczęty|wypoczęta}. " + Calendar.ClockString(state.time) + ", " + Calendar.DateString(state.time) + ".", MsgType.Good);
+            const int mealFood = 35;
+            const int dinnerFood = 20;
+            float dinner = U.Clamp(100 - pc.food, 0, dinnerFood);
+            pc.food += dinner;
             stats.Recalc();
+            Msg("Płacisz za nocleg i wyżywienie. Dostajesz ciepłą kolację.", MsgType.Info);
+            int turns = 8 * 3600 / db.config.secondsPerTurn;
+            var rest = new RestProgress(pc, true, 1);
+            for (int i = 0; i < turns; i++)
+            {
+                player.nextTime = now + TurnTicks;
+                RunUntilPlayer(rest);
+                if (!PlayerCanAct) return;
+                MaybeBark();
+            }
+            // Część posiłku, która nie zmieściła się przy kolacji, zostaje na rano.
+            pc.food = Math.Min(100, pc.food + (mealFood - dinner));
+            pc.fatigue = 0;
+            foreach (var el in GameDB.Elements) pc.strain[el] = Math.Max(0, U.GetOr(pc.strain, el) - 15);
+            stats.Recalc();
+            pc.hp = stats.MaxHp; pc.energy = stats.MaxEnergy;
+            if (level != null) state.lastShrine = state.lastShrine ?? level.locationId;
+            Msg("Budzisz się {g:wypoczęty|wypoczęta} i jesz śniadanie. " + Calendar.ClockString(state.time) + ", " + Calendar.DateString(state.time) + ".", MsgType.Good);
         }
 
         void BuyHorse(int price)

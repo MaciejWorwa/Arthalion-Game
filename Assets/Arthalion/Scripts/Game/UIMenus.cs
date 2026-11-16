@@ -11,7 +11,6 @@ namespace Arthalion.UnityGame
         // stan kreatora
         Game.NewGameOptions cc;
         Vector2 ccScroll, descScroll;
-        string ccInfo = "";
         Texture2D menuBg;
 
         void DrawBackground()
@@ -39,7 +38,7 @@ namespace Arthalion.UnityGame
             float w = 320, x = (VW - w) / 2, y = VH * 0.42f;
             bool menuEnabled = panel != Panel.SaveLoad;
             GUI.enabled = menuEnabled;
-            if (GUI.Button(new Rect(x, y, w, 44), "Nowa gra", UIStyle.button)) { cc = new Game.NewGameOptions { name = "", race = "human", profession = "mercenary", homeland = "ligort", gender = "m" }; ccInfo = "race"; screen = Screen2.Create; }
+            if (GUI.Button(new Rect(x, y, w, 44), "Nowa gra", UIStyle.button)) { cc = new Game.NewGameOptions { name = "", race = "human", profession = "mercenary", homeland = "ligort", gender = "m" }; screen = Screen2.Create; }
             y += 52;
             var latest = LatestSave();
             GUI.enabled = menuEnabled && latest != null;
@@ -89,14 +88,14 @@ namespace Arthalion.UnityGame
             foreach (var race in db.races.Values)
             {
                 if (!race.playable) continue;
-                if (GUI.Button(new Rect(x0, y0, colW, 28), race.name, cc.race == race.id ? UIStyle.buttonSel : UIStyle.buttonSmall)) { if (cc.race != race.id) { cc.skin = 0; cc.hair = 0; cc.beard = null; } cc.race = race.id; ccInfo = "race"; }
+                if (GUI.Button(new Rect(x0, y0, colW, 28), race.name, cc.race == race.id ? UIStyle.buttonSel : UIStyle.buttonSmall)) { if (cc.race != race.id) { cc.skin = 0; cc.hair = 0; cc.beard = null; } cc.race = race.id; }
                 y0 += 31;
             }
             y0 += 8;
             GUI.Label(new Rect(x0, y0, colW, 24), "Ojczyzna (miejsce startu)", UIStyle.labelBold); y0 += 26;
             foreach (var h in db.homelands.Values)
             {
-                if (GUI.Button(new Rect(x0, y0, colW, 28), h.name + " – " + db.LocationName(h.startLocation), cc.homeland == h.id ? UIStyle.buttonSel : UIStyle.buttonSmall)) { cc.homeland = h.id; ccInfo = "home"; }
+                if (GUI.Button(new Rect(x0, y0, colW, 28), h.name + " – " + db.LocationName(h.startLocation), cc.homeland == h.id ? UIStyle.buttonSel : UIStyle.buttonSmall)) { cc.homeland = h.id; }
                 y0 += 31;
             }
             // kolumna 2: profesja, bóg
@@ -105,7 +104,7 @@ namespace Arthalion.UnityGame
             foreach (var p in db.professions.Values)
             {
                 if (p.id == "general") continue;
-                if (GUI.Button(new Rect(x1, y1, colW, 28), p.name, cc.profession == p.id ? UIStyle.buttonSel : UIStyle.buttonSmall)) { cc.profession = p.id; ccInfo = "prof"; if (p.needsGod && string.IsNullOrEmpty(cc.god)) cc.god = "pansus"; }
+                if (GUI.Button(new Rect(x1, y1, colW, 28), p.name, cc.profession == p.id ? UIStyle.buttonSel : UIStyle.buttonSmall)) { cc.profession = p.id; if (p.needsGod && string.IsNullOrEmpty(cc.god)) cc.god = "pansus"; }
                 y1 += 31;
             }
             var prof = db.professions[cc.profession];
@@ -113,13 +112,13 @@ namespace Arthalion.UnityGame
             GUI.Label(new Rect(x1, y1, colW, 24), prof.needsGod ? "Bóg (Znamię kapłańskie)" : "Patron (opcjonalnie)", UIStyle.labelBold); y1 += 26;
             if (!prof.needsGod)
             {
-                if (GUI.Button(new Rect(x1, y1, colW, 26), "Brak patrona", string.IsNullOrEmpty(cc.god) ? UIStyle.buttonSel : UIStyle.buttonSmall)) { cc.god = ""; ccInfo = "god"; }
+                if (GUI.Button(new Rect(x1, y1, colW, 26), "Brak patrona", string.IsNullOrEmpty(cc.god) ? UIStyle.buttonSel : UIStyle.buttonSmall)) { cc.god = ""; }
                 y1 += 29;
             }
             foreach (var g in db.gods.Values)
             {
                 if (g.forbidden) continue;
-                if (GUI.Button(new Rect(x1, y1, colW, 26), g.name + " (" + GameDB.ElementName(g.element).ToLower() + ")", cc.god == g.id ? UIStyle.buttonSel : UIStyle.buttonSmall)) { cc.god = g.id; ccInfo = "god"; }
+                if (GUI.Button(new Rect(x1, y1, colW, 26), g.name + " (" + GameDB.ElementName(g.element).ToLower() + ")", cc.god == g.id ? UIStyle.buttonSel : UIStyle.buttonSmall)) { cc.god = g.id; }
                 y1 += 29;
             }
             if (prof.wildMage)
@@ -300,7 +299,7 @@ namespace Arthalion.UnityGame
             GUI.Label(new Rect(r.x + 20, r.y + 14, 400, 30), "Opcje", UIStyle.header);
             float y = r.y + 60;
             GUI.Label(new Rect(r.x + 20, y, 300, 22), "Dźwięk", new GUIStyle(UIStyle.labelBold) { normal = { textColor = UIStyle.gold } }); y += 28;
-            if (audio != null)
+            if (audioManager != null)
             {
                 float Vol(string label, float v, ref float yy, string tip)
                 {
@@ -311,13 +310,13 @@ namespace Arthalion.UnityGame
                     yy += 36;
                     return nv;
                 }
-                float m0 = audio.master, m1 = audio.music, m2 = audio.effects, m3 = audio.ambience;
-                audio.master = Vol("Głośność ogólna", audio.master, ref y, "Mnoży wszystkie pozostałe głośności.");
-                audio.music = Vol("Muzyka", audio.music, ref y, "Muzyka zmienia się z miejscem i sytuacją: osady, dzicz, podziemia, walka, podróż.");
-                audio.effects = Vol("Efekty", audio.effects, ref y, "Ciosy, zaklęcia, drzwi, monety, sygnały interfejsu.");
-                audio.ambience = Vol("Otoczenie", audio.ambience, ref y, "Tła: ptaki za dnia, świerszcze nocą, wiatr w górach, kapanie wody w lochach, gwar osady, morze.");
-                if (Mathf.Abs(m2 - audio.effects) > 0.001f) audio.Play("hit", 0.8f, 0.05f, 0.25f);   // próbka głośności efektów
-                if (m0 != audio.master || m1 != audio.music || m2 != audio.effects || m3 != audio.ambience) audioDirty = true;
+                float m0 = audioManager.master, m1 = audioManager.music, m2 = audioManager.effects, m3 = audioManager.ambience;
+                audioManager.master = Vol("Głośność ogólna", audioManager.master, ref y, "Mnoży wszystkie pozostałe głośności.");
+                audioManager.music = Vol("Muzyka", audioManager.music, ref y, "Muzyka zmienia się z miejscem i sytuacją: osady, dzicz, podziemia, walka, podróż.");
+                audioManager.effects = Vol("Efekty", audioManager.effects, ref y, "Ciosy, zaklęcia, drzwi, monety, sygnały interfejsu.");
+                audioManager.ambience = Vol("Otoczenie", audioManager.ambience, ref y, "Tła: ptaki za dnia, świerszcze nocą, wiatr w górach, kapanie wody w lochach, gwar osady, morze.");
+                if (Mathf.Abs(m2 - audioManager.effects) > 0.001f) audioManager.Play("hit", 0.8f, 0.05f, 0.25f);   // próbka głośności efektów
+                if (m0 != audioManager.master || m1 != audioManager.music || m2 != audioManager.effects || m3 != audioManager.ambience) audioDirty = true;
             }
             y += 8;
             GUI.Label(new Rect(r.x + 20, y, 300, 22), "Obraz", new GUIStyle(UIStyle.labelBold) { normal = { textColor = UIStyle.gold } }); y += 28;
@@ -335,12 +334,12 @@ namespace Arthalion.UnityGame
             if (GUI.Button(new Rect(r.xMax - 140, r.yMax - 52, 120, 36), "Zamknij", UIStyle.button))
             {
                 PlayerPrefs.SetFloat("arth_ui", uiScale); PlayerPrefs.SetFloat("arth_zoom", zoom);
-                audio?.Save();
+                audioManager?.Save();
                 PlayerPrefs.Save();
                 audioDirty = false;
                 panel = screen == Screen2.Game ? Panel.Pause : Panel.None;
             }
-            if (audioDirty && Event.current.type == EventType.MouseUp) { audio?.Save(); audioDirty = false; }
+            if (audioDirty && Event.current.type == EventType.MouseUp) { audioManager?.Save(); audioDirty = false; }
         }
         bool audioDirty;
 

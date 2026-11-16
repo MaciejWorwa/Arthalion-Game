@@ -86,10 +86,11 @@ namespace Arthalion.UnityGame
         // okno wyboru ilości przy kupnie/sprzedaży
         string qtyMode; int qtyIndex, qtyVal, qtyMax; ItemStack qtyStack;
         bool shopShowAll;
+        int shopSort;
 
         void OpenQty(string mode, int index, ItemStack st, int max)
         {
-            if (max <= 1) { if (mode == "buy") game.Buy(shopId, index, 1); else game.Sell(shopId, index, 1); audio?.Play("coins", 0.6f); return; }
+            if (max <= 1) { if (mode == "buy") game.Buy(shopId, index, 1); else game.Sell(shopId, index, 1); audioManager?.Play("coins", 0.6f); return; }
             qtyMode = mode; qtyIndex = index; qtyStack = st; qtyMax = max; qtyVal = 1;
         }
 
@@ -134,7 +135,7 @@ namespace Arthalion.UnityGame
             {
                 int idx = buy ? game.ShopStock(shopId).IndexOf(qtyStack) : game.state.pc.inventory.IndexOf(qtyStack);
                 if (idx >= 0) { if (buy) game.Buy(shopId, idx, qtyVal); else game.Sell(shopId, idx, qtyVal); }
-                audio?.Play("coins", 0.6f);
+                audioManager?.Play("coins", 0.6f);
                 qtyMode = null;
             }
             GUI.enabled = true;
@@ -185,11 +186,19 @@ namespace Arthalion.UnityGame
             GUI.EndScrollView();
             var rr = new Rect(lr.xMax + 16, top, half, r.yMax - 16 - top);
             GUI.Box(rr, "", UIStyle.panelDark);
-            GUI.Label(new Rect(rr.x + 8, rr.y + 4, 200, 22), "Sprzedaż", UIStyle.labelBold);
-            shopShowAll = GUI.Toggle(new Rect(rr.xMax - 190, rr.y + 4, 182, 22), shopShowAll, " Pokaż wszystkie", UIStyle.toggle);
+            GUI.Label(new Rect(rr.x + 8, rr.y + 4, half - 156, 22), "Sprzedaż", UIStyle.labelBold);
+            shopShowAll = GUI.Toggle(new Rect(rr.xMax - 144, rr.y + 4, 136, 22), shopShowAll, " Pokaż wszystkie", UIStyle.toggle);
+            float sortWidth = Mathf.Min(190, half - 16);
+            DrawItemSortButton(new Rect(rr.xMax - sortWidth - 8, rr.y + 29, sortWidth, 22), shopSort, SortMenu.Shop, "Sortuj: ");
             var sellList = new List<int>();
             for (int i = 0; i < c.inventory.Count; i++) { var d = db.Item(c.inventory[i].id); if (d == null) continue; if (shopShowAll || game.ShopBuys(shopId, d)) sellList.Add(i); }
-            shopScrollB = GUI.BeginScrollView(new Rect(rr.x + 4, rr.y + 30, half - 8, rr.height - 34), shopScrollB, new Rect(0, 0, half - 30, Mathf.Max(rr.height - 40, sellList.Count * 40)));
+            if (shopSort != 0)
+            {
+                var compare = InvComparison(c.inventory, shopSort);
+                sellList.Sort((a, b) => compare(c.inventory[a], c.inventory[b]));
+            }
+            var sellView = new Rect(rr.x + 4, rr.y + 56, half - 8, rr.height - 60);
+            shopScrollB = GUI.BeginScrollView(sellView, shopScrollB, new Rect(0, 0, half - 30, Mathf.Max(sellView.height - 8, sellList.Count * 40)));
             for (int k = 0; k < sellList.Count; k++)
             {
                 int i = sellList[k];
@@ -335,7 +344,7 @@ namespace Arthalion.UnityGame
                 bool skillOk = power >= rc.skill;
                 var cb = new Rect(row.xMax - 96, row.y + 10, 92, 30);
                 GUI.enabled = near && miss.Count == 0 && skillOk;
-                if (GUI.Button(cb, "Wytwórz", UIStyle.buttonSmall)) { if (game.Craft(rc.id)) audio?.Play(craftStation == "alchemy" ? "brew" : "craft", 0.8f); AfterPlayerAction(); }
+                if (GUI.Button(cb, "Wytwórz", UIStyle.buttonSmall)) { if (game.Craft(rc.id)) audioManager?.Play(craftStation == "alchemy" ? "brew" : "craft", 0.8f); AfterPlayerAction(); }
                 GUI.enabled = true;
                 if (cb.Contains(Event.current.mousePosition)) tooltipText = CraftButtonTip(rc, near, miss, power);
                 if (pd != null && new Rect(row.x, row.y, 40, 48).Contains(Event.current.mousePosition)) tooltipText = ItemTip(pd, 0);
@@ -381,7 +390,7 @@ namespace Arthalion.UnityGame
             GUI.Label(new Rect(er.x + 8, er.y + 28, er.width - 16, 44), sel, UIStyle.wrapSmall);
             GUI.enabled = near && experiment.Count >= 2;
             var pb = new Rect(er.x + 8, er.y + 74, er.width / 2 - 12, 30);
-            if (GUI.Button(pb, "Połącz", UIStyle.buttonSmall)) { experimentResult = game.Experiment(new List<string>(experiment)); experiment.Clear(); audio?.Play("brew", 0.8f); AfterPlayerAction(); }
+            if (GUI.Button(pb, "Połącz", UIStyle.buttonSmall)) { experimentResult = game.Experiment(new List<string>(experiment)); experiment.Clear(); audioManager?.Play("brew", 0.8f); AfterPlayerAction(); }
             GUI.enabled = true;
             if (pb.Contains(Event.current.mousePosition)) tooltipText = "<b>Połącz</b>\nNowa mieszanka daje wyrób i odkrywa recepturę. Znana mieszanka podlega wymaganiom i ryzyku zwykłego warzenia. Złe połączenie zużywa składniki.";
             if (GUI.Button(new Rect(er.x + er.width / 2 + 4, er.y + 74, er.width / 2 - 12, 30), "Wyczyść", UIStyle.buttonSmall)) { experiment.Clear(); experimentResult = null; }

@@ -507,8 +507,8 @@ namespace Arthalion.UnityGame
                     int before = frameAnims.Count;
                     RegisterFrames(sr, "objects", spr, o.id * 31);
                     if (frameAnims.Count > before) ov.anim = frameAnims[frameAnims.Count - 1];
-                    if (wasDoor && m.visible[m.I(o.x, o.y)]) { Puff(W(o.x, o.y) + new Vector3(0, -0.3f, 0), new Color(0.75f, 0.68f, 0.55f, 0.8f), 5); root.audio?.Play(o.open ? "door_open" : "door_close", Near(o.Pos(), true) * 0.8f); }
-                    else if (hadSpr && o.kind == "chest" && o.open && m.visible[m.I(o.x, o.y)]) root.audio?.Play("chest", Near(o.Pos(), true) * 0.8f);
+                    if (wasDoor && m.visible[m.I(o.x, o.y)]) { Puff(W(o.x, o.y) + new Vector3(0, -0.3f, 0), new Color(0.75f, 0.68f, 0.55f, 0.8f), 5); root.audioManager?.Play(o.open ? "door_open" : "door_close", Near(o.Pos(), true) * 0.8f); }
+                    else if (hadSpr && o.kind == "chest" && o.open && m.visible[m.I(o.x, o.y)]) root.audioManager?.Play("chest", Near(o.Pos(), true) * 0.8f);
                 }
                 sr.color = (o.kind == "plant" || o.kind == "mine") && o.used && !SpriteLib.Has("objects", o.sprite + "_used") ? new Color(0.5f, 0.45f, 0.4f) : (o.kind == "altar" && o.used ? new Color(0.4f, 0.4f, 0.4f) : o.kind == "trap" && o.used ? new Color(0.5f, 0.48f, 0.46f, 0.75f) : Color.white);
                 bool flat = o.kind == "plant" || o.kind == "channel" || o.kind == "trap" || o.kind == "stairs_down" || o.kind == "stairs_up" || o.kind == "exit" || o.kind == "portal";
@@ -1086,7 +1086,7 @@ namespace Arthalion.UnityGame
         {
             int n = 0;
             var m = game.level.map;
-            var au = root.audio;
+            var au = root.audioManager;
             while (game.fx.Count > 0 && n++ < 80)
             {
                 var e = game.fx.Dequeue();

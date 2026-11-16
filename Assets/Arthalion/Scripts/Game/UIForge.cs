@@ -177,7 +177,7 @@ namespace Arthalion.UnityGame
                 else Line(x, ref y, w, UIStyle.Col("Spoiwo nie wymaga Kowalstwa ani kowadła – i niczego cię nie uczy.", UIStyle.dim));
             }
             if (!p.can && p.why != null) Line(x, ref y, w, UIStyle.Col(p.why, p.from >= 0.995f ? UIStyle.good : UIStyle.bad));
-            ActionButton(new Rect(x, dr.yMax - 50, w, 36), mode == "npc" ? "Zleć naprawę (" + p.price + " " + db.config.currencyShort + ")" : mode == "forge" || mode == "kit" ? "Napraw" : "Sklej", p.can, p.why, () => { if (game.Repair(gearSel, mode)) audio?.Play("craft", 0.8f); });
+            ActionButton(new Rect(x, dr.yMax - 50, w, 36), mode == "npc" ? "Zleć naprawę (" + p.price + " " + db.config.currencyShort + ")" : mode == "forge" || mode == "kit" ? "Napraw" : "Sklej", p.can, p.why, () => { if (game.Repair(gearSel, mode)) audioManager?.Play("craft", 0.8f); });
         }
 
         void DrawUpgradePane(float x, float y, float w, Rect dr)
@@ -204,7 +204,7 @@ namespace Arthalion.UnityGame
                 Line(x, ref y, w, "Czas pracy: " + Hours(p.minutes) + UIStyle.Col("  (przerwana praca nie zużywa materiałów)", UIStyle.dim));
             }
             if (!p.can && p.why != null) Line(x, ref y, w, UIStyle.Col(p.why, UIStyle.bad));
-            ActionButton(new Rect(x, dr.yMax - 50, w, 36), smithService ? "Zleć ulepszenie (" + p.price + " " + db.config.currencyShort + ")" : "Ulepsz", p.can, p.why, () => { if (game.Upgrade(gearSel, smithService)) audio?.Play("craft", 0.8f); });
+            ActionButton(new Rect(x, dr.yMax - 50, w, 36), smithService ? "Zleć ulepszenie (" + p.price + " " + db.config.currencyShort + ")" : "Ulepsz", p.can, p.why, () => { if (game.Upgrade(gearSel, smithService)) audioManager?.Play("craft", 0.8f); });
         }
 
         void DrawRunePane(float x, float y, float w, Rect dr)
@@ -241,7 +241,7 @@ namespace Arthalion.UnityGame
             Line(x, ref y, w, info);
             if (!smithService && new Rect(x, infoY, w, y - infoY).Contains(Event.current.mousePosition))
                 tooltipText = "Kowalstwo i Siła Woli zwiększają szansę. Przy porażce pęka runa.";
-            ActionButton(new Rect(x, dr.yMax - 50, w, 36), smithService ? "Zleć wyrycie (" + p.price + " " + db.config.currencyShort + ")" : "Wyryj runę", p.can, p.why, () => { if (game.InscribeRune(gearSel, runeSel, smithService)) audio?.Play("craft", 0.8f); });
+            ActionButton(new Rect(x, dr.yMax - 50, w, 36), smithService ? "Zleć wyrycie (" + p.price + " " + db.config.currencyShort + ")" : "Wyryj runę", p.can, p.why, () => { if (game.InscribeRune(gearSel, runeSel, smithService)) audioManager?.Play("craft", 0.8f); });
         }
     }
 }
