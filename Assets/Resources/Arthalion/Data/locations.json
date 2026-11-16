@@ -2202,7 +2202,7 @@
     "depth": 0,
     "name": "Kratka starego kanału",
     "dialogue": "dlg_cistern_grate",
-    "landmark": "plaza",
+    "landmark": "cistern",
     "sprite": "drain_grate",
     "labelIf": "queststarted:sq_cistern",
     "entrance": true
@@ -2927,6 +2927,7 @@
     "depth": 0,
     "name": "Drogowskaz: stary bród",
     "dialogue": "dlg_ford_tracks",
+    "landmark": "ford",
     "sprite": "sign_generic"
    }
   ]

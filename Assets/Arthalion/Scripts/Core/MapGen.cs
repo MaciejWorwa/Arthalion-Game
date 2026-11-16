@@ -24,10 +24,11 @@ namespace Arthalion
         public string god;
         public string name;          // nazwa na mapie i na szyldzie
         public string wall;
+        public string roofMaterial;
         public List<P2> npcSpots = new List<P2>();
     }
 
-    public class MapGenerator
+    public partial class MapGenerator
     {
         readonly GameDB db;
         Rng rng;
@@ -61,12 +62,16 @@ namespace Arthalion
 
         // ================================================================= wejście
         public Level Generate(LocationDef def, int depth, long seed, bool isWinter)
+            => Generate(def, depth, seed, isWinter, legacySettlement: false);
+
+        internal Level Generate(LocationDef def, int depth, long seed, bool isWinter, bool legacySettlement)
         {
             ld = def; winter = isWinter;
-            Level res;
+            Level res = null;
             List<RectI> dungeonRooms = null;
             if (depth > 0 && def.dungeon != null) res = GenerateDungeon(def, depth, seed, out dungeonRooms);
-            else
+            else if (depth == 0 && !legacySettlement) res = GenerateCustomSettlement(def, seed);
+            if (res == null)
             {
                 switch (def.type)
                 {
@@ -1105,7 +1110,8 @@ namespace Arthalion
             if (b.wall == null || b.wall.StartsWith("ruin") || b.wall == "wall_ice") return;
             string mat;
             bool cold = biome.cold || (biome.id ?? "").Contains("tundra");
-            if (biome.hot || b.wall == "wall_sandstone") mat = "flat";
+            if (b.roofMaterial != null) mat = b.roofMaterial;
+            else if (biome.hot || b.wall == "wall_sandstone") mat = "flat";
             else if (b.type == "castle") mat = "slate";
             else if (b.type == "temple") mat = lv.settlement && m.w >= 90 ? "copper" : "slate";
             else if (b.wall == "wall_wood")
@@ -1157,7 +1163,7 @@ namespace Arthalion
         {
             string label = BuildingLabel(b.type);
             if (label == null) return;
-            switch (b.type)
+            if (b.name == null) switch (b.type)
             {
                 case "inn":
                     {
@@ -1242,7 +1248,8 @@ namespace Arthalion
                     m.SetF(c.x, c.y, f); m.variant[m.I(c.x, c.y)] = (byte)rng.Next(4); count--;
                 }
             }
-            bool hot = biome.hot, cold = winter || (biome.id != null && (biome.id.Contains("ice") || biome.id.Contains("tundra")));
+            // W stałych planach pora roku zmienia grafikę, a rozmieszczenie wyposażenia pozostaje deterministyczne.
+            bool hot = biome.hot, cold = (winter && !lv.hasCustomSettlement) || (biome.id != null && (biome.id.Contains("ice") || biome.id.Contains("tundra")));
             switch (b.type)
             {
                 case "inn":
@@ -1646,7 +1653,7 @@ namespace Arthalion
             }
         }
 
-        void PlaceNamedNpcs()
+        void PlaceNamedNpcs(bool matchTempleGod = false)
         {
             if (ld == null) return;
             foreach (var np in ld.npcs)
@@ -1654,9 +1661,11 @@ namespace Arthalion
                 for (int i = 0; i < Math.Max(1, np.count); i++)
                 {
                     Building b = null;
-                    if (!string.IsNullOrEmpty(np.building)) foreach (var bb in buildings) if (bb.type == np.building) { b = bb; break; }
+                    if (!string.IsNullOrEmpty(np.building))
+                        b = buildings.Find(bb => bb.type == np.building && (!matchTempleGod || bb.type != "temple" || np.god == null || bb.god == np.god));
                     P2 p;
-                    if (b != null && b.npcSpots.Count > 0) { p = b.npcSpots[0]; b.npcSpots.RemoveAt(0); }
+                    if (np.npc != null && lv.entries.TryGetValue("npc:" + np.npc, out var site)) p = site;
+                    else if (b != null && b.npcSpots.Count > 0) { p = b.npcSpots[0]; b.npcSpots.RemoveAt(0); }
                     else if (b != null) p = new P2(b.r.cx, b.r.cy);
                     else p = RandomOpen(lv.entries.TryGetValue("plaza", out var pl) ? pl : new P2(m.w / 2, m.h / 2), 6);
                     var nd = db.Npc(np.npc);
@@ -1936,7 +1945,7 @@ namespace Arthalion
             m.SetF(x, y, wall);
         }
         string roadTile;   // kafel drogi w bieżącej osadzie
-        bool IsRoadNear(int x, int y) { var g = m.GId(x, y); return g != null && (g.Contains("road") || g == "cobble" || g == "bridge" || (roadTile != null && g == roadTile)); }
+        bool IsRoadNear(int x, int y) { var g = m.GId(x, y); return g != null && (g.Contains("road") || g == "cobble" || g.StartsWith("bridge") || (roadTile != null && g == roadTile)); }
         void Gate(int x, int y) { m.SetF(x, y, null); }
 
         void DefaultTownNpcs(LocationDef d, P2 center, int rad)
@@ -2461,13 +2470,17 @@ namespace Arthalion
                 if (mustReach && !reach[m.I(x, y)]) continue;
                 if (open && !OpenEntranceSpot(x, y)) continue;
                 Clear(new P2(x, y), 1);
-                string spr = d.dungeon.theme == "crypt" ? "crypt_entrance" : d.dungeon.theme == "ruins" || d.dungeon.theme == "lanar" ? "ruin_entrance" : "cave_entrance";
-                var o = lv.AddObject("stairs_down", x, y, spr, false, false);
-                o.name = d.dungeon.name;
-                lv.entries["stairs_down"] = new P2(x, y + 1);
-                lv.AddLabel(d.dungeon.name, x, y - 1, "dungeon", x, y + 1);
+                PlaceDungeonStairs(d.dungeon, x, y);
                 return;
             }
+        }
+
+        void PlaceDungeonStairs(DungeonDef dungeon, int x, int y)
+        {
+            string sprite = dungeon.theme == "crypt" ? "crypt_entrance" : dungeon.theme == "ruins" || dungeon.theme == "lanar" ? "ruin_entrance" : "cave_entrance";
+            lv.AddObject("stairs_down", x, y, sprite).name = dungeon.name;
+            lv.entries["stairs_down"] = new P2(x, y + 1);
+            lv.AddLabel(dungeon.name, x, y - 1, "dungeon", x, y + 1);
         }
 
         // ================================================================= potwory i rośliny

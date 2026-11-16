@@ -194,7 +194,7 @@ STORY_OBJECTS = {
     "hebanowe_moczary": [(0,"Ślad Równego Żywiołom: woda","rowny_water")],
     "zlota_knieja": [(0,"Ślad Równego Żywiołom: powietrze","rowny_air")]
 }
-STORY_LANDMARKS = {"wojslaw_family": "smith", "galithia_followup": "notice", "flour_ledger": "dock", "flour_shed": "home:Dom Osmunda", "cascade_middle": "cascade", "seal_registry": "dock", "fort_lamps": "plaza", "cistern_grate": "plaza"}
+STORY_LANDMARKS = {"wojslaw_family": "smith", "galithia_followup": "notice", "flour_ledger": "dock", "flour_shed": "home:Dom Osmunda", "cascade_middle": "cascade", "seal_registry": "dock", "fort_lamps": "plaza", "cistern_grate": "cistern", "ford_tracks": "ford"}
 # podpis na mapie dopiero po wskazówce (albo gdy postać zobaczy obiekt) – miejsca publiczne podpisane od razu
 STORY_LABEL_IF = {
     "flour_shed": "flag:flour_osmund_talked|flag:flour_shed_known",

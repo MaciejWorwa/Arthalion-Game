@@ -265,10 +265,95 @@ class Program {
     } catch (Exception e) { Check(false, "ścieżki dialogowe: " + e); }
   }
 
+  static void SettlementChecks(GameDB db, MapGenerator gen) {
+    string[] cities = { "argent", "cienista_skala", "elonhall", "graven", "czarny_brod", "kaldorn", "durvan", "kazalfell" };
+    foreach (string city in cities)
+      foreach (int seed in new[] { 17, 311, 777, 5783 }) {
+        var lv = gen.Generate(db.locations[city], 0, seed, seed == 311);
+        var m = lv.map;
+        var start = lv.entries["start"];
+        var gate = lv.entries["gate"];
+        bool CanWalk(P2 to) => to == gate || PathFinder.Find(lv, gate, to, 6000, true, false) != null;
+        foreach (var entry in lv.entries.Where(e => e.Key != "jail"))
+          Check(!lv.Blocked(entry.Value.x, entry.Value.y) && CanWalk(entry.Value), $"{city}/{seed}: brak dojścia do {entry.Key}");
+        foreach (var label in lv.labels.Where(l => l.kind != "dungeon" && l.kind != "landmark" && l.kind != "cistern" && l.kind != "ford"))
+          Check(CanWalk(new P2(label.tx, label.ty)), $"{city}/{seed}: brak dojścia do „{label.text}” ({label.tx},{label.ty})");
+        for (int i = 0; i < lv.roofs.Count; i++)
+          for (int j = i + 1; j < lv.roofs.Count; j++) {
+            var a = lv.roofs[i]; var b = lv.roofs[j];
+            Check(!new RectI(a.x, a.y, a.w, a.h).Overlaps(new RectI(b.x, b.y, b.w, b.h), 0),
+              $"{city}/{seed}: nałożone dachy przy {a.x},{a.y} i {b.x},{b.y}");
+          }
+        if (city == "argent") {
+          var forge = lv.labels.Single(l => l.kind == "smith");
+          var route = PathFinder.Find(lv, gate, new P2(forge.tx, forge.ty), 6000, true, false);
+          Check(route != null && route.Count(p => m.GId(p.x, p.y) == "iron_walkway") >= 10, "Argent: długa przeprawa nad przepaścią do kuźni");
+          Check(m.GId(35, 64) == "chasm" && lv.Blocked(35, 64), "Argent: po otchłani nie można chodzić");
+        }
+        if (city == "cienista_skala") {
+          var abbot = lv.pendingNpcs.Single(n => n.npc == "abbot_milczacy");
+          var monastery = lv.RoofAt(abbot.x, abbot.y);
+          var route = PathFinder.Find(lv, start, new P2(abbot.x, abbot.y), 6000, true, false);
+          Check(monastery?.name == "Klasztor Milczącego Gromu" && route != null && route.Any(p => m.GId(p.x, p.y) == "rock_steps"),
+            "Cienista Skała: wejście do opata prowadzi schodami na masyw");
+          var grate = lv.objects.Single(o => o.script == "dialogue:dlg_cistern_grate");
+          var cistern = lv.labels.Single(l => l.kind == "cistern");
+          Check(P2.Cheb(new P2(grate.x, grate.y), new P2(cistern.tx, cistern.ty)) <= 2, "Cienista Skała: kratka przy cysternie");
+        }
+        if (city == "elonhall") {
+          var temple = lv.labels.Single(l => l.text == "Świątynia Orillana");
+          var crypt = lv.objects.Single(o => o.kind == "stairs_down");
+          var approach = new P2(temple.tx, temple.ty);
+          var stairs = new P2(crypt.x, crypt.y);
+          Check(P2.Cheb(approach, stairs) <= 12 && PathFinder.Find(lv, approach, stairs, 1000, true, false)?.Count <= 15,
+            "Elonhall: wejście do krypty przy świątyni Orillana");
+          var route = PathFinder.Find(lv, gate, new P2(88, 72), 6000, true, false);
+          Check(route != null && route.Any(p => m.GId(p.x, p.y) == "bridge_south"), "Elonhall: droga z bramy do Akademickiej przez Valorę");
+        }
+      }
+
+    var game = new Game(db);
+    game.NewGame(new Game.NewGameOptions { name = "Próba", race = "human", profession = "mercenary", homeland = "ligort", seed = 88 });
+    game.EnterLocation("elonhall", "start");
+    var restoredNpc = game.level.actors.OfType<NpcActor>().Single(n => n.npcId == "priest_uspienie");
+    var old = gen.Generate(db.locations["elonhall"], 0, game.state.seed * 7919 + Rng.Hash("elonhall") * 31, Calendar.IsWinter(game.state.time), legacySettlement: true);
+    var priestBefore = old.pendingNpcs.Single(n => n.npc == "priest_uspienie");
+    restoredNpc.x = priestBefore.x;
+    restoredNpc.y = priestBefore.y;
+    restoredNpc.hp--;
+    old.actors.Add(restoredNpc);
+    var oldChest = old.objects.First(o => o.kind == "chest" && o.data2 == "owned" && o.data == "castle");
+    oldChest.open = true;
+    oldChest.items = new List<ItemStack> { new ItemStack("bandage", 7) };
+    game.level = old;
+    game.CurrentLevelState().layoutVersion = 0;
+    game.SetVar("crypt_open", 1);
+    game.DropItem(old.entries["start"].x, old.entries["start"].y, new ItemStack("bandage", 3));
+    string save = game.SaveToJson();
+    var loaded = new Game(db);
+    loaded.LoadFromJson(save);
+    var newPriest = loaded.level.actors.OfType<NpcActor>().Single(n => n.npcId == restoredNpc.npcId);
+    Check(loaded.CurrentLevelState().layoutVersion == 1 && loaded.player.Pos == loaded.level.entries["start"]
+      && loaded.level.items.Any(i => i.stack.id == "bandage" && i.stack.count == 3 && new P2(i.x, i.y) == loaded.player.Pos)
+      && newPriest.hp == restoredNpc.hp && loaded.level.RoofAt(newPriest.x, newPriest.y)?.name == "Świątynia Orillana",
+      "Elonhall: starszy zapis przenosi postać, przedmioty i kapłana na nową mapę");
+    Check(loaded.level.objects.Any(o => o.kind == "chest" && o.data2 == "owned" && o.data == "castle" && o.open
+      && o.items.Any(i => i.id == "bandage" && i.count == 7)), "Elonhall: stan schowka jest przeniesiony do odpowiadającego mu schowka");
+    loaded.ChangeDepth(1, "stairs_up");
+    loaded.ChangeDepth(0, "stairs_down");
+    Check(loaded.level.depth == 0 && P2.Cheb(loaded.player.Pos, loaded.level.entries["stairs_down"]) <= 1,
+      "Elonhall: powrót z krypty prowadzi pod świątynię");
+    Console.WriteLine("  plany miast i migracja zapisów: sprawdzone");
+  }
+
   static int Main(string[] args) {
     var db = LoadDB();
     Console.WriteLine("validate: " + db.Validate().Count);
     var gen = new MapGenerator(db);
+    if (args.Contains("--settlements")) {
+      SettlementChecks(db, gen);
+      return fails == 0 ? 0 : 1;
+    }
     if (args.Contains("--narrative")) {
       NarrativeChecks(db, gen);
       return fails == 0 ? 0 : 1;
@@ -591,6 +676,7 @@ class Program {
       Console.WriteLine("  główny wątek: OK, poziom " + game.state.pc.level + ", PD " + game.state.pc.xp);
     } catch (Exception e) { Check(false, "wątek główny: " + e); }
     NarrativeChecks(db, gen);
+    SettlementChecks(db, gen);
     // 8. skradanie: chodzenie po mieście bez wrogów nie uczy; nieświadomy wróg w pobliżu – uczy (z limitem)
     try {
       var gs = new Game(db);

@@ -2,6 +2,7 @@
 import math, random
 import numpy as np
 from core import *
+from settlement_art import FEATURES as SETTLEMENT_FEATURES
 
 OUTL = None
 
@@ -1148,6 +1149,8 @@ def build(tiles):
             c = statue(tid, col, tid == 'lanar_statue'); c.save('tiles', tid); n += 1; continue
         if tid in ('hearth', 'forge'):
             c = hearth(tid, col, tid == 'forge'); c.save('tiles', tid); n += 1; continue
+        if tid in SETTLEMENT_FEATURES:
+            SETTLEMENT_FEATURES[tid](tid, col).save('tiles', tid); n += 1; continue
         if tid in F:
             vars_ = 2 if tid in ('bush', 'reeds', 'flowers_blue', 'flowers_red', 'flowers_yellow', 'rubble', 'bones', 'hedge') else 1
             for v in range(vars_):

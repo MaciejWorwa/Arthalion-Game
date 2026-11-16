@@ -81,12 +81,36 @@ namespace Arthalion
         long LevelSeed(string locId, int depth) => state.seed * 7919 + Rng.Hash(locId) * 31 + depth * 104729;
 
         public void LoadLevel(string locId, int depth, string entry)
+            => LoadLevel(locId, depth, entry, out _);
+
+        void LoadLevel(string locId, int depth, string entry, out bool layoutChanged)
         {
             var ld = db.Location(locId);
             tempLevelState = null;
             wards.Clear();
-            level = Gen.Generate(ld, depth, LevelSeed(locId, depth), Calendar.IsWinter(state.time));
+            long seed = LevelSeed(locId, depth);
+            bool winter = Calendar.IsWinter(state.time);
+            level = Gen.Generate(ld, depth, seed, winter);
             var ls = CurrentLevelState();
+            layoutChanged = false;
+            List<SavedActor> previousActors = null;
+            if (level.hasCustomSettlement && ls.layoutVersion == 0)
+            {
+                layoutChanged = ls.actorsSaved || ls.objects.Count > 0 || ls.groundItems.Count > 0 || !string.IsNullOrEmpty(ls.explored);
+                if (layoutChanged)
+                {
+                    if (state.time.day - ls.lastVisitDay < 3) previousActors = new List<SavedActor>(ls.actors);
+                    MigrateSettlementLayout(ls, ld, seed);
+                    var jail = state.jail;
+                    if (jail != null && jail.loc == locId && level.entries.ContainsKey("jail"))
+                    {
+                        jail.cellX0 = level.jailX0; jail.cellX1 = level.jailX1;
+                        jail.cellY0 = level.jailY0; jail.cellY1 = level.jailY1;
+                        if (!jail.served && !jail.escaped) entry = "jail";
+                    }
+                }
+                ls.layoutVersion = 1;
+            }
             scen = null;
             ApplyLevelState(ls);
             ApplyHouse();
@@ -95,6 +119,15 @@ namespace Arthalion
                     if (o.kind == "chest" && o.items.RemoveAll(s => s.id == "stone_tiara") > 0) SaveObjectState(o);
             ApplyJailToLevel();
             PopulateLevel(ls, ld);
+            if (previousActors != null)
+                foreach (var actor in level.actors)
+                    if (actor is NpcActor n && !n.generic && !string.IsNullOrEmpty(n.npcId))
+                    {
+                        var saved = previousActors.Find(a => a.kind == "npc" && !a.generic && a.npc == n.npcId);
+                        if (saved == null) continue;
+                        n.hp = Math.Min(n.maxHp, Math.Max(1, saved.hp));
+                        n.hostile = saved.hostile;
+                    }
             if (level.depth == 0 && !level.isEncounter) SpawnRareMonsters(ld);
             BindDeliveryRecipients();
             ApplyFestival();
@@ -104,6 +137,43 @@ namespace Arthalion
             EnsureDuelChampion();
             ls.lastVisitDay = state.time.day;
             UpdateVisibility();
+        }
+
+        void MigrateSettlementLayout(LevelState ls, LocationDef ld, long seed)
+        {
+            if (ls.objects.Count > 0)
+            {
+                // Numery obiektów zależą od kolejności generacji. Dopasuj typy obiektów z dawnego planu.
+                (string, string, string, string, string) Key(MapObject o) => (o.kind, o.sprite, o.data, o.data2, o.script);
+                var destinations = new Dictionary<(string, string, string, string, string), Queue<MapObject>>();
+                foreach (var o in level.objects)
+                {
+                    var key = Key(o);
+                    if (!destinations.TryGetValue(key, out var queue)) destinations[key] = queue = new Queue<MapObject>();
+                    queue.Enqueue(o);
+                }
+                var lastVisit = new TimeState { day = ls.lastVisitDay, dayOfYearStart = state.time.dayOfYearStart };
+                var layoutBefore = new MapGenerator(db).Generate(ld, 0, seed, Calendar.IsWinter(lastVisit), legacySettlement: true);
+                var migrated = new Dictionary<int, SavedObject>();
+                foreach (var o in layoutBefore.objects)
+                {
+                    if (!destinations.TryGetValue(Key(o), out var queue) || queue.Count == 0) continue;
+                    int id = queue.Dequeue().id;
+                    if (!ls.objects.TryGetValue(o.id, out var saved)) continue;
+                    saved.id = id;
+                    migrated[id] = saved;
+                }
+                ls.objects = migrated;
+            }
+            // Zachowaj porzucone przedmioty i przenieś je na dostępne pole w przebudowanej osadzie.
+            var plaza = level.entries["start"];
+            for (int i = 0; i < ls.groundX.Count; i++) ls.groundX[i] = plaza.x;
+            for (int i = 0; i < ls.groundY.Count; i++) ls.groundY[i] = plaza.y;
+            ls.actors.Clear();
+            ls.actorsSaved = false;
+            ls.explored = null;
+            ls.deadSpawns.Clear();
+            ls.respawnDay.Clear();
         }
 
         // powrót z mapy świata na skraj lokacji (Esc zaraz po wyjściu krawędzią) – postać staje tam, skąd wyszła

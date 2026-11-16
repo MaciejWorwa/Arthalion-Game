@@ -106,6 +106,7 @@ namespace Arthalion
     public class LevelState
     {
         public int depth;
+        public int layoutVersion;
         public List<SavedActor> actors = new List<SavedActor>();
         public bool actorsSaved;
         public Dictionary<int, SavedObject> objects = new Dictionary<int, SavedObject>();

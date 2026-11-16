@@ -2,6 +2,7 @@
 import random, math
 import numpy as np
 from core import *
+import settlement_art
 
 S = 32
 _BASE = [None]   # wspólne ziarno szumu bazowego dla wszystkich wariantów kafla (brak widocznej siatki)
@@ -328,6 +329,8 @@ def make_ground(t, v, frame=0):
     rng = R(tid + str(v))
     _BASE[0] = tid
     c = Canvas(S, S)
+    if settlement_art.ground(c, tid, col, rng):
+        return c
     if tid in ('grass',):
         grass(c, col, rng, v, flowers=FLOWERS)
     elif tid == 'grass_lush':
@@ -407,7 +410,7 @@ def build(tiles):
     for t in tiles:
         if t['feature']:
             continue
-        for v in range(4):
+        for v in range(1 if t['id'] in settlement_art.SINGLE_GROUND else 4):
             c = make_ground(t, v)
             c.save('tiles', t['id'] if v == 0 else t['id'] + '_' + str(v))
             n += 1

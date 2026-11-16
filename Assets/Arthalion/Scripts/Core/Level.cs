@@ -207,6 +207,7 @@ namespace Arthalion
 
     public class Level
     {
+        internal bool hasCustomSettlement;
         public string locationId;
         public int depth;
         public MapGrid map;

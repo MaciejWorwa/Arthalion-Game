@@ -522,8 +522,8 @@ namespace Arthalion
             else
             {
                 int px = state.px, py = state.py;
-                LoadLevel(state.location, state.depth, null);
-                if (level.map.In(px, py) && !level.Blocked(px, py))
+                LoadLevel(state.location, state.depth, null, out bool layoutChanged);
+                if (!layoutChanged && level.map.In(px, py) && !level.Blocked(px, py))
                 {
                     var savedPosition = new P2(px, py);
                     var occupant = level.ActorAt(px, py);

@@ -26,6 +26,7 @@ namespace Arthalion
             { "forge", new LDef(5f, 1f, "#ff7a30", true, true) },
             { "candles", new LDef(3f, 0.7f, "#ffd27a", true, false) },
             { "lamp_post", new LDef(4.5f, 0.85f, "#ffd890", true, false) },
+            { "storm_beacon", new LDef(8f, 0.95f, "#ffba68", true, false) },
             { "mushroom_giant", new LDef(2.6f, 0.5f, "#b48cff", false, false) },
             { "lanar_statue", new LDef(3f, 0.6f, "#78d4ff", false, false) },
             { "ice_spike", new LDef(1.8f, 0.3f, "#bfe8ff", false, false) },
