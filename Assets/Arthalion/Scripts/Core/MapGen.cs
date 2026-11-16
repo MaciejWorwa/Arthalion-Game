@@ -2940,6 +2940,10 @@ namespace Arthalion
                         lv.marks["westdoor"] = new P2(5, 22);
                         lv.marks["eastdoor"] = new P2(30, 22);
                         lv.entries["start"] = new P2(18, 26);
+                        m.SetF(18, 27, null);
+                        var stairs = lv.AddObject("stairs_up", 18, 27, "stairs_out");
+                        stairs.name = "Schody do świątyni";
+                        lv.AddLabel(stairs.name, stairs.x, stairs.y, "dungeon", 18, 26);
                         lv.dark = true;
                         lv.name = "Starsza krypta";
                         break;

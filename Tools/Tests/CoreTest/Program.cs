@@ -2948,6 +2948,11 @@ class Program {
       gr.StartDialogue(gr.level.actors.OfType<NpcActor>().First(n => n.npcId == "priest_uspienie"));
       gr.ChooseOption(gr.dialogue.options.FindIndex(o => o.act == "scenario:crypt"));
       Check(gr.InScenario && gr.level.dark && Mons(gr, m => m.role == "ritualist").Count == 3 && Mons(gr, m => m.role == "guide").Count == 1, "krypta: trzech kultystów w kręgu i brat Radosz");
+      var stairs = gr.level.objects.Single(o => o.kind == "stairs_up");
+      Check(!gr.level.Blocked(stairs.x, stairs.y) && Reachable(gr.level, gr.level.entries["start"], stairs.Pos()), "schody w południowym przedsionku są osiągalne");
+      gr.InteractHere();
+      gr.TryLeaveByEdge();
+      Check(gr.InScenario && gr.Var("crypt_done") == 0 && gr.state.quests["sq_ritual"].stage == "descend", "krypta: wyjścia zamknięte do rozstrzygnięcia starcia");
       foreach (var m in Mons(gr, m => !m.summoned && m.role != "ritualist")) m.dead = true;
       int p0 = gr.scen.progress, t0 = gr.scen.turn; Tick(gr, 1);
       Check(gr.scen.progress - p0 == 3 * (gr.scen.turn - t0) && gr.scen.turn > t0, "trzech kultystów w kręgu – rytuał +3 na turę");
@@ -2964,15 +2969,35 @@ class Program {
       foreach (var m in Mons(gr, m => gr.IsHostileToPlayer(m))) m.dead = true;
       Tick(gr, 2);
       Check(gr.scen.ritualStopped && gr.Var("crypt_done") > 0 && gr.Var("crypt_ritual_stopped") > 0, "rytuał przerwany – scena rozstrzygnięta");
+      Check(gr.log.Any(l => l.text.Contains("Schody w południowym przedsionku są otwarte"))
+        && gr.log.All(l => !l.text.Contains("krawędzią mapy")), "krypta: komunikat prowadzi do schodów");
       gr.TryLeaveByEdge();
+      Check(gr.InScenario, "krypta: powrót prowadzi przez schody");
+      gr.InteractAt(stairs.Pos());
+      Check(!gr.InScenario && gr.level.locationId == "elonhall" && gr.level.depth == 0
+        && P2.Cheb(gr.player.Pos, gr.level.entries["stairs_down"]) <= 1, "krypta: schody prowadzą na powierzchnię przy świątyni");
       gr.StartDialogue(gr.level.actors.OfType<NpcActor>().First(n => n.npcId == "priest_uspienie"));
       gr.ChooseOption(gr.dialogue.options.FindIndex(o => o.next == "ritual_done"));
       Check(gr.dialogue.options.Count(o => o.act != null && o.act.StartsWith("complete:sq_ritual")) == 1, "Hostomił rozlicza dokładnie ten wynik, który zaszedł");
       gr.EndDialogue();
       var gd = NewG(); gd.EnterLocation("elonhall", "gate"); gd.StartQuest("sq_ritual"); gd.RunScript("scenario:crypt", null);
       foreach (var m in Mons(gd, m => !m.summoned && m.role != "ritualist")) m.dead = true;
-      for (int i = 0; i < 40 && !gd.scen.ritualDone; i++) { foreach (var m in Mons(gd, m => m.role == "hunter")) m.dead = true; Tick(gd, 1); }
-      Check(gd.scen.ritualDone && Mons(gd, m => m.def.id == "awakened_sleeper").Count == 1, $"nieprzerwany rytuał dopełnia się po ok. {Game.RitualGoal / 3} turach – Uśpiony wstaje");
+      for (int i = 0; i < 20 && gd.scen.turn < 14; i++) Tick(gd, 1);
+      var safeGuide = Mons(gd, m => m.role == "guide").Single();
+      Check(safeGuide.hp == safeGuide.maxHp && Mons(gd, m => m.role == "hunter").Count == 1,
+        "krypta: pierwsza fala przychodzi później i daje czas na osłonę Radosza");
+      for (int i = 0; i < 60 && gd.scen.turn < 49; i++) { foreach (var m in Mons(gd, m => m.role == "hunter")) m.dead = true; Tick(gd, 1); }
+      Check(gd.scen.turn >= 49 && !gd.scen.ritualDone && gd.scen.progress < Game.RitualGoal, "krypta: rytuał trwa co najmniej 50 tur przy trzech kultystach");
+      for (int i = 0; i < 4 && !gd.scen.ritualDone; i++) Tick(gd, 1);
+      Check(gd.scen.ritualDone && Mons(gd, m => m.def.id == "awakened_sleeper").Count == 1, "nieprzerwany rytuał budzi Uśpionego");
+      var lateStairs = gd.level.objects.Single(o => o.kind == "stairs_up");
+      gd.InteractAt(lateStairs.Pos());
+      Check(gd.InScenario && gd.Var("crypt_done") == 0, "przebudzenie nie otwiera schodów w trakcie walki");
+      foreach (var m in Mons(gd, m => gd.IsHostileToPlayer(m))) m.dead = true;
+      Tick(gd, 2);
+      gd.InteractHere();
+      Check(!gd.InScenario && gd.level.locationId == "elonhall" && gd.Var("crypt_ritual_done") > 0
+        && gd.state.quests["sq_ritual"].stage == "report", "po pokonaniu Uśpionego można wrócić do Hostomiła");
 
       // JARMARKI: każda osada z targiem co 70 dni przez 10 dni, w królestwie po kolei szlakiem; Święto Plonów – wszędzie naraz
       var gj = NewG(); gj.EnterLocation("kaldorn", "gate");

@@ -64,6 +64,11 @@ namespace Arthalion
 
         void UseStairs(bool ascending)
         {
+            if (ascending && level.scenario == "crypt")
+            {
+                LeaveScenario(byStairs: true);
+                return;
+            }
             var ld = db.Location(level.locationId);
             if (ld == null) return;
             int nextDepth = level.depth + (ascending ? 1 : -1);

@@ -429,7 +429,11 @@ namespace Arthalion.UnityGame
                 case "station": return o.data == "forge" ? "Kowadło i palenisko – tu kujesz broń i pancerze (umiejętność Kowalstwo)." : "Stół alchemiczny – tu warzysz mikstury.";
                 case "well": return "Studnia z zimną wodą. Napijesz się tu (raz na " + Game.Dur(Game.WellDrinkCooldown) + ") albo nabierzesz wody do pustych fiolek (z tej studni raz na " + Game.Dur(Game.WellFillCooldown) + ").";
                 case "sign": return o.name ?? "Szyld.";
-                case "stairs_down": case "stairs_up": return game.level.StairLabel(o) + ".";
+                case "stairs_up":
+                    if (game.level.scenario == "crypt")
+                        return game.scen?.resolved == true ? "Schody prowadzą na powierzchnię przy świątyni Orillana." : "Schody otworzą się po rozstrzygnięciu walki o kryptę.";
+                    return game.level.StairLabel(o) + ".";
+                case "stairs_down": return game.level.StairLabel(o) + ".";
             }
             return ObjName(o) + ".";
         }

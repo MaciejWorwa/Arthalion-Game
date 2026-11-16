@@ -1134,6 +1134,7 @@ namespace Arthalion.UnityGame
             if (lv == null) return null;
             if (lv.isDeathRealm) return "Dusza w Ostatniej Podróży nie wybiera dróg.";
             if (lv.IsRoadEncounter) return "Wróć na szlak drogą przy prawej krawędzi mapy.";
+            if (lv.scenario == "crypt" && game.scen?.resolved == true) return "Wróć na powierzchnię schodami w południowym przedsionku.";
             if (lv.isEncounter) return game.state.encounter?.sea == true ? "Wróć do rejsu przez luk na rufie." : "Najpierw zakończ trwające starcie.";
             if (lv.floor > 0) return "Najpierw zejdź z wieży.";
             if (lv.depth > 0) return "Najpierw wyjdź na powierzchnię.";

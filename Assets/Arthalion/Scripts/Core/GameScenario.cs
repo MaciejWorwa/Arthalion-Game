@@ -14,11 +14,11 @@ namespace Arthalion
             public bool resolved, triggered, alarm, ritualStopped, ritualDone, guideDead, runnerCaught, wagonStuck;
         }
         public ScenarioRun scen;
-        public const int RitualGoal = 90;    // postęp rytuału: każdy kultysta w kręgu dodaje 1 na turę (trzech – 30 tur, dwóch – 45)
+        public const int RitualGoal = 150;   // każdy śpiewający kultysta dodaje 1 na turę (trzech – 50 tur)
 
         public bool InScenario => scen != null && level != null && level.scenario == scen.id;
 
-        /// <summary>Wejście na mapę sceny (akcja DSL scenario:id). Wyjście krawędzią wraca do osady, z której przyszedłeś.</summary>
+        /// <summary>Wejście na mapę sceny (akcja DSL scenario:id). Po wyjściu gracz wraca do osady.</summary>
         public void StartScenario(string id)
         {
             if (level == null || state.mode != "local") return;
@@ -136,10 +136,9 @@ namespace Arthalion
                 default:
                     {
                         bool chanting = !scen.ritualStopped && !scen.ritualDone;   // umarli wstają, dopóki trwa śpiew
-                        if (chanting && scen.turn == 5) { SpawnGroup("skeleton", 2, mk["westdoor"], "hunter"); Msg("Z zachodniej niszy wychodzą szkielety – idą na Radosza!", MsgType.Bad); }
-                        if (chanting && scen.turn == 12) { SpawnRole("zombie", mk["eastdoor"], "hunter"); SpawnRole("skeleton", new P2(mk["eastdoor"].x, mk["eastdoor"].y + 1), "hunter"); Msg("Wschodnie trumny pękają. Umarli ruszają na przewodnika.", MsgType.Bad); }
-                        if (chanting && scen.turn == 19) { SpawnGroup("zombie", 2, mk["westdoor"], "hunter"); }
-                        if (chanting && scen.turn == 26) { SpawnRole("ghoul", mk["eastdoor"], "hunter"); Msg("Z ciemności wypełza ghul.", MsgType.Bad); }
+                        if (chanting && scen.turn == 14) { SpawnRole("skeleton", mk["westdoor"], "hunter"); Msg("Z zachodniej niszy wychodzi szkielet. Idzie na Radosza!", MsgType.Bad); }
+                        if (chanting && scen.turn == 28) { SpawnRole("zombie", mk["eastdoor"], "hunter"); Msg("Wieko wschodniej trumny pęka. Umarły rusza na przewodnika.", MsgType.Bad); }
+                        if (chanting && scen.turn == 42) { SpawnRole("ghoul", mk["westdoor"], "hunter"); Msg("Z zachodniej niszy wypełza ghul.", MsgType.Bad); }
                         if (!scen.guideDead && RoleActor("guide") == null) { scen.guideDead = true; Msg("Brat Radosz pada. Modlitwa milknie.", MsgType.Bad); }
                         if (!scen.ritualStopped && !scen.ritualDone)
                         {
@@ -298,35 +297,38 @@ namespace Arthalion
                 default:
                     RunScript("flag:crypt_done" + (scen.ritualStopped ? ";flag:crypt_ritual_stopped" : ";flag:crypt_ritual_done") + (scen.guideDead ? ";flag:crypt_guide_dead" : ";flag:crypt_guide_alive"), null);
                     Msg(scen.guideDead ? "W krypcie zapada cisza. Ciało brata Radosza trzeba będzie wynieść na górę." : "Radosz podnosi się z kolan, blady, ale żywy. „Wracajmy do Hostomiła.”", scen.guideDead ? MsgType.Bad : MsgType.Good);
-                    break;
+                    Msg("Schody w południowym przedsionku są otwarte. Wróć nimi do świątyni Orillana.", MsgType.System);
+                    return;
             }
             Msg("Możesz opuścić to miejsce krawędzią mapy.", MsgType.System);
         }
 
-        /// <summary>Ucieczka krawędzią przed rozstrzygnięciem: wóz przepada, rytuał się dopełnia (przewodnik ucieka z tobą), obóz – można wrócić.</summary>
+        /// <summary>Ucieczka przed rozstrzygnięciem: wóz przepada, do obozu można wrócić.</summary>
         void FleeScenario()
         {
             if (scen == null || scen.resolved) return;
             switch (scen.id)
             {
                 case "ford": ResolveScenario(false); break;
-                case "crypt":
-                    if (!scen.ritualStopped) scen.ritualDone = true;
-                    ResolveScenario(true);
-                    break;
                 default: Msg("Wycofujesz się z obozu. Rozbójnicy zostali na miejscu – możesz spróbować jeszcze raz.", MsgType.Info); break;
             }
         }
 
         /// <summary>Wyjście ze sceny: wynik (także ucieczka) i powrót do osady, z której przyszedłeś.</summary>
-        bool LeaveScenario()
+        bool LeaveScenario(bool byStairs = false)
         {
             if (level == null || level.scenario == null) return false;
-            FleeScenario();
+            bool crypt = level.scenario == "crypt";
+            if (crypt)
+            {
+                if (scen?.resolved != true) { Msg("Przejście jest zablokowane, dopóki trwa walka o kryptę.", MsgType.Info); return true; }
+                if (!byStairs) { Msg("Wróć do świątyni schodami w południowym przedsionku.", MsgType.Info); return true; }
+            }
+            else FleeScenario();
             string ret = scen?.returnLoc;
             scen = null;
             level = null;
-            if (!string.IsNullOrEmpty(ret)) EnterLocation(ret, "edge");
+            if (!string.IsNullOrEmpty(ret)) EnterLocation(ret, crypt ? "stairs_down" : "edge");
             else { state.mode = "world"; OnLevelChanged?.Invoke(); }
             return true;
         }
@@ -355,6 +357,7 @@ namespace Arthalion
                     }
                 default:
                     {
+                        if (scen.resolved) return "Wróć do Hostomiła schodami w południowym przedsionku.";
                         string rit = scen.ritualStopped ? "Rytuał przerwany" : scen.ritualDone ? "Uśpiony przebudzony!" : "Rytuał: " + Math.Min(scen.progress, RitualGoal) + "/" + RitualGoal;
                         var g = RoleActor("guide");
                         return rit + " · " + (g != null ? "Brat Radosz: " + g.hp + "/" + g.maxHp + " PZ" : "Brat Radosz nie żyje");
