@@ -147,8 +147,8 @@ namespace Arthalion
                 switch (o.kind)
                 {
                     case "exit": Msg("Wyjście: " + (o.name ?? "na mapę świata") + ". Naciśnij E lub kliknij, aby wyjść.", MsgType.Info); break;
-                    case "stairs_down": Msg("Schody w dół. (E – zejdź)", MsgType.Info); break;
-                    case "stairs_up": Msg("Schody w górę. (E – wejdź)", MsgType.Info); break;
+                    case "stairs_down": Msg(level.StairLabel(o) + ". (E – zejdź)", MsgType.Info); break;
+                    case "stairs_up": Msg(level.StairLabel(o) + ". (E – wejdź)", MsgType.Info); break;
                     case "portal": Interact(o); break;
                 }
             }
@@ -375,9 +375,9 @@ namespace Arthalion
                     if (InCombat && !level.isEncounter) { Msg("Wrogowie są zbyt blisko, by odejść.", MsgType.Bad); return; }
                     LeaveToWorld(); return;
                 case "stairs_down":
-                    ChangeDepth(level.depth + 1, "stairs_up"); return;
+                    UseStairs(false); return;
                 case "stairs_up":
-                    ChangeDepth(level.depth - 1, "stairs_down"); return;
+                    UseStairs(true); return;
                 case "altar": Pray(o); return;
                 case "notice": OnOpenScreen?.Invoke("contracts"); return;
                 case "station":
@@ -762,7 +762,7 @@ namespace Arthalion
         public bool GlowTrail()
         {
             if (level == null || state.mode != "local" || player == null) { Msg("Atrament świeci tylko w ciemnych korytarzach.", MsgType.Info); return false; }
-            if (level.depth == 0 || !level.entries.TryGetValue("stairs_up", out var exit))
+            if (level.depth == 0 || level.floor > 0 || !level.entries.TryGetValue("stairs_up", out var exit))
             { Msg("Tu nie ma przeciągu, który poniósłby kroplę – Atrament Świetlny wskazuje drogę tylko w podziemiach.", MsgType.Info); return false; }
             var m = level.map;
             var from = player.Pos;

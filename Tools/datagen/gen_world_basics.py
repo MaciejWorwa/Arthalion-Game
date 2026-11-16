@@ -9,8 +9,8 @@ write("config", config)
 
 # ---------------- kafle ----------------
 T = []
-def g(id, name, color, walk=True, opaque=False, water=False, deep=False, cost=1.0, seasonal=False, indoor=False, hazard=None):
-    T.append(clean({"id": id, "name": name, "color": color, "walk": walk, "opaque": opaque, "water": water, "deep": deep, "hazard": hazard, "moveCost": cost, "seasonal": seasonal, "indoor": indoor, "feature": False}))
+def g(id, name, color, walk=True, opaque=False, water=False, deep=False, cost=1.0, seasonal=False, indoor=False, hazard=None, sprite=None):
+    T.append(clean({"id": id, "name": name, "color": color, "walk": walk, "opaque": opaque, "water": water, "deep": deep, "hazard": hazard, "moveCost": cost, "seasonal": seasonal, "indoor": indoor, "feature": False, "sprite": sprite}))
 def f(id, name, color, walk=False, opaque=False, cost=1.0):
     T.append(clean({"id": id, "name": name, "color": color, "walk": walk, "opaque": opaque, "moveCost": cost, "feature": True}))
 # podłoża
@@ -58,6 +58,7 @@ f("flowers_red","maki","#c83a30", walk=True); f("flowers_yellow","nagietki","#e0
 f("training_dummy","manekin treningowy","#a08a50"); f("garden","grządki","#5a7a30", walk=True, cost=1.3); f("well_bucket","wiadro","#7a6a50", walk=True)
 # Topografia miast i konstrukcje przepraw.
 g("chasm","otchłań Przełomu Gniewu","#1b1929", walk=False)
+g("tower_drop","przepaść za murami wieży","#1b1929", walk=False, sprite="chasm")
 g("chasm_face","ściana Przełomu Gniewu","#61544e", walk=False)
 g("chasm_slope","niższa ściana kanionu","#38303c", walk=False)
 g("cliff_face","przewieszenie skalne","#847868", walk=False)

@@ -64,7 +64,7 @@ namespace Arthalion.UnityGame
                         mus = "combat"; amb = lv.dark ? "amb_dungeon" : null;
                         key = boss ? "combat_boss" : "combat"; pool = boss ? new[] { "combat_boss" } : MusCombat; prefer = -1;
                     }
-                    else if (lv.dark || lv.depth > 0)
+                    else if (lv.dark)
                     {
                         mus = "dungeon"; amb = "amb_dungeon";
                         key = "dungeon@" + loc; pool = MusDungeon; rests = true;

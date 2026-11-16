@@ -1241,6 +1241,20 @@
   "feature": false
  },
  {
+  "id": "tower_drop",
+  "name": "przepaść za murami wieży",
+  "color": "#1b1929",
+  "walk": false,
+  "opaque": false,
+  "water": false,
+  "deep": false,
+  "moveCost": 1.0,
+  "seasonal": false,
+  "indoor": false,
+  "feature": false,
+  "sprite": "chasm"
+ },
+ {
   "id": "chasm_face",
   "name": "ściana Przełomu Gniewu",
   "color": "#61544e",

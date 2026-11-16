@@ -376,6 +376,8 @@ namespace Arthalion
         public string bossScript;
         public string reqFlag;             // wejście zablokowane bez flagi
         public string entrance;            // "story" – wejściem jest obiekt fabularny (np. kratka kanału), bez osobnego wejścia na mapie
+        public List<string> floorNames = new List<string>();
+        public bool openRoof;
     }
 
     [Serializable]
@@ -393,6 +395,11 @@ namespace Arthalion
         public Dictionary<string, float> monsters = new Dictionary<string, float>();
         public List<string> plants = new List<string>();       // dodatkowe rośliny
         public DungeonDef dungeon;
+        public DungeonDef tower;
+        public int UndergroundLevels => dungeon?.levels ?? 0;
+        // Klucze zapisu lochów pozostają bez zmian. Piętra wieży dostają kolejne klucze.
+        public int LevelCount => UndergroundLevels + (tower?.levels ?? 0);
+        public int TowerFloor(int depth) => depth > UndergroundLevels && depth <= LevelCount ? depth - UndergroundLevels : 0;
         public bool hidden;                // nieznana dopóki nie odkryta
         public string reqFlag;             // dostępna dopiero po fladze
         public string ground;              // nadpisanie podłoża

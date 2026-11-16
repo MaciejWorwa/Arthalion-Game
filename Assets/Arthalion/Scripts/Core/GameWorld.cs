@@ -62,18 +62,33 @@ namespace Arthalion
             return true;
         }
 
+        void UseStairs(bool ascending)
+        {
+            var ld = db.Location(level.locationId);
+            if (ld == null) return;
+            int nextDepth = level.depth + (ascending ? 1 : -1);
+            if (level.depth == 0 && ascending) nextDepth = ld.UndergroundLevels + 1;
+            else if (level.floor == 1 && !ascending) nextDepth = 0;
+            else if (level.floor == 0) nextDepth = level.depth + (ascending ? -1 : 1);
+            if (!ascending && level.floor == 0 && nextDepth > ld.UndergroundLevels) return;
+            ChangeDepth(nextDepth, ascending ? "stairs_down" : "stairs_up");
+        }
+
         public void ChangeDepth(int newDepth, string entry)
         {
             var ld = db.Location(state.location);
-            if (ld == null) return;
-            if (newDepth > 0 && ld.dungeon == null) return;
-            if (newDepth > 0 && ld.dungeon != null && !string.IsNullOrEmpty(ld.dungeon.reqFlag) && Var(ld.dungeon.reqFlag) == 0)
+            if (ld == null || newDepth < 0 || newDepth > ld.LevelCount) return;
+            int floor = ld.TowerFloor(newDepth);
+            var structure = floor > 0 ? ld.tower : ld.dungeon;
+            if (newDepth > 0 && !string.IsNullOrEmpty(structure?.reqFlag) && Var(structure.reqFlag) == 0)
             { Msg(db.Text("locked_dungeon_" + ld.id, "Przejście jest zablokowane."), MsgType.Bad); return; }
-            if (newDepth > (ld.dungeon?.levels ?? 0)) return;
+            int previousFloor = level.floor;
             SaveLevelState();
             state.depth = newDepth;
             LoadLevel(state.location, newDepth, entry);
-            if (newDepth > 0) Msg("Schodzisz głębiej: " + (ld.dungeon.name ?? ld.name) + " – poziom " + newDepth + ".", MsgType.System);
+            if (floor > 0) Msg((floor > previousFloor ? "Wchodzisz na piętro " : "Schodzisz na piętro ") + floor + ".", MsgType.System);
+            else if (previousFloor > 0 && newDepth == 0) Msg("Schodzisz do podstawy wieży.", MsgType.System);
+            else if (newDepth > 0) Msg((entry == "stairs_down" ? "Wracasz na poziom " : "Schodzisz na poziom ") + newDepth + ".", MsgType.System);
             else Msg("Wracasz na powierzchnię.", MsgType.System);
             OnLevelChanged?.Invoke();
         }
@@ -94,6 +109,19 @@ namespace Arthalion
             var ls = CurrentLevelState();
             layoutChanged = false;
             List<SavedActor> previousActors = null;
+            if (level.floor > 0 && ls.layoutVersion == 0)
+            {
+                if (ld.tower.id == "gravefell_tower")
+                {
+                    layoutChanged = ls.actorsSaved || ls.objects.Count > 0 || ls.groundItems.Count > 0 || !string.IsNullOrEmpty(ls.explored);
+                    if (layoutChanged) MigrateGravefellTower(ls);
+                }
+                if (ld.tower.boss == "great_vulture" && level.floor == ld.tower.levels
+                    && Loc(locId).levels.TryGetValue("0", out var ground)
+                    && ground.deadSpawns.Contains(MapGenerator.VultureSpawnId))
+                    ls.deadSpawns.Add(MapGenerator.VultureSpawnId);
+                ls.layoutVersion = 1;
+            }
             if (level.hasCustomSettlement && ls.layoutVersion == 0)
             {
                 layoutChanged = ls.actorsSaved || ls.objects.Count > 0 || ls.groundItems.Count > 0 || !string.IsNullOrEmpty(ls.explored);
@@ -139,6 +167,30 @@ namespace Arthalion
             UpdateVisibility();
         }
 
+        void MigrateGravefellTower(LevelState ls)
+        {
+            // Zachowaj stan licza i skarbca powiązanego z zadaniem. Pozostałe obiekty i wrogowie mają nowy układ.
+            var treasure = level.objects.Find(o => o.data == "treasure");
+            if (treasure != null && ls.objects.TryGetValue(treasure.id, out var saved))
+                ls.objects = new Dictionary<int, SavedObject> { [treasure.id] = saved };
+            else ls.objects.Clear();
+            var boss = level.spawns.Find(sp => sp.monster == "lich");
+            ls.deadSpawns.RemoveAll(id => boss == null || id != boss.id);
+            foreach (int id in new List<int>(ls.respawnDay.Keys))
+                if (boss == null || id != boss.id) ls.respawnDay.Remove(id);
+            ls.actors.Clear();
+            ls.actorsSaved = false;
+            ls.explored = null;
+            MoveDroppedItemsToStart(ls);
+        }
+
+        void MoveDroppedItemsToStart(LevelState ls)
+        {
+            var start = level.entries["start"];
+            for (int i = 0; i < ls.groundX.Count; i++) ls.groundX[i] = start.x;
+            for (int i = 0; i < ls.groundY.Count; i++) ls.groundY[i] = start.y;
+        }
+
         void MigrateSettlementLayout(LevelState ls, LocationDef ld, long seed)
         {
             if (ls.objects.Count > 0)
@@ -166,9 +218,7 @@ namespace Arthalion
                 ls.objects = migrated;
             }
             // Zachowaj porzucone przedmioty i przenieś je na dostępne pole w przebudowanej osadzie.
-            var plaza = level.entries["start"];
-            for (int i = 0; i < ls.groundX.Count; i++) ls.groundX[i] = plaza.x;
-            for (int i = 0; i < ls.groundY.Count; i++) ls.groundY[i] = plaza.y;
+            MoveDroppedItemsToStart(ls);
             ls.actors.Clear();
             ls.actorsSaved = false;
             ls.explored = null;

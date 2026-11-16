@@ -1676,7 +1676,7 @@
    "bloodhound": 1,
    "zombie": 1.5
   },
-  "dungeon": {
+  "tower": {
    "id": "gravefell_tower",
    "name": "Wieża Duchów",
    "theme": "crypt",
@@ -1701,6 +1701,10 @@
      "min": 1,
      "max": 1
     }
+   ],
+   "floorNames": [
+    "Archiwum",
+    "Komnata licza"
    ]
   },
   "desc": "Strażnica nad Rubieżami Umarłych – dziś siedziba sług Kainera.",
@@ -2816,15 +2820,33 @@
     }
    ]
   },
+  "tower": {
+   "id": "bastion_tower",
+   "name": "Wieża Wielkiego Sępa",
+   "theme": "ruins",
+   "levels": 3,
+   "monsters": {
+    "goblin": 3,
+    "goblin_archer": 2,
+    "goblin_shaman": 0.7
+   },
+   "boss": "great_vulture",
+   "danger": 3,
+   "treasure": [],
+   "floorNames": [
+    "Dawne koszary",
+    "Posterunek",
+    "Gniazdo Wielkiego Sępa"
+   ],
+   "openRoof": true
+  },
   "desc": "Dawna elficka twierdza, dziś gniazdo goblinów – łupiestwo i niewolnictwo.",
   "wiki": "Bastion Sępów",
   "races": [],
   "hidden": false,
   "plants": [],
   "port": false,
-  "bosses": [
-   "great_vulture"
-  ],
+  "bosses": [],
   "storyObjects": [
    {
     "depth": -1,

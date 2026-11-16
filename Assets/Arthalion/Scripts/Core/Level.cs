@@ -210,6 +210,7 @@ namespace Arthalion
         internal bool hasCustomSettlement;
         public string locationId;
         public int depth;
+        public int floor;           // numer piętra wieży, 0 na powierzchni i w lochach
         public MapGrid map;
         public List<Actor> actors = new List<Actor>();
         public List<MapObject> objects = new List<MapObject>();
@@ -245,6 +246,13 @@ namespace Arthalion
         public List<P2> circle = new List<P2>();
         public RoofDef RoofAt(int x, int y) { foreach (var r in roofs) if (r.Covers(x, y)) return r; return null; }
         public void AddLabel(string text, int x, int y, string kind, int tx = -1, int ty = -1) { labels.Add(new MapLabel { text = text, x = x, y = y, kind = kind, tx = tx < 0 ? x : tx, ty = ty < 0 ? y : ty }); }
+
+        public string StairLabel(MapObject o)
+        {
+            if (!string.IsNullOrEmpty(o.name)) return o.name;
+            if (o.kind == "stairs_up") return floor == 0 && depth == 1 ? "Wyjście na powierzchnię" : "Schody w górę";
+            return floor == 1 ? "Zejście do podstawy wieży" : "Schody w dół";
+        }
 
         public MapObject ObjectAt(int x, int y)
         {

@@ -310,8 +310,8 @@ namespace Arthalion.UnityGame
                     }
                 case "sign": main = "Przeczytaj szyld"; break;
                 case "book": main = "Czytaj"; break;
-                case "stairs_down": main = "Zejdź w dół"; onto = true; break;
-                case "stairs_up": main = game.level.depth == 1 ? "Wyjdź na powierzchnię" : "Wejdź wyżej"; onto = true; break;
+                case "stairs_down": main = game.level.floor == 1 ? "Zejdź do podstawy wieży" : "Zejdź w dół"; onto = true; break;
+                case "stairs_up": main = game.level.floor == 0 && game.level.depth == 1 ? "Wyjdź na powierzchnię" : "Wejdź wyżej"; onto = true; break;
                 case "exit": main = "Wyjdź"; onto = true; break;
                 case "mine": main = o.used ? null : "Wydobywaj rudę"; break;
                 case "lever": main = "Pociągnij dźwignię"; break;
@@ -429,7 +429,7 @@ namespace Arthalion.UnityGame
                 case "station": return o.data == "forge" ? "Kowadło i palenisko – tu kujesz broń i pancerze (umiejętność Kowalstwo)." : "Stół alchemiczny – tu warzysz mikstury.";
                 case "well": return "Studnia z zimną wodą. Napijesz się tu (raz na " + Game.Dur(Game.WellDrinkCooldown) + ") albo nabierzesz wody do pustych fiolek (z tej studni raz na " + Game.Dur(Game.WellFillCooldown) + ").";
                 case "sign": return o.name ?? "Szyld.";
-                case "stairs_down": return (o.name ?? "Zejście") + " – prowadzi głębiej.";
+                case "stairs_down": case "stairs_up": return game.level.StairLabel(o) + ".";
             }
             return ObjName(o) + ".";
         }

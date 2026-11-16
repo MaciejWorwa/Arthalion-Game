@@ -170,8 +170,7 @@ namespace Arthalion.UnityGame
                 string tip = null;
                 switch (o.kind)
                 {
-                    case "stairs_down": tip = string.IsNullOrEmpty(o.name) ? "Zejście w dół" : o.name; break;
-                    case "stairs_up": tip = lv.depth == 1 ? "Wyjście na powierzchnię" : "Schody w górę"; break;
+                    case "stairs_down": case "stairs_up": tip = lv.StairLabel(o); break;
                     case "exit": tip = string.IsNullOrEmpty(o.name) ? "Wyjście" : o.name; break;
                     case "altar": tip = string.IsNullOrEmpty(o.name) ? "Ołtarz" : o.name; break;
                     case "notice": tip = "Tablica ogłoszeń – kontrakty"; break;
@@ -261,7 +260,8 @@ namespace Arthalion.UnityGame
             GUI.Box(sr, "", UIStyle.panelDark);
             float y = sr.y + 8;
             string title = game.LocName(game.state.location);
-            if (lv.depth > 0) title += " – poziom " + lv.depth;
+            if (lv.floor > 0) title = lv.name;
+            else if (lv.depth > 0) title += " – poziom " + lv.depth;
             if (lv.isDeathRealm) title = "Kraina Umarłych";
             GUI.Label(new Rect(sr.x + 10, y, side - 20, 44), title, new GUIStyle(UIStyle.labelBold) { wordWrap = true }); y += 44;
             GUI.Label(new Rect(sr.x + 10, y, side - 20, 20), UIStyle.Col("Miejsca (kliknij, by pójść):", UIStyle.dim), UIStyle.labelSmall); y += 22;

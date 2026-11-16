@@ -255,11 +255,12 @@ namespace Arthalion
                 foreach (var story in l.storyObjects)
                 {
                     if (string.IsNullOrEmpty(story.dialogue) || !dialogues.ContainsKey(story.dialogue)) w.Add("lokacja " + l.id + ": brak dialogu obiektu " + story.name);
-                    if (story.depth != 0 && (l.dungeon == null || story.depth < -1 || story.depth > l.dungeon.levels)) w.Add("lokacja " + l.id + ": zły poziom obiektu " + story.name);
+                    if (story.depth < -1 || (story.depth == -1 && l.UndergroundLevels == 0) || story.depth > l.LevelCount) w.Add("lokacja " + l.id + ": zły poziom obiektu " + story.name);
                 }
                 foreach (var n in l.npcs) { if (!string.IsNullOrEmpty(n.npc) && !npcs.ContainsKey(n.npc)) w.Add("lokacja " + l.id + ": brak NPC " + n.npc); if (!string.IsNullOrEmpty(n.shop) && !shops.ContainsKey(n.shop)) w.Add("lokacja " + l.id + ": brak sklepu " + n.shop); if (!string.IsNullOrEmpty(n.dialogue) && !dialogues.ContainsKey(n.dialogue)) w.Add("lokacja " + l.id + ": brak dialogu " + n.dialogue); }
                 foreach (var p in l.plants) if (!plants.ContainsKey(p)) w.Add("lokacja " + l.id + ": brak rośliny " + p);
                 if (l.dungeon != null) { foreach (var k in l.dungeon.monsters.Keys) CheckMon("loch " + l.id, k); CheckMon("loch " + l.id, l.dungeon.boss); foreach (var t in l.dungeon.treasure) CheckItem("loch " + l.id, t.item); }
+                if (l.tower != null) { foreach (var k in l.tower.monsters.Keys) CheckMon("wieża " + l.id, k); CheckMon("wieża " + l.id, l.tower.boss); foreach (var t in l.tower.treasure) CheckItem("wieża " + l.id, t.item); }
             }
             foreach (var r in routes) { if (!locations.ContainsKey(r.a)) w.Add("trasa: brak lokacji " + r.a); if (!locations.ContainsKey(r.b)) w.Add("trasa: brak lokacji " + r.b); }
             foreach (var n in npcs.Values)

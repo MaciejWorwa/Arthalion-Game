@@ -330,8 +330,7 @@ namespace Arthalion.UnityGame
             {
                 case "door": return o.open ? "Otwarte drzwi" : (o.locked ? "Zamknięte drzwi" : "Drzwi");
                 case "chest": return o.open ? "Pusta skrzynia" : "Skrzynia";
-                case "stairs_down": return "Zejście w dół";
-                case "stairs_up": return game.level.depth == 1 ? "Wyjście na powierzchnię" : "Schody w górę";
+                case "stairs_down": case "stairs_up": return game.level.StairLabel(o);
                 case "altar": return "Ołtarz";
                 case "notice": return "Tablica ogłoszeń";
                 case "station": return o.data == "alchemy" ? "Stół alchemiczny" : o.data == "forge" ? "Kowadło" : "Stanowisko";
@@ -1136,6 +1135,7 @@ namespace Arthalion.UnityGame
             if (lv.isDeathRealm) return "Dusza w Ostatniej Podróży nie wybiera dróg.";
             if (lv.IsRoadEncounter) return "Wróć na szlak drogą przy prawej krawędzi mapy.";
             if (lv.isEncounter) return game.state.encounter?.sea == true ? "Wróć do rejsu przez luk na rufie." : "Najpierw zakończ trwające starcie.";
+            if (lv.floor > 0) return "Najpierw zejdź z wieży.";
             if (lv.depth > 0) return "Najpierw wyjdź na powierzchnię.";
             if (game.InCombat) return "Nie wyruszysz w trakcie walki – wrogowie są zbyt blisko.";
             return null;

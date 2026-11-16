@@ -1,11 +1,11 @@
 from common import write, clean
 from coords import COORDS
 L = []
-def loc(id, name, type, kingdom, biome, size=1, danger=0, features=None, npcs=None, monsters=None, dungeon=None, desc="", wiki=None, races=None, god=None, hidden=False, reqFlag=None, plants=None, port=False, onEnter=None, ground=None, bosses=None, rare=None):
+def loc(id, name, type, kingdom, biome, size=1, danger=0, features=None, npcs=None, monsters=None, dungeon=None, desc="", wiki=None, races=None, god=None, hidden=False, reqFlag=None, plants=None, port=False, onEnter=None, ground=None, bosses=None, rare=None, tower=None):
     x, y = COORDS[id]
-    L.append(clean({"id":id,"name":name,"type":type,"kingdom":kingdom,"biome":biome,"x":x,"y":y,"size":size,"danger":danger,"features":features or [],"npcs":npcs or [],"monsters":monsters or {},"dungeon":dungeon,"desc":desc,"wiki":wiki or name,"races":races or [],"god":god,"hidden":hidden,"reqFlag":reqFlag,"plants":plants or [],"port":port,"onEnter":onEnter,"ground":ground,"bosses":bosses or [],"rareMonsters":rare}))
+    L.append(clean({"id":id,"name":name,"type":type,"kingdom":kingdom,"biome":biome,"x":x,"y":y,"size":size,"danger":danger,"features":features or [],"npcs":npcs or [],"monsters":monsters or {},"dungeon":dungeon,"tower":tower,"desc":desc,"wiki":wiki or name,"races":races or [],"god":god,"hidden":hidden,"reqFlag":reqFlag,"plants":plants or [],"port":port,"onEnter":onEnter,"ground":ground,"bosses":bosses or [],"rareMonsters":rare}))
 def N(npc=None, role=None, building=None, count=1, race=None, shop=None, dialogue=None, god=None): return clean({"npc":npc,"role":role,"building":building,"count":count,"race":race,"shop":shop,"dialogue":dialogue,"god":god})
-def D(id, name, theme, levels, monsters, boss=None, danger=2, treasure=None, reqFlag=None, bossScript=None, entrance=None): return clean({"id":id,"name":name,"theme":theme,"levels":levels,"monsters":monsters,"boss":boss,"danger":danger,"treasure":treasure or [],"reqFlag":reqFlag,"bossScript":bossScript,"entrance":entrance})
+def D(id, name, theme, levels, monsters, boss=None, danger=2, treasure=None, reqFlag=None, bossScript=None, entrance=None, floorNames=None, openRoof=None): return clean({"id":id,"name":name,"theme":theme,"levels":levels,"monsters":monsters,"boss":boss,"danger":danger,"treasure":treasure or [],"reqFlag":reqFlag,"bossScript":bossScript,"entrance":entrance,"floorNames":floorNames,"openRoof":openRoof})
 def T(item, ch=1.0, mn=1, mx=1): return {"item":item,"chance":ch,"min":mn,"max":mx}
 LIG_R = ["human","human","human","dwarf","gnome","elf"]
 GAL_R = ["dwarf","dwarf","dwarf","gnome","human"]
@@ -67,7 +67,7 @@ loc("slonogrod","Słonogród","ruin","galithia","corrupted",2,4,["graves","bones
     dungeon=D("slono_harbor","Zatopione doki Słonogrodu","crypt",2,{"skeleton":3,"ghoul":2,"szronica":0.5},boss="plague_troll_boss",danger=4,treasure=[T("gold",1,100,200),T("szronica_heart",0.8),T("red_steel_shield",0.5)]),
     desc="Krasnoludzki port u ujścia Corkal – słynny z połowów i polowań na wieloryby. Upadł w 1033 roku III Ery.")
 loc("gravefell","Gravefell","ruin","galithia","corrupted",1,5,["kainer_altar","bones"],monsters={"wraith":2,"skeleton":2,"kainer_cultist":2,"nienazwany":1,"pomiot_kainera":0.5,"rat":1,"bloodhound":1,"zombie":1.5},
-    dungeon=D("gravefell_tower","Wieża Duchów","crypt",2,{"wraith":2,"skeleton":2,"kainer_cultist":1},boss="lich",danger=5,treasure=[T("lich_orders",1),T("tome_frost_nova",0.5)]),
+    tower=D("gravefell_tower","Wieża Duchów","crypt",2,{"wraith":2,"skeleton":2,"kainer_cultist":1},boss="lich",danger=5,treasure=[T("lich_orders",1),T("tome_frost_nova",0.5)],floorNames=["Archiwum", "Komnata licza"]),
     desc="Strażnica nad Rubieżami Umarłych – dziś siedziba sług Kainera.")
 loc("rubieze_umarlych","Rubieże Umarłych","wild","galithia","corrupted",3,5,["kainer_altar","bones","graves"],monsters={"skeleton":3,"ghoul":2,"wraith":1.5,"plague_troll":1,"kainer_cultist":1.5,"pozeracz_dusz":0.25,"pomiot_kainera":0.5,"bloodhound":1,"zombie":2},desc="Spustoszony wschód Galithii – martwa ziemia, po której chodzą umarli.")
 loc("wrota_wymiarow","Wrota Wymiarów","special","galithia","corrupted",2,6,["kainer_altar","bones"],monsters={"skeleton":3,"wraith":2,"ghoul":2,"plague_troll":1,"pomiot_kainera":1,"zombie":1},
@@ -109,8 +109,9 @@ loc("wieze_pansusa","Wieże Pansusa","wild","antryian","volcanic",1,2,["shrine:p
 loc("trzy_gardla","Trzy Gardła","wild","antryian","volcanic",2,4,[],monsters={"czerwiec_swarm":2,"morgras":2,"wargul":1,"magma_golem":0.5,"morgras_rider":0.5},
     dungeon=D("gardla_depths","Głębie Trzech Gardeł","volcano",2,{"morgras":2,"wargul":1.5,"czerwiec_swarm":1},boss="morgras_chieftain",danger=4,treasure=[T("obsidian_shard",1,3,6),T("morgras_sword",0.8)]),
     desc="Okresowo aktywny wulkan z trzema kraterami. W głębi – tunele Morgrasów.")
-loc("bastion_sepow","Bastion Sępów","camp","antryian","desert",2,4,[],bosses=["great_vulture"],monsters={"goblin":3,"goblin_archer":2,"krwawe_piora_rider":1,"goblin_shaman":1},
+loc("bastion_sepow","Bastion Sępów","camp","antryian","desert",2,4,[],monsters={"goblin":3,"goblin_archer":2,"krwawe_piora_rider":1,"goblin_shaman":1},
     dungeon=D("bastion_dungeon","Lochy Bastionu","ruins",1,{"goblin":3,"goblin_archer":1,"goblin_shaman":0.7},boss="goblin_warlord",danger=3,treasure=[T("born_stone",1),T("gold",1,60,140)]),
+    tower=D("bastion_tower","Wieża Wielkiego Sępa","ruins",3,{"goblin":3,"goblin_archer":2,"goblin_shaman":0.7},boss="great_vulture",danger=3,floorNames=["Dawne koszary", "Posterunek", "Gniazdo Wielkiego Sępa"],openRoof=True),
     desc="Dawna elficka twierdza, dziś gniazdo goblinów – łupiestwo i niewolnictwo.")
 loc("szary_jezyk","Szary Język","wild","antryian","coast",1,2,["bones"],monsters={"bandit":2,"wild_dog":1,"szronica":1},desc="Półwysep, na którym na początku II Ery wylądował Hrothmir Szary Język na Białej Arce.",port=True)
 loc("wyspy_przekletych","Wyspy Przeklętych","wild","antryian","coast",1,4,["graves"],monsters={"wraith":1,"skeleton":1.5,"ghoul":1,"nienazwany":0.8,"zombie":1,"rat":1},desc="Najdalej wysunięty na południe archipelag – odludny i zdradliwy.",hidden=True,port=True)

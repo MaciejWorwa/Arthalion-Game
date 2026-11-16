@@ -4076,13 +4076,100 @@ class Program {
 
       SetDate(154);
       g.EnterLocation("bastion_sepow", "start");
+      void UseStairs(string kind, int expectedDepth, int expectedFloor) {
+        var here = g.level;
+        var stairs = here.objects.Single(o => o.kind == kind);
+        var position = here.entries[kind];
+        Check(Reachable(here, here.entries["start"], position) && !here.Blocked(position.x, position.y), here.name + ": dostępne schody");
+        g.player.x = stairs.x; g.player.y = stairs.y;
+        g.Interact(stairs);
+        Check(g.state.depth == expectedDepth && g.level.depth == expectedDepth && g.level.floor == expectedFloor, here.name + ": schody prowadzą na właściwy poziom");
+        string arrival = kind == "stairs_up" ? "stairs_down" : "stairs_up";
+        Check(g.level.entries.TryGetValue(arrival, out var point) && g.player.Pos == point, g.level.name + ": wejście przy schodach powrotnych");
+      }
+      Check(Find("great_vulture") == null && g.level.labels.Any(l => l.text == "Wieża Wielkiego Sępa"), "osobne wejście na wieżę Bastionu");
+      UseStairs("stairs_down", 1, 0);
+      Check(g.level.objects.Any(o => o.data == "treasure" && o.items.Any(it => it.id == "born_stone"))
+        && g.level.objects.Any(o => o.name == "Rejestr karawany"), "zadanie Borna pozostaje w lochach Bastionu");
+      UseStairs("stairs_up", 0, 0);
+      UseStairs("stairs_up", 2, 1);
+      Check(Find("great_vulture") == null, "Wielki Sęp nie poluje w koszarach");
+      UseStairs("stairs_up", 3, 2);
+      UseStairs("stairs_up", 4, 3);
       var vulture = Find("great_vulture");
-      Check(vulture != null && g.level.labels.Any(l => l.text == "Wieża Wielkiego Sępa"), "Wielki Sęp gniazduje przy wieży Bastionu");
+      Check(vulture != null && g.level.objects.Any(o => o.sprite == "vulture_nest" && P2.Cheb(vulture.Pos, new P2(o.x, o.y)) <= 1) && !g.level.dark
+        && !g.level.entries.ContainsKey("stairs_up") && g.level.Blocked(0, 0), "Wielki Sęp gniazduje na dachu wieży Bastionu");
       if (vulture != null) {
         g.ApplyDamage(vulture, 10000, "holy", g.player);
         g.LoadFromJson(g.SaveToJson());
-        Check(Find("great_vulture") == null, "Wielki Sęp nie odradza się po wczytaniu");
+        Check(g.level.floor == 3 && Find("great_vulture") == null, "zapis na dachu zachowuje piętro i pokonanego Sępa");
       }
+      UseStairs("stairs_down", 3, 2);
+      UseStairs("stairs_down", 2, 1);
+      UseStairs("stairs_down", 0, 0);
+
+      var oldBastion = JsonMapper.FromJson<GameState>(g.SaveToJson());
+      oldBastion.locations["bastion_sepow"].levels.Remove("4");
+      oldBastion.locations["bastion_sepow"].levels["0"].deadSpawns.Add(MapGenerator.VultureSpawnId);
+      g.LoadFromJson(JsonMapper.ToJson(oldBastion));
+      UseStairs("stairs_up", 2, 1);
+      UseStairs("stairs_up", 3, 2);
+      UseStairs("stairs_up", 4, 3);
+      Check(Find("great_vulture") == null, "Sęp pokonany na powierzchni w starym zapisie pozostaje pokonany");
+
+      g.EnterLocation("gravefell", "start");
+      Check(!g.level.entries.ContainsKey("stairs_down"), "wejście w Gravefell prowadzi wyłącznie w górę");
+      UseStairs("stairs_up", 1, 1);
+      Check(g.level.name.Contains("Archiwum"), "Gravefell: pierwsze piętro to archiwum");
+      UseStairs("stairs_up", 2, 2);
+      Check(Find("lich") != null && g.level.objects.Any(o => o.data == "treasure" && o.items.Any(it => it.id == "lich_orders")),
+        "Gravefell: licz i rozkazy na górnym piętrze");
+      UseStairs("stairs_down", 1, 1);
+      UseStairs("stairs_down", 0, 0);
+
+      var gravefell = db.Location("gravefell");
+      var tower = gravefell.tower;
+      string oldGravefell;
+      try {
+        gravefell.dungeon = tower;
+        gravefell.tower = null;
+        g.state.locations["gravefell"].levels.Remove("1");
+        g.state.locations["gravefell"].levels.Remove("2");
+        g.LoadLevel("gravefell", 0, "start");
+        UseStairs("stairs_down", 1, 0);
+        UseStairs("stairs_down", 2, 0);
+        var lich = Find("lich");
+        Check(lich != null, "stare Gravefell: licz w krypcie");
+        if (lich != null) g.ApplyDamage(lich, 10000, "holy", g.player);
+        var chest = g.level.objects.Single(o => o.data == "treasure");
+        chest.open = true;
+        chest.items.Clear();
+        g.SaveObjectState(chest);
+        var old = JsonMapper.FromJson<GameState>(g.SaveToJson());
+        var oldFloor = old.locations["gravefell"].levels["2"];
+        oldFloor.layoutVersion = 0;
+        oldFloor.groundX.Add(40); oldFloor.groundY.Add(30); oldFloor.groundItems.Add(new ItemStack("gold", 17));
+        old.px = 40; old.py = 30;
+        oldGravefell = JsonMapper.ToJson(old);
+      } finally {
+        gravefell.dungeon = null;
+        gravefell.tower = tower;
+      }
+      g.LoadFromJson(oldGravefell);
+      Check(g.level.floor == 2 && g.player.Pos == g.level.entries["start"] && Find("lich") == null
+        && g.level.objects.Any(o => o.data == "treasure" && o.open && o.items.Count == 0)
+        && g.level.items.Any(item => item.stack.id == "gold" && item.stack.count == 17 && new P2(item.x, item.y) == g.player.Pos),
+        "stary zapis Gravefell zachowuje pokonanego licza, opróżniony skarbiec i upuszczone przedmioty");
+      UseStairs("stairs_down", 1, 1);
+      UseStairs("stairs_down", 0, 0);
+      foreach (var id in new[] { "bastion_sepow", "gravefell" })
+        for (int seed = 1; seed <= 12; seed++) {
+          var app = new MapGenerator(db).Generate(db.Location(id), 0, seed * 7919L + Rng.Hash(id) * 31L, seed % 2 == 0);
+          Check(app.entries.TryGetValue("stairs_up", out var entrance) && !app.Blocked(entrance.x, entrance.y)
+            && MapGenerator.ReachableFrom(app, app.entries["start"])[app.map.I(entrance.x, entrance.y)],
+            id + ": dostępne wejście do wieży dla ziarna " + seed);
+        }
+      Console.WriteLine("  wieże: wejścia, piętra, bossowie i migracja zapisów");
 
       g.EnterLocation("veymark", "start");
       var cistern = g.level.objects.Single(o => o.script == "dialogue:dlg_veymark_cistern");

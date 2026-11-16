@@ -69,7 +69,9 @@ namespace Arthalion
             ld = def; winter = isWinter;
             Level res = null;
             List<RectI> dungeonRooms = null;
-            if (depth > 0 && def.dungeon != null) res = GenerateDungeon(def, depth, seed, out dungeonRooms);
+            int floor = def.TowerFloor(depth);
+            if (floor > 0) res = GenerateTower(def, depth, floor, seed);
+            else if (depth > 0 && def.dungeon != null) res = GenerateDungeon(def, depth, seed, out dungeonRooms);
             else if (depth == 0 && !legacySettlement) res = GenerateCustomSettlement(def, seed);
             if (res == null)
             {
@@ -88,7 +90,6 @@ namespace Arthalion
                 int bi = 0;
                 foreach (var b in def.bosses)
                 {
-                    if (b == "great_vulture") { bi++; continue; } // ma własne gniazdo przy wieży
                     P2 p = new P2(-1, -1);
                     for (int t = 0; t < 400; t++)
                     {
@@ -103,7 +104,7 @@ namespace Arthalion
             }
             PlaceStoryObjects(def, depth);
             if (depth == 0 && def.house != null) PlaceHouseForSale(def, seed);
-            PlaceTraps(def, depth, seed);
+            if (floor == 0) PlaceTraps(def, depth, seed);
             if (depth == 0 && def.id == "szary_jezyk") AddGreyTongueShallows(seed);
             if (dungeonRooms != null && def.dungeon.id == "slono_harbor") FloodHarborRooms(dungeonRooms);
             // Append the new veins after existing objects so their IDs stay stable in saved games.
@@ -112,9 +113,13 @@ namespace Arthalion
             if (depth == 0 && (def.id == "dolina_kosci" || def.id == "smocze_lasy")) PlaceDragonRemains(def);
             BalanceSpawns(def, depth, seed);
             PlaceStoryObjects(def, depth, late: true);
+            if (depth == 0 && def.tower != null) PlaceTowerEntrance(def);
             res.locationId = def.id;
             res.depth = depth;
-            res.name = depth > 0 ? (def.dungeon?.name ?? def.name) + " – poziom " + depth : def.name;
+            res.floor = floor;
+            res.name = floor > 0 ? def.tower.name + " – piętro " + floor
+                : depth > 0 ? (def.dungeon?.name ?? def.name) + " – poziom " + depth : def.name;
+            if (floor > 0 && floor <= def.tower.floorNames.Count) res.name += " · " + def.tower.floorNames[floor - 1];
             return res;
         }
 
@@ -141,7 +146,6 @@ namespace Arthalion
                 return ++nocturnal > 5;
             });
 
-            if (def.bosses.Contains("great_vulture")) PlaceVultureNest();
             var roost = lv.spawns.Find(sp => sp.monster == "rogodziob");
             if (roost != null) MarkRogodziobNest(new P2(roost.x, roost.y));
             if (def.moonSpawns.Count == 0) return;
@@ -203,22 +207,6 @@ namespace Arthalion
                 default:
                     return int.MaxValue;
             }
-        }
-
-        void PlaceVultureNest()
-        {
-            int x = m.w / 2, y = m.h / 2 - 8;
-            var nest = StoryObjectSpot(new P2(x, y + 1));
-            if (!nest.HasValue) return;
-            for (int dx = -2; dx <= 2; dx++)
-                if (lv.ObjectAt(x + dx, y) == null && !m.HasF(x + dx, y))
-                    m.SetF(x + dx, y, dx == 0 ? "rubble" : "ruin_wall_sand");
-            var p = nest.Value;
-            m.SetF(p.x, p.y, null);
-            if (lv.Blocked(p.x, p.y)) return;
-            lv.spawns.Add(new SpawnPoint { id = 8200, x = p.x, y = p.y, monster = "great_vulture" });
-            MarkRogodziobNest(p);
-            lv.AddLabel("Wieża Wielkiego Sępa", x, y, "landmark", p.x, p.y);
         }
 
         void MarkRogodziobNest(P2 nest)
@@ -2458,7 +2446,9 @@ namespace Arthalion
 
         void DungeonEntrance(LocationDef d, P2 c, int dist)
         {
-            if (d.dungeon == null || d.dungeon.entrance == "story") return;   // wejściem jest obiekt fabularny (np. kratka kanału)
+            var structure = d.dungeon ?? d.tower;
+            if (structure == null || structure.entrance == "story") return;   // wejściem może być np. kratka kanału
+            bool tower = d.dungeon == null;
             // wejście musi być osiągalne od wejścia na mapę (w gęstej puszczy i w twierdzy bywało odcięte)
             var reach = ReachableFrom(lv, lv.entries.TryGetValue("start", out var from) ? from : c);
             // najpierw miejsce na otwartym terenie, potem byle osiągalne, a w ostateczności – jak dawniej
@@ -2471,7 +2461,8 @@ namespace Arthalion
                 if (mustReach && !reach[m.I(x, y)]) continue;
                 if (open && !OpenEntranceSpot(x, y)) continue;
                 Clear(new P2(x, y), 1);
-                PlaceDungeonStairs(d.dungeon, x, y);
+                if (tower) PlaceTowerStairs(structure, x, y);
+                else PlaceDungeonStairs(structure, x, y);
                 return;
             }
         }

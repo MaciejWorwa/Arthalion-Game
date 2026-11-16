@@ -457,6 +457,84 @@ def stairs(kind):
     return c
 
 
+def tower_gate(sandstone):
+    c = Canvas(58, 76)
+    stone = ramp(hx('#9e8463' if sandstone else '#726e7b'), 6, 0.38)
+    rng = R('tower_gate_' + str(sandstone))
+    c.ellipse(30, 71, 26, 5, (24, 18, 21, 92))
+    c.poly([(7, 24), (17, 13), (45, 13), (52, 20), (52, 66), (42, 70), (7, 66)], stone[1])
+    c.rect(7, 24, 43, 66, stone[3])
+    for y in range(24, 66, 6):
+        c.hline(7, 43, y, stone[2])
+        for x in range(8 + (y // 6 % 2) * 5, 43, 10):
+            c.vline(x, y, y + 5, stone[2])
+            c.hline(x + 1, min(x + 7, 43), y + 1, rng.choice(stone[3:5]))
+        c.line(44, y, 52, y - 3, stone[0])
+    c.poly([(6, 23), (17, 13), (46, 13), (52, 20), (42, 24)], stone[4])
+    for x, y in [(6, 15), (19, 14), (34, 15), (44, 11)]:
+        height = rng.randint(6, 11) if sandstone else 9
+        stone_block(c, x, y - height, x + 8, y + 5, stone[3], top_h=3)
+    c.rect(21, 30, 26, 42, stone[0])
+    c.hline(20, 27, 42, stone[4])
+    c.ellipse(25, 53, 10, 10, stone[4])
+    c.rect(15, 53, 35, 65, stone[4])
+    c.ellipse(25, 54, 7.5, 8, stone[0])
+    c.rect(18, 54, 32, 66, stone[0])
+    for i in range(4):
+        y = 59 + i * 3
+        c.hline(18 - i * 2, 32 + i * 2, y, stone[4 - i // 2])
+        c.rect(18 - i * 2, y + 1, 32 + i * 2, y + 2, stone[2])
+    if sandstone:
+        c.line(38, 26, 35, 34, stone[1])
+        c.line(35, 34, 38, 39, stone[1])
+        c.poly([(42, 61), (45, 58), (50, 60), (53, 68), (44, 70)], stone[3])
+    c.outline(k=0.48)
+    return c
+
+
+def tower_books():
+    c = Canvas(28, 36)
+    wood = ramp(hx('#674537'), 5, 0.35)
+    rng = R('tower_books')
+    c.rect(2, 3, 25, 33, wood[1])
+    c.rect(4, 5, 23, 30, wood[0])
+    for top in (6, 19):
+        x = 5
+        while x < 23:
+            width = min(rng.randint(2, 4), 23 - x)
+            cover = hx(rng.choice(('#88534e', '#8a795e', '#53656b', '#56706a', '#654b69')))
+            y = top + rng.randint(0, 3)
+            c.rect(x, y, x + width - 1, top + 9, cover)
+            c.hline(x, x + width - 1, y + 1, mul(cover, 1.25))
+            x += width + 1
+        c.hline(3, 24, top + 10, wood[3])
+    c.vline(3, 5, 33, wood[3])
+    c.hline(2, 25, 3, wood[4])
+    c.outline(k=0.5)
+    return c
+
+
+def vulture_nest():
+    c = Canvas(57, 38)
+    rng = R('vulture_nest')
+    c.ellipse(28, 26, 25, 10, (24, 18, 23, 107))
+    c.ellipse(28, 22, 24, 12, hx('#56402d'))
+    c.ellipse(28, 19, 13, 6, hx('#30251e'))
+    for i in range(140):
+        angle = rng.random() * math.tau
+        radius = rng.uniform(0.68, 1.05)
+        x = 28 + math.cos(angle) * 23 * radius
+        y = 21 + math.sin(angle) * 10 * radius
+        dx = math.sin(angle) * rng.uniform(2, 7)
+        dy = math.cos(angle) * rng.uniform(1, 4)
+        pigment = rng.choice(('#463226', '#654831', '#7d5a3c', '#96754a', '#ac885d'))
+        c.line(x - dx, y + dy, x + dx, y - dy, hx(pigment))
+    for x, y in [(13, 24), (34, 13), (43, 27)]:
+        c.line(x, y, x + 4, y - 3, hx('#c1ac8e'))
+        c.px(x + 4, y - 2, hx('#dcc6a3'))
+    return c
+
+
 def entrance(kind):
     c = Canvas(32, 48)
     if kind == 'cave':
@@ -810,6 +888,8 @@ def build(db_plants):
         soul_light(g).save('objects', 'soul_light_' + g); n += 1
     lanar_sigil().save('objects', 'lanar_sigil')
     stairs('down').save('objects', 'stairs_down'); stairs('up').save('objects', 'stairs_up'); stairs('out').save('objects', 'stairs_out')
+    tower_gate(False).save('objects', 'tower_gate_stone'); tower_gate(True).save('objects', 'tower_gate_sand')
+    tower_books().save('objects', 'tower_books'); vulture_nest().save('objects', 'vulture_nest')
     entrance('cave').save('objects', 'cave_entrance'); entrance('crypt').save('objects', 'crypt_entrance'); entrance('ruin').save('objects', 'ruin_entrance')
     trap().save('objects', 'trap_hidden')
     barrow_dug().save('objects', 'barrow_dug'); skull_rack().save('objects', 'skull_rack')
