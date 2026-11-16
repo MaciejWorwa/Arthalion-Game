@@ -391,12 +391,8 @@ namespace Arthalion
             }
             string race = ld.races.Count > 0 ? r.Pick(ld.races) : "human";
             string gender = r.Chance(Looks.FemaleChance(role)) ? "f" : "m";
-            db.races.TryGetValue(race, out var rd);
-            var names = rd == null ? null : gender == "f" ? rd.femaleNames : rd.maleNames;
-            string name = names != null && names.Count > 0 ? r.Pick(names) : "Nieznajomy";
-            if (rd != null && rd.surnames.Count > 0 && r.Chance(0.7)) name += " " + r.Pick(rd.surnames);
             c.recipientNpc = null;
-            c.recipientName = name;
+            c.recipientName = RandomName(r, race, gender, 0.7);
             c.recipientGender = gender;
             c.recipientRole = role;
             c.recipientRace = race;

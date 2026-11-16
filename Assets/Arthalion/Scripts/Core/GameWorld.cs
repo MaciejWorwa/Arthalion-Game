@@ -671,13 +671,22 @@ namespace Arthalion
         }
 
         public string RandomName(string race, string gender)
+            => RandomName(rng, race, gender, 0.5);
+
+        internal string RandomName(Rng source, string race, string gender, double surnameChance)
         {
-            if (!db.races.TryGetValue(race ?? "human", out var rd)) rd = null;
-            var list = rd == null ? null : (gender == "f" ? rd.femaleNames : rd.maleNames);
-            if (list == null || list.Count == 0) return "Nieznajomy";
-            string n = rng.Pick(list);
-            if (rd.surnames.Count > 0 && rng.Chance(0.5)) n += " " + rng.Pick(rd.surnames);
-            return n;
+            db.races.TryGetValue(race ?? "human", out var rd);
+            bool female = gender == "f";
+            var names = female ? rd?.femaleNames : rd?.maleNames;
+            if (names == null || names.Count == 0) return female ? "Nieznajoma" : "Nieznajomy";
+            string name = source.Pick(names);
+            int common = rd.surnames.Count;
+            int total = common + rd.inflectedSurnames.Count;
+            if (total == 0 || !source.Chance(surnameChance)) return name;
+            int index = source.Next(total);
+            if (index < common) return name + " " + rd.surnames[index];
+            var forms = rd.inflectedSurnames[index - common];
+            return name + " " + (female ? forms.female : forms.male);
         }
 
         public MonsterActor SpawnMonster(string id, int x, int y, bool findFree, bool seekWater = true)

@@ -117,38 +117,48 @@ tr("kainer_shadow","Cień Kainera","Dar Kainera za przyjęte Piętno: w Wymiarze
 write("traits", TR)
 
 # ---------------- rasy ----------------
+def surname_forms(*pairs):
+    return [{"male": male, "female": female} for male, female in pairs]
+
 R = [
  {"id":"human","name":"Człowiek","plural":"Ludzie","wiki":"Rasy rozumne","desc":"Najbardziej zróżnicowana rasa Arthalionu – zdolna do wielkich czynów i potwornych zbrodni. Kruchość ciała rekompensują wolą przetrwania i ambicją. To ludzie kształtują bieg historii kontynentu.",
   "attrs":{"oglada":1,"kondycja":1},"traits":["human_versatile"],"skinColors":["#f1c7a5","#d9a37c","#a87150","#6f4a33"],"hairColors":["#2a1d14","#5a3a22","#a07040","#d8c070","#8a2a1a","#cccccc"],
-  "maleNames":["Aldric","Borys","Cedrik","Dobran","Edwin","Florian","Gerwald","Hubert","Ivo","Jarost","Kasper","Lucjan","Marek","Natan","Oskar","Przemko","Radosław","Sambor","Tomir","Wit","Zbylut"],
-  "femaleNames":["Agata","Bogna","Celina","Dobrawa","Ewelina","Grzymisława","Hanna","Ilona","Jagna","Klara","Ludmiła","Marta","Nadia","Olga","Radka","Sława","Teodora","Wiesna","Zofia"],
-  "surnames":["z Kaldornu","z Marwen","Kowal","Młynarz","Rybak","z Przylesia","Ostrowski","Bór","Zwada","Wilk","z Evankan","Grabarz"]},
+  "maleNames":["Aldric","Borys","Dobran","Ewald","Florian","Gerwald","Jarost","Kasper","Lorens","Marek","Mściwój","Osmund","Przemko","Radomir","Sambor","Tomir","Wit","Zbylut"],
+  "femaleNames":["Alda","Bogna","Dobrawa","Gniewka","Hanna","Irma","Jagna","Klara","Ludmiła","Marta","Miłosta","Olga","Radka","Sława","Teodora","Wiesna","Zofia"],
+  "surnames":["z Kaldornu","z Marwen","z Przylesia","z Evankan","Bór","Zwada","Wilk","Wrzos","Zaręba"],
+  "inflectedSurnames":surname_forms(("Ostrowski","Ostrowska"),("Doliński","Dolińska"),("Nadbrzeżny","Nadbrzeżna"),("Cichy","Cicha"))},
  {"id":"elf","name":"Elf","plural":"Elfy","wiki":"Rasy rozumne","desc":"Smukłe, wysokie i pełne gracji. Starzeją się wolniej niż ludzie – nie garbią się ani nie marszczą, lecz z wiekiem stają się kruche i wyciszone.",
   "attrs":{"zrecznosc":2,"percepcja":1,"sila":-1,"kondycja":-1},"traits":["elf_keen","elf_grace"],"skinColors":["#f3dcc4","#e0c0a0","#c49a72","#8a6a4a"],"hairColors":["#f0e8d0","#d8c070","#3a2a1a","#a0a0b0","#6a3a1a"],
-  "maleNames":["Aelrin","Caelith","Elandor","Faenor","Ithil","Lorien","Maelis","Naeron","Sylvar","Thalion","Vaelan","Erevan"],
-  "femaleNames":["Aelira","Caelyn","Elowen","Faeryn","Ilsera","Lirael","Maelith","Naeris","Sylwen","Thalia","Vaelis","Ishana"],
-  "surnames":["z Niltharen","ze Smoczych Lasów","z Zielonej Grani","Liściasta","z Kentrahs","Srebrnooka"]},
+  "maleNames":["Aelrin","Caelith","Elandor","Erathen","Maelis","Naeron","Nareth","Sylvar","Thalion","Vaelan","Erevan","Zahir"],
+  "femaleNames":["Caelyn","Elowen","Faeryn","Ilsera","Lirael","Maelith","Naeris","Selira","Sylwen","Thalia","Vaelis","Zahira"],
+  "surnames":["z Niltharen","ze Smoczych Lasów","z Zielonej Grani","z Kentrahs","z Ashdath","Itharen","Velaren"],
+  "inflectedSurnames":surname_forms(("Srebrnooki","Srebrnooka"),("Cienisty","Cienista"))},
  {"id":"halfelf","name":"Półelf","plural":"Półelfy","wiki":"Rasy rozumne","desc":"Dzieci dwóch światów – nigdzie nie czują się w pełni u siebie, ale potrafią dostrzegać niuanse i unikać skrajności. Często zostają wędrowcami, najemnikami, uczonymi lub dyplomatami.",
   "attrs":{"zrecznosc":1,"oglada":1},"traits":["halfelf_worlds"],"skinColors":["#f1d0b0","#d8ad86","#b07a55","#7a5038"],"hairColors":["#2a1d14","#a07040","#d8c070","#6a3a1a","#e0e0d0"],
-  "maleNames":["Aren","Darian","Elric","Kael","Lorian","Mirel","Seren","Tarian","Valen"],"femaleNames":["Ariel","Daelin","Elisa","Kaela","Lira","Mira","Selene","Tamsin","Vela"],
-  "surnames":["Wędrowiec","z Mardanii","z Kentrahs","Bezdomny","z Granndilu"]},
+  "maleNames":["Aren","Darian","Doran","Elric","Kael","Mirel","Seren","Tarian","Valen"],"femaleNames":["Ariel","Daelin","Elisa","Kaela","Lira","Mira","Selene","Tamsin","Vela"],
+  "surnames":["z Mardanii","z Kentrahs","z Granndilu","z Xulvanu","Vande","Deren","Wrzos"],
+  "inflectedSurnames":surname_forms(("Cichy","Cicha"),("Nadbrzeżny","Nadbrzeżna"))},
  {"id":"dwarf","name":"Krasnolud","plural":"Krasnoludy","wiki":"Rasy rozumne","desc":"Krępi, muskularni i niezwykle wytrzymali, przystosowani do życia w górach i pod ziemią. Słyną z kowalstwa, górnictwa, dumy i honoru. Czczą przodków i Kamienie Przodków.",
   "attrs":{"kondycja":2,"sila":1,"zrecznosc":-1},"traits":["dwarf_dark","dwarf_tough"],"skinColors":["#e8b896","#d09a76","#a8755a","#7a5040"],"hairColors":["#8a2a1a","#3a2a1a","#a07040","#d0d0d0","#d8a040"],
-  "maleNames":["Borin","Dorgrim","Falgar","Grundar","Hrodvar","Kazrim","Morgrim","Ostil","Thrain","Ulfgar","Durgan","Brokk"],"femaleNames":["Bera","Dagna","Helga","Kathra","Runa","Sigrun","Thora","Vistra","Hilde"],
-  "surnames":["Żelazobrody","Młotodzierżca","z Durvanu","z Jondur","Kamiennoręki","Czerwonostali","z Argent","Głębinowy"]},
+  "maleNames":["Borin","Dorgrim","Falgar","Grundar","Hrodvar","Kazrim","Morgrim","Ostil","Thordar","Ulfgar","Durgan","Branthor"],"femaleNames":["Bera","Dagna","Helga","Kathra","Runa","Sigrun","Thora","Vistra","Hilde","Hedda","Morna"],
+  "surnames":["z Durvanu","z Jonduru","z Argent","z Kazallachu","z Walenhall"],
+  "inflectedSurnames":surname_forms(("Żelazobrody","Żelazobroda"),("Kamiennoręki","Kamiennoręka"),("Głębinowy","Głębinowa"),("Ostrożny","Ostrożna"))},
  {"id":"gnome","name":"Gnom","plural":"Gnomy","wiki":"Rasy rozumne","desc":"Drobne, inteligentne i praktyczne. Bystry umysł i zdolność improwizacji czynią z nich wynalazców, alchemików i kupców tej ery. Ciekawość świata często pcha je w tarapaty.",
   "attrs":{"percepcja":2,"wola":1,"sila":-2},"traits":["gnome_wit","gnome_small"],"skinColors":["#f3cfae","#e0b48e","#c0906a","#906850"],"hairColors":["#d8d8d8","#a07040","#3a2a1a","#d06030","#f0e0a0"],
-  "maleNames":["Bimbo","Fizwik","Gimble","Nim","Pip","Tobble","Wizzle","Zook","Fidrik","Bolek"],"femaleNames":["Bella","Fizzi","Lilka","Nissa","Pipa","Tinka","Vexi","Zuzi","Mila"],
-  "surnames":["Grono","Iskierka","z Ankandilu","Miodnik","z Kazalfell","Trybik","Ningal"]},
+  "maleNames":["Fidrik","Fidran","Filian","Isven","Joren","Neral","Savin","Tavin","Veskar","Yoren"],"femaleNames":["Elda","Elvara","Ilvara","Melina","Mila","Nerissa","Nissa","Savia","Tavia","Vendra"],
+  "legacyFemaleNames":["Fizzi","Vexi","Zuzi"],
+  "surnames":["Grono","Varn","Ningal","Miodnik","z Ankandilu","z Kazalfell","z Thadwen"],
+  "inflectedSurnames":surname_forms(("Rzeczny","Rzeczna"),("Miedziany","Miedziana"))},
  {"id":"drimhar","name":"Drimhar","plural":"Drimharowie","wiki":"Drimharowie","desc":"Potężni olbrzymi z Gór Północnych o bladoniebieskiej skórze, ozdobionej tatuażami i bliznami. Szacunek zdobywa się siłą, a śmierć w bitwie jest najwyższym zaszczytem. Wśród ludzi budzą strach – kupcy żądają od nich więcej.",
   "attrs":{"sila":4,"kondycja":3,"zrecznosc":-2,"oglada":-3},"traits":["drimhar_giant","drimhar_frost"],"skinColors":["#a8c0d8","#90b0cc","#b8cce0"],"hairColors":["#f0e8c8","#d8c070","#c8c8c8","#a07040"],
   "canRide":False,"priceMod":1.25,"hpBonus":10,
-  "maleNames":["Hrothgar","Skaldur","Brynjar","Gorm","Ragnvald","Thorulf","Ulfar","Hjalmar"],"femaleNames":["Skadra","Brynhild","Gudrun","Ragna","Sigrid","Torvi"],
-  "surnames":["z Rogatych Czaszek","Mamuci Kieł","Burzowy","Lodowe Oko"]},
+  "maleNames":["Hrothgar","Skaldur","Brynjar","Gorm","Ragnvald","Thorulf","Ulfar","Hjalmar","Eirik","Vardek"],"femaleNames":["Brynhild","Gudrun","Ragna","Sigrid","Torvi","Eydis","Hervor","Yrsa","Thordis"],
+  "surnames":["z Rogatych Czaszek","z Grodów Drimharów","z Gór Północnych","spod Orlich Gór"],
+  "inflectedSurnames":surname_forms(("Milczący","Milcząca"),("Nieugięty","Nieugięta"),("Północny","Północna"))},
 ]
 for r in R: r.setdefault("playable", True); r["sprite"] = "body_" + r["id"]
 # NPC-owe rasy (do imion)
-R.append({"id":"goblin","name":"Goblin","plural":"Gobliny","playable":False,"desc":"","attrs":{},"traits":[],"maleNames":["Grik","Snag","Zub","Krak","Nix"],"femaleNames":["Griz","Snaga"],"surnames":[]})
+R.append({"id":"goblin","name":"Goblin","plural":"Gobliny","playable":False,"desc":"","attrs":{},"traits":[],"maleNames":["Ghar","Krunn","Skar","Varruk","Zarik"],"femaleNames":["Kraga","Morga","Tazra","Zarra"],"legacyFemaleNames":["Griz"],"surnames":[]})
 write("races", R)
 
 # ---------------- bogowie ----------------

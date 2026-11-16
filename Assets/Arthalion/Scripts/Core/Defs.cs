@@ -46,7 +46,15 @@ namespace Arthalion
         public int hpBonus;
         public List<string> maleNames = new List<string>();
         public List<string> femaleNames = new List<string>();
+        public List<string> legacyFemaleNames = new List<string>();
         public List<string> surnames = new List<string>();
+        public List<SurnameForms> inflectedSurnames = new List<SurnameForms>();
+    }
+
+    [Serializable]
+    public class SurnameForms
+    {
+        public string male, female;
     }
 
     [Serializable]

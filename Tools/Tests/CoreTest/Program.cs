@@ -3884,6 +3884,11 @@ class Program {
             string first = n.name.Split(' ')[0];
             var list = n.gender == "f" ? rd.femaleNames : rd.maleNames;
             if (list.Count > 0 && !list.Contains(first)) { badName++; Console.WriteLine("    imię niezgodne z płcią: " + n.name + " (" + n.gender + ", " + n.race + ", " + n.role + ")"); }
+            if (n.name.Length > first.Length) {
+              string surname = n.name.Substring(first.Length + 1);
+              if (!rd.surnames.Contains(surname) && !rd.inflectedSurnames.Any(forms => surname == (n.gender == "f" ? forms.female : forms.male)))
+                { badName++; Console.WriteLine("    nazwisko niezgodne z płcią: " + n.name); }
+            }
             if (n.gender == "f" && !(NpcActor.RoleName(n.role, "f").EndsWith("a") || NpcActor.RoleName(n.role, "f").EndsWith("i")) && n.role != "captain") { badName++; Console.WriteLine("    tytuł: " + n.role + " → " + NpcActor.RoleName(n.role, "f")); }
           } else Check(n.gender == (n.def.gender == "f" ? "f" : "m"), "płeć postaci nazwanej " + n.npcId);
           looks1[loc + "|" + n.name + "|" + n.role] = lk.Key;
@@ -3903,6 +3908,22 @@ class Program {
       // dawny zapis bez płci: płeć z imienia
       var hr = db.races["human"];
       Check(Looks.GenderFromName(hr, hr.femaleNames[0]) == "f" && Looks.GenderFromName(hr, hr.maleNames[0] + " " + (hr.surnames.Count > 0 ? hr.surnames[0] : "")) == "m", "płeć z imienia (dawne zapisy)");
+      Check(Looks.GenderFromName(db.races["gnome"], "Fizzi Trybik") == "f" && Looks.GenderFromName(db.races["goblin"], "Griz") == "f",
+        "dawne imiona żeńskie zachowują płeć po wczytaniu");
+      foreach (var race in db.races.Values)
+        foreach (string gender in new[] { "m", "f" }) {
+          var expected = new HashSet<string>(race.surnames);
+          expected.UnionWith(race.inflectedSurnames.Select(s => gender == "f" ? s.female : s.male));
+          var seen = new HashSet<string>();
+          var namesRng = new Rng(42);
+          for (int trial = 0; trial < 300; trial++) {
+            string fullName = gl.RandomName(namesRng, race.id, gender, 1.0);
+            Check(Looks.GenderFromName(race, fullName) == gender, fullName + ": imię zgodne z płcią");
+            int space = fullName.IndexOf(' ');
+            if (space >= 0) seen.Add(fullName.Substring(space + 1));
+          }
+          Check(seen.SetEquals(expected), race.name + " (" + gender + "): każda forma nazwiska jest losowana tylko z właściwej puli");
+        }
       var ilse = db.npcs.ContainsKey("magistra_ilse") ? db.npcs["magistra_ilse"] : null;
       if (ilse != null) Check(Looks.ForNpc(ilse.id, ilse.name, ilse.race, ilse.role, ilse.gender, db.races[ilse.race]).body.EndsWith("_f"), "Magistra Ilse wygląda jak kobieta");
       Console.WriteLine($"  wygląd postaci: OK ({npcs} mieszkańców, {fem} kobiet)");

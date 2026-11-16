@@ -89,7 +89,7 @@ namespace Arthalion
         {
             if (rd == null || string.IsNullOrEmpty(name)) return "m";
             string first = name.Split(' ')[0];
-            if (rd.femaleNames.Contains(first)) return "f";
+            if (rd.femaleNames.Contains(first) || rd.legacyFemaleNames.Contains(first)) return "f";
             if (rd.maleNames.Contains(first)) return "m";
             return first.EndsWith("a") ? "f" : "m";
         }

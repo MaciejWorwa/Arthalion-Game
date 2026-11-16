@@ -29,40 +29,35 @@
   "maleNames": [
    "Aldric",
    "Borys",
-   "Cedrik",
    "Dobran",
-   "Edwin",
+   "Ewald",
    "Florian",
    "Gerwald",
-   "Hubert",
-   "Ivo",
    "Jarost",
    "Kasper",
-   "Lucjan",
+   "Lorens",
    "Marek",
-   "Natan",
-   "Oskar",
+   "Mściwój",
+   "Osmund",
    "Przemko",
-   "Radosław",
+   "Radomir",
    "Sambor",
    "Tomir",
    "Wit",
    "Zbylut"
   ],
   "femaleNames": [
-   "Agata",
+   "Alda",
    "Bogna",
-   "Celina",
    "Dobrawa",
-   "Ewelina",
-   "Grzymisława",
+   "Gniewka",
    "Hanna",
-   "Ilona",
+   "Irma",
    "Jagna",
    "Klara",
    "Ludmiła",
    "Marta",
-   "Nadia",
+   "Miłosta",
    "Olga",
    "Radka",
    "Sława",
@@ -73,19 +68,34 @@
   "surnames": [
    "z Kaldornu",
    "z Marwen",
-   "Kowal",
-   "Młynarz",
-   "Rybak",
    "z Przylesia",
-   "Ostrowski",
+   "z Evankan",
    "Bór",
    "Zwada",
    "Wilk",
-   "z Evankan",
-   "Grabarz"
+   "Wrzos",
+   "Zaręba"
   ],
   "playable": true,
-  "sprite": "body_human"
+  "sprite": "body_human",
+  "inflectedSurnames": [
+   {
+    "male": "Ostrowski",
+    "female": "Ostrowska"
+   },
+   {
+    "male": "Doliński",
+    "female": "Dolińska"
+   },
+   {
+    "male": "Nadbrzeżny",
+    "female": "Nadbrzeżna"
+   },
+   {
+    "male": "Cichy",
+    "female": "Cicha"
+   }
+  ]
  },
  {
   "id": "elf",
@@ -120,18 +130,17 @@
    "Aelrin",
    "Caelith",
    "Elandor",
-   "Faenor",
-   "Ithil",
-   "Lorien",
+   "Erathen",
    "Maelis",
    "Naeron",
+   "Nareth",
    "Sylvar",
    "Thalion",
    "Vaelan",
-   "Erevan"
+   "Erevan",
+   "Zahir"
   ],
   "femaleNames": [
-   "Aelira",
    "Caelyn",
    "Elowen",
    "Faeryn",
@@ -139,21 +148,33 @@
    "Lirael",
    "Maelith",
    "Naeris",
+   "Selira",
    "Sylwen",
    "Thalia",
    "Vaelis",
-   "Ishana"
+   "Zahira"
   ],
   "surnames": [
    "z Niltharen",
    "ze Smoczych Lasów",
    "z Zielonej Grani",
-   "Liściasta",
    "z Kentrahs",
-   "Srebrnooka"
+   "z Ashdath",
+   "Itharen",
+   "Velaren"
   ],
   "playable": true,
-  "sprite": "body_elf"
+  "sprite": "body_elf",
+  "inflectedSurnames": [
+   {
+    "male": "Srebrnooki",
+    "female": "Srebrnooka"
+   },
+   {
+    "male": "Cienisty",
+    "female": "Cienista"
+   }
+  ]
  },
  {
   "id": "halfelf",
@@ -184,9 +205,9 @@
   "maleNames": [
    "Aren",
    "Darian",
+   "Doran",
    "Elric",
    "Kael",
-   "Lorian",
    "Mirel",
    "Seren",
    "Tarian",
@@ -204,14 +225,26 @@
    "Vela"
   ],
   "surnames": [
-   "Wędrowiec",
    "z Mardanii",
    "z Kentrahs",
-   "Bezdomny",
-   "z Granndilu"
+   "z Granndilu",
+   "z Xulvanu",
+   "Vande",
+   "Deren",
+   "Wrzos"
   ],
   "playable": true,
-  "sprite": "body_halfelf"
+  "sprite": "body_halfelf",
+  "inflectedSurnames": [
+   {
+    "male": "Cichy",
+    "female": "Cicha"
+   },
+   {
+    "male": "Nadbrzeżny",
+    "female": "Nadbrzeżna"
+   }
+  ]
  },
  {
   "id": "dwarf",
@@ -250,10 +283,10 @@
    "Kazrim",
    "Morgrim",
    "Ostil",
-   "Thrain",
+   "Thordar",
    "Ulfgar",
    "Durgan",
-   "Brokk"
+   "Branthor"
   ],
   "femaleNames": [
    "Bera",
@@ -264,20 +297,37 @@
    "Sigrun",
    "Thora",
    "Vistra",
-   "Hilde"
+   "Hilde",
+   "Hedda",
+   "Morna"
   ],
   "surnames": [
-   "Żelazobrody",
-   "Młotodzierżca",
    "z Durvanu",
-   "z Jondur",
-   "Kamiennoręki",
-   "Czerwonostali",
+   "z Jonduru",
    "z Argent",
-   "Głębinowy"
+   "z Kazallachu",
+   "z Walenhall"
   ],
   "playable": true,
-  "sprite": "body_dwarf"
+  "sprite": "body_dwarf",
+  "inflectedSurnames": [
+   {
+    "male": "Żelazobrody",
+    "female": "Żelazobroda"
+   },
+   {
+    "male": "Kamiennoręki",
+    "female": "Kamiennoręka"
+   },
+   {
+    "male": "Głębinowy",
+    "female": "Głębinowa"
+   },
+   {
+    "male": "Ostrożny",
+    "female": "Ostrożna"
+   }
+  ]
  },
  {
   "id": "gnome",
@@ -308,39 +358,55 @@
    "#f0e0a0"
   ],
   "maleNames": [
-   "Bimbo",
-   "Fizwik",
-   "Gimble",
-   "Nim",
-   "Pip",
-   "Tobble",
-   "Wizzle",
-   "Zook",
    "Fidrik",
-   "Bolek"
+   "Fidran",
+   "Filian",
+   "Isven",
+   "Joren",
+   "Neral",
+   "Savin",
+   "Tavin",
+   "Veskar",
+   "Yoren"
   ],
   "femaleNames": [
-   "Bella",
-   "Fizzi",
-   "Lilka",
+   "Elda",
+   "Elvara",
+   "Ilvara",
+   "Melina",
+   "Mila",
+   "Nerissa",
    "Nissa",
-   "Pipa",
-   "Tinka",
-   "Vexi",
-   "Zuzi",
-   "Mila"
+   "Savia",
+   "Tavia",
+   "Vendra"
   ],
   "surnames": [
    "Grono",
-   "Iskierka",
-   "z Ankandilu",
+   "Varn",
+   "Ningal",
    "Miodnik",
+   "z Ankandilu",
    "z Kazalfell",
-   "Trybik",
-   "Ningal"
+   "z Thadwen"
   ],
   "playable": true,
-  "sprite": "body_gnome"
+  "sprite": "body_gnome",
+  "legacyFemaleNames": [
+   "Fizzi",
+   "Vexi",
+   "Zuzi"
+  ],
+  "inflectedSurnames": [
+   {
+    "male": "Rzeczny",
+    "female": "Rzeczna"
+   },
+   {
+    "male": "Miedziany",
+    "female": "Miedziana"
+   }
+  ]
  },
  {
   "id": "drimhar",
@@ -380,24 +446,43 @@
    "Ragnvald",
    "Thorulf",
    "Ulfar",
-   "Hjalmar"
+   "Hjalmar",
+   "Eirik",
+   "Vardek"
   ],
   "femaleNames": [
-   "Skadra",
    "Brynhild",
    "Gudrun",
    "Ragna",
    "Sigrid",
-   "Torvi"
+   "Torvi",
+   "Eydis",
+   "Hervor",
+   "Yrsa",
+   "Thordis"
   ],
   "surnames": [
    "z Rogatych Czaszek",
-   "Mamuci Kieł",
-   "Burzowy",
-   "Lodowe Oko"
+   "z Grodów Drimharów",
+   "z Gór Północnych",
+   "spod Orlich Gór"
   ],
   "playable": true,
-  "sprite": "body_drimhar"
+  "sprite": "body_drimhar",
+  "inflectedSurnames": [
+   {
+    "male": "Milczący",
+    "female": "Milcząca"
+   },
+   {
+    "male": "Nieugięty",
+    "female": "Nieugięta"
+   },
+   {
+    "male": "Północny",
+    "female": "Północna"
+   }
+  ]
  },
  {
   "id": "goblin",
@@ -408,16 +493,21 @@
   "attrs": {},
   "traits": [],
   "maleNames": [
-   "Grik",
-   "Snag",
-   "Zub",
-   "Krak",
-   "Nix"
+   "Ghar",
+   "Krunn",
+   "Skar",
+   "Varruk",
+   "Zarik"
   ],
   "femaleNames": [
-   "Griz",
-   "Snaga"
+   "Kraga",
+   "Morga",
+   "Tazra",
+   "Zarra"
   ],
-  "surnames": []
+  "surnames": [],
+  "legacyFemaleNames": [
+   "Griz"
+  ]
  }
 ]
