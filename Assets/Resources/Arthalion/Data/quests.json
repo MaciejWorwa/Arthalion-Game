@@ -10,7 +10,7 @@
     "objectives": [
      {
       "type": "flag",
-      "target": "flag:got_letter",
+      "target": "flag:got_letter|item:courier_letter",
       "count": 1,
       "text": "Porozmawiaj z rannym kurierem"
      }
@@ -198,7 +198,10 @@
   "rewards": [],
   "main": false,
   "level": 5,
-  "region": "ligort"
+  "region": "ligort",
+  "npcs": [
+   "soltys_przylesie"
+  ]
  },
  {
   "id": "sq_honey",
@@ -237,7 +240,10 @@
   "main": false,
   "onComplete": "recipe:night_essence",
   "level": 1,
-  "region": "ligort"
+  "region": "ligort",
+  "npcs": [
+   "beekeeper_pim"
+  ]
  },
  {
   "id": "sq_menhir",
@@ -280,7 +286,10 @@
   "main": false,
   "onComplete": "faith:3;flag:druid_friend",
   "level": 5,
-  "region": "ligort"
+  "region": "ligort",
+  "npcs": [
+   "druid_fenwick"
+  ]
  },
  {
   "id": "sq_lisciopior",
@@ -329,7 +338,10 @@
   "main": false,
   "onComplete": "rep:ligort:5;faith:2",
   "level": 4,
-  "region": "ligort"
+  "region": "ligort",
+  "npcs": [
+   "matron_aelira"
+  ]
  },
  {
   "id": "sq_rowni",
@@ -368,7 +380,10 @@
   "main": false,
   "onComplete": "rep:ligort:20",
   "level": 10,
-  "region": "ligort"
+  "region": "ligort",
+  "npcs": [
+   "ladrigal"
+  ]
  },
  {
   "id": "sq_vexra",
@@ -417,7 +432,10 @@
   "main": false,
   "onComplete": "skill:alchemy:5",
   "level": 4,
-  "region": "antryian"
+  "region": "antryian",
+  "npcs": [
+   "vexra"
+  ]
  },
  {
   "id": "sq_born",
@@ -456,7 +474,10 @@
   "main": false,
   "onComplete": "recipe:f_red_steel;recipe:f_red_sword;recipe:f_red_plate",
   "level": 7,
-  "region": "antryian"
+  "region": "antryian",
+  "npcs": [
+   "born"
+  ]
  },
  {
   "id": "sq_topielica",
@@ -495,7 +516,10 @@
   ],
   "main": false,
   "level": 6,
-  "region": "galithia"
+  "region": "galithia",
+  "npcs": [
+   "bagniarka_wiesna"
+  ]
  },
  {
   "id": "sq_slonogrod",
@@ -534,7 +558,10 @@
   "main": false,
   "onComplete": "rep:galithia:15",
   "level": 10,
-  "region": "galithia"
+  "region": "galithia",
+  "npcs": [
+   "harbor_master_gunnar"
+  ]
  },
  {
   "id": "sq_uspieni",
@@ -574,7 +601,10 @@
   "main": false,
   "onComplete": "faith:5;rep:antryian:10",
   "level": 8,
-  "region": "antryian"
+  "region": "antryian",
+  "npcs": [
+   "priest_uspienie"
+  ]
  },
  {
   "id": "sq_monastery",
@@ -617,7 +647,10 @@
   "main": false,
   "onComplete": "bless;faith:3",
   "level": 5,
-  "region": "antryian"
+  "region": "antryian",
+  "npcs": [
+   "abbot_milczacy"
+  ]
  },
  {
   "id": "sq_zmijorosl",
@@ -656,7 +689,10 @@
   ],
   "main": false,
   "level": 4,
-  "region": "mardania"
+  "region": "mardania",
+  "npcs": [
+   "granndil_headman"
+  ]
  },
  {
   "id": "sq_tiara",
@@ -704,7 +740,10 @@
   "main": false,
   "onComplete": "rep:galithia:10",
   "level": 11,
-  "region": "galithia"
+  "region": "galithia",
+  "npcs": [
+   "kasztelan_walenhall"
+  ]
  },
  {
   "id": "sq_tiara_seal",
@@ -737,7 +776,10 @@
   "rewards": [],
   "main": false,
   "level": 9,
-  "region": "galithia"
+  "region": "galithia",
+  "npcs": [
+   "kasztelan_walenhall"
+  ]
  },
  {
   "id": "sq_lost_wagon",
@@ -796,7 +838,10 @@
   "rewards": [],
   "main": false,
   "level": 7,
-  "region": "ligort"
+  "region": "ligort",
+  "npcs": [
+   "fair_wilhelm"
+  ]
  },
  {
   "id": "sq_ritual",
@@ -829,7 +874,10 @@
   "rewards": [],
   "main": false,
   "level": 8,
-  "region": "antryian"
+  "region": "antryian",
+  "npcs": [
+   "priest_uspienie"
+  ]
  },
  {
   "id": "sq_skadra",
@@ -876,7 +924,10 @@
   "main": false,
   "onComplete": "rep:galithia:5",
   "level": 8,
-  "region": "galithia"
+  "region": "galithia",
+  "npcs": [
+   "skadra"
+  ]
  },
  {
   "id": "sq_kurrak",
@@ -924,6 +975,228 @@
   "main": false,
   "onComplete": "rep:antryian:8",
   "level": 6,
-  "region": "antryian"
+  "region": "antryian",
+  "npcs": [
+   "starszy_orvald"
+  ]
+ },
+ {
+  "id": "sq_flour",
+  "name": "Mąka dla nabrzeża",
+  "desc": "Bryn z kuchni portowej w Walenhall dostała tylko dwa worki mąki z sześciu.",
+  "stages": [
+   {
+    "id": "find",
+    "text": "Dowiedz się, gdzie podziały się cztery worki mąki z dostawy z Atelborn. Księga wyładunków leży przy przystani.",
+    "objectives": [
+     {
+      "type": "collect",
+      "target": "flour_sack",
+      "count": 4,
+      "text": "Worki mąki"
+     }
+    ],
+    "next": "report",
+    "marker": "walenhall"
+   },
+   {
+    "id": "report",
+    "text": "Zanieś mąkę Bryn do kuchni portowej.",
+    "objectives": [],
+    "marker": "walenhall"
+   }
+  ],
+  "xp": 80,
+  "gold": 15,
+  "rewards": [
+   {
+    "item": "ship_pass",
+    "min": 1
+   }
+  ],
+  "main": false,
+  "level": 1,
+  "region": "galithia",
+  "npcs": [
+   "kucharka_bryn"
+  ]
+ },
+ {
+  "id": "sq_cistern",
+  "name": "Woda pod skałą",
+  "desc": "Aldis, strażniczka cystern w Cienistej Skale, mówi, że co noc ubywa wody.",
+  "stages": [
+   {
+    "id": "hunt",
+    "text": "Popilnuj cystern po zmroku i złap złodziei wody. Przy cembrowinie jest stara lanaryjska kratka.",
+    "objectives": [
+     {
+      "type": "kill",
+      "target": "goblin",
+      "count": 3,
+      "text": "Złodzieje wody",
+      "location": "cienista_skala"
+     }
+    ],
+    "next": "report",
+    "marker": "cienista_skala"
+   },
+   {
+    "id": "report",
+    "text": "Wróć do Aldis.",
+    "objectives": [],
+    "marker": "cienista_skala"
+   }
+  ],
+  "xp": 110,
+  "gold": 60,
+  "rewards": [
+   {
+    "item": "water",
+    "min": 4
+   }
+  ],
+  "main": false,
+  "onComplete": "rep:antryian:3",
+  "level": 2,
+  "region": "antryian",
+  "npcs": [
+   "strazniczka_aldis"
+  ]
+ },
+ {
+  "id": "sq_cascade",
+  "name": "Kaskada Thadwen",
+  "desc": "Sztorm zamulił kaskadę zastawek, która nawadnia tarasy Słonecznej Wyspy.",
+  "stages": [
+   {
+    "id": "fix",
+    "text": "Odetkaj kaskadę tak, by woda doszła do wszystkich tarasów, a wioska pod nimi została sucha.",
+    "objectives": [
+     {
+      "type": "flag",
+      "target": "flag:thadwen_irrigated",
+      "count": 1,
+      "text": "Puść wodę na wszystkie tarasy"
+     }
+    ],
+    "next": "report",
+    "marker": "wyspa_thadwen"
+   },
+   {
+    "id": "report",
+    "text": "Wróć do Pippy.",
+    "objectives": [],
+    "marker": "wyspa_thadwen"
+   }
+  ],
+  "xp": 220,
+  "gold": 100,
+  "rewards": [
+   {
+    "item": "thadwen_sun_balm",
+    "min": 3
+   }
+  ],
+  "main": false,
+  "onComplete": "recipe:thadwen_sun_balm",
+  "level": 3,
+  "region": "mardania",
+  "npcs": [
+   "kanalarka_pippa"
+  ]
+ },
+ {
+  "id": "sq_seal",
+  "name": "Pieczęć bez rysy",
+  "desc": "Z barki z Jonduru zniknęła skrzynia złota, a rejestr na nabrzeżu w Złotej Przystani nie zna jej numeru.",
+  "stages": [
+   {
+    "id": "proof",
+    "text": "Ustal, kto stoi za zniknięciem skrzyni XLII: obejrzyj skrzynię w trzcinach Szepczącego Rozlewiska, zajrzyj do rejestru na nabrzeżu albo wypytaj ludzi.",
+    "objectives": [
+     {
+      "type": "flag",
+      "target": "flag:seal_proof",
+      "count": 1,
+      "text": "Zdobądź dowód"
+     }
+    ],
+    "next": "report",
+    "marker": "szepczace_rozlewisko"
+   },
+   {
+    "id": "report",
+    "text": "Wróć do faktora Brannoca.",
+    "objectives": [],
+    "marker": "zlota_przystan"
+   }
+  ],
+  "xp": 350,
+  "gold": 220,
+  "rewards": [],
+  "main": false,
+  "onComplete": "rep:ligort:5;take:smuggler_note:1",
+  "level": 4,
+  "region": "ligort",
+  "npcs": [
+   "faktor_brannoc"
+  ]
+ },
+ {
+  "id": "sq_names",
+  "name": "Imiona na pomniku",
+  "desc": "Hadrek z Xulvanu nie może skończyć tablicy na pomniku poległych z Pól Popielnych.",
+  "stages": [
+   {
+    "id": "witness",
+    "text": "Znajdź na Polach Popielnych świadectwa obu stron: coś z mardańskiego kopca i coś z elfiego obozu.",
+    "objectives": [
+     {
+      "type": "collect",
+      "target": "mardan_tag",
+      "count": 1,
+      "text": "Tabliczka z mardańskiego kopca"
+     },
+     {
+      "type": "collect",
+      "target": "elven_ribbon",
+      "count": 1,
+      "text": "Wstęga Zielonego Hufca"
+     }
+    ],
+    "next": "memory",
+    "marker": "pola_popielne"
+   },
+   {
+    "id": "memory",
+    "text": "Odzyskaj wspomnienia Ewalda w Płaczącym Lesie. Pamięciożerca odda je, jeśli rozpozna coś, co należało do Ewalda – albo gdy zginie.",
+    "objectives": [
+     {
+      "type": "flag",
+      "target": "flag:names_memory|flag:thought_thief_slain",
+      "count": 1,
+      "text": "Odzyskaj wspomnienia Ewalda"
+     }
+    ],
+    "next": "report",
+    "marker": "placzacy_las"
+   },
+   {
+    "id": "report",
+    "text": "Wróć do Hadreka do Xulvanu.",
+    "objectives": [],
+    "marker": "xulvan"
+   }
+  ],
+  "xp": 450,
+  "gold": 200,
+  "rewards": [],
+  "main": false,
+  "level": 6,
+  "region": "mardania",
+  "npcs": [
+   "kamieniarz_hadrek"
+  ]
  }
 ]

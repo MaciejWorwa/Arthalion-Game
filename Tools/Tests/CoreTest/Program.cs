@@ -1854,7 +1854,7 @@ class Program {
       // słownik DSL: każdy warunek i akcja w dialogach, plotkach i zdarzeniach są znane silnikowi
       var condKeys = new HashSet<string> { "flag","var","quest","questdone","lesson","lessondone","queststarted","item","has","near","race","prof","god","nogod","licence","home","rep","season","night","day","fullmoon","chance","loc","kingdom","shopstock","ability","recipe","horse","hardcore","marks","contract","nolicence","npclicence","wanted","killed","dead","since","status","wield","wieldmat","feature","npcpick","house","housefurn","festival","fair","npcmark","npcgod","npcblessing" };
       var cmpKeys = new HashSet<string> { "gold","level","faith","heresy","day","marks" };
-      var actKeys = new HashSet<string> { "flag","unflag","var","give","take","removeitem","gold","xp","quest","stage","complete","fail","rep","faith","heresy","shop","inn","train","alchemy","contracts","initiate","setgod","licence","heal","cure","teach","recipe","msg","lore","journal","payfine","despawn","provoke","dialogue","spawn","discover","horse","bless","teleport","end","endgame","duel","clear_trail","release_birds","take_tiara","leave_tiara","seal_grove","sethome","kill_npc","hostile","leave","strain","attr","skill","lesson","time","stamp","dungeon","screen","buy_house","buy_furn","home_sleep","scenario","contest","npcmark" };
+      var actKeys = new HashSet<string> { "flag","unflag","var","give","take","removeitem","gold","xp","quest","stage","complete","fail","rep","faith","heresy","shop","inn","train","alchemy","contracts","initiate","setgod","licence","heal","cure","teach","recipe","msg","lore","journal","payfine","despawn","provoke","dialogue","spawn","discover","horse","bless","teleport","end","endgame","duel","clear_trail","release_birds","take_tiara","leave_tiara","seal_grove","sethome","kill_npc","hostile","leave","strain","attr","skill","lesson","time","stamp","dungeon","screen","buy_house","buy_furn","home_sleep","scenario","contest","npcmark","lich_orders","spawnclose" };
       condKeys.Add("bribe");
       actKeys.Add("bribe");
       var badDsl = new List<string>();
@@ -3144,6 +3144,260 @@ class Program {
       Check(moved, "po zostawieniu ciężaru można iść dalej");
       Console.WriteLine("  część 45: OK (limit " + lim.ToString("0") + " kg, podnoszenie częściowe, blokada ruchu)");
     } catch (Exception e) { Check(false, "część 45: " + e); }
+    // 18w. część 46: lokalne otwarcia i obrzeża – mąka w Walenhall, cysterny w Cienistej Skale, kaskada na Thadwen,
+    // pieczęć w Złotej Przystani, imiona na pomniku w Xulvanie, kod lamp i półka w klifie
+    try {
+      Game G46(string home, int seed) { var g = new Game(db); g.NewGame(new Game.NewGameOptions { name="Wędrowiec", race="human", profession="mercenary", homeland=home, seed=seed }); g.state.pc.gold = 500; g.state.time.minute = 12 * 60; return g; }
+      void Clear6(Game g) { foreach (var a in g.level.actors) if (a != g.player && a is MonsterActor) a.dead = true; g.level.actors.RemoveAll(a => a.dead && a != g.player); }
+      void TalkN(Game g, string id) => g.StartDialogue(g.level.actors.OfType<NpcActor>().Single(n => n.npcId == id));
+      void Clue6(Game g, string id) => g.Interact(g.level.objects.Single(o => o.script == "dialogue:dlg_" + id));
+      void Go(Game g, string node) { int i = g.dialogue?.options.FindIndex(o => o.next == node) ?? -1; if (i < 0) throw new InvalidOperationException("brak opcji " + node + " w " + g.dialogue?.def.id); g.ChooseOption(i); }
+      void Txt(Game g, string part) { int i = g.dialogue?.options.FindIndex(o => g.Substitute(o.text).Contains(part)) ?? -1; if (i < 0) throw new InvalidOperationException("brak opcji „" + part + "” w " + g.dialogue?.def.id + ": " + string.Join(" | ", g.dialogue?.options.Select(o => o.text) ?? new string[0])); g.ChooseOption(i); }
+      void KillAll(Game g, params string[] ids) { foreach (var m in g.level.actors.OfType<MonsterActor>().Where(m => !m.dead && ids.Contains(m.def.id)).ToList()) g.ApplyDamage(m, 9999, "cut", g.player); }
+      foreach (var k in new[] { "lead_walenhall_1", "lead_cienista_skala_1", "lead_mardania_1", "lead_xulvan_1", "lead_galithia_1", "lead_ligort_2", "lead_antryian_2" })
+        Check(db.texts.ContainsKey(k), "wieść-trop " + k);
+      foreach (var q in new[] { "sq_flour", "sq_cistern", "sq_cascade", "sq_seal", "sq_names" }) Check(db.quests.ContainsKey(q), "zadanie " + q);
+
+      // --- Walenhall: mąka dla nabrzeża, bilet na rejs
+      var gf = G46("galithia", 46);
+      Check(gf.state.location == "walenhall", "start Galithii w Walenhall");
+      TalkN(gf, "kucharka_bryn"); Go(gf, "q"); Txt(gf, "Znajdę");
+      Clue6(gf, "flour_ledger"); Txt(gf, "Zapamiętaj wpis");
+      TalkN(gf, "magazynier_osmund"); Go(gf, "confront"); Go(gf, "spare"); Txt(gf, "Odejdź");
+      Clue6(gf, "flour_shed"); Go(gf, "sacks"); Txt(gf, "Zabierz worki");
+      Check(gf.CountItem("flour_sack") == 4 && gf.state.quests["sq_flour"].stage == "report", "worki ze skrzyni w domu Osmunda");
+      { var chest = gf.level.objects.Single(o => o.script == "dialogue:dlg_flour_shed"); var home = gf.level.labels.FirstOrDefault(l => l.text == "Dom Osmunda");
+        Check(home != null && gf.level.map.G(chest.x, chest.y).indoor && !gf.level.labels.Any(l => l.text == "Skrzynia Osmunda"), "skrzynia stoi w domu Osmunda (wnętrze budynku), dom podpisany na mapie");
+        Check(gf.level.actors.OfType<MonsterActor>().Count(m => m.def.id == "rat" && !m.dead && Fov.LineOfSight(gf.level, gf.player.Pos, m.Pos)) >= 1, "szczury wyłażą w tej samej izbie"); }
+      TalkN(gf, "kucharka_bryn"); Go(gf, "done"); Txt(gf, "Smacznego");
+      Check(gf.state.quests["sq_flour"].done && gf.CountItem("ship_pass") == 1 && gf.CountItem("flour_sack") == 0 && gf.Var("flour_osmund_spared") > 0, "mąka u Bryn: zadanie, bilet na rejs, Osmund odpracuje");
+      gf.LeaveToWorld();
+      TravelPlan sp = null;
+      foreach (var dst in new[] { "durvan", "atelborn", "amalren" }) { var p0 = gf.PlanTravel(dst, "foot"); if (p0.error == null && p0.legs.Any(l => l.mode == "ship")) { sp = p0; break; } }
+      Check(sp != null, "z Walenhall da się popłynąć statkiem");
+      if (sp != null) {
+        Check(sp.legs.First(l => l.mode == "ship").cost == 0, "plan podróży: bilet pokrywa rejs");
+        gf.StartTravel(sp);
+        for (int t = 0; t < 400 && gf.Traveling && !gf.gameOver; t++) {
+          var st = gf.TravelStep();
+          if (st == TravelStatus.Event) { gf.ResolveTravelEvent(0); if (gf.state.mode == "local") { foreach (var a in gf.level.actors.ToArray()) if (a != gf.player) a.dead = true; gf.level.actors.RemoveAll(a => a.dead && a != gf.player); gf.LeaveToWorld(); } if (gf.dialogue != null) gf.EndDialogue(); }
+          if (st == TravelStatus.Arrived || st == TravelStatus.Stopped) break;
+        }
+        Check(gf.CountItem("ship_pass") == 0 && gf.log.Any(m => m.text.StartsWith("Oddajesz kapitanowi bilet")), "bilet oddany kapitanowi zamiast opłaty");
+      }
+
+      // --- Cienista Skała: woda pod skałą
+      var gc = G46("antryian", 47);
+      Check(gc.state.location == "cienista_skala", "start Ant-Ryianu w Cienistej Skale");
+      TalkN(gc, "strazniczka_aldis"); Go(gc, "q"); Txt(gc, "Popilnuję");
+      Clue6(gc, "cistern_grate"); Go(gc, "tracks"); Txt(gc, "Wróć po zmroku");
+      Check(gc.Var("cistern_tracks") > 0, "za dnia przy kratce tylko ślady goblinów");
+      gc.state.time.minute = 23 * 60 + 30;
+      for (int t = 0; t < 6 && gc.state.quests["sq_cistern"].stage == "hunt"; t++) {
+        Clue6(gc, "cistern_grate"); Go(gc, "ambush"); Txt(gc, "Zaatakuj");
+        KillAll(gc, "goblin");
+      }
+      Check(gc.state.quests["sq_cistern"].stage == "report", "nocna zasadzka: gobliny z kanału");
+      TalkN(gc, "strazniczka_aldis"); Go(gc, "done"); Txt(gc, "Opat powinien");
+      Check(gc.state.quests["sq_cistern"].done && gc.Var("cistern_abbot") > 0 && gc.CountItem("water") >= 4, "Aldis: zapłata, bukłaki i wizyta u opata");
+
+      // --- Thadwen: kaskada (z błędami po drodze) i zielone pola następnego dnia
+      var gt = G46("mardania", 48);
+      gt.EnterLocation("wyspa_thadwen", "edge"); Clear6(gt);
+      TalkN(gt, "kanalarka_pippa"); Go(gt, "q"); Txt(gt, "Odetkam"); Txt(gt, "Spróbuję");
+      Clue6(gt, "cascade_sluice");
+      Txt(gt, "[Wybierz muł]"); Check(gt.Var("cas_s") == 0 && gt.dialogue.text.Contains("Nurt"), "muł przy płynącej wodzie – porywa łopatę"); Txt(gt, "Wróć do zastawek");
+      Txt(gt, "Górna zastawka jest otwarta");
+      Txt(gt, "[Wybierz muł]"); Check(gt.Var("cas_s") == 1, "muł wybrany z pustego koryta"); Txt(gt, "Wróć do zastawek");
+      Txt(gt, "Górna zastawka jest zamknięta"); Check(gt.dialogue.text.Contains("wioskę") && gt.Var("cas_g") == 1, "otwarta dolna zastawka – woda zalewa wioskę, górną znów zamknięto"); Txt(gt, "Wróć do zastawek");
+      Txt(gt, "Dolna zastawka jest otwarta");
+      Txt(gt, "Górna zastawka jest zamknięta"); Check(gt.Var("cas_upper_ok") > 0, "górny i środkowy taras pełne, wioska sucha"); Txt(gt, "Wróć do zastawek");
+      Txt(gt, "Dolna zastawka jest zamknięta"); Txt(gt, "Wróć do Pippy");
+      Check(gt.Var("thadwen_irrigated") > 0 && gt.state.quests["sq_cascade"].stage == "report", "kaskada odetkana");
+      TalkN(gt, "kanalarka_pippa"); Go(gt, "done"); Txt(gt, "Dziękuję");
+      Check(gt.state.quests["sq_cascade"].done && gt.state.pc.recipes.Contains("thadwen_sun_balm") && gt.CountItem("thadwen_sun_balm") == 3, "Pippa: balsam i przepis babki");
+      int Farm(Game g) { int n = 0; for (int x = 0; x < g.level.map.w; x++) for (int y = 0; y < g.level.map.h; y++) if (g.level.map.GId(x, y) == "farmland") n++; return n; }
+      int farm0 = Farm(gt);
+      gt.LeaveToWorld(); Calendar.AddMinutes(gt.state.time, 1440); gt.EnterLocation("wyspa_thadwen", "edge");
+      int farm1 = Farm(gt);
+      Check(farm1 > farm0 + 5, $"dzień później pola wokół zastawek się zazieleniły ({farm0} → {farm1} pól uprawnych)");
+
+      // --- Złota Przystań: pieczęć bez rysy (wszystkie tropy) i łapówka
+      var gs = G46("ligort", 49);
+      gs.EnterLocation("zlota_przystan", "edge");
+      TalkN(gs, "faktor_brannoc"); Go(gs, "q"); Txt(gs, "Dowiem się");
+      gs.state.pc.attrs["percepcja"] = 7; gs.stats.Recalc();
+      Clue6(gs, "seal_registry"); Go(gs, "scraped"); Txt(gs, "Zapamiętaj");
+      gs.EnterLocation("szepczace_rozlewisko", "edge"); Clear6(gs);
+      Clue6(gs, "seal_crate"); Go(gs, "look"); Txt(gs, "Zapamiętaj");
+      Check(gs.Var("seal_clue_boat") > 0 && gs.Var("seal_clue_registry") > 0, "oględziny skrzyni i rejestru");
+      Clue6(gs, "seal_camp"); Go(gs, "fight"); Txt(gs, "Walcz");
+      Check(gs.level.actors.OfType<MonsterActor>().Count(m => !m.dead && (m.def.id == "bandit" || m.def.id == "bandit_archer")) >= 2, "przemytnicy przy ognisku");
+      Clue6(gs, "seal_camp"); Check(gs.dialogue.options.Any(o => o.next == "busy") && !gs.dialogue.options.Any(o => o.next == "search"), "obozu nie przeszukasz w trakcie walki"); gs.EndDialogue();
+      KillAll(gs, "bandit", "bandit_archer");
+      Clue6(gs, "seal_camp"); Go(gs, "search"); Txt(gs, "Zabierz kartkę");
+      Check(gs.CountItem("smuggler_note") == 1 && gs.state.quests["sq_seal"].stage == "report", "notatka przemytników to dowód");
+      int goldS = gs.state.pc.gold;
+      gs.EnterLocation("zlota_przystan", "edge");
+      TalkN(gs, "faktor_brannoc"); Go(gs, "proof"); Txt(gs, "Bywaj");
+      Check(gs.state.quests["sq_seal"].done && gs.state.pc.gold >= goldS + 220 && gs.CountItem("smuggler_note") == 0, "Brannoc płaci, notatka trafia do straży");
+      var gb6 = G46("ligort", 50);
+      gb6.EnterLocation("zlota_przystan", "edge");
+      TalkN(gb6, "faktor_brannoc"); Go(gb6, "q"); Txt(gb6, "Dowiem się");
+      gb6.state.pc.attrs["percepcja"] = 7; gb6.stats.Recalc();
+      Clue6(gb6, "seal_registry"); Go(gb6, "scraped"); Txt(gb6, "Zapamiętaj");
+      int goldB = gb6.state.pc.gold;
+      TalkN(gb6, "pisarz_lorens"); Go(gb6, "press"); Txt(gb6, "Weź 120");
+      Check(gb6.state.quests["sq_seal"].failed && gb6.state.pc.gold == goldB + 120 && gb6.Var("seal_bribed") > 0, "łapówka od Lorensa kończy zadanie porażką");
+      var gl6 = G46("ligort", 51);
+      gl6.EnterLocation("zlota_przystan", "edge");
+      TalkN(gl6, "faktor_brannoc"); Go(gl6, "q"); Txt(gl6, "Dowiem się");
+      gl6.state.pc.attrs["percepcja"] = 7; gl6.state.pc.attrs["oglada"] = 7; gl6.stats.Recalc();
+      Clue6(gl6, "seal_registry"); Go(gl6, "scraped"); Txt(gl6, "Zapamiętaj");
+      TalkN(gl6, "pisarz_lorens"); Go(gl6, "press"); Txt(gl6, "[Ogłada]");
+      Check(gl6.state.quests["sq_seal"].stage == "report", "Ogłada: Lorens się przyznaje");
+
+      // --- Xulvan: imiona na pomniku – droga bez walki
+      var gn = G46("mardania", 52);
+      gn.EnterLocation("xulvan", "edge");
+      TalkN(gn, "kamieniarz_hadrek"); Go(gn, "q"); Txt(gn, "Sprawdzę");
+      TalkN(gn, "pilot_ewald"); Go(gn, "whistle"); Txt(gn, "Weź gwizdek");
+      gn.EnterLocation("pola_popielne", "edge"); Clear6(gn);
+      Clue6(gn, "names_mardan"); Go(gn, "tag"); Txt(gn, "Zabierz");
+      Clue6(gn, "names_elf"); Go(gn, "ribbon"); Txt(gn, "Zabierz");
+      Check(gn.state.quests["sq_names"].stage == "memory", "świadectwa obu stron z Pól Popielnych");
+      gn.EnterLocation("placzacy_las", "edge");
+      Clue6(gn, "names_nest"); Go(gn, "peace"); Txt(gn, "Zapamiętaj");
+      Check(gn.Var("names_memory") > 0 && gn.state.quests["sq_names"].stage == "report" && gn.Var("thought_thief_slain") == 0, "gwizdek: Pamięciożerca oddaje wspomnienia bez walki");
+      gn.EnterLocation("xulvan", "edge");
+      TalkN(gn, "kamieniarz_hadrek"); Go(gn, "done"); Txt(gn, "Wyryj wszystkich");
+      Check(gn.state.quests["sq_names"].done && gn.Var("names_all") > 0 && gn.CountItem("mardan_tag") + gn.CountItem("elven_ribbon") + gn.CountItem("pilot_whistle") == 0, "na tablicy wszystkie imiona");
+      TalkN(gn, "pilot_ewald"); Check(gn.dialogue.text.Contains("Pamiętam brata"), "Ewald pamięta"); gn.EndDialogue();
+      // droga walki: śmierć Pamięciożercy uwalnia wspomnienia
+      var gn2 = G46("mardania", 53);
+      gn2.StartQuest("sq_names"); gn2.AddItem("mardan_tag", 1, false); gn2.AddItem("elven_ribbon", 1, false);
+      gn2.EnterLocation("placzacy_las", "edge");
+      var thief = gn2.level.actors.OfType<MonsterActor>().FirstOrDefault(m => !m.dead && m.def.id == "thought_thief") ?? gn2.SpawnMonster("thought_thief", gn2.player.x + 2, gn2.player.y, false);
+      Check(thief != null, "Pamięciożerca w Płaczącym Lesie");
+      if (thief != null) gn2.ApplyDamage(thief, 9999, "cut", gn2.player);
+      Check(gn2.Var("thought_thief_slain") > 0 && gn2.state.quests["sq_names"].stage == "report", "zabity Pamięciożerca oddaje wspomnienia (połamane)");
+
+      // --- Mglista Przełęcz i Żelazny Fort: kod lamp
+      var gd = G46("galithia", 54);
+      gd.EnterLocation("zelazny_fort", "edge");
+      Clue6(gd, "fort_lamps"); Check(!gd.dialogue.options.Any(o => o.next == "signal"), "bez kodu lampy nic nie znaczą"); gd.EndDialogue();
+      gd.EnterLocation("mglista_przelecz", "edge"); Clear6(gd);
+      Clue6(gd, "pass_watchtower"); Go(gd, "code"); Txt(gd, "Zapamiętaj kod");
+      gd.EnterLocation("zelazny_fort", "edge");
+      int pot0 = gd.CountItem("healing_potion");
+      Clue6(gd, "fort_lamps"); Go(gd, "signal"); Txt(gd, "Weź zapasy");
+      Check(gd.Var("fort_signal_done") > 0 && gd.CountItem("healing_potion") >= pot0 + 2, "fort odpowiada na kod: zapasy i reputacja");
+
+      // --- Korytarz Bogów i Płaskowyż Cieni: półka w klifie
+      var ge = G46("antryian", 55);
+      ge.EnterLocation("plaskowyz_cieni", "edge"); Clear6(ge);
+      Clue6(ge, "cliff_hook"); Check(!ge.dialogue.options.Any(o => o.next == "shelf"), "bez znaków orła nie znajdziesz półki"); ge.EndDialogue();
+      ge.EnterLocation("korytarz_bogow", "edge"); Clear6(ge);
+      Clue6(ge, "cliff_eagle"); Go(ge, "read"); Txt(ge, "Przerysuj");
+      ge.EnterLocation("plaskowyz_cieni", "edge"); Clear6(ge);
+      int goldE = ge.state.pc.gold;
+      Clue6(ge, "cliff_hook"); Go(ge, "shelf"); Txt(ge, "Zabierz torbę");
+      Check(ge.Var("cliff_shelf_found") > 0 && ge.state.pc.gold == goldE + 90 && ge.CountItem("rogodziob_horn") >= 1, "półka w klifie: torba i róg rogodzioba");
+      Console.WriteLine($"  część 46: OK (mąka i bilet, cysterny, kaskada {farm0}→{farm1} pól, pieczęć – 3 drogi, imiona – 2 drogi, kod lamp, półka w klifie)");
+    } catch (Exception e) { Check(false, "część 46: " + e); }
+    // 18x. część 47: rozkazy liczy dla Thorena, sprzątanie przedmiotów z ziemi
+    try {
+      var go = new Game(db);
+      go.NewGame(new Game.NewGameOptions { name="Goniec", race="human", profession="mercenary", homeland="galithia", seed=57 });
+      go.EnterLocation("durvan", "edge");
+      go.AddItem("lich_orders", 4, false);
+      int gold7 = go.state.pc.gold, rep7 = U.GetOr(go.state.reputation, "galithia");
+      go.StartDialogue(go.level.actors.OfType<NpcActor>().Single(n => n.npcId == "archivist_thoren"));
+      int oi = go.dialogue.options.FindIndex(o => o.next == "lich_orders");
+      Check(oi >= 0, "Thoren przyjmuje rozkazy licza");
+      go.ChooseOption(oi);
+      Check(go.CountItem("lich_orders") == 0 && go.state.pc.gold == gold7 + 4 * Game.LichOrderGold && U.GetOr(go.state.reputation, "galithia") > rep7 && go.Var("lich_orders_read") == 4, "cztery rozkazy: talory, reputacja, licznik");
+      Check(go.dialogue != null && go.dialogue.text.Contains("Szyfr kapłanów"), "pierwsze odczytanie – co zawierają rozkazy");
+      go.EndDialogue();
+      go.AddItem("lich_orders", 1, false);
+      go.StartDialogue(go.level.actors.OfType<NpcActor>().Single(n => n.npcId == "archivist_thoren"));
+      go.ChooseOption(go.dialogue.options.FindIndex(o => o.next == "lich_orders"));
+      Check(go.dialogue.text.Contains("Znowu Rubieże") && go.Var("lich_orders_read") == 5, "kolejne rozkazy – kolejne trasy");
+      go.EndDialogue();
+      Check(db.Item("lich_orders").desc.Contains("Thoren"), "opis rozkazów podpowiada, komu je zanieść");
+      // przedmioty na ziemi znikają po kilku dniach (fabularne zostają)
+      var gg7 = new Game(db);
+      gg7.NewGame(new Game.NewGameOptions { name="Bałaganiarz", race="human", profession="mercenary", homeland="ligort", seed=58 });
+      gg7.EnterLocation("przylesie", "edge");
+      gg7.DropItem(gg7.player.x, gg7.player.y, new ItemStack("iron_ingot", 2));
+      gg7.DropItem(gg7.player.x + 1, gg7.player.y, new ItemStack("lich_orders", 1));
+      gg7.LeaveToWorld(); gg7.state.time.day += Game.GroundItemDays - 1; gg7.EnterLocation("przylesie", "edge");
+      Check(gg7.level.items.Any(g => g.stack.id == "iron_ingot"), "po " + (Game.GroundItemDays - 1) + " dniach przedmiot jeszcze leży");
+      gg7.LeaveToWorld(); gg7.state.time.day += 1; gg7.EnterLocation("przylesie", "edge");
+      Check(!gg7.level.items.Any(g => g.stack.id == "iron_ingot") && gg7.level.items.Any(g => g.stack.id == "lich_orders"), "po " + Game.GroundItemDays + " dniach upuszczone przedmioty znikają, fabularne zostają");
+      // dawny zapis: zapamiętani mieszkańcy Walenhall bez Bryn – nowa postać i tak się pojawia
+      var gw7 = new Game(db);
+      gw7.NewGame(new Game.NewGameOptions { name="Stary", race="human", profession="mercenary", homeland="galithia", seed=59 });
+      gw7.level.actors.RemoveAll(a => a is NpcActor n && (n.npcId == "kucharka_bryn" || n.npcId == "magazynier_osmund"));
+      gw7.LeaveToWorld(); gw7.EnterLocation("walenhall", "edge");
+      Check(gw7.level.actors.OfType<NpcActor>().Count(n => n.npcId == "kucharka_bryn") == 1 && gw7.level.actors.OfType<NpcActor>().Count(n => n.npcId == "magazynier_osmund") == 1, "nowe postacie pojawiają się też w dawnym zapisie (stan mieszkańców sprzed zmiany)");
+      Check(gw7.level.actors.OfType<NpcActor>().Count(n => n.npcId == "kasztelan_walenhall") == 1, "zapamiętani mieszkańcy nie dublują się");
+      Console.WriteLine("  część 47: OK (rozkazy liczy u Thorena, sprzątanie ziemi po " + Game.GroundItemDays + " dniach)");
+    } catch (Exception e) { Check(false, "część 47: " + e); }
+    // 18y. część 49: śmierć kluczowych postaci – list z ciała Hadrika, następcy Ilse i Bormfara, porażka zadań pobocznych
+    try {
+      Game G9(string home, int seed) { var g = new Game(db); g.NewGame(new Game.NewGameOptions { name="Morderca", race="human", profession="mercenary", homeland=home, seed=seed }); g.state.pc.gold = 500; return g; }
+      void Calm(Game g) { foreach (var k in g.state.vars.Keys.Where(k => k.StartsWith("wanted_")).ToList()) g.state.vars[k] = 0; foreach (var a in g.level.actors.OfType<NpcActor>()) if (a.role == "guard") a.hostile = false; }
+      NpcActor Npc9(Game g, string id) => g.level.actors.OfType<NpcActor>().FirstOrDefault(n => n.npcId == id && !n.dead);
+      // Hadrik
+      var gh = G9("ligort", 61);
+      var hadrik = Npc9(gh, "courier");
+      Check(hadrik != null, "kurier w karczmie na starcie");
+      var hp9 = hadrik.Pos;
+      gh.ApplyDamage(hadrik, 9999, "cut", gh.player);
+      Check(gh.level.items.Any(i => i.stack.id == "courier_letter" && i.x == hp9.x && i.y == hp9.y), "list wypada z ciała Hadrika");
+      gh.player.x = hp9.x; gh.player.y = hp9.y; gh.PickUp();
+      Check(gh.CountItem("courier_letter") == 1 && gh.state.quests["main"].stage == "capital", "podniesiony list prowadzi wątek główny dalej");
+      Check(gh.state.journal.Any(j => j.Contains("Hadrik nie żyje")), "wpis w dzienniku o śmierci kuriera");
+      // Ilse → Teodor
+      var gi = G9("ligort", 62);
+      gi.RunScript("stage:main:academy", null);
+      gi.EnterLocation("elonhall", "gate");
+      var ilse = Npc9(gi, "magistra_ilse");
+      Check(ilse != null, "Ilse w Elonhall");
+      gi.ApplyDamage(ilse, 9999, "cut", gi.player); Calm(gi);
+      gi.LeaveToWorld(); gi.EnterLocation("elonhall", "gate"); Calm(gi);
+      Check(Npc9(gi, "magistra_ilse") == null && Npc9(gi, "magister_teodor") == null, "tego samego dnia nikt nie przejmuje pracowni");
+      gi.LeaveToWorld(); Calendar.AddMinutes(gi.state.time, 1440); gi.EnterLocation("elonhall", "gate"); Calm(gi);
+      var teo = Npc9(gi, "magister_teodor");
+      Check(teo != null, "następnego dnia pracę Ilse przejmuje Teodor");
+      if (teo != null) {
+        gi.StartDialogue(teo); gi.ChooseOption(gi.dialogue.options.FindIndex(o => o.next == "brief")); gi.ChooseOption(0);
+        Check(gi.Var("ilse_briefed") > 0 && gi.state.quests["main"].stage == "star_map", "Teodor prowadzi wątek główny dalej");
+      }
+      // Bormfar → Brenna
+      var gb9 = G9("ligort", 63);
+      gb9.RunScript("stage:main:bormfar", null);
+      gb9.EnterLocation("aethren", "gate");
+      var bor = Npc9(gb9, "bormfar");
+      Check(bor != null, "Bormfar w Aethren");
+      gb9.ApplyDamage(bor, 9999, "cut", gb9.player); Calm(gb9);
+      gb9.LeaveToWorld(); Calendar.AddMinutes(gb9.state.time, 1440); gb9.EnterLocation("aethren", "gate"); Calm(gb9);
+      var bre = Npc9(gb9, "brenna");
+      Check(bre != null, "następnego dnia mapy Bormfara ma jego córka Brenna");
+      if (bre != null) {
+        int g0 = gb9.state.pc.gold;
+        gb9.StartDialogue(bre); gb9.ChooseOption(gb9.dialogue.options.FindIndex(o => o.next == "story" && o.act != null && o.act.Contains("gold:-150"))); gb9.ChooseOption(0);
+        Check(gb9.Var("bormfar_told") > 0 && gb9.state.pc.gold == g0 - 150 && gb9.state.quests["main"].stage == "dragon", "Brenna sprzedaje szkic drożej – wątek idzie dalej");
+      }
+      // zadanie poboczne przepada
+      var gq = G9("galithia", 64);
+      gq.StartQuest("sq_flour");
+      gq.ApplyDamage(Npc9(gq, "kucharka_bryn"), 9999, "cut", gq.player);
+      Check(gq.state.quests["sq_flour"].failed && gq.log.Any(m => m.text.StartsWith("Zadanie przepadło")), "śmierć zleceniodawcy kończy zadanie porażką");
+      Check(db.quests.Values.Where(q => !q.main && q.id != "sq_lost_wagon").All(q => q.npcs != null && q.npcs.Count > 0 && q.npcs.All(id => db.npcs.ContainsKey(id))), "każde zadanie poboczne zna swoich zleceniodawców");
+      Console.WriteLine("  część 49: OK (list z ciała, Teodor za Ilse, Brenna za Bormfara, porażka zadań)");
+    } catch (Exception e) { Check(false, "część 49: " + e); }
     // 19. broń i pancerze: wytrzymałość (bez niej nie ma ulepszeń, run ani naprawy) – wyjątki tylko celowe
     try {
       var noWear = new HashSet<string> { "lanar_staff", "golden_willow_staff", "lanar_robe", "stone_tiara", "lanar_aegis" };

@@ -317,6 +317,7 @@ namespace Arthalion
                 if (k.StartsWith("wanted_")) { state.vars[k] = Math.Max(0, state.vars[k] - 20); }
             CheckFestival();
             FaithUpkeep();
+            if (state.mode == "local") ExpireGroundItems();
         }
 
         void CheckFestival()

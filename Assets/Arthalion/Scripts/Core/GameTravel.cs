@@ -184,6 +184,7 @@ namespace Arthalion
             while (c != start) { nodes.Add(c); c = Other(prev[c], c); }
             nodes.Reverse();
             string from = start;
+            int passes = CountItem(ShipPassItem);   // bilet na rejs zastępuje opłatę za odcinek morski
             foreach (var n in nodes)
             {
                 var r = prev[n];
@@ -191,6 +192,7 @@ namespace Arthalion
                 float km = RouteKm(r);
                 var leg = new TravelLeg { from = from, to = n, route = r, mode = mode, km = km, days = km / KmPerDay(mode, r, standardPace) };
                 if (db.travelModes.TryGetValue(mode, out var md)) leg.cost = (int)Math.Ceiling(km * md.costPerKm * RepFactor());
+                if (mode == "ship" && passes > 0 && leg.cost > 0) { leg.cost = 0; passes--; }
                 plan.legs.Add(leg);
                 plan.days += leg.days; plan.km += km; plan.cost += leg.cost; plan.risk += leg.days * RouteDanger(r) * EncMult(mode);
                 if (!(db.travelModes.TryGetValue(mode, out var md2) && md2.rationsIncluded)) plan.rations += (int)Math.Ceiling(leg.days);
@@ -369,7 +371,9 @@ namespace Arthalion
             if (state.travelKmLeft < 0)
             {
                 // początek odcinka – opłata
-                if (db.travelModes.TryGetValue(mode, out var md) && md.costPerKm > 0)
+                if (mode == "ship" && db.travelModes.TryGetValue(mode, out var mdp) && mdp.costPerKm > 0 && RemoveItem(ShipPassItem, 1))
+                    Msg("Oddajesz kapitanowi bilet na rejs – tym razem płynie się za darmo.", MsgType.Info);
+                else if (db.travelModes.TryGetValue(mode, out var md) && md.costPerKm > 0)
                 {
                     int cost = (int)Math.Ceiling(km * md.costPerKm * RepFactor());
                     if (pc.gold < cost)
@@ -472,6 +476,8 @@ namespace Arthalion
         /// <summary>Status łaski któregoś z bogów (modlitwa, błogosławieństwo kapłana) – podróż po mapie świata go nie skraca.</summary>
         bool IsBlessing(string id) { foreach (var g in db.gods.Values) if (g.blessing == id) return true; return false; }
         float travelFoodAcc;
+        /// <summary>Bilet na rejs (nagroda z Walenhall): jeden odcinek morski bez opłaty.</summary>
+        public const string ShipPassItem = "ship_pass";
 
         void DiscoverNearby(RouteDef r)
         {

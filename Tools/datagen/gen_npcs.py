@@ -1,7 +1,8 @@
 from common import write, clean
 N = []
-def npc(id, name, title, race, role, desc="", dialogue=None, shop=None, gender="m", god=None, teaches=None, location=None, wiki=None, sprite=None, startLocationOnly=False):
-    N.append(clean({"id":id,"name":name,"title":title,"race":race,"role":role,"desc":desc,"dialogue":dialogue or ("dlg_"+id),"shop":shop,"gender":gender,"god":god,"teaches":teaches or [],"location":location,"wiki":wiki,"sprite":sprite,"startLocationOnly":startLocationOnly or None}))
+def npc(id, name, title, race, role, desc="", dialogue=None, shop=None, gender="m", god=None, teaches=None, location=None, wiki=None, sprite=None, startLocationOnly=False, successor=None, deathDrops=None, deathJournal=None):
+    N.append(clean({"id":id,"name":name,"title":title,"race":race,"role":role,"desc":desc,"dialogue":dialogue or ("dlg_"+id),"shop":shop,"gender":gender,"god":god,"teaches":teaches or [],"location":location,"wiki":wiki,"sprite":sprite,"startLocationOnly":startLocationOnly or None,
+                    "successor":successor,"deathDrops":[{"item":i,"cond":c} for i,c in (deathDrops or [])] or None,"deathJournal":deathJournal}))
 npc("courier","Hadrik z Durvanu","Ranny kurier","dwarf","villager","Galithijski kurier z raną od ostrza nieumarłego.",startLocationOnly=True)
 npc("ladrigal","Król Ladrigal","Król Ligortu","human","king","Potomek Erwina Żelaznorękiego. Lawiruje między możnymi rodami, gildiami i kapłanami.",location="kaldorn",wiki="Ladrigal")
 npc("falham","Król Falham","Król Galithii","dwarf","king","Potomek Ostilgara, strażnik Klucza Vinriego. Musi godzić obronę kraju z handlem.",location="durvan",wiki="Falham")
@@ -38,6 +39,28 @@ npc("fair_contest","Starościna jarmarku","Starościna jarmarku","human","villag
 npc("fair_wilhelm","Wilhelm Karawaniarz","Karawaniarz z Marwen","human","merchant","Wozi sukno i beczki od jarmarku do jarmarku po całym Ligorcie. Ostatnio dojechała mu tylko połowa wozów.")
 npc("fair_merchant","Kupiec jarmarczny","Kupiec jarmarczny","gnome","merchant","Przyjeżdża tylko na jarmark – z towarem z czterech królestw.",shop="fair")
 npc("fair_tobiasz","Tobiasz z Elonhall","Kupiec jarmarczny","human","merchant","Kupiec, którego wóz ktoś przeprowadził przez stary bród pod Czarnym Brodem. Pamięta, kto to był.",shop="fair_tobiasz")
+# --- część 46: lokalne zadania
+npc("kucharka_bryn","Bryn","Kucharka z kuchni portowej","dwarf","villager","Gotuje dla uchodźców pod daszkiem przy nabrzeżu. Liczy każdy worek.",gender="f",location="walenhall")
+npc("magazynier_osmund","Osmund","Magazynier portowy","human","villager","Prowadzi portowy magazyn i księgę wyładunków.",location="walenhall")
+npc("strazniczka_aldis","Aldis","Strażniczka cystern","human","villager","Valoranka, która od dwudziestu lat pilnuje cystern pod Cienistą Skałą.",gender="f",location="cienista_skala")
+npc("kamieniarz_hadrek","Hadrek","Kamieniarz Rady Xulvanu","human","villager","Kuje nową tablicę na pomnik poległych z Pól Popielnych.",location="xulvan")
+npc("pilot_ewald","Ewald Siwy","Dawny pilot portowy","human","villager","Przez czterdzieści lat prowadził statki między łachami Kentry.",location="xulvan")
+npc("kanalarka_pippa","Pippa","Kanalarka z Thadwen","gnome","villager","Pilnuje kaskady zastawek, która nawadnia tarasy Słonecznej Wyspy.",gender="f",location="wyspa_thadwen")
+npc("faktor_brannoc","Brannoc","Faktor z Jonduru","dwarf","noble","Krasnoludzki faktor, który odpowiada za każdą skrzynię złota spławianą Farną.",location="zlota_przystan")
+npc("pisarz_lorens","Lorens","Pisarz portowy","human","villager","Prowadzi rejestr ładunków na nabrzeżu.",location="zlota_przystan")
+# --- część 49: śmierć kluczowych postaci – przedmioty z ciała i następcy w wątku głównym
+for _n in N:
+    if _n["id"] == "courier":
+        _n["deathDrops"] = [{"item":"courier_letter","cond":"!flag:got_letter;!item:courier_letter"}]
+        _n["deathJournal"] = "Hadrik nie żyje. Przy jego ciele leży list z pieczęcią Durvanu – trzeba go zanieść któremuś z władców."
+    if _n["id"] == "magistra_ilse":
+        _n["successor"] = "magister_teodor"
+        _n["deathJournal"] = "Magistra Ilse Varn nie żyje. Jej pracę w Akademii przejmie ktoś z jej uczniów – ale nie od razu."
+    if _n["id"] == "bormfar":
+        _n["successor"] = "brenna"
+        _n["deathJournal"] = "Bormfar Szalony nie żyje. Jego mapy zostały w Aethren – podobno ma tam córkę."
+npc("magister_teodor","Magister Teodor Wrzos","Asystent Magistry Ilse","human","villager","Uczeń Ilse Varn, który przejął jej pracownię i notatki.")
+npc("brenna","Brenna","Córka Bormfara","human","hunter","Ma bliznę nad brwią po ojcu i jego mapy po nim.",gender="f")
 write("npcs", N)
 
 S = []

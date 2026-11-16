@@ -700,8 +700,19 @@ namespace Arthalion
         {
             int lim = Math.Max(1, db.Item(s.id)?.stack ?? 1);
             foreach (var gi in level.items)
-                if (gi.x == x && gi.y == y && gi.stack.Stacks(s) && gi.stack.count + s.count <= lim) { gi.stack.Absorb(s); return; }
-            level.items.Add(new GroundItem { x = x, y = y, stack = s });
+                if (gi.x == x && gi.y == y && gi.stack.Stacks(s) && gi.stack.count + s.count <= lim) { gi.stack.Absorb(s); gi.day = state.time.day; return; }
+            level.items.Add(new GroundItem { x = x, y = y, stack = s, day = state.time.day });
+        }
+
+        /// <summary>Upuszczone przedmioty (też łupy z pokonanych) leżą na ziemi najwyżej tyle dni – potem ktoś je zabiera.</summary>
+        public const int GroundItemDays = 3;
+
+        /// <summary>Sprząta przedmioty leżące na ziemi dłużej niż <see cref="GroundItemDays"/> dni (przy wejściu na poziom i co dobę).
+        /// Zostają przedmioty fabularne oraz te położone przez generator mapy.</summary>
+        internal void ExpireGroundItems()
+        {
+            if (level == null) return;
+            level.items.RemoveAll(gi => gi.day >= 0 && state.time.day - gi.day >= GroundItemDays && db.Item(gi.stack.id)?.type != "quest");
         }
 
         public void DropFromInventory(int index, int count)

@@ -3053,5 +3053,28 @@
   "xp": 8,
   "forbidden": false,
   "minutes": 30
+ },
+ {
+  "id": "thadwen_sun_balm",
+  "name": "Słoneczny balsam z Thadwen",
+  "product": "thadwen_sun_balm",
+  "ingredients": [
+   [
+    "honey"
+   ],
+   [
+    "tarczogrzbiet_powder"
+   ],
+   [
+    "water"
+   ]
+  ],
+  "skill": 15,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 13,
+  "forbidden": false
  }
 ]

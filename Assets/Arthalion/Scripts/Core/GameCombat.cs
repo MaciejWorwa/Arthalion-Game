@@ -552,7 +552,7 @@ namespace Arthalion
                 if (killer == player)
                 {
                     GainXp(10 + n.Level * 5);
-                    if (!n.generic && n.npcId != null) SetVar("dead_" + n.npcId, 1);
+                    if (!n.generic && n.npcId != null) { SetVar("dead_" + n.npcId, 1); OnNamedNpcKilled(n); }
                     if (n.faction == Faction.Town && !string.IsNullOrEmpty(state.pc.god)) ChangeFaith(-5);   // zabicie mieszkańca to grzech
                     if (n.faction == Faction.Town && !n.hostile) Crime(n, "morderstwo");
                     else if (n.faction == Faction.Town) { var loc = db.Location(level.locationId); if (loc != null && loc.kingdom != null) U.Add(state.reputation, loc.kingdom, -5); }

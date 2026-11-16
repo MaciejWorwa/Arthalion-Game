@@ -348,6 +348,25 @@ namespace Arthalion
                         for (int i = 0; i < n && level != null; i++) { var m = SpawnMonster(args[0], player.x + rng.Range(-5, 5), player.y + rng.Range(-5, 5), true); if (m != null) { m.aware = true; m.lastSeen = player.Pos; } }
                         break;
                     }
+                // spawnclose:potwór:N – tuż obok, w tym samym pomieszczeniu (z linią wzroku od gracza)
+                case "spawnclose":
+                    {
+                        int n = args.Length > 1 ? ParseInt(args[1], 1) : 1;
+                        var spots = new List<P2>();
+                        for (int dy = -3; dy <= 3; dy++) for (int dx = -3; dx <= 3; dx++)
+                            {
+                                var p = new P2(player.x + dx, player.y + dy);
+                                if ((dx == 0 && dy == 0) || level == null || !level.map.In(p) || level.Blocked(p.x, p.y) || level.ActorAt(p.x, p.y) != null) continue;
+                                if (Fov.LineOfSight(level, player.Pos, p)) spots.Add(p);
+                            }
+                        for (int i = 0; i < n && spots.Count > 0; i++)
+                        {
+                            var p = spots[rng.Next(spots.Count)]; spots.Remove(p);
+                            var m = SpawnMonster(args[0], p.x, p.y, false);
+                            if (m != null) { m.aware = true; m.lastSeen = player.Pos; }
+                        }
+                        break;
+                    }
                 case "discover":
                     if (db.locations.ContainsKey(arg) && !Loc(arg).discovered) { Loc(arg).discovered = true; Msg("Na mapie pojawia się nowe miejsce: " + LocName(arg) + ".", MsgType.Quest); }
                     break;
@@ -377,6 +396,7 @@ namespace Arthalion
                 case "lesson": Lesson(args[0], args.Length > 1 ? ParseFloat(args[1]) : 4, args.Length > 2 ? ParseInt(args[2], 50) : 50); break;
                 case "time": AdvanceTimeMinutes(ParseInt(arg)); break;
                 case "stamp": SetVar(arg, state.time.day + 1); break;
+                case "lich_orders": TurnInLichOrders(); break;
                 case "npcmark": if (currentNpc != null) SetVar(NpcMarkKey(arg), 1); break;
                 case "dungeon": ChangeDepth(ParseInt(arg, 1), "stairs_up"); break;
                 case "screen": OnOpenScreen?.Invoke(arg); break;
@@ -1156,6 +1176,23 @@ namespace Arthalion
                     Msg(message, MsgType.Bad);
                 }
             state.contracts.RemoveAll(c => c.done && state.time.day - c.deadlineDay > 30);
+        }
+
+        // ================================================================= rozkazy liczy dla archiwum Durvanu
+        public const int LichOrderGold = 70, LichOrderXp = 60;
+        /// <summary>Thoren odczytuje i odkupuje wszystkie rozkazy liczy: talory i PD za każdy, reputacja w Galithii (do +10 naraz).</summary>
+        void TurnInLichOrders()
+        {
+            int n = CountItem("lich_orders");
+            if (n <= 0) return;
+            RemoveItem("lich_orders", n);
+            SetVar("lich_orders_first", Var("lich_orders_read") == 0 ? 1 : 0);
+            SetVar("lich_orders_read", Var("lich_orders_read") + n);
+            state.pc.gold += LichOrderGold * n;
+            Msg("Oddajesz Thorenowi rozkazy licza" + (n > 1 ? " (" + n + ")" : "") + ". Otrzymujesz " + Money(LichOrderGold * n) + ".", MsgType.Loot);
+            GainXp(LichOrderXp * n, "rozkazy licza");
+            RunScript("rep:galithia:" + Math.Min(10, 2 * n), null);
+            if (Var("lich_orders_first") > 0) Journal("Thoren z archiwum Durvanu odczytuje rozkazy liczy – to plany przemarszów umarłych. Płaci za każdy pergamin, jaki przyniosę.");
         }
     }
 }

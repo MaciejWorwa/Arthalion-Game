@@ -35,7 +35,7 @@ loc("hondfell","Hondfell","village","ligort","hills",0,1,["inn","stable","notice
 loc("hebanowe_moczary","Hebanowe Moczary","wild","ligort","ebony_swamp",2,3,["camp"],bosses=["rowny_water"],monsters={"torfun":3,"migotnik":2,"bog_leech":2,"wrzatnik":1,"krwiopij":1.5},
     desc="Rozległe bagna centralnego Ligortu – gęste mgły, czarna woda i gleba. Bagniarze wydobywają tu torf. I tu polują torfuny.",plants=["zastojnica","czarna_szelma"],npcs=[N("bagniarz_olek",role="hunter")])
 loc("szepczace_rozlewisko","Szepczące Rozlewisko","wild","ligort","marsh",2,2,["camp"],monsters={"migotnik":2,"wrzatnik":2,"bog_leech":1,"krwiopij":1.5},desc="Delta Maury i Farny – mozaika jezior, trzcinowisk i okresowo zalewanych wysp.")
-loc("zlota_przystan","Złota Przystań","port","ligort","coast",1,0,["inn","market","smith","notice","port","warehouse"],[],desc="Port u ujścia Farny – przeładunek złota z Jonduru, drewna i rud.",races=LIG_R,god="vinri",port=True)
+loc("zlota_przystan","Złota Przystań","port","ligort","coast",1,0,["inn","market","smith","notice","port","warehouse"],[N("faktor_brannoc",role="noble",race="dwarf"),N("pisarz_lorens",role="villager",race="human")],desc="Port u ujścia Farny – przeładunek złota z Jonduru, drewna i rud.",races=LIG_R,god="vinri",port=True)
 loc("bezkresna_puszcza","Bezkresna Puszcza","wild","ligort","deep_forest",3,3,["camp","river"],monsters={"wolf":2,"bear":1.5,"forest_troll":1,"giant_spider":1.5,"lisciopior":0.6,"drenir":0.6,"bandit":1},
     dungeon=D("rowni_cave","Jaskinia Równych Żywiołom","cave",2,{"wraith":2,"skeleton":2,"bies":1},boss="rowny_fire",danger=4,treasure=[T("gold",1,80,160),T("lanar_fragment",0.5)],reqFlag="know_rowni_cave"),
     desc="Największy zwarty las Starego Kontynentu. Im dalej od ludzi, tym rzadsze są drogi.",plants=["zludokwiat","zastojnica","szarzyca"],bosses=["poacher","poacher","bandit_leader"])
@@ -53,7 +53,7 @@ loc("wrzosowe_wzgorza","Wrzosowe Wzgórza","wild","ligort","heath",1,2,["graves"
 loc("durvan","Durvan","capital","galithia","mountains",3,0,["temple:vinri","temple:orillan","temple:tigarus","inn","smith","alchemist","market","stable","guild","notice","port","barracks"],
     [N("falham",building="castle"),N("archivist_thoren",building="guild"),N("harbor_master_gunnar",role="captain")],
     desc="Stolica Galithii założona przez Ostilgara – majestatyczne miasto krasnoludów nad Morzem Śródziemnym. Wciąż niezdobyte, główny ośrodek oporu przeciw sługom Kainera.",races=GAL_R,god="vinri",port=True)
-loc("walenhall","Walenhall","port","galithia","coast",1,0,["inn","smith","market","notice","port","temple:vinri"],[N("courier",building="inn"),N("kasztelan_walenhall",role="noble",race="dwarf")],
+loc("walenhall","Walenhall","port","galithia","coast",1,0,["inn","smith","market","notice","port","temple:vinri"],[N("courier",building="inn"),N("kasztelan_walenhall",role="noble",race="dwarf"),N("kucharka_bryn",role="villager",race="dwarf"),N("magazynier_osmund",role="villager",race="human")],
     desc="Port na skrajnym południu Galithii. Obsługa statków, rybołówstwo i coraz więcej uchodźców ze wschodu.",races=["dwarf","elf","human"],god="vinri",port=True)
 loc("wiedzmie_torfowiska","Wiedźmie Torfowiska","wild","galithia","swamp",2,2,["camp","shrine:vinri"],monsters={"bog_leech":2,"migotnik":2,"torfun":1,"topielica":0.5,"wrzatnik":1,"krwiopij":1.5},
     npcs=[N("bagniarka_wiesna",role="herbalist",shop="herbalist")],desc="Mokradła, torfowiska i wrzosowiska południowej Galithii. Bagniarze zbierają tu zioła i sprzedają lekarstwa.",plants=["zlamaniec","noctus","zimnica"])
@@ -85,7 +85,7 @@ loc("elonhall","Elonhall","capital","antryian","plains",3,0,["temple:orillan","t
     desc="Stolica Ant-Ryianu nad Valorą, siedziba Rady Złotych Pierścieni i Wysokiej Akademii. Okupowana przez Murahinów aż do Powstania Czarnej Gwiazdy.",races=["human","dwarf","gnome","elf"],god="orillan",
     dungeon=D("elonhall_crypts","Krypty Uśpionych","crypt",2,{"skeleton":2,"kainer_cultist":2,"ghoul":1},boss="cult_leader",danger=3,treasure=[T("gold",1,80,150),T("tome_ice_shard",0.6)],reqFlag="crypt_open"))
 loc("graven","Graven","city","antryian","savanna",2,0,["inn","smith","market","notice","port","temple:vinri","stable"],[N("starszy_orvald",role="villager",building="temple")],desc="Miasto Valoran w delcie Valory – handel rzeczny i morski.",races=["human"],god="vinri",port=True)
-loc("cienista_skala","Cienista Skała","town","antryian","savanna",1,1,["inn","smith","market","stable","notice","temple:buaan"],[N("courier",building="inn"),N("abbot_milczacy",role="priest",god="buaan",building="temple")],
+loc("cienista_skala","Cienista Skała","town","antryian","savanna",1,1,["inn","smith","market","stable","notice","temple:buaan"],[N("courier",building="inn"),N("abbot_milczacy",role="priest",god="buaan",building="temple"),N("strazniczka_aldis",role="villager",race="human")],
     desc="Miasto karawan na Spękanych Równinach. Na szczycie skały stoi lanaryjski Klasztor Milczącego Gromu.",races=["human","human","elf"],god="buaan")
 loc("spekane_rowniny","Spękane Równiny","wild","antryian","savanna",2,2,["camp"],monsters={"kurhaniec":2,"goblin":2,"krwawe_piora_rider":1,"orox":1,"goblin_shaman":0.6},desc="Sawanna ze skalnymi ostrogami na północny zachód od Barin-Amal.")
 loc("wzgorza_kurhanow","Wzgórza Kurhanów","wild","antryian","savanna",1,3,["graves"],bosses=["mykari_host"],monsters={"wraith":1,"skeleton":1.5,"kurhaniec":1},desc="Święta nekropolia Valoran.",plants=["zlamaniec"])
@@ -137,12 +137,12 @@ loc("granndil","Granndil","village","mardania","jungle",1,1,["inn","smith","noti
 loc("smocze_lasy","Smocze Lasy","wild","mardania","jungle",3,3,["camp"],monsters={"zmijorosl":1.5,"giant_spider":1.5,"peszak":1,"blyskolot":1,"forest_troll":0.6,"bandit":0.6,"wywerna":0.6},desc="Tropikalne lasy na granicy Ant-Ryianu i Mardanii – ojczyzna elfów Etherlina i terytorium Łowców Smoków.",plants=["zludokwiat"])
 loc("amalren","Amalren","port","mardania","coast",2,0,["inn","smith","market","notice","port","temple:vinri","barracks"],[],desc="Największy port Mardanii – flota wojenna i handel morski.",races=MAR_R,god="vinri",port=True)
 loc("wzgorza_uciekinierow","Wzgórza Uciekinierów","village","mardania","hills",0,1,["inn","notice","stable"],[],desc="Dawny teren ucieczek Mardanów – dziś rolnicze zaplecze kraju.",races=["human","human","halfelf"],god="tigarus")
-loc("xulvan","Xulvan","port","mardania","coast",2,0,["inn","smith","market","notice","port","alchemist"],[],desc="Port wschodniej Mardanii u ujścia Kentry nad Błękitną Zatoką.",races=["gnome","human","elf"],god="vinri",port=True)
+loc("xulvan","Xulvan","port","mardania","coast",2,0,["inn","smith","market","notice","port","alchemist"],[N("kamieniarz_hadrek",role="villager",race="human"),N("pilot_ewald",role="villager",race="human")],desc="Port wschodniej Mardanii u ujścia Kentry nad Błękitną Zatoką.",races=["gnome","human","elf"],god="vinri",port=True)
 loc("pola_popielne","Pola Popielne","wild","mardania","ashfields",1,3,["battlefield"],monsters={"bies":2,"skeleton":1,"wild_dog":1,"bandit":1},desc="Pole dawnych bitew elfów z Mardanami, wypalone magią ognia. Wielu podróżnych wciąż je omija.",plants=["zlamaniec"])
 loc("placzacy_las","Płaczący Las","wild","mardania","rainforest",2,2,[],monsters={"peszak":2,"giant_spider":1,"zmijorosl":1,"blyskolot":1.5},bosses=["thought_thief"],desc="Wilgotny las na wschodnim krańcu Mardanii, gdzie deszcz niemal nie ustaje.",plants=["noctus"])
 loc("wietrzne_pustkowia","Wietrzne Pustkowia","wild","mardania","steppe",2,2,[],monsters={"kurhaniec":1,"wild_dog":2,"bandit":1,"orox":1},desc="Suchy obszar na północnym wschodzie Mardanii.")
 loc("gory_wschodnie","Góry Wschodnie","wild","mardania","mountains",1,3,[],monsters={"rogodziob":1,"mountain_troll":1,"wolf":1,"wywerna":0.4},desc="Niewielkie, skaliste pasmo na końcu Półwyspu Mardańskiego.")
-loc("wyspa_thadwen","Wyspa Thadwen","village","mardania","coast",1,1,["inn","market","alchemist","port","notice"],[],monsters={"tarczogrzbiet":2},desc="Słoneczna Wyspa – autonomiczna enklawa gnomów. Żyją tu złociste tarczogrzbiety.",races=["gnome"],god="tigarus",port=True)
+loc("wyspa_thadwen","Wyspa Thadwen","village","mardania","coast",1,1,["inn","market","alchemist","port","notice"],[N("kanalarka_pippa",role="villager",race="gnome")],monsters={"tarczogrzbiet":2},desc="Słoneczna Wyspa – autonomiczna enklawa gnomów. Żyją tu złociste tarczogrzbiety.",races=["gnome"],god="tigarus",port=True)
 # Opcjonalne ślady są dokładane po generowaniu mapy.
 STORY_OBJECTS = {
     "grassdren": [(0,"Kubek przy kuźni","wojslaw_family")],
@@ -159,22 +159,36 @@ STORY_OBJECTS = {
     "czarny_brod": [(0,"Drogowskaz: stary bród","ford_tracks")],
     "czarne_lustro": [(0,"Ścieżka do obozu rozbójników","camp_path")],
     "lipowy_gaj": [(0,"Wieści spod palisady","galithia_followup")],
-    "walenhall": [(0,"Wieści z nabrzeża","galithia_followup")],
+    "walenhall": [(0,"Wieści z nabrzeża","galithia_followup"),(0,"Księga wyładunków","flour_ledger"),(0,"Skrzynia Osmunda","flour_shed")],
+    "cienista_skala": [(0,"Kratka starego kanału","cistern_grate")],
+    "pola_popielne": [(0,"Kopiec z mardańskimi tarczami","names_mardan"),(0,"Spalony sztandar elfów","names_elf")],
+    "placzacy_las": [(0,"Gniazdo Pamięciożercy","names_nest")],
+    "wyspa_thadwen": [(0,"Zastawki kaskady","cascade_sluice")],
+    "szepczace_rozlewisko": [(0,"Skrzynia w trzcinach","seal_crate"),(0,"Ognisko przemytników","seal_camp")],
+    "zlota_przystan": [(0,"Rejestr nabrzeża","seal_registry")],
+    "mglista_przelecz": [(0,"Opuszczona strażnica","pass_watchtower")],
+    "zelazny_fort": [(0,"Lampy sygnałowe","fort_lamps")],
+    "korytarz_bogow": [(0,"Orzeł wykuty w skale","cliff_eagle")],
+    "plaskowyz_cieni": [(0,"Żelazny hak nad klifem","cliff_hook")],
     "wilcze_bory": [(0,"Ślad Równego Żywiołom: lód","rowny_ice")],
     "hebanowe_moczary": [(0,"Ślad Równego Żywiołom: woda","rowny_water")],
     "zlota_knieja": [(0,"Ślad Równego Żywiołom: powietrze","rowny_air")]
 }
-STORY_LANDMARKS = {"wojslaw_family": "smith", "galithia_followup": "notice"}
+STORY_LANDMARKS = {"wojslaw_family": "smith", "galithia_followup": "notice", "flour_ledger": "dock", "flour_shed": "home:Dom Osmunda", "cascade_sluice": "open", "seal_registry": "dock", "fort_lamps": "plaza", "cistern_grate": "plaza"}
 STORY_MONSTERS = {
     "poacher_camp": "poacher", "wiesna_rope": "topielica", "kurrak_skulls": "kurrak",
     "rowny_earth": "rowny_earth", "rowny_ice": "rowny_ice",
     "rowny_water": "rowny_water", "rowny_air": "rowny_air",
+    "names_mardan": "skeleton", "names_elf": "bies", "names_nest": "thought_thief", "seal_camp": "wrzatnik", "cliff_hook": "giant_spider",
 }
 STORY_SPRITES = {
     "wojslaw_family": "sign_smith", "poacher_camp": "chest", "galithia_followup": "notice_board",
     "born_manifest": "sign_generic", "slonogrod_manifest": "sign_generic", "kurrak_barrow": "barrow_dug", "kurrak_skulls": "skull_rack",
     "granndil_creek": "sign_generic", "granndil_ridge": "sign_generic", "granndil_berries": "sign_generic",
     "ford_tracks": "sign_generic", "camp_path": "sign_generic",
+    "flour_ledger": "lectern", "flour_shed": "trunk", "cistern_grate": "well", "names_mardan": "barrow_dug", "names_elf": "sign_generic",
+    "cascade_sluice": "well", "seal_crate": "chest", "seal_camp": "campfire", "seal_registry": "lectern", "pass_watchtower": "campfire",
+    "fort_lamps": "sign_generic", "cliff_eagle": "statue", "cliff_hook": "sign_generic",
 }
 for location in L:
     if location["id"] in STORY_OBJECTS:

@@ -217,4 +217,6 @@ for r in R:
         rune = r["id"].startswith("r_rune")
         r["learn"] = LEARN.get(r["id"]) or (LEARN_RUNES if rune else None)
         r["learnCond"] = LEARN_COND.get(r["id"]) or ("flag:forgehint_runes" if rune else None)
+# część 46: przepis babki Pippy z Thadwen (nagroda za kaskadę)
+rec("thadwen_sun_balm","Słoneczny balsam z Thadwen","thadwen_sun_balm",["honey","tarczogrzbiet_powder","water"],15)
 write("recipes", R)

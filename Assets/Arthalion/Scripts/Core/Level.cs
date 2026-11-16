@@ -78,6 +78,7 @@ namespace Arthalion
     {
         public int x, y;
         public ItemStack stack;
+        public int day = -1;   // dzień upuszczenia (−1: położone przez generator mapy – nie znika)
     }
 
     public enum Faction { Player, Town, Beast, Monster, Undead, Bandit, Neutral, Critter }

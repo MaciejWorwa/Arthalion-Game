@@ -478,12 +478,17 @@ namespace Arthalion
         public string shop;
         public string sprite;
         public string outfit;
-        public bool essential = true;
         public string god;
+        public string successor;           // po śmierci (z ręki gracza) następnego dnia w tym samym miejscu staje następca
+        public List<DeathDrop> deathDrops = new List<DeathDrop>();   // przedmioty fabularne wypadające z ciała (gdy warunek spełniony)
+        public string deathJournal;
         public List<string> teaches = new List<string>();
         public string location;
         public bool startLocationOnly;
     }
+
+    [Serializable]
+    public class DeathDrop { public string item, cond; }
 
     [Serializable]
     public class ShopDef
@@ -565,6 +570,7 @@ namespace Arthalion
         public string id, name, desc;
         public bool main;
         public string giver;
+        public List<string> npcs = new List<string>();   // zleceniodawca i miejsce rozliczenia – ich śmierć z ręki gracza kończy zadanie porażką
         public int level = 1;
         public List<QuestStage> stages = new List<QuestStage>();
         public int xp, gold;

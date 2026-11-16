@@ -8555,7 +8555,7 @@
  {
   "id": "lich_orders",
   "name": "Rozkazy licza",
-  "desc": "Pergamin z rozkazami dla armii Kainera. Pismo wije się jak robaki.",
+  "desc": "Pergamin z rozkazami dla armii Kainera. Pismo wije się jak robaki – to szyfr kapłanów Kainera. Archiwista Thoren w Durvanie umie go odczytać i zapłaci za każdy taki pergamin.",
   "type": "quest",
   "value": 0,
   "weight": 0.2,
@@ -9323,6 +9323,122 @@
   "categories": [],
   "tags": [],
   "light": 0
+ },
+ {
+  "id": "flour_sack",
+  "name": "Worek mąki z kuchni portowej",
+  "desc": "Worek z pieczęcią kuchni dla uchodźców w Walenhall. Ciężki i trochę zawilgły.",
+  "type": "quest",
+  "value": 0,
+  "weight": 2.0,
+  "stack": 4,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "mardan_tag",
+  "name": "Tabliczka z mardańskiego kopca",
+  "desc": "Brązowa tabliczka zdjęta z tarczy poległego. Na odwrocie wydrapano siedem mardańskich imion – i jedno elfie.",
+  "type": "quest",
+  "value": 0,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "elven_ribbon",
+  "name": "Wstążka Zielonego Hufca",
+  "desc": "Nadpalona zielona wstęga ze sztandaru elfów, którzy odeszli od wojsk Etherlina. Wyszyto na niej imiona.",
+  "type": "quest",
+  "value": 0,
+  "weight": 0.1,
+  "stack": 1,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "pilot_whistle",
+  "name": "Gwizdek pilota",
+  "desc": "Kościany gwizdek Ewalda. Dwa krótkie, jeden długi – znak, że łódź może iść przez łachę.",
+  "type": "quest",
+  "value": 0,
+  "weight": 0.1,
+  "stack": 1,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "smuggler_note",
+  "name": "Notatka przemytników",
+  "desc": "Kartka z rozkładem nocnych przeładunków. Na dole ktoś dopisał: „Numer XLII wymazany. L.”",
+  "type": "quest",
+  "value": 0,
+  "weight": 0.1,
+  "stack": 1,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "ship_pass",
+  "name": "Bilet na rejs",
+  "desc": "Kwit z pieczęcią kapitanatu Walenhall. Uprawnia do jednego rejsu statkiem – oddajesz go przy wejściu na pokład.",
+  "type": "misc",
+  "value": 30,
+  "weight": 0.0,
+  "stack": 5,
+  "rarity": "uncommon",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "thadwen_sun_balm",
+  "name": "Słoneczny balsam z Thadwen",
+  "desc": "Gnomi balsam z miodu i proszku z pancerza tarczogrzbieta. Leczy, przyspiesza gojenie i chroni przed żarem.",
+  "type": "consumable",
+  "value": 45,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "uncommon",
+  "use": {
+   "heal": 20,
+   "statuses": [
+    {
+     "status": "regeneration",
+     "duration": 40,
+     "chance": 1,
+     "power": 1
+    },
+    {
+     "status": "sun_ward",
+     "duration": 300,
+     "chance": 1,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
  },
  {
   "id": "rowny_sword_fire",

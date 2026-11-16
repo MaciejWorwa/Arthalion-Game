@@ -632,7 +632,22 @@
   "hidden": false,
   "plants": [],
   "port": false,
-  "bosses": []
+  "bosses": [],
+  "storyObjects": [
+   {
+    "depth": 0,
+    "name": "Skrzynia w trzcinach",
+    "dialogue": "dlg_seal_crate",
+    "sprite": "chest"
+   },
+   {
+    "depth": 0,
+    "name": "Ognisko przemytników",
+    "dialogue": "dlg_seal_camp",
+    "monster": "wrzatnik",
+    "sprite": "campfire"
+   }
+  ]
  },
  {
   "id": "zlota_przystan",
@@ -653,7 +668,20 @@
    "warehouse",
    "book:lit_grzbiet"
   ],
-  "npcs": [],
+  "npcs": [
+   {
+    "npc": "faktor_brannoc",
+    "role": "noble",
+    "count": 1,
+    "race": "dwarf"
+   },
+   {
+    "npc": "pisarz_lorens",
+    "role": "villager",
+    "count": 1,
+    "race": "human"
+   }
+  ],
   "monsters": {},
   "desc": "Port u ujścia Farny – przeładunek złota z Jonduru, drewna i rud.",
   "wiki": "Złota Przystań",
@@ -669,7 +697,16 @@
   "hidden": false,
   "plants": [],
   "port": true,
-  "bosses": []
+  "bosses": [],
+  "storyObjects": [
+   {
+    "depth": 0,
+    "name": "Rejestr nabrzeża",
+    "dialogue": "dlg_seal_registry",
+    "landmark": "dock",
+    "sprite": "lectern"
+   }
+  ]
  },
  {
   "id": "bezkresna_puszcza",
@@ -1185,6 +1222,18 @@
     "role": "noble",
     "count": 1,
     "race": "dwarf"
+   },
+   {
+    "npc": "kucharka_bryn",
+    "role": "villager",
+    "count": 1,
+    "race": "dwarf"
+   },
+   {
+    "npc": "magazynier_osmund",
+    "role": "villager",
+    "count": 1,
+    "race": "human"
    }
   ],
   "monsters": {},
@@ -1207,6 +1256,20 @@
     "dialogue": "dlg_galithia_followup",
     "landmark": "notice",
     "sprite": "notice_board"
+   },
+   {
+    "depth": 0,
+    "name": "Księga wyładunków",
+    "dialogue": "dlg_flour_ledger",
+    "landmark": "dock",
+    "sprite": "lectern"
+   },
+   {
+    "depth": 0,
+    "name": "Skrzynia Osmunda",
+    "dialogue": "dlg_flour_shed",
+    "landmark": "home:Dom Osmunda",
+    "sprite": "trunk"
    }
   ],
   "house": {
@@ -1702,7 +1765,15 @@
   "hidden": false,
   "plants": [],
   "port": false,
-  "bosses": []
+  "bosses": [],
+  "storyObjects": [
+   {
+    "depth": 0,
+    "name": "Opuszczona strażnica",
+    "dialogue": "dlg_pass_watchtower",
+    "sprite": "campfire"
+   }
+  ]
  },
  {
   "id": "zelazny_fort",
@@ -1733,7 +1804,16 @@
   "hidden": false,
   "plants": [],
   "port": false,
-  "bosses": []
+  "bosses": [],
+  "storyObjects": [
+   {
+    "depth": 0,
+    "name": "Lampy sygnałowe",
+    "dialogue": "dlg_fort_lamps",
+    "landmark": "plaza",
+    "sprite": "sign_generic"
+   }
+  ]
  },
  {
   "id": "kazallach",
@@ -2003,6 +2083,12 @@
     "building": "temple",
     "count": 1,
     "god": "buaan"
+   },
+   {
+    "npc": "strazniczka_aldis",
+    "role": "villager",
+    "count": 1,
+    "race": "human"
    }
   ],
   "monsters": {},
@@ -2018,6 +2104,15 @@
   "plants": [],
   "port": false,
   "bosses": [],
+  "storyObjects": [
+   {
+    "depth": 0,
+    "name": "Kratka starego kanału",
+    "dialogue": "dlg_cistern_grate",
+    "landmark": "plaza",
+    "sprite": "well"
+   }
+  ],
   "house": {
    "name": "Dom pod klasztorem",
    "desc": "Dom przy drodze do klasztoru Milczącego Gromu. Mnisi nie hałasują, karawany przechodzą rzadko.",
@@ -2861,7 +2956,15 @@
   "hidden": false,
   "plants": [],
   "port": false,
-  "bosses": []
+  "bosses": [],
+  "storyObjects": [
+   {
+    "depth": 0,
+    "name": "Orzeł wykuty w skale",
+    "dialogue": "dlg_cliff_eagle",
+    "sprite": "statue"
+   }
+  ]
  },
  {
   "id": "orle_gory",
@@ -3004,7 +3107,16 @@
   "hidden": false,
   "plants": [],
   "port": false,
-  "bosses": []
+  "bosses": [],
+  "storyObjects": [
+   {
+    "depth": 0,
+    "name": "Żelazny hak nad klifem",
+    "dialogue": "dlg_cliff_hook",
+    "monster": "giant_spider",
+    "sprite": "sign_generic"
+   }
+  ]
  },
  {
   "id": "zlota_knieja",
@@ -3348,7 +3460,20 @@
    "port",
    "alchemist"
   ],
-  "npcs": [],
+  "npcs": [
+   {
+    "npc": "kamieniarz_hadrek",
+    "role": "villager",
+    "count": 1,
+    "race": "human"
+   },
+   {
+    "npc": "pilot_ewald",
+    "role": "villager",
+    "count": 1,
+    "race": "human"
+   }
+  ],
   "monsters": {},
   "desc": "Port wschodniej Mardanii u ujścia Kentry nad Błękitną Zatoką.",
   "wiki": "Xulvan",
@@ -3406,7 +3531,23 @@
    "zlamaniec"
   ],
   "port": false,
-  "bosses": []
+  "bosses": [],
+  "storyObjects": [
+   {
+    "depth": 0,
+    "name": "Kopiec z mardańskimi tarczami",
+    "dialogue": "dlg_names_mardan",
+    "monster": "skeleton",
+    "sprite": "barrow_dug"
+   },
+   {
+    "depth": 0,
+    "name": "Spalony sztandar elfów",
+    "dialogue": "dlg_names_elf",
+    "monster": "bies",
+    "sprite": "sign_generic"
+   }
+  ]
  },
  {
   "id": "placzacy_las",
@@ -3436,6 +3577,14 @@
   "port": false,
   "bosses": [
    "thought_thief"
+  ],
+  "storyObjects": [
+   {
+    "depth": 0,
+    "name": "Gniazdo Pamięciożercy",
+    "dialogue": "dlg_names_nest",
+    "monster": "thought_thief"
+   }
   ]
  },
  {
@@ -3507,7 +3656,14 @@
    "port",
    "notice"
   ],
-  "npcs": [],
+  "npcs": [
+   {
+    "npc": "kanalarka_pippa",
+    "role": "villager",
+    "count": 1,
+    "race": "gnome"
+   }
+  ],
   "monsters": {
    "tarczogrzbiet": 2
   },
@@ -3520,6 +3676,15 @@
   "hidden": false,
   "plants": [],
   "port": true,
-  "bosses": []
+  "bosses": [],
+  "storyObjects": [
+   {
+    "depth": 0,
+    "name": "Zastawki kaskady",
+    "dialogue": "dlg_cascade_sluice",
+    "landmark": "open",
+    "sprite": "well"
+   }
+  ]
  }
 ]

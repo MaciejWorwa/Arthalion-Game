@@ -111,6 +111,7 @@ namespace Arthalion
         public List<int> groundX = new List<int>();
         public List<int> groundY = new List<int>();
         public List<ItemStack> groundItems = new List<ItemStack>();
+        public List<int> groundDay = new List<int>();   // dzień upuszczenia (dawne zapisy: brak – liczone od wczytania)
         public string explored;   // bitmapa odkrytych pól (base64)
         public int lastVisitDay;
         public List<int> deadSpawns = new List<int>();

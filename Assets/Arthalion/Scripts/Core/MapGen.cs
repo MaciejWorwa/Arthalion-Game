@@ -266,12 +266,16 @@ namespace Arthalion
             {
                 if (story.depth != depth && !(story.depth == -1 && last)) continue;
                 // Dodawane po generowaniu, aby istniejące obiekty zachowały identyfikatory w zapisach.
+                // „home:Nazwa” – schowek we wnętrzu zwykłego domu (najbliższego przystani albo rynku), dom dostaje etykietę na mapie
+                if (depth == 0 && story.landmark != null && story.landmark.StartsWith("home:") && PlaceInHome(story, story.landmark.Substring(5))) continue;
                 var target = anchor;
                 if (depth == 0 && story.landmark != null)
                 {
                     foreach (var label in lv.labels)
                         if (label.kind == story.landmark) { target = new P2(label.tx >= 0 ? label.tx : label.x, label.ty >= 0 ? label.ty : label.y); break; }
                 }
+                // „open” – na skraju osady, na wolnym, niezabudowanym terenie (np. zastawki nad polami Thadwen)
+                if (depth == 0 && story.landmark == "open") { var op = OpenGroundSpot(anchor); if (op.HasValue) target = op.Value; }
                 if (depth == 0 && story.monster != null)
                 {
                     foreach (var spawn in lv.spawns)
@@ -289,6 +293,69 @@ namespace Arthalion
                     foreach (var chest in lv.objects)
                         if (chest.kind == "chest") chest.items.RemoveAll(s => s.id == "stone_tiara");
             }
+        }
+
+        static readonly HashSet<string> OpenGround = new HashSet<string> { "grass", "grass_lush", "sand", "dry_grass", "dirt", "farmland", "tundra", "savanna_grass" };
+
+        /// <summary>Miejsce poza zabudową: od rynku na zewnątrz szuka pola, wokół którego (promień 6) co najmniej 70% to wolna, niezabudowana ziemia.</summary>
+        P2? OpenGroundSpot(P2 from)
+        {
+            foreach (var label in lv.labels) if (label.kind == "plaza") { from = new P2(label.tx, label.ty); break; }
+            for (int r = 10; r <= 30; r++)
+                for (int dy = -r; dy <= r; dy++)
+                    for (int dx = -r; dx <= r; dx++)
+                    {
+                        if (Math.Max(Math.Abs(dx), Math.Abs(dy)) != r) continue;
+                        int x = from.x + dx, y = from.y + dy;
+                        if (!m.In(x, y) || lv.Blocked(x, y) || m.G(x, y).indoor || lv.ObjectAt(x, y) != null) continue;
+                        int open = 0, all = 0;
+                        for (int yy = y - 6; yy <= y + 6; yy++)
+                            for (int xx = x - 6; xx <= x + 6; xx++)
+                            {
+                                if ((xx - x) * (xx - x) + (yy - y) * (yy - y) > 36) continue;
+                                all++;
+                                if (m.In(xx, yy) && !m.HasF(xx, yy) && !m.G(xx, yy).indoor && OpenGround.Contains(m.GId(xx, yy))) open++;
+                            }
+                        if (open * 10 >= all * 7) return new P2(x, y);
+                    }
+            return null;
+        }
+
+        bool PlaceInHome(StoryObjectDef story, string homeName)
+        {
+            P2 near = lv.entries.TryGetValue("start", out var st) ? st : new P2(m.w / 2, m.h / 2);
+            foreach (var label in lv.labels) if (label.kind == "dock" || label.kind == "plaza") { near = new P2(label.tx, label.ty); if (label.kind == "dock") break; }
+            var cands = new List<Building>();
+            foreach (var b in buildings)
+                if ((b.type == "house" || b.type == null) && b.name == null && !(lv.houseRect != null && lv.houseRect.x == b.r.x && lv.houseRect.y == b.r.y)) cands.Add(b);
+            cands.Sort((a, c) => P2.Cheb(new P2(a.r.cx, a.r.cy), near).CompareTo(P2.Cheb(new P2(c.r.cx, c.r.cy), near)));
+            foreach (var b in cands)
+            {
+                P2? inner = null;
+                for (int y = b.r.y + 1; y < b.r.y + b.r.h - 1 && inner == null; y++)
+                    for (int x = b.r.x + 1; x < b.r.x + b.r.w - 1; x++)
+                        if (P2.Cheb(new P2(x, y), b.door) <= 1 && !lv.Blocked(x, y)) { inner = new P2(x, y); break; }
+                if (inner == null) continue;
+                P2? best = null; int bd = -1;
+                for (int y = b.r.y + 1; y < b.r.y + b.r.h - 1; y++)
+                    for (int x = b.r.x + 1; x < b.r.x + b.r.w - 1; x++)
+                    {
+                        var p = new P2(x, y);
+                        if (lv.Blocked(x, y) || lv.ObjectAt(x, y) != null || p == inner.Value || lv.pendingNpcs.Exists(n => n.x == x && n.y == y)) continue;
+                        if (PathFinder.Find(lv, inner.Value, p, 400, true) == null) continue;
+                        int d = P2.Cheb(p, inner.Value);
+                        if (d > bd) { bd = d; best = p; }
+                    }
+                if (best == null) continue;
+                var o = lv.AddObject("special", best.Value.x, best.Value.y, story.sprite ?? "trunk");
+                o.name = story.name;
+                o.script = "dialogue:" + story.dialogue;
+                b.name = homeName;
+                var fr = b.doorSide >= 0 ? new P2(b.door.x + SideDir[b.doorSide].x, b.door.y + SideDir[b.doorSide].y) : b.door;
+                lv.AddLabel(homeName, b.r.cx, b.r.y, "landmark", fr.x, fr.y);
+                return true;
+            }
+            return false;
         }
 
         P2? StoryObjectSpot(P2 anchor)

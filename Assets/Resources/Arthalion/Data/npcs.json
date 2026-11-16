@@ -9,7 +9,14 @@
   "dialogue": "dlg_courier",
   "gender": "m",
   "teaches": [],
-  "startLocationOnly": true
+  "startLocationOnly": true,
+  "deathDrops": [
+   {
+    "item": "courier_letter",
+    "cond": "!flag:got_letter;!item:courier_letter"
+   }
+  ],
+  "deathJournal": "Hadrik nie żyje. Przy jego ciele leży list z pieczęcią Durvanu – trzeba go zanieść któremuś z władców."
  },
  {
   "id": "ladrigal",
@@ -127,7 +134,9 @@
   "shop": "academy",
   "gender": "f",
   "teaches": [],
-  "location": "elonhall"
+  "location": "elonhall",
+  "successor": "magister_teodor",
+  "deathJournal": "Magistra Ilse Varn nie żyje. Jej pracę w Akademii przejmie ktoś z jej uczniów – ale nie od razu."
  },
  {
   "id": "priest_uspienie",
@@ -235,7 +244,9 @@
   "gender": "m",
   "teaches": [],
   "location": "aethren",
-  "wiki": "Bormfar Szalony"
+  "wiki": "Bormfar Szalony",
+  "successor": "brenna",
+  "deathJournal": "Bormfar Szalony nie żyje. Jego mapy zostały w Aethren – podobno ma tam córkę."
  },
  {
   "id": "skadra",
@@ -452,6 +463,124 @@
   "dialogue": "dlg_fair_tobiasz",
   "shop": "fair_tobiasz",
   "gender": "m",
+  "teaches": []
+ },
+ {
+  "id": "kucharka_bryn",
+  "name": "Bryn",
+  "title": "Kucharka z kuchni portowej",
+  "race": "dwarf",
+  "role": "villager",
+  "desc": "Gotuje dla uchodźców pod daszkiem przy nabrzeżu. Liczy każdy worek.",
+  "dialogue": "dlg_kucharka_bryn",
+  "gender": "f",
+  "teaches": [],
+  "location": "walenhall"
+ },
+ {
+  "id": "magazynier_osmund",
+  "name": "Osmund",
+  "title": "Magazynier portowy",
+  "race": "human",
+  "role": "villager",
+  "desc": "Prowadzi portowy magazyn i księgę wyładunków.",
+  "dialogue": "dlg_magazynier_osmund",
+  "gender": "m",
+  "teaches": [],
+  "location": "walenhall"
+ },
+ {
+  "id": "strazniczka_aldis",
+  "name": "Aldis",
+  "title": "Strażniczka cystern",
+  "race": "human",
+  "role": "villager",
+  "desc": "Valoranka, która od dwudziestu lat pilnuje cystern pod Cienistą Skałą.",
+  "dialogue": "dlg_strazniczka_aldis",
+  "gender": "f",
+  "teaches": [],
+  "location": "cienista_skala"
+ },
+ {
+  "id": "kamieniarz_hadrek",
+  "name": "Hadrek",
+  "title": "Kamieniarz Rady Xulvanu",
+  "race": "human",
+  "role": "villager",
+  "desc": "Kuje nową tablicę na pomnik poległych z Pól Popielnych.",
+  "dialogue": "dlg_kamieniarz_hadrek",
+  "gender": "m",
+  "teaches": [],
+  "location": "xulvan"
+ },
+ {
+  "id": "pilot_ewald",
+  "name": "Ewald Siwy",
+  "title": "Dawny pilot portowy",
+  "race": "human",
+  "role": "villager",
+  "desc": "Przez czterdzieści lat prowadził statki między łachami Kentry.",
+  "dialogue": "dlg_pilot_ewald",
+  "gender": "m",
+  "teaches": [],
+  "location": "xulvan"
+ },
+ {
+  "id": "kanalarka_pippa",
+  "name": "Pippa",
+  "title": "Kanalarka z Thadwen",
+  "race": "gnome",
+  "role": "villager",
+  "desc": "Pilnuje kaskady zastawek, która nawadnia tarasy Słonecznej Wyspy.",
+  "dialogue": "dlg_kanalarka_pippa",
+  "gender": "f",
+  "teaches": [],
+  "location": "wyspa_thadwen"
+ },
+ {
+  "id": "faktor_brannoc",
+  "name": "Brannoc",
+  "title": "Faktor z Jonduru",
+  "race": "dwarf",
+  "role": "noble",
+  "desc": "Krasnoludzki faktor, który odpowiada za każdą skrzynię złota spławianą Farną.",
+  "dialogue": "dlg_faktor_brannoc",
+  "gender": "m",
+  "teaches": [],
+  "location": "zlota_przystan"
+ },
+ {
+  "id": "pisarz_lorens",
+  "name": "Lorens",
+  "title": "Pisarz portowy",
+  "race": "human",
+  "role": "villager",
+  "desc": "Prowadzi rejestr ładunków na nabrzeżu.",
+  "dialogue": "dlg_pisarz_lorens",
+  "gender": "m",
+  "teaches": [],
+  "location": "zlota_przystan"
+ },
+ {
+  "id": "magister_teodor",
+  "name": "Magister Teodor Wrzos",
+  "title": "Asystent Magistry Ilse",
+  "race": "human",
+  "role": "villager",
+  "desc": "Uczeń Ilse Varn, który przejął jej pracownię i notatki.",
+  "dialogue": "dlg_magister_teodor",
+  "gender": "m",
+  "teaches": []
+ },
+ {
+  "id": "brenna",
+  "name": "Brenna",
+  "title": "Córka Bormfara",
+  "race": "human",
+  "role": "hunter",
+  "desc": "Ma bliznę nad brwią po ojcu i jego mapy po nim.",
+  "dialogue": "dlg_brenna",
+  "gender": "f",
   "teaches": []
  }
 ]

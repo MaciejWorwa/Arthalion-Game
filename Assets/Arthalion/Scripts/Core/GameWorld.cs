@@ -96,6 +96,7 @@ namespace Arthalion
             PopulateLevel(ls, ld);
             ApplyFestival();
             ApplyArendaGrove();
+            ApplyThadwenFields();
             PlacePlayer(entry);
             EnsureDuelChampion();
             ls.lastVisitDay = state.time.day;
@@ -167,7 +168,8 @@ namespace Arthalion
             }
             level.items.Clear();
             for (int i = 0; i < ls.groundItems.Count && i < ls.groundX.Count; i++)
-                level.items.Add(new GroundItem { x = ls.groundX[i], y = ls.groundY[i], stack = ls.groundItems[i].Clone() });
+                level.items.Add(new GroundItem { x = ls.groundX[i], y = ls.groundY[i], stack = ls.groundItems[i].Clone(), day = i < ls.groundDay.Count ? ls.groundDay[i] : state.time.day });
+            ExpireGroundItems();
             if (!string.IsNullOrEmpty(ls.explored)) DecodeExplored(ls.explored, level.map.explored);
         }
 
@@ -187,11 +189,11 @@ namespace Arthalion
             foreach (var o in level.objects)
                 if (o.kind == "door" || o.kind == "chest" || o.kind == "plant" || o.kind == "corpse" || o.kind == "lever" || o.kind == "special" || o.kind == "mine" || o.kind == "altar" || o.kind == "trap")
                     if (o.open || o.used || o.kind == "chest" || o.kind == "corpse") SaveObjectState(o);
-            ls.groundItems.Clear(); ls.groundX.Clear(); ls.groundY.Clear();
+            ls.groundItems.Clear(); ls.groundX.Clear(); ls.groundY.Clear(); ls.groundDay.Clear();
             foreach (var gi in level.items)
             {
                 if (ls.groundItems.Count > 300) break;
-                ls.groundItems.Add(gi.stack.Clone()); ls.groundX.Add(gi.x); ls.groundY.Add(gi.y);
+                ls.groundItems.Add(gi.stack.Clone()); ls.groundX.Add(gi.x); ls.groundY.Add(gi.y); ls.groundDay.Add(gi.day);
             }
             ls.actors.Clear();
             foreach (var a in level.actors)
@@ -230,6 +232,38 @@ namespace Arthalion
         }
 
         // -------------------------------------------------- zaludnianie poziomu
+        /// <summary>Następca zabitej postaci (np. asystent Ilse): staje dzień po jej śmierci, jeśli sam żyje.</summary>
+        string SuccessorFor(string npcId, LocationDef ld)
+        {
+            if (string.IsNullOrEmpty(npcId) || Var("dead_" + npcId) == 0) return null;
+            var su = db.Npc(npcId)?.successor;
+            if (string.IsNullOrEmpty(su) || !CanPlaceNamedNpc(su, ld)) return null;
+            int died = Var("dead_day_" + npcId);
+            return died > 0 && state.time.day + 1 - died >= 1 ? su : null;
+        }
+
+        /// <summary>Śmierć nazwanej postaci z ręki gracza: dzień śmierci, przedmioty fabularne z ciała, wpis w dzienniku,
+        /// porażka zadań, których była zleceniodawcą lub miejscem rozliczenia.</summary>
+        void OnNamedNpcKilled(NpcActor n)
+        {
+            SetVar("dead_day_" + n.npcId, state.time.day + 1);
+            var def = db.Npc(n.npcId);
+            if (def != null)
+            {
+                foreach (var dd in def.deathDrops)
+                    if (db.Item(dd.item) != null && CheckCond(dd.cond)) DropItem(n.x, n.y, new ItemStack(dd.item, 1));
+                if (!string.IsNullOrEmpty(def.deathJournal)) { Journal(def.deathJournal); Msg(def.deathJournal, MsgType.Quest); }
+            }
+            foreach (var q in db.quests.Values)
+            {
+                if (q.npcs == null || !q.npcs.Contains(n.npcId)) continue;
+                if (!state.quests.TryGetValue(q.id, out var qs) || qs.done || qs.failed) continue;
+                FailQuest(q.id);
+                Msg("Zadanie przepadło – " + n.name + " nie żyje.", MsgType.Bad);
+                Journal("„" + q.name + "”: " + n.name + " nie żyje, więc zadanie przepadło.");
+            }
+        }
+
         bool CanPlaceNamedNpc(string npcId, LocationDef location)
         {
             if (string.IsNullOrEmpty(npcId)) return true;
@@ -262,12 +296,27 @@ namespace Arthalion
                         n.hostile = sa.hostile; n.home = new P2(sa.homeX, sa.homeY); n.hp = Math.Max(1, sa.hp);
                     }
                 }
+                // postacie dopisane do osady po zapisie (nowe zadania) – w dawnych zapisach stan mieszkańców ich nie znał
+                var present = new HashSet<string>();
+                foreach (var a in level.actors) if (a is NpcActor pn && !string.IsNullOrEmpty(pn.npcId)) present.Add(pn.npcId);
+                foreach (var np in level.pendingNpcs)
+                {
+                    if (string.IsNullOrEmpty(np.npc) || present.Contains(np.npc)) continue;
+                    if (!string.IsNullOrEmpty(np.reqVar) && Var(np.reqVar) == 0) continue;
+                    if (CanPlaceNamedNpc(np.npc, ld)) { CreateNpc(np.npc, np.role, np.race, np.x, np.y, np.shop, np.dialogue, np.god, np.name, false, np.outfit); present.Add(np.npc); }
+                    else { var su = SuccessorFor(np.npc, ld); if (su != null && !present.Contains(su)) { CreateNpc(su, null, null, np.x, np.y, null, null, null, null, false, null); present.Add(su); } }
+                }
                 return;
             }
             // mieszkańcy z generatora
             foreach (var np in level.pendingNpcs)
             {
-                if (!CanPlaceNamedNpc(np.npc, ld)) continue;
+                if (!CanPlaceNamedNpc(np.npc, ld))
+                {
+                    var su = SuccessorFor(np.npc, ld);
+                    if (su != null) CreateNpc(su, null, null, np.x, np.y, null, null, null, null, false, null);
+                    continue;
+                }
                 if (!string.IsNullOrEmpty(np.reqVar) && Var(np.reqVar) == 0) continue;
                 CreateNpc(np.npc, np.role, np.race, np.x, np.y, np.shop, np.dialogue, np.god, np.name, string.IsNullOrEmpty(np.npc), np.outfit);
             }
@@ -478,6 +527,41 @@ namespace Arthalion
             UpdateVisibility();
             Msg(name + "! Musisz walczyć albo uciec krawędzią mapy.", MsgType.Bad);
             OnLevelChanged?.Invoke();
+        }
+
+        /// <summary>Thadwen: dzień po odetkaniu kaskady suche pola wokół zastawek zielenieją, a obok płynie kanał (zadanie „Kaskada Thadwen”).</summary>
+        void ApplyThadwenFields()
+        {
+            if (level == null || state.location != "wyspa_thadwen" || level.depth != 0 || Var("thadwen_irrigated") <= 0 || DaysSince("thadwen_irrigated") < 1) return;
+            MapObject sl = null;
+            foreach (var o in level.objects) if (o.script == "dialogue:dlg_cascade_sluice") { sl = o; break; }
+            if (sl == null) return;
+            var m = level.map;
+            const int R = 9;
+            for (int dy = -R; dy <= R; dy++)
+                for (int dx = -R; dx <= R; dx++)
+                {
+                    int x = sl.x + dx, y = sl.y + dy;
+                    if (!m.In(x, y) || dx * dx + dy * dy > R * R || !ThadwenDry(x, y)) continue;
+                    m.SetG(x, y, Math.Abs(dy) % 3 == 1 ? "farmland" : "grass_lush");
+                }
+            // kanał od zastawek w dół zbocza
+            for (int k = 1; k <= 7; k++)
+            {
+                int x = sl.x + 1, y = sl.y + k;
+                if (!m.In(x, y) || !ThadwenDry(x, y)) break;
+                m.SetG(x, y, "water_shallow");
+            }
+        }
+
+        bool ThadwenDry(int x, int y)
+        {
+            var m = level.map;
+            string g = m.GId(x, y);
+            if (g != "sand" && g != "grass" && g != "dry_grass" && g != "dirt" && g != "farmland" && g != "grass_lush") return false;
+            if (m.HasF(x, y) || m.G(x, y).indoor || level.ObjectAt(x, y) != null || level.ActorAt(x, y) != null) return false;
+            foreach (var e in level.entries.Values) if (e.x == x && e.y == y) return false;
+            return true;
         }
     }
 }
