@@ -429,6 +429,8 @@ namespace Arthalion
         {
             if (Var("story_ending") > 0) return;
             SetVar("story_ending", id == "seal" ? 1 : id == "keep" ? 2 : 3);
+            UpdateDeathGate();
+            UpdateVisibility();
             victoryText = Substitute(db.Text("ending_" + id, "Koniec."));
             Journal("Zakończenie: " + id);
             OnOpenScreen?.Invoke("victory");

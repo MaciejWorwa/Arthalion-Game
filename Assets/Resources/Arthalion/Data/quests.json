@@ -148,7 +148,7 @@
    },
    {
     "id": "choice",
-    "text": "Stoisz przed Wrotami Wymiarów. Zdecyduj o losie Klucza Tigarusa (dotknij znaku przed Wrotami).",
+    "text": "Podejdź do Wrót Śmierci między monolitami. Zdecyduj o losie Klucza Tigarusa.",
     "objectives": [
      {
       "type": "flag",
@@ -1193,6 +1193,42 @@
   "region": "mardania",
   "npcs": [
    "kamieniarz_hadrek"
+  ]
+ },
+ {
+  "id": "sq_front_convoy",
+  "name": "Zaopatrzenie na Rubieże",
+  "desc": "Irmina z Hondfell potrzebuje eskorty dla wozu z żywnością i wyposażeniem dla wojsk Galithii na Rubieżach Umarłych.",
+  "stages": [
+   {
+    "id": "prepare",
+    "text": "Gdy będziesz gotów do drogi, daj znać Irminie przy stajni w Hondfell.",
+    "objectives": [],
+    "marker": "hondfell"
+   },
+   {
+    "id": "escort",
+    "text": "Osłoń wóz na Mglistej Przełęczy aż do Żelaznego Fortu.",
+    "objectives": [
+     {
+      "type": "flag",
+      "target": "flag:convoy_delivered",
+      "count": 1,
+      "text": "Doprowadź wóz do Żelaznego Fortu"
+     }
+    ],
+    "marker": "mglista_przelecz"
+   }
+  ],
+  "xp": 350,
+  "gold": 200,
+  "rewards": [],
+  "main": false,
+  "onComplete": "rep:galithia:6",
+  "level": 5,
+  "region": "galithia",
+  "npcs": [
+   "quartermaster_irmina"
   ]
  }
 ]

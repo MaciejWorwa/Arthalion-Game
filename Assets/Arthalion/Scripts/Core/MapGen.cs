@@ -113,6 +113,7 @@ namespace Arthalion
             if (depth == 0 && (def.id == "dolina_kosci" || def.id == "smocze_lasy")) PlaceDragonRemains(def);
             BalanceSpawns(def, depth, seed);
             PlaceStoryObjects(def, depth, late: true);
+            if (def.dungeon?.id == "wrota_halls" && depth == def.UndergroundLevels) BuildDeathGateChamber();
             if (depth == 0 && def.tower != null) PlaceTowerEntrance(def);
             res.locationId = def.id;
             res.depth = depth;
@@ -2552,6 +2553,49 @@ namespace Arthalion
         }
 
         // ================================================================= lochy
+        void BuildDeathGateChamber()
+        {
+            var gate = lv.objects.Find(o => o.script == "dialogue:dlg_gates");
+            if (gate == null) return;
+            int cx = U.Clamp(gate.x, 9, m.w - 10);
+            int cy = U.Clamp(gate.y, 11, m.h - 8);
+            // Poszerz ostatnią salę wokół starego znaku. Nie zmieniaj ID skarbca, Morvatha ani interakcji finału.
+            for (int y = cy - 8; y <= cy + 5; y++)
+                for (int x = cx - 7; x <= cx + 7; x++)
+                {
+                    int dx = Math.Abs(x - cx), dy = Math.Abs(y - cy + 1);
+                    if (dx + dy > 12) continue;
+                    m.SetF(x, y, null);
+                    m.SetG(x, y, dx <= 2 || y == cy + 2 ? "basalt_floor" : "crypt_floor");
+                }
+
+            P2 left = new P2(cx - 2, cy - 3);
+            P2 right = new P2(cx + 2, cy - 3);
+            gate.x = cx;
+            gate.y = cy - 3;
+            gate.sprite = "death_gate";
+            gate.name = "Wrota Śmierci";
+            foreach (var p in new[] { left, right })
+            {
+                var previous = lv.objects.Find(o => o != gate && o.Pos() == p);
+                if (previous != null)
+                {
+                    // Przedmiot lub pułapka z dawnego układu zachowuje identyfikator.
+                    for (int y = cy - 2; y <= cy + 4; y++)
+                        if (lv.ObjectAt(p.x, y) == null && m.TileWalkable(p.x, y))
+                        { previous.y = y; break; }
+                }
+                lv.AddObject("decoration", p.x, p.y, p == left ? "death_gate_left" : "death_gate_right", true).name = "Monolit Wrót Śmierci";
+            }
+            var overlappingGate = lv.objects.Find(o => o != gate && o.Pos() == gate.Pos());
+            if (overlappingGate != null)
+                for (int x = cx + 1; x <= cx + 4; x++)
+                    if (lv.ObjectAt(x, cy - 2) == null) { overlappingGate.x = x; overlappingGate.y = cy - 2; break; }
+            foreach (var p in new[] { new P2(cx - 5, cy - 6), new P2(cx + 5, cy - 6), new P2(cx - 5, cy - 1), new P2(cx + 5, cy - 1), new P2(cx - 4, cy + 4), new P2(cx + 4, cy + 4) })
+                if (lv.ObjectAt(p.x, p.y) == null) m.SetF(p.x, p.y, "brazier");
+            lv.AddLabel(gate.name, gate.x, gate.y, "landmark", gate.x, gate.y + 1);
+        }
+
         Level GenerateDungeon(LocationDef d, int depth, long seed, out List<RectI> rooms)
         {
             var dg = d.dungeon;
@@ -2859,6 +2903,41 @@ namespace Arthalion
         }
 
         // ================================================================= starcia z celem
+        void BuildConvoyPass(long seed)
+        {
+            Init(50, 30, seed, "mountains");
+            lv.ambient = "#b1becf";
+            int RoadY(int x) => 18 - Math.Min(8, Math.Max(0, x - 9)) + Math.Min(6, Math.Max(0, x - 29));
+            for (int x = 0; x < m.w; x++)
+            {
+                int road = RoadY(x);
+                int shoulder = x >= 10 && x <= 42 ? 4 + rng.Next(3) : 3;
+                for (int y = 0; y < m.h; y++)
+                {
+                    int offset = y - road;
+                    bool refuge = (x >= 16 && x <= 22 && offset >= -7 && offset < 0)
+                        || (x >= 32 && x <= 38 && offset > 0 && offset <= 7);
+                    m.SetG(x, y, Math.Abs(offset) <= 1 ? "dirt_road" : winter && rng.Chance(0.65) ? "snow" : "rock_floor");
+                    if (Math.Abs(offset) > shoulder && !refuge) m.SetF(x, y, "mountain_wall");
+                    else if (Math.Abs(offset) >= 3 && !refuge && rng.Chance(0.12)) m.SetF(x, y, "rubble");
+                    m.variant[m.I(x, y)] = (byte)rng.Next(4);
+                }
+                if (x >= 4 && x <= 46) lv.route.Add(new P2(x, road));
+            }
+            lv.marks["wagon"] = lv.route[0];
+            lv.marks["exit"] = lv.route[lv.route.Count - 1];
+            lv.marks["first_ambush"] = new P2(18, RoadY(18) - 6);
+            lv.marks["second_ambush"] = new P2(35, RoadY(35) + 5);
+            lv.entries["start"] = new P2(4, RoadY(4) + 1);
+            var west = lv.AddObject("exit", 1, RoadY(1), "sign_generic");
+            west.name = "Droga do Hondfell";
+            var east = lv.AddObject("exit", 48, RoadY(48), "sign_generic");
+            east.name = "Droga do Żelaznego Fortu";
+            lv.AddLabel(west.name, west.x, west.y, "gate");
+            lv.AddLabel(east.name, east.x, east.y, "gate");
+            lv.name = "Mglista Przełęcz – konwój";
+        }
+
         /// <summary>Mapy scen z celem (Game.StartScenario): bród z wozem, obóz z dzwonem, krypta z rytuałem.
         /// Stały układ – liczy się ustawienie, odrzut i unieruchomienie, a nie losowy teren.</summary>
         public Level GenerateScenario(string id, long seed, bool isWinter, string biomeId)
@@ -2866,6 +2945,9 @@ namespace Arthalion
             ld = null; winter = isWinter;
             switch (id)
             {
+                case "convoy":
+                    BuildConvoyPass(seed);
+                    break;
                 case "ford":
                     {
                         Init(42, 28, seed, string.IsNullOrEmpty(biomeId) ? "plains" : biomeId);

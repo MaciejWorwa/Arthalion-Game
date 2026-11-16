@@ -539,7 +539,7 @@ dlg("dlg_dragon",
 
 gate_ready = "quest:main=choice;flag:lich_lord_dead;!flag:ending_chosen;item:tigarus_key"
 dlg("dlg_gates",
-    n("start","We wnęce między skrzydłami Wrót jest miejsce na pieczęć Ilse. Z drugiej strony ktoś oddycha, choć przez szczelinę nie przechodzi powietrze.",[
+    n("start","Między bazaltowymi monolitami drga przejście. W progu jest wgłębienie na pieczęć Ilse. Po drugiej stronie ktoś oddycha, choć od Wrót nie czuć powiewu.",[
         o("[Zapieczętuj Wrota] Zużyję Klucz.","seal",gate_ready+";item:wrota_seal"),
         o("[Zachowaj Klucz] O Twierdzy Arthal muszą zdecydować żywi.","keep",gate_ready),
         o("Posłuchaj głosu zza Wrót.","dark",gate_ready),o("Odstąp.","end")],
@@ -1419,7 +1419,21 @@ dlg("dlg_seal_registry",
         o("[Zapamiętaj]","end",None,"flag:seal_clue_registry;journal:W rejestrze nabrzeża wyskrobano jeden wpis i zapisano go na nowo, tym samym pismem. Rejestr prowadzi pisarz Lorens.")]),
     n("count","Od trzydziestej drugiej do czterdziestej trzeciej to dwanaście numerów. Wpisów jest jedenaście – czterdziestej drugiej brakuje, jakby nigdy nie istniała. Trzeba by przyjrzeć się samej stronie.",[LEAVE]))
 
-# --- Mglista Przełęcz i Żelazny Fort: kod lamp
+# --- Mglista Przełęcz i Żelazny Fort
+dlg("dlg_quartermaster_irmina",
+    n("start","Irmina sprawdza sznury na krytym wozie. Na skrzyniach widać pieczęć Galithii. „Szukasz pracy? Zostało mi jedno miejsce w eskorcie.”",[
+        o("Dokąd jedzie wóz?","offer","!queststarted:sq_front_convoy"),
+        o("[Ruszaj z konwojem]","end","quest:sq_front_convoy=prepare","stage:sq_front_convoy:escort;discover:mglista_przelecz;scenario:convoy"),
+        o("[Ruszaj z konwojem]","end","quest:sq_front_convoy=escort","scenario:convoy"),
+        o("Bywaj.","end")],
+      alts=[("flag:convoy_delivered","„Przyszła wieść z Żelaznego Fortu. Mąka już w piekarni polowej, a groty wyjechały na Rubieże.”"),
+            ("flag:convoy_lost","Irmina odwraca pustą kartę przewozową. „Poproszę o drugi transport. Oby starczyło im zapasów, zanim dotrze.”"),
+            ("quest:sq_front_convoy","„Wóz gotowy. Daj znać, gdy ruszamy.”")]),
+    n("offer","„Mąka, solone mięso, groty i buty dla żołnierzy na Rubieżach Umarłych. Żelazny Fort przejmie wóz na przełęczy i wyśle go dalej pod strażą. We mgle dezerterzy podchodzą aż pod koła. Osłonisz woźnicę?”",[
+        o("Osłonię wóz.","start",None,"quest:sq_front_convoy"),
+        o("Muszę się przygotować.","end")]))
+
+# --- Dawny kod lamp
 dlg("dlg_pass_watchtower",
     n("start","Z mgły wyłania się kamienna strażnica bez dachu. W palenisku leżą zwęglone polana, a nad nim, na żelaznym haku, wisi lampa z trzema szybkami: czerwoną, zieloną i białą. Na ścianie ktoś wyrył kreski.",[
         o("[Odczytaj kreski na ścianie]","code","!flag:lamp_code"),LEAVE],
@@ -1480,6 +1494,7 @@ Q = []
 def stage(id, text, objs, next=None, onComplete=None, marker=None, level=None): return clean({"id":id,"text":text,"objectives":objs,"next":next,"onComplete":onComplete,"marker":marker,"level":level})
 def ob(type, target, count=1, text=None, location=None, tag=None, prior=False): return clean({"type":type,"target":target,"count":count,"text":text,"location":location,"tag":tag,"prior":prior or None})
 QUEST_NPCS = {'sq_torfun': ['soltys_przylesie'], 'sq_honey': ['beekeeper_pim'], 'sq_menhir': ['druid_fenwick'], 'sq_lisciopior': ['matron_aelira'], 'sq_rowni': ['ladrigal'], 'sq_vexra': ['vexra'], 'sq_born': ['born'], 'sq_topielica': ['bagniarka_wiesna'], 'sq_slonogrod': ['harbor_master_gunnar'], 'sq_uspieni': ['priest_uspienie'], 'sq_ritual': ['priest_uspienie'], 'sq_monastery': ['abbot_milczacy'], 'sq_zmijorosl': ['granndil_headman'], 'sq_tiara': ['kasztelan_walenhall'], 'sq_tiara_seal': ['kasztelan_walenhall'], 'sq_bell_camp': ['fair_wilhelm'], 'sq_skadra': ['skadra'], 'sq_kurrak': ['starszy_orvald'], 'sq_flour': ['kucharka_bryn'], 'sq_cistern': ['strazniczka_aldis'], 'sq_cascade': ['kanalarka_pippa'], 'sq_seal': ['faktor_brannoc'], 'sq_names': ['kamieniarz_hadrek']}
+QUEST_NPCS["sq_front_convoy"] = ["quartermaster_irmina"]
 def quest(id, name, desc, stages, xp=0, gold=0, rewards=None, main=False, onComplete=None, level=1, region=None):
     Q.append(clean({"id":id,"name":name,"desc":desc,"stages":stages,"xp":xp,"gold":gold,"rewards":[{"item":i,"min":m} for i,m in (rewards or [])],"main":main,"onComplete":onComplete,"level":level,"region":region,"npcs":QUEST_NPCS.get(id)}))
 quest("main","Piąty Klucz","Rok 1046 III Ery. Od otwarcia Wrót Wymiarów słudzy Kainera pustoszą Galithię. Licze szukają zaginionego Klucza Tigarusa – piątego Klucza do Twierdzy Arthal.",[
@@ -1494,7 +1509,7 @@ quest("main","Piąty Klucz","Rok 1046 III Ery. Od otwarcia Wrót Wymiarów słud
   stage("dragon","Wejdź do leża w Wichrowych Grzbietach. Z Okiem Lanara może uda się przemówić do smoka.",[ob("collect","tigarus_key",text="Zdobądź Klucz Tigarusa")],"return_key",marker="wichrowe_grzbiety"),
   stage("return_key","Masz Klucz Tigarusa! Zanieś wieść Magistrze Ilse do Elonhall.",[ob("flag","flag:ilse_key",text="Porozmawiaj z Magistrą Ilse")],"gates",marker="elonhall"),
   stage("gates","Wyrusz na Rubieże Umarłych, do Wrót Wymiarów. Pokonaj Licza-Wodza Morvatha.",[ob("flag","flag:lich_lord_dead",text="Pokonaj Morvatha u stóp Wrót")],"choice",marker="wrota_wymiarow",level=18),
-  stage("choice","Stoisz przed Wrotami Wymiarów. Zdecyduj o losie Klucza Tigarusa (dotknij znaku przed Wrotami).",[ob("flag","flag:ending_chosen",text="Podejmij decyzję")],None,marker="wrota_wymiarow"),
+  stage("choice","Podejdź do Wrót Śmierci między monolitami. Zdecyduj o losie Klucza Tigarusa.",[ob("flag","flag:ending_chosen",text="Podejmij decyzję")],None,marker="wrota_wymiarow"),
 ],xp=3000,main=True,level=1)
 quest("sq_torfun","Torfuny z Hebanowych Moczarów","Wójt Przylesia prosi o zabicie torfunów, które polują na bagniarzy.",[
   stage("hunt","Upoluj torfuny w Hebanowych Moczarach albo uzgodnij z Olkiem bezpieczne przejście.",[ob("kill","torfun",3,"Zabij torfuny",location="hebanowe_moczary")],"report",marker="hebanowe_moczary"),
@@ -1517,6 +1532,9 @@ quest("sq_vexra","Iskra i proch","Vexra Ningal z Kazalfell potrzebuje składnik�
 quest("sq_born","Kamień Przodków","Born Żelazobrody chce odzyskać Kamień Przodków swojego rodu z Bastionu Sępów.",[
   stage("get","Odzyskaj Kamień Przodków z lochów Bastionu Sępów.",[ob("collect","born_stone",1,"Kamień Przodków")],"report",marker="bastion_sepow"),
    stage("report","Porozmawiaj z Bornem. Zdecyduj, czy zwrócisz kamień, czy zatrzymasz go jako amulet.",[],None,marker="kazalfell")],xp=500,gold=150,rewards=[("red_steel_sword",1)],onComplete="recipe:f_red_steel;recipe:f_red_sword;recipe:f_red_plate",level=7,region="antryian")
+quest("sq_front_convoy","Zaopatrzenie na Rubieże","Irmina z Hondfell potrzebuje eskorty dla wozu z żywnością i wyposażeniem dla wojsk Galithii na Rubieżach Umarłych.",[
+  stage("prepare","Gdy będziesz gotów do drogi, daj znać Irminie przy stajni w Hondfell.",[],None,marker="hondfell"),
+  stage("escort","Osłoń wóz na Mglistej Przełęczy aż do Żelaznego Fortu.",[ob("flag","flag:convoy_delivered",text="Doprowadź wóz do Żelaznego Fortu")],None,marker="mglista_przelecz")],xp=350,gold=200,onComplete="rep:galithia:6",level=5,region="galithia")
 quest("sq_topielica","Śmiech nad rozlewiskiem","Wiesna z Wiedźmich Torfowisk chce pomścić siostrę.",[
   stage("hunt","Poszukaj topielicy na Wiedźmich Torfowiskach po zmroku.",[ob("kill","topielica",1,"Topielica",location="wiedzmie_torfowiska")],"report",marker="wiedzmie_torfowiska"),
   stage("report","Wróć do Wiesny.",[],None,marker="wiedzmie_torfowiska")],xp=300,gold=120,rewards=[("noctus_flower",3)],level=6,region="galithia")

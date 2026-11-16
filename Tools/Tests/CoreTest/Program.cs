@@ -668,6 +668,10 @@ class Program {
       Check(game.EnterLocation("wrota_wymiarow","edge"), "wejście do Wrót");
       for (int depth=1; depth<=3; depth++) game.ChangeDepth(depth, "stairs_up");
       var gatesSigil = game.level.objects.Single(o => o.script == "dialogue:dlg_gates");
+      Check(gatesSigil.sprite == "death_gate" && gatesSigil.id == 3
+        && game.level.objects.Count(o => o.sprite == "death_gate_left" || o.sprite == "death_gate_right") == 2
+        && game.level.Lights().Any(l => l.x == gatesSigil.x && l.y == gatesSigil.y && l.radius >= 8)
+        && Reachable(game.level, game.level.entries["start"], gatesSigil.Pos()), "monolity otaczają dostępne, świecące Wrota Śmierci");
       game.Interact(gatesSigil);
       Check(!game.dialogue.options.Any(o => o.next == "seal" || o.next == "keep" || o.next == "dark"), "żywy Morvath blokuje finał");
       game.EndDialogue();
@@ -676,9 +680,13 @@ class Program {
       game.Interact(gatesSigil); game.ChooseOption(0); g=0; while (game.dialogue != null && g++<10) game.ChooseOption(0);
       Check(game.state.quests["main"].done, "główny wątek ukończony");
       Check(game.Var("story_ending") == 1 && game.CountItem("tigarus_key") == 0, "zapieczętowanie Wrót zużywa Klucz raz");
+      Check(gatesSigil.sprite == "death_gate_sealed" && !game.level.Lights().Any(l => l.x == gatesSigil.x && l.y == gatesSigil.y),
+        "pieczęć wygasza portal");
       game.Interact(gatesSigil);
       Check(game.dialogue.options.All(o => o.next == "end"), "zakończenia można dokonać tylko raz");
       game.EndDialogue();
+      game.LoadFromJson(game.SaveToJson());
+      Check(game.level.objects.Single(o => o.script == "dialogue:dlg_gates").sprite == "death_gate_sealed", "wczytanie zachowuje zapieczętowane Wrota");
       Console.WriteLine("  główny wątek: OK, poziom " + game.state.pc.level + ", PD " + game.state.pc.xp);
     } catch (Exception e) { Check(false, "wątek główny: " + e); }
     NarrativeChecks(db, gen);
@@ -2905,6 +2913,53 @@ class Program {
       var gf = NewG(); gf.EnterLocation("czarny_brod", "gate"); gf.StartQuest("sq_lost_wagon"); gf.RunScript("scenario:ford", null);
       Mons(gf, m => m.role == "escort").Single().dead = true; Tick(gf, 2);
       Check(gf.Var("ford_wagon_lost") > 0 && gf.state.quests["sq_lost_wagon"].done, "zniszczony wóz – zadanie kończy się gorzej");
+
+      // Konwój: rzeczywista rozmowa w Hondfell, zasadzki po drodze, nagroda i przejście do fortu.
+      var convoy = NewG();
+      convoy.EnterLocation("hondfell", "gate");
+      var irmina = convoy.level.actors.OfType<NpcActor>().Single(n => n.npcId == "quartermaster_irmina");
+      convoy.StartDialogue(irmina);
+      convoy.ChooseOption(convoy.dialogue.options.FindIndex(o => o.next == "offer"));
+      convoy.ChooseOption(convoy.dialogue.options.FindIndex(o => o.act == "quest:sq_front_convoy"));
+      Check(convoy.state.quests["sq_front_convoy"].stage == "prepare", "Irmina z Hondfell zleca eskortę");
+      convoy.ChooseOption(convoy.dialogue.options.FindIndex(o => o.act?.EndsWith("scenario:convoy") == true));
+      var supplyWagon = Mons(convoy, m => m.role == "escort").Single();
+      Check(convoy.InScenario && convoy.level.scenario == "convoy" && convoy.level.route.All(p => !convoy.level.Blocked(p.x, p.y)),
+        "wóz zaopatrzenia ma przejezdny szlak przez przełęcz");
+      var easternSign = convoy.level.objects.Single(o => o.name == "Droga do Żelaznego Fortu");
+      convoy.player.x = easternSign.x - 1; convoy.player.y = easternSign.y;
+      convoy.InteractAt(easternSign.Pos());
+      Check(convoy.InScenario && !convoy.scen.resolved, "do fortu nie można przejść przed konwojem");
+      convoy.player.x = convoy.level.entries["start"].x; convoy.player.y = convoy.level.entries["start"].y;
+      var obstruction = convoy.SpawnMonster("bandit", supplyWagon.x + 1, supplyWagon.y, true);
+      obstruction.role = "raider";
+      var stopped = supplyWagon.Pos;
+      Tick(convoy, 2);
+      Check(supplyWagon.Pos == stopped && convoy.scen.wagonStuck, "napastnik zatrzymuje wóz zaopatrzeniowy");
+      int escortGold = convoy.state.pc.gold, ambushes = 0, seenRaiders = 0;
+      for (int i = 0; i < 150 && !convoy.scen.resolved; i++) {
+        if (convoy.scen.convoyAmbushes > ambushes) {
+          ambushes = convoy.scen.convoyAmbushes;
+          seenRaiders += Mons(convoy, m => m.role == "raider").Count;
+        }
+        foreach (var m in Mons(convoy, m => m.role == "raider")) m.dead = true;
+        Tick(convoy, 1);
+      }
+      Check(convoy.scen.resolved && ambushes == 2 && seenRaiders == 4
+        && convoy.state.quests["sq_front_convoy"].done && convoy.Var("convoy_delivered") == 1
+        && convoy.state.pc.gold == escortGold + 200, "po obu zasadzkach Żelazny Fort przyjmuje transport i płaci raz");
+      convoy.player.x = easternSign.x - 1; convoy.player.y = easternSign.y;
+      convoy.InteractAt(easternSign.Pos());
+      Check(!convoy.InScenario && convoy.level.locationId == "zelazny_fort", "wschodnia droga prowadzi do Żelaznego Fortu");
+
+      var lostConvoy = NewG();
+      lostConvoy.EnterLocation("hondfell", "gate");
+      lostConvoy.RunScript("quest:sq_front_convoy;stage:sq_front_convoy:escort;scenario:convoy", null);
+      Mons(lostConvoy, m => m.role == "escort").Single().dead = true;
+      Tick(lostConvoy, 2);
+      lostConvoy.TryLeaveByEdge();
+      Check(lostConvoy.state.quests["sq_front_convoy"].failed && lostConvoy.Var("convoy_lost") == 1
+        && lostConvoy.level.locationId == "hondfell", "utrata wozu kończy eskortę i pozwala wrócić do Hondfell");
 
       // OBÓZ: posłaniec biegnie do dzwonu po wykryciu; unieruchomiony nie dobiegnie; dzwon ściąga odsiecz
       var gc = NewG(); gc.EnterLocation("czarne_lustro", "edge"); gc.StartQuest("sq_bell_camp"); gc.RunScript("scenario:camp", null);

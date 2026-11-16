@@ -547,7 +547,13 @@
    "stable",
    "notice"
   ],
-  "npcs": [],
+  "npcs": [
+   {
+    "npc": "quartermaster_irmina",
+    "building": "stable",
+    "count": 1
+   }
+  ],
   "monsters": {},
   "desc": "Graniczna osada u wejścia na Mglistą Przełęcz.",
   "wiki": "Hondfell",

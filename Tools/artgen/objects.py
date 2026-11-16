@@ -432,6 +432,91 @@ def lanar_sigil():
     return c
 
 
+def death_gate_monolith(right):
+    c = Canvas(64, 180)
+    rng = R('death_gate_stone_' + str(right))
+    stone = [hx(s) for s in ('#121219', '#211f2a', '#2e2c3a', '#403c4e', '#555163', '#6b6579')]
+    c.ellipse(32, 171, 30, 8, (12, 10, 21, 140))
+    c.poly([(5, 159), (13, 149), (52, 147), (59, 155), (58, 169), (46, 174), (6, 173)], stone[1])
+    c.poly([(5, 159), (13, 149), (52, 147), (59, 155), (48, 162)], stone[4])
+    c.poly([(11, 156), (14, 49), (18, 19), (38, 5), (53, 21), (52, 75), (57, 151), (45, 160)], stone[2])
+    c.poly([(11, 156), (17, 57), (18, 19), (38, 5), (37, 29), (30, 44), (29, 156)], stone[3])
+    c.poly([(37, 15), (53, 21), (52, 75), (57, 151), (45, 160), (43, 81)], stone[1])
+    c.poly([(18, 19), (38, 5), (53, 21), (38, 24), (30, 35)], stone[4])
+    for _ in range(430):
+        x, y = rng.randrange(12, 56), rng.randrange(16, 158)
+        if not c.opaque(x, y):
+            continue
+        color = c.get(x, y)
+        c.px(x, y, mul(color, rng.choice((0.8, 0.9, 1.12, 1.22))))
+    for points in ([(15, 70), (24, 77), (22, 89), (27, 97)],
+                   [(52, 92), (44, 98), (45, 111), (37, 120)],
+                   [(13, 127), (24, 130), (28, 143), (38, 148)]):
+        for (x, y), (nx, ny) in zip(points, points[1:]):
+            c.line(x, y + 1, nx, ny + 1, stone[4])
+            c.line(x, y, nx, ny, stone[0])
+    for y in (54, 72, 92, 110, 132):
+        x = 32 + rng.randrange(-2, 3)
+        c.line(x, y - 5, x, y + 5, hx('#17121e'))
+        c.line(x, y, x + 5, y - 3, hx('#574568'))
+        c.line(x - 3, y - 2, x, y + 1, hx('#806096'))
+        c.px(x, y + 3, hx('#9777b4'))
+    c.outline(k=0.48)
+    if right:
+        c.a = c.a[:, ::-1].copy()
+    return c
+
+
+def death_gate(frame, sealed=False):
+    c = Canvas(132, 166)
+    phase = frame * math.tau / 4
+    yy, xx = np.indices((c.h, c.w), dtype=float)
+    x, y = (xx - 65.5) / 56.0, (yy - 77.0) / 69.0
+    angle = np.arctan2(y, x)
+    radial = np.hypot(x, y)
+    edge = 0.96 + 0.036 * np.sin(angle * 5 + phase) + 0.022 * np.cos(angle * 13 - phase)
+    if not sealed:
+        edge_dist = radial - edge
+        corona = np.exp(-np.abs(edge_dist) * 23)
+        folds = np.maximum(0, np.sin(radial * 50 - angle * 3 + phase + 1.5 * np.sin(xx * 0.13 + yy * 0.12))) ** 5
+        haze = np.maximum(0, np.sin(xx * 0.06 + yy * 0.1 + phase) * np.cos(xx * 0.14 - yy * 0.08))
+        glow = corona * (0.7 + 0.28 * folds) + 0.25 * haze * np.clip(radial, 0, 1) + folds * radial ** 3 * 0.2
+        glow /= 1 + 7 * np.maximum(edge_dist, 0)
+        glow = np.clip(glow, 0, 1)
+        inside = radial <= edge
+        c.a[:, :, 0] = 11 + 187 * glow
+        c.a[:, :, 1] = 8 + 156 * glow
+        c.a[:, :, 2] = 22 + 229 * glow
+        c.a[:, :, 3] = np.where(inside, 255, np.clip(corona * 230 - 18, 0, 232))
+        for i in range(34):
+            a = i * 2.39996 + phase * 0.12
+            distance = 0.62 + 0.33 * ((i * 27 % 43) / 43)
+            px = 65 + math.cos(a) * 56 * distance
+            py = 77 + math.sin(a) * 67 * distance
+            c.px(px, py, (185, 154, 240, 180))
+            if i % 7 == 0:
+                c.px(px + 1, py, (227, 211, 250, 205))
+        # Horyzont Czarnej Planety za granicą wiru.
+        for i in range(17):
+            rx = 31 + i * 4
+            length = (i * 17 % 24)
+            c.line(rx, 108 - length, rx + 1, 123 - abs(i - 8) // 2, (17, 12, 31, 235))
+    c.ellipse(65, 155, 63, 9, (15, 12, 24, 170))
+    c.poly([(8, 149), (21, 140), (111, 140), (123, 149), (117, 159), (15, 159)], hx('#292637'))
+    c.poly([(8, 149), (21, 140), (111, 140), (123, 149), (113, 151), (18, 151)], hx('#55506b'))
+    c.hline(16, 116, 156, hx('#373244'))
+    for x in (21, 41, 90, 110):
+        c.line(x, 149, x + 1, 155, hx('#292638'))
+    c.poly([(59, 145), (66, 141), (73, 145), (66, 151)], hx('#24212d'))
+    if sealed:
+        c.line(60, 148, 66, 142, hx('#dfb582'))
+        c.line(66, 142, 71, 148, hx('#9c7460'))
+    else:
+        c.ellipse(65, 141, 39, 4, (160, 114, 249, 100))
+        c.line(23, 141, 108, 141, (203, 166, 250, 138))
+    return c
+
+
 def stairs(kind):
     c = Canvas(32, 32)
     if kind == 'down':
@@ -887,6 +972,11 @@ def build(db_plants):
     for g in list(GODS) + ['none']:
         soul_light(g).save('objects', 'soul_light_' + g); n += 1
     lanar_sigil().save('objects', 'lanar_sigil')
+    death_gate_monolith(False).save('objects', 'death_gate_left')
+    death_gate_monolith(True).save('objects', 'death_gate_right')
+    death_gate(0, sealed=True).save('objects', 'death_gate_sealed')
+    for frame in range(4):
+        death_gate(frame).save('objects', 'death_gate' if frame == 0 else f'death_gate_f{frame}')
     stairs('down').save('objects', 'stairs_down'); stairs('up').save('objects', 'stairs_up'); stairs('out').save('objects', 'stairs_out')
     tower_gate(False).save('objects', 'tower_gate_stone'); tower_gate(True).save('objects', 'tower_gate_sand')
     tower_books().save('objects', 'tower_books'); vulture_nest().save('objects', 'vulture_nest')

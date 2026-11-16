@@ -582,5 +582,17 @@
   "dialogue": "dlg_brenna",
   "gender": "f",
   "teaches": []
+ },
+ {
+  "id": "quartermaster_irmina",
+  "name": "Irmina z Hondfell",
+  "title": "Kwatermistrzyni konwoju",
+  "race": "human",
+  "role": "villager",
+  "desc": "Pilnuje załadunku żywności i wyposażenia dla wojsk Galithii na Rubieżach Umarłych.",
+  "dialogue": "dlg_quartermaster_irmina",
+  "gender": "f",
+  "teaches": [],
+  "location": "hondfell"
  }
 ]

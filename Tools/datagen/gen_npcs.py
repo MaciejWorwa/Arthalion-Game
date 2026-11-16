@@ -4,6 +4,7 @@ def npc(id, name, title, race, role, desc="", dialogue=None, shop=None, gender="
     N.append(clean({"id":id,"name":name,"title":title,"race":race,"role":role,"desc":desc,"dialogue":dialogue or ("dlg_"+id),"shop":shop,"gender":gender,"god":god,"teaches":teaches or [],"location":location,"wiki":wiki,"sprite":sprite,"startLocationOnly":startLocationOnly or None,
                     "successor":successor,"deathDrops":[{"item":i,"cond":c} for i,c in (deathDrops or [])] or None,"deathJournal":deathJournal}))
 npc("courier","Hadrik z Durvanu","Ranny kurier","dwarf","villager","Galithijski kurier z raną od ostrza nieumarłego.",startLocationOnly=True)
+npc("quartermaster_irmina","Irmina z Hondfell","Kwatermistrzyni konwoju","human","villager","Pilnuje załadunku żywności i wyposażenia dla wojsk Galithii na Rubieżach Umarłych.",gender="f",location="hondfell")
 npc("ladrigal","Król Ladrigal","Król Ligortu","human","king","Potomek Erwina Żelaznorękiego. Lawiruje między możnymi rodami, gildiami i kapłanami.",location="kaldorn",wiki="Ladrigal")
 npc("falham","Król Falham","Król Galithii","dwarf","king","Potomek Ostilgara, strażnik Klucza Vinriego. Musi godzić obronę kraju z handlem.",location="durvan",wiki="Falham")
 npc("eldric","Eldric XIX","Monarcha Ant-Ryianu","human","king","Kupiecki ród, imię na cześć ostatniego prawowitego króla. Jego władza zależy od Rady Złotych Pierścieni.",location="elonhall",wiki="Eldric XIX")

@@ -42,6 +42,7 @@ namespace Arthalion.UnityGame
         readonly List<FrameAnim> frameAnims = new List<FrameAnim>();
         readonly List<Particle> particles = new List<Particle>();
         readonly List<LightRt> lights = new List<LightRt>();
+        List<LightSource> lightSources;
         readonly List<DynLight> dynLights = new List<DynLight>();
         readonly List<Dying> dying = new List<Dying>();
         readonly HashSet<int> doorCells = new HashSet<int>();
@@ -695,9 +696,10 @@ namespace Arthalion.UnityGame
         {
             lights.Clear();
             var lv = game.level;
+            lightSources = lv?.Lights();
             if (lv == null) return;
             var m = lv.map;
-            foreach (var l in lv.Lights())
+            foreach (var l in lightSources)
             {
                 int r = Mathf.CeilToInt(l.radius);
                 Fov.Compute(lv, l.x, l.y, r, tmpVis);
@@ -726,6 +728,7 @@ namespace Arthalion.UnityGame
         {
             var lv = game.level;
             if (lv == null || fogTex == null || lightAcc == null) return;
+            if (!ReferenceEquals(lightSources, lv.Lights())) BuildLights();
             var m = lv.map;
             float t = Time.time;
             float day = lv.dark ? 0f : Calendar.Daylight(game.state.time);

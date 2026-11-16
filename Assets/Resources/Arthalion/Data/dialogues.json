@@ -3923,7 +3923,7 @@
   "nodes": [
    {
     "id": "start",
-    "text": "We wnęce między skrzydłami Wrót jest miejsce na pieczęć Ilse. Z drugiej strony ktoś oddycha, choć przez szczelinę nie przechodzi powietrze.",
+    "text": "Między bazaltowymi monolitami drga przejście. W progu jest wgłębienie na pieczęć Ilse. Po drugiej stronie ktoś oddycha, choć od Wrót nie czuć powiewu.",
     "options": [
      {
       "text": "[Zapieczętuj Wrota] Zużyję Klucz.",
@@ -10758,6 +10758,74 @@
       "next": "end",
       "cond": "quest:main=bormfar",
       "act": "flag:bormfar_told;flag:know_lair;discover:wichrowe_grzbiety;give:bormfar_journal",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_quartermaster_irmina",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Irmina sprawdza sznury na krytym wozie. Na skrzyniach widać pieczęć Galithii. „Szukasz pracy? Zostało mi jedno miejsce w eskorcie.”",
+    "options": [
+     {
+      "text": "Dokąd jedzie wóz?",
+      "next": "offer",
+      "cond": "!queststarted:sq_front_convoy",
+      "once": false
+     },
+     {
+      "text": "[Ruszaj z konwojem]",
+      "next": "end",
+      "cond": "quest:sq_front_convoy=prepare",
+      "act": "stage:sq_front_convoy:escort;discover:mglista_przelecz;scenario:convoy",
+      "once": false
+     },
+     {
+      "text": "[Ruszaj z konwojem]",
+      "next": "end",
+      "cond": "quest:sq_front_convoy=escort",
+      "act": "scenario:convoy",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "flag:convoy_delivered",
+      "text": "„Przyszła wieść z Żelaznego Fortu. Mąka już w piekarni polowej, a groty wyjechały na Rubieże.”"
+     },
+     {
+      "cond": "flag:convoy_lost",
+      "text": "Irmina odwraca pustą kartę przewozową. „Poproszę o drugi transport. Oby starczyło im zapasów, zanim dotrze.”"
+     },
+     {
+      "cond": "quest:sq_front_convoy",
+      "text": "„Wóz gotowy. Daj znać, gdy ruszamy.”"
+     }
+    ]
+   },
+   {
+    "id": "offer",
+    "text": "„Mąka, solone mięso, groty i buty dla żołnierzy na Rubieżach Umarłych. Żelazny Fort przejmie wóz na przełęczy i wyśle go dalej pod strażą. We mgle dezerterzy podchodzą aż pod koła. Osłonisz woźnicę?”",
+    "options": [
+     {
+      "text": "Osłonię wóz.",
+      "next": "start",
+      "act": "quest:sq_front_convoy",
+      "once": false
+     },
+     {
+      "text": "Muszę się przygotować.",
+      "next": "end",
       "once": false
      }
     ]

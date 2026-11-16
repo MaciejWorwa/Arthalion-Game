@@ -10,7 +10,7 @@ namespace Arthalion
         public class ScenarioRun
         {
             public string id, returnLoc;
-            public int turn, progress, runnerDelay;
+            public int turn, progress, runnerDelay, convoyAmbushes;
             public bool resolved, triggered, alarm, ritualStopped, ritualDone, guideDead, runnerCaught, wagonStuck;
         }
         public ScenarioRun scen;
@@ -60,6 +60,11 @@ namespace Arthalion
                     SpawnRole("merchant_wagon", mk["wagon"], "escort");
                     SpawnGroup("bandit", 2, mk["east"], "raider");
                     Msg("Wóz Tobiasza stoi przed brodem, woły parskają. Na drugim brzegu w trzcinach coś się rusza. Przeprowadź wóz na wschodni brzeg – woły nie ruszą, gdy obok jest napastnik.", MsgType.Quest);
+                    break;
+                case "convoy":
+                    var wagon = SpawnRole("merchant_wagon", mk["wagon"], "escort");
+                    wagon.name = "Wóz zaopatrzeniowy";
+                    Msg("Pod płótnem leżą worki mąki, beczki solonego mięsa i skrzynie grotów. Osłoń wóz aż do Żelaznego Fortu. Woźnica zatrzyma woły, gdy napastnik podejdzie zbyt blisko.", MsgType.Quest);
                     break;
                 case "camp":
                     {
@@ -111,6 +116,27 @@ namespace Arthalion
                         var w = RoleActor("escort");
                         if (w == null) { ResolveScenario(false); break; }
                         if (w.x >= mk["exit"].x) ResolveScenario(true);
+                        break;
+                    }
+                case "convoy":
+                    {
+                        var wagon = RoleActor("escort");
+                        if (wagon == null) { ResolveScenario(false); break; }
+                        if (wagon.Pos == mk["exit"]) { ResolveScenario(true); break; }
+                        if (scen.convoyAmbushes == 0 && wagon.x >= mk["first_ambush"].x - 6)
+                        {
+                            scen.convoyAmbushes++;
+                            SpawnRole("bandit", mk["first_ambush"], "raider");
+                            SpawnRole("bandit_archer", mk["first_ambush"] + new P2(1, 0), "raider");
+                            Msg("We mgle widać łucznika i zbrojnego schodzących z północnego zbocza na trakt.", MsgType.Bad);
+                        }
+                        if (scen.convoyAmbushes == 1 && wagon.x >= mk["second_ambush"].x - 6)
+                        {
+                            scen.convoyAmbushes++;
+                            SpawnRole("bandit", mk["second_ambush"], "raider");
+                            SpawnRole("bandit", mk["second_ambush"] + new P2(1, 0), "raider");
+                            Msg("Za zakrętem dezerterzy wychodzą zza skał i ruszają na wóz!", MsgType.Bad);
+                        }
                         break;
                     }
                 case "camp":
@@ -279,7 +305,21 @@ namespace Arthalion
                         RunScript("flag:ford_wagon_lost;flag:ford_done;gold:40", null);
                         Msg("Wóz przewraca się do wody, beczki płyną z nurtem. Tobiasz ratuje tylko sakiewkę i wciska ci kilka monet: „Za fatygę. Żyję – to też coś.”", MsgType.Bad);
                     }
-                    foreach (var a in level.actors) if (a is MonsterActor m && !m.dead && m.role == "raider") { m.fleeing = true; m.fleeTurns = 20; m.role = null; }
+                    RetreatRaiders();
+                    break;
+                case "convoy":
+                    if (good)
+                    {
+                        RunScript("flag:convoy_delivered;discover:zelazny_fort;complete:sq_front_convoy", null);
+                        Msg("Straż Żelaznego Fortu przejmuje wóz i zapasy dla wojsk na Rubieżach. Idź drogą do fortu.", MsgType.Good);
+                    }
+                    else
+                    {
+                        RunScript("flag:convoy_lost;fail:sq_front_convoy", null);
+                        Msg("Transport przepadł. Wróć do Hondfell.", MsgType.Bad);
+                    }
+                    RetreatRaiders();
+                    return;
                     break;
                 case "camp":
                     if (!scen.alarm)
@@ -303,13 +343,20 @@ namespace Arthalion
             Msg("Możesz opuścić to miejsce krawędzią mapy.", MsgType.System);
         }
 
+        void RetreatRaiders()
+        {
+            foreach (var a in level.actors)
+                if (a is MonsterActor m && !m.dead && m.role == "raider")
+                { m.fleeing = true; m.fleeTurns = 20; m.role = null; }
+        }
+
         /// <summary>Ucieczka przed rozstrzygnięciem: wóz przepada, do obozu można wrócić.</summary>
         void FleeScenario()
         {
             if (scen == null || scen.resolved) return;
             switch (scen.id)
             {
-                case "ford": ResolveScenario(false); break;
+                case "ford": case "convoy": ResolveScenario(false); break;
                 default: Msg("Wycofujesz się z obozu. Rozbójnicy zostali na miejscu – możesz spróbować jeszcze raz.", MsgType.Info); break;
             }
         }
@@ -324,8 +371,15 @@ namespace Arthalion
                 if (scen?.resolved != true) { Msg("Przejście jest zablokowane, dopóki trwa walka o kryptę.", MsgType.Info); return true; }
                 if (!byStairs) { Msg("Wróć do świątyni schodami w południowym przedsionku.", MsgType.Info); return true; }
             }
-            else FleeScenario();
+            else
+            {
+                if (level.scenario == "convoy" && scen?.resolved == false && player.x >= level.marks["exit"].x)
+                { Msg("Poczekaj, aż wóz dotrze do Żelaznego Fortu.", MsgType.Info); return true; }
+                FleeScenario();
+            }
             string ret = scen?.returnLoc;
+            if (level.scenario == "convoy" && Var("convoy_delivered") > 0 && player.x >= level.marks["exit"].x)
+                ret = "zelazny_fort";
             scen = null;
             level = null;
             if (!string.IsNullOrEmpty(ret)) EnterLocation(ret, crypt ? "stairs_down" : "edge");
@@ -340,12 +394,16 @@ namespace Arthalion
             var mk = level.marks;
             switch (scen.id)
             {
-                case "ford":
+                case "ford": case "convoy":
                     {
-                        if (scen.resolved) return Var("ford_wagon_saved") > 0 ? "Wóz bezpieczny na wschodnim brzegu." : "Wóz przepadł w nurcie.";
+                        bool convoy = scen.id == "convoy";
+                        if (scen.resolved) return convoy
+                            ? (Var("convoy_delivered") > 0 ? "Zapasy dostarczone. Idź do Żelaznego Fortu." : "Transport przepadł. Wróć do Hondfell.")
+                            : (Var("ford_wagon_saved") > 0 ? "Wóz bezpieczny na wschodnim brzegu." : "Wóz przepadł w nurcie.");
                         var w = RoleActor("escort");
                         if (w == null) return null;
-                        return "Wóz: " + w.hp + "/" + w.maxHp + " PZ · do brzegu " + Math.Max(0, mk["exit"].x - w.x) + " pól" + (scen.wagonStuck ? " · STOI – napastnik przy wozie!" : "");
+                        return "Wóz: " + w.hp + "/" + w.maxHp + " PZ · " + (convoy ? "do fortu " : "do brzegu ")
+                            + Math.Max(0, mk["exit"].x - w.x) + " pól" + (scen.wagonStuck ? " · STOI – napastnik przy wozie!" : "");
                     }
                 case "camp":
                     {

@@ -146,6 +146,7 @@ namespace Arthalion
             }
             scen = null;
             ApplyLevelState(ls);
+            UpdateDeathGate();
             ApplyHouse();
             if (locId == "las_ostatniej_piesni" && Var("arenda_tiara_decided") > 0)
                 foreach (var o in level.objects)
@@ -187,6 +188,15 @@ namespace Arthalion
             ls.actorsSaved = false;
             ls.explored = null;
             MoveDroppedItemsToStart(ls);
+        }
+
+        void UpdateDeathGate()
+        {
+            if (level?.locationId != "wrota_wymiarow" || Var("story_ending") != 1) return;
+            var gate = level.objects.Find(o => o.sprite == "death_gate");
+            if (gate == null) return;
+            gate.sprite = "death_gate_sealed";
+            level.InvalidateLights();
         }
 
         void MoveDroppedItemsToStart(LevelState ls)
