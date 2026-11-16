@@ -64,7 +64,8 @@ namespace Arthalion
         {
             ld = def; winter = isWinter;
             Level res;
-            if (depth > 0 && def.dungeon != null) res = GenerateDungeon(def, depth, seed);
+            List<RectI> dungeonRooms = null;
+            if (depth > 0 && def.dungeon != null) res = GenerateDungeon(def, depth, seed, out dungeonRooms);
             else
             {
                 switch (def.type)
@@ -82,6 +83,7 @@ namespace Arthalion
                 int bi = 0;
                 foreach (var b in def.bosses)
                 {
+                    if (b == "great_vulture") { bi++; continue; } // ma własne gniazdo przy wieży
                     P2 p = new P2(-1, -1);
                     for (int t = 0; t < 400; t++)
                     {
@@ -97,10 +99,131 @@ namespace Arthalion
             PlaceStoryObjects(def, depth);
             if (depth == 0 && def.house != null) PlaceHouseForSale(def, seed);
             PlaceTraps(def, depth, seed);
+            if (depth == 0 && def.id == "szary_jezyk") AddGreyTongueShallows(seed);
+            if (dungeonRooms != null && def.dungeon.id == "slono_harbor") FloodHarborRooms(dungeonRooms);
+            // Append the new veins after existing objects so their IDs stay stable in saved games.
+            if (def.id == "kazallach" && depth > 0) PlaceKazallachVeins();
+            // szczątki smoków (Dolina Kości) i juki Łowców Smoków (Smocze Lasy) – też na końcu, osobnym losowaniem
+            if (depth == 0 && (def.id == "dolina_kosci" || def.id == "smocze_lasy")) PlaceDragonRemains(def);
+            BalanceSpawns(def, depth, seed);
+            PlaceStoryObjects(def, depth, late: true);
             res.locationId = def.id;
             res.depth = depth;
             res.name = depth > 0 ? (def.dungeon?.name ?? def.name) + " – poziom " + depth : def.name;
             return res;
+        }
+
+        // Po wygenerowaniu mapy: ograniczenia nie zmieniają losowań terenu, skrzyń ani identyfikatorów ocalałych punktów.
+        void BalanceSpawns(LocationDef def, int depth, long seed)
+        {
+            var counts = new Dictionary<string, int>();
+            lv.spawns.RemoveAll(sp =>
+            {
+                if (sp.id >= 8000) return false; // spotkania fabularne i strażnicy skarbców
+                int limit = SpawnLimit(def.id, depth, sp.monster);
+                int count = U.GetOr(counts, sp.monster);
+                if (count >= limit) return true;
+                counts[sp.monster] = count + 1;
+                return false;
+            });
+            if (depth != 0) return;
+            int diurnal = 0, nocturnal = 0;
+            lv.spawns.RemoveAll(sp =>
+            {
+                if (sp.monster != "blyskolot") return false;
+                if (diurnal++ == 0) return false;
+                sp.night = true;
+                return ++nocturnal > 5;
+            });
+
+            if (def.bosses.Contains("great_vulture")) PlaceVultureNest();
+            var roost = lv.spawns.Find(sp => sp.monster == "rogodziob");
+            if (roost != null) MarkRogodziobNest(new P2(roost.x, roost.y));
+            if (def.moonSpawns.Count == 0) return;
+            var anchor = lv.entries["start"];
+            var reachable = ReachableFrom(lv, anchor);
+            int id = 8100;
+            foreach (var entry in def.moonSpawns)
+            {
+                var r = new Rng(seed + Rng.Hash("moon:" + entry.Key));
+                var candidates = new List<P2>();
+                for (int y = 2; y < m.h - 2; y++)
+                    for (int x = 2; x < m.w - 2; x++)
+                    {
+                        var p = new P2(x, y);
+                        if (P2.Cheb(anchor, p) < 12 || !reachable[m.I(x, y)] || lv.Blocked(x, y) || lv.ObjectAt(x, y) != null) continue;
+                        if (m.G(x, y).water == (entry.Key == "topielica")) candidates.Add(p);
+                    }
+                // Jednostkowa historia biesa z Pól Popielnych rozgrywa się przy spalonym sztandarze.
+                if (def.id == "pola_popielne" && entry.Key == "bies")
+                {
+                    var banner = lv.objects.Find(o => o.script == "dialogue:dlg_names_elf");
+                    if (banner != null)
+                    {
+                        var nearby = candidates.FindAll(p => P2.Cheb(p, new P2(banner.x, banner.y)) <= 8);
+                        if (nearby.Count > 0) candidates = nearby;
+                    }
+                }
+                if (candidates.Count > 0)
+                {
+                    var p = candidates[r.Next(candidates.Count)];
+                    lv.spawns.Add(new SpawnPoint { id = id, x = p.x, y = p.y, monster = entry.Key, night = true, chance = entry.Value });
+                }
+                id++;
+            }
+        }
+
+        internal static bool UsesMoonSpawns(string id) => id == "topielica" || id == "bies" || id == "pozeracz_dusz";
+
+        internal static int SpawnLimit(string location, int depth, string id)
+        {
+            switch (id)
+            {
+                case "wolf":
+                    return location == "wilcze_bory" ? 18 : location == "plaskowyz_cieni" ? 14 : location == "mglista_przelecz" ? 10 : int.MaxValue;
+                case "hasai":
+                    return depth > 0 ? 3 : location == "skrzydlata_twierdza" ? 8 : location == "korytarz_bogow" ? 4 : 6;
+                case "rogodziob":
+                    return depth > 0 && location == "wichrowe_grzbiety" ? 0 : 1;
+                case "mountain_troll": case "forest_troll": case "plague_troll":
+                    return depth > 0 ? 1 : 2;
+                case "piaskun":
+                    return location == "barin_amal" ? 3 : int.MaxValue;
+                case "bies":
+                    return depth > 0 ? 1 : 0;
+                case "pozeracz_dusz": case "topielica":
+                    return 0; // na powierzchni korzystają z lokalnej obsady zależnej od Księżyca
+                case "peszak":
+                    return 3;
+                default:
+                    return int.MaxValue;
+            }
+        }
+
+        void PlaceVultureNest()
+        {
+            int x = m.w / 2, y = m.h / 2 - 8;
+            var nest = StoryObjectSpot(new P2(x, y + 1));
+            if (!nest.HasValue) return;
+            for (int dx = -2; dx <= 2; dx++)
+                if (lv.ObjectAt(x + dx, y) == null && !m.HasF(x + dx, y))
+                    m.SetF(x + dx, y, dx == 0 ? "rubble" : "ruin_wall_sand");
+            var p = nest.Value;
+            m.SetF(p.x, p.y, null);
+            if (lv.Blocked(p.x, p.y)) return;
+            lv.spawns.Add(new SpawnPoint { id = 8200, x = p.x, y = p.y, monster = "great_vulture" });
+            MarkRogodziobNest(p);
+            lv.AddLabel("Wieża Wielkiego Sępa", x, y, "landmark", p.x, p.y);
+        }
+
+        void MarkRogodziobNest(P2 nest)
+        {
+            foreach (var dir in SideDir)
+            {
+                var p = nest + dir;
+                if (m.TileWalkable(p.x, p.y) && !m.G(p.x, p.y).water && !m.HasF(p.x, p.y) && lv.ObjectAt(p.x, p.y) == null)
+                    m.SetF(p.x, p.y, "bones");
+            }
         }
 
         /// <summary>Pułapki: w podziemiach wg rodzaju lochu (i jego mieszkańców), w obozach wokół palisady poza drogą do bramy.
@@ -254,7 +377,7 @@ namespace Arthalion
             return true;
         }
 
-        void PlaceStoryObjects(LocationDef def, int depth)
+        void PlaceStoryObjects(LocationDef def, int depth, bool late = false)
         {
             if (def.storyObjects.Count == 0 || !lv.entries.TryGetValue("start", out var anchor)) return;
             bool last = depth > 0 && depth == def.dungeon?.levels;
@@ -264,7 +387,7 @@ namespace Arthalion
 
             foreach (var story in def.storyObjects)
             {
-                if (story.depth != depth && !(story.depth == -1 && last)) continue;
+                if (story.late != late || (story.depth != depth && !(story.depth == -1 && last))) continue;
                 // Dodawane po generowaniu, aby istniejące obiekty zachowały identyfikatory w zapisach.
                 // „home:Nazwa” – schowek we wnętrzu zwykłego domu (najbliższego przystani albo rynku), dom dostaje etykietę na mapie
                 if (depth == 0 && story.landmark != null && story.landmark.StartsWith("home:") && PlaceInHome(story, story.landmark.Substring(5))) continue;
@@ -276,6 +399,11 @@ namespace Arthalion
                         if (label.kind == story.landmark) { target = new P2(label.tx >= 0 ? label.tx : label.x, label.ty >= 0 ? label.ty : label.y); break; }
                 }
                 // „open” – na skraju osady, na wolnym, niezabudowanym terenie (np. zastawki nad polami Thadwen)
+                if (depth == 0 && story.landmark == "well")
+                {
+                    var well = lv.objects.Find(o => o.kind == "well");
+                    if (well != null) target = new P2(well.x, well.y);
+                }
                 if (depth == 0 && story.landmark == "open") { var op = OpenGroundSpot(anchor); if (op.HasValue) target = op.Value; }
                 if (depth == 0 && story.monster != null)
                 {
@@ -1227,21 +1355,111 @@ namespace Arthalion
         void AddChest(P2 p, int tier, bool locked)
         {
             var c = lv.AddObject("chest", p.x, p.y, "chest", true, false);
-            c.locked = locked && rng.Chance(0.6);
+            c.data = "loot";   // zwykła skrzynia z łupem – po opróżnieniu kiedyś znów coś w niej będzie (Game.RefillChest)
+            c.refillLock = c.locked = locked && rng.Chance(0.6);
             c.lockLevel = tier;
             int n = rng.Range(1, 3);
+            bool rare = false;
             for (int i = 0; i < n; i++)
             {
                 string item = rng.Pick(tier >= 2 ? LootRare : tier == 1 ? LootMid : LootCommon);
+                // najwyżej jeden cenny przedmiot w skrzyni – kolejny zamienia się na coś ze średniej półki (bez dodatkowego losowania)
+                if (tier >= 2 && item != "gold") { if (rare) item = LootMid[Array.IndexOf(LootRare, item) % LootMid.Length]; else rare = true; }
                 if (!db.items.ContainsKey(item)) continue;
                 var st = new ItemStack(item, item == "gold" ? rng.Range(10, 40) * (tier + 1) : 1);
                 if (db.items[item].durability > 0) Gear.SetCond(db, st, 0.35f + rng.Next(55) / 100f);   // znalezisko bywa sfatygowane
                 c.items.Add(st);
             }
+            // bardzo rzadkie znaleziska (Złota Wierzba, smocze szczątki) – osobne losowanie z miejsca skrzyni, reszta mapy bez zmian
+            c.items.AddRange(SpecialChestLoot(db, new Rng(genSeed * 131 + p.x * 7919L + p.y * 104729L), tier, ld?.id));
+        }
+
+        /// <summary>Bardzo rzadkie dodatki do skrzyń: liść i kora Złotej Wierzby (od średniej półki), smocze łuski i serca
+        /// w Dolinie Kości (szczątki wszystkich odmian), zielone smocze szczątki w Smoczych Lasach.</summary>
+        public static List<ItemStack> SpecialChestLoot(GameDB db, Rng r, int tier, string loc)
+        {
+            var res = new List<ItemStack>();
+            if (tier >= 1)
+            {
+                if (r.Chance(0.006)) res.Add(new ItemStack("willow_leaf"));
+                else if (r.Chance(0.012)) res.Add(new ItemStack("willow_bark"));
+            }
+            if (loc == "dolina_kosci")
+            {
+                if (r.Chance(0.05)) res.Add(new ItemStack(r.Pick(DragonScales)));
+                if (r.Chance(0.004)) res.Add(new ItemStack(r.Pick(DragonHearts)));
+            }
+            else if (loc == "smocze_lasy")
+            {
+                if (r.Chance(0.05)) res.Add(new ItemStack("green_dragon_scale"));
+                if (r.Chance(0.015)) res.Add(new ItemStack("green_dragon_blood"));
+                if (r.Chance(0.003)) res.Add(new ItemStack("emerald_heart"));
+            }
+            res.RemoveAll(s => !db.items.ContainsKey(s.id));
+            return res;
+        }
+        static readonly string[] DragonScales = { "red_dragon_scale", "green_dragon_scale", "blue_dragon_scale", "white_dragon_scale", "sea_dragon_scale" };
+        static readonly string[] DragonHearts = { "ruby_heart", "emerald_heart", "sapphire_heart", "diamond_heart", "aquamarine_heart" };
+
+        /// <summary>Ponowne napełnienie zwykłej skrzyni (lochy, ruiny, obozy): skromniej niż przy pierwszym otwarciu – zwykle jedna rzecz,
+        /// złoto o połowę mniejsze, najwyżej jeden cenny przedmiot.</summary>
+        public static List<ItemStack> RefillLoot(GameDB db, Rng r, int tier, string loc)
+        {
+            var res = new List<ItemStack>();
+            int n = r.Chance(0.25) ? 2 : 1;
+            bool rare = false;
+            for (int i = 0; i < n; i++)
+            {
+                string item = r.Pick(tier >= 2 ? LootRare : tier == 1 ? LootMid : LootCommon);
+                if (tier >= 2 && item != "gold") { if (rare) item = LootMid[Array.IndexOf(LootRare, item) % LootMid.Length]; else rare = true; }
+                if (!db.items.ContainsKey(item)) continue;
+                var st = new ItemStack(item, item == "gold" ? r.Range(5, 20) * (tier + 1) : 1);
+                if (db.items[item].durability > 0) Gear.SetCond(db, st, 0.35f + r.Next(55) / 100f);
+                res.Add(st);
+            }
+            res.AddRange(SpecialChestLoot(db, r, tier, loc));
+            return res;
+        }
+
+        /// <summary>Szczątki smoka (Dolina Kości) albo porzucone juki Łowców Smoków (Smocze Lasy): kości, trochę złota,
+        /// rzadko smocza łuska, krew (tylko świeże juki łowców) albo – bardzo rzadko – smocze serce.</summary>
+        public static List<ItemStack> RemainsLoot(GameDB db, Rng r, string loc)
+        {
+            var res = new List<ItemStack>();
+            bool bones = loc == "dolina_kosci";
+            if (bones) res.Add(new ItemStack("bone_dust", r.Range(1, 3)));
+            if (r.Chance(0.6)) res.Add(new ItemStack("gold", r.Range(5, 25)));
+            if (r.Chance(0.2)) res.Add(new ItemStack(bones ? r.Pick(DragonScales) : "green_dragon_scale"));
+            if (!bones && r.Chance(0.06)) res.Add(new ItemStack("green_dragon_blood"));
+            if (r.Chance(0.015)) res.Add(new ItemStack(bones ? r.Pick(DragonHearts) : "emerald_heart"));
+            if (!bones && r.Chance(0.4)) res.Add(new ItemStack(r.Pick(new[] { "torch", "ration", "arrows", "bandage" })));
+            res.RemoveAll(s => !db.items.ContainsKey(s.id));
+            return res;
+        }
+
+        void PlaceDragonRemains(LocationDef def)
+        {
+            var r = new Rng(genSeed * 977 + 31);
+            P2 st = lv.entries.TryGetValue("start", out var s0) ? s0 : lv.entries.TryGetValue("gate", out var g0) ? g0 : new P2(m.w / 2, m.h / 2);
+            var reach = ReachableFrom(lv, st);
+            var spots = new List<P2>();
+            for (int y = 2; y < m.h - 2; y++)
+                for (int x = 2; x < m.w - 2; x++)
+                    if (reach[m.I(x, y)] && !lv.Blocked(x, y) && lv.ObjectAt(x, y) == null && !m.G(x, y).water && P2.Cheb(st, new P2(x, y)) >= 8) spots.Add(new P2(x, y));
+            bool bones = def.id == "dolina_kosci";
+            for (int i = 0; i < 3 && spots.Count > 0; i++)
+            {
+                int k = r.Next(spots.Count);
+                var p = spots[k]; spots.RemoveAt(k);
+                var o = lv.AddObject("chest", p.x, p.y, bones ? "barrow_dug" : "trunk", true, false);
+                o.data = "remains";
+                o.name = bones ? "Szczątki smoka" : "Porzucone juki Łowców Smoków";
+                o.items = RemainsLoot(db, r, def.id);
+            }
         }
         static readonly string[] LootCommon = { "gold", "ration", "bread", "bandage", "torch", "candle", "healing_ointment", "arrows", "leather_scraps", "salt", "honey", "lamp_oil", "timber" };
         static readonly string[] LootMid = { "gold", "healing_potion", "antidote", "iron_dagger", "lockpick", "silver_ring", "elixir_awareness", "alchemical_fire", "bolts", "wax", "sulfur", "repair_kit", "rune_stone", "iron_ingot" };
-        static readonly string[] LootRare = { "gold", "regen_potion", "blessed_elixir", "steel_sword", "amber_amulet", "lanar_fragment", "noctus_flower", "elixir_luck", "red_steel_ingot", "spellbook_random",
+        static readonly string[] LootRare = { "gold", "regen_potion", "blessed_elixir", "steel_sword", "amber_amulet", "lanar_fragment", "noctus_flower", "luck_elixir", "red_steel_ingot", "spellbook_random",
             "rune_ember", "rune_frost", "rune_storm", "rune_edge", "rune_guard", "rune_hearth", "rune_life", "rune_endurance", "rune_blood", "book_runes", "rune_stone" };
 
         // ================================================================= cudze skrzynie, szafy i kufry (do okradania)
@@ -1622,6 +1840,22 @@ namespace Arthalion
                     }
                 lv.entries[key] = best;
             }
+        }
+
+        void AddGreyTongueShallows(long seed)
+        {
+            for (int x = 0; x < m.w; x++)
+            {
+                int shore = m.h - 6 + (int)((U.Noise(seed, x * 0.08f, 0) - 0.5f) * 6);
+                for (int y = shore; y < m.h; y++)
+                    FloodTile(x, y);
+            }
+        }
+
+        void FloodTile(int x, int y)
+        {
+            if (m.TileWalkable(x, y) && !m.HasF(x, y) && lv.ObjectAt(x, y) == null)
+                m.SetG(x, y, "water_shallow");
         }
 
         void MakeCoast()
@@ -2191,8 +2425,9 @@ namespace Arthalion
         }
 
         /// <summary>Pola, do których da się dojść z punktu (drzwi przechodnie – także zamknięte na klucz, bo jest wytrych).</summary>
-        bool[] ReachableFrom(P2 from)
+        internal static bool[] ReachableFrom(Level lv, P2 from)
         {
+            var m = lv.map;
             var seen = new bool[m.w * m.h];
             if (!m.In(from)) return seen;
             var q = new Queue<P2>(); q.Enqueue(from); seen[m.I(from.x, from.y)] = true;
@@ -2215,7 +2450,7 @@ namespace Arthalion
         {
             if (d.dungeon == null || d.dungeon.entrance == "story") return;   // wejściem jest obiekt fabularny (np. kratka kanału)
             // wejście musi być osiągalne od wejścia na mapę (w gęstej puszczy i w twierdzy bywało odcięte)
-            var reach = ReachableFrom(lv.entries.TryGetValue("start", out var from) ? from : c);
+            var reach = ReachableFrom(lv, lv.entries.TryGetValue("start", out var from) ? from : c);
             // najpierw miejsce na otwartym terenie, potem byle osiągalne, a w ostateczności – jak dawniej
             for (int t = 0; t < 1200; t++)
             {
@@ -2310,7 +2545,7 @@ namespace Arthalion
         }
 
         // ================================================================= lochy
-        Level GenerateDungeon(LocationDef d, int depth, long seed)
+        Level GenerateDungeon(LocationDef d, int depth, long seed, out List<RectI> rooms)
         {
             var dg = d.dungeon;
             string theme = dg.theme ?? "cave";
@@ -2323,7 +2558,6 @@ namespace Arthalion
             if (!db.tiles.ContainsKey(floor)) floor = "cave_floor";
             if (!db.tiles.ContainsKey(wall)) wall = "rock_wall";
             for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) { m.SetG(x, y, floor); m.SetF(x, y, wall); m.variant[m.I(x, y)] = (byte)rng.Next(4); }
-            List<RectI> rooms;
             if (theme == "crypt" || theme == "ruins" || theme == "lanar") rooms = RoomsAndCorridors(wall, floor);
             else rooms = Caves(wall);
             if (rooms.Count < 2) rooms = RoomsAndCorridors(wall, floor);
@@ -2346,6 +2580,7 @@ namespace Arthalion
                 // skarbiec i strażnik
                 AddChest(new P2(far.cx, Math.Max(far.y + 1, far.cy - 1)), 2, false);
                 var ch = lv.ObjectAt(far.cx, Math.Max(far.y + 1, far.cy - 1));
+                if (ch != null) ch.data = "treasure";   // skarbiec – nie odnawia się
                 if (ch != null) foreach (var t in dg.treasure) if (rng.Chance(t.chance)) ch.items.Add(new ItemStack(t.item, rng.Range(t.min, Math.Max(t.min, t.max))));
                 if (!string.IsNullOrEmpty(dg.boss)) lv.spawns.Add(new SpawnPoint { id = 9000 + depth, x = far.cx, y = far.cy + 1, monster = dg.boss });
                 if (!string.IsNullOrEmpty(dg.bossScript)) { var o = lv.AddObject("special", far.cx + 1, far.cy, "lanar_sigil", false, false); o.script = dg.bossScript; o.name = db.Text("sigil_" + d.id, "Dziwny znak na posadzce."); }
@@ -2363,7 +2598,11 @@ namespace Arthalion
                     if (db.tiles.ContainsKey(f)) m.SetF(x, y, f);
                 }
                 if (rng.Chance(0.18)) { var p = new P2(r.x + 1 + rng.Next(Math.Max(1, r.w - 2)), r.y + 1 + rng.Next(Math.Max(1, r.h - 2))); if (!m.HasF(p.x, p.y) && lv.ObjectAt(p.x, p.y) == null) AddChest(p, Math.Min(2, dg.danger / 2), rng.Chance(0.4)); }
-                if (theme == "mine" && rng.Chance(0.35)) { var p = WallNear(r); if (p.x >= 0) { m.SetF(p.x, p.y, null); var o = lv.AddObject("mine", p.x, p.y, "ore_vein", true, false); o.data2 = d.id == "kazallach" ? "red_ore:0.8:2,iron_ore:0.6:2" : "iron_ore:0.8:2,silver_ore:0.25:1,coal:0.5:2"; } }
+                if (theme == "mine" && rng.Chance(0.35))
+                {
+                    var p = WallNear(r);
+                    if (p.x >= 0) PlaceOreVein(p, "iron_ore:0.8:2,silver_ore:0.25:1,coal:0.5:2");
+                }
                 if (theme == "lava" || theme == "volcano") { if (rng.Chance(0.3)) Pool(r, "lava"); }
                 if (theme == "cave" && rng.Chance(0.15)) Pool(r, "water_shallow");
                 if (theme == "crypt" && rng.Chance(0.1)) { var p = new P2(r.cx, r.cy); if (!m.HasF(p.x, p.y) && lv.ObjectAt(p.x, p.y) == null) { var a = lv.AddObject("altar", p.x, p.y, "altar_kainer", true, false); a.data = "kainer"; a.name = "Ołtarz Kainera"; } }
@@ -2383,6 +2622,51 @@ namespace Arthalion
             // pułapki w kryptach
             if (theme == "crypt" || theme == "lanar") for (int i = 0; i < 4; i++) { var r = rooms[rng.Next(rooms.Count)]; var p = new P2(r.cx + rng.Range(-1, 1), r.cy + rng.Range(-1, 1)); if (m.TileWalkable(p.x, p.y) && lv.ObjectAt(p.x, p.y) == null && P2.Cheb(p, start) > 4) lv.AddObject("trap", p.x, p.y, "trap_hidden", false, false); }
             return lv;
+        }
+
+        void FloodHarborRooms(List<RectI> rooms)
+        {
+            // Środek sali i wejście do lochu pozostają suche.
+            for (int i = 1; i < rooms.Count; i++)
+            {
+                var room = rooms[i];
+                for (int y = room.cy + 1; y < Math.Min(room.cy + 3, room.y + room.h); y++)
+                    for (int x = room.x + 1; x < room.x + room.w - 1; x++)
+                        FloodTile(x, y);
+            }
+        }
+
+        void PlaceKazallachVeins()
+        {
+            var reachable = ReachableFrom(lv, lv.entries["start"]);
+            var walls = new List<P2>();
+            for (int y = 1; y < m.h - 1; y++)
+                for (int x = 1; x < m.w - 1; x++)
+                {
+                    if (m.FId(x, y) != "basalt_wall" || lv.ObjectAt(x, y) != null) continue;
+                    var p = new P2(x, y);
+                    foreach (var dir in SideDir)
+                    {
+                        var approach = p + dir;
+                        if (!reachable[m.I(approach.x, approach.y)] || lv.Blocked(approach.x, approach.y)) continue;
+                        walls.Add(p);
+                        break;
+                    }
+                }
+
+            for (int i = 0; i < 3 && walls.Count > 0; i++)
+            {
+                int index = rng.Next(walls.Count);
+                PlaceOreVein(walls[index], "red_ore:0.8:2,iron_ore:0.6:2");
+                walls.RemoveAt(index);
+            }
+        }
+
+        void PlaceOreVein(P2 p, string loot)
+        {
+            m.SetF(p.x, p.y, null);
+            var vein = lv.AddObject("mine", p.x, p.y, "ore_vein", true, false);
+            vein.data2 = loot;
         }
 
         P2 WallNear(RectI r)
@@ -2521,13 +2805,49 @@ namespace Arthalion
             FillGround();
             if (biome.id.Contains("mountain")) { for (int y = 0; y < m.h; y++) for (int x = 0; x < m.w; x++) if (U.Fbm(seed, x * 0.12f, y * 0.12f, 2) > 0.66f) m.SetF(x, y, biome.wall ?? "mountain_wall"); }
             ScatterFeatures(biome.featureDensity * 0.7f, (x, y) => true);
-            Road(new P2(0, m.h / 2), new P2(m.w - 1, m.h / 2), biome.road ?? "dirt_road", 2);
-            Clear(new P2(3, m.h / 2), 2);
-            Clear(new P2(m.w / 2 + 6, m.h / 2), 4);
-            lv.entries["start"] = new P2(3, m.h / 2);
+            string road = biome.road ?? "dirt_road";
+            var exit = new P2(m.w - 1, m.h / 2);
+            Road(new P2(0, exit.y), exit, road, 2);
+            Clear(new P2(3, exit.y), 2);
+            Clear(new P2(m.w / 2 + 6, exit.y), 4);
+            for (int x = exit.x - 3; x <= exit.x; x++)
+                for (int dy = -Level.RoadExitHalfWidth; dy <= Level.RoadExitHalfWidth; dy++)
+                {
+                    m.SetG(x, exit.y + dy, road);
+                    m.SetF(x, exit.y + dy, null);
+                }
+            lv.entries["start"] = new P2(3, exit.y);
+            lv.entries["road_exit"] = exit;
+            lv.AddLabel("Wyjście na szlak", exit.x - 4, exit.y, "gate", exit.x, exit.y);
             lv.entries["enemies"] = new P2(m.w / 2 + 6, m.h / 2);
             lv.isEncounter = true;
             lv.name = "Na szlaku";
+            return lv;
+        }
+
+        /// <summary>Walka na morzu: pokład statku (deski) otoczony głęboką wodą. Na rufie luk pod pokład (wyjście z walki – statek próbuje odpłynąć),
+        /// dwa maszty, beczki i skrzynie przy burtach. Wejścia: start (rufa), enemies (dziób – abordaż), water (woda przed dziobem – smok morski).</summary>
+        public Level GenerateShipDeck(long seed, bool isWinter)
+        {
+            ld = null; winter = isWinter;
+            Init(42, 28, seed, "coast");
+            for (int y = 0; y < m.h; y++) for (int x = 0; x < m.w; x++) { m.SetF(x, y, null); m.SetG(x, y, "water_deep"); }
+            int y0 = 9, y1 = 18, x0 = 9, x1 = 28;
+            for (int x = x0; x <= x1 + 4; x++)
+            {
+                int inset = x <= x1 ? 0 : (x - x1);          // dziób zwęża się ku przodowi
+                for (int y = y0 + inset; y <= y1 - inset; y++) m.SetG(x, y, "dock");
+            }
+            foreach (var p in new[] { new P2(15, 13), new P2(23, 14) }) m.SetF(p.x, p.y, "support_beam");   // maszty
+            foreach (var p in new[] { new P2(x0 + 1, y0), new P2(x0 + 2, y0), new P2(x0 + 1, y1), new P2(19, y0), new P2(26, y1), new P2(27, y0) })
+                m.SetF(p.x, p.y, rng.Chance(0.5) ? "barrel" : "crate");
+            var hatch = lv.AddObject("exit", x0 + 1, 14, "stairs_down", false, false);
+            hatch.data = "world"; hatch.name = "Luk pod pokład";
+            lv.entries["start"] = new P2(x0 + 4, 14);
+            lv.entries["enemies"] = new P2(x1 - 2, 14);
+            lv.entries["water"] = new P2(x1 + 7, 13);
+            lv.isEncounter = true;
+            lv.name = "Na pokładzie";
             return lv;
         }
 

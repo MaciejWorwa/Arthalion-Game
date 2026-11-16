@@ -66,7 +66,7 @@ namespace Arthalion
             "<b>Zielarstwo</b> (0–100)\nRośliny można zebrać, gdy Zielarstwo + 2 × Percepcja ≥ trudność rośliny.\nWiększa szansa na dodatkowe porcje i rzadsze zatrucia przy zbieraniu.\nRośnie przy zbieraniu roślin.",
             "<b>Alchemia</b> (0–100)\nWiększa szansa powodzenia receptur i eksperymentów. Od 35 punktów mikstury wychodzą lepszej jakości.\nRośnie przy warzeniu mikstur i odkrywaniu nowych receptur.",
             "<b>Kowalstwo</b> (0–100)\nWytapianie, kucie broni i zbroi, wyprawianie skór przy kowadle i palenisku. Receptura się uda, gdy Kowalstwo + 2 × (Siła − 5) ≥ jej trudność.\nOd 35 punktów wyroby są dobrej jakości (★), od 70 – mistrzowskiej (★★): broń +6% obrażeń i +2% celności, zbroja +1 pancerza za każdą gwiazdkę.\nRośnie przy kuciu, naprawach, ulepszaniu i ryciu run.",
-            "<b>Przetrwanie</b> (0–100)\nSzybsze podróże pieszo i konno (+0,25% za punkt), rzadsze zasadzki, częstsze znaleziska w drodze, łatwiejsze wymykanie się wrogom na szlaku.\nPomaga przy gotowaniu.\nRośnie w podróży i przy wymykaniu się zagrożeniom na szlaku.",
+            "<b>Przetrwanie</b> (0–100)\nSzybsze podróże pieszo i konno (+0,25% za punkt), łatwiejsze odkrywanie ukrytych miejsc i omijanie walk. Łagodzi skutki pogody na szlaku do 60%.\nPomaga przy gotowaniu.\nRośnie w podróży, przy próbach ominięcia walki, podczas trudnej pogody, przy gotowaniu, dostrzeganiu pułapek i na lekcjach.",
             "<b>Handel</b> (0–100)\nKażdy punkt: ceny korzystniejsze o 0,3%.\nRośnie przy kupowaniu i sprzedawaniu.",
             "<b>Skradanie</b> (0–100)\nPodczas skradania (X) wrogowie dostrzegają cię z mniejszej odległości. Ułatwia otwieranie zamków i wymykanie się z zasadzek, każdy punkt to +0,05% uniku.\nRośnie, gdy skradasz się w pobliżu wroga, który cię jeszcze nie zauważył, przy ciosie z ukrycia, otwieraniu zamków i kradzieży kieszonkowej." };
         public static readonly string[] Elements = { "fire", "ice", "water", "earth", "air" };
@@ -251,6 +251,7 @@ namespace Arthalion
             {
                 if (!biomes.ContainsKey(l.biome)) w.Add("lokacja " + l.id + ": brak biomu " + l.biome);
                 foreach (var k in l.monsters.Keys) CheckMon("lokacja " + l.id, k);
+                foreach (var k in l.moonSpawns.Keys) CheckMon("nocne siedlisko " + l.id, k);
                 foreach (var story in l.storyObjects)
                 {
                     if (string.IsNullOrEmpty(story.dialogue) || !dialogues.ContainsKey(story.dialogue)) w.Add("lokacja " + l.id + ": brak dialogu obiektu " + story.name);
@@ -294,7 +295,14 @@ namespace Arthalion
                 }
                 foreach (var r in q.rewards) CheckItem("zadanie " + q.id, r.item);
             }
-            foreach (var e in encounters.Values) foreach (var k in e.monsters.Keys) CheckMon("spotkanie " + e.id, k);
+            foreach (var e in encounters.Values)
+            {
+                foreach (var k in e.monsters.Keys) CheckMon("spotkanie " + e.id, k);
+                foreach (var item in e.loot) CheckItem("spotkanie " + e.id, item.item);
+                foreach (var link in e.routeLinks)
+                    if (!routes.Exists(r => link == r.a + "|" + r.b || link == r.b + "|" + r.a))
+                        w.Add("spotkanie " + e.id + ": brak trasy " + link);
+            }
             foreach (var h in homelands.Values) if (!locations.ContainsKey(h.startLocation)) w.Add("ojczyzna " + h.id + ": brak lokacji " + h.startLocation);
             return w;
         }

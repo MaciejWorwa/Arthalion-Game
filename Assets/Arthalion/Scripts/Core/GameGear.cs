@@ -1,6 +1,7 @@
 // Arthalion RPG - zużycie i naprawa sprzętu, ulepszenia kowalskie, runy, wypalanie się pochodni i latarni.
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Arthalion
 {
@@ -93,6 +94,10 @@ namespace Arthalion
             public int minutes, price;
         }
 
+        public const int GlueRepairMinutes = 20;
+        /// <summary>Spoiwa alchemiczne do naprawy (przedmioty z <c>use.repair</c>), od najsłabszego.</summary>
+        public List<ItemDef> RepairGlues() => db.items.Values.Where(d => d.use != null && d.use.repair > 0).OrderBy(d => d.use.repair).ToList();
+
         public float ForgeRepairCap => Math.Min(1f, 0.5f + stats.Skill("smithing") / 200f);
         public float KitRepairCap => Math.Min(0.95f, 0.4f + stats.Skill("smithing") / 200f + stats.Mod("field_repair") * 0.75f);
 
@@ -110,6 +115,16 @@ namespace Arthalion
                 p.price = Math.Max(2, (int)Math.Ceiling(d.value * (1 - p.from) * 0.4f * (1 + 0.3f * s.up) * stats.PriceFactor()) + 2);
                 p.minutes = 60;
                 if (state.pc.gold < p.price) { p.why = "Kowal chce " + p.price + " " + db.config.currencyShort + " – nie stać cię."; return p; }
+                p.can = true; return p;
+            }
+            var glue = db.Item(mode);
+            if (glue?.use != null && glue.use.repair > 0)
+            {
+                // spoiwo alchemiczne: stała część wytrzymałości, do pełna, bez kowadła i bez Kowalstwa
+                p.to = Math.Min(1f, p.from + glue.use.repair);
+                p.material = glue.id; p.units = 1;
+                p.minutes = GlueRepairMinutes;
+                if (CountItem(glue.id) < 1) { p.why = "Brakuje: " + glue.name + " (uwarzysz w alchemii)."; return p; }
                 p.can = true; return p;
             }
             if (mode == "kit")
@@ -165,8 +180,9 @@ namespace Arthalion
             float done = WorkFor(p.minutes);
             float to = p.from + (p.to - p.from) * done;
             Gear.SetCond(db, s, to);
-            TrainSkill("smithing", 0.3f + (to - p.from) * 2.5f, GearDifficulty(db.Item(s.id)));
-            Msg((done < 0.999f ? "Naprawa przerwana: " : "Naprawiasz: ") + n + " – stan " + Pct(to) + ".", done < 0.999f ? MsgType.Info : MsgType.Good);
+            bool glued = mode != "forge" && mode != "kit";
+            if (!glued) TrainSkill("smithing", 0.3f + (to - p.from) * 2.5f, GearDifficulty(db.Item(s.id)));   // klej nie uczy kowalstwa
+            Msg((done < 0.999f ? "Naprawa przerwana: " : glued ? "Sklejasz: " : "Naprawiasz: ") + n + " – stan " + Pct(to) + ".", done < 0.999f ? MsgType.Info : MsgType.Good);
             stats.Recalc();
             return true;
         }

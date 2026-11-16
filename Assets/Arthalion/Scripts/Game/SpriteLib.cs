@@ -28,6 +28,23 @@ namespace Arthalion.UnityGame
 
         public static bool Has(string category, string name) => Tex(category, name) != null;
 
+        /// <summary>Sprite o większej gęstości pikseli (density = ile pikseli tekstury przypada na piksel gry, np. smoki: 2).
+        /// Wielkość na ekranie jak grafiki 32 px/pole, a szczegóły dwa razy drobniejsze. Punkt obrotu w środku dolnego kafla.</summary>
+        public static Sprite GetDense(string category, string name, int density)
+        {
+            if (density <= 1) return Get(category, name);
+            string key = category + "/" + (name ?? "") + "@" + density;
+            if (cache.TryGetValue(key, out var s)) return s;
+            var t = Tex(category, name);
+            if (t == null) return Get(category, name);
+            int ppu = PPU * density;
+            float pivotY = t.height <= ppu ? 0.5f : (ppu * 0.5f) / t.height;
+            s = Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(0.5f, pivotY), ppu);
+            s.name = name;
+            cache[key] = s;
+            return s;
+        }
+
         /// <summary>Sprite z punktem obrotu w środku dolnego kafla (wysokie drzewa, duże potwory).</summary>
         public static Sprite Get(string category, string name, bool fallback = true)
         {

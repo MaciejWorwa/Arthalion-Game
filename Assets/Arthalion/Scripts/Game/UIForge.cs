@@ -8,7 +8,7 @@ namespace Arthalion.UnityGame
     {
         int forgeTab;                 // 0 wyroby, 1 naprawa, 2 ulepszanie, 3 runy
         ItemStack gearSel;
-        string repairMode = "forge";  // forge, kit (zestaw naprawczy)
+        string repairMode = "forge";  // forge, kit (zestaw naprawczy) albo id spoiwa (Górniczy Klej, Żmijowy Splot)
         string runeSel;
         bool smithService;            // panel otwarty u kowala – usługi za opłatą
         string smithName;
@@ -22,9 +22,9 @@ namespace Arthalion.UnityGame
             panel = Panel.Craft;
         }
 
-        void OpenRepairKit()
+        void OpenRepairKit(string mode = "kit")
         {
-            smithService = false; craftStation = "forge"; forgeTab = 1; repairMode = "kit"; gearSel = null;
+            smithService = false; craftStation = "forge"; forgeTab = 1; repairMode = mode; gearSel = null;
             panel = Panel.Craft;
         }
 
@@ -146,15 +146,24 @@ namespace Arthalion.UnityGame
             string mode = smithService ? "npc" : repairMode;
             if (!smithService)
             {
-                string[] modes = { "forge", "kit" }; string[] names = { "Przy kowadle", "Zestawem naprawczym" };
-                for (int i = 0; i < 2; i++)
+                // kowadło, zestaw naprawczy i spoiwa alchemiczne (te – gdy je masz albo są wybrane)
+                var modes = new List<string> { "forge", "kit" };
+                var names = new List<string> { "Przy kowadle", "Zestawem naprawczym (" + game.CountItem("repair_kit") + ")" };
+                foreach (var gl in game.RepairGlues())
+                    if (game.CountItem(gl.id) > 0 || repairMode == gl.id) { modes.Add(gl.id); names.Add(gl.name + " (" + game.CountItem(gl.id) + ")"); }
+                for (int i = 0; i < modes.Count; i++)
                 {
-                    var br = new Rect(x + i * (w / 2 + 2), y, w / 2 - 2, 26);
-                    if (GUI.Button(br, names[i] + (i == 1 ? " (" + game.CountItem("repair_kit") + ")" : ""), repairMode == modes[i] ? UIStyle.buttonSel : UIStyle.buttonSmall)) repairMode = modes[i];
-                    if (br.Contains(Event.current.mousePosition)) tooltipText = i == 0 ? "Pełniejsza naprawa przy kowadle: potrzebny materiał (" + db.ItemName(Gear.RepairMaterial(db.Item(gearSel.id), out _)) + ") i czas. Granica: " + Mathf.RoundToInt(game.ForgeRepairCap * 100) + "% (Kowalstwo)."
-                        : "Naprawa w drodze, bez kowadła: +35% wytrzymałości, najwyżej do " + Mathf.RoundToInt(game.KitRepairCap * 100) + "%. Zużywa jeden zestaw, trwa pół godziny.";
+                    var br = new Rect(x + (i % 2) * (w / 2 + 2), y + (i / 2) * 30, w / 2 - 2, 26);
+                    if (GUI.Button(br, names[i], repairMode == modes[i] ? UIStyle.buttonSel : UIStyle.buttonSmall)) repairMode = modes[i];
+                    if (br.Contains(Event.current.mousePosition))
+                    {
+                        var gd2 = db.Item(modes[i]);
+                        tooltipText = i == 0 ? "Pełniejsza naprawa przy kowadle: potrzebny materiał (" + db.ItemName(Gear.RepairMaterial(db.Item(gearSel.id), out _)) + ") i czas. Granica: " + Mathf.RoundToInt(game.ForgeRepairCap * 100) + "% (Kowalstwo)."
+                            : i == 1 ? "Naprawa w drodze, bez kowadła: +35% wytrzymałości, najwyżej do " + Mathf.RoundToInt(game.KitRepairCap * 100) + "%. Zużywa jeden zestaw, trwa pół godziny."
+                            : "Klejenie bez kowadła i bez Kowalstwa: +" + Mathf.RoundToInt(gd2.use.repair * 100) + "% wytrzymałości (do pełna). Zużywa jedną porcję, trwa " + Game.GlueRepairMinutes + " minut.";
+                    }
                 }
-                y += 34;
+                y += ((modes.Count + 1) / 2) * 30 + 4;
             }
             var p = game.PlanRepair(gearSel, mode);
             Line(x, ref y, w, "Stan: <b>" + Mathf.RoundToInt(p.from * 100) + "%</b> → <b>" + UIStyle.Col(Mathf.RoundToInt(p.to * 100) + "%", p.to > p.from ? UIStyle.good : UIStyle.dim) + "</b>", UIStyle.label);
@@ -163,10 +172,12 @@ namespace Arthalion.UnityGame
             {
                 if (p.material != null) Line(x, ref y, w, "Zużyjesz: " + db.ItemName(p.material) + " ×" + p.units + UIStyle.Col("  (masz " + game.CountItem(p.material) + ")", game.CountItem(p.material) >= p.units ? UIStyle.good : UIStyle.bad));
                 Line(x, ref y, w, "Czas pracy: " + Hours(p.minutes) + UIStyle.Col("  (przerwie ją wróg – wtedy naprawa częściowa)", UIStyle.dim));
-                Line(x, ref y, w, UIStyle.Col("Granica naprawy " + (mode == "kit" ? "zestawem: " + Mathf.RoundToInt(game.KitRepairCap * 100) : "przy kowadle: " + Mathf.RoundToInt(game.ForgeRepairCap * 100)) + "% – rośnie z Kowalstwem (masz " + (int)game.stats.Skill("smithing") + ").", UIStyle.dim));
+                if (mode == "kit" || mode == "forge")
+                    Line(x, ref y, w, UIStyle.Col("Granica naprawy " + (mode == "kit" ? "zestawem: " + Mathf.RoundToInt(game.KitRepairCap * 100) : "przy kowadle: " + Mathf.RoundToInt(game.ForgeRepairCap * 100)) + "% – rośnie z Kowalstwem (masz " + (int)game.stats.Skill("smithing") + ").", UIStyle.dim));
+                else Line(x, ref y, w, UIStyle.Col("Spoiwo nie wymaga Kowalstwa ani kowadła – i niczego cię nie uczy.", UIStyle.dim));
             }
             if (!p.can && p.why != null) Line(x, ref y, w, UIStyle.Col(p.why, p.from >= 0.995f ? UIStyle.good : UIStyle.bad));
-            ActionButton(new Rect(x, dr.yMax - 50, w, 36), mode == "npc" ? "Zleć naprawę (" + p.price + " " + db.config.currencyShort + ")" : "Napraw", p.can, p.why, () => { if (game.Repair(gearSel, mode)) audio?.Play("craft", 0.8f); });
+            ActionButton(new Rect(x, dr.yMax - 50, w, 36), mode == "npc" ? "Zleć naprawę (" + p.price + " " + db.config.currencyShort + ")" : mode == "forge" || mode == "kit" ? "Napraw" : "Sklej", p.can, p.why, () => { if (game.Repair(gearSel, mode)) audio?.Play("craft", 0.8f); });
         }
 
         void DrawUpgradePane(float x, float y, float w, Rect dr)

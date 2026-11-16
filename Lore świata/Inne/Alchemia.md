@@ -478,7 +478,7 @@
 | --------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
 | ★ **Błogosławiony Eliksir** | Zwiększa skuteczność rzucania zaklęć                         | kwiat Noctusa / nektar Noctusa + popiół + łzy kapłana + woda                                      |
 | **Magiczne Kadzidło**       | Wzmacnia rytuały wykonywane w jego dymie                     | kwiat Noctusa + żywica + łzy kapłana + popiół                                                     |
-| **Szept Pustyni**           | Wspomaga magię ziemi i powietrza                             | piasek z ciała piaskuna + nektar Noctusa + alkohol                                                |
+| **Szept Pustyni**           | Wzmacnia zaklęcia wszystkich żywiołów                        | piasek z ciała piaskuna + nektar Noctusa + alkohol                                                |
 | **Ciężar Ziemi**            | Zwiększa odporność i więź z ziemią                           | kryształ ze skamielca / sproszkowana kora Złotej Wierzby + sproszkowany skałokorzeń + miód + woda |
 | **Maść Kamiennej Skóry**    | Tymczasowo zwiększa twardość skóry                           | kryształ ze skamielca + sproszkowany skałokorzeń + tłuszcz zwierzęcy + wosk                       |
 | **Eliksir Szczęścia**       | Zwiększa prawdopodobieństwo korzystnych zbiegów okoliczności | wibrys peszaka + liść Złotej Wierzby + nektar Noctusa + miód                                      |

@@ -94,9 +94,17 @@ namespace Arthalion
             var seen = new HashSet<string>(StringComparer.CurrentCultureIgnoreCase);
             foreach (var l in db.locations.Values)
             {
-                if (l.hidden) continue;
-                if (l.monsters.ContainsKey(id) && seen.Add(l.name)) places.Add(l.name);
-                if (l.dungeon != null && (l.dungeon.monsters.ContainsKey(id) || l.dungeon.boss == id))
+                if (l.hidden && (!state.locations.TryGetValue(l.id, out var known) || !known.discovered)) continue;
+                if (l.moonSpawns.ContainsKey(id) && seen.Add(l.name)) places.Add(l.name + " (nocą, częściej przy pełni)");
+                if ((l.bosses.Contains(id) || (!MapGenerator.UsesMoonSpawns(id) && l.monsters.ContainsKey(id))) && seen.Add(l.name))
+                    places.Add(l.name + (db.Monster(id)?.nightOnly == true ? " (nocą)" : ""));
+                if (l.rareMonsters != null && l.rareMonsters.ContainsKey(id) && seen.Add(l.name))
+                {
+                    string season = id == "wild_blue_dragon" ? "pełnia" : id == "green_dragon" ? "nów"
+                        : id == "white_dragon" ? "Czas Mrozu" : "Czas Słońca";
+                    places.Add(l.name + " (" + season + ", po zdobyciu Klucza Tigarusa)");
+                }
+                if (l.dungeon != null && (l.dungeon.boss == id || (MapGenerator.SpawnLimit(l.id, 1, id) > 0 && l.dungeon.monsters.ContainsKey(id))))
                 {
                     string dn = l.dungeon.name ?? l.name;
                     if (seen.Add(dn)) places.Add(dn + (l.dungeon.boss == id ? " (najgłębiej)" : ""));
@@ -106,12 +114,13 @@ namespace Arthalion
             {
                 if (b.id != null && b.id.StartsWith("dungeon")) continue;
                 bool day = b.monsters.ContainsKey(id), night = b.nightMonsters.ContainsKey(id);
-                if (!day && !night) continue;
+                if ((!day && !night) || MapGenerator.UsesMoonSpawns(id)) continue;
                 string n = b.name ?? b.id;
-                if (seen.Add(n)) lands.Add(n + (!day ? " (nocą)" : ""));
+                if (seen.Add(n)) lands.Add(n + (!day || db.Monster(id)?.nightOnly == true ? " (nocą)" : ""));
             }
             roads = false;
-            foreach (var e in db.encounters.Values) if (e.monsters.ContainsKey(id)) { roads = true; break; }
+            foreach (var e in db.encounters.Values) if (e.monsters.ContainsKey(id) && !(e.routeTypes.Count == 1 && e.routeTypes[0] == "sea")) { roads = true; break; }
+            foreach (var e in db.encounters.Values) if (e.monsters.ContainsKey(id) && e.routeTypes.Count == 1 && e.routeTypes[0] == "sea") { places.Add("na pełnym morzu" + (e.seasonMonths.Count > 0 ? ", w Czasie Burz" : "")); break; }
         }
 
         /// <summary>Jedna lista do testów i podpowiedzi: miejsca, krainy, „napaść w drodze”.</summary>

@@ -294,6 +294,15 @@ class Program {
         try { lv = gen.Generate(l, depth, 12345 + depth, false); lvls++; }
         catch (Exception e) { Check(false, $"gen {l.id}/{depth}: {e.Message}\n{e.StackTrace}"); continue; }
         P2 start = lv.entries.ContainsKey("start") ? lv.entries["start"] : (lv.entries.ContainsKey("stairs_up") ? lv.entries["stairs_up"] : new P2(1,1));
+        if (l.id == "kazallach" && depth > 0) {
+          var veins = lv.objects.Where(o => o.kind == "mine" && o.data2.StartsWith("red_ore:")).ToArray();
+          Check(veins.Length == 3, $"Kazallach/{depth}: trzy żyły czerwonej rudy");
+          foreach (var vein in veins)
+            Check(P2.Dirs8.Any(dir => {
+              var approach = new P2(vein.x, vein.y) + dir;
+              return lv.map.In(approach) && !lv.Blocked(approach.x, approach.y) && Reachable(lv, start, approach);
+            }), $"Kazallach/{depth}: dostęp do żyły {vein.id}");
+        }
         // dojście do schodów w dół
         var down = lv.objects.FirstOrDefault(o => o.kind=="stairs_down");
         if (depth>0 && depth < l.dungeon.levels) Check(down!=null && Reachable(lv, start, new P2(down.x,down.y)), $"{l.id}/{depth}: schody w dół nieosiągalne");
@@ -1854,7 +1863,7 @@ class Program {
       // słownik DSL: każdy warunek i akcja w dialogach, plotkach i zdarzeniach są znane silnikowi
       var condKeys = new HashSet<string> { "flag","var","quest","questdone","lesson","lessondone","queststarted","item","has","near","race","prof","god","nogod","licence","home","rep","season","night","day","fullmoon","chance","loc","kingdom","shopstock","ability","recipe","horse","hardcore","marks","contract","nolicence","npclicence","wanted","killed","dead","since","status","wield","wieldmat","feature","npcpick","house","housefurn","festival","fair","npcmark","npcgod","npcblessing" };
       var cmpKeys = new HashSet<string> { "gold","level","faith","heresy","day","marks" };
-      var actKeys = new HashSet<string> { "flag","unflag","var","give","take","removeitem","gold","xp","quest","stage","complete","fail","rep","faith","heresy","shop","inn","train","alchemy","contracts","initiate","setgod","licence","heal","cure","teach","recipe","msg","lore","journal","payfine","despawn","provoke","dialogue","spawn","discover","horse","bless","teleport","end","endgame","duel","clear_trail","release_birds","take_tiara","leave_tiara","seal_grove","sethome","kill_npc","hostile","leave","strain","attr","skill","lesson","time","stamp","dungeon","screen","buy_house","buy_furn","home_sleep","scenario","contest","npcmark","lich_orders","spawnclose" };
+      var actKeys = new HashSet<string> { "flag","unflag","var","give","take","removeitem","gold","xp","quest","stage","complete","fail","rep","faith","heresy","shop","inn","train","alchemy","contracts","initiate","setgod","licence","heal","cure","teach","recipe","msg","lore","journal","payfine","despawn","provoke","dialogue","spawn","discover","horse","bless","teleport","end","endgame","duel","clear_trail","glow_trail","release_birds","take_tiara","leave_tiara","seal_grove","sethome","kill_npc","hostile","leave","strain","attr","skill","lesson","time","stamp","dungeon","screen","buy_house","buy_furn","home_sleep","scenario","contest","npcmark","lich_orders","spawnclose" };
       condKeys.Add("bribe");
       actKeys.Add("bribe");
       var badDsl = new List<string>();
@@ -3419,6 +3428,160 @@ class Program {
       Check(db.quests.Values.Where(q => !q.main && q.id != "sq_lost_wagon").All(q => q.npcs != null && q.npcs.Count > 0 && q.npcs.All(id => db.npcs.ContainsKey(id))), "każde zadanie poboczne zna swoich zleceniodawców");
       Console.WriteLine("  część 49: OK (list z ciała, Teodor za Ilse, Brenna za Bormfara, porażka zadań)");
     } catch (Exception e) { Check(false, "część 49: " + e); }
+    // 18z. część 51: przesyłki do rąk własnych – adresat w miejscu doręczenia, przekazanie w rozmowie
+    try {
+      var gp = new Game(db);
+      gp.NewGame(new Game.NewGameOptions { name="Posłaniec", race="human", profession="mercenary", homeland="ligort", seed=61 });
+      gp.state.pc.level = 5;
+      int deliveries = 0, namedRec = 0, noRec = 0; var recRoles = new HashSet<string>();
+      foreach (var l in db.locations.Values.Where(x => x.features.Contains("notice")))
+        for (int week = 0; week < 4; week++) {
+          gp.state.contracts.Clear(); gp.state.time.day = week * 7;
+          foreach (var c in gp.BoardContracts(l.id).Where(c => c.type == "deliver")) {
+            deliveries++;
+            if (string.IsNullOrEmpty(c.recipientName) || string.IsNullOrEmpty(c.recipientTitle) || !c.text.Contains(c.recipientName) || c.text.Contains("{")) { noRec++; Console.WriteLine("    bez adresata: " + l.id + " " + c.text); }
+            if (c.recipientNpc != null) { namedRec++; Check(db.locations[c.destLocation].npcs.Any(p => p.npc == c.recipientNpc), "nazwany adresat mieszka w miejscu doręczenia: " + c.recipientNpc); }
+            recRoles.Add(c.recipientRole);
+          }
+        }
+      Check(deliveries > 20 && noRec == 0, $"każda przesyłka ma adresata w treści ({deliveries} dostaw, bez adresata {noRec})");
+      Check(namedRec > 0 && namedRec < deliveries && recRoles.Count >= 5, $"adresaci: postacie nazwane ({namedRec}) i mieszkańcy różnych fachów ({string.Join(", ", recRoles)})");
+      gp.state.contracts.Clear(); gp.state.time.day = 30;
+      gp.EnterLocation("przylesie", "edge");
+
+      // zwykły mieszkaniec Marwen
+      var p1 = new ContractState { id="p51a", template="deliver", title="Przesyłka – Marwen", type="deliver", giverLocation="przylesie", destLocation="marwen", reward=55, xp=40 };
+      gp.state.contracts.Add(p1); gp.AcceptContract(p1);
+      Check(p1.recipientName != null && p1.recipientNpc == null && gp.CountItem("parcel") == 1 && p1.text.Contains(p1.recipientName), "przyjęcie: adresat z Marwen i przesyłka w plecaku");
+      int gold0 = gp.PC.gold;
+      gp.LeaveToWorld(); gp.EnterLocation("marwen", "edge");
+      Check(!p1.done && gp.CountItem("parcel") == 1, "samo dotarcie na miejsce nie kończy dostawy");
+      var rec = gp.level.actors.OfType<NpcActor>().Where(n => !n.dead && gp.IsRecipient(p1, n)).ToList();
+      Check(rec.Count == 1 && rec[0].role == p1.recipientRole && rec[0].gender == p1.recipientGender && rec[0].race == p1.recipientRace, "w osadzie jest dokładnie jeden adresat – imię, fach, płeć i rasa z kontraktu");
+      var other = gp.level.actors.OfType<NpcActor>().First(n => !n.dead && !n.hostile && n.npcId == null && !rec.Contains(n));
+      gp.StartDialogue(other);
+      Check(gp.dialogue != null && !gp.dialogue.options.Any(o => o.act != null && o.act.StartsWith("deliver:")), "inny mieszkaniec nie przyjmuje przesyłki");
+      gp.EndDialogue();
+      string recName = rec.Count > 0 ? rec[0].name : null;
+      gp.LoadFromJson(gp.SaveToJson());
+      p1 = gp.state.contracts.Single(c => c.id == "p51a");
+      gp.LeaveToWorld(); gp.state.time.day += 5; gp.EnterLocation("marwen", "edge");
+      rec = gp.level.actors.OfType<NpcActor>().Where(n => !n.dead && gp.IsRecipient(p1, n)).ToList();
+      Check(rec.Count == 1 && rec[0].name == recName, "po zapisie i powrocie po kilku dniach – ten sam adresat");
+      gp.StartDialogue(rec[0]);
+      int oi = gp.dialogue.options.FindIndex(o => o.act == "deliver:" + p1.id);
+      Check(oi >= 0, "adresat ma w rozmowie opcję przekazania przesyłki");
+      gp.ChooseOption(oi);
+      Check(p1.done && p1.outcome == ContractOutcome.Completed && gp.PC.gold == gold0 + 55 && gp.CountItem("parcel") == 0, "przekazanie: zapłata i przesyłka oddana");
+      Check(gp.dialogue != null && gp.dialogue.node.id == "@reply" && gp.dialogue.text.Contains("55 talor") && !gp.dialogue.text.Contains("{"), "adresat odpowiada: " + gp.dialogue?.text);
+      gp.ChooseOption(gp.dialogue.options.FindIndex(o => o.next != "end"));
+      Check(gp.dialogue != null && !gp.dialogue.options.Any(o => o.act != null && o.act.StartsWith("deliver:")), "po przekazaniu opcji już nie ma, rozmowa trwa dalej");
+      gp.EndDialogue();
+
+      // postać nazwana: Bryn w Walenhall – opcja w jej własnej rozmowie; śmierć adresata – kontrakt przepada bez kary
+      var bd = db.Npc("kucharka_bryn");
+      var p2 = new ContractState { id="p51b", template="deliver", title="Przesyłka – Walenhall", type="deliver", giverLocation="przylesie", destLocation="walenhall", reward=40, xp=40,
+        recipientNpc=bd.id, recipientName=bd.name, recipientTitle=bd.title, recipientRole="villager", recipientGender=bd.gender, recipientRace=bd.race };
+      var od = db.Npc("magazynier_osmund");
+      var p3 = new ContractState { id="p51c", template="deliver", title="Przesyłka – Walenhall", type="deliver", giverLocation="przylesie", destLocation="walenhall", reward=40, xp=40,
+        recipientNpc=od.id, recipientName=od.name, recipientTitle=od.title, recipientRole="villager", recipientGender=od.gender, recipientRace=od.race };
+      gp.state.contracts.Add(p2); gp.state.contracts.Add(p3); gp.AcceptContract(p2); gp.AcceptContract(p3);
+      gp.SetVar("gone_magazynier_osmund", 1);
+      gp.LeaveToWorld(); gp.EnterLocation("walenhall", "edge");
+      var bryn = gp.level.actors.OfType<NpcActor>().Single(n => n.npcId == bd.id && !n.dead);
+      Check(gp.DeliveryFor(bryn) == p2, "Bryn czeka na przesyłkę");
+      gp.StartDialogue(bryn);
+      Check(gp.dialogue.options.Any(o => o.act == "deliver:" + p2.id) && !gp.dialogue.options.Any(o => o.act == "deliver:" + p3.id), "opcja przesyłki w rozmowie postaci nazwanej – tylko jej własnej");
+      gp.EndDialogue();
+      Check(p3.recipientNpc == null && p3.recipientName != od.name && gp.level.actors.OfType<NpcActor>().Count(n => !n.dead && gp.IsRecipient(p3, n)) == 1, "adresat, którego już nie ma w osadzie – przesyłkę przyjmuje ktoś inny");
+      int repL = U.GetOr(gp.state.reputation, "ligort");
+      typeof(Game).GetMethod("Kill", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(gp, new object[] { bryn, null });
+      Check(p2.done && p2.outcome == ContractOutcome.Expired && gp.CountItem("parcel") == 1 && U.GetOr(gp.state.reputation, "ligort") == repL, "śmierć adresata: kontrakt przepada, bez kary reputacji");
+
+      // dawny zapis: przyjęty kontrakt bez adresata kończy się po dotarciu na miejsce
+      var p4 = new ContractState { id="p51d", template="deliver", title="Przesyłka – Marwen", type="deliver", giverLocation="przylesie", destLocation="marwen", reward=30, xp=40, accepted=true, deadlineDay=gp.state.time.day + 20 };
+      gp.state.contracts.Add(p4); gp.AddItem("parcel", 1, true);
+      gp.LeaveToWorld(); gp.EnterLocation("marwen", "edge");
+      Check(p4.done && p4.outcome == ContractOutcome.Completed, "dawny kontrakt bez adresata – jak dotąd, po dotarciu");
+      Console.WriteLine($"  część 51: OK (przesyłki do rąk własnych: {deliveries} dostaw, {namedRec} do postaci nazwanych, role: {string.Join(", ", recRoles)})");
+    } catch (Exception e) { Check(false, "część 51: " + e); }
+    // 18za. część 52: zmiany w alchemii – spoiwa naprawcze, Skałożer na broni, Mikstura Głębin, antytoksyna, atramenty, usunięte wyroby
+    try {
+      var ga = new Game(db);
+      ga.NewGame(new Game.NewGameOptions { name="Alchemiczka", race="human", profession="alchemist", homeland="ligort", gender="f", seed=73 });
+      ga.EnterLocation("przylesie", "edge");
+      foreach (var a in ga.level.actors) if (a is MonsterActor) a.dead = true;
+      int Idx(string id) => ga.state.pc.inventory.FindIndex(s => s.id == id);
+      foreach (var gone in new[] { "tracker_elixir", "alchemical_wax", "ice_seal", "insulating_paste" })
+        Check(db.Item(gone) == null && !db.recipes.ContainsKey(gone), "usunięte z gry: " + gone);
+      Check(db.Item("spider_antitoxin").name == "Antytoksyna z Ogromnego Pająka", "nazwa antytoksyny");
+      Check(db.recipes["insulating_salve"].ingredients.Any(i => i.Contains("resin") && i.Contains("animal_fat")), "Maść Izolacyjna: żywica zamiast tłuszczu");
+      // Szept Pustyni: −10 Piętna ziemi i powietrza, bez energii
+      var pc = ga.state.pc; pc.strain["earth"] = 30; pc.strain["air"] = 5; pc.strain["fire"] = 20; pc.energy = 1;
+      ga.AddItem("desert_whisper", 1, false); ga.UseInventoryItem(Idx("desert_whisper"));
+      Check(Math.Abs(pc.strain["earth"] - 20) < 0.2f && pc.strain["air"] < 0.01f && Math.Abs(pc.strain["fire"] - 20) < 0.2f && pc.energy <= 2, $"Szept Pustyni: Piętno ziemi {pc.strain["earth"]}, powietrza {pc.strain["air"]}, energia {pc.energy}");
+      // spoiwa: naprawa bez Kowalstwa
+      float smith0 = U.GetOr(pc.skills, "smithing");
+      ga.AddItem("iron_sword", 1, false); var sword = pc.inventory[Idx("iron_sword")];
+      Gear.SetCond(db, sword, 0.30f);
+      Check(!ga.PlanRepair(sword, "miners_glue").can, "bez kleju nie skleisz");
+      ga.AddItem("miners_glue", 1, false); ga.AddItem("viper_bond", 1, false);
+      Check(ga.Repair(sword, "miners_glue") && Math.Abs(Gear.Cond(db, sword) - 0.55f) < 0.02f && ga.CountItem("miners_glue") == 0, $"Górniczy Klej: +25% ({Gear.Cond(db, sword)})");
+      Check(ga.Repair(sword, "viper_bond") && Math.Abs(Gear.Cond(db, sword) - 0.90f) < 0.02f && ga.CountItem("viper_bond") == 0, $"Żmijowy Splot: +35% ({Gear.Cond(db, sword)})");
+      Check(Math.Abs(U.GetOr(pc.skills, "smithing") - smith0) < 0.001f, "klejenie nie uczy kowalstwa");
+      ga.AddItem("viper_bond", 1, false); ga.Repair(sword, "viper_bond");
+      Check(Gear.Cond(db, sword) <= 1.0001f && Gear.Cond(db, sword) > 0.99f, "spoiwo naprawia najwyżej do pełna");
+      Check(ga.RepairGlues().Select(d => d.id).SequenceEqual(new[] { "miners_glue", "viper_bond" }), "lista spoiw");
+      // Skałożer na broni: Korozja i kwas przy trafieniu, zostaje pusta fiolka
+      ga.Equip(Idx("iron_sword"));
+      int flasks = ga.CountItem("empty_flask");
+      ga.AddItem("rock_eater", 1, false); ga.UseInventoryItem(Idx("rock_eater"));
+      var coat = ga.player.GetStatus("coat_corroded");
+      Check(coat != null && coat.power == 2 && ga.CountItem("empty_flask") == flasks + 1, "Skałożer nałożony na broń (moc 2, fiolka wraca)");
+      // Mikstura Głębin: zdejmuje Topiel, +50% odporności na wodę na 150 tur
+      float rw0 = ga.stats.Mod("resist_water");
+      ga.player.statuses.Add(new StatusInstance { id = "drown", turns = 5, power = 2 }); ga.stats.Recalc();
+      ga.AddItem("depth_potion", 1, false); ga.UseInventoryItem(Idx("depth_potion"));
+      var dl = ga.player.GetStatus("deep_lungs");
+      Check(!ga.player.Has("drown") && dl != null && dl.turns >= 148 && dl.turns <= 150 && Math.Abs(ga.stats.Mod("resist_water") - rw0 - 0.5f) < 0.01f, "Mikstura Głębin: bez Topieli, odporność na wodę +50% na 150 tur");
+      // Antytoksyna: usuwa zatrucie i chroni przed nim
+      ga.player.statuses.Add(new StatusInstance { id = "poison", turns = 20, power = 3 }); ga.stats.Recalc();
+      float rp0 = ga.stats.Mod("resist_poison");
+      ga.AddItem("spider_antitoxin", 1, false); ga.UseInventoryItem(Idx("spider_antitoxin"));
+      Check(!ga.player.Has("poison") && ga.player.Has("venom_ward") && ga.stats.Mod("resist_poison") > rp0 + 0.39f, "antytoksyna: bez zatrucia, odporność na truciznę");
+      // Atrament Maskujący: świadkowie widzą czar z bliska
+      ga.AddItem("masking_ink", 1, false); ga.UseInventoryItem(Idx("masking_ink"));
+      Check(ga.stats.Mod("witness_range") <= -4 + 0.01f && ga.player.Has("masked_magic"), "Atrament Maskujący: zasięg świadków −4");
+      // Atrament Świetlny: na powierzchni nie działa (i zostaje), w podziemiach odkrywa drogę do wyjścia
+      ga.AddItem("glow_ink", 2, false); ga.UseInventoryItem(Idx("glow_ink"));
+      Check(ga.CountItem("glow_ink") == 2, "Atrament Świetlny na powierzchni – bez skutku, nie przepada");
+      var dloc = db.locations.Values.First(l => l.dungeon != null && l.dungeon.levels >= 1 && string.IsNullOrEmpty(l.dungeon.reqFlag) && string.IsNullOrEmpty(l.reqFlag) && l.dungeon.entrance != "story");
+      ga.LeaveToWorld(); ga.EnterLocation(dloc.id, "edge"); ga.ChangeDepth(1, "stairs_up");
+      var lv = ga.level; var exitP = lv.entries["stairs_up"];
+      foreach (var a in lv.actors) if (a is MonsterActor) a.dead = true;
+      P2 far = exitP; int best = -1;
+      var dist = BfsSteps(lv, exitP, 400);
+      for (int i = 0; i < dist.Length; i++) if (dist[i] > best && lv.ActorAt(i % lv.map.w, i / lv.map.w) == null) { best = dist[i]; far = new P2(i % lv.map.w, i / lv.map.w); }
+      ga.player.x = far.x; ga.player.y = far.y;
+      for (int i = 0; i < lv.map.explored.Length; i++) lv.map.explored[i] = false;
+      ga.UpdateVisibility();
+      bool exitSeen0 = lv.map.explored[lv.map.I(exitP.x, exitP.y)];
+      ga.UseInventoryItem(Idx("glow_ink"));
+      Check(!exitSeen0 && lv.map.explored[lv.map.I(exitP.x, exitP.y)] && ga.CountItem("glow_ink") == 1, $"Atrament Świetlny w podziemiach ({dloc.id}, {best} kroków): droga do wyjścia na mapie");
+      // dawny zapis z usuniętymi przedmiotami i recepturami
+      var gs = new Game(db);
+      gs.NewGame(new Game.NewGameOptions { name="Stary zapis", race="human", profession="alchemist", homeland="ligort", seed=74 });
+      gs.EnterLocation("przylesie", "edge");
+      gs.state.pc.inventory.Add(new ItemStack("ice_seal", 2)); gs.state.pc.inventory.Add(new ItemStack("insulating_paste", 1));
+      gs.state.pc.recipes.Add("tracker_elixir"); gs.state.pc.hotbar[3] = "i:alchemical_wax";
+      gs.state.houseStorage["przylesie"] = new List<ItemStack> { new ItemStack("tracker_elixir", 1) };
+      gs.LoadFromJson(gs.SaveToJson());
+      var inv = gs.state.pc.inventory;
+      Check(!inv.Any(s => db.Item(s.id) == null) && inv.Any(s => s.id == "frost_salve" && s.count == 2) && inv.Any(s => s.id == "insulating_salve")
+        && !gs.state.pc.recipes.Contains("tracker_elixir") && gs.state.pc.hotbar[3] == "i:wax" && gs.state.houseStorage["przylesie"][0].id == "elixir_awareness",
+        "dawny zapis: usunięte przedmioty zamienione na odpowiedniki, receptura zapomniana");
+      Console.WriteLine($"  część 52: OK (Szept Pustyni, spoiwa +25/+35%, Skałożer, Mikstura Głębin, antytoksyna, atramenty – droga {best} kroków, migracja zapisów)");
+    } catch (Exception e) { Check(false, "część 52: " + e); }
     // 19. broń i pancerze: wytrzymałość (bez niej nie ma ulepszeń, run ani naprawy) – wyjątki tylko celowe
     try {
       var noWear = new HashSet<string> { "lanar_staff", "golden_willow_staff", "lanar_robe", "stone_tiara", "lanar_aegis" };
@@ -3642,6 +3805,352 @@ class Program {
       Check(shades.Select(m => m.Pos).SequenceEqual(pos0), "Cień Kainera: cienie stoją przez pierwsze tury");
       Console.WriteLine("  ołtarze Kainera: OK");
     } catch (Exception e) { Check(false, "ołtarze Kainera: " + e); }
+    try {
+      var g = new Game(db);
+      g.NewGame(new Game.NewGameOptions { name = "Rybak", race = "human", profession = "mercenary", homeland = "ligort", seed = 42 });
+      g.level = new Level { map = new MapGrid(db, 9, 5) };
+      var map = g.level.map;
+      for (int y = 0; y < map.h; y++)
+        for (int x = 0; x < map.w; x++)
+          map.SetG(x, y, "sand");
+      g.state.time.minute = 12 * 60;
+      g.player.x = 2; g.player.y = 1;
+      g.level.actors.Add(g.player);
+
+      Check(g.SpawnMonster("szronica", 2, 2, true) == null, "szronica nie pojawia się na suchej mapie");
+      map.SetG(3, 2, "water_deep");
+      Check(g.SpawnMonster("szronica", 3, 2, false) == null, "głębia nie jest siedliskiem szronicy");
+      var dragon = g.SpawnMonster("sea_dragon", 3, 2, false);
+      Check(dragon != null && dragon.Pos == new P2(3, 2), "smok morski nadal pojawia się na głębokiej wodzie");
+      if (dragon != null) g.level.actors.Remove(dragon);
+
+      map.SetG(2, 2, "water_shallow");
+      map.SetG(4, 2, "water_deep");
+      map.SetG(5, 2, "swamp_water");
+      map.SetG(6, 2, "water_shallow");
+      var fish = g.SpawnMonster("szronica", 6, 1, false);
+      Check(fish != null && fish.Pos == new P2(5, 2), "szronica z lądu trafia na najbliższą wolną wodę");
+      if (fish != null) {
+        fish.aware = true;
+        g.ActorTakeTurnPublic(fish);
+        Check(fish.Pos == new P2(5, 2), "szronica nie skróci drogi do gracza przez brzeg ani głębię");
+
+        g.player.x = 8; g.player.y = 2;
+        g.ActorTakeTurnPublic(fish);
+        Check(fish.Pos == new P2(6, 2), "szronica płynie płycizną w stronę gracza");
+
+        g.player.x = 7; g.player.y = 3;
+        map.SetG(g.player.x, g.player.y, "dock");
+        g.log.Clear();
+        g.ActorTakeTurnPublic(fish);
+        Check(fish.Pos == new P2(6, 2) && g.log.Any(msg => msg.text.StartsWith("Szronica trafia") || msg.text.StartsWith("Szronica chybia")),
+          "szronica atakuje gracza na pomoście z sąsiedniego pola wody");
+
+        g.player.y = 2;
+        fish.hp = fish.maxHp = 500;
+        g.ExecuteAbility(g.player, db.abilities["gust"], fish.Pos);
+        Check(fish.Pos == new P2(5, 2), "odrzut przesuwa szronicę w obrębie płycizny");
+        g.ExecuteAbility(g.player, db.abilities["gust"], fish.Pos);
+        Check(fish.Pos == new P2(5, 2), "odrzut zatrzymuje szronicę przed głęboką wodą");
+        map.SetG(4, 2, "sand");
+        g.ExecuteAbility(g.player, db.abilities["gust"], fish.Pos);
+        Check(fish.Pos == new P2(5, 2), "odrzut zatrzymuje szronicę przed brzegiem");
+      }
+
+      bool Shallows(MapGrid grid, P2 p) {
+        var tile = grid.G(p.x, p.y);
+        return tile.water && tile.walk && !tile.deep;
+      }
+      void CheckHabitat(string location, int depth) {
+        g.EnterLocation(location, "edge");
+        if (depth > 0) g.ChangeDepth(depth, "stairs_up");
+        Check(g.level.depth == depth, "wczytano poziom siedliska szronicy");
+        var grid = g.level.map;
+        Check(grid.ground.Any(tile => db.TileDefOf(tile).id == "water_shallow"), "płycizny w " + location + " na poziomie " + depth);
+        var fishOnMap = g.level.actors.OfType<MonsterActor>().Where(m => m.def.id == "szronica").ToList();
+        var rolled = g.level.spawns.Count(sp => sp.monster == "szronica" && !sp.night);
+        Check(fishOnMap.Count == rolled && fishOnMap.All(m => Shallows(grid, m.Pos)),
+          "wszystkie wylosowane szronice w wodzie w " + location + " na poziomie " + depth);
+      }
+      g.level = null;
+      CheckHabitat("slonogrod", 1);
+      CheckHabitat("slonogrod", 2);
+      CheckHabitat("szary_jezyk", 0);
+
+      g.level.actors.RemoveAll(a => a != g.player);
+      var legacyPosition = g.level.entries["start"];
+      var legacyFish = g.SpawnMonster("szronica", legacyPosition.x, legacyPosition.y, false);
+      if (legacyFish != null) {
+        g.player.x = legacyFish.x; g.player.y = legacyFish.y;
+        legacyFish.x = legacyPosition.x; legacyFish.y = legacyPosition.y;
+        legacyFish.home = legacyPosition;
+        var save = g.SaveToJson();
+        g.LoadFromJson(save);
+        var restored = g.level.actors.OfType<MonsterActor>().SingleOrDefault(m => m.def.id == "szronica");
+        Check(restored != null && Shallows(g.level.map, restored.Pos) && Shallows(g.level.map, restored.home) && restored.Pos != g.player.Pos,
+          "stary zapis przenosi pozycję i siedlisko szronicy z lądu do wody bez kolizji z graczem");
+      } else Check(false, "brak szronicy do testu starego zapisu");
+      Console.WriteLine("  szronica: ruch, zasadzka, odrzut, siedliska i zapis");
+    } catch (Exception e) { Check(false, "szronica: " + e); }
+    try {
+      var g = new Game(db);
+      g.NewGame(new Game.NewGameOptions { name = "Łowca", race = "human", profession = "mercenary", homeland = "ligort", seed = 42 });
+      void SetDate(int absoluteDay, int hour = 22) {
+        g.state.time.dayOfYearStart = absoluteDay;
+        g.state.time.day = 0;
+        g.state.time.minute = hour * 60;
+      }
+      MonsterActor Find(string id) => g.level.actors.OfType<MonsterActor>().FirstOrDefault(a => a.def.id == id && !a.dead);
+      void LoadAt(string loc) => g.LoadLevel(loc, 0, "start");
+
+      var dragons = new[] {
+        (id: "wild_blue_dragon", loc: "wichrowe_grzbiety", day: 154, invalid: 147),
+        (id: "white_dragon", loc: "orle_gory", day: 320, invalid: 210),
+        (id: "red_dragon", loc: "kazallach", day: 85, invalid: 320),
+        (id: "green_dragon", loc: "smocze_lasy", day: 140, invalid: 154),
+      };
+      g.RunScript("stage:main:dragon", null);
+      foreach (var d in dragons) {
+        SetDate(d.day);
+        g.SetVar("dragon_found_" + d.id, 1);
+        g.SetVar("dragon_peace", 1);
+        LoadAt(d.loc);
+        Check(Find(d.id) == null, d.id + " czeka na ukończenie etapu zdobycia klucza");
+      }
+
+      g.RunScript("stage:main:return_key", null);
+      g.SetVar("dragon_slain", 1);
+      SetDate(dragons[0].day);
+      LoadAt(dragons[0].loc);
+      Check(Find(dragons[0].id) == null, "smok niebieski zgładzony w fabule nie wraca");
+      g.SetVar("dragon_slain", 0);
+      foreach (var d in dragons) {
+        SetDate(d.invalid);
+        LoadAt(d.loc);
+        Check(Find(d.id) == null, d.id + " nie pojawia się poza odpowiednim oknem");
+        SetDate(d.day);
+        g.EnterLocation(d.loc, "start");
+        var dragon = Find(d.id);
+        Check(dragon != null, d.id + " wraca we właściwym oknie");
+        if (dragon == null) continue;
+        var saved = g.SaveToJson();
+        g.LoadFromJson(saved);
+        dragon = Find(d.id);
+        Check(dragon != null && g.level.actors.OfType<MonsterActor>().Count(m => !m.dead && m.def.id == d.id) == 1,
+          d.id + " pozostaje jednym osobnikiem po wczytaniu");
+        if (dragon == null) continue;
+        g.ApplyDamage(dragon, 10000, "holy", g.player);
+        g.LoadFromJson(g.SaveToJson());
+        LoadAt(d.loc);
+        Check(Find(d.id) == null, d.id + " nie odradza się po śmierci");
+      }
+
+      g.LeaveToWorld();
+      var seaDragons = new Dictionary<string, float> { { "sea_dragon", 1f } };
+      g.SetVar("dragon_peace", 0);
+      g.StartEncounterBattle("coast", seaDragons, 1, "Smok morski", "antryian", sea: true);
+      Check(g.state.encounter == null, "morski smok czeka na zakończenie etapu fabularnego");
+      g.SetVar("dragon_peace", 1);
+      g.StartEncounterBattle("coast", seaDragons, 1, "Smok morski", "antryian", sea: true);
+      Check(Find("sea_dragon") != null, "pierwsze spotkanie z morskim smokiem");
+      g.LoadFromJson(g.SaveToJson());
+      Check(Find("sea_dragon") != null, "zapis w czasie spotkania ze smokiem morskim");
+      g.LeaveToWorld();
+      g.StartEncounterBattle("coast", seaDragons, 1, "Smok morski", "antryian", sea: true);
+      Check(g.state.encounter == null, "po ucieczce smok morski nie wszczyna drugiego spotkania");
+
+      SetDate(154);
+      g.EnterLocation("bastion_sepow", "start");
+      var vulture = Find("great_vulture");
+      Check(vulture != null && g.level.labels.Any(l => l.text == "Wieża Wielkiego Sępa"), "Wielki Sęp gniazduje przy wieży Bastionu");
+      if (vulture != null) {
+        g.ApplyDamage(vulture, 10000, "holy", g.player);
+        g.LoadFromJson(g.SaveToJson());
+        Check(Find("great_vulture") == null, "Wielki Sęp nie odradza się po wczytaniu");
+      }
+
+      g.EnterLocation("veymark", "start");
+      var cistern = g.level.objects.Single(o => o.script == "dialogue:dlg_veymark_cistern");
+      var above = g.FreeSpotNear(new P2(cistern.x, cistern.y));
+      g.player.x = above.x; g.player.y = above.y;
+      g.StartScriptDialogue("dlg_veymark_cistern");
+      g.ChooseOption(0);
+      g.ChooseOption(0);
+      Check(g.Var("veymark_mykari_exposed") > 0 && Find("mykari_host") != null, "scena przy cysternie ujawnia jednego nosiciela Mykari");
+      g.EndDialogue();
+      g.StartScriptDialogue("dlg_veymark_cistern");
+      Check(g.dialogue.options.All(o => o.next != "trace"), "scena Mykari działa tylko raz");
+      g.EndDialogue();
+      Console.WriteLine("  smoki i spotkania fabularne: OK");
+    } catch (Exception e) { Check(false, "smoki i spotkania fabularne: " + e); }
+
+    try {
+      int ordinary = 0, full = 0;
+      for (int seed = 1; seed <= 32; seed++) {
+        var g = new Game(db);
+        g.NewGame(new Game.NewGameOptions { name = "Noc", race = "human", profession = "mercenary", homeland = "ligort", seed = seed });
+        bool TopielicaAt(int day, int hour) {
+          g.state.time.dayOfYearStart = day;
+          g.state.time.minute = hour * 60;
+          g.LoadLevel("czarne_lustro", 0, "start");
+          var fish = g.level.actors.OfType<MonsterActor>().Where(a => a.def.id == "topielica").ToList();
+          Check(fish.Count <= 1 && fish.All(a => g.level.map.G(a.x, a.y).water), "topielica pojawia się pojedynczo, w wodzie");
+          return fish.Count > 0;
+        }
+        Check(!TopielicaAt(154, 12), "topielica nie pojawia się w dzień");
+        if (TopielicaAt(145, 22)) ordinary++;
+        if (TopielicaAt(154, 22)) full++;
+      }
+      Check(full > ordinary, "topielice częściej pojawiają się w pełnię");
+
+      var shore = new Game(db);
+      shore.NewGame(new Game.NewGameOptions { name = "Brzeg", race = "human", profession = "mercenary", homeland = "ligort", seed = 42 });
+      shore.level = new Level { locationId = "czarne_lustro", map = new MapGrid(db, 7, 5) };
+      for (int y = 0; y < 5; y++)
+        for (int x = 0; x < 7; x++) shore.level.map.SetG(x, y, "sand");
+      shore.level.map.SetG(4, 2, "water_shallow");
+      shore.player.x = 1; shore.player.y = 2;
+      shore.level.actors.Add(shore.player);
+      var walker = shore.SpawnMonster("topielica", 5, 2, false);
+      Check(walker != null && walker.Pos == new P2(4, 2), "topielica wybiera wodę obok punktu pojawienia się");
+      if (walker != null) {
+        walker.aware = true;
+        for (int turn = 0; turn < 8 && walker.Pos == new P2(4, 2); turn++) shore.ActorTakeTurnPublic(walker);
+        Check(!shore.level.map.G(walker.x, walker.y).water, "topielica wychodzi na ląd w pościgu za graczem");
+      }
+      Console.WriteLine("  noc i pełnia: OK");
+    } catch (Exception e) { Check(false, "noc i pełnia: " + e); }
+    try {
+      Game Traveller(float survival) {
+        var g = new Game(db);
+        g.NewGame(new Game.NewGameOptions { name = "Wędrowiec", race = "human", profession = "mercenary", homeland = "ligort", seed = 42 });
+        g.state.pc.skills["survival"] = survival;
+        g.state.pc.fatigue = 25;
+        g.state.pc.food = 80;
+        g.stats.Recalc();
+        return g;
+      }
+      int Clock(Game g) => g.state.time.day * 1440 + g.state.time.minute;
+      var novice = Traveller(0);
+      var expert = Traveller(100);
+      var ev = new TravelEventInfo { enc = db.encounters["wolves"] };
+      Check(expert.TravelEvadeChance(ev) > novice.TravelEvadeChance(ev), "Przetrwanie ułatwia ominięcie walki");
+      var novicePlan = novice.PlanTravel("elonhall", "foot", "land");
+      var expertPlan = expert.PlanTravel("elonhall", "foot", "land");
+      Check(novicePlan.error == null && expertPlan.error == null && expertPlan.days < novicePlan.days
+        && Math.Abs(novicePlan.risk - expertPlan.risk) < 0.001f, "szybszy marsz zachowuje ryzyko na tej samej trasie");
+      float first = Game.EncounterChanceOverDistance(0.4f, 0.3f);
+      float second = Game.EncounterChanceOverDistance(0.4f, 0.7f);
+      Check(Math.Abs(1 - (1 - first) * (1 - second) - 0.4f) < 0.0001f, "części odcinka składają się na zagrożenie całego dystansu");
+
+      novice.LeaveToWorld();
+      expert.LeaveToWorld();
+      int beforeNovice = Clock(novice), beforeExpert = Clock(expert);
+      var storm = db.encounters["storm"].weather;
+      string effects = novice.ApplyTravelWeather(storm, false);
+      expert.ApplyTravelWeather(storm, false);
+      Check(Clock(novice) - beforeNovice == 360 && Clock(expert) - beforeExpert == 145
+        && novice.state.pc.fatigue == 53 && expert.state.pc.fatigue == 36
+        && novice.state.pc.food == 72 && expert.state.pc.food == 77 && effects.Contains("wypoczęcie"),
+        "burza skraca wypoczęcie i sytość, a Przetrwanie łagodzi skutki");
+      novice.LoadFromJson(novice.SaveToJson());
+      Check(novice.state.travelWeatherFatigue == 28 && novice.state.pc.fatigue == 53, "zmęczenie po burzy zapisuje się");
+      var routePlan = novice.PlanTravel("elonhall", "foot", "land");
+      var firstLeg = routePlan.legs[0];
+      float originalDanger = firstLeg.route.danger;
+      firstLeg.route.danger = 0;
+      try {
+        novice.AddItem("ration", 10);
+        novice.state.travelFoodAcc = 0.99f;
+        novice.StartTravel(routePlan);
+        novice.TravelStep();
+        Check(novice.state.travelWeatherFatigue == 16 && novice.state.pc.fatigue == 41, "automatyczny nocleg odrabia tylko część zmęczenia po burzy");
+      } finally {
+        firstLeg.route.danger = originalDanger;
+      }
+
+      expert.pendingEvent = new TravelEventInfo { enc = db.encounters["wolves"], biome = "eagle_mountains" };
+      expert.pendingEvent.options.Add(new DialogueOption { text = "Walcz!", act = "fight" });
+      expert.pendingEvent.options.Add(new DialogueOption { text = "Spróbuj ominąć", act = "evade" });
+      expert.ResolveTravelEvent(0);
+      Check(expert.level?.IsRoadEncounter == true, "wysokie Przetrwanie pozwala wybrać walkę");
+      Check(expert.log.Any(entry => entry.text.Contains("Walcz albo spróbuj uciec drogą po przeciwnej stronie mapy.")), "komunikat starcia podpowiada walkę i drogę ucieczki");
+      var lv = expert.level;
+      var exit = lv.entries["road_exit"];
+      Check(Reachable(lv, expert.player.Pos, exit) && !lv.Blocked(exit.x, exit.y), "droga do wyjścia jest przechodnia");
+      var patrol = lv.actors.OfType<MonsterActor>().OrderByDescending(m => m.x).ToList();
+      Check(patrol.Count >= 2 && patrol.All(m => m.roadPatrol.HasValue) && patrol[0].x - patrol.Last().x >= 10,
+        "przeciwnicy są rozstawieni między wejściem a wyjściem");
+      var guard = patrol[0];
+      var start = guard.Pos;
+      for (int turn = 0; turn < 6 && guard.Pos == start; turn++) expert.ActorTakeTurnPublic(guard);
+      Check(guard.Pos != start, "przeciwnik patroluje przy wyjściu także bez widocznego gracza");
+      foreach (var (x, y, dx, dy) in new[] { (0, exit.y, -1, 0), (14, 0, 0, -1), (14, lv.map.h - 1, 0, 1), (exit.x, exit.y - 5, 1, 0) }) {
+        expert.player.x = x;
+        expert.player.y = y;
+        expert.TryMove(dx, dy);
+        Check(expert.level == lv && expert.state.encounter != null, "boczna krawędź nie kończy starcia");
+      }
+      expert.player.x = exit.x;
+      expert.player.y = exit.y;
+      expert.TryMove(1, 0);
+      Check(expert.level == null && expert.state.mode == "world" && expert.state.encounter == null, "prawa krawędź w pasie drogi kończy starcie");
+      Console.WriteLine("  przetrwanie, pogoda i zasadzki: OK");
+    } catch (Exception e) { Check(false, "przetrwanie, pogoda i zasadzki: " + e); }
+    try {
+      var g = new Game(db);
+      g.NewGame(new Game.NewGameOptions { name = "Skrzynie", race = "human", profession = "mercenary", homeland = "ligort", seed = 42 });
+      g.EnterLocation("bastion_sepow", "start");
+      void ClearThreats() => g.level.actors.RemoveAll(a => a != g.player);
+      ClearThreats();
+      var chest = g.level.objects.First(o => o.kind == "chest" && o.data == "loot");
+      int id = chest.id;
+      g.state.pc.inventory.Clear();
+      chest.locked = false;
+      chest.items = new List<ItemStack> { new ItemStack("timber", 200) };
+      g.Interact(chest);
+      Check(chest.items.Count > 0 && chest.regrowDay < 0, "częściowe opróżnienie skrzyni nie uruchamia odnowienia");
+      int remaining = chest.items.Sum(s => s.count);
+      chest.regrowDay = g.state.time.day; // starszy zapis odliczał od pierwszego otwarcia
+      g.LoadFromJson(g.SaveToJson());
+      chest = g.level.objects.Single(o => o.id == id);
+      Check(chest.items.Sum(s => s.count) == remaining && chest.regrowDay < 0, "starszy zapis zachowuje resztę łupu i usuwa przedwczesny termin");
+
+      ClearThreats();
+      g.state.pc.inventory.Clear();
+      chest.items = new List<ItemStack> { new ItemStack("gold", 5) };
+      int emptied = g.state.time.day;
+      g.Interact(chest);
+      int due = chest.regrowDay;
+      Check(chest.items.Count == 0 && due - emptied >= Game.ChestRefillMin && due - emptied <= Game.ChestRefillMax, "od ostatniej zabranej rzeczy liczy się 30–60 dni");
+      g.state.time.day = due - 1;
+      g.LoadFromJson(g.SaveToJson());
+      chest = g.level.objects.Single(o => o.id == id);
+      Check(chest.items.Count == 0 && chest.regrowDay == due, "przed terminem skrzynia pozostaje pusta po wczytaniu");
+      g.state.time.day = due;
+      g.LoadFromJson(g.SaveToJson());
+      chest = g.level.objects.Single(o => o.id == id);
+      Check(chest.items.Count > 0 && !chest.open && chest.regrowDay < 0 && chest.locked == chest.refillLock, "odnowiona skrzynia zamyka się z nowym łupem i pierwotnym zamkiem");
+
+      ClearThreats();
+      chest.open = true; chest.locked = false; chest.refillLock = false; chest.items.Clear();
+      chest.regrowDay = g.state.time.day;
+      g.Interact(chest);
+      Check(chest.items.Count == 0 && chest.regrowDay > g.state.time.day, "skrzynię można ponownie opróżnić bez zmiany mapy");
+
+      g.ChangeDepth(1, "stairs_up");
+      ClearThreats();
+      var treasury = g.level.objects.Single(o => o.kind == "chest" && o.data == "treasure");
+      int treasuryId = treasury.id;
+      g.Interact(treasury);
+      Check(treasury.items.Count == 0 && treasury.regrowDay < 0, "skarbca wodza nie obejmuje odnowienie");
+      g.state.time.day += Game.ChestRefillMax + 1;
+      g.LoadFromJson(g.SaveToJson());
+      treasury = g.level.objects.Single(o => o.id == treasuryId);
+      Check(treasury.items.Count == 0 && treasury.open, "opróżniony skarbiec wodza pozostaje pusty");
+      Check(db.Monster("goblin_warlord").name == "Gobliński wódz z Bastionu", "poprawna nazwa wodza Bastionu");
+      Console.WriteLine("  odnawianie skrzyń: OK");
+    } catch (Exception e) { Check(false, "odnawianie skrzyń: " + e); }
     // 10. odmiana imion bogów: „Ołtarz Pansusa”, nie „Ołtarz Pansus”
     foreach (var g in db.gods.Values) Check(db.GodGen(g.id) != g.name || g.id == "none", "brak dopełniacza dla boga " + g.id);
     Console.WriteLine(fails == 0 ? "WSZYSTKIE TESTY OK" : ("BŁĘDY: " + fails));

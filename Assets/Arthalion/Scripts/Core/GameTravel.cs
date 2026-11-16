@@ -29,6 +29,7 @@ namespace Arthalion
         public List<DialogueOption> options = new List<DialogueOption>();
         public EncounterDef enc;
         public string biome;
+        public bool sea;                   // odcinek morski – walka na pokładzie statku
     }
 
     public enum TravelStatus { Continue, Arrived, Event, Stopped }
@@ -103,7 +104,7 @@ namespace Arthalion
             return "foot";
         }
 
-        float KmPerDay(string mode, RouteDef r, bool standardPace = false)
+        float KmPerDay(string mode, RouteDef r, bool standardPace = false, float? weatherFatigue = null)
         {
             if (!db.travelModes.TryGetValue(mode, out var md)) return 25;
             string rt = EffType(r, mode);
@@ -115,7 +116,11 @@ namespace Arthalion
             if (season == "buaan" && r.type == "sea") v *= 0.85f;
             if (season == "tigarus" && r.type == "pass") v *= 1.1f;
             if (standardPace) return Math.Max(5, v);
-            if (mode == "foot" || mode == "horse") v *= 1 + stats.Skill("survival") / 400f + stats.Mod("travel_speed");
+            if (mode == "foot" || mode == "horse")
+            {
+                v *= 1 + stats.Skill("survival") / 400f + stats.Mod("travel_speed");
+                v *= 1 - Math.Min(0.25f, (weatherFatigue ?? OutstandingWeatherFatigue) / 100f);
+            }
             if (mode == "horse" && Calendar.IsWinter(state.time) && CountItem("horse_feed") <= 0) v *= 0.6f;
             if (stats.CarryWeight() > stats.CarryCapacity() && mode == "foot") v *= 0.6f;
             return Math.Max(5, v);
@@ -135,9 +140,10 @@ namespace Arthalion
             foreach (var m in new[] { mode, landMode })
             {
                 if (m == null) continue;
-                float days = RouteKm(r) / KmPerDay(m, r, standardPace);
+                float km = RouteKm(r);
+                float days = km / KmPerDay(m, r, standardPace);
                 float w = days;
-                if (variant == "safe") w = days * (1f + RouteDanger(r) * EncMult(m) * 5f) + (EffType(r, m) == "wild" ? days * 0.5f : 0f);
+                if (variant == "safe") w += LegRisk(r, m, km) * 5f + (EffType(r, m) == "wild" ? days * 0.5f : 0f);
                 if (w < weight) { weight = w; best = m; }
             }
             return best;
@@ -194,7 +200,7 @@ namespace Arthalion
                 if (db.travelModes.TryGetValue(mode, out var md)) leg.cost = (int)Math.Ceiling(km * md.costPerKm * RepFactor());
                 if (mode == "ship" && passes > 0 && leg.cost > 0) { leg.cost = 0; passes--; }
                 plan.legs.Add(leg);
-                plan.days += leg.days; plan.km += km; plan.cost += leg.cost; plan.risk += leg.days * RouteDanger(r) * EncMult(mode);
+                plan.days += leg.days; plan.km += km; plan.cost += leg.cost; plan.risk += LegRisk(r, mode, km);
                 if (!(db.travelModes.TryGetValue(mode, out var md2) && md2.rationsIncluded)) plan.rations += (int)Math.Ceiling(leg.days);
                 if (mode == "horse" && (Calendar.IsWinter(state.time) || db.Location(n)?.biome == "desert")) plan.feed += (int)Math.Ceiling(leg.days);
                 if (r.type == "sea" && Calendar.SeasonGodId(state.time) == "buaan") { if (!plan.warnings.Contains("sztorm")) plan.warnings.Add("Pora Buaana – na morzu szaleją sztormy."); }
@@ -204,6 +210,8 @@ namespace Arthalion
             float prov = ProvisionDays();
             if (plan.rations > prov + 0.01f) plan.warnings.Add("Prowiantu starczy na ~" + U.F(prov, 1) + " dnia, a w drodze zjesz ~" + plan.rations + ". Dokup jedzenia (racje, chleb, ser, mięso…).");
             if (plan.cost > state.pc.gold) plan.warnings.Add("Nie stać cię na wszystkie przejazdy (" + plan.cost + " " + db.config.currencyShort + ").");
+            if (OutstandingWeatherFatigue > 0 && plan.legs.Exists(l => l.mode == "foot" || l.mode == "horse"))
+                plan.warnings.Add("Zmęczenie po pogodzie spowalnia marsz i jazdę konną. Noclegi po drodze stopniowo je zmniejszają.");
             if (Calendar.IsWinter(state.time) && stats.Resist("ice") < 0.15f) foreach (var l in plan.legs) if (l.route.type == "pass" || db.Location(l.to)?.biome == "mountains" || db.Location(l.to)?.biome == "tundra") { plan.warnings.Add("Mróz w górach – bez ciepłego płaszcza stracisz zdrowie."); break; }
             return plan;
         }
@@ -264,6 +272,13 @@ namespace Arthalion
             return need <= 0 ? 1f : Math.Min(1f, eaten / need);
         }
 
+        const float TravelRestFloor = 25f;
+        const float WeatherRecoveryPerNight = 12f;
+
+        float OutstandingWeatherFatigue => OutstandingWeatherFatigueAt(state.pc.fatigue, state.travelWeatherFatigue);
+        static float OutstandingWeatherFatigueAt(float fatigue, float weather) => U.Clamp(weather, 0, Math.Max(0, fatigue - TravelRestFloor));
+        static float WeatherAfterSleep(float weather) => Math.Max(0, weather - WeatherRecoveryPerNight);
+
         bool IncludesRations(string mode) => db.travelModes.TryGetValue(mode, out var md) && md.rationsIncluded;
         static float FoodAfterTravelMeal(float food, float fed) => fed >= 0.99f ? Math.Max(food, 70) : Math.Max(0, food - 45 * (1 - fed));
         static float FoodAfterCamp(float food, float fed) => fed >= 0.99f ? Math.Max(food, 70) : Math.Max(0, food - 25);
@@ -271,15 +286,17 @@ namespace Arthalion
         /// <summary>Sytość i wypoczęcie u celu, przy obecnym prowiancie i bez spotkań na szlaku.</summary>
         public (float foodAfter, float restedAfter, bool starvationDamage) ForecastTravelNeeds(TravelPlan plan)
         {
-            float food = state.pc.food, rested = 100 - state.pc.fatigue, day = travelFoodAcc;
+            float food = state.pc.food, rested = 100 - state.pc.fatigue, day = state.travelFoodAcc;
+            float weatherFatigue = OutstandingWeatherFatigue;
             bool starvationDamage = false;
             var provisions = TravelFoodCounts();
             foreach (var leg in plan.legs)
             {
-                float kmLeft = leg.km, kmPerDay = KmPerDay(leg.mode, leg.route);
+                float kmLeft = leg.km;
                 bool included = IncludesRations(leg.mode);
                 do
                 {
+                    float kmPerDay = KmPerDay(leg.mode, leg.route, weatherFatigue: weatherFatigue);
                     float km = Math.Min(kmLeft, kmPerDay);
                     kmLeft -= km;
                     day += km / kmPerDay;
@@ -287,7 +304,8 @@ namespace Arthalion
                     day -= 1;
                     food = FoodAfterTravelMeal(food, included ? 1 : ConsumeProvisions(provisions, 1));
                     starvationDamage |= food <= 0;
-                    rested = 75;
+                    weatherFatigue = WeatherAfterSleep(weatherFatigue);
+                    rested = 100 - TravelRestFloor - weatherFatigue;
                 } while (kmLeft > 0.01f);
             }
             return (food, rested, starvationDamage);
@@ -396,6 +414,8 @@ namespace Arthalion
                 Msg("Odcinek: " + LocName(state.worldNode) + " → " + LocName(next) + " (" + RouteTypeName(r.type) + (r.type == "river" && mode != "boat" ? " – brzegiem" : "") + ", " + (int)km + " km, " + ModeName(mode) + ").", MsgType.Info);
             }
             float perDay = KmPerDay(mode, r);
+            float routeRisk = RouteEncounterChance(r, mode);
+            float standardKmPerDay = KmPerDay(mode, r, standardPace: true);
             float todayKm = Math.Min(state.travelKmLeft, perDay);
             float frac = todayKm / perDay;
             state.travelKmLeft -= todayKm;
@@ -403,7 +423,9 @@ namespace Arthalion
             DailyNeeds(mode, r, next, frac);
             if (player.dead || gameOver) return TravelStatus.Stopped;
             // zdarzenia
-            if (RollEncounter(r, mode, next, frac)) return TravelStatus.Event;
+            float standardDays = todayKm / standardKmPerDay;
+            if (RollEncounter(r, mode, next, EncounterChanceOverDistance(routeRisk, standardDays))) return TravelStatus.Event;
+            if (player.dead || gameOver || level?.isDeathRealm == true) return TravelStatus.Stopped;
             DiscoverNearby(r);
             if (state.travelKmLeft <= 0.01f)
             {
@@ -433,10 +455,10 @@ namespace Arthalion
         {
             var pc = state.pc;
             bool included = IncludesRations(mode);
-            travelFoodAcc += frac;
-            if (travelFoodAcc >= 1)
+            state.travelFoodAcc += frac;
+            if (state.travelFoodAcc >= 1)
             {
-                travelFoodAcc -= 1;
+                state.travelFoodAcc -= 1;
                 float fed = included ? 1 : EatProvisions(1f);
                 pc.food = FoodAfterTravelMeal(pc.food, fed);
                 if (fed < 0.99f)
@@ -458,7 +480,8 @@ namespace Arthalion
                     if (!RemoveItem("water", 1)) { int d = Math.Max(3, stats.MaxHp / 10); pc.hp -= d; Msg("Żar Tigarusa i brak wody (−" + d + " PZ).", MsgType.Bad); }
                 }
                 // nocleg – regeneracja
-                pc.fatigue = 25;
+                state.travelWeatherFatigue = WeatherAfterSleep(OutstandingWeatherFatigue);
+                pc.fatigue = TravelRestFloor + state.travelWeatherFatigue;
                 stats.Recalc();
                 if (pc.food > 0) pc.hp = Math.Min(stats.MaxHp, pc.hp + stats.MaxHp / 5);
                 pc.energy = stats.MaxEnergy;
@@ -475,7 +498,6 @@ namespace Arthalion
         }
         /// <summary>Status łaski któregoś z bogów (modlitwa, błogosławieństwo kapłana) – podróż po mapie świata go nie skraca.</summary>
         bool IsBlessing(string id) { foreach (var g in db.gods.Values) if (g.blessing == id) return true; return false; }
-        float travelFoodAcc;
         /// <summary>Bilet na rejs (nagroda z Walenhall): jeden odcinek morski bez opłaty.</summary>
         public const string ShipPassItem = "ship_pass";
 
@@ -499,13 +521,23 @@ namespace Arthalion
         /// <summary>Ryzyko spotkań na odcinku. Po fladze <c>safeFlag</c> (np. pieczęć druidów w Lesie Ostatniej Pieśni) spada do <c>safeDanger</c>.</summary>
         public float RouteDanger(RouteDef r) => !string.IsNullOrEmpty(r.safeFlag) && Var(r.safeFlag) > 0 ? r.safeDanger : r.danger;
 
-        bool RollEncounter(RouteDef r, string mode, string next, float frac)
+        float RouteEncounterChance(RouteDef r, string mode)
         {
-            float chance = RouteDanger(r) * frac;
-            if (db.travelModes.TryGetValue(mode, out var md)) chance *= md.encounterMult;
-            chance *= 1 - stats.Skill("survival") / 300f - stats.Mod("ambush_avoid");
+            float chance = RouteDanger(r) * EncMult(mode);
             if (Calendar.IsWinter(state.time)) chance *= 0.8f;
             if (state.pc.heresy >= 40) chance += 0.1f;
+            return U.Clamp(chance, 0, 1);
+        }
+
+        float LegRisk(RouteDef r, string mode, float km) =>
+            km / KmPerDay(mode, r, standardPace: true) * RouteEncounterChance(r, mode);
+
+        // Ten sam dystans oznacza to samo ryzyko, niezależnie od tempa postaci.
+        internal static float EncounterChanceOverDistance(float baseChance, float standardDays)
+            => standardDays <= 0 ? 0 : (float)(1 - Math.Pow(1 - baseChance, standardDays));
+
+        bool RollEncounter(RouteDef r, string mode, string next, float chance)
+        {
             if (!rng.Chance(chance)) return false;
             var from = db.Location(state.worldNode);
             var to = db.Location(next);
@@ -516,6 +548,9 @@ namespace Arthalion
             {
                 if (e.biomes.Count > 0 && !e.biomes.Contains(biome)) continue;
                 if (e.routeTypes.Count > 0 && !e.routeTypes.Contains(EffType(r, mode))) continue;
+                if (e.routeLinks.Count > 0 && !e.routeLinks.Contains(r.a + "|" + r.b) && !e.routeLinks.Contains(r.b + "|" + r.a)) continue;
+                if (e.id == "sea_dragon" && !SeaDragonAvailable) continue;
+                if (e.night && !Calendar.IsNight(state.time)) continue;
                 if (e.kingdoms.Count > 0 && (kingdom == null || !e.kingdoms.Contains(kingdom))) continue;
                 if (e.seasonMonths.Count > 0 && !e.seasonMonths.Contains(Calendar.Month(state.time))) continue;
                 if (e.minDanger > (int)(RouteDanger(r) * 10)) continue;
@@ -527,7 +562,7 @@ namespace Arthalion
             string id = rng.Weighted(weights);
             if (id == null) return false;
             var enc = db.encounters[id];
-            pendingEvent = new TravelEventInfo { title = enc.name, text = Substitute(enc.text), enc = enc, biome = biome };
+            pendingEvent = new TravelEventInfo { title = enc.name, text = Substitute(enc.text), enc = enc, biome = biome, sea = EffType(r, mode) == "sea" };
             if (enc.options.Count > 0) pendingEvent.options.AddRange(enc.options.FindAll(o => CheckCond(o.cond)));
             else
             {
@@ -536,7 +571,7 @@ namespace Arthalion
                     case "fight":
                     case "ambush":
                         pendingEvent.options.Add(new DialogueOption { text = "Walcz!", act = "fight" });
-                        if (enc.type != "ambush") pendingEvent.options.Add(new DialogueOption { text = "Spróbuj ominąć (Przetrwanie)", act = "evade" });
+                        pendingEvent.options.Add(new DialogueOption { text = pendingEvent.sea ? "Spróbuj odpłynąć" : "Spróbuj ominąć", act = "evade" });
                         break;
                     case "merchant":
                         pendingEvent.options.Add(new DialogueOption { text = "Pohandluj", act = "shop:travel_merchant" });
@@ -547,6 +582,8 @@ namespace Arthalion
                         break;
                 }
             }
+            pendingEvent.effects = ApplyTravelWeather(enc.weather, pendingEvent.sea);
+            if (gameOver || player.dead || level?.isDeathRealm == true) { pendingEvent = null; return false; }
             // natychmiastowe efekty zdarzeń bez wyboru
             if (enc.type == "find" || enc.type == "weather" || enc.type == "rumor" || enc.type == "event")
             {
@@ -555,10 +592,66 @@ namespace Arthalion
                 if (!string.IsNullOrEmpty(enc.script)) RunScript(enc.script, null);
                 var eff = DescribeEffects(enc.script);
                 if (got.Count > 0) eff = (eff != null ? eff + ", " : "") + "znajdujesz: " + string.Join(", ", got);
-                pendingEvent.effects = eff;
+                if (!string.IsNullOrEmpty(eff))
+                    pendingEvent.effects = string.IsNullOrEmpty(pendingEvent.effects) ? eff : pendingEvent.effects + ", " + eff;
             }
             OnTravelEvent?.Invoke(pendingEvent);
             return true;
+        }
+
+        internal string ApplyTravelWeather(TravelWeatherDef weather, bool sea)
+        {
+            if (weather == null) return null;
+            var pc = state.pc;
+            float scale = 1 - 0.6f * U.Clamp(stats.Skill("survival") / 100f, 0, 1);
+            int delay = (int)Math.Round(weather.delay * (sea ? 1 : scale) / 5f) * 5;
+            int fatigue = (int)Math.Round(weather.fatigue * scale);
+            int satiety = (int)Math.Round(weather.satiety * scale);
+            int energy = (int)Math.Round(weather.energy * scale);
+            int damage = (int)Math.Round(weather.coldDamage * scale * (1 - U.Clamp(stats.Resist("ice"), -0.5f, 1)));
+            float previousFatigue = pc.fatigue;
+            float outstanding = OutstandingWeatherFatigue;
+            var effects = new List<string>();
+            if (delay > 0)
+            {
+                AdvanceTimeMinutes(delay);
+                effects.Add(DescribeEffects("time:" + delay));
+            }
+            if (fatigue > 0)
+            {
+                pc.fatigue = Math.Min(100, pc.fatigue + fatigue);
+                state.travelWeatherFatigue = OutstandingWeatherFatigueAt(pc.fatigue, outstanding + pc.fatigue - previousFatigue);
+                if (pc.fatigue > previousFatigue) effects.Add("wypoczęcie −" + U.F(pc.fatigue - previousFatigue, 1));
+            }
+            if (satiety > 0)
+            {
+                float loss = Math.Min(pc.food, satiety);
+                pc.food -= loss;
+                if (loss > 0) effects.Add("sytość −" + U.F(loss, 1));
+            }
+            stats.Recalc();
+            if (energy > 0)
+            {
+                int loss = Math.Min(pc.energy, energy);
+                pc.energy -= loss;
+                if (loss > 0) effects.Add("energia −" + loss);
+            }
+            if (damage > 0)
+            {
+                effects.Add("−" + Math.Min(pc.hp, damage) + " PZ");
+                DamagePlayerRaw(damage, "zamieć na szlaku");
+            }
+            if (!player.dead && weather.difficulty > 0) TrainSkill("survival", 0.6f, weather.difficulty);
+            return string.Join(", ", effects);
+        }
+
+        public int TravelEvadeChance(TravelEventInfo ev)
+        {
+            float chance = 30 + stats.Skill("survival") * 0.6f + stats.Attr("percepcja") * 2
+                + stats.Skill("stealth") * 0.25f + stats.Mod("ambush_avoid") * 100;
+            if (ev.enc.type == "ambush") chance -= 25;
+            if (ev.sea) chance -= 10;
+            return U.Clamp((int)Math.Round(chance), 5, 95);
         }
 
         /// <summary>Czytelny opis mechanicznych skutków skryptu zdarzenia (np. „tracisz 5 h drogi, −5 PZ”).</summary>
@@ -588,7 +681,7 @@ namespace Arthalion
                     case "attr": if (args.Length > 1) res.Add(GameDB.AttrName(args[0]) + " +" + args[1]); break;
                     case "skill": if (args.Length > 1) res.Add("trening: " + GameDB.SkillName(args[0])); break;
                     case "fight": res.Add("walka"); break;
-                    case "evade": res.Add("test Przetrwania i Percepcji – porażka oznacza walkę"); break;
+                    case "evade": res.Add("Przetrwanie, Percepcja i Skradanie pomagają ominąć walkę. Porażka alarmuje wrogów"); break;
                     case "check": if (args.Length > 1) res.Add("próba: " + (Array.IndexOf(GameDB.Attributes, args[0]) >= 0 ? GameDB.AttrName(args[0]) : GameDB.SkillName(args[0])) + " (trudność " + args[1] + ")"); break;
                     case "shop": res.Add("otwiera handel"); break;
                     case "spawn": res.Add("pojawiają się wrogowie"); break;
@@ -620,26 +713,39 @@ namespace Arthalion
                 return;
             }
             pendingEvent = null;
+            void Fight(bool alerted)
+            {
+                int count = rng.Range(ev.enc.minCount, ev.enc.maxCount);
+                StartEncounterBattle(ev.biome, ev.enc.monsters, count, ev.enc.name, null, ev.enc.must, ev.sea, alerted);
+            }
+
             string act = o.act ?? "continue";
             foreach (var part in act.Split(';'))
             {
                 string a = part.Trim();
                 if (a == "fight")
                 {
-                    int n = rng.Range(ev.enc.minCount, ev.enc.maxCount);
-                    StartEncounterBattle(ev.biome, ev.enc.monsters, n, ev.enc.name, null, ev.enc.must);
+                    Fight(ev.enc.type == "ambush" || ev.enc.type == "toll");
                     return;
                 }
                 if (a == "evade")
                 {
-                    int ch = 30 + (int)stats.Skill("survival") / 2 + stats.Attr("percepcja") * 3 + (int)stats.Skill("stealth") / 3;
-                    if (rng.Next(100) < ch)
+                    bool success = rng.Next(100) < TravelEvadeChance(ev);
+                    float difficulty = ev.enc.type == "ambush" ? 40 : 20;
+                    foreach (var mid in ev.enc.monsters.Keys)
                     {
-                        Msg("Udaje ci się ominąć zagrożenie bocznymi ścieżkami.", MsgType.Good);
-                        float ed = 20; foreach (var mid in ev.enc.monsters.Keys) { var md = db.Monster(mid); if (md != null) ed = Math.Max(ed, 10 + 5 * md.level); }
-                        TrainSkill("survival", 1f, ed);
+                        var def = db.Monster(mid);
+                        if (def != null) difficulty = Math.Max(difficulty, 10 + 5 * def.level);
                     }
-                    else { Msg("Nie udało się – zauważyli cię!", MsgType.Bad); int n = rng.Range(ev.enc.minCount, ev.enc.maxCount); StartEncounterBattle(ev.biome, ev.enc.monsters, n, ev.enc.name, null, ev.enc.must); return; }
+                    TrainSkill("survival", success ? 1f : 0.3f, difficulty);
+                    if (!success)
+                    {
+                        Msg("Wrogowie przejrzeli twój manewr i są gotowi do walki!", MsgType.Bad);
+                        Fight(true);
+                        return;
+                    }
+                    if (ev.enc.id == "sea_dragon") SetVar(SeaDragonMetKey, 1);
+                    Msg(ev.sea ? "Załoga zwiększa dystans. Udaje się odpłynąć." : "Udaje ci się ominąć zagrożenie bocznymi ścieżkami.", MsgType.Good);
                     continue;
                 }
                 if (a == "continue" || a.Length == 0) continue;
@@ -649,14 +755,14 @@ namespace Arthalion
                     // grzywna na trakcie (inkwizytorzy) – tańsza z Gładką mową
                     int fg = FineCost(int.Parse(a.Substring(5)));
                     if (state.pc.gold >= fg) { state.pc.gold -= fg; Msg("Płacisz grzywnę: " + Money(fg) + ".", MsgType.Info); }
-                    else { Msg("Nie masz tyle – dochodzi do walki!", MsgType.Bad); int n = rng.Range(ev.enc.minCount, ev.enc.maxCount); StartEncounterBattle(ev.biome, ev.enc.monsters, n, ev.enc.name, null, ev.enc.must); return; }
+                    else { Msg("Nie masz tyle – dochodzi do walki!", MsgType.Bad); Fight(alerted: true); return; }
                     continue;
                 }
                 if (a.StartsWith("pay:"))
                 {
                     int g = int.Parse(a.Substring(4));
                     if (state.pc.gold >= g) { state.pc.gold -= g; Msg("Płacisz " + g + " " + db.config.currencyShort + ".", MsgType.Info); }
-                    else { Msg("Nie masz tyle – dochodzi do walki!", MsgType.Bad); int n = rng.Range(ev.enc.minCount, ev.enc.maxCount); StartEncounterBattle(ev.biome, ev.enc.monsters, n, ev.enc.name, null, ev.enc.must); return; }
+                    else { Msg("Nie masz tyle – dochodzi do walki!", MsgType.Bad); Fight(alerted: true); return; }
                     continue;
                 }
                 if (a.StartsWith("check:"))
@@ -669,7 +775,7 @@ namespace Arthalion
                     bool ok = val + rng.Range(-15, 15) >= need;
                     Msg(ok ? "Udało się!" : "Nie udało się.", ok ? MsgType.Good : MsgType.Bad);
                     string res = ok ? outcomes[0] : (outcomes.Length > 1 ? outcomes[1] : "");
-                    if (res == "fight") { int n = rng.Range(ev.enc.minCount, ev.enc.maxCount); StartEncounterBattle(ev.biome, ev.enc.monsters, n, ev.enc.name, null, ev.enc.must); return; }
+                    if (res == "fight") { Fight(alerted: true); return; }
                     RunScript(res.Replace(',', ';'), null);
                     continue;
                 }
@@ -688,6 +794,7 @@ namespace Arthalion
             pc.food = FoodAfterCamp(pc.food, fed);
             if (fed < 0.99f) Msg("Zasypiasz {g:głodny|głodna}.", MsgType.Bad);
             pc.fatigue = 10;
+            state.travelWeatherFatigue = 0;
             stats.Recalc();
             if (pc.food > 0) pc.hp = Math.Min(stats.MaxHp, pc.hp + stats.MaxHp / 3);
             pc.energy = stats.MaxEnergy;
@@ -697,9 +804,15 @@ namespace Arthalion
             if (loc != null && loc.danger > 0 && rng.Chance(0.1 * loc.danger))
             {
                 var b = Biome(loc.biome);
-                Msg("W nocy coś napada na twój obóz!", MsgType.Bad);
-                var mons = loc.monsters.Count > 0 ? loc.monsters : (b.nightMonsters.Count > 0 ? b.nightMonsters : b.monsters);
-                if (mons.Count > 0) StartEncounterBattle(loc.biome, mons, rng.Range(1, 3), "Nocny napad", loc.kingdom);
+                var pool = loc.monsters.Count > 0 ? loc.monsters : (b.nightMonsters.Count > 0 ? b.nightMonsters : b.monsters);
+                var mons = new Dictionary<string, float>();
+                foreach (var entry in pool)
+                    if (!MapGenerator.UsesMoonSpawns(entry.Key)) mons.Add(entry.Key, entry.Value);
+                if (mons.Count > 0)
+                {
+                    Msg("W nocy coś napada na twój obóz!", MsgType.Bad);
+                    StartEncounterBattle(loc.biome, mons, rng.Range(1, 3), "Nocny napad", loc.kingdom, alerted: true);
+                }
             }
             stats.Recalc();
         }

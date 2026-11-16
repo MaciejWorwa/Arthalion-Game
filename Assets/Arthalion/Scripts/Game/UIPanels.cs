@@ -41,7 +41,7 @@ namespace Arthalion.UnityGame
         static int InvCat(ItemDef d)
         {
             if (d.type == "weapon" || d.type == "ammo" || d.id == "throwing_knives") return 1;
-            if (d.type == "tool" || System.Array.IndexOf(SupplyIds, d.id) >= 0 || d.tags.Contains("repair_kit") || d.tags.Contains("lamp_fuel")) return 8;
+            if (d.type == "tool" || System.Array.IndexOf(SupplyIds, d.id) >= 0 || d.tags.Contains("repair_kit") || d.tags.Contains("lamp_fuel") || (d.use != null && d.use.repair > 0)) return 8;
             if (d.slot == "amulet" || d.slot == "ring") return 3;
             if (d.type == "armor" || d.type == "shield") return 2;
             switch (d.type)
@@ -61,7 +61,7 @@ namespace Arthalion.UnityGame
             if (!string.IsNullOrEmpty(d.slot)) return "Załóż";
             if (d.type == "book") return "Czytaj";
             if (d.tags.Contains("lamp_fuel")) return "Napełnij latarnię";
-            if (d.tags.Contains("repair_kit")) return "Napraw sprzęt…";
+            if (d.tags.Contains("repair_kit") || (d.use != null && d.use.repair > 0)) return "Napraw sprzęt…";
             if (d.id == "holy_water" && game.player != null && game.player.Has("grave_scent")) return "Obmyj się";
             if (d.use != null && !string.IsNullOrEmpty(d.use.throwAbility)) return "Rzuć";
             if (d.use != null && d.tags.Contains("drink")) return "Wypij";
@@ -574,6 +574,8 @@ namespace Arthalion.UnityGame
                 case "shield": return "tarcza";
                 case "consumable":
                     if (d.use != null && !string.IsNullOrEmpty(d.use.throwAbility)) return "preparat rzucany (bomba, gaz)";
+                    if (d.use != null && d.use.repair > 0) return "spoiwo do naprawy sprzętu";
+                    if (d.use != null && d.use.script == "glow_trail") return "atrament";
                     if (d.use != null && d.use.statuses.Exists(x => x.status != null && x.status.StartsWith("coat_"))) return "olej / trucizna na broń";
                     if (d.name.StartsWith("Maść") || d.name.StartsWith("Balsam") || d.name.StartsWith("Pasta")) return "maść";
                     return "mikstura";

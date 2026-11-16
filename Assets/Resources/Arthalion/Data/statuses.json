@@ -935,6 +935,57 @@
   "stack": false
  },
  {
+  "id": "venom_ward",
+  "name": "Hemolimfa we krwi",
+  "desc": "Pajęcza hemolimfa krąży w żyłach i dławi każdą nową truciznę.",
+  "color": "#9ac060",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "resist_poison": 0.4
+  },
+  "stack": false
+ },
+ {
+  "id": "deep_lungs",
+  "name": "Płuca głębin",
+  "desc": "Woda nie dławi płuc, a jej napór słabnie.",
+  "color": "#2f7fd0",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "resist_water": 0.5
+  },
+  "stack": false
+ },
+ {
+  "id": "masked_magic",
+  "name": "Maskujący atrament",
+  "desc": "Iskry twoich zaklęć gasną w smugach atramentu – z daleka nikt ich nie dostrzeże.",
+  "color": "#6a5a8a",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "witness_range": -4
+  },
+  "stack": false
+ },
+ {
   "id": "coldproof",
   "name": "Ochrona przed mrozem",
   "desc": "Maść chroni przed odmrożeniami.",

@@ -70,6 +70,7 @@ namespace Arthalion
         public int regrowDay = -1;
         public string name;
         public bool locked;
+        public bool refillLock;
         public int lockLevel;
         public string script;
     }
@@ -117,6 +118,8 @@ namespace Arthalion
         public int stealthPractice;          // ile kroków skradania przy tym wrogu już „policzono” do nauki (limit)
         public P2 home;
         public P2 lastSeen;
+        public P2? roadPatrol;
+        public bool patrolOutbound;
         public int lostTurns;
         public int abilityCd;
         public bool summoned;
@@ -218,6 +221,8 @@ namespace Arthalion
         public int jailX0 = -1, jailY0, jailX1, jailY1;   // cela aresztu (gdy jest)
         public string name;
         public bool isEncounter;
+        public const int RoadExitHalfWidth = 2;
+        public bool IsRoadEncounter => entries.ContainsKey("road_exit");
         public bool isDeathRealm;
         [NonSerialized] public List<LightSource> lights;   // źródła światła (liczone przy pierwszym użyciu)
         [NonSerialized] public bool[] litMask;              // pola widoczne z daleka nocą
@@ -294,5 +299,6 @@ namespace Arthalion
         public int x, y;
         public string monster;
         public bool night;
+        public SpawnChanceDef chance;
     }
 }

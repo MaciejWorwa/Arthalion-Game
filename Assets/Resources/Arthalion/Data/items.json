@@ -4567,7 +4567,7 @@
  },
  {
   "id": "red_dragon_scale",
-  "name": "Łuska smoka czerwonego",
+  "name": "Łuska czerwonego smoka",
   "desc": "Smocza łuska – trofeum Łowców Smoków.",
   "type": "ingredient",
   "value": 400,
@@ -4585,7 +4585,7 @@
  },
  {
   "id": "red_dragon_blood",
-  "name": "Krew smoka czerwonego",
+  "name": "Krew czerwonego smoka",
   "desc": "Katalizator smoczej magii.",
   "type": "ingredient",
   "value": 700,
@@ -4603,7 +4603,7 @@
  },
  {
   "id": "ruby_heart",
-  "name": "Rubinowe serce smoka czerwonego",
+  "name": "Rubinowe serce czerwonego smoka",
   "desc": "Kryształowy rdzeń smoczego serca – najcenniejszy kamień świata i potężny katalizator magii.",
   "type": "ingredient",
   "value": 8000,
@@ -4621,7 +4621,7 @@
  },
  {
   "id": "green_dragon_scale",
-  "name": "Łuska smoka zielonego",
+  "name": "Łuska zielonego smoka",
   "desc": "Smocza łuska – trofeum Łowców Smoków.",
   "type": "ingredient",
   "value": 400,
@@ -4639,7 +4639,7 @@
  },
  {
   "id": "green_dragon_blood",
-  "name": "Krew smoka zielonego",
+  "name": "Krew zielonego smoka",
   "desc": "Katalizator smoczej magii.",
   "type": "ingredient",
   "value": 700,
@@ -4657,7 +4657,7 @@
  },
  {
   "id": "emerald_heart",
-  "name": "Szmaragdowe serce smoka zielonego",
+  "name": "Szmaragdowe serce zielonego smoka",
   "desc": "Kryształowy rdzeń smoczego serca – najcenniejszy kamień świata i potężny katalizator magii.",
   "type": "ingredient",
   "value": 8000,
@@ -4675,7 +4675,7 @@
  },
  {
   "id": "blue_dragon_scale",
-  "name": "Łuska smoka niebieskiego",
+  "name": "Łuska niebieskiego smoka",
   "desc": "Smocza łuska – trofeum Łowców Smoków.",
   "type": "ingredient",
   "value": 400,
@@ -4693,7 +4693,7 @@
  },
  {
   "id": "blue_dragon_blood",
-  "name": "Krew smoka niebieskiego",
+  "name": "Krew niebieskiego smoka",
   "desc": "Katalizator smoczej magii.",
   "type": "ingredient",
   "value": 700,
@@ -4711,7 +4711,7 @@
  },
  {
   "id": "sapphire_heart",
-  "name": "Szafirowe serce smoka niebieskiego",
+  "name": "Szafirowe serce niebieskiego smoka",
   "desc": "Kryształowy rdzeń smoczego serca – najcenniejszy kamień świata i potężny katalizator magii.",
   "type": "ingredient",
   "value": 8000,
@@ -4729,7 +4729,7 @@
  },
  {
   "id": "white_dragon_scale",
-  "name": "Łuska smoka białego",
+  "name": "Łuska białego smoka",
   "desc": "Smocza łuska – trofeum Łowców Smoków.",
   "type": "ingredient",
   "value": 400,
@@ -4747,7 +4747,7 @@
  },
  {
   "id": "white_dragon_blood",
-  "name": "Krew smoka białego",
+  "name": "Krew białego smoka",
   "desc": "Katalizator smoczej magii.",
   "type": "ingredient",
   "value": 700,
@@ -4765,7 +4765,7 @@
  },
  {
   "id": "diamond_heart",
-  "name": "Diamentowe serce smoka białego",
+  "name": "Diamentowe serce białego smoka",
   "desc": "Kryształowy rdzeń smoczego serca – najcenniejszy kamień świata i potężny katalizator magii.",
   "type": "ingredient",
   "value": 8000,
@@ -4783,7 +4783,7 @@
  },
  {
   "id": "sea_dragon_scale",
-  "name": "Łuska smoka morskiego",
+  "name": "Łuska morskiego smoka",
   "desc": "Smocza łuska – trofeum Łowców Smoków.",
   "type": "ingredient",
   "value": 400,
@@ -4801,7 +4801,7 @@
  },
  {
   "id": "sea_dragon_blood",
-  "name": "Krew smoka morskiego",
+  "name": "Krew morskiego smoka",
   "desc": "Katalizator smoczej magii.",
   "type": "ingredient",
   "value": 700,
@@ -4819,7 +4819,7 @@
  },
  {
   "id": "aquamarine_heart",
-  "name": "Akwamarynowe serce smoka morskiego",
+  "name": "Akwamarynowe serce morskiego smoka",
   "desc": "Kryształowy rdzeń smoczego serca – najcenniejszy kamień świata i potężny katalizator magii.",
   "type": "ingredient",
   "value": 8000,
@@ -5529,8 +5529,8 @@
  },
  {
   "id": "spider_antitoxin",
-  "name": "Antytoksyna z Ogromnego Pajęcza",
-  "desc": "Neutralizuje jad olbrzymich pająków.",
+  "name": "Antytoksyna z Ogromnego Pająka",
+  "desc": "Neutralizuje jad olbrzymich pająków, a hemolimfa jeszcze długo krąży we krwi i nie pozwala truciźnie się zagnieździć.",
   "type": "consumable",
   "value": 35,
   "weight": 0.3,
@@ -5539,6 +5539,14 @@
   "use": {
    "cure": [
     "poison"
+   ],
+   "statuses": [
+    {
+     "status": "venom_ward",
+     "duration": 200,
+     "chance": 1,
+     "power": 1
+    }
    ]
   },
   "mods": {},
@@ -5850,37 +5858,9 @@
   "wiki": "Alchemia"
  },
  {
-  "id": "tracker_elixir",
-  "name": "Tropiciel",
-  "desc": "Zwiększa zdolność tropienia zapachu.",
-  "type": "consumable",
-  "value": 50,
-  "weight": 0.3,
-  "stack": 10,
-  "rarity": "common",
-  "use": {
-   "statuses": [
-    {
-     "status": "awareness",
-     "duration": 200,
-     "chance": 1,
-     "power": 1
-    }
-   ]
-  },
-  "mods": {},
-  "categories": [],
-  "tags": [
-   "vial",
-   "drink"
-  ],
-  "light": 0,
-  "wiki": "Alchemia"
- },
- {
   "id": "glow_paint",
   "name": "Świetlista Farba",
-  "desc": "Pokryta powierzchnia świeci przez kilka godzin.",
+  "desc": "Myśliwi i grabieżcy krypt smarują nią powieki i skronie – oczy chwytają wtedy najsłabszy blask, a mrok nabiera konturów.",
   "type": "consumable",
   "value": 30,
   "weight": 0.3,
@@ -5905,14 +5885,14 @@
  {
   "id": "glow_ink",
   "name": "Atrament Świetlny",
-  "desc": "Napis widoczny tylko w ciemności. Cenny towar.",
+  "desc": "Świeci tylko w ciemności i jest lżejszy od powietrza. Kropla puszczona w podziemiach dryfuje z przeciągiem ku wyjściu i zostawia za sobą świetlistą smugę.",
   "type": "consumable",
   "value": 35,
   "weight": 0.3,
   "stack": 10,
   "rarity": "common",
   "use": {
-   "consumed": false
+   "script": "glow_trail"
   },
   "mods": {},
   "categories": [],
@@ -6010,14 +5990,21 @@
  {
   "id": "masking_ink",
   "name": "Atrament Maskujący",
-  "desc": "Utrudnia magiczne wykrycie przedmiotu. Przemytnicy płacą krocie.",
+  "desc": "Gasi magiczne ślady. Przemytnicy kryją nim towar przed różdżkami celników, a guślarze smarują dłonie, żeby nikt z daleka nie dostrzegł iskier zaklęcia.",
   "type": "consumable",
   "value": 80,
   "weight": 0.3,
   "stack": 10,
   "rarity": "uncommon",
   "use": {
-   "consumed": false
+   "statuses": [
+    {
+     "status": "masked_magic",
+     "duration": 600,
+     "chance": 1,
+     "power": 1
+    }
+   ]
   },
   "mods": {},
   "categories": [],
@@ -6069,7 +6056,7 @@
  {
   "id": "paralyzing_capsule",
   "name": "Kapsułka Paraliżująca",
-  "desc": "Uwalnia gaz z opóźnieniem po pęknięciu.",
+  "desc": "Cienka skorupka pęka przy uderzeniu i od razu uwalnia obłok paraliżującego gazu.",
   "type": "consumable",
   "value": 60,
   "weight": 0.3,
@@ -6398,18 +6385,27 @@
  {
   "id": "rock_eater",
   "name": "Skałożer",
-  "desc": "Trawi skały – górnicy wiele by za niego dali.",
+  "desc": "Trawi skały – górnicy wiele by za niego dali. Rozprowadzony na ostrzu wżera się w pancerz i parzy kwasem.",
   "type": "consumable",
   "value": 60,
   "weight": 0.3,
   "stack": 10,
   "rarity": "common",
   "use": {
-   "consumed": false
+   "statuses": [
+    {
+     "status": "coat_corroded",
+     "duration": 40,
+     "chance": 1,
+     "power": 2
+    }
+   ]
   },
   "mods": {},
   "categories": [],
-  "tags": [],
+  "tags": [
+   "vial"
+  ],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -6519,14 +6515,15 @@
  {
   "id": "miners_glue",
   "name": "Górniczy Klej",
-  "desc": "Bardzo silny klej. Cenny towar w kopalniach.",
+  "desc": "Bardzo silny klej. Górnicy sklejają nim pęknięte trzonki, rzemienie i blachy – bez kowadła i bez kowalskiej wprawy.",
   "type": "consumable",
   "value": 40,
   "weight": 0.3,
   "stack": 10,
   "rarity": "common",
   "use": {
-   "consumed": false
+   "consumed": false,
+   "repair": 0.25
   },
   "mods": {},
   "categories": [],
@@ -6537,32 +6534,15 @@
  {
   "id": "viper_bond",
   "name": "Żmijowy Splot",
-  "desc": "Elastyczne, mocne spoiwo.",
+  "desc": "Elastyczne, mocne spoiwo z włókien żmijorośli. Wiąże pęknięcia tak, że naprawione miejsce pracuje razem z resztą sprzętu.",
   "type": "consumable",
   "value": 45,
   "weight": 0.3,
   "stack": 10,
   "rarity": "common",
   "use": {
-   "consumed": false
-  },
-  "mods": {},
-  "categories": [],
-  "tags": [],
-  "light": 0,
-  "wiki": "Alchemia"
- },
- {
-  "id": "alchemical_wax",
-  "name": "Wosk Alchemiczny",
-  "desc": "Uszczelnia pojemniki z niebezpiecznymi substancjami.",
-  "type": "consumable",
-  "value": 15,
-  "weight": 0.3,
-  "stack": 10,
-  "rarity": "common",
-  "use": {
-   "consumed": false
+   "consumed": false,
+   "repair": 0.35
   },
   "mods": {},
   "categories": [],
@@ -6758,7 +6738,7 @@
  {
   "id": "depth_potion",
   "name": "Mikstura Głębin",
-  "desc": "Ułatwia znoszenie wysokiego ciśnienia.",
+  "desc": "Ułatwia znoszenie wysokiego ciśnienia. Wypita od razu wypycha wodę z płuc, a potem jeszcze długo chroni przed głębiną.",
   "type": "consumable",
   "value": 500,
   "weight": 0.3,
@@ -6767,8 +6747,8 @@
   "use": {
    "statuses": [
     {
-     "status": "drown",
-     "duration": 1,
+     "status": "deep_lungs",
+     "duration": 150,
      "chance": 1,
      "power": 1
     }
@@ -6783,24 +6763,6 @@
    "vial",
    "drink"
   ],
-  "light": 0,
-  "wiki": "Alchemia"
- },
- {
-  "id": "ice_seal",
-  "name": "Lodowa Pieczęć",
-  "desc": "Zachowuje tkanki i reagenty przez długi czas.",
-  "type": "consumable",
-  "value": 60,
-  "weight": 0.3,
-  "stack": 10,
-  "rarity": "common",
-  "use": {
-   "consumed": false
-  },
-  "mods": {},
-  "categories": [],
-  "tags": [],
   "light": 0,
   "wiki": "Alchemia"
  },
@@ -6861,31 +6823,6 @@
   "wiki": "Alchemia"
  },
  {
-  "id": "insulating_paste",
-  "name": "Pasta Izolacyjna",
-  "desc": "Izoluje metal od wyładowań.",
-  "type": "consumable",
-  "value": 300,
-  "weight": 0.3,
-  "stack": 10,
-  "rarity": "rare",
-  "use": {
-   "statuses": [
-    {
-     "status": "insulated",
-     "duration": 200,
-     "chance": 1,
-     "power": 1
-    }
-   ]
-  },
-  "mods": {},
-  "categories": [],
-  "tags": [],
-  "light": 0,
-  "wiki": "Alchemia"
- },
- {
   "id": "blessed_elixir",
   "name": "Błogosławiony Eliksir",
   "desc": "Zwiększa skuteczność rzucania zaklęć.",
@@ -6942,7 +6879,7 @@
  {
   "id": "desert_whisper",
   "name": "Szept Pustyni",
-  "desc": "Wspomaga magię ziemi i powietrza.",
+  "desc": "Wzmacnia zaklęcia wszystkich żywiołów i koi Piętno ziemi i powietrza.",
   "type": "consumable",
   "value": 120,
   "weight": 0.3,
@@ -6957,7 +6894,10 @@
      "power": 1
     }
    ],
-   "energy": 15
+   "strain": {
+    "earth": -10,
+    "air": -10
+   }
   },
   "mods": {},
   "categories": [],
@@ -7065,7 +7005,7 @@
   "stack": 10,
   "rarity": "legendary",
   "use": {
-   "script": "attr:wola:1;strain:fire:-100",
+   "script": "attr:wola:1;strain:fire:-100;bond:fire",
    "statuses": [
     {
      "status": "focused",
@@ -7094,7 +7034,7 @@
   "stack": 10,
   "rarity": "legendary",
   "use": {
-   "script": "attr:wola:1;strain:earth:-100",
+   "script": "attr:wola:1;strain:earth:-100;bond:earth",
    "statuses": [
     {
      "status": "focused",
@@ -7123,7 +7063,7 @@
   "stack": 10,
   "rarity": "legendary",
   "use": {
-   "script": "attr:wola:1;strain:air:-100",
+   "script": "attr:wola:1;strain:air:-100;bond:air",
    "statuses": [
     {
      "status": "focused",
@@ -7152,7 +7092,7 @@
   "stack": 10,
   "rarity": "legendary",
   "use": {
-   "script": "attr:wola:1;strain:ice:-100",
+   "script": "attr:wola:1;strain:ice:-100;bond:ice",
    "statuses": [
     {
      "status": "focused",
@@ -7181,7 +7121,7 @@
   "stack": 10,
   "rarity": "legendary",
   "use": {
-   "script": "attr:wola:1;strain:water:-100",
+   "script": "attr:wola:1;strain:water:-100;bond:water",
    "statuses": [
     {
      "status": "focused",

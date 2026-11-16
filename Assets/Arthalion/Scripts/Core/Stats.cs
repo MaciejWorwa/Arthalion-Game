@@ -36,6 +36,7 @@ namespace Arthalion
             var race = Race;
             if (race != null) foreach (var t in race.traits) AddTrait(t);
             foreach (var s in c.scars) AddTrait(s);
+            if (c.bonds != null) foreach (var b in c.bonds) AddTrait("bond_" + b);
             weaponRunes.Clear(); runePen = 0;
             foreach (var kv in c.equip)
             {
@@ -186,6 +187,7 @@ namespace Arthalion
             m = Math.Max(StrainMultMin, m);
             m *= ProfessionStrainMult;
             if (StrainChaos) m *= StrainChaosMult;
+            m *= Math.Max(0f, 1f - Mod("strain_bond_" + element));   // więź z żywiołem po esencji – ponad zwykłą granicę
             return m;
         }
         public const float StrainMultMin = 0.5f, StrainChaosSum = 120f, StrainChaosMult = 1.25f;

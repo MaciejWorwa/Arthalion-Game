@@ -28,6 +28,68 @@ def blade(c, x0, y0, x1, y1, col, w=2):
     c.line(x0 + (w - 1), y0 + 1, x1 + (w - 1), y1 + 1, p[1])
 
 
+def axe_icon(c, col, iid):
+    wood = ramp(WOOD, 5, 0.35)
+    metal = ramp(col, 5, 0.45)
+    edge = hx('#cbd0d8')
+    if iid == 'lodowy_kat':
+        wood = ramp(hx('#42677c'), 5, 0.42)
+        edge = hx('#e5faff')
+    elif iid == 'red_steel_axe':
+        edge = hx('#ffad86')
+
+    # Trzonek zwęża się pod głowicą, z oddzielnym chwytem i grzbietem drewna.
+    c.poly([(3, 27), (16, 12), (22, 6), (24, 8), (11, 25), (6, 30), (4, 30)], wood[1])
+    c.line(4, 27, 22, 7, wood[3])
+    c.line(5, 28, 22, 8, wood[2])
+    for x, y in ((5, 26), (7, 24), (9, 22)):
+        c.line(x, y, x + 2, y + 1, wood[0])
+        c.px(x, y, wood[4])
+
+    if iid == 'lodowy_kat':
+        # Dwa lodowe skrzydła, po bokach głowy orła.
+        outline = [(4, 4), (11, 4), (15, 6), (19, 8), (22, 5), (27, 5), (29, 8),
+                   (26, 9), (24, 12), (28, 18), (29, 25), (26, 24), (24, 20),
+                   (24, 24), (20, 21), (18, 16), (15, 13), (9, 12), (6, 9)]
+        c.shaded(c.mask_poly(outline), metal)
+        c.poly([(4, 4), (10, 5), (15, 8), (19, 11), (14, 10), (10, 8)], metal[3])
+        c.poly([(20, 12), (24, 13), (27, 18), (29, 25), (26, 23), (23, 17)], metal[1])
+        c.line(5, 4, 12, 5, edge)
+        c.line(6, 8, 11, 11, edge)
+        c.line(25, 16, 28, 23, edge)
+        c.line(21, 16, 23, 21, metal[4])
+        c.line(20, 9, 25, 6, edge)
+        c.px(25, 7, hx('#294a6d'))
+    elif iid == 'red_steel_axe':
+        # Dwa ostrza i nitowane, mosiężne osadzenie.
+        left = [(3, 8), (7, 4), (12, 3), (13, 7), (18, 10), (18, 13), (12, 14), (8, 19), (5, 16), (3, 12)]
+        right = [(18, 11), (22, 13), (27, 12), (29, 16), (29, 20), (26, 24), (22, 23), (22, 19), (17, 15)]
+        c.shaded(c.mask_poly(left), metal)
+        c.shaded(c.mask_poly(right), metal)
+        c.poly([(3, 8), (7, 4), (12, 3), (12, 5), (8, 6), (5, 10), (5, 13), (8, 17), (8, 19), (4, 15), (3, 12)], edge)
+        c.poly([(27, 12), (29, 16), (29, 20), (26, 24), (22, 23), (23, 21), (26, 21), (27, 18), (26, 14)], edge)
+        c.poly([(14, 10), (20, 9), (23, 12), (20, 16), (17, 16), (14, 13)], hx('#63312c'))
+        c.line(15, 10, 20, 9, hx('#c58c54'))
+        c.px(17, 12, hx('#f1c788'))
+        c.px(20, 13, hx('#d49859'))
+    else:
+        if iid == 'battle_axe':
+            head = [(4, 7), (9, 3), (15, 3), (15, 6), (21, 8), (25, 11), (22, 15),
+                    (16, 13), (12, 15), (10, 21), (6, 20), (3, 16), (2, 12)]
+            bevel = [(4, 7), (9, 3), (15, 3), (14, 5), (9, 5), (6, 8), (4, 12),
+                     (5, 16), (7, 18), (10, 19), (10, 21), (6, 20), (3, 16), (2, 12)]
+        else:
+            head = [(6, 7), (10, 4), (15, 5), (16, 8), (22, 9), (23, 12), (20, 14),
+                    (16, 12), (11, 15), (9, 17), (6, 14), (5, 10)]
+            bevel = [(6, 7), (10, 4), (12, 4), (10, 6), (8, 8), (7, 11), (8, 14),
+                     (10, 15), (9, 17), (6, 14), (5, 10)]
+        c.shaded(c.mask_poly(head), metal)
+        c.poly(bevel, edge)
+        c.line(11, 9, 16, 10, metal[3])
+        c.line(15, 12, 20, 13, metal[1])
+        c.px(19, 10, metal[4])
+
+
 def diag_weapon(c, kind, col, iid):
     p = ramp(col, 5, 0.4)
     w = ramp(WOOD, 4, 0.3)
@@ -48,13 +110,7 @@ def diag_weapon(c, kind, col, iid):
             for k in range(0, L, 3):
                 c.px(sx + k + 2, sy - k - 1, mix(col, (255, 255, 255, 255), 0.5)[:3] + (180,))
     elif kind == 'axe':
-        c.thick(7, 27, 22, 8, w[2], 2)
-        m = c.mask_poly([(17, 6), (26, 4), (29, 12), (23, 17), (19, 12)])
-        c.shaded(m, p)
-        c.line(26, 4, 29, 12, p[4])
-        if 'battle' in iid or 'red_steel' in iid or 'lodowy' in iid:
-            m2 = c.mask_poly([(18, 13), (12, 12), (11, 18), (16, 17)])
-            c.shaded(m2, p)
+        axe_icon(c, col, iid)
     elif kind == 'mace':
         c.thick(7, 27, 19, 13, w[2], 2)
         if 'hammer' in iid:

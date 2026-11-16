@@ -2195,6 +2195,18 @@
   "name": "Kram jarmarczny",
   "stock": [
    {
+    "item": "willow_leaf",
+    "chance": 0.06,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "willow_bark",
+    "chance": 0.1,
+    "min": 1,
+    "max": 1
+   },
+   {
     "item": "honey",
     "chance": 1,
     "min": 3,
@@ -2310,6 +2322,18 @@
   "id": "fair_tobiasz",
   "name": "Kram Tobiasza",
   "stock": [
+   {
+    "item": "willow_leaf",
+    "chance": 0.06,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "willow_bark",
+    "chance": 0.1,
+    "min": 1,
+    "max": 1
+   },
    {
     "item": "honey",
     "chance": 1,

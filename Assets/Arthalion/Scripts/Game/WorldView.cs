@@ -632,7 +632,7 @@ namespace Arthalion.UnityGame
             return n && s;
         }
 
-        float TallFactor(ActorView av) => av.sr.sprite != null ? Mathf.Max(1f, av.sr.sprite.rect.height / SpriteLib.PPU) : 1f;
+        float TallFactor(ActorView av) => av.sr.sprite != null ? Mathf.Max(1f, av.sr.sprite.bounds.size.y) : 1f;   // w polach – także dla grafik o większej gęstości
 
         ActorView NewActorView(Actor a)
         {
@@ -667,6 +667,7 @@ namespace Arthalion.UnityGame
         {
             if (a == game.player) return root.PlayerSprite();
             if (a is NpcActor n) return LookSprites.ForNpc(n, game.db);
+            if (a is MonsterActor md && md.def.density > 1) return SpriteLib.GetDense("actors", spr, md.def.density);
             return SpriteLib.Get("actors", spr);
         }
 

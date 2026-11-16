@@ -389,21 +389,26 @@
   },
   "minCount": 1,
   "maxCount": 2,
-  "weight": 2,
+  "weight": 2.5,
   "minDanger": 3,
   "loot": [],
   "options": [],
-  "seasonMonths": []
+  "seasonMonths": [],
+  "weather": {
+   "delay": 120,
+   "fatigue": 20,
+   "satiety": 12,
+   "difficulty": 55
+  }
  },
  {
   "id": "troll",
-  "name": "Troll",
+  "name": "Troll leśny",
   "text": "To, co {g:wziąłeś|wzięłaś} za omszały pień, otwiera oczy.",
   "type": "ambush",
   "biomes": [
    "forest",
    "deep_forest",
-   "mountains",
    "pine_forest"
   ],
   "routeTypes": [
@@ -425,13 +430,39 @@
   "seasonMonths": []
  },
  {
+  "id": "mountain_troll",
+  "name": "Troll górski",
+  "text": "Głaz nad szlakiem porusza się. Dopiero gdy spada z niego śnieg, widać dłonie.",
+  "type": "ambush",
+  "biomes": [
+   "mountains",
+   "eagle_mountains"
+  ],
+  "routeTypes": [
+   "road",
+   "trail",
+   "wild",
+   "pass"
+  ],
+  "kingdoms": [],
+  "monsters": {
+   "mountain_troll": 1
+  },
+  "minCount": 1,
+  "maxCount": 1,
+  "weight": 1,
+  "minDanger": 2,
+  "loot": [],
+  "options": [],
+  "seasonMonths": []
+ },
+ {
   "id": "hasai_attack",
   "name": "Hasai",
   "text": "Śnieg eksploduje – dwugłowy biały wąż rzuca się na ciebie!",
   "type": "ambush",
   "biomes": [
-   "eagle_mountains",
-   "mountains"
+   "eagle_mountains"
   ],
   "routeTypes": [
    "wild",
@@ -443,8 +474,8 @@
    "hasai": 1
   },
   "minCount": 1,
-  "maxCount": 2,
-  "weight": 2,
+  "maxCount": 1,
+  "weight": 1,
   "minDanger": 3,
   "loot": [],
   "options": [],
@@ -673,7 +704,7 @@
  {
   "id": "storm",
   "name": "Burza",
-  "text": "Niebo czernieje, wicher Buaana przewraca drzewa. Tracisz kilka godzin, szukając schronienia.",
+  "text": "Niebo czernieje, wicher Buaana przewraca drzewa. Przez kilka godzin szukasz miejsca, w którym można przeczekać burzę, a mokre ubranie szybko odbiera ci siły.",
   "type": "weather",
   "biomes": [],
   "routeTypes": [
@@ -689,17 +720,22 @@
   "weight": 2,
   "minDanger": 0,
   "loot": [],
-  "script": "time:360",
   "options": [],
   "seasonMonths": [
    6,
    7
-  ]
+  ],
+  "weather": {
+   "delay": 360,
+   "fatigue": 28,
+   "satiety": 8,
+   "difficulty": 45
+  }
  },
  {
   "id": "mud",
   "name": "Roztopy",
-  "text": "Roztopy zamieniły drogę w błoto. Brniesz po kolana.",
+  "text": "Roztopy zamieniły drogę w błoto. Każdy krok wymaga wysiłku, a wozy grzęzną po osie.",
   "type": "weather",
   "biomes": [],
   "routeTypes": [
@@ -713,17 +749,21 @@
   "weight": 2,
   "minDanger": 0,
   "loot": [],
-  "script": "time:300",
   "options": [],
   "seasonMonths": [
    0,
    1
-  ]
+  ],
+  "weather": {
+   "delay": 300,
+   "fatigue": 22,
+   "difficulty": 30
+  }
  },
  {
   "id": "snowstorm",
   "name": "Zamieć",
-  "text": "Zamieć Orillana zasypuje szlak. Przeczekujesz ją, trzęsąc się z zimna.",
+  "text": "Zamieć Orillana zasypuje szlak. Trzeba znaleźć osłonę od wiatru i zachować ciepło do czasu, aż wróci widoczność.",
   "type": "weather",
   "biomes": [],
   "routeTypes": [
@@ -739,17 +779,22 @@
   "weight": 2,
   "minDanger": 0,
   "loot": [],
-  "script": "time:480;heal:-5",
   "options": [],
   "seasonMonths": [
    8,
    9
-  ]
+  ],
+  "weather": {
+   "delay": 480,
+   "fatigue": 34,
+   "coldDamage": 8,
+   "difficulty": 65
+  }
  },
  {
   "id": "sea_storm",
   "name": "Sztorm",
-  "text": "Fale przelewają się przez pokład. Kapitan każe płynąć do zatoki i przeczekać.",
+  "text": "Fale przelewają się przez pokład. Pomagasz załodze zabezpieczyć ładunek, zanim kapitan schroni statek w zatoce.",
   "type": "weather",
   "biomes": [],
   "routeTypes": [
@@ -762,12 +807,119 @@
   "weight": 4,
   "minDanger": 0,
   "loot": [],
-  "script": "time:720",
+  "options": [],
+  "seasonMonths": [
+   6,
+   7
+  ],
+  "weather": {
+   "delay": 720,
+   "fatigue": 28,
+   "energy": 12,
+   "difficulty": 60
+  }
+ },
+ {
+  "id": "sea_dragon",
+  "name": "Smok morski",
+  "text": "Sztorm przewala fale przez pokład, a między nimi przesuwa się coś długiego i łuskowatego. Woda przy burcie zaczyna wrzeć. Marynarze krzyczą, że to smok – i że nie odpłynie, dopóki nie dostanie statku.",
+  "type": "ambush",
+  "biomes": [],
+  "routeTypes": [
+   "sea"
+  ],
+  "routeLinks": [
+   "atelborn|amalren",
+   "szary_jezyk|wyspy_przekletych"
+  ],
+  "kingdoms": [],
+  "monsters": {
+   "sea_dragon": 1
+  },
+  "minCount": 1,
+  "maxCount": 1,
+  "weight": 1.5,
+  "minDanger": 0,
+  "loot": [],
   "options": [],
   "seasonMonths": [
    6,
    7
   ]
+ },
+ {
+  "id": "passing_sail",
+  "name": "Żagiel na horyzoncie",
+  "text": "Mijający statek podnosi banderę i odpowiada na pozdrowienie. Marynarz przy relingu twierdzi, że po samym kroju żagla poznał port, z którego płyną.",
+  "type": "rumor",
+  "biomes": [],
+  "routeTypes": [
+   "sea"
+  ],
+  "kingdoms": [],
+  "monsters": {},
+  "minCount": 1,
+  "maxCount": 3,
+  "weight": 2,
+  "minDanger": 0,
+  "loot": [],
+  "script": "lore:{rumor}",
+  "options": [],
+  "seasonMonths": []
+ },
+ {
+  "id": "floating_wreckage",
+  "name": "Szczątki na wodzie",
+  "text": "Bosman wypatruje desek i rozbitej beczki. Podpływacie na tyle blisko, żeby sięgnąć bosakiem.",
+  "type": "find",
+  "biomes": [],
+  "routeTypes": [
+   "sea"
+  ],
+  "kingdoms": [],
+  "monsters": {},
+  "minCount": 1,
+  "maxCount": 3,
+  "weight": 1,
+  "minDanger": 0,
+  "loot": [
+   {
+    "item": "bandage",
+    "chance": 0.5,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "salt",
+    "chance": 0.4,
+    "min": 1,
+    "max": 2
+   }
+  ],
+  "options": [],
+  "seasonMonths": []
+ },
+ {
+  "id": "sea_fog",
+  "name": "Mgła na wodzie",
+  "text": "Mgła zakrywa brzegi i horyzont. Kapitan zmniejsza prędkość i każe wsłuchiwać się w dźwięki przed dziobem.",
+  "type": "weather",
+  "biomes": [],
+  "routeTypes": [
+   "sea"
+  ],
+  "kingdoms": [],
+  "monsters": {},
+  "minCount": 1,
+  "maxCount": 3,
+  "weight": 1,
+  "minDanger": 0,
+  "loot": [],
+  "options": [],
+  "seasonMonths": [],
+  "weather": {
+   "delay": 120
+  }
  },
  {
   "id": "pirates",
@@ -935,6 +1087,13 @@
    "trail",
    "wild",
    "pass"
+  ],
+  "routeLinks": [
+   "veymark|bastion_sepow",
+   "veymark|brama_wisielcow",
+   "veymark|dolina_kosci",
+   "bastion_sepow|szary_jezyk",
+   "bastion_sepow|barin_amal"
   ],
   "kingdoms": [],
   "monsters": {

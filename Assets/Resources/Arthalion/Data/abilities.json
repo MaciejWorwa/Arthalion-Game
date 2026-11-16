@@ -497,7 +497,7 @@
  {
   "id": "trailblazer",
   "name": "Tropiciel szlaków",
-  "desc": "Znasz bezdroża jak własną kieszeń – wiesz, którędy iść i gdzie czają się zbóje.",
+  "desc": "Szybciej poruszasz się w drodze i zyskujesz 20 punktów procentowych do próby ominięcia walki.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -1282,7 +1282,7 @@
  {
   "id": "survivalist",
   "name": "Obieżyświat",
-  "desc": "Wędrówka to twój żywioł.",
+  "desc": "Szybciej poruszasz się w drodze i zyskujesz 10 punktów procentowych do próby ominięcia walki.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,
@@ -3816,6 +3816,299 @@
   "sneakBonus": false,
   "price": 0,
   "hostileMagic": true
+ },
+ {
+  "windup": 1,
+  "id": "m_acid_breath",
+  "name": "Kwasowy oddech",
+  "desc": "Smok nabiera powietrza, a z kącików paszczy kapie zielona piana – po chwili bucha strugą kwasu, która przeżera pancerze.",
+  "kind": "spell",
+  "element": "earth",
+  "target": "line",
+  "range": 7,
+  "radius": 0,
+  "energy": 0,
+  "strain": 0,
+  "cooldown": 5,
+  "reqLevel": 1,
+  "dmgMult": 1.0,
+  "damage": {
+   "min": 15,
+   "max": 26,
+   "type": "acid"
+  },
+  "heal": 0,
+  "effects": [
+   {
+    "status": "corroded",
+    "duration": 6,
+    "chance": 0.9,
+    "power": 1
+   },
+   {
+    "status": "poison",
+    "duration": 24,
+    "chance": 0.5,
+    "power": 2
+   }
+  ],
+  "selfEffects": [],
+  "passive": {},
+  "knockback": 0,
+  "moveTo": 0,
+  "sneakBonus": false,
+  "price": 0,
+  "hostileMagic": false
+ },
+ {
+  "windup": 2,
+  "id": "m_poison_mist",
+  "name": "Trujące opary",
+  "desc": "Smok wypluwa w górę żółtozieloną mgłę – opada na wskazane miejsce i zatruwa każdego, kto w niej stoi.",
+  "kind": "spell",
+  "element": "earth",
+  "target": "tile",
+  "range": 6,
+  "radius": 1,
+  "energy": 0,
+  "strain": 0,
+  "cooldown": 7,
+  "reqLevel": 1,
+  "dmgMult": 1.0,
+  "damage": {
+   "min": 5,
+   "max": 9,
+   "type": "poison"
+  },
+  "heal": 0,
+  "effects": [
+   {
+    "status": "poison",
+    "duration": 30,
+    "chance": 0.9,
+    "power": 3
+   },
+   {
+    "status": "weakened",
+    "duration": 4,
+    "chance": 0.5,
+    "power": 1
+   }
+  ],
+  "selfEffects": [],
+  "passive": {},
+  "knockback": 0,
+  "moveTo": 0,
+  "sneakBonus": false,
+  "price": 0,
+  "projectile": "acid",
+  "hostileMagic": false
+ },
+ {
+  "windup": 1,
+  "id": "m_storm_breath",
+  "name": "Gromowy oddech",
+  "desc": "Łuski smoka jeżą się od ładunku, powietrze trzeszczy – po chwili przez paszczę przechodzi łuk wyładowania.",
+  "kind": "spell",
+  "element": "air",
+  "target": "line",
+  "range": 9,
+  "radius": 0,
+  "energy": 0,
+  "strain": 0,
+  "cooldown": 5,
+  "reqLevel": 1,
+  "dmgMult": 1.0,
+  "damage": {
+   "min": 16,
+   "max": 28,
+   "type": "air"
+  },
+  "heal": 0,
+  "effects": [
+   {
+    "status": "shocked",
+    "duration": 3,
+    "chance": 0.8,
+    "power": 1
+   }
+  ],
+  "selfEffects": [],
+  "passive": {},
+  "knockback": 0,
+  "moveTo": 0,
+  "sneakBonus": false,
+  "price": 0,
+  "hostileMagic": false
+ },
+ {
+  "windup": 1,
+  "id": "m_ice_breath",
+  "name": "Lodowy oddech",
+  "desc": "Wokół paszczy smoka gęstnieje szron – po chwili wydmuchuje strugę, która w mgnieniu oka odbiera ciepło wszystkiemu na swojej drodze.",
+  "kind": "spell",
+  "element": "ice",
+  "target": "line",
+  "range": 8,
+  "radius": 0,
+  "energy": 0,
+  "strain": 0,
+  "cooldown": 5,
+  "reqLevel": 1,
+  "dmgMult": 1.0,
+  "damage": {
+   "min": 16,
+   "max": 28,
+   "type": "ice"
+  },
+  "heal": 0,
+  "effects": [
+   {
+    "status": "frozen",
+    "duration": 4,
+    "chance": 0.9,
+    "power": 1
+   }
+  ],
+  "selfEffects": [],
+  "passive": {},
+  "knockback": 0,
+  "moveTo": 0,
+  "sneakBonus": false,
+  "price": 0,
+  "hostileMagic": false
+ },
+ {
+  "id": "m_wing_buffet",
+  "name": "Uderzenie skrzydeł",
+  "desc": "Smok bije skrzydłami – podmuch zbija z nóg wszystkich wokół.",
+  "kind": "spell",
+  "target": "self",
+  "range": 1,
+  "radius": 2,
+  "energy": 0,
+  "strain": 0,
+  "cooldown": 7,
+  "reqLevel": 1,
+  "dmgMult": 1.0,
+  "damage": {
+   "min": 6,
+   "max": 11,
+   "type": "blunt"
+  },
+  "heal": 0,
+  "effects": [
+   {
+    "status": "stun",
+    "duration": 1,
+    "chance": 0.35,
+    "power": 1
+   }
+  ],
+  "selfEffects": [],
+  "passive": {},
+  "knockback": 1,
+  "moveTo": 0,
+  "sneakBonus": false,
+  "price": 0,
+  "hostileMagic": false
+ },
+ {
+  "id": "m_dragon_roar",
+  "name": "Smoczy ryk",
+  "desc": "Ryk, od którego drżą kamienie. Siła Woli pomaga mu się oprzeć.",
+  "kind": "spell",
+  "target": "self",
+  "range": 1,
+  "radius": 4,
+  "energy": 0,
+  "strain": 0,
+  "cooldown": 10,
+  "reqLevel": 1,
+  "dmgMult": 1.0,
+  "heal": 0,
+  "effects": [
+   {
+    "status": "fear",
+    "duration": 3,
+    "chance": 0.55,
+    "power": 1
+   }
+  ],
+  "selfEffects": [],
+  "passive": {},
+  "knockback": 0,
+  "moveTo": 0,
+  "sneakBonus": false,
+  "price": 0,
+  "hostileMagic": false
+ },
+ {
+  "windup": 1,
+  "id": "m_cavitation",
+  "name": "Kawitacja",
+  "desc": "Woda przy burcie zaczyna wrzeć pęcherzami – po chwili zapadają się z hukiem, który łamie deski i kości.",
+  "kind": "spell",
+  "element": "water",
+  "target": "tile",
+  "range": 7,
+  "radius": 1,
+  "energy": 0,
+  "strain": 0,
+  "cooldown": 4,
+  "reqLevel": 1,
+  "dmgMult": 1.0,
+  "damage": {
+   "min": 14,
+   "max": 24,
+   "type": "water"
+  },
+  "heal": 0,
+  "effects": [
+   {
+    "status": "stun",
+    "duration": 1,
+    "chance": 0.5,
+    "power": 1
+   }
+  ],
+  "selfEffects": [],
+  "passive": {},
+  "knockback": 0,
+  "moveTo": 0,
+  "sneakBonus": false,
+  "price": 0,
+  "hostileMagic": false
+ },
+ {
+  "id": "m_tide_slam",
+  "name": "Uderzenie fali",
+  "desc": "Smok wali ogonem w wodę – fala przelewa się przez pokład i zbija z nóg.",
+  "kind": "spell",
+  "element": "water",
+  "target": "enemy",
+  "range": 6,
+  "radius": 0,
+  "energy": 0,
+  "strain": 0,
+  "cooldown": 5,
+  "reqLevel": 1,
+  "dmgMult": 1.0,
+  "damage": {
+   "min": 10,
+   "max": 16,
+   "type": "water"
+  },
+  "heal": 0,
+  "effects": [],
+  "selfEffects": [],
+  "passive": {},
+  "knockback": 1,
+  "moveTo": 0,
+  "sneakBonus": false,
+  "price": 0,
+  "projectile": "water",
+  "hostileMagic": false
  },
  {
   "id": "m_tail_sweep",

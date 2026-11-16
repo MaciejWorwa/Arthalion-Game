@@ -146,6 +146,7 @@ namespace Arthalion.UnityGame
 
         void OpenScreen(string s)
         {
+            if (s != null && s.StartsWith("repair:")) { OpenRepairKit(s.Substring(7)); return; }   // spoiwo alchemiczne
             switch (s)
             {
                 case "alchemy": craftStation = "alchemy"; panel = Panel.Craft; break;

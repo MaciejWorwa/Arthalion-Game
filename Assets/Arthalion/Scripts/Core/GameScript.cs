@@ -30,6 +30,8 @@ namespace Arthalion
         public string text;
         public string speaker;
         public bool ended;
+        /// <summary>Odpowiedź rozmówcy na akcję opcji (np. przekazanie przesyłki) – pokazywana w węźle „@reply”.</summary>
+        public string reply;
     }
 
     public partial class Game
@@ -316,6 +318,16 @@ namespace Arthalion
                     Msg("Czujesz się {g:oczyszczony|oczyszczona}.", MsgType.Good); stats.Recalc();
                     break;
                 case "teach": LearnAbility(arg, true); break;
+                case "deliver": DeliverParcel(arg, npc); break;
+                case "glow_trail": GlowTrail(); break;
+                case "bond":
+                    if (Array.IndexOf(GameDB.Elements, arg) >= 0 && !pc.bonds.Contains(arg))
+                    {
+                        pc.bonds.Add(arg);
+                        stats.Recalc();
+                        Msg("Więź z żywiołem (" + GameDB.ElementName(arg) + "): Piętno tego żywiołu narasta odtąd o połowę wolniej – na zawsze.", MsgType.Magic);
+                    }
+                    break;
                 case "recipe":
                     if (!pc.recipes.Contains(arg)) { pc.recipes.Add(arg); Msg("Poznajesz recepturę: " + (db.recipes.TryGetValue(arg, out var rr) ? rr.name : arg) + ".", MsgType.Good); }
                     break;
@@ -692,6 +704,13 @@ namespace Arthalion
             foreach (var c in state.contracts)
                 if (c.accepted && !c.done && c.type == "deliver" && c.destLocation == locId && CountItem("parcel") > 0)
                 {
+                    if (!string.IsNullOrEmpty(c.recipientName))
+                    {
+                        // dostawa do rąk własnych – przesyłkę przekazuje się w rozmowie z adresatem
+                        Msg("Przesyłka do rąk własnych: " + RecipientLabel(c) + ". Odszukaj adresata i porozmawiaj z " + (c.recipientGender == "f" ? "nią" : "nim") + ".", MsgType.Quest);
+                        continue;
+                    }
+                    // dawne zapisy: kontrakt bez adresata kończy się po dotarciu na miejsce
                     RemoveItem("parcel", 1);
                     c.done = true;
                     c.outcome = ContractOutcome.Completed;
@@ -830,6 +849,14 @@ namespace Arthalion
             if (id == "end" || string.IsNullOrEmpty(id)) { EndDialogue(); return; }
             DialogueNode node = null;
             foreach (var n in dialogue.def.nodes) if (n.id == id) { node = n; break; }
+            if (node == null && id == "@reply")
+            {
+                if (string.IsNullOrEmpty(dialogue.reply)) { EndDialogue(); return; }
+                node = new DialogueNode { id = "@reply", text = dialogue.reply };
+                node.options.Add(new DialogueOption { text = "Jeszcze jedno…", next = dialogue.def.start });
+                node.options.Add(new DialogueOption { text = "Bywaj.", next = "end" });
+                dialogue.reply = null;
+            }
             if (node == null && id.StartsWith("@"))
             {
                 // przeskok do innego dialogu: @dialog/węzeł
@@ -876,6 +903,11 @@ namespace Arthalion
             foreach (var o in dialogue.options) if (o.act != null && o.act.StartsWith("shop")) already = true;
             if (hasShop && !already) dialogue.options.Insert(0, new DialogueOption { text = "[Handel] Pokaż, co masz na sprzedaż.", next = "end", act = "shop" });
             if (n.def != null && n.def.teaches.Count > 0) dialogue.options.Insert(0, new DialogueOption { text = "[Nauka] Czego możesz mnie nauczyć?", next = "end", act = "train" });
+            // przesyłka z kontraktu – do rąk własnych adresata
+            if (CountItem("parcel") > 0)
+                foreach (var c in state.contracts)
+                    if (c.accepted && !c.done && IsRecipient(c, n))
+                        dialogue.options.Insert(0, new DialogueOption { text = "[Przesyłka] Mam dla ciebie paczkę – do rąk własnych.", next = "@reply", act = "deliver:" + c.id });
             bool hasLeave = false; foreach (var o in dialogue.options) if (o.next == "end" && o.act == null) hasLeave = true;
             if (!hasLeave) dialogue.options.Add(new DialogueOption { text = "Bywaj.", next = "end" });
         }
@@ -1110,8 +1142,17 @@ namespace Arthalion
             if (active >= 5) { Msg("Masz już zbyt wiele kontraktów.", MsgType.Bad); return; }
             c.accepted = true;
             c.deadlineDay = Math.Max(c.deadlineDay, state.time.day + Math.Max(7, c.completionDays));
-            if (c.type == "deliver") AddItem("parcel", 1, true);
-            Msg("Przyjmujesz kontrakt: " + c.title, MsgType.Quest);
+            if (c.type == "deliver")
+            {
+                // ogłoszenie sprzed zmiany (bez adresata) – adresat ustalany przy przyjęciu
+                if (string.IsNullOrEmpty(c.recipientName))
+                {
+                    PickRecipient(c);
+                    if (!string.IsNullOrEmpty(c.recipientName)) c.text += " Adresat: " + RecipientLabel(c) + ".";
+                }
+                AddItem("parcel", 1, true);
+            }
+            Msg("Przyjmujesz kontrakt: " + c.title + (c.type == "deliver" && c.recipientName != null ? " (adresat: " + RecipientLabel(c) + ")" : ""), MsgType.Quest);
             if (c.hintLocs != null) foreach (var hl in c.hintLocs) RunScript("discover:" + hl, null);
         }
 

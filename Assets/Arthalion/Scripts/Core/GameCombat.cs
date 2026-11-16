@@ -233,7 +233,7 @@ namespace Arthalion
                         float chance = 0.7f;
                         if (status == "paralyze") chance *= 1f - Math.Max(0f, ActorResist(def, "poison"));
                         TryApply(def, new EffectRef { status = status, duration = duration, chance = chance, power = s.power }, att);
-                        if (status == "corroded" && !def.dead) ApplyDamage(def, rng.Range(2, 4), "acid", att);   // Kwasowa powłoka parzy kwasem
+                        if (status == "corroded" && !def.dead) ApplyDamage(def, rng.Range(2, 4) + 2 * (Math.Max(1, s.power) - 1), "acid", att);   // Kwasowa powłoka 2–4, Skałożer (moc 2) 4–6
                     }
                 }
             }
@@ -304,6 +304,13 @@ namespace Arthalion
             for (int i = 0; i < dist; i++)
             {
                 int nx = def.x + dx, ny = def.y + dy;
+                // Odrzut poza wodę odpowiednią dla pływaka kończy się zderzeniem.
+                if (def is MonsterActor swimmer && Swimmer(swimmer.def))
+                {
+                    if (!SwimTile(swimmer.def, nx, ny) || level.ActorAt(nx, ny) != null) { ApplyDamage(def, 3, "blunt", att); break; }
+                    def.x = nx; def.y = ny;
+                    continue;
+                }
                 // odrzut w głęboką wodę: nurt porywa istotę (nie latającą, nie wodną i nie sprzymierzoną)
                 if (level.map.In(nx, ny) && level.map.G(nx, ny).deep && level.ActorAt(nx, ny) == null && def is MonsterActor km
                     && !km.summoned && !km.def.tags.Contains("flying") && !km.def.tags.Contains("aquatic") && !km.def.tags.Contains("boss"))
@@ -510,6 +517,7 @@ namespace Arthalion
             if (a is MonsterActor m)
             {
                 if (CanSee(a) || killer == player) Msg(m.def.name + " ginie.", MsgType.Combat);
+                if (m.def.tags.Contains("wild_dragon")) SetVar(DragonDefeatedKey(m.def.id), 1);
                 if (killer == player || (killer is MonsterActor km && km.summoned))
                 {
                     GainXp(m.def.xp);
@@ -549,6 +557,7 @@ namespace Arthalion
             else if (a is NpcActor n)
             {
                 Msg(n.name + " ginie.", MsgType.Combat);
+                OnRecipientKilled(n);
                 if (killer == player)
                 {
                     GainXp(10 + n.Level * 5);

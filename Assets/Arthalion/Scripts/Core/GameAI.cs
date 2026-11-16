@@ -88,7 +88,7 @@ namespace Arthalion
                 return 100;
             }
             bool reactive = def.ai == "neutral" || def.ai == "passive";
-            if (def.ai == "ambush" && !m.aware)
+            if (def.ai == "ambush" && !m.aware && !m.roadPatrol.HasValue)
             {
                 if (P2.Cheb(m.Pos, player.Pos) <= 2 && !player.Has("stealth")) { m.aware = true; m.lostTurns = 0; if (CanSee(m)) Msg(def.name + " wyłania się z ukrycia!", MsgType.Bad); }
                 else return 100;
@@ -101,6 +101,8 @@ namespace Arthalion
             if (target != null)
             {
                 if (!m.aware && target == player && CanSee(m)) Msg(def.name + " zauważa cię!", MsgType.Bad);
+                if (target == player && m.roadPatrol.HasValue && (!m.aware || m.lastSeen != player.Pos))
+                    AlertRoadAllies(m);
                 m.aware = true; m.lastSeen = target.Pos; m.lostTurns = 0;
                 int dist = P2.Cheb(m.Pos, target.Pos);
                 // ucieczka rannych tchórzy: raz na starcie, ograniczony czas, wolniej (rana), przyparci do muru walczą
@@ -196,9 +198,30 @@ namespace Arthalion
                 if (m.lostTurns > 25) { m.aware = false; m.lostTurns = 0; }
             }
             if (def.tags.Contains("static")) return 100;
+            if (m.roadPatrol is P2 patrol && IsHostileToPlayer(m))
+            {
+                var destination = m.patrolOutbound ? patrol : m.home;
+                var before = m.Pos;
+                if (P2.Cheb(before, destination) > 1) MoveToward(m, destination);
+                if (m.Pos == before) m.patrolOutbound = !m.patrolOutbound;
+                return 100;
+            }
             if (P2.Cheb(m.Pos, m.home) > 8) MoveToward(m, m.home);
             else if (rng.Chance(0.25)) RandomStep(m, 5);
             return 100;
+        }
+
+        void AlertRoadAllies(MonsterActor spotter)
+        {
+            if (!spotter.def.tags.Contains("humanoid") && !spotter.def.tags.Contains("pack") && !spotter.def.tags.Contains("undead")) return;
+            foreach (var actor in level.actors)
+                if (actor is MonsterActor ally && ally != spotter && ally.roadPatrol.HasValue && ally.faction == spotter.faction
+                    && P2.Cheb(ally.Pos, spotter.Pos) <= 12 && IsHostileToPlayer(ally))
+                {
+                    ally.aware = true;
+                    ally.lastSeen = player.Pos;
+                    ally.lostTurns = 0;
+                }
         }
 
         int NpcTurn(NpcActor n)
@@ -353,6 +376,7 @@ namespace Arthalion
 
         void MoveToward(Actor a, P2 target)
         {
+            if (a is MonsterActor swimmer && Swimmer(swimmer.def)) { SwimToward(swimmer, target); return; }
             // najpierw prosty krok, potem A*
             P2 best = a.Pos; int bd = P2.Cheb(a.Pos, target); float bdist = P2.Dist(a.Pos, target);
             foreach (var d in P2.Dirs8)
@@ -395,9 +419,54 @@ namespace Arthalion
             if (CanStep(a, p)) StepActor(a, p);
         }
 
+        static bool Swimmer(MonsterDef def) => def != null && def.tags.Contains("swimmer");
+
+        bool SwimTile(MonsterDef def, int x, int y, bool shallowOnly = false)
+        {
+            if (level == null || !level.map.In(x, y)) return false;
+            var ground = level.map.G(x, y);
+            if (!ground.water || ((shallowOnly || def.tags.Contains("shallow_swimmer")) && (!ground.walk || ground.deep))) return false;
+            if (level.map.HasF(x, y) && !level.map.F(x, y).walk) return false;
+            var o = level.ObjectAt(x, y);
+            return o == null || !o.blocks;
+        }
+
+        /// <summary>Pływak płynie wodą tam, skąd ma najbliżej do celu (najlepiej tuż przy nim – przy burcie), szukając drogi wszerz po wodzie.</summary>
+        void SwimToward(MonsterActor a, P2 target)
+        {
+            var m = level.map;
+            var prev = new Dictionary<int, int>();
+            var q = new Queue<P2>();
+            int start = m.I(a.x, a.y);
+            prev[start] = -1; q.Enqueue(a.Pos);
+            int bestI = start, bestD = P2.Cheb(a.Pos, target); float bestF = P2.Dist(a.Pos, target);
+            while (q.Count > 0 && prev.Count < 4000)
+            {
+                var c = q.Dequeue();
+                foreach (var d in P2.Dirs8)
+                {
+                    var n = c + d;
+                    int ni = m.In(n) ? m.I(n.x, n.y) : -1;
+                    if (ni < 0 || prev.ContainsKey(ni) || !SwimTile(a.def, n.x, n.y)) continue;
+                    if (level.ActorAt(n.x, n.y) != null && n != target) continue;
+                    prev[ni] = m.I(c.x, c.y);
+                    q.Enqueue(n);
+                    int cd = P2.Cheb(n, target); float fd = P2.Dist(n, target);
+                    if (cd < bestD || (cd == bestD && fd < bestF - 0.01f)) { bestD = cd; bestF = fd; bestI = ni; }
+                }
+            }
+            if (bestI == start) return;
+            int step = bestI;
+            while (prev[step] != start && prev[step] >= 0) step = prev[step];
+            var sp = new P2(step % m.w, step / m.w);
+            if (CanStep(a, sp)) StepActor(a, sp);
+        }
+
         bool CanStep(Actor a, P2 p)
         {
             if (a.Has("root") || !level.map.In(p)) return false;
+            if (a is MonsterActor swimmer && Swimmer(swimmer.def))
+                return level.ActorAt(p.x, p.y) == null && SwimTile(swimmer.def, p.x, p.y);
             if (level.ActorAt(p.x, p.y) != null) return false;
             var o = level.ObjectAt(p.x, p.y);
             if (ArmedTrap(o)) return false;

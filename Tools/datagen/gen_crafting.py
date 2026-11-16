@@ -46,7 +46,7 @@ rec("zmijorosl_ointment","Maść ze Żmijorośli","zmijorosl_ointment",["zmijoro
 # 2. Odtrutki
 rec("antidote","Odtrutka","antidote",[["zimnica_leaf","zimnica_root"],"milk_root","alcohol","blood_vial"],5,True)
 rec("hasai_antitoxin","Antytoksyna z Hasai","hasai_antitoxin",["hasai_saliva","zimnica_root",["water","alcohol"]],30)
-rec("spider_antitoxin","Antytoksyna z Ogromnego Pajęcza","spider_antitoxin",["spider_hemolymph","zimnica_leaf","water","honey"],15)
+rec("spider_antitoxin","Antytoksyna z Ogromnego Pająka","spider_antitoxin",["spider_hemolymph","zimnica_leaf","water","honey"],15)
 rec("innkeeper_grace","Łaska Karczmarza","innkeeper_grace",["kurhaniec_bile","zimnica_leaf","honey","water"],15)
 rec("last_chance","Ostatnia Szansa","last_chance",["green_dragon_bile",["hasai_saliva","spider_hemolymph"],"zimnica_root","alcohol","blood_vial"],60)
 # 3. Sen i umysł
@@ -61,7 +61,6 @@ rec("prophetic_dream","Proroczy Sen","prophetic_dream",[["thief_brain","thief_wi
 rec("elixir_awareness","Eliksir Uważności","elixir_awareness",["lisciopior_feather","resin","alcohol"],15,True)
 rec("night_essence","Esencja Nocy","night_essence",["modrzenica_pollen","bat_eye","honey"],10,True)
 rec("vigilance_elixir","Eliksir Czujności","vigilance_elixir",["czerwiec_powder","lisciopior_feather","honey",["water","alcohol"]],30)
-rec("tracker_elixir","Tropiciel","tracker_elixir",["wargul_nose","alcohol","honey","water"],20)
 # 5. Światło
 rec("glow_paint","Świetlista Farba","glow_paint",[["modrzenica_petals","blyskolot_glands"],"alcohol","resin"],10)
 rec("glow_ink","Atrament Świetlny","glow_ink",[["migotnik_organ","modrzenica_pollen"],"alcohol","water"],10)
@@ -98,21 +97,18 @@ rec("dragon_oil","Smoczy Olej","dragon_oil",["red_dragon_glands","animal_fat","r
 # 10. Kleje
 rec("miners_glue","Górniczy Klej","miners_glue",["snail_slime","spider_silk_gland","resin"],15)
 rec("viper_bond","Żmijowy Splot","viper_bond",["zmijorosl_fibers",["snail_slime","spider_silk_gland"],"resin"],20)
-rec("alchemical_wax","Wosk Alchemiczny","alchemical_wax",["wax","resin","salt"],5)
 # 11. Środowisko
 rec("sun_salve","Maść Przeciwsłoneczna","sun_salve",["kurhaniec_fat","wax","salt"],10)
 rec("mirror_salve","Maść Lustrzana","mirror_salve",["tarczogrzbiet_powder","animal_fat","wax"],20)
 rec("fireproof_salve","Maść Ognioodporna","fireproof_salve",[["red_dragon_scale","tarczogrzbiet_powder"],"animal_fat","wax"],25)
-rec("acidproof_salve","Maść Kwasoodporna","acidproof_salve",["green_dragon_scale","wax","animal_fat"],50)
-rec("insulating_salve","Maść Izolacyjna","insulating_salve",["blue_dragon_scale","wax","animal_fat"],50)
+rec("acidproof_salve","Maść Kwasoodporna","acidproof_salve",[["green_dragon_scale","wargul_acid"],"wax","animal_fat"],50)
+rec("insulating_salve","Maść Izolacyjna","insulating_salve",["blue_dragon_scale","wax",["animal_fat","resin"]],50)
 rec("frost_salve","Maść Przeciwodmrożeniowa","frost_salve",[["white_dragon_scale","szronica_scale"],"animal_fat","wax"],15)
-rec("hibernation_elixir","Eliksir Hibernacji","hibernation_elixir",["white_dragon_blood","szronica_heart","honey","salt"],60)
+rec("hibernation_elixir","Eliksir Hibernacji","hibernation_elixir",[["white_dragon_blood","szronica_scale"],"szronica_heart","honey","salt"],60)
 rec("depth_potion","Mikstura Głębin","depth_potion",["sea_dragon_scale","sea_dragon_blood","salt","water"],60)
-rec("ice_seal","Lodowa Pieczęć","ice_seal",[["szronica_heart","white_dragon_glands"],"salt","alcohol","wax"],25)
 # 12. Elektryczność
 rec("thunder_oil","Olej Gromowy","thunder_oil",["blue_dragon_organ","blue_dragon_blood","resin"],65)
 rec("storm_blood","Krew Burzy","storm_blood",["blue_dragon_blood","alcohol","salt"],60)
-rec("insulating_paste","Pasta Izolacyjna","insulating_paste",["blue_dragon_scale","wax","resin"],50)
 # 13. Magia
 rec("blessed_elixir","Błogosławiony Eliksir","blessed_elixir",[["noctus_flower","noctus_nectar"],"ash_powder","priest_tears","water"],20,True)
 rec("magic_incense","Magiczne Kadzidło","magic_incense",["noctus_flower","resin","priest_tears","ash_powder"],25)
@@ -121,7 +117,7 @@ rec("earth_weight","Ciężar Ziemi","earth_weight",[["skamielec_crystal","willow
 rec("stoneskin_salve","Maść Kamiennej Skóry","stoneskin_salve",["skamielec_crystal","skalokorzen_powder","animal_fat","wax"],30)
 rec("luck_elixir","Eliksir Szczęścia","luck_elixir",["peszak_whisker","willow_leaf","noctus_nectar","honey"],50)
 rec("essence_fire","Esencja Ognia","essence_fire",["ruby_heart","red_dragon_blood","noctus_flower","alcohol"],90)
-rec("essence_earth","Esencja Ziemi","essence_earth",["emerald_heart","green_dragon_blood","willow_bark","water"],90)
+rec("essence_earth","Esencja Ziemi","essence_earth",["emerald_heart","green_dragon_blood","water"],90)
 rec("essence_storm","Esencja Burzy","essence_storm",["sapphire_heart","blue_dragon_blood","noctus_nectar","alcohol"],90)
 rec("essence_frost","Esencja Mrozu","essence_frost",["diamond_heart","white_dragon_blood","salt","water"],90)
 rec("essence_water","Esencja Wody","essence_water",["aquamarine_heart","sea_dragon_blood","salt","water"],90)

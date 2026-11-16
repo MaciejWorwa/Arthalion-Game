@@ -206,13 +206,14 @@ namespace Arthalion.UnityGame
                 if (a.dead || a == game.player) continue;
                 if (a is NpcActor n && !n.hostile)
                 {
-                    bool service = !string.IsNullOrEmpty(n.shop) || n.role == "trainer" || n.role == "priest" || n.role == "king" || n.def != null;
+                    bool parcel = game.DeliveryFor(n) != null;
+                    bool service = parcel || !string.IsNullOrEmpty(n.shop) || n.role == "trainer" || n.role == "priest" || n.role == "king" || n.def != null;
                     if (!service || !Explored(n.x, n.y)) continue;
                     var c = S(n.x, n.y);
                     float isz = Mathf.Clamp(sc * 2.6f, 16, 26);
                     GUI.color = new Color(0.95f, 0.8f, 0.35f, 0.85f); GUI.DrawTexture(new Rect(c.x - isz * 0.42f, c.y + isz * 0.02f, isz * 0.84f, 3), SpriteLib.White); GUI.color = Color.white;
                     UIStyle.Icon(new Rect(c.x - isz / 2, c.y - isz * 0.85f, isz, isz), LookSprites.ForNpc(n, db));
-                    marks.Add(new MapMark { pos = c, tip = n.name + " – " + n.Title, target = n.Pos, hasTarget = true });
+                    marks.Add(new MapMark { pos = c, tip = n.name + " – " + n.Title + (parcel ? " (adresat przesyłki)" : ""), target = n.Pos, hasTarget = true });
                 }
                 else if (game.CanSee(a) && game.IsHostileToPlayer(a))
                 {

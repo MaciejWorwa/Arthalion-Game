@@ -140,6 +140,7 @@ namespace Arthalion.UnityGame
                     chips.Add((td.name + (n > 1 ? " ×" + n : ""), UIStyle.bad, TraitTip(td, "stan – mija, gdy ustąpi przyczyna", n)));
                 }
             foreach (var s in c.scars) if (db.traits.TryGetValue(s, out var td)) chips.Add((td.name, UIStyle.magic, TraitTip(td, "blizna – trwała przemiana ciała")));
+            if (c.bonds != null) foreach (var b in c.bonds) if (db.traits.TryGetValue("bond_" + b, out var bd)) chips.Add((bd.name, UIStyle.good, TraitTip(bd, "więź z żywiołem – na zawsze, po wypiciu esencji")));
             foreach (var s in game.player.statuses)
             {
                 var sd = db.Status(s.id);
@@ -515,6 +516,7 @@ namespace Arthalion.UnityGame
             if (k == "skinning") return "+50% " + name;                                        // ×1,5 szansy na łup ze zwierzyny
             if (k == "craft_speed") return Pct(-v) + " " + name;                                 // 0,4 = praca o 40% krótsza
             if (k == "rune_luck") return Signed(v * 100, 0) + "% " + name;                      // punkty procentowe szansy
+            if (k.StartsWith("strain_bond_")) return "Piętno (" + GameDB.ElementName(k.Substring(12)) + ") narasta o " + Mathf.RoundToInt(v * 100) + "% wolniej";
             if (k == "witness_range") return "Świadkowie dostrzegą twój czar tylko z " + Math.Max(2, 9 + (int)v) + " pól (zamiast 9)";
             if (k == "field_repair") return Pct(v) + " " + name + " (granica naprawy " + Signed(v * 75, 0) + "%)";
             if (k == "persuade" || k == "pickpocket") return Signed(v * 100, 0) + "% " + name;   // punkty procentowe szansy

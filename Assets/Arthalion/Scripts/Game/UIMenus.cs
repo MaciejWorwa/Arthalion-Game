@@ -43,7 +43,7 @@ namespace Arthalion.UnityGame
             GUI.enabled = latest != null;
             if (GUI.Button(new Rect(x, y, w, 44), "Kontynuuj", UIStyle.button)) LoadGame(latest.id);
             GUI.enabled = true;
-            if (latest != null) GUI.Label(new Rect(x, y + 44, w, 18), UIStyle.Col(latest.title + " · " + latest.When, UIStyle.dim), new GUIStyle(UIStyle.labelSmall) { alignment = TextAnchor.MiddleCenter, fontSize = 11 });
+            if (latest != null && latest.kind != "auto") GUI.Label(new Rect(x, y + 44, w, 18), UIStyle.Col(latest.title + " · " + latest.When, UIStyle.dim), new GUIStyle(UIStyle.labelSmall) { alignment = TextAnchor.MiddleCenter, fontSize = 11 });
             y += 52;
             if (GUI.Button(new Rect(x, y, w, 44), "Wczytaj grę", UIStyle.button)) { panel = Panel.SaveLoad; saveMode = false; }
             y += 52;

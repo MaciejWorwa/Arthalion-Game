@@ -816,7 +816,9 @@ namespace Arthalion.UnityGame
             {
                 var br = new Rect(r.x + 30, y, w - 60, 34);
                 if (br.Contains(Event.current.mousePosition)) { var eff = game.DescribeEffects(ev.options[i].act); if (eff != null) tooltipText = "Skutki: " + eff + "."; }
-                if (GUI.Button(br, (i + 1) + ". " + game.Substitute(ev.options[i].text), UIStyle.buttonSmall))
+                string choice = game.Substitute(ev.options[i].text);
+                if (ev.options[i].act == "evade") choice += " (" + game.TravelEvadeChance(ev) + "%)";
+                if (GUI.Button(br, (i + 1) + ". " + choice, UIStyle.buttonSmall))
                 {
                     game.ResolveTravelEvent(i);
                     if (panel == Panel.TravelEvent && game.pendingEvent == null) panel = Panel.None;

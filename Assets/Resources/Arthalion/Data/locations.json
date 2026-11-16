@@ -450,6 +450,12 @@
   ],
   "port": false,
   "bosses": [],
+  "moonSpawns": {
+   "topielica": {
+    "chance": 0.35,
+    "fullMoonChance": 0.9
+   }
+  },
   "storyObjects": [
    {
     "depth": 0,
@@ -599,6 +605,12 @@
   "bosses": [
    "rowny_water"
   ],
+  "moonSpawns": {
+   "topielica": {
+    "chance": 0.2,
+    "fullMoonChance": 0.55
+   }
+  },
   "storyObjects": [
    {
     "depth": 0,
@@ -635,6 +647,12 @@
   "plants": [],
   "port": false,
   "bosses": [],
+  "moonSpawns": {
+   "topielica": {
+    "chance": 0.3,
+    "fullMoonChance": 0.8
+   }
+  },
   "storyObjects": [
    {
     "depth": 0,
@@ -1124,7 +1142,13 @@
    "zlamaniec"
   ],
   "port": false,
-  "bosses": []
+  "bosses": [],
+  "moonSpawns": {
+   "bies": {
+    "chance": 0.15,
+    "fullMoonChance": 0.5
+   }
+  }
  },
  {
   "id": "durvan",
@@ -1336,6 +1360,12 @@
   ],
   "port": false,
   "bosses": [],
+  "moonSpawns": {
+   "topielica": {
+    "chance": 0.26,
+    "fullMoonChance": 0.7
+   }
+  },
   "storyObjects": [
    {
     "depth": 0,
@@ -1404,6 +1434,12 @@
   ],
   "port": false,
   "bosses": [],
+  "moonSpawns": {
+   "bies": {
+    "chance": 0.15,
+    "fullMoonChance": 0.5
+   }
+  },
   "storyObjects": [
    {
     "depth": -1,
@@ -1530,7 +1566,17 @@
    "zlamaniec"
   ],
   "port": false,
-  "bosses": []
+  "bosses": [],
+  "moonSpawns": {
+   "bies": {
+    "chance": 0.15,
+    "fullMoonChance": 0.5
+   },
+   "pozeracz_dusz": {
+    "chance": 0.08,
+    "fullMoonChance": 0.3
+   }
+  }
  },
  {
   "id": "slonogrod",
@@ -1698,7 +1744,13 @@
   "hidden": false,
   "plants": [],
   "port": false,
-  "bosses": []
+  "bosses": [],
+  "moonSpawns": {
+   "pozeracz_dusz": {
+    "chance": 0.08,
+    "fullMoonChance": 0.3
+   }
+  }
  },
  {
   "id": "wrota_wymiarow",
@@ -1880,7 +1932,10 @@
   "hidden": false,
   "plants": [],
   "port": false,
-  "bosses": []
+  "bosses": [],
+  "rareMonsters": {
+   "red_dragon": 0.12
+  }
  },
  {
   "id": "grody_drimharow",
@@ -2518,7 +2573,17 @@
   "hidden": false,
   "plants": [],
   "port": false,
-  "bosses": []
+  "bosses": [],
+  "storyObjects": [
+   {
+    "depth": 0,
+    "name": "Kratka starej cysterny",
+    "dialogue": "dlg_veymark_cistern",
+    "landmark": "well",
+    "sprite": "drain_grate",
+    "late": true
+   }
+  ]
  },
  {
   "id": "winna_przystan",
@@ -2757,7 +2822,9 @@
   "hidden": false,
   "plants": [],
   "port": false,
-  "bosses": [],
+  "bosses": [
+   "great_vulture"
+  ],
   "storyObjects": [
    {
     "depth": -1,
@@ -2940,7 +3007,10 @@
   "hidden": true,
   "plants": [],
   "port": false,
-  "bosses": []
+  "bosses": [],
+  "rareMonsters": {
+   "wild_blue_dragon": 0.22
+  }
  },
  {
   "id": "tharwern",
@@ -3034,7 +3104,10 @@
   "port": false,
   "bosses": [
    "mountain_troll"
-  ]
+  ],
+  "rareMonsters": {
+   "white_dragon": 0.12
+  }
  },
  {
   "id": "skrzydlata_twierdza",
@@ -3400,6 +3473,9 @@
   ],
   "port": false,
   "bosses": [],
+  "rareMonsters": {
+   "green_dragon": 0.22
+  },
   "storyObjects": [
    {
     "depth": 0,
@@ -3579,6 +3655,12 @@
   ],
   "port": false,
   "bosses": [],
+  "moonSpawns": {
+   "bies": {
+    "chance": 0.35,
+    "fullMoonChance": 0.85
+   }
+  },
   "storyObjects": [
    {
     "depth": 0,

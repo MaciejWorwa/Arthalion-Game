@@ -504,7 +504,7 @@ dlg("dlg_bormfar",
         o("[Ogłada] Licze szukają tej samej drogi. Pokaż mi, którędy iść.","story","quest:main=bormfar;oglada>=8"),
         o("Co się stało z ludźmi z wyprawy?","scar"),
         o("Innym razem.","end")],
-      alts=[("flag:dragon_slain","Bormfar odkłada nóż. „Umarł? Czy przy nim ktoś jeszcze zginął?”"),
+      alts=[("flag:dragon_slain|flag:dragon_defeated_wild_blue_dragon","Bormfar odkłada nóż. „Umarł? Czy przy nim ktoś jeszcze zginął?”"),
             ("flag:dragon_peace","Bormfar składa mapę. „Odleciał? Więc można wrócić z tych gór bez pogrzebu.”"),
             ("flag:pim_delivery;item:blekitnik","Bormfar zerka na butelkę. „Wosk Pima. Po drodze przez Ankandil jeszcze był w porządku?”")],
       returnText="Bormfar przytrzymuje palcem róg mapy. „No więc?”"),
@@ -980,8 +980,8 @@ dlg("dlg_high_priest_tigarus",
         RUM, o("Bywaj.","end")],
       alts=[("item:tigarus_key","Iriel zamiera w pół gestu. Ogień za jej plecami unosi się wyżej, choć nikt go nie podsycił. „Ty… niesiesz coś, co płonie jak On. Bądź {g:ostrożny|ostrożna}, {g:wędrowcze|wędrowczyni}. Bardzo {g:ostrożny|ostrożna}.”")]),
     n("dragons","„Smoki były jego dziećmi, Lanarowie – jego uczniami. Gdy jedni i drudzy zginęli w Wojnie Smoków, Tigarus zapłakał ogniem.” Patrzy w płomienie. „Mówią, że ostatni smok wciąż śpi gdzieś w burzy. Chciałabym w to wierzyć.”",[o("Może to prawda.","start")],
-      alts=[("flag:dragon_peace","„Smoki były jego dziećmi, Lanarowie – jego uczniami. Gdy jedni i drudzy zginęli w Wojnie Smoków, Tigarus zapłakał ogniem.” Patrzy w płomienie. „Nad Wichrowymi Grzbietami znów widziano błękit w burzy. Ostatni smok żyje. Tego wieczoru płomień palił się wyżej.”"),
-            ("flag:dragon_slain","„Smoki były jego dziećmi, Lanarowie – jego uczniami. Gdy jedni i drudzy zginęli w Wojnie Smoków, Tigarus zapłakał ogniem.” Długo patrzy w płomienie. „Ostatni smok nie żyje. Dziś o zmierzchu dołożę do ognia dwa polana zamiast jednego.”")]),
+      alts=[("flag:dragon_slain|flag:dragon_defeated_wild_blue_dragon","„Smoki były jego dziećmi, Lanarowie – jego uczniami. Gdy jedni i drudzy zginęli w Wojnie Smoków, Tigarus zapłakał ogniem.” Długo patrzy w płomienie. „Smok z Wichrowych Grzbietów nie żyje. Dziś o zmierzchu dołożę do ognia dwa polana zamiast jednego.”"),
+            ("flag:dragon_peace","„Smoki były jego dziećmi, Lanarowie – jego uczniami. Gdy jedni i drudzy zginęli w Wojnie Smoków, Tigarus zapłakał ogniem.” Patrzy w płomienie. „Nad Wichrowymi Grzbietami znów widziano błękit w burzy. Smok wrócił. Tego wieczoru płomień palił się wyżej.”")]),
     n("fire","„Bo pilnujemy go od trzech er. Każda kapłanka dokłada jedno polano o świcie i jedno o zmierzchu. Gdyby zgasł…” Uśmiecha się. „Nie zgaśnie.”",[o("Rozumiem.","start")]),
     RUMN, RUMN2)
 
@@ -1270,7 +1270,9 @@ dlg("dlg_names_mardan",
         o("[Zabierz tabliczkę]","end",None,"give:mardan_tag:1;flag:names_tag_taken;journal:Na tabliczce z mardańskiego kopca wydrapano siedem mardańskich imion – i jedno elfie, z Zielonego Hufca.")]))
 dlg("dlg_names_elf",
     n("start","Z popiołu sterczy złamane drzewce. Sztandar spłonął niemal do końca, ale przy drzewcu ocalał pas zielonego płótna, przewiązany jak wstęga.",[
-        o("[Rozwiąż wstęgę]","ribbon","quest:sq_names;!item:elven_ribbon;!flag:names_ribbon_taken"),LEAVE]),
+        o("[Rozwiąż wstęgę]","ribbon","quest:sq_names;!item:elven_ribbon;!flag:names_ribbon_taken"),
+        o("[Obejrzyj wypalone drzewce]","vow"),LEAVE]),
+    n("vow","Na drzewcu pod wstęgą są wydrapane słowa: «Zostanę, póki ostatni nie przejdzie brodu». Popiół obok nosi głębokie ślady pazurów. Wszystkie zbiegają się przy sztandarze.",[LEAVE]),
     n("ribbon","Na zielonej wstędze wyszyto srebrną nicią imiona – elfie, po kilka w rzędzie. Na samym końcu, innym ściegiem, ktoś dodał jedno mardańskie: „Doran, syn kowala. Pokazał nam drogę przez las.”",[
         o("[Zabierz wstęgę]","end",None,"give:elven_ribbon:1;flag:names_ribbon_taken;journal:Na wstędze ze spalonego sztandaru wyszyto imiona elfów z Zielonego Hufca – i jedno mardańskie.")]))
 dlg("dlg_names_nest",
@@ -1282,6 +1284,15 @@ dlg("dlg_names_nest",
     n("peace","Gwizd przeszywa wilgotną ciszę. Z korony drzewa sfruwa purpurowa istota o nietoperzych uszach i siada na krawędzi gniazda. Patrzy na gwizdek, potem na ciebie. Przez chwilę widzisz łachy u ujścia Kentry, łódź, chłopca z wiadrem wody i długi szereg twarzy. Potem obraz gaśnie, a Pamięciożerca odlatuje w głąb lasu.",[
         o("[Zapamiętaj wszystko]","end",None,"flag:names_memory;despawn:thought_thief;journal:Pamięciożerca rozpoznał gwizdek Ewalda i oddał jego wspomnienia. Trzeba wracać do Xulvanu.")]),
     n("wait","Czekasz. Coś obserwuje cię z koron drzew – czujesz to na karku. Pamięciożerca nie zejdzie do obcego. Trzeba go zmusić do walki albo przynieść coś, co rozpozna.",[LEAVE]))
+
+dlg("dlg_veymark_cistern",
+    n("start","Żelazna krata nad starym odpływem jest mokra, choć od kilku dni nie padało. Pod nią widać jasne nitki rozpięte nad wodą. Ktoś niedawno odsunął osad na krawędzi.",[
+        o("[Obejrzyj ślady]","trace","!flag:veymark_mykari_exposed"),LEAVE],
+      alts=[("flag:veymark_mykari_exposed","Za kratą nadal są jasne nitki. Wiesz już, którędy grzybnia dociera do miejskiej wody.")]),
+    n("trace","Człowiek z wiadrem mówi, że kanał zasypano przed laty. Po chwili, zapytany o mokre sznury przy kracie, bez wahania opisuje ich drogę aż do cysterny. Ma świeżo przycięte włosy. Na pytanie, skąd zna przejście, odruchowo chwyta cię za nadgarstek.",[
+        o("[Odsuń się i zażądaj wyjaśnień]","exposed","!flag:veymark_mykari_exposed",
+          "flag:veymark_mykari_exposed;journal:Przy cysternie Veymarku został zdemaskowany nosiciel Mykari. Jasna grzybnia porasta odpływ prowadzący do miejskiej wody.;spawnclose:mykari_host:1"),LEAVE]),
+    n("exposed","Odstawia wiadro. Spod mokrego kołnierza wysuwają się jasne włókna. Usta otwiera dopiero wtedy, gdy rusza w twoją stronę.",[LEAVE]))
 
 # --- Wyspa Thadwen: Kaskada (poziom 3)
 dlg("dlg_kanalarka_pippa",

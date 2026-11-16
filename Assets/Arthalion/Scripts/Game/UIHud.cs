@@ -291,7 +291,7 @@ namespace Arthalion.UnityGame
                     if (res.Count > 0 && U.GetOr(game.state.pc.killsByType, m.def.id) > 0) sb.Append("Odporności: ").Append(string.Join(", ", res)).Append("\n");
                     if (game.IsHostileToPlayer(m) || m.def.ai == "aggressive") sb.Append(UIStyle.Col("Wrogi", UIStyle.bad)); else sb.Append(UIStyle.Col("Neutralny", UIStyle.dim));
                 }
-                else if (a is NpcActor n) sb.Append("<b>").Append(n.name).Append("</b>\n").Append(n.Title).Append(n.hostile ? UIStyle.Col("\nWrogi!", UIStyle.bad) : UIStyle.Col("\nLPM – rozmowa · PPM – handel, atak, obejrzyj", UIStyle.dim));
+                else if (a is NpcActor n) sb.Append("<b>").Append(n.name).Append("</b>\n").Append(n.Title).Append(game.DeliveryFor(n) != null ? UIStyle.Col("\nAdresat twojej przesyłki", UIStyle.gold) : "").Append(n.hostile ? UIStyle.Col("\nWrogi!", UIStyle.bad) : UIStyle.Col("\nLPM – rozmowa · PPM – handel, atak, obejrzyj", UIStyle.dim));
                 else sb.Append("<b>").Append(game.state.pc.name).Append("</b> (ty)");
             }
             else
@@ -758,6 +758,20 @@ namespace Arthalion.UnityGame
                 if (d.use.food > 0) sb.Append("\nSytość: +").Append(d.use.food).Append(game.IsTravelFood(d) ? UIStyle.Col("  (prowiant: " + Num(d.use.food / (float)Game.DailyRation, 2) + " dnia drogi)", UIStyle.dim) : "");
                 if (d.use.fatigue != 0) sb.Append("\nWypoczęcie: ").Append(d.use.fatigue < 0 ? "+" + (-d.use.fatigue) : "−" + d.use.fatigue);
                 if (d.weapon == null) foreach (var s in d.use.statuses) { var sd = db.Status(s.status); if (sd != null) sb.Append("\n").Append(UIStyle.Col(sd.name, sd.good ? UIStyle.good : UIStyle.bad)).Append(" (").Append(Tury(s.duration)).Append("): ").Append(StatusEffectText(sd, s.power)); }
+                if (d.use.strain.Count > 0)
+                {
+                    var sl = new List<string>();
+                    foreach (var kv in d.use.strain) sl.Add(GameDB.ElementName(kv.Key).ToLower() + (kv.Value < 0 ? " −" + Num(-kv.Value) : " +" + Num(kv.Value)));
+                    sb.Append("\nPiętno: ").Append(string.Join(", ", sl));
+                }
+                if (d.use.repair > 0) sb.Append("\n").Append(UIStyle.Col("Naprawa sprzętu: +" + Mathf.RoundToInt(d.use.repair * 100) + "% wytrzymałości – bez kowadła i bez Kowalstwa (" + Game.GlueRepairMinutes + " min).", UIStyle.gold));
+                if (d.use.script != null && d.use.script.Contains("bond:"))
+                {
+                    string bel = d.use.script.Substring(d.use.script.IndexOf("bond:") + 5).Split(';')[0];
+                    bool has = game.state.pc.bonds != null && game.state.pc.bonds.Contains(bel);
+                    sb.Append("\n").Append(UIStyle.Col("Na zawsze: Piętno (" + GameDB.ElementName(bel) + ") narasta o połowę wolniej" + (has ? " – tę więź już masz" : "") + ".", has ? UIStyle.dim : UIStyle.magic));
+                }
+                if (d.use.script == "glow_trail") sb.Append("\n").Append(UIStyle.Col("W podziemiach: odkrywa na mapie drogę do wyjścia na wyższy poziom.", UIStyle.gold));
                 if (d.use.cure.Count > 0) { sb.Append("\nUsuwa: "); var cl = new List<string>(); foreach (var cu in d.use.cure) cl.Add(db.Status(cu)?.name ?? cu); sb.Append(string.Join(", ", cl)); }
                 if (d.use.weaken.Count > 0) { sb.Append("\nOsłabia: "); var wl = new List<string>(); foreach (var kv in d.use.weaken) wl.Add((db.Status(kv.Key)?.name ?? kv.Key) + " (−" + kv.Value + " mocy)"); sb.Append(string.Join(", ", wl)); }
                 if (!string.IsNullOrEmpty(d.use.throwAbility)) ThrowTip(sb, d);
@@ -1117,7 +1131,8 @@ namespace Arthalion.UnityGame
             var lv = game.level;
             if (lv == null) return null;
             if (lv.isDeathRealm) return "Dusza w Ostatniej Podróży nie wybiera dróg.";
-            if (lv.isEncounter) return "Najpierw wróć na szlak (wyjdź za skraj mapy).";
+            if (lv.IsRoadEncounter) return "Wróć na szlak drogą przy prawej krawędzi mapy.";
+            if (lv.isEncounter) return game.state.encounter?.sea == true ? "Wróć do rejsu przez luk na rufie." : "Najpierw zakończ trwające starcie.";
             if (lv.depth > 0) return "Najpierw wyjdź na powierzchnię.";
             if (game.InCombat) return "Nie wyruszysz w trakcie walki – wrogowie są zbyt blisko.";
             return null;

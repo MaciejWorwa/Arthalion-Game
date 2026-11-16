@@ -199,6 +199,7 @@ namespace Arthalion
         public string script;              // akcje DSL po użyciu
         public bool consumed = true;
         public string light;               // pochodnia itp.
+        public float repair;               // spoiwo naprawcze (Górniczy Klej, Żmijowy Splot): przywraca tyle wytrzymałości (0–1) bez kowadła i Kowalstwa
     }
 
     [Serializable]
@@ -268,6 +269,7 @@ namespace Arthalion
         public bool nightOnly, fullMoonOnly, dayOnly;
         public string color;               // tint
         public float scale = 1f;
+        public int density = 1;            // gęstość grafiki: 2 = dwa piksele tekstury na piksel gry (smoki w wyższej rozdzielczości)
         public int light;
         public bool camouflage;            // niewidoczny dopóki nie podejdziesz blisko
         public int ranged;                 // zasięg ataku dystansowego (0 = brak)
@@ -403,6 +405,14 @@ namespace Arthalion
         public List<StoryObjectDef> storyObjects = new List<StoryObjectDef>();
         public HouseDef house;             // dom na sprzedaż (null = w tej osadzie nie kupisz domu)
         public List<string> bosses = new List<string>();      // unikalne potwory zawsze obecne w lokacji
+        public Dictionary<string, float> rareMonsters = new Dictionary<string, float>();   // szansa na jedno okno księżycowe lub tydzień sezonu
+        public Dictionary<string, SpawnChanceDef> moonSpawns = new Dictionary<string, SpawnChanceDef>();
+    }
+
+    [Serializable]
+    public class SpawnChanceDef
+    {
+        public float chance, fullMoonChance;
     }
 
     [Serializable]
@@ -423,6 +433,7 @@ namespace Arthalion
         public int depth;  // −1: ostatni poziom lochu
         public string labelIf;   // podpis na mapie dopiero, gdy warunek spełniony (albo gdy postać zobaczy obiekt)
         public bool entrance;    // obiekt jest wejściem do podziemi lokacji (zamiast osobnego wejścia na mapie)
+        public bool late;        // po stałych obiektach i pułapkach, dla zgodności starszych zapisów
     }
 
     [Serializable]
@@ -459,18 +470,26 @@ namespace Arthalion
         public string type = "fight";      // fight, merchant, rumor, find, weather, toll, event, ambush
         public List<string> biomes = new List<string>();
         public List<string> routeTypes = new List<string>();
+        public List<string> routeLinks = new List<string>();   // pary węzłów a|b, w obu kierunkach
         public List<string> kingdoms = new List<string>();
         public Dictionary<string, float> monsters = new Dictionary<string, float>();
         public Dictionary<string, int> must = new Dictionary<string, int>();   // skład gwarantowany (reszta losowana z monsters)
         public int minCount = 1, maxCount = 3;
         public float weight = 1f;
         public bool night;
+        public TravelWeatherDef weather;
         public List<int> seasonMonths = new List<int>();
         public List<LootEntry> loot = new List<LootEntry>();
         public string script;
         public int minDanger = 0;
         public string reqFlag;
         public List<DialogueOption> options = new List<DialogueOption>();
+    }
+
+    [Serializable]
+    public class TravelWeatherDef
+    {
+        public int delay, fatigue, satiety, energy, coldDamage, difficulty;
     }
 
     // ---------- NPC, sklepy, dialogi ----------

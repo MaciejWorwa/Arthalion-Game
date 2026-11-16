@@ -26,11 +26,12 @@ namespace Arthalion
 
         /// <summary>Faza księżyca 0..1 (0 = nów, 0.5 = pełnia).</summary>
         public static float MoonPhase(TimeState t) => (AbsDay(t) % MoonCycle) / (float)MoonCycle;
+        public static bool NewMoon(TimeState t) { float p = MoonPhase(t); return p < 0.07f || p > 0.93f; }
         public static bool FullMoon(TimeState t) { float p = MoonPhase(t); return p > 0.43f && p < 0.57f; }
         public static string MoonName(TimeState t)
         {
             float p = MoonPhase(t);
-            if (p < 0.07f || p > 0.93f) return "nów";
+            if (NewMoon(t)) return "nów";
             if (p < 0.43f) return "przybywający";
             if (p < 0.57f) return "pełnia";
             return "ubywający";

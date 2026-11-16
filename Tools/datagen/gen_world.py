@@ -1,9 +1,9 @@
 from common import write, clean
 from coords import COORDS
 L = []
-def loc(id, name, type, kingdom, biome, size=1, danger=0, features=None, npcs=None, monsters=None, dungeon=None, desc="", wiki=None, races=None, god=None, hidden=False, reqFlag=None, plants=None, port=False, onEnter=None, ground=None, bosses=None):
+def loc(id, name, type, kingdom, biome, size=1, danger=0, features=None, npcs=None, monsters=None, dungeon=None, desc="", wiki=None, races=None, god=None, hidden=False, reqFlag=None, plants=None, port=False, onEnter=None, ground=None, bosses=None, rare=None):
     x, y = COORDS[id]
-    L.append(clean({"id":id,"name":name,"type":type,"kingdom":kingdom,"biome":biome,"x":x,"y":y,"size":size,"danger":danger,"features":features or [],"npcs":npcs or [],"monsters":monsters or {},"dungeon":dungeon,"desc":desc,"wiki":wiki or name,"races":races or [],"god":god,"hidden":hidden,"reqFlag":reqFlag,"plants":plants or [],"port":port,"onEnter":onEnter,"ground":ground,"bosses":bosses or []}))
+    L.append(clean({"id":id,"name":name,"type":type,"kingdom":kingdom,"biome":biome,"x":x,"y":y,"size":size,"danger":danger,"features":features or [],"npcs":npcs or [],"monsters":monsters or {},"dungeon":dungeon,"desc":desc,"wiki":wiki or name,"races":races or [],"god":god,"hidden":hidden,"reqFlag":reqFlag,"plants":plants or [],"port":port,"onEnter":onEnter,"ground":ground,"bosses":bosses or [],"rareMonsters":rare}))
 def N(npc=None, role=None, building=None, count=1, race=None, shop=None, dialogue=None, god=None): return clean({"npc":npc,"role":role,"building":building,"count":count,"race":race,"shop":shop,"dialogue":dialogue,"god":god})
 def D(id, name, theme, levels, monsters, boss=None, danger=2, treasure=None, reqFlag=None, bossScript=None, entrance=None): return clean({"id":id,"name":name,"theme":theme,"levels":levels,"monsters":monsters,"boss":boss,"danger":danger,"treasure":treasure or [],"reqFlag":reqFlag,"bossScript":bossScript,"entrance":entrance})
 def T(item, ch=1.0, mn=1, mx=1): return {"item":item,"chance":ch,"min":mn,"max":mx}
@@ -75,7 +75,7 @@ loc("wrota_wymiarow","Wrota Wymiarów","special","galithia","corrupted",2,6,["ka
     desc="Monumentalne kamienne przejście stworzone przez bogów w czasie Wojny Smoków. W 989 roku III Ery otwarto je ponownie – i wpływ Kainera wrócił na świat.",hidden=True,reqFlag="know_gates")
 loc("mglista_przelecz","Mglista Przełęcz","pass","galithia","mountains",1,2,["road"],monsters={"wolf":2,"mountain_troll":0.6,"rogodziob":0.3},desc="Najważniejsze przejście przez Góry Północne między Ligortem a Galithią. Gęsta mgła niemal nie ustępuje.")
 loc("zelazny_fort","Żelazny Fort","fort","galithia","mountains",1,1,["inn","smith","barracks","notice"],[],desc="Potężna twierdza graniczna w środkowej części Mglistej Przełęczy.",races=["dwarf","dwarf","human"],god="orillan")
-loc("kazallach","Kazallach","wild","galithia","volcanic",2,3,["mine_ore"],monsters={"czerwiec_swarm":2,"rock_snail":1,"morgras":1.5,"wargul":1,"magma_golem":0.5,"morgras_rider":0.35},
+loc("kazallach","Kazallach","wild","galithia","volcanic",2,3,["mine_ore"],monsters={"czerwiec_swarm":2,"rock_snail":1,"morgras":1.5,"wargul":1,"magma_golem":0.5,"morgras_rider":0.35},rare={"red_dragon":0.12},
     dungeon=D("kazallach_mine","Wnętrze Żelaznego Wulkanu","volcano",3,{"czerwiec_swarm":2,"morgras":2,"wargul":1.5},boss="morgras_chieftain",danger=4,treasure=[T("red_ore",1,3,6),T("red_steel_ingot",0.6,1,2)]),
     desc="Żelazny Wulkan na północ od Durvanu – źródło rudy Czerwonej Stali. Czerwce w szczelinach wskazują najbogatsze żyły.")
 loc("grody_drimharow","Grody Drimharów","village","galithia","tundra",1,2,["inn","notice"],[N("skadra",role="noble",race="drimhar")],races=["drimhar"],monsters={"mammoth":1,"woolly_rhino":1},desc="Twierdze z lodu, kości i kamienia na północnych krańcach – klany olbrzymów.",hidden=True)
@@ -109,19 +109,19 @@ loc("wieze_pansusa","Wieże Pansusa","wild","antryian","volcanic",1,2,["shrine:p
 loc("trzy_gardla","Trzy Gardła","wild","antryian","volcanic",2,4,[],monsters={"czerwiec_swarm":2,"morgras":2,"wargul":1,"magma_golem":0.5,"morgras_rider":0.5},
     dungeon=D("gardla_depths","Głębie Trzech Gardeł","volcano",2,{"morgras":2,"wargul":1.5,"czerwiec_swarm":1},boss="morgras_chieftain",danger=4,treasure=[T("obsidian_shard",1,3,6),T("morgras_sword",0.8)]),
     desc="Okresowo aktywny wulkan z trzema kraterami. W głębi – tunele Morgrasów.")
-loc("bastion_sepow","Bastion Sępów","camp","antryian","desert",2,4,[],monsters={"goblin":3,"goblin_archer":2,"krwawe_piora_rider":1,"goblin_shaman":1},
+loc("bastion_sepow","Bastion Sępów","camp","antryian","desert",2,4,[],bosses=["great_vulture"],monsters={"goblin":3,"goblin_archer":2,"krwawe_piora_rider":1,"goblin_shaman":1},
     dungeon=D("bastion_dungeon","Lochy Bastionu","ruins",1,{"goblin":3,"goblin_archer":1,"goblin_shaman":0.7},boss="goblin_warlord",danger=3,treasure=[T("born_stone",1),T("gold",1,60,140)]),
     desc="Dawna elficka twierdza, dziś gniazdo goblinów – łupiestwo i niewolnictwo.")
 loc("szary_jezyk","Szary Język","wild","antryian","coast",1,2,["bones"],monsters={"bandit":2,"wild_dog":1,"szronica":1},desc="Półwysep, na którym na początku II Ery wylądował Hrothmir Szary Język na Białej Arce.",port=True)
 loc("wyspy_przekletych","Wyspy Przeklętych","wild","antryian","coast",1,4,["graves"],monsters={"wraith":1,"skeleton":1.5,"ghoul":1,"nienazwany":0.8,"zombie":1,"rat":1},desc="Najdalej wysunięty na południe archipelag – odludny i zdradliwy.",hidden=True,port=True)
 loc("czarny_brod","Czarny Bród","town","antryian","plains",1,1,["inn","smith","notice","barracks","port"],[],desc="Ufortyfikowane miasto nad Atherą – handel rzeczny pod nadzorem garnizonu.",races=["human","elf"],god="orillan",port=True)
 loc("aethren","Aethren","town","antryian","mountains",2,1,["inn","market","notice","temple:buaan","temple:orillan"],[N("bormfar",building="inn")],desc="Brama Niebios – elfickie miasto wysoko w Wichrowych Grzbietach, nad Atherą.",races=["elf"],god="buaan")
-loc("wichrowe_grzbiety","Wichrowe Grzbiety","wild","antryian","mountains",2,5,[],monsters={"rogodziob":1.5,"mountain_troll":1,"wolf":1,"wywerna":0.8},
+loc("wichrowe_grzbiety","Wichrowe Grzbiety","wild","antryian","mountains",2,5,[],monsters={"rogodziob":1.5,"mountain_troll":1,"wolf":1,"wywerna":0.8},rare={"wild_blue_dragon":0.22},
     dungeon=D("dragon_lair","Leże w Wichrowych Grzbietach","ice",3,{"rogodziob":1,"ice_wraith":1,"mountain_troll":1},boss="blue_dragon",danger=6,reqFlag="know_lair",bossScript="dialogue:dlg_dragon"),
     desc="Góry nieustających wiatrów i burz. Tutaj Bormfar Szalony spotkał smoka – i przeżył.",hidden=True)
 loc("tharwern","Tharwern","town","antryian","jungle",1,1,["inn","smith","market","notice"],[],desc="Elfickie miasto nad Kentrą, na styku Smoczych Lasów i Orlich Gór – żelazo i srebro.",races=["elf","gnome"],god="buaan")
 loc("korytarz_bogow","Korytarz Bogów","pass","antryian","eagle_mountains",1,3,["road"],monsters={"hasai":1.5,"rogodziob":0.6,"murahin":1,"murahin_shaman":0.4},desc="Jedyne dogodne przejście przez Orle Góry – naturalny korytarz między stromymi ścianami.")
-loc("orle_gory","Orle Góry","wild","antryian","eagle_mountains",2,4,[],bosses=["mountain_troll"],monsters={"hasai":2,"mountain_troll":1,"rogodziob":1},desc="Najwyższe pasmo kontynentu. Pod nimi – według morgrasów – mieszka Biała Pani.")
+loc("orle_gory","Orle Góry","wild","antryian","eagle_mountains",2,4,[],bosses=["mountain_troll"],monsters={"hasai":2,"mountain_troll":1,"rogodziob":1},rare={"white_dragon":0.12},desc="Najwyższe pasmo kontynentu. Pod nimi – według morgrasów – mieszka Biała Pani.")
 loc("skrzydlata_twierdza","Skrzydlata Twierdza","ruin","antryian","eagle_mountains",1,5,["bones"],monsters={"hasai":2,"ice_wraith":1},
     dungeon=D("winged_fortress","Lodowe hale Lanarów","ice",3,{"ice_wraith":2,"hasai":1.5,"giant_spider":1.5,"lanar_guardian":1},boss="biala_pani",danger=5,treasure=[T("lodowy_kat",1),T("lanar_eye",1),T("lanar_fragment",1,1,2)],bossScript="dialogue:dlg_white_lady"),
     desc="Pogrzebana pod lodem twierdza Lanarów pod Strzelistym Wierchem – siedziba Zakonu Tchnienia Orillana.",hidden=True,reqFlag="know_fortress")
@@ -135,7 +135,7 @@ loc("kentrahs","Kentrahs","capital","mardania","plains",3,0,["temple:tigarus","t
     desc="Stolica Mardanii nad rzeką Kentrą („nadzieja”) – założona przez Etherlina. Łuk Etherlina łączy Dzielnicę Portową z Rzemieślniczą.",races=["elf","elf","human","halfelf"],god="tigarus",port=True)
 loc("granndil","Granndil","village","mardania","jungle",1,1,["inn","smith","notice","herbalist","temple:tigarus"],[N("courier",building="inn"),N("granndil_headman",role="villager")],
     desc="Granica-wieś na skraju Smoczych Lasów, nad dziką Tessel. Rolnictwo i handel.",races=["human","elf"],god="tigarus")
-loc("smocze_lasy","Smocze Lasy","wild","mardania","jungle",3,3,["camp"],monsters={"zmijorosl":1.5,"giant_spider":1.5,"peszak":1,"blyskolot":1,"forest_troll":0.6,"bandit":0.6,"wywerna":0.6},desc="Tropikalne lasy na granicy Ant-Ryianu i Mardanii – ojczyzna elfów Etherlina i terytorium Łowców Smoków.",plants=["zludokwiat"])
+loc("smocze_lasy","Smocze Lasy","wild","mardania","jungle",3,3,["camp"],monsters={"zmijorosl":1.5,"giant_spider":1.5,"peszak":1,"blyskolot":1,"forest_troll":0.6,"bandit":0.6,"wywerna":0.6},rare={"green_dragon":0.22},desc="Tropikalne lasy na granicy Ant-Ryianu i Mardanii – ojczyzna elfów Etherlina i terytorium Łowców Smoków.",plants=["zludokwiat"])
 loc("amalren","Amalren","port","mardania","coast",2,0,["inn","smith","market","notice","port","temple:vinri","barracks"],[],desc="Największy port Mardanii – flota wojenna i handel morski.",races=MAR_R,god="vinri",port=True)
 loc("wzgorza_uciekinierow","Wzgórza Uciekinierów","village","mardania","hills",0,1,["inn","notice","stable"],[],desc="Dawny teren ucieczek Mardanów – dziś rolnicze zaplecze kraju.",races=["human","human","halfelf"],god="tigarus")
 loc("xulvan","Xulvan","port","mardania","coast",2,0,["inn","smith","market","notice","port","alchemist"],[N("kamieniarz_hadrek",role="villager",race="human"),N("pilot_ewald",role="villager",race="human")],desc="Port wschodniej Mardanii u ujścia Kentry nad Błękitną Zatoką.",races=["gnome","human","elf"],god="vinri",port=True)
@@ -144,6 +144,25 @@ loc("placzacy_las","Płaczący Las","wild","mardania","rainforest",2,2,[],monste
 loc("wietrzne_pustkowia","Wietrzne Pustkowia","wild","mardania","steppe",2,2,[],monsters={"kurhaniec":1,"wild_dog":2,"bandit":1,"orox":1},desc="Suchy obszar na północnym wschodzie Mardanii.")
 loc("gory_wschodnie","Góry Wschodnie","wild","mardania","mountains",1,3,[],monsters={"rogodziob":1,"mountain_troll":1,"wolf":1,"wywerna":0.4},desc="Niewielkie, skaliste pasmo na końcu Półwyspu Mardańskiego.")
 loc("wyspa_thadwen","Wyspa Thadwen","village","mardania","coast",1,1,["inn","market","alchemist","port","notice"],[N("kanalarka_pippa",role="villager",race="gnome")],monsters={"tarczogrzbiet":2},desc="Słoneczna Wyspa – autonomiczna enklawa gnomów. Żyją tu złociste tarczogrzbiety.",races=["gnome"],god="tigarus",port=True)
+# Pojedyncze stanowiska, aktywne nocą. Para wartości to szansa zwykłej nocy i w pełnię.
+MOON_SPAWNS = {
+    "czarne_lustro": {"topielica": (0.35, 0.90)},
+    "szepczace_rozlewisko": {"topielica": (0.30, 0.80)},
+    "wiedzmie_torfowiska": {"topielica": (0.26, 0.70)},
+    "hebanowe_moczary": {"topielica": (0.20, 0.55)},
+    "pola_popielne": {"bies": (0.35, 0.85)},
+    "wrzosowe_wzgorza": {"bies": (0.15, 0.50)},
+    "las_ostatniej_piesni": {"bies": (0.15, 0.50)},
+    "wzgorza_sierot": {"bies": (0.15, 0.50), "pozeracz_dusz": (0.08, 0.30)},
+    "rubieze_umarlych": {"pozeracz_dusz": (0.08, 0.30)},
+}
+for location in L:
+    if location["id"] in MOON_SPAWNS:
+        location["moonSpawns"] = {
+            monster: {"chance": ordinary, "fullMoonChance": full}
+            for monster, (ordinary, full) in MOON_SPAWNS[location["id"]].items()
+        }
+
 # Opcjonalne ślady są dokładane po generowaniu mapy.
 STORY_OBJECTS = {
     "grassdren": [(0,"Kubek przy kuźni","wojslaw_family")],
@@ -208,6 +227,13 @@ for location in L:
                    "landmark":STORY_LANDMARKS.get(dialogue),"monster":STORY_MONSTERS.get(dialogue),
                    "sprite":STORY_SPRITES.get(dialogue),"labelIf":STORY_LABEL_IF.get(dialogue),"entrance":dialogue in STORY_ENTRANCES or None})
             for depth,name,dialogue in STORY_OBJECTS[location["id"]]]
+
+for location in L:
+    if location["id"] == "veymark":
+        location["storyObjects"] = [
+            {"depth":0, "name":"Kratka starej cysterny", "dialogue":"dlg_veymark_cistern",
+             "landmark":"well", "sprite":"drain_grate", "late":True}
+        ]
 
 # ============================ DOMY NA SPRZEDAŻ
 # Cena = baza poziomu osady × królestwo (Galithia tanieje przez wojnę, za mury Ant-Ryianu się dopłaca); wyposażenie × poziom osady × lokalne rzemiosło.

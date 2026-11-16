@@ -36,6 +36,7 @@ namespace Arthalion
             }
             OnLeaveJailLocation();
             SaveLevelState();
+            state.encounter = null;
             bool back = edgeReturning; edgeReturning = false; edgeReturn = null;
             state.mode = "local";
             state.location = locId;
@@ -94,6 +95,8 @@ namespace Arthalion
                     if (o.kind == "chest" && o.items.RemoveAll(s => s.id == "stone_tiara") > 0) SaveObjectState(o);
             ApplyJailToLevel();
             PopulateLevel(ls, ld);
+            if (level.depth == 0 && !level.isEncounter) SpawnRareMonsters(ld);
+            BindDeliveryRecipients();
             ApplyFestival();
             ApplyArendaGrove();
             ApplyThadwenFields();
@@ -136,6 +139,24 @@ namespace Arthalion
             autoPath = null;
         }
 
+        P2? FreeWaterNear(MonsterDef def, P2 p, int maxDistance = int.MaxValue, bool shallowOnly = false)
+        {
+            if (SwimTile(def, p.x, p.y, shallowOnly) && level.ActorAt(p.x, p.y) == null) return p;
+
+            P2? best = null;
+            int bestDistance = int.MaxValue;
+            for (int y = 0; y < level.map.h; y++)
+                for (int x = 0; x < level.map.w; x++)
+                {
+                    var candidate = new P2(x, y);
+                    int distance = P2.Cheb(candidate, p);
+                    if (distance > maxDistance || distance >= bestDistance || !SwimTile(def, x, y, shallowOnly) || level.ActorAt(x, y) != null) continue;
+                    best = candidate;
+                    bestDistance = distance;
+                }
+            return best;
+        }
+
         public P2 FreeSpotNear(P2 p)
         {
             for (int r = 0; r < 20; r++)
@@ -163,6 +184,7 @@ namespace Arthalion
                 if (o.kind == "chest" || o.kind == "corpse") { o.items = new List<ItemStack>(); foreach (var it in so.items) o.items.Add(it.Clone()); }
                 if (o.kind == "chest" && so.open) o.locked = false;
                 if (o.kind == "chest" && o.data2 == "owned" && o.open && o.regrowDay >= 0 && state.time.day >= o.regrowDay) RestockContainer(o, genLocked);
+                if (o.kind == "chest") RefillChest(o);
                 if ((o.kind == "plant" || o.kind == "mine") && o.used && o.regrowDay >= 0 && state.time.day >= o.regrowDay) { o.used = false; o.regrowDay = -1; }
                 if (o.kind == "trap") RespawnOrHideTrap(o, ls);
             }
@@ -171,6 +193,45 @@ namespace Arthalion
                 level.items.Add(new GroundItem { x = ls.groundX[i], y = ls.groundY[i], stack = ls.groundItems[i].Clone(), day = i < ls.groundDay.Count ? ls.groundDay[i] : state.time.day });
             ExpireGroundItems();
             if (!string.IsNullOrEmpty(ls.explored)) DecodeExplored(ls.explored, level.map.explored);
+        }
+
+        public const int ChestRefillMin = 30, ChestRefillMax = 60;
+
+        static bool ChestRefills(MapObject o)
+            => o.data2 == null && string.IsNullOrEmpty(o.script) && (o.data == "loot" || o.data == "remains");
+
+        void ScheduleChestRefill(MapObject o)
+        {
+            if (o.regrowDay < 0 && o.items.Count == 0 && ChestRefills(o))
+                o.regrowDay = state.time.day + rng.Range(ChestRefillMin, ChestRefillMax);
+        }
+
+        void RefillChest(MapObject o)
+        {
+            if (!o.open || !ChestRefills(o)) return;
+            if (o.items.Count > 0)
+            {
+                // Starsze zapisy mogły odliczać czas już od pierwszego otwarcia.
+                if (o.regrowDay >= 0)
+                {
+                    o.regrowDay = -1;
+                    SaveObjectState(o);
+                }
+                return;
+            }
+            if (o.regrowDay < 0)
+            {
+                ScheduleChestRefill(o);
+                SaveObjectState(o);
+                return;
+            }
+            if (state.time.day < o.regrowDay) return;
+            var r = new Rng(state.seed + o.id * 7919L + o.regrowDay * 31L + level.depth * 104729L + Rng.Hash(level.locationId));
+            o.items = o.data == "remains" ? MapGenerator.RemainsLoot(db, r, level.locationId) : MapGenerator.RefillLoot(db, r, o.lockLevel, level.locationId);
+            o.open = false;
+            o.locked = o.refillLock;
+            o.regrowDay = -1;
+            SaveObjectState(o);
         }
 
         public void SaveObjectState(MapObject o)
@@ -279,13 +340,21 @@ namespace Arthalion
             var dyingNpcs = new HashSet<string>();
             if (restore)
             {
+                var points = new Dictionary<int, SpawnPoint>();
+                foreach (var sp in level.spawns) points[sp.id] = sp;
                 foreach (var sa in ls.actors)
                 {
                     if (sa.kind == "monster")
                     {
-                        var m = SpawnMonster(sa.def, sa.x, sa.y, false);
+                        var def = db.Monster(sa.def);
+                        if (def == null) continue;
+                        if (sa.spawn >= 0 && (!points.TryGetValue(sa.spawn, out var sp) || sp.monster != sa.def || !SpawnWindowOpen(sp, def))) continue;
+                        if (def.tags.Contains("wild_dragon") && !LandDragonWindow(sa.def)) continue;
+                        var m = SpawnMonster(sa.def, sa.x, sa.y, false, seekWater: false);
                         if (m == null) continue;
-                        m.hp = Math.Max(1, sa.hp); m.spawnId = sa.spawn; m.home = new P2(sa.homeX, sa.homeY);
+                        m.hp = Math.Max(1, sa.hp); m.spawnId = sa.spawn;
+                        if (!Swimmer(m.def) || SwimTile(m.def, sa.homeX, sa.homeY))
+                            m.home = new P2(sa.homeX, sa.homeY);
                         m.provoked = sa.provoked; m.duelChampion = sa.duelChampion;
                         if (m.duelChampion) m.name = "Harek, czempion Skadry";
                     }
@@ -306,6 +375,7 @@ namespace Arthalion
                     if (CanPlaceNamedNpc(np.npc, ld)) { CreateNpc(np.npc, np.role, np.race, np.x, np.y, np.shop, np.dialogue, np.god, np.name, false, np.outfit); present.Add(np.npc); }
                     else { var su = SuccessorFor(np.npc, ld); if (su != null && !present.Contains(su)) { CreateNpc(su, null, null, np.x, np.y, null, null, null, null, false, null); present.Add(su); } }
                 }
+                SpawnMapMonsters(ls, missingOnly: true);
                 return;
             }
             // mieszkańcy z generatora
@@ -320,23 +390,124 @@ namespace Arthalion
                 if (!string.IsNullOrEmpty(np.reqVar) && Var(np.reqVar) == 0) continue;
                 CreateNpc(np.npc, np.role, np.race, np.x, np.y, np.shop, np.dialogue, np.god, np.name, string.IsNullOrEmpty(np.npc), np.outfit);
             }
-            // potwory z punktów narodzin
+            SpawnMapMonsters(ls);
+        }
+
+        bool SpawnWindowOpen(SpawnPoint sp, MonsterDef def)
+        {
             bool night = Calendar.IsNight(state.time);
+            if ((sp.night || (def.nightOnly && !(def.id == "bies" && level.depth > 0))) && !night) return false;
+            if (def.dayOnly && night || def.fullMoonOnly && !(night && Calendar.FullMoon(state.time))) return false;
+            if (sp.chance == null) return true;
+
+            // Ta sama noc ma jeden wynik, także po północy i przy kolejnym wejściu na mapę.
+            int nightStart = Calendar.AbsDay(state.time) - (Calendar.Hour(state.time) < 5 ? 1 : 0);
+            var moonTime = new TimeState { dayOfYearStart = nightStart };
+            float chance = Calendar.FullMoon(moonTime) ? sp.chance.fullMoonChance : sp.chance.chance;
+            var roll = new Rng(state.seed + Rng.Hash(level.locationId + "|" + sp.monster) + nightStart * 7919L);
+            return roll.Chance(chance);
+        }
+
+        void SpawnMapMonsters(LevelState ls, bool missingOnly = false, bool hourly = false)
+        {
+            var living = new HashSet<int>();
+            if (missingOnly)
+                foreach (var actor in level.actors)
+                    if (actor is MonsterActor m && !m.dead && m.spawnId >= 0) living.Add(m.spawnId);
             foreach (var sp in level.spawns)
             {
+                var md = db.Monster(sp.monster);
+                if (md == null || !SpawnWindowOpen(sp, md)) continue;
+                bool timed = sp.night || md.nightOnly || md.fullMoonOnly || md.dayOnly;
+                if (missingOnly && ((!timed && sp.monster != "great_vulture") || living.Contains(sp.id))) continue;
+                if (hourly && (!timed || P2.Cheb(new P2(sp.x, sp.y), player.Pos) < 8)) continue;
                 if (ls.deadSpawns.Contains(sp.id))
                 {
                     if (ls.respawnDay.TryGetValue(sp.id, out var rd) && state.time.day >= rd) { ls.deadSpawns.Remove(sp.id); ls.respawnDay.Remove(sp.id); }
                     else continue;
                 }
-                var md = db.Monster(sp.monster);
-                if (md == null) continue;
-                if (md.nightOnly && !night) continue;
-                if (md.dayOnly && night) continue;
-                if (md.fullMoonOnly && !(night && Calendar.FullMoon(state.time))) continue;
                 var m = SpawnMonster(sp.monster, sp.x, sp.y, false);
                 if (m != null) m.spawnId = sp.id;
             }
+        }
+
+        bool DragonStoryResolved => (Var("dragon_peace") > 0 || Var("dragon_slain") > 0)
+            && state.quests.TryGetValue("main", out var main) && !main.failed
+            && (main.done || main.stage == "return_key" || main.stage == "gates" || main.stage == "choice");
+        static string DragonDefeatedKey(string id) => "dragon_defeated_" + id;
+        const string SeaDragonMetKey = "sea_dragon_met";
+
+        bool DragonDefeated(string id) => Var(DragonDefeatedKey(id)) > 0
+            || U.GetOr(state.pc.killsByType, id) > 0
+            || (id == "wild_blue_dragon" && (Var("dragon_slain") > 0 || U.GetOr(state.pc.killsByType, "blue_dragon") > 0));
+
+        bool LandDragonWindow(string id)
+        {
+            if (!DragonStoryResolved || DragonDefeated(id)) return false;
+            if (Var("rare_dead_" + level.locationId + "_" + id) > 0) return false; // zapis sprzed zmiany limitu
+            switch (id)
+            {
+                case "wild_blue_dragon": return Var("dragon_peace") > 0 && Calendar.FullMoon(state.time);
+                case "green_dragon": return Calendar.NewMoon(state.time);
+                case "white_dragon": return Calendar.IsWinter(state.time);
+                case "red_dragon": return Calendar.SeasonGodId(state.time) == "tigarus";
+                default: return false;
+            }
+        }
+
+        bool SeaDragonAvailable => DragonStoryResolved && Var(SeaDragonMetKey) == 0 && !DragonDefeated("sea_dragon");
+
+        // Jedno losowanie na fazę księżyca lub tydzień sezonu. Odnaleziony smok wraca w następnym
+        // odpowiednim oknie, jeśli przeżył spotkanie; jego gatunek nigdy nie odnawia się po śmierci.
+        void SpawnRareMonsters(LocationDef ld)
+        {
+            if (ld?.rareMonsters == null) return;
+            foreach (var kv in ld.rareMonsters)
+            {
+                if (!LandDragonWindow(kv.Key)) continue;
+                string foundKey = "dragon_found_" + kv.Key;
+                bool present = false;
+                foreach (var actor in level.actors)
+                    if (actor is MonsterActor m && m.def.id == kv.Key && !m.dead) { present = true; break; }
+                if (present) { SetVar(foundKey, 1); continue; }
+
+                int day = Calendar.AbsDay(state.time);
+                int window = kv.Key == "green_dragon" ? (day + 1) / Calendar.MoonCycle
+                    : kv.Key == "wild_blue_dragon" ? day / Calendar.MoonCycle : day / 7;
+                var r = new Rng(state.seed + Rng.Hash(ld.id + "|" + kv.Key) + window * 7919L);
+                if ((Var(foundKey) > 0 || r.Chance(kv.Value)) && SpawnRareMonster(kv.Key, r) != null)
+                    SetVar(foundKey, 1);
+            }
+        }
+
+        /// <summary>Stawia rzadką istotę na otwartym polu jak najdalej od wejść na mapę (najwyżej 40 pól).</summary>
+        MonsterActor SpawnRareMonster(string id, Rng r)
+        {
+            var md = db.Monster(id);
+            if (md == null || level == null) return null;
+            var m = level.map;
+            var reachable = MapGenerator.ReachableFrom(level, level.entries["start"]);
+            var cands = new List<P2>();
+            int best = 0;
+            for (int y = 2; y < m.h - 2; y++)
+                for (int x = 2; x < m.w - 2; x++)
+                {
+                    if (!reachable[m.I(x, y)] || level.Blocked(x, y) || level.ActorAt(x, y) != null || level.ObjectAt(x, y) != null || m.G(x, y).water) continue;
+                    int d = 999;
+                    foreach (var e in level.entries.Values) d = Math.Min(d, P2.Cheb(e, new P2(x, y)));
+                    d = Math.Min(d, 40);
+                    if (d > best) { best = d; cands.Clear(); }
+                    if (d >= best - 4) cands.Add(new P2(x, y));
+                }
+            if (cands.Count == 0) return null;
+            var p = cands[r.Next(cands.Count)];
+            var mon = SpawnMonster(id, p.x, p.y, false);
+            if (mon != null)
+            {
+                mon.home = mon.Pos;
+                Msg(md.tags.Contains("flying") ? "Nad okolicą przesuwa się ogromny skrzydlaty cień. Gdzieś tu jest " + md.name.ToLower() + "." : "Gdzieś w okolicy jest " + md.name.ToLower() + ".", MsgType.Bad);
+            }
+            return mon;
         }
 
         public NpcActor CreateNpc(string npcId, string role, string race, int x, int y, string shop, string dialogue, string god, string name, bool generic, string outfit, string gender = null)
@@ -374,12 +545,19 @@ namespace Arthalion
             return n;
         }
 
-        public MonsterActor SpawnMonster(string id, int x, int y, bool findFree)
+        public MonsterActor SpawnMonster(string id, int x, int y, bool findFree, bool seekWater = true)
         {
             var md = db.Monster(id);
             if (md == null || level == null) return null;
             var p = new P2(x, y);
-            if (findFree || level.Blocked(x, y) || level.ActorAt(x, y) != null) p = FreeSpotNear(p);
+            if (Swimmer(md))
+            {
+                var water = FreeWaterNear(md, p);
+                if (!water.HasValue) return null;
+                p = water.Value;
+            }
+            else if (id == "topielica" && seekWater && FreeWaterNear(md, p, 8, shallowOnly: true) is P2 water) p = water;
+            else if (findFree || level.Blocked(x, y) || level.ActorAt(x, y) != null) p = FreeSpotNear(p);
             var m = new MonsterActor
             {
                 uid = NewUid(), def = md, name = md.name, x = p.x, y = p.y, home = p,
@@ -391,27 +569,15 @@ namespace Arthalion
             return m;
         }
 
-        void SpawnNightCreatures()
+        void UpdateTimedMonsters()
         {
-            if (!Calendar.IsNight(state.time)) return;
-            int h = Calendar.Hour(state.time);
-            if (h != 21 && h != 22) return;
             if (level.depth > 0 || level.dark) return;
-            var ls = CurrentLevelState();
-            foreach (var sp in level.spawns)
-            {
-                if (!sp.night) continue;
-                if (ls.deadSpawns.Contains(sp.id)) continue;
-                bool exists = false;
-                foreach (var a in level.actors) if (a is MonsterActor m && m.spawnId == sp.id && !m.dead) exists = true;
-                if (exists) continue;
-                var md = db.Monster(sp.monster);
-                if (md == null) continue;
-                if (md.fullMoonOnly && !Calendar.FullMoon(state.time)) continue;
-                if (P2.Cheb(new P2(sp.x, sp.y), player.Pos) < 8) continue;
-                var mm = SpawnMonster(sp.monster, sp.x, sp.y, true);
-                if (mm != null) mm.spawnId = sp.id;
-            }
+            var points = new Dictionary<int, SpawnPoint>();
+            foreach (var sp in level.spawns) points[sp.id] = sp;
+            // Stworzenie widoczne lub bliskie gracza może dokończyć spotkanie.
+            level.actors.RemoveAll(a => a is MonsterActor m && !m.dead && points.TryGetValue(m.spawnId, out var sp)
+                && !SpawnWindowOpen(sp, m.def) && P2.Cheb(m.Pos, player.Pos) > 8 && !CanSee(m));
+            SpawnMapMonsters(CurrentLevelState(), missingOnly: true, hourly: true);
         }
 
         // -------------------------------------------------- wyjście na mapę świata
@@ -421,6 +587,7 @@ namespace Arthalion
             if (LeaveScenario()) return;
             OnLeaveJailLocation();
             bool wasEncounter = level != null && level.isEncounter;
+            state.encounter = null;
             SaveLevelState();
             state.mode = "world";
             level = null;
@@ -501,32 +668,136 @@ namespace Arthalion
         }
 
         // -------------------------------------------------- walka w drodze
-        public void StartEncounterBattle(string biome, Dictionary<string, float> monsters, int count, string name, string kingdom, Dictionary<string, int> must = null)
+        public void StartEncounterBattle(string biome, Dictionary<string, float> monsters, int count, string name, string kingdom, Dictionary<string, int> must = null, bool sea = false, bool alerted = false)
         {
-            SaveLevelState();
-            state.mode = "local";
-            wards.Clear();
-            level = Gen.GenerateEncounter(biome, state.seed + state.time.day * 13 + state.time.minute, Calendar.IsWinter(state.time));
-            level.name = name;
-            tempLevelState = new LevelState();
-            PlacePlayer("start");
-            var center = level.entries.TryGetValue("enemies", out var ec) ? ec : new P2(level.map.w / 2, level.map.h / 2);
             // skład: najpierw gwarantowani (np. łucznik bandy), potem losowani; strzelcy stają za walczącymi wręcz
             var ids = new List<string>();
             if (must != null) foreach (var kv in must) for (int i = 0; i < kv.Value; i++) ids.Add(kv.Key);
             while (ids.Count < count) { string mid = rng.Weighted(monsters); if (mid == null) break; ids.Add(mid); }
-            int bx = Math.Sign(center.x - player.x), by = Math.Sign(center.y - player.y);
-            foreach (var mid in ids)
+            if (ids.Contains("sea_dragon"))
             {
-                var md = db.Monster(mid);
-                int back = md != null && md.ranged > 1 ? 3 : 0;
-                int sx = U.Clamp(center.x + bx * back + rng.Range(-3, 3), 1, level.map.w - 2), sy = U.Clamp(center.y + by * back + rng.Range(-3, 3), 1, level.map.h - 2);
-                var m = SpawnMonster(mid, sx, sy, true);
+                if (!SeaDragonAvailable) return;
+                SetVar(SeaDragonMetKey, 1);
+            }
+            BeginEncounter(biome, ids, name, kingdom, sea, alerted);
+        }
+
+        /// <summary>Mapa walki w drodze (na morzu – pokład statku otoczony głęboką wodą) i przeciwnicy. Skład trafia do zapisu,
+        /// więc wczytanie gry w trakcie walki zaczyna ją od nowa z tymi samymi przeciwnikami.</summary>
+        void BeginEncounter(string biome, List<string> ids, string name, string kingdom, bool sea, bool alerted)
+        {
+            SaveLevelState();
+            state.mode = "local";
+            wards.Clear();
+            long seed = state.seed + state.time.day * 13 + state.time.minute;
+            level = sea ? Gen.GenerateShipDeck(seed, Calendar.IsWinter(state.time)) : Gen.GenerateEncounter(biome, seed, Calendar.IsWinter(state.time));
+            level.name = name;
+            tempLevelState = new LevelState();
+            state.encounter = new EncounterSave { biome = biome, name = name, kingdom = kingdom, sea = sea, alerted = alerted, monsters = new List<string>(ids) };
+            PlacePlayer("start");
+            if (sea) PlaceDeckEnemies(ids);
+            else PlaceRoadEnemies(ids, new Rng(seed + 2971), alerted);
+            UpdateVisibility();
+            Msg(name + (sea ? "! Walcz na pokładzie albo użyj luku na rufie, by statek spróbował odpłynąć."
+                : "! Walcz albo spróbuj uciec drogą po przeciwnej stronie mapy."), MsgType.Bad);
+            OnLevelChanged?.Invoke();
+        }
+
+        void PlaceDeckEnemies(List<string> ids)
+        {
+            var center = level.entries["enemies"];
+            foreach (var id in ids)
+            {
+                var def = db.Monster(id);
+                var p = Swimmer(def) ? level.entries["water"] : center;
+                int back = def != null && def.ranged > 1 ? 3 : 0;
+                var m = SpawnMonster(id, p.x + back + rng.Range(-3, 3), p.y + rng.Range(-3, 3), true);
                 if (m != null) { m.aware = true; m.lastSeen = player.Pos; }
             }
-            UpdateVisibility();
-            Msg(name + "! Musisz walczyć albo uciec krawędzią mapy.", MsgType.Bad);
-            OnLevelChanged?.Invoke();
+        }
+
+        void PlaceRoadEnemies(List<string> ids, Rng placement, bool alerted)
+        {
+            var map = level.map;
+            var reachable = MapGenerator.ReachableFrom(level, player.Pos);
+            int side = placement.Chance(0.5) ? -1 : 1;
+            int centerY = level.entries["road_exit"].y;
+            var stations = new[] {
+                new P2(map.w / 3, centerY + 5 * side),          // zwiad od strony wejścia
+                new P2(map.w - 7, centerY - side),              // osłona wyjścia
+                new P2(map.w / 2, centerY - 8 * side),          // druga flanka
+                new P2(map.w * 2 / 3, centerY + 7 * side),
+                new P2(map.w / 2 - 3, centerY - 3 * side),
+            };
+            int meleeSlot = 0, rangedSlot = 0;
+            foreach (var id in ids)
+            {
+                var def = db.Monster(id);
+                bool guard = false;
+                P2 station;
+                if (ids.Count == 1) station = new P2(map.w * 2 / 3, centerY + 2 * side);
+                else if (def != null && def.ranged > 1)
+                {
+                    int flank = rangedSlot % 2 == 0 ? side : -side;
+                    station = new P2(map.w * 3 / 4, centerY + flank * (3 + rangedSlot / 2));
+                    rangedSlot++;
+                }
+                else
+                {
+                    int slot = meleeSlot++ % stations.Length;
+                    station = stations[slot];
+                    guard = slot == 1;
+                }
+                station.x += guard ? placement.Range(-1, 1) : placement.Range(-2, 2);
+                station.y += placement.Range(-1, 1);
+                var spawn = RoadEnemySpot(station, reachable);
+                if (!spawn.HasValue) continue;
+                var m = SpawnMonster(id, spawn.Value.x, spawn.Value.y, false);
+                if (m == null) continue;
+                m.aware = alerted;
+                m.lastSeen = alerted ? player.Pos : m.Pos;
+                int patrolY = guard ? centerY + 4 * side : centerY - Math.Sign(station.y - centerY) * 3;
+                m.roadPatrol = RoadEnemySpot(new P2(station.x + 2, patrolY), reachable);
+                m.patrolOutbound = true;
+            }
+        }
+
+        P2? RoadEnemySpot(P2 near, bool[] reachable)
+        {
+            var map = level.map;
+            P2? best = null;
+            float distance = float.MaxValue;
+            for (int y = 2; y < map.h - 2; y++)
+                for (int x = 10; x < map.w - 4; x++)
+                {
+                    var p = new P2(x, y);
+                    float d = P2.Dist(p, near);
+                    if (d >= distance || !reachable[map.I(x, y)] || level.Blocked(x, y) || level.ObjectAt(x, y) != null
+                        || level.ActorAt(x, y) != null || map.G(x, y).water) continue;
+                    best = p;
+                    distance = d;
+                }
+            return best;
+        }
+
+        /// <summary>Gra zapisana w trakcie walki w drodze: walka zaczyna się od nowa z tym samym składem.</summary>
+        void ResumeEncounter()
+        {
+            var e = state.encounter;
+            if (e == null || e.monsters == null || e.monsters.Count == 0) { state.encounter = null; return; }
+            if (e.monsters.Contains("sea_dragon"))
+            {
+                if (!DragonStoryResolved || DragonDefeated("sea_dragon"))
+                {
+                    state.encounter = null;
+                    state.mode = "world";
+                    level = null;
+                    OnLevelChanged?.Invoke();
+                    return;
+                }
+                SetVar(SeaDragonMetKey, 1); // kontynuacja tego samego spotkania, także w starszym zapisie
+            }
+            BeginEncounter(e.biome ?? "plains", e.monsters, e.name ?? "Walka w drodze", e.kingdom, e.sea, e.alerted);
         }
 
         /// <summary>Thadwen: dzień po odetkaniu kaskady suche tarasy po wschodniej stronie koryta zielenieją (zadanie „Kaskada Thadwen”).</summary>

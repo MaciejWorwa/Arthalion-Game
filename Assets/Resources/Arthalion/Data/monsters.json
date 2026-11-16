@@ -646,7 +646,8 @@
   "sight": 8,
   "ai": "aggressive",
   "tags": [
-   "demonic"
+   "monster",
+   "solitary"
   ],
   "loot": [
    {
@@ -667,7 +668,7 @@
   "abilityChance": 0.3,
   "onHit": [],
   "gold": 0,
-  "nightOnly": false,
+  "nightOnly": true,
   "fullMoonOnly": false,
   "camouflage": false,
   "ranged": 0,
@@ -804,7 +805,7 @@
   "abilityChance": 0.25,
   "onHit": [],
   "gold": 0,
-  "nightOnly": false,
+  "nightOnly": true,
   "fullMoonOnly": false,
   "camouflage": false,
   "ranged": 0,
@@ -993,7 +994,9 @@
   "ai": "ambush",
   "tags": [
    "beast",
-   "aquatic"
+   "aquatic",
+   "swimmer",
+   "shallow_swimmer"
   ],
   "loot": [
    {
@@ -2038,6 +2041,447 @@
   "wiki": "Rogodziób"
  },
  {
+  "id": "great_vulture",
+  "name": "Wielki Sęp",
+  "desc": "Stary rogodziób z najwyższej wieży Bastionu Sępów. Gobliny zostawiają u stóp wieży mięso i jeńców.",
+  "level": 10,
+  "hp": 124,
+  "attack": {
+   "min": 16,
+   "max": 28,
+   "type": "pierce"
+  },
+  "acc": 81,
+  "evasion": 12,
+  "armor": 2,
+  "speed": 125,
+  "sight": 10,
+  "ai": "aggressive",
+  "tags": [
+   "beast",
+   "flying",
+   "solitary",
+   "boss",
+   "unique"
+  ],
+  "loot": [
+   {
+    "item": "rogodziob_horn",
+    "chance": 0.7,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "raw_meat",
+    "chance": 1,
+    "min": 2,
+    "max": 3
+   }
+  ],
+  "xp": 186,
+  "resist": {},
+  "abilities": [
+   "m_charge",
+   "m_bleed_claws"
+  ],
+  "abilityChance": 0.3,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.05,
+  "light": 0,
+  "wiki": "Rogodziób",
+  "sprite": "rogodziob"
+ },
+ {
+  "id": "red_dragon",
+  "name": "Czerwony smok",
+  "desc": "Smok ognia z kraterów Kazallachu. Gruczoły przy gardle wyrzucają dwie wydzieliny, które zapalają się dopiero w powietrzu.",
+  "level": 19,
+  "hp": 520,
+  "attack": {
+   "min": 16,
+   "max": 30,
+   "type": "cut"
+  },
+  "acc": 85,
+  "evasion": 8,
+  "armor": 5,
+  "speed": 105,
+  "sight": 11,
+  "ai": "aggressive",
+  "tags": [
+   "dragon",
+   "boss",
+   "wild_dragon",
+   "flying"
+  ],
+  "loot": [
+   {
+    "item": "red_dragon_scale",
+    "chance": 1,
+    "min": 2,
+    "max": 4
+   },
+   {
+    "item": "red_dragon_blood",
+    "chance": 1,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "red_dragon_glands",
+    "chance": 1,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "ruby_heart",
+    "chance": 1,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 670,
+  "resist": {
+   "fire": 0.9,
+   "ice": -0.3,
+   "cut": 0.25,
+   "pierce": 0.25,
+   "poison": 0.4
+  },
+  "abilities": [
+   "m_fire_breath",
+   "m_wing_buffet",
+   "m_tail_sweep",
+   "m_dragon_roar",
+   "m_charge"
+  ],
+  "abilityChance": 0.45,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Smoki",
+  "density": 2
+ },
+ {
+  "id": "green_dragon",
+  "name": "Zielony smok",
+  "desc": "Ciężki, omszały smok ziemi ze Smoczych Lasów. Zielone łuski giną wśród pnączy, a z paszczy bucha żrący kwas albo trujące opary.",
+  "level": 18,
+  "hp": 580,
+  "attack": {
+   "min": 15,
+   "max": 28,
+   "type": "cut"
+  },
+  "acc": 82,
+  "evasion": 4,
+  "armor": 6,
+  "speed": 95,
+  "sight": 10,
+  "ai": "aggressive",
+  "tags": [
+   "dragon",
+   "boss",
+   "wild_dragon"
+  ],
+  "loot": [
+   {
+    "item": "green_dragon_scale",
+    "chance": 1,
+    "min": 2,
+    "max": 4
+   },
+   {
+    "item": "green_dragon_blood",
+    "chance": 1,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "green_dragon_glands",
+    "chance": 1,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "green_dragon_bile",
+    "chance": 1,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "emerald_heart",
+    "chance": 1,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 621,
+  "resist": {
+   "earth": 0.9,
+   "poison": 1.0,
+   "acid": 0.5,
+   "air": -0.3,
+   "fire": -0.15,
+   "cut": 0.2
+  },
+  "abilities": [
+   "m_acid_breath",
+   "m_poison_mist",
+   "m_tail_sweep",
+   "m_charge",
+   "m_dragon_roar"
+  ],
+  "abilityChance": 0.45,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Smoki",
+  "density": 2
+ },
+ {
+  "id": "wild_blue_dragon",
+  "name": "Prastary niebieski smok",
+  "desc": "Ten sam smok, który powierzył ci Klucz Tigarusa. Wraca nad Wichrowe Grzbiety w pełnię; dopóki go nie zaatakujesz, obserwuje cię z daleka.",
+  "level": 22,
+  "hp": 620,
+  "attack": {
+   "min": 18,
+   "max": 32,
+   "type": "pierce"
+  },
+  "acc": 86,
+  "evasion": 12,
+  "armor": 5,
+  "speed": 110,
+  "sight": 12,
+  "ai": "neutral",
+  "tags": [
+   "dragon",
+   "boss",
+   "wild_dragon",
+   "flying"
+  ],
+  "loot": [
+   {
+    "item": "blue_dragon_scale",
+    "chance": 1,
+    "min": 2,
+    "max": 4
+   },
+   {
+    "item": "blue_dragon_blood",
+    "chance": 1,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "blue_dragon_organ",
+    "chance": 1,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "sapphire_heart",
+    "chance": 1,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 883,
+  "resist": {
+   "air": 0.9,
+   "earth": -0.25,
+   "cut": 0.2,
+   "pierce": 0.2,
+   "poison": 0.4
+  },
+  "abilities": [
+   "m_storm_breath",
+   "m_lightning",
+   "m_wing_buffet",
+   "m_tail_sweep"
+  ],
+  "abilityChance": 0.45,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Smoki",
+  "density": 2,
+  "sprite": "blue_dragon"
+ },
+ {
+  "id": "white_dragon",
+  "name": "Biały smok",
+  "desc": "Smok lodu z Orlich Gór. Potrafi zatrzymać serce i zamarznąć na całe lata – śpiącego łatwo wziąć za ośnieżoną skałę.",
+  "level": 18,
+  "hp": 520,
+  "attack": {
+   "min": 15,
+   "max": 28,
+   "type": "cut"
+  },
+  "acc": 84,
+  "evasion": 8,
+  "armor": 5,
+  "speed": 105,
+  "sight": 11,
+  "ai": "ambush",
+  "tags": [
+   "dragon",
+   "boss",
+   "wild_dragon",
+   "flying"
+  ],
+  "loot": [
+   {
+    "item": "white_dragon_scale",
+    "chance": 1,
+    "min": 2,
+    "max": 4
+   },
+   {
+    "item": "white_dragon_blood",
+    "chance": 1,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "white_dragon_glands",
+    "chance": 1,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "diamond_heart",
+    "chance": 1,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 611,
+  "resist": {
+   "ice": 1.0,
+   "water": 0.3,
+   "fire": -0.35,
+   "cut": 0.2,
+   "poison": 0.4
+  },
+  "abilities": [
+   "m_ice_breath",
+   "m_wing_buffet",
+   "m_tail_sweep",
+   "m_dragon_roar"
+  ],
+  "abilityChance": 0.45,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": true,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Smoki",
+  "density": 2
+ },
+ {
+  "id": "sea_dragon",
+  "name": "Smok morski",
+  "desc": "Bezskrzydły smok wody, długi jak statek. Nie ma oddechu – zmienia ciśnienie w wodzie, a pęcherze zapadają się z siłą, która łamie poszycie. Nie wychodzi na ląd.",
+  "level": 19,
+  "hp": 620,
+  "attack": {
+   "min": 18,
+   "max": 30,
+   "type": "pierce"
+  },
+  "acc": 84,
+  "evasion": 6,
+  "armor": 5,
+  "speed": 110,
+  "sight": 12,
+  "ai": "aggressive",
+  "tags": [
+   "dragon",
+   "boss",
+   "wild_dragon",
+   "aquatic",
+   "swimmer"
+  ],
+  "loot": [
+   {
+    "item": "sea_dragon_scale",
+    "chance": 1,
+    "min": 2,
+    "max": 4
+   },
+   {
+    "item": "sea_dragon_blood",
+    "chance": 1,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "aquamarine_heart",
+    "chance": 1,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 686,
+  "resist": {
+   "water": 1.0,
+   "ice": 0.3,
+   "air": -0.35,
+   "cut": 0.2,
+   "pierce": 0.2,
+   "poison": 0.4
+  },
+  "abilities": [
+   "m_cavitation",
+   "m_tide_slam"
+  ],
+  "abilityChance": 0.5,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 6,
+  "projectile": "water",
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "wiki": "Smoki",
+  "density": 2
+ },
+ {
   "id": "bandit",
   "name": "Zbój",
   "desc": "Rabuś z leśnych traktów.",
@@ -2514,7 +2958,7 @@
  },
  {
   "id": "goblin_warlord",
-  "name": "Goblini wódz z Bastionu",
+  "name": "Gobliński wódz z Bastionu",
   "desc": "Największy i najbardziej podstępny z goblinów Bastionu. Nosi trofea z pokonanych wrogów.",
   "level": 8,
   "hp": 85,
@@ -4124,7 +4568,7 @@
  },
  {
   "id": "blue_dragon",
-  "name": "Niebieski smok",
+  "name": "Prastary niebieski smok",
   "desc": "Ostatni smok Wichrowych Grzbietów, ten sam, którego spotkał Bormfar Szalony. Lanarowie powierzyli mu coś, czego strzegł przez trzy ery.",
   "level": 22,
   "hp": 620,
@@ -4199,10 +4643,11 @@
   "camouflage": false,
   "ranged": 0,
   "summons": [],
-  "scale": 2.0,
+  "scale": 1.0,
   "deathScript": "flag:dragon_slain",
   "light": 0,
-  "wiki": "Smoki"
+  "wiki": "Smoki",
+  "density": 2
  },
  {
   "id": "rowny_fire",

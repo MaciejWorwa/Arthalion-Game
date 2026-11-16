@@ -3697,7 +3697,7 @@
     "returnText": "Bormfar przytrzymuje palcem róg mapy. „No więc?”",
     "alts": [
      {
-      "cond": "flag:dragon_slain",
+      "cond": "flag:dragon_slain|flag:dragon_defeated_wild_blue_dragon",
       "text": "Bormfar odkłada nóż. „Umarł? Czy przy nim ktoś jeszcze zginął?”"
      },
      {
@@ -7560,12 +7560,12 @@
     ],
     "alts": [
      {
-      "cond": "flag:dragon_peace",
-      "text": "„Smoki były jego dziećmi, Lanarowie – jego uczniami. Gdy jedni i drudzy zginęli w Wojnie Smoków, Tigarus zapłakał ogniem.” Patrzy w płomienie. „Nad Wichrowymi Grzbietami znów widziano błękit w burzy. Ostatni smok żyje. Tego wieczoru płomień palił się wyżej.”"
+      "cond": "flag:dragon_slain|flag:dragon_defeated_wild_blue_dragon",
+      "text": "„Smoki były jego dziećmi, Lanarowie – jego uczniami. Gdy jedni i drudzy zginęli w Wojnie Smoków, Tigarus zapłakał ogniem.” Długo patrzy w płomienie. „Smok z Wichrowych Grzbietów nie żyje. Dziś o zmierzchu dołożę do ognia dwa polana zamiast jednego.”"
      },
      {
-      "cond": "flag:dragon_slain",
-      "text": "„Smoki były jego dziećmi, Lanarowie – jego uczniami. Gdy jedni i drudzy zginęli w Wojnie Smoków, Tigarus zapłakał ogniem.” Długo patrzy w płomienie. „Ostatni smok nie żyje. Dziś o zmierzchu dołożę do ognia dwa polana zamiast jednego.”"
+      "cond": "flag:dragon_peace",
+      "text": "„Smoki były jego dziećmi, Lanarowie – jego uczniami. Gdy jedni i drudzy zginęli w Wojnie Smoków, Tigarus zapłakał ogniem.” Patrzy w płomienie. „Nad Wichrowymi Grzbietami znów widziano błękit w burzy. Smok wrócił. Tego wieczoru płomień palił się wyżej.”"
      }
     ]
    },
@@ -9520,6 +9520,22 @@
       "once": false
      },
      {
+      "text": "[Obejrzyj wypalone drzewce]",
+      "next": "vow",
+      "once": false
+     },
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "vow",
+    "text": "Na drzewcu pod wstęgą są wydrapane słowa: «Zostanę, póki ostatni nie przejdzie brodu». Popiół obok nosi głębokie ślady pazurów. Wszystkie zbiegają się przy sztandarze.",
+    "options": [
+     {
       "text": "Odejdź.",
       "next": "end",
       "once": false
@@ -9588,6 +9604,64 @@
    {
     "id": "wait",
     "text": "Czekasz. Coś obserwuje cię z koron drzew – czujesz to na karku. Pamięciożerca nie zejdzie do obcego. Trzeba go zmusić do walki albo przynieść coś, co rozpozna.",
+    "options": [
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_veymark_cistern",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Żelazna krata nad starym odpływem jest mokra, choć od kilku dni nie padało. Pod nią widać jasne nitki rozpięte nad wodą. Ktoś niedawno odsunął osad na krawędzi.",
+    "options": [
+     {
+      "text": "[Obejrzyj ślady]",
+      "next": "trace",
+      "cond": "!flag:veymark_mykari_exposed",
+      "once": false
+     },
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "flag:veymark_mykari_exposed",
+      "text": "Za kratą nadal są jasne nitki. Wiesz już, którędy grzybnia dociera do miejskiej wody."
+     }
+    ]
+   },
+   {
+    "id": "trace",
+    "text": "Człowiek z wiadrem mówi, że kanał zasypano przed laty. Po chwili, zapytany o mokre sznury przy kracie, bez wahania opisuje ich drogę aż do cysterny. Ma świeżo przycięte włosy. Na pytanie, skąd zna przejście, odruchowo chwyta cię za nadgarstek.",
+    "options": [
+     {
+      "text": "[Odsuń się i zażądaj wyjaśnień]",
+      "next": "exposed",
+      "cond": "!flag:veymark_mykari_exposed",
+      "act": "flag:veymark_mykari_exposed;journal:Przy cysternie Veymarku został zdemaskowany nosiciel Mykari. Jasna grzybnia porasta odpływ prowadzący do miejskiej wody.;spawnclose:mykari_host:1",
+      "once": false
+     },
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "exposed",
+    "text": "Odstawia wiadro. Spod mokrego kołnierza wysuwają się jasne włókna. Usta otwiera dopiero wtedy, gdy rusza w twoją stronę.",
     "options": [
      {
       "text": "Odejdź.",

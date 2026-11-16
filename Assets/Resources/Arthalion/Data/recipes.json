@@ -289,7 +289,7 @@
  },
  {
   "id": "spider_antitoxin",
-  "name": "Antytoksyna z Ogromnego Pajęcza",
+  "name": "Antytoksyna z Ogromnego Pająka",
   "product": "spider_antitoxin",
   "ingredients": [
    [
@@ -630,33 +630,6 @@
   "xp": 18,
   "forbidden": false,
   "minutes": 60
- },
- {
-  "id": "tracker_elixir",
-  "name": "Tropiciel",
-  "product": "tracker_elixir",
-  "ingredients": [
-   [
-    "wargul_nose"
-   ],
-   [
-    "alcohol"
-   ],
-   [
-    "honey"
-   ],
-   [
-    "water"
-   ]
-  ],
-  "skill": 20,
-  "known": false,
-  "station": "alchemy",
-  "count": 1,
-  "optional": [],
-  "xp": 14,
-  "forbidden": false,
-  "minutes": 55
  },
  {
   "id": "glow_paint",
@@ -1225,7 +1198,7 @@
   "optional": [],
   "xp": 18,
   "forbidden": false,
-  "minutes": 45
+  "minutes": 70
  },
  {
   "id": "alchemical_fire",
@@ -1397,30 +1370,6 @@
   "minutes": 40
  },
  {
-  "id": "alchemical_wax",
-  "name": "Wosk Alchemiczny",
-  "product": "alchemical_wax",
-  "ingredients": [
-   [
-    "wax"
-   ],
-   [
-    "resin"
-   ],
-   [
-    "salt"
-   ]
-  ],
-  "skill": 5,
-  "known": false,
-  "station": "alchemy",
-  "count": 1,
-  "optional": [],
-  "xp": 9,
-  "forbidden": false,
-  "minutes": 30
- },
- {
   "id": "sun_salve",
   "name": "Maść Przeciwsłoneczna",
   "product": "sun_salve",
@@ -1499,7 +1448,8 @@
   "product": "acidproof_salve",
   "ingredients": [
    [
-    "green_dragon_scale"
+    "green_dragon_scale",
+    "wargul_acid"
    ],
    [
     "wax"
@@ -1529,7 +1479,8 @@
     "wax"
    ],
    [
-    "animal_fat"
+    "animal_fat",
+    "resin"
    ]
   ],
   "skill": 50,
@@ -1572,7 +1523,8 @@
   "product": "hibernation_elixir",
   "ingredients": [
    [
-    "white_dragon_blood"
+    "white_dragon_blood",
+    "szronica_scale"
    ],
    [
     "szronica_heart"
@@ -1621,34 +1573,6 @@
   "minutes": 85
  },
  {
-  "id": "ice_seal",
-  "name": "Lodowa Pieczęć",
-  "product": "ice_seal",
-  "ingredients": [
-   [
-    "szronica_heart",
-    "white_dragon_glands"
-   ],
-   [
-    "salt"
-   ],
-   [
-    "alcohol"
-   ],
-   [
-    "wax"
-   ]
-  ],
-  "skill": 25,
-  "known": false,
-  "station": "alchemy",
-  "count": 1,
-  "optional": [],
-  "xp": 16,
-  "forbidden": false,
-  "minutes": 40
- },
- {
   "id": "thunder_oil",
   "name": "Olej Gromowy",
   "product": "thunder_oil",
@@ -1695,30 +1619,6 @@
   "xp": 28,
   "forbidden": false,
   "minutes": 85
- },
- {
-  "id": "insulating_paste",
-  "name": "Pasta Izolacyjna",
-  "product": "insulating_paste",
-  "ingredients": [
-   [
-    "blue_dragon_scale"
-   ],
-   [
-    "wax"
-   ],
-   [
-    "resin"
-   ]
-  ],
-  "skill": 50,
-  "known": false,
-  "station": "alchemy",
-  "count": 1,
-  "optional": [],
-  "xp": 24,
-  "forbidden": false,
-  "minutes": 55
  },
  {
   "id": "blessed_elixir",
@@ -1918,9 +1818,6 @@
    ],
    [
     "green_dragon_blood"
-   ],
-   [
-    "willow_bark"
    ],
    [
     "water"

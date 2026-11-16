@@ -299,7 +299,7 @@ namespace Arthalion
         void OnNewHour()
         {
             // noc – pojawiają się nocne stworzenia
-            if (level != null && !level.isEncounter && !level.isDeathRealm) SpawnNightCreatures();
+            if (level != null && !level.isEncounter && !level.isDeathRealm) UpdateTimedMonsters();
         }
 
         void AdvanceTimeMinutes(int minutes)
@@ -457,12 +457,51 @@ namespace Arthalion
             return JsonMapper.ToJson(state, false);
         }
 
+        /// <summary>Przedmioty usunięte z gry (część 52) → najbliższy odpowiednik w dawnych zapisach; ich receptury znikają z notatek.</summary>
+        static readonly Dictionary<string, string> RemovedItems = new Dictionary<string, string>
+        {
+            { "insulating_paste", "insulating_salve" }, { "tracker_elixir", "elixir_awareness" },
+            { "alchemical_wax", "wax" }, { "ice_seal", "frost_salve" },
+        };
+
+        void MigrateRemovedItems()
+        {
+            if (state?.pc == null) return;
+            void Fix(List<ItemStack> list)
+            {
+                if (list == null) return;
+                foreach (var s in list) if (s?.id != null && RemovedItems.TryGetValue(s.id, out var n)) s.id = n;
+            }
+            var pc = state.pc;
+            Fix(pc.inventory);
+            if (pc.hotbar != null)
+                for (int i = 0; i < pc.hotbar.Count; i++)
+                    if (pc.hotbar[i] != null && pc.hotbar[i].StartsWith("i:") && RemovedItems.TryGetValue(pc.hotbar[i].Substring(2), out var hn)) pc.hotbar[i] = "i:" + hn;
+            pc.recipes?.RemoveAll(r => RemovedItems.ContainsKey(r));
+            if (state.locations != null)
+                foreach (var ls in state.locations.Values)
+                {
+                    if (ls?.levels != null)
+                        foreach (var lv in ls.levels.Values)
+                        {
+                            if (lv == null) continue;
+                            Fix(lv.groundItems);
+                            if (lv.objects != null) foreach (var o in lv.objects.Values) Fix(o?.items);
+                        }
+                    if (ls?.shopStock != null) foreach (var st in ls.shopStock.Values) Fix(st);
+                }
+            if (state.houseStorage != null) foreach (var hs in state.houseStorage.Values) Fix(hs);
+            if (state.jail != null) Fix(state.jail.deposit);
+        }
+
         public void LoadFromJson(string json)
         {
             state = JsonMapper.FromJson<GameState>(json);
+            MigrateRemovedItems();
             level = null;
             currentNpc = null;
             dialogue = null;
+            pendingEvent = null;
             if (CheckSavedQuestStage("sq_skadra", "duel")) SetVar("duel_started", 1);
             if (CheckSavedQuestStage("sq_skadra", "report") && Var("duel_started") == 0) SetVar("duel_yielded", 1);
             gameOver = false;
@@ -484,11 +523,22 @@ namespace Arthalion
             {
                 int px = state.px, py = state.py;
                 LoadLevel(state.location, state.depth, null);
-                if (level.map.In(px, py) && !level.Blocked(px, py)) { player.x = px; player.y = py; }
+                if (level.map.In(px, py) && !level.Blocked(px, py))
+                {
+                    var savedPosition = new P2(px, py);
+                    var occupant = level.ActorAt(px, py);
+                    var position = occupant == null || occupant == player ? savedPosition : FreeSpotNear(savedPosition);
+                    if (level.ActorAt(position.x, position.y) == null || position == player.Pos)
+                    {
+                        player.x = position.x;
+                        player.y = position.y;
+                    }
+                }
                 UpdateVisibility();
                 OnLevelChanged?.Invoke();
                 Msg("Wczytano grę: " + LocName(state.location) + ".", MsgType.System);
             }
+            if (state.encounter != null) ResumeEncounter();
         }
 
         void RestoreStoryEnding()

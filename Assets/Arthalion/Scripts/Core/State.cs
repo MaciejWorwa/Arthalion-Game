@@ -54,6 +54,7 @@ namespace Arthalion
         public float food = 80, fatigue = 0;
         public Dictionary<string, float> strain = new Dictionary<string, float>();
         public List<string> scars = new List<string>();
+        public List<string> bonds = new List<string>();         // więzi z żywiołami po esencjach (Piętno tego żywiołu o połowę mniejsze)
         public List<string> abilities = new List<string>();
         public List<string> recipes = new List<string>();
         public List<string> licences = new List<string>();      // żywioły, na które gracz ma Znamię
@@ -159,6 +160,8 @@ namespace Arthalion
         public string title, text;
         public string hint;                                   // „Gdzie szukać: …” (miejsca w okolicy tablicy)
         public List<string> hintLocs = new List<string>();     // te miejsca – odkrywane na mapie po przyjęciu
+        // dostawa do rąk własnych: adresat w miejscu doręczenia (postać nazwana albo mieszkaniec przy swoim fachu)
+        public string recipientName, recipientTitle, recipientRole, recipientRace, recipientGender, recipientNpc;
         public bool accepted, done, abandoned;
         public ContractOutcome outcome;
     }
@@ -199,6 +202,8 @@ namespace Arthalion
         public string travelDest;
         public string travelMode;
         public float travelKmLeft;
+        public float travelWeatherFatigue; // część zmęczenia, którą noclegi w drodze odrabiają stopniowo
+        public float travelFoodAcc;
         public List<string> travelPath = new List<string>();
         public List<string> travelLegModes = new List<string>();   // środek transportu na każdym odcinku (wybrany w planie)
         public string pendingTravelRoute;
@@ -207,6 +212,16 @@ namespace Arthalion
         public Dictionary<string, int> robbed = new Dictionary<string, int>();   // okradzeni mieszkańcy → dzień (raz na dzień)
         public Dictionary<string, int> waits = new Dictionary<string, int>();    // działania z odnowieniem (studnia) → minuta gry, od której znów można
         public Dictionary<string, List<ItemStack>> houseStorage = new Dictionary<string, List<ItemStack>>();   // skrzynie we własnych domach (lokacja → zawartość)
+        public EncounterSave encounter;    // trwająca walka w drodze – po wczytaniu zaczyna się od nowa (bez ucieczki przez zapis)
+    }
+
+    /// <summary>Walka w drodze zapisana w trakcie: skład przeciwników, kraina i czy na pokładzie statku.</summary>
+    [Serializable]
+    public class EncounterSave
+    {
+        public string biome, name, kingdom;
+        public List<string> monsters = new List<string>();
+        public bool sea, alerted;
     }
 
     /// <summary>Pobyt w areszcie: kiedy koniec wyroku, co zabrano do depozytu, czy więzień uciekł.</summary>

@@ -91,8 +91,8 @@ namespace Arthalion
                 if (Var("capital_done") > 0) CollectTexts(lines, "bark_story1_");
                 if (loc?.id == "aethren")
                 {
-                    if (Var("dragon_peace") > 0) CollectTexts(local, "bark_story_dragon_peace_");
-                    else if (Var("dragon_slain") > 0) CollectTexts(local, "bark_story_dragon_slain_");
+                    if (DragonDefeated("wild_blue_dragon")) CollectTexts(local, "bark_story_dragon_slain_");
+                    else if (Var("dragon_peace") > 0) CollectTexts(local, "bark_story_dragon_peace_");
                 }
             }
             // podsłuchana wieść-trop: mieszkańcy rozmawiają między sobą o tym, co się stało – ktoś bystry może z tego coś mieć

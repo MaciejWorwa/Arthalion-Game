@@ -190,6 +190,46 @@
   "mods": {}
  },
  {
+  "id": "bond_fire",
+  "name": "Więź z ogniem",
+  "desc": "Esencja zostawiła w tobie cząstkę smoczego serca – magia ognia płynie przez ciało, nie raniąc go tak jak dawniej.",
+  "mods": {
+   "strain_bond_fire": 0.5
+  }
+ },
+ {
+  "id": "bond_ice",
+  "name": "Więź z lodem",
+  "desc": "Esencja zostawiła w tobie cząstkę smoczego serca – magia lodu płynie przez ciało, nie raniąc go tak jak dawniej.",
+  "mods": {
+   "strain_bond_ice": 0.5
+  }
+ },
+ {
+  "id": "bond_water",
+  "name": "Więź z wodą",
+  "desc": "Esencja zostawiła w tobie cząstkę smoczego serca – magia wody płynie przez ciało, nie raniąc go tak jak dawniej.",
+  "mods": {
+   "strain_bond_water": 0.5
+  }
+ },
+ {
+  "id": "bond_earth",
+  "name": "Więź z ziemią",
+  "desc": "Esencja zostawiła w tobie cząstkę smoczego serca – magia ziemi płynie przez ciało, nie raniąc go tak jak dawniej.",
+  "mods": {
+   "strain_bond_earth": 0.5
+  }
+ },
+ {
+  "id": "bond_air",
+  "name": "Więź z powietrzem",
+  "desc": "Esencja zostawiła w tobie cząstkę smoczego serca – magia powietrza płynie przez ciało, nie raniąc go tak jak dawniej.",
+  "mods": {
+   "strain_bond_air": 0.5
+  }
+ },
+ {
   "id": "scar_fire",
   "name": "Blizny Tigarusa",
   "desc": "Ciało trwale naznaczone ogniem: odporność na żar i silniejsza magia ognia, ale budzisz odrazę.",

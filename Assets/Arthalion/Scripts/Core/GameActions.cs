@@ -158,8 +158,13 @@ namespace Arthalion
 
         public void TryLeaveByEdge()
         {
-            if (level.isDeathRealm) return;
-            if (level.depth > 0) return;
+            if (level == null || level.isDeathRealm || level.depth > 0) return;
+            if (level.entries.TryGetValue("road_exit", out var exit)
+                && (player.x != exit.x || Math.Abs(player.y - exit.y) > Level.RoadExitHalfWidth))
+            {
+                Msg("Wyjście prowadzi drogą przy prawej krawędzi, na środku mapy.", MsgType.Bad);
+                return;
+            }
             if (InCombat && !level.isEncounter) { Msg("Nie uciekniesz w trakcie walki – wrogowie są zbyt blisko.", MsgType.Bad); return; }
             var er = level.isEncounter ? null : new EdgeReturnInfo { loc = state.location, pos = player.Pos };
             LeaveToWorld();
@@ -350,18 +355,15 @@ namespace Arthalion
                     if (o.data2 == "deposit") { ClaimDeposit(o); SaveObjectState(o); return; }
                     if (o.data2 == "home") { OpenHomeStorage(); return; }
                     if (IsOwnedContainer(o)) { LootOwnedContainer(o); return; }
+                    RefillChest(o);
                     if (o.locked && !TryLockpick(o)) { if (CountItem("lockpick") <= 0) Msg("Skrzynia jest zamknięta. Potrzebujesz wytrycha.", MsgType.Info); return; }
-                    if (!o.open)
-                    {
-                        o.open = true;
-                        if (o.items.Count == 0) Msg("Skrzynia jest pusta.", MsgType.Info);
-                        o.items = TakeAllFitting(o.items);
-                        SaveObjectState(o);
-                        EndPlayerAction(100);
-                    }
-                    else if (o.items.Count > 0) { o.items = TakeAllFitting(o.items); SaveObjectState(o); EndPlayerAction(100); }   // reszta, której wcześniej nie uniosłeś
-                    else Msg("Pusta skrzynia.", MsgType.Info);
+                    if (o.open && o.items.Count == 0) { Msg("Pusta skrzynia.", MsgType.Info); return; }
+                    o.open = true;
+                    if (o.items.Count == 0) Msg("Skrzynia jest pusta.", MsgType.Info);
+                    o.items = TakeAllFitting(o.items);
+                    ScheduleChestRefill(o);
                     SaveObjectState(o);
+                    EndPlayerAction(100);
                     return;
                 case "plant": Harvest(o); return;
                 case "exit":
@@ -751,6 +753,47 @@ namespace Arthalion
         }
         public static readonly string[] EquipSlots = { "weapon", "offhand", "head", "body", "cloak", "legs", "amulet", "ring" };
 
+        /// <summary>Atrament Świetlny w podziemiach: kropla dryfuje z przeciągiem ku wyjściu na wyższy poziom,
+        /// a droga (z otoczeniem) zostaje odkryta na mapie. Na powierzchni nie działa.</summary>
+        public bool GlowTrail()
+        {
+            if (level == null || state.mode != "local" || player == null) { Msg("Atrament świeci tylko w ciemnych korytarzach.", MsgType.Info); return false; }
+            if (level.depth == 0 || !level.entries.TryGetValue("stairs_up", out var exit))
+            { Msg("Tu nie ma przeciągu, który poniósłby kroplę – Atrament Świetlny wskazuje drogę tylko w podziemiach.", MsgType.Info); return false; }
+            var m = level.map;
+            var from = player.Pos;
+            var prev = new int[m.w * m.h];
+            for (int i = 0; i < prev.Length; i++) prev[i] = -2;
+            var q = new Queue<P2>();
+            prev[m.I(from.x, from.y)] = -1; q.Enqueue(from);
+            int goal = -1;
+            while (q.Count > 0)
+            {
+                var c = q.Dequeue();
+                if (P2.Cheb(c, exit) <= 0) { goal = m.I(c.x, c.y); break; }
+                foreach (var d in P2.Dirs8)
+                {
+                    var n = new P2(c.x + d.x, c.y + d.y);
+                    if (!m.In(n) || prev[m.I(n.x, n.y)] != -2) continue;
+                    var o = level.ObjectAt(n.x, n.y);
+                    if (level.Blocked(n.x, n.y) && !(o != null && o.kind == "door")) continue;   // przeciąg przechodzi przez szpary w drzwiach
+                    prev[m.I(n.x, n.y)] = m.I(c.x, c.y);
+                    q.Enqueue(n);
+                }
+            }
+            if (goal < 0) { Msg("Kropla krąży w miejscu – stąd przeciąg nie prowadzi do wyjścia.", MsgType.Info); return false; }
+            int steps = 0;
+            for (int i = goal; i >= 0; i = prev[i])
+            {
+                int x = i % m.w, y = i / m.w;
+                for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) if (m.In(x + dx, y + dy)) m.explored[m.I(x + dx, y + dy)] = true;
+                if (prev[i] >= 0) steps++;
+            }
+            UpdateVisibility();
+            Msg("Kropla atramentu dryfuje z przeciągiem i zostawia świetlistą smugę – do wyjścia " + steps + " " + U.Plural(steps, "krok", "kroki", "kroków") + ". Droga jest teraz na mapie.", MsgType.Good);
+            return true;
+        }
+
         public void UseInventoryItem(int index)
         {
             if (state.mode == "local" && !PlayerCanAct) return;
@@ -791,7 +834,14 @@ namespace Arthalion
             }
             if (d.tags.Contains("lamp_fuel")) { if (Refuel(s.id) && state.mode == "local") EndPlayerAction(100); return; }
             if (d.tags.Contains("repair_kit")) { OnOpenScreen?.Invoke("repair_kit"); return; }
+            if (d.use != null && d.use.repair > 0) { OnOpenScreen?.Invoke("repair:" + d.id); return; }
             if (d.use == null) { Msg("Nie można tego użyć.", MsgType.Info); return; }
+            if (d.use.script == "glow_trail")
+            {
+                // Atrament Świetlny: zużywany tylko wtedy, gdy wskazał drogę
+                if (GlowTrail()) { RemoveItem(s.id, 1); if (state.mode == "local") EndPlayerAction(100); }
+                return;
+            }
             if (!string.IsNullOrEmpty(d.use.throwAbility)) { Msg("Wybierz cel rzutu (kliknij pole).", MsgType.Info); pendingThrow = s.id; OnOpenScreen?.Invoke("target"); return; }
             bool wasDrunk = player.Has("drunk");
             ApplyUse(d, s.q);

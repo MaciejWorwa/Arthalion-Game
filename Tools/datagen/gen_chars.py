@@ -60,6 +60,9 @@ st("calm","Spokojna głowa","Strach nie ma do ciebie dostępu.","#c0e0c0",good=T
 st("stimulant","Pobudzenie","Serce bije szybciej, zmęczenie znika.","#ff5050",good=True,mods={"speed":10,"acc":5})
 st("fireproof","Ognioodporność","Skóra wytrzymuje żar.","#ff9050",good=True,mods={"resist_fire":0.5})
 st("acidproof","Kwasoodporność","Skóra chroniona przed kwasem.","#c0c040",good=True,mods={"resist_acid":0.6,"resist_poison":0.3})
+st("venom_ward","Hemolimfa we krwi","Pajęcza hemolimfa krąży w żyłach i dławi każdą nową truciznę.","#9ac060",good=True,mods={"resist_poison":0.4})
+st("deep_lungs","Płuca głębin","Woda nie dławi płuc, a jej napór słabnie.","#2f7fd0",good=True,mods={"resist_water":0.5})
+st("masked_magic","Maskujący atrament","Iskry twoich zaklęć gasną w smugach atramentu – z daleka nikt ich nie dostrzeże.","#6a5a8a",good=True,mods={"witness_range":-4})
 st("coldproof","Ochrona przed mrozem","Maść chroni przed odmrożeniami.","#c8f0ff",good=True,mods={"resist_ice":0.45})
 st("insulated","Izolacja","Wyładowania spływają po skórze.","#ffff90",good=True,mods={"resist_air":0.5})
 st("sun_ward","Maść Lustrzana","Odbija światło i żar.","#fff0a0",good=True,mods={"resist_fire":0.25})
@@ -96,6 +99,8 @@ for el, n1, d1, m1, n2, d2, m2 in [
   ("air","Rozproszenie","Zawroty głowy, brakuje tchu.",{"acc":-5},"Rozwiany umysł","Bezsenność i chwile delirium.",{"acc":-12,"wola":-1,"evasion":-5})]:
     tr("strain_"+el+"_1", n1, d1, m1); tr("strain_"+el+"_2", n2, d2, m2)
 tr("strain_chaos","Rozchwianie żywiołów","Dziki dar guślarza nie ma kanału: przy sumie Piętna 120+ zaklęcia kosztują o 25% więcej energii i naznaczają o 25% mocniej.",{})
+for _el, _nm, _gen in [("fire","Więź z ogniem","ognia"),("ice","Więź z lodem","lodu"),("water","Więź z wodą","wody"),("earth","Więź z ziemią","ziemi"),("air","Więź z powietrzem","powietrza")]:
+    tr("bond_"+_el,_nm,"Esencja zostawiła w tobie cząstkę smoczego serca – magia "+_gen+" płynie przez ciało, nie raniąc go tak jak dawniej.",{"strain_bond_"+_el:0.5})
 tr("scar_fire","Blizny Tigarusa","Ciało trwale naznaczone ogniem: odporność na żar i silniejsza magia ognia, ale budzisz odrazę.",{"resist_fire":0.25,"spell_fire":0.1,"oglada":-1,"hp":-5})
 tr("scar_ice","Lodowa krew","Trwale wychłodzone ciało: odporność na mróz, silniejsza magia lodu, wolniejsze ruchy.",{"resist_ice":0.3,"spell_ice":0.1,"speed":-5})
 tr("scar_earth","Skalna skóra","Fragmenty skóry zamieniły się w kamień.",{"armor":1,"spell_earth":0.1,"speed":-8,"zrecznosc":-1})
@@ -135,7 +140,7 @@ R = [
   "attrs":{"percepcja":2,"wola":1,"sila":-2},"traits":["gnome_wit","gnome_small"],"skinColors":["#f3cfae","#e0b48e","#c0906a","#906850"],"hairColors":["#d8d8d8","#a07040","#3a2a1a","#d06030","#f0e0a0"],
   "maleNames":["Bimbo","Fizwik","Gimble","Nim","Pip","Tobble","Wizzle","Zook","Fidrik","Bolek"],"femaleNames":["Bella","Fizzi","Lilka","Nissa","Pipa","Tinka","Vexi","Zuzi","Mila"],
   "surnames":["Grono","Iskierka","z Ankandilu","Miodnik","z Kazalfell","Trybik","Ningal"]},
- {"id":"drimhar","name":"Drimhar (Olbrzym)","plural":"Drimharowie","wiki":"Drimharowie","desc":"Potężni olbrzymi z Gór Północnych o bladoniebieskiej skórze, ozdobionej tatuażami i bliznami. Szacunek zdobywa się siłą, a śmierć w bitwie jest najwyższym zaszczytem. Wśród ludzi budzą strach – kupcy żądają od nich więcej.",
+ {"id":"drimhar","name":"Drimhar","plural":"Drimharowie","wiki":"Drimharowie","desc":"Potężni olbrzymi z Gór Północnych o bladoniebieskiej skórze, ozdobionej tatuażami i bliznami. Szacunek zdobywa się siłą, a śmierć w bitwie jest najwyższym zaszczytem. Wśród ludzi budzą strach – kupcy żądają od nich więcej.",
   "attrs":{"sila":4,"kondycja":3,"zrecznosc":-2,"oglada":-3},"traits":["drimhar_giant","drimhar_frost"],"skinColors":["#a8c0d8","#90b0cc","#b8cce0"],"hairColors":["#f0e8c8","#d8c070","#c8c8c8","#a07040"],
   "canRide":False,"priceMod":1.25,"hpBonus":10,
   "maleNames":["Hrothgar","Skaldur","Brynjar","Gorm","Ragnvald","Thorulf","Ulfar","Hjalmar"],"femaleNames":["Skadra","Brynhild","Gudrun","Ragna","Sigrid","Torvi"],

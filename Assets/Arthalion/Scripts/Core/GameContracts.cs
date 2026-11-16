@@ -67,11 +67,13 @@ namespace Arthalion
                 if (!LocationKnownForHints(l) || !km.TryGetValue(l.id, out var d)) continue;
                 var b = db.biomes.TryGetValue(l.biome ?? "plains", out var bb) ? bb : null;
                 var surface = l.monsters.Count > 0 ? l.monsters : b?.monsters;
-                if (l.type != "city" && l.type != "capital" && surface != null && surface.ContainsKey(monster))
-                    res.Add(new ContractSpot { loc = l.id, km = d, night = db.Monster(monster)?.nightOnly == true });
-                else if (HasWildOutskirts(l) && b != null && b.nightMonsters.ContainsKey(monster))
+                if (l.moonSpawns.ContainsKey(monster))
                     res.Add(new ContractSpot { loc = l.id, km = d, night = true });
-                if (l.dungeon != null && l.dungeon.monsters.ContainsKey(monster) && (string.IsNullOrEmpty(l.dungeon.reqFlag) || Var(l.dungeon.reqFlag) > 0))
+                else if (!MapGenerator.UsesMoonSpawns(monster) && l.type != "city" && l.type != "capital" && surface != null && surface.ContainsKey(monster))
+                    res.Add(new ContractSpot { loc = l.id, km = d, night = db.Monster(monster)?.nightOnly == true });
+                else if (!MapGenerator.UsesMoonSpawns(monster) && HasWildOutskirts(l) && b != null && b.nightMonsters.ContainsKey(monster))
+                    res.Add(new ContractSpot { loc = l.id, km = d, night = true });
+                if (l.dungeon != null && MapGenerator.SpawnLimit(l.id, 1, monster) > 0 && l.dungeon.monsters.ContainsKey(monster) && (string.IsNullOrEmpty(l.dungeon.reqFlag) || Var(l.dungeon.reqFlag) > 0))
                     res.Add(new ContractSpot { loc = l.id, km = d, dungeon = true });
             }
             res.Sort((x, y) => x.km.CompareTo(y.km));
@@ -264,6 +266,7 @@ namespace Arthalion
                 }
                 if (c.destLocation == null) return null;
                 c.target = c.destLocation; c.count = 1;
+                PickRecipient(c);
                 float dist = (Math.Abs(db.locations[c.destLocation].x - ld.x) + Math.Abs(db.locations[c.destLocation].y - ld.y)) * db.config.kmPerPixel;
                 c.reward = (int)(t.rewardPer + dist * 0.25f);
                 c.completionDays = Math.Max(8 + (int)(dist / 20), (int)Math.Ceiling(plan.days + 3));
@@ -296,7 +299,8 @@ namespace Arthalion
             }
             c.deadlineDay = state.time.day + c.completionDays;
             c.title = Substitute(title.Replace("{target}", TargetName(c)).Replace("{count}", c.count.ToString()).Replace("{dest}", LocName(c.destLocation)));
-            c.text = Substitute(text.Replace("{target}", TargetName(c)).Replace("{count}", c.count.ToString()).Replace("{dest}", LocName(c.destLocation)).Replace("{reward}", Money(c.reward)));
+            c.text = Substitute(text.Replace("{target}", TargetName(c)).Replace("{count}", c.count.ToString()).Replace("{dest}", LocName(c.destLocation)).Replace("{reward}", Money(c.reward))
+                .Replace("{recipient}", c.recipientName != null ? RecipientLabel(c) : LocName(c.destLocation)));
             return c;
         }
 
@@ -326,6 +330,190 @@ namespace Arthalion
             }
             var o = opts[r.Next(opts.Length)];
             title = o[0]; text = o[1];
+        }
+
+        // ================================================================= dostawy do rąk własnych
+        static readonly HashSet<string> NoParcelRoles = new HashSet<string> { "king", "bandit", "cultist" };
+
+        /// <summary>Adresat przesyłki (osobne losowanie z id kontraktu – reszta tablicy bez zmian): czasem ktoś znany w osadzie
+        /// (postać nazwana), zwykle mieszkaniec przy swoim fachu – karczmarz, kowal, kapłan, kupiec, strażnik.</summary>
+        void PickRecipient(ContractState c)
+        {
+            var ld = db.Location(c.destLocation);
+            if (ld == null) return;
+            var r = new Rng(state.seed + Rng.Hash(c.id + "|" + c.destLocation));
+            var named = new List<NpcPlacement>();
+            var namedRoles = new HashSet<string>();
+            foreach (var np in ld.npcs)
+            {
+                var nd = db.Npc(np.npc);
+                string role = np.role ?? nd?.role;
+                if (role != null) namedRoles.Add(role);
+                if (nd == null || np.count > 1 || nd.id == "courier" || NoParcelRoles.Contains(role ?? "") || !CanPlaceNamedNpc(nd.id, ld)) continue;
+                named.Add(np);
+            }
+            if (named.Count > 0 && r.Chance(0.35))
+            {
+                var np = r.Pick(named);
+                var nd = db.Npc(np.npc);
+                c.recipientNpc = nd.id;
+                c.recipientName = nd.name;
+                c.recipientGender = nd.gender == "f" ? "f" : "m";
+                c.recipientRole = np.role ?? nd.role ?? "villager";
+                c.recipientRace = np.race ?? nd.race;
+                c.recipientTitle = !string.IsNullOrEmpty(nd.title) ? nd.title : NpcActor.RoleName(c.recipientRole, c.recipientGender);
+                return;
+            }
+            AssignGenericRecipient(c, ld, r, null, namedRoles);
+        }
+
+        /// <summary>Adresat spośród zwykłych mieszkańców: rola z fachów osady (bez tych, które w osadzie pełni postać nazwana), imię wg rasy i płci.</summary>
+        void AssignGenericRecipient(ContractState c, LocationDef ld, Rng r, string role, HashSet<string> namedRoles)
+        {
+            if (role == null)
+            {
+                var roles = new List<(string role, float w)> { ("villager", 3f), ("guard", 1f) };
+                void Add(string ro, float w, params string[] features)
+                {
+                    if (namedRoles != null && namedRoles.Contains(ro)) return;
+                    if (ld.features.Any(f => features.Any(x => f == x || f.StartsWith(x + ":")))) roles.Add((ro, w));
+                }
+                Add("innkeeper", 2f, "inn");
+                Add("smith", 1.5f, "smith");
+                Add("merchant", 1.5f, "market", "shop");
+                Add("priest", 1f, "temple");
+                Add("alchemist", 1f, "alchemist");
+                Add("herbalist", 1f, "herbalist");
+                Add("stablemaster", 0.7f, "stable");
+                float roll = r.Float() * roles.Sum(x => x.w);
+                role = roles[roles.Count - 1].role;
+                foreach (var x in roles) { roll -= x.w; if (roll <= 0) { role = x.role; break; } }
+            }
+            string race = ld.races.Count > 0 ? r.Pick(ld.races) : "human";
+            string gender = r.Chance(Looks.FemaleChance(role)) ? "f" : "m";
+            db.races.TryGetValue(race, out var rd);
+            var names = rd == null ? null : gender == "f" ? rd.femaleNames : rd.maleNames;
+            string name = names != null && names.Count > 0 ? r.Pick(names) : "Nieznajomy";
+            if (rd != null && rd.surnames.Count > 0 && r.Chance(0.7)) name += " " + r.Pick(rd.surnames);
+            c.recipientNpc = null;
+            c.recipientName = name;
+            c.recipientGender = gender;
+            c.recipientRole = role;
+            c.recipientRace = race;
+            c.recipientTitle = NpcActor.RoleName(role, gender);
+        }
+
+        static string LowerFirst(string s) => string.IsNullOrEmpty(s) ? s : char.ToLower(s[0]) + s.Substring(1);
+
+        /// <summary>„Bolko Kmita, karczmarz” – adresat w tekście kontraktu i komunikatach.</summary>
+        public string RecipientLabel(ContractState c) => c.recipientName + (string.IsNullOrEmpty(c.recipientTitle) ? "" : ", " + LowerFirst(c.recipientTitle));
+
+        /// <summary>Czy ten mieszkaniec (tu i teraz) jest adresatem przesyłki z kontraktu.</summary>
+        public bool IsRecipient(ContractState c, NpcActor n)
+        {
+            if (n == null || c.type != "deliver" || string.IsNullOrEmpty(c.recipientName)) return false;
+            if (state.location != c.destLocation || state.depth != 0 || state.mode != "local") return false;
+            return !string.IsNullOrEmpty(c.recipientNpc) ? n.npcId == c.recipientNpc : n.npcId == null && n.name == c.recipientName;
+        }
+
+        /// <summary>Przyjęty, niedokończony kontrakt, w którym ten mieszkaniec czeka na przesyłkę.</summary>
+        public ContractState DeliveryFor(NpcActor n)
+        {
+            if (n == null || state?.contracts == null) return null;
+            foreach (var c in state.contracts) if (c.accepted && !c.done && IsRecipient(c, n)) return c;
+            return null;
+        }
+
+        /// <summary>Po zaludnieniu osady: adresat staje się konkretnym mieszkańcem (ten sam przy każdej wizycie – imię, płeć i rasa z kontraktu).
+        /// Zwykły adresat to pierwszy wolny mieszkaniec tej roli; gdy takiego nie ma – dochodzi do osady. Postać nazwana, której już tu nie ma
+        /// (nie żyje albo odeszła), przekazuje przesyłkę domownikowi.</summary>
+        void BindDeliveryRecipients()
+        {
+            if (level == null || level.depth != 0 || state?.contracts == null) return;
+            var ld = db.Location(level.locationId);
+            if (ld == null) return;
+            var active = state.contracts.Where(c => c.accepted && !c.done && c.type == "deliver" && c.destLocation == level.locationId && !string.IsNullOrEmpty(c.recipientName)).ToList();
+            if (active.Count == 0) return;
+            var npcs = level.actors.OfType<NpcActor>().Where(n => !n.dead).ToList();
+            var taken = new HashSet<NpcActor>();
+            var unbound = new List<ContractState>();
+            foreach (var c in active)
+            {
+                if (!string.IsNullOrEmpty(c.recipientNpc))
+                {
+                    var named = npcs.FirstOrDefault(n => n.npcId == c.recipientNpc);
+                    if (named != null) { taken.Add(named); continue; }
+                    string old = c.recipientName;
+                    bool dead = Var("dead_" + c.recipientNpc) > 0;
+                    AssignGenericRecipient(c, ld, new Rng(state.seed + Rng.Hash(c.id + "|kin")), "villager", null);
+                    Msg(old + (dead ? " nie żyje" : " opuścił{0} osadę").Replace("{0}", db.Npc(c.recipientNpc)?.gender == "f" ? "a" : "")
+                        + ". Przesyłkę przyjmie " + RecipientLabel(c) + ".", MsgType.Quest);
+                    c.recipientNpc = null;
+                }
+                // ten sam mieszkaniec co przy poprzedniej wizycie (zapisany z imieniem)
+                var same = npcs.FirstOrDefault(n => n.npcId == null && n.name == c.recipientName && !taken.Contains(n));
+                if (same != null) { taken.Add(same); continue; }
+                unbound.Add(c);
+            }
+            foreach (var c in unbound)
+            {
+                var n = npcs.FirstOrDefault(x => x.npcId == null && x.generic && !x.hostile && x.faction == Faction.Town && x.role == c.recipientRole && !taken.Contains(x));
+                if (n == null)
+                {
+                    P2 p;
+                    if (!level.entries.TryGetValue("plaza", out p) && !level.entries.TryGetValue("start", out p) && !level.entries.TryGetValue("gate", out p))
+                        p = new P2(level.map.w / 2, level.map.h / 2);
+                    p = FreeSpotNear(p);
+                    n = CreateNpc(null, c.recipientRole, c.recipientRace, p.x, p.y, null, null, null, c.recipientName, true, null, c.recipientGender);
+                }
+                n.name = c.recipientName;
+                n.gender = c.recipientGender == "f" ? "f" : "m";
+                if (!string.IsNullOrEmpty(c.recipientRace)) n.race = c.recipientRace;
+                taken.Add(n);
+            }
+        }
+
+        /// <summary>Przekazanie przesyłki adresatowi w rozmowie (akcja <c>deliver:id_kontraktu</c>): zapłata, PD i odpowiedź rozmówcy.</summary>
+        void DeliverParcel(string contractId, NpcActor npc)
+        {
+            var c = state.contracts.Find(x => x.id == contractId);
+            if (c == null || !c.accepted || c.done || !IsRecipient(c, npc)) return;
+            if (CountItem("parcel") <= 0) { Msg("Nie masz przy sobie przesyłki.", MsgType.Bad); return; }
+            RemoveItem("parcel", 1);
+            c.done = true;
+            c.outcome = ContractOutcome.Completed;
+            state.pc.gold += c.reward;
+            GainXp(c.xp, "dostawa");
+            Msg("Przesyłka doręczona do rąk własnych: " + RecipientLabel(c) + ". Zapłata: " + Money(c.reward) + ".", MsgType.Quest);
+            if (dialogue != null) dialogue.reply = DeliveryReply(c);
+        }
+
+        static readonly string[] DeliveryReplies =
+        {
+            "{npc} ogląda pieczęć, waży paczkę w dłoni i kiwa głową. „Cała i sucha. {n:Czekałem|Czekałam} na nią dłużej, niż wypada przyznać.” Odlicza ci {reward}.",
+            "„Dla mnie? A tak – {n:spodziewałem|spodziewałam} się jej.” {npc} chowa paczkę, zanim ktokolwiek zdąży się przyjrzeć, i wciska ci w dłoń {reward}.",
+            "„Nareszcie. Już {n:myślałem|myślałam}, że przepadła gdzieś na trakcie.” {npc} kreśli znak na kwicie dla nadawcy i płaci ci {reward}.",
+            "{npc} sprawdza, czy wosk nie był ruszany, i dopiero wtedy się uśmiecha. „Uczciwa robota. Masz, {reward} – tak jak w ogłoszeniu.”",
+        };
+
+        string DeliveryReply(ContractState c)
+        {
+            string t = DeliveryReplies[(int)((ulong)Rng.Hash(c.id) % (ulong)DeliveryReplies.Length)];
+            return t.Replace("{reward}", Money(c.reward));
+        }
+
+        /// <summary>Śmierć adresata (z czyjejkolwiek ręki) – przesyłka nie ma już do kogo trafić, kontrakt przepada (bez kary reputacji).</summary>
+        void OnRecipientKilled(NpcActor n)
+        {
+            if (state?.contracts == null) return;
+            foreach (var c in state.contracts)
+                if (c.accepted && !c.done && IsRecipient(c, n))
+                {
+                    c.done = true;
+                    c.outcome = ContractOutcome.Expired;
+                    RemoveItem("parcel", 1);
+                    Msg(n.name + " nie żyje – przesyłka nie ma już adresata. Kontrakt „" + c.title + "” przepada.", MsgType.Bad);
+                }
         }
     }
 }
