@@ -4378,6 +4378,68 @@ class Program {
       Check(db.Monster("goblin_warlord").name == "Gobliński wódz z Bastionu", "poprawna nazwa wodza Bastionu");
       Console.WriteLine("  odnawianie skrzyń: OK");
     } catch (Exception e) { Check(false, "odnawianie skrzyń: " + e); }
+    try {
+      Game NewLootGame(string race = "human") {
+        var g = new Game(db);
+        g.NewGame(new Game.NewGameOptions { name = "Zbieracz", race = race, profession = "mercenary", homeland = "ligort", seed = 42 });
+        return g;
+      }
+      void Choose(Game g, Func<DialogueOption, bool> pred) => g.ChooseOption(g.dialogue.options.FindIndex(o => pred(o)));
+
+      var staff = NewLootGame();
+      staff.StartScriptDialogue("dlg_high_priest_pansus");
+      Check(staff.dialogue.options.All(o => o.next != "willow_staff"), "Dobromir udostępnia kostur po Równych Żywiołom");
+      staff.EndDialogue();
+      staff.RunScript("quest:sq_rowni;complete:sq_rowni", null);
+      staff.StartScriptDialogue("dlg_high_priest_pansus");
+      Choose(staff, o => o.next == "willow_staff");
+      Choose(staff, o => o.act?.Contains("give:golden_willow_staff") == true);
+      staff.StartScriptDialogue("dlg_high_priest_pansus");
+      Check(staff.CountOwned("golden_willow_staff") == 1 && staff.dialogue.options.All(o => o.next != "willow_staff"), "Dobromir wydaje jeden Korzeń Złotej Wierzby");
+
+      foreach (var race in new[] { "drimhar", "human" }) {
+        var g = NewLootGame(race);
+        g.RunScript("quest:sq_skadra;flag:duel_yielded", null);
+        g.StartScriptDialogue("dlg_skadra");
+        Choose(g, o => o.next == "done");
+        string reward = race == "drimhar" ? "narwhal_lance" : "drimhar_furs";
+        string other = race == "drimhar" ? "drimhar_furs" : "narwhal_lance";
+        Check(g.dialogue.options.Count(o => o.act?.Contains("complete:sq_skadra") == true) == 1, "Skadra oferuje tylko nagrodę właściwą dla rasy");
+        int initial = g.CountOwned(reward), otherInitial = g.CountOwned(other), fur = g.CountOwned("mammoth_fur");
+        Choose(g, o => o.act?.Contains("complete:sq_skadra") == true);
+        Check(g.state.quests["sq_skadra"].done && g.CountOwned(reward) == initial + 1
+          && g.CountOwned(other) == otherInitial && g.CountOwned("mammoth_fur") == fur + 2, "nagroda Skadry dla " + race);
+      }
+
+      foreach (bool keep in new[] { false, true }) {
+        var g = NewLootGame();
+        g.StartQuest("sq_born");
+        g.AddItem("born_stone");
+        g.StartScriptDialogue("dlg_born");
+        Choose(g, o => o.next == "done");
+        if (keep) {
+          Choose(g, o => o.next == "keep_stone");
+          Choose(g, o => o.act?.Contains("give:ancestor_stone") == true);
+        } else Choose(g, o => o.next == "returned");
+        Check(g.CountOwned("born_stone") == 0 && g.CountOwned("ancestor_stone") == (keep ? 1 : 0)
+          && g.CountOwned("red_steel_sword") == (keep ? 0 : 1) && g.CheckCond("recipe:f_red_steel") == !keep
+          && g.state.quests["sq_born"].done == !keep && g.state.quests["sq_born"].failed == keep,
+          "wybór Borna daje tylko nagrodę wybranej ścieżki");
+      }
+
+      var hunt = NewLootGame();
+      var kurrak = hunt.SpawnMonster("kurrak", hunt.player.x + 1, hunt.player.y, true);
+      hunt.ApplyDamage(kurrak, 10000, "holy", hunt.player);
+      Check(hunt.level.items.Any(o => o.stack.id == "ash_feather"), "Kurrak zostawia Popielne Pióro");
+      Check(db.Monster("drimhar_warrior").loot.Any(o => o.item == "drimhar_bow" && o.chance > 0 && o.chance < 0.2),
+        "Łuk olbrzyma jest rzadkim łupem wojownika Drimharów");
+      var rings = new HashSet<string> { "ring_focus", "ring_vigor" };
+      var rolls = Enumerable.Range(1, 2000).Select(seed => MapGenerator.RefillLoot(db, new Rng(seed), 2, "bastion_sepow"))
+        .SelectMany(stacks => stacks).Where(s => rings.Contains(s.id)).ToList();
+      Check(rolls.Count > 30 && rolls.Count < 130 && rings.SetEquals(rolls.Select(s => s.id)),
+        "oba pierścienie rzadko pojawiają się w cennych skrzyniach");
+      Console.WriteLine("  wyposażenie: nowe źródła i wybory nagród");
+    } catch (Exception e) { Check(false, "źródła wyposażenia: " + e); }
     // 10. odmiana imion bogów: „Ołtarz Pansusa”, nie „Ołtarz Pansus”
     foreach (var g in db.gods.Values) Check(db.GodGen(g.id) != g.name || g.id == "none", "brak dopełniacza dla boga " + g.id);
     Console.WriteLine(fails == 0 ? "WSZYSTKIE TESTY OK" : ("BŁĘDY: " + fails));

@@ -741,8 +741,14 @@ dlg("dlg_born",
         RUM, o("Bywaj.","end")],
       alts=[("questdone:sq_born","Born uderza pięścią w pierś na powitanie. „{g:Przyjaciel|Przyjaciółka} rodu Żelazobrodych! Kuźnia jest twoja, jeśli zechcesz.”")], returnText="Born ociera dłonie o fartuch. „Powiedz, co ci jeszcze trzeba.”"),
     n("q","Born pochmurnieje. „Gobliny z Bastionu Sępów napadły na karawanę mojego brata. Zabrały Kamień Przodków naszego rodu.” Zaciska szczęki. „Wiesz, co to znaczy? Podobno trzymają go w skrzyni, bo ciężki. Jeśli się przemkniesz bokiem, możesz go zabrać bez rozgłosu. Byle go nie rozbili.”",[o("Odzyskam go.","end",None,"quest:sq_born"),o("Nie teraz.","start")]),
-    n("done","Krasnolud wyciąga obie dłonie i przez chwilę patrzy na kamień. „Mam dług wobec ciebie. Nauczę cię wytopu Czerwonej Stali – a to jest tajemnica Durvanu, więc gęba na kłódkę. I weź ten miecz.”",[o("[Oddaj kamień]","returned","item:born_stone","take:born_stone:1;complete:sq_born")]),
+    n("done","Krasnolud wyciąga obie dłonie i przez chwilę patrzy na kamień. „Mam dług wobec ciebie. Nauczę cię wytopu Czerwonej Stali – a to jest tajemnica Durvanu, więc gęba na kłódkę. I weź ten miecz.”",[
+        o("[Oddaj kamień]","returned","item:born_stone","take:born_stone:1;complete:sq_born"),
+        o("[Zatrzymaj kamień jako amulet]","keep_stone","item:born_stone"),
+        o("Muszę się jeszcze zastanowić.","start")]),
     n("returned","Born przyciska kamień obiema dłońmi do fartucha. „Dziadku…” Odwraca głowę i ociera oczy, jakby weszła mu w nie sadza.",[o("Zostawię cię na chwilę.","end")]),
+    n("keep_stone","Born zaciska dłonie. „W tym kamieniu jest dusza mojego dziadka. Jeśli go zatrzymasz, między nami nie ma umowy.”",[
+        o("Zatrzymam kamień.","end","quest:sq_born;item:born_stone","take:born_stone:1;fail:sq_born;give:ancestor_stone;journal:Zatrzymuję Kamień Przodków rodu Żelazobrodych i noszę go jako amulet. Born nie zapłaci ani nie nauczy mnie wytopu Czerwonej Stali."),
+        o("Jednak oddam ci kamień.","done")]),
     n("brother","Born rozpoznaje rękę magazyniera. „Ostatni wóz zdążył zawrócić. Mój brat zawsze jeździł na ostatnim.” Wsuwa zapis pod kowadło, żeby nie porwał go przeciąg.",[o("Oby wrócił.","end",None,"flag:born_brother_told")]),
     n("steel","„Ruda z Kazallachu, węgiel i… sproszkowany pancerz czerwca. Czerwce jedzą rdzawniki na najbogatszych żyłach.” Mruga. „Ale reszty ci nie powiem.”",[o("Rozumiem.","start")]),
     n("platework","Born rozwija na kowadle dwa arkusze. „Tu dopasujesz blachę do piersi, a tu odegniesz brzeg nad kolanem. Zostaw miejsce na skórę, inaczej pierwszy marsz obedrze ci nogi.”",[
@@ -932,7 +938,9 @@ dlg("dlg_skadra",
             ("race:drimhar","Skadra uderza się pięścią w pierś. „Krew z gór! Co cię sprowadza do grodów, {g:bracie|siostro}? Mów jak {g:równy|równa} z równą.”")]),
     n("q","„Harek czeka przy bramie. W zeszłym roku wyniósł dwóch ludzi spod lawiny. Stań z nim do walki. Jeśli wytrzymasz, przyjmą cię przy naszym ogniu. Kto pierwszy opuści broń, przegrywa.”",[o("Walczmy!","end",None,"quest:sq_skadra;flag:duel_started;duel"),o("Nie dziś.","start")]),
     n("mammoth","„Krwawy Kieł. Wychowałam go od małego, gdy wilki zagryzły mu matkę.” Uśmiecha się dziko. „Starszyzna mówiła, że kobieta nie poprowadzi klanu. Krwawy Kieł zdeptał ich namiot. Potem już nic nie mówili.”",[o("Rozumiem.","start")]),
-    n("done","Skadra śmieje się tak, że drżą kości w jej warkoczach. „Mały człowiek o wielkim sercu! Weź to – i powiedz w swoich grodach, że Burza Północy cię szanuje.”",[o("Przyjmuję twoje słowo.","end","!flag:duel_killed","flag:duel_honored;complete:sq_skadra"),
+    n("done","Skadra śmieje się tak, że drżą kości w jej warkoczach. „Masz w sobie odwagę! Weź to – i powiedz w swoich grodach, że Burza Północy cię szanuje.”",[
+        o("[Przyjmij lancę z kła narwala]","end","quest:sq_skadra=report;!flag:duel_killed;race:drimhar","flag:duel_honored;complete:sq_skadra;give:narwhal_lance"),
+        o("Przyjmuję twoje słowo.","end","quest:sq_skadra=report;!flag:duel_killed;!race:drimhar","flag:duel_honored;complete:sq_skadra;give:drimhar_furs"),
         o("Odejdę.","end","flag:duel_killed","fail:sq_skadra;rep:galithia:-5")],
       alts=[("flag:duel_killed","Skadra zdejmuje z haka pas Harka. „Powiem jego dzieciom, że stanął przed tobą i odłożył broń. Resztę powiedz im {g:sam|sama}.”"),("flag:duel_yielded","Skadra odwraca się do ludzi przy bramie. „Harek wróci do ognia o własnych siłach. Zróbcie mu miejsce. Nasz gość siada obok.”")]),
     n("hrothmir","„Duch Lodu. Na południu mówią na niego Orillan. U nas śpiewa się o wodzu, który przeprowadził pierwszą arkę przez lód, a po śmierci został bogiem gór, mrozu i walki. Kto ginie w bitwie, idzie prosto do niego.”",[o("Rozumiem.","start")]))
@@ -967,9 +975,13 @@ dlg("dlg_high_priest_pansus",
         o("[Kapłan] Chcę rozmawiać o wierze.","@role_priest"),
         o("Czy to prawda, że Pansus bywał zdrajcą?","traitor"),
         o("Opowiedz o Złotej Wierzbie.","willow"),
+        o("[Korzeń Złotej Wierzby] Podobno świątynia przechowuje kostur.","willow_staff","questdone:sq_rowni;!flag:willow_staff_given"),
         RUM, o("Bywaj.","end")]),
     n("traitor","„Pansus zrobił to, co musiał, by ziemia przetrwała. Czasem przetrwanie wygląda jak zdrada.” Uśmiecha się łagodnie. „Zapytaj rolnika, co myśli o ziarnie, które zakopuje w ziemi. Zdradza je czy ratuje?”",[o("Rozumiem.","start")]),
     n("willow","„Rosła tu, gdzie dziś stoi Kaldorn. Jej korzenie sięgały do serca ziemi, a liście były ze złota.” Spuszcza wzrok. „Najpierw zbierali liście z ziemi. Potem zabrakło im cierpliwości. Jej złoto wciąż krąży w monetach. I podobno wciąż pamięta.”",[o("Rozumiem.","start")]),
+    n("willow_staff","Dobromir rozwija płótno, spod którego przebija ciepły blask bursztynu. „Poprzedni właściciel oddał go świątyni po tym, jak stracił majątek. Ty {g:stawiłeś|stawiłaś} czoło Równym Żywiołom. Jeśli zechcesz wziąć kostur, pamiętaj o jego cenie. Wzmacnia magię ziemi, ale przy targowaniu szczęście odwraca się od tego, kto go nosi.”",[
+        o("[Weź kostur]","end","questdone:sq_rowni;!flag:willow_staff_given","flag:willow_staff_given;give:golden_willow_staff"),
+        o("Zostawmy go w świątyni.","start")]),
     RUMN, RUMN2)
 
 dlg("dlg_high_priest_tigarus",
@@ -1504,7 +1516,7 @@ quest("sq_vexra","Iskra i proch","Vexra Ningal z Kazalfell potrzebuje składnik�
    stage("report","Wróć ze składnikami do Vexry.",[],None,marker="kazalfell")],xp=250,gold=200,rewards=[("book_capsule",1),("flash_bomb",3)],onComplete="skill:alchemy:5",level=4,region="antryian")
 quest("sq_born","Kamień Przodków","Born Żelazobrody chce odzyskać Kamień Przodków swojego rodu z Bastionu Sępów.",[
   stage("get","Odzyskaj Kamień Przodków z lochów Bastionu Sępów.",[ob("collect","born_stone",1,"Kamień Przodków")],"report",marker="bastion_sepow"),
-   stage("report","Oddaj kamień Bornowi.",[],None,marker="kazalfell")],xp=500,gold=150,rewards=[("red_steel_sword",1)],onComplete="recipe:f_red_steel;recipe:f_red_sword;recipe:f_red_plate",level=7,region="antryian")
+   stage("report","Porozmawiaj z Bornem. Zdecyduj, czy zwrócisz kamień, czy zatrzymasz go jako amulet.",[],None,marker="kazalfell")],xp=500,gold=150,rewards=[("red_steel_sword",1)],onComplete="recipe:f_red_steel;recipe:f_red_sword;recipe:f_red_plate",level=7,region="antryian")
 quest("sq_topielica","Śmiech nad rozlewiskiem","Wiesna z Wiedźmich Torfowisk chce pomścić siostrę.",[
   stage("hunt","Poszukaj topielicy na Wiedźmich Torfowiskach po zmroku.",[ob("kill","topielica",1,"Topielica",location="wiedzmie_torfowiska")],"report",marker="wiedzmie_torfowiska"),
   stage("report","Wróć do Wiesny.",[],None,marker="wiedzmie_torfowiska")],xp=300,gold=120,rewards=[("noctus_flower",3)],level=6,region="galithia")
@@ -1537,7 +1549,7 @@ quest("sq_ritual","Drugi krąg","Kultyści Kainera wrócili do krypt pod Elonhal
   stage("report","Wróć do brata Hostomiła.",[],None,marker="elonhall")],xp=700,level=8,region="antryian")
 quest("sq_skadra","Burza Północy","Skadra, przywódczyni Drimharów, wystawia cię na próbę.",[
   stage("duel","Pokonaj czempiona Drimharów przed grodem.",[ob("flag","flag:duel_yielded",text="Walcz z Harekiem, aż się podda")],"report",marker="grody_drimharow"),
-  stage("report","Wróć do Skadry.",[],None,marker="grody_drimharow")],xp=500,gold=50,rewards=[("fur_cloak",1),("mammoth_fur",2),("drimhar_furs",1)],onComplete="rep:galithia:5",level=8,region="galithia")
+  stage("report","Wróć do Skadry.",[],None,marker="grody_drimharow")],xp=500,gold=50,rewards=[("fur_cloak",1),("mammoth_fur",2)],onComplete="rep:galithia:5",level=8,region="galithia")
 quest("sq_kurrak","Czaszki z kurhanów","Starszy Orvald z Graven chce odzyskać czaszki wykopane z valorańskich kurhanów.",[
   stage("barrow","Obejrzyj rozkopany kurhan na Wzgórzach Kurhanów.",[ob("flag","flag:kurrak_barrow",text="Zbadaj rozkopany kurhan")],"skulls",marker="wzgorza_kurhanow"),
   stage("skulls","Ślady prowadzą do obozu Krwawych Piór. Zdejmij czaszki ze stelaża szamana Kurraka – pokonaj go albo zakradnij się do ogniska.",[ob("collect","valoran_skulls",1,"Czaszki z kurhanów")],"report",marker="krwawe_piora"),

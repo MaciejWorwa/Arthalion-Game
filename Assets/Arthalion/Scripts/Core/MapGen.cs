@@ -1371,7 +1371,7 @@ namespace Arthalion
         }
 
         /// <summary>Bardzo rzadkie dodatki do skrzyń: liść i kora Złotej Wierzby (od średniej półki), smocze łuski i serca
-        /// w Dolinie Kości (szczątki wszystkich odmian), zielone smocze szczątki w Smoczych Lasach.</summary>
+        /// w Dolinie Kości (szczątki wszystkich odmian), zielone smocze szczątki w Smoczych Lasach i pierścienie w cennych skrzyniach.</summary>
         public static List<ItemStack> SpecialChestLoot(GameDB db, Rng r, int tier, string loc)
         {
             var res = new List<ItemStack>();
@@ -1391,6 +1391,8 @@ namespace Arthalion
                 if (r.Chance(0.015)) res.Add(new ItemStack("green_dragon_blood"));
                 if (r.Chance(0.003)) res.Add(new ItemStack("emerald_heart"));
             }
+            if (tier >= 2 && r.Chance(0.04))
+                res.Add(new ItemStack(r.Chance(0.5) ? "ring_focus" : "ring_vigor"));
             res.RemoveAll(s => !db.items.ContainsKey(s.id));
             return res;
         }

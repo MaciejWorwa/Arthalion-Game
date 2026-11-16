@@ -5588,6 +5588,17 @@
       "cond": "item:born_stone",
       "act": "take:born_stone:1;complete:sq_born",
       "once": false
+     },
+     {
+      "text": "[Zatrzymaj kamień jako amulet]",
+      "next": "keep_stone",
+      "cond": "item:born_stone",
+      "once": false
+     },
+     {
+      "text": "Muszę się jeszcze zastanowić.",
+      "next": "start",
+      "once": false
      }
     ]
    },
@@ -5598,6 +5609,24 @@
      {
       "text": "Zostawię cię na chwilę.",
       "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "keep_stone",
+    "text": "Born zaciska dłonie. „W tym kamieniu jest dusza mojego dziadka. Jeśli go zatrzymasz, między nami nie ma umowy.”",
+    "options": [
+     {
+      "text": "Zatrzymam kamień.",
+      "next": "end",
+      "cond": "quest:sq_born;item:born_stone",
+      "act": "take:born_stone:1;fail:sq_born;give:ancestor_stone;journal:Zatrzymuję Kamień Przodków rodu Żelazobrodych i noszę go jako amulet. Born nie zapłaci ani nie nauczy mnie wytopu Czerwonej Stali.",
+      "once": false
+     },
+     {
+      "text": "Jednak oddam ci kamień.",
+      "next": "done",
       "once": false
      }
     ]
@@ -7146,13 +7175,20 @@
    },
    {
     "id": "done",
-    "text": "Skadra śmieje się tak, że drżą kości w jej warkoczach. „Mały człowiek o wielkim sercu! Weź to – i powiedz w swoich grodach, że Burza Północy cię szanuje.”",
+    "text": "Skadra śmieje się tak, że drżą kości w jej warkoczach. „Masz w sobie odwagę! Weź to – i powiedz w swoich grodach, że Burza Północy cię szanuje.”",
     "options": [
+     {
+      "text": "[Przyjmij lancę z kła narwala]",
+      "next": "end",
+      "cond": "quest:sq_skadra=report;!flag:duel_killed;race:drimhar",
+      "act": "flag:duel_honored;complete:sq_skadra;give:narwhal_lance",
+      "once": false
+     },
      {
       "text": "Przyjmuję twoje słowo.",
       "next": "end",
-      "cond": "!flag:duel_killed",
-      "act": "flag:duel_honored;complete:sq_skadra",
+      "cond": "quest:sq_skadra=report;!flag:duel_killed;!race:drimhar",
+      "act": "flag:duel_honored;complete:sq_skadra;give:drimhar_furs",
       "once": false
      },
      {
@@ -7435,6 +7471,12 @@
       "once": false
      },
      {
+      "text": "[Korzeń Złotej Wierzby] Podobno świątynia przechowuje kostur.",
+      "next": "willow_staff",
+      "cond": "questdone:sq_rowni;!flag:willow_staff_given",
+      "once": false
+     },
+     {
       "text": "Co ostatnio mówią ludzie?",
       "next": "rumor",
       "once": false
@@ -7463,6 +7505,24 @@
     "options": [
      {
       "text": "Rozumiem.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "willow_staff",
+    "text": "Dobromir rozwija płótno, spod którego przebija ciepły blask bursztynu. „Poprzedni właściciel oddał go świątyni po tym, jak stracił majątek. Ty {g:stawiłeś|stawiłaś} czoło Równym Żywiołom. Jeśli zechcesz wziąć kostur, pamiętaj o jego cenie. Wzmacnia magię ziemi, ale przy targowaniu szczęście odwraca się od tego, kto go nosi.”",
+    "options": [
+     {
+      "text": "[Weź kostur]",
+      "next": "end",
+      "cond": "questdone:sq_rowni;!flag:willow_staff_given",
+      "act": "flag:willow_staff_given;give:golden_willow_staff",
+      "once": false
+     },
+     {
+      "text": "Zostawmy go w świątyni.",
       "next": "start",
       "once": false
      }

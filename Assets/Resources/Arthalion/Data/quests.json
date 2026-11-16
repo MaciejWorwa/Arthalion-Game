@@ -458,7 +458,7 @@
    },
    {
     "id": "report",
-    "text": "Oddaj kamień Bornowi.",
+    "text": "Porozmawiaj z Bornem. Zdecyduj, czy zwrócisz kamień, czy zatrzymasz go jako amulet.",
     "objectives": [],
     "marker": "kazalfell"
    }
@@ -915,10 +915,6 @@
    {
     "item": "mammoth_fur",
     "min": 2
-   },
-   {
-    "item": "drimhar_furs",
-    "min": 1
    }
   ],
   "main": false,
