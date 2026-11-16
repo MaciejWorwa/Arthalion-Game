@@ -31,7 +31,24 @@ namespace Arthalion
             Landmarks(d, lv.entries["plaza"]);
             if (!lv.entries.ContainsKey("temple")) lv.entries["temple"] = start;
             FinalizeSettlement(start);
+            ArrangeRockStrata();
             return lv;
+        }
+
+        void ArrangeRockStrata()
+        {
+            // Kafle skalne są wycinkami wspólnej tekstury, więc warstwy łączą się między polami.
+            for (int y = 0; y < m.h; y++)
+                for (int x = 0; x < m.w; x++)
+                {
+                    int width = m.GId(x, y) switch
+                    {
+                        "cliff_face" => 4,
+                        "chasm_face" or "chasm_slope" => 2,
+                        _ => 0
+                    };
+                    if (width > 0) m.variant[m.I(x, y)] = (byte)(x % width + y % width * width);
+                }
         }
 
         void SettlementGround(LocationDef d, long seed, int w, int h)
@@ -258,7 +275,7 @@ namespace Arthalion
             {
                 int top = 5 + Math.Abs(x - 44) / 8 + (int)(2 * Math.Sin(x * 0.30));
                 int bottom = 42 - (x - 24) / 9 + (int)(Math.Sin(x * 0.21) * 2);
-                int lip = 5 + (x + 1) % 3;
+                int lip = 6 + (int)Math.Round(Math.Sin(x * 0.16) + 0.7 * Math.Sin(x * 0.39 + 1));
                 for (int y = top; y <= bottom + 9; y++)
                 {
                     if (y > bottom) m.SetG(x, y, "overhang_shade");

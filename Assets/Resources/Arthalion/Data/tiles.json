@@ -1269,7 +1269,7 @@
  {
   "id": "cliff_face",
   "name": "przewieszenie skalne",
-  "color": "#776050",
+  "color": "#847868",
   "walk": false,
   "opaque": false,
   "water": false,
@@ -1308,7 +1308,7 @@
  {
   "id": "rock_steps",
   "name": "schody wykute w skale",
-  "color": "#a0937f",
+  "color": "#948d81",
   "walk": true,
   "opaque": false,
   "water": false,

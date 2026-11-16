@@ -1,11 +1,18 @@
 """Kafle topografii, przepraw i urządzeń dla map miast."""
-from core import Canvas, hx, mix, mul
+from functools import lru_cache
+import numpy as np
+from core import Canvas, R, hx, mul
 
-SINGLE_GROUND = {"rock_steps", "suspended_edge", "iron_walkway", "bridge_east", "bridge_south"}
+SINGLE_GROUND = {"suspended_edge", "iron_walkway", "bridge_east", "bridge_south"}
+ROCK_ATLAS = {"cliff_face": 4, "chasm_face": 2, "chasm_slope": 2}
 
 
-def ground(c, tile, color, rng):
-    if tile in ("chasm", "chasm_face", "chasm_slope", "cliff_face", "mesa_top", "overhang_shade"):
+def ground(c, tile, color, rng, variant):
+    if tile in ROCK_ATLAS:
+        width = ROCK_ATLAS[tile]
+        x, y = (variant % width) * 32, (variant // width) * 32
+        c.a[:] = rock_atlas(tile, color)[y:y + 32, x:x + 32]
+    elif tile in ("chasm", "mesa_top", "overhang_shade"):
         stone(c, tile, color, rng)
     elif tile in ("suspended_deck", "suspended_edge", "iron_walkway"):
         metal_deck(c, tile, color, rng)
@@ -15,15 +22,76 @@ def ground(c, tile, color, rng):
             c.a = c.a.transpose(1, 0, 2).copy()
     elif tile == "rock_steps":
         for y in range(0, 32, 8):
-            c.rect(0, y, 31, y + 7, mul(color, rng.uniform(0.94, 1.06)))
-            c.hline(0, 31, y, mul(color, 1.26))
-            c.hline(0, 31, y + 6, mul(color, 0.82))
-            c.hline(0, 31, y + 7, mul(color, 0.67))
-            for _ in range(12):
-                c.px(rng.randrange(32), y + rng.randrange(1, 6), mul(color, rng.uniform(0.87, 1.16)))
+            joint = rng.randrange(7, 25)
+            left, right = (mul(color, rng.uniform(0.93, 1.07)) for _ in range(2))
+            c.rect(0, y, joint - 1, y + 7, left)
+            c.rect(joint, y, 31, y + 7, right)
+            c.hline(0, 31, y, mul(color, 1.15))
+            c.hline(0, 31, y + 6, mul(color, 0.86))
+            c.hline(0, 31, y + 7, mul(color, 0.70))
+            c.line(joint - 1, y + 1, joint, y + 6, mul(color, 0.72))
+            for _ in range(19):
+                x, yy = rng.randrange(32), y + rng.randrange(1, 6)
+                c.px(x, yy, mul(left if x < joint else right, rng.uniform(0.87, 1.12)))
     else:
         return False
     return True
+
+
+def rock_noise(x, y, size, columns, rows, rng):
+    """Szum z okresowymi brzegami. Rozkład przechodzi przez granice kafli."""
+    grid = np.array([[rng.random() for _ in range(columns)] for _ in range(rows)])
+    u, v = x * columns / size, y * rows / size
+    sx, sy = u.astype(int), v.astype(int)
+    fx, fy = u - sx, v - sy
+    fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+    nx, ny = (sx + 1) % columns, (sy + 1) % rows
+    top = grid[sy, sx] * (1 - fx) + grid[sy, nx] * fx
+    bottom = grid[ny, sx] * (1 - fx) + grid[ny, nx] * fx
+    return top * (1 - fy) + bottom * fy
+
+
+@lru_cache(maxsize=len(ROCK_ATLAS))
+def rock_atlas(tile, color):
+    size = ROCK_ATLAS[tile] * 32
+    rng = R(tile + "_strata")
+    y, x = np.indices((size, size))
+    broad = rock_noise(x, y, size, 7, 7, rng)
+    grain = rock_noise(x, y, size, 39, 35, rng)
+    facets = rock_noise(x, y, size, 13, 17, rng)
+    phase = 2 * np.pi * x / size
+    # Różna grubość warstw, uskoki i płytkie spękania w obrębie pojedynczych płyt.
+    depth = (y + 3 * np.sin(phase) + (broad - 0.5) * 17 + (facets - 0.5) * 4) % size
+    ratio = size / 128
+    bands = (0, 12, 35, 46, 70, 87, 109, 128)
+    tones = (0.98, 1.05, 0.88, 1.03, 0.95, 1.08, 0.92)
+    shade = np.ones((size, size))
+    warm = np.zeros_like(shade)
+    for i, tone in enumerate(tones):
+        top, bottom = bands[i] * ratio, bands[i + 1] * ratio
+        band = (depth >= top) & (depth < bottom)
+        height = depth - top
+        joint_offset = height * (0.28 if i % 2 == 0 else -0.23) + (facets - 0.5) * 8
+        joint_distance = np.full_like(shade, size)
+        for joint in rng.sample(range(size), rng.randint(3, 6)):
+            offset = (x + joint_offset - joint + size / 2) % size - size / 2
+            joint_distance = np.minimum(joint_distance, np.abs(offset))
+        thickness = bottom - top
+        # Oświetlona górna krawędź i wąski cień pod wystającą warstwą.
+        lip = np.clip(1 - np.abs(height - 2) / 3, 0, 1)
+        seam = np.clip((height - thickness + 3) / 3, 0, 1)
+        fractures = (joint_distance < 1.15) & (facets < 0.67)
+        shade[band] = (tone + 0.16 * lip - 0.19 * seam - 0.13 * fractures)[band]
+        warm[band] = ((i % 3) - 1) * 2.7
+    shade += (broad - 0.5) * 0.21 + (np.floor(facets * 6) / 6 - 0.45) * 0.13 + (grain - 0.5) * 0.07
+    rgb = shade[:, :, None] * np.array(color[:3]) + warm[:, :, None] * np.array([1, 0.35, -1])
+    if tile == "cliff_face":
+        # Nieregularne plamy zwietrzałej skały i porostu, głównie w załomach.
+        patina = (broad > 0.61) & (facets > 0.57) & (shade < 1.04)
+        rgb[patina] = rgb[patina] * 0.77 + np.array([107, 113, 76]) * 0.23
+    atlas = np.full((size, size, 4), 255, dtype=np.uint8)
+    atlas[:, :, :3] = rgb.clip(0, 255).astype(np.uint8)
+    return atlas
 
 
 def stone(c, tile, color, rng):
@@ -33,32 +101,16 @@ def stone(c, tile, color, rng):
             x, y = rng.randrange(32), rng.randrange(32)
             c.hline(x, min(x + rng.randrange(3, 10), 31), y, mul(color, 1.11))
         return
-    if tile in ("mesa_top", "overhang_shade"):
-        c.rect(0, 0, 31, 31, color)
-        for _ in range(75):
-            x, y = rng.randrange(32), rng.randrange(32)
-            c.px(x, y, mul(color, rng.uniform(0.86, 1.12)))
-        if tile == "mesa_top":
-            for y in (5, 19):
-                x = rng.randrange(4, 14)
-                c.line(x - 4, y + 4, x + 1, y, mul(color, 0.80))
-                c.hline(x + 1, x + 12, y, mul(color, 0.88))
-                c.hline(x, x + 11, y + 1, mul(color, 1.14))
-        return
-    edges = [-4, 3, 10, 17, 25, 31, 37]
-    warm = tile == "cliff_face"
-    for i, (left, right) in enumerate(zip(edges, edges[1:])):
-        bend = 3 if i % 2 == 0 else -2
-        shade = mul(color, rng.uniform(0.7, 1.24))
-        for y in range(32):
-            offset = bend * min(y, 32 - y) // 12
-            c.hline(left + offset, right + offset, y, shade)
-            c.px(left + offset, y, mul(shade, 0.64))
-            c.px(left + offset + 1, y, mul(shade, 1.19))
-        for _ in range(7):
-            x = rng.randrange(left, right)
-            y = rng.randrange(1, 29)
-            c.line(x, y, x + rng.randrange(1, 4), y + 2, mix(shade, hx("#c19a65" if warm else "#8f7b8b"), 0.18))
+    c.rect(0, 0, 31, 31, color)
+    for _ in range(75):
+        x, y = rng.randrange(32), rng.randrange(32)
+        c.px(x, y, mul(color, rng.uniform(0.86, 1.12)))
+    if tile == "mesa_top":
+        for y in (5, 19):
+            x = rng.randrange(4, 14)
+            c.line(x - 4, y + 4, x + 1, y, mul(color, 0.80))
+            c.hline(x + 1, x + 12, y, mul(color, 0.88))
+            c.hline(x, x + 11, y + 1, mul(color, 1.14))
 
 
 def metal_deck(c, tile, color, rng):

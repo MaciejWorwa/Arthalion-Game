@@ -329,7 +329,7 @@ def make_ground(t, v, frame=0):
     rng = R(tid + str(v))
     _BASE[0] = tid
     c = Canvas(S, S)
-    if settlement_art.ground(c, tid, col, rng):
+    if settlement_art.ground(c, tid, col, rng, v):
         return c
     if tid in ('grass',):
         grass(c, col, rng, v, flowers=FLOWERS)
@@ -410,7 +410,8 @@ def build(tiles):
     for t in tiles:
         if t['feature']:
             continue
-        for v in range(1 if t['id'] in settlement_art.SINGLE_GROUND else 4):
+        variants = 1 if t['id'] in settlement_art.SINGLE_GROUND else settlement_art.ROCK_ATLAS.get(t['id'], 2) ** 2
+        for v in range(variants):
             c = make_ground(t, v)
             c.save('tiles', t['id'] if v == 0 else t['id'] + '_' + str(v))
             n += 1

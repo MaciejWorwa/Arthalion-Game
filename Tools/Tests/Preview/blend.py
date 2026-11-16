@@ -3,9 +3,9 @@ import numpy as np
 from PIL import Image
 EDGE = [7, 7, 8, 8, 9, 9, 9, 8, 8, 7, 7, 6, 6, 6, 7, 8, 9, 10, 10, 10, 9, 8, 7, 7, 6, 6, 5, 5, 6, 6, 7, 7]
 PRIO = {'water_deep': 1, 'black_water': 1, 'lava': 2, 'water_shallow': 4, 'swamp_water': 4,
-        'mud': 6, 'peat': 7, 'ash_dark': 8, 'ash': 9, 'cobble': 10, 'farmland': 11, 'sand': 12, 'red_sand': 12, 'desert_sand': 12,
+        'cliff_face': 5, 'mud': 6, 'peat': 7, 'overhang_shade': 7, 'ash_dark': 8, 'ash': 9, 'cobble': 10, 'farmland': 11, 'sand': 12, 'red_sand': 12, 'desert_sand': 12,
         'cracked_earth': 13, 'bone_field': 13, 'dirt_road': 14, 'dirt': 15, 'rock_floor': 17,
-        'cave_floor': 17, 'basalt_floor': 17, 'crypt_floor': 17, 'ice_floor': 18, 'ice': 19, 'tundra': 21, 'dry_grass': 22,
+        'cave_floor': 17, 'basalt_floor': 17, 'crypt_floor': 17, 'mesa_top': 18, 'ice_floor': 18, 'ice': 19, 'tundra': 21, 'dry_grass': 22,
         'leaf_litter': 23, 'gold_leaves': 23, 'moss': 24, 'grass': 26, 'grass_lush': 27, 'snow': 30}
 WATER = {'water_deep', 'black_water', 'water_shallow', 'swamp_water'}
 # bity: N=1 NE=2 E=4 SE=8 S=16 SW=32 W=64 NW=128

@@ -200,9 +200,8 @@ namespace Arthalion
             if (def == player && stats.Block > 0 && !ranged && rng.Next(100) < stats.Block)
             {
                 dmg *= 0.3f; res.blocked = true;
-                Fx("block", def.Pos, def.Pos, "blok", "#9fc5ff");
             }
-            int final = ApplyDamage(def, dmg, dtype, att, pen);
+            int final = ApplyDamage(def, dmg, dtype, att, pen, res.blocked);
             res.dmg = final;
             if (att == player && final > 0 && player.Has("kainer_grace")) Heal(player, Math.Max(1, (int)Math.Round(final * KainerLifesteal)), false);
             // zużycie sprzętu i runy na broni
@@ -238,9 +237,10 @@ namespace Arthalion
                 }
             }
             if (ab != null && ab.knockback > 0 && !def.dead) Knockback(att, def, ab.knockback);
-            string critTxt = res.crit ? " Trafienie krytyczne!" : "";
+            string critTxt = res.crit && final > 0 ? " Trafienie krytyczne!" : "";
             if (att == player && bash) Msg("Brak amunicji – uderzasz " + (stats.Weapon?.weapon?.cls == "bow" ? "łęczyskiem" : "kolbą") + ": " + def.name + " (" + final + ")." + critTxt, MsgType.Combat);
             else if (att == player) Msg("Trafiasz: " + def.name + " (" + final + ")." + critTxt, MsgType.Combat);
+            else if (def == player && final == 0) Msg(att.name + " nie zadaje ci obrażeń.", MsgType.Combat);
             else if (def == player) Msg(att.name + " trafia cię za " + final + (res.blocked ? " (zablokowano)" : "") + "." + critTxt, MsgType.Damage);
             res.killed = def.dead;
             return res;
@@ -257,8 +257,12 @@ namespace Arthalion
 
         /// <summary>Zadaje obrażenia z uwzględnieniem pancerza i odporności. Zwraca faktyczne obrażenia.</summary>
         public int ApplyDamage(Actor def, float dmg, string type, Actor src, float armorPen = 0)
+            => ApplyDamage(def, dmg, type, src, armorPen, shieldBlock: false);
+
+        int ApplyDamage(Actor def, float dmg, string type, Actor src, float armorPen, bool shieldBlock)
         {
             if (def.dead) return 0;
+            bool incomingDamage = dmg > 0;
             float resist = ActorResist(def, type);
             dmg *= 1 - resist;
             if (type == "death" && wards.Count > 0 && !IsUnholy(def)) { var wd = WardAt(def.Pos); if (wd != null) dmg *= 1 - wd.deathResist; }   // Krąg ochronny
@@ -274,6 +278,16 @@ namespace Arthalion
             int final = Math.Max(dmg > 0 ? 1 : 0, (int)Math.Round(dmg));
             if (resist >= 0.9f) final = 0;
             if (def.Has("sleep")) RemoveStatus(def, "sleep");
+            if (shieldBlock) Fx("block", def.Pos, def.Pos, "blok", "#9fc5ff");
+            if (final == 0)
+            {
+                if (incomingDamage && !shieldBlock)
+                {
+                    bool armorBlocked = physical && resist < 0.9f;
+                    Fx(armorBlocked ? "block" : "text", def.Pos, def.Pos, armorBlocked ? "pancerz" : "odporność", "#9fc5ff");
+                }
+                return 0;
+            }
             string col = type == "fire" ? "#ff8a3d" : type == "ice" ? "#9fe8ff" : type == "poison" ? "#8bd450" : type == "air" ? "#fff36b" : type == "water" ? "#4aa3ff" : type == "earth" ? "#c49a5a" : type == "death" ? "#b07cff" : "#ff5050";
             Fx("dmg", def.Pos, def.Pos, final.ToString(), col);
             if (def == player)
@@ -292,6 +306,7 @@ namespace Arthalion
 
         public void DamagePlayerRaw(int dmg, string cause)
         {
+            if (dmg <= 0) return;
             state.pc.hp -= dmg;
             Fx("dmg", player.Pos, player.Pos, dmg.ToString(), "#ff5050");
             if (state.pc.hp <= 0) { state.pc.hp = 0; deathCause = cause; KillPlayer(null); }
@@ -949,10 +964,11 @@ namespace Arthalion
                 float dmg = rng.Range(ab.damage.min, ab.damage.max) * power;
                 if (caster == player && rng.Next(100) < stats.Crit / 2) dmg *= 1.5f;
                 int d = ApplyDamage(a, dmg, ab.damage.type, caster);
-                if (caster == player) Msg(ab.name + " rani: " + a.name + " (" + d + ").", MsgType.Combat);
+                if (caster == player) Msg(ab.name + (d > 0 ? " rani: " + a.name + " (" + d + ")." : " nie zadaje obrażeń (" + a.name + ")."), MsgType.Combat);
                 float drain = U.GetOr(ab.passive, "drain");
                 if (drain > 0 && d > 0 && !caster.dead) Heal(caster, Math.Max(1, (int)Math.Round(d * drain)), caster == player);
-                else if (a == player) Msg(ab.name + " rani cię za " + d + ".", MsgType.Damage);
+                else if (a == player && d > 0) Msg(ab.name + " rani cię za " + d + ".", MsgType.Damage);
+                else if (a == player && caster != player) Msg(ab.name + " nie zadaje ci obrażeń.", MsgType.Combat);
             }
             if (a.dead) return;
             foreach (var e in ab.effects) TryApply(a, e, caster);

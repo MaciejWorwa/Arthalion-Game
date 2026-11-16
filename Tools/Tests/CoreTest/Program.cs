@@ -3689,6 +3689,22 @@ class Program {
       Check(missing.Count == 0, "broń/pancerz bez wytrzymałości: " + string.Join(", ", missing));
       var gw = new Game(db);
       gw.NewGame(new Game.NewGameOptions { name="Erwin", race="human", profession="blacksmith", homeland="ligort", seed=19 });
+      var target = new MonsterActor { def = new MonsterDef { armor = 30 }, hp = 20, maxHp = 20 };
+      gw.fx.Clear();
+      Check(gw.ApplyDamage(target, 3, "cut", gw.player) == 0 && target.hp == 20
+        && gw.fx.Count == 1 && gw.fx.Peek().kind == "block" && gw.fx.Peek().text == "pancerz",
+        "Pancerz pochłania cios bez efektów otrzymania obrażeń");
+      gw.fx.Clear();
+      target.def.resist["fire"] = 1f;
+      Check(gw.ApplyDamage(target, 4, "fire", gw.player) == 0 && target.hp == 20
+        && gw.fx.Count == 1 && gw.fx.Peek().kind == "text" && gw.fx.Peek().text == "odporność",
+        "Odporność daje informację bez animacji otrzymania obrażeń");
+      gw.fx.Clear();
+      gw.DamagePlayerRaw(0, "próba");
+      Check(gw.fx.Count == 0, "Zerowe obrażenia bezpośrednie nie uruchamiają efektów");
+      Check(gw.ApplyDamage(target, 4, "ice", gw.player) == 4 && target.hp == 16
+        && gw.fx.Count == 1 && gw.fx.Peek().kind == "dmg",
+        "Dodatnie obrażenia zachowują zwykły efekt trafienia");
       foreach (var el in new[] { "fire", "ice", "water", "earth", "air" }) {
         var rsw = new ItemStack { id = "rowny_sword_" + el, count = 1 };
         Check(Gear.MaxDur(db, rsw) > 0 && Gear.RuneSlots(db, rsw) == 1, "Miecz Równego Żywiołom (" + el + "): wytrzymałość i gniazdo runy");
