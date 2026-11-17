@@ -4,14 +4,12 @@
 #   <nazwa>_a<maska>.png  32x48 – rzędy 0..15 to „dach” ściany wystający nad kafel, 16..47 to sam kafel.
 #   Gdy pod spodem jest ściana (bit S), widać tylko wierzch (ciągły pas), inaczej wierzch + lico ściany.
 # WorldView wybiera grafikę sam; brak pliku = stara grafika bez dopasowania.
-import math
-import numpy as np
 from core import *
+from cliffs import CLIFFS, cliff_tile
 
 N, E, S, W = 1, 2, 4, 8
 WALLS = {'wall_wood': 'wood', 'wall_stone': 'stone', 'wall_sandstone': 'sandstone', 'wall_ice': 'ice',
          'crypt_wall': 'crypt', 'ruin_wall': 'ruin', 'ruin_wall_sand': 'ruin_sand'}
-CLIFFS = ('rock_wall', 'mountain_wall', 'basalt_wall')
 
 # stałe profile krawędzi (okresowe co 32 px, by sąsiednie kafle się łączyły)
 JAG = [1, 2, 2, 1, 0, 1, 2, 3, 3, 2, 1, 1, 0, 0, 1, 2, 2, 3, 2, 1, 1, 0, 1, 1, 2, 3, 3, 2, 2, 1, 0, 1]
@@ -177,84 +175,6 @@ def wall_auto(name, col, kind, mask, window=False):
     return c
 
 
-# ------------------------------------------------------------------ skały (jaskinie, góry)
-def cliff_auto(name, col, mask, variant):
-    c = Canvas(32, 48)
-    base = hx(col)
-    pal = ramp(base, 6, 0.42)
-    rng = R(name + str(variant) + '_a' + str(mask))
-    nrng = R(name + '_noise' + str(variant))
-    n = periodic_noise(32, 32, 4, nrng, 3)
-    has_face = not (mask & S)
-    cap_end = 15 if has_face else 47
-    for r in range(0, cap_end + 1):
-        wy = (r - 16) % 32
-        for x in range(32):
-            v = n[wy, x]
-            i = 1 + int(v * 2.2)
-            if (x + wy) % 2 and (v * 2.2) % 1 > 0.8:
-                i += 1
-            c.px(x, r, mul(pal[max(0, min(3, i))], 0.82))
-    # wypukłości na wierzchu: jaśniejsze od lewej-góry, ciemniejsze od prawej-dołu
-    for r in range(1, cap_end):
-        wy = (r - 16) % 32
-        for x in range(1, 31):
-            a = n[wy, x]; b = n[(wy + 1) % 32, (x + 1) % 32]
-            if a - b > 0.12:
-                c.px(x, r, mul(pal[3], 0.9))
-            elif b - a > 0.14:
-                c.px(x, r, mul(pal[0], 0.8))
-    if has_face:
-        prof = [jag(x * 3 + variant * 5) for x in range(32)]
-        for x in range(32):
-            top = 16
-            for y in range(top, 48):
-                fy = (y - top) / 32.0
-                strata = (x * 5 + ((y + variant * 3) // 6) * 3 + jag(y + x)) % 11
-                i = 3 if strata < 4 else (2 if strata < 8 else 1)
-                if fy > 0.65:
-                    i = max(0, i - 1)
-                if rng.random() < 0.06:
-                    i = max(0, min(5, i + rng.choice([-1, 1])))
-                c.px(x, y, pal[i])
-            # nierówna krawędź u góry lica
-            c.px(x, 15 - (prof[x] > 2), pal[5])
-            c.px(x, 16, pal[0]); c.px(x, 17, mul(pal[1], 0.9))
-        for _ in range(4):
-            x, y = rng.randint(1, 30), rng.randint(20, 42)
-            for k in range(rng.randint(3, 7)):
-                c.px(x, y, pal[0]); x += rng.choice([-1, 0, 0, 1]); y += 1
-        c.hline(0, 31, 47, mul(base, 0.35))
-    outline = mul(base, 0.28)
-    if not (mask & N):
-        for x in range(32):
-            d = jag(x + variant * 11)
-            for y in range(0, d):
-                c.a[y, x] = (0, 0, 0, 0)
-            c.px(x, d, outline); c.px(x, d + 1, pal[5])
-    if not (mask & W):
-        for r in range(48):
-            wy = (r - 16) % 32
-            d = jag(wy + 3 + variant * 7)
-            for x in range(0, d):
-                c.a[r, x] = (0, 0, 0, 0)
-            if c.a[r, d, 3]:
-                c.px(d, r, outline)
-                if c.a[r, d + 1, 3]:
-                    c.px(d + 1, r, pal[5] if r <= cap_end else pal[4])
-    if not (mask & E):
-        for r in range(48):
-            wy = (r - 16) % 32
-            d = jag(wy + 17 + variant * 5)
-            for x in range(32 - d, 32):
-                c.a[r, x] = (0, 0, 0, 0)
-            if c.a[r, 31 - d, 3]:
-                c.px(31 - d, r, outline)
-                if c.a[r, 30 - d, 3]:
-                    c.px(30 - d, r, pal[1] if r <= cap_end else pal[0])
-    return c
-
-
 # ------------------------------------------------------------------ palisada i płot w pionie
 def palisade_v(name, col, bottom):
     c = Canvas(32, 48)
@@ -387,7 +307,7 @@ def build(tiles):
         col = tmap[tid]['color']
         for v in range(2):
             for m in range(16):
-                cliff_auto(tid, col, m, v).save('tiles', ('%s_a%d' if v == 0 else '%s_1_a%d') % (tid, m)); n += 1
+                cliff_tile(tid, col, m, v).save('tiles', ('%s_a%d' if v == 0 else '%s_1_a%d') % (tid, m)); n += 1
     if 'palisade' in tmap:
         palisade_v('palisade', tmap['palisade']['color'], False).save('tiles', 'palisade_v'); n += 1
         palisade_v('palisade', tmap['palisade']['color'], True).save('tiles', 'palisade_vb'); n += 1

@@ -1112,7 +1112,7 @@ namespace Arthalion.UnityGame
                         case "block": au.Play("block", vol * 0.85f); break;
                         case "levelup": au.Play("levelup", 0.85f, 0f, 1f); break;
                         case "projectile":
-                            if (e.sprite == "arrow" || e.sprite == "bolt" || e.sprite == "knife") au.Play("arrow", Near(e.from, true) * 0.8f);
+                            if (e.sprite == "arrow" || e.sprite == "bolt" || e.sprite == "knife" || e.sprite == "vine") au.Play("arrow", Near(e.from, true) * 0.8f);
                             else au.Play(SpellSound(e.color), Near(e.from, true) * 0.75f, 0.06f, 0.1f);
                             break;
                         case "spell": au.Play(SpellSound(e.color), vol * 0.85f, 0.06f, 0.1f); break;
@@ -1158,7 +1158,7 @@ namespace Arthalion.UnityGame
                         break;
                     case "projectile":
                         {
-                            bool physical = e.sprite == "arrow" || e.sprite == "bolt" || e.sprite == "knife";
+                            bool physical = e.sprite == "arrow" || e.sprite == "bolt" || e.sprite == "knife" || e.sprite == "vine" || e.sprite == "bullet";
                             var sr = NewFx(SpriteLib.Get("fx", e.sprite ?? "orb"), W(e.from));
                             sr.color = physical ? Color.white : col;
                             Vector3 dir = W(e.to) - W(e.from);

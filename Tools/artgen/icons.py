@@ -411,11 +411,13 @@ GLYPH_RULES = [
     ('m_paralyze_bite', lambda c: (g_claws(c, (200, 240, 160, 255)), mini(g_bolt)(c))), ('m_thought_steal', lambda c: (g_brain(c), mini(g_hand)(c))),
     ('m_shell', lambda c: (g_rock(c, (170, 150, 120, 255)), mini(g_shield)(c))), ('m_regrow', lambda c: (g_leaf(c), mini(g_plus)(c))),
     ('m_root_grasp', lambda c: g_web(c, (180, 140, 90, 255))), ('m_bleed_claws', lambda c: (g_claws(c), mini(lambda t: g_drop(t, (220, 50, 50, 255)))(c))),
+    ('m_vine_pull', lambda c: (g_leaf(c), g_claws(c, hx('#bdd276')))),
     ('m_lightning', lambda c: (g_bolt(c), g_burst(c, (255, 250, 170, 255)))), ('m_water_burst', lambda c: (g_burst(c, (150, 200, 255, 255)), mini(g_drop)(c))),
     ('m_earth_burst', lambda c: (g_rock(c), g_speedlines(c))), ('m_poison_spit', lambda c: (g_drop(c, (120, 200, 80, 255)), mini(g_skull)(c))),
     ('m_soul_devour', lambda c: (g_skull(c, (200, 180, 240, 255)), g_swirl(c, (160, 120, 220, 255)))), ('m_storm_blade', lambda c: (g_sword(c, (200, 220, 255, 255)), mini(g_bolt)(c))),
     ('m_blood_suck', lambda c: (g_drop(c, (200, 40, 40, 255)), mini(g_heart)(c))), ('m_terror', lambda c: (g_mask(c, (130, 40, 40, 255)), g_burst(c, (255, 90, 90, 255)))),
     ('m_magma_burst', lambda c: (g_rock(c, (200, 80, 40, 255)), mini(g_flame)(c))),
+    ('m_powder_charge', lambda c: (c.ellipse(14, 19, 8, 8, hx('#575159')), c.ellipse(12, 17, 4, 4, hx('#88808b')), c.line(18, 13, 22, 7, hx('#c6a575')), c.line(20, 7, 25, 7, hx('#eac05e')), c.line(23, 4, 23, 10, hx('#ffc873')))),
     ('m_arc_line', lambda c: (g_rune(c, (140, 200, 255, 255)), mini(g_bolt)(c))),
     # część 28: nowe zdolności profesji
     ('poison_cloud', lambda c: (g_spore(c, (130, 210, 90, 255)), mini(g_skull, 0, 0)(c))), ('acid_coating', lambda c: (g_sword(c, (200, 230, 80, 255)), mini(lambda t: g_drop(t, (200, 240, 60, 255)))(c))),
@@ -455,7 +457,15 @@ def fx_all():
         c = Canvas(w, h); fn(c); out[name] = c
     mk('arrow', lambda c: (c.hline(1, 12, 8, (200, 170, 120, 255)), c.poly([(12, 6), (15, 8), (12, 10)], (210, 215, 225, 255)), c.line(1, 6, 3, 8, (230, 230, 220, 255)), c.line(1, 10, 3, 8, (230, 230, 220, 255))))
     mk('bolt', lambda c: (c.thick(2, 8, 12, 8, (150, 110, 70, 255), 2), c.poly([(12, 6), (15, 8), (12, 10)], (210, 215, 225, 255))))
+    mk('bullet', lambda c: (c.hline(2, 10, 8, hx('#dca853', 180)), c.rect(10, 7, 12, 9, hx('#a69d8f')), c.px(13, 8, hx('#f3dca9'))))
     mk('knife', lambda c: (c.hline(5, 13, 8, (220, 225, 235, 255)), c.hline(5, 12, 9, (160, 165, 175, 255)), c.rect(1, 7, 4, 9, (110, 80, 50, 255))))
+    def vine(c):
+        c.thick(1, 11, 6, 7, hx('#496637'), 3)
+        c.thick(6, 7, 13, 8, hx('#83a251'), 3)
+        c.line(4, 8, 3, 5, hx('#bdc777'))
+        c.line(8, 8, 8, 12, hx('#a1b757'))
+        c.line(11, 7, 12, 4, hx('#c1ca79'))
+    mk('vine', vine)
     for nm, colr in (('orb', (255, 255, 255, 255)), ('fire', (255, 140, 40, 255)), ('ice', (200, 240, 255, 255)), ('water', (80, 160, 255, 255)), ('rock', (160, 130, 90, 255)),
                      ('air', (240, 240, 200, 255)), ('lightning', (255, 250, 160, 255)), ('death', (160, 80, 255, 255)), ('holy', (255, 240, 170, 255)), ('acid', (170, 240, 60, 255)),
                      ('foam', (240, 240, 230, 255)), ('web', (230, 230, 230, 255)), ('flask', (200, 120, 60, 255))):

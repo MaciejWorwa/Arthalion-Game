@@ -198,6 +198,10 @@ dlg("role_smith",
         o("Nauczysz mnie fachu? ({lessonprice:smithing:40}, jedna lekcja dziennie)","teach","lesson:smithing:40"),
         o("Nauczysz mnie fachu? (dziś już była lekcja)","tomorrow","lessondone:smithing"),
         o("Gdzie nauczę się kuć coś lepszego?","masters"),
+        o("Co można wykuć podczas Święta Młota?","hammer_offer","npc:durvan_smith_bram;festival:swieto_mlota;!queststarted:sq_ancestors_hammer"),
+        o("Chcę dokończyć próbę kowalską.","hammer_materials","npc:durvan_smith_bram;quest:sq_ancestors_hammer=work;!flag:ancestors_stock"),
+        o("Wróćmy do kowadła.","hammer_heat","npc:durvan_smith_bram;quest:sq_ancestors_hammer=work;flag:ancestors_stock"),
+        o("Czy mój wyrób przeszedł próbę?","hammer_reward","npc:durvan_smith_bram;quest:sq_ancestors_hammer=report"),
         o("Jak idzie robota?","work"),
         o("Co powiesz o mojej broni?","weapon"),
         RUM, o("Bywaj.","end")],
@@ -215,6 +219,20 @@ dlg("role_smith",
         o("Dzięki.","start","npcpick:3:0;flag:forgehint_born"), o("Dzięki.","start","npcpick:3:1;flag:forgehint_sun"), o("Dzięki.","start","npcpick:3:2;flag:forgehint_runes")],
       alts=[("npcpick:3:1","{n:Kowal|Kowalka} odkłada szczypce. „Słoneczne tarcze i pancerze robią Strażnicy Wydm w Ashdath, z płyt tarczogrzbietów. Starsza Ishara pokaże ci, gdzie je wiercić, jeśli przyniesiesz jej płytę. Tarczogrzbiety żyją na Pustyni Barin-Amal i na Wyspie Thadwen.”"),
             ("npcpick:3:2","{n:Kowal|Kowalka} odkłada szczypce. „Runy? Ich znaki spisano w lanarskiej księdze. Szukaj jej u Borna Żelazobrodego w Kazalfell albo w bibliotece Wysokiej Akademii w Elonhall.”")]),
+    n("hammer_offer","„Na Święto Młota kuję z chętnymi klamry do wozów. Wóz ma jeździć, więc każdą najpierw sprawdzamy. Kto przygotuje porządną klamrę, może zabrać Młot Przodków. Przynieś sztabę stali i węgiel.”",[
+        o("Podejmę próbę.","hammer_materials",None,"quest:sq_ancestors_hammer"),o("Pomyślę o tym.","start")]),
+    n("hammer_materials","„Na klamrę potrzeba jednej sztaby stali i jednego kawałka węgla. Dam ci formę, resztę zrobisz przy kowadle.”",[
+        o("[Przygotuj stal i węgiel]","hammer_heat","item:steel_ingot;item:coal;!flag:ancestors_stock","take:steel_ingot:1;take:coal:1;flag:ancestors_stock"),o("Wrócę później.","start")]),
+    n("hammer_heat","Miech pomrukuje. „Rozgrzej sztabę do wiśniowej czerwieni. Wtedy wyjmij i uformuj klamrę. Gdy już ją wykujesz, hartuj w oleju. Woda za szybko odbierze żar.”",[
+        o("[Kuj, gdy stal zrobi się wiśniowoczerwona]","hammer_quench"),
+        o("[Kuj, gdy stal ledwie się zarumieni]","hammer_cold"),o("Odejdź od paleniska.","start")]),
+    n("hammer_cold","Młot odbija się od sztaby. „Jeszcze za chłodna. Podaj miech i rozgrzej ją porządnie.”",[o("Rozgrzej stal ponownie.","hammer_heat")]),
+    n("hammer_quench","Klamra pasuje do formy. Przy kowadle stoją dwa wiadra. Z wody wystaje kij z nacięciem, a na oleju unosi się ciemny kożuch.",[
+        o("[Zahartuj klamrę w oleju]","hammer_reward",None,"flag:ancestors_clasp_forged"),
+        o("[Zanurz klamrę w wodzie]","hammer_water")]),
+    n("hammer_water","Stal syczy, a krawędzie klamry odginają się od formy. „Tę jeszcze da się naprostować. Rozgrzej ją i spróbujmy znów.”",[o("Wróć do paleniska.","hammer_heat")]),
+    n("hammer_reward","Kowal osadza klamrę na próbnej belce i uderza w nią dwa razy. Trzyma. „Taką założę do własnego wozu. A to Młot Przodków. Służył nam przez lata. Niech teraz służy tobie.”",[
+        o("[Weź Młot Przodków]","end","quest:sq_ancestors_hammer=report","give:ancestors_hammer:1;complete:sq_ancestors_hammer")]),
     n("work","„Same naprawy. Ludzie łatają stare zamiast kupować nowe – czasy takie.”||„Rano noże, po południu klamry. Wczoraj ktoś przez pół dnia czekał na zwykły zawias.”||„Od trzech dni poprawiam okucia do wozu. Woźnica przysięga, że niczego nie przeładował. Jak zwykle.”||„Najpierw ostrza do pracy, potem ostrza do bitki. Z siekierą ktoś musi jutro zarobić na chleb. Miecz może poczekać.”",[o("Rozumiem.","start")],
       alts=[("loc:zelazny_fort;season:orillan","„Mglistą Przełęcz zasypało. Dobrze, że od Durvanu jeszcze można dowieźć węgiel. Wojsko zamawia groty bez przerwy.”"),
             ("loc:walenhall","„Ostatni statek przywiózł żelazo z Durvanu. Ledwo wystarczy na bosaki, skoble i okucia, które zamówili w porcie.”"),
@@ -287,6 +305,7 @@ dlg("role_guard",
         o("Spokojnie tu?","calm"),
         o("Gdzie znajdę świątynię albo karczmę?","directions"),
         o("Na co uważać na drodze?","about"),
+        o("Kto zna szlak do Grodów Drimharów?","drimhar_trail","loc:zelazny_fort;!discovered:grody_drimharow",once=True),
         o("[Przemytnik] Może zapomnisz, że mnie {n:widziałeś|widziałaś}? ({bribe:40})","bribe","prof:smuggler;heresy>=10;bribe:40","bribe:40;heresy:-15",True),
         o("[Ogłada] {g:Słyszałem|Słyszałam}, że plotki o mnie to bzdury. Prawda? ({bribe:40})","bribe","oglada>=7;heresy>=10;bribe:40;!prof:smuggler","bribe:40;heresy:-10",True),
         RUM, o("Bywaj.","end")],
@@ -302,6 +321,8 @@ dlg("role_guard",
             ("feature:inn","„Świątyni u nas nie ma, po kapłana trzeba jechać do miasta. Karczmę poznasz po dymie z komina i wozach pod ścianą.”")]),
     n("bribe","{n:Strażnik|Strażniczka} zerka w lewo, w prawo, a monety znikają w {n:jego|jej} rękawicy. „Idź. W raporcie cię nie będzie.”",[o("Jasne.","end")]),
     n("about","„{advice}”",[o("Dzięki.","start")]),
+    n("drimhar_trail","„Jedź do Tessedornu i zajdź do koszar nad Estrą. Dagna Klin wyprawia stamtąd patrole na północ i wie, którędy dojść pod grody. Spytaj jej też, kiedy otwierają się szlaki. Zimą nawet nasi tamtędy nie chodzą.”",[o("Spytam Dagny.","start")],
+      act="journal:Straż Żelaznego Fortu skierowała mnie do Dagny Klin. W koszarach nad Estrą w Tessedornie mogę ją zapytać o drogę do Grodów Drimharów."),
     RUMN, RUMN2)
 
 dlg("role_priest",
@@ -350,6 +371,7 @@ dlg("role_stablemaster",
 dlg("role_captain",
     n("start","Kapitan przyciska do skrzyni zawilgły spis ładunku. „Uważaj na linę pod nogami. Nie odbijemy, dopóki nie wyciągną beczki spod pokładu.”||Kapitan portu żuje tytoń i patrzy na morze. „{hello}. Płyniesz gdzieś czy {g:przyszedłeś|przyszłaś} popatrzeć na mewy?”",[
         o("Dokąd można stąd popłynąć?","routes"),
+        o("Co leży za Szarym Językiem?","cursed_islands","loc:winna_przystan;!discovered:wyspy_przekletych"),
         o("A pora burz?","storms"),
         o("Bezpiecznie na morzu?","danger","!loc:czarny_brod"),
         o("Bezpiecznie na rzece?","danger","loc:czarny_brod"),
@@ -361,6 +383,8 @@ dlg("role_captain",
             ("loc:walenhall","„Do Durvanu, Atelbornu i Amalren. Jeśli zależy ci na czasie, pytaj, który statek skończył już ładować.”"),
             ("loc:graven","„W górę rzeki płyniemy do Elonhall. Do Winnej Przystani i Walendornu wyjdziesz morzem. Sprawdź resztę połączeń na mapie, zanim zapłacisz za miejsce.”"),
             ("loc:wyspa_thadwen","„Stąd pływamy do Xulvanu. Jeśli chcesz się dostać dalej, tam wynajmiesz miejsce na innym statku.”")]),
+    n("cursed_islands","Kapitan rozwija mapę wybrzeża. „Za Szarym Językiem leżą Wyspy Przeklętych. Z Winnej Przystani złapiesz statek na półwysep. Tam szukaj miejscowej załogi. Znają przesmyk między skałami i wiedzą, gdzie da się przybić. Patrz, tu zaznaczę, dokąd płynąć.”",[o("Dzięki za wskazówkę.","start")],
+      act="discover:wyspy_przekletych;journal:Kapitan w Winnej Przystani zaznaczył Wyspy Przeklętych na mapie. Można tam dopłynąć od strony Szarego Języka."),
     n("storms","„W porze Buaana zawsze licz dzień zapasu. Jak wiatr obróci, załoga przeczeka w zatoce.”",[o("Dzięki.","start")],
       alts=[("loc:czarny_brod","„Na Atherze najgorsze są wezbrania. Po ulewie nurt potrafi nieść pnie i gałęzie. Wtedy szukamy miejsca, gdzie można bezpiecznie przybić.”"),
             ("season:buaan","Kapitan pokazuje brodą na chmury. „Właśnie trwa pora Buaana. Licz dzień zapasu. Jak wiatr obróci, załoga przeczeka w zatoce.”")]),
@@ -752,6 +776,14 @@ dlg("dlg_druid_fenwick",
     RUMN, RUMN2)
 
 CHIEF_DEAD = "var:slain_bezkresna_puszcza_bandit_leader>=1"
+dlg("dlg_forester_liriel",
+    n("start","Liriel ściera żywicę z rękawic. „Właśnie wracam z obchodu. Jeśli wybierasz się do lasu, pójdź przed zmrokiem. Na mokrych ścieżkach łatwo zgubić ślad.”",[
+        o("Znasz jakieś ścieżki, których nie ma na mapie?","heath","!discovered:wrzosowe_wzgorza"),
+        RUM, o("Bywaj.")]),
+    n("heath","„Za skrajem puszczy są Wrzosowe Wzgórza. Leśnicy chodzą tamtędy, kiedy chcą zejść do Vindil. Od puszczy czeka cię kawałek bezdroży, ale od strony Vindil jest wydeptana ścieżka. Pokaż mapę, zaznaczę ci oba dojścia.”",[o("Dziękuję.","start")],
+      act="discover:wrzosowe_wzgorza;journal:Liriel, leśniczka z Zielonej Grani, zaznaczyła Wrzosowe Wzgórza na mapie. Można tam dotrzeć od strony Bezkresnej Puszczy lub ścieżką z Vindil."),
+    RUMN, RUMN2)
+
 dlg("dlg_matron_aelira",
     n("start","Wysoka elfka z łukiem przez plecy przygląda ci się bez mrugnięcia. „Zielona Grań wita gości, którzy szanują las.”",[
         o("Czy las potrzebuje pomocy?","q","!queststarted:sq_lisciopior;!killed:lisciopior;!"+CHIEF_DEAD),
@@ -787,10 +819,13 @@ dlg("dlg_vexra",
         o("Jak poszła próba?","after","questdone:sq_vexra"),
         o("Co się stało z twoją dłonią?","hand"),
         o("Co sądzisz o Thorgarze?","council"),
+        o("Co tak huczy pod Trzema Gardłami?","powdermaster_rumor","!flag:powder_workshop_found;!flag:powder_workshop_hint"),
         RUM, o("Bywaj.","end")],
       alts=[("prof:alchemist","Vexra mruży oczy na widok twoich poplamionych palców. „Alchemik! Wreszcie ktoś, kto nie pyta, czemu wszystko tu dymi. Mów.”")], returnText="Vexra przytrzymuje butelkę mosiężną dłonią. „Jeszcze jedna rzecz?”"),
     n("q","„Owszem. Pracuję nad kapsułką, która wybucha z opóźnieniem. Potrzebuję trzech gruczołów szyjnych wrzątnika i trzech pęcherzy gazowych migotnika. Bagna Ligortu albo Galithii – tam ich pełno.”",[o("Przyniosę.","end",None,"quest:sq_vexra"),o("Nie teraz.","start")]),
     n("hand","Vexra unosi protezę, a mosiężne palce zginają się z brzękiem. „Eksperyment. Udany, tylko trochę za wcześnie.” Uśmiecha się szeroko. „Ta jest lepsza. Nie poci się i nie boi ognia.”",[o("Rozumiem.","start")]),
+    n("powdermaster_rumor","Iskra przestaje obracać fiolkę. „Za równy huk jak na osuwisko. Dawnego mistrza rusznikarskiego wygnali stąd za kradzież szkiców zamka. Pasterze mówili, że po strzałach widzieli dym między skałami na północnym zachodzie. Jeśli wciąż tam pracuje, to pewnie strzela z tej swojej rusznicy.”",[
+        o("Zapamiętam.","start",None,"flag:powder_workshop_hint;journal:Iskra słyszała o strzałach i dymie w północno-zachodniej części Trzech Gardeł.")]),
     n("test","Vexra dzwoni mosiężnym palcem o fiolkę. „Przy starej sztolni echo da mi znać, czy pękła zatyczka. Pójdę tam sama i nikt nie musi o niczym wiedzieć. Chyba że wolisz tłumaczyć się Thorgarowi.”",[
         o("Zrób próbę po cichu, przy starej sztolni. (Oddaj składniki)","after","quest:sq_vexra=report;item:wrzatnik_glands>=3;item:migotnik_bladder>=3","take:wrzatnik_glands:3;take:migotnik_bladder:3;flag:vexra_private;time:60;complete:sq_vexra"),
         o("Filipus załatwi pusty plac. Thorgar pójdzie z nami. (Oddaj składniki)","after","quest:sq_vexra=report;flag:thorgar_warning;flag:filipus_mediation;item:wrzatnik_glands>=3;item:migotnik_bladder>=3","take:wrzatnik_glands:3;take:migotnik_bladder:3;flag:vexra_supervised;time:60;complete:sq_vexra"),
@@ -799,6 +834,24 @@ dlg("dlg_vexra",
       alts=[("flag:vexra_supervised","Po próbie Vexra kładzie na stole pękniętą kapsułkę. „Dziewięć uderzeń serca. Thorgar policzył osiem, Filipus pogubił się po trzech. Plac nadal w jednym kawałku.”")]),
     n("council","„Thorgar? Stary kret. Blokuje każdy nowy wykop, bo boi się, że coś wybuchnie.” Wzrusza ramionami. „A wybuchnie! Ale taki jest postęp.”",[o("Rozumiem.","start")]),
     RUMN, RUMN2)
+
+dlg("dlg_powder_workshop",
+    n("start","W bazalcie wycięto wnękę na okute drzwi. Nad nimi drży osmolona rura, a w pyle leżą ołowiane kule i świeże opiłki mosiądzu.",[
+        o("[Wejdź do warsztatu]","end",None,"flag:powder_workshop_found;teleport:warsztat_prochmistrza:start"),
+        o("Odejdź.","end")]))
+
+dlg("dlg_powdermaster",
+    n("start","Stary gnom odrywa oko od celownika. Trzyma palec poza spustem, ale co chwilę zerka na wylot lufy. „Połóż pieczęć na stole, jeśli przysyła cię cech. Oko obejrzy ją z bliska.”",[
+        o("Cech cię wygnał. Co ukradłeś?","plans"),
+        o("Dlaczego mówisz do rusznicy?","voices"),
+        o("Odłóż broń. Nikt ci tu nie grozi.","threat"),
+        o("[Odsuń się od stołu]","end")],speaker="Ostatni Prochmistrz"),
+    n("plans","„Plany zamka. W szufladzie trzymali je sześć lat, choć robiłem za nich całą robotę.” Pokazuje spiłowaną pieczęć na kolbie. „Po wygnaniu dorobiłem własny celownik. Nie myli go dym. Ani kłamstwa.”",[
+        o("Co widzisz przez ten celownik?","voices"),o("Wróćmy do początku.","start")],speaker="Ostatni Prochmistrz"),
+    n("voices","Pochyla się do lufy, jakby czekał na odpowiedź. „Słyszę mistrzów. Przechodzą rurą od wyciągu i włazem pod podłogą. Odwracam ciąg, kiedy mieszam usypiający wyciąg. Wtedy na chwilę milkną.” Odciąga kurek. „Oko mówi, że twoja kolej.”",[
+        o("Odłóż rusznicę.","threat"),o("[Wycofaj się, póki jeszcze mierzy w podłogę]","end")],speaker="Ostatni Prochmistrz"),
+    n("threat","„Broń na stół” – powtarza z udawaną uprzejmością. „Tak samo mówili, kiedy wyprowadzali mnie za bramę.” Podnosi lufę na wysokość twojej piersi.",[
+        o("[Szukaj osłony]","end",None,"provoke:last_powdermaster;msg:Prochmistrz bierze cię na cel!")],speaker="Ostatni Prochmistrz"))
 
 dlg("dlg_starszy_orvald",
     n("start","Siwy Valoranin w płaszczu barwy rzecznego mułu. Na rzemieniu na szyi nosi kościane paciorki – po jednym za każde pokolenie przodków. „Valora pamięta wszystkich, którzy z niej pili. My pamiętamy tych, których pochowaliśmy.”",[
@@ -1033,7 +1086,7 @@ dlg("dlg_watch_captain_dagna",
       alts=[("race:drimhar","Dagna odkłada listę wartowników i przygląda ci się uważnie. „Od rana patrzymy na północ. Jeśli znasz ludzi, którzy spalili nasz wóz, powiedz im, że następny pojedzie z eskortą.”")]),
     n("raids","„Idą po wozy z solą, zbożem i żelazem. Kiedy zima skuje Estrę, próbują też podejść po lodzie. Po ostatnim najeździe połowę pali na północy trzeba było wymienić.”",[
         o("Rozumiem.","start")]),
-    n("grody","Dagna kreśli palcem linię na mapie. „Za północną bramą trzymaj się niskich wzgórz. Jak zobaczysz na grzbietach grody z kamienia i kości, jesteś na miejscu. Po zimowych śnieżycach szlak jest nieprzejezdny.”",[
+    n("grody","Dagna kreśli palcem linię na mapie. „Za północną bramą trzymaj się niskich wzgórz. Jak zobaczysz na grzbietach grody z kamienia i kości, jesteś na miejscu. W Czasie Mrozu szlak zasypuje. Otwiera się w Czasie Roztopów.”",[
         o("Dziękuję za wskazówki.","start")], act="discover:grody_drimharow"),
     FINE_PAID, RUMN, RUMN2)
 
@@ -1050,6 +1103,7 @@ dlg("dlg_innkeeper_mira",
 dlg("dlg_skadra",
     n("start","Olbrzymka o bladoniebieskiej skórze, w futrze mamuta, z warkoczami spiętymi kośćmi. Musisz zadrzeć głowę, by spojrzeć jej w oczy. „Mały człowiek w moich grodach. Odważny albo głupi.”",[
         o("{g:Przyszedłem|Przyszłam} zdobyć szacunek Drimharów.","q","!queststarted:sq_skadra"),
+        o("Gdzie znajdę Harka?","champion","quest:sq_skadra=duel"),
         o("Harek się poddał.","done","quest:sq_skadra=report;!flag:duel_killed"),
         o("Harek nie żyje.","done","quest:sq_skadra=report;flag:duel_killed"),
         o("Opowiedz o Hrothmirze.","hrothmir"),
@@ -1059,6 +1113,7 @@ dlg("dlg_skadra",
             ("questdone:sq_skadra","„Mały człowiek o wielkim sercu!” Skadra śmieje się tak, że drżą kości w jej warkoczach. „Siadaj przy ogniu, jesteś tu u siebie.”"),
             ("race:drimhar","Skadra uderza się pięścią w pierś. „Krew z gór! Co cię sprowadza do grodów, {g:bracie|siostro}? Mów jak {g:równy|równa} z równą.”")]),
     n("q","„Harek czeka przy bramie. W zeszłym roku wyniósł dwóch ludzi spod lawiny. Stań z nim do walki. Jeśli wytrzymasz, przyjmą cię przy naszym ogniu. Kto pierwszy opuści broń, przegrywa.”",[o("Walczmy!","end",None,"quest:sq_skadra;flag:duel_started;duel"),o("Nie dziś.","start")]),
+    n("champion","„Harek czeka przy bramie grodu. Podejdź i stań z nim do próby. Gdy opuści broń, wróć do mnie.”",[o("Rozumiem.","start")]),
     n("mammoth","„Krwawy Kieł. Wychowałam go od małego, gdy wilki zagryzły mu matkę.” Uśmiecha się dziko. „Starszyzna mówiła, że kobieta nie poprowadzi klanu. Krwawy Kieł zdeptał ich namiot. Potem już nic nie mówili.”",[o("Rozumiem.","start")]),
     n("done","Skadra śmieje się tak, że drżą kości w jej warkoczach. „Masz w sobie odwagę! Weź to – i powiedz w swoich grodach, że Burza Północy cię szanuje.”",[
         o("[Przyjmij lancę z kła narwala]","end","quest:sq_skadra=report;!flag:duel_killed;race:drimhar","flag:duel_honored;complete:sq_skadra;give:narwhal_lance"),
@@ -1071,10 +1126,19 @@ dlg("dlg_ashdath_elder",
     n("start","Elfka w pustynnej chuście, z zakrzywionym ostrzem u pasa. Jej oczy są wąskie od lat patrzenia w słońce. „Strażnicy Wydm pilnują wody i honoru. Szanuj jedno i drugie, a przejdziesz przez Barin-Amal.”",[
         o("Jak przetrwać na pustyni?","desert"),
         o("Kim są Strażnicy Wydm?","guardians"),
+        o("Czy potrzebujecie pomocy na szlaku?","caravan_offer","!queststarted:sq_dune_caravan"),
+        o("Jestem {g:gotów|gotowa} osłonić karawanę.","caravan_depart","quest:sq_dune_caravan=prepare|quest:sq_dune_caravan=escort"),
+        o("Wóz ocalał. Nahir poległ.","caravan_report","quest:sq_dune_caravan=report"),
         o("Pokażesz mi, jak robicie tarcze i pancerze z płyt tarczogrzbietów?","sun_gear","!recipe:f_sun_helm"),
         RUM, o("Bywaj.","end")]),
     n("desert","„W porze Tigarusa piasek zabija szybciej niż skorpion. Woda, chusta, maść na słońce. Na piaskuny – woda.” Zniża głos. „A w Martwych Kotlinach… tam nawet my nie chodzimy.”",[o("Dzięki.","start")]),
     n("guardians","„Potomkowie tych, którzy zostali, gdy Lanarowie odeszli. Pilnujemy studni i grobów. Studnie dają życie, groby – pamięć. Jedno bez drugiego nic nie znaczy.”",[o("Rozumiem.","start")]),
+    n("caravan_offer","„Na skraju Barin-Amal czekają ludzie, którym kończy się woda. Poślę wóz z beczkami. Nahir zna drogę, ale skorpionich jeźdźców widziano po obu stronach szlaku. Przyda się druga osoba przy wozie.”",[
+        o("Pomogę Nahirowi.","caravan_depart",None,"quest:sq_dune_caravan"),o("Jeszcze nie teraz.","start")]),
+    n("caravan_depart","„Nahir czeka przy wozie. Trzymaj się blisko, kiedy jeźdźcy zejdą z wydm. Woźnica stanie, jeśli któryś podejdzie do kół.”",[
+        o("[Wyrusz z karawaną]","end","quest:sq_dune_caravan=prepare|quest:sq_dune_caravan=escort","flag:dune_caravan_departed;scenario:dune_caravan"),o("Potrzebuję chwili.","start")]),
+    n("caravan_report","Ishara przez chwilę trzyma obie dłonie na brzegu stołu. „Ludzie dostali wodę. Nahir wykuwał groty przy tej samej studni, której dziś bronił. Woźnica przywiózł jego włócznię. Chcę, żeby dalej służyła komuś, kto osłania wędrowców.”",[
+        o("[Przyjmij włócznię Nahira]","end","quest:sq_dune_caravan=report","give:dune_guardian_spear:1;complete:sq_dune_caravan")]),
     n("sun_gear","„Pokaż mi płytę tarczogrzbieta.” Ishara wskazuje klamry pod brzegiem tarczy. „Wierć przy krawędzi, tam skorupa jest cieńsza. W pancerzu zostaw luz między płytami, inaczej w upale będą się o siebie opierać. Na hełm i nagolenniki płytę wyginasz nad żarem, póki jest miękka.”",[
         o("Mam płytę. Zapiszę, gdzie wiercić.","start","item:tarczogrzbiet_plate","recipe:f_sun_shield;recipe:f_sun_armor;recipe:f_sun_helm;recipe:f_sun_greaves;flag:ashdath_sun_gear"),
         o("Przyniosę płytę.","start")]),
@@ -1405,8 +1469,9 @@ dlg("dlg_names_mardan",
 dlg("dlg_names_elf",
     n("start","Z popiołu sterczy złamane drzewce. Sztandar spłonął niemal do końca, ale przy drzewcu ocalał pas zielonego płótna, przewiązany jak wstęga.",[
         o("[Rozwiąż wstęgę]","ribbon","quest:sq_names;!item:elven_ribbon;!flag:names_ribbon_taken"),
-        o("[Obejrzyj wypalone drzewce]","vow"),LEAVE]),
-    n("vow","Na drzewcu pod wstęgą są wydrapane słowa: «Zostanę, póki ostatni nie przejdzie brodu». Popiół obok nosi głębokie ślady pazurów. Wszystkie zbiegają się przy sztandarze.",[LEAVE]),
+        o("[Obejrzyj wypalone drzewce]","vow"),LEAVE],
+      alts=[("flag:names_ribbon_taken","Z popiołu sterczy złamane drzewce. Po zabranej wstędze został jaśniejszy ślad na zwęglonym drewnie.")]),
+    n("vow","Na osłoniętym przed ogniem drewnie są wydrapane słowa: «Zostanę, póki ostatni nie przejdzie brodu». Popiół obok nosi głębokie ślady pazurów. Wszystkie zbiegają się przy sztandarze.",[LEAVE]),
     n("ribbon","Na zielonej wstędze wyszyto srebrną nicią imiona – elfie, po kilka w rzędzie. Na samym końcu, innym ściegiem, ktoś dodał jedno mardańskie: „Doran, syn kowala. Pokazał nam drogę przez las.”",[
         o("[Zabierz wstęgę]","end",None,"give:elven_ribbon:1;flag:names_ribbon_taken;journal:Na wstędze ze spalonego sztandaru wyszyto imiona elfów z Zielonego Hufca – i jedno mardańskie.")]))
 dlg("dlg_names_nest",
@@ -1564,10 +1629,13 @@ dlg("dlg_pass_watchtower",
         o("[Zapamiętaj kod]","end",None,"flag:lamp_code;xp:40;journal:W opuszczonej strażnicy na Mglistej Przełęczy zapisano dawny kod lamp Żelaznego Fortu. Trzy białe światła znaczyły „swoi, otwórzcie bramę”.")]))
 dlg("dlg_fort_lamps",
     n("start","Pod murem dziedzińca stoją trzy żelazne lampy z kolorowymi szybkami, okopcone, ale całe. Strażnik obok ziewa i patrzy w mgłę. „Lampy? Nikt ich nie pali od lat. Stara załoga znała kod, nowa zna tylko gwizdek.”",[
-        o("[Zapal trzy białe światła]","signal","flag:lamp_code;!flag:fort_signal_done"),LEAVE],
-      alts=[("flag:fort_signal_done","Lampy stoją pod murem, wyczyszczone do połysku. Ktoś ze starej załogi uczy młodych kodu, pokazując kolejne szybki.")]),
+        o("[Zapal trzy białe światła]","signal","flag:lamp_code;!flag:fort_signal_lit;!flag:fort_signal_done"),
+        o("[Wróć po zapasy]","signal","flag:fort_signal_lit;!flag:fort_signal_done"),LEAVE],
+      alts=[("flag:fort_signal_done","Pod murem płoną trzy białe światła. Ktoś ze starej załogi uczy młodych, jak ustawiać szybki, żeby nadać pozostałe sygnały."),
+            ("flag:fort_signal_lit","Trzy białe światła wciąż płoną. Siwy sierżant macha do ciebie od strony magazynu.")]),
     n("signal","Zapalasz trzy białe światła. Przez chwilę nic się nie dzieje. Potem z wieży naprzeciwko błyska odpowiedź – trzy białe – i na mur wychodzi siwy sierżant. „Gerd?” Przygląda ci się i kręci głową. „Nie, nie Gerd. Ale kod znasz.” Uśmiecha się pierwszy raz od dawna. „Myśleliśmy, że ten kod umarł razem ze strażnicą. Kwatermistrz! Zapasy dla przyjaciela przełęczy!”",[
-        o("[Weź zapasy]","end",None,"flag:fort_signal_done;give:ration:4;give:bandage:3;give:healing_potion:2;rep:galithia:5;xp:120;journal:Żelazny Fort odpowiedział na dawny kod lamp. Załoga znów chce go używać, a mnie uważa za przyjaciela przełęczy.")]))
+        o("[Weź zapasy]","end","!flag:fort_signal_done","flag:fort_signal_done;give:ration:4;give:bandage:3;give:healing_potion:2;rep:galithia:5;xp:120;journal:Żelazny Fort odpowiedział na dawny kod lamp. Załoga znów chce go używać, a mnie uważa za przyjaciela przełęczy.")],
+      act="flag:fort_signal_lit", alts=[("flag:fort_signal_lit","„Zapasy już gotowe”, mówi sierżant, wskazując pakunek przy drzwiach magazynu.")]))
 
 # --- Korytarz Bogów i Płaskowyż Cieni: półka w klifie
 dlg("dlg_cliff_eagle",
@@ -1607,6 +1675,46 @@ dlg("dlg_brenna",
         o("Odejdę.","end")]),
     n("story","Brenna rzuca na stół pomięty szkic, nie patrząc ci w oczy. „Trzy doliny na południe od Aethren. Półka, na której nagle przestaje wiać. Za nią lód i rozpadlina.” Odwraca się do okna. „Weź to i nie wracaj.”",[
         o("[Weź szkic leża]","end","quest:main=bormfar","flag:bormfar_told;flag:know_lair;discover:wichrowe_grzbiety;give:bormfar_journal")]))
+dlg("dlg_bounty_hunter_edren",
+    n("start","Edren Vosk prostuje list gończy na beczce, przyciskając jego rogi dwiema ołowianymi plombami. „Jeśli szukasz zarobku, mam sprawę, której straż nie umiała doprowadzić do końca.”",[
+        o("Kogo szukasz?","offer","!queststarted:sq_head_price"),
+        o("Gdzie zacząć poszukiwania Rolana?","route","quest:sq_head_price=search"),
+        o("[Głowa Rolana] Oto dowód jego śmierci.","head","quest:sq_head_price=report_head;item:rolan_head"),
+        o("[Rozkaz i rejestr] Mam dowody w sprawie śmierci rewidenta.","truth","quest:sq_head_price=report_truth;item:venn_order"),
+        LEAVE],
+      alts=[("questdone:sq_head_price;flag:rolan_cleared","Edren zdziera ze słupa list gończy. „Rolan może wrócić do Amalren. Venn siedzi w areszcie i czeka na proces.”"),
+            ("questdone:sq_head_price","Edren zdejmuje plomby z listu gończego i zwija papier. „Sprawa Mertha zamknięta.”")]),
+    n("offer","„Rolan Merth. Skazany za zabójstwo królewskiego rewidenta i dwóch strażników. Wyrwał się konwojentom, nim dowieźli go na Ławy. Rybak przysięga, że widział go na kutrze płynącym na południe. Nie wiem, czy dotarł na Wyspy Przeklętych, ale banici często tam szukają schronienia. Sądzę, że warto sprawdzić. Za jego głowę dostaniesz 450 talorów.”",[
+        o("Podejmuję się pościgu.","route","!queststarted:sq_head_price",
+          "quest:sq_head_price;discover:wyspy_przekletych;journal:Edren Vosk zaznaczył Wyspy Przeklętych na mapie. Na archipelag pływają miejscowe załogi z Szarego Języka."),
+        o("Jeszcze się zastanowię.","start")]),
+    n("route","Edren pokazuje na mapie półwysep na południu Ant-Ryianu. „Na ostatni odcinek bierz załogę z Szarego Języka. Tutejsi kapitanowie nie znają przejścia przez rafy.”",[o("Ruszam.","end")]),
+    n("head","Edren rozsuwa płótno i sprawdza bliznę nad uchem. „Zgadza się. Za tę głowę płacę tyle, ile obiecałem.”",[
+        o("[Oddaj głowę i odbierz nagrodę]","end","quest:sq_head_price=report_head;item:rolan_head",
+          "take:rolan_head;complete:sq_head_price;journal:Edren potwierdził śmierć Rolana i wypłacił nagrodę za list gończy.")]),
+    n("truth","Edren długo patrzy na pieczęć. „Pod sądem Venn przysięgał, że tej nocy w ogóle nie odprawiał łodzi. A tu mamy jego rozkaz i numer odprawy. Jeśli warta na ostrodze potwierdzi wpis, Rolan wróci do domu. Zanieśmy to do sędziego.”",[
+        o("[Złóż dowody u sędziego portowego]","cleared","quest:sq_head_price=report_truth;item:venn_order",
+          "take:venn_order;flag:rolan_cleared;give:last_witness;rep:mardania:8;complete:sq_head_price;journal:Sędzia oczyścił Rolana Mertha z zarzutów. Silara Venna aresztowano za zabójstwo królewskiego rewidenta i jego eskorty.")]),
+    n("cleared","Wartownicy potwierdzili wpis z rejestru pod przysięgą. Sędzia skreślił wyrok Rolana i kazał zatrzymać Venna. Na schodach Edren podaje ci sztylet w wytartej pochwie. „Nosił go śledczy, u którego zaczynałem. Gdy świadek ryzykował dla prawdy, mistrz wyrywał na głowni jego imię. Dziś chciałby, żeby ten sztylet trafił do ciebie.”",[LEAVE]))
+
+dlg("dlg_fugitive_rolan",
+    n("start","Mężczyzna podtrzymuje zranione ramię. Co chwilę ogląda się w stronę kości rozsypanych na piasku. „Pomóż mi ich odeprzeć!”",[
+        o("Edren Vosk ma twój list gończy. Co wydarzyło się w Amalren?","story","quest:sq_head_price=listen"),
+        LEAVE],
+      alts=[("quest:sq_head_price=listen","Rolan osuwa się na burtę rozbitej łodzi i zaciska dłoń na ranie. „Dziękuję. Teraz widzę, że masz mój rysopis. Dasz mi powiedzieć, jak było?”")]),
+    n("story","„Rewident sprawdzał wykazy z Ław. Zarządca Silar Venn przez miesiące pobierał pieniądze na utrzymanie wioślarzy, którzy dawno nie żyli. Gdy rewident zażądał ksiąg, Venn wysłał jego i dwóch strażników po nie łodzią. Rozkazał wcześniej usunąć sworzeń steru.” Rolan wyciąga zawinięty w płótno pergamin. „Kiedy uciekłem z konwoju, bosman pomógł mi dostać się na kuter. Wcisnął mi ten rozkaz do ręki. W sądzie Venn zeznał, że to ja odprawiłem łódź. Tej nocy pełniłem wartę na ostrodze. Oba wpisy powinny być w rejestrze na Białym Nabrzeżu.”",[
+        o("Sprawdzę rejestr. Daj mi rozkaz.","end","quest:sq_head_price=listen",
+          "give:venn_order;stage:sq_head_price:verify;journal:Rolan ukryje się na wyspach do czasu ogłoszenia decyzji sędziego.;leave"),
+        o("Nie wierzę ci. Chwytaj za broń.","end","quest:sq_head_price=listen",
+          "stage:sq_head_price:duel;hostile"),
+        o("Muszę się zastanowić.","end")]))
+
+dlg("dlg_bounty_register",
+    n("start","Na pulpicie przy Białym Nabrzeżu leży rejestr odpraw i wacht. Wzdłuż grzbietu ciągną się odciski palców w atramencie.",[
+        o("[Porównaj rozkaz Venna z rejestrem]","match","quest:sq_head_price=verify;item:venn_order"),LEAVE]),
+    n("match","Numer i odcisk wyszczerbionej pieczęci na rozkazie zgadzają się z odprawą łodzi rewidenta. W rejestrze pod zgodą na wypłynięcie widnieje podpis Venna. Na sąsiedniej stronie dowódca wachty potwierdza, że Rolan od zmierzchu do świtu stał z nim na ostrodze.",[
+        o("[Przepisz oba wpisy dla Edrena]","end","quest:sq_head_price=verify;item:venn_order",
+          "stage:sq_head_price:report_truth;journal:Rejestr odpraw potwierdza autentyczność rozkazu Venna i zawiera podpisane alibi Rolana.")]))
 write("dialogues", DL)
 
 
@@ -1617,6 +1725,9 @@ def stage(id, text, objs, next=None, onComplete=None, marker=None, level=None): 
 def ob(type, target, count=1, text=None, location=None, tag=None, prior=False): return clean({"type":type,"target":target,"count":count,"text":text,"location":location,"tag":tag,"prior":prior or None})
 QUEST_NPCS = {'sq_torfun': ['soltys_przylesie'], 'sq_honey': ['beekeeper_pim'], 'sq_menhir': ['druid_fenwick'], 'sq_lisciopior': ['matron_aelira'], 'sq_rowni': ['ladrigal'], 'sq_vexra': ['vexra'], 'sq_born': ['born'], 'sq_topielica': ['bagniarka_wiesna'], 'sq_slonogrod': ['harbor_master_gunnar'], 'sq_uspieni': ['priest_uspienie'], 'sq_ritual': ['priest_uspienie'], 'sq_monastery': ['abbot_milczacy'], 'sq_zmijorosl': ['granndil_headman'], 'sq_tiara': ['kasztelan_walenhall'], 'sq_tiara_seal': ['kasztelan_walenhall'], 'sq_bell_camp': ['fair_wilhelm'], 'sq_skadra': ['skadra'], 'sq_kurrak': ['starszy_orvald'], 'sq_flour': ['kucharka_bryn'], 'sq_cistern': ['strazniczka_aldis'], 'sq_cascade': ['kanalarka_pippa'], 'sq_seal': ['faktor_brannoc'], 'sq_names': ['kamieniarz_hadrek']}
 QUEST_NPCS["sq_front_convoy"] = ["quartermaster_irmina"]
+QUEST_NPCS["sq_dune_caravan"] = ["ashdath_elder"]
+QUEST_NPCS["sq_head_price"] = ["bounty_hunter_edren"]
+QUEST_NPCS["sq_ancestors_hammer"] = ["durvan_smith_bram"]
 def quest(id, name, desc, stages, xp=0, gold=0, rewards=None, main=False, onComplete=None, level=1, region=None):
     Q.append(clean({"id":id,"name":name,"desc":desc,"stages":stages,"xp":xp,"gold":gold,"rewards":[{"item":i,"min":m} for i,m in (rewards or [])],"main":main,"onComplete":onComplete,"level":level,"region":region,"npcs":QUEST_NPCS.get(id)}))
 quest("main","Piąty Klucz","Rok 1046 III Ery. Od otwarcia Wrót Wymiarów słudzy Kainera pustoszą Galithię. Licze szukają zaginionego Klucza Tigarusa – piątego Klucza do Twierdzy Arthal.",[
@@ -1690,6 +1801,16 @@ quest("sq_ritual","Drugi krąg","Kultyści Kainera wrócili do krypt pod Elonhal
 quest("sq_skadra","Burza Północy","Skadra, przywódczyni Drimharów, wystawia cię na próbę.",[
   stage("duel","Pokonaj czempiona Drimharów przed grodem.",[ob("flag","flag:duel_yielded",text="Walcz z Harekiem, aż się podda")],"report",marker="grody_drimharow"),
   stage("report","Wróć do Skadry.",[],None,marker="grody_drimharow")],xp=500,gold=50,rewards=[("fur_cloak",1),("mammoth_fur",2)],onComplete="rep:galithia:5",level=8,region="galithia")
+quest("sq_dune_caravan","Woda dla Barin-Amal","Ishara potrzebuje pomocy przy osłonie wozu z wodą na pustynnym szlaku.",[
+  stage("prepare","Daj Isharze znać, kiedy zechcesz ruszyć z karawaną.",[ob("flag","flag:dune_caravan_departed",text="Wyrusz z karawaną")],"escort",marker="ashdath"),
+  stage("escort","Przeprowadź wóz przez szlak i odeprzyj skorpionich jeźdźców.",[ob("flag","flag:dune_caravan_saved",text="Doprowadź wóz z wodą do celu")],"report",marker="barin_amal"),
+  stage("report","Odbierz nagrodę za ocalenie karawany.",[],None,marker="ashdath")],xp=650,onComplete="rep:antryian:5",level=10,region="antryian")
+quest("sq_ancestors_hammer","Próba przy kowadle","Bram Miedzionity zaprasza na próbę podczas Święta Młota.",[
+  stage("work","Zanieś sztabę stali i węgiel Bramowi Miedzionitemu w Durvanie. Wykonaj i zahartuj klamrę do wozu.",[ob("flag","flag:ancestors_clasp_forged",text="Wykuj i zahartuj klamrę")],"report",marker="durvan"),
+  stage("report","Pokaż Bramowi gotową klamrę.",[],None,marker="durvan")],xp=120,level=2,region="galithia")
+quest("sq_last_powdermaster","Ostatni Prochmistrz","Pod Trzema Gardłami kryje się warsztat wygnanego rusznikarza z Kazalfell.",[
+  stage("meet","Odszukaj rusznikarza w warsztacie. Uważaj na rusznicę i ładunki prochowe.",[ob("flag","flag:powdermaster_dead",text="Pokonaj Ostatniego Prochmistrza")],"recover",marker="warsztat_prochmistrza"),
+  stage("recover","Podnieś rusznicę pozostawioną przez Prochmistrza.",[ob("collect","eye_of_kazalfell",1,"Zdobądź Oko Kazalfell")],None,marker="warsztat_prochmistrza")],xp=950,level=15,region="antryian")
 quest("sq_kurrak","Czaszki z kurhanów","Starszy Orvald z Graven chce odzyskać czaszki wykopane z valorańskich kurhanów.",[
   stage("barrow","Obejrzyj rozkopany kurhan na Wzgórzach Kurhanów.",[ob("flag","flag:kurrak_barrow",text="Zbadaj rozkopany kurhan")],"skulls",marker="wzgorza_kurhanow"),
   stage("skulls","Ślady prowadzą do obozu Krwawych Piór. Zdejmij czaszki ze stelaża szamana Kurraka – pokonaj go albo zakradnij się do ogniska.",[ob("collect","valoran_skulls",1,"Czaszki z kurhanów")],"report",marker="krwawe_piora"),
@@ -1711,4 +1832,16 @@ quest("sq_names","Imiona na pomniku","Hadrek z Xulvanu nie może skończyć tabl
   stage("witness","Znajdź na Polach Popielnych świadectwa obu stron: coś z mardańskiego kopca i coś z elfiego obozu.",[ob("collect","mardan_tag",1,"Tabliczka z mardańskiego kopca"),ob("collect","elven_ribbon",1,"Wstęga Zielonego Hufca")],"memory",marker="pola_popielne"),
   stage("memory","Odzyskaj wspomnienia Ewalda w Płaczącym Lesie. Pamięciożerca odda je, jeśli rozpozna coś, co należało do Ewalda – albo gdy zginie.",[ob("flag","flag:names_memory|flag:thought_thief_slain",text="Odzyskaj wspomnienia Ewalda")],"report",marker="placzacy_las"),
   stage("report","Wróć do Hadreka do Xulvanu.",[],None,marker="xulvan")],xp=450,gold=200,level=6,region="mardania")
+quest("sq_head_price","Cena głowy","Edren Vosk, łowca nagród z Białego Nabrzeża w Amalren, szuka Rolana Mertha. Skazany za zabójstwo królewskiego rewidenta i dwóch strażników zbiegł na południe.",[
+  stage("search","Popłyń z Szarego Języka na Wyspy Przeklętych i odszukaj Rolana Mertha.",[],marker="wyspy_przekletych"),
+  stage("rescue","Rolan odpiera atak przy miejscu lądowania. Pokonaj napastników, zanim go zabiją.",[
+      ob("flag","flag:island_skeleton_slain",text="Pokonaj szkielet"),
+      ob("flag","flag:island_ghoul_slain",text="Pokonaj ghula")],"listen",marker="wyspy_przekletych"),
+  stage("listen","Rolan przeżył atak. Możesz wysłuchać jego wersji wydarzeń.",[],marker="wyspy_przekletych"),
+  stage("duel","Rolan stanął do walki. Pokonaj go i zabierz głowę.",[],marker="wyspy_przekletych"),
+  stage("recover","Zabierz głowę Rolana. Leży tam, gdzie zginął.",[ob("collect","rolan_head",text="Zabierz głowę Rolana")],"report_head",marker="wyspy_przekletych"),
+  stage("report_head","Zanieś głowę Rolana Edrenowi na Białe Nabrzeże w Amalren.",[],marker="amalren"),
+  stage("verify","Porównaj rozkaz Venna z rejestrem odpraw i wacht na Białym Nabrzeżu w Amalren.",[],marker="amalren"),
+  stage("report_truth","Pokaż Edrenowi rozkaz Venna i odpisy z rejestru. Razem przedstawicie dowody sędziemu portowemu.",[],marker="amalren"),
+],xp=850,gold=450,level=8,region="mardania")
 write("quests", Q)

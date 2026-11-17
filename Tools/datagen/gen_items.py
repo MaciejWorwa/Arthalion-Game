@@ -31,6 +31,8 @@ weapon("warhammer","Młot bojowy","Jednoręczny młot o kwadratowym obuchu z kr�
 weapon("spear","Włócznia","Długie drzewce z grotem – trzyma wroga na dystans.",30,2.2,W(4,9,"pierce","spear",two=True,acc=6))
 weapon("morgras_sword","Morgraski miecz","Drewniany rdzeń z rzędami obsydianowych płytek – zadaje głębokie rany cięte. Kruchy, ale bezlitosny.",170,2.0,W(6,12,"cut","sword",crit=6),"uncommon",use=U(st=[("bleed",6,2)]),wiki="Morgraski miecz")
 weapon("narwhal_lance","Lanca z kła narwala","Spiralny kieł narwala na drzewcu – broń mamucich jeźdźców Drimharów. Tylko dla olbrzymów.",720,9.0,W(12,22,"pierce","spear",two=True,acc=4,crit=6),"rare",tags=["giant"],wiki="Lanca z kła narwala")
+weapon("dune_guardian_spear","Włócznia Strażnika Wydm","Szeroki, złocony grot na drzewcu owiniętym błękitną skórą. Jej boczne żebra chronią drzewce przy uderzeniu w pancerz skorpiona.",1850,2.8,W(14,23,"pierce","spear",two=True,acc=7,crit=5,pen=0.30),"legendary")
+weapon("ancestors_hammer","Młot Przodków","Stalowy obuch nosi miedziane znaki dawnych mistrzów Durvanu. Wyważenie pomaga prowadzić młot zarówno przy kowadle, jak i w walce.",760,2.8,W(8,15,"blunt","mace",crit=3,pen=0.15),"rare",mods={"skill_smithing":12})
 weapon("giant_club","Maczuga olbrzyma","Pień drzewa okuty żelazem. Dla Drimhara – w sam raz.",60,10.0,W(9,16,"blunt","mace",two=True),tags=["giant"])
 weapon("lodowy_kat","Lodowy Kat","Lanarski topór z lodu zahartowanego oddechem śnieżnego smoka. Ostrze w kształcie orła z rozłożonymi skrzydłami.",2200,3.0,W(14,24,"ice","axe",two=True,acc=5,crit=8,pen=0.3),"legendary",mods={"resist_ice":0.3,"spell_ice":0.15},use=U(st=[("frozen",2,1)]),wiki="Lodowy Kat")
 weapon("oak_staff","Dębowy kostur","Kostur wędrownego kapłana.",15,1.6,W(2,5,"blunt","staff",two=True),mods={"spell":0.05})
@@ -46,6 +48,7 @@ weapon("drimhar_bow","Łuk olbrzyma","Łuk wielki jak człowiek.",160,4.0,W(8,14
 #     Ogłuszająca → szansa na ogłuszenie, Przebijająca → przebicie pancerza, Szybka → celność/kryt., Powolna → kara do celności,
 #     Unieruchamiająca → szansa na unieruchomienie, Przeładowanie → kusze/broń prochowa.
 def ST(*l): return {"statuses":[{"status":s,"duration":d,"chance":c,"power":p} for s,d,c,p in l]}
+weapon("last_witness","Ostatni Świadek","Smukły sztylet z Czerwonej Stali, noszony niegdyś przez królewskiego śledczego. Na głowni wyryto imiona ludzi, których zeznania doprowadziły do skazania potężnych możnowładców. Ostatnie miejsce pozostawiono puste.",1650,0.6,W(7,12,"pierce","dagger",acc=10,crit=16,pen=0.25),"legendary",use=ST(("bleed",3,0.2,1)),wiki="Czerwona Stal")
 weapon("knife","Nóż","Zwykły nóż – do chleba, do lin, do wszystkiego. W walce lepszy niż nic.",8,0.3,W(1,4,"cut","dagger",acc=6,crit=6))
 weapon("knuckles","Kastet","Żelazne kółka na palce. Ulubiony argument portowych oprychów.",18,0.3,W(2,4,"blunt","dagger",acc=6),use=ST(("stun",1,0.08,1)))
 weapon("cudgel","Pałka","Okuta pałka strażnika – nie zabija, ale skutecznie kładzie spać.",14,1.2,W(3,6,"blunt","mace"),use=ST(("stun",1,0.12,1)))
@@ -64,6 +67,7 @@ weapon("short_bow","Krótki łuk","Lekki łuk jeźdźców – Krwawe Pióra strz
 weapon("longbow","Długi łuk","Łuk wysoki jak człowiek. Wymaga siły, ale strzała przebija kolczugę.",245,1.3,W(5,11,"pierce","bow",rng=9,two=True,acc=2,crit=4,ammo="arrows",pen=0.15),"uncommon")
 weapon("heavy_crossbow","Ciężka kusza","Naciągana korbą. Powolna, ale bełt przebija płytę.",350,4.5,W(9,16,"pierce","crossbow",rng=8,two=True,acc=2,crit=4,ammo="bolts",pen=0.4),"rare")
 weapon("arquebus","Arkebuz","Rura, proch i ołów z warsztatów Dzielnicy Prochowej w Kazalfell. Huk słychać w trzech wsiach.",525,4.0,W(11,20,"pierce","crossbow",rng=8,two=True,acc=-4,crit=6,ammo="powder_shot",pen=0.5),"rare")
+weapon("eye_of_kazalfell","Oko Kazalfell","Dwuręczna rusznica Ostatniego Prochmistrza. Na długiej lufie osadził mosiężny celownik w kształcie oka. Na kolbie wciąż widać spiłowany znak cechu.",2200,4.6,W(18,30,"pierce","crossbow",rng=10,two=True,acc=5,crit=10,ammo="powder_shot",pen=0.55),"legendary",tags=["unique"])
 weapon("pistol","Pistolet","Krótka broń prochowa – jeden strzał, potem długie ładowanie.",315,1.4,W(8,14,"pierce","crossbow",rng=5,acc=-2,crit=6,ammo="powder_shot",pen=0.4),"rare")
 item("powder_shot","Pocisk i proch","Ołowiana kula z odmierzoną porcją prochu.","ammo",3,0.05,99)
 item("arrows","Strzały","Wiązka strzał.","ammo",1,0.02,99)
@@ -115,6 +119,7 @@ arm("giant_leather_jacket","Skórzany kaftan olbrzyma","Utwardzana skóra mamuta
 arm("giant_leggings","Spodnie z mamuciej skóry","","legs",40,4.0,A(1),tags=["giant"])
 arm("travel_cloak","Płaszcz podróżny","Chroni przed deszczem i chłodem.","cloak",15,1.0,A(0,0,0,{"ice":0.1}),tags=["fits_all"])
 arm("fur_cloak","Futrzany płaszcz","Ciepły płaszcz – niezbędny zimą w górach.","cloak",60,2.0,A(0,0,0,{"ice":0.3}),tags=["fits_all"])
+arm("dreamers_shroud","Całun Śniących","Cienki, granatowy płaszcz przetykany bladą nicią. Tkanina nie szeleści w ruchu, a pod kapturem najciemniejsze ścieżki rysują się wyraźniej.","cloak",2100,0.7,A(1),"legendary",mods={"speed_pct":0.08,"skill_stealth":12,"darkvision":3},tags=["fits_all"])
 arm("dark_cloak","Ciemny płaszcz","Pomaga wtopić się w cień.","cloak",35,1.0,A(0),mods={"skill_stealth":5},tags=["fits_all"])
 arm("elven_cloak","Elfi płaszcz","Tkanina mieni się barwami lasu.","cloak",210,0.6,A(0),"rare",mods={"skill_stealth":10,"evasion":3},tags=["fits_all"])
 arm("desert_wrap","Pustynna chusta","Strój Pustynnych Elfów – chroni przed żarem.","cloak",50,0.8,A(0,0,0,{"fire":0.15}),tags=["fits_all"])
@@ -406,6 +411,8 @@ for suffix, name, desc, value, recipes in alchemy_books:
     item("book_alchemy_" + suffix, name, desc, "book", value, 0.3, 1, rarity="rare" if value >= 160 else "uncommon",
          use={"teachRecipes": recipes}, tags=["forbidden"] if suffix == "mykari" else None, icon="recipe_book")
 # fabularne
+item("rolan_head","Głowa Rolana Mertha","Nad lewym uchem widać bliznę opisaną w liście gończym. Edren Vosk z Amalren wypłaci za nią nagrodę.","quest",0,2.0)
+item("venn_order","Rozkaz Silara Venna","Oryginał rozkazu z pieczęcią odprawy. Zarządca poleca wyciągnąć sworzeń steru z łodzi przewożącej królewskiego rewidenta i jego eskortę przed nocnym wyjściem na Zachodnią Mieliznę.","quest",0,0.1)
 for qid,nm,desc in [("courier_letter","List z pieczęcią Durvanu","Zakrwawiony list Hadrika z Durvanu. Na pieczęci archiwum odcisnęły się ślady palców."),("kaldorn_seal","Glejt do Wysokiej Akademii","Zapieczętowany dokument. Noszący go może prosić Magistrę Ilse Varn o wgląd w zbiory."),("lanar_star_map","Gwiezdna mapa Lanarów","Kamienna płyta z układem ciał niebieskich – Wymiarów. Jedno miejsce zaznaczono płonącym okiem."),("tigarus_key_shard","Odłamek Klucza Tigarusa","Rozgrzany do czerwoności fragment metalu, który nigdy nie stygnie."),("tigarus_key","Klucz Tigarusa","Piąty Klucz do Twierdzy Arthal – zaginiony wraz z Lanarami. Pulsuje żarem Słońca."),("lich_orders","Rozkazy licza","Pergamin z rozkazami dla armii Kainera. Pismo wije się jak robaki – to szyfr kapłanów Kainera. Archiwista Thoren w Durvanie umie go odczytać i zapłaci za każdy taki pergamin."),("born_stone","Kamień Przodków rodu Żelazobrodych","Kamień, w którym ukryto duszę przodka Borna."),("bormfar_journal","Dziennik Bormfara","Notatki Łowcy Smoków o leżu w Wichrowych Grzbietach."),("vexra_sample","Próbka dla Vexry","Szczelnie zamknięta fiolka."),("blekitnik_cask","Beczułka Błękitnika","Beczułka miodu dla karczmy."),("refugee_amulet","Amulet uchodźczyni","Mały symbol Vinriego na rzemyku."),("menhir_shard","Odłamek menhiru","Kamień z kręgu druidów, pulsujący magią ziemi."),("arenda_seal_stones","Kamienie pieczętne kręgu","Siedem płaskich kamieni z wyrytymi znakami kręgu Arendy, każdy owinięty łykiem lipowym. Ciężkie jak na swój rozmiar."),("white_lady_silk","Biały jedwab","Nić Białej Pani – zimna jak lód."),("wrota_seal","Pieczęć Wrót","Kamień, który – według Lanarów – może zamknąć przejście między wymiarami."),("valoran_skulls","Czaszki z kurhanów","Siedem valorańskich czaszek owiniętych w rzemień z czerwonymi piórami. Na każdej ktoś wymalował popiołem znak ognia.")]:
     item(qid,nm,desc,"quest",0,0.2,1,rarity="rare")
 # --- skuteczność pancerzy wobec obrażeń cięte / kłute / obuchowe (1.0 = 100%; domyślnie 100% / 80% / 70%)
@@ -471,8 +478,8 @@ MATERIAL = [
     (("sun_",), "plate"),
     (("morgras",), "obsidian"),
     (("narwhal",), "bone"),
-    (("lodowy_kat","storm_blade","rowny_sword"), "red_steel"),
-    (("steel_","rapier","greatsword","halberd","glaive","flail","plate_greaves","pistol","arquebus","heavy_crossbow","warhammer","dawn_mace"), "steel"),
+    (("lodowy_kat","storm_blade","rowny_sword","last_witness"), "red_steel"),
+    (("steel_","rapier","greatsword","halberd","glaive","flail","plate_greaves","pistol","arquebus","eye_of_kazalfell","heavy_crossbow","warhammer","dawn_mace","ancestors_hammer","dune_guardian_spear"), "steel"),
     (("iron_","mace","battle_axe","saber","knuckles","knife","spear","chainmail","chain_","giant_mail","scale_armor","great_maul","war_pick","drimhar_helm","smith_hammer","buckler"), "iron"),
     (("staff","cudgel","giant_club","bow","wooden_shield","pavise","spiked_club","catch_pole","crossbow"), "wood"),
     (("leather","studded","drimhar_furs","giant_leggings","zmijorosl","smith_apron"), "leather"),

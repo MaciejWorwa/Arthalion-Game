@@ -3,6 +3,7 @@ import math
 import numpy as np
 from core import *
 import features as F
+import story_props
 
 TRAP_KINDS = ('spikes', 'darts', 'gas', 'fire', 'lightning', 'frost', 'acid', 'snare', 'rockfall')
 GODS = {'vinri': '#4aa3ff', 'tigarus': '#ff7a2a', 'pansus': '#c49a5a', 'buaan': '#e8e8a0', 'orillan': '#bfefff', 'kainer': '#9a5cff'}
@@ -957,7 +958,7 @@ def containers():
 
 
 def build(db_plants):
-    n = 0
+    n = story_props.build()
     for g in GODS:
         altar(g).save('objects', 'altar_' + g); n += 1
     lectern().save('objects', 'lectern'); campfire().save('objects', 'campfire')

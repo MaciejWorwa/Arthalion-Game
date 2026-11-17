@@ -4365,6 +4365,31 @@
   "hostileMagic": false
  },
  {
+  "pull": 2,
+  "id": "m_vine_pull",
+  "name": "Chwyt pnączy",
+  "desc": "Kolczaste pnącza ranią trafionego i przyciągają go do rośliny o maksymalnie dwa pola.",
+  "kind": "ranged",
+  "target": "enemy",
+  "range": 5,
+  "radius": 0,
+  "energy": 0,
+  "strain": 0,
+  "cooldown": 3,
+  "reqLevel": 1,
+  "dmgMult": 0.65,
+  "heal": 0,
+  "effects": [],
+  "selfEffects": [],
+  "passive": {},
+  "knockback": 0,
+  "moveTo": 0,
+  "sneakBonus": false,
+  "price": 0,
+  "projectile": "vine",
+  "hostileMagic": false
+ },
+ {
   "id": "m_bleed_claws",
   "name": "Rozszarpanie",
   "desc": "Szpony rozrywają ciało.",
@@ -4879,6 +4904,44 @@
   "moveTo": 0,
   "sneakBonus": false,
   "price": 0,
+  "hostileMagic": false
+ },
+ {
+  "windup": 2,
+  "id": "m_powder_charge",
+  "name": "Ładunek z zapalonym lontem",
+  "desc": "Prochmistrz podpala lont i ciska ładunek. Pole wybuchu można opuścić, zanim lont się dopali.",
+  "kind": "throw",
+  "element": "fire",
+  "target": "tile",
+  "range": 7,
+  "radius": 2,
+  "energy": 0,
+  "strain": 0,
+  "cooldown": 5,
+  "reqLevel": 1,
+  "dmgMult": 1.0,
+  "damage": {
+   "min": 9,
+   "max": 14,
+   "type": "fire"
+  },
+  "heal": 0,
+  "effects": [
+   {
+    "status": "burning",
+    "duration": 3,
+    "chance": 0.6,
+    "power": 1
+   }
+  ],
+  "selfEffects": [],
+  "passive": {},
+  "knockback": 0,
+  "moveTo": 0,
+  "sneakBonus": false,
+  "price": 0,
+  "projectile": "flask",
   "hostileMagic": false
  },
  {

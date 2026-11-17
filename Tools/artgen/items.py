@@ -369,6 +369,18 @@ def armor_icon(c, slot, col, iid):
         if 'greaves' in iid:
             c.hline(8, 14, 18, p[4]); c.hline(18, 24, 18, p[4])
     elif slot == 'cloak':
+        if iid == 'dreamers_shroud':
+            dusk = ramp(hx('#405071'), 5, 0.42)
+            cloth = c.mask_poly([(12, 5), (19, 5), (23, 9), (26, 20), (29, 27), (22, 26), (18, 29), (13, 27), (4, 29), (8, 17), (9, 9)])
+            c.shaded(cloth, dusk)
+            c.poly([(11, 8), (12, 4), (17, 3), (21, 6), (20, 10), (17, 12), (12, 11)], dusk[4])
+            c.poly([(13, 7), (17, 5), (19, 7), (17, 11), (14, 10)], dusk[0])
+            c.line(12, 13, 9, 25, dusk[3]); c.line(17, 13, 17, 26, dusk[1]); c.line(20, 14, 24, 24, dusk[2])
+            c.line(7, 27, 13, 25, hx('#9daec8')); c.line(18, 27, 22, 24, hx('#9daec8'))
+            for x, y in ((11, 21), (19, 17), (14, 24), (23, 25), (22, 21)):
+                c.px(x, y, hx('#c4d2de'))
+            c.px(16, 12, hx('#dce8eb'))
+            return
         m = c.mask_poly([(11, 5), (21, 5), (27, 28), (5, 28)])
         c.shaded(m, p)
         c.ellipse(16, 6, 6, 2.5, mul(col, 1.15))
@@ -455,6 +467,18 @@ def special_weapon(c, iid):
         for k in range(9):
             c.px(12 + k, 20 - k, st[4]); c.px(13 + k, 20 - k, st[2]); c.px(13 + k, 21 - k, st[1])
         c.thick(7, 25, 12, 20, w[2], 2)
+    elif iid == 'last_witness':
+        c.thick(6, 26, 13, 19, hx('#33282d'), 3)
+        for x, y in ((7, 24), (9, 22), (11, 20)):
+            c.line(x, y, x + 1, y + 1, hx('#937374'))
+        c.poly([(12, 18), (18, 10), (29, 3), (22, 15), (15, 21)], hx('#a34643'))
+        c.line(13, 18, 28, 4, hx('#f4ac92'))
+        c.line(16, 20, 22, 14, hx('#632833'))
+        for x, y in ((17, 16), (20, 13), (23, 10)):
+            c.px(x, y, hx('#f6cfab'))
+        c.thick(10, 17, 16, 23, hx('#8f6944'), 2)
+        c.line(10, 17, 15, 22, hx('#e9c185'))
+        c.blob(6, 26, 2, 2, ramp(hx('#b08a59'), 3, 0.3))
     elif iid == 'knuckles':
         for k in range(4):
             c.blob(10 + k * 4, 14, 2.2, 2.6, dk)
@@ -521,6 +545,21 @@ def special_weapon(c, iid):
             for a in range(0, 14, 2):
                 ang = a / 14 * math.tau
                 c.px(25 + math.cos(ang) * 3, 7 + math.sin(ang) * 3, st[4])
+    elif iid == 'dune_guardian_spear':
+        c.thick(4, 28, 22, 10, w[2], 3); c.line(4, 27, 21, 10, w[3])
+        c.thick(10, 23, 16, 17, hx('#3b6983'), 3)
+        c.line(10, 22, 16, 16, hx('#83acb9'))
+        c.poly([(18, 14), (19, 8), (23, 7), (29, 2), (28, 9), (25, 13), (22, 14)], hx('#a98548'))
+        c.poly([(20, 12), (22, 7), (29, 2), (26, 10), (23, 12)], hx('#e5c67a'))
+        c.line(20, 12, 28, 3, hx('#ffe3aa')); c.line(18, 14, 22, 14, hx('#8e713f'))
+    elif iid == 'ancestors_hammer':
+        c.thick(7, 28, 20, 13, w[2], 3); c.line(7, 27, 19, 13, w[3])
+        c.thick(7, 29, 11, 24, hx('#4b3833'), 3)
+        c.poly([(11, 10), (16, 5), (22, 8), (27, 9), (29, 14), (26, 19), (20, 18), (17, 14)], dk[2])
+        c.poly([(11, 10), (16, 5), (21, 8), (17, 12)], st[3]); c.line(12, 10, 16, 6, st[4])
+        c.poly([(23, 10), (27, 10), (29, 14), (26, 19), (21, 17)], st[1]); c.line(27, 10, 29, 14, st[3])
+        for x,y in ((18, 10), (20, 12), (22, 14)):
+            c.line(x, y, x - 2, y + 2, hx('#cf925e'))
     elif iid == 'warhammer':   # jednoręczny: krótki trzonek, kwadratowy obuch i dziób z tyłu
         c.thick(8, 28, 18, 14, w[2], 2); c.line(8, 27, 17, 14, w[3])
         c.rect(7, 26, 9, 28, dk[2])
@@ -581,6 +620,21 @@ def special_weapon(c, iid):
             c.px(16 + k, 9 + int(abs(k) * 0.4), dk[3]); c.px(16 + k, 10 + int(abs(k) * 0.4), dk[1])
         c.hline(4, 28, 12, (235, 235, 225, 255))
         c.rect(13, 22, 19, 25, (80, 80, 86, 255)); c.blob(16, 28, 2.5, 1.5, dk)
+    elif iid == 'eye_of_kazalfell':
+        steel = ramp(hx('#85878b'), 5, 0.38)
+        brass = ramp(hx('#c39048'), 5, 0.36)
+        stock = ramp(hx('#764237'), 5, 0.33)
+        c.thick(7, 23, 28, 7, steel[0], 4)
+        c.thick(8, 22, 28, 7, steel[2], 2)
+        c.line(9, 20, 27, 7, steel[4])
+        c.thick(28, 5, 29, 8, steel[1], 2)
+        c.px(29, 6, steel[4])
+        c.poly([(2, 23), (11, 17), (15, 20), (7, 27), (4, 29), (2, 27)], stock[2])
+        c.line(3, 24, 10, 19, stock[4]); c.line(3, 27, 6, 27, stock[0])
+        c.ellipse(13, 21, 2.5, 1.5, brass[0]); c.px(13, 21, stock[2])
+        c.line(20, 12, 22, 14, brass[2]); c.line(24, 9, 26, 11, brass[3])
+        c.line(16, 16, 16, 12, brass[2])
+        c.poly([(12, 11), (16, 8), (20, 10), (16, 13)], brass[1]); c.line(12, 10, 16, 8, brass[4]); c.px(16, 10, hx('#afdbcf'))
     elif iid in ('arquebus', 'pistol'):
         if iid == 'arquebus':
             c.thick(3, 22, 29, 9, dk[2], 2); c.line(3, 21, 29, 8, dk[4])
@@ -794,6 +848,11 @@ def make(item):
                                         [c.px(x + dx, y, (40, 30, 26, 255)) for (x, y) in ((11, 19), (21, 19), (16, 12)) for dx in (-1, 2)],
                                         c.line(6, 25, 26, 25, (150, 40, 30, 255)), c.line(25, 25, 28, 21, (190, 50, 40, 255)), c.px(28, 20, (30, 24, 20, 255))]}
         Q.update({
+            'rolan_head': lambda: [c.shaded(c.mask_poly([(6, 20), (10, 10), (19, 9), (24, 13), (27, 25), (21, 28), (9, 27)]), ramp(hx('#aeaca1'), 5, 0.35)),
+                                    c.poly([(12, 15), (14, 8), (20, 7), (23, 10), (21, 16), (17, 18)], hx('#b48b74')),
+                                    c.poly([(13, 12), (13, 8), (17, 6), (21, 7), (23, 10), (18, 10)], hx('#473338')),
+                                    c.line(7, 21, 19, 25, hx('#8b5450')), c.line(10, 20, 22, 24, hx('#dad1bf'))],
+            'venn_order': lambda: letter(c, hx('#456d78')),
             'flour_sack': lambda: [c.shaded(c.mask_poly([(8, 9), (24, 9), (27, 27), (5, 27)]), ramp((222, 212, 190, 255), 4, 0.3)),
                                    c.hline(9, 23, 9, (150, 120, 80, 255)), c.thick(13, 7, 19, 7, (150, 120, 80, 255), 1),
                                    c.blob(16, 19, 3, 3, ramp((180, 60, 50, 255), 3, 0.3))],

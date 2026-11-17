@@ -418,6 +418,64 @@
   "durability": 105
  },
  {
+  "id": "dune_guardian_spear",
+  "name": "Włócznia Strażnika Wydm",
+  "desc": "Szeroki, złocony grot na drzewcu owiniętym błękitną skórą. Jej boczne żebra chronią drzewce przy uderzeniu w pancerz skorpiona.",
+  "type": "weapon",
+  "value": 1850,
+  "weight": 2.8,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "legendary",
+  "weapon": {
+   "min": 14,
+   "max": 23,
+   "type": "pierce",
+   "cls": "spear",
+   "range": 1,
+   "twoHanded": true,
+   "acc": 7,
+   "crit": 5,
+   "armorPen": 0.3
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "material": "steel",
+  "durability": 260
+ },
+ {
+  "id": "ancestors_hammer",
+  "name": "Młot Przodków",
+  "desc": "Stalowy obuch nosi miedziane znaki dawnych mistrzów Durvanu. Wyważenie pomaga prowadzić młot zarówno przy kowadle, jak i w walce.",
+  "type": "weapon",
+  "value": 760,
+  "weight": 2.8,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "rare",
+  "weapon": {
+   "min": 8,
+   "max": 15,
+   "type": "blunt",
+   "cls": "mace",
+   "range": 1,
+   "twoHanded": false,
+   "acc": 0,
+   "crit": 3,
+   "armorPen": 0.15
+  },
+  "mods": {
+   "skill_smithing": 12
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "material": "steel",
+  "durability": 225
+ },
+ {
   "id": "giant_club",
   "name": "Maczuga olbrzyma",
   "desc": "Pień drzewa okuty żelazem. Dla Drimhara – w sam raz.",
@@ -758,6 +816,45 @@
   "light": 0,
   "material": "wood",
   "durability": 60
+ },
+ {
+  "id": "last_witness",
+  "name": "Ostatni Świadek",
+  "desc": "Smukły sztylet z Czerwonej Stali, noszony niegdyś przez królewskiego śledczego. Na głowni wyryto imiona ludzi, których zeznania doprowadziły do skazania potężnych możnowładców. Ostatnie miejsce pozostawiono puste.",
+  "type": "weapon",
+  "value": 1650,
+  "weight": 0.6,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "legendary",
+  "weapon": {
+   "min": 7,
+   "max": 12,
+   "type": "pierce",
+   "cls": "dagger",
+   "range": 1,
+   "twoHanded": false,
+   "acc": 10,
+   "crit": 16,
+   "armorPen": 0.25
+  },
+  "use": {
+   "statuses": [
+    {
+     "status": "bleed",
+     "duration": 3,
+     "chance": 0.2,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Czerwona Stal",
+  "material": "red_steel",
+  "durability": 340
  },
  {
   "id": "knife",
@@ -1329,6 +1426,37 @@
   "light": 0,
   "material": "steel",
   "durability": 150
+ },
+ {
+  "id": "eye_of_kazalfell",
+  "name": "Oko Kazalfell",
+  "desc": "Dwuręczna rusznica Ostatniego Prochmistrza. Na długiej lufie osadził mosiężny celownik w kształcie oka. Na kolbie wciąż widać spiłowany znak cechu.",
+  "type": "weapon",
+  "value": 2200,
+  "weight": 4.6,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "legendary",
+  "weapon": {
+   "min": 18,
+   "max": 30,
+   "type": "pierce",
+   "cls": "crossbow",
+   "range": 10,
+   "twoHanded": true,
+   "acc": 5,
+   "crit": 10,
+   "ammo": "powder_shot",
+   "armorPen": 0.55
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "unique"
+  ],
+  "light": 0,
+  "material": "steel",
+  "durability": 260
  },
  {
   "id": "pistol",
@@ -2575,6 +2703,35 @@
    "fits_all"
   ],
   "light": 0
+ },
+ {
+  "id": "dreamers_shroud",
+  "name": "Całun Śniących",
+  "desc": "Cienki, granatowy płaszcz przetykany bladą nicią. Tkanina nie szeleści w ruchu, a pod kapturem najciemniejsze ścieżki rysują się wyraźniej.",
+  "type": "armor",
+  "value": 2100,
+  "weight": 0.7,
+  "stack": 1,
+  "slot": "cloak",
+  "rarity": "legendary",
+  "armor": {
+   "armor": 1,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {
+   "speed_pct": 0.08,
+   "skill_stealth": 12,
+   "darkvision": 3
+  },
+  "categories": [],
+  "tags": [
+   "fits_all"
+  ],
+  "light": 0,
+  "material": "leather",
+  "durability": 205
  },
  {
   "id": "dark_cloak",
@@ -8850,6 +9007,34 @@
   "tags": [],
   "light": 0,
   "icon": "recipe_book"
+ },
+ {
+  "id": "rolan_head",
+  "name": "Głowa Rolana Mertha",
+  "desc": "Nad lewym uchem widać bliznę opisaną w liście gończym. Edren Vosk z Amalren wypłaci za nią nagrodę.",
+  "type": "quest",
+  "value": 0,
+  "weight": 2.0,
+  "stack": 1,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "venn_order",
+  "name": "Rozkaz Silara Venna",
+  "desc": "Oryginał rozkazu z pieczęcią odprawy. Zarządca poleca wyciągnąć sworzeń steru z łodzi przewożącej królewskiego rewidenta i jego eskortę przed nocnym wyjściem na Zachodnią Mieliznę.",
+  "type": "quest",
+  "value": 0,
+  "weight": 0.1,
+  "stack": 1,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
  },
  {
   "id": "courier_letter",

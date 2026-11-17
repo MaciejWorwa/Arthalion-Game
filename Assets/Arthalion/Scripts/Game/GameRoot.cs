@@ -605,6 +605,7 @@ namespace Arthalion.UnityGame
             {
                 // mieszkaniec: klik = rozmowa (także przez ladę, do 2 pól); atak – Shift+klik albo PPM → „Atakuj”
                 if (a is NpcActor npc && !hostile && !shift) { TalkOrApproach(npc); return; }
+                if (a is MonsterActor mon && !shift && game.CanAddress(mon)) { TalkOrApproach(mon); return; }
                 if ((hostile || shift) && game.stats.RangedWeapon && d > 1) { game.ShootAt(t); AfterPlayerAction(); return; }
                 if (d <= 1)
                 {
@@ -818,7 +819,7 @@ namespace Arthalion.UnityGame
             var e = Event.current;
             if (e.type == EventType.Layout || e.type == EventType.Repaint) { }
             uiRects.Clear();
-            if (screen == Screen2.Game && game.state != null) HandleMenuInput(e);
+            if (screen == Screen2.Game && game.state != null && panel != Panel.Dialogue) HandleMenuInput(e);
             else ctx = null;
             try
             {

@@ -1,8 +1,8 @@
 from common import write, clean
 N = []
-def npc(id, name, title, race, role, desc="", dialogue=None, shop=None, gender="m", god=None, teaches=None, location=None, wiki=None, sprite=None, startLocationOnly=False, successor=None, deathDrops=None, deathJournal=None):
+def npc(id, name, title, race, role, desc="", dialogue=None, shop=None, gender="m", god=None, teaches=None, location=None, wiki=None, sprite=None, startLocationOnly=False, successor=None, deathDrops=None, deathJournal=None, deathScript=None):
     N.append(clean({"id":id,"name":name,"title":title,"race":race,"role":role,"desc":desc,"dialogue":dialogue or ("dlg_"+id),"shop":shop,"gender":gender,"god":god,"teaches":teaches or [],"location":location,"wiki":wiki,"sprite":sprite,"startLocationOnly":startLocationOnly or None,
-                    "successor":successor,"deathDrops":[{"item":i,"cond":c} for i,c in (deathDrops or [])] or None,"deathJournal":deathJournal}))
+                    "successor":successor,"deathDrops":[{"item":i,"cond":c} for i,c in (deathDrops or [])] or None,"deathJournal":deathJournal,"deathScript":deathScript}))
 npc("courier","Hadrik z Durvanu","Ranny kurier","dwarf","villager","Galithijski kurier z raną od ostrza nieumarłego.",startLocationOnly=True)
 npc("quartermaster_irmina","Irmina z Hondfell","Kwatermistrzyni konwoju","human","villager","Pilnuje załadunku żywności i wyposażenia dla wojsk Galithii na Rubieżach Umarłych.",gender="f",location="hondfell")
 npc("ladrigal","Król Ladrigal","Król Ligortu","human","king","Potomek Erwina Żelaznorękiego. Lawiruje między możnymi rodami, gildiami i kapłanami.",location="kaldorn",wiki="Ladrigal")
@@ -16,6 +16,7 @@ npc("inquisitor_marek","Inkwizytor Marek Zwada","Inkwizytor świątynny","human"
 npc("magistra_ilse","Magistra Ilse Varn","Wysoka Akademia w Elonhall","gnome","trainer","Badaczka lanarskich ruin i Skrzydlatej Twierdzy.",gender="f",shop="academy",location="elonhall")
 npc("priest_uspienie","Brat Hostomił","Kapłan Kultu Wstrzymanego Oddechu","human","priest","Strażnik Uśpionych w kryptach Elonhall.",god="orillan",shop="temple",location="elonhall",wiki="Kult Wstrzymanego Oddechu")
 npc("archivist_thoren","Thoren Głębinowy","Archiwista Durvanu","dwarf","trainer","Autor listu, który niósł kurier.",location="durvan")
+npc("durvan_smith_bram","Bram Miedzionity","Kowal z Durvanu","dwarf","smith","Prowadzi próbę kowalską podczas Święta Młota.",dialogue="role_smith",shop="smith",location="durvan")
 npc("harbor_master_gunnar","Gunnar Słonowody","Zarządca portu","dwarf","captain","Uciekł ze Słonogrodu w 1033 roku.",shop="port",location="durvan")
 npc("vexra","Vexra „Iskra” Ningal","Arcymistrzyni Gildii Alchemików","gnome","alchemist","Lewa dłoń z mosiężnej protezy. Najbardziej niebezpieczna osoba w Kazalfell.",gender="f",shop="alchemist_guild",location="kazalfell",wiki="Vexra Ningal")
 npc("born","Born Żelazobrody","Cechmistrz Hutników","dwarf","smith","Przychodzi na obrady prosto z kuźni.",shop="smith_master",location="kazalfell",wiki="Born Żelazobrody")
@@ -29,6 +30,7 @@ npc("soltys_przylesie","Wójt Bogumił","Wójt Przylesia","human","villager","",
 npc("beekeeper_pim","Pim Miodnik","Pszczelarz z Ankandilu","gnome","merchant","",shop="honey",location="ankandil")
 npc("druid_fenwick","Fenwick Mchobrody","Druid z Kamiennych Ostępów","gnome","druid","Wie, gdzie kończy się bezpieczna ziemia.",location="grassdren",wiki="Druidzi",teaches=["entangle","stone_skin"])
 npc("matron_aelira","Matrona Aelira","Matrona Zielonej Grani","elf","noble","",gender="f",shop="elven",location="zielona_gran")
+npc("forester_liriel","Liriel","Leśniczka Zielonej Grani","elf","hunter","Sprawdza ścieżki na skraju Bezkresnej Puszczy, zanim wyjdą nimi drwale i zbieracze.",gender="f",location="zielona_gran")
 npc("bagniarz_olek","Olek Torfiarz","Bagniarz","human","hunter","Wydobywa torf z Hebanowych Moczarów.",location="hebanowe_moczary",wiki="Bagniarze")
 npc("starszy_orvald","Orvald","Starszy rodu Valoran","human","villager","Stary Valoranin, który pilnuje, by w Graven pamiętano o kurhanach przodków.",location="graven")
 npc("bagniarka_wiesna","Wiesna","Bagniarka-zielarka","human","herbalist","",gender="f",shop="herbalist",location="wiedzmie_torfowiska")
@@ -64,6 +66,10 @@ for _n in N:
         _n["deathJournal"] = "Bormfar Szalony nie żyje. Jego mapy zostały w Aethren – podobno ma tam córkę."
 npc("magister_teodor","Magister Teodor Wrzos","Asystent Magistry Ilse","human","villager","Uczeń Ilse Varn, który przejął jej pracownię i notatki.")
 npc("brenna","Brenna","Córka Bormfara","human","hunter","Ma bliznę nad brwią po ojcu i jego mapy po nim.",gender="f")
+npc("bounty_hunter_edren","Edren Vosk","Łowca nagród","human","hunter","Dawny tropiciel królewskiego śledczego. Na Białym Nabrzeżu wypytuje załogi o ludzi z listów gończych.",location="amalren")
+npc("fugitive_rolan","Rolan Merth","Zbieg z Amalren","human","guard","Były strażnik nabrzeża, skazany za zabójstwo królewskiego rewidenta i dwóch strażników.",location="wyspy_przekletych",
+    deathDrops=[("rolan_head","quest:sq_head_price")],
+    deathScript="stage:sq_head_price:recover;journal:Rolan zginął na Wyspach Przeklętych. Edren zapłaci za jego głowę.")
 write("npcs", N)
 
 S = []

@@ -237,6 +237,7 @@ namespace Arthalion
                 }
             }
             if (ab != null && ab.knockback > 0 && !def.dead) Knockback(att, def, ab.knockback);
+            if (ab != null && ab.pull > 0 && !def.dead) Pull(att, def, ab.pull);
             string critTxt = res.crit && final > 0 ? " Trafienie krytyczne!" : "";
             if (att == player && bash) Msg("Brak amunicji – uderzasz " + (stats.Weapon?.weapon?.cls == "bow" ? "łęczyskiem" : "kolbą") + ": " + def.name + " (" + final + ")." + critTxt, MsgType.Combat);
             else if (att == player) Msg("Trafiasz: " + def.name + " (" + final + ")." + critTxt, MsgType.Combat);
@@ -347,6 +348,19 @@ namespace Arthalion
                 def.x = nx; def.y = ny;
                 // odrzut na uzbrojoną pułapkę – wróg (albo ty) ją uruchamia
                 if (TriggerTrap(level.ObjectAt(nx, ny), def)) break;
+            }
+        }
+
+        void Pull(Actor source, Actor target, int distance)
+        {
+            foreach (var next in U.Line(target.Pos, source.Pos))
+            {
+                if (distance-- <= 0 || P2.Cheb(target.Pos, source.Pos) <= 1) break;
+                if (level.Blocked(next.x, next.y) || level.ActorAt(next.x, next.y) != null) break;
+                if (next.x != target.x && next.y != target.y && level.Blocked(target.x, next.y) && level.Blocked(next.x, target.y)) break;
+                target.x = next.x;
+                target.y = next.y;
+                if (TriggerTrap(level.ObjectAt(next.x, next.y), target)) break;
             }
         }
 
@@ -568,10 +582,14 @@ namespace Arthalion
             {
                 Msg(n.name + " ginie.", MsgType.Combat);
                 OnRecipientKilled(n);
+                if (killer == player) GainXp(10 + n.Level * 5);
+                if (!n.generic && n.npcId != null && (killer == player || !string.IsNullOrEmpty(n.def?.deathScript)))
+                {
+                    SetVar("dead_" + n.npcId, 1);
+                    OnNamedNpcKilled(n);
+                }
                 if (killer == player)
                 {
-                    GainXp(10 + n.Level * 5);
-                    if (!n.generic && n.npcId != null) { SetVar("dead_" + n.npcId, 1); OnNamedNpcKilled(n); }
                     if (n.faction == Faction.Town && !string.IsNullOrEmpty(state.pc.god)) ChangeFaith(-5);   // zabicie mieszkańca to grzech
                     if (n.faction == Faction.Town && !n.hostile) Crime(n, "morderstwo");
                     else if (n.faction == Faction.Town) { var loc = db.Location(level.locationId); if (loc != null && loc.kingdom != null) U.Add(state.reputation, loc.kingdom, -5); }
@@ -1000,7 +1018,8 @@ namespace Arthalion
             if (!Fov.LineOfSight(level, player.Pos, target)) { Msg("Brak linii strzału.", MsgType.Bad); return false; }
             if (!ConsumeAmmo()) return false;
             player.flipX = target.x < player.x;
-            Fx("projectile", player.Pos, target, null, "#e8d8a0", 0, ws.cls == "crossbow" ? "bolt" : "arrow");
+            string projectile = ws.ammo == "powder_shot" ? "bullet" : ws.cls == "crossbow" ? "bolt" : "arrow";
+            Fx("projectile", player.Pos, target, null, "#e8d8a0", 0, projectile);
             Attack(player, t, null, true);
             BreakStealth();
             EndPlayerAction(100);

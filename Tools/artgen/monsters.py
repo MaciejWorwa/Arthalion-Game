@@ -720,6 +720,8 @@ def build(db_monsters):
     # --- starcia z celem: posłaniec bandy, przewodnik z krypt, wóz kupiecki
     M['bandit_runner'] = lambda: hm('bandit_runner', 'human', '#f1c7a5', '#7a4a22', dict(shirt='#8a6a3a', style='leather', pants='#5a4a30', boots='#3a2a18', hat='bandana', hat_col='#a03a2a', weapon='horn', belt='#3a2a18'))
     M['guide_radosz'] = lambda: hm('guide_radosz', 'human', '#f1c7a5', '#6a4a2a', dict(shirt='#9aa4ae', style='robe', sleeve='#8e98a2', pants='#7a8490', boots='#4a3a2a', trim='#cfe6f5', weapon='staff_holy', belt='#5a6a7a'))
+    M['dune_guard_nahir'] = lambda: hm('dune_guard_nahir', 'elf', '#c88e62', '#382d29', dict(shirt='#b39867', style='leather', pants='#887453', boots='#614d35', hat='hood', hat_col='#e0c38f', weapon='spear', belt='#43748b'))
+    M['last_powdermaster'] = lambda: hm('last_powdermaster', 'gnome', '#b49b7d', '#a8a195', dict(shirt='#665e48', style='apron', pants='#4e4d51', boots='#403430', hat='bandana', hat_col='#835245', weapon='arquebus', belt='#b27a46'), hs='bald', beard='short')
     M['merchant_wagon'] = lambda: wagon()
     import creatures   # grafiki rysowane na podstawie ilustracji z Lore świata
     M.update(creatures.OVERRIDES)
@@ -729,6 +731,8 @@ def build(db_monsters):
         spr = m.get('sprite') or mid
         if mid in M:
             c = M[mid]()
+        elif spr in M:
+            continue   # wariant korzysta z grafiki innego potwora
         else:
             print('BRAK grafiki potwora', mid)
             continue

@@ -71,7 +71,8 @@ namespace Arthalion
             Level res = null;
             List<RectI> dungeonRooms = null;
             int floor = def.TowerFloor(depth);
-            if (floor > 0) res = GenerateTower(def, depth, floor, seed);
+            if (def.id == "warsztat_prochmistrza") res = GeneratePowderWorkshop(seed);
+            else if (floor > 0) res = GenerateTower(def, depth, floor, seed);
             else if (depth > 0 && def.dungeon != null) res = GenerateDungeon(def, depth, seed, out dungeonRooms);
             else if (depth == 0 && !legacySettlement) res = GenerateCustomSettlement(def, seed);
             if (res == null)
@@ -407,21 +408,128 @@ namespace Arthalion
                     foreach (var spawn in lv.spawns)
                         if (spawn.monster == story.monster) { target = new P2(spawn.x, spawn.y); break; }
                 }
-                var point = StoryObjectSpot(target);
-                if (point.HasValue && depth == 0 && PathFinder.Find(lv, anchor, point.Value, 7000, true) == null) point = null;
-                if (!point.HasValue) point = StoryObjectSpot(anchor);
+                bool watchtower = depth == 0 && story.landmark == "pass_watchtower";
+                bool remote = depth == 0 && story.landmark == "remote";
+                var point = watchtower ? PassWatchtowerSpot(anchor) : remote ? RemoteStorySpot(anchor) : StoryObjectSpot(target);
+                if (!watchtower && !remote)
+                {
+                    if (point.HasValue && depth == 0 && PathFinder.Find(lv, anchor, point.Value, 7000, true) == null) point = null;
+                    if (!point.HasValue) point = StoryObjectSpot(anchor);
+                }
                 if (!point.HasValue) continue;
-                var o = lv.AddObject("special", point.Value.x, point.Value.y, story.sprite ?? "lanar_sigil");
+                var o = lv.AddObject("special", point.Value.x, point.Value.y, story.sprite ?? "lanar_sigil", blocks: watchtower, opaque: watchtower);
                 o.name = story.name;
                 o.script = "dialogue:" + story.dialogue;
-                lv.AddLabel(story.name, o.x, o.y, "landmark", o.x, o.y);
+                lv.AddLabel(story.name, o.x, o.y, "landmark", o.x, o.y + (watchtower ? 1 : 0));
                 StoryLabelCond(story, o);
+                if (story.dialogue == "dlg_powder_workshop") lv.entries["powder_workshop"] = point.Value;
                 if (story.entrance)
                     foreach (var dd in P2.Dirs8) { var e = new P2(o.x + dd.x, o.y + dd.y); if (m.In(e) && !lv.Blocked(e.x, e.y) && lv.ObjectAt(e.x, e.y) == null) { lv.entries["stairs_down"] = e; break; } }
                 if (story.dialogue == "dlg_arenda_tiara")
                     foreach (var chest in lv.objects)
                         if (chest.kind == "chest") chest.items.RemoveAll(s => s.id == "stone_tiara");
             }
+        }
+
+        P2? RemoteStorySpot(P2 start)
+        {
+            var target = new P2(m.w / 4, m.h / 4);
+            var reach = ReachableFrom(lv, start);
+            var occupied = new HashSet<P2>(lv.entries.Values);
+            foreach (var sp in lv.spawns) occupied.Add(new P2(sp.x, sp.y));
+            foreach (var o in lv.objects) occupied.Add(o.Pos());
+            P2? best = null;
+            int distance = int.MaxValue;
+            for (int y = 3; y < m.h - 3; y++)
+                for (int x = 3; x < m.w - 3; x++)
+                {
+                    var p = new P2(x, y);
+                    int offset = Math.Abs(x - target.x) + Math.Abs(y - target.y);
+                    if (offset >= distance || !reach[m.I(x, y)] || P2.Cheb(p, start) < 16 || lv.Blocked(x, y)
+                        || m.G(x, y).water || occupied.Contains(p) || IsRoadNear(x, y)) continue;
+                    if (PathFinder.Find(lv, start, p, 6000, true) == null) continue;
+                    best = p;
+                    distance = offset;
+                }
+            return best ?? StoryObjectSpot(start);
+        }
+
+        Level GeneratePowderWorkshop(long seed)
+        {
+            const int width = 25, height = 17, entryY = 8;
+            Init(width, height, seed, "dungeon_volcano");
+            lv.dark = true;
+            for (int y = 0; y < height; y++)
+                for (int x = 0; x < width; x++)
+                {
+                    m.SetG(x, y, x < 7 || y < 4 ? "basalt_floor" : "stone_floor");
+                    m.variant[m.I(x, y)] = (byte)rng.Next(4);
+                    bool boundary = x == 0 || y == 0 || x == width - 1 || y == height - 1;
+                    bool passageWall = x is >= 1 and <= 6 && (y < 6 || y > 10);
+                    bool cover = (x == 9 || x == 18) && (y is >= 5 and <= 7 || y is >= 10 and <= 12);
+                    if ((boundary || passageWall || cover) && !(x == 0 && y == entryY)) m.SetF(x, y, "basalt_wall");
+                }
+
+            var exit = lv.AddObject("exit", 0, entryY, "powder_workshop_door");
+            exit.name = "Wyjście na Trzy Gardła";
+            exit.data = "trzy_gardla";
+            exit.data2 = "powder_workshop";
+            lv.entries["start"] = new P2(2, entryY);
+            lv.entries["edge"] = lv.entries["start"];
+            lv.spawns.Add(new SpawnPoint { id = 8000, x = 16, y = 8, monster = "last_powdermaster" });
+            foreach (var p in new[] { new P2(5, 6), new P2(11, 5), new P2(16, 11), new P2(21, 7) })
+                m.SetF(p.x, p.y, "brazier");
+
+            lv.AddObject("decoration", 22, 8, "anvil", true).name = "Kowadło rusznikarza";
+            lv.AddObject("decoration", 15, 3, "alchemy_table", true).name = "Stół do mieszania wyciągów";
+            lv.AddObject("decoration", 21, 12, "chest", true).name = "Puste skrzynie po prochu";
+            var vent = lv.AddObject("special", 14, 6, "powder_exhaust_valve", true);
+            vent.name = "Zawór wyciągu";
+            vent.data = "powder_exhaust";
+            return lv;
+        }
+
+        P2? PassWatchtowerSpot(P2 start)
+        {
+            // Ścieżka odchodzi od północnej strony traktu w środkowej części przełęczy.
+            // Nie zmienia położenia wrogów, roślin ani identyfikatorów pozostałych obiektów.
+            var occupied = new HashSet<P2>(lv.entries.Values);
+            foreach (var o in lv.objects) occupied.Add(new P2(o.x, o.y));
+            foreach (var s in lv.spawns) occupied.Add(new P2(s.x, s.y));
+            foreach (var n in lv.pendingNpcs) occupied.Add(new P2(n.x, n.y));
+
+            List<P2> bestTrail = null;
+            int bestCuts = int.MaxValue;
+            for (int x = m.w / 3; x < m.w * 2 / 3; x++)
+            {
+                var from = new P2(x - 3, start.y);
+                var bend = new P2(from.x, start.y - 5);
+                var turn = new P2(x, bend.y);
+                var site = new P2(x, start.y - 9 - x % 3);
+                if (occupied.Contains(new P2(site.x - 1, site.y)) || occupied.Contains(new P2(site.x + 1, site.y))) continue;
+                var trail = new List<P2> { from };
+                trail.AddRange(U.Line(from, bend));
+                trail.AddRange(U.Line(bend, turn));
+                trail.AddRange(U.Line(turn, site));
+                if (trail.Exists(p => occupied.Contains(p) || m.G(p.x, p.y).water)) continue;
+                int cuts = trail.FindAll(p => lv.Blocked(p.x, p.y)).Count;
+                if (cuts >= bestCuts || PathFinder.Find(lv, start, from, 7000, true, allowTargetBlocked: false) == null) continue;
+                bestTrail = trail;
+                bestCuts = cuts;
+                if (bestCuts == 0) break;
+            }
+            if (bestTrail == null) return null;
+
+            var tower = bestTrail[bestTrail.Count - 1];
+            for (int i = 1; i < bestTrail.Count; i++)
+            {
+                var p = bestTrail[i];
+                m.SetF(p.x, p.y, null);
+                m.SetG(p.x, p.y, i < bestTrail.Count - 2 ? "dirt_road" : "stone_floor");
+            }
+            foreach (int dx in new[] { -1, 1 })
+                if (!m.HasF(tower.x + dx, tower.y)) m.SetF(tower.x + dx, tower.y, "rubble");
+            return tower;
         }
 
         /// <summary>Ostatnio dodany podpis obiektu fabularnego dostaje warunek widoczności (labelIf) i klucz „zobaczone”.</summary>
@@ -1684,6 +1792,8 @@ namespace Arthalion
                         b = buildings.Find(bb => bb.type == np.building && (!matchTempleGod || bb.type != "temple" || np.god == null || bb.god == np.god));
                     P2 p;
                     if (np.npc != null && lv.entries.TryGetValue("npc:" + np.npc, out var site)) p = site;
+                    else if (np.building == "dock" && lv.labels.Find(l => l.kind == "dock") is MapLabel dock
+                        && StoryObjectSpot(new P2(dock.tx, dock.ty)) is P2 shore) p = shore;
                     else if (b != null && b.npcSpots.Count > 0) { p = b.npcSpots[0]; b.npcSpots.RemoveAt(0); }
                     else if (b != null) p = new P2(b.r.cx, b.r.cy);
                     else p = RandomOpen(lv.entries.TryGetValue("plaza", out var pl) ? pl : new P2(m.w / 2, m.h / 2), 6);
@@ -1915,7 +2025,7 @@ namespace Arthalion
                 if (pier == 0)
                 {
                     lv.entries["dock"] = new P2(px, startY + 1);
-                    lv.AddLabel("Przystań", px + 1, startY - 2, "dock", px, startY);
+                    lv.AddLabel(ld.id == "amalren" ? "Białe Nabrzeże" : "Przystań", px + 1, startY - 2, "dock", px, startY);
                     if (!HasNamedRole("captain")) AddNpc("captain", new P2(px + 1, startY + 1), null, null, "port");
                     var boat = new P2(px + 2, startY + 4);
                     if (m.In(boat.x, boat.y)) m.SetF(boat.x, boat.y, "boat");
@@ -2975,6 +3085,26 @@ namespace Arthalion
                 case "convoy":
                     BuildConvoyPass(seed);
                     break;
+                case "dune_caravan":
+                    {
+                        Init(36, 24, seed, "desert", db.Location("barin_amal"));
+                        FillGround();
+                        int road = m.h / 2;
+                        ScatterFeatures(biome.featureDensity, (x, y) => Math.Abs(y - road) > 2);
+                        for (int x = 0; x < m.w; x++) m.SetG(x, road, "dirt_road");
+                        for (int x = 5; x <= 28; x++) lv.route.Add(new P2(x, road));
+                        lv.entries["start"] = new P2(4, road + 1);
+                        lv.marks["wagon"] = lv.route[0];
+                        lv.marks["exit"] = lv.route[lv.route.Count - 1];
+                        lv.marks["dune_guard"] = new P2(6, road - 1);
+                        lv.marks["north"] = new P2(13, road - 5);
+                        lv.marks["south"] = new P2(21, road + 5);
+                        var exit = lv.AddObject("exit", 1, road, "sign_generic");
+                        exit.name = "Powrót do Ashdath";
+                        lv.AddLabel(exit.name, exit.x, exit.y, "gate");
+                        lv.name = "Pustynia Barin-Amal – karawana";
+                        break;
+                    }
                 case "ford":
                     {
                         Init(42, 28, seed, string.IsNullOrEmpty(biomeId) ? "plains" : biomeId);

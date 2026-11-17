@@ -1030,5 +1030,14 @@
   "danger": 0.3,
   "winterClosed": false,
   "km": 0
+ },
+ {
+  "a": "trzy_gardla",
+  "b": "warsztat_prochmistrza",
+  "type": "trail",
+  "danger": 0,
+  "winterClosed": false,
+  "km": 4,
+  "reqFlag": "powder_workshop_found"
  }
 ]

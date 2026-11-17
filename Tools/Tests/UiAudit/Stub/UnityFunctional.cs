@@ -311,7 +311,7 @@ namespace UnityEngine
         public static Event current;
         public EventType type, rawType; public KeyCode keyCode; public Vector2 mousePosition, delta; public int button, clickCount; public bool shift, control, alt, command, capsLock, isKey, isMouse, isScrollWheel, functionKey, numeric;
         public char character; public EventModifiers modifiers; public string commandName;
-        public void Use() { }
+        public void Use() { type = EventType.Used; }
         public static Event KeyboardEvent(string k) => null;
     }
     public enum TextAnchor { UpperLeft, UpperCenter, UpperRight, MiddleLeft, MiddleCenter, MiddleRight, LowerLeft, LowerCenter, LowerRight }

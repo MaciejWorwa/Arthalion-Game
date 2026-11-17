@@ -510,6 +510,10 @@ class Hum:
         elif kind == 'crossbow':
             c.hline(x - 3, x + 3, y - 3, wood[2]); c.vline(x, y - 4, y + 2, wood[1])
             c.line(x - 3, y - 3, x - 4, y - 1, steel[2]); c.line(x + 3, y - 3, x + 4, y - 1, steel[2])
+        elif kind == 'arquebus':
+            c.thick(x - 5, y + 3, x + 4, y - 7, wood[1], 2)
+            c.thick(x - 2, y, x + 6, y - 10, steel[1], 2)
+            c.line(x - 2, y - 1, x + 5, y - 10, steel[3]); c.px(x + 2, y - 6, gold)
         elif kind == 'flask':
             c.rect(x - 1, y - 3, x + 1, y, (120, 220, 140, 255)); c.px(x, y - 4, (210, 210, 220, 255)); c.px(x - 1, y - 2, (200, 255, 210, 255))
         elif kind == 'horn':   # róg sygnałowy posłańca

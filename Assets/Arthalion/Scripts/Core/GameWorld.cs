@@ -147,12 +147,13 @@ namespace Arthalion
             scen = null;
             ApplyLevelState(ls);
             UpdateDeathGate();
+            UpdateStoryObjectVisuals();
             ApplyHouse();
             if (locId == "las_ostatniej_piesni" && Var("arenda_tiara_decided") > 0)
                 foreach (var o in level.objects)
                     if (o.kind == "chest" && o.items.RemoveAll(s => s.id == "stone_tiara") > 0) SaveObjectState(o);
             ApplyJailToLevel();
-            PopulateLevel(ls, ld);
+            PopulateLevel(ls, ld, reloading: entry == null);
             if (previousActors != null)
                 foreach (var actor in level.actors)
                     if (actor is NpcActor n && !n.generic && !string.IsNullOrEmpty(n.npcId))
@@ -170,6 +171,7 @@ namespace Arthalion
             ApplyThadwenFields();
             PlacePlayer(entry);
             EnsureDuelChampion();
+            PlaceIslandBounty();
             ls.lastVisitDay = state.time.day;
             UpdateVisibility();
         }
@@ -198,6 +200,27 @@ namespace Arthalion
             if (gate == null) return;
             gate.sprite = "death_gate_sealed";
             level.InvalidateLights();
+        }
+
+        void UpdateStoryObjectVisuals()
+        {
+            if (level == null || level.depth != 0) return;
+            switch (level.locationId)
+            {
+                case "zelazny_fort":
+                    var lamps = level.objects.Find(o => o.script == "dialogue:dlg_fort_lamps");
+                    if (lamps == null) break;
+                    bool lit = Var("fort_signal_lit") > 0 || Var("fort_signal_done") > 0;
+                    string sprite = lit ? "fort_signal_lamps_lit" : "fort_signal_lamps";
+                    if (lamps.sprite == sprite) break;
+                    lamps.sprite = sprite;
+                    level.InvalidateLights();
+                    break;
+                case "pola_popielne":
+                    var banner = level.objects.Find(o => o.script == "dialogue:dlg_names_elf");
+                    if (banner != null) banner.sprite = Var("names_ribbon_taken") > 0 ? "banner_scorched_bare" : "banner_scorched";
+                    break;
+            }
         }
 
         void MoveDroppedItemsToStart(LevelState ls)
@@ -400,7 +423,8 @@ namespace Arthalion
                 if (a is MonsterActor m)
                 {
                     if (m.summoned) continue;
-                    ls.actors.Add(new SavedActor { kind = "monster", def = m.def.id, x = m.x, y = m.y, hp = m.hp, spawn = m.spawnId, homeX = m.home.x, homeY = m.home.y, provoked = m.provoked, duelChampion = m.duelChampion });
+                    ls.actors.Add(new SavedActor { kind = "monster", def = m.def.id, x = m.x, y = m.y, hp = m.hp, spawn = m.spawnId, homeX = m.home.x, homeY = m.home.y, provoked = m.provoked, duelChampion = m.duelChampion,
+                        sleepTurns = m.def.id == "last_powdermaster" ? (m.GetStatus("sleep")?.turns ?? 0) : 0 });
                 }
                 else if (a is NpcActor n)
                 {
@@ -440,7 +464,7 @@ namespace Arthalion
             return died > 0 && state.time.day + 1 - died >= 1 ? su : null;
         }
 
-        /// <summary>Śmierć nazwanej postaci z ręki gracza: dzień śmierci, przedmioty fabularne z ciała, wpis w dzienniku,
+        /// <summary>Fabularna śmierć nazwanej postaci: dzień śmierci, przedmioty z ciała, wpis w dzienniku,
         /// porażka zadań, których była zleceniodawcą lub miejscem rozliczenia.</summary>
         void OnNamedNpcKilled(NpcActor n)
         {
@@ -451,6 +475,7 @@ namespace Arthalion
                 foreach (var dd in def.deathDrops)
                     if (db.Item(dd.item) != null && CheckCond(dd.cond)) DropItem(n.x, n.y, new ItemStack(dd.item, 1));
                 if (!string.IsNullOrEmpty(def.deathJournal)) { Journal(def.deathJournal); Msg(def.deathJournal, MsgType.Quest); }
+                if (!string.IsNullOrEmpty(def.deathScript)) RunScript(def.deathScript, null);
             }
             foreach (var q in db.quests.Values)
             {
@@ -471,7 +496,7 @@ namespace Arthalion
             return location.id == (homeland?.startLocation ?? "przylesie");
         }
 
-        void PopulateLevel(LevelState ls, LocationDef ld)
+        void PopulateLevel(LevelState ls, LocationDef ld, bool reloading)
         {
             bool restore = ls.actorsSaved && state.time.day - ls.lastVisitDay < 3 && !level.isEncounter;
             var dyingNpcs = new HashSet<string>();
@@ -493,6 +518,7 @@ namespace Arthalion
                         if (!Swimmer(m.def) || SwimTile(m.def, sa.homeX, sa.homeY))
                             m.home = new P2(sa.homeX, sa.homeY);
                         m.provoked = sa.provoked; m.duelChampion = sa.duelChampion;
+                        if (reloading && sa.sleepTurns > 0) AddStatus(m, "sleep", sa.sleepTurns);
                         if (m.duelChampion) m.name = "Harek, czempion Skadry";
                     }
                     else if (sa.kind == "npc")
@@ -510,7 +536,12 @@ namespace Arthalion
                 {
                     if (string.IsNullOrEmpty(np.npc) || present.Contains(np.npc)) continue;
                     if (!string.IsNullOrEmpty(np.reqVar) && Var(np.reqVar) == 0) continue;
-                    if (CanPlaceNamedNpc(np.npc, ld)) { CreateNpc(np.npc, np.role, np.race, np.x, np.y, np.shop, np.dialogue, np.god, np.name, false, np.outfit); present.Add(np.npc); }
+                    if (CanPlaceNamedNpc(np.npc, ld))
+                    {
+                        var p = FreeSpotNear(new P2(np.x, np.y));
+                        CreateNpc(np.npc, np.role, np.race, p.x, p.y, np.shop, np.dialogue, np.god, np.name, false, np.outfit);
+                        present.Add(np.npc);
+                    }
                     else { var su = SuccessorFor(np.npc, ld); if (su != null && !present.Contains(su)) { CreateNpc(su, null, null, np.x, np.y, null, null, null, null, false, null); present.Add(su); } }
                 }
                 SpawnMapMonsters(ls, missingOnly: true);

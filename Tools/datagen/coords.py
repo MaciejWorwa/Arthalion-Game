@@ -20,7 +20,7 @@ P = {
  "zlota_knieja":("s",630,385),"elonhall":("s",683,458),"graven":("s",467,462),"cienista_skala":("s",535,512),"spekane_rowniny":("s",440,548),
  "wzgorza_kurhanow":("s",360,578),"krwawe_piora":("s",440,595),"martwe_kotliny":("s",545,605),"ashdath":("s",627,622),"barin_amal":("s",560,668),
  "dolina_kosci":("s",255,655),"brama_wisielcow":("s",410,640),"veymark":("s",360,708),"winna_przystan":("s",352,730),"wieze_pansusa":("s",190,712),
- "kazalfell":("s",285,748),"trzy_gardla":("s",245,800),"bastion_sepow":("s",510,730),"szary_jezyk":("s",495,838),"wyspy_przekletych":("s",575,905),
+ "kazalfell":("s",285,748),"trzy_gardla":("s",245,800),"warsztat_prochmistrza":("s",225,784),"bastion_sepow":("s",510,730),"szary_jezyk":("s",495,838),"wyspy_przekletych":("s",575,905),
  "czarny_brod":("s",795,513),"aethren":("s",820,632),"wichrowe_grzbiety":("s",880,705),"tharwern":("s",945,492),"korytarz_bogow":("s",925,432),
  "skrzydlata_twierdza":("s",895,378),"orle_gory":("s",790,320),"plemiona_murahinow":("s",830,458),"plaskowyz_cieni":("s",905,300),
  # Mardania

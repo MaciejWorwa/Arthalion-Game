@@ -166,6 +166,19 @@
     "location": "durvan"
   },
   {
+    "id": "durvan_smith_bram",
+    "name": "Bram Miedzionity",
+    "title": "Kowal z Durvanu",
+    "race": "dwarf",
+    "role": "smith",
+    "desc": "Prowadzi próbę kowalską podczas Święta Młota.",
+    "dialogue": "role_smith",
+    "shop": "smith",
+    "gender": "m",
+    "teaches": [],
+    "location": "durvan"
+  },
+  {
     "id": "harbor_master_gunnar",
     "name": "Gunnar Słonowody",
     "title": "Zarządca portu",
@@ -335,6 +348,18 @@
     "desc": "Elficka matrona Zielonej Grani, dbająca o interesy tamtejszej społeczności.",
     "dialogue": "dlg_matron_aelira",
     "shop": "elven",
+    "gender": "f",
+    "teaches": [],
+    "location": "zielona_gran"
+  },
+  {
+    "id": "forester_liriel",
+    "name": "Liriel",
+    "title": "Leśniczka Zielonej Grani",
+    "race": "elf",
+    "role": "hunter",
+    "desc": "Sprawdza ścieżki na skraju Bezkresnej Puszczy, zanim wyjdą nimi drwale i zbieracze.",
+    "dialogue": "dlg_forester_liriel",
     "gender": "f",
     "teaches": [],
     "location": "zielona_gran"
@@ -618,5 +643,36 @@
     "gender": "f",
     "teaches": [],
     "location": "hondfell"
+  },
+  {
+    "id": "bounty_hunter_edren",
+    "name": "Edren Vosk",
+    "title": "Łowca nagród",
+    "race": "human",
+    "role": "hunter",
+    "desc": "Dawny tropiciel królewskiego śledczego. Na Białym Nabrzeżu wypytuje załogi o ludzi z listów gończych.",
+    "dialogue": "dlg_bounty_hunter_edren",
+    "gender": "m",
+    "teaches": [],
+    "location": "amalren"
+  },
+  {
+    "id": "fugitive_rolan",
+    "name": "Rolan Merth",
+    "title": "Zbieg z Amalren",
+    "race": "human",
+    "role": "guard",
+    "desc": "Były strażnik nabrzeża, skazany za zabójstwo królewskiego rewidenta i dwóch strażników.",
+    "dialogue": "dlg_fugitive_rolan",
+    "gender": "m",
+    "teaches": [],
+    "location": "wyspy_przekletych",
+    "deathDrops": [
+      {
+        "item": "rolan_head",
+        "cond": "quest:sq_head_price"
+      }
+    ],
+    "deathScript": "stage:sq_head_price:recover;journal:Rolan zginął na Wyspach Przeklętych. Edren zapłaci za jego głowę."
   }
 ]

@@ -228,6 +228,27 @@ class Program
             try { root.mapView = new WorldMapView(root); } catch (Exception e) { Console.WriteLine("WorldMapView: " + e.Message); }
             UIStyle.Init();
             string tag = sw + "x" + sh + " ";
+            var hudClick = Event.current;
+            var npcForInput = game.level.actors.OfType<NpcActor>().First(n => !n.hostile);
+            game.StartDialogue(npcForInput);
+            root.panel = Panel.Dialogue;
+            drawGameUI.Invoke(root, null);
+            var slot = ((Rect[])Get("hotbarSlotRects"))[0];
+            var click = new Event { type = EventType.MouseDown, button = 1, mousePosition = new Vector2(slot.x + 5, slot.y + 5) };
+            Event.current = click;
+            drawGameUI.Invoke(root, null);
+            if (Get("ctx") != null || click.type != EventType.Used || root.panel != Panel.Dialogue)
+            {
+                Console.WriteLine("[dialog] kliknięcie przechodzi do paska skrótów");
+                exceptions++;
+            }
+            game.EndDialogue();
+            root.panel = Panel.None;
+            click.type = EventType.MouseDown;
+            drawGameUI.Invoke(root, null);
+            if (Get("ctx") == null) { Console.WriteLine("[dialog] pasek skrótów nie reaguje po zamknięciu rozmowy"); exceptions++; }
+            Set("ctx", null);
+            Event.current = hudClick;
             var c = game.state.pc;
             c.gold = 123456;
             // przedmioty o długich nazwach, różne rodzaje

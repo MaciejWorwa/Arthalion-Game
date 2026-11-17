@@ -126,6 +126,7 @@ namespace Arthalion
         public List<EffectRef> selfEffects = new List<EffectRef>();
         public Dictionary<string, float> passive = new Dictionary<string, float>();
         public int knockback;
+        public int pull;                   // maks. liczba pól przyciągnięcia po trafieniu atakiem
         public int moveTo;                 // szarża: maks. dystans doskoku
         public int sneakStep;              // doskok tylko do nieświadomego celu: podejście i cios w jednej akcji (Cios w plecy)
         public bool sneakBonus;
@@ -262,7 +263,7 @@ namespace Arthalion
     [Serializable]
     public class MonsterDef
     {
-        public string id, name, desc, sprite, wiki;
+        public string id, name, desc, sprite, wiki, dialogue;
         public int level = 1;
         public int hp = 10;
         public DamageDef attack = new DamageDef();
@@ -529,6 +530,7 @@ namespace Arthalion
         public string successor;           // po śmierci (z ręki gracza) następnego dnia w tym samym miejscu staje następca
         public List<DeathDrop> deathDrops = new List<DeathDrop>();   // przedmioty fabularne wypadające z ciała (gdy warunek spełniony)
         public string deathJournal;
+        public string deathScript;        // zapisuje śmierć nazwanej postaci także wtedy, gdy zabił ją ktoś inny
         public List<string> teaches = new List<string>();
         public string location;
         public bool startLocationOnly;

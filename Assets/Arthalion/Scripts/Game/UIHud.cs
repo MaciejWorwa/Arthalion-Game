@@ -12,13 +12,27 @@ namespace Arthalion.UnityGame
             if (game.state == null) return;
             if (lastPanelSeen == Panel.Character && panel != Panel.Character) attrSpent.Clear();
             if (panel != lastPanelSeen && GUIUtility.keyboardControl != 0) GUIUtility.keyboardControl = 0;
+            if (panel == Panel.Dialogue && panel != lastPanelSeen) GUIUtility.hotControl = 0;
             if (panel != Panel.SaveLoad && renameSaveId != null) CloseRenameSave();
             lastPanelSeen = panel;
             HandleItemSortMenu();
             hotbarShown = false;
             bool world = game.state.mode == "world";
             DrawFloats();
-            if (world) DrawWorldHud(); else DrawLocalHud();
+            var currentEvent = Event.current;
+            var eventType = currentEvent.type;
+            bool dialoguePointer = panel == Panel.Dialogue && (eventType == EventType.MouseDown || eventType == EventType.MouseUp
+                || eventType == EventType.MouseDrag || eventType == EventType.ScrollWheel || eventType == EventType.ContextClick);
+            // HUD obsługuje też własne kliknięcia, z pominięciem GUI.enabled.
+            if (dialoguePointer) currentEvent.type = EventType.Ignore;
+            try
+            {
+                if (world) DrawWorldHud(); else DrawLocalHud();
+            }
+            finally
+            {
+                if (dialoguePointer) currentEvent.type = eventType;
+            }
             switch (panel)
             {
                 case Panel.Inventory: DrawInventory(); break;
@@ -48,6 +62,7 @@ namespace Arthalion.UnityGame
                 case Panel.Arrest: DrawArrest(); break;
                 case Panel.Storage: DrawStorage(); break;
             }
+            if (dialoguePointer && currentEvent.type != EventType.Used) currentEvent.Use();
             DrawInvDragGhost();
             if (levelUpFlash > 0) GUI.Label(new Rect(0, VH * 0.22f, VW, 50), UIStyle.Col("AWANS! Poziom " + game.state.pc.level + " – (C) atrybuty, (K) talenty", UIStyle.gold), new GUIStyle(UIStyle.centerBig) { fontSize = 26 });
             DrawContextMenu();

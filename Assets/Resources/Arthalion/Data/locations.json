@@ -840,6 +840,11 @@
     "role": "noble",
     "count": 1,
     "race": "elf"
+   },
+   {
+    "npc": "forester_liriel",
+    "building": "inn",
+    "count": 1
    }
   ],
   "monsters": {},
@@ -1194,6 +1199,11 @@
    {
     "npc": "harbor_master_gunnar",
     "role": "captain",
+    "count": 1
+   },
+   {
+    "npc": "durvan_smith_bram",
+    "building": "smith",
     "count": 1
    }
   ],
@@ -1653,7 +1663,7 @@
     "depth": -1,
     "name": "Księga załóg",
     "dialogue": "dlg_slonogrod_manifest",
-    "sprite": "sign_generic"
+    "sprite": "lectern"
    }
   ]
  },
@@ -1842,8 +1852,9 @@
     "depth": 0,
     "name": "Opuszczona strażnica",
     "dialogue": "dlg_pass_watchtower",
-    "sprite": "campfire",
-    "labelIf": "flag:lamp_lead|flag:lamp_code"
+    "sprite": "pass_watchtower",
+    "labelIf": "flag:lamp_code",
+    "landmark": "pass_watchtower"
    }
   ]
  },
@@ -1883,7 +1894,7 @@
     "name": "Lampy sygnałowe",
     "dialogue": "dlg_fort_lamps",
     "landmark": "plaza",
-    "sprite": "sign_generic"
+    "sprite": "fort_signal_lamps"
    }
   ]
  },
@@ -2840,7 +2851,42 @@
   "hidden": false,
   "plants": [],
   "port": false,
-  "bosses": []
+  "bosses": [],
+  "storyObjects": [
+   {
+    "depth": 0,
+    "name": "Wejście do warsztatu",
+    "dialogue": "dlg_powder_workshop",
+    "landmark": "remote",
+    "sprite": "powder_workshop_door",
+    "labelIf": "flag:powder_workshop_found",
+    "late": true
+   }
+  ]
+ },
+ {
+  "id": "warsztat_prochmistrza",
+  "name": "Warsztat pod Trzema Gardłami",
+  "type": "wild",
+  "kingdom": "antryian",
+  "biome": "volcanic",
+  "x": 852,
+  "y": 2496,
+  "size": 1,
+  "danger": 0,
+  "features": [],
+  "npcs": [],
+  "monsters": {},
+  "desc": "Między kamiennymi przegrodami pachnie siarką i olejem do broni. Wzdłuż ściany biegną przewody odciągające opary ze stołów.",
+  "wiki": "Warsztat pod Trzema Gardłami",
+  "races": [],
+  "hidden": true,
+  "reqFlag": "powder_workshop_found",
+  "plants": [],
+  "port": false,
+  "onEnter": "quest:sq_last_powdermaster",
+  "bosses": [],
+  "warmClimate": true
  },
  {
   "id": "bastion_sepow",
@@ -2920,7 +2966,7 @@
     "depth": -1,
     "name": "Rejestr karawany",
     "dialogue": "dlg_born_manifest",
-    "sprite": "sign_generic"
+    "sprite": "lectern"
    }
   ]
  },
@@ -3167,7 +3213,7 @@
     "depth": 0,
     "name": "Orzeł wykuty w skale",
     "dialogue": "dlg_cliff_eagle",
-    "sprite": "statue",
+    "sprite": "cliff_eagle",
     "labelIf": "flag:cliff_lead|flag:cliff_hint"
    }
   ]
@@ -3323,7 +3369,7 @@
     "name": "Żelazny hak nad klifem",
     "dialogue": "dlg_cliff_hook",
     "monster": "giant_spider",
-    "sprite": "sign_generic",
+    "sprite": "cliff_hook",
     "labelIf": "flag:cliff_hint"
    }
   ]
@@ -3609,7 +3655,13 @@
    "temple:vinri",
    "barracks"
   ],
-  "npcs": [],
+  "npcs": [
+   {
+    "npc": "bounty_hunter_edren",
+    "building": "dock",
+    "count": 1
+   }
+  ],
   "monsters": {},
   "desc": "Największy port Mardanii – flota wojenna i handel morski.",
   "wiki": "Amalren",
@@ -3625,7 +3677,17 @@
   "hidden": false,
   "plants": [],
   "port": true,
-  "bosses": []
+  "bosses": [],
+  "storyObjects": [
+   {
+    "depth": 0,
+    "name": "Rejestr odpraw",
+    "dialogue": "dlg_bounty_register",
+    "landmark": "dock",
+    "sprite": "lectern",
+    "labelIf": "quest:sq_head_price=verify|quest:sq_head_price=report_truth"
+   }
+  ]
  },
  {
   "id": "wzgorza_uciekinierow",
@@ -3760,7 +3822,7 @@
     "name": "Kopiec z mardańskimi tarczami",
     "dialogue": "dlg_names_mardan",
     "monster": "skeleton",
-    "sprite": "barrow_dug",
+    "sprite": "shield_cairn",
     "labelIf": "queststarted:sq_names"
    },
    {
@@ -3768,7 +3830,7 @@
     "name": "Spalony sztandar elfów",
     "dialogue": "dlg_names_elf",
     "monster": "bies",
-    "sprite": "sign_generic",
+    "sprite": "banner_scorched",
     "labelIf": "queststarted:sq_names"
    }
   ]
@@ -3808,7 +3870,8 @@
     "name": "Gniazdo Pamięciożercy",
     "dialogue": "dlg_names_nest",
     "monster": "thought_thief",
-    "labelIf": "queststarted:sq_names"
+    "labelIf": "queststarted:sq_names",
+    "sprite": "memory_nest"
    }
   ]
  },

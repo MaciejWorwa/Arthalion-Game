@@ -3,9 +3,9 @@
 //
 // WARUNKI (oddzielone ';' – wszystkie muszą być spełnione):
 //   flag:X  !flag:X  var:X>=N  quest:Q  quest:Q=etap  !quest:Q  questdone:Q  !questdone:Q  item:ID>=N  gold>=N  level>=N
-//   race:R  prof:P  god:G  !god:G  licence:EL  home:H  rep:K>=N  faith>=N  heresy>=N  season:G  night  day  chance:0.5  loc:L
+//   race:R  prof:P  god:G  !god:G  licence:EL  home:H  rep:K>=N  faith>=N  heresy>=N  season:G  night  day  chance:0.5  loc:L  npc:ID
 //   since:X>=N (dni od akcji stamp:X)  status:S  wield:KLASA[,KLASA]|none  wieldmat:M  feature:F (budynek w osadzie)
-//   kingdom:K (królestwo bieżącej lokacji)  shopstock:ID (towar u rozmówcy)
+//   kingdom:K (królestwo bieżącej lokacji)  discovered:L (lokacja odkryta)  shopstock:ID (towar u rozmówcy)
 //   „A|B” w jednym członie – wystarczy jeden z wariantów (np. flag:dragon_peace|flag:dragon_slain)
 // AKCJE (oddzielone ';'):
 //   flag:X  unflag:X  var:X=N  var:X+=N  give:ID:N  take:ID:N  gold:N  xp:N  quest:Q  stage:Q:S  complete:Q  fail:Q
@@ -153,6 +153,8 @@ namespace Arthalion
                 case "fullmoon": return Calendar.FullMoon(state.time);
                 case "chance": { float.TryParse(arg, NumberStyles.Float, CultureInfo.InvariantCulture, out var p); return rng.Chance(p); }
                 case "loc": return state.location == arg;
+                case "npc": return currentNpc?.npcId == arg;
+                case "discovered": return state.locations.TryGetValue(arg, out var knownLocation) && knownLocation.discovered;
                 case "kingdom": return db.Location(state.location)?.kingdom == arg;
                 case "shopstock":
                     {
@@ -514,7 +516,7 @@ namespace Arthalion
             {
                 int sl = QuestSuggestedLevel(qs);
                 Msg("Nowe zadanie: " + q.name + " (sugerowany poziom " + sl + ")", MsgType.Quest);
-                if (state.pc.level + 2 < sl) Msg("To zadanie jest na razie ponad twoje siły – wróć do niego, gdy nabierzesz doświadczenia.", MsgType.Bad);
+                if (state.pc.level + 2 < sl) Msg("Zadanie jest aktywne. Może być trudne na twoim poziomie (" + state.pc.level + ").", MsgType.Info);
             }
             if (q.stages.Count > 0) qs.log.Add(q.stages[0].text);
             PrefillPriorKills(qs);
@@ -737,7 +739,12 @@ namespace Arthalion
         }
 
         public void OnCollectHook() { if (state != null) ForEachActiveQuest((qs, st) => CheckQuestProgress(qs)); }
-        public void OnFlagHook() { if (state != null) ForEachActiveQuest((qs, st) => CheckQuestProgress(qs)); UpdateCascadeVisuals(); }
+        public void OnFlagHook()
+        {
+            if (state != null) ForEachActiveQuest((qs, st) => CheckQuestProgress(qs));
+            UpdateCascadeVisuals();
+            UpdateStoryObjectVisuals();
+        }
 
         bool ChampionYielded(MonsterActor m) => m.duelChampion && Var("duel_yielded") > 0 && Var("duel_killed") == 0;
 

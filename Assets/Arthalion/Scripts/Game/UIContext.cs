@@ -151,6 +151,9 @@ namespace Arthalion.UnityGame
             ApproachThen(n.Pos, () => { if (game.CanTalkTo(n)) game.StartDialogue(n); }, false, Game.TalkRange);
         }
 
+        void TalkOrApproach(MonsterActor m)
+            => ApproachThen(m.Pos, () => { if (game.CanAddress(m)) game.InteractAt(m.Pos); }, false, Game.TalkRange);
+
         /// <summary>Po każdym kroku marszu – gdy cel jest już w zasięgu, zatrzymaj się i wykonaj odłożoną akcję z menu/kliknięcia.</summary>
         void TryPendingAction()
         {
@@ -253,6 +256,7 @@ namespace Arthalion.UnityGame
                 else if (a is MonsterActor mo)
                 {
                     menu.title = mo.def.name + " (poz. " + mo.def.level + ")";
+                    if (game.CanAddress(mo)) menu.items.Add(Item("Rozmawiaj", () => TalkOrApproach(mo)));
                     if (game.stats.RangedWeapon)
                     {
                         bool ammo = game.HasAmmo();

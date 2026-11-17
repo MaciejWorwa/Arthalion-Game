@@ -926,6 +926,133 @@
   ]
  },
  {
+  "id": "sq_dune_caravan",
+  "name": "Woda dla Barin-Amal",
+  "desc": "Ishara potrzebuje pomocy przy osłonie wozu z wodą na pustynnym szlaku.",
+  "stages": [
+   {
+    "id": "prepare",
+    "text": "Daj Isharze znać, kiedy zechcesz ruszyć z karawaną.",
+    "objectives": [
+     {
+      "type": "flag",
+      "target": "flag:dune_caravan_departed",
+      "count": 1,
+      "text": "Wyrusz z karawaną"
+     }
+    ],
+    "next": "escort",
+    "marker": "ashdath"
+   },
+   {
+    "id": "escort",
+    "text": "Przeprowadź wóz przez szlak i odeprzyj skorpionich jeźdźców.",
+    "objectives": [
+     {
+      "type": "flag",
+      "target": "flag:dune_caravan_saved",
+      "count": 1,
+      "text": "Doprowadź wóz z wodą do celu"
+     }
+    ],
+    "next": "report",
+    "marker": "barin_amal"
+   },
+   {
+    "id": "report",
+    "text": "Odbierz nagrodę za ocalenie karawany.",
+    "objectives": [],
+    "marker": "ashdath"
+   }
+  ],
+  "xp": 650,
+  "gold": 0,
+  "rewards": [],
+  "main": false,
+  "onComplete": "rep:antryian:5",
+  "level": 10,
+  "region": "antryian",
+  "npcs": [
+   "ashdath_elder"
+  ]
+ },
+ {
+  "id": "sq_ancestors_hammer",
+  "name": "Próba przy kowadle",
+  "desc": "Bram Miedzionity zaprasza na próbę podczas Święta Młota.",
+  "stages": [
+   {
+    "id": "work",
+    "text": "Zanieś sztabę stali i węgiel Bramowi Miedzionitemu w Durvanie. Wykonaj i zahartuj klamrę do wozu.",
+    "objectives": [
+     {
+      "type": "flag",
+      "target": "flag:ancestors_clasp_forged",
+      "count": 1,
+      "text": "Wykuj i zahartuj klamrę"
+     }
+    ],
+    "next": "report",
+    "marker": "durvan"
+   },
+   {
+    "id": "report",
+    "text": "Pokaż Bramowi gotową klamrę.",
+    "objectives": [],
+    "marker": "durvan"
+   }
+  ],
+  "xp": 120,
+  "gold": 0,
+  "rewards": [],
+  "main": false,
+  "level": 2,
+  "region": "galithia",
+  "npcs": [
+   "durvan_smith_bram"
+  ]
+ },
+ {
+  "id": "sq_last_powdermaster",
+  "name": "Ostatni Prochmistrz",
+  "desc": "Pod Trzema Gardłami kryje się warsztat wygnanego rusznikarza z Kazalfell.",
+  "stages": [
+   {
+    "id": "meet",
+    "text": "Odszukaj rusznikarza w warsztacie. Uważaj na rusznicę i ładunki prochowe.",
+    "objectives": [
+     {
+      "type": "flag",
+      "target": "flag:powdermaster_dead",
+      "count": 1,
+      "text": "Pokonaj Ostatniego Prochmistrza"
+     }
+    ],
+    "next": "recover",
+    "marker": "warsztat_prochmistrza"
+   },
+   {
+    "id": "recover",
+    "text": "Podnieś rusznicę pozostawioną przez Prochmistrza.",
+    "objectives": [
+     {
+      "type": "collect",
+      "target": "eye_of_kazalfell",
+      "count": 1,
+      "text": "Zdobądź Oko Kazalfell"
+     }
+    ],
+    "marker": "warsztat_prochmistrza"
+   }
+  ],
+  "xp": 950,
+  "gold": 0,
+  "rewards": [],
+  "main": false,
+  "level": 15,
+  "region": "antryian"
+ },
+ {
   "id": "sq_kurrak",
   "name": "Czaszki z kurhanów",
   "desc": "Starszy Orvald z Graven chce odzyskać czaszki wykopane z valorańskich kurhanów.",
@@ -1229,6 +1356,92 @@
   "region": "galithia",
   "npcs": [
    "quartermaster_irmina"
+  ]
+ },
+ {
+  "id": "sq_head_price",
+  "name": "Cena głowy",
+  "desc": "Edren Vosk, łowca nagród z Białego Nabrzeża w Amalren, szuka Rolana Mertha. Skazany za zabójstwo królewskiego rewidenta i dwóch strażników zbiegł na południe.",
+  "stages": [
+   {
+    "id": "search",
+    "text": "Popłyń z Szarego Języka na Wyspy Przeklętych i odszukaj Rolana Mertha.",
+    "objectives": [],
+    "marker": "wyspy_przekletych"
+   },
+   {
+    "id": "rescue",
+    "text": "Rolan odpiera atak przy miejscu lądowania. Pokonaj napastników, zanim go zabiją.",
+    "objectives": [
+     {
+      "type": "flag",
+      "target": "flag:island_skeleton_slain",
+      "count": 1,
+      "text": "Pokonaj szkielet"
+     },
+     {
+      "type": "flag",
+      "target": "flag:island_ghoul_slain",
+      "count": 1,
+      "text": "Pokonaj ghula"
+     }
+    ],
+    "next": "listen",
+    "marker": "wyspy_przekletych"
+   },
+   {
+    "id": "listen",
+    "text": "Rolan przeżył atak. Możesz wysłuchać jego wersji wydarzeń.",
+    "objectives": [],
+    "marker": "wyspy_przekletych"
+   },
+   {
+    "id": "duel",
+    "text": "Rolan stanął do walki. Pokonaj go i zabierz głowę.",
+    "objectives": [],
+    "marker": "wyspy_przekletych"
+   },
+   {
+    "id": "recover",
+    "text": "Zabierz głowę Rolana. Leży tam, gdzie zginął.",
+    "objectives": [
+     {
+      "type": "collect",
+      "target": "rolan_head",
+      "count": 1,
+      "text": "Zabierz głowę Rolana"
+     }
+    ],
+    "next": "report_head",
+    "marker": "wyspy_przekletych"
+   },
+   {
+    "id": "report_head",
+    "text": "Zanieś głowę Rolana Edrenowi na Białe Nabrzeże w Amalren.",
+    "objectives": [],
+    "marker": "amalren"
+   },
+   {
+    "id": "verify",
+    "text": "Porównaj rozkaz Venna z rejestrem odpraw i wacht na Białym Nabrzeżu w Amalren.",
+    "objectives": [],
+    "marker": "amalren"
+   },
+   {
+    "id": "report_truth",
+    "text": "Pokaż Edrenowi rozkaz Venna i odpisy z rejestru. Razem przedstawicie dowody sędziemu portowemu.",
+    "objectives": [],
+    "marker": "amalren"
+   }
+  ],
+  "xp": 850,
+  "gold": 450,
+  "rewards": [],
+  "main": false,
+  "level": 8,
+  "region": "mardania",
+  "npcs": [
+   "bounty_hunter_edren"
   ]
  }
 ]

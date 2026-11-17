@@ -59,6 +59,219 @@ class Program {
         { bool ok = Reachable(lv, start, new P2(o.x,o.y)); Check(ok, $"{id}: {o.kind} {o.name} ({o.x},{o.y}) nieosiągalny"); if (!ok) Dump(lv, new P2(o.x,o.y), 6); }
   }
 
+  static void BountyChecks(GameDB db, MapGenerator gen) {
+    const string quest = "sq_head_price", port = "amalren", islands = "wyspy_przekletych";
+    const string hunter = "bounty_hunter_edren", fugitive = "fugitive_rolan";
+    const string skeleton = "island_skeleton", ghoul = "island_ghoul";
+
+    void Choose(Game game, string node, string action = null) {
+      int i = game.dialogue.options.FindIndex(o => o.next == node && (action == null || (o.act?.Contains(action) ?? false)));
+      if (i < 0) throw new InvalidOperationException("Cena głowy: brak opcji " + node);
+      game.ChooseOption(i);
+    }
+    NpcActor Person(Game game, string id) => game.level.actors.OfType<NpcActor>().Single(n => !n.dead && n.npcId == id);
+    MonsterActor Monster(Game game, string id) => game.level.actors.OfType<MonsterActor>().Single(m => !m.dead && m.def.id == id);
+    string Stage(Game game) => game.state.quests[quest].stage;
+    void Kill(Game game, Actor target, Actor killer) => game.ApplyDamage(target, 1000, "cut", killer, 1f);
+
+    Game Arrive() {
+      var game = new Game(db);
+      game.NewGame(new Game.NewGameOptions { name="Próba", race="human", profession="mercenary", homeland="mardania", seed=13 });
+      game.EnterLocation(port, "dock");
+      Check(!game.Loc(islands).discovered, "Wyspy ukryte przed przyjęciem zlecenia Edrena");
+      game.StartDialogue(Person(game, hunter));
+      Choose(game, "offer");
+      Check(game.QuestSuggestedLevel(quest) == 8, "Cena głowy: sugerowany poziom 8");
+      Choose(game, "route");
+      Choose(game, "end");
+      var route = game.PlanTravel(islands, "foot");
+      Check(game.Loc(islands).discovered && route.error == null && route.legs.Last().from == "szary_jezyk" && route.legs.Last().mode == "ship",
+        "zlecenie z Amalren odkrywa rejs przez Szary Język");
+      game.EnterLocation(islands, "dock");
+      Check(Stage(game) == "rescue", "walka o Rolana rozpoczyna się przy lądowaniu");
+      return game;
+    }
+
+    void ClaimHead(Game game) {
+      var head = game.level.items.Single(i => i.stack.id == "rolan_head");
+      Check(Stage(game) == "recover", "głowa zmarłego Rolana pozostaje na mapie");
+      game.player.x = head.x;
+      game.player.y = head.y;
+      game.PickUp();
+      Check(Stage(game) == "report_head", "podniesienie głowy aktualizuje zadanie");
+      game.EnterLocation(port, "dock");
+      int gold = game.state.pc.gold;
+      game.StartDialogue(Person(game, hunter));
+      Choose(game, "head");
+      Choose(game, "end", "take:rolan_head");
+      Check(game.state.quests[quest].done && game.state.pc.gold == gold + 450
+        && game.CountItem("rolan_head") == 0 && game.CountItem("last_witness") == 0, "Edren rozlicza głowę bez sztyletu");
+    }
+
+    for (int seed = 1; seed <= 16; seed++) {
+      var city = gen.Generate(db.locations[port], 0, seed, false);
+      var dock = city.labels.Single(l => l.kind == "dock" && l.text == "Białe Nabrzeże");
+      var edren = city.pendingNpcs.Single(n => n.npc == hunter);
+      var position = new P2(edren.x, edren.y);
+      Check(P2.Cheb(position, new P2(dock.tx, dock.ty)) <= 8 && Reachable(city, city.entries["start"], position),
+        $"Edren dostępny na Białym Nabrzeżu, ziarno {seed}");
+    }
+
+    var game = Arrive();
+    var rolan = Person(game, fugitive);
+    var attacker = Monster(game, ghoul);
+    Check(P2.Cheb(attacker.Pos, rolan.Pos) == 1 && game.AreHostile(attacker, rolan)
+      && P2.Cheb(attacker.Pos, game.player.Pos) > 1, "ghul zagraża Rolanowi tuż po lądowaniu");
+    string landing = game.SaveToJson();
+    Kill(game, Monster(game, skeleton), game.player);
+    string duringRescue = game.SaveToJson();
+    Kill(game, attacker, game.player);
+    Check(Stage(game) == "listen", "ocalony Rolan może złożyć zeznanie");
+    string afterRescue = game.SaveToJson();
+
+    game.StartDialogue(Person(game, fugitive));
+    Choose(game, "story");
+    Choose(game, "end", "give:venn_order");
+    game.EnterLocation(port, "dock");
+    game.StartDialogue(Person(game, hunter));
+    Check(!game.dialogue.options.Any(o => o.next == "truth"), "sam rozkaz nie wystarcza do oczyszczenia Rolana");
+    game.EndDialogue();
+    game.Interact(game.level.objects.Single(o => o.script == "dialogue:dlg_bounty_register"));
+    Choose(game, "match");
+    Choose(game, "end", "report_truth");
+    game.StartDialogue(Person(game, hunter));
+    Choose(game, "truth");
+    Choose(game, "cleared");
+    Check(game.state.quests[quest].done && game.Var("rolan_cleared") == 1
+      && game.CountItem("last_witness") == 1 && game.CountItem("venn_order") == 0, "dowody oczyszczają Rolana i odblokowują Ostatniego Świadka");
+
+    game.LoadFromJson(afterRescue);
+    game.StartDialogue(Person(game, fugitive));
+    Choose(game, "story");
+    Choose(game, "end", "hostile");
+    game.LoadFromJson(game.SaveToJson());
+    rolan = Person(game, fugitive);
+    Check(Stage(game) == "duel" && rolan.hostile && rolan.faction == Faction.Bandit, "wybór walki z Rolanem przeżywa zapis");
+    Kill(game, rolan, game.player);
+    ClaimHead(game);
+
+    game.LoadFromJson(duringRescue);
+    Check(!game.level.actors.OfType<MonsterActor>().Any(m => !m.dead && m.def.id == skeleton), "zabity szkielet nie wraca po wczytaniu");
+    game.LoadFromJson(landing);
+    for (int turn = 0; turn < 20 && Stage(game) == "rescue"; turn++) game.Wait();
+    if (Stage(game) != "recover") {
+      Check(false, "bez interwencji napastnicy powinni zabić Rolana. Etap: " + Stage(game) + ". " +
+        string.Join(", ", game.level.actors.Where(a => a == game.player || a is NpcActor || a is MonsterActor m && (m.def.id == ghoul || m.def.id == skeleton))
+          .Select(a => $"{a.name} ({a.x},{a.y}) {game.ActorHp(a)} PZ")));
+      return;
+    }
+    game.state.time.day += Game.GroundItemDays + 1;
+    game.LoadFromJson(game.SaveToJson());
+    Check(game.Var("dead_" + fugitive) == 1 && !game.level.actors.OfType<NpcActor>().Any(n => !n.dead && n.npcId == fugitive),
+      "śmierć Rolana z rąk napastników jest trwała");
+    ClaimHead(game);
+
+    var dagger = db.Item("last_witness");
+    var bleed = dagger.use.statuses.Single();
+    Check(dagger.rarity == "legendary" && dagger.material == "red_steel" && dagger.weapon.cls == "dagger"
+      && dagger.weapon.min == 7 && dagger.weapon.max == 12 && dagger.weapon.acc == 10 && dagger.weapon.crit == 16
+      && dagger.weapon.armorPen == 0.25f && bleed.status == "bleed" && bleed.chance == 0.2f, "parametry Ostatniego Świadka");
+  }
+
+  static void PowdermasterChecks(GameDB db, MapGenerator gen) {
+    const string workshop = "warsztat_prochmistrza", quest = "sq_last_powdermaster";
+    const string rifle = "eye_of_kazalfell", charge = "m_powder_charge";
+    void Choose(Game game, string node, string action = null) {
+      int index = game.dialogue?.options.FindIndex(o => o.next == node && (action == null || o.act?.Contains(action) == true)) ?? -1;
+      if (index < 0) throw new InvalidOperationException("Ostatni Prochmistrz: brak opcji " + node);
+      game.ChooseOption(index);
+    }
+    MonsterActor Master(Game game) => game.level.actors.OfType<MonsterActor>().Single(m => !m.dead && m.def.id == "last_powdermaster");
+    MapObject Vent(Game game) => game.level.objects.Single(o => o.data == "powder_exhaust");
+    void Stand(Game game, int x, int y) { game.player.x = x; game.player.y = y; }
+    Game Arrive(int seed, bool askIskra) {
+      var game = new Game(db);
+      game.NewGame(new Game.NewGameOptions { name="Próba", race="human", profession="alchemist", homeland="ligort", seed=seed });
+      game.state.pc.level = 15;
+      game.state.pc.hp = game.stats.MaxHp;
+      if (askIskra) {
+        game.EnterLocation("kazalfell", "gate");
+        game.StartDialogue(game.level.actors.OfType<NpcActor>().Single(n => n.npcId == "vexra"));
+        Choose(game, "powdermaster_rumor"); Choose(game, "start", "flag:powder_workshop_hint");
+        Check(game.Var("powder_workshop_hint") > 0 && !game.state.quests.ContainsKey(quest), "Iskra podaje wskazówkę bez zlecania drugiego zadania");
+        game.EndDialogue();
+      }
+      game.EnterLocation("trzy_gardla", "edge");
+      Check(!game.Loc(workshop).discovered && game.PlanTravel(workshop, "foot").error != null, "warsztat i trasa ukryte przed wejściem");
+      var door = game.level.objects.Single(o => o.script == "dialogue:dlg_powder_workshop");
+      Check(!game.level.labels.Any(l => l.text == door.name && game.LabelShown(l)), "wejście bez znacznika na niewidzianym terenie");
+      game.Interact(door);
+      Choose(game, "end", "teleport:");
+      Check(game.state.location == workshop && game.Loc(workshop).discovered && game.state.quests[quest].stage == "meet", "odkrycie warsztatu rozpoczyna zadanie");
+      return game;
+    }
+
+    for (int seed = 1; seed <= 8; seed++) {
+      var level = gen.Generate(db.Location("trzy_gardla"), 0, seed, false);
+      var door = level.entries["powder_workshop"];
+      Check(door.x < level.map.w / 2 && door.y < level.map.h / 2 && P2.Cheb(door, level.entries["start"]) >= 16
+        && PathFinder.Find(level, level.entries["start"], door, 6000, true) != null, "ukryte wejście osiągalne w północno-zachodniej części Trzech Gardeł");
+      Check(level.objects.Any(o => o.kind == "stairs_down"), "warsztat pozostawia osobne wejście do Głębi Trzech Gardeł");
+    }
+
+    int successSeed = Enumerable.Range(1, 100).First(seed => new Rng(seed * 7919L + Rng.Hash("powder_exhaust")).Chance(0.1));
+    int failureSeed = Enumerable.Range(1, 100).First(seed => !new Rng(seed * 7919L + Rng.Hash("powder_exhaust")).Chance(0.30));
+    foreach (bool success in new[] { true, false }) {
+      var game = Arrive(success ? successSeed : failureSeed, askIskra: success);
+      var master = Master(game);
+      Stand(game, master.x - 2, master.y);
+      game.InteractAt(master.Pos);
+      Check(!game.IsHostileToPlayer(master) && game.dialogue?.speaker == master.name, "bezpośrednia rozmowa z Prochmistrzem przed walką");
+      Choose(game, "plans"); Choose(game, "voices"); Choose(game, "threat"); Choose(game, "end", "provoke:");
+      Check(game.IsHostileToPlayer(master) && !game.CanAddress(master), "rozmowa prowadzi do walki");
+
+      Stand(game, master.x - 5, master.y);
+      var ability = db.Ability(charge);
+      for (int turn = 0; turn < 16 && master.pendingAb == null; turn++) game.MonsterTurn(master);
+      Check(master.pendingAb == charge && game.DangerTilesOf(master).Contains(game.player.Pos) && ability.windup >= 2,
+        $"Prochmistrz zapowiada obszar wybuchu z wyprzedzeniem ({master.pendingAb}, HP {game.state.pc.hp})");
+      Stand(game, master.x - 8, master.y);
+      int hp = game.state.pc.hp;
+      for (int turn = 0; turn < ability.windup; turn++) game.MonsterTurn(master);
+      Check(master.pendingAb == null && game.state.pc.hp == hp, "odejście z oznaczonego pola pozwala uniknąć eksplozji");
+      game.MonsterTurn(master);
+      Check(game.fx.Any(f => f.kind == "projectile" && f.sprite == "bullet"), "Prochmistrz strzela poza zasięgiem rzutu ładunku");
+
+      var vent = Vent(game);
+      Stand(game, vent.x, vent.y + 1);
+      game.state.pc.attrs["percepcja"] = 11;
+      game.state.pc.skills["alchemy"] = 29;
+      game.Interact(vent);
+      Check(!vent.used && !master.Has("sleep"), "29 Alchemii nie zużywa próby");
+      game.state.pc.skills["alchemy"] = 30;
+      master.pendingAb = charge;
+      master.pendingTurns = 5;
+      game.Interact(vent);
+      Check(vent.used && master.Has("sleep") == success && (!success || master.pendingAb == null),
+        $"jedna trudna próba uśpienia, udana przerywa zapowiedź ataku (oczekiwany sukces: {success}, zawór: {vent.used})");
+      game.LoadFromJson(game.SaveToJson());
+      master = Master(game);
+      Check(Vent(game).used && game.IsHostileToPlayer(master) && master.Has("sleep") == success, "zapis zachowuje wykorzystany zawór, skutek uśpienia i wrogość Prochmistrza");
+
+      game.ApplyDamage(master, 9999, "cut", game.player);
+      Check(game.level.items.Count(i => i.stack.id == rifle) == 1 && game.state.quests[quest].stage == "recover", "rusznica wypada dokładnie raz po zwycięstwie");
+      game.state.time.day += Game.GroundItemDays + 1;
+      game.LoadFromJson(game.SaveToJson());
+      var drop = game.level.items.Single(i => i.stack.id == rifle);
+      Check(!game.level.actors.OfType<MonsterActor>().Any(m => !m.dead && m.def.id == "last_powdermaster"), "unikalny przeciwnik nie odradza się");
+      Stand(game, drop.x, drop.y);
+      game.PickUp();
+      Check(game.CountItem(rifle) == 1 && game.state.quests[quest].done, "rusznica czeka na ziemi i zamyka zadanie po podniesieniu");
+      game.Interact(game.level.objects.Single(o => o.kind == "exit"));
+      Check(game.state.location == "trzy_gardla" && game.player.Pos == game.level.entries["powder_workshop"], "wyjście z warsztatu prowadzi przed znalezione wejście");
+    }
+  }
+
   static void NarrativeChecks(GameDB db, MapGenerator gen) {
     Game NewGame() {
       var game = new Game(db);
@@ -74,6 +287,8 @@ class Program {
     void OpenClue(Game game, string id) => game.Interact(game.level.objects.Single(o => o.script == "dialogue:dlg_" + id));
 
     try {
+      BountyChecks(db, gen);
+      PowdermasterChecks(db, gen);
       foreach (var location in db.locations.Values.Where(l => l.storyObjects.Count > 0))
         foreach (var group in location.storyObjects.GroupBy(o => o.depth == -1 ? location.dungeon.levels : o.depth))
           for (int seed=3; seed<=13; seed+=5) {
@@ -83,6 +298,62 @@ class Program {
               Check(clue != null && Reachable(lv, lv.entries["start"], new P2(clue.x, clue.y)), $"ślad {obj.dialogue} osiągalny z wejścia, ziarno {seed}");
             }
           }
+
+      for (int seed = 1; seed <= 24; seed++) {
+        var pass = gen.Generate(db.locations["mglista_przelecz"], 0, seed, seed % 2 == 0);
+        var tower = pass.objects.SingleOrDefault(o => o.script == "dialogue:dlg_pass_watchtower");
+        var sign = pass.labels.SingleOrDefault(l => l.text == "Opuszczona strażnica");
+        var start = pass.entries["edge"];
+        Check(tower != null && tower.sprite == "pass_watchtower" && tower.blocks && tower.x >= start.x + 20 && tower.y <= start.y - 8,
+          $"strażnica z dala od wejścia i traktu (ziarno {seed})");
+        Check(sign != null && PathFinder.Find(pass, start, new P2(sign.tx, sign.ty), 7000, true, allowTargetBlocked: false) != null,
+          $"dojście pod drzwi strażnicy (ziarno {seed})");
+      }
+
+      var explorer = NewGame();
+      explorer.EnterLocation("zielona_gran", "gate");
+      const string heath = "wrzosowe_wzgorza", islands = "wyspy_przekletych", forts = "grody_drimharow";
+      var forester = explorer.level.actors.OfType<NpcActor>().Single(n => n.npcId == "forester_liriel");
+      explorer.SaveLevelState();
+      var savedResidents = explorer.Loc("zielona_gran").levels["0"].actors;
+      savedResidents.RemoveAll(a => a.npc == "forester_liriel");
+      var savedInnkeeper = savedResidents.First(a => a.role == "innkeeper");
+      savedInnkeeper.x = forester.x; savedInnkeeper.y = forester.y;
+      explorer.LoadFromJson(JsonMapper.ToJson(explorer.state, false));
+      forester = explorer.level.actors.OfType<NpcActor>().Single(n => n.npcId == "forester_liriel");
+      Check(explorer.level.actors.Count(a => a.Pos == forester.Pos) == 1, "leśniczka dołącza w starszym zapisie na wolnym polu");
+      Check(Reachable(explorer.level, explorer.player.Pos, forester.Pos), "da się dojść do leśniczki w Zielonej Grani");
+      explorer.StartDialogue(forester);
+      Check(!explorer.Loc(heath).discovered, "Wrzosowe Wzgórza ukryte przed wskazówką");
+      Select(explorer, "heath");
+      Check(explorer.Loc(heath).discovered && explorer.PlanTravel(heath, "foot").error == null, "leśniczka odkrywa Wrzosowe Wzgórza i da się tam dotrzeć");
+      explorer.EndDialogue();
+
+      explorer.EnterLocation("winna_przystan", "gate");
+      var captain = explorer.level.actors.OfType<NpcActor>().First(n => n.role == "captain");
+      explorer.StartDialogue(captain);
+      Check(!explorer.Loc(islands).discovered, "Wyspy Przeklętych ukryte przed wskazówką");
+      Select(explorer, "cursed_islands");
+      var voyage = explorer.PlanTravel(islands, "foot");
+      Check(explorer.Loc(islands).discovered && voyage.error == null && voyage.legs.Any(l => l.from == "szary_jezyk" && l.to == islands && l.mode == "ship"), "kapitan odsłania rejs na Wyspy Przeklętych przez Szary Język");
+      explorer.EndDialogue();
+
+      explorer.EnterLocation("zelazny_fort", "gate");
+      explorer.StartDialogue(explorer.level.actors.OfType<NpcActor>().First(n => n.role == "guard"));
+      Select(explorer, "drimhar_trail");
+      Check(explorer.dialogue.text.Contains("Dagna Klin") && !explorer.Loc(forts).discovered, "straż Żelaznego Fortu kieruje do Dagny");
+      explorer.EndDialogue();
+      explorer.EnterLocation("tessedorn", "gate");
+      Talk(explorer, "watch_captain_dagna"); Select(explorer, "grody"); explorer.EndDialogue();
+      Check(explorer.Loc(forts).discovered, "Dagna zaznacza Grody na mapie");
+      explorer.state.time.day = 0;
+      explorer.state.time.dayOfYearStart = 8 * Calendar.DaysPerMonth;
+      const string snowyRoads = "Drogi do Grodów są zasypane do Czasu Roztopów.";
+      foreach (var variant in Game.RouteVariants)
+        Check(explorer.PlanTravel(forts, "foot", variant).error == snowyRoads, "zimowy powód zamknięcia dróg do Grodów: " + variant);
+      explorer.state.time.dayOfYearStart = 0;
+      foreach (var variant in Game.RouteVariants)
+        Check(explorer.PlanTravel(forts, "foot", variant).error == null, "droga do Grodów jest otwarta w Czasie Roztopów: " + variant);
 
       var g = NewGame();
       g.EnterLocation("ankandil", "gate");
@@ -130,6 +401,10 @@ class Program {
       g.EnterLocation("grody_drimharow","gate");
       Talk(g,"skadra"); Select(g,"q"); Select(g,"end");
       var champion = g.level.actors.OfType<MonsterActor>().Single(m=>m.duelChampion);
+      Check(g.state.pc.level == 1 && g.CheckCond("quest:sq_skadra=duel") && g.log.Any(m => m.text.StartsWith("Zadanie jest aktywne.")), "sugerowany poziom nie blokuje przyjęcia pojedynku");
+      Talk(g,"skadra"); Select(g,"champion");
+      Check(g.dialogue.text.Contains("przy bramie"), "Skadra wskazuje Harka po przyjęciu pojedynku");
+      g.EndDialogue();
       g.ApplyDamage(champion, 5000, "blunt", g.player);
       Check(!champion.dead && !g.IsHostileToPlayer(champion) && g.Var("duel_yielded") > 0, "Harek poddaje się także przy ciosie śmiertelnym");
       var duelSave = g.SaveToJson();
@@ -143,6 +418,59 @@ class Program {
       g.ApplyDamage(champion, 5000, "blunt", g.player);
       Talk(g,"skadra"); Select(g,"done"); Select(g,"end");
       Check(g.state.quests["sq_skadra"].failed, "atak po kapitulacji łamie umowę");
+
+      foreach (bool guardFalls in new[] { false, true })
+      {
+        var caravan = NewGame();
+        caravan.EnterLocation("ashdath", "gate");
+        Talk(caravan, "ashdath_elder"); Select(caravan, "caravan_offer"); Select(caravan, "caravan_depart"); Select(caravan, "end");
+        Check(caravan.InScenario && caravan.level.name.Contains("Barin-Amal"), "Ishara wyprawia karawanę na Barin-Amal");
+        var nahir = caravan.level.actors.OfType<MonsterActor>().Single(a => a.def.id == "dune_guard_nahir");
+        var rider = caravan.level.actors.OfType<MonsterActor>().Single(a => a.def.id == "scorpion_rider");
+        Check(!caravan.IsHostileToPlayer(nahir) && caravan.AreHostile(nahir, rider), "Nahir osłania wóz po stronie gracza");
+        if (guardFalls) caravan.ApplyDamage(nahir, 5000, "blunt", rider);
+        int raiders = 0;
+        for (int i = 0; i < 110 && !caravan.scen.resolved; i++)
+        {
+          foreach (var enemy in caravan.level.actors.OfType<MonsterActor>().Where(a => a.def.id == "scorpion_rider" && !a.dead).ToList())
+          { caravan.ApplyDamage(enemy, 5000, "blunt", caravan.player); raiders++; }
+          caravan.Wait();
+        }
+        Check(raiders == 2 && caravan.Var("dune_caravan_saved") > 0, "dwie zasadzki, wóz dociera do końca szlaku");
+        Check(caravan.CountItem("dune_guardian_spear") == (guardFalls ? 0 : 1), "żywy Nahir wręcza włócznię po ocaleniu wozu");
+        caravan.TryLeaveByEdge();
+        caravan.LoadFromJson(caravan.SaveToJson());
+        if (guardFalls) { Talk(caravan, "ashdath_elder"); Select(caravan, "caravan_report"); Select(caravan, "end"); }
+        Check(caravan.state.quests["sq_dune_caravan"].done && caravan.CountItem("dune_guardian_spear") == 1, "jedna włócznia także po śmierci Nahira i wczytaniu");
+      }
+
+      var smithTrial = NewGame();
+      smithTrial.EnterLocation("durvan", "gate");
+      NpcActor DurvanSmith() => smithTrial.level.actors.OfType<NpcActor>().First(a => a.npcId == "durvan_smith_bram");
+      smithTrial.StartDialogue(DurvanSmith());
+      Check(!smithTrial.dialogue.options.Any(o => o.next == "hammer_offer"), "kowal ogłasza próbę tylko podczas Święta Młota");
+      smithTrial.EndDialogue();
+      smithTrial.state.time.dayOfYearStart = 2 * Calendar.DaysPerMonth + 9;
+      smithTrial.state.time.day = 0;
+      smithTrial.AddItem("steel_ingot"); smithTrial.AddItem("coal");
+      int steelBefore = smithTrial.CountItem("steel_ingot"), coalBefore = smithTrial.CountItem("coal");
+      smithTrial.StartDialogue(DurvanSmith());
+      Select(smithTrial, "hammer_offer"); Select(smithTrial, "hammer_materials"); Select(smithTrial, "hammer_heat");
+      Select(smithTrial, "hammer_cold"); Select(smithTrial, "hammer_heat");
+      smithTrial.LoadFromJson(smithTrial.SaveToJson());
+      smithTrial.state.time.dayOfYearStart = 3 * Calendar.DaysPerMonth;
+      smithTrial.StartDialogue(DurvanSmith());
+      Select(smithTrial, "hammer_heat"); Select(smithTrial, "hammer_quench"); Select(smithTrial, "hammer_water");
+      Select(smithTrial, "hammer_heat"); Select(smithTrial, "hammer_quench"); Select(smithTrial, "hammer_reward"); Select(smithTrial, "end");
+      Check(smithTrial.CountItem("ancestors_hammer") == 1 && smithTrial.state.quests["sq_ancestors_hammer"].done, "próbę kowalską można skończyć po święcie i po wczytaniu");
+      Check(smithTrial.CountItem("steel_ingot") == steelBefore - 1 && smithTrial.CountItem("coal") == coalBefore - 1, "ponowna próba nie pobiera kolejnych materiałów");
+      float skillBefore = smithTrial.stats.Skill("smithing");
+      smithTrial.Equip(smithTrial.state.pc.inventory.FindIndex(s => s.id == "ancestors_hammer"));
+      Check(smithTrial.stats.Skill("smithing") == skillBefore + 12, "trzymany młot wzmacnia kowalstwo");
+      Check(db.monsters["pozeracz_dusz"].loot.Any(l => l.item == "dreamers_shroud" && Math.Abs(l.chance - 0.03f) < 0.001f), "Całun jest rzadkim łupem Pożeracza Dusz");
+      var speedBefore = smithTrial.stats.Speed;
+      smithTrial.AddItem("dreamers_shroud"); smithTrial.Equip(smithTrial.state.pc.inventory.FindIndex(s => s.id == "dreamers_shroud"));
+      Check(smithTrial.stats.Speed > speedBefore && smithTrial.stats.Mod("skill_stealth") >= 12 && smithTrial.stats.Mod("darkvision") >= 3, "Całun daje premie po założeniu");
 
       g = NewGame();
       g.StartQuest("sq_vexra"); g.EnterLocation("kazalfell","gate");
@@ -1531,11 +1859,12 @@ class Program {
       // nieruchoma żmijorośl: widoczna, ale poza zasięgiem – można odpocząć i odpoczynek trwa; tuż obok – nie
       var plantDef = db.monsters.Values.FirstOrDefault(m => m.tags.Contains("static"));
       if (plantDef != null) {
-        int reach = Math.Max(1, plantDef.ranged);
+        int reach = db.abilities["m_vine_pull"].range;
+        lv.dark = false; gz.state.time.minute = 12 * 60;
         bool placed = false;
         for (int py = 1; py < lv.map.h - 1 && !placed; py++)
           for (int px = 1; px < lv.map.w - 1 && !placed; px++) {
-            var q = new P2(px + reach + 2, py);
+            var q = new P2(px + reach + 1, py);
             if (lv.Blocked(px, py) || !lv.map.In(q) || lv.Blocked(q.x, q.y) || lv.ObjectAt(px, py) != null || lv.ObjectAt(q.x, q.y) != null) continue;
             gz.player.x = px; gz.player.y = py; gz.UpdateVisibility();
             if (!lv.map.visible[lv.map.I(q.x, q.y)]) continue;
@@ -1706,8 +2035,10 @@ class Program {
       if (free != null) {
         gq.AddStatus(gq.player, "root", 3);
         var p0 = gq.player.Pos;
+        long beforeMove = gq.now;
         gq.TryMove(free.Value.x, free.Value.y);
         Check(gq.player.Pos.x == p0.x && gq.player.Pos.y == p0.y, "unieruchomiony gracz stoi w miejscu");
+        Check(gq.now > beforeMove && gq.fx.Any(e => e.kind == "text" && e.text == "unieruchomienie"), "próba ruchu podczas unieruchomienia zużywa turę i wyświetla napis");
         gq.RemoveStatus(gq.player, "root");
         gq.TryMove(free.Value.x, free.Value.y);
         Check(gq.player.Pos.x != p0.x || gq.player.Pos.y != p0.y, "po ustąpieniu unieruchomienia gracz idzie");
@@ -2201,6 +2532,8 @@ class Program {
       var cmpKeys = new HashSet<string> { "gold","level","faith","heresy","day","marks" };
       var actKeys = new HashSet<string> { "flag","unflag","var","give","take","removeitem","gold","xp","quest","stage","complete","fail","rep","faith","heresy","shop","inn","train","alchemy","contracts","initiate","setgod","licence","heal","cure","teach","recipe","msg","lore","journal","payfine","despawn","provoke","dialogue","spawn","discover","horse","bless","teleport","end","endgame","duel","clear_trail","glow_trail","release_birds","take_tiara","leave_tiara","seal_grove","sethome","kill_npc","hostile","leave","strain","attr","skill","lesson","time","stamp","dungeon","screen","buy_house","buy_furn","home_sleep","scenario","contest","npcmark","lich_orders","spawnclose" };
       condKeys.Add("bribe");
+      condKeys.Add("discovered");
+      condKeys.Add("npc");
       actKeys.Add("bribe");
       var badDsl = new List<string>();
       void CondOk(string where, string cond) {
@@ -2385,6 +2718,20 @@ class Program {
       g.AddStatus(g.player, "root", 3);
       Check(!g.MonsterCanUse(spider, db.abilities["m_web"], g.player, 4), "sieć nie na unieruchomionego");
       Check(!g.MonsterCanUse(spider, db.abilities["m_web"], g.player, 7), "sieć poza zasięgiem – nie");
+      var vines = NewF();
+      int vineY = vines.player.y;
+      for (int x = 3; x <= 8; x++) { vines.level.map.SetF(x, vineY, null); vines.level.map.SetG(x, vineY, "grass"); }
+      vines.level.objects.RemoveAll(o => o.y == vineY && o.x >= 3 && o.x <= 8);
+      vines.player.x = 8;
+      var plant = vines.SpawnMonster("zmijorosl", 3, vineY, false);
+      var vineStart = plant.Pos;
+      int beforeVines = vines.state.pc.hp;
+      vines.level.map.SetF(6, vineY, "wall_stone");
+      vines.MonsterTurn(plant);
+      Check(vines.state.pc.hp == beforeVines && vines.player.x == 8, "pnącza nie atakują przez ścianę");
+      vines.level.map.SetF(6, vineY, null);
+      for (int i = 0; i < 20 && vines.state.pc.hp == beforeVines; i++) { plant.abilityCd = 0; vines.MonsterTurn(plant); }
+      Check(vines.state.pc.hp < beforeVines && vines.player.x == 6 && plant.Pos == vineStart, "żmijorośl rani z pięciu pól i przyciąga o dwa, sama stoi w miejscu");
       // 2. zapowiedziane wyładowanie w linii: zejście z linii chroni, stanie w miejscu – nie
       int hitOnLine = 0, hitAside = 0, tries = 0;
       for (int k = 0; k < 2; k++)
@@ -3013,7 +3360,7 @@ class Program {
       int qi = gq.dialogue.options.FindIndex(o => o.act == "quest:sq_tiara");
       Check(qi >= 0 && gq.dialogue.options[qi].text.StartsWith("[Zadanie · sugerowany poziom 11]"), "opcja przyjęcia zadania podaje sugerowany poziom");
       int lb = gq.log.Count; gq.ChooseOption(qi);
-      Check(gq.log.Skip(lb).Any(m => m.text.Contains("(sugerowany poziom 11)")) && gq.log.Skip(lb).Any(m => m.text.Contains("ponad twoje siły")), "komunikat zadania z poziomem i ostrzeżeniem");
+      Check(gq.log.Skip(lb).Any(m => m.text.Contains("(sugerowany poziom 11)")) && gq.log.Skip(lb).Any(m => m.text.Contains("Zadanie jest aktywne. Może być trudne")) && gq.state.quests.ContainsKey("sq_tiara"), "komunikat zadania z poziomem i ostrzeżeniem po przyjęciu");
       gq.StartQuest("main", false);
       Check(gq.QuestSuggestedLevel(gq.state.quests["main"]) == 1, "główny wątek na starcie: poziom 1");
       gq.state.quests["main"].stage = "map_return";
@@ -3694,7 +4041,10 @@ class Program {
       TalkN(gn, "pilot_ewald"); Go(gn, "whistle"); Txt(gn, "Weź gwizdek");
       gn.EnterLocation("pola_popielne", "edge"); Clear6(gn);
       Clue6(gn, "names_mardan"); Go(gn, "tag"); Txt(gn, "Zabierz");
+      var banner = gn.level.objects.Single(o => o.script == "dialogue:dlg_names_elf");
+      Check(banner.sprite == "banner_scorched", "spalony sztandar ma zieloną wstęgę");
       Clue6(gn, "names_elf"); Go(gn, "ribbon"); Txt(gn, "Zabierz");
+      Check(banner.sprite == "banner_scorched_bare", "zabranie wstęgi zmienia grafikę sztandaru");
       Check(gn.state.quests["sq_names"].stage == "memory", "świadectwa obu stron z Pól Popielnych");
       gn.EnterLocation("placzacy_las", "edge");
       Clue6(gn, "names_nest"); Go(gn, "peace"); Txt(gn, "Zapamiętaj");
@@ -3715,12 +4065,26 @@ class Program {
       // --- Mglista Przełęcz i Żelazny Fort: kod lamp
       var gd = G46("galithia", 54);
       gd.EnterLocation("zelazny_fort", "edge");
+      var lamps = gd.level.objects.Single(o => o.script == "dialogue:dlg_fort_lamps");
+      bool SignalLight() => gd.level.Lights().Any(l => l.x == lamps.x && l.y == lamps.y && l.color == "#fff6e2");
+      Check(lamps.sprite == "fort_signal_lamps" && !SignalLight(), "nieużywane lampy sygnałowe są zgaszone");
       Clue6(gd, "fort_lamps"); Check(!gd.dialogue.options.Any(o => o.next == "signal"), "bez kodu lampy nic nie znaczą"); gd.EndDialogue();
       gd.EnterLocation("mglista_przelecz", "edge"); Clear6(gd);
+      gd.SetVar("lamp_lead", 1);
+      var towerSign = gd.level.labels.Single(l => l.text == "Opuszczona strażnica");
+      Check(!gd.LabelShown(towerSign), "plotka o strażnicy nie wskazuje jej współrzędnych na mapie");
+      gd.player.x = towerSign.tx; gd.player.y = towerSign.ty; gd.UpdateVisibility();
+      Check(gd.LabelShown(towerSign), "strażnica pojawia się na mapie po zauważeniu");
       Clue6(gd, "pass_watchtower"); Go(gd, "code"); Txt(gd, "Zapamiętaj kod");
       gd.EnterLocation("zelazny_fort", "edge");
+      lamps = gd.level.objects.Single(o => o.script == "dialogue:dlg_fort_lamps");
       int pot0 = gd.CountItem("healing_potion");
-      Clue6(gd, "fort_lamps"); Go(gd, "signal"); Txt(gd, "Weź zapasy");
+      Clue6(gd, "fort_lamps"); Go(gd, "signal");
+      Check(lamps.sprite == "fort_signal_lamps_lit" && SignalLight() && gd.Var("fort_signal_done") == 0, "białe światła zapalają się od razu, przed odebraniem zapasów");
+      gd.LoadFromJson(gd.SaveToJson());
+      lamps = gd.level.objects.Single(o => o.script == "dialogue:dlg_fort_lamps");
+      Check(lamps.sprite == "fort_signal_lamps_lit" && SignalLight(), "zapis zachowuje zapalone lampy");
+      Clue6(gd, "fort_lamps"); Txt(gd, "Wróć po zapasy"); Txt(gd, "Weź zapasy");
       Check(gd.Var("fort_signal_done") > 0 && gd.CountItem("healing_potion") >= pot0 + 2, "fort odpowiada na kod: zapasy i reputacja");
 
       // --- Korytarz Bogów i Płaskowyż Cieni: półka w klifie
@@ -3833,7 +4197,8 @@ class Program {
       gq.StartQuest("sq_flour");
       gq.ApplyDamage(Npc9(gq, "kucharka_bryn"), 9999, "cut", gq.player);
       Check(gq.state.quests["sq_flour"].failed && gq.log.Any(m => m.text.StartsWith("Zadanie przepadło")), "śmierć zleceniodawcy kończy zadanie porażką");
-      Check(db.quests.Values.Where(q => !q.main && q.id != "sq_lost_wagon").All(q => q.npcs != null && q.npcs.Count > 0 && q.npcs.All(id => db.npcs.ContainsKey(id))), "każde zadanie poboczne zna swoich zleceniodawców");
+      var independentQuests = new HashSet<string> { "sq_lost_wagon", "sq_last_powdermaster" };
+      Check(db.quests.Values.Where(q => !q.main && !independentQuests.Contains(q.id)).All(q => q.npcs != null && q.npcs.Count > 0 && q.npcs.All(id => db.npcs.ContainsKey(id))), "zadania poboczne powiązane z NPC znają swoich zleceniodawców");
       Console.WriteLine("  część 49: OK (list z ciała, Teodor za Ilse, Brenna za Bormfara, porażka zadań)");
     } catch (Exception e) { Check(false, "część 49: " + e); }
     // 18z. część 51: przesyłki do rąk własnych – adresat w miejscu doręczenia, przekazanie w rozmowie

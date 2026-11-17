@@ -88,9 +88,12 @@ namespace Arthalion
                 return 100;
             }
             bool reactive = def.ai == "neutral" || def.ai == "passive";
+            if (reactive && !m.provoked && !string.IsNullOrEmpty(def.dialogue)) return 100;
             if (def.ai == "ambush" && !m.aware && !m.roadPatrol.HasValue)
             {
-                if (P2.Cheb(m.Pos, player.Pos) <= 2 && !player.Has("stealth")) { m.aware = true; m.lostTurns = 0; if (CanSee(m)) Msg(def.name + " wyłania się z ukrycia!", MsgType.Bad); }
+                bool nearby = P2.Cheb(m.Pos, player.Pos) <= 2;
+                if (!nearby && def.tags.Contains("static")) nearby = ActorSees(m, player, StaticAttackRange(def));
+                if (nearby && !player.Has("stealth")) { m.aware = true; m.lostTurns = 0; if (CanSee(m)) Msg(def.name + " wyłania się z ukrycia!", MsgType.Bad); }
                 else return 100;
             }
             Actor target = null;
@@ -175,7 +178,7 @@ namespace Arthalion
                 if (def.ranged > 1 && dist > 1 && dist <= def.ranged && Fov.LineOfSight(level, m.Pos, target.Pos))
                 {
                     m.flipX = target.x < m.x;
-                    bool magic = def.projectile != null && def.projectile != "arrow" && def.projectile != "bolt" && def.projectile != "knife";   // szamani miotają iskry i odłamki lodu w barwie żywiołu
+                    bool magic = def.projectile != null && def.projectile != "arrow" && def.projectile != "bolt" && def.projectile != "knife" && def.projectile != "bullet";
                     Fx("projectile", m.Pos, target.Pos, null, magic ? ElementColor(def.attack.type) : "#d0d0d0", 0, def.projectile ?? "arrow");
                     Attack(m, target, null, true);
                     return 100;
@@ -264,8 +267,19 @@ namespace Arthalion
             return 100;
         }
 
-        /// <summary>Czy zdolność w tej turze ma sens: cel w zasięgu i w polu widzenia, obszar wokół siebie sięga celu,
-        /// leczenie tylko rannej istoty, wzmocnienie i unieruchomienie nie nakładane drugi raz.</summary>
+        int StaticAttackRange(MonsterDef def)
+        {
+            int reach = Math.Max(1, def.ranged);
+            foreach (var id in def.abilities)
+            {
+                var ability = db.Ability(id);
+                if (ability != null && ability.target == "enemy" && (ability.kind == "ranged" || ability.damage != null))
+                    reach = Math.Max(reach, ability.range);
+            }
+            return reach;
+        }
+
+        /// <summary>Czy cel jest w zasięgu i czy użycie zdolności ma sens w tej turze.</summary>
         internal bool MonsterCanUse(MonsterActor m, AbilityDef ab, Actor target, int dist)
         {
             if (ab.target == "ally") return FindAllyFor(m, ab) != null;
@@ -290,7 +304,7 @@ namespace Arthalion
                 return true;
             }
             if (ab.kind == "melee") return dist <= Math.Max(1, ab.radius);
-            if (dist > ab.range || !los) return false;
+            if (dist > ab.range || !los || (ab.pull > 0 && dist <= 1)) return false;
             // sama kontrola (sieć, spojrzenie) – nie na kogoś, kto już ją ma
             if (!hasDamage && firstEffect != null && target.Has(firstEffect)) return false;
             return true;

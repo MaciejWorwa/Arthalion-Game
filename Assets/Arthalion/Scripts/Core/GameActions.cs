@@ -15,27 +15,26 @@ namespace Arthalion
             if (!PlayerCanAct) return false;
             var np = new P2(player.x + dx, player.y + dy);
             if (dx != 0) player.flipX = dx < 0;
-            if (!level.map.In(np) && RootedMsg()) return false;
+            var a = level.ActorAt(np.x, np.y);
+            if (a != null && (IsHostileToPlayer(a) || (a is MonsterActor ma && (ma.def.ai == "aggressive" || ma.def.ai == "ambush"))))
+            {
+                if (stats.RangedWeapon) { RangedCloseAttack(a); return true; }
+                Attack(player, a);
+                BreakStealth();
+                EndPlayerAction(100);
+                return true;
+            }
+            if (SpendRootedMove()) return false;
             if (!level.map.In(np) && TooHeavyToMove()) return false;
             if (!level.map.In(np)) { lastExitDir = new P2(dx, dy); TryLeaveByEdge(); if (state.mode != "world") lastExitDir = null; return false; }
-            var a = level.ActorAt(np.x, np.y);
             if (a != null)
             {
-                if (IsHostileToPlayer(a) || (a is MonsterActor ma && (ma.def.ai == "aggressive" || ma.def.ai == "ambush")))
-                {
-                    // z łukiem/kuszą w rękach: strzał z bliska (zużywa amunicję, kara do celności), bez amunicji – cios kolbą
-                    if (stats.RangedWeapon) { RangedCloseAttack(a); return true; }
-                    Attack(player, a);
-                    BreakStealth();
-                    EndPlayerAction(100);
-                    return true;
-                }
                 if (a is NpcActor n)
                 {
                     // wejście na mieszkańca nie zaczyna rozmowy (to robi kliknięcie) – zwykli przechodnie ustępują miejsca
                     if (CanSwapWith(n, dx, dy))
                     {
-                        if (RootedMsg() || WarnKnownTrap(np) || TooHeavyToMove()) return false;
+                        if (WarnKnownTrap(np) || TooHeavyToMove()) return false;
                         if (rng.Chance(0.25)) Msg(n.name + " ustępuje ci drogi.", MsgType.Info);
                         return SwapWithActor(n, np);
                     }
@@ -44,8 +43,8 @@ namespace Arthalion
                 }
                 if (a is MonsterActor m2)
                 {
-                    if (m2.summoned) return !RootedMsg() && !WarnKnownTrap(np) && !TooHeavyToMove() && SwapWithActor(m2, np);
-                    Msg(m2.def.name + " stoi ci na drodze. (Shift + kierunek, aby zaatakować)", MsgType.Info);
+                    if (m2.summoned) return !WarnKnownTrap(np) && !TooHeavyToMove() && SwapWithActor(m2, np);
+                    Msg(m2.def.name + (CanAddress(m2) ? " stoi ci na drodze. Kliknij, aby porozmawiać." : " stoi ci na drodze. (Shift + kierunek, aby zaatakować)"), MsgType.Info);
                     return false;
                 }
                 return false;
@@ -85,7 +84,7 @@ namespace Arthalion
             if (dx != 0 && dy != 0 && level.Blocked(player.x + dx, player.y) && level.Blocked(player.x, player.y + dy)) return false;
             if (WarnKnownTrap(np)) return false;
             if (lava && WarnHazard(np)) return false;
-            if (RootedMsg() || TooHeavyToMove()) return false;
+            if (TooHeavyToMove()) return false;
             player.x = np.x; player.y = np.y;
             if (lava) HazardEnter(player);
             float cost = level.map.MoveCost(np.x, np.y);
@@ -112,12 +111,11 @@ namespace Arthalion
             AfterStep();
         }
 
-        /// <summary>Unieruchomiony gracz (sieć pająka, pnącza…) nie zmienia pola – może walczyć, czarować i czekać. Wcześniej stan działał tylko na potwory.</summary>
-        bool RootedMsg()
+        bool SpendRootedMove()
         {
-            var st = player.statuses.Find(s => s.id == "root");
-            if (st == null) return false;
-            Msg("Nie możesz się ruszyć – " + (db.Status("root")?.name ?? "unieruchomienie") + (st.turns < 9999 ? " (jeszcze " + st.turns + " " + U.Plural(st.turns, "tura", "tury", "tur") + ")" : "") + ". Możesz walczyć albo czekać (Spacja).", MsgType.Bad);
+            if (!player.Has("root")) return false;
+            Fx("text", player.Pos, player.Pos, "unieruchomienie", "#c8dba4");
+            EndPlayerAction(100);
             return true;
         }
 
@@ -233,6 +231,7 @@ namespace Arthalion
         public bool StepAutoPath()
         {
             if (autoPath == null || autoPath.Count == 0 || !PlayerCanAct) { autoPath = null; return false; }
+            if (SpendRootedMove()) { autoPath = null; return false; }
             if (InCombatVisibleEnemy()) { autoPath = null; Msg("Wróg w polu widzenia – zatrzymujesz się.", MsgType.Bad); return false; }
             var next = autoPath[0];
             autoPath.RemoveAt(0);
@@ -305,12 +304,22 @@ namespace Arthalion
             NpcActor best = null;
             foreach (var a in level.actors) if (a is NpcActor nn && !nn.dead && !nn.hostile && CanTalkTo(nn) && (best == null || P2.Cheb(nn.Pos, player.Pos) < P2.Cheb(best.Pos, player.Pos))) best = nn;
             if (best != null) { StartDialogue(best); return; }
+            foreach (var a in level.actors) if (a is MonsterActor m && TryTalkTo(m)) return;
             PickUp();
         }
 
         /// <summary>Zasięg rozmowy: można zagadnąć kogoś przez ladę albo stół.</summary>
         public const int TalkRange = 2;
         public bool CanTalkTo(NpcActor n) => n != null && !n.dead && P2.Cheb(n.Pos, player.Pos) <= TalkRange && Fov.LineOfSight(level, player.Pos, n.Pos);
+
+        public bool CanAddress(MonsterActor m) => !m.dead && !string.IsNullOrEmpty(m.def.dialogue) && !IsHostileToPlayer(m);
+
+        bool TryTalkTo(MonsterActor m)
+        {
+            if (!CanAddress(m) || P2.Cheb(m.Pos, player.Pos) > TalkRange || !Fov.LineOfSight(level, player.Pos, m.Pos)) return false;
+            StartScriptDialogue(m.def.dialogue);
+            return true;
+        }
 
         /// <summary>Ścieżka do celu, a gdy nie da się do niego dojść – do najbliższego pola w zasięgu.</summary>
         public bool SetAutoPathNear(P2 t, int range)
@@ -334,6 +343,7 @@ namespace Arthalion
             if (!PlayerCanAct) return;
             var a = level.ActorAt(p.x, p.y);
             if (a is NpcActor n && !n.hostile) { if (CanTalkTo(n)) StartDialogue(n); return; }
+            if (a is MonsterActor m && TryTalkTo(m)) return;
             if (P2.Cheb(p, player.Pos) > 1) return;
             var o = level.ObjectAt(p.x, p.y);
             if (o != null) Interact(o);
@@ -406,6 +416,7 @@ namespace Arthalion
                     SaveObjectState(o);
                     EndPlayerAction(100); return;
                 case "special":
+                    if (o.data == "powder_exhaust") { UsePowderExhaust(o); return; }
                     if (!string.IsNullOrEmpty(o.script) && o.script.StartsWith("dialogue:")) { RunScript(o.script, null); return; }
                     if (!string.IsNullOrEmpty(o.script) && !o.used) { o.used = true; SaveObjectState(o); RunScript(o.script, null); EndPlayerAction(100); }
                     else if (!string.IsNullOrEmpty(o.name)) Msg(o.name, MsgType.Lore);
@@ -415,6 +426,45 @@ namespace Arthalion
             }
         }
         public BookDef currentBook;
+
+        void UsePowderExhaust(MapObject vent)
+        {
+            if (P2.Cheb(vent.Pos(), player.Pos) > 1) return;
+            if (vent.used) { Msg("W wyciągu nie zostało już oparów.", MsgType.Info); return; }
+            var master = level.actors.Find(a => a is MonsterActor m && !m.dead && m.def.id == "last_powdermaster") as MonsterActor;
+            if (master == null || !IsHostileToPlayer(master))
+            {
+                Msg("Zawór odwraca ciąg wyciągu. W przewodach wciąż osiadają opary wyciągu nasennego.", MsgType.Lore);
+                return;
+            }
+            if (P2.Cheb(vent.Pos(), master.Pos) > 4 || !Fov.LineOfSight(level, vent.Pos(), master.Pos))
+            {
+                Msg("Zawór można otworzyć, gdy Prochmistrz jest w zasięgu wylotu oparów (do 4 pól, bez przeszkód).", MsgType.Info);
+                return;
+            }
+            const int requiredAlchemy = 30;
+            float alchemy = stats.Skill("alchemy");
+            int perception = stats.Attr("percepcja");
+            if (alchemy < requiredAlchemy || perception < 10)
+            {
+                Msg($"Bez rozeznania łatwo wypuścić opary w swoją stronę. Potrzebujesz {requiredAlchemy} Alchemii i 10 Percepcji.", MsgType.Info);
+                return;
+            }
+
+            vent.used = true;
+            SaveObjectState(vent);
+            float chance = Math.Min(0.30f, 0.10f + (alchemy - requiredAlchemy) * 0.004f + (perception - 10) * 0.015f);
+            var roll = new Rng(state.seed * 7919L + Rng.Hash("powder_exhaust"));
+            if (roll.Chance(chance))
+            {
+                master.pendingAb = null;
+                AddStatus(master, "sleep", 8);
+                Fx("spell", vent.Pos(), master.Pos, null, "#8ac599", 1);
+                Msg("Opary otaczają Prochmistrza. Rusznikarz opiera się o stół i zasypia.", MsgType.Good);
+            }
+            else Msg("Prochmistrz zakrywa usta rękawem. Opary uchodzą przez szczeliny w stropie.", MsgType.Bad);
+            EndPlayerAction(100);
+        }
 
         /// <summary>Szansa otwarcia zamka wytrychem (%): Zręczność, Skradanie, trudność zamka.</summary>
         public int LockpickChance(MapObject o) => Math.Max(5, Math.Min(95, 30 + stats.Attr("zrecznosc") * 4 + (int)stats.Skill("stealth") / 2 - o.lockLevel * 10));
@@ -714,11 +764,16 @@ namespace Arthalion
         public const int GroundItemDays = 3;
 
         /// <summary>Sprząta przedmioty leżące na ziemi dłużej niż <see cref="GroundItemDays"/> dni (przy wejściu na poziom i co dobę).
-        /// Zostają przedmioty fabularne oraz te położone przez generator mapy.</summary>
+        /// Zostają przedmioty fabularne, unikatowe oraz te położone przez generator mapy.</summary>
         internal void ExpireGroundItems()
         {
             if (level == null) return;
-            level.items.RemoveAll(gi => gi.day >= 0 && state.time.day - gi.day >= GroundItemDays && db.Item(gi.stack.id)?.type != "quest");
+            level.items.RemoveAll(gi =>
+            {
+                if (gi.day < 0 || state.time.day - gi.day < GroundItemDays) return false;
+                var item = db.Item(gi.stack.id);
+                return item?.type != "quest" && item?.tags.Contains("unique") != true;
+            });
         }
 
         public void DropFromInventory(int index, int count)
@@ -1041,7 +1096,7 @@ namespace Arthalion
         bool StaticOutOfReach(Actor a)
         {
             if (!(a is MonsterActor m) || !m.def.tags.Contains("static")) return false;
-            int d = P2.Cheb(a.Pos, player.Pos), reach = Math.Max(1, m.def.ranged);
+            int d = P2.Cheb(a.Pos, player.Pos), reach = StaticAttackRange(m.def);
             return d > reach || (d > 1 && !Fov.LineOfSight(level, a.Pos, player.Pos));
         }
 

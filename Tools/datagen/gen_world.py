@@ -41,7 +41,7 @@ loc("zlota_przystan","Złota Przystań","port","ligort","coast",1,0,["inn","mark
 loc("bezkresna_puszcza","Bezkresna Puszcza","wild","ligort","deep_forest",3,3,["camp","river"],monsters={"wolf":2,"bear":1.5,"forest_troll":1,"giant_spider":1.5,"lisciopior":0.6,"drenir":0.6,"bandit":1},
     dungeon=D("rowni_cave","Jaskinia Równych Żywiołom","cave",2,{"wraith":2,"skeleton":2,"bies":1},boss="rowny_fire",danger=4,treasure=[T("gold",1,80,160),T("lanar_fragment",0.5)],reqFlag="know_rowni_cave"),
     desc="Największy zwarty las Starego Kontynentu. Im dalej od ludzi, tym rzadsze są drogi.",plants=["zludokwiat","zastojnica","szarzyca"],bosses=["poacher","poacher","bandit_leader"])
-loc("zielona_gran","Zielona Grań","village","ligort","deep_forest",1,1,["inn","shop","notice","temple:orillan"],[N("matron_aelira",role="noble",race="elf")],desc="Osada leśnych elfów na skraju Bezkresnej Puszczy – łuki, strzały i skóry.",races=["elf"],god="orillan")
+loc("zielona_gran","Zielona Grań","village","ligort","deep_forest",1,1,["inn","shop","notice","temple:orillan"],[N("matron_aelira",role="noble",race="elf"),N("forester_liriel",building="inn")],desc="Osada leśnych elfów na skraju Bezkresnej Puszczy – łuki, strzały i skóry.",races=["elf"],god="orillan")
 loc("walendorn","Walendorn","city","ligort","coast",2,0,["inn","smith","market","notice","port","temple:vinri","warehouse","stable"],[],desc="Jeden z najważniejszych portów Ligortu u ujścia Nawy do Zatoki Cichych Wód.",races=["dwarf","dwarf","human","gnome","elf"],god="vinri",port=True)
 loc("vindil","Vindil","village","ligort","coast",0,0,["inn","notice","port"],[],desc="Osada rybacka u ujścia Yulsai – wędzenie i solenie ryb.",races=["elf","elf","human"],god="vinri",port=True)
 loc("niltharen","Niltharen","port","ligort","coast",2,0,["inn","market","smith","notice","port","temple:vinri"],[],desc="Elfickie miasto portowe na zachodnim brzegu Zatoki Cichych Wód – nawigacja i handel drewnem.",races=["elf"],god="vinri",port=True)
@@ -53,7 +53,7 @@ loc("atelborn","Atelborn","city","ligort","coast",2,0,["inn","smith","market","n
 loc("wrzosowe_wzgorza","Wrzosowe Wzgórza","wild","ligort","heath",1,2,["graves"],monsters={"wolf":2,"bies":1,"deer":1},desc="Wrzosowiska na zachodnim krańcu Ligortu.",hidden=True,plants=["zlamaniec"])
 # ============================ GALITHIA
 loc("durvan","Durvan","capital","galithia","mountains",3,0,["temple:vinri","temple:orillan","temple:tigarus","inn","smith","alchemist","market","stable","guild","notice","port","barracks"],
-    [N("falham",building="castle"),N("archivist_thoren",building="guild"),N("harbor_master_gunnar",role="captain")],
+    [N("falham",building="castle"),N("archivist_thoren",building="guild"),N("harbor_master_gunnar",role="captain"),N("durvan_smith_bram",building="smith")],
     desc="Stolica Galithii założona przez Ostilgara – majestatyczne miasto krasnoludów nad Morzem Śródziemnym. Wciąż niezdobyte, główny ośrodek oporu przeciw sługom Kainera.",races=GAL_R,god="vinri",port=True)
 loc("walenhall","Walenhall","port","galithia","coast",1,0,["inn","smith","market","notice","port","temple:vinri"],[N("courier",building="inn"),N("kasztelan_walenhall",role="noble",race="dwarf"),N("kucharka_bryn",role="villager",race="dwarf"),N("magazynier_osmund",role="villager",race="human")],
     desc="Port na skrajnym południu Galithii. Obsługa statków, rybołówstwo i coraz więcej uchodźców ze wschodu.",races=["dwarf","elf","human"],god="vinri",port=True)
@@ -115,6 +115,9 @@ loc("wieze_pansusa","Wieże Pansusa","wild","antryian","volcanic",1,2,["shrine:p
 loc("trzy_gardla","Trzy Gardła","wild","antryian","volcanic",2,4,[],monsters={"czerwiec_swarm":2,"morgras":2,"wargul":1,"magma_golem":0.5,"morgras_rider":0.5},
     dungeon=D("gardla_depths","Głębie Trzech Gardeł","volcano",2,{"morgras":2,"wargul":1.5,"czerwiec_swarm":1},boss="morgras_chieftain",danger=4,treasure=[T("obsidian_shard",1,3,6),T("morgras_sword",0.8)]),
     desc="Okresowo aktywny wulkan z trzema kraterami. W głębi – tunele Morgrasów.",warmClimate=True)
+loc("warsztat_prochmistrza","Warsztat pod Trzema Gardłami","wild","antryian","volcanic",1,0,
+    desc="Między kamiennymi przegrodami pachnie siarką i olejem do broni. Wzdłuż ściany biegną przewody odciągające opary ze stołów.",
+    hidden=True,reqFlag="powder_workshop_found",onEnter="quest:sq_last_powdermaster",warmClimate=True)
 loc("bastion_sepow","Bastion Sępów","camp","antryian","desert",2,4,[],monsters={"goblin":3,"goblin_archer":2,"krwawe_piora_rider":1,"goblin_shaman":1},
     dungeon=D("bastion_dungeon","Lochy Bastionu","ruins",1,{"goblin":3,"goblin_archer":1,"goblin_shaman":0.7},boss="goblin_warlord",danger=3,treasure=[T("born_stone",1),T("gold",1,60,140)]),
     tower=D("bastion_tower","Wieża Wielkiego Sępa","ruins",3,{"goblin":3,"goblin_archer":2,"goblin_shaman":0.7},boss="great_vulture",danger=3,floorNames=["Dawne koszary", "Posterunek", "Gniazdo Wielkiego Sępa"],openRoof=True),
@@ -143,7 +146,7 @@ loc("kentrahs","Kentrahs","capital","mardania","plains",3,0,["temple:tigarus","t
 loc("granndil","Granndil","village","mardania","jungle",1,1,["inn","smith","notice","herbalist","temple:tigarus"],[N("courier",building="inn"),N("granndil_headman",role="villager")],
     desc="Granica-wieś na skraju Smoczych Lasów, nad dziką Tessel. Rolnictwo i handel.",races=["human","elf"],god="tigarus")
 loc("smocze_lasy","Smocze Lasy","wild","mardania","jungle",3,3,["camp"],monsters={"zmijorosl":1.5,"giant_spider":1.5,"peszak":1,"blyskolot":1,"forest_troll":0.6,"bandit":0.6,"wywerna":0.6},rare={"green_dragon":0.22},desc="Tropikalne lasy na granicy Ant-Ryianu i Mardanii – ojczyzna elfów Etherlina i terytorium Łowców Smoków.",plants=["zludokwiat"])
-loc("amalren","Amalren","port","mardania","coast",2,0,["inn","smith","market","notice","port","temple:vinri","barracks"],[],desc="Największy port Mardanii – flota wojenna i handel morski.",races=MAR_R,god="vinri",port=True)
+loc("amalren","Amalren","port","mardania","coast",2,0,["inn","smith","market","notice","port","temple:vinri","barracks"],[N("bounty_hunter_edren",building="dock")],desc="Największy port Mardanii – flota wojenna i handel morski.",races=MAR_R,god="vinri",port=True)
 loc("wzgorza_uciekinierow","Wzgórza Uciekinierów","village","mardania","hills",0,1,["inn","notice","stable"],[],desc="Dawny teren ucieczek Mardanów – dziś rolnicze zaplecze kraju.",races=["human","human","halfelf"],god="tigarus")
 loc("xulvan","Xulvan","port","mardania","coast",2,0,["inn","smith","market","notice","port","alchemist"],[N("kamieniarz_hadrek",role="villager",race="human"),N("pilot_ewald",role="villager",race="human")],desc="Port wschodniej Mardanii u ujścia Kentry nad Błękitną Zatoką.",races=["gnome","human","elf"],god="vinri",port=True)
 loc("pola_popielne","Pola Popielne","wild","mardania","ashfields",1,3,["battlefield"],monsters={"bies":2,"skeleton":1,"wild_dog":1,"bandit":1},desc="Pole dawnych bitew elfów z Mardanami, wypalone magią ognia. Wielu podróżnych wciąż je omija.",plants=["zlamaniec"])
@@ -193,7 +196,9 @@ STORY_OBJECTS = {
     "wyspa_thadwen": [(0,"Zastawki kaskady","cascade_middle")],
     "szepczace_rozlewisko": [(0,"Skrzynia w trzcinach","seal_crate"),(0,"Ognisko przemytników","seal_camp")],
     "zlota_przystan": [(0,"Rejestr nabrzeża","seal_registry")],
+    "amalren": [(0,"Rejestr odpraw","bounty_register")],
     "mglista_przelecz": [(0,"Opuszczona strażnica","pass_watchtower")],
+    "trzy_gardla": [(0,"Wejście do warsztatu","powder_workshop")],
     "zelazny_fort": [(0,"Lampy sygnałowe","fort_lamps")],
     "korytarz_bogow": [(0,"Orzeł wykuty w skale","cliff_eagle")],
     "plaskowyz_cieni": [(0,"Żelazny hak nad klifem","cliff_hook")],
@@ -201,14 +206,18 @@ STORY_OBJECTS = {
     "hebanowe_moczary": [(0,"Ślad Równego Żywiołom: woda","rowny_water")],
     "zlota_knieja": [(0,"Ślad Równego Żywiołom: powietrze","rowny_air")]
 }
-STORY_LANDMARKS = {"wojslaw_family": "smith", "galithia_followup": "notice", "flour_ledger": "dock", "flour_shed": "home:Dom Osmunda", "cascade_middle": "cascade", "seal_registry": "dock", "fort_lamps": "plaza", "cistern_grate": "cistern", "ford_tracks": "ford"}
+STORY_LANDMARKS = {"wojslaw_family": "smith", "galithia_followup": "notice", "flour_ledger": "dock", "flour_shed": "home:Dom Osmunda", "cascade_middle": "cascade", "seal_registry": "dock", "pass_watchtower": "pass_watchtower", "fort_lamps": "plaza", "cistern_grate": "cistern", "ford_tracks": "ford"}
+STORY_LANDMARKS["bounty_register"] = "dock"
+STORY_LANDMARKS["powder_workshop"] = "remote"
 # podpis na mapie dopiero po wskazówce (albo gdy postać zobaczy obiekt) – miejsca publiczne podpisane od razu
 STORY_LABEL_IF = {
     "flour_shed": "flag:flour_osmund_talked|flag:flour_shed_known",
     "cistern_grate": "queststarted:sq_cistern",
     "names_mardan": "queststarted:sq_names", "names_elf": "queststarted:sq_names", "names_nest": "queststarted:sq_names",
     "seal_crate": "queststarted:sq_seal", "seal_camp": "flag:seal_clue_boat",
-    "pass_watchtower": "flag:lamp_lead|flag:lamp_code",
+    "bounty_register": "quest:sq_head_price=verify|quest:sq_head_price=report_truth",
+    "pass_watchtower": "flag:lamp_code",
+    "powder_workshop": "flag:powder_workshop_found",
     "cliff_eagle": "flag:cliff_lead|flag:cliff_hint", "cliff_hook": "flag:cliff_hint",
 }
 STORY_ENTRANCES = {"cistern_grate"}   # obiekt prowadzi do podziemi lokacji (Lanaryjskie kanały pod Cienistą Skałą)
@@ -220,19 +229,20 @@ STORY_MONSTERS = {
 }
 STORY_SPRITES = {
     "wojslaw_family": "sign_smith", "poacher_camp": "chest", "galithia_followup": "notice_board",
-    "born_manifest": "sign_generic", "slonogrod_manifest": "sign_generic", "kurrak_barrow": "barrow_dug", "kurrak_skulls": "skull_rack",
+    "born_manifest": "lectern", "slonogrod_manifest": "lectern", "kurrak_barrow": "barrow_dug", "kurrak_skulls": "skull_rack",
     "granndil_creek": "sign_generic", "granndil_ridge": "sign_generic", "granndil_berries": "sign_generic",
     "ford_tracks": "sign_generic", "camp_path": "sign_generic",
-    "flour_ledger": "lectern", "flour_shed": "trunk", "cistern_grate": "drain_grate", "names_mardan": "barrow_dug", "names_elf": "sign_generic",
-    "seal_crate": "chest", "seal_camp": "campfire", "seal_registry": "lectern", "pass_watchtower": "campfire",
-    "fort_lamps": "sign_generic", "cliff_eagle": "statue", "cliff_hook": "sign_generic",
+    "flour_ledger": "lectern", "flour_shed": "trunk", "cistern_grate": "drain_grate", "names_mardan": "shield_cairn", "names_elf": "banner_scorched",
+    "names_nest": "memory_nest", "seal_crate": "chest", "seal_camp": "campfire", "seal_registry": "lectern", "bounty_register": "lectern", "pass_watchtower": "pass_watchtower",
+    "fort_lamps": "fort_signal_lamps", "cliff_eagle": "cliff_eagle", "cliff_hook": "cliff_hook", "powder_workshop": "powder_workshop_door",
 }
 for location in L:
     if location["id"] in STORY_OBJECTS:
         location["storyObjects"] = [
             clean({"depth":depth,"name":name,"dialogue":"dlg_"+dialogue,
                    "landmark":STORY_LANDMARKS.get(dialogue),"monster":STORY_MONSTERS.get(dialogue),
-                   "sprite":STORY_SPRITES.get(dialogue),"labelIf":STORY_LABEL_IF.get(dialogue),"entrance":dialogue in STORY_ENTRANCES or None})
+                   "sprite":STORY_SPRITES.get(dialogue),"labelIf":STORY_LABEL_IF.get(dialogue),"entrance":dialogue in STORY_ENTRANCES or None,
+                   "late":dialogue == "powder_workshop" or None})
             for depth,name,dialogue in STORY_OBJECTS[location["id"]]]
 
 for location in L:
@@ -290,9 +300,9 @@ write("locations", L)
 
 # ============================ TRASY
 R = []
-def r(a,b,type="road",danger=0.1,winter=False,km=0,safeFlag=None,safeDanger=None,path=None):
+def r(a,b,type="road",danger=0.1,winter=False,km=0,safeFlag=None,safeDanger=None,path=None,reqFlag=None):
     # safeFlag – flaga, po której odcinek staje się bezpieczniejszy (safeDanger zamiast danger)
-    R.append(clean({"a":a,"b":b,"type":type,"danger":danger,"winterClosed":winter,"km":km,"safeFlag":safeFlag,"safeDanger":safeDanger,
+    R.append(clean({"a":a,"b":b,"type":type,"danger":danger,"winterClosed":winter,"km":km,"safeFlag":safeFlag,"safeDanger":safeDanger,"reqFlag":reqFlag,
                     "path":[{"x":x,"y":y} for x,y in path] if path else None}))
 # Ligort
 r("jondur","grassdren","road",0.15); r("grassdren","ankandil","road",0.12); r("grassdren","kamienne_ostepy","trail",0.35); r("grassdren","zlota_przystan","road",0.15)
@@ -320,6 +330,7 @@ r("czarny_brod","aethren","road",0.25); r("graven","elonhall","river",0.06); r("
 r("cienista_skala","spekane_rowniny","trail",0.3); r("spekane_rowniny","wzgorza_kurhanow","trail",0.3); r("spekane_rowniny","krwawe_piora","wild",0.45)
 r("cienista_skala","brama_wisielcow","road",0.35); r("brama_wisielcow","veymark","road",0.3); r("veymark","kazalfell","road",0.15); r("veymark","winna_przystan","road",0.1)
 r("winna_przystan","kazalfell","road",0.1); r("kazalfell","wieze_pansusa","trail",0.2); r("kazalfell","trzy_gardla","trail",0.35); r("veymark","dolina_kosci","wild",0.45)
+r("trzy_gardla","warsztat_prochmistrza","trail",0,km=4,reqFlag="powder_workshop_found")
 r("cienista_skala","martwe_kotliny","wild",0.45); r("martwe_kotliny","ashdath","wild",0.4); r("ashdath","barin_amal","wild",0.45); r("barin_amal","bastion_sepow","wild",0.5)
 r("ashdath","aethren","trail",0.35); r("ashdath","cienista_skala","trail",0.35); r("bastion_sepow","szary_jezyk","wild",0.4); r("veymark","bastion_sepow","wild",0.5)
 r("aethren","wichrowe_grzbiety","wild",0.55); r("wichrowe_grzbiety","smocze_lasy","wild",0.5)

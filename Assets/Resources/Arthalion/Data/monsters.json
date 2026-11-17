@@ -1313,7 +1313,7 @@
  {
   "id": "zmijorosl",
   "name": "Żmijorośl",
-  "desc": "Drapieżna roślina z olbrzymim kwiatem – biały, gdy głodny, krwistoczerwony po posiłku.",
+  "desc": "Drapieżna roślina z olbrzymim kwiatem i kolczastymi pnączami, którymi przyciąga zdobycz. Kwiat jest biały, gdy roślina jest głodna, i krwistoczerwony po posiłku.",
   "level": 6,
   "hp": 65,
   "attack": {
@@ -1325,7 +1325,7 @@
   "evasion": 0,
   "armor": 2,
   "speed": 100,
-  "sight": 3,
+  "sight": 5,
   "ai": "ambush",
   "tags": [
    "plant",
@@ -1362,8 +1362,10 @@
    "fire": -0.5,
    "poison": 0.5
   },
-  "abilities": [],
-  "abilityChance": 0.25,
+  "abilities": [
+   "m_vine_pull"
+  ],
+  "abilityChance": 1.0,
   "onHit": [
    {
     "status": "root",
@@ -5084,6 +5086,12 @@
     "chance": 0.6,
     "min": 1,
     "max": 3
+   },
+   {
+    "item": "dreamers_shroud",
+    "chance": 0.03,
+    "min": 1,
+    "max": 1
    }
   ],
   "xp": 258,
@@ -5645,6 +5653,44 @@
   "light": 0
  },
  {
+  "id": "dune_guard_nahir",
+  "name": "Nahir, Strażnik Wydm",
+  "desc": "Elf z Ashdath. W walce trzyma się karawany i odciąga od niej napastników.",
+  "level": 9,
+  "hp": 96,
+  "attack": {
+   "min": 9,
+   "max": 16,
+   "type": "pierce"
+  },
+  "acc": 84,
+  "evasion": 9,
+  "armor": 3,
+  "speed": 105,
+  "sight": 8,
+  "ai": "passive",
+  "tags": [
+   "humanoid",
+   "ally"
+  ],
+  "loot": [],
+  "xp": 0,
+  "resist": {
+   "poison": 0.25
+  },
+  "abilities": [],
+  "abilityChance": 0.25,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0
+ },
+ {
   "id": "ritualist",
   "name": "Kultysta przy ołtarzu",
   "desc": "Wyznawca Kainera odprawiający rytuał przebudzenia. Dopóki stoi w kręgu i nikt mu nie przeszkodzi, śpiewa.",
@@ -5747,5 +5793,183 @@
   "color": "#a8c8e0",
   "light": 0,
   "sprite": "zombie"
+ },
+ {
+  "id": "island_skeleton",
+  "name": "Szkielet",
+  "desc": "Kości ożywione wolą Kainera.",
+  "level": 3,
+  "hp": 31,
+  "attack": {
+   "min": 5,
+   "max": 11,
+   "type": "cut"
+  },
+  "acc": 75,
+  "evasion": 6,
+  "armor": 1,
+  "speed": 95,
+  "sight": 8,
+  "ai": "aggressive",
+  "tags": [
+   "undead",
+   "darkvision"
+  ],
+  "loot": [
+   {
+    "item": "bone_dust",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "bone_shards",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 25,
+  "resist": {
+   "poison": 1.0,
+   "holy": -0.5,
+   "fire": -0.25,
+   "death": 0.8,
+   "pierce": 0.3
+  },
+  "abilities": [],
+  "abilityChance": 0.25,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "sprite": "skeleton",
+  "deathScript": "flag:island_skeleton_slain"
+ },
+ {
+  "id": "island_ghoul",
+  "name": "Ghul",
+  "desc": "Pożeracz trupów z Rubieży.",
+  "level": 6,
+  "hp": 60,
+  "attack": {
+   "min": 8,
+   "max": 16,
+   "type": "cut"
+  },
+  "acc": 79,
+  "evasion": 8,
+  "armor": 1,
+  "speed": 110,
+  "sight": 8,
+  "ai": "aggressive",
+  "tags": [
+   "undead",
+   "darkvision"
+  ],
+  "loot": [
+   {
+    "item": "bone_dust",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 73,
+  "resist": {
+   "poison": 1.0,
+   "holy": -0.5,
+   "fire": -0.25,
+   "death": 0.8,
+   "pierce": 0.3
+  },
+  "abilities": [],
+  "abilityChance": 0.25,
+  "onHit": [
+   {
+    "status": "poison",
+    "duration": 12,
+    "chance": 0.4,
+    "power": 1
+   },
+   {
+    "status": "paralyze",
+    "duration": 1,
+    "chance": 0.1,
+    "power": 1
+   }
+  ],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "light": 0,
+  "sprite": "ghoul",
+  "deathScript": "flag:island_ghoul_slain"
+ },
+ {
+  "id": "last_powdermaster",
+  "name": "Ostatni Prochmistrz",
+  "desc": "Wygnany rusznikarz z Kazalfell. Przez lata dopracowywał broń opartą na skradzionych projektach. Dziś rozmawia z mosiężnym okiem na lufie.",
+  "level": 15,
+  "hp": 240,
+  "attack": {
+   "min": 15,
+   "max": 22,
+   "type": "pierce"
+  },
+  "acc": 82,
+  "evasion": 12,
+  "armor": 4,
+  "speed": 100,
+  "sight": 17,
+  "ai": "neutral",
+  "tags": [
+   "humanoid",
+   "boss",
+   "unique"
+  ],
+  "loot": [
+   {
+    "item": "eye_of_kazalfell",
+    "chance": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "powder_shot",
+    "chance": 1,
+    "min": 10,
+    "max": 16
+   }
+  ],
+  "xp": 406,
+  "resist": {
+   "fire": 0.3
+  },
+  "abilities": [
+   "m_powder_charge"
+  ],
+  "abilityChance": 0.7,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 10,
+  "projectile": "bullet",
+  "summons": [],
+  "scale": 1.0,
+  "deathScript": "flag:powdermaster_dead",
+  "light": 0,
+  "dialogue": "dlg_powdermaster"
  }
 ]

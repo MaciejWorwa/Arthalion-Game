@@ -153,6 +153,14 @@ namespace Arthalion
         public TravelPlan PlanTravel(string dest, string pref, string variant = "fast") =>
             PlanTravelFrom(state.worldNode, dest, pref, variant);
 
+        string WinterDestinationBlock(string dest)
+        {
+            if (!Calendar.IsWinter(state.time)) return null;
+            var arrivals = RoutesFrom(dest);
+            if (arrivals.Count == 0 || !arrivals.TrueForAll(r => r.winterClosed && r.type != "sea" && r.type != "river")) return null;
+            return db.Text("winter_route_" + dest, "Wszystkie drogi do tego miejsca są zasypane do Czasu Roztopów.");
+        }
+
         TravelPlan PlanTravelFrom(string start, string dest, string pref, string variant, bool standardPace = false)
         {
             var plan = new TravelPlan { variant = variant };
@@ -162,7 +170,7 @@ namespace Arthalion
             var prevMode = new Dictionary<string, string>();
             var open = new List<string> { start };
             var done = new HashSet<string>();
-            string lastWhy = null;
+            string arrivalBlock = null;
             while (open.Count > 0)
             {
                 string cur = open[0]; float cd = dist[cur];
@@ -179,12 +187,20 @@ namespace Arthalion
                     if (nl == null) continue;
                     if (nx != dest && nl.hidden && !Loc(nx).discovered) continue;
                     string mode = BestLegMode(r, pref, variant, standardPace, out float days, out var why);
-                    if (mode == null) { lastWhy = why; continue; }
+                    if (mode == null)
+                    {
+                        if (nx == dest && arrivalBlock == null) arrivalBlock = why;
+                        continue;
+                    }
                     float nd = cd + days;
                     if (!dist.TryGetValue(nx, out var od) || nd < od) { dist[nx] = nd; prev[nx] = r; prevMode[nx] = mode; open.Add(nx); }
                 }
             }
-            if (!prev.ContainsKey(dest)) { plan.error = "Nie znasz drogi do tego miejsca" + (lastWhy != null ? " (" + lastWhy + ")" : "") + "."; return plan; }
+            if (!prev.ContainsKey(dest))
+            {
+                plan.error = WinterDestinationBlock(dest) ?? (arrivalBlock ?? "Nie znasz drogi do tego miejsca") + ".";
+                return plan;
+            }
             var nodes = new List<string>();
             string c = dest;
             while (c != start) { nodes.Add(c); c = Other(prev[c], c); }
@@ -389,8 +405,14 @@ namespace Arthalion
             var r = CurrentRoute(out var next);
             if (r == null) { Msg("Droga się urywa.", MsgType.Bad); state.travelPath.Clear(); return TravelStatus.Stopped; }
             string mode = state.travelLegModes.Count > 0 ? state.travelLegModes[0] : ModeForLeg(r, state.travelMode ?? "foot", out _);
-            if (mode != "ship" && mode != "boat" && r.winterClosed && Calendar.IsWinter(state.time)) mode = null;
-            if (mode == null) { Msg("Nie można jechać dalej: droga jest nieprzejezdna.", MsgType.Bad); state.travelPath.Clear(); state.travelLegModes.Clear(); return TravelStatus.Stopped; }
+            bool snowedIn = mode != "ship" && mode != "boat" && r.winterClosed && Calendar.IsWinter(state.time);
+            if (snowedIn || mode == null)
+            {
+                string blocker = snowedIn ? WinterDestinationBlock(next) ?? "Droga jest zasypana do Czasu Roztopów." : "Nie można jechać dalej: droga jest nieprzejezdna.";
+                Msg(blocker, MsgType.Bad);
+                state.travelPath.Clear(); state.travelLegModes.Clear();
+                return TravelStatus.Stopped;
+            }
             var pc = state.pc;
             float km = RouteKm(r);
             if (state.travelKmLeft < 0)

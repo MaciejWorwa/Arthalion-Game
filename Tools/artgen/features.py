@@ -2,6 +2,7 @@
 import math, random
 import numpy as np
 from core import *
+from cliffs import CLIFFS, cliff_tile
 from settlement_art import FEATURES as SETTLEMENT_FEATURES
 
 OUTL = None
@@ -282,53 +283,6 @@ def wall(name, col, kind, window=False):
         c.hline(wx - 2, wx + 13, wy + 13, mul(frame, 1.3))
     # cień u podstawy
     c.hline(0, 31, 47, mul(base, 0.4))
-    return c
-
-
-def cliff(name, col, H=48):
-    c = new(H, 32)
-    rng = R(name)
-    base = hx(col)
-    pal = ramp(base, 6, 0.42)
-    # profil górny (nierówna krawędź skały)
-    prof = []
-    y = rng.randint(1, 4)
-    for x in range(32):
-        y = max(0, min(6, y + rng.choice([-1, 0, 0, 1])))
-        prof.append(y)
-    top_end = [p + 13 + rng.randint(0, 2) for p in prof]
-    # bryły na powierzchni
-    bumps = [(rng.randint(3, 28), rng.randint(5, 12), rng.uniform(3, 6)) for _ in range(5)]
-    for x in range(32):
-        for y in range(prof[x], H):
-            if y <= top_end[x]:
-                # górna powierzchnia – jasna, guzowata
-                v = 0.62
-                for bx, by, br in bumps:
-                    d = math.hypot(x - bx, (y - by) * 1.3) / br
-                    if d < 1:
-                        v = max(v, 0.62 + (1 - d) * 0.3 - (x - bx + y - by) * 0.02)
-                i = int(min(5, v * 6))
-                if y - prof[x] < 1:
-                    i = 5
-            else:
-                # ściana – pionowe żłobienia, ciemniej ku dołowi
-                fy = (y - top_end[x]) / max(1, H - top_end[x])
-                strata = (x * 5 + (y // 7) * 3) % 11
-                i = 3 if strata < 4 else (2 if strata < 8 else 1)
-                if fy > 0.7:
-                    i = max(0, i - 1)
-                if y == top_end[x] + 1:
-                    i = 4
-            if rng.random() < 0.07:
-                i = max(0, min(5, i + rng.choice([-1, 1])))
-            c.px(x, y, pal[i])
-    for _ in range(4):
-        x, y = rng.randint(1, 30), rng.randint(20, H - 6)
-        for k in range(rng.randint(3, 7)):
-            c.px(x, y, pal[0])
-            x += rng.choice([-1, 0, 0, 1]); y += 1
-    c.hline(0, 31, H - 1, mul(base, 0.35))
     return c
 
 
@@ -985,19 +939,26 @@ def mushroom_small(name, col):
 
 
 # ------------------------------------------------------------------ życie osad
+def iron_lantern(c, x, y, glass=None):
+    iron = ramp((70, 66, 64, 255), 4, 0.3)
+    if glass is None:
+        glass = [(255, 246, 200, 255), (255, 214, 120, 255), (240, 160, 60, 255)]
+    c.poly([(x - 5, y + 5), (x + 5, y + 5), (x + 3, y + 2), (x - 3, y + 2)], iron[2])
+    c.px(x, y, iron[3]); c.px(x, y + 1, iron[2])
+    c.rect(x - 4, y + 6, x + 4, y + 13, iron[1])
+    c.rect(x - 3, y + 7, x + 3, y + 12, glass[1])
+    c.rect(x - 1, y + 8, x + 1, y + 11, glass[0]); c.hline(x - 3, x + 3, y + 12, glass[2])
+    c.vline(x, y + 6, y + 13, iron[1])
+    c.hline(x - 5, x + 5, y + 14, iron[2])
+
+
 def lamp_post(name, col):
     c = new(48, 32)
     iron = ramp((70, 66, 64, 255), 4, 0.3)
     c.shadow(16, 45, 5, 2, 80)
     c.rect(14, 40, 18, 45, iron[1]); c.hline(13, 19, 45, iron[0])
     c.rect(15, 14, 16, 40, iron[2]); c.vline(17, 14, 40, iron[0])
-    # latarnia
-    c.poly([(11, 8), (21, 8), (19, 5), (13, 5)], iron[2]); c.px(16, 3, iron[3]); c.px(16, 4, iron[2])
-    c.rect(12, 9, 20, 16, iron[1])
-    glow = [(255, 246, 200, 255), (255, 214, 120, 255), (240, 160, 60, 255)]
-    c.rect(13, 10, 19, 15, glow[1]); c.rect(15, 11, 17, 14, glow[0]); c.hline(13, 19, 15, glow[2])
-    c.vline(16, 9, 16, iron[1])
-    c.hline(11, 21, 17, iron[2])
+    iron_lantern(c, 16, 3)
     c.outline(k=0.4)
     return c
 
@@ -1135,9 +1096,9 @@ def build(tiles):
             b = tid[:-7]
             c = wall(tid, col, WALLS.get(b, 'stone'), window=True); c.save('tiles', tid); n += 1
             continue
-        if tid in ('rock_wall', 'mountain_wall', 'basalt_wall'):
+        if tid in CLIFFS:
             for v in range(3):
-                c = cliff(tid + str(v), col); c.save('tiles', tid if v == 0 else tid + '_' + str(v)); n += 1
+                c = cliff_tile(tid, col, 0, v); c.save('tiles', tid if v == 0 else tid + '_' + str(v)); n += 1
             continue
         if tid in ('rock', 'boulder'):
             for v in range(3):

@@ -212,8 +212,8 @@ LEAD = {
                "discover:xulvan;journal:W Xulvanie trwa spór o imiona na pomniku poległych z Pól Popielnych. Kamieniarz Hadrek nie może skończyć tablicy.")],
  "xulvan": [("…sztorm zamulił kaskadę na Thadwen. Kanalarka Pippa szuka kogoś, kto się nie boi błota po pas.","!queststarted:sq_cascade",
                "discover:wyspa_thadwen;journal:Na Wyspie Thadwen kanalarka Pippa szuka pomocy przy zastawkach kaskady po sztormie.")],
- "galithia": [("…stara załoga z przełęczy nadawała lampami wiadomości do Żelaznego Fortu. Strażnica stoi pusta od lat, a kodu nikt już nie pamięta.","!flag:lamp_code",
-               "flag:lamp_lead;journal:Na Mglistej Przełęczy stoi opuszczona strażnica, z której kiedyś nadawano lampami sygnały do Żelaznego Fortu.")],
+ "galithia": [("…stara załoga z przełęczy nadawała lampami do Żelaznego Fortu. Wypatruj wąskiej ścieżki po północnej stronie traktu, już w głębi przełęczy. Strażnica stoi tam pusta od lat.","!flag:lamp_code",
+               "flag:lamp_lead;journal:W głębi Mglistej Przełęczy wąska ścieżka odchodzi na północ od traktu. Prowadzi do opuszczonej strażnicy, skąd nadawano sygnały do Żelaznego Fortu.")],
  "antryian": [("…a Tobiasz z Elonhall? Trzy dni temu miał być w Czarnym Brodzie i nie dojechał. Woźnice widzieli jego wóz przy starym brodzie za miastem – i tyle.","!queststarted:sq_lost_wagon",
                "quest:sq_lost_wagon;discover:czarny_brod;journal:Podsłuchana wieść: wóz kupca Tobiasza zaginął przy starym brodzie pod Czarnym Brodem."),
               ("…na Płaskowyżu Cieni podobno biegł kiedyś szlak po samym klifie. Wskazówkę wyryto ponoć w Korytarzu Bogów, pod skrzydłem kamiennego orła.","!flag:cliff_shelf_found",
@@ -297,6 +297,7 @@ T["ending_keep"] = "{g:Odszedłeś|Odeszłaś} od Wrót z Kluczem w dłoni. Pust
 T["ending_dark"] = "Klucz Tigarusa przechodzi przez Wrota do zimnej dłoni, której nie widać. Czujesz, jak czas przestaje cię dotykać. Starość, strach, Ostatnia Podróż – wszystko odchodzi.\n\nA potem odchodzi też ciepło. I pamięć imion. I powód, dla którego kiedykolwiek {g:wędrowałeś|wędrowałaś}.\n\nW Galithii mówią dziś o nowym liczu, który prowadzi umarłych na zachód.\n\n— KONIEC (Sługa Kainera) —"
 T["locked_wrota_wymiarow"] = "Nikt żywy nie zna drogi do Wrót – musisz najpierw zdobyć to, czego szukają licze."
 T["locked_skrzydlata_twierdza"] = "Wejście do Twierdzy jest nieznane. Gwiezdna mapa Lanarów mogłaby je wskazać."
+T["winter_route_grody_drimharow"] = "Drogi do Grodów są zasypane do Czasu Roztopów."
 T["locked_dungeon_wichrowe_grzbiety"] = "Zawieje zasypują każde przejście. Bez wskazówek Bormfara nie znajdziesz leża."
 T["locked_dungeon_bezkresna_puszcza"] = "Gąszcz jest nieprzebyty. Może ktoś w Kaldornie wie, gdzie szukać jaskini."
 T["locked_dungeon_elonhall"] = "Kapłani Kultu Wstrzymanego Oddechu strzegą wejścia do krypt."

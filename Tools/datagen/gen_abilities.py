@@ -169,6 +169,7 @@ ab("m_thought_steal","Kradzież myśli","Twoje wspomnienia się rozmywają.",kin
 ab("m_shell","Skorupa","Zwija się w pancerz.",kind="self",target="self",cooldown=10,selfEffects=[e("stoneskin",6)])
 ab("m_regrow","Odrost","Ciało odrasta.",kind="self",target="self",cooldown=8,heal=15)
 ab("m_root_grasp","Uchwyt korzeni","Korzenie wyrastają spod ziemi.",kind="spell",range=5,cooldown=6,effects=[e("root",3,0.8)],damage=d(3,6,"earth"),hostileMagic=False)
+ab("m_vine_pull","Chwyt pnączy","Kolczaste pnącza ranią trafionego i przyciągają go do rośliny o maksymalnie dwa pola.",kind="ranged",range=5,cooldown=3,dmgMult=0.65,pull=2,projectile="vine",hostileMagic=False)
 ab("m_bleed_claws","Rozszarpanie","Szpony rozrywają ciało.",kind="melee",cooldown=4,dmgMult=1.3,effects=[e("bleed",4,0.8,2)])
 ab("m_lightning","Wyładowanie","Elektryczny łuk.",kind="spell",element="air",range=7,cooldown=4,damage=d(10,18,"air"),effects=[e("shocked",3,0.6)],projectile="lightning")
 ab("m_water_burst","Fala","Topielica wyrzuca przed siebie ścianę mętnej wody, która zbija z nóg.",kind="spell",element="water",range=6,cooldown=4,damage=d(8,14,"water"),knockback=1,projectile="water")
@@ -186,6 +187,7 @@ ab("m_tribal_brew","Wywar z krwi kurhańca","Szaman chlusta na rannego towarzysz
 ab("m_frost_claw","Lodowy szpon","Szaman Murahinów woła ducha mrozu z Orlich Gór – szpon ze szronu rozdziera cel i skuwa mu nogi.",kind="spell",element="ice",range=6,cooldown=4,damage=d(7,12,"ice"),effects=[e("frozen",3,0.6)],hostileMagic=False,projectile="ice")
 ab("m_pheromone_brew","Feromonowy napar","Flakon z wydzieliną pajęczycy rozbity na grzbiecie wierzchowca – bestia wpada w szał i rusza szybciej.",kind="spell",target="ally",range=5,cooldown=7,effects=[e("battle_fury",6),e("haste",4)],hostileMagic=False,projectile="flask",allyTags=["beast","rider"])
 ab("m_magma_burst","Wybuch magmy","Pęknięcia golema rozjarzają się, a po chwili tryska z nich żar na wszystko wokół.",kind="spell",target="self",radius=1,cooldown=6,damage=d(6,11,"fire"),effects=[e("burning",3,0.5)],hostileMagic=False,windup=1)
+ab("m_powder_charge","Ładunek z zapalonym lontem","Prochmistrz podpala lont i ciska ładunek. Pole wybuchu można opuścić, zanim lont się dopali.",kind="throw",target="tile",element="fire",range=7,radius=2,cooldown=5,damage=d(9,14,"fire"),effects=[e("burning",3,0.6)],hostileMagic=False,windup=2,projectile="flask")
 
 # ---- trucizna i krwawienie: zatrucie trwa długo (1 obrażenie na turę za każdy stopień mocy – bez odtrutki
 #      potrafi zabrać sporo zdrowia), krwawienie jest gwałtowniejsze (2 na turę za stopień), ale krótsze – do opatrzenia ran

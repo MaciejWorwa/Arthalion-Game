@@ -227,6 +227,7 @@ namespace Arthalion
             foreach (var g in gods.Values) { foreach (var s in g.spells) CheckAb("bóg " + g.id, s); CheckSt("bóg " + g.id, g.blessing); }
             foreach (var m in monsters.Values)
             {
+                if (!string.IsNullOrEmpty(m.dialogue) && !dialogues.ContainsKey(m.dialogue)) w.Add("potwór " + m.id + ": brak dialogu " + m.dialogue);
                 foreach (var l in m.loot) CheckItem("potwór " + m.id, l.item);
                 foreach (var a in m.abilities) CheckAb("potwór " + m.id, a);
                 foreach (var e in m.onHit) CheckSt("potwór " + m.id, e.status);

@@ -42,7 +42,7 @@ namespace Arthalion
             if (m == null) return null;
             m.role = role; m.aware = aware;
             if (aware) m.lastSeen = player.Pos;
-            if (role == "escort" || role == "guide") { m.summoned = true; m.faction = Faction.Player; }
+            if (role == "escort" || role == "guide" || role == "dune_guard") { m.summoned = true; m.faction = Faction.Player; }
             return m;
         }
 
@@ -65,6 +65,12 @@ namespace Arthalion
                     var wagon = SpawnRole("merchant_wagon", mk["wagon"], "escort");
                     wagon.name = "Wóz zaopatrzeniowy";
                     Msg("Pod płótnem leżą worki mąki, beczki solonego mięsa i skrzynie grotów. Osłoń wóz aż do Żelaznego Fortu. Woźnica zatrzyma woły, gdy napastnik podejdzie zbyt blisko.", MsgType.Quest);
+                    break;
+                case "dune_caravan":
+                    SpawnRole("merchant_wagon", mk["wagon"], "escort").name = "Wóz z wodą";
+                    SpawnRole("dune_guard_nahir", mk["dune_guard"], "dune_guard");
+                    SpawnRole("scorpion_rider", mk["north"], "raider");
+                    Msg("Nahir wskazuje włócznią północną wydmę. Zza grzbietu wychodzi skorpioni jeździec. Broń wozu z wodą i przeprowadź go na drugi koniec szlaku.", MsgType.Quest);
                     break;
                 case "camp":
                     {
@@ -137,6 +143,19 @@ namespace Arthalion
                             SpawnRole("bandit", mk["second_ambush"] + new P2(1, 0), "raider");
                             Msg("Za zakrętem dezerterzy wychodzą zza skał i ruszają na wóz!", MsgType.Bad);
                         }
+                        break;
+                    }
+                case "dune_caravan":
+                    {
+                        var wagon = RoleActor("escort");
+                        if (wagon == null) { ResolveScenario(false); break; }
+                        if (scen.convoyAmbushes == 0 && wagon.x >= mk["south"].x - 8)
+                        {
+                            scen.convoyAmbushes = 1;
+                            SpawnRole("scorpion_rider", mk["south"], "raider");
+                            Msg("Drugi skorpioni jeździec zachodzi wóz od południa!", MsgType.Bad);
+                        }
+                        if (wagon.Pos == mk["exit"] && !AnyHostileAlive()) ResolveScenario(true);
                         break;
                     }
                 case "camp":
@@ -239,6 +258,24 @@ namespace Arthalion
                         if (foe != null) { m.flipX = foe.x < m.x; Attack(m, foe); }
                         return 100;
                     }
+                case "dune_guard":
+                    {
+                        var wagon = RoleActor("escort");
+                        if (scen.resolved || wagon == null) return 100;
+                        Actor threat = null;
+                        int nearest = 8;
+                        foreach (var a in level.actors)
+                        {
+                            if (a.dead || !AreHostile(m, a)) continue;
+                            int distance = P2.Cheb(m.Pos, a.Pos);
+                            if (distance < nearest) { nearest = distance; threat = a; }
+                        }
+                        if (nearest == 1) Attack(m, threat);
+                        else if (threat != null) MoveToward(m, threat.Pos);
+                        else if (m.y == wagon.y || P2.Cheb(m.Pos, wagon.Pos) > 2)
+                            MoveToward(m, wagon.Pos + new P2(0, -1));
+                        return 100;
+                    }
                 case "runner":
                     {
                         if (!scen.triggered || scen.alarm) return scen.alarm ? -1 : 100;
@@ -273,6 +310,11 @@ namespace Arthalion
             var prey = RoleActor(m.role == "raider" ? "escort" : "guide");
             if (prey == null) return target;
             if (target == player && P2.Cheb(m.Pos, player.Pos) <= 1 && P2.Cheb(m.Pos, prey.Pos) > 1 && rng.Chance(0.75)) return player;   // zastąp im drogę – zajmą się tobą
+            if (scen.id == "dune_caravan" && P2.Cheb(m.Pos, prey.Pos) > 1)
+            {
+                var guard = RoleActor("dune_guard");
+                if (guard != null && P2.Cheb(m.Pos, guard.Pos) <= 1) return guard;
+            }
             m.aware = true;
             return prey;
         }
@@ -320,6 +362,24 @@ namespace Arthalion
                     }
                     RetreatRaiders();
                     return;
+                case "dune_caravan":
+                    if (!good)
+                    {
+                        RunScript("fail:sq_dune_caravan", null);
+                        Msg("Karawana z wodą przepadła. Wróć do Ashdath.", MsgType.Bad);
+                    }
+                    else
+                    {
+                        RunScript("flag:dune_caravan_saved", null);
+                        if (RoleActor("dune_guard") != null)
+                        {
+                            RunScript("give:dune_guardian_spear:1;complete:sq_dune_caravan", null);
+                            Msg("Nahir wyciąga ku tobie włócznię. „Nie raz odganiała skorpiony. Dziś wóz dojechał dzięki tobie. Weź ją i niech dalej strzeże ludzi na szlaku.”", MsgType.Quest);
+                        }
+                        else Msg("Wóz dotarł bezpiecznie, ale Nahir poległ. Wróć do Ishary w Ashdath.", MsgType.Quest);
+                    }
+                    RetreatRaiders();
+                    break;
                 case "camp":
                     if (!scen.alarm)
                     {
@@ -355,7 +415,7 @@ namespace Arthalion
             if (scen == null || scen.resolved) return;
             switch (scen.id)
             {
-                case "ford": case "convoy": ResolveScenario(false); break;
+                case "ford": case "convoy": case "dune_caravan": ResolveScenario(false); break;
                 default: Msg("Wycofujesz się z obozu. Rozbójnicy zostali na miejscu – możesz spróbować jeszcze raz.", MsgType.Info); break;
             }
         }
@@ -393,6 +453,12 @@ namespace Arthalion
             var mk = level.marks;
             switch (scen.id)
             {
+                case "dune_caravan":
+                    if (scen.resolved) return Var("dune_caravan_saved") > 0 ? "Karawana bezpieczna. Powrót do Ashdath." : "Karawana przepadła. Powrót do Ashdath.";
+                    var caravan = RoleActor("escort");
+                    var defender = RoleActor("dune_guard");
+                    return (caravan == null ? "Wóz zniszczony" : $"Wóz z wodą: {caravan.hp}/{caravan.maxHp} PZ")
+                        + (defender == null ? " · Nahir poległ" : $" · Nahir: {defender.hp}/{defender.maxHp} PZ");
                 case "ford": case "convoy":
                     {
                         bool convoy = scen.id == "convoy";
