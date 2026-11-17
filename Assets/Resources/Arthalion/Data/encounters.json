@@ -432,7 +432,7 @@
  {
   "id": "mountain_troll",
   "name": "Troll górski",
-  "text": "Głaz nad szlakiem porusza się. Dopiero gdy spada z niego śnieg, widać dłonie.",
+  "text": "Głaz nad szlakiem porusza się. Gdy osypują się z niego kamyki, widać dłonie.",
   "type": "ambush",
   "biomes": [
    "mountains",

@@ -256,6 +256,7 @@ def pot(id,name,desc,value,use,rarity="common",tags=None,type="consumable"):
     item(id,name,desc,type,value,0.3,10,rarity=rarity,use=use,tags=tags,wiki="Alchemia")
 def S(*l): return [{"status":s,"duration":d,"chance":1,"power":p} for s,d,p in l]
 pot("healing_potion","Mikstura Lecząca","Natychmiastowa regeneracja ran.",30,{"heal":35})
+pot("greater_healing_potion","Większa Mikstura Lecząca","Zagęszczona mikstura z olejkiem z szarzycy na ciężkie rany.",65,{"heal":55},"uncommon")
 pot("healing_ointment","Maść Lecząca","Leczy mniejsze obrażenia.",15,{"heal":14,"statuses":S(("healing_slow",20,1))})
 pot("szarzyca_tea","Napar z Szarzycy","Gorzki napar, który koi ból i skraca choroby. Zatrucie tylko łagodzi – odtrutka usuwa je całkiem.",10,{"heal":8,"weaken":{"poison":2},"cure":["spores"]})
 pot("szarzyca_ointment","Maść z Szarzycy","Łagodzi ból i krwawienie.",14,{"heal":10,"cure":["bleed"]})
@@ -359,8 +360,51 @@ for el, lst in spells.items():
         a = abil[sid]
         item("tome_"+sid,"Inkantacja: "+a["name"],"Zapis lanarskiej formuły. "+a["desc"]+" (Kapłan może nauczyć się tylko zaklęć swojego żywiołu.)","book",max(40,a.get("price",100)),0.3,1,rarity="rare" if sid in rare_spell_tomes else "uncommon",use={"teachAbility":sid},icon="tome_"+el)
 recipes_books = [("book_healing","Zielnik ligortański","healing_potion"),("book_regen","Notatki uzdrowicielki","regen_potion"),("book_awareness","O piórach liściopióra","elixir_awareness"),("book_fire","Receptury Dzielnicy Prochowej","flash_bomb"),("book_acid","Traktat o rdzawniku","acid_all"),("book_frost","Zapiski z Gór Północnych","frost_salve"),("book_luck","Mardańskie przesądy","luck_elixir"),("book_stone","Księga druidów","stoneskin_salve"),("book_blessed","Brewiarz świątynny","magic_incense"),("book_sun","Sekrety Pustynnych Elfów","sun_salve"),("book_capsule","Notatnik Vexry Ningal","paralyzing_capsule"),("book_hasai","O dwugłowych wężach","hasai_antitoxin")]
+recipes_books.append(("book_greater_healing","Notatki o leczeniu ciężkich ran","greater_healing_potion"))
 for bid, bn, rid in recipes_books:
-    item(bid,"Receptura: "+bn,"Uczy receptury alchemicznej.","book",80,0.3,1,rarity="uncommon",use={"teachRecipe":rid},icon="recipe_book")
+    use = {"teachRecipes":[rid,"blessed_elixir"]} if bid == "book_blessed" else {"teachRecipe":rid}
+    desc = "Receptury na kadzidło i eliksir używane w świątyniach." if bid == "book_blessed" else "Uczy receptury alchemicznej."
+    item(bid,"Receptura: "+bn,desc,"book",80,0.3,1,rarity="uncommon",use=use,icon="recipe_book")
+
+alchemy_books = [
+    ("field_medicine", "Zielnik polowego medyka", "Napary i maści do opatrywania ran oraz łagodzenia chorób.", 100,
+     ["healing_ointment", "szarzyca_tea", "szarzyca_ointment", "zimnica_tea", "szarzyca_balm", "zmijorosl_ointment"]),
+    ("expedition", "Podręczny poradnik wyprawowy", "Zapasy alchemiczne na wyczerpanie i odwodnienie.", 90,
+     ["miners_sleep", "hydration_gel"]),
+    ("antidotes", "Podręcznik odtrutek", "Od kuracji po niestrawności po odtrutki na najgroźniejsze jady.", 145,
+     ["antidote", "spider_antitoxin", "innkeeper_grace", "last_chance"]),
+    ("sedatives", "Napar i spokojny sen", "Przepisy na środki nasenne i uspokajające.", 95,
+     ["sleep_elixir", "sleep_tea", "sleep_powder", "calm_elixir"]),
+    ("dreams", "O właściwościach snów", "Zapiski o miksturach przywołujących sny, wspomnienia i wizje.", 160,
+     ["dream_gate", "echo_past", "prophetic_dream"]),
+    ("night_work", "Notatki nocnego strażnika", "Środki na czujność oraz przygotowanie światła do pracy po zmroku.", 110,
+     ["vigilance_elixir", "glow_paint", "glow_ink"]),
+    ("illusions", "Sztuka omamów", "Przepisy na preparaty zmieniające postrzeganie, pamięć lub widoczność.", 180,
+     ["szelma_draught", "illusion_smoke", "illusion_elixir", "masking_ink", "false_memories"]),
+    ("venoms", "Jady bestii", "Preparowanie jadów z gruczołów pająka, Hasai i skorpiona.", 110,
+     ["spider_venom", "hasai_venom", "scorpion_venom"]),
+    ("plant_poisons", "Trujące odczynniki", "Przepisy na trucizny, powłoki na ostrza i gaz obezwładniający.", 120,
+     ["paralyzing_gas", "zmijorosl_venom", "wolf_poison", "last_breath", "blood_salve"]),
+    ("mykari", "Zapiski o grzybni Mykari", "Przepisy wykorzystujące grzybnię i zarodniki, w tym zakazana maść.", 190,
+     ["mycelium_touch", "second_life_salve"]),
+    ("mining", "Odczynniki górnicze", "Spajanie materiałów i rozpuszczanie skały oraz metalu.", 130,
+     ["rust_ointment", "corroding_paste", "rock_eater", "miners_glue", "viper_bond"]),
+    ("combustion", "Mieszaniny zapalne", "Przepisy na ogień i pianę do oblewania wrogów.", 105,
+     ["alchemical_fire", "wrzatnik_foam"]),
+    ("wards", "Maści ochronne", "Powłoki przeciw ogniowi, kwasom i skutkom magii żywiołów.", 155,
+     ["mirror_salve", "fireproof_salve", "acidproof_salve", "insulating_salve"]),
+    ("extremes", "Kuracje na mróz i głębiny", "Preparaty pozwalające przetrwać skrajne warunki.", 165,
+     ["hibernation_elixir", "depth_potion"]),
+    ("elemental_focus", "O skupieniu żywiołów", "Dwa środki wspomagające więź z żywiołami.", 120,
+     ["desert_whisper", "earth_weight"]),
+    ("dragon_brews", "Odczynniki ze smoczych szczątków", "Praktyczne zastosowania smoczej krwi, gruczołów i organów.", 220,
+     ["dragon_acid", "dragon_fire", "dragon_oil", "thunder_oil", "storm_blood"]),
+    ("dragon_essences", "Traktat o esencjach żywiołów", "Warzenie pięciu esencji ze smoczych serc i krwi.", 280,
+     ["essence_fire", "essence_earth", "essence_storm", "essence_frost", "essence_water"]),
+]
+for suffix, name, desc, value, recipes in alchemy_books:
+    item("book_alchemy_" + suffix, name, desc, "book", value, 0.3, 1, rarity="rare" if value >= 160 else "uncommon",
+         use={"teachRecipes": recipes}, tags=["forbidden"] if suffix == "mykari" else None, icon="recipe_book")
 # fabularne
 for qid,nm,desc in [("courier_letter","List z pieczęcią Durvanu","Zakrwawiony list Hadrika z Durvanu. Na pieczęci archiwum odcisnęły się ślady palców."),("kaldorn_seal","Glejt do Wysokiej Akademii","Zapieczętowany dokument. Noszący go może prosić Magistrę Ilse Varn o wgląd w zbiory."),("lanar_star_map","Gwiezdna mapa Lanarów","Kamienna płyta z układem ciał niebieskich – Wymiarów. Jedno miejsce zaznaczono płonącym okiem."),("tigarus_key_shard","Odłamek Klucza Tigarusa","Rozgrzany do czerwoności fragment metalu, który nigdy nie stygnie."),("tigarus_key","Klucz Tigarusa","Piąty Klucz do Twierdzy Arthal – zaginiony wraz z Lanarami. Pulsuje żarem Słońca."),("lich_orders","Rozkazy licza","Pergamin z rozkazami dla armii Kainera. Pismo wije się jak robaki – to szyfr kapłanów Kainera. Archiwista Thoren w Durvanie umie go odczytać i zapłaci za każdy taki pergamin."),("born_stone","Kamień Przodków rodu Żelazobrodych","Kamień, w którym ukryto duszę przodka Borna."),("bormfar_journal","Dziennik Bormfara","Notatki Łowcy Smoków o leżu w Wichrowych Grzbietach."),("vexra_sample","Próbka dla Vexry","Szczelnie zamknięta fiolka."),("blekitnik_cask","Beczułka Błękitnika","Beczułka miodu dla karczmy."),("refugee_amulet","Amulet uchodźczyni","Mały symbol Vinriego na rzemyku."),("menhir_shard","Odłamek menhiru","Kamień z kręgu druidów, pulsujący magią ziemi."),("arenda_seal_stones","Kamienie pieczętne kręgu","Siedem płaskich kamieni z wyrytymi znakami kręgu Arendy, każdy owinięty łykiem lipowym. Ciężkie jak na swój rozmiar."),("white_lady_silk","Biały jedwab","Nić Białej Pani – zimna jak lód."),("wrota_seal","Pieczęć Wrót","Kamień, który – według Lanarów – może zamknąć przejście między wymiarami."),("valoran_skulls","Czaszki z kurhanów","Siedem valorańskich czaszek owiniętych w rzemień z czerwonymi piórami. Na każdej ktoś wymalował popiołem znak ognia.")]:
     item(qid,nm,desc,"quest",0,0.2,1,rarity="rare")
@@ -453,7 +497,7 @@ for it in I:
     it["durability"] = int(round(base * mult / 5.0) * 5)
 # ---- naczynia: co jest w fiolce (po wypiciu / nałożeniu na broń zostaje pusta fiolka, a warzenie wymaga pustej fiolki),
 #      co się pije (w ekwipunku „Wypij”) i co jest alkoholem (kolejny łyk po pijanemu grozi zamroczeniem)
-VIAL_DRINKS = ("water","alcohol","healing_potion","szarzyca_tea","zimnica_tea","regen_potion","miners_sleep","antidote","hasai_antitoxin",
+VIAL_DRINKS = ("water","alcohol","healing_potion","greater_healing_potion","szarzyca_tea","zimnica_tea","regen_potion","miners_sleep","antidote","hasai_antitoxin",
     "spider_antitoxin","innkeeper_grace","last_chance","sleep_elixir","sleep_tea","calm_elixir","dream_gate","echo_past","prophetic_dream",
     "elixir_awareness","night_essence","vigilance_elixir","szelma_draught","illusion_elixir","false_memories","hibernation_elixir",
     "depth_potion","storm_blood","blessed_elixir","desert_whisper","earth_weight","luck_elixir",

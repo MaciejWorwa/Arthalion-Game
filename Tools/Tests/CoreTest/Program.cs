@@ -361,6 +361,140 @@ class Program {
     Console.WriteLine("  plany miast i migracja zapisów: sprawdzone");
   }
 
+  static void ClimateChecks(GameDB db, MapGenerator gen) {
+    var snow = db.Tile("snow");
+    var snowyTree = db.Tile("tree_snow");
+    bool HasSnow(Level lv) => lv.map.ground.Contains(snow) || lv.map.feature.Contains(snowyTree) || lv.roofs.Any(r => r.snow);
+
+    var warmLocations = db.locations.Values.Where(l => l.kingdom == "mardania" && l.id != "gory_wschodnie").Select(l => l.id).Concat(new[] {
+      "cienista_skala", "spekane_rowniny", "wzgorza_kurhanow", "krwawe_piora", "brama_wisielcow",
+      "martwe_kotliny", "ashdath", "barin_amal", "dolina_kosci", "veymark", "winna_przystan", "kazalfell",
+      "wieze_pansusa", "trzy_gardla", "bastion_sepow", "szary_jezyk", "wyspy_przekletych"
+    });
+    foreach (var id in warmLocations) {
+      var lv = gen.Generate(db.locations[id], 0, 311, true);
+      Check(lv.snowFree && !HasSnow(lv), id + ": ciepła lokacja bez śniegu w zimie");
+    }
+    var coldCoast = gen.Generate(db.locations["zlota_przystan"], 0, 311, true);
+    Check(!coldCoast.snowFree && HasSnow(coldCoast), "Złota Przystań: śnieg na wybrzeżu w zimie");
+    foreach (var id in new[] { "aethren", "wichrowe_grzbiety", "gory_wschodnie" }) {
+      var lv = gen.Generate(db.locations[id], 0, 311, true);
+      Check(!lv.snowFree, id + ": górska lokacja dopuszcza opady śniegu");
+    }
+    var mountainEncounter = gen.GenerateEncounter("mountains", 311, true, db.locations["gory_wschodnie"]);
+    Check(!mountainEncounter.snowFree, "Góry Wschodnie: mapa spotkania dopuszcza opady śniegu");
+  }
+
+  static void AlchemyBookChecks(GameDB db) {
+    var game = new Game(db);
+    game.NewGame(new Game.NewGameOptions { name = "Próba", race = "human", profession = "mercenary", homeland = "ligort", seed = 49 });
+    var alchemy = db.recipes.Values.Where(r => (r.station ?? "alchemy") == "alchemy").Select(r => r.id).ToHashSet();
+    var books = db.shops.Values.SelectMany(s => s.stock).Where(s => s.chance > 0)
+      .Select(s => db.Item(s.item)).Where(i => i?.use?.TeachesRecipes == true && i.use.TaughtRecipes().Any(alchemy.Contains)).Distinct().ToList();
+
+    void Read(ItemDef book) {
+      game.AddItem(book.id, 1, false);
+      game.UseInventoryItem(game.state.pc.inventory.FindIndex(s => s.id == book.id));
+    }
+    var fieldBook = db.Item("book_alchemy_field_medicine");
+    game.RunScript("recipe:healing_ointment", null);
+    foreach (var book in books) Read(book);
+    Check(fieldBook.use.TaughtRecipes().All(game.state.pc.recipes.Contains) && game.CountItem(fieldBook.id) == 0,
+      "księga uczy pozostałych receptur, gdy część jest już znana");
+    Read(fieldBook);
+    Check(game.CountItem(fieldBook.id) == 1, "księga z samymi znanymi recepturami zostaje w plecaku");
+    foreach (var quest in new[] { "sq_honey", "sq_cascade" }) {
+      game.StartQuest(quest);
+      game.RunScript("complete:" + quest, null);
+    }
+    Check(alchemy.SetEquals(game.KnownRecipes("alchemy").Select(r => r.id)), "każda receptura alchemiczna ma źródło poza eksperymentem");
+
+    foreach (var merchant in new[] { "travel_merchant", "fair", "fair_tobiasz" })
+      Check(db.shops[merchant].stock.Any(s => s.chance > 0 && books.Any(book => book.id == s.item)),
+        merchant + ": szansa na księgę alchemiczną w ofercie");
+
+    int FindBooks(string owner, string loc, int tier) {
+      var rng = new Rng(506);
+      int found = 0;
+      for (int i = 0; i < 400; i++) {
+        var chest = new MapObject { kind = "chest", data2 = owner == null ? null : "owned", data = owner ?? "loot", lockLevel = tier };
+        MapGenerator.AddAlchemyBookToChest(db, chest, rng, loc);
+        found += chest.items.Count;
+        Check(chest.items.All(s => db.Item(s.id).use.TaughtRecipes().All(id => alchemy.Contains(id) && !db.recipes[id].forbidden)),
+          "losowe księgi w skrzyni uczą dozwolonych receptur alchemicznych");
+      }
+      return found;
+    }
+    int common = FindBooks("house", "kaldorn", 0), laboratory = FindBooks("alchemist", "kaldorn", 1);
+    Check(common > 0 && laboratory > common * 4 && FindBooks(null, "dolina_kosci", 2) > 0,
+      "księgi trafiają się w skrzyniach i częściej w schowkach alchemika");
+    Console.WriteLine("  receptury alchemiczne: handel, zadania, księgi wielorecepturowe i łupy OK");
+  }
+
+  static void PickpocketRefillChecks(GameDB db) {
+    var game = new Game(db);
+    game.NewGame(new Game.NewGameOptions { name = "Próba", race = "human", profession = "mercenary", homeland = "ligort", seed = 53 });
+    var victim = new NpcActor { npcId = "vexra", name = "Vexra", role = "alchemist", home = new P2(12, 12) };
+    game.state.pc.attrs["zrecznosc"] = 30;
+    game.state.pc.skills["stealth"] = 25;
+    game.stats.Recalc();
+
+    void Prepare() {
+      game.level.actors.RemoveAll(a => a != game.player);
+      game.arrest = null;
+      game.state.time.minute = 600;
+      victim.x = game.player.x;
+      victim.y = game.player.y + 1;
+      if (!game.player.Has("stealth")) game.ToggleStealth();
+    }
+    string key = "npc:" + victim.npcId;
+    Prepare();
+    game.state.robbed[game.level.locationId + ":" + victim.name + ":12,12"] = game.state.time.day;
+    var oldSave = (Dictionary<string, object>)Json.Parse(game.SaveToJson());
+    oldSave.Remove("pickpocketHistory");
+    game.LoadFromJson(Json.Write(oldSave));
+    Prepare();
+    Check(game.PickpocketBlocker(victim)?.Contains("już dziś") == true, "starszy zapis zachowuje dzienną blokadę próby");
+
+    int originalChance = game.PickpocketChance(victim);
+    for (int i = 0; i < 10 && !game.state.pickpocketHistory.ContainsKey(key); i++) {
+      game.state.time.day++;
+      Prepare();
+      game.Pickpocket(victim);
+    }
+    Check(game.state.pickpocketHistory.TryGetValue(key, out var history), "udana kradzież uruchamia odnowienie kieszeni");
+    if (history == null) return;
+    int theftDay = game.state.robbed[key], refillDay = history.refillDay;
+    Check(refillDay - theftDay >= 5 && refillDay - theftDay <= 9, "kieszenie odnawiają się po losowych 5–9 dniach");
+    Check(game.PickpocketChance(victim) == originalChance - 10 && game.PickpocketBlocker(victim)?.Contains("już dziś") == true,
+      "ofiara jest czujniejsza, a w dniu kradzieży pozostaje blokada kolejnej próby");
+    game.LoadFromJson(game.SaveToJson());
+    game.EnterLocation("kaldorn", "edge");
+    victim.home = new P2(24, 24);
+    int gold = game.state.pc.gold, items = game.state.pc.inventory.Sum(s => s.count);
+    float stealth = game.state.pc.skills["stealth"];
+    bool foundEmpty = false;
+    for (int day = theftDay + 1; day < refillDay; day++) {
+      game.state.time.day = day;
+      Prepare();
+      game.log.Clear();
+      Check(game.PickpocketBlocker(victim) == null, "kolejna próba możliwa mimo pustych kieszeni");
+      game.Pickpocket(victim);
+      foundEmpty |= game.log.Any(m => m.text.Contains("ma puste kieszenie"));
+      Check(game.state.pc.gold == gold && game.state.pc.inventory.Sum(s => s.count) == items
+        && game.state.pc.skills["stealth"] == stealth && game.state.pickpocketHistory[key].refillDay == refillDay,
+        "próba przy pustych kieszeniach bez łupu, nauki i przesuwania terminu");
+    }
+    Check(foundEmpty, "udana próba przed odnowieniem pokazuje puste kieszenie");
+    for (int day = refillDay; day < refillDay + 10 && game.state.pc.gold == gold; day++) {
+      game.state.time.day = day;
+      Prepare();
+      game.Pickpocket(victim);
+    }
+    Check(game.state.pc.gold > gold && game.PickpocketExtraAlertness(victim) == 20,
+      "po odnowieniu można znów zdobyć łup i czujność ponownie rośnie");
+  }
+
   static int Main(string[] args) {
     var db = LoadDB();
     Console.WriteLine("validate: " + db.Validate().Count);
@@ -373,6 +507,9 @@ class Program {
       NarrativeChecks(db, gen);
       return fails == 0 ? 0 : 1;
     }
+    ClimateChecks(db, gen);
+    AlchemyBookChecks(db);
+    PickpocketRefillChecks(db);
     // 0. wnętrza osad przy wielu ziarnach (drzwi z różnych stron, przeniesione drzwi, ołtarz naprzeciw wejścia)
     { int n0 = fails, cnt = 0, stashes = 0, stashLocked = 0;
       foreach (var l in db.locations.Values.Where(x => x.type=="village"||x.type=="town"||x.type=="port"||x.type=="fort"||x.type=="city"||x.type=="capital"))
@@ -551,6 +688,64 @@ class Program {
         Check(barks > 0, "brak kwestii w przelocie");
       }
     } catch (Exception e) { Check(false, "dialogi: " + e); }
+    // Tematy jednej postaci trzymają się wspólnego profilu bez względu na kolejność pytań.
+    try {
+      var g = new Game(db);
+      g.NewGame(new Game.NewGameOptions { name="Wędrowiec", race="human", profession="mercenary", homeland="galithia", seed=41 });
+      g.EnterLocation("lipowy_gaj", "gate");
+      NpcActor AddResident(string role, string name, int dx, string gender) => g.CreateNpc(null, role, "human", g.player.x + dx, g.player.y, null, null, null, name, true, null, gender);
+      var first = AddResident("refugee", "Ala zza rzeki", 1, "f");
+      var second = AddResident("refugee", "Boron zza rzeki", -1, "m");
+      var villagerA = AddResident("villager", "Jaga przy studni", 2, "f");
+      var villagerB = AddResident("villager", "Natan przy studni", -2, "m");
+
+      string Ask(string next) {
+        int option = g.dialogue.options.FindIndex(o => o.next == next);
+        Check(option >= 0, $"rozmowa udostępnia temat {next}");
+        g.ChooseOption(option);
+        return g.dialogue.text;
+      }
+      (string story, string gates, string plan) TalkToRefugee(NpcActor npc, bool planFirst = false) {
+        g.StartDialogue(npc);
+        string plan = planFirst ? Ask("where") : null;
+        if (planFirst) Ask("start");
+        string story = Ask("story");
+        string gates = Ask("gates");
+        if (!planFirst) { Ask("start"); plan = Ask("where"); }
+        var lines = new[] { story, gates, plan };
+        Check(lines.All(s => !string.IsNullOrEmpty(s) && !s.Contains("{")), "rozmowa korzysta z kompletnych kwestii profilu");
+        g.EndDialogue();
+        return (story, gates, plan);
+      }
+      (string life, string worry) TalkToVillager(NpcActor npc) {
+        g.StartDialogue(npc);
+        string life = Ask("life");
+        string worry = Ask("worry");
+        g.EndDialogue();
+        return (life, worry);
+      }
+
+      var a = TalkToRefugee(first);
+      var b = TalkToRefugee(second, true);
+      Check(a.story != b.story && a.gates != b.gates && a.plan != b.plan, "uchodźcy z tej samej osady opowiadają inne historie i plany");
+      Check(a.Equals(TalkToRefugee(first, true)) && b.Equals(TalkToRefugee(second)), "kolejność pytań i ponowna rozmowa nie zmieniają historii");
+      var lifeA = TalkToVillager(villagerA);
+      var lifeB = TalkToVillager(villagerB);
+      Check(lifeA.life != lifeB.life && lifeA.worry != lifeB.worry, "mieszkańcy z tej samej osady mają różne zajęcia i troski");
+
+      g.SetVar("story_ending", 1);
+      var afterA = TalkToRefugee(first);
+      var afterB = TalkToRefugee(second);
+      Check(afterA.story == a.story && afterB.story == b.story && afterA.gates != a.gates && afterB.gates != b.gates &&
+        afterA.plan != a.plan && afterB.plan != b.plan && afterA.plan != afterB.plan, "zamknięcie Wrót aktualizuje plany bez zmieniania przeszłości uchodźców");
+
+      var loaded = new Game(db);
+      loaded.LoadFromJson(g.SaveToJson());
+      g = loaded;
+      NpcActor FindResident(NpcActor before) => g.level.actors.OfType<NpcActor>().Single(n => n.name == before.name);
+      Check(afterB.Equals(TalkToRefugee(FindResident(second))) && afterA.Equals(TalkToRefugee(FindResident(first))), "zapis zachowuje profile uchodźców także przy rozmowie w odwróconej kolejności");
+      Check(lifeB.Equals(TalkToVillager(FindResident(villagerB))) && lifeA.Equals(TalkToVillager(FindResident(villagerA))), "zapis zachowuje zajęcia i troski mieszkańców");
+    } catch (Exception e) { Check(false, "profile rozmówców: " + e); }
     // 4. zapis/odczyt
     try {
       string json = game.SaveToJson();
@@ -1373,7 +1568,7 @@ class Program {
         int start = inn.NowMinutes, gold = c.gold;
         inn.RunScript("inn:10", null);
         Check(inn.NowMinutes - start == 480 && c.gold == gold - 10, $"karczma ({food} Sytości): osiem godzin snu i cena 10");
-        Check(Math.Abs(c.food - Math.Min(100, food + 15)) < 0.01f, $"karczma ({food} Sytości): po posiłkach jest {c.food}");
+        Check(Math.Abs(c.food - Math.Min(100, food + 35)) < 0.01f, $"karczma ({food} Sytości): po noclegu i posiłkach jest {c.food}");
         Check(!inn.player.dead && c.fatigue == 0 && c.hp == inn.stats.MaxHp && c.energy == inn.stats.MaxEnergy,
           $"karczma ({food} Sytości): pełny odpoczynek");
       }
@@ -3804,19 +3999,23 @@ class Program {
       var gw = new Game(db);
       gw.NewGame(new Game.NewGameOptions { name="Erwin", race="human", profession="blacksmith", homeland="ligort", seed=19 });
       var target = new MonsterActor { def = new MonsterDef { armor = 30 }, hp = 20, maxHp = 20 };
-      gw.fx.Clear();
-      Check(gw.ApplyDamage(target, 3, "cut", gw.player) == 0 && target.hp == 20
-        && gw.fx.Count == 1 && gw.fx.Peek().kind == "block" && gw.fx.Peek().text == "pancerz",
-        "Pancerz pochłania cios bez efektów otrzymania obrażeń");
+      foreach (var type in Stats.PhysicalTypes) {
+        gw.fx.Clear();
+        int hp = target.hp;
+        Check(gw.ApplyDamage(target, 3, type, gw.player) == 1 && target.hp == hp - 1
+          && gw.fx.Count == 1 && gw.fx.Peek().kind == "dmg" && gw.fx.Peek().text == "1",
+          "Pancerz pozostawia punkt obrażeń i efekt trafienia (" + type + ")");
+      }
       gw.fx.Clear();
       target.def.resist["fire"] = 1f;
-      Check(gw.ApplyDamage(target, 4, "fire", gw.player) == 0 && target.hp == 20
+      Check(gw.ApplyDamage(target, 4, "fire", gw.player) == 0 && target.hp == 17
         && gw.fx.Count == 1 && gw.fx.Peek().kind == "text" && gw.fx.Peek().text == "odporność",
         "Odporność daje informację bez animacji otrzymania obrażeń");
       gw.fx.Clear();
       gw.DamagePlayerRaw(0, "próba");
-      Check(gw.fx.Count == 0, "Zerowe obrażenia bezpośrednie nie uruchamiają efektów");
-      Check(gw.ApplyDamage(target, 4, "ice", gw.player) == 4 && target.hp == 16
+      Check(gw.ApplyDamage(target, 0, "cut", gw.player) == 0 && gw.fx.Count == 0 && target.hp == 17,
+        "Zerowe obrażenia nie uruchamiają efektów");
+      Check(gw.ApplyDamage(target, 4, "ice", gw.player) == 4 && target.hp == 13
         && gw.fx.Count == 1 && gw.fx.Peek().kind == "dmg",
         "Dodatnie obrażenia zachowują zwykły efekt trafienia");
       foreach (var el in new[] { "fire", "ice", "water", "earth", "air" }) {

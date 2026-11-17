@@ -15,7 +15,7 @@ namespace Arthalion
 
         static System.Globalization.CompareInfo polishCompare;
         /// <summary>Porównanie po polsku (Ł po L, Ż na końcu); gdy system nie zna polskiej kultury – bieżąca.</summary>
-        static System.Globalization.CompareInfo PolishCompare
+        internal static System.Globalization.CompareInfo PolishCompare
         {
             get
             {

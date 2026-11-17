@@ -701,6 +701,7 @@ namespace Arthalion.UnityGame
                 else if (d.armor != null) sb.Append("\n").Append(UIStyle.Col("Ulepszenie +" + inst.up + ": " + (d.armor.armor > 0 ? "+" + inst.up + " pancerza" : "") + (d.armor.block > 0 ? (d.armor.armor > 0 ? ", " : "") + "+" + 3 * inst.up + "% bloku" : ""), UIStyle.gold));
             }
             if (full && !string.IsNullOrEmpty(d.desc)) sb.Append("\n").Append(d.desc);
+            if (d.type == "book" && d.use != null && game?.state?.pc != null) AppendRecipeBookTip(sb, d.use);
             if (full) GearTip(sb, d, inst, true);
             if (d.weapon != null)
             {
@@ -784,7 +785,7 @@ namespace Arthalion.UnityGame
             if (d.use != null && !string.IsNullOrEmpty(d.use.teachAbility) && db.Ability(d.use.teachAbility) is AbilityDef tab && game?.state != null)
             {
                 // księga/inkantacja: czego uczy i czy możesz to teraz pojąć
-                string tw = game.state.pc.abilities.Contains(tab.id) ? "Już to znasz." : game.SpellLearnBlocker(tab);
+                string tw = game.state.pc.abilities.Contains(tab.id) ? "Znasz już to zaklęcie." : game.SpellLearnBlocker(tab);
                 sb.Append("\nUczy: ").Append(tab.name).Append(tab.reqLevel > 1 ? UIStyle.Col("  (poziom " + tab.reqLevel + ")", UIStyle.dim) : "");
                 if (tw != null) sb.Append("\n").Append(UIStyle.Col(tw, UIStyle.bad));
             }
@@ -793,6 +794,29 @@ namespace Arthalion.UnityGame
             if (d.tags.Contains("forbidden")) sb.Append("\n").Append(UIStyle.Col("Zakazane!", UIStyle.bad));
             sb.Append("\n").Append(UIStyle.Col("Wartość: " + (inst != null ? Gear.Value(db, inst) : d.value) + " " + db.config.currencyShort + "   Waga: " + d.weight.ToString("0.##") + " kg", UIStyle.dim));
             return sb.ToString();
+        }
+
+        void AppendRecipeBookTip(System.Text.StringBuilder sb, UseEffect use)
+        {
+            void AppendRecipe(string id)
+            {
+                if (string.IsNullOrEmpty(id) || !db.recipes.TryGetValue(id, out var recipe)) return;
+                sb.Append("\nUczy: ").Append(recipe.name);
+                if (game.KnowsRecipe(recipe)) sb.Append(UIStyle.Col(" · już znasz", UIStyle.gold));
+            }
+
+            if (use.TeachesRecipes)
+            {
+                foreach (var id in use.TaughtRecipes()) AppendRecipe(id);
+                return;
+            }
+            if (string.IsNullOrEmpty(use.script)) return;
+            const string recipeAction = "recipe:";
+            foreach (var action in use.script.Split(';'))
+            {
+                var part = action.Trim();
+                if (part.StartsWith(recipeAction, StringComparison.Ordinal)) AppendRecipe(part.Substring(recipeAction.Length));
+            }
         }
 
         /// <summary>Preparat rzucany: zasięg, obszar, obrażenia (święte – osobno dla żywych i nieumarłych) i nakładane stany.</summary>

@@ -347,6 +347,13 @@ namespace Arthalion
             return null;
         }
 
+        LocationDef TravelClimateLocation()
+        {
+            var route = CurrentRoute(out var next);
+            bool nearDestination = route != null && state.travelKmLeft >= 0 && state.travelKmLeft <= RouteKm(route) / 2;
+            return db.Location(nearDestination ? next : state.worldNode);
+        }
+
         /// <summary>Pozycja znacznika gracza na mapie świata (piksele tekstury).</summary>
         public void TravelPosition(out float x, out float y)
         {
@@ -471,8 +478,10 @@ namespace Arthalion
                     if (!RemoveItem("horse_feed", 1)) Msg("Koń nie ma obroku – słabnie i zwalnia.", MsgType.Bad);
                 }
                 // mróz
-                var nb = db.Location(next)?.biome ?? "";
-                if (Calendar.IsWinter(state.time) && (r.type == "pass" || nb == "mountains" || nb == "tundra" || nb == "snow") && stats.Resist("ice") < 0.15f && !included && mode != "wagon")
+                var destination = db.Location(next);
+                var nb = destination?.biome ?? "";
+                if (Calendar.IsWinter(state.time) && (r.type == "pass" || nb == "mountains" || nb == "tundra" || nb == "snow")
+                    && TravelClimateLocation()?.SnowFree != true && stats.Resist("ice") < 0.15f && !included && mode != "wagon")
                 { int d = Math.Max(3, stats.MaxHp / 10); pc.hp -= d; Msg("Mróz Orillana kąsa cię w nocy (−" + d + " PZ). Ciepły płaszcz by pomógł.", MsgType.Bad); }
                 // upał i pustynia
                 if ((nb == "desert") && Calendar.SeasonGodId(state.time) == "tigarus" && !included)
@@ -543,9 +552,11 @@ namespace Arthalion
             var to = db.Location(next);
             string biome = rng.Chance(0.5) ? (from?.biome ?? "plains") : (to?.biome ?? "plains");
             string kingdom = to?.kingdom ?? from?.kingdom;
+            bool snowFree = TravelClimateLocation()?.SnowFree == true;
             var weights = new Dictionary<string, float>();
             foreach (var e in db.encounters.Values)
             {
+                if (snowFree && e.id == "snowstorm") continue;
                 if (e.biomes.Count > 0 && !e.biomes.Contains(biome)) continue;
                 if (e.routeTypes.Count > 0 && !e.routeTypes.Contains(EffType(r, mode))) continue;
                 if (e.routeLinks.Count > 0 && !e.routeLinks.Contains(r.a + "|" + r.b) && !e.routeLinks.Contains(r.b + "|" + r.a)) continue;

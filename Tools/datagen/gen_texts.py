@@ -241,7 +241,7 @@ BARK = {
  "innkeeper":["Gulasz gotowy, kto głodny?","Kto stłukł ten kufel, płaci!","Piwo się kończy, trzeba posłać po beczkę.","Żadnych bójek przed północą! Ile razy można powtarzać?"],
  "smith":["Żelazo trzeba kuć, póki gorące.","Kto znowu ruszał mój młot?","Węgiel drożeje z każdym dniem…","Jeszcze jedna podkowa i koniec na dziś."],
  "priest":["Niech żywioły mają was w opiece.","Módlcie się, póki bogowie słuchają.","Ofiara na świątynię? Każda moneta się liczy.","Pamiętajcie: magia ma swoją cenę.","Cierpliwości. Bogowie widzą wszystko."],
- "refugee":["Głodno… tak głodno.","Wszystko zostało w Lipowym Gaju. Wszystko.","Czy ktoś widział moją siostrę? Wysoka, warkocze…","Umarli nie śpią. My też już nie śpimy.","Byle dalej na zachód…"],
+ "refugee":["Pachnie chlebem. Chyba z tamtej strony.","Gdzie tu nabrać wody bez płacenia?","Pytali, co umiem. Dobrze, że w ogóle pytali.","Wystarczy, że ktoś szarpnie za klamkę, i już jestem na nogach.","Kawałek podłogi na noc. Tyle mi trzeba."],
  "hunter":["Świeże tropy przy strumieniu. Duże.","Wilki znowu podeszły pod wieś.","Cicho… Coś przeszło przez krzaki.","Dobry dzień na polowanie."],
  "fisher":["Bierze dziś jak nigdy!||Nie bierze. Znowu.","Sieć porwana. Coś dużego pływa w tej wodzie.","Pachnie deszczem. Ryba będzie brać."],
  "miner":["Strop trzeszczy, mówię wam. Trzeszczy.","Pył w płucach, złoto w kieszeni. Prawie.","Pansusie, daj żyłę bogatą…"],

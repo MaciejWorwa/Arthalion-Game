@@ -684,6 +684,9 @@ def make(item):
         if iid == 'bandage':
             c.shaded(c.ellipse_mask(16, 17, 9, 9), ramp((236, 230, 216, 255), 4, 0.25))
             c.ellipse(16, 17, 3, 3, (200, 190, 170, 255)); c.line(16, 26, 25, 28, (236, 230, 216, 255))
+        elif iid == 'greater_healing_potion':
+            potion(c, hx('#ae253f'), 'flat')
+            c.hline(10, 22, 21, hx('#dbac64'))
         elif iid == 'incense' or iid == 'magic_incense':
             c.rect(14, 8, 17, 27, (140, 100, 70, 255)); c.vline(14, 8, 27, (170, 130, 90, 255))
             for k in range(5):

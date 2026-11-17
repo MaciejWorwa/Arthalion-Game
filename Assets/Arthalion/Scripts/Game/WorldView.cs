@@ -1307,7 +1307,7 @@ namespace Arthalion.UnityGame
             bool cold = lv.locationId != "argent" && (b.Contains("mountain") || b == "tundra" || b == "highlands");
             bool hot = b == "desert" || b == "savanna" || b == "steppe" || b == "bone_valley" || b == "volcanic";
             if (b == "volcanic" || b == "ashfields" || b == "corrupted") return "ash";
-            if (cold || (season == "orillan" && !hot)) return "snow";
+            if (!lv.snowFree && (cold || (season == "orillan" && !hot))) return "snow";
             if ((season == "buaan" || season == "pansus") && (b.Contains("forest") || b == "plains" || b == "hills" || b == "heath" || b == "blue_hills")) return "leaves";
             if (b.Contains("swamp") || b == "marsh" || b == "jungle" || b == "rainforest" || b.Contains("forest") || b == "plains" || b == "heath") return "fireflies";
             if (hot) return "dust_hot";

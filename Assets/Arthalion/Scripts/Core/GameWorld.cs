@@ -161,6 +161,7 @@ namespace Arthalion
                         if (saved == null) continue;
                         n.hp = Math.Min(n.maxHp, Math.Max(1, saved.hp));
                         n.hostile = saved.hostile;
+                        n.dialogueProfile = saved.dialogueProfile;
                     }
             if (level.depth == 0 && !level.isEncounter) SpawnRareMonsters(ld);
             BindDeliveryRecipients();
@@ -363,6 +364,7 @@ namespace Arthalion
             if (state.time.day < o.regrowDay) return;
             var r = new Rng(state.seed + o.id * 7919L + o.regrowDay * 31L + level.depth * 104729L + Rng.Hash(level.locationId));
             o.items = o.data == "remains" ? MapGenerator.RemainsLoot(db, r, level.locationId) : MapGenerator.RefillLoot(db, r, o.lockLevel, level.locationId);
+            MapGenerator.AddAlchemyBookToChest(db, o, r, level.locationId);
             o.open = false;
             o.locked = o.refillLock;
             o.regrowDay = -1;
@@ -402,7 +404,7 @@ namespace Arthalion
                 }
                 else if (a is NpcActor n)
                 {
-                    ls.actors.Add(new SavedActor { kind = "npc", def = n.npcId, x = n.x, y = n.y, hp = n.hp, hostile = n.hostile, role = n.role, npc = n.npcId, name = n.name, shop = n.shop, dialogue = n.dialogue, god = n.god, race = n.race, gender = n.gender, homeX = n.home.x, homeY = n.home.y, generic = n.generic, outfit = n.outfit });
+                    ls.actors.Add(new SavedActor { kind = "npc", def = n.npcId, x = n.x, y = n.y, hp = n.hp, hostile = n.hostile, role = n.role, npc = n.npcId, name = n.name, shop = n.shop, dialogue = n.dialogue, dialogueProfile = n.dialogueProfile, god = n.god, race = n.race, gender = n.gender, homeX = n.home.x, homeY = n.home.y, generic = n.generic, outfit = n.outfit });
                 }
             }
             ls.actorsSaved = true;
@@ -498,6 +500,7 @@ namespace Arthalion
                         if (!sa.generic && !CanPlaceNamedNpc(sa.npc, ld)) continue;
                         var n = CreateNpc(sa.npc, sa.role, sa.race, sa.x, sa.y, sa.shop, sa.dialogue, sa.god, sa.name, sa.generic, sa.outfit, sa.gender);
                         n.hostile = sa.hostile; n.home = new P2(sa.homeX, sa.homeY); n.hp = Math.Max(1, sa.hp);
+                        n.dialogueProfile = sa.dialogueProfile;
                     }
                 }
                 // postacie dopisane do osady po zapisie (nowe zadania) – w dawnych zapisach stan mieszkańców ich nie znał
@@ -834,7 +837,9 @@ namespace Arthalion
             state.mode = "local";
             wards.Clear();
             long seed = state.seed + state.time.day * 13 + state.time.minute;
-            level = sea ? Gen.GenerateShipDeck(seed, Calendar.IsWinter(state.time)) : Gen.GenerateEncounter(biome, seed, Calendar.IsWinter(state.time));
+            bool winter = Calendar.IsWinter(state.time);
+            var climateLocation = TravelClimateLocation();
+            level = sea ? Gen.GenerateShipDeck(seed, winter, climateLocation) : Gen.GenerateEncounter(biome, seed, winter, climateLocation);
             level.name = name;
             tempLevelState = new LevelState();
             state.encounter = new EncounterSave { biome = biome, name = name, kingdom = kingdom, sea = sea, alerted = alerted, monsters = new List<string>(ids) };

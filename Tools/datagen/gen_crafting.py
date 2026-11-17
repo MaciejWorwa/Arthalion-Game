@@ -34,6 +34,7 @@ def rec(id, name, product, ings, skill=0, known=False, station="alchemy", count=
     R.append(clean({"id":id,"name":name,"product":product,"ingredients":[g if isinstance(g,list) else [g] for g in ings],"skill":skill,"known":known,"station":station,"count":count,"optional":optional or [],"xp":xp if xp is not None else 8+skill//3,"forbidden":forbidden,"desc":desc,"learn":learn,"learnCond":learnCond}))
 # 1. Leczenie
 rec("healing_potion","Mikstura Lecząca","healing_potion",["milk_root","bone_dust","water"],0,True)
+rec("greater_healing_potion","Większa Mikstura Lecząca","greater_healing_potion",["milk_root","bone_dust","water","szarzyca_oil"],20)
 rec("healing_ointment","Maść Lecząca","healing_ointment",["milk_root","animal_fat"],0,True)
 rec("szarzyca_tea","Napar z Szarzycy","szarzyca_tea",["szarzyca_leaf","water"],0,True)
 rec("szarzyca_ointment","Maść z Szarzycy","szarzyca_ointment",[["szarzyca_leaf","szarzyca_oil"],"animal_fat"],0,True)

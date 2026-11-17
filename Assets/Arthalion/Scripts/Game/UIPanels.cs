@@ -22,21 +22,30 @@ namespace Arthalion.UnityGame
         // ------------------------------------------------------------------ ekwipunek: założone po lewej, siatka z filtrami i sortowaniem, szczegóły po prawej
         static readonly string[] InvTabs = { "Wszystko", "Broń", "Pancerz", "Biżuteria", "Mikstury", "Jedzenie", "Składniki", "Materiały", "Przybory", "Księgi", "Inne" };
         static readonly string[] InvSorts = { "własna kolejność", "rodzaj", "nazwa", "wartość", "waga", "rzadkość", "ostatnio zdobyte" };
-        enum SortMenu { None, Inventory, Chest, StorageBackpack, Shop }
+        enum SortMenu { None, Inventory, Chest, StorageBackpack, Shop, Ingredients, RecipeOrder, RecipeType }
         SortMenu sortMenu;
         Rect sortMenuRect;
         const int SortRowHeight = 25;
 
+        string[] ItemSortOptions(SortMenu menu) => menu switch
+        {
+            SortMenu.Ingredients => IngredientSorts,
+            SortMenu.RecipeOrder => RecipeSorts,
+            SortMenu.RecipeType => RecipeTypes,
+            _ => InvSorts
+        };
+
         void DrawItemSortButton(Rect button, int sort, SortMenu menu, string prefix = "")
         {
-            if (GUI.Button(button, prefix + InvSorts[sort] + "  ▾", sortMenu == menu ? UIStyle.buttonSel : UIStyle.buttonSmall))
+            var options = ItemSortOptions(menu);
+            if (GUI.Button(button, prefix + options[sort] + "  ▾", sortMenu == menu ? UIStyle.buttonSel : UIStyle.buttonSmall))
             {
                 GUIUtility.keyboardControl = 0;
                 sortMenu = menu;
             }
             if (sortMenu == menu)
             {
-                int height = InvSorts.Length * SortRowHeight;
+                int height = options.Length * SortRowHeight;
                 float top = button.yMax + 2 + height <= VH ? button.yMax + 2 : button.y - height - 2;
                 sortMenuRect = new Rect(button.x, top, button.width, height);
             }
@@ -49,9 +58,12 @@ namespace Arthalion.UnityGame
             {
                 SortMenu.Inventory => Panel.Inventory,
                 SortMenu.Shop => Panel.Shop,
+                SortMenu.Ingredients or SortMenu.RecipeOrder or SortMenu.RecipeType => Panel.Craft,
                 _ => Panel.Storage
             };
-            if (panel != owner || (sortMenu == SortMenu.Shop && qtyMode != null))
+            bool recipeMenu = sortMenu == SortMenu.RecipeOrder || sortMenu == SortMenu.RecipeType;
+            if (panel != owner || (sortMenu == SortMenu.Shop && qtyMode != null) || (sortMenu == SortMenu.Ingredients && craftStation != "alchemy")
+                || (recipeMenu && (!ShowRecipeFilters || recipeListStation != craftStation)))
             {
                 sortMenu = SortMenu.None;
                 return;
@@ -76,6 +88,18 @@ namespace Arthalion.UnityGame
                         shopSort = choice;
                         shopScrollB = Vector2.zero;
                         break;
+                    case SortMenu.Ingredients:
+                        ingredientSort = (IngredientOrder)choice;
+                        craftScroll2 = Vector2.zero;
+                        break;
+                    case SortMenu.RecipeOrder:
+                        RecipeFilters.order = (RecipeOrder)choice;
+                        craftScroll = Vector2.zero;
+                        break;
+                    case SortMenu.RecipeType:
+                        RecipeFilters.type = choice;
+                        craftScroll = Vector2.zero;
+                        break;
                 }
             }
             sortMenu = SortMenu.None;
@@ -90,14 +114,18 @@ namespace Arthalion.UnityGame
                 SortMenu.Inventory => invSort,
                 SortMenu.Chest => storageSortA,
                 SortMenu.Shop => shopSort,
+                SortMenu.Ingredients => (int)ingredientSort,
+                SortMenu.RecipeOrder => (int)RecipeFilters.order,
+                SortMenu.RecipeType => RecipeFilters.type,
                 _ => storageSortB
             };
+            var options = ItemSortOptions(sortMenu);
             GUI.Box(sortMenuRect, "", UIStyle.panel);
-            for (int i = 0; i < InvSorts.Length; i++)
+            for (int i = 0; i < options.Length; i++)
             {
                 var row = new Rect(sortMenuRect.x, sortMenuRect.y + i * SortRowHeight, sortMenuRect.width, SortRowHeight);
                 bool highlight = i == current || row.Contains(Event.current.mousePosition);
-                GUI.Box(row, InvSorts[i], highlight ? UIStyle.buttonSel : UIStyle.buttonSmall);
+                GUI.Box(row, options[i], highlight ? UIStyle.buttonSel : UIStyle.buttonSmall);
             }
         }
 
@@ -436,7 +464,7 @@ namespace Arthalion.UnityGame
             GUI.Label(new Rect(lx, ly, lw, 18), "<b>Ochrona</b> (mniej obrażeń na trafienie)", UIStyle.labelSmall);
             GUI.Label(new Rect(lx, ly + 18, lw, 18), "cięte −" + Num(stt.ArmorReduction("cut")) + " · kłute −" + Num(stt.ArmorReduction("pierce")) + " · obuch. −" + Num(stt.ArmorReduction("blunt")), UIStyle.labelSmall);
             GUI.Label(new Rect(lx, ly + 36, lw, 18), "Unik " + stt.Evasion + "% · Blok " + stt.Block + "%", UIStyle.labelSmall);
-            if (prot.Contains(mouse)) tooltipText = "<b>Ochrona</b>\nO tyle zmniejsza się każde trafienie danego typu: 1 punkt pancerza = 1 obrażenie mniej, mnożone przez skuteczność materiału (np. kolczuga 125% na cięcia, 60% na grot i obuch). Szczegóły i wszystkie odporności – panel postaci (C).";
+            if (prot.Contains(mouse)) tooltipText = "<b>Ochrona</b>\n1 punkt pancerza zmniejsza obrażenia o 1, z uwzględnieniem skuteczności materiału (np. kolczuga 125% na cięcia, 60% na grot i obuch). Pancerz i tarcza zostawiają co najmniej 1 punkt obrażeń z trafienia. Szczegóły i wszystkie odporności – panel postaci (C).";
             ly += 60;
             float cw = stt.CarryWeight(), cap = stt.CarryCapacity();
             var wb = new Rect(lx, ly, lw, 16);

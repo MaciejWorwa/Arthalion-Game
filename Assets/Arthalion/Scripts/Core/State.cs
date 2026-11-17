@@ -88,6 +88,7 @@ namespace Arthalion
         public bool hostile;
         public bool provoked, duelChampion;
         public string role, npc, name, shop, dialogue, god, race, gender;
+        public string dialogueProfile;
         public int homeX, homeY;
         public bool generic;
         public string outfit;
@@ -210,10 +211,18 @@ namespace Arthalion
         public string pendingTravelRoute;
         public int playTimeSeconds;
         public JailState jail;             // wyrok w areszcie (null = wolność)
-        public Dictionary<string, int> robbed = new Dictionary<string, int>();   // okradzeni mieszkańcy → dzień (raz na dzień)
+        public Dictionary<string, int> robbed = new Dictionary<string, int>();   // dzień ostatniej próby kradzieży
+        public Dictionary<string, PickpocketHistory> pickpocketHistory = new Dictionary<string, PickpocketHistory>();
         public Dictionary<string, int> waits = new Dictionary<string, int>();    // działania z odnowieniem (studnia) → minuta gry, od której znów można
         public Dictionary<string, List<ItemStack>> houseStorage = new Dictionary<string, List<ItemStack>>();   // skrzynie we własnych domach (lokacja → zawartość)
         public EncounterSave encounter;    // trwająca walka w drodze – po wczytaniu zaczyna się od nowa (bez ucieczki przez zapis)
+    }
+
+    [Serializable]
+    public class PickpocketHistory
+    {
+        public int refillDay;
+        public int alertness;
     }
 
     /// <summary>Walka w drodze zapisana w trakcie: skład przeciwników, kraina i czy na pokładzie statku.</summary>

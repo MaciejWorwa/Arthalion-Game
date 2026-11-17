@@ -5223,6 +5223,27 @@
   "wiki": "Alchemia"
  },
  {
+  "id": "greater_healing_potion",
+  "name": "Większa Mikstura Lecząca",
+  "desc": "Zagęszczona mikstura z olejkiem z szarzycy na ciężkie rany.",
+  "type": "consumable",
+  "value": 65,
+  "weight": 0.3,
+  "stack": 10,
+  "rarity": "uncommon",
+  "use": {
+   "heal": 55
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "vial",
+   "drink"
+  ],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
   "id": "healing_ointment",
   "name": "Maść Lecząca",
   "desc": "Leczy mniejsze obrażenia.",
@@ -8225,6 +8246,24 @@
   "icon": "recipe_book"
  },
  {
+  "id": "book_greater_healing",
+  "name": "Receptura: Notatki o leczeniu ciężkich ran",
+  "desc": "Uczy receptury alchemicznej.",
+  "type": "book",
+  "value": 80,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachRecipe": "greater_healing_potion"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "recipe_book"
+ },
+ {
   "id": "book_regen",
   "name": "Receptura: Notatki uzdrowicielki",
   "desc": "Uczy receptury alchemicznej.",
@@ -8353,14 +8392,17 @@
  {
   "id": "book_blessed",
   "name": "Receptura: Brewiarz świątynny",
-  "desc": "Uczy receptury alchemicznej.",
+  "desc": "Receptury na kadzidło i eliksir używane w świątyniach.",
   "type": "book",
   "value": 80,
   "weight": 0.3,
   "stack": 1,
   "rarity": "uncommon",
   "use": {
-   "teachRecipe": "magic_incense"
+   "teachRecipes": [
+    "magic_incense",
+    "blessed_elixir"
+   ]
   },
   "mods": {},
   "categories": [],
@@ -8415,6 +8457,393 @@
   "rarity": "uncommon",
   "use": {
    "teachRecipe": "hasai_antitoxin"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "recipe_book"
+ },
+ {
+  "id": "book_alchemy_field_medicine",
+  "name": "Zielnik polowego medyka",
+  "desc": "Napary i maści do opatrywania ran oraz łagodzenia chorób.",
+  "type": "book",
+  "value": 100,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachRecipes": [
+    "healing_ointment",
+    "szarzyca_tea",
+    "szarzyca_ointment",
+    "zimnica_tea",
+    "szarzyca_balm",
+    "zmijorosl_ointment"
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "recipe_book"
+ },
+ {
+  "id": "book_alchemy_expedition",
+  "name": "Podręczny poradnik wyprawowy",
+  "desc": "Zapasy alchemiczne na wyczerpanie i odwodnienie.",
+  "type": "book",
+  "value": 90,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachRecipes": [
+    "miners_sleep",
+    "hydration_gel"
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "recipe_book"
+ },
+ {
+  "id": "book_alchemy_antidotes",
+  "name": "Podręcznik odtrutek",
+  "desc": "Od kuracji po niestrawności po odtrutki na najgroźniejsze jady.",
+  "type": "book",
+  "value": 145,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachRecipes": [
+    "antidote",
+    "spider_antitoxin",
+    "innkeeper_grace",
+    "last_chance"
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "recipe_book"
+ },
+ {
+  "id": "book_alchemy_sedatives",
+  "name": "Napar i spokojny sen",
+  "desc": "Przepisy na środki nasenne i uspokajające.",
+  "type": "book",
+  "value": 95,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachRecipes": [
+    "sleep_elixir",
+    "sleep_tea",
+    "sleep_powder",
+    "calm_elixir"
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "recipe_book"
+ },
+ {
+  "id": "book_alchemy_dreams",
+  "name": "O właściwościach snów",
+  "desc": "Zapiski o miksturach przywołujących sny, wspomnienia i wizje.",
+  "type": "book",
+  "value": 160,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "rare",
+  "use": {
+   "teachRecipes": [
+    "dream_gate",
+    "echo_past",
+    "prophetic_dream"
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "recipe_book"
+ },
+ {
+  "id": "book_alchemy_night_work",
+  "name": "Notatki nocnego strażnika",
+  "desc": "Środki na czujność oraz przygotowanie światła do pracy po zmroku.",
+  "type": "book",
+  "value": 110,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachRecipes": [
+    "vigilance_elixir",
+    "glow_paint",
+    "glow_ink"
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "recipe_book"
+ },
+ {
+  "id": "book_alchemy_illusions",
+  "name": "Sztuka omamów",
+  "desc": "Przepisy na preparaty zmieniające postrzeganie, pamięć lub widoczność.",
+  "type": "book",
+  "value": 180,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "rare",
+  "use": {
+   "teachRecipes": [
+    "szelma_draught",
+    "illusion_smoke",
+    "illusion_elixir",
+    "masking_ink",
+    "false_memories"
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "recipe_book"
+ },
+ {
+  "id": "book_alchemy_venoms",
+  "name": "Jady bestii",
+  "desc": "Preparowanie jadów z gruczołów pająka, Hasai i skorpiona.",
+  "type": "book",
+  "value": 110,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachRecipes": [
+    "spider_venom",
+    "hasai_venom",
+    "scorpion_venom"
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "recipe_book"
+ },
+ {
+  "id": "book_alchemy_plant_poisons",
+  "name": "Trujące odczynniki",
+  "desc": "Przepisy na trucizny, powłoki na ostrza i gaz obezwładniający.",
+  "type": "book",
+  "value": 120,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachRecipes": [
+    "paralyzing_gas",
+    "zmijorosl_venom",
+    "wolf_poison",
+    "last_breath",
+    "blood_salve"
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "recipe_book"
+ },
+ {
+  "id": "book_alchemy_mykari",
+  "name": "Zapiski o grzybni Mykari",
+  "desc": "Przepisy wykorzystujące grzybnię i zarodniki, w tym zakazana maść.",
+  "type": "book",
+  "value": 190,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "rare",
+  "use": {
+   "teachRecipes": [
+    "mycelium_touch",
+    "second_life_salve"
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "forbidden"
+  ],
+  "light": 0,
+  "icon": "recipe_book"
+ },
+ {
+  "id": "book_alchemy_mining",
+  "name": "Odczynniki górnicze",
+  "desc": "Spajanie materiałów i rozpuszczanie skały oraz metalu.",
+  "type": "book",
+  "value": 130,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachRecipes": [
+    "rust_ointment",
+    "corroding_paste",
+    "rock_eater",
+    "miners_glue",
+    "viper_bond"
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "recipe_book"
+ },
+ {
+  "id": "book_alchemy_combustion",
+  "name": "Mieszaniny zapalne",
+  "desc": "Przepisy na ogień i pianę do oblewania wrogów.",
+  "type": "book",
+  "value": 105,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachRecipes": [
+    "alchemical_fire",
+    "wrzatnik_foam"
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "recipe_book"
+ },
+ {
+  "id": "book_alchemy_wards",
+  "name": "Maści ochronne",
+  "desc": "Powłoki przeciw ogniowi, kwasom i skutkom magii żywiołów.",
+  "type": "book",
+  "value": 155,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachRecipes": [
+    "mirror_salve",
+    "fireproof_salve",
+    "acidproof_salve",
+    "insulating_salve"
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "recipe_book"
+ },
+ {
+  "id": "book_alchemy_extremes",
+  "name": "Kuracje na mróz i głębiny",
+  "desc": "Preparaty pozwalające przetrwać skrajne warunki.",
+  "type": "book",
+  "value": 165,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "rare",
+  "use": {
+   "teachRecipes": [
+    "hibernation_elixir",
+    "depth_potion"
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "recipe_book"
+ },
+ {
+  "id": "book_alchemy_elemental_focus",
+  "name": "O skupieniu żywiołów",
+  "desc": "Dwa środki wspomagające więź z żywiołami.",
+  "type": "book",
+  "value": 120,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "use": {
+   "teachRecipes": [
+    "desert_whisper",
+    "earth_weight"
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "recipe_book"
+ },
+ {
+  "id": "book_alchemy_dragon_brews",
+  "name": "Odczynniki ze smoczych szczątków",
+  "desc": "Praktyczne zastosowania smoczej krwi, gruczołów i organów.",
+  "type": "book",
+  "value": 220,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "rare",
+  "use": {
+   "teachRecipes": [
+    "dragon_acid",
+    "dragon_fire",
+    "dragon_oil",
+    "thunder_oil",
+    "storm_blood"
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "icon": "recipe_book"
+ },
+ {
+  "id": "book_alchemy_dragon_essences",
+  "name": "Traktat o esencjach żywiołów",
+  "desc": "Warzenie pięciu esencji ze smoczych serc i krwi.",
+  "type": "book",
+  "value": 280,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "rare",
+  "use": {
+   "teachRecipes": [
+    "essence_fire",
+    "essence_earth",
+    "essence_storm",
+    "essence_frost",
+    "essence_water"
+   ]
   },
   "mods": {},
   "categories": [],

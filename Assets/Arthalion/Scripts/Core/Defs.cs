@@ -202,6 +202,13 @@ namespace Arthalion
         public Dictionary<string, int> weaken = new Dictionary<string, int>();   // osłabia stan o tyle stopni mocy (np. napar na zatrucie)
         public Dictionary<string, float> strain = new Dictionary<string, float>(); // ujemne = leczy piętno
         public string teachRecipe;
+        public List<string> teachRecipes = new List<string>();
+        internal bool TeachesRecipes => !string.IsNullOrEmpty(teachRecipe) || teachRecipes?.Count > 0;
+        internal IEnumerable<string> TaughtRecipes()
+        {
+            if (!string.IsNullOrEmpty(teachRecipe)) yield return teachRecipe;
+            if (teachRecipes != null) foreach (var id in teachRecipes) yield return id;
+        }
         public string teachAbility;
         public string throwAbility;        // przedmiot rzucany (bomby, gazy)
         public string script;              // akcje DSL po użyciu
@@ -394,6 +401,8 @@ namespace Arthalion
         public string id, name, type = "village";   // capital, city, town, village, fort, port, wild, ruin, dungeon, camp, pass, special
         public string kingdom;
         public string biome = "plains";
+        public bool warmClimate;
+        internal bool SnowFree => biome != "mountains" && biome != "eagle_mountains" && (warmClimate || kingdom == "mardania");
         public float x, y;                 // pozycja na mapie świata (piksele tekstury)
         public string desc, wiki;
         public int size = 1;               // 0 mała, 1 średnia, 2 duża, 3 ogromna
@@ -570,11 +579,19 @@ namespace Arthalion
     }
 
     [Serializable]
+    public class DialogueProfile
+    {
+        public string id;
+        public Dictionary<string, string> lines = new Dictionary<string, string>();
+    }
+
+    [Serializable]
     public class DialogueDef
     {
         public string id;
         public string start = "start";
         public List<DialogueNode> nodes = new List<DialogueNode>();
+        public List<DialogueProfile> profiles = new List<DialogueProfile>();
     }
 
     // ---------- zadania ----------

@@ -4,9 +4,11 @@ def o(text, next="end", cond=None, act=None, once=False): return clean({"text":t
 def n(id, text, opts, act=None, speaker=None, alts=None, returnText=None):
     return clean({"id":id,"text":text,"options":opts,"act":act,"speaker":speaker,"returnText":returnText,
                   "alts":[{"cond":c,"text":t} for c,t in alts] if alts else None})
-def dlg(id, *nodes, start="start"): DL.append({"id":id,"start":start,"nodes":list(nodes)})
+def dlg(id, *nodes, start="start", profiles=None):
+    DL.append(clean({"id":id,"start":start,"nodes":list(nodes),"profiles":profiles}))
 
-# Składnia tekstów: „A||B||C” – losowany wariant; {g:forma męska|forma żeńska} – zależnie od płci gracza;
+# Składnia tekstów: „A||B||C” – wariant (stały dla mieszkańca w dialogach ról); {profile:klucz} – kwestia z profilu rozmówcy;
+# {g:forma męska|forma żeńska} – zależnie od płci gracza;
 # {n:forma męska|forma żeńska} – zależnie od płci rozmówcy (mieszkańca); {sir}/{Sir} – panie/pani; {hello} – powitanie zależne od pory dnia; alts – (warunek, tekst) zastępuje tekst, gdy warunek spełniony.
 
 # ---------------------------------------------------------------- wspólne klocki
@@ -20,6 +22,110 @@ NIGHT_TIRED = ("night", "Ziewa szeroko. „O tej porze? Mów, tylko szybko – j
 HERETIC = ("heresy>=30", "Rozmówca odsuwa się o krok i zerka, czy nikt nie patrzy. „Ludzie różnie o tobie gadają… Czego chcesz?”")
 FARMING_VILLAGES = "loc:marwen|loc:evankan|loc:wzgorza_uciekinierow"
 
+VILLAGER_PROFILES = [
+    {"id":"villager_carpenter", "lines":{
+        "life":"Robię ławy i stołki. Ostatnio najczęściej wymieniam nogi w tych, które mój ojciec zrobił jeszcze za młodu.",
+        "worry":"Drewno podrożało, a za naprawę stołka nikt nie da więcej niż dawniej. Już drugi raz w tym tygodniu rozbieram własną skrzynię na deski."}},
+    {"id":"villager_baker", "lines":{
+        "life":"Wypiekam chleb razem z sąsiadką. Ona nastawia ciasto, ja rozpalam piec. Kto się obudzi od zapachu, dostaje skórkę, o ile przyniesie drewna.",
+        "worry":"Nasz zakwas starszy od połowy sąsiadów. Ale choćby przeżył następną zimę, bez mąki i tak nic z niego nie będzie. Kupiec ostatnio przywiózł tylko pół zamówienia."}},
+    {"id":"villager_cartwright", "lines":{
+        "life":"Naprawiam wozy. Wystarczy, że po skrzypieniu rozpoznam, kto jedzie, i już wiem, jakie narzędzia wyjąć.",
+        "worry":"Pękniętą szprychę naprawię w jeden dzień. Jak komuś pęknie oś na drodze, zostaje z ładunkiem pośrodku pustkowia. Od tygodnia czekam na człowieka, który pojechał moim wozem."}},
+    {"id":"villager_launderer", "lines":{
+        "life":"Piorę ludziom bieliznę. Zawsze obiecują opróżnić kieszenie, a wczoraj z balii {n:wyłowiłem|wyłowiłam} trzy guziki i rachunek od karczmarza.",
+        "worry":"Matka ma chore ręce. Kiedyś dzieliliśmy się pracą przy balii. Teraz wydaje mi polecenia z progu, żeby nikt nie pomyślał, że odeszła na spoczynek."}},
+    {"id":"villager_mender", "lines":{
+        "life":"Ceruję płaszcze. Jak klient prosi o łatę w tym samym kolorze, mówię mu, żeby pokazał, gdzie na jego płaszczu ten kolor jeszcze został.",
+        "worry":"Dwie rodziny płacą mi ostatnio obietnicą. Znam ich od dziecka, więc nie umiem im odmówić. Kupiec, od którego biorę nici, takich skrupułów nie ma."}},
+    {"id":"villager_carer", "lines":{
+        "life":"Pilnuję dzieci, kiedy ich rodzice są w pracy. Dziś zbudowały twierdzę z trzech wiader, a mnie wyznaczyły na strażnika.",
+        "worry":"Jeden z malców cały dzień pyta, kiedy wróci ojciec. Poniosło go za pracą i nawet listu nie napisał. Już mi się kończą odpowiedzi."}},
+    {"id":"villager_potter", "lines":{
+        "life":"Lepię garnki i miski. Dzieci z sąsiedztwa robią z resztek gliny psy. Każdy wychodzi jak szczur, ale żadnemu tego nie mówię.",
+        "worry":"W piecu pękło sklepienie. Niczego nie wypalę, dopóki go nie załatam, a zamówione dzbany już stoją na półce i schną."}},
+    {"id":"villager_basketmaker", "lines":{
+        "life":"Plotę kosze. W tym przy drzwiach jest podwójne dno, bo ktoś chciał nosić jajka razem z cebulą i twierdził, że wystarczy uważać.",
+        "worry":"Syn chce się uczyć wyplatania, ale {n:wolałbym|wolałabym}, żeby poszedł do kogoś, kto zna inny fach. Z dwóch par rąk przy tym samym koszu posiłku nam nie przybędzie."}},
+    {"id":"villager_chandler", "lines":{
+        "life":"Robię świece. Ludzie proszą o najtańsze, a potem winią mnie, że łój tak czuć przy stole.",
+        "worry":"Zostało mi mało knotów. A potem przyjdzie ktoś z gorączką w domu, będzie chciał świecę na całą noc i co mu powiem?"}},
+    {"id":"villager_apprentice", "lines":{
+        "life":"Na razie noszę pakunki i sprzątam po innych. Wieczorami przepisuję litery ze starych worków, żeby kiedyś móc prowadzić własny rachunek.",
+        "worry":"Brat obiecał, że przywiezie mi elementarz. Nie chcę go poganiać, tylko od miesięcy czekam i znam już na pamięć wszystkie worki."}},
+    {"id":"villager_herbs", "lines":{
+        "life":"Sąsiadka płaci mi za pomoc przy suszeniu ziół. Przynajmniej wiem teraz, co się nadaje na napar, a co ma wisieć tylko dla zapachu.",
+        "worry":"Pleśń weszła nam w cały pęk suszu. Sąsiadka chce wyrzucić wszystko, a mnie szkoda roboty. Jeszcze nie znam się na tym na tyle, żeby jej się sprzeciwić."}},
+    {"id":"villager_cobbler", "lines":{
+        "life":"Szyję buty. Najlepszą reklamą są dzieci, bo i tak przybiegają po drugą parę, zanim zdążę schować kopyto po pierwszej.",
+        "worry":"Mam klientów, którzy przychodzą z butami owiniętymi sznurkiem. Następna dostawa skóry może się opóźnić. Sznurek na niektórych już się przeciera."}},
+    {"id":"villager_kitchen", "lines":{
+        "life":"Gotuję dla ludzi, którzy nie mają kiedy rozpalić własnego pieca. Jak ktoś przynosi miskę za małą na porcję, pożyczam mu większą. Na razie tylko dwóch mi nie oddano.",
+        "worry":"Podliczam, ile idzie na sól. Jeszcze jedna podwyżka i będę musieć dawać do kotła mniej. Będą się krzywić przy każdej łyżce."}},
+    {"id":"villager_soap", "lines":{
+        "life":"Warzę mydło. U mnie nic się nie marnuje, nawet popiół po gotowaniu. Tylko zapach trudno z czegokolwiek wyprać.",
+        "worry":"Syn chce przejąć robotę przy kotle, a bez rękawic pcha się wszędzie. Jedno porządne oparzenie nauczy go więcej od moich kazań. {n:Wolałbym|Wolałabym} do tego nie dopuścić."}},
+]
+
+REFUGEE_PROFILES = [
+    {"id":"refugee_netmaker", "lines":{
+        "start":"Przepraszam, masz może kawałek chleba? Od rana tylko zaciskam pas.",
+        "story":"Z osady rybackiej pod Słonogrodem. Syn zarzucał sieci, ja je {n:łatałem|łatałam}. Kiedy przy brzegu zaczęli się zbierać umarli, spuściliśmy łódź po ciemku. Zabraliśmy więcej sąsiadów niż wioseł.",
+        "where":"Chcę znaleźć ludzi, którym przyda się ktoś do łatania sieci. Syn umie pływać po ciemku, ale {n:obiecałem|obiecałam} mu, że nie będzie musiał znowu wypływać nocą.",
+        "gates":"Jeśli Wrota da się zamknąć, może wreszcie przestaniemy uciekać po ciemku. Niczego więcej od tych, co do nich idą, nie chcę.",
+        "gates_closed":"Słyszę, że Wrota zamknięte. Syn już pyta, jak się dostać do naszej łodzi. Pytam rybaków, czy ktokolwiek zawijał ostatnio do tamtego brzegu.",
+        "where_closed":"Najpierw chcę zarobić na drogę, łatając sieci. Syn chce wracać zaraz, ale nie zabiorę go na tamten brzeg bez wieści od rybaków."}},
+    {"id":"refugee_midwife", "lines":{
+        "start":"Jeśli masz coś do jedzenia, odkupić nie mogę. Mogę się odwdzięczyć przy opatrunku.",
+        "story":"Z rozrzuconych gospodarstw nad Kalvethem. {n:Chodziłem|Chodziłam} od domu do domu przy porodach. Pewnej nocy gospodyni kazała mi wziąć niemowlę i iść do sąsiadów. Do dziś nie wiem, co zobaczyła w drzwiach.",
+        "where":"Szukam miejsca z ciepłą izbą dla dziecka, które {n:wyniosłem|wyniosłam} znad Kalvethu. Jak ktoś potrzebuje pomocy przy chorych, chętnie odpracuję nocleg.",
+        "gates":"Zamknięcie Wrót dałoby mi odwagę posłać kogoś po matkę tego dziecka. Teraz nawet nie mam kogo poprosić, żeby poszedł nad rzekę.",
+        "gates_closed":"Skoro Wrota zamknięte, może ktoś zdecyduje się wyruszyć nad Kalveth. Chcę posłać wiadomość do matki dziecka, które stamtąd {n:wyniosłem|wyniosłam}.",
+        "where_closed":"Na razie zostanę z dzieckiem znad Kalvethu. Jak znajdę wóz jadący w tamtą stronę, wyślę list do jego matki."}},
+    {"id":"refugee_miller", "lines":{
+        "start":"Masz może coś, czego nie trzeba gotować? Nie mam gdzie rozpalić ognia.",
+        "story":"Z młyna pod Lipowym Gajem. Gdy ludzie zaczęli schodzić się za palisadą, {n:woziłem|woziłam} im zapasy. Któregoś dnia {n:wróciłem|wróciłam} po ostatni worek i {n:zobaczyłem|zobaczyłam}, że ktoś chodzi po młynie. Mój brat nie żył od zimy, a to był jego krok.",
+        "where":"Umiem obsłużyć żarna. Jeśli ktoś mnie przyjmie do pracy, zostanę gdziekolwiek. Byle drzwi dało się zamknąć od środka.",
+        "gates":"Kiedyś się {n:modliłem|modliłam} o ich zamknięcie. Dzisiaj wystarczy mi noc, podczas której nie będę słyszeć, jak brat chodzi pod oknem.",
+        "gates_closed":"Podobno Wrota zamknięte. {n:Chciałbym|Chciałabym} wierzyć, że brat wreszcie odpoczywa. Do młyna i tak nie mam siły zajrzeć.",
+        "where_closed":"Szukam pracy przy żarnach. Ludzie mówią, że teraz można myśleć o powrocie, ale ja {n:wolałbym|wolałabym} pracować w cudzym młynie."}},
+    {"id":"refugee_carrier", "lines":{
+        "start":"Od dwóch dni idę pieszo. Gdyby znalazł się choć kęs na drogę, wystarczy.",
+        "story":"Spod Gravefell. {n:Przewoziłem|Przewoziłam} ludzi na zachód, dopóki most trzymał. Ostatnim razem zwalił się pod pustym wozem. Od tamtej pory liczę przebytą drogę po dziurach w podeszwach.",
+        "where":"Szukam karawany, która przyjmie mnie do pracy. Umiem obchodzić się z końmi. Pojadę, dokąd jedzie pierwsza, która mnie zechce.",
+        "gates":"Samo zamknięcie Wrót nie postawi mostów. Ale może ludzie odważą się znów po nich chodzić, kiedy ktoś je odbuduje.",
+        "gates_closed":"Pytam woźniców, czy po zamknięciu Wrót jest już jakiś objazd pod Gravefell. Z tego, co mówią, najpierw trzeba będzie naprawić drogi.",
+        "where_closed":"Pojadę z karawaną, która dowozi drewno i żelazo do zniszczonych osad. Po zamknięciu Wrót przyda się ktoś do wożenia materiałów."}},
+    {"id":"refugee_dyer", "lines":{
+        "start":"Przepraszam, że zaczepiam. Pieniądze, które {n:miałem|miałam} na drogę, skończyły się przed jedzeniem.",
+        "story":"Z Vanziru. Mieliśmy farbiarnię niedaleko nabrzeża. Kiedy po kolejnej nocy przy bramie zaczęto zbijać nosze z desek, siostra powiedziała, że albo jedziemy razem, albo zabiera mnie siłą.",
+        "where":"Siostra znalazła kogoś, kto pożyczy nam kocioł. Może zaczniemy znowu farbować płótno. Tyle że najpierw musimy mieć co włożyć do środka.",
+        "gates":"Siostra obiecuje, że w dzień ich zamknięcia ufarbuje pierwszą partię za darmo. Nie wiem, czy pamięta, ile kosztuje porządny błękit.",
+        "gates_closed":"Wrota zamknięte, więc siostra chce dotrzymać słowa. Pierwsze płótno ufarbujemy komuś za darmo. Nawet jeśli na błękit nas nie stać.",
+        "where_closed":"Myśleliśmy, że wrócimy do farbiarni w Vanzirze. Ale ktoś już nam tu pożyczył kocioł. Zostaniemy chociaż do pierwszej wypłaty."}},
+    {"id":"refugee_beekeeper", "lines":{
+        "start":"Masz coś do zjedzenia? Z całego tobołka został mi kawałek wosku. Nawet nie ma na czym zapalić knota.",
+        "story":"Ze wschodnich rubieży Galithii. {n:Miałem|Miałam} ule za sadem. Kiedy pszczoły przestały wracać, winą {n:obarczyłem|obarczyłam} dym z palonych gospodarstw. Następnego dnia trzeba było uciekać i z naszego.",
+        "where":"Poszukam pracy tam, gdzie są sady i ktoś potrzebuje opieki nad ulami. Nawet jeden rój wystarczy, żeby zacząć od nowa.",
+        "gates":"Nie wiem, co się stanie z sadami, kiedy Wrota się zamkną. Ale {n:chciałbym|chciałabym} kiedyś wrócić i zobaczyć, czy znów zawiążą owoce.",
+        "gates_closed":"Wrota zamknięte, a mnie wciąż się śni tamten sad. Spytam ludzi wracających ze wschodu, czy po drodze widzieli kwitnące drzewa.",
+        "where_closed":"Jednej nocy nie odbuduje się pasieki. Jeśli dostanę rój, postawię ul tu, gdzie ludzie pozwolili mi zostać."}},
+    {"id":"refugee_mason", "lines":{
+        "start":"Od rana szukam pracy. Jeśli masz jedzenia na zbyciu, dziś już nie będę wybrzydzać.",
+        "story":"Z Walenhall. {n:Naprawiałem|Naprawiałam} kamienne schody przy porcie. Gdy ulice zapełniły się ludźmi uciekającymi ze wschodu, właściciel naszego domu zamienił izby w magazyn. Nie {n:miałem|miałam} za co zapłacić za inny dach.",
+        "where":"Kiedy mnie ktoś weźmie do układania kamienia, odłożę na własną izbę. Nawet z krzywą podłogą, jeśli nikt mnie z niej nie wyrzuci przed zimą.",
+        "gates":"Jeśli je zamkną, ludzie może będą mogli wrócić do domów. A ci, którzy domów już nie mają, będą potrzebować murarzy.",
+        "gates_closed":"Cieszę się, że je zamknęli. Mam tylko nadzieję, że ktoś pomyśli o tych, którzy wracają, a w domu zastaną cudzy zamek.",
+        "where_closed":"Będę pytać o robotę przy odbudowie. Mogę mieszkać z innymi kamieniarzami, póki nie uzbieram na własny kąt."}},
+    {"id":"refugee_scribe", "lines":{
+        "start":"Mogę napisać za ciebie list. Za kawałek chleba. Papier mam własny.",
+        "story":"Z małej osady przy trakcie ze Słonogrodu. {n:Prowadziłem|Prowadziłam} księgę u przewoźnika. Zimą poznikały wozy, później przestali przychodzić ludzie. Została mi księga pełna nazwisk i skrzynia paczek, po które nikt nie wrócił.",
+        "where":"Chcę zarobić na papier, pisząc ludziom listy. A przy okazji wypytam, kto też szedł traktem ze Słonogrodu. Może komuś oddam jeszcze jego paczkę.",
+        "gates":"Wiem, jak zapisać czyjeś imię i gdzie go szukać. Jak zamknąć Wrota, nie mam pojęcia. Mogę za to spisać tych, którzy czekają na powrót.",
+        "gates_closed":"Teraz kiedy je zamknęli, może ktoś wreszcie pójdzie traktem na wschód. Dopiszę mu do listu, gdzie chowaliśmy nieodebrane paczki.",
+        "where_closed":"Chcę spisywać ludzi szukających bliskich. Teraz, po zamknięciu Wrót, będzie komu podać list na wschód. Wreszcie nie zostanie na dnie skrzyni."}},
+]
+
 # ================================================================ role ogólne
 dlg("role_villager",
     n("start","{greeting}",[
@@ -28,45 +134,36 @@ dlg("role_villager",
         o("Na co uważać w okolicy?","about"),
         o("[Ogłada] Możemy pogadać z dala od drogi?","secret","oglada>=6",None,True),
         o("Bywaj.","end")], alts=[HERETIC, NIGHT_TIRED], returnText="Rozmówca odkłada to, co trzyma w rękach. „Co jeszcze?”"),
-    n("life","„Nie ma kiedy łatać dachu. Jak kończę u siebie, sąsiad woła do swojego.”||„Roboty tyle, że ledwo znajduję chwilę, żeby usiąść i zjeść.”",[
-        o("Co was najbardziej martwi?","worry"),o("Rozumiem.","start")],
-      alts=[("loc:ashdath","„Dzień zaczynam od wody. Jeśli zaczekasz do południa, przy studni kolejka będzie aż do kramów.”"),
-            ("loc:granndil","„Rano schodzimy do strumienia, zanim zrobi się gorąco. Resztę dnia człowiek spędza na suszeniu tego, co w lesie zdążyło przemoknąć.”"),
-            ("loc:walenhall","„Gdy statek wchodzi do portu, kto ma siły, idzie do rozładunku. Czasem płacą zbożem i wtedy nikt nie narzeka.”"),
-            ("season:vinri;" + FARMING_VILLAGES,"„Roztopy. Błoto po kolana, ale zasiewy ruszyły. Jak Vinri da deszczu w porę, będzie chleb.”"),
-            ("season:pansus;" + FARMING_VILLAGES,"„Żniwa! Każde ręce się przydają. Byle poborcy nie zabrali połowy zbiorów.”"),
-            ("season:tigarus","„Czas Słońca. Pracujemy przed świtem i po zmroku, bo w południe nie idzie wytrzymać.”"),
-            ("season:buaan","„Wichury. Wczoraj sąsiadowi zerwało dach. Rano poszliśmy szukać desek po całej okolicy.”"),
-            ("season:orillan","„W porze Orillana szybko zapada zmrok. Trzeba się uwijać za dnia, póki jeszcze widać, co się robi.”")]),
-    n("worry","„Ceny. Sól o połowę droższa niż w zeszłym roku. Kupcy mówią, że tyle teraz kosztuje sprowadzenie choćby worka.”||„Ojciec nie może wstać z łóżka. Pytam po sąsiadach, kto zna kogoś, kto mu pomoże.”",[o("Rozumiem.","start")],
-      alts=[("loc:walenhall|loc:vanzir","„Mam siostrę w Lipowym Gaju. Dawniej słaliśmy sobie wieści raz na święto. Teraz co tydzień wypytuję każdego, kto jedzie w tamtą stronę.”"),
-            ("loc:lipowy_gaj","„Siostra jest w Walenhall. Pisze, żebym do niej {n:jechał|jechała}. A kto zajmie moje miejsce na warcie?”")]),
+    n("life","„{profile:life}”",[
+        o("Co cię teraz najbardziej martwi?","worry"),o("Rozumiem.","start")],
+      alts=[("loc:ashdath","„{profile:life} A jeśli masz sprawy przy studni, idź rano. W południe kolejka sięga aż kramów.”"),
+            ("loc:granndil","„{profile:life} Wodę bierze się ze strumienia, najlepiej rano, zanim zrobi się gorąco.”"),
+            ("loc:walenhall","„{profile:life} W porcie też da się dorobić. Przy rozładunku czasem płacą zbożem.”"),
+            ("season:vinri;" + FARMING_VILLAGES,"„{profile:life} Zasiewy już ruszyły. Oby Vinri dała deszcz w porę.”"),
+            ("season:pansus;" + FARMING_VILLAGES,"„{profile:life} Teraz jeszcze żniwa. Wszędzie dodatkowe ręce by się przydały.”")]),
+    n("worry","„{profile:worry}”",[o("Rozumiem.","start")]),
     n("secret","Rozmówca rozgląda się, po czym nachyla. „Skoro pytasz… {secret}” Prostuje się. „Ale ode mnie tego nie wiesz.”",[o("Nic nie {g:słyszałem|słyszałam}.","start",None,"xp:5")]),
-    RUMN, RUMN2, n("about","„{advice}”",[o("Dzięki za radę.","start")]))
+    RUMN, RUMN2, n("about","„{advice}”",[o("Dzięki za radę.","start")]), profiles=VILLAGER_PROFILES)
 
 dlg("role_refugee",
-    n("start","Brudny płaszcz, zapadnięte policzki. „{g:Wędrowcze|Wędrowczyni}… masz może coś do jedzenia? Cokolwiek.”||Ktoś siedzi z tobołkiem u stóp. „Idziemy od świtu. Masz może kawałek chleba?”",[
+    n("start","„{profile:start}”",[
         o("Weź rację podróżną.","thanks","item:ration;!npcmark:gift","take:ration:1;faith:1;rep:galithia:1;xp:5;npcmark:gift"),
         o("Masz tu kilka talorów. (5 talorów)","coins","gold>=5;!npcmark:gift","gold:-5;faith:1;rep:galithia:1;npcmark:gift"),
         o("Skąd przybywasz?","story"),
-        o("Dokąd teraz pójdziesz?","where"),
-        o("Przykro mi.","end")],
-      alts=[("npcmark:gift","Poznaje cię i kiwa głową. „To ty nam {g:pomogłeś|pomogłaś}. Dzięki tobie dzieci miały co jeść. Więcej nie mogę od ciebie brać – inni też głodują.”")]),
-    n("thanks","Chwyta rację obiema rękami. „Niech Vinri ci to wynagrodzi, {g:dobry człowieku|dobra kobieto}. Dzieci dziś zjedzą.”",[o("Trzymajcie się.","end")]),
-    n("coins","Patrzy na monety, potem na ciebie. „A już się zdawało, że nikt… Dziękuję. Kupię mąki, jeśli ktoś jeszcze sprzeda uchodźcy.”",[o("Powodzenia.","end")]),
-    n("story","„Spod Słonogrodu. Potem przez lata mieszkaliśmy w Lipowym Gaju. Wyszliśmy, kiedy syn rozpoznał za palisadą starego kowala.” Milknie na chwilę. „Najgorsze, że wielu z nich znaliśmy. Sąsiad. Szwagier. Szli w naszą stronę i nie mrugali.”",[
-        o("A Wrota Wymiarów?","gates"),o("Rozumiem.","start")],
-      alts=[("loc:lipowy_gaj","„Ze wschodu. W Lipowym Gaju mam kuzyna. Śpimy u niego wszyscy w jednej izbie. Dzieci mają przynajmniej dach nad głową.”"),
-            ("!kingdom:galithia","„Z Galithii. Wyszliśmy z domu, kiedy na drodze rozpoznaliśmy starego sąsiada. Pochowaliśmy go trzy zimy wcześniej.”")]),
-    n("gates","„Ojciec całe życie mówił, że kiedyś je zamkną. Do końca nosił klucz do domu, choć dom od dawna stał pusty.”",[o("Może ktoś jeszcze zdąży.","start","!var:story_ending=1"),o("Oby się udało.","start","var:story_ending=1")],
-      alts=[("var:story_ending=1","„Mówią, że je zamknęli. Ojciec by nie uwierzył. Do końca nosił klucz do domu – może teraz da się wrócić i go użyć.”")]),
-    n("where","„Na razie zostanę tutaj, jeśli znajdę pracę. Umiem prząść i kopać rowy.”",[o("Powodzenia.","end"),o("Wróćmy do rozmowy.","start")],
-      alts=[("var:story_ending=1;kingdom:galithia","„Chcę się dowiedzieć, czy dom jeszcze stoi. Spytam straż, czy ktoś już szedł traktem na wschód.”"),
-            ("var:story_ending=1","„Chcę się dowiedzieć, czy dom jeszcze stoi. Najpierw spytam ludzi, którzy wracają z Galithii.”"),
-            ("loc:walenhall","„Pytam w porcie o statek do Atelbornu. Jeśli nie będzie mnie stać na przeprawę, spróbuję znaleźć pracę przy rozładunku.”"),
-            ("loc:lipowy_gaj","„Jeśli jeszcze raz przyjdą pod palisadę, wyjdziemy w stronę Vanziru. Tam jest garnizon i przystań.”"),
-            ("kingdom:galithia","„Na zachód, do Ligortu, jeśli znajdę miejsce na statku. Pytam, którędy najłatwiej dostać się do portu.”"),
-            ("kingdom:ligort","„Do Ligortu już dotarliśmy. Teraz szukam pracy i kąta na zimę.”")]))
+        o("Co teraz zamierzasz?","where"),
+        o("Trzymaj się.","end")],
+      alts=[("npcmark:gift","Poznaje cię i kiwa głową. „Pamiętam, jak mi {g:pomogłeś|pomogłaś}. Dziękuję.”")],
+      returnText="„O co jeszcze chcesz zapytać?”"),
+    n("thanks","„Dziękuję. Starczy mi na dziś, może i na jutro.”||Chowa rację do tobołka. „Dobrze raz wiedzieć, skąd się weźmie następny posiłek. Dziękuję.”",[o("Trzymaj się.","end")]),
+    n("coins","„Dziękuję. Zaraz pójdę spytać, ile chcą za chleb.”||Zamyka dłoń na monetach. „To więcej, niż {n:śmiałem|śmiałam} prosić. Dziękuję.”",[o("Powodzenia.","end")]),
+    n("story","„{profile:story}”",[
+        o("Co by dla ciebie znaczyło zamknięcie Wrót?","gates","!var:story_ending=1"),
+        o("Co dla ciebie znaczy zamknięcie Wrót?","gates","var:story_ending=1"),
+        o("Rozumiem.","start")]),
+    n("gates","„{profile:gates}”",[o("Rozumiem.","start")],
+      alts=[("var:story_ending=1","„{profile:gates_closed}”")]),
+    n("where","„{profile:where}”",[o("Powodzenia.","end"),o("Wróćmy do rozmowy.","start")],
+      alts=[("var:story_ending=1","„{profile:where_closed}”")]), profiles=REFUGEE_PROFILES)
 
 dlg("role_innkeeper",
     n("start","{greeting} Czego ci trzeba – miski, kufla czy łóżka?||„Siadaj, siadaj! Ogień się pali, piwo się leje.” {greeting}||Wyciera kufel brudną szmatą. „{hello}. Co podać?”",[
@@ -89,7 +186,7 @@ dlg("role_innkeeper",
       alts=[("questdone:sq_torfun;flag:torfun_bypass;since:torfun_done<1","„Olek siedzi przy tyczkach do zmroku. Jutro rano ma prowadzić pierwszy wóz.”"),
             ("questdone:sq_torfun;flag:torfun_bypass","„Olek wrócił od strony trzcin. Stamtąd idzie się dłużej. Pierwszy raz od tygodnia muszę odgrzać mu zupę.”"),
             ("questdone:sq_torfun","„Olek znowu wraca po ciemku. {n:Zostawiłem|Zostawiłam} garnek pod pokrywą, niech sobie sam odgrzeje.”")]),
-    n("regulars","„Ludzie z okolicy i ci, którzy po drodze szukają łóżka. I ten stary w kącie – siedzi tu od trzech dni i nic nie mówi.”||„Wszyscy, co mają dwa miedziaki i suche gardło.”",[o("Rozumiem.","start")],
+    n("regulars","„Miejscowi przed wieczerzą, wędrowcy po zmroku. Po tych drugich najczęściej trzeba wycierać podłogę.”||„Ci, którzy czekają na przewóz. Z początku pytają tylko o drogę, a po godzinie już się kłócą, którędy bliżej.”||„Po wypłacie przychodzą tu ludzie, którzy cały tydzień pracowali razem. Siadają przy osobnych stołach. Wcale im się nie dziwię.”||„Najdłużej siedzą ci, co czekają na wiadomości. Kufel dawno pusty, a oni wciąż patrzą na drzwi.”",[o("Rozumiem.","start")],
       alts=[("loc:przylesie","„Woźnice, bagniarze, czasem jakiś najemnik. Kapłani przychodzą udawać, że nie piją.”"),
             ("loc:walenhall","„Załogi, tragarze i ludzie, którzy czekają na miejsce na statku. Jak w porcie opóźni się odprawa, brakuje ławek.”"),
             ("loc:ashdath","„Przewodnicy i kupcy. Najdłużej siedzą ci, którzy jeszcze się targują, ile zapłacić za eskortę przez pustynię.”")]),
@@ -118,11 +215,11 @@ dlg("role_smith",
         o("Dzięki.","start","npcpick:3:0;flag:forgehint_born"), o("Dzięki.","start","npcpick:3:1;flag:forgehint_sun"), o("Dzięki.","start","npcpick:3:2;flag:forgehint_runes")],
       alts=[("npcpick:3:1","{n:Kowal|Kowalka} odkłada szczypce. „Słoneczne tarcze i pancerze robią Strażnicy Wydm w Ashdath, z płyt tarczogrzbietów. Starsza Ishara pokaże ci, gdzie je wiercić, jeśli przyniesiesz jej płytę. Tarczogrzbiety żyją na Pustyni Barin-Amal i na Wyspie Thadwen.”"),
             ("npcpick:3:2","{n:Kowal|Kowalka} odkłada szczypce. „Runy? Ich znaki spisano w lanarskiej księdze. Szukaj jej u Borna Żelazobrodego w Kazalfell albo w bibliotece Wysokiej Akademii w Elonhall.”")]),
-    n("work","„Same naprawy. Ludzie łatają stare zamiast kupować nowe – czasy takie.”||„Rano noże, po południu klamry. Wczoraj ktoś przez pół dnia czekał na zwykły zawias.”",[o("Rozumiem.","start")],
+    n("work","„Same naprawy. Ludzie łatają stare zamiast kupować nowe – czasy takie.”||„Rano noże, po południu klamry. Wczoraj ktoś przez pół dnia czekał na zwykły zawias.”||„Od trzech dni poprawiam okucia do wozu. Woźnica przysięga, że niczego nie przeładował. Jak zwykle.”||„Najpierw ostrza do pracy, potem ostrza do bitki. Z siekierą ktoś musi jutro zarobić na chleb. Miecz może poczekać.”",[o("Rozumiem.","start")],
       alts=[("loc:zelazny_fort;season:orillan","„Mglistą Przełęcz zasypało. Dobrze, że od Durvanu jeszcze można dowieźć węgiel. Wojsko zamawia groty bez przerwy.”"),
             ("loc:walenhall","„Ostatni statek przywiózł żelazo z Durvanu. Ledwo wystarczy na bosaki, skoble i okucia, które zamówili w porcie.”"),
             ("loc:kazalfell","„Roboty tyle, że co tydzień trzeba dokupić węgla. Jak brakuje żelaza, pytam hutników, kiedy spuszczą następny wytop.”"),
-            ("feature:barracks","„Wojsko kupuje groty i podkowy. Za ostatnią partię zapłacili, jak już schodziła z kowadła następna.”")]),
+            ("feature:barracks","„Wojsko kupuje groty i podkowy. Za ostatnią partię zapłacili, jak już schodziła z kowadła następna.”||„Z koszar przysłali worek pogiętych klamer. Żadna nie jest taka sama, ale na kwicie wszystkie zapisali jako jedną robotę.”||„Dziś wojsko będzie odbierać zamówienie. Mam nadzieję, że tym razem razem z wozem przyślą też kogoś z sakiewką.”")]),
     n("weapon","{n:Kowal|Kowalka} bierze broń, waży ją w dłoni i ogląda ostrze pod światło. „Nie najgorsza. Zadbana. Sporo już widziała, co?”||„Hm. Hartowanie byle jakie, ale ostrze trzyma. Dbaj o nie, a ono zadba o ciebie.”",[o("Dzięki.","start")],
       alts=[("wield:none","{n:Kowal|Kowalka} patrzy na twoje puste dłonie. „Pokaż mi, czego używasz. Z pustych rąk odczytam tylko odciski.”"),
             ("wieldmat:red_steel","„Czerwona Stal z Durvanu.” {n:Kowal|Kowalka} gwiżdże z podziwem. „Do takiej to ja się nie dotknę, bo jeszcze zepsuję.”"),
@@ -140,8 +237,8 @@ dlg("role_merchant",
         o("Co dobrego dziś masz?","special"),
         RUM, o("Bywaj.","end")],
       alts=[("night","{n:Kupiec|Kupcowa} zamyka okiennice. „Zamknięte, zamknięte… no, dla ciebie mogę uchylić. Tylko szybko.”")], returnText="{n:Kupiec|Kupcowa} nie zamyka księgi. „Co jeszcze?”"),
-    n("business","„Drogi niebezpieczne, karawany chodzą z eskortą, a eskorta kosztuje. Więc i ceny rosną.”||„Kiepsko. Ludzie kupują tylko sól, chleb i groty. Na jedwabie nie ma chętnych.”||„Dobrze! Wojna to dla kupca złoty czas. Nie patrz tak, ktoś musi sprzedawać bandaże.”",[o("Rozumiem.","start")]),
-    n("goods","„Część biorę od ludzi z okolicy. Resztę zamawiam u kupców, którzy tu zaglądają.”||„Jak komuś zostanie płótna albo wosku po robocie, odkupię. Po większy towar trzeba słać zamówienie.”",[o("Rozumiem.","start")],
+    n("business","„Kiedy karawana wynajmuje eskortę, płacę więcej za dostawę. Klient widzi tylko, że znowu zmieniła się cena.”||„Mam coraz więcej kresek w księdze długów. Niby każda jest coś warta, ale spróbuj taką kreską zapłacić za dostawę.”||„Nieźle. Ludzie w drodze kupują po trochu, za to płacą od razu. Z miejscowymi widuję się częściej, niż widuję ich talory.”||„Szybko schodzi to, co przydaje się w drodze. Resztę trzymam dłużej. Niektóre pakunki znam już po imieniu.”||„Niewiele sprzedaję naraz. Wolę zamówić następną małą partię niż patrzeć, jak wielka moknie mi pod płachtą.”",[o("Rozumiem.","start")]),
+    n("goods","„Pytam najpierw u ludzi z okolicy. Jak trzeba czekać na posłańca z zamówieniem, połowa klientów zdąży zmienić zdanie.”||„Jak komuś zostanie płótna albo wosku po robocie, odkupię. Po większy towar trzeba słać zamówienie.”||„Mam paru zaufanych dostawców. Każdą paczkę i tak otwieram przy dostawcy. Raz {n:płaciłem|płaciłam} za towar, a na dnie były dwa kamienie.”||„Czasem ktoś spłaca dług towarem. Gdyby się tak dało płacić posłańcom, rzadziej trzeba by otwierać kasę.”",[o("Rozumiem.","start")],
       alts=[("loc:walenhall;flag:arenda_trail_open","„Sól i płótno dalej biorę ze statków z Atelbornu. Ale od strony Lipowego Gaju znów przyjeżdżają wozy. Łatwiej dostać drewno, odkąd można przejechać przez las.”"),
             ("loc:walenhall","„Sól i płótno biorę ze statków z Atelbornu. Z Durvanu przychodzą zapasy. Jak któryś statek się spóźni, najpierw schodzi prowiant. W porcie ciągle przybywa ludzi.”"),
             ("loc:cienista_skala","„Sól i płótno wożą mi z Graven. Woźnice wracają tam z tym, co kupią u nas albo od ludzi jadących gościńcem z Kazalfell.”"),
@@ -169,7 +266,7 @@ dlg("role_alchemist",
     n("table","„Proszę bardzo. Tylko sprzątnij po sobie i nie mieszaj siarki z czymkolwiek, co kocha ogień.”",[o("[Alchemia] Do pracy.","end",None,"alchemy"),o("Później.","start")]),
     n("ingredients","„Zioła rosną w dziczy – mlecznik i zimnica prawie wszędzie, szarzyca w chłodnych dolinach, a złamaniec tylko tam, gdzie ziemia napiła się krwi. Części zwierząt bierz z upolowanych bestii. A jeśli połączysz składniki, których receptury nie znasz…” Uśmiecha się krzywo. „Cóż, czasem coś z tego wychodzi. Czasem wychodzą brwi.”",[o("Dzięki.","start")]),
     n("strain","„Jeden od lodu wkładał dłonie do wrzątku i nic nie czuł. Kapłan mu w końcu pomógł. Wcześniej kazał odłożyć czary i porządnie się przespać. Jak już zostanie blizna, zostanie na dobre.”",[o("Będę uważać.","start")]),
-    n("project","„Płyn, który świeci w ciemności i nie truje. Na razie świeci i truje.”||„Maść na oparzenia ze śluzu wrzątnika. Działa. Śmierdzi jak zdechły pies, ale działa.”||„Próbuję odtworzyć Kwas Wszechtrawiący gnomów z Kazalfell. Na razie przeżarł mi stół.”",[o("Powodzenia.","start")]),
+    n("project","„Płyn, który świeci w ciemności i nie truje. Na razie świeci i truje.”||„Maść na oparzenia ze śluzu wrzątnika. Działa. Śmierdzi jak zdechły pies, ale działa.”||„Próbuję odtworzyć Kwas Wszechtrawiący gnomów z Kazalfell. Na razie przeżarł mi stół.”||„Suszę mlecznik na trzy sposoby. Chcę sprawdzić, czemu wywar z jednego pęku działa, a z drugiego smakuje tylko jak wilgotne siano.”||„Szukam dobrego sposobu na zatkanie fiolek. Najlepsza mikstura niewiele pomoże, jeśli po pierwszym upadku rozlejesz ją po plecaku.”",[o("Powodzenia.","start")]),
     RUMN, RUMN2)
 
 dlg("role_herbalist",
@@ -198,7 +295,7 @@ dlg("role_guard",
             ("night","„Stój! Kto idzie?” {n:Strażnik|Strażniczka} podnosi latarnię. „…Aha. Po nocy się nie włóczy, {g:wędrowcze|wędrowczyni}. Mów, czego chcesz.”")], returnText="{n:Strażnik|Strażniczka} zerka wzdłuż traktu. „Co jeszcze?”"),
     FINE_PAID,
     n("laws","„Magię wolno publicznie rzucać tylko kapłanom ze Znamieniem. Widzę czarownika bez tatuażu – wołam straż świątynną. Kradniesz – idziesz do lochu. Zabijasz – wisisz. Proste.”",[o("Rozumiem.","start")]),
-    n("calm","„Spokojnie, póki ludzie trzymają łapy przy sobie.”||„Wilki pod murami w nocy. I ktoś kradnie kury. Wilki albo sąsiad.”||„Ostatnio jakieś podejrzane typy kręcą się przy drodze. Uważaj na siebie za bramą.”||„Ja tu stoję, więc jest spokojnie.” Prostuje się dumnie.",[o("Rozumiem.","start")]),
+    n("calm","„Od rana skargi na hałas z warsztatu. Niech sobie hałasują. Wolę kowadło od tego, co mnie tu zwykle wołają rozdzielać.”||„Ostatnio po nocy znikają kury. Ślady prowadzą przez płot, a każdy sąsiad ma już własnego podejrzanego.”||„Tutaj tak. Poza osadą idź traktem. Ludzie, którzy prowadzą skrótem za drobną opłatą, czasem wracają sami.”||„Dwie kłótnie o dług i jedna o ławkę na słońcu. Wszystkie pod kontrolą.”||„Na mojej zmianie tak. Jak się ściemni, trzymaj się miejsc, gdzie widać ludzi z daleka.”",[o("Rozumiem.","start")]),
     n("directions","„Świątyni ani karczmy tu nie ma. Kapłana i łóżko znajdziesz w najbliższym mieście.”",[o("Dzięki.","start")],
       alts=[("feature:temple;feature:inn","„Świątynia stoi przy placu – za dnia chodzą tam z koszykami. Karczmę poznasz po dymie z komina i wozach pod ścianą.”"),
             ("feature:temple","„Świątynia stoi przy placu. Karczmy u nas nie ma – nocleg znajdziesz u ludzi, jak zapłacisz.”"),
@@ -306,7 +403,8 @@ dlg("role_hunter",
         o("Co poluje w okolicy?","beasts"),
         o("Nauczysz mnie czytać tropy?","teach","!flag:hunter_lesson"),
         RUM, o("Bywaj.","end")], returnText="{n:Myśliwy|Myśliwa} sprawdza cięciwę. „Słucham.”"),
-    n("beasts","„Wilki, dziki, czasem niedźwiedź. A po zmroku… rzeczy, które nie zostawiają tropów.”||„Odkąd umarli chodzą po Galithii, zwierzyna ucieka na zachód. Las jest pełny, ale nerwowy.”||„Mam wrażenie, że coś mnie obserwuje, kiedy sprawdzam sidła. Może to tylko starość.”",[o("Rozumiem.","start")]),
+    n("beasts","„Tutejsza zwierzyna chętnie schodzi z drogi. Najgorzej, jak zaskoczysz coś przy młodych. Wtedy to ty masz zejść z drogi.”||„Coś dwa razy wyczyściło mi sidła, a przynęty nawet nie tknęło. Może konkurencja. Następnym razem poszukam śladów butów.”||„Po ostatniej nocy nie mam już połowy sideł. Jak znajdziesz jedno z zerwaną linką, nie idź za śladem bez broni.”||„Nie stać mnie na zgadywanie po odgłosach. Patrzę, czy ślady drapieżnika przecinają ślady zwierzyny. Jak biegną razem, schodzę im z drogi.”",[o("Rozumiem.","start")],
+      alts=[("kingdom:galithia;!var:story_ending=1","„Zwierzyna odeszła daleko od traktu. Kiedy tropy nagle znikają, sprawdzam, czy w ślad za nimi nie idą bose stopy.”||„Przy sidłach zdarza się znaleźć odciski stóp. Nigdy nie zdarzyło mi się przyłapać kogoś, kto grabiłby sidła. Za to jeden taki ślad wyszedł prosto z rozkopanego grobu.”")]),
     n("teach","{n:Myśliwy|Myśliwa} przykuca i rysuje palcem w błocie. „Patrz. Złamana gałązka, ale liście jeszcze zielone – przeszło rano. Odcisk głębszy z przodu, bo biegło. A tu…” Godzinę później wiesz więcej niż rano.",[o("Dziękuję za lekcję.","start",None,"flag:hunter_lesson;skill:survival:2;time:60")]),
     RUMN, RUMN2)
 
@@ -340,7 +438,7 @@ dlg("role_fisher",
         o("Co pływa w tych wodach?","water"),
         RUM, o("Bywaj.","end")], returnText="{n:Rybak|Rybaczka} przeciąga sznur przez pętelkę. „Pytaj dalej.”"),
     n("catch","„Marnie. Sieci rwą się na czymś pod wodą.”||„Dobrze! Wczoraj sum długi jak łódka. No, prawie.”||„Woda zimna, ryba głęboko. Trzeba czekać.”",[o("Rozumiem.","start")]),
-    n("water","„Ryby, raki, czasem coś, co patrzy na ciebie z dna. Przy pełni nie wypływam – topielice wołają ludzi po imieniu.”",[o("Zapamiętam.","start")]),
+    n("water","„Przy brzegu drobnica. Jak nagle wyskakuje całą ławicą, poczekaj z wejściem do wody. Coś ją goni.”||„Od tygodnia coś obgryza mi linkę. Złapię, to powiem. Na razie wolę wkładać do wody wiosło niż rękę.”||„Po zmroku nie zaglądam pod łódź. Niejeden twierdził, że słyszał stamtąd swoje imię. Nie muszę wiedzieć, czy kłamali.”",[o("Zapamiętam.","start")]),
     RUMN, RUMN2)
 
 # ================================================================ główny wątek – postacie

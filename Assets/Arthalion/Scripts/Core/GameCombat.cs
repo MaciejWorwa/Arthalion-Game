@@ -241,7 +241,7 @@ namespace Arthalion
             if (att == player && bash) Msg("Brak amunicji – uderzasz " + (stats.Weapon?.weapon?.cls == "bow" ? "łęczyskiem" : "kolbą") + ": " + def.name + " (" + final + ")." + critTxt, MsgType.Combat);
             else if (att == player) Msg("Trafiasz: " + def.name + " (" + final + ")." + critTxt, MsgType.Combat);
             else if (def == player && final == 0) Msg(att.name + " nie zadaje ci obrażeń.", MsgType.Combat);
-            else if (def == player) Msg(att.name + " trafia cię za " + final + (res.blocked ? " (zablokowano)" : "") + "." + critTxt, MsgType.Damage);
+            else if (def == player) Msg(att.name + " trafia cię za " + final + (res.blocked ? " (osłabiono tarczą)" : "") + "." + critTxt, MsgType.Damage);
             res.killed = def.dead;
             return res;
         }
@@ -275,19 +275,14 @@ namespace Arthalion
                 arm *= 1 - armorPen;
                 dmg -= arm * Stats.ArmorPerPoint;
             }
-            int final = Math.Max(dmg > 0 ? 1 : 0, (int)Math.Round(dmg));
-            if (resist >= 0.9f) final = 0;
             if (def.Has("sleep")) RemoveStatus(def, "sleep");
             if (shieldBlock) Fx("block", def.Pos, def.Pos, "blok", "#9fc5ff");
-            if (final == 0)
+            if (!incomingDamage || resist >= 0.9f)
             {
-                if (incomingDamage && !shieldBlock)
-                {
-                    bool armorBlocked = physical && resist < 0.9f;
-                    Fx(armorBlocked ? "block" : "text", def.Pos, def.Pos, armorBlocked ? "pancerz" : "odporność", "#9fc5ff");
-                }
+                if (incomingDamage && !shieldBlock) Fx("text", def.Pos, def.Pos, "odporność", "#9fc5ff");
                 return 0;
             }
+            int final = Math.Max(1, (int)Math.Round(dmg));
             string col = type == "fire" ? "#ff8a3d" : type == "ice" ? "#9fe8ff" : type == "poison" ? "#8bd450" : type == "air" ? "#fff36b" : type == "water" ? "#4aa3ff" : type == "earth" ? "#c49a5a" : type == "death" ? "#b07cff" : "#ff5050";
             Fx("dmg", def.Pos, def.Pos, final.ToString(), col);
             if (def == player)

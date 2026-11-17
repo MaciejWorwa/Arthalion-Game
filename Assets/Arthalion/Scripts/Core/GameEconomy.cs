@@ -293,7 +293,7 @@ namespace Arthalion
             return res;
         }
 
-        bool KnowsRecipe(RecipeDef r) => state.pc.recipes.Contains(r.id) || ((r.station ?? "alchemy") != "alchemy" && r.known);
+        internal bool KnowsRecipe(RecipeDef r) => state.pc.recipes.Contains(r.id) || ((r.station ?? "alchemy") != "alchemy" && r.known);
 
         /// <summary>Umiejętność decydująca o wyrobie na danym stanowisku.</summary>
         public float CraftSkill(string station) => station == "alchemy" ? stats.Skill("alchemy") : station == "forge" ? stats.Skill("smithing") : stats.Skill("survival");

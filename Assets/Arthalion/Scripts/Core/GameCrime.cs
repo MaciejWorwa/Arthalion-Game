@@ -35,8 +35,14 @@ namespace Arthalion
             }
         }
 
-        string RobKey(NpcActor n) => (level?.locationId ?? "?") + ":" + n.name + ":" + n.home.x + "," + n.home.y;
-        bool Robbed(NpcActor n) => state.robbed.TryGetValue(RobKey(n), out var d) && d == state.time.day;
+        string LocalRobKey(NpcActor n) => (level?.locationId ?? "?") + ":" + n.name + ":" + n.home.x + "," + n.home.y;
+        string RobKey(NpcActor n) => string.IsNullOrEmpty(n.npcId) ? LocalRobKey(n) : "npc:" + n.npcId;
+        bool TriedToRobToday(string key) => state.robbed.TryGetValue(key, out int day) && day == state.time.day;
+        bool Robbed(NpcActor n) => TriedToRobToday(RobKey(n))
+            || (!string.IsNullOrEmpty(n.npcId) && TriedToRobToday(LocalRobKey(n)));
+
+        public int PickpocketExtraAlertness(NpcActor n)
+            => state.pickpocketHistory.TryGetValue(RobKey(n), out var history) ? history.alertness : 0;
 
         public string PickpocketBlocker(NpcActor n)
         {
@@ -53,7 +59,7 @@ namespace Arthalion
             float ch = 35 + (stats.Attr("zrecznosc") - 5) * 5 + stats.Skill("stealth") * 0.5f - RoleAlertness(n.role) + stats.Mod("pickpocket") * 100;   // Lepkie palce
             if (Calendar.IsNight(state.time) || level.dark) ch += 8;
             if (n.Has("sleep") || n.Has("stun") || n.Has("paralyze")) ch += 40;
-            return Math.Max(5, Math.Min(95, (int)ch));
+            return Math.Max(5, U.Clamp((int)ch, 5, 95) - PickpocketExtraAlertness(n));
         }
 
         public void Pickpocket(NpcActor n)
@@ -61,31 +67,48 @@ namespace Arthalion
             if (!PlayerCanAct) return;
             string why = PickpocketBlocker(n);
             if (why != null) { Msg(why, MsgType.Info); return; }
-            state.robbed[RobKey(n)] = state.time.day;
+            string key = RobKey(n);
+            int day = state.time.day;
+            state.robbed[key] = day;
+            state.pickpocketHistory.TryGetValue(key, out var history);
+            bool pocketsEmpty = history != null && day < history.refillDay;
             int chance = PickpocketChance(n);
             bool ok = rng.Next(100) < chance;
             EndPlayerAction(100);
+            if (!PlayerCanAct) return;
             if (ok)
             {
-                var range = PocketRange(n.role);
-                int gold = rng.Range(range[0], range[1]);
+                int gold = 0;
                 var loot = new List<ItemStack>();
-                if (rng.Chance(0.2))
+                if (!pocketsEmpty)
                 {
-                    string[] pool = n.role == "guard" ? new[] { "bread", "bandage", "lockpick" } : n.role == "noble" || n.role == "king" ? new[] { "silver_ring", "wine", "golden_ring_council" }
-                        : n.role == "merchant" ? new[] { "silver_ring", "lockpick", "candle" } : new[] { "bread", "candle", "knife", "cheese" };
-                    string it = rng.Pick(pool);
-                    if (it == "golden_ring_council" && !rng.Chance(0.1)) it = "silver_ring";
-                    if (db.items.ContainsKey(it)) loot.Add(new ItemStack(it, 1));
+                    var range = PocketRange(n.role);
+                    gold = rng.Range(range[0], range[1]);
+                    ItemStack book = n.role == "alchemist" || n.shop == "alchemist" || n.shop == "alchemist_guild"
+                        ? db.RollAlchemyBook(rng, 0.35, 60)
+                        : n.role == "herbalist" ? db.RollAlchemyBook(rng, 0.12, 30) : null;
+                    if (book != null) loot.Add(book);
+                    else if (rng.Chance(0.2))
+                    {
+                        string[] pool = n.role == "guard" ? new[] { "bread", "bandage", "lockpick" } : n.role == "noble" || n.role == "king" ? new[] { "silver_ring", "wine", "golden_ring_council" }
+                            : n.role == "merchant" ? new[] { "silver_ring", "lockpick", "candle" } : new[] { "bread", "candle", "knife", "cheese" };
+                        string it = rng.Pick(pool);
+                        if (it == "golden_ring_council" && !rng.Chance(0.1)) it = "silver_ring";
+                        if (db.items.ContainsKey(it)) loot.Add(new ItemStack(it, 1));
+                    }
                 }
-                if (gold <= 0 && loot.Count == 0) Msg("Sakiewka " + n.name + " jest pusta – nic nie zyskujesz.", MsgType.Info);
-                else
+                if (gold > 0 || loot.Count > 0)
                 {
+                    history ??= new PickpocketHistory();
+                    history.refillDay = day + rng.Range(5, 9);
+                    history.alertness = Math.Min(30, history.alertness + 10);
+                    state.pickpocketHistory[key] = history;
                     if (gold > 0) state.pc.gold += gold;
                     foreach (var l in loot) AddStack(l, false);
                     Msg("Zręcznie sięgasz do sakiewki: " + n.name + " traci " + (gold > 0 ? Money(gold) : "") + (gold > 0 && loot.Count > 0 ? " i " : "") + (loot.Count > 0 ? db.ItemName(loot[0].id) : "") + ".", MsgType.Good);
                 }
-                TrainSkill("stealth", 1.2f, 25 + RoleAlertness(n.role) * 1.5f);
+                else Msg(n.name + " ma puste kieszenie.", MsgType.Info);
+                if (!pocketsEmpty) TrainSkill("stealth", 1.2f, 25 + RoleAlertness(n.role) * 1.5f);
                 // świadkowie mogą coś zauważyć
                 foreach (var a in level.actors)
                 {
@@ -100,7 +123,7 @@ namespace Arthalion
             float notice = 0.55f + (100 - stats.Skill("stealth")) / 400f;
             if (rng.Chance(notice)) { Msg(n.name + " chwyta cię za rękę: „Złodziej!”", MsgType.Bad); Caught(n, "próba kradzieży", 0, null, n); }
             else Msg("Sakiewka jest za mocno przywiązana – wycofujesz rękę. " + n.name + " niczego nie zauważył.", MsgType.Info);
-            TrainSkill("stealth", 0.3f, 25 + RoleAlertness(n.role) * 1.5f);
+            if (!pocketsEmpty) TrainSkill("stealth", 0.3f, 25 + RoleAlertness(n.role) * 1.5f);
         }
 
         // ================================================================= cudze schowki (szafy, komody, kufry, skrzynie kupieckie)
@@ -187,6 +210,7 @@ namespace Arthalion
         {
             var r = new Rng(o.id * 7919L + o.regrowDay * 31L + Rng.Hash(level?.locationId ?? "?"));
             o.items = MapGenerator.OwnedLoot(db, r, o.data, o.lockLevel);
+            MapGenerator.AddAlchemyBookToChest(db, o, r, level.locationId);
             o.open = false; o.locked = wasLocked; o.regrowDay = -1;
             SaveObjectState(o);
         }

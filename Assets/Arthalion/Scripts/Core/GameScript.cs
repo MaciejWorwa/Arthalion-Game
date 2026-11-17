@@ -16,6 +16,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Text.RegularExpressions;
 
 namespace Arthalion
 {
@@ -24,6 +25,7 @@ namespace Arthalion
         public DialogueDef def;
         public DialogueNode node;
         public NpcActor npc;
+        internal DialogueProfile profile;
         public List<DialogueOption> options = new List<DialogueOption>();
         public readonly HashSet<string> heardRumors = new HashSet<string>();
         public bool enteredStart;
@@ -462,10 +464,10 @@ namespace Arthalion
             var pc = state.pc;
             if (pc.gold < price) { Msg("Nie stać cię na nocleg (" + price + " " + db.config.currencyShort + ").", MsgType.Bad); return; }
             pc.gold -= price;
-            const int mealFood = 35;
+            const int innFoodRecovery = 35;
             const int dinnerFood = 20;
-            float dinner = U.Clamp(100 - pc.food, 0, dinnerFood);
-            pc.food += dinner;
+            float foodBefore = pc.food;
+            pc.food = Math.Min(100, pc.food + dinnerFood);
             stats.Recalc();
             Msg("Płacisz za nocleg i wyżywienie. Dostajesz ciepłą kolację.", MsgType.Info);
             int turns = 8 * 3600 / db.config.secondsPerTurn;
@@ -477,14 +479,14 @@ namespace Arthalion
                 if (!PlayerCanAct) return;
                 MaybeBark();
             }
-            // Część posiłku, która nie zmieściła się przy kolacji, zostaje na rano.
-            pc.food = Math.Min(100, pc.food + (mealFood - dinner));
+            // Śniadanie uzupełnia ubytek Sytości z nocy i zapewnia zysk netto.
+            pc.food = Math.Max(pc.food, Math.Min(100, foodBefore + innFoodRecovery));
             pc.fatigue = 0;
             foreach (var el in GameDB.Elements) pc.strain[el] = Math.Max(0, U.GetOr(pc.strain, el) - 15);
             stats.Recalc();
             pc.hp = stats.MaxHp; pc.energy = stats.MaxEnergy;
             if (level != null) state.lastShrine = state.lastShrine ?? level.locationId;
-            Msg("Budzisz się {g:wypoczęty|wypoczęta} i jesz śniadanie. " + Calendar.ClockString(state.time) + ", " + Calendar.DateString(state.time) + ".", MsgType.Good);
+            Msg("Budzisz się {g:wypoczęty|wypoczęta} i jesz śniadanie. Sytość " + (int)Math.Round(pc.food) + "/100. " + Calendar.ClockString(state.time) + ", " + Calendar.DateString(state.time) + ".", MsgType.Good);
         }
 
         void BuyHorse(int price)
@@ -844,7 +846,7 @@ namespace Arthalion
             {
                 Msg(npc.name + " patrzy na ciebie podejrzliwie. „Słyszałem, co o tobie mówią, heretyku.”", MsgType.Bad);
             }
-            dialogue = new DialogueSession { def = def, npc = npc };
+            dialogue = new DialogueSession { def = def, npc = npc, profile = SelectDialogueProfile(def, npc) };
             GotoNode(def.start);
         }
 
@@ -853,8 +855,48 @@ namespace Arthalion
         {
             if (!db.dialogues.TryGetValue(id ?? "", out var def)) return;
             currentNpc = null;
-            dialogue = new DialogueSession { def = def, npc = null };
+            dialogue = new DialogueSession { def = def, profile = SelectDialogueProfile(def, null) };
             GotoNode(def.start);
+        }
+
+        int DialoguePick(NpcActor npc, string topic, int count)
+        {
+            string key = $"{state.seed}|{state.location}|{npc.npcId ?? npc.name}|{npc.home.x},{npc.home.y}|{topic}";
+            return new Rng(Rng.Hash(key)).Next(count);
+        }
+
+        DialogueProfile SelectDialogueProfile(DialogueDef def, NpcActor npc)
+        {
+            if (def.profiles == null || def.profiles.Count == 0) return null;
+            if (npc == null) return def.profiles[0];
+            var saved = def.profiles.Find(p => p.id == npc.dialogueProfile);
+            if (saved != null) return saved;
+
+            // Sąsiedzi dostają różne historie, dopóki są wolne profile.
+            var assigned = new HashSet<string>();
+            if (level != null)
+                foreach (var actor in level.actors)
+                    if (actor is NpcActor other && other != npc && !other.dead && other.dialogueProfile != null)
+                        assigned.Add(other.dialogueProfile);
+
+            int first = DialoguePick(npc, def.id, def.profiles.Count);
+            for (int offset = 0; offset < def.profiles.Count; offset++)
+            {
+                var profile = def.profiles[(first + offset) % def.profiles.Count];
+                if (assigned.Contains(profile.id)) continue;
+                npc.dialogueProfile = profile.id;
+                return profile;
+            }
+            npc.dialogueProfile = def.profiles[first].id;
+            return def.profiles[first];
+        }
+
+        string PickDialogueVariant(string text, string nodeId)
+        {
+            if (dialogue.npc == null || !dialogue.def.id.StartsWith("role_", StringComparison.Ordinal)) return PickVariant(text);
+            if (text == null || !text.Contains("||")) return text;
+            var variants = text.Split(new[] { "||" }, StringSplitOptions.None);
+            return variants[DialoguePick(dialogue.npc, dialogue.def.id + "/" + nodeId, variants.Length)].Trim();
         }
 
         public void GotoNode(string id)
@@ -875,7 +917,13 @@ namespace Arthalion
             {
                 // przeskok do innego dialogu: @dialog/węzeł
                 var parts = id.Substring(1).Split('/');
-                if (db.dialogues.TryGetValue(parts[0], out var other)) { dialogue.def = other; GotoNode(parts.Length > 1 ? parts[1] : other.start); return; }
+                if (db.dialogues.TryGetValue(parts[0], out var other))
+                {
+                    dialogue.def = other;
+                    dialogue.profile = SelectDialogueProfile(other, dialogue.npc);
+                    GotoNode(parts.Length > 1 ? parts[1] : other.start);
+                    return;
+                }
             }
             if (node == null) { EndDialogue(); return; }
             dialogue.node = node;
@@ -892,7 +940,7 @@ namespace Arthalion
                 dialogue.enteredStart = true;
                 if (visit != null) SetVar(visit, 1);
             }
-            dialogue.text = Substitute(PickVariant(txt));
+            dialogue.text = Substitute(PickDialogueVariant(txt, node.id));
             if (!string.IsNullOrEmpty(node.act)) RunScript(node.act, dialogue.npc);
             if (dialogue == null) return;
             dialogue.options.Clear();
@@ -981,6 +1029,8 @@ namespace Arthalion
         public string Substitute(string t)
         {
             if (string.IsNullOrEmpty(t)) return t;
+            if (t.Contains("{profile:") && dialogue?.profile != null)
+                t = Regex.Replace(t, @"\{profile:([a-z0-9_]+)\}", m => dialogue.profile.lines.TryGetValue(m.Groups[1].Value, out var line) ? line : m.Value);
             var pc = state.pc;
             var snpc = dialogue?.npc ?? barkNpc;
             if (t.Contains("{sir}")) t = t.Replace("{sir}", pc.gender == "f" ? "pani" : "panie");

@@ -2,6 +2,7 @@
 // Kategoria pliku = część nazwy przed pierwszym '_' (np. items_weapons.json -> items).
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Arthalion
 {
@@ -196,6 +197,16 @@ namespace Arthalion
 
         public string ItemName(string id) { var d = Item(id); return d != null ? d.name : id; }
 
+        internal ItemStack RollAlchemyBook(Rng rng, double chance, int maxSkill)
+        {
+            if (!rng.Chance(chance)) return null;
+            var books = items.Values.Where(item => item.type == "book" && item.use?.TeachesRecipes == true
+                && item.use.TaughtRecipes().All(id => !string.IsNullOrEmpty(id) && recipes.TryGetValue(id, out var recipe)
+                    && (recipe.station ?? "alchemy") == "alchemy" && !recipe.forbidden && recipe.skill <= maxSkill)).ToList();
+            var book = rng.Pick(books);
+            return book != null ? new ItemStack(book.id) : null;
+        }
+
         /// <summary>Sprawdza spójność odwołań między plikami danych (raport dla twórcy).</summary>
         public List<string> Validate()
         {
@@ -236,7 +247,8 @@ namespace Arthalion
                     foreach (var e in it.use.statuses) CheckSt("przedmiot " + it.id, e.status);
                     CheckAb("przedmiot " + it.id, it.use.throwAbility);
                     CheckAb("przedmiot " + it.id, it.use.teachAbility);
-                    if (!string.IsNullOrEmpty(it.use.teachRecipe) && !recipes.ContainsKey(it.use.teachRecipe)) w.Add("przedmiot " + it.id + ": brak receptury " + it.use.teachRecipe);
+                    foreach (var recipe in it.use.TaughtRecipes())
+                        if (string.IsNullOrEmpty(recipe) || !recipes.ContainsKey(recipe)) w.Add("przedmiot " + it.id + ": brak receptury " + recipe);
                 }
                 if (it.weapon != null) CheckItem("przedmiot " + it.id + " (amunicja)", it.weapon.ammo);
             }

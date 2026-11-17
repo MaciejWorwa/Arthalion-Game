@@ -45,7 +45,7 @@ namespace Arthalion
 
         BiomeDef Biome(string id) => db.biomes.TryGetValue(id ?? "plains", out var b) ? b : (db.biomes.TryGetValue("plains", out var p) ? p : new BiomeDef { id = "plains" });
 
-        void Init(int w, int h, long seed, string biomeId)
+        void Init(int w, int h, long seed, string biomeId, LocationDef climateLocation = null)
         {
             rng = new Rng(seed);
             genSeed = seed;
@@ -54,6 +54,7 @@ namespace Arthalion
             lv.map = m;
             biome = Biome(biomeId);
             lv.biome = biome.id;
+            lv.snowFree = (climateLocation ?? ld)?.SnowFree == true;
             spawnCounter = 0;
             buildings.Clear();
             roofStyle = null;
@@ -115,6 +116,8 @@ namespace Arthalion
             PlaceStoryObjects(def, depth, late: true);
             if (def.dungeon?.id == "wrota_halls" && depth == def.UndergroundLevels) BuildDeathGateChamber();
             if (depth == 0 && def.tower != null) PlaceTowerEntrance(def);
+            foreach (var chest in res.objects)
+                if (chest.kind == "chest") AddAlchemyBookToChest(db, chest, new Rng(seed * 997 + chest.id * 104729L + 53), def.id);
             res.locationId = def.id;
             res.depth = depth;
             res.floor = floor;
@@ -588,7 +591,8 @@ namespace Arthalion
                         foreach (var k in keys) { acc += biome.ground[k]; if (n <= acc) { g = k; break; } }
                     }
                     if (!string.IsNullOrEmpty(ld?.ground)) g = ld.ground;
-                    if (winter && biome.snowInWinter && db.tiles.ContainsKey("snow") && (g == "grass" || g == "dry_grass" || g == "dirt" || g == "leaf_litter" || g == "moss")) g = "snow";
+                    if (lv.snowFree && g == "snow") g = "rock_floor";
+                    if (winter && !lv.snowFree && biome.snowInWinter && db.tiles.ContainsKey("snow") && (g == "grass" || g == "dry_grass" || g == "dirt" || g == "leaf_litter" || g == "moss")) g = "snow";
                     m.SetG(x, y, g);
                     m.variant[m.I(x, y)] = (byte)rng.Next(4);
                 }
@@ -609,7 +613,8 @@ namespace Arthalion
                     if (rng.Float() < d)
                     {
                         string f = rng.Weighted(biome.features);
-                        if (winter && f == "tree_pine" && db.tiles.ContainsKey("tree_snow")) f = "tree_snow";
+                        if (lv.snowFree && f == "tree_snow") f = "tree_pine";
+                        if (winter && !lv.snowFree && f == "tree_pine" && db.tiles.ContainsKey("tree_snow")) f = "tree_snow";
                         m.SetF(x, y, f);
                         m.variant[m.I(x, y)] = (byte)rng.Next(4);
                     }
@@ -1113,7 +1118,7 @@ namespace Arthalion
                 if (roofStyle == null) roofStyle = cold ? "slate" : (rng.Chance(0.55) ? "clay" : "slate");
                 mat = rng.Chance(0.8) ? roofStyle : (roofStyle == "clay" ? "slate" : "clay");
             }
-            bool snow = winter || (cold && ld?.id != "argent");
+            bool snow = !lv.snowFree && (winter || (cold && ld?.id != "argent"));
             var rd = new RoofDef { x = b.r.x, y = b.r.y, w = b.r.w, h = b.r.h, mat = mat, snow = snow && mat != "flat", seed = rng.Next(1 << 30), doorSide = b.doorSide, doorX = b.door.x, doorY = b.door.y, name = b.name };
             // komin nad paleniskiem / kuźnią
             for (int y = b.r.y; y < b.r.y + b.r.h && rd.chimney < 0; y++)
@@ -1460,6 +1465,28 @@ namespace Arthalion
         static readonly string[] LootMid = { "gold", "healing_potion", "antidote", "iron_dagger", "lockpick", "silver_ring", "elixir_awareness", "alchemical_fire", "bolts", "wax", "sulfur", "repair_kit", "rune_stone", "iron_ingot" };
         static readonly string[] LootRare = { "gold", "regen_potion", "blessed_elixir", "steel_sword", "amber_amulet", "lanar_fragment", "noctus_flower", "luck_elixir", "red_steel_ingot", "spellbook_random",
             "rune_ember", "rune_frost", "rune_storm", "rune_edge", "rune_guard", "rune_hearth", "rune_life", "rune_endurance", "rune_blood", "book_runes", "rune_stone" };
+
+        internal static void AddAlchemyBookToChest(GameDB db, MapObject chest, Rng rng, string location)
+        {
+            bool owned = chest.data2 == "owned";
+            if (!string.IsNullOrEmpty(chest.script) || (!owned && (chest.data2 != null || chest.data != "loot"))) return;
+
+            (double chance, int maxSkill) = owned ? chest.data switch
+            {
+                "guild" when location == "kazalfell" => (0.25, 70),
+                "alchemist" => (0.25, 70),
+                "herbalist" => (0.15, 35),
+                "shop" or "guild" => (0.06, 35),
+                _ => (0.02, 20)
+            } : chest.lockLevel switch
+            {
+                >= 2 => (0.07, 90),
+                1 => (0.04, 40),
+                _ => (0.02, 25)
+            };
+            var book = db.RollAlchemyBook(rng, chance, maxSkill);
+            if (book != null) chest.items.Add(book);
+        }
 
         // ================================================================= cudze skrzynie, szafy i kufry (do okradania)
         /// <summary>Wyposażenie budynków w osadach w schowki mieszkańców: szafy, komody, kufry, skrzynie kupieckie.
@@ -2849,10 +2876,10 @@ namespace Arthalion
         }
 
         // ================================================================= walka w drodze
-        public Level GenerateEncounter(string biomeId, long seed, bool isWinter)
+        public Level GenerateEncounter(string biomeId, long seed, bool isWinter, LocationDef climateLocation = null)
         {
             ld = null; winter = isWinter;
-            Init(44, 32, seed, biomeId);
+            Init(44, 32, seed, biomeId, climateLocation);
             FillGround();
             if (biome.id.Contains("mountain")) { for (int y = 0; y < m.h; y++) for (int x = 0; x < m.w; x++) if (U.Fbm(seed, x * 0.12f, y * 0.12f, 2) > 0.66f) m.SetF(x, y, biome.wall ?? "mountain_wall"); }
             ScatterFeatures(biome.featureDensity * 0.7f, (x, y) => true);
@@ -2878,10 +2905,10 @@ namespace Arthalion
 
         /// <summary>Walka na morzu: pokład statku (deski) otoczony głęboką wodą. Na rufie luk pod pokład (wyjście z walki – statek próbuje odpłynąć),
         /// dwa maszty, beczki i skrzynie przy burtach. Wejścia: start (rufa), enemies (dziób – abordaż), water (woda przed dziobem – smok morski).</summary>
-        public Level GenerateShipDeck(long seed, bool isWinter)
+        public Level GenerateShipDeck(long seed, bool isWinter, LocationDef climateLocation = null)
         {
             ld = null; winter = isWinter;
-            Init(42, 28, seed, "coast");
+            Init(42, 28, seed, "coast", climateLocation);
             for (int y = 0; y < m.h; y++) for (int x = 0; x < m.w; x++) { m.SetF(x, y, null); m.SetG(x, y, "water_deep"); }
             int y0 = 9, y1 = 18, x0 = 9, x1 = 28;
             for (int x = x0; x <= x1 + 4; x++)

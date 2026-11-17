@@ -2,6 +2,8 @@
 // księgi, nauka zaklęć, zdarzenia w podróży.
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
 using UnityEngine;
 
 namespace Arthalion.UnityGame
@@ -11,6 +13,10 @@ namespace Arthalion.UnityGame
         Vector2 dialogueScroll, dialogueOptionsScroll, shopScrollA, shopScrollB, craftScroll, craftScroll2, bookScroll, trainScroll, contractScroll;
         readonly List<string> experiment = new List<string>();
         string experimentResult;
+        string ingredientSearch = "";
+        enum IngredientOrder { NameAscending, NameDescending, AvailableCount }
+        static readonly string[] IngredientSorts = { "nazwa A–Z", "nazwa Z–A", "liczba sztuk ↓" };
+        IngredientOrder ingredientSort;
 
         // ------------------------------------------------------------------ dialog
         // tekst dialogu pojawia się litera po literze (klik w tekst – całość od razu)
@@ -263,13 +269,14 @@ namespace Arthalion.UnityGame
         // ------------------------------------------------------------------ rzemiosło
         static string CraftRequirementShort(string st) => st == "alchemy" ? "Potrzebny stół alchemiczny albo Zestaw alchemika." : st == "forge" ? "Potrzebne kowadło w kuźni." : "Potrzebny ogień: ognisko, palenisko albo kociołek w plecaku.";
 
-        string CraftButtonTip(RecipeDef rc, bool near, List<string> miss, float power)
+        string CraftButtonTip(RecipeDef rc, bool near, List<string> miss, float power, string interruption)
         {
             string formula = craftStation == "alchemy" ? "Alchemia" : craftStation == "forge" ? "Kowalstwo + 2×(Siła − 5)" : "Przetrwanie + 2×Percepcja + 10";
             var sb = new System.Text.StringBuilder("<b>" + rc.name + "</b>\n");
-            bool ok = near && miss.Count == 0 && power >= rc.skill;
+            bool ok = near && interruption == null && miss.Count == 0 && power >= rc.skill;
             if (!ok) sb.Append(UIStyle.Col("Nie możesz teraz tego wytworzyć:", UIStyle.bad)).Append("\n");
             if (!near) sb.Append(UIStyle.Col("✖ " + CraftRequirementShort(craftStation), UIStyle.bad)).Append("\n");
+            if (interruption != null) sb.Append(UIStyle.Col("✖ " + interruption, UIStyle.bad)).Append("\n");
             foreach (var m in miss) sb.Append(UIStyle.Col("✖ Brakuje: " + m, UIStyle.bad)).Append("\n");
             if (rc.skill > 0)
             {
@@ -298,9 +305,120 @@ namespace Arthalion.UnityGame
             }
         }
 
+        enum RecipeOrder { NameAscending, NameDescending, DifficultyAscending, DifficultyDescending, Duration }
+        static readonly string[] RecipeSorts = { "nazwa A–Z", "nazwa Z–A", "trudność ↑", "trudność ↓", "czas pracy ↑" };
+        static readonly string[] AlchemyRecipeTypes = { "Wszystkie", "Napoje i napary", "Preparaty rzucane", "Powłoki na broń", "Maści i balsamy", "Inne" };
+        static readonly string[] ForgeRecipeTypes = { "Wszystkie", "Broń", "Pancerze i tarcze", "Amunicja", "Materiały", "Runy", "Narzędzia i inne" };
+
+        sealed class RecipeListState
+        {
+            public string search = "";
+            public RecipeOrder order;
+            public int type;
+            public bool onlyAvailable;
+        }
+
+        readonly RecipeListState alchemyRecipes = new RecipeListState(), forgeRecipes = new RecipeListState();
+        string recipeListStation;
+        const string RecipeSearchControl = "RecipeSearch", IngredientSearchControl = "IngredientSearch";
+        bool ShowRecipeFilters => craftStation == "alchemy" || (craftStation == "forge" && forgeTab == 0 && !smithService);
+        RecipeListState RecipeFilters => craftStation == "forge" ? forgeRecipes : alchemyRecipes;
+        string[] RecipeTypes => craftStation == "forge" ? ForgeRecipeTypes : AlchemyRecipeTypes;
+
+        void DrawRecipeFilters(Rect list, RecipeListState filters)
+        {
+            float x = list.x + 8, y = list.y + 8, width = list.width - 16;
+            float sortWidth = Mathf.Min(164, width * 0.44f);
+            var search = new Rect(x + 50, y, width - sortWidth - 58, 24);
+            GUI.Label(new Rect(x, y, 48, 24), "Szukaj:", UIStyle.labelSmall);
+            string query = CraftSearchField(search, RecipeSearchControl, filters.search);
+            if (query != filters.search)
+            {
+                filters.search = query;
+                craftScroll = Vector2.zero;
+            }
+            DrawItemSortButton(new Rect(list.xMax - 8 - sortWidth, y, sortWidth, 24), (int)filters.order, SortMenu.RecipeOrder, "Sortuj: ");
+            y += 30;
+            float typeWidth = Mathf.Min(182, width * 0.55f);
+            DrawItemSortButton(new Rect(x, y, typeWidth, 24), filters.type, SortMenu.RecipeType, "Typ: ");
+            var available = new Rect(x + typeWidth + 12, y, Mathf.Min(166, width - typeWidth - 12), 24);
+            bool onlyAvailable = GUI.Toggle(available, filters.onlyAvailable, " Tylko dostępne", UIStyle.toggle);
+            if (onlyAvailable != filters.onlyAvailable)
+            {
+                filters.onlyAvailable = onlyAvailable;
+                craftScroll = Vector2.zero;
+            }
+            if (available.Contains(Event.current.mousePosition))
+                tooltipText = "Pokaż receptury, które możesz teraz wykonać. Liczy się stanowisko, umiejętność i komplet składników.";
+        }
+
+        static string CraftSearchField(Rect area, string control, string query)
+        {
+            if (Event.current.type == EventType.MouseDown && !area.Contains(Event.current.mousePosition)
+                && GUI.GetNameOfFocusedControl() == control) GUIUtility.keyboardControl = 0;
+            GUI.SetNextControlName(control);
+            return GUI.TextField(area, query, 60, new GUIStyle(UIStyle.textField) { fontSize = 13 });
+        }
+
+        static string CraftSearchText(string text)
+        {
+            var folded = new StringBuilder(text.Length);
+            foreach (char c in text.Normalize(NormalizationForm.FormD))
+                if (char.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
+                    folded.Append(c == 'ł' ? 'l' : c == 'Ł' ? 'L' : c);
+            return folded.ToString();
+        }
+
+        int RecipeTypeIndex(ItemDef product)
+        {
+            if (craftStation == "forge")
+            {
+                return product?.type switch
+                {
+                    "weapon" => 1,
+                    "armor" or "shield" => 2,
+                    "ammo" => 3,
+                    "material" => 4,
+                    "rune" => 5,
+                    _ => 6
+                };
+            }
+            if (game.IsDrink(product)) return 1;
+            if (!string.IsNullOrEmpty(product?.use?.throwAbility)) return 2;
+            if (product?.use?.statuses?.Exists(e => e.status != null && e.status.StartsWith("coat_", StringComparison.Ordinal)) == true) return 3;
+            string id = product?.id ?? "";
+            if (id.EndsWith("_ointment", StringComparison.Ordinal) || id.EndsWith("_salve", StringComparison.Ordinal) || id.EndsWith("_balm", StringComparison.Ordinal)) return 4;
+            return 5;
+        }
+
+        void FilterAndSortRecipes(List<RecipeDef> recipes, RecipeListState filters)
+        {
+            var compare = Game.PolishCompare;
+            string query = CraftSearchText(filters.search.Trim());
+            recipes.RemoveAll(recipe =>
+            {
+                var product = db.Item(recipe.product);
+                if (filters.type != 0 && RecipeTypeIndex(product) != filters.type) return true;
+                return query.Length > 0 && CraftSearchText(recipe.name ?? recipe.id).IndexOf(query, StringComparison.OrdinalIgnoreCase) < 0
+                    && CraftSearchText(product?.name ?? "").IndexOf(query, StringComparison.OrdinalIgnoreCase) < 0;
+            });
+            recipes.Sort((a, b) =>
+            {
+                int order = filters.order switch
+                {
+                    RecipeOrder.DifficultyAscending => a.skill.CompareTo(b.skill),
+                    RecipeOrder.DifficultyDescending => b.skill.CompareTo(a.skill),
+                    RecipeOrder.Duration => game.CraftMinutes(a).CompareTo(game.CraftMinutes(b)),
+                    _ => 0
+                };
+                if (order != 0) return order;
+                int byName = compare.Compare(a.name, b.name, CompareOptions.IgnoreCase);
+                return filters.order == RecipeOrder.NameDescending ? -byName : byName;
+            });
+        }
+
         void DrawCraft()
         {
-            var c = game.state.pc;
             var r = PanelRect(Mathf.Min(1000, VW - 20), Mathf.Min(660, VH - 40));
             GUI.Label(new Rect(r.x + 16, r.y + 10, 200, 28), "Rzemiosło", UIStyle.header);
             if (CloseButton(r)) return;
@@ -316,43 +434,85 @@ namespace Arthalion.UnityGame
             bool service = smithService && craftStation == "forge";
             GUI.Label(reqR, service ? UIStyle.Col("Kowal pracuje za ciebie – płacisz za usługę.", UIStyle.gold) : near ? UIStyle.Col("✔ Możesz tu pracować.", UIStyle.good) : UIStyle.Col("✖ " + CraftRequirementShort(craftStation), UIStyle.bad), UIStyle.wrapSmall);
             if (reqR.Contains(Event.current.mousePosition)) tooltipText = CraftRequirement(craftStation);
-            if (DrawForgeTabs(r, out float top)) return;
+            if (recipeListStation != craftStation)
+            {
+                recipeListStation = craftStation;
+                craftScroll = Vector2.zero;
+                GUIUtility.keyboardControl = 0;
+            }
+            if (DrawForgeTabs(r, out float top))
+            {
+                if (GUI.GetNameOfFocusedControl() == RecipeSearchControl) GUIUtility.keyboardControl = 0;
+                return;
+            }
             bool exp = craftStation == "alchemy";
             float lw = exp ? r.width * 0.58f : r.width - 32;
             var lr = new Rect(r.x + 16, top, lw, r.yMax - 16 - top);
             GUI.Box(lr, "", UIStyle.panelDark);
             var recs = game.KnownRecipes(craftStation);
             var unknown = game.UnknownRecipes(craftStation);
-            float rowH = 54, headH = 30;
-            float listH = recs.Count * rowH + (unknown.Count > 0 ? headH + unknown.Count * rowH : 0);
-            craftScroll = GUI.BeginScrollView(new Rect(lr.x + 4, lr.y + 4, lw - 8, lr.height - 8), craftScroll, new Rect(0, 0, lw - 30, Mathf.Max(lr.height - 10, listH)));
-            for (int i = 0; i < recs.Count; i++)
+            bool hasRecipes = recs.Count > 0 || unknown.Count > 0;
+            var filters = ShowRecipeFilters ? RecipeFilters : null;
+            float listY = lr.y + 4;
+            string interruption = null;
+            if (filters != null)
             {
-                var rc = recs[i];
+                DrawRecipeFilters(lr, filters);
+                listY = lr.y + 68;
+                FilterAndSortRecipes(recs, filters);
+                if (filters.onlyAvailable) unknown.Clear();
+                else FilterAndSortRecipes(unknown, filters);
+                if (near) game.CraftInterrupted(out interruption);
+            }
+
+            bool canWork = near && interruption == null;
+            float power = game.CraftPower(craftStation);
+            bool onlyAvailable = filters?.onlyAvailable == true;
+            var rows = new List<(RecipeDef recipe, List<string> missing)>();
+            foreach (var recipe in recs)
+            {
+                if (onlyAvailable && (!canWork || power < recipe.skill)) continue;
+                var missing = game.MissingIngredients(recipe);
+                if (!onlyAvailable || missing.Count == 0) rows.Add((recipe, missing));
+            }
+
+            float rowH = filters != null ? 72 : 54, headH = 30;
+            float listH = rows.Count * rowH + (unknown.Count > 0 ? headH + unknown.Count * rowH : 0);
+            var listView = new Rect(lr.x + 4, listY, lw - 8, lr.yMax - listY - 4);
+            craftScroll = GUI.BeginScrollView(listView, craftScroll, new Rect(0, 0, lw - 30, Mathf.Max(listView.height - 2, listH)));
+            for (int i = 0; i < rows.Count; i++)
+            {
+                var (rc, miss) = rows[i];
                 var pd = db.Item(rc.product);
                 var row = new Rect(0, i * rowH, lw - 32, rowH - 4);
                 if (pd != null) UIStyle.Icon(new Rect(row.x + 2, row.y + 6, 36, 36), SpriteLib.Get("items", pd.icon));
-                var miss = game.MissingIngredients(rc);
                 var parts = new List<string>();
                 foreach (var grp in rc.ingredients) parts.Add(string.Join(" / ", grp.ConvertAll(db.ItemName)));
                 int vialsNeed = game.VialsNeeded(rc);
                 if (vialsNeed > 0) parts.Add(db.ItemName(Game.EmptyVial) + (vialsNeed > 1 ? " ×" + vialsNeed : ""));
-                GUI.Label(new Rect(row.x + 44, row.y + 2, row.width - 150, 20), "<b>" + rc.name + "</b>" + (rc.count > 1 ? " ×" + rc.count : "") + UIStyle.Col("  (" + (rc.skill > 0 ? "trudność " + rc.skill + " · " : "") + Game.Dur(game.CraftMinutes(rc)) + ")", UIStyle.dim), UIStyle.label);
+                string title = "<b>" + rc.name + "</b>" + (rc.count > 1 ? " ×" + rc.count : "");
+                string duration = Game.Dur(game.CraftMinutes(rc));
+                if (filters != null)
+                {
+                    GUI.Label(new Rect(row.x + 44, row.y + 2, row.width - 48, 20), title, UIStyle.label);
+                    GUI.Label(new Rect(row.x + 44, row.y + 20, row.width - 150, 18), UIStyle.Col("Trudność " + rc.skill + " · " + duration, UIStyle.dim), UIStyle.labelSmall);
+                }
+                else
+                    GUI.Label(new Rect(row.x + 44, row.y + 2, row.width - 150, 20), title + UIStyle.Col("  (" + (rc.skill > 0 ? "trudność " + rc.skill + " · " : "") + duration + ")", UIStyle.dim), UIStyle.label);
                 if (ingStyle == null) ingStyle = new GUIStyle(UIStyle.wrapSmall) { padding = new RectOffset(2, 2, 0, 0) };
-                GUI.Label(new Rect(row.x + 44, row.y + 19, row.width - 150, 31), UIStyle.Col(UIStyle.Fit(ingStyle, string.Join(" + ", parts), row.width - 150, 31), miss.Count == 0 ? UIStyle.good : UIStyle.dim), ingStyle);
-                float power = game.CraftPower(craftStation);
+                GUI.Label(new Rect(row.x + 44, row.y + (filters != null ? 38 : 19), row.width - 150, 31), UIStyle.Col(UIStyle.Fit(ingStyle, string.Join(" + ", parts), row.width - 150, 31), miss.Count == 0 ? UIStyle.good : UIStyle.dim), ingStyle);
                 bool skillOk = power >= rc.skill;
-                var cb = new Rect(row.xMax - 96, row.y + 10, 92, 30);
-                GUI.enabled = near && miss.Count == 0 && skillOk;
+                var cb = new Rect(row.xMax - 96, row.y + (filters != null ? 28 : 10), 92, 30);
+                GUI.enabled = canWork && miss.Count == 0 && skillOk;
                 if (GUI.Button(cb, "Wytwórz", UIStyle.buttonSmall)) { if (game.Craft(rc.id)) audioManager?.Play(craftStation == "alchemy" ? "brew" : "craft", 0.8f); AfterPlayerAction(); }
                 GUI.enabled = true;
-                if (cb.Contains(Event.current.mousePosition)) tooltipText = CraftButtonTip(rc, near, miss, power);
+                if (cb.Contains(Event.current.mousePosition)) tooltipText = CraftButtonTip(rc, near, miss, power, interruption);
                 if (pd != null && new Rect(row.x, row.y, 40, 48).Contains(Event.current.mousePosition)) tooltipText = ItemTip(pd, 0);
             }
             // nieznane receptury kuźni – wyszarzone, z podpowiedzią, gdzie je poznać
             if (unknown.Count > 0)
             {
-                float uy = recs.Count * rowH;
+                float uy = rows.Count * rowH;
                 GUI.Label(new Rect(4, uy + 4, lw - 40, 22), UIStyle.Col("Nieznane receptury (" + unknown.Count + ")", UIStyle.gold), UIStyle.labelBold);
                 uy += headH;
                 for (int i = 0; i < unknown.Count; i++)
@@ -363,9 +523,10 @@ namespace Arthalion.UnityGame
                     var oc = GUI.color; GUI.color = new Color(1, 1, 1, 0.45f);
                     if (pd != null) UIStyle.Icon(new Rect(row.x + 2, row.y + 6, 36, 36), SpriteLib.Get("items", pd.icon));
                     GUI.color = oc;
-                    GUI.Label(new Rect(row.x + 44, row.y + 2, row.width - 50, 20), UIStyle.Col("<b>" + rc.name + "</b>" + (rc.count > 1 ? " ×" + rc.count : "") + "  (trudność " + rc.skill + ")", UIStyle.dim), UIStyle.label);
+                    GUI.Label(new Rect(row.x + 44, row.y + 2, row.width - 50, 20), UIStyle.Col("<b>" + rc.name + "</b>" + (rc.count > 1 ? " ×" + rc.count : ""), UIStyle.dim), UIStyle.label);
+                    GUI.Label(new Rect(row.x + 44, row.y + 20, row.width - 50, 18), UIStyle.Col("Trudność " + rc.skill + " · " + Game.Dur(game.CraftMinutes(rc)), UIStyle.dim), UIStyle.labelSmall);
                     if (ingStyle == null) ingStyle = new GUIStyle(UIStyle.wrapSmall) { padding = new RectOffset(2, 2, 0, 0) };
-                    GUI.Label(new Rect(row.x + 44, row.y + 19, row.width - 50, 31), UIStyle.Col(UIStyle.Fit(ingStyle, "Gdzie poznać: " + rc.learn, row.width - 50, 31), UIStyle.dim), ingStyle);
+                    GUI.Label(new Rect(row.x + 44, row.y + 38, row.width - 50, 31), UIStyle.Col(UIStyle.Fit(ingStyle, "Gdzie poznać: " + rc.learn, row.width - 50, 31), UIStyle.dim), ingStyle);
                     if (pd != null && new Rect(row.x, row.y, 40, 48).Contains(Event.current.mousePosition)) tooltipText = ItemTip(pd, 0);
                     else if (row.Contains(Event.current.mousePosition))
                     {
@@ -375,7 +536,12 @@ namespace Arthalion.UnityGame
                     }
                 }
             }
-            if (recs.Count == 0 && unknown.Count == 0) GUI.Label(new Rect(8, 8, lw - 40, 60), craftStation == "alchemy" ? "Nie znasz żadnych receptur. Kupuj księgi receptur albo eksperymentuj – połącz składniki po prawej." : "Brak receptur.", UIStyle.wrap);
+            if (rows.Count == 0 && unknown.Count == 0)
+            {
+                string empty = hasRecipes ? (onlyAvailable ? "Brak pasujących receptur do wykonania w tej chwili." : "Brak receptur pasujących do filtrów.")
+                    : exp ? "Nie znasz żadnych receptur. Kup księgę z recepturami lub połącz składniki w eksperymencie." : "Brak receptur.";
+                GUI.Label(new Rect(8, 8, lw - 40, 60), empty, UIStyle.wrap);
+            }
             GUI.EndScrollView();
             if (!exp) return;
             // eksperymenty
@@ -394,23 +560,78 @@ namespace Arthalion.UnityGame
             GUI.enabled = true;
             if (pb.Contains(Event.current.mousePosition)) tooltipText = "<b>Połącz</b>\nNowa mieszanka daje wyrób i odkrywa recepturę. Znana mieszanka podlega wymaganiom i ryzyku zwykłego warzenia. Złe połączenie zużywa składniki.";
             if (GUI.Button(new Rect(er.x + er.width / 2 + 4, er.y + 74, er.width / 2 - 12, 30), "Wyczyść", UIStyle.buttonSmall)) { experiment.Clear(); experimentResult = null; }
-            if (experimentResult != null) GUI.Label(new Rect(er.x + 8, er.y + 108, er.width - 16, 50), UIStyle.Col(experimentResult, UIStyle.gold), UIStyle.wrapSmall);
-            var ings = new List<ItemStack>();
-            foreach (var s in c.inventory) { var d = db.Item(s.id); if (d != null && (d.type == "ingredient" || d.categories.Count > 0) && !ings.Exists(x => x.id == s.id)) ings.Add(s); }
-            float ly = er.y + 160;
+            float controlsY = er.y + 110;
+            float sortWidth = Mathf.Min(162, er.width * 0.46f);
+            var sortButton = new Rect(er.xMax - 8 - sortWidth, controlsY, sortWidth, 24);
+            var search = new Rect(er.x + 58, controlsY, sortButton.x - er.x - 64, 24);
+            GUI.Label(new Rect(er.x + 8, controlsY, 48, 24), "Szukaj:", UIStyle.labelSmall);
+            string query = CraftSearchField(search, IngredientSearchControl, ingredientSearch);
+            if (query != ingredientSearch)
+            {
+                ingredientSearch = query;
+                craftScroll2 = Vector2.zero;
+            }
+            DrawItemSortButton(sortButton, (int)ingredientSort, SortMenu.Ingredients, "Sortuj: ");
+
+            float ly = controlsY + 30;
+            if (experimentResult != null)
+            {
+                float resultWidth = er.width - 16;
+                string result = UIStyle.Col(experimentResult, UIStyle.gold);
+                float resultHeight = UIStyle.wrapSmall.CalcHeight(new GUIContent(result), resultWidth);
+                GUI.Label(new Rect(er.x + 8, ly, resultWidth, resultHeight), result, UIStyle.wrapSmall);
+                ly += resultHeight + 4;
+            }
+            var ings = ExperimentIngredients();
+            if (ings.Count == 0)
+            {
+                GUI.Label(new Rect(er.x + 8, ly, er.width - 16, 36),
+                    string.IsNullOrWhiteSpace(ingredientSearch) ? "Nie masz składników." : "Brak składników o tej nazwie.", UIStyle.wrapSmall);
+                return;
+            }
             craftScroll2 = GUI.BeginScrollView(new Rect(er.x + 4, ly, er.width - 8, er.yMax - ly - 6), craftScroll2, new Rect(0, 0, er.width - 30, Mathf.Max(10, ings.Count * 36)));
             for (int i = 0; i < ings.Count; i++)
             {
-                var d = db.Item(ings[i].id);
+                var (d, available) = ings[i];
                 var row = new Rect(0, i * 36, er.width - 32, 34);
-                int have = game.CountItem(d.id), used = 0; foreach (var x in experiment) if (x == d.id) used++;
                 UIStyle.Icon(new Rect(row.x + 2, row.y + 2, 30, 30), SpriteLib.Get("items", d.icon));
-                GUI.Label(new Rect(row.x + 36, row.y + 2, row.width - 40, 20), d.name + UIStyle.Col(" ×" + (have - used), UIStyle.dim), UIStyle.labelSmall);
+                GUI.Label(new Rect(row.x + 36, row.y + 2, row.width - 40, 20), d.name + UIStyle.Col(" ×" + available, UIStyle.dim), UIStyle.labelSmall);
                 GUI.Label(new Rect(row.x + 36, row.y + 18, row.width - 40, 16), UIStyle.Col(string.Join(" · ", d.categories), UIStyle.magic), new GUIStyle(UIStyle.labelSmall) { fontSize = 11 });
-                if (GUI.Button(row, "", GUIStyle.none) && have - used > 0 && experiment.Count < 5) experiment.Add(d.id);
+                if (GUI.Button(row, "", GUIStyle.none) && available > 0 && experiment.Count < 5) experiment.Add(d.id);
                 if (row.Contains(Event.current.mousePosition)) ItemHover(d, 0);
             }
             GUI.EndScrollView();
+        }
+
+        List<(ItemDef item, int available)> ExperimentIngredients()
+        {
+            var compare = Game.PolishCompare;
+            string query = CraftSearchText(ingredientSearch.Trim());
+            var counts = new Dictionary<ItemDef, int>();
+            foreach (var stack in game.state.pc.inventory)
+            {
+                var item = db.Item(stack.id);
+                if (item == null || (item.type != "ingredient" && item.categories.Count == 0)) continue;
+                if (query.Length > 0 && CraftSearchText(item.name ?? item.id).IndexOf(query, StringComparison.OrdinalIgnoreCase) < 0) continue;
+                counts.TryGetValue(item, out int count);
+                counts[item] = count + stack.count;
+            }
+            foreach (var id in experiment)
+            {
+                var item = db.Item(id);
+                if (item != null && counts.TryGetValue(item, out int available)) counts[item] = Mathf.Max(0, available - 1);
+            }
+
+            var ingredients = new List<(ItemDef item, int available)>(counts.Count);
+            foreach (var entry in counts) ingredients.Add((entry.Key, entry.Value));
+            ingredients.Sort((a, b) =>
+            {
+                if (ingredientSort == IngredientOrder.AvailableCount && a.available != b.available)
+                    return b.available.CompareTo(a.available);
+                int byName = compare.Compare(a.item.name, b.item.name, CompareOptions.IgnoreCase);
+                return ingredientSort == IngredientOrder.NameDescending ? -byName : byName;
+            });
+            return ingredients;
         }
 
         // ------------------------------------------------------------------ odpoczynek

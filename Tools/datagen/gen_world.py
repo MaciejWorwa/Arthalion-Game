@@ -1,9 +1,11 @@
 from common import write, clean
 from coords import COORDS
 L = []
-def loc(id, name, type, kingdom, biome, size=1, danger=0, features=None, npcs=None, monsters=None, dungeon=None, desc="", wiki=None, races=None, god=None, hidden=False, reqFlag=None, plants=None, port=False, onEnter=None, ground=None, bosses=None, rare=None, tower=None):
+def loc(id, name, type, kingdom, biome, size=1, danger=0, features=None, npcs=None, monsters=None, dungeon=None, desc="", wiki=None, races=None, god=None, hidden=False, reqFlag=None, plants=None, port=False, onEnter=None, ground=None, bosses=None, rare=None, tower=None, warmClimate=None):
     x, y = COORDS[id]
     L.append(clean({"id":id,"name":name,"type":type,"kingdom":kingdom,"biome":biome,"x":x,"y":y,"size":size,"danger":danger,"features":features or [],"npcs":npcs or [],"monsters":monsters or {},"dungeon":dungeon,"tower":tower,"desc":desc,"wiki":wiki or name,"races":races or [],"god":god,"hidden":hidden,"reqFlag":reqFlag,"plants":plants or [],"port":port,"onEnter":onEnter,"ground":ground,"bosses":bosses or [],"rareMonsters":rare}))
+    if warmClimate is not None:
+        L[-1]["warmClimate"] = warmClimate
 def N(npc=None, role=None, building=None, count=1, race=None, shop=None, dialogue=None, god=None): return clean({"npc":npc,"role":role,"building":building,"count":count,"race":race,"shop":shop,"dialogue":dialogue,"god":god})
 def D(id, name, theme, levels, monsters, boss=None, danger=2, treasure=None, reqFlag=None, bossScript=None, entrance=None, floorNames=None, openRoof=None): return clean({"id":id,"name":name,"theme":theme,"levels":levels,"monsters":monsters,"boss":boss,"danger":danger,"treasure":treasure or [],"reqFlag":reqFlag,"bossScript":bossScript,"entrance":entrance,"floorNames":floorNames,"openRoof":openRoof})
 def T(item, ch=1.0, mn=1, mx=1): return {"item":item,"chance":ch,"min":mn,"max":mx}
@@ -91,34 +93,34 @@ loc("elonhall","Elonhall","capital","antryian","plains",3,0,["temple:orillan","t
 loc("graven","Graven","city","antryian","savanna",2,0,["inn","smith","market","notice","port","temple:vinri","stable"],[N("starszy_orvald",role="villager",building="temple")],desc="Miasto Valoran w delcie Valory – handel rzeczny i morski.",races=["human"],god="vinri",port=True)
 loc("cienista_skala","Cienista Skała","town","antryian","savanna",1,1,["inn","smith","market","stable","notice","temple:buaan"],[N("courier",building="inn"),N("abbot_milczacy",role="priest",god="buaan",building="temple"),N("strazniczka_aldis",role="villager",race="human")],
     dungeon=D("cistern_drains","Lanaryjskie kanały","ruins",1,{"goblin":3,"rat":2,"goblin_archer":1},danger=1,treasure=[T("water",1,2,4),T("goblin_trinket",0.7,1,2)],entrance="story"),
-    desc="Miasto karawan na Spękanych Równinach. Na szczycie skały stoi lanaryjski Klasztor Milczącego Gromu.",races=["human","human","elf"],god="buaan")
-loc("spekane_rowniny","Spękane Równiny","wild","antryian","savanna",2,2,["camp"],monsters={"kurhaniec":2,"goblin":2,"krwawe_piora_rider":1,"orox":1,"goblin_shaman":0.6},desc="Sawanna ze skalnymi ostrogami na północny zachód od Barin-Amal.")
-loc("wzgorza_kurhanow","Wzgórza Kurhanów","wild","antryian","savanna",1,3,["graves"],bosses=["mykari_host"],monsters={"wraith":1,"skeleton":1.5,"kurhaniec":1},desc="Święta nekropolia Valoran.",plants=["zlamaniec"])
-loc("krwawe_piora","Obóz Krwawych Piór","camp","antryian","savanna",1,3,[],monsters={"goblin":3,"krwawe_piora_rider":2,"goblin_archer":1.5,"goblin_shaman":1},bosses=["kurrak"],desc="Goblińskie plemię, jedyne, które ujeżdża kurhańce. Ich szamani palą step i noszą czaszki z cudzych grobów.",hidden=True)
-loc("brama_wisielcow","Brama Wisielców","wild","antryian","savanna",1,3,["bones","road"],monsters={"goblin":2,"krwawe_piora_rider":1,"kurhaniec":1,"goblin_shaman":0.5},desc="Naturalny kamienny łuk na szlaku z Cienistej Skały do Kazalfell, na pograniczu ziem Krwawych Piór.")
+    desc="Miasto karawan na Spękanych Równinach. Na szczycie skały stoi lanaryjski Klasztor Milczącego Gromu.",races=["human","human","elf"],god="buaan",warmClimate=True)
+loc("spekane_rowniny","Spękane Równiny","wild","antryian","savanna",2,2,["camp"],monsters={"kurhaniec":2,"goblin":2,"krwawe_piora_rider":1,"orox":1,"goblin_shaman":0.6},desc="Sawanna ze skalnymi ostrogami na północny zachód od Barin-Amal.",warmClimate=True)
+loc("wzgorza_kurhanow","Wzgórza Kurhanów","wild","antryian","savanna",1,3,["graves"],bosses=["mykari_host"],monsters={"wraith":1,"skeleton":1.5,"kurhaniec":1},desc="Święta nekropolia Valoran.",plants=["zlamaniec"],warmClimate=True)
+loc("krwawe_piora","Obóz Krwawych Piór","camp","antryian","savanna",1,3,[],monsters={"goblin":3,"krwawe_piora_rider":2,"goblin_archer":1.5,"goblin_shaman":1},bosses=["kurrak"],desc="Goblińskie plemię, jedyne, które ujeżdża kurhańce. Ich szamani palą step i noszą czaszki z cudzych grobów.",hidden=True,warmClimate=True)
+loc("brama_wisielcow","Brama Wisielców","wild","antryian","savanna",1,3,["bones","road"],monsters={"goblin":2,"krwawe_piora_rider":1,"kurhaniec":1,"goblin_shaman":0.5},desc="Naturalny kamienny łuk na szlaku z Cienistej Skały do Kazalfell, na pograniczu ziem Krwawych Piór.",warmClimate=True)
 loc("martwe_kotliny","Martwe Kotliny","ruin","antryian","desert",2,4,["bones"],monsters={"piaskun":2,"giant_scorpion":2,"kurhaniec":1},
     dungeon=D("kotliny_vault","Podpiaskowe miasto Lanarów","lanar",3,{"lanar_guardian":2,"piaskun":1.5,"giant_scorpion":1,"wraith":0.5},boss="lanar_colossus",danger=4,treasure=[T("lanar_star_map",1),T("lanar_fragment",1,1,2),T("lanar_staff",0.4)]),
-    desc="Miejsce dawnego miasta Lanarów zniszczonego w Wojnie Smoków. Piaskuny zdradzają, że pod wydmami kryją się ruiny.")
-loc("ashdath","Ashdath","town","antryian","desert",1,1,["inn","market","notice","temple:buaan"],[N("ashdath_elder",role="noble",race="elf")],desc="Miasto-oaza Pustynnych Elfów na wschodzie Barin-Amal – ochrona karawan i handel.",races=["elf"],god="buaan")
-loc("barin_amal","Pustynia Barin-Amal","wild","antryian","desert",3,4,["bones"],monsters={"piaskun":2,"giant_scorpion":2,"kurhaniec":1.5,"tarczogrzbiet":1},desc="Gorejące Morze. Według niepewnych źródeł pod jej piaskami pogrzebano Twierdzę Arthal.")
+    desc="Miejsce dawnego miasta Lanarów zniszczonego w Wojnie Smoków. Piaskuny zdradzają, że pod wydmami kryją się ruiny.",warmClimate=True)
+loc("ashdath","Ashdath","town","antryian","desert",1,1,["inn","market","notice","temple:buaan"],[N("ashdath_elder",role="noble",race="elf")],desc="Miasto-oaza Pustynnych Elfów na wschodzie Barin-Amal – ochrona karawan i handel.",races=["elf"],god="buaan",warmClimate=True)
+loc("barin_amal","Pustynia Barin-Amal","wild","antryian","desert",3,4,["bones"],monsters={"piaskun":2,"giant_scorpion":2,"kurhaniec":1.5,"tarczogrzbiet":1},desc="Gorejące Morze. Według niepewnych źródeł pod jej piaskami pogrzebano Twierdzę Arthal.",warmClimate=True)
 loc("dolina_kosci","Dolina Kości","wild","antryian","bone_valley",2,4,["dragon_bones"],monsters={"piaskun":1,"kurhaniec":1.5,"wraith":1,"skeleton":1},
     dungeon=D("drakdorn","Ruiny Drakdornu","lanar",2,{"lanar_guardian":2,"wraith":1.5,"skeleton":1},boss="lanar_colossus",danger=5,treasure=[T("lanar_fragment",1,1,2),T("lanar_robe",0.3),T("gold",1,100,250)]),
-    desc="Nekropolia smoków – miejsce największej bitwy Wojny Smoków. Tu leżał Drakdorn, stolica Lanarów.")
-loc("veymark","Veymark","town","antryian","savanna",0,1,["inn","smith","notice","barracks"],[],desc="Miasto-forteca wokół kamiennego mostu na ważnym trakcie.",races=["human","gnome"],god="buaan")
-loc("winna_przystan","Winna Przystań","port","antryian","savanna",0,0,["inn","market","port","notice"],[],desc="Port Kazalfell – wina z Winnych Stopni płyną stąd w świat.",races=["human","gnome"],god="vinri",port=True)
+    desc="Nekropolia smoków – miejsce największej bitwy Wojny Smoków. Tu leżał Drakdorn, stolica Lanarów.",warmClimate=True)
+loc("veymark","Veymark","town","antryian","savanna",0,1,["inn","smith","notice","barracks"],[],desc="Miasto-forteca wokół kamiennego mostu na ważnym trakcie.",races=["human","gnome"],god="buaan",warmClimate=True)
+loc("winna_przystan","Winna Przystań","port","antryian","savanna",0,0,["inn","market","port","notice"],[],desc="Port Kazalfell – wina z Winnych Stopni płyną stąd w świat.",races=["human","gnome"],god="vinri",port=True,warmClimate=True)
 loc("kazalfell","Kazalfell","city","antryian","volcanic",2,0,["inn","smith","alchemist","market","notice","guild","temple:buaan","warehouse"],
     [N("vexra",building="guild"),N("born",building="smith"),N("filipus",building="shop"),N("thorgar",role="noble",race="dwarf")],
-    desc="Surowe miasto-twierdza u podnóża Trzech Gardeł – obsydian, bazalt, rudy i proch. Rządzi nim Rada Siedmiu Pieczęci, a Gildia Alchemików budzi postrach.",races=["gnome","gnome","human","dwarf"],god="buaan")
-loc("wieze_pansusa","Wieże Pansusa","wild","antryian","volcanic",1,2,["shrine:pansus"],monsters={"rock_snail":1,"czerwiec_swarm":1,"giant_scorpion":1,"magma_golem":0.5},desc="Strzeliste powulkaniczne iglice skalne przy Trzech Gardłach.")
+    desc="Surowe miasto-twierdza u podnóża Trzech Gardeł – obsydian, bazalt, rudy i proch. Rządzi nim Rada Siedmiu Pieczęci, a Gildia Alchemików budzi postrach.",races=["gnome","gnome","human","dwarf"],god="buaan",warmClimate=True)
+loc("wieze_pansusa","Wieże Pansusa","wild","antryian","volcanic",1,2,["shrine:pansus"],monsters={"rock_snail":1,"czerwiec_swarm":1,"giant_scorpion":1,"magma_golem":0.5},desc="Strzeliste powulkaniczne iglice skalne przy Trzech Gardłach.",warmClimate=True)
 loc("trzy_gardla","Trzy Gardła","wild","antryian","volcanic",2,4,[],monsters={"czerwiec_swarm":2,"morgras":2,"wargul":1,"magma_golem":0.5,"morgras_rider":0.5},
     dungeon=D("gardla_depths","Głębie Trzech Gardeł","volcano",2,{"morgras":2,"wargul":1.5,"czerwiec_swarm":1},boss="morgras_chieftain",danger=4,treasure=[T("obsidian_shard",1,3,6),T("morgras_sword",0.8)]),
-    desc="Okresowo aktywny wulkan z trzema kraterami. W głębi – tunele Morgrasów.")
+    desc="Okresowo aktywny wulkan z trzema kraterami. W głębi – tunele Morgrasów.",warmClimate=True)
 loc("bastion_sepow","Bastion Sępów","camp","antryian","desert",2,4,[],monsters={"goblin":3,"goblin_archer":2,"krwawe_piora_rider":1,"goblin_shaman":1},
     dungeon=D("bastion_dungeon","Lochy Bastionu","ruins",1,{"goblin":3,"goblin_archer":1,"goblin_shaman":0.7},boss="goblin_warlord",danger=3,treasure=[T("born_stone",1),T("gold",1,60,140)]),
     tower=D("bastion_tower","Wieża Wielkiego Sępa","ruins",3,{"goblin":3,"goblin_archer":2,"goblin_shaman":0.7},boss="great_vulture",danger=3,floorNames=["Dawne koszary", "Posterunek", "Gniazdo Wielkiego Sępa"],openRoof=True),
-    desc="Dawna elficka twierdza, dziś gniazdo goblinów – łupiestwo i niewolnictwo.")
-loc("szary_jezyk","Szary Język","wild","antryian","coast",1,2,["bones"],monsters={"bandit":2,"wild_dog":1,"szronica":1},desc="Półwysep, na którym na początku II Ery wylądował Hrothmir Szary Język na Białej Arce.",port=True)
-loc("wyspy_przekletych","Wyspy Przeklętych","wild","antryian","coast",1,4,["graves"],monsters={"wraith":1,"skeleton":1.5,"ghoul":1,"nienazwany":0.8,"zombie":1,"rat":1},desc="Najdalej wysunięty na południe archipelag – odludny i zdradliwy.",hidden=True,port=True)
+    desc="Dawna elficka twierdza, dziś gniazdo goblinów – łupiestwo i niewolnictwo.",warmClimate=True)
+loc("szary_jezyk","Szary Język","wild","antryian","coast",1,2,["bones"],monsters={"bandit":2,"wild_dog":1,"szronica":1},desc="Półwysep, na którym na początku II Ery wylądował Hrothmir Szary Język na Białej Arce.",port=True,warmClimate=True)
+loc("wyspy_przekletych","Wyspy Przeklętych","wild","antryian","coast",1,4,["graves"],monsters={"wraith":1,"skeleton":1.5,"ghoul":1,"nienazwany":0.8,"zombie":1,"rat":1},desc="Najdalej wysunięty na południe archipelag – odludny i zdradliwy.",hidden=True,port=True,warmClimate=True)
 loc("czarny_brod","Czarny Bród","town","antryian","plains",1,1,["inn","smith","notice","barracks","port"],[],desc="Ufortyfikowane miasto nad Atherą – handel rzeczny pod nadzorem garnizonu.",races=["human","elf"],god="orillan",port=True)
 loc("aethren","Aethren","town","antryian","mountains",2,1,["inn","market","notice","temple:buaan","temple:orillan"],[N("bormfar",building="inn")],desc="Brama Niebios – elfickie miasto wysoko w Wichrowych Grzbietach, nad Atherą.",races=["elf"],god="buaan")
 loc("wichrowe_grzbiety","Wichrowe Grzbiety","wild","antryian","mountains",2,5,[],monsters={"rogodziob":1.5,"mountain_troll":1,"wolf":1,"wywerna":0.8},rare={"wild_blue_dragon":0.22},

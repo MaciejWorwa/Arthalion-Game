@@ -24,6 +24,33 @@
   "minutes": 40
  },
  {
+  "id": "greater_healing_potion",
+  "name": "Większa Mikstura Lecząca",
+  "product": "greater_healing_potion",
+  "ingredients": [
+   [
+    "milk_root"
+   ],
+   [
+    "bone_dust"
+   ],
+   [
+    "water"
+   ],
+   [
+    "szarzyca_oil"
+   ]
+  ],
+  "skill": 20,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 14,
+  "forbidden": false,
+  "minutes": 55
+ },
+ {
   "id": "healing_ointment",
   "name": "Maść Lecząca",
   "product": "healing_ointment",

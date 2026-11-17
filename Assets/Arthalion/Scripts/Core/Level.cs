@@ -145,6 +145,7 @@ namespace Arthalion
         public string race;
         public string shop;
         public string dialogue;
+        public string dialogueProfile;
         public string god;
         public bool hostile;
         public bool generic;
@@ -218,6 +219,7 @@ namespace Arthalion
         public List<SpawnPoint> spawns = new List<SpawnPoint>();
         public Dictionary<string, P2> entries = new Dictionary<string, P2>();   // punkty wejścia: "edge_n", "gate", "stairs_up"...
         public string biome;
+        internal bool snowFree;
         public bool dark;           // loch – zawsze ciemno
         public bool settlement;     // osada – obowiązuje prawo
         public int jailX0 = -1, jailY0, jailX1, jailY1;   // cela aresztu (gdy jest)

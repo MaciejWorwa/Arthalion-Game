@@ -572,7 +572,6 @@ namespace Arthalion
             }
             if (announce) Msg("Otrzymujesz: " + d.name + (count > 1 ? " ×" + count : "") + ".", MsgType.Loot);
             if (stats != null) stats.Recalc();
-            if (d.use != null && !string.IsNullOrEmpty(d.use.teachRecipe) && d.type == "book") { }
             OnCollectHook();
         }
 
@@ -809,11 +808,19 @@ namespace Arthalion
             if (state.mode == "local" && WashGraveScent(s)) return;
             if (d.type == "book" && d.use != null)
             {
-                if (!string.IsNullOrEmpty(d.use.teachRecipe))
+                if (d.use.TeachesRecipes)
                 {
-                    if (state.pc.recipes.Contains(d.use.teachRecipe)) { Msg("Znasz już tę recepturę.", MsgType.Info); return; }
-                    state.pc.recipes.Add(d.use.teachRecipe); Msg("Uczysz się receptury: " + (db.recipes.TryGetValue(d.use.teachRecipe, out var r) ? r.name : d.use.teachRecipe) + ".", MsgType.Good);
-                    RemoveItem(s.id, 1); return;
+                    bool learned = false;
+                    foreach (var id in d.use.TaughtRecipes())
+                    {
+                        if (string.IsNullOrEmpty(id) || !db.recipes.TryGetValue(id, out var recipe) || KnowsRecipe(recipe)) continue;
+                        state.pc.recipes.Add(id);
+                        Msg("Uczysz się receptury: " + recipe.name + ".", MsgType.Good);
+                        learned = true;
+                    }
+                    if (learned) RemoveItem(s.id, 1);
+                    else Msg(d.use.teachRecipes?.Count > 0 ? "Znasz już wszystkie receptury z tej księgi." : "Znasz już tę recepturę.", MsgType.Info);
+                    return;
                 }
                 if (!string.IsNullOrEmpty(d.use.teachAbility))
                 {
