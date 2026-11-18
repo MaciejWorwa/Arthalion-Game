@@ -82,7 +82,7 @@ namespace Arthalion.UnityGame
         {
             public RoofDef def; public SpriteRenderer sr; public float alpha = 1f, target = 1f;
             public int[] cells, walls; public int refCell = -1;
-            public bool hasChimney; public Vector3 chimney;
+            public bool hasChimney, painted; public Vector3 chimney;
             public bool Shown => target > 0.5f;
         }
         readonly List<RoofView> roofViews = new List<RoofView>();
@@ -192,7 +192,7 @@ namespace Arthalion.UnityGame
             bubbles.Clear();
             dynLights.Clear();
             lights.Clear();
-            foreach (var rv in roofViews) if (rv.sr != null) { if (rv.sr.sprite != null) { Object.Destroy(rv.sr.sprite.texture); Object.Destroy(rv.sr.sprite); } Object.Destroy(rv.sr.gameObject); }
+            foreach (var rv in roofViews) if (rv.sr != null) { if (rv.painted && rv.sr.sprite != null) { Object.Destroy(rv.sr.sprite.texture); Object.Destroy(rv.sr.sprite); } Object.Destroy(rv.sr.gameObject); }
             roofViews.Clear();
             if (lv == null) { go.SetActive(false); return; }
             go.SetActive(true);
@@ -267,33 +267,62 @@ namespace Arthalion.UnityGame
             var m = lv.map;
             foreach (var rd in lv.roofs)
             {
-                var bytes = RoofPainter.Paint(rd, out int pw, out int ph, out int chx, out int chy);
-                var px = new Color32[pw * ph];
-                for (int y = 0; y < ph; y++)
-                    for (int x = 0; x < pw; x++)
-                    {
-                        int si = (y * pw + x) * 4;
-                        px[(ph - 1 - y) * pw + x] = new Color32(bytes[si], bytes[si + 1], bytes[si + 2], bytes[si + 3]);
-                    }
                 var g = new GameObject("roof");
                 g.transform.SetParent(roofRoot, false);
                 var sr = g.AddComponent<SpriteRenderer>();
                 Mat(sr);
-                sr.sprite = SpriteLib.FromPixels(px, pw, ph, new Vector2(0, 1));
-                float left = rd.x - 0.5f - RoofPainter.Overhang / (float)SpriteLib.PPU, top = 1f - rd.y;
-                sr.transform.position = new Vector3(left, top, 0);
+                sr.sprite = rd.facade == null ? null : SpriteLib.Get("objects", rd.facade, false);
+                var rv = new RoofView { def = rd, sr = sr, painted = sr.sprite == null };
+                if (rv.painted)
+                {
+                    var bytes = RoofPainter.Paint(rd, out int pw, out int ph, out int chx, out int chy);
+                    var px = new Color32[pw * ph];
+                    for (int y = 0; y < ph; y++)
+                        for (int x = 0; x < pw; x++)
+                        {
+                            int si = (y * pw + x) * 4;
+                            px[(ph - 1 - y) * pw + x] = new Color32(bytes[si], bytes[si + 1], bytes[si + 2], bytes[si + 3]);
+                        }
+                    sr.sprite = SpriteLib.FromPixels(px, pw, ph, new Vector2(0, 1));
+                    float left = rd.x - 0.5f - RoofPainter.Overhang / (float)SpriteLib.PPU, top = 1f - rd.y;
+                    sr.transform.position = new Vector3(left, top, 0);
+                    if (chx >= 0) { rv.hasChimney = true; rv.chimney = new Vector3(left + chx / (float)SpriteLib.PPU, top - chy / (float)SpriteLib.PPU, 0); }
+                }
+                else sr.transform.position = new Vector3(rd.x + (rd.w - 1) / 2f, -(rd.y + rd.h - 1), 0);
                 sr.sortingOrder = (rd.y + rd.h - 1) * 4 + 3;
-                var rv = new RoofView { def = rd, sr = sr };
                 var cells = new List<int>(); var walls = new List<int>();
                 for (int y = rd.y - 1; y <= rd.y + rd.h - 2; y++) for (int x = rd.x; x < rd.x + rd.w; x++) if (m.In(x, y)) cells.Add(m.I(x, y));
+                if (!rv.painted) AddFacadeFogCells(rd, sr.sprite.texture, m, cells);
                 for (int y = rd.y; y < rd.y + rd.h; y++) for (int x = rd.x; x < rd.x + rd.w; x++) if (x == rd.x || y == rd.y || x == rd.x + rd.w - 1 || y == rd.y + rd.h - 1) walls.Add(m.I(x, y));
                 rv.cells = cells.ToArray(); rv.walls = walls.ToArray();
                 var front = rd.doorSide == 0 ? new P2(rd.doorX, rd.doorY - 1) : rd.doorSide == 1 ? new P2(rd.doorX + 1, rd.doorY) : rd.doorSide == 3 ? new P2(rd.doorX - 1, rd.doorY) : new P2(rd.doorX, rd.doorY + 1);
                 rv.refCell = m.In(front.x, front.y) ? m.I(front.x, front.y) : -1;
-                if (chx >= 0) { rv.hasChimney = true; rv.chimney = new Vector3(left + chx / (float)SpriteLib.PPU, top - chy / (float)SpriteLib.PPU, 0); }
                 roofViews.Add(rv);
             }
             UpdateRoofTargets(true);
+        }
+
+        // Wyższa część wieży zachowuje widoczność przedniej ściany także ponad rzutem budynku.
+        static void AddFacadeFogCells(RoofDef roof, Texture2D texture, MapGrid map, List<int> cells)
+        {
+            int ppu = SpriteLib.PPU;
+            if (!texture.isReadable || texture.width != roof.w * ppu) return;
+            var pixels = texture.GetPixels32();
+            int front = roof.y + roof.h - 1;
+            for (int y = roof.y - 2; y >= 0; y--)
+            {
+                int bottom = (front - y) * ppu;
+                if (bottom >= texture.height) break;
+                int top = Mathf.Min(texture.height, bottom + ppu);
+                for (int col = 0; col < roof.w; col++)
+                {
+                    bool covers = false;
+                    for (int py = bottom; py < top && !covers; py++)
+                        for (int px = col * ppu; px < (col + 1) * ppu; px++)
+                            if (pixels[py * texture.width + px].a != 0) { covers = true; break; }
+                    if (covers) cells.Add(map.I(roof.x + col, y));
+                }
+            }
         }
 
         /// <summary>Dach znika, gdy gracz jest w budynku; prześwituje, gdy gracz stoi przy boku lub tyle budynku.</summary>
@@ -308,7 +337,9 @@ namespace Arthalion.UnityGame
                 // w środku – dach znika; tuż przy bocznej lub tylnej ścianie – blednie (widać mury i drzwi), jak w grach z widokiem 3/4;
                 // przed frontem (od południa) dach zostaje, bo fasadę i drzwi widać i tak
                 bool atFront = p.y >= d.y + d.h - 1;
-                rv.target = dist == 0 ? 0f : (dist <= 2 && !atFront) ? 0.3f : 1f;
+                bool behindFacade = !rv.painted && p.y < d.y && p.x >= d.x && p.x < d.x + d.w
+                    && (d.y + d.h - 1 - p.y) * SpriteLib.PPU < rv.sr.sprite.texture.height;
+                rv.target = dist == 0 ? 0f : (behindFacade || dist <= 2 && !atFront) ? 0.3f : 1f;
                 if (snap) rv.alpha = rv.target;
             }
         }

@@ -1307,6 +1307,46 @@
   "feature": false
  },
  {
+  "id": "spire_crown",
+  "name": "szczyt turni",
+  "color": "#777e71",
+  "walk": false,
+  "opaque": true,
+  "water": false,
+  "deep": false,
+  "moveCost": 1.0,
+  "seasonal": false,
+  "indoor": false,
+  "feature": false
+ },
+ {
+  "id": "spire_face",
+  "name": "ściana turni",
+  "color": "#62685f",
+  "walk": false,
+  "opaque": true,
+  "water": false,
+  "deep": false,
+  "moveCost": 1.0,
+  "seasonal": false,
+  "indoor": false,
+  "feature": false
+ },
+ {
+  "id": "fountain_base",
+  "name": "kamienna misa fontanny",
+  "color": "#a5a398",
+  "walk": false,
+  "opaque": false,
+  "water": false,
+  "deep": false,
+  "moveCost": 1.0,
+  "seasonal": false,
+  "indoor": false,
+  "feature": false,
+  "sprite": "cobble"
+ },
+ {
   "id": "overhang_shade",
   "name": "ziemia w cieniu skały",
   "color": "#6d6253",
@@ -1398,6 +1438,20 @@
   "feature": false
  },
  {
+  "id": "bridge_stone",
+  "name": "kamienny pomost",
+  "color": "#8a8580",
+  "walk": true,
+  "opaque": false,
+  "water": false,
+  "deep": false,
+  "moveCost": 1.0,
+  "seasonal": false,
+  "indoor": false,
+  "feature": false,
+  "sprite": "stone_floor"
+ },
+ {
   "id": "bridge_rail_east",
   "name": "balustrada mostu",
   "color": "#796965",
@@ -1410,6 +1464,15 @@
   "id": "bridge_rail_south",
   "name": "balustrada mostu",
   "color": "#796965",
+  "walk": false,
+  "opaque": false,
+  "moveCost": 1.0,
+  "feature": true
+ },
+ {
+  "id": "rope_rail_east",
+  "name": "poręcz linowa",
+  "color": "#c1a47a",
   "walk": false,
   "opaque": false,
   "moveCost": 1.0,
@@ -1437,6 +1500,24 @@
   "id": "storm_beacon",
   "name": "Wieża Nocnego Ognia",
   "color": "#d4be97",
+  "walk": false,
+  "opaque": false,
+  "moveCost": 1.0,
+  "feature": true
+ },
+ {
+  "id": "garden_fountain",
+  "name": "fontanna",
+  "color": "#72bcc3",
+  "walk": false,
+  "opaque": false,
+  "moveCost": 1.0,
+  "feature": true
+ },
+ {
+  "id": "garden_lamp",
+  "name": "szklana latarnia",
+  "color": "#b8dfd4",
   "walk": false,
   "opaque": false,
   "moveCost": 1.0,

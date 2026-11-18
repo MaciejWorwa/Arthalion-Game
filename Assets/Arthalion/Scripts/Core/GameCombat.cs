@@ -661,7 +661,7 @@ namespace Arthalion
             var c = state.pc;
             if (ab == null) return "Nieznana zdolność.";
             if (ab.kind == "passive") return "To zdolność pasywna.";
-            if (!c.abilities.Contains(abilityId) && !abilityId.StartsWith("throw_")) return "Nie znasz tej zdolności.";
+            if (!c.abilities.Contains(abilityId)) return "Nie znasz tej zdolności.";
             if (c.cooldowns.ContainsKey(abilityId)) return "Zdolność odnawia się (" + c.cooldowns[abilityId] + " tur).";
             if (c.energy < SpellEnergy(ab)) return "Za mało energii.";
             if (!string.IsNullOrEmpty(ab.reqWeapon))

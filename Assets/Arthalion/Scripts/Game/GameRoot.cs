@@ -161,7 +161,7 @@ namespace Arthalion.UnityGame
                 case "contracts": panel = Panel.Contracts; break;
                 case "book": panel = Panel.Book; bookScroll = Vector2.zero; break;
                 case "train": panel = Panel.Train; break;
-                case "learn_fragment": panel = Panel.LearnFragment; break;
+                case "learn_fragment": learnFragmentScroll = Vector2.zero; panel = Panel.LearnFragment; break;
                 case "victory": panel = Panel.Victory; break;
                 case "prophecy": panel = Panel.Prophecy; break;
                 case "levelup": levelUpFlash = 4f; break;
@@ -819,7 +819,7 @@ namespace Arthalion.UnityGame
             var e = Event.current;
             if (e.type == EventType.Layout || e.type == EventType.Repaint) { }
             uiRects.Clear();
-            if (screen == Screen2.Game && game.state != null && panel != Panel.Dialogue) HandleMenuInput(e);
+            if (screen == Screen2.Game && game.state != null && panel != Panel.Dialogue && panel != Panel.LearnFragment) HandleMenuInput(e);
             else ctx = null;
             try
             {

@@ -121,8 +121,15 @@ def render(L, cx, cy, cols, rows, out, scale=2):
     import base64
     for r in (L.get('roofs') or []) if ROOFS[0] else []:
         if (r['x'] <= L['player'][0] < r['x'] + r['w'] and r['y'] <= L['player'][1] < r['y'] + r['h']): continue
-        im = Image.frombytes('RGBA', (r['pw'], r['ph']), base64.b64decode(r['px']))
-        seq += 1; draws.append(((r['y'] + r['h'] - 1)*4 + 3, seq, ('roof', im, r['x']*32 - 4 - ox, r['y']*32 - 16 - oy)))
+        facade = load('objects', r['facade']) if r.get('facade') else None
+        if facade is not None:
+            im = facade
+            lx = r['x'] * 32 + (r['w'] * 32 - im.width) // 2
+            ty = (r['y'] + r['h']) * 32 - im.height
+        else:
+            im = Image.frombytes('RGBA', (r['pw'], r['ph']), base64.b64decode(r['px']))
+            lx, ty = r['x'] * 32 - 4, r['y'] * 32 - 16
+        seq += 1; draws.append(((r['y'] + r['h'] - 1)*4 + 3, seq, ('roof', im, lx - ox, ty - oy)))
     draws.sort(key=lambda d: (d[0], d[1]))
     for _, _, d in draws:
         if d[0] == 'roof':

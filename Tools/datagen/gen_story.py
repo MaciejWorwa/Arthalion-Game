@@ -361,8 +361,8 @@ dlg("role_priest",
         o("Przysięgam.","start",None,"setgod:@npc;faith:15"),o("Muszę to przemyśleć.","start")]),
     n("lore","{npcgoddesc}",[o("Rozumiem.","start")]),
     n("doubt","{n:Kapłan|Kapłanka} milczy chwilę. „Słyszą. Ale bogowie odeszli z tego świata przez Wrota pod koniec Pierwszej Ery, po Wojnie Smoków. Mówimy do nich jak do kogoś w sąsiedniej izbie – nie zawsze odpowiadają, ale zawsze słyszą.”||„Gdyby nie słyszeli, nie byłoby Znamion ani zaklęć. Ale słyszeć to nie to samo, co pomagać. Resztę musimy zrobić sami.”",[o("Rozumiem.","start")]),
-    n("initiation","„Najpierw próba, potem przysięga. Znamię dostaniesz na lewym przedramieniu, jeśli wytrzymasz dotyk {npcgod_gen}. Od tej chwili odpowiadasz za to, co robisz tą mocą. Po inne żywioły nie sięgaj. Ofiara wynosi sto talorów.”",[
-        o("Jestem {g:gotów|gotowa}. (100 talorów, poziom 3)","initiated","level>=3;gold>=100;heresy<40","gold:-100;initiate:@npc"),
+    n("initiation","„Najpierw próba, potem przysięga. Znamię dostaniesz na lewym przedramieniu, jeśli wytrzymasz dotyk {npcgod_gen}. Od tej chwili odpowiadasz za to, co robisz tą mocą. Po inne żywioły nie sięgaj. Ofiara wynosi dwieście talorów.”\nDo próby możesz przystąpić od 5. poziomu.",[
+        o("Jestem {g:gotów|gotowa}. (200 talorów, poziom 5)","initiated","level>=5;gold>=200;heresy<40","gold:-200;initiate:@npc"),
         o("Jeszcze nie teraz.","start")]),
     n("initiated","Ból jest krótki i oślepiający. Gdy wraca ci wzrok, na przedramieniu krwawi świeży znak. „Wstań, {g:kapłanie|kapłanko}. Już nikt nie nazwie cię heretykiem – dopóki władasz tylko naszym żywiołem.”",[o("Dziękuję.","start")]),
     RUMN, RUMN2)

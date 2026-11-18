@@ -20,6 +20,7 @@ namespace Arthalion.UnityGame
             { "dirt_road", 14 }, { "dirt", 15 }, { "rock_floor", 17 }, { "cave_floor", 17 }, { "basalt_floor", 17 },
             { "crypt_floor", 17 }, { "mesa_top", 18 }, { "ice_floor", 18 }, { "ice", 19 }, { "tundra", 21 }, { "dry_grass", 22 },
             { "leaf_litter", 23 }, { "gold_leaves", 23 }, { "moss", 24 }, { "grass", 26 }, { "grass_lush", 27 }, { "snow", 30 },
+            { "spire_face", 31 }, { "spire_crown", 32 },
         };
 
         public static int Prio(TileDef t) => t != null && Priority.TryGetValue(t.id, out var p) ? p : -1;

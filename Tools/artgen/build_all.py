@@ -3,7 +3,7 @@
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from core import DATA, OUT
-import core, tiles, features, objects, actors, monsters, items, icons, autotile, animframes, ship
+import core, tiles, features, objects, actors, monsters, items, icons, autotile, animframes, ship, settlement_art
 
 def L(n):
     return json.load(open(os.path.join(DATA, n), encoding='utf-8'))
@@ -13,6 +13,7 @@ if __name__ == '__main__':
     print('kafle', tiles.build(T))
     print('cechy terenu', features.build(T))
     print('obiekty', objects.build(L('plants.json')))
+    settlement_art.build_objects()
     print('pokład statku', ship.build())
     core.SHADOWS[0] = False   # cień pod istotami rysuje silnik
     print('postacie', actors.build())

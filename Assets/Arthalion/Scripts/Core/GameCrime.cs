@@ -129,42 +129,56 @@ namespace Arthalion
         // ================================================================= cudze schowki (szafy, komody, kufry, skrzynie kupieckie)
         public bool IsOwnedContainer(MapObject o) => o != null && o.kind == "chest" && o.data2 == "owned" && level != null && level.settlement;
 
-        /// <summary>Mieszkaniec, który widzi, jak grzebiesz w cudzych rzeczach (null = nikt). Jawnie – widzi każdy w pobliżu z linią wzroku;
-        /// skradając się – szansa zależy od Skradania, czujności (strażnik, kupiec…), odległości i pory. Śpiący i ogłuszeni nie widzą.</summary>
-        public NpcActor TheftWitness(float sneakBase)
+        const float SearchNotice = 0.42f;
+        const float OpenLockNotice = 0.48f;
+        const float FailedLockNotice = 0.34f;
+
+        float ContainerNoticeChance(NpcActor n, float baseChance)
         {
+            if (n.dead || n.hostile || n.Has("sleep") || n.Has("stun") || n.Has("paralyze")) return 0;
+            int distance = P2.Cheb(n.Pos, player.Pos);
+            if (distance > 9) return 0;
+            bool sees = !n.Has("blind") && Fov.LineOfSight(level, n.Pos, player.Pos);
+            if (!sees && distance > 5) return 0;
             bool sneak = player.Has("stealth");
-            bool dark = Calendar.IsNight(state.time) || level.dark;
+            if (!sneak && sees) return distance <= 5 ? 1f : 0.7f;
+            float alertness = RoleAlertness(n.role) / 100f;
+            float chance = baseChance + alertness - Math.Max(0, distance - 1) * 0.025f;
+            if (sneak) chance -= Math.Max(0, stats.Skill("stealth")) / 250f;
+            if (!sees) return U.Clamp(chance * 0.55f, 0.04f, 0.85f);
+            if (level.dark || Calendar.IsNight(state.time)) chance -= 0.10f;
+            return U.Clamp(chance, 0.08f, 1f);
+        }
+
+        NpcActor ContainerWitness(float baseChance)
+        {
             foreach (var a in level.actors)
             {
-                if (!(a is NpcActor n) || n.dead || n.hostile) continue;
-                if (n.Has("sleep") || n.Has("stun") || n.Has("paralyze") || n.Has("blind")) continue;
-                int d = P2.Cheb(n.Pos, player.Pos);
-                if (d > 7 || !Fov.LineOfSight(level, n.Pos, player.Pos)) continue;
-                float p = !sneak ? (d <= 5 ? 1f : 0.7f)
-                    : sneakBase - stats.Skill("stealth") / 250f + RoleAlertness(n.role) / 100f - (dark ? 0.1f : 0f) - (d - 1) * 0.03f;
-                if (rng.Chance(Math.Max(0.05f, Math.Min(1f, p)))) return n;
+                if (!(a is NpcActor n)) continue;
+                float chance = ContainerNoticeChance(n, baseChance);
+                if (chance > 0 && rng.Chance(chance)) return n;
             }
             return null;
         }
 
-        /// <summary>Szansa (%), że nikt nie przyłapie cię przy tym schowku – do podpowiedzi w menu (przybliżona, bez losowania).</summary>
-        public int TheftSafeChance(float sneakBase = 0.3f)
+        double ContainerUnnoticedChance(float baseChance)
         {
-            if (level == null) return 100;
-            bool sneak = player.Has("stealth");
-            bool dark = Calendar.IsNight(state.time) || level.dark;
             double safe = 1;
             foreach (var a in level.actors)
+                if (a is NpcActor n) safe *= 1 - ContainerNoticeChance(n, baseChance);
+            return safe;
+        }
+
+        public int OwnedContainerRisk(MapObject o)
+        {
+            if (!IsOwnedContainer(o)) return 0;
+            double safe = o.items.Count > 0 ? ContainerUnnoticedChance(SearchNotice) : 1;
+            if (o.locked)
             {
-                if (!(a is NpcActor n) || n.dead || n.hostile) continue;
-                if (n.Has("sleep") || n.Has("stun") || n.Has("paralyze") || n.Has("blind")) continue;
-                int d = P2.Cheb(n.Pos, player.Pos);
-                if (d > 7 || !Fov.LineOfSight(level, n.Pos, player.Pos)) continue;
-                float p = !sneak ? (d <= 5 ? 1f : 0.7f) : sneakBase - stats.Skill("stealth") / 250f + RoleAlertness(n.role) / 100f - (dark ? 0.1f : 0f) - (d - 1) * 0.03f;
-                safe *= 1 - Math.Max(0.05f, Math.Min(1f, p));
+                double opens = LockpickChance(o) / 100.0;
+                safe = opens * ContainerUnnoticedChance(OpenLockNotice) * safe + (1 - opens) * ContainerUnnoticedChance(FailedLockNotice);
             }
-            return (int)Math.Round(safe * 100);
+            return (int)Math.Round((1 - safe) * 100);
         }
 
         /// <summary>Otwarcie cudzego schowka: wytrych (gdy zamknięty), świadkowie, zabranie zawartości. Opróżniony uzupełnia się po kilkunastu dniach.</summary>
@@ -184,7 +198,7 @@ namespace Arthalion
                 EndPlayerAction(100);
                 return;
             }
-            var w = TheftWitness(0.3f);
+            var w = ContainerWitness(SearchNotice);
             if (w != null)
             {
                 EndPlayerAction(100);

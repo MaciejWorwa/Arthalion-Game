@@ -482,25 +482,23 @@ namespace Arthalion
             if (CountItem("lockpick") <= 0) return false;
             if (rng.Next(100) < LockpickChance(o))
             {
+                var witness = IsOwnedContainer(o) ? ContainerWitness(OpenLockNotice) : null;
                 o.locked = false; Msg("Udało ci się otworzyć zamek wytrychem.", MsgType.Good); TrainSkill("stealth", 0.8f, 15 + o.lockLevel * 20);
-                if (level.settlement && o.kind == "chest" && o.data2 != "deposit") HeresyOrTheftWitness();
+                if (witness != null) ReportLockpick(witness);
                 return true;
             }
             if (rng.Chance(LockpickBreakChance() / 100.0)) { RemoveItem("lockpick", 1); Msg("Wytrych pęka.", MsgType.Bad); }
             else Msg("Zamek nie ustępuje.", MsgType.Info);
+            var observer = IsOwnedContainer(o) && arrest == null ? ContainerWitness(FailedLockNotice) : null;
             EndPlayerAction(100);
-            // zgrzyt wytrycha w cudzym domu też może ktoś usłyszeć
-            if (IsOwnedContainer(o) && arrest == null) { var w = TheftWitness(0.2f); if (w != null) { Msg(w.name + " przyłapuje cię przy cudzym zamku!", MsgType.Bad); Caught(w, "włamanie", 0, null, w); } }
+            if (observer != null && arrest == null && PlayerCanAct) ReportLockpick(observer);
             return false;
         }
 
-        void HeresyOrTheftWitness()
+        void ReportLockpick(NpcActor witness)
         {
-            // skradając się masz szansę, że nikt nie spojrzy (zależy od Skradania, czujności i pory); jawnie – świadek zawsze reaguje
-            var n = TheftWitness(0.35f);
-            if (n == null) return;
-            Msg(n.name + " widzi, jak majstrujesz przy cudzym zamku!", MsgType.Bad);
-            Caught(n, "włamanie", 0, null, n);
+            Msg(witness.name + " przyłapuje cię przy cudzym zamku!", MsgType.Bad);
+            Caught(witness, "włamanie", 0, null, witness);
         }
 
         /// <summary>Roślina z porą kwitnienia daje plony tylko w swoich miesiącach.</summary>
@@ -892,7 +890,7 @@ namespace Arthalion
                 {
                     var ab = db.Ability(d.use.teachAbility);
                     if (state.pc.abilities.Contains(d.use.teachAbility)) { Msg("Znasz już: " + ab?.name + ".", MsgType.Info); return; }
-                    string why = SpellLearnBlocker(ab);   // te same zasady co fragmenty, talenty i świątynie
+                    string why = SpellLearnBlocker(ab);
                     if (why != null) { Msg(why, MsgType.Bad); return; }
                     LearnAbility(d.use.teachAbility, true);
                     RemoveItem(s.id, 1); return;
@@ -1545,15 +1543,17 @@ namespace Arthalion
             stats?.Recalc();
         }
 
-        /// <summary>Zaklęcia możliwe do poznania z lanarskiego fragmentu (pierwsze dwa kręgi każdego żywiołu).</summary>
-        public string fragmentItem;
+        public string fragmentItem { get; private set; }
 
         /// <summary>Dlaczego z fragmentu nie da się niczego nauczyć (null = można).</summary>
         public string FragmentBlocker()
         {
+            if (fragmentItem == null || CountItem(fragmentItem) == 0) return "Brakuje tekstu do odczytania.";
             var prof = db.professions.TryGetValue(state.pc.profession, out var p) ? p : null;
             if (state.pc.licences.Count == 0 && (prof == null || !prof.wildMage))
-                return "Nie masz daru magii. Bez Znamienia kapłana albo daru guślarza lanarskie słowa pozostają martwe. Fragment możesz sprzedać uczonym albo alchemikom.";
+                return "Do odczytania formuły potrzebujesz Znamienia kapłana albo daru guślarza.";
+            int min = db.Item(fragmentItem).use.learnMagicMin;
+            if (min > 0 && stats.Skill("magic") < min) return "Odczytanie tego tekstu wymaga Magii " + min + ".";
             return null;
         }
 
@@ -1576,21 +1576,15 @@ namespace Arthalion
 
         public bool LearnFromFragment(string spellId)
         {
-            string item = fragmentItem != null && CountItem(fragmentItem) > 0 ? fragmentItem : CountItem("lanar_fragment") > 0 ? "lanar_fragment" : CountItem("spellbook_random") > 0 ? "spellbook_random" : null;
-            if (item == null) { Msg("Nie masz lanarskiego fragmentu.", MsgType.Bad); return false; }
-            if (!FragmentSpells().Contains(spellId)) return false;
-            string why = SpellLearnBlocker(db.Ability(spellId));
+            string why = FragmentBlocker();
             if (why != null) { Msg(why, MsgType.Bad); return false; }
-            var prof = db.professions.TryGetValue(state.pc.profession, out var p) ? p : null;
-            int need = prof != null && prof.wildMage ? 0 : 1;
-            if (state.pc.licences.Count == 0 && (prof == null || !prof.wildMage))
-            {
-                Msg("Nie masz daru magii – bez Znamienia ani daru guślarza inkantacja pozostaje martwymi słowami. Fragment możesz sprzedać uczonym.", MsgType.Bad);
-                return false;
-            }
-            RemoveItem(item, 1);
+            if (!FragmentSpells().Contains(spellId)) return false;
+            why = SpellLearnBlocker(db.Ability(spellId));
+            if (why != null) { Msg(why, MsgType.Bad); return false; }
+            if (!RemoveItem(fragmentItem, 1)) return false;
+            fragmentItem = null;
             LearnAbility(spellId, true);
-            Msg("Odczytujesz lanarską formułę. " + (need == 0 ? "Twój guślarski dar chłonie ją bez trudu." : ""), MsgType.Magic);
+            Msg("Odczytujesz lanarską formułę.", MsgType.Magic);
             GainXp(30, "lanarska inkantacja");
             return true;
         }

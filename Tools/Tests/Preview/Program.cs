@@ -87,7 +87,7 @@ class Program {
     first = true;
     foreach (var r in lv.roofs) { if (!first) sb.Append(','); first = false;
       var px = RoofPainter.Paint(r, out int pw, out int ph, out int chx, out int chy);
-      sb.Append("{\"x\":" + r.x + ",\"y\":" + r.y + ",\"w\":" + r.w + ",\"h\":" + r.h + ",\"pw\":" + pw + ",\"ph\":" + ph + ",\"mat\":" + Q(r.mat) + ",\"px\":\"" + Convert.ToBase64String(px) + "\"}"); }
+      sb.Append("{\"x\":" + r.x + ",\"y\":" + r.y + ",\"w\":" + r.w + ",\"h\":" + r.h + ",\"pw\":" + pw + ",\"ph\":" + ph + ",\"mat\":" + Q(r.mat) + ",\"facade\":" + Q(r.facade) + ",\"px\":\"" + Convert.ToBase64String(px) + "\"}"); }
     sb.Append("],\"labels\":[");
     first = true;
     foreach (var l in lv.labels) { if (!first) sb.Append(','); first = false; sb.Append("{\"text\":" + Q(l.text) + ",\"kind\":" + Q(l.kind) + ",\"x\":" + l.x + ",\"y\":" + l.y + "}"); }

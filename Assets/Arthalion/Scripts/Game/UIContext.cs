@@ -351,9 +351,13 @@ namespace Arthalion.UnityGame
             var sb = new System.Text.StringBuilder("<b>" + o.name + "</b> – cudza własność. Zabranie zawartości to kradzież.\n");
             if (o.locked) sb.Append("Zamek: ").Append(LockName(o.lockLevel)).Append(" – szansa wytrycha ").Append(game.LockpickChance(o)).Append("% (Zręczność, Skradanie). ")
                            .Append(lp > 0 ? "Wytrychy: " + lp + ". Po porażce " + game.LockpickBreakChance() + "% ryzyka złamania." : UIStyle.Col("Nie masz wytrycha.", UIStyle.bad)).Append("\n");
-            int safe = game.TheftSafeChance();
-            sb.Append("Szansa, że nikt cię nie przyłapie: ").Append(UIStyle.Col(safe + "%", safe >= 70 ? UIStyle.good : safe >= 35 ? UIStyle.gold : UIStyle.bad)).Append(" (teraz, przy tych świadkach)");
-            sb.Append(sneak ? "." : ".\n" + UIStyle.Col("Bez skradania (X) zauważy cię każdy, kto patrzy.", UIStyle.dim));
+            if (P2.Cheb(t, game.player.Pos) <= 1)
+            {
+                int risk = game.OwnedContainerRisk(o);
+                sb.Append("Ryzyko przyłapania: ").Append(UIStyle.Col(risk + "%", risk <= 30 ? UIStyle.good : risk <= 65 ? UIStyle.gold : UIStyle.bad)).Append(".");
+            }
+            else sb.Append("Podejdź do schowka, żeby ocenić ryzyko przyłapania.");
+            if (!sneak) sb.Append("\n").Append(UIStyle.Col("Skradanie (X) zmniejsza ryzyko przyłapania.", UIStyle.dim));
             sb.Append("\n").Append(UIStyle.Col("Przyłapany: grzywna, areszt, wykręcenie się albo walka.", UIStyle.dim));
             string label = o.locked ? "Otwórz wytrychem (" + game.LockpickChance(o) + "%) – kradzież" : "Przeszukaj – kradzież";
             menu.items.Add(new CtxItem { label = label, danger = true, enabled = !o.locked || lp > 0, tip = sb.ToString(), act = () => ApproachThen(t, () => game.Interact(o)) });

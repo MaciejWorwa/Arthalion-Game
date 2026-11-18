@@ -92,6 +92,10 @@
    {
     "item": "bandage",
     "min": 2
+   },
+   {
+    "item": "healing_potion",
+    "min": 1
    }
   ],
   "startAbilities": [
@@ -366,6 +370,10 @@
    {
     "item": "throwing_knives",
     "min": 6
+   },
+   {
+    "item": "healing_potion",
+    "min": 1
    }
   ],
   "startAbilities": [

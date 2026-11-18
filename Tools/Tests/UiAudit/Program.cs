@@ -228,6 +228,19 @@ class Program
             try { root.mapView = new WorldMapView(root); } catch (Exception e) { Console.WriteLine("WorldMapView: " + e.Message); }
             UIStyle.Init();
             string tag = sw + "x" + sh + " ";
+            var apprentice = new Game(db);
+            apprentice.NewGame(new Game.NewGameOptions { name = "Uczeń", race = "human", profession = "wildmage", homeland = "ligort", startElement = "fire", seed = 7 });
+            apprentice.UseInventoryItem(apprentice.state.pc.inventory.FindIndex(s => s.id == "lanar_fragment"));
+            root.game = apprentice;
+            var drawLearn = typeof(GameRoot).GetMethod("DrawLearnFragment", BindingFlags.Instance | BindingFlags.NonPublic);
+            Frame(tag + "Fragment grimuaru", null, drawLearn);
+            var spellRows = GUI.Records.Where(r => r.kind == "button" && (r.text == "Odczytaj" || r.text.StartsWith("Poziom "))).ToList();
+            if (spellRows.Count != 14 || spellRows.Any(r => r.rect.yMin < r.clip.yMin || r.rect.yMax > r.clip.yMax))
+            {
+                Console.WriteLine($"[{tag}Fragment grimuaru] Nie wszystkie 14 formuł Guślarza mieści się w oknie.");
+                exceptions++;
+            }
+            root.game = game;
             var hudClick = Event.current;
             var npcForInput = game.level.actors.OfType<NpcActor>().First(n => !n.hostile);
             game.StartDialogue(npcForInput);

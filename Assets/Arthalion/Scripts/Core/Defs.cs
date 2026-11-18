@@ -214,6 +214,7 @@ namespace Arthalion
             if (teachRecipes != null) foreach (var id in teachRecipes) yield return id;
         }
         public string teachAbility;
+        public int learnMagicMin;
         public string throwAbility;        // przedmiot rzucany (bomby, gazy)
         public string script;              // akcje DSL po użyciu
         public bool consumed = true;

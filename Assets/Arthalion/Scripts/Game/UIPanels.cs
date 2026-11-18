@@ -847,7 +847,7 @@ namespace Arthalion.UnityGame
                         GUI.Label(new Rect(row.x + 10, row.y + 84, row.width - 180, 18), UIStyle.Col(prog + " · zlecający: " + game.LocName(c.giverLocation) + " · nagroda " + c.reward + " " + db.config.currencyShort + " · " + (left >= 0 ? "zostało " + left + " dni" : "po terminie"), left < 2 ? UIStyle.bad : UIStyle.dim), UIStyle.labelSmall);
                         var br = new Rect(row.xMax - 160, row.y + 28, 150, 28);
                         if (GUI.Button(br, "Zrezygnuj", UIStyle.buttonSmall)) { game.AbandonContract(c); GUI.EndScrollView(); return; }
-                        if (br.Contains(Event.current.mousePosition)) tooltipText = "Porzucasz kontrakt – zwalnia miejsce (możesz mieć 5 naraz), ale zleceniodawcy zapamiętają (reputacja −1).";
+                        if (br.Contains(Event.current.mousePosition)) tooltipText = "Rezygnacja zwalnia miejsce na kolejny kontrakt.";
                     }
                 }
                 if (list.Count == 0) GUI.Label(new Rect(4, 4, 600, 40), "Brak aktywnych kontraktów. Zajrzyj na tablicę ogłoszeń w osadzie.", UIStyle.label);

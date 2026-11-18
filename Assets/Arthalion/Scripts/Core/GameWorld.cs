@@ -128,7 +128,11 @@ namespace Arthalion
                     ls.deadSpawns.Add(MapGenerator.VultureSpawnId);
                 ls.layoutVersion = 1;
             }
-            int settlementVersion = locId == "argent" ? 2 : 1;
+            int settlementVersion = locId switch
+            {
+                "argent" or "elonhall" or "cienista_skala" or "kaldorn" or "durvan" => 2,
+                _ => 1
+            };
             if (level.hasCustomSettlement && ls.layoutVersion < settlementVersion)
             {
                 layoutChanged = ls.actorsSaved || ls.objects.Count > 0 || ls.groundItems.Count > 0 || !string.IsNullOrEmpty(ls.explored);
@@ -250,15 +254,14 @@ namespace Arthalion
                 var lastVisit = new TimeState { day = ls.lastVisitDay, dayOfYearStart = state.time.dayOfYearStart };
                 bool legacySettlement = ls.layoutVersion == 0;
                 var layoutBefore = new MapGenerator(db).Generate(ld, 0, seed, Calendar.IsWinter(lastVisit),
-                    legacySettlement, legacyArgentGuild: ld.id == "argent");
+                    legacySettlement, legacyArgentGuild: ld.id == "argent", legacyLandmarks: true);
                 var migrated = new Dictionary<int, SavedObject>();
                 foreach (var o in layoutBefore.objects)
                 {
                     if (!destinations.TryGetValue(Key(o), out var queue) || queue.Count == 0)
                     {
-                        // Schowki z przebudowanej gildii znikają, ich zapisane przedmioty trafiają na plac.
-                        if (!legacySettlement && o.kind == "chest" && o.data == "guild"
-                            && ls.objects.TryGetValue(o.id, out var removed) && removed.open)
+                        // Zawartość otwartych schowków, które znikły z planu, trafia na plac.
+                        if (o.kind == "chest" && ls.objects.TryGetValue(o.id, out var removed) && removed.open)
                         {
                             var start = level.entries["start"];
                             while (ls.groundDay.Count < ls.groundItems.Count) ls.groundDay.Add(ls.lastVisitDay);

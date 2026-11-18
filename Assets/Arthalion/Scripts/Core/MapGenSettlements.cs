@@ -1,22 +1,26 @@
 using System;
+using System.Collections.Generic;
 
 namespace Arthalion
 {
     public partial class MapGenerator
     {
-        Level GenerateCustomSettlement(LocationDef d, long seed, bool legacyArgentGuild)
+        Level GenerateCustomSettlement(LocationDef d, long seed, bool legacyArgentGuild, bool legacyLandmarks)
         {
             switch (d.id)
             {
                 case "argent": BuildArgent(d, seed, legacyArgentGuild); break;
-                case "cienista_skala": BuildCienistaSkala(d, seed); break;
-                case "elonhall": BuildElonhall(d, seed); break;
+                case "cienista_skala": BuildCienistaSkala(d, seed, legacyLandmarks); break;
+                case "elonhall": BuildElonhall(d, seed, legacyLandmarks); break;
                 case "graven": BuildGraven(d, seed); break;
                 case "czarny_brod": BuildCzarnyBrod(d, seed); break;
-                case "kaldorn": BuildKaldorn(d, seed); break;
-                case "durvan": BuildDurvan(d, seed); break;
+                case "kaldorn": BuildKaldorn(d, seed, legacyLandmarks); break;
+                case "durvan": BuildDurvan(d, seed, legacyLandmarks); break;
                 case "kazalfell": BuildKazalfell(d, seed); break;
                 case "tessedorn": BuildTessedorn(d, seed); break;
+                case "blizniacze_skaly": BuildBlizniaczeSkaly(d, seed); break;
+                case "ashdath": BuildAshdath(d, seed); break;
+                case "veymark": BuildVeymark(d, seed); break;
                 default: return null;
             }
             var start = lv.entries["start"];
@@ -44,8 +48,8 @@ namespace Arthalion
                 {
                     int width = m.GId(x, y) switch
                     {
-                        "cliff_face" => 4,
-                        "chasm_face" or "chasm_slope" => 2,
+                        "cliff_face" or "mesa_top" or "spire_face" => 4,
+                        "chasm_face" or "chasm_slope" or "spire_crown" => 2,
                         _ => 0
                     };
                     if (width > 0) m.variant[m.I(x, y)] = (byte)(x % width + y % width * width);
@@ -75,13 +79,89 @@ namespace Arthalion
         }
 
         Building SettlementBuilding(string type, int x, int y, int w, int h, string name = null, string god = null,
-            string wall = "wall_stone", string floor = "wood_floor", int side = 2, string roof = null, bool showOnMap = true)
+            string wall = "wall_stone", string floor = "wood_floor", int side = 2, string roof = null, bool showOnMap = true,
+            bool carved = false, string facade = null)
         {
-            var b = new Building { type = type, r = new RectI(x, y, w, h), name = name, god = god, roofMaterial = roof };
+            var b = new Building { type = type, r = new RectI(x, y, w, h), name = name, god = god, roofMaterial = roof, carved = carved };
             BuildRoom(b, wall, god == null ? floor : "temple_floor", side);
             buildings.Add(b);
             Furnish(b, showOnMap);
+            if (facade != null) lv.roofs[lv.roofs.Count - 1].facade = facade;
             return b;
+        }
+
+        void PaveSettlementApproaches()
+        {
+            bool Paved(int x, int y) => IsRoadNear(x, y)
+                || m.GId(x, y) is "rock_steps" or "iron_walkway" or "suspended_edge" or "dock";
+            bool Open(P2 p) => m.In(p) && m.zone[m.I(p.x, p.y)] != 2 && !m.G(p.x, p.y).water && !lv.Blocked(p.x, p.y);
+            var fronts = new HashSet<P2>();
+            foreach (var b in buildings)
+                if (b.doorSide >= 0) fronts.Add(b.door + SideDir[b.doorSide]);
+
+            // Usuń krótkie, jednopolowe końcówki dochodzące prosto do ściany bez wejścia.
+            var stubs = new Dictionary<P2, string>();
+            foreach (var b in buildings)
+                for (int side = 0; side < SideDir.Length; side++)
+                {
+                    var d = SideDir[side];
+                    int length = d.x == 0 ? b.r.w : b.r.h;
+                    for (int i = 1; i < length - 1; i++)
+                    {
+                        var p = d.x == 0
+                            ? new P2(b.r.x + i, d.y < 0 ? b.r.y - 1 : b.r.y + b.r.h)
+                            : new P2(d.x < 0 ? b.r.x - 1 : b.r.x + b.r.w, b.r.y + i);
+                        var across = new P2(d.y, d.x);
+                        var shoulder = p + across;
+                        var other = new P2(p.x - across.x, p.y - across.y);
+                        string ground = m.GId(p.x, p.y);
+                        if (ground != "dirt_road" && ground != "cobble") continue;
+                        if (!Open(p) || fronts.Contains(p) || lv.ObjectAt(p.x, p.y) != null || m.HasF(p.x, p.y)
+                            || !Open(p + d) || !Paved(p.x + d.x, p.y + d.y)
+                            || !Open(shoulder) || !Open(other) || Paved(shoulder.x, shoulder.y) || Paved(other.x, other.y)) continue;
+                        stubs[p] = m.GId(shoulder.x, shoulder.y);
+                    }
+                }
+            foreach (var stub in stubs) m.SetG(stub.Key.x, stub.Key.y, stub.Value);
+
+            // Jedno przeszukanie od wszystkich ulic wyznacza dojścia bez wycinania płotów, roślin i schodów.
+            var queue = new Queue<P2>();
+            var distance = new short[m.w * m.h];
+            var towardStreet = new int[distance.Length];
+            for (int y = 0; y < m.h; y++)
+                for (int x = 0; x < m.w; x++)
+                    if (Paved(x, y) && Open(new P2(x, y)))
+                    {
+                        distance[m.I(x, y)] = 1;
+                        queue.Enqueue(new P2(x, y));
+                    }
+            while (queue.Count > 0)
+            {
+                var p = queue.Dequeue();
+                int index = m.I(p.x, p.y);
+                if (distance[index] >= 25) continue;
+                foreach (var d in P2.Dirs4)
+                {
+                    var q = p + d;
+                    if (!Open(q)) continue;
+                    int next = m.I(q.x, q.y);
+                    if (distance[next] != 0) continue;
+                    distance[next] = (short)(distance[index] + 1);
+                    towardStreet[next] = index;
+                    queue.Enqueue(q);
+                }
+            }
+            foreach (var front in fronts)
+            {
+                if (!Open(front)) continue;
+                int i = m.I(front.x, front.y);
+                if (distance[i] <= 1) continue;
+                int street = i;
+                while (distance[street] > 1) street = towardStreet[street];
+                string surface = m.GId(street % m.w, street / m.w) == "dirt_road" ? "dirt_road" : "cobble";
+                for (; distance[i] > 1; i = towardStreet[i])
+                    m.SetG(i % m.w, i / m.w, surface);
+            }
         }
 
         void HouseRow(int x, int y, int count, int spacing, string wall = "wall_stone", string floor = "wood_floor", int side = 2, string roof = null)
@@ -209,8 +289,8 @@ namespace Arthalion
 
             SettlementBuilding("inn", 13, 13, 12, 8, "Karczma „Pod Oszronioną Belką”");
             SettlementBuilding("smith", 43, 14, 10, 7);
-            SettlementBuilding("shop", 14, 30, 10, 6, "Skład przy Moście", side: 0);
-            SettlementBuilding("barracks", 42, 30, 11, 7, "Koszary i areszt nad Estrą", side: 0);
+            SettlementBuilding("shop", 14, 30, 10, 6, side: 0);
+            SettlementBuilding("barracks", 42, 30, 11, 7, side: 0);
             SettlementBuilding("house", 27, 14, 6, 6);
             SettlementBuilding("house", 55, 14, 7, 6);
             SettlementBuilding("house", 26, 30, 7, 6, side: 0);
@@ -285,7 +365,7 @@ namespace Arthalion
             SettlementBuilding("guild", 12, 49, 12, 8, side: 0);
             SettlementPave(4, 20, 13, 10, "basalt_floor", replaceTerrain: true);
             SettlementBuilding("temple", 6, 21, 9, 7, "Kaplica Pansusa", "pansus", roof: "slate");
-            SettlementBuilding("shop", 81, 34, 11, 7, "Wisząca Hala Handlowa");
+            SettlementBuilding("shop", 81, 34, 11, 7);
             SettlementBuilding("warehouse", 82, 46, 9, 6, side: 0);
             SettlementBuilding("smith", 45, 70, 8, 6, side: 1);
             SettlementBuilding("house", 56, 70, 8, 6, side: 3);
@@ -303,7 +383,7 @@ namespace Arthalion
             SettlementEntries(new P2(53, 44), new P2(2, 43), "Trakt Ligortu");
         }
 
-        void BuildCienistaSkala(LocationDef d, long seed)
+        void BuildCienistaSkala(LocationDef d, long seed, bool legacy)
         {
             SettlementGround(d, seed, 98, 88);
             roadTile = "rock_steps";
@@ -337,17 +417,24 @@ namespace Arthalion
             SettlementPave(33, 40, 16, 5, "rock_floor", replaceTerrain: true);
             SettlementPave(39, 41, 5, 5, "cobble");
             SettlementPave(51, 50, 13, 10);
-            Lake(57, 54, 4, 2, "water_shallow", "water_deep");
+            if (legacy) Lake(57, 54, 4, 2, "water_shallow", "water_deep");
             SettlementSquare(new P2(46, 70), "Wielki Targ", well: false);
             const string adobe = "wall_sandstone", floor = "sandstone_floor";
             SettlementBuilding("temple", 34, 29, 15, 12, god: "pansus");
             SettlementBuilding("temple", 31, 10, 14, 9, "Klasztor Milczącego Gromu", "buaan", wall: adobe, roof: "copper");
-            SettlementBuilding("house", 48, 10, 7, 7, wall: adobe, floor: floor, roof: "copper");
+            SettlementBuilding("house", 48, 10, 7, 7, legacy ? null : "Wieża Nocnego Ognia",
+                wall: adobe, floor: floor, roof: "copper", facade: legacy ? null : "tower_night_fire");
             SettlementBuilding("house", 57, 10, 6, 7, wall: adobe, floor: floor);
-            m.SetF(49, 18, "storm_beacon");
+            if (legacy) m.SetF(49, 18, "storm_beacon");
+            else
+            {
+                SettlementPave(49, 17, 5, 4, "rock_steps");
+                m.SetF(49, 17, "brazier");
+                m.SetF(53, 17, "brazier");
+            }
             m.SetF(29, 19, "lanar_statue");
             m.SetF(46, 19, "lanar_statue");
-            lv.AddLabel("Wieża Nocnego Ognia", 50, 17, "landmark", 50, 19);
+            lv.AddLabel("Wieża Nocnego Ognia", 51, legacy ? 17 : 10, "landmark", legacy ? 50 : 51, legacy ? 19 : 17);
             SettlementBuilding("smith", 20, 46, 9, 7, wall: adobe, floor: floor);
             SettlementBuilding("inn", 19, 59, 12, 8, wall: adobe, floor: floor, side: 0);
             SettlementBuilding("stable", 13, 69, 11, 7, wall: adobe, floor: floor, side: 0);
@@ -361,15 +448,29 @@ namespace Arthalion
             HouseRow(29, 69, 1, 9, adobe, floor, side: 0);
             HouseRow(55, 76, 2, 9, adobe, floor, side: 0);
 
-            lv.AddObject("well", 62, 57, "well", true).name = "Studnia cysterny";
-            lv.AddLabel("Cysterna", 59, 51, "cistern", 61, 58);
+            if (legacy)
+            {
+                lv.AddObject("well", 62, 57, "well", true).name = "Studnia cysterny";
+                lv.AddLabel("Cysterna", 59, 51, "cistern", 61, 58);
+            }
+            else
+            {
+                for (int x = 56; x <= 62; x++) m.SetF(x, 51, "wall_sandstone");
+                for (int y = 52; y <= 57; y++) m.SetF(55, y, "wall_sandstone");
+                m.SetF(62, 52, "barrel");
+                m.SetF(62, 53, "crate");
+                m.SetF(56, 57, "brazier");
+                m.SetF(62, 57, "brazier");
+                lv.AddObject("well", 58, 53, "cistern_head", true).name = "Studnia podziemnej cysterny";
+                lv.AddLabel("Cysterna", 59, 51, "cistern", 59, 56);
+            }
             lv.entries["npc:strazniczka_aldis"] = new P2(63, 56);
             SettlementWalls(new RectI(7, 43, 84, 37), adobe);
             ScatterFeatures(0.12f, (x, y) => m.zone[m.I(x, y)] == 0 && FreeOutside(x, y) && (y > 80 || x < 6 || x > 92));
             SettlementEntries(new P2(46, 72), new P2(46, 84), "Trakt karawan");
         }
 
-        void BuildElonhall(LocationDef d, long seed)
+        void BuildElonhall(LocationDef d, long seed, bool legacy)
         {
             SettlementGround(d, seed, 126, 96);
             SettlementChannel(false, 5, new P2(0, 46), new P2(32, 45), new P2(62, 48), new P2(92, 46), new P2(125, 49));
@@ -410,21 +511,26 @@ namespace Arthalion
             PlaceDungeonStairs(d.dungeon, 90, 27);
             m.SetF(88, 29, "gravestone");
             m.SetF(92, 29, "gravestone");
-            SettlementBuilding("shop", 19, 23, 11, 8, "Giełda Ant-Ryiańska");
+            SettlementBuilding("shop", 19, 23, 11, 8);
             SettlementBuilding("barracks", 103, 25, 11, 8);
             SettlementBuilding("smith", 12, 24, 7, 7);
             SettlementBuilding("inn", 31, 60, 12, 8, wall: "wall_wood");
             SettlementBuilding("temple", 45, 58, 12, 10, "Kaplica Vinriego", "vinri", roof: "slate");
-            SettlementBuilding("guild", 80, 59, 13, 10, "Wysoka Akademia", roof: "copper");
-            SettlementBuilding("alchemist", 101, 60, 11, 8, "Cech Alchemików");
+            if (legacy) SettlementBuilding("guild", 80, 59, 13, 10, "Wysoka Akademia", roof: "copper");
+            else SettlementBuilding("guild", 86, 61, 9, 8, "Wysoka Akademia", roof: "copper", facade: "tower_academy");
+            SettlementBuilding("alchemist", 101, 60, 11, 8);
             SettlementBuilding("stable", 104, 75, 11, 7);
             SettlementBuilding("warehouse", 8, 53, 6, 7);
-            SettlementPave(71, 60, 7, 9);
-            Lake(74, 64, 2, 2, "water_shallow", "water_shallow");
-            m.SetF(71, 61, "garden");
-            m.SetF(77, 61, "lamp_post");
-            m.SetF(77, 67, "garden");
-            lv.AddLabel("Świetlisty Ogród", 74, 61, "landmark", 74, 61);
+            if (legacy)
+            {
+                SettlementPave(71, 60, 7, 9);
+                Lake(74, 64, 2, 2, "water_shallow", "water_shallow");
+                m.SetF(71, 61, "garden");
+                m.SetF(77, 61, "lamp_post");
+                m.SetF(77, 67, "garden");
+                lv.AddLabel("Świetlisty Ogród", 74, 61, "landmark", 74, 61);
+            }
+            else BuildLuminousGarden();
 
             HouseRow(11, 12, 3, 8, wall: "wall_wood");
             HouseRow(76, 12, 2, 8);
@@ -504,7 +610,7 @@ namespace Arthalion
             SettlementBuilding("barracks", 33, 22, 13, 10, "Wieża Bródna", roof: "slate");
             SettlementBuilding("inn", 12, 23, 11, 8, wall: "wall_wood");
             SettlementBuilding("smith", 15, 42, 9, 7);
-            SettlementBuilding("warehouse", 33, 42, 9, 7, "Skład przeładunkowy");
+            SettlementBuilding("warehouse", 33, 42, 9, 7);
             HouseRow(12, 15, 2, 8, wall: "wall_wood");
             HouseRow(13, 53, 3, 8, wall: "wall_wood", side: 0);
             HouseRow(66, 25, 1, 8, wall: "wall_wood");
@@ -515,7 +621,7 @@ namespace Arthalion
             SettlementEntries(new P2(24, 36), new P2(2, 35), "Droga do Elonhall");
         }
 
-        void BuildKaldorn(LocationDef d, long seed)
+        void BuildKaldorn(LocationDef d, long seed, bool legacy)
         {
             SettlementGround(d, seed, 120, 94);
             SettlementChannel(true, 4, new P2(25, 0), new P2(24, 27), new P2(27, 46), new P2(27, 70));
@@ -525,7 +631,7 @@ namespace Arthalion
             SettlementPave(39, 52, 69, 4);
             SettlementPave(38, 17, 5, 41);
             SettlementPave(54, 28, 4, 66);
-            SettlementPave(78, 30, 5, 34);
+            SettlementPave(78, legacy ? 30 : 40, 5, legacy ? 34 : 24);
             SettlementPave(99, 17, 4, 38);
             SettlementPave(45, 80, 60, 3, "dirt_road");
             SettlementBridge(new P2(15, 43), new P2(36, 43), 5);
@@ -542,16 +648,26 @@ namespace Arthalion
                 for (int y = edge; y <= edge + 2; y++) m.SetG(x, y, "cliff_face");
             }
             SettlementPave(67, 22, 6, 20, "rock_steps", replaceTerrain: true);
+            if (!legacy)
+            {
+                SettlementPave(67, 30, 6, 12);
+                SettlementPave(73, 39, 10, 2);
+                foreach (int y in new[] { 31, 36, 40 })
+                {
+                    m.SetF(66, y, "banner");
+                    m.SetF(73, y, "lamp_post");
+                }
+            }
             SettlementPave(81, 24, 17, 6, "cobble", replaceTerrain: true);
             var citadel = SettlementBuilding("castle", 60, 9, 21, 13, "Cytadela Królewska", roof: "slate");
             lv.entries["castle"] = new P2(citadel.door.x, citadel.door.y + 1);
             SettlementBuilding("temple", 83, 13, 14, 11, god: "pansus", roof: "copper");
             m.SetF(91, 26, "tree_gold");
             SettlementBuilding("temple", 43, 12, 12, 11, god: "orillan", roof: "slate");
-            SettlementBuilding("barracks", 39, 29, 13, 10, "Koszary królewskie");
+            SettlementBuilding("barracks", 39, 29, 13, 10);
             SettlementBuilding("smith", 37, 47, 8, 7);
-            SettlementBuilding("shop", 64, 51, 12, 8, "Gildia Kupiecka");
-            SettlementBuilding("guild", 68, 31, 12, 8);
+            SettlementBuilding("shop", 64, 51, 12, 8);
+            SettlementBuilding("guild", legacy ? 68 : 74, 31, legacy ? 12 : 9, 8);
             SettlementBuilding("alchemist", 100, 24, 10, 7, wall: "wall_wood");
             SettlementBuilding("inn", 85, 49, 12, 8, wall: "wall_wood");
             SettlementBuilding("stable", 59, 78, 11, 8, wall: "wall_wood", side: 3);
@@ -569,7 +685,7 @@ namespace Arthalion
             SettlementEntries(new P2(65, 45), new P2(2, 43), "Gościniec Ligortu");
         }
 
-        void BuildDurvan(LocationDef d, long seed)
+        void BuildDurvan(LocationDef d, long seed, bool legacy)
         {
             SettlementGround(d, seed, 124, 98);
             roofStyle = "slate";
@@ -602,12 +718,12 @@ namespace Arthalion
             SettlementPave(61, 24, 9, 15, "rock_steps", replaceTerrain: true);
             var castle = SettlementBuilding("castle", 55, 10, 24, 15, "Twierdza Ostilgara", roof: "slate");
             lv.entries["castle"] = new P2(castle.door.x, castle.door.y + 1);
-            SettlementBuilding("stable", 81, 12, 13, 9, "Stajnie Królewskie");
+            SettlementBuilding("stable", 81, 12, 13, 9);
             SettlementBuilding("barracks", 16, 43, 13, 9);
-            SettlementBuilding("temple", 47, 37, 12, 11, god: "tigarus");
+            SettlementBuilding("temple", 47, legacy ? 37 : 35, 12, legacy ? 11 : 10, god: "tigarus", side: legacy ? 2 : 3);
             SettlementBuilding("temple", 72, 38, 13, 11, god: "orillan");
             SettlementBuilding("temple", 46, 59, 13, 10, god: "vinri");
-            SettlementBuilding("smith", 51, 49, 10, 8, "Kuźnia Czerwonej Stali", side: 2);
+            SettlementBuilding("smith", 51, legacy ? 49 : 46, 10, legacy ? 8 : 7, "Kuźnia Czerwonej Stali", side: 2);
             SettlementBuilding("alchemist", 96, 42, 11, 9);
             SettlementBuilding("inn", 12, 73, 12, 8);
             SettlementBuilding("guild", 77, 53, 12, 10, "Archiwum Galithii");
@@ -661,7 +777,7 @@ namespace Arthalion
             SettlementBuilding("smith", 44, 51, 13, 9, "Wielka Kuźnia „Gardziel”", roof: "slate");
             SettlementBuilding("guild", 81, 26, 14, 10, "Gildia Alchemików", roof: "slate");
             SettlementBuilding("alchemist", 80, 47, 10, 8, roof: "slate");
-            SettlementBuilding("warehouse", 97, 28, 8, 8, "Ślepy Magazyn", roof: "slate");
+            SettlementBuilding("warehouse", 97, 28, 8, 8, roof: "slate");
             SettlementBuilding("warehouse", 98, 47, 7, 7, roof: "slate");
             HouseRow(16, 17, 1, 8, roof: "slate");
             HouseRow(28, 52, 2, 8, roof: "slate");
@@ -676,6 +792,174 @@ namespace Arthalion
             SettlementWalls(new RectI(8, 12, 98, 54), "wall_stone");
             ScatterFeatures(0.15f, (x, y) => m.zone[m.I(x, y)] == 0 && FreeOutside(x, y));
             SettlementEntries(new P2(40, 45), new P2(2, 44), "Droga z Veymark");
+        }
+
+        void BuildLuminousGarden()
+        {
+            SettlementPave(69, 58, 16, 12);
+            SettlementPave(72, 55, 3, 5);
+            SettlementPave(77, 68, 15, 3);
+
+            foreach (int x in new[] { 71, 79 })
+                foreach (int y in new[] { 59, 66 })
+                {
+                    SettlementPave(x, y, 5, 3, "grass_lush");
+                    m.SetF(x, y + 1, "tree_birch");
+                    m.SetF(x + 4, y + 1, "tree_gold");
+                    m.SetF(x + 1, y, "hedge");
+                    m.SetF(x + 3, y, "hedge");
+                    m.SetF(x + 2, y, "flowers_red");
+                    m.SetF(x, y + 2, "flowers_yellow");
+                    m.SetF(x + 1, y + 2, "flowers_blue");
+                    m.SetF(x + 2, y + 1, "flowers_yellow");
+                    m.SetF(x + 3, y + 2, "flowers_red");
+                    m.SetF(x + 4, y + 2, "flowers_blue");
+                }
+            foreach (int x in new[] { 70, 84 })
+                foreach (int y in new[] { 59, 68 })
+                {
+                    SettlementPave(x, y, 1, 1, "grass_lush");
+                    m.SetF(x, y, "tree_willow");
+                }
+            foreach (int x in new[] { 73, 81 })
+            {
+                SettlementPave(x - 1, 63, 3, 2, "fountain_base");
+                m.SetF(x, 64, "garden_fountain");
+            }
+            foreach (int x in new[] { 70, 76, 78, 84 })
+            {
+                m.SetF(x, 62, "garden_lamp");
+                m.SetF(x, 65, "bench");
+            }
+            lv.AddLabel("Świetlisty Ogród", 77, 60, "landmark", 77, 64);
+        }
+
+        void BuildBlizniaczeSkaly(LocationDef d, long seed)
+        {
+            SettlementGround(d, seed, 88, 68);
+            roadTile = "rock_steps";
+
+            void Spire(int cx, int crown, int width, int foot, double phase)
+            {
+                for (int x = cx - width; x <= cx + width; x++)
+                {
+                    double dx = (x - cx) / (double)width;
+                    int top = crown + (int)(14 * dx * dx + 2.5 * Math.Sin(x * 0.52 + phase));
+                    int bottom = foot - (int)(8 * dx * dx + 2 * Math.Sin(x * 0.44 + phase));
+                    int shoulder = top + 4 + (int)(2 * Math.Cos(x * 0.33 + phase));
+                    for (int y = top; y <= bottom + 2; y++)
+                        m.SetG(x, y, y > bottom ? "overhang_shade" : y <= shoulder ? "spire_crown" : "spire_face");
+                }
+            }
+            Spire(25, 10, 16, 50, 0);
+            Spire(64, 7, 17, 51, 1.8);
+            for (int y = 20; y <= 52; y++)
+            {
+                double center = 44 + Math.Sin(y * 0.22);
+                double radius = 5.8 * Math.Sin(Math.PI * (y - 20) / 32);
+                for (int x = 38; x <= 50; x++)
+                {
+                    double edge = radius - Math.Abs(x - center);
+                    if (m.G(x, y).walk && edge > 0.5)
+                        m.SetG(x, y, edge > 2.6 ? "chasm" : edge > 1.4 ? "chasm_slope" : "chasm_face");
+                }
+            }
+
+            SettlementPave(12, 32, 27, 7, "cave_floor", replaceTerrain: true);
+            SettlementPave(50, 31, 27, 8, "cave_floor", replaceTerrain: true);
+            SettlementPave(14, 34, 24, 3);
+            SettlementPave(51, 34, 25, 3);
+            SettlementPave(23, 37, 3, 10, "rock_steps", replaceTerrain: true);
+            SettlementPave(23, 45, 11, 3, "rock_floor", replaceTerrain: true);
+            SettlementPave(31, 46, 3, 9, "rock_steps", replaceTerrain: true);
+            SettlementPave(31, 54, 3, 14, "dirt_road");
+            SettlementPave(18, 55, 20, 5, "dirt_road");
+            for (int y = 34; y <= 36; y++)
+                for (int x = 38; x <= 50; x++)
+                {
+                    SettlementPave(x, y, 1, 1, "bridge_east", replaceTerrain: true);
+                    if (y is 34 or 36) m.SetF(x, y, "rope_rail_east");
+                }
+
+            const string rock = "mountain_wall";
+            SettlementBuilding("inn", 14, 23, 10, 9, BuildingLabel("inn"), wall: rock, floor: "cave_floor", carved: true);
+            SettlementBuilding("smith", 27, 24, 10, 8, wall: rock, floor: "stone_floor", carved: true);
+            SettlementBuilding("temple", 54, 20, 12, 11, god: "pansus", wall: rock, carved: true);
+            SettlementBuilding("shop", 68, 23, 9, 8, wall: rock, floor: "cave_floor", carved: true);
+            SettlementBuilding("house", 14, 39, 7, 6, wall: rock, floor: "cave_floor", side: 0, carved: true);
+            SettlementBuilding("jail", 28, 39, 10, 6, wall: rock, floor: "cave_floor", side: 0, carved: true);
+            SettlementBuilding("house", 53, 39, 7, 7, wall: rock, floor: "cave_floor", side: 0, carved: true);
+            SettlementBuilding("warehouse", 64, 39, 10, 8, wall: rock, floor: "cave_floor", side: 0, carved: true);
+            SettlementBuilding("stable", 19, 53, 10, 7, wall: "wall_wood", side: 1);
+            foreach (int x in new[] { 15, 26, 36, 52, 66, 76 }) m.SetF(x, 36, "brazier");
+            lv.AddObject("notice", 63, 35, "notice_board", true).name = "Tablica ogłoszeń";
+            lv.AddLabel("Korzenny Most", 44, 32, "landmark", 44, 35);
+            lv.entries["plaza"] = new P2(60, 35);
+            ScatterFeatures(biome.featureDensity, (x, y) => m.zone[m.I(x, y)] == 0 && FreeOutside(x, y));
+            SettlementEntries(new P2(32, 54), new P2(32, 64), "Ścieżka przez Wilcze Bory");
+        }
+
+        void BuildAshdath(LocationDef d, long seed)
+        {
+            SettlementGround(d, seed, 70, 54);
+            int cx = 34, cy = 24;
+            for (int y = 12; y <= 36; y++)
+                for (int x = 16; x <= 52; x++)
+                {
+                    double dx = (x - cx) / 17.0, dy = (y - cy) / 11.0;
+                    double distance = dx * dx + dy * dy + (U.Noise(seed, x * 0.25f, y * 0.25f) - 0.5f) * 0.22f;
+                    if (distance > 1) continue;
+                    string ground = distance < 0.36 ? "water_deep"
+                        : distance < 0.64 ? "water_shallow" : distance < 0.78 ? "mud" : "grass_lush";
+                    m.SetG(x, y, ground);
+                    if (distance >= 0.79 && (x + 2 * y) % 6 == 0) m.SetF(x, y, "tree_palm");
+                    else if (distance is >= 0.62 and < 0.75 && (x + y) % 4 == 0) m.SetF(x, y, "reeds");
+                }
+            roadTile = "dirt_road";
+            SettlementPave(0, 37, 70, 4, roadTile);
+            SettlementPave(13, 16, 3, 22, roadTile);
+            SettlementPave(52, 15, 3, 24, roadTile);
+            SettlementPave(32, 33, 5, 6, roadTile);
+            SettlementSquare(new P2(34, 40), "Rynek", well: false);
+            RiverPier(new P2(34, 34), 4, new P2(0, -1), "Ujęcie wody", arrival: false);
+            const string adobe = "wall_sandstone", floor = "sandstone_floor";
+            SettlementBuilding("inn", 8, 26, 11, 8, BuildingLabel("inn"), wall: adobe, floor: floor);
+            SettlementBuilding("shop", 44, 42, 9, 7, wall: adobe, floor: floor, side: 0);
+            SettlementBuilding("temple", 53, 22, 11, 9, god: "buaan", wall: adobe);
+            SettlementBuilding("jail", 59, 41, 8, 7, wall: adobe, floor: floor, side: 0);
+            SettlementBuilding("house", 5, 13, 7, 7, wall: adobe, floor: floor, side: 1);
+            SettlementBuilding("house", 55, 10, 8, 7, wall: adobe, floor: floor, side: 3);
+            SettlementBuilding("house", 16, 43, 7, 7, wall: adobe, floor: floor, side: 0);
+            for (int x = 24; x < 43; x += 5) m.SetF(x, 46, "tent");
+            foreach (int x in new[] { 23, 27, 31, 37, 42, 46 })
+                if (!m.G(x, 33).water && !m.HasF(x, 33)) m.SetF(x, 33, "ruin_pillar");
+            ScatterFeatures(0.12f, (x, y) => m.zone[m.I(x, y)] == 0 && FreeOutside(x, y) && m.GId(x, y) != "grass_lush");
+            SettlementEntries(new P2(34, 39), new P2(2, 38), "Trakt karawan");
+        }
+
+        void BuildVeymark(LocationDef d, long seed)
+        {
+            SettlementGround(d, seed, 76, 60);
+            SettlementChannel(true, 5, new P2(41, 0), new P2(38, 19), new P2(39, 32), new P2(42, 48), new P2(45, 59));
+            SettlementPave(0, 29, m.w, 7);
+            SettlementPave(30, 28, 19, 9, "bridge_stone", replaceTerrain: true);
+            for (int x = 30; x < 49; x++)
+                foreach (int y in new[] { 28, 36 }) m.SetF(x, y, "wall_stone");
+            foreach (int x in new[] { 30, 48 })
+                foreach (int y in new[] { 29, 35 }) m.SetF(x, y, "brazier");
+            SettlementPave(12, 16, 4, 33);
+            SettlementPave(59, 16, 4, 33);
+            SettlementSquare(new P2(20, 33), "Rynek");
+            SettlementBuilding("inn", 12, 19, 11, 8, BuildingLabel("inn"));
+            SettlementBuilding("smith", 18, 39, 9, 7, side: 0);
+            SettlementBuilding("barracks", 50, 19, 11, 8, roof: "slate");
+            SettlementBuilding("house", 52, 40, 7, 7, side: 0);
+            SettlementBuilding("warehouse", 64, 20, 7, 7, side: 2);
+            SettlementWalls(new RectI(8, 14, 22, 37), "wall_stone");
+            SettlementWalls(new RectI(49, 14, 24, 37), "wall_stone");
+            lv.AddLabel("Szeroki Most", 39, 27, "landmark", 39, 32);
+            ScatterFeatures(0.12f, (x, y) => m.zone[m.I(x, y)] == 0 && FreeOutside(x, y));
+            SettlementEntries(new P2(20, 32), new P2(2, 32), "Trakt z Graven");
         }
     }
 }

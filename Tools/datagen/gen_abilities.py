@@ -13,7 +13,7 @@ ab("charge","Szarża","Pędzisz na wroga i uderzasz z impetem.",energy=8,cooldow
 ab("battle_cry","Okrzyk bojowy","Zastrasza pobliskich wrogów i dodaje ci zapału.",kind="spell",target="self",radius=3,energy=8,cooldown=15,effects=[e("fear",4,0.5)],selfEffects=[e("battle_fury",8)],reqLevel=4,hostileMagic=False)
 ab("defensive_stance","Postawa obronna","Osłaniasz się: blok, unik i pancerz rosną, ruch zwalnia.",kind="self",target="self",energy=4,cooldown=6,selfEffects=[e("defensive",8)],reqLevel=3)
 ab("whirlwind","Wir ostrzy","Uderzasz wszystkich wokół siebie.",energy=12,cooldown=6,radius=1,dmgMult=0.9,reqLevel=7,reqWeapon="sword|axe|mace|spear|staff")
-ab("second_wind","Drugi oddech","Zbierasz siły w środku walki: leczy rany.",kind="self",target="self",energy=0,cooldown=40,heal=25,reqLevel=5)
+ab("second_wind","Drugi oddech","Zbierasz siły i leczysz rany.",kind="self",target="self",energy=12,cooldown=40,heal=25,reqLevel=5)
 ab("executioner","Cios kata","Morderczy cios – dobija rannych.",energy=15,cooldown=10,dmgMult=1.4,execMult=2.5,execBelow=0.35,effects=[e("bleed",4,0.6,2)],reqLevel=8)
 ab("iron_skin","Żelazna skóra","Ciało zahartowane w niezliczonych potyczkach.",kind="passive",passive={"armor":1,"hp":10},reqLevel=3)
 ab("weapon_master","Mistrz oręża","Lata ćwiczeń z każdym rodzajem oręża.",kind="passive",passive={"acc":5,"crit":3},reqLevel=4)
@@ -210,7 +210,7 @@ prof("mercenary","Najemnik","Miecz do wynajęcia. W czasach, gdy armie Ant-Ryian
  ["shield_bash","defensive_stance","charge","battle_cry","second_wind","whirlwind","executioner","iron_skin","weapon_master","relentless"],35,"#7a3a2a")
 prof("hunter","Tropiciel","Łowca i przewodnik, który zna szlaki Bezkresnej Puszczy i stepów Ant-Ryianu. Łuk, kamuflaż i wiedza o bestiach – oraz o tym, które z nich są święte.",
  {"zrecznosc":2,"percepcja":1},{"ranged":20,"survival":15,"herbalism":10,"stealth":5},{"weapon":"hunting_bow","body":"leather_jacket","legs":"leather_trousers","cloak":"travel_cloak"},
- [("arrows",50),("iron_dagger",1),("ration",6),("bandage",2)],["aimed_shot"],
+ [("arrows",50),("iron_dagger",1),("ration",6),("bandage",2),("healing_potion",1)],["aimed_shot"],
  ["pinning_shot","hunters_mark","double_shot","camouflage","poison_arrow","volley","trailblazer","skinner","eagle_eye","heart_shot"],25,"#3a5a2a")
 prof("priest","Kapłan","Wyświęcony sługa jednego z pięciu bogów, noszący Znamię na lewym przedramieniu. Jako jedyny może legalnie władać magią – ale tylko żywiołem swojego boga. Każde zaklęcie zostawia Piętno na ciele.",
  {"wola":2,"oglada":1},{"magic":20,"herbalism":5},{"weapon":"oak_staff","body":"priest_robe","legs":"linen_trousers"},
@@ -227,7 +227,7 @@ prof("alchemist","Alchemik","Uczeń gnomich mistrzów z Kazalfell. Zna składnik
  recipes=["healing_potion","healing_ointment","szarzyca_tea","szarzyca_ointment","zimnica_tea","zmijorosl_ointment","antidote","sleep_elixir","sleep_tea","elixir_awareness","night_essence","szelma_draught","paralyzing_gas","spider_venom","hasai_venom","scorpion_venom","last_breath","blood_salve","acid_all","rust_ointment","alchemical_fire","blessed_elixir"])
 prof("smuggler","Przemytnik","Ktoś musi przewozić towary, których nie lubią celnicy – i fałszywe Znamiona, których nie lubią kapłani. Zwinny, wygadany, groźny z ukrycia.",
  {"zrecznosc":2,"oglada":1},{"stealth":20,"trade":15,"melee":10},{"weapon":"iron_dagger","body":"leather_jacket","legs":"leather_trousers","cloak":"dark_cloak"},
- [("lockpick",5),("wolf_poison",1),("ration",3),("throwing_knives",6)],["backstab"],
+ [("lockpick",5),("wolf_poison",1),("ration",3),("throwing_knives",6),("healing_potion",1)],["backstab"],
  ["dirty_trick","poisoned_blade","vanish","evasion_master","haggler","hamstring","smoke_screen","sticky_fingers"],60,"#2a2a3a")
 prof("blacksmith","Kowal","Syn kuźni – zna żar, młot i kowadło. Naprawi każdy pancerz, ulepszy ostrze i wyryje na nim runę, a w walce jego młot kruszy hełmy. Bez dobrego sprzętu nie da się przeżyć na traktach Arthalionu, a kowal ma go zawsze w najlepszym stanie.",
  {"sila":2,"kondycja":1},{"smithing":30,"melee":15,"trade":5},{"weapon":"smith_hammer","offhand":"buckler","body":"smith_apron","legs":"leather_trousers"},

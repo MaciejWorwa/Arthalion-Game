@@ -10,6 +10,7 @@ namespace Arthalion
     {
         public int x, y, w, h;          // prostokąt budynku (ze ścianami)
         public string mat;              // thatch, shingle, slate, clay, copper, flat
+        public string facade;           // opcjonalna grafika całej bryły, kotwiczona przy przedniej ścianie
         public bool snow;
         public int chimney = -1;        // kolumna komina (względem x) albo -1
         public int doorSide = 2, doorX, doorY;   // drzwi (do mapy i dojścia); od tyłu/boku widać je, gdy dach blednie przy zbliżeniu

@@ -25,6 +25,7 @@ namespace Arthalion
         public string name;          // nazwa na mapie i na szyldzie
         public string wall;
         public string roofMaterial;
+        public bool carved;
         public List<P2> npcSpots = new List<P2>();
     }
 
@@ -65,7 +66,7 @@ namespace Arthalion
         public Level Generate(LocationDef def, int depth, long seed, bool isWinter)
             => Generate(def, depth, seed, isWinter, legacySettlement: false);
 
-        internal Level Generate(LocationDef def, int depth, long seed, bool isWinter, bool legacySettlement, bool legacyArgentGuild = false)
+        internal Level Generate(LocationDef def, int depth, long seed, bool isWinter, bool legacySettlement, bool legacyArgentGuild = false, bool legacyLandmarks = false)
         {
             ld = def; winter = isWinter;
             Level res = null;
@@ -74,7 +75,7 @@ namespace Arthalion
             if (def.id == "warsztat_prochmistrza") res = GeneratePowderWorkshop(seed);
             else if (floor > 0) res = GenerateTower(def, depth, floor, seed);
             else if (depth > 0 && def.dungeon != null) res = GenerateDungeon(def, depth, seed, out dungeonRooms);
-            else if (depth == 0 && !legacySettlement) res = GenerateCustomSettlement(def, seed, legacyArgentGuild);
+            else if (depth == 0 && !legacySettlement) res = GenerateCustomSettlement(def, seed, legacyArgentGuild, legacyLandmarks);
             if (res == null)
             {
                 switch (def.type)
@@ -111,6 +112,7 @@ namespace Arthalion
             if (floor == 0) PlaceTraps(def, depth, seed);
             if (depth == 0 && def.id == "szary_jezyk") AddGreyTongueShallows(seed);
             if (dungeonRooms != null && def.dungeon.id == "slono_harbor") FloodHarborRooms(dungeonRooms);
+            if (dungeonRooms != null && def.dungeon.id == "cistern_drains") BuildCisternReservoir(dungeonRooms);
             // Append the new veins after existing objects so their IDs stay stable in saved games.
             if (def.id == "kazallach" && depth > 0) PlaceKazallachVeins();
             // szczątki smoków (Dolina Kości) i juki Łowców Smoków (Smocze Lasy) – też na końcu, osobnym losowaniem
@@ -120,6 +122,7 @@ namespace Arthalion
             if (depth == 0) PlaceQuestTrails(def.id);
             if (def.dungeon?.id == "wrota_halls" && depth == def.UndergroundLevels) BuildDeathGateChamber();
             if (depth == 0 && def.tower != null) PlaceTowerEntrance(def);
+            if (depth == 0 && res.settlement && !legacySettlement && !legacyLandmarks) PaveSettlementApproaches();
             foreach (var chest in res.objects)
                 if (chest.kind == "chest") AddAlchemyBookToChest(db, chest, new Rng(seed * 997 + chest.id * 104729L + 53), def.id);
             res.locationId = def.id;
@@ -872,7 +875,7 @@ namespace Arthalion
             b.doorSide = doorSide;
             m.SetF(door.x, door.y, null);
             m.SetG(door.x, door.y, floor);
-            var d = lv.AddObject("door", door.x, door.y, wall.Contains("stone") || wall.Contains("sand") ? "door_stone" : "door_wood", true, true);
+            var d = lv.AddObject("door", door.x, door.y, wall.Contains("stone") || wall.Contains("sand") || b.carved ? "door_stone" : "door_wood", true, true);
             b.door = door;
             // okna
             for (int i = 0; i < 2; i++)
@@ -1212,7 +1215,7 @@ namespace Arthalion
 
         void AddRoof(Building b)
         {
-            if (b.wall == null || b.wall.StartsWith("ruin") || b.wall == "wall_ice") return;
+            if (b.carved || b.wall == null || b.wall.StartsWith("ruin") || b.wall == "wall_ice") return;
             string mat;
             bool cold = biome.cold || (biome.id ?? "").Contains("tundra");
             if (b.roofMaterial != null) mat = b.roofMaterial;
@@ -1510,6 +1513,8 @@ namespace Arthalion
             }
             if (tier >= 2 && r.Chance(0.04))
                 res.Add(new ItemStack(r.Chance(0.5) ? "ring_focus" : "ring_vigor"));
+            if (tier >= 2 && r.Chance(0.03))
+                res.Add(new ItemStack(r.Chance(0.5) ? "lanar_fragment" : "spellbook_random"));
             res.RemoveAll(s => !db.items.ContainsKey(s.id));
             return res;
         }
@@ -1574,7 +1579,7 @@ namespace Arthalion
         }
         static readonly string[] LootCommon = { "gold", "ration", "bread", "bandage", "torch", "candle", "healing_ointment", "arrows", "leather_scraps", "salt", "honey", "lamp_oil", "timber" };
         static readonly string[] LootMid = { "gold", "healing_potion", "antidote", "iron_dagger", "lockpick", "silver_ring", "elixir_awareness", "alchemical_fire", "bolts", "wax", "sulfur", "repair_kit", "rune_stone", "iron_ingot" };
-        static readonly string[] LootRare = { "gold", "regen_potion", "blessed_elixir", "steel_sword", "amber_amulet", "lanar_fragment", "noctus_flower", "luck_elixir", "red_steel_ingot", "spellbook_random",
+        static readonly string[] LootRare = { "gold", "regen_potion", "blessed_elixir", "steel_sword", "amber_amulet", "noctus_flower", "luck_elixir", "red_steel_ingot",
             "rune_ember", "rune_frost", "rune_storm", "rune_edge", "rune_guard", "rune_hearth", "rune_life", "rune_endurance", "rune_blood", "book_runes", "rune_stone" };
 
         internal static void AddAlchemyBookToChest(GameDB db, MapObject chest, Rng rng, string location)
@@ -2826,6 +2831,36 @@ namespace Arthalion
                     for (int x = room.x + 1; x < room.x + room.w - 1; x++)
                         FloodTile(x, y);
             }
+        }
+
+        void BuildCisternReservoir(List<RectI> rooms)
+        {
+            // Misa w murze kanału zajmuje pola dawnej litej ściany, więc pozostawia suche przejścia i pozycje z zapisów.
+            const int width = 5, height = 2;
+            foreach (var room in rooms)
+                for (int left = room.x + 1; left + width < room.x + room.w; left++)
+                {
+                    int bottom = room.y - 1;
+                    bool fits = true;
+                    for (int x = left; x < left + width && fits; x++)
+                    {
+                        if (lv.Blocked(x, room.y)) fits = false;
+                        for (int y = bottom - height + 1; y <= bottom; y++)
+                            if (m.FId(x, y) != "wall_sandstone") fits = false;
+                    }
+                    if (!fits) continue;
+                    for (int x = left; x < left + width; x++)
+                        for (int y = bottom - height + 1; y <= bottom; y++)
+                        {
+                            m.SetF(x, y, null);
+                            m.SetG(x, y, "water_deep");
+                        }
+                    foreach (int x in new[] { left, left + width - 1 })
+                        if (!m.HasF(x, room.y) && lv.ObjectAt(x, room.y) == null)
+                            m.SetF(x, room.y, "candles");
+                    lv.AddLabel("Podziemny zbiornik", left + width / 2, bottom, "cistern", left + width / 2, room.y);
+                    return;
+                }
         }
 
         void PlaceKazallachVeins()

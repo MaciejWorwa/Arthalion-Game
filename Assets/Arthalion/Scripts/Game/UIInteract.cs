@@ -11,6 +11,7 @@ namespace Arthalion.UnityGame
     public partial class GameRoot
     {
         Vector2 dialogueScroll, dialogueOptionsScroll, shopScrollA, shopScrollB, craftScroll, craftScroll2, bookScroll, trainScroll, contractScroll;
+        Vector2 learnFragmentScroll;
         readonly List<string> experiment = new List<string>();
         string experimentResult;
         string ingredientSearch = "";
@@ -1001,7 +1002,7 @@ namespace Arthalion.UnityGame
             {
                 var ab = db.Ability(list[i]); if (ab == null) continue;
                 var row = new Rect(0, i * 44, cr.width - 34, 42);
-                int price = Game.IncantationPrice(ab);
+                int price = Game.IncantationPrice(ab, priest);
                 UIStyle.Icon(new Rect(row.x + 2, row.y + 3, 36, 36), SpriteLib.Get("icons", ab.icon));
                 GUI.Label(new Rect(row.x + 44, row.y + 2, row.width - 200, 20), ab.name + UIStyle.Col("  (poz. " + ab.reqLevel + ")", UIStyle.dim), UIStyle.label);
                 GUI.Label(new Rect(row.x + 44, row.y + 20, row.width - 200, 20), UIStyle.Col(price + " " + db.config.currencyShort, UIStyle.gold), UIStyle.labelSmall);
@@ -1016,19 +1017,26 @@ namespace Arthalion.UnityGame
 
         void DrawLearnFragment()
         {
-            var r = PanelRect(Mathf.Min(720, VW - 20), Mathf.Min(560, VH - 40));
-            bool scroll = game.fragmentItem == "spellbook_random";
-            GUI.Label(new Rect(r.x + 16, r.y + 10, 600, 28), scroll ? "Zapieczętowany zwój" : "Fragment lanarskiego grimuaru", UIStyle.header);
-            if (CloseButton(r)) return;
+            const float rowHeight = 44;
             var list = game.FragmentSpells();
             string blocker = game.FragmentBlocker();
-            GUI.Label(new Rect(r.x + 16, r.y + 42, r.width - 32, 40), UIStyle.Col((scroll ? "Pieczęć pęka, a pod nią – lanarskie znaki. " : "") + "Lanarskie formuły są podstawą całej magii. Wybierz inkantację, którą spróbujesz pojąć (zwój ulegnie zniszczeniu). Kapłan może pojąć tylko formuły żywiołu swojego boga, guślarz – każdego.", UIStyle.dim), UIStyle.wrapSmall);
-            float y = r.y + 88;
-            if (blocker != null) { GUI.Label(new Rect(r.x + 20, y, r.width - 40, 60), UIStyle.Col(blocker, UIStyle.bad), UIStyle.wrap); return; }
+            float contentHeight = list.Count * rowHeight;
+            float panelHeight = blocker != null || list.Count == 0 ? 180 : 104 + contentHeight;
+            var r = PanelRect(Mathf.Min(720, VW - 20), Mathf.Min(panelHeight, VH - 40));
+            var source = db.Item(game.fragmentItem);
+            GUI.Label(new Rect(r.x + 16, r.y + 10, r.width - 60, 28), source?.name ?? "Nauka zaklęcia", UIStyle.header);
+            if (CloseButton(r)) return;
+            GUI.Label(new Rect(r.x + 16, r.y + 42, r.width - 32, 40), "Wybierz jedną inkantację. Tekst zużyje się po nauce.", UIStyle.wrapSmall);
+            var view = new Rect(r.x + 20, r.y + 88, r.width - 40, r.height - 104);
+            if (blocker != null) { GUI.Label(view, UIStyle.Col(blocker, UIStyle.bad), UIStyle.wrap); return; }
+            if (list.Count == 0) { GUI.Label(view, "Znasz już wszystkie formuły, które możesz odczytać z tego tekstu.", UIStyle.wrap); return; }
+            float width = view.width - 20;
+            float y = 0;
+            learnFragmentScroll = GUI.BeginScrollView(view, learnFragmentScroll, new Rect(0, 0, width, contentHeight), false, contentHeight > view.height);
             foreach (var id in list)
             {
                 var ab = db.Ability(id);
-                var row = new Rect(r.x + 20, y, r.width - 40, 40);
+                var row = new Rect(0, y, width, 40);
                 UIStyle.Icon(new Rect(row.x, row.y + 2, 36, 36), SpriteLib.Get("icons", ab.icon));
                 GUI.Label(new Rect(row.x + 44, row.y + 8, row.width - 200, 24), ab.name + " " + UIStyle.Col("[" + GameDB.ElementName(ab.element) + "]", SpriteLib.Hex(Game.ElementColor(ab.element))), UIStyle.label);
                 string fwhy = game.SpellLearnBlocker(ab);   // np. wymagany poziom – zwój zostaje na później
@@ -1036,10 +1044,9 @@ namespace Arthalion.UnityGame
                 if (GUI.Button(new Rect(row.xMax - 140, row.y + 6, 136, 28), fwhy == null ? "Odczytaj" : "Poziom " + ab.reqLevel, UIStyle.buttonSmall)) { if (game.LearnFromFragment(id)) panel = Panel.None; }
                 GUI.enabled = true;
                 if (row.Contains(Event.current.mousePosition)) tooltipText = AbilityTip(ab) + (fwhy != null ? "\n" + UIStyle.Col(fwhy, UIStyle.bad) : "");
-                y += 44;
-                if (y > r.yMax - 50) break;
+                y += rowHeight;
             }
-            if (list.Count == 0) GUI.Label(new Rect(r.x + 20, y, r.width - 40, 60), "Znasz już wszystkie formuły, które potrafisz z tego odczytać" + (game.state.pc.licences.Count > 0 ? " (twoje Znamię pozwala pojąć tylko żywioł twojego boga)" : "") + ". Zachowaj zwój na sprzedaż.", UIStyle.wrap);
+            GUI.EndScrollView();
         }
 
         void DrawProphecy()

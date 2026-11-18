@@ -21,17 +21,17 @@ namespace Arthalion.UnityGame
             DrawFloats();
             var currentEvent = Event.current;
             var eventType = currentEvent.type;
-            bool dialoguePointer = panel == Panel.Dialogue && (eventType == EventType.MouseDown || eventType == EventType.MouseUp
+            bool modalPointer = (panel == Panel.Dialogue || panel == Panel.LearnFragment) && (eventType == EventType.MouseDown || eventType == EventType.MouseUp
                 || eventType == EventType.MouseDrag || eventType == EventType.ScrollWheel || eventType == EventType.ContextClick);
             // HUD obsługuje też własne kliknięcia, z pominięciem GUI.enabled.
-            if (dialoguePointer) currentEvent.type = EventType.Ignore;
+            if (modalPointer) currentEvent.type = EventType.Ignore;
             try
             {
                 if (world) DrawWorldHud(); else DrawLocalHud();
             }
             finally
             {
-                if (dialoguePointer) currentEvent.type = eventType;
+                if (modalPointer) currentEvent.type = eventType;
             }
             switch (panel)
             {
@@ -62,7 +62,7 @@ namespace Arthalion.UnityGame
                 case Panel.Arrest: DrawArrest(); break;
                 case Panel.Storage: DrawStorage(); break;
             }
-            if (dialoguePointer && currentEvent.type != EventType.Used) currentEvent.Use();
+            if (modalPointer && currentEvent.type != EventType.Used) currentEvent.Use();
             DrawInvDragGhost();
             if (levelUpFlash > 0) GUI.Label(new Rect(0, VH * 0.22f, VW, 50), UIStyle.Col("AWANS! Poziom " + game.state.pc.level + " – (C) atrybuty, (K) talenty", UIStyle.gold), new GUIStyle(UIStyle.centerBig) { fontSize = 26 });
             DrawContextMenu();
@@ -810,6 +810,8 @@ namespace Arthalion.UnityGame
                 sb.Append("\nUczy: ").Append(tab.name).Append(tab.reqLevel > 1 ? UIStyle.Col("  (poziom " + tab.reqLevel + ")", UIStyle.dim) : "");
                 if (tw != null) sb.Append("\n").Append(UIStyle.Col(tw, UIStyle.bad));
             }
+            if (d.use?.learnMagicMin > 0)
+                sb.Append("\n").Append(UIStyle.Col("Wymagana Magia: " + d.use.learnMagicMin, game.stats.Skill("magic") >= d.use.learnMagicMin ? UIStyle.dim : UIStyle.bad));
             if (d.categories.Count > 0) sb.Append("\n").Append(UIStyle.Col("Alchemia: " + string.Join(" · ", d.categories), UIStyle.magic));
             if (d.tags.Contains("giant")) sb.Append("\n").Append(UIStyle.Col("Tylko dla Drimharów.", UIStyle.dim));
             if (d.tags.Contains("forbidden")) sb.Append("\n").Append(UIStyle.Col("Zakazane!", UIStyle.bad));

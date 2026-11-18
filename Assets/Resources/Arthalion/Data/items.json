@@ -7909,12 +7909,12 @@
  {
   "id": "lanar_fragment",
   "name": "Fragment lanarskiego grimuaru",
-  "desc": "Ocalały fragment inkantacji Lanarów. Przeczytaj go, by wybrać jedno z podstawowych zaklęć bogów i spróbować je pojąć (fragment się rozpada). Wymaga daru magii: guślarz uczy się każdego żywiołu, kapłan – tylko żywiołu swojego boga. Uczeni dobrze za niego płacą.",
+  "desc": "Ocalałe notatki Lanarów zawierają pełne objaśnienia formuł. Pozwalają wybrać jedną z trzech pierwszych formuł wybranego żywiołu. Nauka wymaga daru magii i odpowiedniego poziomu, a fragment rozpada się po odczytaniu.",
   "type": "book",
-  "value": 120,
+  "value": 300,
   "weight": 0.2,
   "stack": 5,
-  "rarity": "uncommon",
+  "rarity": "rare",
   "use": {
    "script": "screen:learn_fragment"
   },
@@ -7927,14 +7927,15 @@
  {
   "id": "spellbook_random",
   "name": "Zapieczętowany zwój",
-  "desc": "Zwój z lanarską inkantacją pod woskową pieczęcią. Przeczytaj, by złamać pieczęć i wybrać zaklęcie do nauki (zwój się rozpada). Wymaga daru magii: guślarz uczy się każdego żywiołu, kapłan – tylko żywiołu swojego boga.",
+  "desc": "Skrótowy zapis lanarskich formuł. Pozwala wybrać jedną z trzech pierwszych formuł wybranego żywiołu. Nauka wymaga daru magii, odpowiedniego poziomu i wprawy w magii. Zwój rozpada się po odczytaniu.",
   "type": "book",
-  "value": 150,
+  "value": 240,
   "weight": 0.2,
   "stack": 5,
-  "rarity": "uncommon",
+  "rarity": "rare",
   "use": {
-   "script": "screen:learn_fragment"
+   "script": "screen:learn_fragment",
+   "learnMagicMin": 25
   },
   "mods": {},
   "categories": [],

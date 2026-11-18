@@ -1028,7 +1028,11 @@ namespace Arthalion
         // -------------------------------------------------- nauka inkantacji
         const string IncantationLesson = "incantation";
         public bool PriestIncantationToday => LessonToday(IncantationLesson);
-        public static int IncantationPrice(AbilityDef ability) => 2 * Math.Max(50, ability.price);
+        public static int IncantationPrice(AbilityDef ability, bool priest)
+        {
+            int price = 2 * Math.Max(50, ability.price);
+            return priest ? (price * 4 + 2) / 3 : price;
+        }
 
         public List<string> TeacherAbilities(NpcActor teacher)
         {
@@ -1055,7 +1059,7 @@ namespace Arthalion
                 return false;
             }
             var pc = state.pc;
-            int price = IncantationPrice(ab);
+            int price = IncantationPrice(ab, priest);
             if (pc.level < ab.reqLevel || pc.gold < price) return false;
             pc.gold -= price;
             if (priest) SetVar("lesson_" + IncantationLesson, state.time.day + 1);
@@ -1267,7 +1271,7 @@ namespace Arthalion
         {
             if (c.accepted) return;
             int active = 0; foreach (var x in state.contracts) if (x.accepted && !x.done) active++;
-            if (active >= 5) { Msg("Masz już zbyt wiele kontraktów.", MsgType.Bad); return; }
+            if (active >= 5) { Msg("Możesz mieć najwyżej 5 aktywnych kontraktów.", MsgType.Bad); return; }
             c.accepted = true;
             c.deadlineDay = Math.Max(c.deadlineDay, state.time.day + Math.Max(7, c.completionDays));
             if (c.type == "deliver")
@@ -1284,15 +1288,13 @@ namespace Arthalion
             if (c.hintLocs != null) foreach (var hl in c.hintLocs) RunScript("discover:" + hl, null);
         }
 
-        /// <summary>Rezygnacja z przyjętego kontraktu: zwalnia miejsce (limit 5), kosztuje odrobinę reputacji u zleceniodawcy.</summary>
+        /// <summary>Rezygnacja z przyjętego kontraktu zwalnia miejsce na kolejne zlecenie.</summary>
         public void AbandonContract(ContractState c)
         {
             if (!c.accepted || c.done) return;
             c.done = true; c.abandoned = true;
             if (c.type == "deliver") RemoveItem("parcel", 1);
-            var gl = db.Location(c.giverLocation);
-            if (gl != null && !string.IsNullOrEmpty(gl.kingdom)) U.Add(state.reputation, gl.kingdom, -1);
-            Msg("Rezygnujesz z kontraktu: " + c.title + "." + (gl?.kingdom != null ? " Zleceniodawcy nie są zachwyceni (reputacja −1)." : ""), MsgType.Info);
+            Msg("Rezygnujesz z kontraktu: " + c.title + ".", MsgType.Info);
         }
 
         public bool CanTurnIn(ContractState c)
@@ -1338,14 +1340,7 @@ namespace Arthalion
                     c.done = true;
                     c.outcome = ContractOutcome.Expired;
                     if (c.type == "deliver") RemoveItem("parcel", 1);
-                    string kingdom = db.Location(c.giverLocation)?.kingdom;
-                    string message = "Minął termin kontraktu „" + c.title + "”.";
-                    if (!string.IsNullOrEmpty(kingdom))
-                    {
-                        U.Add(state.reputation, kingdom, -1);
-                        message += " Reputacja (" + KingdomName(kingdom) + ") −1.";
-                    }
-                    Msg(message, MsgType.Bad);
+                    Msg("Minął termin kontraktu „" + c.title + "”.", MsgType.Bad);
                 }
             state.contracts.RemoveAll(c => c.done && state.time.day - c.deadlineDay > 30);
         }

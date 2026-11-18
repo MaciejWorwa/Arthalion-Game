@@ -1989,13 +1989,13 @@
       },
       {
         "id": "initiation",
-        "text": "„Najpierw próba, potem przysięga. Znamię dostaniesz na lewym przedramieniu, jeśli wytrzymasz dotyk {npcgod_gen}. Od tej chwili odpowiadasz za to, co robisz tą mocą. Po inne żywioły nie sięgaj. Ofiara wynosi sto talorów.”",
+        "text": "„Najpierw próba, potem przysięga. Znamię dostaniesz na lewym przedramieniu, jeśli wytrzymasz dotyk {npcgod_gen}. Od tej chwili odpowiadasz za to, co robisz tą mocą. Po inne żywioły nie sięgaj. Ofiara wynosi dwieście talorów.”\nDo próby możesz przystąpić od 5. poziomu.",
         "options": [
           {
-            "text": "Jestem {g:gotów|gotowa}. (100 talorów, poziom 3)",
+            "text": "Jestem {g:gotów|gotowa}. (200 talorów, poziom 5)",
             "next": "initiated",
-            "cond": "level>=3;gold>=100;heresy<40",
-            "act": "gold:-100;initiate:@npc",
+            "cond": "level>=5;gold>=200;heresy<40",
+            "act": "gold:-200;initiate:@npc",
             "once": false
           },
           {

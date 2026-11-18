@@ -691,7 +691,7 @@ class Program {
   }
 
   static void SettlementChecks(GameDB db, MapGenerator gen) {
-    string[] cities = { "argent", "cienista_skala", "elonhall", "graven", "czarny_brod", "kaldorn", "durvan", "kazalfell", "tessedorn" };
+    string[] cities = { "argent", "cienista_skala", "elonhall", "graven", "czarny_brod", "kaldorn", "durvan", "kazalfell", "tessedorn", "blizniacze_skaly", "ashdath", "veymark" };
     foreach (string city in cities)
       foreach (int seed in new[] { 17, 311, 777, 5783 }) {
         var lv = gen.Generate(db.locations[city], 0, seed, seed == 311);
@@ -741,7 +741,13 @@ class Program {
             "Cienista Skała: wejście do opata prowadzi schodami na masyw");
           var grate = lv.objects.Single(o => o.script == "dialogue:dlg_cistern_grate");
           var cistern = lv.labels.Single(l => l.kind == "cistern");
-          Check(P2.Cheb(new P2(grate.x, grate.y), new P2(cistern.tx, cistern.ty)) <= 2, "Cienista Skała: kratka przy cysternie");
+          Check(cistern.text == "Cysterna" && P2.Cheb(new P2(grate.x, grate.y), new P2(cistern.tx, cistern.ty)) <= 2,
+            "Cienista Skała: funkcjonalny znacznik cysterny przy kratce");
+          Check(m.ground.All(t => !db.TileDefOf(t).water) && lv.roofs.Any(r => r.facade == "tower_night_fire"),
+            "Cienista Skała: sucha powierzchnia i bryła wieży klasztornej");
+          var drains = gen.Generate(db.locations[city], 1, seed, seed == 311);
+          Check(drains.map.ground.Count(t => t == db.Tile("water_deep")) == 10,
+            "Cienista Skała: woda w wydzielonej misie podziemnego zbiornika");
         }
         if (city == "elonhall") {
           var temple = lv.labels.Single(l => l.text == "Świątynia Orillana");
@@ -752,6 +758,25 @@ class Program {
             "Elonhall: wejście do krypty przy świątyni Orillana");
           var route = PathFinder.Find(lv, gate, new P2(88, 72), 6000, true, false);
           Check(route != null && route.Any(p => m.GId(p.x, p.y) == "bridge_south"), "Elonhall: droga z bramy do Akademickiej przez Valorę");
+          Check(m.feature.Count(t => t == db.Tile("garden_fountain")) == 2 && lv.roofs.Any(r => r.facade == "tower_academy"),
+            "Elonhall: dwie fontanny w ogrodzie i bryła Wysokiej Akademii");
+        }
+        if (city == "kaldorn") {
+          var castle = lv.entries["castle"];
+          Check(Enumerable.Range(castle.y, 41 - castle.y).All(y => !lv.Blocked(castle.x, y)),
+            "Kaldorn: prosta oś podejścia do cytadeli");
+        }
+        if (city == "blizniacze_skaly") {
+          var temple = lv.labels.Single(l => l.kind == "temple");
+          Check(lv.labels.Single(l => l.kind == "shop").text == "Kramy kupca"
+            && lv.labels.Single(l => l.kind == "jail").text == "Areszt"
+            && lv.labels.Where(l => l.kind == "landmark").Select(l => l.text).SequenceEqual(new[] { "Korzenny Most" })
+            && lv.objects.Any(o => o.kind == "sign" && o.name == "Szyld: Kramy kupca"),
+            "Bliźniacze Skały: standardowe etykiety usług i szyld kupca");
+          var path = PathFinder.Find(lv, gate, new P2(temple.tx, temple.ty), 6000, true, false);
+          Check(path != null && path.Any(p => m.GId(p.x, p.y) == "bridge_east")
+            && m.GId(25, 18) == "spire_face" && m.GId(64, 18) == "spire_face",
+            "Bliźniacze Skały: dwie turnie połączone Korzennym Mostem");
         }
       }
 
@@ -776,7 +801,7 @@ class Program {
     var loaded = new Game(db);
     loaded.LoadFromJson(save);
     var newPriest = loaded.level.actors.OfType<NpcActor>().Single(n => n.npcId == restoredNpc.npcId);
-    Check(loaded.CurrentLevelState().layoutVersion == 1 && loaded.player.Pos == loaded.level.entries["start"]
+    Check(loaded.CurrentLevelState().layoutVersion == 2 && loaded.player.Pos == loaded.level.entries["start"]
       && loaded.level.items.Any(i => i.stack.id == "bandage" && i.stack.count == 3 && new P2(i.x, i.y) == loaded.player.Pos)
       && newPriest.hp == restoredNpc.hp && loaded.level.RoofAt(newPriest.x, newPriest.y)?.name == "Świątynia Orillana",
       "Elonhall: starszy zapis przenosi postać, przedmioty i kapłana na nową mapę");
@@ -786,6 +811,17 @@ class Program {
     loaded.ChangeDepth(0, "stairs_down");
     Check(loaded.level.depth == 0 && P2.Cheb(loaded.player.Pos, loaded.level.entries["stairs_down"]) <= 1,
       "Elonhall: powrót z krypty prowadzi pod świątynię");
+    var oldAcademy = gen.Generate(db.locations["elonhall"], 0, game.state.seed * 7919 + Rng.Hash("elonhall") * 31,
+      Calendar.IsWinter(game.state.time), legacySettlement: false, legacyLandmarks: true);
+    var oldGuildChest = oldAcademy.objects.First(o => o.kind == "chest" && o.data == "guild");
+    oldGuildChest.open = true;
+    oldGuildChest.items = new List<ItemStack> { new ItemStack("bandage", 19) };
+    game.level = oldAcademy;
+    game.CurrentLevelState().layoutVersion = 1;
+    loaded.LoadFromJson(game.SaveToJson());
+    Check(loaded.CurrentLevelState().layoutVersion == 2
+      && loaded.level.objects.Any(o => o.kind == "chest" && o.data == "guild" && o.open && o.items.Any(i => i.id == "bandage" && i.count == 19)),
+      "Elonhall: zapis sprzed przebudowy ogrodu zachowuje zawartość schowka Akademii");
     Console.WriteLine("  plany miast i migracja zapisów: sprawdzone");
   }
 
@@ -946,24 +982,34 @@ class Program {
       Choose(game, o => o.act == "gold:-40;bless");
       Check(game.player.Has(god.blessing) && game.state.pc.gold == 460, npcId + ": odpłatne błogosławieństwo właściwego boga");
       Choose(game, o => o.next == "start");
+      var pc = game.state.pc;
+      pc.level = 4;
       Choose(game, o => o.next == "initiation");
-      Choose(game, o => o.act == "gold:-100;initiate:@npc");
-      Check(game.state.pc.licences.Contains(god.element) && god.spells.All(id => !game.state.pc.abilities.Contains(id)) && game.state.pc.gold == 360,
-        npcId + ": Próba Żywiołu daje Znamię za 100 talorów, a zaklęć trzeba nauczyć się osobno");
+      Check(!game.dialogue.options.Any(o => o.next == "initiated"), npcId + ": poziom 4 nie wystarcza do przyjęcia Znamienia");
+      Choose(game, o => o.next == "start");
+      pc.level = 5;
+      pc.gold = 199;
+      Choose(game, o => o.next == "initiation");
+      Check(!game.dialogue.options.Any(o => o.next == "initiated"), npcId + ": 199 talorów nie wystarcza do przyjęcia Znamienia");
+      Choose(game, o => o.next == "start");
+      pc.gold = 200;
+      Choose(game, o => o.next == "initiation");
+      Choose(game, o => o.next == "initiated");
+      Check(pc.licences.Contains(god.element) && god.spells.All(id => !pc.abilities.Contains(id)) && pc.gold == 0,
+        npcId + ": Próba Żywiołu na poziomie 5 daje Znamię za 200 talorów, a zaklęć trzeba nauczyć się osobno");
       Choose(game, o => o.next == "start");
       Check(game.dialogue.options.Any(o => o.act == "train"), npcId + ": szkolenie w inkantacjach po inicjacji");
       Choose(game, o => o.act == "train");
-      var pc = game.state.pc;
       string first = god.spells[0], second = god.spells[1];
       pc.talentPoints = 2;
-      pc.gold = 119;
-      Check(!game.LearnFromTeacher(priest, first) && !game.PriestIncantationToday && pc.gold == 119,
+      pc.gold = 159;
+      Check(!game.LearnFromTeacher(priest, first) && !game.PriestIncantationToday && pc.gold == 159,
         npcId + ": brak pieniędzy nie zużywa dziennej lekcji");
       pc.gold = 1000;
-      Check(game.LearnFromTeacher(game.currentNpc, first) && game.PriestIncantationToday && pc.gold == 880
-        && pc.abilities.Contains(first) && pc.talentPoints == 2, npcId + ": pierwsza dzienna inkantacja kosztuje 120 talorów");
+      Check(game.LearnFromTeacher(game.currentNpc, first) && game.PriestIncantationToday && pc.gold == 840
+        && pc.abilities.Contains(first) && pc.talentPoints == 2, npcId + ": pierwsza dzienna inkantacja kosztuje 160 talorów");
       var otherPriest = new NpcActor { role = "priest", god = godId };
-      Check(!game.LearnFromTeacher(priest, second) && !game.LearnFromTeacher(otherPriest, second) && pc.gold == 880
+      Check(!game.LearnFromTeacher(priest, second) && !game.LearnFromTeacher(otherPriest, second) && pc.gold == 840
         && !pc.abilities.Contains(second), npcId + ": kolejna inkantacja tego samego dnia jest zablokowana u obu kapłanów");
       game.LoadFromJson(game.SaveToJson());
       priest = game.level.actors.OfType<NpcActor>().Single(n => n.npcId == npcId);
@@ -2323,6 +2369,47 @@ class Program {
         var m = gq2(g, id, q.Value); m.aware = true; g.UpdateVisibility(); return m;
       }
       MonsterActor gq2(Game g, string id, P2 q) { var m = g.SpawnMonster(id, q.x, q.y, false); return m; }
+      {
+        var g = NewG("smuggler", 93);
+        var witnessTile = FreeNear(g, g.player.Pos, 2, 4).Value;
+        var witness = new NpcActor { x = witnessTile.x, y = witnessTile.y, role = "villager" };
+        g.level.actors.RemoveAll(a => a != g.player);
+        var chest = new MapObject { kind = "chest", data2 = "owned", items = new List<ItemStack> { new ItemStack("gold", 1) } };
+        Check(g.OwnedContainerRisk(chest) == 0, "Pusty dom nie ma świadków kradzieży");
+
+        g.level.actors.Add(witness);
+        Check(g.OwnedContainerRisk(chest) == 100, "Jawne okradanie schowka przy świadku z bliska");
+        g.AddStatus(g.player, "stealth", 9999);
+        int visible = g.OwnedContainerRisk(chest);
+        chest.locked = true;
+        Check(visible > 0 && g.OwnedContainerRisk(chest) > visible, "Zamek zwiększa szansę przyłapania");
+        chest.locked = false;
+        g.AddStatus(witness, "blind", 20);
+        int audible = g.OwnedContainerRisk(chest);
+        g.state.pc.skills["stealth"] = 100;
+        int expert = g.OwnedContainerRisk(chest);
+        Check(expert >= 4 && expert < audible && audible < visible, "Przy bliskim świadku kradzież można usłyszeć, a Skradanie zmniejsza ryzyko");
+      }
+      {
+        var g = NewG("mercenary", 91); var c = g.state.pc;
+        g.LearnAbility("second_wind", false);
+        c.hp = g.stats.MaxHp - 30; c.energy = 11;
+        int hp = c.hp;
+        Check(!g.UseAbility("second_wind", g.player.Pos) && c.hp == hp && c.energy == 11, "Drugi oddech wymaga 12 energii");
+        c.energy = 12;
+        Check(g.UseAbility("second_wind", g.player.Pos) && c.hp == hp + 25 && c.energy == 0, "Drugi oddech leczy 25 PZ kosztem 12 energii");
+        c.energy = 12;
+        Check(!g.UseAbility("second_wind", g.player.Pos) && c.cooldowns.TryGetValue("second_wind", out int cd) && cd >= 39,
+          "Drugi oddech nadal odnawia się przez 40 tur");
+
+        const string bomb = "flash_bomb";
+        g.AddItem(bomb, 1, false);
+        var target = FreeNear(g, g.player.Pos, 2, 4);
+        Check(target != null && !g.UseAbility("throw_flash", target.Value) && g.CountItem(bomb) == 1,
+          "Rzutu bombą nie można wywołać jako zdolności");
+        Check(target != null && g.ThrowItem(bomb, target.Value) && g.CountItem(bomb) == 0 && !g.ThrowItem(bomb, target.Value),
+          "Rzut z ekwipunku zużywa bombę i wymaga kolejnego przedmiotu do powtórki");
+      }
       // powrót z krawędzi
       {
         var g = NewG("mercenary", 91);
@@ -2405,6 +2492,27 @@ class Program {
         w.state.pc.level = db.Ability("blizzard").reqLevel;
         w.UseInventoryItem(w.state.pc.inventory.FindIndex(s => s.id == "tome_blizzard"));
         Check(w.state.pc.abilities.Contains("blizzard"), "guślarz na poziomie 7 uczy się Zamieci");
+      }
+      {
+        const string scroll = "spellbook_random", fragment = "lanar_fragment";
+        var g = NewG("priest", 98, "vinri");
+        g.state.pc.level = 5;
+        foreach (var id in new[] { scroll, fragment }) g.AddItem(id, 1, false);
+        void Read(string id) => g.UseInventoryItem(g.state.pc.inventory.FindIndex(s => s.id == id));
+
+        Read(scroll);
+        Check(g.FragmentSpells().Contains("healing_stream") && !g.LearnFromFragment("healing_stream") && g.CountItem(scroll) == 1 && g.CountItem(fragment) == 1,
+          "Kapłan z Magią 20 nie odczyta zwoju i zachowuje oba teksty");
+        Read(fragment);
+        Check(g.LearnFromFragment("healing_stream") && g.CountItem(fragment) == 0 && g.CountItem(scroll) == 1,
+          "Fragment uczy tej samej formuły bez progu Magii i zostawia zwój w ekwipunku");
+
+        g.state.pc.skills["magic"] = 25;
+        Read(scroll);
+        Check(!g.LearnFromFragment("fire_bolt") && g.CountItem(scroll) == 1, "Zwój respektuje żywioł Znamienia");
+        Check(g.LearnFromFragment("drown") && g.CountItem(scroll) == 0,
+          "Przy Magii 25 nauka właściwej formuły zużywa zwój");
+        Check(db.Item(scroll).value == 240 && db.Item(fragment).value == 300, "Fragment ma wyższą wartość bazową od zwoju");
       }
       // zabójstwo trucizną gracza: PD i bestiariusz
       {
@@ -2904,8 +3012,8 @@ class Program {
       g.TravelStep();
       Check(delivery.done && delivery.outcome == ContractOutcome.Expired, "krótki odcinek po północy kończy kontrakt jako wygasły");
       Check(g.CountItem("parcel") == 0 && g.PC.gold == gold, "wygasła dostawa zabiera przesyłkę i nie daje zapłaty");
-      Check(U.GetOr(g.state.reputation, "galithia") == reputation - 1 && U.GetOr(g.state.reputation, "ligort") == localReputation,
-        "wygaśnięcie obniża reputację tylko u zleceniodawcy");
+      Check(U.GetOr(g.state.reputation, "galithia") == reputation && U.GetOr(g.state.reputation, "ligort") == localReputation,
+        "wygaśnięcie kontraktu nie zmienia reputacji");
       Check(!offer.done, "wygaśnięcie nieprzyjętej oferty nie jest porażką gracza");
 
       g.state.contracts.Add(new ContractState { id="legacy", accepted=true, done=true, type="hunt", count=2, progress=1, deadlineDay=delivery.deadlineDay, giverLocation="walenhall" });
@@ -2914,7 +3022,16 @@ class Program {
       Check(g.state.contracts.Single(c => c.id == "late").outcome == ContractOutcome.Expired &&
         g.state.contracts.Single(c => c.id == "paid").outcome == ContractOutcome.Completed &&
         g.state.contracts.Single(c => c.id == "legacy").outcome == ContractOutcome.Expired, "zapis zachowuje wyniki i rozpoznaje dawne niedokończone polowanie");
-      Check(U.GetOr(g.state.reputation, "galithia") == reputation - 1, "wczytanie i kolejny dzień nie powtarzają kary");
+      Check(U.GetOr(g.state.reputation, "galithia") == reputation, "wczytanie i kolejny dzień nie zmieniają reputacji");
+      var newOffers = Enumerable.Range(1, 6).Select(i => new ContractState
+        { id = "offer_" + i, title = "Polowanie " + i, type = "hunt", giverLocation = "walenhall" }).ToArray();
+      g.state.contracts.AddRange(newOffers);
+      foreach (var contract in newOffers) g.AcceptContract(contract);
+      Check(newOffers.Take(5).All(c => c.accepted) && !newOffers[5].accepted, "limit pięciu aktywnych kontraktów");
+      g.AbandonContract(newOffers[0]);
+      g.AcceptContract(newOffers[5]);
+      Check(newOffers[0].abandoned && newOffers[5].accepted && U.GetOr(g.state.reputation, "galithia") == reputation,
+        "rezygnacja zwalnia miejsce bez utraty reputacji");
       Console.WriteLine("  terminy kontraktów: OK (podróż, reputacja, zapis)");
     } catch (Exception e) { Check(false, "terminy kontraktów: " + e); }
     // 18g. część 23: AI zdolności, zapowiedziane ataki, skład band, rzadkie żywioły
