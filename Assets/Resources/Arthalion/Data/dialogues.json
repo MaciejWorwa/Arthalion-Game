@@ -709,9 +709,9 @@
             "once": false
           },
           {
-            "text": "Nauczysz mnie fachu? ({lessonprice:smithing:40}, jedna lekcja dziennie)",
+            "text": "Nauczysz mnie fachu? ({lessonprice:smithing:50}, jedna lekcja dziennie)",
             "next": "teach",
-            "cond": "lesson:smithing:40",
+            "cond": "lesson:smithing:50",
             "once": false
           },
           {
@@ -723,6 +723,12 @@
           {
             "text": "Gdzie nauczę się kuć coś lepszego?",
             "next": "masters",
+            "once": false
+          },
+          {
+            "text": "Pokażesz mi, jak pokrywać ostrza srebrem?",
+            "next": "silver",
+            "cond": "loc:jondur;!recipe:f_silver_sword|!recipe:f_silver_dagger",
             "once": false
           },
           {
@@ -796,13 +802,31 @@
         ]
       },
       {
+        "id": "silver",
+        "text": "{n:Kowal|Kowalka} wskazuje skrzynkę z rudą. „W tutejszych sztolniach obok złota trafia się i srebro. Na klingę jest za miękkie, ale można nim pokryć stal. Przydaje się, gdy z kurhanu wyjdzie coś, co powinno w nim zostać.”",
+        "options": [
+          {
+            "text": "Mam rudę. Pokaż mi oba wzory.",
+            "next": "start",
+            "cond": "item:silver_ore",
+            "act": "recipe:f_silver_sword;recipe:f_silver_dagger",
+            "once": false
+          },
+          {
+            "text": "Poszukam rudy w sztolniach.",
+            "next": "start",
+            "once": false
+          }
+        ]
+      },
+      {
         "id": "teach",
         "text": "{n:Kowal|Kowalka} mierzy cię wzrokiem, potem podaje młot. „Młot prowadzi nadgarstek, nie bark. Widzisz, jak zmienia się kolor? Za późno. Następnym razem wyjmij wcześniej.” Przez dwie godziny poprawia każdy twój ruch.||„Dobra. Najpierw nauczysz się dmuchać miechem, potem trzymać szczypce, a na końcu – może – uderzysz.” {n:Kowal|Kowalka} nie żartuje, ale po dwóch godzinach coś zaczyna ci wychodzić.",
         "options": [
           {
             "text": "Dziękuję, {n:mistrzu|mistrzyni}.",
             "next": "start",
-            "act": "lesson:smithing:8:40",
+            "act": "lesson:smithing:4:50",
             "once": false
           }
         ]
@@ -1278,6 +1302,18 @@
             "once": false
           },
           {
+            "text": "Poproszę o lekcję alchemii. ({lessonprice:alchemy:50})",
+            "next": "teach",
+            "cond": "lesson:alchemy:50",
+            "once": false
+          },
+          {
+            "text": "Lekcja alchemii – następna jutro.",
+            "next": "tomorrow",
+            "cond": "lessondone:alchemy",
+            "once": false
+          },
+          {
             "text": "Skąd brać składniki?",
             "next": "ingredients",
             "once": false
@@ -1317,6 +1353,35 @@
           },
           {
             "text": "Później.",
+            "next": "start",
+            "once": false
+          }
+        ]
+      },
+      {
+        "id": "teach",
+        "text": "„Zacznij od odmierzenia składników. Jeśli wywar zmieni kolor przed dodaniem ostatniej porcji, zdejmij go z ognia. Pokażę ci, jak rozpoznać ten moment.”",
+        "options": [
+          {
+            "text": "Zaczynajmy. ({lessonprice:alchemy:50}, 2 godziny)",
+            "next": "start",
+            "cond": "lesson:alchemy:50",
+            "act": "lesson:alchemy:4:50",
+            "once": false
+          },
+          {
+            "text": "Innym razem.",
+            "next": "start",
+            "once": false
+          }
+        ]
+      },
+      {
+        "id": "tomorrow",
+        "text": "„Na dziś wystarczy. Wróć jutro, zaczniemy od tego samego wywaru.”",
+        "options": [
+          {
+            "text": "Dobrze.",
             "next": "start",
             "once": false
           }
@@ -5535,6 +5600,11 @@
         "text": "Gnomka z mosiężną protezą zamiast lewej dłoni. Proteza cicho tyka. „Szybko, czas to proch. Kupujesz, sprzedajesz, czy masz coś ciekawego?”",
         "options": [
           {
+            "text": "[Alchemia] Chcę porozmawiać o nauce.",
+            "next": "@role_alchemist",
+            "once": false
+          },
+          {
             "text": "Szukasz czegoś?",
             "next": "q",
             "cond": "!queststarted:sq_vexra",
@@ -6764,6 +6834,11 @@
         "text": "Brat Hostomił, kapłan w szarej szacie z lodowym orłem Orillana wyszytym na piersi. Mówi cicho, jakby bał się kogoś obudzić. „Tu, pod świątynią, śpią Uśpieni – arcykapłani zachowani w lodzie Orillana do dnia przebudzenia.”",
         "options": [
           {
+            "text": "[Kapłan] Chcę rozmawiać o wierze.",
+            "next": "@role_priest",
+            "once": false
+          },
+          {
             "text": "Coś cię trapi.",
             "next": "q",
             "cond": "!queststarted:sq_uspieni",
@@ -7083,6 +7158,11 @@
         "id": "start",
         "text": "Elf w lekkich szatach, którymi szarpie wiatr. Mówi tylko wtedy, gdy wiatr na chwilę cichnie. „Klasztor Milczącego Gromu słucha Buaana w ciszy między uderzeniami pioruna.”",
         "options": [
+          {
+            "text": "[Kapłan] Chcę rozmawiać o wierze.",
+            "next": "@role_priest",
+            "once": false
+          },
           {
             "text": "Czy mogę wam pomóc?",
             "next": "q",

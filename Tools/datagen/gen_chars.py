@@ -151,7 +151,7 @@ R = [
   "inflectedSurnames":surname_forms(("Rzeczny","Rzeczna"),("Miedziany","Miedziana"))},
  {"id":"drimhar","name":"Drimhar","plural":"Drimharowie","wiki":"Drimharowie","desc":"Potężni olbrzymi z Gór Północnych o bladoniebieskiej skórze, ozdobionej tatuażami i bliznami. Szacunek zdobywa się siłą, a śmierć w bitwie jest najwyższym zaszczytem. Wśród ludzi budzą strach – kupcy żądają od nich więcej.",
   "attrs":{"sila":4,"kondycja":3,"zrecznosc":-2,"oglada":-3},"traits":["drimhar_giant","drimhar_frost"],"skinColors":["#a8c0d8","#90b0cc","#b8cce0"],"hairColors":["#f0e8c8","#d8c070","#c8c8c8","#a07040"],
-  "canRide":False,"priceMod":1.25,"hpBonus":10,
+  "canRide":False,"priceMod":1.25,
   "maleNames":["Hrothgar","Skaldur","Brynjar","Gorm","Ragnvald","Thorulf","Ulfar","Hjalmar","Eirik","Vardek"],"femaleNames":["Brynhild","Gudrun","Ragna","Sigrid","Torvi","Eydis","Hervor","Yrsa","Thordis"],
   "surnames":["z Rogatych Czaszek","z Grodów Drimharów","z Gór Północnych","spod Orlich Gór"],
   "inflectedSurnames":surname_forms(("Milczący","Milcząca"),("Nieugięty","Nieugięta"),("Północny","Północna"))},

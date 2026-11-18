@@ -1,8 +1,9 @@
 from common import write, clean
 N = []
-def npc(id, name, title, race, role, desc="", dialogue=None, shop=None, gender="m", god=None, teaches=None, location=None, wiki=None, sprite=None, startLocationOnly=False, successor=None, deathDrops=None, deathJournal=None, deathScript=None):
+def npc(id, name, title, race, role, desc="", dialogue=None, shop=None, gender="m", god=None, teaches=None, location=None, wiki=None, sprite=None, startLocationOnly=False, successor=None, deathDrops=None, deathJournal=None, deathScript=None, combatLevel=None, combatHp=None, combatArmor=None):
     N.append(clean({"id":id,"name":name,"title":title,"race":race,"role":role,"desc":desc,"dialogue":dialogue or ("dlg_"+id),"shop":shop,"gender":gender,"god":god,"teaches":teaches or [],"location":location,"wiki":wiki,"sprite":sprite,"startLocationOnly":startLocationOnly or None,
-                    "successor":successor,"deathDrops":[{"item":i,"cond":c} for i,c in (deathDrops or [])] or None,"deathJournal":deathJournal,"deathScript":deathScript}))
+                    "successor":successor,"deathDrops":[{"item":i,"cond":c} for i,c in (deathDrops or [])] or None,"deathJournal":deathJournal,"deathScript":deathScript,
+                    "combatLevel":combatLevel,"combatHp":combatHp,"combatArmor":combatArmor}))
 npc("courier","Hadrik z Durvanu","Ranny kurier","dwarf","villager","Galithijski kurier z raną od ostrza nieumarłego.",startLocationOnly=True)
 npc("quartermaster_irmina","Irmina z Hondfell","Kwatermistrzyni konwoju","human","villager","Pilnuje załadunku żywności i wyposażenia dla wojsk Galithii na Rubieżach Umarłych.",gender="f",location="hondfell")
 npc("ladrigal","Król Ladrigal","Król Ligortu","human","king","Potomek Erwina Żelaznorękiego. Lawiruje między możnymi rodami, gildiami i kapłanami.",location="kaldorn",wiki="Ladrigal")
@@ -23,7 +24,7 @@ npc("born","Born Żelazobrody","Cechmistrz Hutników","dwarf","smith","Przychodz
 npc("filipus","Filipus Grono","Senior Bractwa Winiarzy","gnome","merchant","Jedwabie, ciężkie perfumy i wino z Winnych Stopni.",shop="wine",location="kazalfell",wiki="Filipus Grono")
 npc("thorgar","Thorgar Pamiętliwy","Nadsztygar Bractwa Głębin","dwarf","noble","Zna każdy tunel pod Kazalfell.",location="kazalfell",wiki="Thorgar Pamiętliwy")
 npc("bormfar","Bormfar Szalony","Łowca Smoków","human","hunter","Jedyny, który przeżył spotkanie ze smokiem w Wichrowych Grzbietach.",location="aethren",wiki="Bormfar Szalony")
-npc("skadra","Skadra „Burza Północy”","Wodzowa klanu Rogatych Czaszek","drimhar","noble","Wbrew tradycji stanęła na czele klanu. Dosiada mamuta Krwawego Kła.",gender="f",location="grody_drimharow",wiki="Skadra")
+npc("skadra","Skadra „Burza Północy”","Wodzowa klanu Rogatych Czaszek","drimhar","noble","Wbrew tradycji stanęła na czele klanu. Dosiada mamuta Krwawego Kła.",gender="f",location="grody_drimharow",wiki="Skadra",combatLevel=12,combatHp=205,combatArmor=7)
 npc("watch_captain_dagna","Dagna Klin","Dowódczyni straży Tessedornu","dwarf","guard","Dowodzi wartą i pilnuje dostaw z południa.",gender="f",location="tessedorn")
 npc("innkeeper_mira","Mira Węgrzyn","Karczmarka spod Oszronionej Belki","human","innkeeper","Prowadzi karczmę, w której chronią się woźnice i mieszkańcy z domów przy palisadzie.",gender="f",location="tessedorn")
 npc("soltys_przylesie","Wójt Bogumił","Wójt Przylesia","human","villager","",location="przylesie")

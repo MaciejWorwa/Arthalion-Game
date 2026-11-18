@@ -9,6 +9,8 @@ WOOD = (120, 84, 50, 255)
 
 
 def metal_of(iid):
+    if iid in ('silver_dagger', 'silver_sword'):
+        return hx('#d9e4ee')
     for k in ('red_steel', 'steel', 'iron', 'morgras', 'lanar', 'gold'):
         if k in iid:
             return hx(STEEL[k])
@@ -697,7 +699,7 @@ def make(item):
                 c.vline(x, 6, 26, (100, 70, 40, 255))
     elif t == 'armor':
         slot = item.get('slot', 'body')
-        cmap = {'linen': '#d8d0b8', 'gambeson': '#c0b090', 'leather': '#8a5a34', 'studded': '#7a5030', 'zmijorosl': '#5a7a3a', 'chain': '#a0a4ac',
+        cmap = {'linen': '#d8d0b8', 'gambeson': '#c0b090', 'leather': '#8a5a34', 'troll_hide': '#69734e', 'studded': '#7a5030', 'zmijorosl': '#5a7a3a', 'chain': '#a0a4ac',
                 'scale': '#9a9890', 'steel': '#c8ccd4', 'red_steel': '#c0503a', 'sun': '#e0b84a', 'priest': '#ece6d4', 'hooded': '#5a4a6a', 'lanar': '#5a8ab0',
                 'drimhar': '#8a6a48', 'giant': '#9a9ca4', 'iron': '#a0a4ac', 'stone': '#9a9a90', 'travel': '#6a5a40', 'fur': '#8a6a48', 'dark': '#2e2a2a',
                 'elven': '#4a7a4a', 'desert': '#d0b080', 'amber': '#e09030', 'symbol_vinri': ELEM['water'], 'symbol_tigarus': ELEM['fire'], 'symbol_pansus': ELEM['earth'],
@@ -959,13 +961,14 @@ def ing_icon(c, iid, name, rng):
         part_icon(c, kind, col, rng)
 
 
-RUNE_COL = {'rune_ember': (255, 120, 40), 'rune_frost': (150, 220, 255), 'rune_storm': (255, 240, 110), 'rune_edge': (220, 225, 235), 'rune_blood': (220, 40, 50),
+RUNE_COL = {'rune_ember': (255, 120, 40), 'rune_frost': (150, 220, 255), 'rune_storm': (255, 240, 110), 'rune_edge': (220, 225, 235), 'rune_blood': (220, 40, 50), 'rune_end': (190, 111, 237),
             'rune_guard': (230, 190, 90), 'rune_hearth': (255, 170, 80), 'rune_life': (120, 230, 120), 'rune_endurance': (150, 170, 210)}
 RUNE_GLYPH = {'rune_ember': [(16, 8, 16, 24), (16, 8, 21, 13), (16, 14, 21, 19)], 'rune_frost': [(16, 8, 16, 24), (10, 12, 22, 20), (22, 12, 10, 20)],
               'rune_storm': [(19, 7, 12, 16), (12, 16, 20, 16), (20, 16, 13, 25)], 'rune_edge': [(11, 24, 21, 8), (21, 8, 21, 16)],
               'rune_blood': [(11, 8, 11, 24), (21, 8, 21, 24), (11, 16, 21, 12)], 'rune_guard': [(16, 8, 16, 24), (10, 12, 16, 8), (22, 12, 16, 8)],
               'rune_hearth': [(10, 24, 16, 9), (16, 9, 22, 24), (12, 18, 20, 18)], 'rune_life': [(16, 8, 16, 24), (16, 13, 11, 8), (16, 13, 21, 8)],
-              'rune_endurance': [(11, 9, 11, 24), (21, 9, 21, 24), (11, 9, 21, 9), (11, 24, 21, 24)]}
+              'rune_endurance': [(11, 9, 11, 24), (21, 9, 21, 24), (11, 9, 21, 9), (11, 24, 21, 24)],
+              'rune_end': [(10, 8, 22, 8), (10, 8, 16, 16), (22, 8, 16, 16), (16, 16, 10, 24), (16, 16, 22, 24), (10, 24, 22, 24)]}
 
 
 def rune_icon(c, iid):

@@ -84,6 +84,7 @@ namespace Arthalion
         public string kind;      // monster, npc
         public string def;       // id definicji
         public int x, y, hp;
+        public int maxHp;
         public int spawn;        // identyfikator punktu narodzin
         public bool hostile;
         public bool provoked, duelChampion;

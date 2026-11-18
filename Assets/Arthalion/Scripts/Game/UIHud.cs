@@ -666,7 +666,7 @@ namespace Arthalion.UnityGame
                 if (drainK > 0) sb.Append("\nWysysa życie: ").Append(Mathf.RoundToInt(drainK * 100)).Append("% zadanych obrażeń wraca do ciebie jako zdrowie.");
                 if (ab.heal > 0) sb.Append("\nLeczy: <b>").Append(ab.heal).Append("</b>").Append(Mathf.RoundToInt(ab.heal * power) != ab.heal ? UIStyle.Col("  (u ciebie " + Mathf.RoundToInt(ab.heal * power) + (ab.holy ? ", moc modlitw ×" + Num(power, 2) : "") + ")", UIStyle.dim) : "").Append(" zdrowia");
                 if (ab.holy) sb.Append("\n").Append(UIStyle.Col("Modlitwa – siła zależy od wiary (" + (int)game.state.pc.faith + "/100), nie zostawia Piętna.", UIStyle.dim));
-                if (ab.knockback > 0) sb.Append("\nOdrzuca o ").Append(ab.knockback).Append(ab.knockback == 1 ? " pole." : " pola.");
+                AppendKnockback(sb, ab);
                 foreach (var e in ab.effects)
                 {
                     var sd = db.Status(e.status); if (sd == null) continue;
@@ -924,6 +924,7 @@ namespace Arthalion.UnityGame
         {
             var parts = new List<string>();
             if (r.dmg != null) parts.Add("+" + r.dmg.min + "–" + r.dmg.max + " obrażeń (" + GameDB.DamageTypeName(r.dmg.type) + ")");
+            if (r.heresyOnHit > 0) parts.Add("+" + r.heresyOnHit + " herezji, gdy runa zrani cel");
             foreach (var e in r.onHit) { var sd = db.Status(e.status); if (sd != null) parts.Add(Mathf.RoundToInt(e.chance * 100) + "% szansy: " + sd.name); }
             foreach (var kv in r.mods) parts.Add(ModValue(kv.Key, kv.Value));
             if (r.pen > 0) parts.Add("przebicie pancerza " + Mathf.RoundToInt(r.pen * 100) + "%");

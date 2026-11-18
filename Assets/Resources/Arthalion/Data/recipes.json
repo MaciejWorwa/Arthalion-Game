@@ -840,7 +840,8 @@
   "product": "paralyzing_gas",
   "ingredients": [
    [
-    "zastojnica_spores"
+    "zastojnica_spores",
+    "wyvern_venom_gland"
    ],
    [
     "ash_powder"
@@ -3000,5 +3001,116 @@
   "optional": [],
   "xp": 13,
   "forbidden": false
+ },
+ {
+  "id": "f_silver_dagger",
+  "name": "Srebrny sztylet",
+  "product": "silver_dagger",
+  "ingredients": [
+   [
+    "steel_ingot"
+   ],
+   [
+    "silver_ore"
+   ],
+   [
+    "coal"
+   ],
+   [
+    "leather_scraps"
+   ]
+  ],
+  "skill": 15,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 13,
+  "forbidden": false,
+  "minutes": 120,
+  "learn": "Pokaż rudę srebra w kuźni w Jondurze. Bywa w żyłach żelaza.",
+  "learnCond": "loc:jondur|item:silver_ore"
+ },
+ {
+  "id": "f_silver_sword",
+  "name": "Srebrny miecz",
+  "product": "silver_sword",
+  "ingredients": [
+   [
+    "steel_ingot"
+   ],
+   [
+    "steel_ingot"
+   ],
+   [
+    "silver_ore"
+   ],
+   [
+    "coal"
+   ],
+   [
+    "leather"
+   ]
+  ],
+  "skill": 20,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 14,
+  "forbidden": false,
+  "minutes": 120,
+  "learn": "Pokaż rudę srebra w kuźni w Jondurze. Bywa w żyłach żelaza.",
+  "learnCond": "loc:jondur|item:silver_ore"
+ },
+ {
+  "id": "f_troll_hide_jacket",
+  "name": "Kaftan ze skóry trolla",
+  "product": "troll_hide_jacket",
+  "ingredients": [
+   [
+    "troll_hide"
+   ],
+   [
+    "troll_hide"
+   ],
+   [
+    "leather"
+   ],
+   [
+    "resin"
+   ]
+  ],
+  "skill": 20,
+  "known": true,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 14,
+  "forbidden": false,
+  "minutes": 120
+ },
+ {
+  "id": "r_rune_end",
+  "name": "Runa Kresu",
+  "product": "rune_end",
+  "ingredients": [
+   [
+    "rune_stone"
+   ],
+   [
+    "lich_phylactery"
+   ]
+  ],
+  "skill": 40,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 21,
+  "forbidden": true,
+  "minutes": 90,
+  "learn": "Odczytaj znaki na filakterium licza w plecaku.",
+  "learnCond": "item:lich_phylactery"
  }
 ]

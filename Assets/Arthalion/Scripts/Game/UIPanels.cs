@@ -167,6 +167,7 @@ namespace Arthalion.UnityGame
         {
             if (!string.IsNullOrEmpty(d.slot)) return "Załóż";
             if (d.type == "book") return "Czytaj";
+            if (d.id == "lich_phylactery") return game.CheckCond("recipe:r_rune_end") ? null : "Odczytaj znaki";
             if (d.tags.Contains("lamp_fuel")) return "Napełnij latarnię";
             if (d.tags.Contains("repair_kit") || (d.use != null && d.use.repair > 0)) return "Napraw sprzęt…";
             if (d.id == "holy_water" && game.player != null && game.player.Has("grave_scent")) return "Obmyj się";

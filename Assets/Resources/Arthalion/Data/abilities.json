@@ -862,7 +862,7 @@
  {
   "id": "acid_flask",
   "name": "Fiolka kwasu",
-  "desc": "Rzucasz fiolką żrącego kwasu.",
+  "desc": "Rzucasz żrącym kwasem. Zdolność zużywa energię i nie wymaga ani nie zużywa fiolek.",
   "kind": "throw",
   "target": "tile",
   "range": 5,
@@ -1271,7 +1271,7 @@
   "effects": [],
   "selfEffects": [],
   "passive": {
-   "learn": 0.25
+   "learn": 0.2
   },
   "knockback": 0,
   "moveTo": 0,
@@ -2031,9 +2031,10 @@
   "hostileMagic": true
  },
  {
+  "knockbackChance": 0.65,
   "id": "water_whip",
   "name": "Bicz wodny",
-  "desc": "Smagnięcie wody odpycha wroga.",
+  "desc": "Smagnięcie wody może odepchnąć wroga.",
   "kind": "spell",
   "element": "water",
   "target": "enemy",
@@ -2041,7 +2042,7 @@
   "radius": 0,
   "energy": 5,
   "strain": 5,
-  "cooldown": 3,
+  "cooldown": 2,
   "reqLevel": 1,
   "dmgMult": 1.0,
   "damage": {
@@ -2102,7 +2103,7 @@
   "effects": [
    {
     "status": "drown",
-    "duration": 5,
+    "duration": 4,
     "chance": 0.95,
     "power": 2
    }
@@ -2430,7 +2431,7 @@
   "radius": 0,
   "energy": 8,
   "strain": 7,
-  "cooldown": 15,
+  "cooldown": 20,
   "reqLevel": 4,
   "dmgMult": 1.0,
   "heal": 0,
@@ -4966,5 +4967,41 @@
     "power": 1
    }
   ]
+ },
+ {
+  "damageTypes": [
+   "fire",
+   "ice",
+   "water",
+   "earth",
+   "air"
+  ],
+  "id": "throw_elemental_core",
+  "name": "Wybuch rdzenia żywiołaka",
+  "desc": "Eksplozja rani wszystkich w promieniu jednego pola. Żywioł jest losowany przy każdym rzucie.",
+  "kind": "throw",
+  "target": "tile",
+  "range": 5,
+  "radius": 1,
+  "energy": 0,
+  "strain": 0,
+  "cooldown": 0,
+  "reqLevel": 1,
+  "dmgMult": 1.0,
+  "damage": {
+   "min": 16,
+   "max": 24,
+   "type": "fire"
+  },
+  "heal": 0,
+  "effects": [],
+  "selfEffects": [],
+  "passive": {},
+  "knockback": 0,
+  "moveTo": 0,
+  "sneakBonus": false,
+  "price": 0,
+  "projectile": "orb",
+  "hostileMagic": false
  }
 ]

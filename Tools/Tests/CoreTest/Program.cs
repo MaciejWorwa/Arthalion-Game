@@ -458,6 +458,28 @@ class Program {
 
       g = NewGame();
       g.EnterLocation("grody_drimharow","gate");
+      var residents = g.level.actors.OfType<NpcActor>().ToList();
+      var skadra = residents.Single(n => n.npcId == "skadra");
+      var drimharGuards = residents.Where(n => n.role == "guard").ToList();
+      Check(skadra.hp == 205 && skadra.Level == 12 && g.ActorArmor(skadra) == 7
+        && drimharGuards.Count > 0 && drimharGuards.All(n => n.race == "drimhar" && n.hp == 145 && n.Level == 9)
+        && residents.Any(n => n.race == "drimhar" && n.role == "villager" && n.hp == 75),
+        "Grody Drimharów: Skadra, straż i cywile mają zdrowie i poziomy według ról");
+      Check(Math.Abs(g.ActorResist(skadra, "ice") - 0.35f) < 0.001f, "Skadra dziedziczy odporność Drimharów na lód");
+      g.SaveToJson();
+      var oldSkadra = g.CurrentLevelState().actors.Single(a => a.npc == "skadra");
+      oldSkadra.hp = 20; oldSkadra.maxHp = 0;
+      foreach (var oldGuard in g.CurrentLevelState().actors.Where(a => a.kind == "npc" && a.role == "guard"))
+      {
+        oldGuard.hp = 70; oldGuard.maxHp = 0;
+      }
+      g.LoadFromJson(JsonMapper.ToJson(g.state));
+      skadra = g.level.actors.OfType<NpcActor>().Single(n => n.npcId == "skadra");
+      Check(skadra.hp == 164 && g.level.actors.OfType<NpcActor>().Where(n => n.role == "guard").All(n => n.hp == 145),
+        "dawny zapis zachowuje część zdrowia Drimharów przy zwiększonym maksimum");
+      g.LoadFromJson(g.SaveToJson());
+      Check(g.level.actors.OfType<NpcActor>().Single(n => n.npcId == "skadra").hp == 164,
+        "ponowne wczytanie nie zmienia PZ rannej Skadry");
       Talk(g,"skadra"); Select(g,"q"); Select(g,"end");
       var champion = g.level.actors.OfType<MonsterActor>().Single(m=>m.duelChampion);
       Check(g.state.pc.level == 1 && g.CheckCond("quest:sq_skadra=duel") && g.log.Any(m => m.text.StartsWith("Zadanie jest aktywne.")), "sugerowany poziom nie blokuje przyjęcia pojedynku");
@@ -673,7 +695,10 @@ class Program {
           }
         if (city == "argent") {
           var forge = lv.labels.Single(l => l.kind == "smith");
-          Check(forge.text == "Kuźnia" && lv.labels.Where(l => l.kind == "guild").All(l => l.text == "Gildia"), "Argent: znaczniki usług mają jednoznaczne nazwy");
+          Check(forge.text == "Kuźnia" && lv.labels.Count(l => l.kind == "guild" && l.text == "Gildia") == 1
+            && lv.labels.Count(l => l.kind == "alchemist") == 1, "Argent: po jednej gildii i pracowni alchemika");
+          Check(lv.pendingNpcs.Count(n => n.role == "trainer") == 1 && lv.pendingNpcs.Count(n => n.role == "alchemist") == 1
+            && lv.objects.Any(o => o.kind == "station" && o.data == "alchemy"), "Argent: nauczyciel gildyjny, alchemik i stół do warzenia");
           var route = PathFinder.Find(lv, gate, new P2(forge.tx, forge.ty), 6000, true, false);
           Check(route != null && route.Count(p => m.GId(p.x, p.y) == "iron_walkway") >= 10, "Argent: długa przeprawa nad przepaścią do kuźni");
           Check(m.GId(35, 64) == "chasm" && lv.Blocked(35, 64), "Argent: po otchłani nie można chodzić");
@@ -882,12 +907,117 @@ class Program {
       "po odnowieniu można znów zdobyć łup i czujność ponownie rośnie");
   }
 
+  static void TeacherChecks(GameDB db, MapGenerator gen) {
+    Game NewStudent() {
+      var game = new Game(db);
+      game.NewGame(new Game.NewGameOptions { name = "Uczeń", race = "human", profession = "mercenary", homeland = "ligort", seed = 88 });
+      game.state.pc.level = 3;
+      game.state.pc.gold = 500;
+      return game;
+    }
+
+    void Choose(Game game, Func<DialogueOption, bool> match) {
+      game.ChooseOption(game.dialogue.options.Select((option, index) => (option, index)).Single(p => match(p.option)).index);
+    }
+
+    foreach (var (loc, npcId, godId) in new[] { ("cienista_skala", "abbot_milczacy", "buaan"), ("elonhall", "priest_uspienie", "orillan") }) {
+      var game = NewStudent();
+      game.EnterLocation(loc, "start");
+      var priest = game.level.actors.OfType<NpcActor>().Single(n => n.npcId == npcId);
+      var god = db.God(godId);
+      game.StartDialogue(priest);
+      Choose(game, o => o.next == "@role_priest");
+      Choose(game, o => o.act == "gold:-40;bless");
+      Check(game.player.Has(god.blessing) && game.state.pc.gold == 460, npcId + ": odpłatne błogosławieństwo właściwego boga");
+      Choose(game, o => o.next == "start");
+      Choose(game, o => o.next == "initiation");
+      Choose(game, o => o.act == "gold:-100;initiate:@npc");
+      Check(game.state.pc.licences.Contains(god.element) && god.spells.All(id => !game.state.pc.abilities.Contains(id)) && game.state.pc.gold == 360,
+        npcId + ": Próba Żywiołu daje Znamię za 100 talorów, a zaklęć trzeba nauczyć się osobno");
+      Choose(game, o => o.next == "start");
+      Check(game.dialogue.options.Any(o => o.act == "train"), npcId + ": szkolenie w inkantacjach po inicjacji");
+      Choose(game, o => o.act == "train");
+      var pc = game.state.pc;
+      string first = god.spells[0], second = god.spells[1];
+      pc.talentPoints = 2;
+      pc.gold = 119;
+      Check(!game.LearnFromTeacher(priest, first) && !game.PriestIncantationToday && pc.gold == 119,
+        npcId + ": brak pieniędzy nie zużywa dziennej lekcji");
+      pc.gold = 1000;
+      Check(game.LearnFromTeacher(game.currentNpc, first) && game.PriestIncantationToday && pc.gold == 880
+        && pc.abilities.Contains(first) && pc.talentPoints == 2, npcId + ": pierwsza dzienna inkantacja kosztuje 120 talorów");
+      var otherPriest = new NpcActor { role = "priest", god = godId };
+      Check(!game.LearnFromTeacher(priest, second) && !game.LearnFromTeacher(otherPriest, second) && pc.gold == 880
+        && !pc.abilities.Contains(second), npcId + ": kolejna inkantacja tego samego dnia jest zablokowana u obu kapłanów");
+      game.LoadFromJson(game.SaveToJson());
+      priest = game.level.actors.OfType<NpcActor>().Single(n => n.npcId == npcId);
+      Check(game.PriestIncantationToday && !game.LearnFromTeacher(priest, second), npcId + ": zapis zachowuje wykorzystaną lekcję");
+      Calendar.AddMinutes(game.state.time, 1440);
+      Check(!game.PriestIncantationToday && game.LearnFromTeacher(priest, second), npcId + ": następnego dnia można poznać kolejną inkantację");
+    }
+
+    var student = NewStudent();
+    student.EnterLocation("argent", "start");
+    long seed = student.state.seed * 7919 + Rng.Hash("argent") * 31;
+    var oldArgent = gen.Generate(db.Location("argent"), 0, seed, Calendar.IsWinter(student.state.time), legacySettlement: false, legacyArgentGuild: true);
+    student.level = oldArgent;
+    student.CurrentLevelState().layoutVersion = 1;
+    foreach (var npc in oldArgent.pendingNpcs.Where(n => n.role == "trainer"))
+      student.CreateNpc(null, npc.role, npc.race, npc.x, npc.y, npc.shop, null, null, null, true, null);
+    var removedChest = oldArgent.objects.First(o => o.kind == "chest" && o.data == "guild" && o.y < 18);
+    removedChest.open = true;
+    removedChest.items = new List<ItemStack> { new ItemStack("bandage", 11) };
+    student.LoadFromJson(student.SaveToJson());
+    Check(student.CurrentLevelState().layoutVersion == 2 && student.level.actors.OfType<NpcActor>().Count(n => n.role == "trainer") == 1
+      && student.level.items.Any(i => i.stack.id == "bandage" && i.stack.count == 11), "Argent: starszy zapis z dwiema gildiami przechodzi na nowy plan i zachowuje przedmioty z otwartego schowka");
+
+    var alchemist = student.level.actors.OfType<NpcActor>().Single(n => n.role == "alchemist");
+    student.state.pc.skills["alchemy"] = 0;
+    student.state.time.minute = 600;
+    student.StartDialogue(alchemist);
+    Choose(student, o => o.next == "teach");
+    Choose(student, o => o.act == "lesson:alchemy:4:50");
+    Check(student.state.pc.skills["alchemy"] > 0 && student.state.pc.gold == 450 && student.state.time.minute == 720,
+      "Alchemik: lekcja podnosi umiejętność, kosztuje 50 talorów i zajmuje dwie godziny");
+    student.EndDialogue();
+    student.EnterLocation("kazalfell", "start");
+    var vexra = student.level.actors.OfType<NpcActor>().Single(n => n.npcId == "vexra");
+    student.StartDialogue(vexra);
+    Choose(student, o => o.next == "@role_alchemist");
+    Check(student.dialogue.options.Any(o => o.next == "tomorrow") && !student.dialogue.options.Any(o => o.next == "teach"),
+      "Alchemia: Vexra stosuje ten sam limit lekcji co pracownia");
+    Calendar.AddMinutes(student.state.time, 1440);
+    student.state.pc.skills["alchemy"] = 49.5f;
+    student.StartDialogue(vexra);
+    Choose(student, o => o.next == "@role_alchemist");
+    Choose(student, o => o.next == "teach");
+    Choose(student, o => o.act == "lesson:alchemy:4:50");
+    Check(student.state.pc.skills["alchemy"] == 50 && student.state.pc.gold == 275, "Alchemia: ostatnia lekcja kosztuje 175 talorów i kończy naukę na 50");
+
+    var smithStudent = NewStudent();
+    smithStudent.EnterLocation("przylesie", "start");
+    var smith = smithStudent.level.actors.OfType<NpcActor>().Single(n => n.role == "smith");
+    smithStudent.state.pc.skills["smithing"] = 0;
+    smithStudent.state.pc.gold = 2000;
+    for (int lesson = 0; lesson < 15; lesson++) {
+      smithStudent.StartDialogue(smith);
+      Choose(smithStudent, o => o.next == "teach");
+      Choose(smithStudent, o => o.act?.StartsWith("lesson:smithing:") == true);
+      smithStudent.EndDialogue();
+      Calendar.AddMinutes(smithStudent.state.time, 1440 - Game.LessonMinutes);
+    }
+    Check(smithStudent.state.pc.skills["smithing"] == 50 && smithStudent.state.pc.gold == 155,
+      "Kowalstwo: 15 lekcji w kuźni od 0 do 50 kosztuje 1845 talorów");
+    Console.WriteLine("  nauczyciele: posługi kapłańskie, lekcje alchemii i przebudowa Argent");
+  }
+
   static int Main(string[] args) {
     var db = LoadDB();
     Console.WriteLine("validate: " + db.Validate().Count);
     var gen = new MapGenerator(db);
     if (args.Contains("--settlements")) {
       SettlementChecks(db, gen);
+      TeacherChecks(db, gen);
       return fails == 0 ? 0 : 1;
     }
     if (args.Contains("--narrative")) {
@@ -1144,6 +1274,29 @@ class Program {
     // 5. podróże
     try {
       game = new Game(db);
+      var river = db.routes.Single(r => r.a == "marwen" && r.b == "kaldorn" && r.type == "river");
+      var path = game.RouteMapPath(river);
+      Check(db.routes.Where(r => r.type == "river").All(r => r.mapPath.Count > 0), "wszystkie szlaki rzeczne mają wytyczone koryto");
+      var bend = (x: (float)river.mapPath[0].x, y: (float)river.mapPath[0].y);
+      float length = 0, lengthToBend = 0;
+      for (int i = 1; i < path.Count; i++)
+      {
+        float dx = path[i].x - path[i - 1].x, dy = path[i].y - path[i - 1].y;
+        length += MathF.Sqrt(dx * dx + dy * dy);
+        if (path[i] == bend) lengthToBend = length;
+      }
+      float fraction = lengthToBend / length;
+      Check(fraction > 0 && fraction < 1, "krzywa szlaku przechodzi przez wytyczony punkt wejścia do koryta");
+      foreach (bool forward in new[] { true, false })
+      {
+        game.state = new GameState { worldNode = forward ? river.a : river.b };
+        game.state.travelPath.Add(forward ? river.b : river.a);
+        game.state.travelLegModes.Add("boat");
+        game.state.travelKmLeft = game.RouteKm(river) * (forward ? 1 - fraction : fraction);
+        game.TravelPosition(out float x, out float y);
+        Check(MathF.Abs(x - bend.x) < 0.01f && MathF.Abs(y - bend.y) < 0.01f,
+          "znacznik łodzi płynie szlakiem rzecznym przy równoległym trakcie (" + (forward ? "od a" : "od b") + ")");
+      }
       game.NewGame(new Game.NewGameOptions { name="Wędrowiec", race="elf", profession="hunter", homeland="ligort", seed=5 });
       game.AddItem("ration", 40, false); game.state.pc.gold = 2000;
       game.LeaveToWorld();
@@ -1282,6 +1435,7 @@ class Program {
     } catch (Exception e) { Check(false, "wątek główny: " + e); }
     NarrativeChecks(db, gen);
     SettlementChecks(db, gen);
+    TeacherChecks(db, gen);
     // 8. skradanie: chodzenie po mieście bez wrogów nie uczy; nieświadomy wróg w pobliżu – uczy (z limitem)
     try {
       var gs = new Game(db);
@@ -2110,17 +2264,17 @@ class Program {
       gq.RemoveStatus(gq.player, "confused"); gq.stats.Recalc();
       // lekcje: cena rośnie z umiejętnością, jedna dziennie, najwyżej do 50
       qc.skills["smithing"] = 0; qc.gold = 5000;
-      int p1 = gq.LessonPrice("smithing", 40);
-      Check(p1 == 40, "pierwsza lekcja kowalstwa 40 tal.: " + p1);
-      Check(gq.Lesson("smithing", 8, 40) && qc.gold == 5000 - p1, "lekcja kosztuje tyle, ile podaje opcja");
-      Check(!gq.Lesson("smithing", 8, 40), "druga lekcja tego samego dnia odmówiona");
-      Check(gq.CheckCond("lessondone:smithing") && !gq.CheckCond("lesson:smithing:40"), "dialog pokazuje „dziś już była lekcja”");
-      Check(gq.LessonPrice("smithing", 40) > p1, "cena rośnie z Kowalstwem: " + gq.LessonPrice("smithing", 40));
-      Check(gq.Substitute("({lessonprice:smithing:40})") == "(" + Game.Money(gq.LessonPrice("smithing", 40)) + ")", "cena w tekście opcji: " + gq.Substitute("{lessonprice:smithing:40}"));
+      int p1 = gq.LessonPrice("smithing", 50);
+      Check(p1 == 50, "pierwsza lekcja kowalstwa 50 tal.: " + p1);
+      Check(gq.Lesson("smithing", 4, 50) && qc.gold == 5000 - p1, "lekcja kosztuje tyle, ile podaje opcja");
+      Check(!gq.Lesson("smithing", 4, 50), "druga lekcja tego samego dnia odmówiona");
+      Check(gq.CheckCond("lessondone:smithing") && !gq.CheckCond("lesson:smithing:50"), "dialog pokazuje „dziś już była lekcja”");
+      Check(gq.LessonPrice("smithing", 50) > p1, "cena rośnie z Kowalstwem: " + gq.LessonPrice("smithing", 50));
+      Check(gq.Substitute("({lessonprice:smithing:50})") == "(" + Game.Money(gq.LessonPrice("smithing", 50)) + ")", "cena w tekście opcji: " + gq.Substitute("{lessonprice:smithing:50}"));
       qc.skills["smithing"] = 49.5f; gq.state.time.day += 1;
-      Check(gq.Lesson("smithing", 8, 40) && qc.skills["smithing"] <= Game.LessonCap + 0.001f, "lekcja nie podnosi ponad 50: " + qc.skills["smithing"]);
+      Check(gq.Lesson("smithing", 4, 50) && qc.skills["smithing"] <= Game.LessonCap + 0.001f, "lekcja nie podnosi ponad 50: " + qc.skills["smithing"]);
       gq.state.time.day += 1;
-      Check(!gq.CheckCond("lesson:smithing:40") && !gq.Lesson("smithing", 8, 40), "przy 50 nauczyciel już nie uczy");
+      Check(!gq.CheckCond("lesson:smithing:50") && !gq.Lesson("smithing", 4, 50), "przy 50 nauczyciel już nie uczy");
       // kuźnia: Kowalstwo + 2 × (Siła − 5), bez Percepcji
       qc.skills["smithing"] = 20; qc.attrs["percepcja"] = 10; gq.stats.Recalc();
       Check(Math.Abs(gq.CraftPower("forge") - (20 + (gq.stats.Attr("sila") - 5) * 2)) < 0.01f, "trudność w kuźni: Kowalstwo + 2×(Siła−5) = " + gq.CraftPower("forge"));
@@ -2246,7 +2400,7 @@ class Program {
         }
       }
       // liczby: Pojętny, Cios kata, Zatruta strzała, Zielarski węch, Ukryty czarownik, Kowal
-      Check(!db.Ability("quick_learner").passive.ContainsKey("xp") && db.Ability("quick_learner").passive["learn"] == 0.25f, "Pojętny: tylko +25% nauki");
+      Check(!db.Ability("quick_learner").passive.ContainsKey("xp") && db.Ability("quick_learner").passive["learn"] == 0.20f, "Pojętny: tylko +20% nauki");
       Check(db.Ability("executioner").dmgMult < 1.5f && db.Ability("executioner").execMult >= 2.5f && Math.Abs(db.Ability("executioner").execBelow - 0.35f) < 0.001f, "Cios kata: dobicie poniżej 35%");
       Check(db.Ability("poison_arrow").effects[0].duration == 12, "Zatruta strzała: 12 tur");
       Check(db.Ability("herb_sense").passive.ContainsKey("extra_harvest") && !db.Ability("herb_sense").passive.ContainsKey("skill_herbalism"), "Zielarski węch ≠ Wiedza zielarska");
@@ -2822,6 +2976,56 @@ class Program {
       gw.pendingAb = "m_magma_burst"; gw.pendingTurns = 1; g.AddStatus(gw, "stun", 2);
       g.ActorTakeTurnPublic(gw);
       Check(gw.pendingAb == null, "ogłuszenie przerywa zapowiedziany atak");
+      Check(gw.GetStatus("stun")?.turns == 1, "pierwsza akcja zużywa jedną z dwóch tur ogłuszenia");
+      g.ActorTakeTurnPublic(gw);
+      Check(!gw.Has("stun"), "druga pominięta akcja kończy dwuturowe ogłuszenie");
+
+      g = NewF();
+      gw = Put(g, "magma_golem", 1);
+      gw.nextTime = g.now + Game.TurnTicks;
+      gw.pendingAb = "m_magma_burst"; gw.pendingTurns = 1; gw.pendingTarget = g.player.Pos;
+      g.AddStatus(gw, "stun", 1);
+      g.EndPlayerAction(Game.TurnTicks);
+      Check(gw.Has("stun") && gw.pendingAb != null, "ogłuszenie czeka na akcję celu po aktualizacji stanów");
+      int hpBeforeStun = g.state.pc.hp;
+      g.EndPlayerAction(Game.TurnTicks);
+      Check(!gw.Has("stun") && gw.pendingAb == null && g.state.pc.hp == hpBeforeStun,
+        "jednoturowe ogłuszenie blokuje zapowiedziany atak po aktualizacji stanów");
+
+      g = NewF();
+      g.AddStatus(g.player, "stun", 1);
+      long beforeStun = g.now;
+      g.EndPlayerAction(Game.TurnTicks);
+      Check(g.now - beforeStun == 2 * Game.TurnTicks && !g.player.Has("stun"),
+        "jednoturowe ogłuszenie gracza odbiera dokładnie jedną akcję");
+
+      g = NewF();
+      g.level = new Level { locationId = "przylesie", map = new MapGrid(db, 10, 5) };
+      for (int y = 0; y < 5; y++)
+        for (int x = 0; x < 10; x++) g.level.map.SetG(x, y, "grass");
+      g.player.x = 2; g.player.y = 2;
+      g.level.actors.Add(g.player);
+      var whipped = g.SpawnMonster("magma_golem", 4, 2, false);
+      whipped.nextTime = g.now + 10000;
+      g.UpdateVisibility();
+      var whip = db.Ability("water_whip");
+      g.LearnAbility(whip.id, false);
+      Check(whip.cooldown == 2 && Math.Abs(whip.knockbackChance - 0.65f) < 0.001f
+        && g.UseAbility(whip.id, whipped.Pos) && g.state.pc.cooldowns.ContainsKey(whip.id),
+        "Bicz wodny ma 65% szansy odrzutu i dwie tury odnowienia");
+      g.EndPlayerAction(Game.TurnTicks);
+      Check(g.CanUseAbility(whip.id, whipped.Pos, out _) == null, "Bicz wodny jest gotowy po upływie dwóch tur");
+      int pushes = 0;
+      for (int cast = 0; cast < 100; cast++) {
+        whipped.x = 4; whipped.hp = whipped.maxHp = 500;
+        g.ExecuteAbility(g.player, whip, whipped.Pos);
+        if (whipped.x == 6) pushes++;
+        Check(whipped.hp < 500, "Bicz wodny rani niezależnie od wyniku odrzutu");
+      }
+      Check(pushes > 40 && pushes < 85, "Bicz wodny czasem odrzuca o dwa pola (" + pushes + "/100)");
+      whipped.x = 4;
+      g.ExecuteAbility(g.player, db.Ability("gust"), whipped.Pos);
+      Check(whipped.x == 7, "Podmuch zachowuje gwarantowany odrzut o trzy pola");
       // 3. bandy: łucznik zawsze, za walczącymi wręcz
       int withArcher = 0, behind = 0;
       for (int i = 0; i < 20; i++) {
@@ -3870,6 +4074,33 @@ class Program {
       foreach (var sh in db.shops.Keys) foreach (var it in new[] { "healing_potion", "iron_sword", "ration", "iron_ingot" })
         { var st = new ItemStack(it); int buy = gr.BuyPriceOf(sh, st), sell = gr.SellPrice(sh, st); if (buy > 1 && sell >= buy) bad++; }
       Check(bad == 0, "kupno i natychmiastowa sprzedaż nie dają zysku (" + bad + " przypadków)");
+
+      var sale = new Game(db);
+      sale.NewGame(new Game.NewGameOptions { race="human", profession="mercenary", homeland="ligort", seed=40 });
+      const string seller = "smith", goods = "steel_ingot";
+      sale.AddItem(goods, 4, false);
+      int itemIndex = sale.state.pc.inventory.FindIndex(s => s.id == goods);
+      var saleStock = sale.ShopStock(seller);
+      var wallet = sale.Loc(sale.state.location).shopGold;
+      int fullPrice = 2 * sale.SellPrice(seller, sale.state.pc.inventory[itemIndex]);
+      int offered = fullPrice - 1;
+      wallet[seller] = offered;
+      int playerGold = sale.state.pc.gold;
+      int openingStock = saleStock.Where(s => s.id == goods).Sum(s => s.count);
+      Check(!sale.Sell(seller, itemIndex, 2) && !sale.Sell(seller, itemIndex, 2, offered - 1)
+        && sale.state.pc.gold == playerGold && sale.ShopGold(seller) == offered && sale.CountItem(goods) == 4,
+        "sprzedaż poniżej ceny wymaga akceptacji rzeczywistej wypłaty");
+      Check(sale.Sell(seller, itemIndex, 2, offered) && sale.state.pc.gold == playerGold + offered
+        && sale.ShopGold(seller) == 0 && sale.CountItem(goods) == 2
+        && saleStock.Where(s => s.id == goods).Sum(s => s.count) == openingStock + 2,
+        "sprzedaż za niepełną kwotę przenosi wybrane sztuki i wypłaca resztę złota kupca");
+      Check(!sale.Sell(seller, itemIndex, 1, 0) && sale.CountItem(goods) == 2,
+        "pusty portfel kupca blokuje sprzedaż za zero");
+      wallet[seller] = 500;
+      int unitPrice = sale.SellPrice(seller, sale.state.pc.inventory[itemIndex]);
+      Check(sale.Sell(seller, itemIndex) && sale.state.pc.gold == playerGold + offered + unitPrice
+        && sale.ShopGold(seller) == 500 - unitPrice && sale.CountItem(goods) == 1,
+        "sprzedaż za pełną kwotę nadal działa bez dodatkowego potwierdzenia");
       Console.WriteLine("  część 40: OK (uchodźca raz, kadzidło raz na dobę, PD z wyrobów, odkup ≤75%)");
     } catch (Exception e) { Check(false, "część 40: " + e); }
     // 18s. część 42: lawa – da się wejść (ostrzeżenie), parzy co turę i podpala; trasy i przeciwnicy ją omijają; odrzut wpycha

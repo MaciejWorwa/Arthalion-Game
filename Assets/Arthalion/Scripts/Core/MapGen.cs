@@ -65,7 +65,7 @@ namespace Arthalion
         public Level Generate(LocationDef def, int depth, long seed, bool isWinter)
             => Generate(def, depth, seed, isWinter, legacySettlement: false);
 
-        internal Level Generate(LocationDef def, int depth, long seed, bool isWinter, bool legacySettlement)
+        internal Level Generate(LocationDef def, int depth, long seed, bool isWinter, bool legacySettlement, bool legacyArgentGuild = false)
         {
             ld = def; winter = isWinter;
             Level res = null;
@@ -74,12 +74,12 @@ namespace Arthalion
             if (def.id == "warsztat_prochmistrza") res = GeneratePowderWorkshop(seed);
             else if (floor > 0) res = GenerateTower(def, depth, floor, seed);
             else if (depth > 0 && def.dungeon != null) res = GenerateDungeon(def, depth, seed, out dungeonRooms);
-            else if (depth == 0 && !legacySettlement) res = GenerateCustomSettlement(def, seed);
+            else if (depth == 0 && !legacySettlement) res = GenerateCustomSettlement(def, seed, legacyArgentGuild);
             if (res == null)
             {
                 switch (def.type)
                 {
-                    case "capital": case "city": res = GenerateCity(def, seed); break;
+                    case "capital": case "city": res = GenerateCity(def, seed, legacySettlement && def.id == "argent"); break;
                     case "village": case "town": case "port": case "fort": res = GenerateVillage(def, seed); break;
                     case "camp": res = GenerateCamp(def, seed); break;
                     case "ruin": res = GenerateWild(def, seed, true); break;
@@ -2112,7 +2112,7 @@ namespace Arthalion
         int CountBuildings(string type) { int n = 0; foreach (var b in buildings) if (b.type == type) n++; return n; }
 
         // ================================================================= miasto / stolica
-        Level GenerateCity(LocationDef d, long seed)
+        Level GenerateCity(LocationDef d, long seed, bool legacyArgent)
         {
             bool capital = d.type == "capital";
             int w = capital ? 108 : 94, h = capital ? 84 : 74;
@@ -2237,6 +2237,7 @@ namespace Arthalion
             // budynki z cech lokacji – w kwartałach najbliżej rynku
             foreach (var f in SettlementFeatures(d))
             {
+                if (legacyArgent && f == "alchemist") continue;
                 string type = f, god = null;
                 if (f.StartsWith("temple")) { type = "temple"; god = f.Contains(":") ? f.Split(':')[1] : (d.god ?? "pansus"); }
                 int bw, bh;

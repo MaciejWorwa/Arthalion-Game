@@ -59,7 +59,12 @@ namespace Arthalion
         public int ActorArmor(Actor a)
         {
             if (a == player) return stats.Armor;
-            int v = a is MonsterActor m ? m.def.armor : (a is NpcActor n && n.role == "guard" ? 3 + a.Level / 2 : 1);
+            int v = a is MonsterActor m ? m.def.armor : 1;
+            if (a is NpcActor n)
+            {
+                if (n.def?.combatArmor >= 0) v = n.def.combatArmor;
+                else if (n.role == "guard") v = 3 + n.Level / 2;
+            }
             return Math.Max(0, v + (int)StatusMod(a, "armor"));
         }
         public float ActorResist(Actor a, string type)
@@ -69,6 +74,8 @@ namespace Arthalion
             else
             {
                 r = a is MonsterActor m ? U.GetOr(m.def.resist, type) : 0;
+                if (a is NpcActor n && n.race == "drimhar" && type == "ice" && db.traits.TryGetValue("drimhar_frost", out var frost))
+                    r = U.GetOr(frost.mods, "resist_ice");
                 r += StatusMod(a, "resist_" + type);
             }
             return U.Clamp(r, -1f, 0.9f);
@@ -167,12 +174,20 @@ namespace Arthalion
                 TrainSkill(ranged ? "ranged" : "melee", 0.12f, FoeDifficulty(def));   // słabi przeciwnicy uczą coraz mniej
             }
             else if (att is MonsterActor m) { dmin = m.def.attack.min; dmax = m.def.attack.max; dtype = m.def.attack.type; }
-            else { dmin = 2 + att.Level; dmax = 5 + att.Level * 2; dtype = "cut"; }
+            else
+            {
+                int strengthBonus = att is NpcActor n && n.race == "drimhar" ? 3 : 0;
+                dmin = 2 + att.Level + strengthBonus;
+                dmax = 5 + att.Level * 2 + strengthBonus;
+                dtype = "cut";
+            }
             if (att != player) mult *= 1 + StatusMod(att, "dmg");   // u gracza „dmg” ze stanów jest już w MeleeMult/RangedMult
             if (ab != null) mult *= ab.execBelow > 0 && ActorHp(def) < ActorMaxHp(def) * ab.execBelow ? ab.execMult : ab.dmgMult;   // Cios kata dobija rannych
             if (att == player && player.Has("kainer_grace") && !IsUnholy(def)) mult *= 1 + KainerDmgVsLiving;   // Łaska Kainera
             if (att == player && RelentlessActive) mult *= 1 + stats.Mod("relentless");   // Nieustępliwy: ranny bije mocniej
             if (att == player) mult *= UnholyBonus(def);                                  // Jutrzenka: mocniej przeciw nieumarłym i sługom Kainera
+            if (att == player && !ranged && !bash && (ab == null || ab.kind == "melee") && stats.Weapon?.tags.Contains("silvered") == true
+                && def is MonsterActor undead && undead.def.tags.Contains("undead")) mult *= 1.25f;
 
             bool unaware = def is MonsterActor dm && !dm.aware;
             bool helpless = def.Has("stun") || def.Has("paralyze") || def.Has("sleep") || def.Has("root");
@@ -238,7 +253,7 @@ namespace Arthalion
                     }
                 }
             }
-            if (ab != null && ab.knockback > 0 && !def.dead) Knockback(att, def, ab.knockback);
+            TryAbilityKnockback(att, def, ab);
             if (ab != null && ab.pull > 0 && !def.dead) Pull(att, def, ab.pull);
             string critTxt = res.crit && final > 0 ? " Trafienie krytyczne!" : "";
             if (att == player && bash) Msg("Brak amunicji – uderzasz " + (stats.Weapon?.weapon?.cls == "bow" ? "łęczyskiem" : "kolbą") + ": " + def.name + " (" + final + ")." + critTxt, MsgType.Combat);
@@ -310,6 +325,13 @@ namespace Arthalion
             if (state.pc.hp <= 0) { state.pc.hp = 0; deathCause = cause; KillPlayer(null); }
         }
         string deathCause;
+
+        void TryAbilityKnockback(Actor source, Actor target, AbilityDef ab)
+        {
+            if (ab == null || ab.knockback <= 0 || target.dead) return;
+            if (ab.knockbackChance >= 1f || (ab.knockbackChance > 0f && rng.Chance(ab.knockbackChance)))
+                Knockback(source, target, ab.knockback);
+        }
 
         void Knockback(Actor att, Actor def, int dist)
         {
@@ -488,11 +510,25 @@ namespace Arthalion
             if (target == player) stats.Recalc();
         }
 
+        bool ConsumeStunTurn(Actor actor)
+        {
+            var stun = actor.GetStatus("stun");
+            if (stun == null) return false;
+            if (stun.turns < 9999 && --stun.turns <= 0)
+            {
+                RemoveStatus(actor, stun.id);
+                if (actor == player) Msg("Mija: " + db.Status(stun.id).name + ".", MsgType.Info);
+            }
+            return true;
+        }
+
         void TickStatuses(Actor a)
         {
             if (a.statuses.Count == 0) return;
             foreach (var s in a.statuses.ToArray())
             {
+                // Ogłuszenie odlicza pominięte akcje celu.
+                if (s.id == "stun") continue;
                 var sd = db.Status(s.id);
                 if (sd == null) { a.statuses.Remove(s); continue; }
                 if (sd.dot > 0)
@@ -813,8 +849,10 @@ namespace Arthalion
             else if (!isPlayer) power = 1 + caster.Level * 0.05f;
             // magia śmierci to grzech wobec każdego boga (poza Kainerem)
             if (isPlayer && ab.element == "death" && !string.IsNullOrEmpty(state.pc.god) && state.pc.god != "kainer") ChangeFaith(-10);
-            string col = ElementColor(ab.element);
-            if (isPlayer || CanSee(caster)) Msg((isPlayer ? "Używasz: " : caster.name + " używa: ") + ab.name + ".", isPlayer ? MsgType.Magic : MsgType.Combat);
+            string damageType = ab.damageTypes.Count > 0 ? ab.damageTypes[rng.Next(ab.damageTypes.Count)] : ab.damage?.type;
+            string col = ElementColor(ab.damageTypes.Count > 0 ? damageType : ab.element);
+            string detail = ab.damageTypes.Count > 0 ? " (" + GameDB.ElementName(damageType) + ")" : "";
+            if (isPlayer || CanSee(caster)) Msg((isPlayer ? "Używasz: " : caster.name + " używa: ") + ab.name + detail + ".", isPlayer ? MsgType.Magic : MsgType.Combat);
             if (caster is MonsterActor dragon && dragon.def.tags.Contains("dragon") && (ab.kind == "spell" || ab.kind == "ranged"))
                 Fx("attack", caster.Pos, target);
             // wsparcie sojusznika: wywar leczy, napar z feromonów wprawia bestię w szał
@@ -835,7 +873,7 @@ namespace Arthalion
                 foreach (var e in ab.selfEffects) TryApply(caster, e, caster);
                 // „effects” zdolności obszarowej (strach, oślepienie, zamrożenie) trafiają wrogów wokół – nie rzucającego
                 if (ab.radius == 0) foreach (var e in ab.effects) TryApply(caster, e, caster);
-                if (ab.radius > 0) AreaEffect(caster, ab, caster.Pos, power, col, true);
+                if (ab.radius > 0) AreaEffect(caster, ab, caster.Pos, power, col, true, damageType);
                 if (ab.breakPursuit) BreakPursuit();
                 CreateWard(caster, ab);
                 Fx("spell", caster.Pos, caster.Pos, null, col, Math.Max(1, ab.radius));
@@ -913,20 +951,20 @@ namespace Arthalion
                                 if (++n > ab.range) break;
                                 if (level.Opaque(p.x, p.y)) break;
                                 var a = level.ActorAt(p.x, p.y);
-                                if (a != null && a != caster) SpellHit(caster, a, ab, power);
+                                if (a != null && a != caster) SpellHit(caster, a, ab, power, damageType);
                                 Fx("spell", p, p, null, col, 0);
                             }
                         }
                         else if (ab.radius > 0 || ab.target == "tile")
                         {
                             Fx("projectile", caster.Pos, target, null, col, 0, ab.projectile ?? "orb");
-                            AreaEffect(caster, ab, target, power, col, false);
+                            AreaEffect(caster, ab, target, power, col, false, damageType);
                         }
                         else
                         {
                             var a = level.ActorAt(target.x, target.y);
                             Fx("projectile", caster.Pos, target, null, col, 0, ab.projectile ?? "orb");
-                            if (a != null) SpellHit(caster, a, ab, power);
+                            if (a != null) SpellHit(caster, a, ab, power, damageType);
                         }
                         if (ab.heal > 0 && ab.target != "self")
                         {
@@ -959,7 +997,7 @@ namespace Arthalion
             return AreHostile(caster, a) || a == player;
         }
 
-        void AreaEffect(Actor caster, AbilityDef ab, P2 center, float power, string col, bool excludeCaster)
+        void AreaEffect(Actor caster, AbilityDef ab, P2 center, float power, string col, bool excludeCaster, string damageType)
         {
             Fx("spell", center, center, null, col, Math.Max(1, ab.radius));
             foreach (var a in level.actors.ToArray())
@@ -969,11 +1007,11 @@ namespace Arthalion
                 if (P2.Cheb(a.Pos, center) > ab.radius) continue;
                 if (!Fov.LineOfSight(level, center, a.Pos) && a.Pos != center) continue;
                 if (ab.target == "self" && !AreHostileOrPlayerTarget(caster, a)) continue;
-                SpellHit(caster, a, ab, power);
+                SpellHit(caster, a, ab, power, damageType);
             }
         }
 
-        void SpellHit(Actor caster, Actor a, AbilityDef ab, float power)
+        void SpellHit(Actor caster, Actor a, AbilityDef ab, float power, string damageType)
         {
             if (ab.damage != null && ab.damage.max > 0 && ab.unholyOnly && !IsUnholy(a))
             {
@@ -987,7 +1025,7 @@ namespace Arthalion
                 Wake(a, caster);
                 float dmg = rng.Range(ab.damage.min, ab.damage.max) * power;
                 if (caster == player && rng.Next(100) < stats.Crit / 2) dmg *= 1.5f;
-                int d = ApplyDamage(a, dmg, ab.damage.type, caster);
+                int d = ApplyDamage(a, dmg, damageType, caster);
                 if (caster == player) Msg(ab.name + (d > 0 ? " rani: " + a.name + " (" + d + ")." : " nie zadaje obrażeń (" + a.name + ")."), MsgType.Combat);
                 float drain = U.GetOr(ab.passive, "drain");
                 if (drain > 0 && d > 0 && !caster.dead) Heal(caster, Math.Max(1, (int)Math.Round(d * drain)), caster == player);
@@ -996,7 +1034,7 @@ namespace Arthalion
             }
             if (a.dead) return;
             foreach (var e in ab.effects) TryApply(a, e, caster);
-            if (ab.knockback > 0) Knockback(caster, a, ab.knockback);
+            TryAbilityKnockback(caster, a, ab);
         }
 
         public static string ElementColor(string el)

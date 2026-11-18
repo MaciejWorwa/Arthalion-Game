@@ -271,6 +271,7 @@ namespace Arthalion
             var p = new RunePlan();
             var d = db.Item(target?.id); var rd = db.Item(runeId);
             if (d == null || rd?.rune == null) { p.why = "Wybierz przedmiot i runę."; return p; }
+            if (npc && rd.rune.heresyOnHit > 0) { p.why = "Kowal nie wyryje zakazanego znaku. Możesz wyryć go samodzielnie."; return p; }
             if (!Gear.RuneFits(d, rd.rune)) { p.why = rd.name + " pasuje tylko do " + (rd.rune.target == "weapon" ? "broni." : "pancerza i tarcz."); return p; }
             int slots = Gear.RuneSlots(db, target), used = target.runes?.Count ?? 0;
             if (used >= slots) { p.why = "Brak wolnego gniazda (" + used + "/" + slots + ")." + (target.up < Gear.MaxUpgrade ? " Ulepszenie do +3 daje drugie gniazdo." : ""); return p; }
@@ -323,7 +324,17 @@ namespace Arthalion
             // kopia listy: zabójstwo runą (PD, awans) przelicza statystyki i podmienia listę run w trakcie pętli
             foreach (var r in stats.weaponRunes.ToArray())
             {
-                if (r.dmg != null && !def.dead) ApplyDamage(def, rng.Range(r.dmg.min, r.dmg.max), r.dmg.type, player);
+                if (r.dmg != null && !def.dead)
+                {
+                    int extra = ApplyDamage(def, rng.Range(r.dmg.min, r.dmg.max), r.dmg.type, player);
+                    if (extra > 0 && r.heresyOnHit > 0 && state.pc.heresy < 100f)
+                    {
+                        float before = state.pc.heresy;
+                        state.pc.heresy = Math.Min(100f, before + r.heresyOnHit);
+                        if (before < InquisitionHeresy && state.pc.heresy >= InquisitionHeresy)
+                            Msg("Ślad magii śmierci przyciąga uwagę inkwizytorów. Możesz ich teraz spotkać na szlaku.", MsgType.Bad);
+                    }
+                }
                 if (!def.dead) foreach (var e in r.onHit) TryApply(def, e, player);
                 if (r.lifesteal > 0 && dealt > 0)
                 {

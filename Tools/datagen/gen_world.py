@@ -138,7 +138,7 @@ loc("skrzydlata_twierdza","Skrzydlata Twierdza","ruin","antryian","eagle_mountai
 loc("plemiona_murahinow","Plemiona Murahinów","camp","antryian","steppe",1,4,[],monsters={"murahin":3,"spider_rider":1.5,"scorpion_rider":1,"murahin_shaman":1,"giant_spider":0.6},desc="Jurty barbarzyńców Wielkiego Stepu u podnóża Orlich Gór. Między nimi stoją klatki z pająkami, które szamani karmią i wprawiają w szał wywarami.",hidden=True)
 loc("plaskowyz_cieni","Płaskowyż Cieni","wild","antryian","highlands",2,3,[],monsters={"wolf":2,"giant_spider":1,"rogodziob":0.5},desc="Chłodna kraina po wschodniej stronie Orlich Gór – góry zasłaniają tu słońce przez większość dnia.")
 loc("zlota_knieja","Złota Knieja","wild","ligort","golden_forest",2,2,["willow_stump","camp"],bosses=["rowny_air"],monsters={"deer":2,"boar":2,"wolf":1.5,"lisciopior":0.8,"bandit":1},desc="Las, którego liście nawet poza jesienią mienią się złotem i bursztynem.",plants=["szarzyca","zludokwiat"])
-loc("argent","Argent","city","ligort","mountains",2,0,["inn","smith","market","notice","guild","temple:pansus"],[],desc="Wiszące miasto Krasnoludów ze Szczeliny w Przełomie Gniewu – Czerwona Stal, solaryt i lustra.",races=["dwarf","dwarf","gnome"],god="pansus")
+loc("argent","Argent","city","ligort","mountains",2,0,["inn","smith","market","notice","guild","alchemist","temple:pansus"],[],desc="Wiszące miasto Krasnoludów ze Szczeliny w Przełomie Gniewu – Czerwona Stal, solaryt i lustra.",races=["dwarf","dwarf","gnome"],god="pansus")
 # ============================ MARDANIA
 loc("kentrahs","Kentrahs","capital","mardania","plains",3,0,["temple:tigarus","temple:buaan","inn","smith","alchemist","market","stable","guild","notice","port","barracks"],
     [N("keldaros",building="castle"),N("lenna",building="castle"),N("high_priest_tigarus",building="temple",god="tigarus")],
@@ -297,11 +297,101 @@ for location in L:
 write("locations", L)
 
 # ============================ TRASY
+# Szlaki rzeczne: dojścia od osad i zakola koryt odczytane z WorldMap.jpg.
+RIVER_PATHS = {
+    ("marwen", "kaldorn"): [
+        (1179, 1306), (1172, 1318), (1171, 1327), (1161, 1340), (1161, 1345), (1166, 1356),
+        (1167, 1369), (1172, 1377), (1172, 1397), (1192, 1432), (1193, 1440), (1190, 1450),
+        (1195, 1463), (1196, 1483), (1209, 1501), (1211, 1515), (1215, 1521), (1233, 1530),
+        (1248, 1532),
+    ],
+    ("kaldorn", "walendorn"): [
+        (1248, 1532), (1258, 1535), (1266, 1543), (1269, 1558), (1256, 1563), (1255, 1575),
+        (1247, 1585), (1241, 1599), (1230, 1605), (1221, 1614), (1202, 1647), (1198, 1651),
+        (1181, 1658), (1166, 1674), (1153, 1681),
+    ],
+    ("graven", "elonhall"): [
+        (1260, 1946), (1294, 1968), (1294, 1983), (1298, 1989), (1321, 1997), (1357, 1997),
+        (1383, 1994), (1392, 2000), (1398, 2000), (1410, 1991), (1425, 1995), (1438, 1985),
+        (1456, 1982), (1463, 1985), (1473, 1995), (1482, 1996), (1511, 1982), (1520, 1990),
+        (1526, 1992), (1589, 1985), (1604, 1998), (1609, 1999),
+    ],
+    ("elonhall", "czarny_brod"): [
+        (1609, 1999), (1631, 1995), (1639, 1991), (1657, 2003), (1677, 1998), (1677, 2001),
+        (1694, 2017), (1697, 2030), (1701, 2036), (1702, 2047), (1707, 2051), (1720, 2052),
+        (1731, 2056), (1744, 2051), (1751, 2051), (1759, 2059), (1780, 2062), (1792, 2068),
+    ],
+    ("tharwern", "kentrahs"): [
+        (2081, 1994), (2093, 1995), (2096, 1998), (2108, 2001), (2113, 2006), (2113, 2010),
+        (2120, 2016), (2137, 2014), (2177, 2024), (2216, 2023), (2223, 2021), (2235, 2033),
+        (2252, 2028), (2280, 2027), (2282, 2029), (2289, 2029), (2298, 2026), (2330, 2026),
+        (2332, 2028), (2354, 2030), (2364, 2025), (2420, 2019), (2434, 2032), (2442, 2032),
+        (2447, 2029), (2479, 2030), (2487, 2035),
+    ],
+    ("kentrahs", "xulvan"): [
+        (2487, 2035), (2527, 2035), (2539, 2041), (2553, 2042), (2562, 2039), (2575, 2039),
+        (2584, 2034), (2606, 2029), (2617, 2037), (2623, 2038), (2633, 2029), (2650, 2025),
+        (2656, 2021), (2669, 2020), (2681, 2015), (2704, 2010), (2730, 2010), (2734, 2012),
+        (2739, 2028), (2755, 2030), (2767, 2040), (2776, 2043), (2787, 2056), (2811, 2073),
+        (2820, 2085), (2824, 2085), (2834, 2096), (2843, 2101), (2853, 2103),
+    ],
+}
+
+# Dodatkowe punkty dla tras, które mijają zatoki, półwyspy i przesmyki.
+LAND_PATHS = {
+    ("marwen", "kaldorn"): [(1203, 1326), (1223, 1367), (1231, 1422), (1246, 1470)],
+    ("kaldorn", "walendorn"): [(1296, 1545), (1297, 1604), (1267, 1656), (1221, 1687)],
+    ("durvan", "vanzir"): [(1779, 1129), (1850, 1043), (1956, 1046), (2066, 1030), (2150, 1077)],
+    ("slonogrod", "gravefell"): [(1998, 884), (2071, 930), (2155, 948), (2220, 940)],
+    ("zielona_gran", "walendorn"): [(923, 1652), (956, 1601), (1001, 1605), (1051, 1654), (1125, 1674)],
+    ("amalren", "wietrzne_pustkowia"): [(2552, 1892), (2630, 1893)],
+    ("wietrzne_pustkowia", "gory_wschodnie"): [(2796, 1855), (2916, 1828), (3032, 1820)],
+}
+SEA_PATHS = {
+    ("atelborn", "durvan"): [(1653, 1393), (1701, 1383), (1701, 1305), (1749, 1197)],
+    ("atelborn", "walenhall"): [(1653, 1393), (1815, 1376), (1990, 1403), (2079, 1407)],
+    ("atelborn", "amalren"): [(1653, 1393), (1707, 1395), (1782, 1455), (1850, 1459), (1906, 1501),
+                             (2042, 1487), (2343, 1780), (2493, 1863)],
+    ("walendorn", "niltharen"): [(1179, 1725), (1111, 1771), (1069, 1822), (1041, 1863)],
+    ("walendorn", "graven"): [(1179, 1725), (1161, 1761), (1197, 1848), (1227, 1905)],
+    ("niltharen", "graven"): [(1041, 1863), (1083, 1839), (1164, 1859), (1227, 1905)],
+    ("durvan", "walenhall"): [(1749, 1197), (1877, 1296), (2079, 1407)],
+    ("durvan", "vanzir"): [(1749, 1197), (1850, 1231), (2019, 1201), (2109, 1167)],
+    ("walenhall", "amalren"): [(2079, 1407), (2049, 1473), (2203, 1593), (2407, 1810), (2493, 1863)],
+    ("amalren", "xulvan"): [(2493, 1863), (2511, 1827), (2601, 1789), (2679, 1725), (2850, 1717),
+                           (3009, 1717), (3100, 1677), (3303, 1676), (3420, 1788), (3429, 1869),
+                           (3439, 1926), (3437, 1991), (3371, 2011), (3263, 2019), (3001, 2200),
+                           (2961, 2194), (2932, 2157), (2925, 2134), (2889, 2085)],
+    ("xulvan", "wyspa_thadwen"): [(2889, 2085), (2925, 2134), (2932, 2157), (2961, 2194), (3015, 2187),
+                                 (3273, 2013), (3389, 1998), (3432, 1971), (3419, 1935)],
+    ("graven", "winna_przystan"): [(1227, 1905), (1176, 1875), (1089, 1911), (923, 2094), (807, 2115),
+                                  (747, 2175), (585, 2235), (573, 2421), (651, 2529), (705, 2547),
+                                  (801, 2643), (1053, 2625), (1113, 2517), (1065, 2427)],
+    ("zlota_przystan", "graven"): [(279, 1233), (255, 1287), (303, 1335), (304, 1498), (303, 1623),
+                                  (465, 1807), (573, 1917), (639, 1923), (699, 1983), (1011, 1983),
+                                  (1089, 1911), (1176, 1875), (1227, 1905)],
+    ("vindil", "niltharen"): [(891, 1791), (1023, 1803), (1059, 1833), (1041, 1863)],
+    ("winna_przystan", "szary_jezyk"): [(1065, 2427), (1167, 2565), (1215, 2703), (1250, 2700), (1305, 2702),
+                                       (1341, 2673), (1425, 2673), (1467, 2643), (1437, 2571), (1323, 2589)],
+    ("atelborn", "graven"): [(1653, 1393), (1707, 1395), (1782, 1455), (1874, 1490), (2376, 1550),
+                             (2607, 1509), (2949, 1167), (2983, 1064), (2956, 972), (2960, 741),
+                             (2733, 489), (2630, 437), (2570, 380), (2229, 333), (1941, 316),
+                             (1875, 285), (1705, 126), (1491, 153), (813, 158), (621, 308),
+                             (315, 326), (142, 464), (19, 481), (11, 503), (15, 628), (141, 789),
+                             (150, 1188), (301, 1341), (304, 1498), (303, 1623), (465, 1807),
+                             (573, 1917), (639, 1923), (699, 1983), (1011, 1983), (1089, 1911),
+                             (1176, 1875), (1227, 1905)],
+    ("szary_jezyk", "wyspy_przekletych"): [(1323, 2589), (1455, 2583), (1461, 2643), (1431, 2697)],
+}
+
 R = []
 def r(a,b,type="road",danger=0.1,winter=False,km=0,safeFlag=None,safeDanger=None,path=None,reqFlag=None):
     # safeFlag – flaga, po której odcinek staje się bezpieczniejszy (safeDanger zamiast danger)
+    paths = RIVER_PATHS if type == "river" else SEA_PATHS if type == "sea" else LAND_PATHS
+    map_path = paths.get((a, b))
     R.append(clean({"a":a,"b":b,"type":type,"danger":danger,"winterClosed":winter,"km":km,"safeFlag":safeFlag,"safeDanger":safeDanger,"reqFlag":reqFlag,
-                    "path":[{"x":x,"y":y} for x,y in path] if path else None}))
+                    "path":[{"x":x,"y":y} for x,y in path] if path else None,
+                    "mapPath":[{"x":x,"y":y} for x,y in map_path] if map_path else None}))
 # Ligort
 r("jondur","grassdren","road",0.15); r("grassdren","ankandil","road",0.12); r("grassdren","kamienne_ostepy","trail",0.35); r("grassdren","zlota_przystan","road",0.15)
 r("ankandil","modre_wzgorza","trail",0.12); r("ankandil","przylesie","road",0.15); r("ankandil","czarne_lustro","trail",0.25)
@@ -328,7 +418,6 @@ r("czarny_brod","aethren","road",0.25); r("graven","elonhall","river",0.06); r("
 r("cienista_skala","spekane_rowniny","trail",0.3); r("spekane_rowniny","wzgorza_kurhanow","trail",0.3); r("spekane_rowniny","krwawe_piora","wild",0.45)
 r("cienista_skala","brama_wisielcow","road",0.35); r("brama_wisielcow","veymark","road",0.3); r("veymark","kazalfell","road",0.15); r("veymark","winna_przystan","road",0.1)
 r("winna_przystan","kazalfell","road",0.1); r("kazalfell","wieze_pansusa","trail",0.2); r("kazalfell","trzy_gardla","trail",0.35); r("veymark","dolina_kosci","wild",0.45)
-r("trzy_gardla","warsztat_prochmistrza","trail",0,km=4,reqFlag="powder_workshop_found")
 r("cienista_skala","martwe_kotliny","wild",0.45); r("martwe_kotliny","ashdath","wild",0.4); r("ashdath","barin_amal","wild",0.45); r("barin_amal","bastion_sepow","wild",0.5)
 r("ashdath","aethren","trail",0.35); r("ashdath","cienista_skala","trail",0.35); r("bastion_sepow","szary_jezyk","wild",0.4); r("veymark","bastion_sepow","wild",0.5)
 r("aethren","wichrowe_grzbiety","wild",0.55); r("wichrowe_grzbiety","smocze_lasy","wild",0.5)
@@ -344,4 +433,5 @@ r("kentrahs","xulvan","river",0.05); r("tharwern","kentrahs","river",0.06)
 for a,b in [("atelborn","durvan"),("atelborn","walenhall"),("atelborn","amalren"),("walendorn","niltharen"),("walendorn","graven"),("niltharen","graven"),("durvan","walenhall"),("durvan","vanzir"),("walenhall","amalren"),("amalren","xulvan"),("xulvan","wyspa_thadwen"),("graven","winna_przystan"),("zlota_przystan","graven"),("vindil","niltharen"),("winna_przystan","szary_jezyk"),("atelborn","graven")]:
     r(a,b,"sea",0.12)
 r("szary_jezyk","wyspy_przekletych","sea",0.3)
+r("trzy_gardla","warsztat_prochmistrza","trail",0,km=4,reqFlag="powder_workshop_found")
 write("routes", R)

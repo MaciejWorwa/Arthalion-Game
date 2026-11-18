@@ -128,7 +128,8 @@ namespace Arthalion
                     ls.deadSpawns.Add(MapGenerator.VultureSpawnId);
                 ls.layoutVersion = 1;
             }
-            if (level.hasCustomSettlement && ls.layoutVersion == 0)
+            int settlementVersion = locId == "argent" ? 2 : 1;
+            if (level.hasCustomSettlement && ls.layoutVersion < settlementVersion)
             {
                 layoutChanged = ls.actorsSaved || ls.objects.Count > 0 || ls.groundItems.Count > 0 || !string.IsNullOrEmpty(ls.explored);
                 if (layoutChanged)
@@ -143,7 +144,7 @@ namespace Arthalion
                         if (!jail.served && !jail.escaped) entry = "jail";
                     }
                 }
-                ls.layoutVersion = 1;
+                ls.layoutVersion = settlementVersion;
             }
             scen = null;
             ApplyLevelState(ls);
@@ -161,7 +162,7 @@ namespace Arthalion
                     {
                         var saved = previousActors.Find(a => a.kind == "npc" && !a.generic && a.npc == n.npcId);
                         if (saved == null) continue;
-                        n.hp = Math.Min(n.maxHp, Math.Max(1, saved.hp));
+                        RestoreNpcHp(n, saved);
                         n.hostile = saved.hostile;
                         n.dialogueProfile = saved.dialogueProfile;
                     }
@@ -233,6 +234,8 @@ namespace Arthalion
 
         void MigrateSettlementLayout(LevelState ls, LocationDef ld, long seed)
         {
+            // Porzucone rzeczy zachowują się również po przebudowie osady.
+            MoveDroppedItemsToStart(ls);
             if (ls.objects.Count > 0)
             {
                 // Numery obiektów zależą od kolejności generacji. Dopasuj typy obiektów z dawnego planu.
@@ -245,11 +248,30 @@ namespace Arthalion
                     queue.Enqueue(o);
                 }
                 var lastVisit = new TimeState { day = ls.lastVisitDay, dayOfYearStart = state.time.dayOfYearStart };
-                var layoutBefore = new MapGenerator(db).Generate(ld, 0, seed, Calendar.IsWinter(lastVisit), legacySettlement: true);
+                bool legacySettlement = ls.layoutVersion == 0;
+                var layoutBefore = new MapGenerator(db).Generate(ld, 0, seed, Calendar.IsWinter(lastVisit),
+                    legacySettlement, legacyArgentGuild: ld.id == "argent");
                 var migrated = new Dictionary<int, SavedObject>();
                 foreach (var o in layoutBefore.objects)
                 {
-                    if (!destinations.TryGetValue(Key(o), out var queue) || queue.Count == 0) continue;
+                    if (!destinations.TryGetValue(Key(o), out var queue) || queue.Count == 0)
+                    {
+                        // Schowki z przebudowanej gildii znikają, ich zapisane przedmioty trafiają na plac.
+                        if (!legacySettlement && o.kind == "chest" && o.data == "guild"
+                            && ls.objects.TryGetValue(o.id, out var removed) && removed.open)
+                        {
+                            var start = level.entries["start"];
+                            while (ls.groundDay.Count < ls.groundItems.Count) ls.groundDay.Add(ls.lastVisitDay);
+                            foreach (var item in removed.items)
+                            {
+                                ls.groundItems.Add(item);
+                                ls.groundX.Add(start.x);
+                                ls.groundY.Add(start.y);
+                                ls.groundDay.Add(state.time.day);
+                            }
+                        }
+                        continue;
+                    }
                     int id = queue.Dequeue().id;
                     if (!ls.objects.TryGetValue(o.id, out var saved)) continue;
                     saved.id = id;
@@ -257,8 +279,6 @@ namespace Arthalion
                 }
                 ls.objects = migrated;
             }
-            // Zachowaj porzucone przedmioty i przenieś je na dostępne pole w przebudowanej osadzie.
-            MoveDroppedItemsToStart(ls);
             ls.actors.Clear();
             ls.actorsSaved = false;
             ls.explored = null;
@@ -429,7 +449,7 @@ namespace Arthalion
                 }
                 else if (a is NpcActor n)
                 {
-                    ls.actors.Add(new SavedActor { kind = "npc", def = n.npcId, x = n.x, y = n.y, hp = n.hp, hostile = n.hostile, role = n.role, npc = n.npcId, name = n.name, shop = n.shop, dialogue = n.dialogue, dialogueProfile = n.dialogueProfile, god = n.god, race = n.race, gender = n.gender, homeX = n.home.x, homeY = n.home.y, generic = n.generic, outfit = n.outfit });
+                    ls.actors.Add(new SavedActor { kind = "npc", def = n.npcId, x = n.x, y = n.y, hp = n.hp, maxHp = n.maxHp, hostile = n.hostile, role = n.role, npc = n.npcId, name = n.name, shop = n.shop, dialogue = n.dialogue, dialogueProfile = n.dialogueProfile, god = n.god, race = n.race, gender = n.gender, homeX = n.home.x, homeY = n.home.y, generic = n.generic, outfit = n.outfit });
                 }
             }
             ls.actorsSaved = true;
@@ -526,7 +546,8 @@ namespace Arthalion
                     {
                         if (!sa.generic && !CanPlaceNamedNpc(sa.npc, ld)) continue;
                         var n = CreateNpc(sa.npc, sa.role, sa.race, sa.x, sa.y, sa.shop, sa.dialogue, sa.god, sa.name, sa.generic, sa.outfit, sa.gender);
-                        n.hostile = sa.hostile; n.home = new P2(sa.homeX, sa.homeY); n.hp = Math.Max(1, sa.hp);
+                        n.hostile = sa.hostile; n.home = new P2(sa.homeX, sa.homeY);
+                        RestoreNpcHp(n, sa);
                         n.dialogueProfile = sa.dialogueProfile;
                     }
                 }
@@ -681,6 +702,21 @@ namespace Arthalion
             return mon;
         }
 
+        static int BaseNpcHp(string role) => role switch
+        {
+            "guard" => 70,
+            "king" => 120,
+            "bandit" or "cultist" => 30,
+            _ => 25
+        };
+
+        static void RestoreNpcHp(NpcActor npc, SavedActor saved)
+        {
+            // Dawne zapisy trzymały tylko bieżące PZ. Zachowaj część zdrowia przy zmianie maksimum.
+            int savedMaxHp = saved.maxHp > 0 ? saved.maxHp : BaseNpcHp(saved.role ?? npc.role);
+            npc.hp = U.Clamp((int)Math.Round(saved.hp * (double)npc.maxHp / savedMaxHp), 1, npc.maxHp);
+        }
+
         public NpcActor CreateNpc(string npcId, string role, string race, int x, int y, string shop, string dialogue, string god, string name, bool generic, string outfit, string gender = null)
         {
             var def = db.Npc(npcId);
@@ -698,9 +734,17 @@ namespace Arthalion
                 : (rng.Chance(Looks.FemaleChance(n.role)) ? "f" : "m");
             n.name = !string.IsNullOrEmpty(name) ? name : (def != null ? def.name : RandomName(n.race, n.gender));
             n.level = n.role == "guard" ? 6 : n.role == "king" ? 10 : 3;
-            n.maxHp = n.hp = n.role == "guard" ? 70 : n.role == "king" ? 120 : 25;
+            n.maxHp = BaseNpcHp(n.role);
+            if (n.race == "drimhar")
+            {
+                n.level += 3;
+                n.maxHp += n.role == "guard" ? 75 : 50;
+            }
+            if (def?.combatLevel > 0) n.level = def.combatLevel;
+            if (def?.combatHp > 0) n.maxHp = def.combatHp;
+            n.hp = n.maxHp;
             if (n.role == "guard" || n.role == "king") n.wanderRadius = 7;
-            if (n.role == "bandit" || n.role == "cultist") { n.faction = Faction.Bandit; n.hostile = true; n.maxHp = n.hp = 30; }
+            if (n.role == "bandit" || n.role == "cultist") { n.faction = Faction.Bandit; n.hostile = true; }
             n.nextTime = now + rng.Next(100);
             level.actors.Add(n);
             return n;

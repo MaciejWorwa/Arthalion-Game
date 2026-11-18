@@ -11,7 +11,7 @@ namespace Arthalion
 
         int ActorTakeTurn(Actor a)
         {
-            if (a.Has("stun") || a.Has("paralyze") || a.Has("sleep"))
+            if (ConsumeStunTurn(a) || a.Has("paralyze") || a.Has("sleep"))
             {
                 // ogłuszenie, paraliż i sen przerywają zbieranie mocy – zapowiedziany atak przepada
                 if (a is MonsterActor pm && pm.pendingAb != null) { pm.pendingAb = null; if (CanSee(pm)) Msg(pm.def.name + " traci skupienie – atak przepada.", MsgType.Good); }

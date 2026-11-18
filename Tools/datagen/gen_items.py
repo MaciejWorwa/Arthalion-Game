@@ -18,9 +18,11 @@ def arm(id,name,desc,slot,value,w,a,rarity="common",mods=None,tags=None,wiki=Non
 # ===================== BROŃ
 weapon("iron_dagger","Żelazny sztylet","Prosty sztylet – przydatny do skórowania i cięcia ziół, w zręcznej ręce zabójczy.",15,0.6,W(2,5,"pierce","dagger",acc=5,crit=8))
 weapon("steel_dagger","Stalowy sztylet","Dobrze wyważony, ostry jak brzytwa.",50,0.6,W(3,7,"pierce","dagger",acc=6,crit=10),"uncommon")
+weapon("silver_dagger","Srebrny sztylet","Stalowe ostrze pokryte srebrem. Zadaje o 25% więcej obrażeń wręcz nieumarłym.",120,0.6,W(3,7,"pierce","dagger",acc=6,crit=10),"uncommon",tags=["silvered"])
 weapon("red_steel_dagger","Sztylet z Czerwonej Stali","Wykuty w Durvanu z rudy Kazallachu. Nie tępi się.",240,0.6,W(5,9,"pierce","dagger",acc=8,crit=12,pen=0.2),"rare",wiki="Czerwona Stal")
 weapon("iron_sword","Żelazny miecz","Typowy miecz najemnika.",35,1.4,W(4,8,"cut","sword"))
 weapon("steel_sword","Stalowy miecz","Miecz z dobrej stali, popularny wśród straży Kaldornu.",95,1.4,W(5,10,"cut","sword",acc=3,crit=2),"uncommon")
+weapon("silver_sword","Srebrny miecz","Stalowe ostrze pokryte srebrem. Zadaje o 25% więcej obrażeń wręcz nieumarłym.",200,1.4,W(5,10,"cut","sword",acc=3,crit=2),"uncommon",tags=["silvered"])
 weapon("red_steel_sword","Miecz z Czerwonej Stali","Rdzawoczerwone ostrze z Durvanu – wytrzymalsze i twardsze niż zwykła stal.",420,1.5,W(8,14,"cut","sword",acc=5,crit=4,pen=0.25),"rare",wiki="Czerwona Stal")
 weapon("iron_axe","Topór","Topór drwala, który awansował na broń.",30,1.8,W(4,9,"cut","axe",crit=4))
 weapon("battle_axe","Topór bojowy","Dwuręczny topór o szerokim ostrzu.",115,3.5,W(7,14,"cut","axe",two=True,crit=6),"uncommon")
@@ -88,6 +90,7 @@ arm("pavise","Pawęż","Wysoka tarcza piechoty. Za nią można przeczekać deszc
 arm("linen_shirt","Lniana koszula","Zwykła koszula.","body",3,0.5,A(0))
 arm("gambeson","Przeszywanica","Pikowany kaftan – tani, ale chroni.","body",30,3.0,A(2,0,1))
 arm("leather_jacket","Skórzana kurtka","Utwardzana skóra.","body",28,2.5,A(2,0,0))
+arm("troll_hide_jacket","Kaftan ze skóry trolla","Gruba skóra zachowała ślad trollowej żywotności. Przyspiesza naturalną regenerację zdrowia o 25%.","body",180,3.5,A(3),"uncommon",mods={"regen_pct":0.25})
 arm("studded_leather","Kurtka nabijana ćwiekami","Skóra wzmocniona metalem.","body",70,4.0,A(3,0,1),"uncommon")
 arm("zmijorosl_armor","Pancerz ze żmijorośli","Skórznia wzmocniona utwardzonymi płatkami żmijorośli – niezwykle lekka i wytrzymała.","body",320,2.5,A(4,0,0,{"poison":0.15}),"rare",wiki="Żmijorośl")
 arm("chainmail","Kolczuga","Plecionka z żelaznych kółek.","body",140,8.0,A(4,0,3),"uncommon")
@@ -212,7 +215,7 @@ ing("wrzatnik_glands","Gruczoły szyjne wrzątnika","Dwie wydzieliny reagujące 
 ing("migotnik_bladder","Pęcherz gazowy migotnika","Lekki, łatwopalny gaz.",14,["Ogień","Powietrze"])
 ing("migotnik_organ","Organ świetlny migotnika","Emituje blade światło.",12,["Światło"])
 ing("blyskolot_glands","Gruczoły świetlne błyskolota","Barwa zależy od pobudzenia zwierzęcia.",14,["Światło"])
-ing("wyvern_venom_gland","Gruczoł jadowy wywerny","Jad wywerny paraliżuje i truje jednocześnie. Alchemicy płacą za niego krocie.",45,["Trucizna","Paraliż"],rarity="uncommon")
+ing("wyvern_venom_gland","Gruczoł jadowy wywerny","W recepturze Gazu Paraliżującego jad wywerny zastępuje zarodniki zastojnicy.",45,["Trucizna","Paraliż"],rarity="uncommon")
 ing("wyvern_scale","Łuska wywerny","Drobna, twarda łuska – składnik maści ochronnych.",18,["Ochrona","Odtruwanie"])
 ing("kurhaniec_fat","Tłuszcz kurhańca","Ogranicza utratę wilgoci.",10,["Ochrona","Wytrzymałość"])
 ing("kurhaniec_bile","Żółć kurhańca","Leczy zatrucia pokarmowe.",12,["Odtruwanie","Choroby"])
@@ -349,7 +352,14 @@ item("parcel","Przesyłka","Zapieczętowana paczka do dostarczenia (kontrakt).",
 item("horse","Koń wierzchowy","Wierzchowiec – podróże konno są dwa razy szybsze.","mount",150,0)
 item("gold","Talory","Srebrne monety – najczęstszy pieniądz kontynentu (1 smok = 10 talorów = 100 łusek).","misc",1,0,99999)
 for oid,nm,v in [("iron_ore","Ruda żelaza",6),("red_ore","Ruda z Kazallachu",40),("silver_ore","Ruda srebra",25),("coal","Węgiel",3),("iron_ingot","Sztaba żelaza",15),("steel_ingot","Sztaba stali",35),("red_steel_ingot","Sztaba Czerwonej Stali",140),("leather","Wyprawiona skóra",10),("leather_scraps","Skrawki skóry",2),("tarczogrzbiet_plate","Płyta pancerza tarczogrzbieta",60),("mammoth_fur","Futro mamuta",45),("wolf_pelt","Wilcza skóra",8),("bear_pelt","Niedźwiedzia skóra",25),("troll_hide","Skóra trolla",30),("obsidian_shard","Odłamek obsydianu",12),("narwhal_tusk","Kieł narwala",300),("orox_horn","Róg oroxa",35),("rogodziob_horn","Róg rogodzioba",120),("kurhaniec_feathers","Pióra kurhańca",15),("drenir_heartwood","Rdzeń drenira",90),("bone_shards","Odłamki kości",1),("goblin_trinket","Gobliński świecidełek",5),("cultist_sigil","Znak kultysty",20),("lich_phylactery","Filakterium licza",500),("mammoth_tusk","Cios mamuta",150),("rhino_horn","Róg nosorożca włochatego",90),("silk","Pajęczy jedwab",20),("elemental_core","Rdzeń żywiołaka",80)]:
-    item(oid,nm,"Materiał – do sprzedaży lub rzemiosła.","material",v,1.0 if v>20 else 0.5,50)
+    desc = {
+        "silver_ore": "Pokaż rudę w kuźni w Jondurze, by poznać sposób pokrywania stalowych ostrzy srebrem.",
+        "troll_hide": "Z dwóch skór uszyjesz w kuźni kaftan przyspieszający regenerację zdrowia. Wzór znasz od początku. Trudność wyrobu to 20.",
+        "lich_phylactery": "Naczynie, w którym licz więził duszę. Odczytaj znaki w plecaku, by poznać Runę Kresu. Filakterium zużyjesz dopiero przy jej wykonaniu.",
+        "elemental_core": "Rzuć rdzeniem, by rozbić go o podłoże. Eksplozja razi wszystkich w promieniu jednego pola jednym z pięciu losowych żywiołów.",
+    }.get(oid, "Materiał – do sprzedaży lub rzemiosła.")
+    use = {"elemental_core":{"throwAbility":"throw_elemental_core"}, "lich_phylactery":{"consumed":False,"script":"recipe:r_rune_end"}}.get(oid)
+    item(oid,nm,desc,"material",v,1.0 if v>20 else 0.5,50,use=use)
 # księgi i fragmenty
 item("lanar_fragment","Fragment lanarskiego grimuaru","Ocalały fragment inkantacji Lanarów. Przeczytaj go, by wybrać jedno z podstawowych zaklęć bogów i spróbować je pojąć (fragment się rozpada). Wymaga daru magii: guślarz uczy się każdego żywiołu, kapłan – tylko żywiołu swojego boga. Uczeni dobrze za niego płacą.","book",120,0.2,5,rarity="uncommon",use={"script":"screen:learn_fragment"},wiki="Lanarowie")
 item("spellbook_random","Zapieczętowany zwój","Zwój z lanarską inkantacją pod woskową pieczęcią. Przeczytaj, by złamać pieczęć i wybrać zaklęcie do nauki (zwój się rozpada). Wymaga daru magii: guślarz uczy się każdego żywiołu, kapłan – tylko żywiołu swojego boga.","book",150,0.2,5,rarity="uncommon",use={"script":"screen:learn_fragment"})
@@ -453,6 +463,7 @@ rune("rune_frost","Runa Szronu","Znak Orillana – ostrze z nim pokrywa się szr
 rune("rune_storm","Runa Gromu","Znak Buaana – po ostrzu z nim pełzają iskry.",180,"weapon",dmg={"min":1,"max":6,"type":"air"},onHit=[{"status":"shocked","duration":2,"chance":0.12,"power":1}])
 rune("rune_edge","Runa Ostrza","Znak kowali z Durvanu – ostrze z nim szuka szczelin w zbroi.",140,"weapon",mods={"crit":6},pen=0.1)
 rune("rune_blood","Runa Krwi","Zakazany niegdyś znak – broń z nim karmi właściciela krwią wroga.",220,"weapon","rare",lifesteal=0.15)
+rune("rune_end","Runa Kresu","Zakazany znak liczy. Dodaje 12–20 obrażeń od śmierci i przywraca zdrowie w wysokości 30% obrażeń zadanych samą bronią. Gdy runa zrani cel, zwiększa herezję o 5. Od 40 herezji możesz spotkać inkwizytorów na szlaku.",720,"weapon","rare",dmg={"min":12,"max":20,"type":"death"},lifesteal=0.30,heresyOnHit=5)
 rune("rune_guard","Runa Tarczy","Znak Pansusa – twardy jak skała.",150,"armor",mods={"armor":1})
 rune("rune_hearth","Runa Ogniska","Znak domowego ogniska – chroni przed żarem i przed mrozem.",140,"armor",mods={"resist_fire":0.12,"resist_ice":0.12})
 rune("rune_life","Runa Życia","Znak Vinriego – życiodajny jak woda.",180,"armor",mods={"hp":8,"regen":0.1})
@@ -479,7 +490,7 @@ MATERIAL = [
     (("morgras",), "obsidian"),
     (("narwhal",), "bone"),
     (("lodowy_kat","storm_blade","rowny_sword","last_witness"), "red_steel"),
-    (("steel_","rapier","greatsword","halberd","glaive","flail","plate_greaves","pistol","arquebus","eye_of_kazalfell","heavy_crossbow","warhammer","dawn_mace","ancestors_hammer","dune_guardian_spear"), "steel"),
+    (("steel_","silver_sword","silver_dagger","rapier","greatsword","halberd","glaive","flail","plate_greaves","pistol","arquebus","eye_of_kazalfell","heavy_crossbow","warhammer","dawn_mace","ancestors_hammer","dune_guardian_spear"), "steel"),
     (("iron_","mace","battle_axe","saber","knuckles","knife","spear","chainmail","chain_","giant_mail","scale_armor","great_maul","war_pick","drimhar_helm","smith_hammer","buckler"), "iron"),
     (("staff","cudgel","giant_club","bow","wooden_shield","pavise","spiked_club","catch_pole","crossbow"), "wood"),
     (("leather","studded","drimhar_furs","giant_leggings","zmijorosl","smith_apron"), "leather"),

@@ -60,11 +60,11 @@ namespace Arthalion.UnityGame
                 var lr = lg.AddComponent<LineRenderer>();
                 if (SpriteLib.SpriteMaterial != null) lr.sharedMaterial = SpriteLib.SpriteMaterial;
                 lr.useWorldSpace = true;
-                var pts = new List<Vector3> { W(a.x, a.y) };
-                foreach (var p in r.path) pts.Add(W(p.x, p.y));
-                pts.Add(W(b.x, b.y));
-                lr.positionCount = pts.Count;
-                lr.SetPositions(pts.ToArray());
+                var path = game.RouteMapPath(r);
+                var pts = new Vector3[path.Count];
+                for (int i = 0; i < pts.Length; i++) pts[i] = W(path[i].x, path[i].y);
+                lr.positionCount = pts.Length;
+                lr.SetPositions(pts);
                 Color c = r.type == "road" ? new Color(0.45f, 0.3f, 0.15f, 0.75f) : r.type == "trail" ? new Color(0.5f, 0.42f, 0.25f, 0.6f) : r.type == "river" ? new Color(0.2f, 0.45f, 0.8f, 0.7f) : r.type == "sea" ? new Color(0.9f, 0.95f, 1f, 0.45f) : r.type == "pass" ? new Color(0.85f, 0.85f, 0.9f, 0.7f) : new Color(0.35f, 0.25f, 0.15f, 0.45f);
                 lr.startColor = lr.endColor = c;
                 // szerokość w pikselach ekranu; mnożnik (jednostki na piksel) ustawia Refresh
@@ -156,11 +156,13 @@ namespace Arthalion.UnityGame
             pts.Add(W(start.x, start.y));
             foreach (var leg in plan.legs)
             {
-                var mid = new List<P2>(leg.route.path);
-                if (leg.route.a != leg.from) mid.Reverse();
-                foreach (var p in mid) pts.Add(W(p.x, p.y));
-                var t = game.db.Location(leg.to);
-                pts.Add(W(t.x, t.y));
+                var path = game.RouteMapPath(leg.route);
+                bool forward = leg.route.a == leg.from;
+                for (int i = 1; i < path.Count; i++)
+                {
+                    var p = path[forward ? i : path.Count - 1 - i];
+                    pts.Add(W(p.x, p.y));
+                }
             }
             planLine.positionCount = pts.Count;
             planLine.SetPositions(pts.ToArray());

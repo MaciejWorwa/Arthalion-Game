@@ -453,8 +453,6 @@ namespace Arthalion
             pc.heresy = Math.Max(0, pc.heresy - 30);
             Msg("Przechodzisz Próbę Żywiołu i otrzymujesz Znamię " + db.GodGen(g.id) + " na lewym przedramieniu. Możesz legalnie władać magią: " + GameDB.ElementName(g.element) + ".", MsgType.Good);
             Journal("Zostałem wyświęcony na kapłana " + db.GodGen(g.id) + ".");
-            if (g.spells.Count > 0 && !pc.abilities.Contains(g.spells[0])) LearnAbility(g.spells[0], true);
-            // zaklęcia innych żywiołów stają się bezużyteczne dla kapłana
             GainXp(100, "inicjacja");
             OnFlagHook();
         }
@@ -995,6 +993,44 @@ namespace Arthalion
             if (dialogue != null) dialogue.ended = true;
             dialogue = null;
             OnDialogue?.Invoke(null);
+        }
+
+        // -------------------------------------------------- nauka inkantacji
+        const string IncantationLesson = "incantation";
+        public bool PriestIncantationToday => LessonToday(IncantationLesson);
+        public static int IncantationPrice(AbilityDef ability) => 2 * Math.Max(50, ability.price);
+
+        public List<string> TeacherAbilities(NpcActor teacher)
+        {
+            var offered = new List<string>();
+            if (teacher == null || teacher.dead || teacher.hostile) return offered;
+            var pc = state.pc;
+            var god = db.God(teacher.god);
+            if (god != null && pc.licences.Contains(god.element)) offered.AddRange(god.spells);
+            if (teacher.def != null)
+                foreach (var id in teacher.def.teaches)
+                    if (!offered.Contains(id)) offered.Add(id);
+            offered.RemoveAll(pc.abilities.Contains);
+            return offered;
+        }
+
+        public bool LearnFromTeacher(NpcActor teacher, string id)
+        {
+            var ab = db.Ability(id);
+            if (ab == null || !TeacherAbilities(teacher).Contains(id)) return false;
+            bool priest = teacher.role == "priest";
+            if (priest && PriestIncantationToday)
+            {
+                Msg("Na dziś dość nauki. Po kolejną inkantację wróć jutro.", MsgType.Info);
+                return false;
+            }
+            var pc = state.pc;
+            int price = IncantationPrice(ab);
+            if (pc.level < ab.reqLevel || pc.gold < price) return false;
+            pc.gold -= price;
+            if (priest) SetVar("lesson_" + IncantationLesson, state.time.day + 1);
+            LearnAbility(id, true);
+            return true;
         }
 
         // -------------------------------------------------- lekcje u nauczycieli (kowal, nauczyciel walki…)

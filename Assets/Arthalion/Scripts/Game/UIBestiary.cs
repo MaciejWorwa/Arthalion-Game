@@ -7,6 +7,15 @@ namespace Arthalion.UnityGame
 {
     public partial class GameRoot
     {
+        static void AppendKnockback(System.Text.StringBuilder sb, AbilityDef ab)
+        {
+            if (ab.knockback <= 0 || ab.knockbackChance <= 0f) return;
+            sb.Append("\nOdrzuca o ").Append(ab.knockback).Append(ab.knockback == 1 ? " pole" : " pola");
+            if (ab.knockbackChance < 1f)
+                sb.Append(" (szansa ").Append(Mathf.RoundToInt(ab.knockbackChance * 100)).Append("%)");
+            sb.Append('.');
+        }
+
         int bestSort;
         bool bestDesc;
         string bestSel, bestSearch = "";
@@ -254,7 +263,7 @@ namespace Arthalion.UnityGame
                 sb.Append("\nObrażenia: ").Append(Mathf.RoundToInt(ab.dmgMult * 100)).Append("% zwykłego ataku (")
                   .Append(Mathf.RoundToInt(m.attack.min * ab.dmgMult)).Append("–").Append(Mathf.RoundToInt(m.attack.max * ab.dmgMult)).Append(" ").Append(GameDB.DamageTypeName(m.attack.type)).Append(")");
             if (ab.heal > 0) sb.Append("\nLeczy się o ").Append(Mathf.RoundToInt(ab.heal * power)).Append(" PZ");
-            if (ab.knockback > 0) sb.Append("\nOdrzuca o ").Append(ab.knockback).Append(ab.knockback == 1 ? " pole." : " pola.");
+            AppendKnockback(sb, ab);
             if (ab.windup > 0) sb.Append("\n").Append(UIStyle.Col("Zapowiada atak: przez " + Tury(ab.windup) + " zbiera moc, a pola trafienia świecą na czerwono – zdążysz zejść. Ogłuszenie przerywa.", UIStyle.gold));
             foreach (var e in ab.effects)
             {

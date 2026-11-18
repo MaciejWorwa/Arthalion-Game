@@ -197,7 +197,8 @@ namespace Arthalion
                 if (gameOver || player.dead) break;
                 if (next == player)
                 {
-                    if (rest == null && (player.Has("stun") || player.Has("paralyze") || player.Has("sleep")))
+                    bool stunned = ConsumeStunTurn(player);
+                    if (rest == null && (stunned || player.Has("paralyze") || player.Has("sleep")))
                     {
                         Msg("Nie możesz się ruszyć!", MsgType.Bad);
                         player.nextTime = now + 100;

@@ -528,7 +528,14 @@ namespace Arthalion
             }
             if (!string.IsNullOrEmpty(pd.dangerStatus) && rng.Chance(0.3 - stats.Skill("herbalism") / 400f))
             {
-                AddStatus(player, pd.dangerStatus, pd.dangerStatus == "poison" ? 12 : pd.dangerStatus == "bleed" ? 6 : 5);
+                int turns = pd.dangerStatus switch
+                {
+                    "poison" => 12,
+                    "bleed" => 6,
+                    "slow" or "hallucination" => 20,
+                    _ => 5
+                };
+                AddStatus(player, pd.dangerStatus, turns);
                 Msg(pd.name + " okazuje się zdradliwa!", MsgType.Bad);
             }
             int got = 0;
@@ -923,6 +930,7 @@ namespace Arthalion
 
         public bool ThrowItem(string itemId, P2 target)
         {
+            if (!PlayerCanAct || !level.map.In(target)) return false;
             var d = db.Item(itemId);
             if (d == null || d.use == null || string.IsNullOrEmpty(d.use.throwAbility)) return false;
             var ab = db.Ability(d.use.throwAbility);
@@ -930,9 +938,9 @@ namespace Arthalion
             int range = ab.range + (int)stats.Mod("throw_range");
             if (P2.Cheb(player.Pos, target) > range) { Msg("Za daleko (zasięg " + range + ").", MsgType.Bad); return false; }
             if (!Fov.LineOfSight(level, player.Pos, target)) { Msg("Brak linii rzutu.", MsgType.Bad); return false; }
-            RemoveItem(itemId, 1);
+            if (!RemoveItem(itemId, 1)) return false;
             ExecuteAbility(player, ab, target);
-            TrainSkill("alchemy", 0.15f, FoeDifficulty(level?.ActorAt(target.x, target.y)));
+            if (d.type != "material") TrainSkill("alchemy", 0.15f, FoeDifficulty(level?.ActorAt(target.x, target.y)));
             pendingThrow = null;
             EndPlayerAction(100);
             return true;

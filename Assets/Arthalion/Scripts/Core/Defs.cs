@@ -120,12 +120,14 @@ namespace Arthalion
         public string reqWeapon;           // np. "bow", "dagger"
         public float dmgMult = 1f;         // mnożnik obrażeń broni (dla umiejętności bojowych)
         public DamageDef damage;           // stałe obrażenia (zaklęcia)
+        public List<string> damageTypes = new List<string>(); // losowany raz na użycie typ obrażeń
         public string scale = "wola";      // atrybut skalujący
         public int heal;
         public List<EffectRef> effects = new List<EffectRef>();
         public List<EffectRef> selfEffects = new List<EffectRef>();
         public Dictionary<string, float> passive = new Dictionary<string, float>();
         public int knockback;
+        public float knockbackChance = 1f;
         public int pull;                   // maks. liczba pól przyciągnięcia po trafieniu atakiem
         public int moveTo;                 // szarża: maks. dystans doskoku
         public int sneakStep;              // doskok tylko do nieświadomego celu: podejście i cios w jednej akcji (Cios w plecy)
@@ -252,6 +254,7 @@ namespace Arthalion
         public string target = "any";      // weapon, armor, any
         public Dictionary<string, float> mods = new Dictionary<string, float>();
         public DamageDef dmg;              // dodatkowe obrażenia przy trafieniu
+        public float heresyOnHit;           // podejrzenie herezji za obrażenia zadane runą
         public List<EffectRef> onHit = new List<EffectRef>();
         public float lifesteal;            // ułamek zadanych obrażeń wracający jako zdrowie
         public float pen;                  // przebicie pancerza
@@ -469,6 +472,7 @@ namespace Arthalion
         public float km;                   // 0 = liczone z mapy
         public float danger = 0.1f;
         public List<P2> path = new List<P2>();   // opcjonalne punkty pośrednie
+        public List<P2> mapPath = new List<P2>(); // przebieg rysowany na mapie, w kolejności od a do b
         public bool winterClosed;
         public string reqFlag;
         public string safeFlag;            // po tej fladze odcinek jest bezpieczniejszy (zob. Game.RouteDanger)
@@ -522,6 +526,8 @@ namespace Arthalion
     public class NpcDef
     {
         public string id, name, title, race, gender = "m", role, desc, wiki;
+        public int combatLevel, combatHp;
+        public int combatArmor = -1;
         public string dialogue;
         public string shop;
         public string sprite;

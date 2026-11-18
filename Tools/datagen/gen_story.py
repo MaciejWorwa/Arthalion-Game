@@ -195,9 +195,10 @@ dlg("role_innkeeper",
 dlg("role_smith",
     n("start","Uderzenia młota cichną. {greeting} Potrzebujesz ostrza czy pancerza?||{n:Kowal|Kowalka} ociera pot z czoła. „{hello}. Tylko szybko, żelazo stygnie.”||„Hm? Klient czy {g:ciekawski|ciekawska}?” {greeting}",[
         o("Czy mogę skorzystać z twojej kuźni?","forge"),
-        o("Nauczysz mnie fachu? ({lessonprice:smithing:40}, jedna lekcja dziennie)","teach","lesson:smithing:40"),
+        o("Nauczysz mnie fachu? ({lessonprice:smithing:50}, jedna lekcja dziennie)","teach","lesson:smithing:50"),
         o("Nauczysz mnie fachu? (dziś już była lekcja)","tomorrow","lessondone:smithing"),
         o("Gdzie nauczę się kuć coś lepszego?","masters"),
+        o("Pokażesz mi, jak pokrywać ostrza srebrem?","silver","loc:jondur;!recipe:f_silver_sword|!recipe:f_silver_dagger"),
         o("Co można wykuć podczas Święta Młota?","hammer_offer","npc:durvan_smith_bram;festival:swieto_mlota;!queststarted:sq_ancestors_hammer"),
         o("Chcę dokończyć próbę kowalską.","hammer_materials","npc:durvan_smith_bram;quest:sq_ancestors_hammer=work;!flag:ancestors_stock"),
         o("Wróćmy do kowadła.","hammer_heat","npc:durvan_smith_bram;quest:sq_ancestors_hammer=work;flag:ancestors_stock"),
@@ -208,8 +209,11 @@ dlg("role_smith",
       alts=[("night","{n:Kowal|Kowalka} gasi palenisko. „Na dziś koniec. Ale mów, skoro już jesteś.”")], returnText="{n:Kowal|Kowalka} przestawia szczypce. „Jeszcze coś?”"),
     n("forge","„Kowadło stoi przy palenisku, węgla nie żałuj. Masz materiały – kuj. Tylko nie spal mi warsztatu.”",[
         o("[Kuźnia] Do roboty.","end",None,"screen:forge"),o("Może później.","start")]),
+    n("silver","{n:Kowal|Kowalka} wskazuje skrzynkę z rudą. „W tutejszych sztolniach obok złota trafia się i srebro. Na klingę jest za miękkie, ale można nim pokryć stal. Przydaje się, gdy z kurhanu wyjdzie coś, co powinno w nim zostać.”",[
+        o("Mam rudę. Pokaż mi oba wzory.","start","item:silver_ore","recipe:f_silver_sword;recipe:f_silver_dagger"),
+        o("Poszukam rudy w sztolniach.","start")]),
     n("teach","{n:Kowal|Kowalka} mierzy cię wzrokiem, potem podaje młot. „Młot prowadzi nadgarstek, nie bark. Widzisz, jak zmienia się kolor? Za późno. Następnym razem wyjmij wcześniej.” Przez dwie godziny poprawia każdy twój ruch.||„Dobra. Najpierw nauczysz się dmuchać miechem, potem trzymać szczypce, a na końcu – może – uderzysz.” {n:Kowal|Kowalka} nie żartuje, ale po dwóch godzinach coś zaczyna ci wychodzić.",[
-        o("Dziękuję, {n:mistrzu|mistrzyni}.","start",None,"lesson:smithing:8:40")]),
+        o("Dziękuję, {n:mistrzu|mistrzyni}.","start",None,"lesson:smithing:4:50")]),
     n("tomorrow","„Na dziś dość. Ręka musi zapamiętać, czego się nauczyła. Wróć jutro.”||{n:Kowal|Kowalka} kręci głową. „Jedna lekcja dziennie. Więcej i tak byś nie {g:spamiętał|spamiętała}.”",[o("Dobrze.","start")]),
     # każdy kowal (losowo, ale zawsze ten sam – npcpick) zna jedno źródło receptur; rozmowa odsłania je w oknie kuźni
     n("masters","{n:Kowal|Kowalka} odkłada szczypce. „Na płyty idź do Borna Żelazobrodego w Kazalfell. Rysuje wykroje napierśników i nagolenników, a jak przyniesiesz obsydian, pokaże, jak go osadzić w drenirze. Czerwonej Stali nie zdradzi byle komu – tylko przyjacielowi rodu.”",[
@@ -277,11 +281,17 @@ dlg("role_merchant",
 dlg("role_alchemist",
     n("start","{greeting} Uważaj, czego dotykasz – połowa tych fiolek wybucha.||Pracownia pachnie siarką i miętą. „Nie dotykaj tego zielonego! …Ani tego. Właściwie niczego.” {greeting}||{n:Alchemik|Alchemiczka} nie odrywa wzroku od kolby. „Mów. Słucham. Mniej więcej.”",[
         o("Mogę skorzystać z twojego stołu alchemicznego?","table"),
+        o("Poproszę o lekcję alchemii. ({lessonprice:alchemy:50})","teach","lesson:alchemy:50"),
+        o("Lekcja alchemii – następna jutro.","tomorrow","lessondone:alchemy"),
         o("Skąd brać składniki?","ingredients"),
         o("Czy da się leczyć Piętno żywiołów?","strain"),
         o("Nad czym teraz pracujesz?","project"),
         RUM, o("Bywaj.","end")], returnText="Z kąta słychać, jak woda dochodzi do wrzenia. „Jeszcze coś?”"),
     n("table","„Proszę bardzo. Tylko sprzątnij po sobie i nie mieszaj siarki z czymkolwiek, co kocha ogień.”",[o("[Alchemia] Do pracy.","end",None,"alchemy"),o("Później.","start")]),
+    n("teach","„Zacznij od odmierzenia składników. Jeśli wywar zmieni kolor przed dodaniem ostatniej porcji, zdejmij go z ognia. Pokażę ci, jak rozpoznać ten moment.”",[
+        o("Zaczynajmy. ({lessonprice:alchemy:50}, 2 godziny)","start","lesson:alchemy:50","lesson:alchemy:4:50"),
+        o("Innym razem.","start")]),
+    n("tomorrow","„Na dziś wystarczy. Wróć jutro, zaczniemy od tego samego wywaru.”",[o("Dobrze.","start")]),
     n("ingredients","„Zioła rosną w dziczy – mlecznik i zimnica prawie wszędzie, szarzyca w chłodnych dolinach, a złamaniec tylko tam, gdzie ziemia napiła się krwi. Części zwierząt bierz z upolowanych bestii. A jeśli połączysz składniki, których receptury nie znasz…” Uśmiecha się krzywo. „Cóż, czasem coś z tego wychodzi. Czasem wychodzą brwi.”",[o("Dzięki.","start")]),
     n("strain","„Jeden od lodu wkładał dłonie do wrzątku i nic nie czuł. Kapłan mu w końcu pomógł. Wcześniej kazał odłożyć czary i porządnie się przespać. Jak już zostanie blizna, zostanie na dobre.”",[o("Będę uważać.","start")]),
     n("project","„Płyn, który świeci w ciemności i nie truje. Na razie świeci i truje.”||„Maść na oparzenia ze śluzu wrzątnika. Działa. Śmierdzi jak zdechły pies, ale działa.”||„Próbuję odtworzyć Kwas Wszechtrawiący gnomów z Kazalfell. Na razie przeżarł mi stół.”||„Suszę mlecznik na trzy sposoby. Chcę sprawdzić, czemu wywar z jednego pęku działa, a z drugiego smakuje tylko jak wilgotne siano.”||„Szukam dobrego sposobu na zatkanie fiolek. Najlepsza mikstura niewiele pomoże, jeśli po pierwszym upadku rozlejesz ją po plecaku.”",[o("Powodzenia.","start")]),
@@ -812,6 +822,7 @@ dlg("dlg_matron_aelira",
 
 dlg("dlg_vexra",
     n("start","Gnomka z mosiężną protezą zamiast lewej dłoni. Proteza cicho tyka. „Szybko, czas to proch. Kupujesz, sprzedajesz, czy masz coś ciekawego?”",[
+        o("[Alchemia] Chcę porozmawiać o nauce.","@role_alchemist"),
         o("Szukasz czegoś?","q","!queststarted:sq_vexra"),
         o("Mam składniki. Gdzie zrobisz próbę?","test","quest:sq_vexra;item:wrzatnik_glands>=3;item:migotnik_bladder>=3"),
         o("Jak poszła próba?","after","questdone:sq_vexra"),
@@ -963,6 +974,7 @@ dlg("dlg_harbor_master_gunnar",
 
 dlg("dlg_priest_uspienie",
     n("start","Brat Hostomił, kapłan w szarej szacie z lodowym orłem Orillana wyszytym na piersi. Mówi cicho, jakby bał się kogoś obudzić. „Tu, pod świątynią, śpią Uśpieni – arcykapłani zachowani w lodzie Orillana do dnia przebudzenia.”",[
+        o("[Kapłan] Chcę rozmawiać o wierze.","@role_priest"),
         o("Coś cię trapi.","q","!queststarted:sq_uspieni"),
         o("Co słychać w krypcie?","crypt","questdone:sq_uspieni"),
         o("Kultyści już nie wrócą. Co z sarkofagami?","crypt_choice","quest:sq_uspieni=report"),
@@ -1005,6 +1017,7 @@ dlg("dlg_priest_uspienie",
 
 dlg("dlg_abbot_milczacy",
     n("start","Elf w lekkich szatach, którymi szarpie wiatr. Mówi tylko wtedy, gdy wiatr na chwilę cichnie. „Klasztor Milczącego Gromu słucha Buaana w ciszy między uderzeniami pioruna.”",[
+        o("[Kapłan] Chcę rozmawiać o wierze.","@role_priest"),
         o("Czy mogę wam pomóc?","q","!queststarted:sq_monastery"),
         o("[Grom] {g:Przyniosłem|Przyniosłam} piasek z piaskunów.","done","quest:sq_monastery;item:piaskun_sand>=3","take:piaskun_sand:3;complete:sq_monastery"),
         o("Ulecz moje rany. (15 talorów)","healed","gold>=15;!status:grave_scent","gold:-15;heal"),

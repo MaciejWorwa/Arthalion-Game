@@ -378,6 +378,15 @@ class Program
                     Frame(tag + locId + "/Sklep wszystko " + n.shop, () => { root.panel = Panel.Shop; root.shopId = nn.shop; root.shopNpc = nn; Set("shopShowAll", true); });
                     var stk = c.inventory.Where(x => x.count > 1).OrderByDescending(x => db.Item(x.id).name.Length).FirstOrDefault();
                     if (stk != null) Frame(tag + locId + "/Sklep ilość " + n.shop, () => { root.panel = Panel.Shop; root.shopId = nn.shop; root.shopNpc = nn; Set("qtyMode", "sell"); Set("qtyStack", stk); Set("qtyMax", stk.count); Set("qtyVal", 1); });
+                    var expensive = c.inventory.FirstOrDefault(x => x.count == 1 && game.ShopBuys(n.shop, db.Item(x.id)) && game.SellPrice(n.shop, x) > 1);
+                    if (expensive != null)
+                    {
+                        var wallet = game.Loc(game.state.location).shopGold;
+                        int gold = wallet[n.shop];
+                        wallet[n.shop] = 1;
+                        Frame(tag + locId + "/Sklep niższa kwota " + n.shop, () => { root.panel = Panel.Shop; root.shopId = nn.shop; root.shopNpc = nn; Set("qtyMode", "sell"); Set("qtyStack", expensive); Set("qtyMax", 1); Set("qtyVal", 1); });
+                        wallet[n.shop] = gold;
+                    }
                     Set("qtyMode", null); Set("shopShowAll", false);
                 }
                 var npc = game.level.actors.OfType<NpcActor>().FirstOrDefault(n => n.role == "priest") ?? game.level.actors.OfType<NpcActor>().FirstOrDefault();

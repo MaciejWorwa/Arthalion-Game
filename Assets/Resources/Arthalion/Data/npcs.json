@@ -272,7 +272,10 @@
     "gender": "f",
     "teaches": [],
     "location": "grody_drimharow",
-    "wiki": "Skadra"
+    "wiki": "Skadra",
+    "combatLevel": 12,
+    "combatHp": 205,
+    "combatArmor": 7
   },
   {
     "id": "watch_captain_dagna",

@@ -41,7 +41,7 @@ ab("strain_mastery","Panowanie nad Piętnem","Przepuszczasz moc żywiołów prze
 ab("focus_mind","Skupiony umysł","Wyćwiczona koncentracja – zaklęcia płyną pewniej, a sił starcza na dłużej.",kind="passive",passive={"spell":0.1,"energy":10},reqLevel=5)
 ab("shadow_caster","Ukryty czarownik","Czarujesz tak, by nikt nie widział – mniej świadków, mniej oskarżeń o herezję.",kind="passive",passive={"skill_stealth":20,"witness_range":-5},reqLevel=3)
 # ===== Alchemik
-ab("acid_flask","Fiolka kwasu","Rzucasz fiolką żrącego kwasu.",kind="throw",target="tile",range=5,radius=0,energy=6,cooldown=5,damage=d(6,11,"acid"),effects=[e("corroded",6,0.9)],hostileMagic=False,projectile="flask")
+ab("acid_flask","Fiolka kwasu","Rzucasz żrącym kwasem. Zdolność zużywa energię i nie wymaga ani nie zużywa fiolek.",kind="throw",target="tile",range=5,radius=0,energy=6,cooldown=5,damage=d(6,11,"acid"),effects=[e("corroded",6,0.9)],hostileMagic=False,projectile="flask")
 ab("long_throw","Daleki rzut","Pewna ręka – fiolki i bomby lecą dalej.",kind="passive",passive={"throw_range":2})
 ab("potent_brews","Mocne wywary","Twoje wywary są mocniejsze i rzadziej psują się w kotle.",kind="passive",passive={"skill_alchemy":10,"alchemy_luck":0.05},reqLevel=3)
 ab("venom_tolerance","Odporność na jady","Lata pracy z truciznami uodporniły twoje ciało.",kind="passive",passive={"resist_poison":0.4},reqLevel=3)
@@ -57,7 +57,7 @@ ab("evasion_master","Nieuchwytny","Zawsze o krok z boku – trudno cię dosięgn
 ab("haggler","Targowanie","Kupcy wiedzą, że z tobą nie pójdzie im łatwo.",kind="passive",passive={"trade":0.08})
 # ===== ogólne
 ab("tough","Twardziel","Wytrzymasz więcej niż inni.",kind="passive",passive={"hp":12})
-ab("quick_learner","Pojętny","Szybko chwytasz nowe rzeczy.",kind="passive",passive={"learn":0.25})
+ab("quick_learner","Pojętny","Szybko chwytasz nowe rzeczy.",kind="passive",passive={"learn":0.20})
 ab("survivalist","Obieżyświat","Szybciej poruszasz się w drodze i zyskujesz 10 punktów procentowych do próby ominięcia walki.",kind="passive",passive={"travel_speed":0.1,"ambush_avoid":0.1,"skill_survival":10})
 # identyfikatory talentów zostają (zapisy): herbal_lore = Znachor, mountain_born = Zahartowany (część 27)
 ab("herbal_lore","Znachor","Wiesz, jak opatrzyć ranę i wyciągnąć z niej jad – czysty opatrunek i stara maść robią w twoich rękach więcej.",kind="passive",passive={"dressing_heal":0.5,"dot_short":0.3},reqLevel=3)
@@ -90,9 +90,9 @@ ab("frost_nova","Szron","Fala mrozu zamraża wszystkich wokół.",kind="spell",e
 ab("blizzard","Zamieć","Burza śnieżna w obszarze.",kind="spell",element="ice",target="tile",range=7,radius=3,energy=17,strain=17,cooldown=8,damage=d(6,11,"ice"),effects=[e("frozen",3,0.6)],price=260,reqLevel=7,projectile="ice")
 ab("orillan_breath","Tchnienie Orillana","Oddech lodowego orła mrozi wszystko na linii.",kind="spell",element="ice",target="line",range=8,energy=22,strain=22,cooldown=8,damage=d(12,20,"ice"),effects=[e("frozen",4,0.9)],price=450,reqLevel=8)
 # Vinri – woda
-ab("water_whip","Bicz wodny","Smagnięcie wody odpycha wroga.",kind="spell",element="water",range=4,energy=5,strain=5,cooldown=3,damage=d(5,9,"water"),knockback=2,price=60,projectile="water")
+ab("water_whip","Bicz wodny","Smagnięcie wody może odepchnąć wroga.",kind="spell",element="water",range=4,energy=5,strain=5,cooldown=2,damage=d(5,9,"water"),knockback=2,knockbackChance=0.65,price=60,projectile="water")
 ab("healing_stream","Uzdrawiający strumień","Czysta woda Vinriego obmywa rany.",kind="spell",element="water",target="self",energy=10,strain=8,cooldown=5,heal=22,price=110,reqLevel=2,hostileMagic=True)
-ab("drown","Topiel","Wypełniasz płuca wroga wodą.",kind="spell",element="water",range=5,energy=10,strain=10,cooldown=5,effects=[e("drown",5,0.95,2)],price=150,reqLevel=5,projectile="water")
+ab("drown","Topiel","Wypełniasz płuca wroga wodą.",kind="spell",element="water",range=5,energy=10,strain=10,cooldown=5,effects=[e("drown",4,0.95,2)],price=150,reqLevel=5,projectile="water")
 ab("mist","Mgła Vinriego","Otula cię gęsta mgła.",kind="spell",element="water",target="self",energy=8,strain=6,cooldown=15,selfEffects=[e("mist_veil",10)],price=120,reqLevel=3)
 ab("tidal_wave","Fala Vinriego","Ściana wody miażdży wszystko na linii i odrzuca.",kind="spell",element="water",target="line",range=7,energy=20,strain=20,cooldown=8,damage=d(11,18,"water"),knockback=2,price=420,reqLevel=8)
 # Pansus – ziemia
@@ -104,12 +104,13 @@ ab("quake","Gniew ziemi","Ziemia trzęsie się wokół ciebie.",kind="spell",ele
 # Buaan – powietrze
 ab("lightning","Piorun","Wyładowanie Buaana razi cel.",kind="spell",element="air",range=8,energy=6,strain=6,damage=d(5,12,"air"),effects=[e("shocked",3,0.4)],price=60,projectile="lightning")
 ab("gust","Podmuch","Gwałtowny wiatr odrzuca wroga.",kind="spell",element="air",range=4,energy=5,strain=4,cooldown=5,damage=d(2,4,"air"),knockback=3,price=80,reqLevel=2,projectile="air")
-ab("tailwind","Wicher","Wiatr niesie twoje kroki.",kind="spell",element="air",target="self",energy=8,strain=7,cooldown=15,selfEffects=[e("haste",15)],price=110,reqLevel=4)
+ab("tailwind","Wicher","Wiatr niesie twoje kroki.",kind="spell",element="air",target="self",energy=8,strain=7,cooldown=20,selfEffects=[e("haste",15)],price=110,reqLevel=4)
 ab("storm","Burza","Pioruny biją w obszarze.",kind="spell",element="air",target="tile",range=8,radius=2,energy=17,strain=17,cooldown=7,damage=d(9,15,"air"),effects=[e("shocked",3,0.6)],price=260,reqLevel=6,projectile="lightning")
 ab("cyclone","Oko cyklonu","Wirujący wiatr rani i odrzuca wszystkich wokół.",kind="spell",element="air",target="self",radius=2,energy=20,strain=20,cooldown=9,damage=d(8,14,"air"),knockback=2,price=420,reqLevel=8)
 
 # ===== Rzuty (mikstury bojowe z wiki)
 ab("throw_fire","Rzut: Ogień Alchemiczny","Butelka łatwopalnej cieczy.",kind="throw",target="tile",range=5,radius=1,damage=d(6,11,"fire"),effects=[e("burning",4,0.8)],hostileMagic=False,projectile="flask")
+ab("throw_elemental_core","Wybuch rdzenia żywiołaka","Eksplozja rani wszystkich w promieniu jednego pola. Żywioł jest losowany przy każdym rzucie.",kind="throw",target="tile",range=5,radius=1,damage=d(16,24,"fire"),damageTypes=["fire","ice","water","earth","air"],hostileMagic=False,projectile="orb")
 ab("throw_flash","Rzut: Bomba Błyskowa","Eksplozja i oślepiający błysk.",kind="throw",target="tile",range=5,radius=1,damage=d(5,9,"fire"),effects=[e("blind",3,0.8),e("stun",1,0.4)],hostileMagic=False,projectile="flask")
 ab("throw_paralyze","Rzut: Gaz Paraliżujący","Ciężkie zarodniki zastojnicy spowalniają i obezwładniają.",kind="throw",target="tile",range=5,radius=2,effects=[e("slow",5,0.9),e("paralyze",2,0.45)],hostileMagic=False,projectile="flask")
 ab("throw_capsule","Rzut: Kapsułka Paraliżująca","Pęka z opóźnieniem, uwalniając gaz.",kind="throw",target="tile",range=6,radius=2,effects=[e("paralyze",3,0.7)],hostileMagic=False,projectile="flask")

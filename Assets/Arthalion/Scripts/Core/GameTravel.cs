@@ -62,6 +62,63 @@ namespace Arthalion
         }
         static float Dist(float ax, float ay, float bx, float by) => (float)Math.Sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by));
 
+        readonly Dictionary<RouteDef, IReadOnlyList<(float x, float y)>> routeMapPaths =
+            new Dictionary<RouteDef, IReadOnlyList<(float x, float y)>>();
+
+        /// <summary>Próbki krzywej od a do b, wspólne dla obu map i znacznika podróży.</summary>
+        public IReadOnlyList<(float x, float y)> RouteMapPath(RouteDef route)
+        {
+            if (routeMapPaths.TryGetValue(route, out var cached)) return cached;
+            var a = db.Location(route.a);
+            var b = db.Location(route.b);
+            if (a == null || b == null) return Array.Empty<(float, float)>();
+
+            var anchors = new List<(float x, float y)> { (a.x, a.y) };
+            var authored = route.mapPath?.Count > 0 ? route.mapPath : route.path;
+            if (authored != null && authored.Count > 0)
+            {
+                foreach (var p in authored) anchors.Add((p.x, p.y));
+            }
+            else if (route.type != "river")
+            {
+                float dx = b.x - a.x, dy = b.y - a.y;
+                var curveRng = new Rng(Rng.Hash(route.a + "|" + route.b));
+                float bend = route.type == "sea" ? 0.07f : route.type == "road" ? 0.12f : 0.16f;
+                if (curveRng.Chance(0.5)) bend = -bend;
+                AddBend(curveRng.Range(0.23f, 0.37f), bend * curveRng.Range(0.55f, 1f));
+                AddBend(curveRng.Range(0.62f, 0.79f), bend * curveRng.Range(-0.8f, 0.65f));
+
+                void AddBend(float along, float across) =>
+                    anchors.Add((a.x + dx * along - dy * across, a.y + dy * along + dx * across));
+            }
+            anchors.Add((b.x, b.y));
+
+            var points = new List<(float x, float y)> { anchors[0] };
+            for (int i = 1; i < anchors.Count; i++)
+            {
+                var start = anchors[i - 1];
+                var end = anchors[i];
+                float length = Dist(start.x, start.y, end.x, end.y);
+                if (length == 0) continue;
+                var before = anchors[Math.Max(0, i - 2)];
+                var after = anchors[Math.Min(anchors.Count - 1, i + 1)];
+                float h1 = length / (3 * Math.Max(1, Dist(before.x, before.y, end.x, end.y)));
+                float h2 = length / (3 * Math.Max(1, Dist(start.x, start.y, after.x, after.y)));
+                float x1 = start.x + (end.x - before.x) * h1, y1 = start.y + (end.y - before.y) * h1;
+                float x2 = end.x - (after.x - start.x) * h2, y2 = end.y - (after.y - start.y) * h2;
+                int steps = Math.Max(2, (int)Math.Ceiling(length / 12));
+                for (int step = 1; step < steps; step++)
+                {
+                    float t = step / (float)steps, u = 1 - t;
+                    float w0 = u * u * u, w1 = 3 * u * u * t, w2 = 3 * u * t * t, w3 = t * t * t;
+                    points.Add((w0 * start.x + w1 * x1 + w2 * x2 + w3 * end.x,
+                                w0 * start.y + w1 * y1 + w2 * y2 + w3 * end.y));
+                }
+                points.Add(end);
+            }
+            return routeMapPaths[route] = points;
+        }
+
         public static string RouteTypeName(string t)
         {
             switch (t) { case "road": return "trakt"; case "trail": return "ścieżka"; case "wild": return "bezdroża"; case "river": return "rzeka"; case "sea": return "morze"; case "pass": return "przełęcz"; }
@@ -359,8 +416,15 @@ namespace Arthalion
         {
             next = state.travelPath.Count > 0 ? state.travelPath[0] : null;
             if (next == null) return null;
-            foreach (var r in RoutesFrom(state.worldNode)) if (Other(r, state.worldNode) == next) return r;
-            return null;
+            string mode = state.travelLegModes.Count > 0 ? state.travelLegModes[0] : null;
+            RouteDef first = null;
+            foreach (var r in RoutesFrom(state.worldNode))
+            {
+                if (Other(r, state.worldNode) != next) continue;
+                first = first ?? r;
+                if (mode == "boat" && r.type == "river" || mode == "ship" && r.type == "sea") return r;
+            }
+            return first;
         }
 
         LocationDef TravelClimateLocation()
@@ -375,26 +439,30 @@ namespace Arthalion
         {
             var a = db.Location(state.worldNode);
             x = a?.x ?? 0; y = a?.y ?? 0;
-            var r = CurrentRoute(out var next);
+            var r = CurrentRoute(out _);
             if (r == null || state.travelKmLeft < 0) return;
-            var b = db.Location(next);
             float km = RouteKm(r);
             float t = 1 - U.Clamp(state.travelKmLeft / Math.Max(1, km), 0, 1);
-            // interpolacja po punktach pośrednich
-            var pts = new List<float[]> { new[] { a.x, a.y } };
-            var mid = new List<P2>(r.path);
-            if (r.a != state.worldNode) mid.Reverse();
-            foreach (var p in mid) pts.Add(new float[] { p.x, p.y });
-            pts.Add(new[] { b.x, b.y });
-            float total = 0; for (int i = 1; i < pts.Count; i++) total += Dist(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1]);
+            var pts = RouteMapPath(r);
+            if (r.a != state.worldNode) t = 1 - t;
+            float total = 0;
+            for (int i = 1; i < pts.Count; i++) total += Dist(pts[i - 1].x, pts[i - 1].y, pts[i].x, pts[i].y);
             float target = total * t, acc = 0;
             for (int i = 1; i < pts.Count; i++)
             {
-                float seg = Dist(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1]);
-                if (acc + seg >= target) { float k = seg <= 0 ? 0 : (target - acc) / seg; x = U.Lerp(pts[i - 1][0], pts[i][0], k); y = U.Lerp(pts[i - 1][1], pts[i][1], k); return; }
+                var start = pts[i - 1];
+                var end = pts[i];
+                float seg = Dist(start.x, start.y, end.x, end.y);
+                if (acc + seg >= target)
+                {
+                    float k = seg > 0 ? (target - acc) / seg : 0;
+                    x = U.Lerp(start.x, end.x, k);
+                    y = U.Lerp(start.y, end.y, k);
+                    return;
+                }
                 acc += seg;
             }
-            x = b.x; y = b.y;
+            if (pts.Count > 0) (x, y) = pts[pts.Count - 1];
         }
 
         /// <summary>Jeden dzień podróży (lub reszta odcinka).</summary>
@@ -551,12 +619,13 @@ namespace Arthalion
 
         /// <summary>Ryzyko spotkań na odcinku. Po fladze <c>safeFlag</c> (np. pieczęć druidów w Lesie Ostatniej Pieśni) spada do <c>safeDanger</c>.</summary>
         public float RouteDanger(RouteDef r) => !string.IsNullOrEmpty(r.safeFlag) && Var(r.safeFlag) > 0 ? r.safeDanger : r.danger;
+        const float InquisitionHeresy = 40f;
 
         float RouteEncounterChance(RouteDef r, string mode)
         {
             float chance = RouteDanger(r) * EncMult(mode);
             if (Calendar.IsWinter(state.time)) chance *= 0.8f;
-            if (state.pc.heresy >= 40) chance += 0.1f;
+            if (state.pc.heresy >= InquisitionHeresy) chance += 0.1f;
             return U.Clamp(chance, 0, 1);
         }
 
@@ -589,7 +658,7 @@ namespace Arthalion
                 if (e.minDanger > (int)(RouteDanger(r) * 10)) continue;
                 if (!string.IsNullOrEmpty(e.reqFlag) && !CheckCond(e.reqFlag)) continue;
                 float w = e.weight;
-                if (e.id == "inquisitors") w = state.pc.heresy >= 40 ? 6 : 0;
+                if (e.id == "inquisitors") w = state.pc.heresy >= InquisitionHeresy ? 6 : 0;
                 if (w > 0) weights[e.id] = w;
             }
             string id = rng.Weighted(weights);

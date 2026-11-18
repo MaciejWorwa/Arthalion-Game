@@ -231,22 +231,28 @@ namespace Arthalion
             TrainSkill("trade", 0.7f, TradeDifficulty(price));
         }
 
-        public bool Sell(string shopId, int invIndex, int count = 1)
+        public bool Sell(string shopId, int invIndex, int count = 1, int? acceptedPartialPayment = null)
         {
-            if (invIndex < 0 || invIndex >= state.pc.inventory.Count) return false;
+            if (shopId == null || !db.shops.ContainsKey(shopId) || invIndex < 0 || invIndex >= state.pc.inventory.Count) return false;
             var s = state.pc.inventory[invIndex];
             var d = db.Item(s.id);
             if (!ShopBuys(shopId, d)) { Msg("Kupiec nie jest tym zainteresowany.", MsgType.Info); return false; }
             count = Math.Min(count, s.count);
-            int price = SellPrice(shopId, s) * count;
+            if (count <= 0) return false;
+            var stock = ShopStock(shopId);
+            int total = SellPrice(shopId, s) * count;
             int sg = ShopGold(shopId);
-            if (sg < price) { Msg("Kupca nie stać na to (ma " + sg + " " + db.config.currencyShort + ").", MsgType.Bad); return false; }
+            int price = Math.Min(total, sg);
+            if (price < total && (price <= 0 || acceptedPartialPayment != price))
+            {
+                Msg(price > 0 ? "Kupiec nie ma pełnej kwoty. Może zapłacić " + Money(price) + "." : "Kupiec nie ma pieniędzy na zakup.", MsgType.Bad);
+                return false;
+            }
             var ls = Loc(state.location ?? "travel");
             ls.shopGold[shopId] = sg - price;
             state.pc.gold += price;
             s.count -= count;
             if (s.count <= 0) state.pc.inventory.RemoveAt(invIndex);
-            var stock = ShopStock(shopId);
             bool merged = false;
             foreach (var st in stock) if (st.Stacks(s)) { var part = s.Clone(); part.count = count; st.Absorb(part); merged = true; break; }
             if (!merged) { var sold = s.Clone(); sold.count = count; stock.Add(sold); }

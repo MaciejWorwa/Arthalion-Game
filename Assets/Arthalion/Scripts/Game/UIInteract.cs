@@ -90,14 +90,20 @@ namespace Arthalion.UnityGame
 
         // ------------------------------------------------------------------ handel
         // okno wyboru ilości przy kupnie/sprzedaży
-        string qtyMode; int qtyIndex, qtyVal, qtyMax; ItemStack qtyStack;
+        string qtyMode; int qtyVal, qtyMax; ItemStack qtyStack;
         bool shopShowAll;
         int shopSort;
 
         void OpenQty(string mode, int index, ItemStack st, int max)
         {
-            if (max <= 1) { if (mode == "buy") game.Buy(shopId, index, 1); else game.Sell(shopId, index, 1); audioManager?.Play("coins", 0.6f); return; }
-            qtyMode = mode; qtyIndex = index; qtyStack = st; qtyMax = max; qtyVal = 1;
+            bool buy = mode == "buy";
+            if (max <= 1 && (buy || game.SellPrice(shopId, st) <= game.ShopGold(shopId)))
+            {
+                bool traded = buy ? game.Buy(shopId, index) : game.Sell(shopId, index);
+                if (traded) audioManager?.Play("coins", 0.6f);
+                return;
+            }
+            qtyMode = mode; qtyStack = st; qtyMax = max; qtyVal = 1;
         }
 
         /// <summary>Krótki dopisek o stanie egzemplarza w listach (np. „· 40%”).</summary>
@@ -115,33 +121,50 @@ namespace Arthalion.UnityGame
             if (d == null) { qtyMode = null; return; }
             bool buy = qtyMode == "buy";
             int unit = buy ? game.BuyPriceOf(shopId, qtyStack) : game.SellPrice(shopId, qtyStack);
-            var r = Center(440, 250);
+            const float width = 440, titleWidth = width - 90;
+            string title = (buy ? "Kup: " : "Sprzedaj: ") + "<b>" + d.name + "</b>";
+            float titleHeight = Mathf.Max(24, UIStyle.wrap.CalcHeight(new GUIContent(title), titleWidth));
+            float extraHeight = titleHeight - 24;
+            var r = Center(width, (qtyMax > 1 ? 250 : 176) + extraHeight);
             GUI.color = new Color(0, 0, 0, 0.5f); GUI.DrawTexture(new Rect(r.x + 6, r.y + 8, r.width, r.height), SpriteLib.White); GUI.color = Color.white;
             GUI.Box(r, "", UIStyle.panel);
             UIStyle.Icon(new Rect(r.x + 20, r.y + 16, 40, 40), SpriteLib.Get("items", d.icon));
-            GUI.Label(new Rect(r.x + 70, r.y + 14, r.width - 90, 24), (buy ? "Kup: " : "Sprzedaj: ") + "<b>" + d.name + "</b>", UIStyle.label);
-            GUI.Label(new Rect(r.x + 70, r.y + 38, r.width - 90, 20), UIStyle.Col(unit + " " + db.config.currencyShort + " za sztukę · " + (buy ? "w sklepie: " : "masz: ") + qtyStack.count, UIStyle.dim), UIStyle.labelSmall);
-            float y = r.y + 72;
-            if (GUI.Button(new Rect(r.x + 20, y, 34, 28), "−", UIStyle.buttonSmall)) qtyVal = Mathf.Max(1, qtyVal - 1);
-            qtyVal = Mathf.RoundToInt(GUI.HorizontalSlider(new Rect(r.x + 64, y + 8, r.width - 210, 20), qtyVal, 1, qtyMax));
-            if (GUI.Button(new Rect(r.xMax - 140, y, 34, 28), "+", UIStyle.buttonSmall)) qtyVal = Mathf.Min(qtyMax, qtyVal + 1);
-            GUI.Label(new Rect(r.xMax - 100, y + 2, 80, 26), "<b>" + qtyVal + "</b> szt.", UIStyle.label);
-            y += 38;
-            if (GUI.Button(new Rect(r.x + 20, y, 90, 26), "1", UIStyle.buttonSmall)) qtyVal = 1;
-            if (GUI.Button(new Rect(r.x + 116, y, 90, 26), "Połowa", UIStyle.buttonSmall)) qtyVal = Mathf.Max(1, qtyMax / 2);
-            if (GUI.Button(new Rect(r.x + 212, y, 110, 26), "Wszystko (" + qtyMax + ")", UIStyle.buttonSmall)) qtyVal = qtyMax;
-            y += 36;
+            GUI.Label(new Rect(r.x + 70, r.y + 14, titleWidth, titleHeight), title, UIStyle.wrap);
+            GUI.Label(new Rect(r.x + 70, r.y + 38 + extraHeight, titleWidth, 20), UIStyle.Col(unit + " " + db.config.currencyShort + " za sztukę · " + (buy ? "w sklepie: " : "masz: ") + qtyStack.count, UIStyle.dim), UIStyle.labelSmall);
+            float y = r.y + 72 + extraHeight;
+            if (qtyMax > 1)
+            {
+                if (GUI.Button(new Rect(r.x + 20, y, 34, 28), "−", UIStyle.buttonSmall)) qtyVal = Mathf.Max(1, qtyVal - 1);
+                qtyVal = Mathf.RoundToInt(GUI.HorizontalSlider(new Rect(r.x + 64, y + 8, r.width - 210, 20), qtyVal, 1, qtyMax));
+                if (GUI.Button(new Rect(r.xMax - 140, y, 34, 28), "+", UIStyle.buttonSmall)) qtyVal = Mathf.Min(qtyMax, qtyVal + 1);
+                GUI.Label(new Rect(r.xMax - 100, y + 2, 80, 26), "<b>" + qtyVal + "</b> szt.", UIStyle.label);
+                y += 38;
+                if (GUI.Button(new Rect(r.x + 20, y, 90, 26), "1", UIStyle.buttonSmall)) qtyVal = 1;
+                if (GUI.Button(new Rect(r.x + 116, y, 90, 26), "Połowa", UIStyle.buttonSmall)) qtyVal = Mathf.Max(1, qtyMax / 2);
+                if (GUI.Button(new Rect(r.x + 212, y, 110, 26), "Wszystko (" + qtyMax + ")", UIStyle.buttonSmall)) qtyVal = qtyMax;
+                y += 36;
+            }
             int total = unit * qtyVal;
             int have = buy ? game.state.pc.gold : game.ShopGold(shopId);
-            bool ok = total <= have;
-            GUI.Label(new Rect(r.x + 20, y, r.width - 40, 22), "Razem: " + UIStyle.Col(total + " " + db.config.currencyShort, ok ? UIStyle.gold : UIStyle.bad) + (ok ? "" : UIStyle.Col(buy ? "  (nie stać cię)" : "  (kupca nie stać)", UIStyle.bad)), UIStyle.label);
-            y += 30;
-            GUI.enabled = ok;
-            if (GUI.Button(new Rect(r.x + 20, y, 190, 32), buy ? "Kup" : "Sprzedaj", UIStyle.button))
+            bool shortfall = total > have;
+            bool partialSale = !buy && shortfall && have > 0;
+            GUI.Label(new Rect(r.x + 20, y, r.width - 40, 22), "Razem: " + UIStyle.Col(Game.Money(total), shortfall ? UIStyle.bad : UIStyle.gold), UIStyle.label);
+            if (shortfall)
+            {
+                string warning = buy ? "Nie stać cię." : partialSale
+                    ? "Kupiec nie ma pełnej kwoty. Otrzymasz " + Game.Money(have) + "."
+                    : "Kupiec nie ma pieniędzy na zakup.";
+                GUI.Label(new Rect(r.x + 20, y + 24, r.width - 40, 22), UIStyle.Col(warning, UIStyle.bad), UIStyle.labelSmall);
+            }
+            y += 52;
+            GUI.enabled = !shortfall || partialSale;
+            string confirm = buy ? "Kup" : partialSale ? "Sprzedaj za " + Game.Money(have) : "Sprzedaj";
+            if (GUI.Button(new Rect(r.x + 20, y, 190, 32), confirm, UIStyle.button))
             {
                 int idx = buy ? game.ShopStock(shopId).IndexOf(qtyStack) : game.state.pc.inventory.IndexOf(qtyStack);
-                if (idx >= 0) { if (buy) game.Buy(shopId, idx, qtyVal); else game.Sell(shopId, idx, qtyVal); }
-                audioManager?.Play("coins", 0.6f);
+                bool traded = idx >= 0 && (buy ? game.Buy(shopId, idx, qtyVal)
+                    : game.Sell(shopId, idx, qtyVal, partialSale ? (int?)have : null));
+                if (traded) audioManager?.Play("coins", 0.6f);
                 qtyMode = null;
             }
             GUI.enabled = true;
@@ -157,7 +180,9 @@ namespace Arthalion.UnityGame
             GUI.Label(new Rect(r.x + 16, r.y + 10, r.width - 80, 28), sd.name + (shopNpc != null ? UIStyle.Col("  – " + shopNpc.name, UIStyle.dim) : ""), UIStyle.header);
             if (CloseButton(r)) { qtyMode = null; return; }
             bool modal = qtyMode != null;
-            GUI.Label(new Rect(r.x + 16, r.y + 40, r.width - 32, 22), "Masz: " + UIStyle.Col(Game.Money(c.gold), UIStyle.gold) + "    Złoto kupca: " + Game.Money(game.ShopGold(shopId)), UIStyle.labelSmall);
+            var stock = game.ShopStock(shopId);
+            int shopGold = game.ShopGold(shopId);
+            GUI.Label(new Rect(r.x + 16, r.y + 40, r.width - 32, 22), "Masz: " + UIStyle.Col(Game.Money(c.gold), UIStyle.gold) + "    Złoto kupca: " + Game.Money(shopGold), UIStyle.labelSmall);
             bool smithShop = shopId.StartsWith("smith") || shopNpc?.role == "smith";
             if (smithShop && !modal)
             {
@@ -166,7 +191,6 @@ namespace Arthalion.UnityGame
                 if (sb.Contains(Event.current.mousePosition)) tooltipText = "<b>Usługi kowala</b>\nNaprawa do pełna, ulepszenie do +2 i wyrycie runy bez ryzyka – za opłatą i za czas (kowal pracuje, ty czekasz).";
             }
             float half = (r.width - 48) / 2;
-            var stock = game.ShopStock(shopId);
             bool stable = shopId == "stable";
             float top = r.y + 66;
             GUI.enabled = !modal;
@@ -213,10 +237,11 @@ namespace Arthalion.UnityGame
                 bool buys = game.ShopBuys(shopId, d);
                 UIStyle.Icon(new Rect(row.x + 2, row.y + 3, 32, 32), SpriteLib.Get("items", d.icon), buys ? Color.white : new Color(0.5f, 0.5f, 0.5f));
                 int price = game.SellPrice(shopId, s);
+                bool shortfall = price > shopGold;
                 GUI.Label(new Rect(row.x + 40, row.y + 2, row.width - 130, 20), UIStyle.Col(Gear.DisplayName(db, s), UIStyle.RarityColor(d.rarity)) + (s.count > 1 ? " ×" + s.count : ""), UIStyle.label);
-                GUI.Label(new Rect(row.x + 40, row.y + 19, row.width - 130, 18), (buys ? UIStyle.Col(price + " " + db.config.currencyShort, UIStyle.gold) : UIStyle.Col("nie skupuje", UIStyle.dim)) + CondTag(s), UIStyle.labelSmall);
+                GUI.Label(new Rect(row.x + 40, row.y + 19, row.width - 130, 18), (buys ? UIStyle.Col(price + " " + db.config.currencyShort, shortfall ? UIStyle.bad : UIStyle.gold) : UIStyle.Col("nie skupuje", UIStyle.dim)) + CondTag(s), UIStyle.labelSmall);
                 GUI.enabled = buys && !modal;
-                if (GUI.Button(new Rect(row.xMax - 84, row.y + 6, 80, 26), s.count > 1 ? "Sprzedaj…" : "Sprzedaj", UIStyle.buttonSmall)) { OpenQty("sell", i, s, s.count); GUI.enabled = true; GUI.EndScrollView(); return; }
+                if (GUI.Button(new Rect(row.xMax - 84, row.y + 6, 80, 26), s.count > 1 || shortfall ? "Sprzedaj…" : "Sprzedaj", UIStyle.buttonSmall)) { OpenQty("sell", i, s, s.count); GUI.enabled = true; GUI.EndScrollView(); return; }
                 GUI.enabled = !modal;
                 if (!modal && row.Contains(Event.current.mousePosition)) ItemHover(d, s.q, s);
             }
@@ -958,25 +983,30 @@ namespace Arthalion.UnityGame
             var r = PanelRect(Mathf.Min(760, VW - 20), Mathf.Min(560, VH - 40));
             GUI.Label(new Rect(r.x + 16, r.y + 10, 600, 28), "Nauka" + (npc != null ? " – " + npc.name : ""), UIStyle.header);
             if (CloseButton(r)) return;
-            var list = new List<string>();
-            var g = npc != null ? db.God(npc.god) : null;
-            if (g != null && c.licences.Contains(g.element)) list.AddRange(g.spells);
-            if (npc?.def != null) foreach (var t in npc.def.teaches) if (!list.Contains(t)) list.Add(t);
-            list.RemoveAll(x => c.abilities.Contains(x));
+            var list = game.TeacherAbilities(npc);
+            bool priest = npc?.role == "priest";
+            bool lessonTaken = priest && game.PriestIncantationToday;
             GUI.Label(new Rect(r.x + 16, r.y + 40, r.width - 32, 22), UIStyle.Col("Nauka kosztuje talory zamiast punktów talentu. Masz: " + Game.Money(c.gold), UIStyle.dim), UIStyle.labelSmall);
-            var cr = new Rect(r.x + 16, r.y + 66, r.width - 32, r.height - 82);
+            float top = r.y + 66;
+            if (priest)
+            {
+                string limit = lessonTaken ? "Dzisiejsza lekcja wykorzystana. Po kolejną inkantację wróć jutro." : "U kapłanów nauczysz się jednej inkantacji dziennie.";
+                GUI.Label(new Rect(r.x + 16, top, r.width - 32, 22), UIStyle.Col(limit, lessonTaken ? UIStyle.bad : UIStyle.dim), UIStyle.labelSmall);
+                top += 24;
+            }
+            var cr = new Rect(r.x + 16, top, r.width - 32, r.yMax - top - 16);
             GUI.Box(cr, "", UIStyle.panelDark);
             trainScroll = GUI.BeginScrollView(new Rect(cr.x + 4, cr.y + 4, cr.width - 8, cr.height - 8), trainScroll, new Rect(0, 0, cr.width - 30, Mathf.Max(cr.height - 10, list.Count * 44)));
             for (int i = 0; i < list.Count; i++)
             {
                 var ab = db.Ability(list[i]); if (ab == null) continue;
                 var row = new Rect(0, i * 44, cr.width - 34, 42);
-                int price = Mathf.Max(50, ab.price);
+                int price = Game.IncantationPrice(ab);
                 UIStyle.Icon(new Rect(row.x + 2, row.y + 3, 36, 36), SpriteLib.Get("icons", ab.icon));
                 GUI.Label(new Rect(row.x + 44, row.y + 2, row.width - 200, 20), ab.name + UIStyle.Col("  (poz. " + ab.reqLevel + ")", UIStyle.dim), UIStyle.label);
                 GUI.Label(new Rect(row.x + 44, row.y + 20, row.width - 200, 20), UIStyle.Col(price + " " + db.config.currencyShort, UIStyle.gold), UIStyle.labelSmall);
-                GUI.enabled = c.gold >= price && c.level >= ab.reqLevel;
-                if (GUI.Button(new Rect(row.xMax - 120, row.y + 7, 116, 28), "Naucz się", UIStyle.buttonSmall)) { c.gold -= price; game.LearnAbility(ab.id, true); }
+                GUI.enabled = !lessonTaken && c.gold >= price && c.level >= ab.reqLevel;
+                if (GUI.Button(new Rect(row.xMax - 120, row.y + 7, 116, 28), "Naucz się", UIStyle.buttonSmall)) game.LearnFromTeacher(npc, ab.id);
                 GUI.enabled = true;
                 if (row.Contains(Event.current.mousePosition)) tooltipText = AbilityTip(ab);
             }

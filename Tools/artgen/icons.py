@@ -388,6 +388,10 @@ GLYPH_RULES = [
     ('lightning', g_bolt), ('gust', g_wind), ('tailwind', lambda c: (g_boot(c), g_wind(c))), ('storm', lambda c: (g_wind(c), g_bolt(c))), ('cyclone', g_swirl),
     # preparaty rzucane
     ('throw_fire', lambda c: (g_flask(c, (255, 140, 40, 255)), g_flame(c))), ('throw_flash', lambda c: g_burst(c, (255, 255, 200, 255))), ('throw_paralyze', lambda c: g_flask(c, (160, 220, 160, 255))),
+    ('throw_elemental_core', lambda c: (g_burst(c, hx('#d8954c')),
+        c.poly([(10, 16), (14, 9), (20, 10), (23, 16), (17, 23), (13, 21)], hx('#4daebc')),
+        c.poly([(14, 9), (20, 10), (16, 16), (10, 16)], hx('#b4e6da')),
+        c.line(16, 16, 20, 13, hx('#294b66')), c.line(16, 16, 17, 23, hx('#294b66')))),
     ('throw_capsule', lambda c: (g_flask(c, (180, 200, 120, 255)), mini(g_bolt)(c))), ('throw_acid', lambda c: (g_flask(c, (210, 230, 70, 255)), mini(lambda t: g_burst(t, (200, 250, 90, 255)))(c))), ('throw_sleep', lambda c: g_flask(c, (140, 140, 240, 255))),
     ('throw_foam', lambda c: g_flask(c, (240, 240, 220, 255))), ('throw_illusion', lambda c: g_flask(c, (210, 140, 240, 255))), ('throw_dragonfire', lambda c: (g_flame(c, (255, 120, 40, 255)),)),
     ('throw_poison_gas', lambda c: g_spore(c, (150, 220, 100, 255))), ('throw_holy', lambda c: g_drop(c, (255, 250, 220, 255))), ('throw_knife_item', lambda c: (g_dagger(c), mini(g_dagger)(c))),

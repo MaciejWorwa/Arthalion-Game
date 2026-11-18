@@ -539,7 +539,9 @@ namespace Arthalion.UnityGame
                 }
                 sr.color = (o.kind == "plant" || o.kind == "mine") && o.used && !SpriteLib.Has("objects", o.sprite + "_used") ? new Color(0.5f, 0.45f, 0.4f) : (o.kind == "altar" && o.used ? new Color(0.4f, 0.4f, 0.4f) : o.kind == "trap" && o.used ? new Color(0.5f, 0.48f, 0.46f, 0.75f) : Color.white);
                 bool flat = o.kind == "plant" || o.kind == "channel" || o.kind == "trap" || o.kind == "stairs_down" || o.kind == "stairs_up" || o.kind == "exit" || o.kind == "portal";
-                sr.sortingOrder = o.y * 4 + (flat ? 0 : 1);
+                // Środek Wrót zachodzi na monolity. Przy tym samym sortowaniu zmienne granice klatek zamieniały ich kolejność.
+                bool gateCenter = o.sprite == "death_gate" || o.sprite == "death_gate_sealed";
+                sr.sortingOrder = o.y * 4 + (flat || gateCenter ? 0 : 1);
             }
             // obiekty usunięte z poziomu (np. rozbrojone lub uruchomione pułapki) – sprzątamy ich widoki
             {
@@ -960,13 +962,18 @@ namespace Arthalion.UnityGame
             foreach (var a in game.level.actors)
             {
                 if (!actorViews.TryGetValue(a.uid, out var av)) continue;
+                bool rat = av.sprite == "rat";
                 float hop = 0;
                 if (av.moveT < 1f)
                 {
                     av.moveT = Mathf.Min(1f, av.moveT + dt / av.moveDur);
                     float k = av.moveT * av.moveT * (3f - 2f * av.moveT);
                     av.pos = Vector3.Lerp(av.from, av.to, k);
-                    if (!av.dragon) hop = Mathf.Sin(Mathf.PI * av.moveT) * (av.flying ? 0.04f : 0.12f);
+                    if (!av.dragon)
+                    {
+                        float hopHeight = rat ? 1f / SpriteLib.PPU : av.flying ? 0.04f : 0.12f;
+                        hop = Mathf.Sin(Mathf.PI * av.moveT) * hopHeight;
+                    }
                 }
                 else av.pos = av.to;
                 if (av.strides != null)
@@ -1003,6 +1010,12 @@ namespace Arthalion.UnityGame
                     float stance = (av.sr.flipX ? -6f : 6f) / SpriteLib.PPU;
                     av.shadow.transform.position = Snap(av.pos + off + new Vector3(stance * av.scale, DragonFeetY * av.scale, 0));
                     av.shadow.transform.localScale = new Vector3(s * 1.65f, s, 1);
+                }
+                else if (rat)
+                {
+                    // Łapy są przy dolnej krawędzi 16-pikselowej grafiki, niemal 8 pikseli pod jej środkiem.
+                    av.shadow.transform.position = Snap(av.pos + off + new Vector3(0, -7.5f / SpriteLib.PPU * av.scale, 0));
+                    av.shadow.transform.localScale = new Vector3(s * 0.65f, s * 0.6f, 1);
                 }
                 else
                 {

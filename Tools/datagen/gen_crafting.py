@@ -72,7 +72,7 @@ rec("illusion_elixir","Eliksir Iluzji","illusion_elixir",["zludokwiat_nectar","s
 rec("masking_ink","Atrament Maskujący","masking_ink",["zludokwiat_petals","alcohol","resin"],25)
 rec("false_memories","Eliksir Fałszywych Wspomnień","false_memories",["thief_wing","zludokwiat_stamens","szelma_extract","honey"],55)
 # 7. Trucizny
-rec("paralyzing_gas","Gaz Paraliżujący","paralyzing_gas",["zastojnica_spores","ash_powder","bone_dust"],10,True)
+rec("paralyzing_gas","Gaz Paraliżujący","paralyzing_gas",[["zastojnica_spores","wyvern_venom_gland"],"ash_powder","bone_dust"],10,True)
 rec("paralyzing_capsule","Kapsułka Paraliżująca","paralyzing_capsule",["zastojnica_spores","zastojnica_skin","wax","resin"],30)
 rec("spider_venom","Jad Olbrzymiego Pająka","spider_venom",["spider_venom_gland","resin","water"],10,True)
 rec("hasai_venom","Jad Hasai","hasai_venom",["hasai_gland","resin","water"],25,True)
@@ -129,6 +129,9 @@ rec("f_red_steel","Czerwona Stal (sekret Durvanu)","red_steel_ingot",["red_ore",
 rec("f_steel_sword","Stalowy miecz","steel_sword",["steel_ingot","steel_ingot","leather"],15,True,"forge")
 rec("f_warhammer","Młot bojowy","warhammer",["steel_ingot","steel_ingot","timber","leather_scraps"],20,True,"forge")
 rec("f_steel_dagger","Stalowy sztylet","steel_dagger",["steel_ingot","leather_scraps"],10,True,"forge")
+rec("f_silver_sword","Srebrny miecz","silver_sword",["steel_ingot","steel_ingot","silver_ore","coal","leather"],20,False,"forge")
+rec("f_silver_dagger","Srebrny sztylet","silver_dagger",["steel_ingot","silver_ore","coal","leather_scraps"],15,False,"forge")
+rec("f_troll_hide_jacket","Kaftan ze skóry trolla","troll_hide_jacket",["troll_hide","troll_hide","leather","resin"],20,True,"forge")
 rec("f_iron_shield","Żelazna tarcza","iron_shield",["iron_ingot","iron_ingot","leather"],10,True,"forge")
 rec("f_spear","Włócznia","spear",["iron_ingot","timber"],5,True,"forge")
 rec("f_iron_helm","Żelazny hełm","iron_helm",["iron_ingot","leather"],10,True,"forge")
@@ -157,6 +160,7 @@ rec("r_rune_frost","Runa Szronu","rune_frost",["rune_stone",["szronica_scale","s
 rec("r_rune_storm","Runa Gromu","rune_storm",["rune_stone",["migotnik_bladder","blue_dragon_scale"],"iron_ingot"],40,False,"forge")
 rec("r_rune_edge","Runa Ostrza","rune_edge",["rune_stone","steel_ingot","obsidian_shard"],35,False,"forge")
 rec("r_rune_blood","Runa Krwi","rune_blood",["rune_stone","blood_vial",["zlamaniec_leaf","zlamaniec_powder"]],50,False,"forge")
+rec("r_rune_end","Runa Kresu","rune_end",["rune_stone","lich_phylactery"],40,False,"forge",forbidden=True)
 rec("r_rune_guard","Runa Tarczy","rune_guard",["rune_stone","iron_ingot",["tarczogrzbiet_powder","szronica_scale","wyvern_scale","oak_bark"]],25,False,"forge")
 rec("r_rune_hearth","Runa Ogniska","rune_hearth",["rune_stone","ash_powder",["szronica_scale","tarczogrzbiet_powder","animal_fat"]],30,False,"forge")
 rec("r_rune_life","Runa Życia","rune_life",["rune_stone","milk_root",["pokutnik_resin","wargul_milk","szarzyca_oil"]],40,False,"forge")
@@ -195,9 +199,12 @@ for r in R:
     r["minutes"] = max(15, _r5(m))
 # ---- gdzie poznać nieznane receptury kuźni (okno Rzemiosło → Kowalstwo pokazuje je wyszarzone z tą wskazówką)
 LEARN_BORN_STEEL = "Tajemnica Durvanu. Born Żelazobrody z Kazalfell zdradzi ją tylko przyjacielowi rodu – pomóż mu odzyskać Kamień Przodków."
+LEARN_JONDUR_SILVER = "Pokaż rudę srebra w kuźni w Jondurze. Bywa w żyłach żelaza."
 LEARN_SUN = "Ishara, starsza Strażników Wydm w Ashdath, pokaże, jak wiercić płyty tarczogrzbieta. Przynieś jej jedną płytę (tarczogrzbiety: Pustynia Barin-Amal, Wyspa Thadwen)."
 LEARN_RUNES = "„Księga run lanarskich” – kuźnia Borna Żelazobrodego w Kazalfell albo Biblioteka Wysokiej Akademii w Elonhall."
 LEARN = {"f_red_steel": LEARN_BORN_STEEL, "f_red_sword": LEARN_BORN_STEEL, "f_red_plate": LEARN_BORN_STEEL,
+         "f_silver_sword": LEARN_JONDUR_SILVER, "f_silver_dagger": LEARN_JONDUR_SILVER,
+         "r_rune_end": "Odczytaj znaki na filakterium licza w plecaku.",
          "f_plate_greaves": "Wykroje płatnerskie pokaże Born Żelazobrody w swojej kuźni w Kazalfell.",
          "f_steel_breastplate": "Wykroje płatnerskie pokaże Born Żelazobrody w swojej kuźni w Kazalfell.",
          "f_sun_shield": LEARN_SUN, "f_sun_armor": LEARN_SUN, "f_sun_helm": LEARN_SUN, "f_sun_greaves": LEARN_SUN,
@@ -206,6 +213,8 @@ LEARN = {"f_red_steel": LEARN_BORN_STEEL, "f_red_sword": LEARN_BORN_STEEL, "f_re
 # kiedy receptura pojawia się na liście nieznanych: po rozmowie z kowalem, który zna dane źródło (każdy kowal zna jedno),
 # pancerz ze żmijorośli – gdy Tamir z Granndilu da zadanie
 LEARN_COND = {"f_red_steel": "flag:forgehint_born", "f_red_sword": "flag:forgehint_born", "f_red_plate": "flag:forgehint_born",
+              "f_silver_sword": "loc:jondur|item:silver_ore", "f_silver_dagger": "loc:jondur|item:silver_ore",
+              "r_rune_end": "item:lich_phylactery",
               "f_plate_greaves": "flag:forgehint_born", "f_steel_breastplate": "flag:forgehint_born", "f_morgras_sword": "flag:forgehint_born",
               "f_sun_shield": "flag:forgehint_sun", "f_sun_armor": "flag:forgehint_sun", "f_sun_helm": "flag:forgehint_sun", "f_sun_greaves": "flag:forgehint_sun",
               "f_zmijorosl_armor": "queststarted:sq_zmijorosl"}

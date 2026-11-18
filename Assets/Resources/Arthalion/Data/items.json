@@ -4379,7 +4379,7 @@
  {
   "id": "wyvern_venom_gland",
   "name": "Gruczoł jadowy wywerny",
-  "desc": "Jad wywerny paraliżuje i truje jednocześnie. Alchemicy płacą za niego krocie.",
+  "desc": "W recepturze Gazu Paraliżującego jad wywerny zastępuje zarodniki zastojnicy.",
   "type": "ingredient",
   "value": 45,
   "weight": 0.05,
@@ -7538,7 +7538,7 @@
  {
   "id": "silver_ore",
   "name": "Ruda srebra",
-  "desc": "Materiał – do sprzedaży lub rzemiosła.",
+  "desc": "Pokaż rudę w kuźni w Jondurze, by poznać sposób pokrywania stalowych ostrzy srebrem.",
   "type": "material",
   "value": 25,
   "weight": 1.0,
@@ -7692,7 +7692,7 @@
  {
   "id": "troll_hide",
   "name": "Skóra trolla",
-  "desc": "Materiał – do sprzedaży lub rzemiosła.",
+  "desc": "Z dwóch skór uszyjesz w kuźni kaftan przyspieszający regenerację zdrowia. Wzór znasz od początku. Trudność wyrobu to 20.",
   "type": "material",
   "value": 30,
   "weight": 1.0,
@@ -7832,12 +7832,16 @@
  {
   "id": "lich_phylactery",
   "name": "Filakterium licza",
-  "desc": "Materiał – do sprzedaży lub rzemiosła.",
+  "desc": "Naczynie, w którym licz więził duszę. Odczytaj znaki w plecaku, by poznać Runę Kresu. Filakterium zużyjesz dopiero przy jej wykonaniu.",
   "type": "material",
   "value": 500,
   "weight": 1.0,
   "stack": 50,
   "rarity": "common",
+  "use": {
+   "consumed": false,
+   "script": "recipe:r_rune_end"
+  },
   "mods": {},
   "categories": [],
   "tags": [],
@@ -7888,12 +7892,15 @@
  {
   "id": "elemental_core",
   "name": "Rdzeń żywiołaka",
-  "desc": "Materiał – do sprzedaży lub rzemiosła.",
+  "desc": "Rzuć rdzeniem, by rozbić go o podłoże. Eksplozja razi wszystkich w promieniu jednego pola jednym z pięciu losowych żywiołów.",
   "type": "material",
   "value": 80,
   "weight": 1.0,
   "stack": 50,
   "rarity": "common",
+  "use": {
+   "throwAbility": "throw_elemental_core"
+  },
   "mods": {},
   "categories": [],
   "tags": [],
@@ -10257,5 +10264,117 @@
   },
   "icon": "lore_book",
   "wiki": "Za Kurtyną Burzy"
- }
+ },
+  {
+    "id": "silver_dagger",
+    "name": "Srebrny sztylet",
+    "desc": "Smukłe stalowe ostrze pokryte cienką warstwą srebra. Szczególnie cenione przez łowców nieumarłych.",
+    "type": "weapon",
+    "value": 120,
+    "weight": 0.6,
+    "stack": 1,
+    "slot": "weapon",
+    "rarity": "uncommon",
+    "weapon": {
+      "min": 3,
+      "max": 7,
+      "type": "pierce",
+      "cls": "dagger",
+      "range": 1,
+      "twoHanded": false,
+      "acc": 6,
+      "crit": 10,
+      "armorPen": 0
+    },
+    "mods": {},
+    "categories": [],
+    "tags": [
+      "silvered"
+    ],
+    "light": 0,
+    "material": "steel",
+    "durability": 115
+  },
+  {
+    "id": "silver_sword",
+    "name": "Srebrny miecz",
+    "desc": "Stalowe ostrze pokryte srebrem. Broń wykorzystywana przez tych, którzy stawiają czoła istotom powracającym zza grobu.",
+    "type": "weapon",
+    "value": 200,
+    "weight": 1.4,
+    "stack": 1,
+    "slot": "weapon",
+    "rarity": "uncommon",
+    "weapon": {
+      "min": 5,
+      "max": 10,
+      "type": "cut",
+      "cls": "sword",
+      "range": 1,
+      "twoHanded": false,
+      "acc": 3,
+      "crit": 2,
+      "armorPen": 0
+    },
+    "mods": {},
+    "categories": [],
+    "tags": [
+      "silvered"
+    ],
+    "light": 0,
+    "material": "steel",
+    "durability": 155
+  },
+  {
+    "id": "troll_hide_jacket",
+    "name": "Kaftan ze skóry trolla",
+    "desc": "Kaftan uszyty z grubej, niezwykle żywotnej skóry trolla. Podobno zachowuje ona część niezwykłych właściwości dawnego właściciela.",
+    "type": "armor",
+    "value": 180,
+    "weight": 3.5,
+    "stack": 1,
+    "slot": "body",
+    "rarity": "uncommon",
+    "armor": {
+      "armor": 3,
+      "block": 0,
+      "evasionPenalty": 0,
+      "resist": {}
+    },
+    "mods": {
+      "regen_pct": 0.25
+    },
+    "categories": [],
+    "tags": [],
+    "light": 0,
+    "material": "leather",
+    "durability": 135
+  },
+  {
+    "id": "rune_end",
+    "name": "Runa Kresu",
+    "desc": "Zakazany znak liczy, który wysysa życie z rannych i przekazuje je właścicielowi broni. Każde użycie pozostawia jednak ślad, który może przyciągnąć uwagę inkwizycji.",
+    "type": "rune",
+    "value": 720,
+    "weight": 0.1,
+    "stack": 5,
+    "rarity": "rare",
+    "mods": {},
+    "categories": [],
+    "tags": [
+      "rune"
+    ],
+    "light": 0,
+    "rune": {
+      "target": "weapon",
+      "dmg": {
+        "min": 9,
+        "max": 15,
+        "type": "death"
+      },
+      "lifesteal": 0.2,
+      "heresyOnHit": 3
+    },
+    "icon": "rune_end"
+  }
 ]

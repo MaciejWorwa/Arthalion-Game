@@ -4,11 +4,11 @@ namespace Arthalion
 {
     public partial class MapGenerator
     {
-        Level GenerateCustomSettlement(LocationDef d, long seed)
+        Level GenerateCustomSettlement(LocationDef d, long seed, bool legacyArgentGuild)
         {
             switch (d.id)
             {
-                case "argent": BuildArgent(d, seed); break;
+                case "argent": BuildArgent(d, seed, legacyArgentGuild); break;
                 case "cienista_skala": BuildCienistaSkala(d, seed); break;
                 case "elonhall": BuildElonhall(d, seed); break;
                 case "graven": BuildGraven(d, seed); break;
@@ -227,7 +227,7 @@ namespace Arthalion
             SettlementEntries(square, new P2(37, 55), "Trakt do Żelaznego Fortu");
         }
 
-        void BuildArgent(LocationDef d, long seed)
+        void BuildArgent(LocationDef d, long seed, bool legacyArgentGuild)
         {
             SettlementGround(d, seed, 116, 90);
             lv.ambient = "#c9c2d4";
@@ -291,7 +291,7 @@ namespace Arthalion
             SettlementBuilding("house", 56, 70, 8, 6, side: 3);
             SettlementBuilding("house", 55, 49, 7, 6);
             SettlementBuilding("house", 58, 77, 6, 5, side: 0);
-            SettlementBuilding("guild", 45, 10, 12, 8, roof: "copper");
+            SettlementBuilding(legacyArgentGuild ? "guild" : "alchemist", 45, 10, 12, 8, roof: "copper");
             m.SetF(51, 8, "heliograph");
             m.SetF(19, 34, "heliograph");
             m.SetF(62, 44, "heliograph");

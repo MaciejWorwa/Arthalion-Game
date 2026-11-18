@@ -529,36 +529,34 @@ namespace Arthalion.UnityGame
                     if (la.hidden && !game.Loc(la.id).discovered || lb.hidden && !game.Loc(lb.id).discovered) continue;
                     Color rc = rt.type == "road" ? new Color(0.45f, 0.3f, 0.15f, 0.8f) : rt.type == "trail" ? new Color(0.5f, 0.42f, 0.25f, 0.7f) : rt.type == "river" ? new Color(0.2f, 0.45f, 0.8f, 0.75f)
                              : rt.type == "sea" ? new Color(0.9f, 0.95f, 1f, 0.55f) : rt.type == "pass" ? new Color(0.85f, 0.85f, 0.9f, 0.75f) : new Color(0.35f, 0.25f, 0.15f, 0.55f);
-                    var prevP = new Vector2(mr.x + la.x * sc, mr.y + la.y * sc);
-                    foreach (var q in rt.path) { var cur = new Vector2(mr.x + q.x * sc, mr.y + q.y * sc); MapLineAdd(prevP, cur, rc, rw, localView); prevP = cur; }
-                    MapLineAdd(prevP, new Vector2(mr.x + lb.x * sc, mr.y + lb.y * sc), rc, rw, localView);
+                    var path = game.RouteMapPath(rt);
+                    for (int i = 1; i < path.Count; i++)
+                        MapLineAdd(MapPoint(path[i - 1]), MapPoint(path[i]), rc, rw, localView);
                 }
             }
             // zaplanowana trasa
             var shownPlan = plan != null && plan.error == null && plan.legs.Count > 0 && (game.Traveling || plan.legs[plan.legs.Count - 1].to == selectedNode) ? plan : null;
             var planCol = new List<MapLine>();   // kolor trasy rysowany nad czarnym obrysem
-            if (shownPlan != null)
+            if (shownPlan != null && ev.type == EventType.Repaint)
             {
-                var st0 = db.Location(shownPlan.legs[0].from);
-                Vector2 prev = st0 != null ? new Vector2(mr.x + st0.x * sc, mr.y + st0.y * sc) : Vector2.zero;
                 foreach (var leg in shownPlan.legs)
                 {
-                    var pts = leg.route.path.ConvertAll(q0 => new Vector2(q0.x, q0.y));
-                    if (leg.route.a != leg.from) pts.Reverse();
-                    var tl = db.Location(leg.to);
-                    if (tl != null) pts.Add(new Vector2(tl.x, tl.y));
+                    var path = game.RouteMapPath(leg.route);
+                    bool forward = leg.route.a == leg.from;
                     Color lc = leg.mode == "boat" || leg.mode == "ship" ? new Color(0.45f, 0.75f, 1f, 0.95f) : new Color(1f, 0.85f, 0.3f, 0.95f);
-                    foreach (var q in pts)
+                    for (int i = 1; i < path.Count; i++)
                     {
-                        var cur = new Vector2(mr.x + q.x * sc, mr.y + q.y * sc);
-                        MapLineAdd(prev, cur, new Color(0, 0, 0, 0.7f), 5f, localView);
-                        planCol.Add(new MapLine { a = prev, b = cur, c = lc, w = 2.5f });
-                        prev = cur;
+                        int to = forward ? i : path.Count - 1 - i;
+                        var a = MapPoint(path[to + (forward ? -1 : 1)]);
+                        var b = MapPoint(path[to]);
+                        MapLineAdd(a, b, new Color(0, 0, 0, 0.7f), 5f, localView);
+                        planCol.Add(new MapLine { a = a, b = b, c = lc, w = 2.5f });
                     }
                 }
             }
             foreach (var pl in planCol) MapLineAdd(pl.a, pl.b, pl.c, pl.w, localView);
             FlushMapLines(clipOff, localView);
+            Vector2 MapPoint((float x, float y) p) => new Vector2(mr.x + p.x * sc, mr.y + p.y * sc);
             // wszystkie miejsca (jak na mapie świata) – poza ukrytymi, których jeszcze nie odkryłeś
             string hoverTip = null, hoverId = null, labelHoverId = null, labelTip = null; float bd = 12f * 12f;
             int known = 0, visited = 0;
