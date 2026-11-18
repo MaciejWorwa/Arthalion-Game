@@ -907,7 +907,7 @@ dlg("dlg_born",
         o("Muszę się jeszcze zastanowić.","start")]),
     n("returned","Born przyciska kamień obiema dłońmi do fartucha. „Dziadku…” Odwraca głowę i ociera oczy, jakby weszła mu w nie sadza.",[o("Zostawię cię na chwilę.","end")]),
     n("keep_stone","Born zaciska dłonie. „W tym kamieniu jest dusza mojego dziadka. Jeśli go zatrzymasz, między nami nie ma umowy.”",[
-        o("Zatrzymam kamień.","end","quest:sq_born;item:born_stone","take:born_stone:1;fail:sq_born;give:ancestor_stone;journal:Zatrzymuję Kamień Przodków rodu Żelazobrodych i noszę go jako amulet. Born nie zapłaci ani nie nauczy mnie wytopu Czerwonej Stali."),
+        o("Zatrzymam kamień.","end","quest:sq_born;item:born_stone","take:born_stone:1;fail:sq_born:Kamień Przodków pozostał przy tobie jako amulet. Born odmówił zapłaty i nauki wytopu Czerwonej Stali.;give:ancestor_stone;journal:Zatrzymuję Kamień Przodków rodu Żelazobrodych i noszę go jako amulet. Born nie zapłaci ani nie nauczy mnie wytopu Czerwonej Stali."),
         o("Jednak oddam ci kamień.","done")]),
     n("brother","Born rozpoznaje rękę magazyniera. „Ostatni wóz zdążył zawrócić. Mój brat zawsze jeździł na ostatnim.” Wsuwa zapis pod kowadło, żeby nie porwał go przeciąg.",[o("Oby wrócił.","end",None,"flag:born_brother_told")]),
     n("steel","„Ruda z Kazallachu, węgiel i… sproszkowany pancerz czerwca. Czerwce jedzą rdzawniki na najbogatszych żyłach.” Mruga. „Ale reszty ci nie powiem.”",[o("Rozumiem.","start")]),
@@ -1129,7 +1129,7 @@ dlg("dlg_skadra",
     n("done","Skadra śmieje się tak, że drżą kości w jej warkoczach. „Masz w sobie odwagę! Weź to – i powiedz w swoich grodach, że Burza Północy cię szanuje.”",[
         o("[Przyjmij lancę z kła narwala]","end","quest:sq_skadra=report;!flag:duel_killed;race:drimhar","flag:duel_honored;complete:sq_skadra;give:narwhal_lance"),
         o("Przyjmuję twoje słowo.","end","quest:sq_skadra=report;!flag:duel_killed;!race:drimhar","flag:duel_honored;complete:sq_skadra;give:drimhar_furs"),
-        o("Odejdę.","end","flag:duel_killed","fail:sq_skadra;rep:galithia:-5")],
+        o("Odejdę.","end","flag:duel_killed","fail:sq_skadra:Harek zginął po kapitulacji. Skadra uznała, że złamano warunki pojedynku.;rep:galithia:-5")],
       alts=[("flag:duel_killed","Skadra zdejmuje z haka pas Harka. „Powiem jego dzieciom, że stanął przed tobą i odłożył broń. Resztę powiedz im {g:sam|sama}.”"),("flag:duel_yielded","Skadra odwraca się do ludzi przy bramie. „Harek wróci do ognia o własnych siłach. Zróbcie mu miejsce. Nasz gość siada obok.”")]),
     n("hrothmir","„Duch Lodu. Na południu mówią na niego Orillan. U nas śpiewa się o wodzu, który przeprowadził pierwszą arkę przez lód, a po śmierci został bogiem gór, mrozu i walki. Kto ginie w bitwie, idzie prosto do niego.”",[o("Rozumiem.","start")]))
 
@@ -1425,7 +1425,7 @@ dlg("dlg_strazniczka_aldis",
         o("Nie teraz.","start")]),
     n("hint","„Przy cembrowinie jest stara krata, jeszcze z czasów Lanarów. Pod skałą biegną ich kanały – nikt tam nie schodzi od lat.” Wzrusza ramionami. „Złodziej przychodzi nocą. Możesz go przy niej przyłapać albo zejść na dół i poszukać, skąd przychodzi.”",[o("Rozumiem.","end")]),
     n("done","Aldis słucha o goblinach i lanaryjskim kanale bez słowa. Potem długo patrzy w górę, na klasztor. „Dwadzieścia lat podejrzewałam nie tych, co trzeba.” Odlicza ci monety i dorzuca pełne bukłaki. „Kowal zakratuje wylot jeszcze dziś.”",[
-        o("Opat powinien to usłyszeć od ciebie.","end",None,"complete:sq_cistern;flag:cistern_abbot;rep:antryian:2;journal:Aldis obiecała, że sama pójdzie do opata Aethana."),
+        o("Opat powinien to usłyszeć od ciebie.","end",None,"flag:cistern_abbot;complete:sq_cistern;rep:antryian:2;journal:Aldis obiecała, że sama pójdzie do opata Aethana."),
         o("Dobrze, że już po wszystkim.","end",None,"complete:sq_cistern")]))
 dlg("dlg_cistern_grate",
     n("start","Pod cembrowiną cysterny, w cieniu skały, w bruku tkwi żelazna krata. Pod nią schody z piaskowca znikają w ciemności, a z dołu ciągnie chłodem i szumem wody. Na prętach wyryto lanaryjski znak wiatru.",[
@@ -1576,7 +1576,7 @@ dlg("dlg_pisarz_lorens",
     n("press","Lorens przestaje pisać. Pióro drży mu w palcach, atrament kapie na kartkę. „To pomyłka. Barka przypłynęła późno, numery się zamazały.” Zniża głos. „Słuchaj. Sto dwadzieścia talorów. Skrzynia i tak wróci do faktora, nikt nie straci złota, a ja nie stracę głowy.”",[
         o("[Ogłada] Pomyłka? To powiesz straży. Albo powiesz prawdę mnie.","confess","oglada>=6","flag:seal_proof"),
         o("Rejestr wyskrobano, a skrzynię zdjęto na łódź przemytników. Dość kłamstw.","confess","flag:seal_clue_boat;flag:seal_clue_registry","flag:seal_proof"),
-        o("[Weź 120 talorów]","bribe",None,"flag:seal_bribed;gold:120;fail:sq_seal"),
+        o("[Weź 120 talorów]","bribe",None,"flag:seal_bribed;gold:120;fail:sq_seal:Lorens zapłacił 120 talorów za milczenie. Brannoc nie otrzymał dowodów na jego udział w kradzieży."),
         o("Jeszcze wrócę.","end")]),
     n("confess","Lorens zdejmuje okulary i długo je przeciera. „Przemytnicy z rozlewiska płacili mi za numery. Wymazywałem jedną skrzynię z rejestru, a oni zdejmowali ją z barki nocą, przy trzcinach. Tym razem łódź się wywróciła i musieli ją porzucić.” Wkłada okulary z powrotem. „Powiedz faktorowi. I tak już wie, prawda?”",[
         o("[Odejdź]","end",None,"journal:Pisarz Lorens przyznał, że wymazywał skrzynie z rejestru dla przemytników z rozlewiska. Trzeba to powiedzieć faktorowi Brannocowi.")]),
@@ -1732,8 +1732,104 @@ QUEST_NPCS["sq_front_convoy"] = ["quartermaster_irmina"]
 QUEST_NPCS["sq_dune_caravan"] = ["ashdath_elder"]
 QUEST_NPCS["sq_head_price"] = ["bounty_hunter_edren"]
 QUEST_NPCS["sq_ancestors_hammer"] = ["durvan_smith_bram"]
+QUEST_RESOLUTIONS = {
+    "main": "Morvath został pokonany, a los Klucza Tigarusa rozstrzygnął się przy Wrotach Śmierci.",
+    "sq_torfun": "Torfuny przestały napadać na bagniarzy przy składzie torfu. Wójt Przylesia może posłać ludzi z powrotem do pracy.",
+    "sq_honey": "Pim dostał płatki modrzenicy dla swoich pszczół. W podzięce podzielił się przepisem na Esencję Nocy.",
+    "sq_menhir": "Odłamek menhiru wrócił do Fenwicka, a ziemia wokół świętego miejsca zaczęła się uspokajać. Druidzi uznali cię za sprzymierzeńca.",
+    "sq_lisciopior": "Obóz kłusowników został rozbity. Liściopióry wracają nad strumienie Bezkresnej Puszczy.",
+    "sq_rowni": "Pięciu przeklętych paladynów zostało pokonanych. Król Ladrigal zgodził się oddać ich ciała rodzinom do pochówku.",
+    "sq_vexra": "Vexra dostała składniki i pomyślnie wypróbowała nową kapsułkę. Jej receptura trafiła w twoje ręce.",
+    "sq_born": "Kamień Przodków wrócił do rodu Żelazobrodych. Born podzielił się recepturami Czerwonej Stali i otworzył przed tobą swoją kuźnię.",
+    "sq_front_convoy": "Wóz z żywnością i wyposażeniem dotarł do Żelaznego Fortu. Straż przejęła zapasy dla wojsk broniących Rubieży Umarłych.",
+    "sq_topielica": "Topielica zginęła, a jej śmiech ucichł nad rozlewiskiem. Wiesna może wreszcie spokojnie pożegnać siostrę.",
+    "sq_slonogrod": "Plugawy troll został pokonany. Gunnar dowiedział się, że zatopione doki Słonogrodu są oczyszczone i może zacząć planować powrót.",
+    "sq_uspieni": "Arcykapłan kultu śmierci został pokonany. Uśpieni spoczywają dalej w kryptach pod opieką brata Hostomiła.",
+    "sq_monastery": "Piasek z piaskunów dotarł do opata w Cienistej Skale. Klasztor przyjął dar, a Aethan udzielił błogosławieństwa Buaana.",
+    "sq_zmijorosl": "Przejścia w Smoczych Lasach zostały sprawdzone i zabezpieczone. Tamir może znów wypuszczać dzieci z Granndilu po jagody.",
+    "sq_tiara": "Spaczony strażnik Serca Lasu został pokonany. Hrodvar otrzymał wieści o losie tiary Arendy.",
+    "sq_tiara_seal": "Kamienie kręgu Arendy zatrzymały kamienienie Serca Lasu. Dreniry się uspokoiły, a tiara pozostała przy tobie.",
+    "sq_lost_wagon": "Tobiasz został odnaleziony przy starym brodzie. Sprawa zaginionego wozu została rozstrzygnięta.",
+    "sq_bell_camp": "Herszt padł, a obóz nad Czarnym Lustrem został rozbity. Wozy Wilhelma znów mogą jeździć traktem.",
+    "sq_ritual": "Wyprawa do starszej krypty zakończyła się. Brat Hostomił otrzymał relację o losie rytuału przebudzenia.",
+    "sq_skadra": "Harek opuścił broń, a Skadra uznała wynik pojedynku. W Grodach Drimharów znalazło się dla ciebie miejsce przy ogniu.",
+    "sq_dune_caravan": "Wóz z wodą dotarł do ludzi na skraju Barin-Amal. Włócznia Nahira trafiła w twoje ręce.",
+    "sq_ancestors_hammer": "Klamra do wozu została wykuta i zahartowana. Bram uznał próbę przy kowadle i wręczył ci Młot Przodków.",
+    "sq_last_powdermaster": "Ostatni Prochmistrz zginął w warsztacie pod Trzema Gardłami. Jego rusznica, Oko Kazalfell, trafiła w twoje ręce.",
+    "sq_kurrak": "Czaszki wykopane z valorańskich kurhanów wróciły do Orvalda i zostały ponownie złożone w grobach.",
+    "sq_flour": "Cztery zaginione worki mąki wróciły do Bryn. Kuchnia portowa w Walenhall znów ma z czego piec chleb dla uchodźców.",
+    "sq_cistern": "Gobliny kradły wodę lanaryjskim kanałem. Aldis zleciła zakratowanie wylotu i zbiorniki w Cienistej Skale są bezpieczniejsze.",
+    "sq_cascade": "Kaskada zastawek znów nawadnia wszystkie tarasy Thadwen. Wieś poniżej pozostała sucha, a uprawy mają wodę.",
+    "sq_seal": "Brannoc dowiedział się, że Lorens fałszował rejestr dla przemytników. Straż odzyskała skrzynię XLII, a Lorens odpowiedział za kradzież.",
+    "sq_names": "Hadrek otrzymał świadectwa z Pól Popielnych i ukończył tablicę na pomniku w Xulvanie.",
+    "sq_head_price": "Edren zamknął sprawę listu gończego za Rolanem Merthem w Amalren.",
+}
+QUEST_RESOLUTION_VARIANTS = {
+    "main": [
+        ("var:story_ending=1", "Klucz Tigarusa stopił się w pieczęci i zamknął Wrota Śmierci. Umarli na Rubieżach osłabli, a Twierdza Arthal pozostała zamknięta."),
+        ("var:story_ending=2", "Klucz Tigarusa pozostał przy tobie, a Wrota Śmierci są nadal otwarte. Władcy zwołują radę w sprawie pięciu odnalezionych kluczy i losu Twierdzy Arthal."),
+        ("var:story_ending=3", "Klucz Tigarusa trafił do Kainera. W zamian dał ci nieśmiertelność. W Galithii mówi się o nowym liczu, który prowadzi umarłych na zachód."),
+    ],
+    "sq_torfun": [("flag:torfun_bypass", "Oznaczone obejście prowadzi suchym grzbietem do składu torfu. Bagniarze mogą wrócić do pracy, a wozy mają drogę omijającą żerowisko torfunów.")],
+    "sq_lisciopior": [("flag:poachers_released", "Liściopióry zostały wypuszczone z klatek i wróciły do puszczy. Rachunek przekazany Aelirze pozwala ustalić, kto kupował pióra.")],
+    "sq_rowni": [
+        ("flag:rowni_public", "Pięciu Równych Żywiołom zostało pokonanych. Ladrigal urządził jawny pochówek i ogłosił nazwiska paladynów oraz wyrok wydany za ich czyny."),
+        ("flag:rowni_quiet", "Pięciu Równych Żywiołom zostało pokonanych. Ich rodziny pochowały ich w ciszy, bez dzwonów i publicznej ceremonii."),
+    ],
+    "sq_vexra": [
+        ("flag:vexra_supervised", "Vexra pomyślnie wypróbowała kapsułkę na pustym placu, który udostępnił Filipus. Thorgar nadzorował próbę i plac pozostał cały."),
+        ("flag:vexra_private", "Vexra wypróbowała kapsułkę przy starej sztolni. Ładunek zadziałał, a Thorgar postanowił sprawdzić strop po wstrząsie."),
+    ],
+    "sq_topielica": [("flag:wiesna_truth", "Topielica zginęła. Wiesna odzyskała sznur siostry i dowiedziała się, gdzie go znaleziono. Może wrócić za dnia do starego zejścia nad wodę.")],
+    "sq_uspieni": [
+        ("flag:uspieni_examined", "Arcykapłan kultu śmierci został pokonany. Hostomił i Radosz ustalili, że sami zejdą do krypt sprawdzić stan Uśpionych."),
+        ("flag:uspieni_closed", "Arcykapłan kultu śmierci został pokonany. Hostomił zostawił Uśpionych w spokoju i pozostawił straż przy wejściu do krypt."),
+    ],
+    "sq_zmijorosl": [
+        ("flag:zmij_trail_berries", "Oznaczone obejścia prowadzą z dala od żmijorośli. Dzieci z Granndilu mogą znów zbierać jagody, idąc objazdem przy kamieniach."),
+        ("flag:zmij_trail_creek|flag:zmij_trail_ridge", "Część przejść oczyszczono, a pozostałe oznaczono tak, by ominąć żmijorośle. Tamir może znów wypuszczać dzieci po jagody."),
+        ("flag:zmij_cleared_berries", "Żmijorośl przy drodze na jagody została pokonana. Tamir może znów wypuszczać dzieci z Granndilu starą ścieżką."),
+    ],
+    "sq_tiara": [
+        ("flag:arenda_tiara_left", "Tiara została zapieczętowana pod korzeniami. Krąg Arendy zabezpieczył las, a trakt między Walenhall a Lasem Ostatniej Pieśni jest bezpieczniejszy dla wozów."),
+        ("flag:arenda_tiara_taken", "Spaczony strażnik został pokonany, a tiara trafiła w twoje ręce. Serce Lasu bez tiary jest zagrożone kamienieniem, więc krąg Arendy przygotował kamienie do osobnej pieczęci."),
+    ],
+    "sq_lost_wagon": [
+        ("flag:ford_wagon_saved", "Wóz Tobiasza bezpiecznie przejechał przez bród. Kupiec ocalił swój towar i zaoferował ci lepsze ceny na swoim kramie."),
+        ("flag:ford_wagon_lost", "Wóz przewrócił się w brodzie i nurt porwał towar. Tobiasz przeżył i wypłacił niewielką nagrodę za pomoc."),
+    ],
+    "sq_bell_camp": [
+        ("flag:camp_silent", "Posłaniec nie dotarł do dzwonu. Herszt padł, a beczki i bele sukna Wilhelma udało się odzyskać w całości."),
+        ("flag:camp_done", "Herszt padł, a wozy Wilhelma znów mogą jeździć traktem. Po alarmie zbóje podpalili namiot i część towaru spłonęła."),
+    ],
+    "sq_ritual": [
+        ("flag:crypt_ritual_stopped;flag:crypt_guide_alive", "Rytuał przebudzenia został przerwany. Uśpiony pozostał w spoczynku, a brat Radosz wrócił żywy do Hostomiła."),
+        ("flag:crypt_ritual_stopped;flag:crypt_guide_dead", "Rytuał przebudzenia został przerwany, ale brat Radosz poległ w krypcie. Hostomił dowiedział się, jak zginął."),
+        ("flag:crypt_ritual_done;flag:crypt_guide_alive", "Kultyści zdołali obudzić Uśpionego. Brat Radosz przeżył i wrócił do świątyni."),
+        ("flag:crypt_ritual_done;flag:crypt_guide_dead", "Kultyści zdołali obudzić Uśpionego, a brat Radosz zginął. Hostomił otrzymał wieści o obu stratach."),
+    ],
+    "sq_dune_caravan": [("flag:dune_guide_dead", "Wóz dostarczył wodę ludziom na skraju Barin-Amal. Nahir poległ podczas obrony karawany, a Ishara przekazała ci jego włócznię.")],
+    "sq_kurrak": [
+        ("flag:kurrak_dead", "Czaszki wróciły do valorańskich kurhanów. Kurrak zginął, a gobliny Krwawych Piór omijają wzgórza."),
+        ("flag:kurrak_barrow", "Czaszki wróciły do valorańskich kurhanów. Kurrak przeżył, więc Orvald nadal ma powód, by trzymać straż przy grobach."),
+    ],
+    "sq_flour": [
+        ("flag:flour_osmund_spared", "Mąka wróciła do kuchni portowej i Bryn znów piecze chleb dla uchodźców. Osmund odpracowuje kradzież, pomagając bez zapłaty w kuchni."),
+        ("flag:flour_osmund_reported", "Mąka wróciła do kuchni portowej w Walenhall. Bryn znów piecze chleb dla uchodźców, a Osmund trafił w dyby."),
+    ],
+    "sq_cistern": [("flag:cistern_abbot", "Gobliny kradły wodę lanaryjskim kanałem, więc Aldis poleciła zakratować wylot. Zgodziła się też pójść do opata Aethana, żeby wyjaśnić dawne podejrzenia wobec mnichów.")],
+    "sq_names": [
+        ("flag:names_all", "Hadrek wyrył na jednej tablicy imiona Mardanów i elfów z Zielonego Hufca. Rodziny obu stron mogą przyjść pod ten sam pomnik."),
+        ("flag:names_mardan", "Na tablicy znalazły się imiona Mardanów. Elfy składają liście pod pomnikiem, a ich polegli mogą zostać upamiętnieni osobno."),
+    ],
+    "sq_head_price": [
+        ("flag:rolan_cleared", "Dowody oczyściły Rolana Mertha z zarzutów i może on wrócić do Amalren. Silar Venn został aresztowany za zabójstwo rewidenta i eskorty."),
+        ("flag:dead_fugitive_rolan", "Rolan Merth zginął. Edren potwierdził jego śmierć i wypłacił nagrodę za list gończy."),
+    ],
+}
 def quest(id, name, desc, stages, xp=0, gold=0, rewards=None, main=False, onComplete=None, level=1, region=None):
-    Q.append(clean({"id":id,"name":name,"desc":desc,"stages":stages,"xp":xp,"gold":gold,"rewards":[{"item":i,"min":m} for i,m in (rewards or [])],"main":main,"onComplete":onComplete,"level":level,"region":region,"npcs":QUEST_NPCS.get(id)}))
+    variants = [{"cond": cond, "text": text} for cond, text in QUEST_RESOLUTION_VARIANTS.get(id, [])]
+    Q.append(clean({"id":id,"name":name,"desc":desc,"resolution":QUEST_RESOLUTIONS[id],"resolutionVariants":variants or None,"stages":stages,"xp":xp,"gold":gold,"rewards":[{"item":i,"min":m} for i,m in (rewards or [])],"main":main,"onComplete":onComplete,"level":level,"region":region,"npcs":QUEST_NPCS.get(id)}))
 quest("main","Piąty Klucz","Rok 1046 III Ery. Od otwarcia Wrót Wymiarów słudzy Kainera pustoszą Galithię. Licze szukają zaginionego Klucza Tigarusa – piątego Klucza do Twierdzy Arthal.",[
   stage("courier","W karczmie leży ranny galithijski kurier. Porozmawiaj z nim.",[ob("flag","flag:got_letter|item:courier_letter",text="Porozmawiaj z rannym kurierem")],"capital"),
   stage("capital","Zanieś list władcy: królowi Ladrigalowi (Kaldorn), Falhamowi (Durvan), Eldricowi XIX (Elonhall) albo Keldarosowi (Kentrahs).",[ob("flag","flag:capital_done",text="Oddaj list jednemu z władców")],"academy"),

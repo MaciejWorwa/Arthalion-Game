@@ -799,9 +799,14 @@ namespace Arthalion.UnityGame
                     sb.Append(UIStyle.Col((q.main ? "★ " : "") + q.name, q.main ? UIStyle.gold : new Color(0.5f, 0.85f, 1f))).Append(qs.failed ? UIStyle.Col(" (nieudane)", UIStyle.bad) : qs.done ? UIStyle.Col(" (ukończone)", UIStyle.good) : "");
                     if (!done) { int sl = game.QuestSuggestedLevel(qs); sb.Append(UIStyle.Col("  · sugerowany poziom " + sl, game.state.pc.level + 2 < sl ? UIStyle.bad : UIStyle.dim)); }
                     sb.Append("\n");
-                    sb.Append(UIStyle.Col(q.desc, UIStyle.dim)).Append("\n");
-                    if (!done)
+                    if (done)
                     {
+                        string resolution = game.QuestResolution(qs);
+                        if (!string.IsNullOrEmpty(resolution)) sb.Append(resolution).Append("\n");
+                    }
+                    else
+                    {
+                        sb.Append(UIStyle.Col(q.desc, UIStyle.dim)).Append("\n");
                         var st = game.CurrentStage(qs);
                         if (st != null)
                         {

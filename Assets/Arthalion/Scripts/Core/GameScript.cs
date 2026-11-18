@@ -8,7 +8,7 @@
 //   kingdom:K (królestwo bieżącej lokacji)  discovered:L (lokacja odkryta)  shopstock:ID (towar u rozmówcy)
 //   „A|B” w jednym członie – wystarczy jeden z wariantów (np. flag:dragon_peace|flag:dragon_slain)
 // AKCJE (oddzielone ';'):
-//   flag:X  unflag:X  var:X=N  var:X+=N  give:ID:N  take:ID:N  gold:N  xp:N  quest:Q  stage:Q:S  complete:Q  fail:Q
+//   flag:X  unflag:X  var:X=N  var:X+=N  give:ID:N  take:ID:N  gold:N  xp:N  quest:Q  stage:Q:S  complete:Q  fail:Q[:powód]
 //   rep:K:N  faith:N  heresy:N  shop  shop:ID  inn:CENA  train  initiate:BÓG  heal  heal:N  teach:ZDOLNOŚĆ  recipe:R
 //   msg:tekst  lore:tekst  journal:tekst  spawn:POTWÓR:N  discover:LOK  contracts  horse:CENA  cure  bless  teleport:LOK
 //   end  endgame:ID  alchemy  setgod:BÓG  licence:EL  sethome  mark:LOK  removeitem:ID  stamp:X (zapamiętuje dzień)
@@ -293,7 +293,12 @@ namespace Arthalion
                 case "quest": StartQuest(arg, true); break;
                 case "stage": SetQuestStage(args[0], args.Length > 1 ? args[1] : null); break;
                 case "complete": CompleteQuest(arg); break;
-                case "fail": FailQuest(arg); break;
+                case "fail":
+                    {
+                        var parts = arg.Split(new[] { ':' }, 2);
+                        FailQuest(parts[0], parts.Length > 1 ? parts[1] : null);
+                        break;
+                    }
                 case "rep": U.Add(state.reputation, args[0], RepGain(args.Length > 1 ? ParseInt(args[1]) : 1)); Msg("Reputacja (" + KingdomName(args[0]) + "): " + U.GetOr(state.reputation, args[0]), MsgType.Info); break;
                 case "faith": ChangeFaith(ParseFloat(arg)); break;
                 case "heresy": pc.heresy = U.Clamp(pc.heresy + ParseFloat(arg), 0, 100); break;
@@ -432,6 +437,8 @@ namespace Arthalion
         {
             if (Var("story_ending") > 0) return;
             SetVar("story_ending", id == "seal" ? 1 : id == "keep" ? 2 : 3);
+            if (state.quests.TryGetValue("main", out var quest) && quest.done)
+                quest.resolution = ResolveQuestEnding(db.Quest(quest.id));
             UpdateDeathGate();
             UpdateVisibility();
             victoryText = Substitute(db.Text("ending_" + id, "Koniec."));
@@ -605,6 +612,21 @@ namespace Arthalion
             CheckQuestProgress(qs);
         }
 
+        string ResolveQuestEnding(QuestDef q)
+        {
+            if (q == null) return null;
+            foreach (var variant in q.resolutionVariants)
+                if (CheckCond(variant.cond)) return Substitute(variant.text);
+            return Substitute(q.resolution);
+        }
+
+        public string QuestResolution(QuestState qs)
+        {
+            if (!string.IsNullOrEmpty(qs.resolution)) return qs.resolution;
+            if (qs.done) return ResolveQuestEnding(db.Quest(qs.id));
+            return qs.failed ? "Brak zapisanego opisu przyczyny niepowodzenia." : null;
+        }
+
         void CompleteQuest(string id)
         {
             if (!state.quests.TryGetValue(id, out var qs) || qs.done) return;
@@ -615,13 +637,15 @@ namespace Arthalion
             if (q.gold > 0) { state.pc.gold += q.gold; Msg("Nagroda: " + q.gold + " " + db.config.currencyShort + ".", MsgType.Loot); }
             foreach (var r in q.rewards) AddItem(r.item, Math.Max(1, r.min), true);
             if (!string.IsNullOrEmpty(q.onComplete)) RunScript(q.onComplete, null);
+            qs.resolution = ResolveQuestEnding(q);
             Journal("Ukończono: " + q.name + ".");
         }
 
-        void FailQuest(string id)
+        void FailQuest(string id, string reason = null)
         {
-            if (!state.quests.TryGetValue(id, out var qs) || qs.done) return;
+            if (!state.quests.TryGetValue(id, out var qs) || qs.done || qs.failed) return;
             qs.failed = true;
+            qs.resolution = Substitute(reason);
             Msg("Zadanie nieudane: " + db.Quest(id)?.name, MsgType.Bad);
         }
 

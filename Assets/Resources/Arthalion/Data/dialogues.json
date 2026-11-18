@@ -6213,7 +6213,7 @@
             "text": "Zatrzymam kamień.",
             "next": "end",
             "cond": "quest:sq_born;item:born_stone",
-            "act": "take:born_stone:1;fail:sq_born;give:ancestor_stone;journal:Zatrzymuję Kamień Przodków rodu Żelazobrodych i noszę go jako amulet. Born nie zapłaci ani nie nauczy mnie wytopu Czerwonej Stali.",
+            "act": "take:born_stone:1;fail:sq_born:Kamień Przodków pozostał przy tobie jako amulet. Born odmówił zapłaty i nauki wytopu Czerwonej Stali.;give:ancestor_stone;journal:Zatrzymuję Kamień Przodków rodu Żelazobrodych i noszę go jako amulet. Born nie zapłaci ani nie nauczy mnie wytopu Czerwonej Stali.",
             "once": false
           },
           {
@@ -8034,7 +8034,7 @@
             "text": "Odejdę.",
             "next": "end",
             "cond": "flag:duel_killed",
-            "act": "fail:sq_skadra;rep:galithia:-5",
+            "act": "fail:sq_skadra:Harek zginął po kapitulacji. Skadra uznała, że złamano warunki pojedynku.;rep:galithia:-5",
             "once": false
           }
         ],
@@ -10160,7 +10160,7 @@
           {
             "text": "Opat powinien to usłyszeć od ciebie.",
             "next": "end",
-            "act": "complete:sq_cistern;flag:cistern_abbot;rep:antryian:2;journal:Aldis obiecała, że sama pójdzie do opata Aethana.",
+            "act": "flag:cistern_abbot;complete:sq_cistern;rep:antryian:2;journal:Aldis obiecała, że sama pójdzie do opata Aethana.",
             "once": false
           },
           {
@@ -11106,7 +11106,7 @@
           {
             "text": "[Weź 120 talorów]",
             "next": "bribe",
-            "act": "flag:seal_bribed;gold:120;fail:sq_seal",
+            "act": "flag:seal_bribed;gold:120;fail:sq_seal:Lorens zapłacił 120 talorów za milczenie. Brannoc nie otrzymał dowodów na jego udział w kradzieży.",
             "once": false
           },
           {

@@ -141,6 +141,7 @@ namespace Arthalion
         public string id;
         public string stage;
         public bool done, failed;
+        public string resolution;
         public Dictionary<string, int> progress = new Dictionary<string, int>();
         public int startDay;
         public List<string> log = new List<string>();

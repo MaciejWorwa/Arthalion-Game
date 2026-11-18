@@ -277,6 +277,13 @@ class Program
             Frame(tag + "Zdolności", () => root.panel = Panel.Abilities);
             Frame(tag + "Zdolności/talenty do nauki", () => { root.panel = Panel.Abilities; c.talentPoints = 3; c.level = 6; });
             for (int t = 0; t < 5; t++) { int tt = t; Frame(tag + "Dziennik/" + t, () => { root.panel = Panel.Journal; Set("journalTab", tt); }); }
+            var honey = db.Quest("sq_honey");
+            game.state.quests[honey.id] = new QuestState { id = honey.id, done = true };
+            Frame(tag + "Dziennik/rozwiązanie zadania", () => { root.panel = Panel.Journal; Set("journalTab", 3); });
+            if (!GUI.Records.Any(r => r.text?.Contains(honey.resolution) == true)
+                || GUI.Records.Any(r => r.text?.Contains(honey.desc) == true))
+            { Console.WriteLine($"[{tag}Dziennik] nieprawidłowy opis ukończonego zadania"); exceptions++; }
+            game.state.quests.Remove(honey.id);
             Frame(tag + "Bestiariusz (pusty)", () => { root.panel = Panel.Bestiary; c.killsByType.Clear(); });
             // pokonane istoty: najdłuższe nazwy, najwięcej odporności, zdolności i łupów (Piaskun miał ucięte odporności)
             foreach (var md in db.monsters.Values.OrderByDescending(m => m.resist.Count * 3 + m.abilities.Count + m.loot.Count + m.name.Length / 4).Take(24)) c.killsByType[md.id] = 1 + md.level % 6;

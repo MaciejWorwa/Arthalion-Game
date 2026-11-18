@@ -357,7 +357,8 @@ namespace Arthalion
                     }
                     else
                     {
-                        RunScript("flag:convoy_lost;fail:sq_front_convoy", null);
+                        RunScript("flag:convoy_lost", null);
+                        FailQuest("sq_front_convoy", "Wóz został stracony na Mglistej Przełęczy. Żywność i wyposażenie nie dotarły do Żelaznego Fortu.");
                         Msg("Transport przepadł. Wróć do Hondfell.", MsgType.Bad);
                     }
                     RetreatRaiders();
@@ -365,7 +366,7 @@ namespace Arthalion
                 case "dune_caravan":
                     if (!good)
                     {
-                        RunScript("fail:sq_dune_caravan", null);
+                        FailQuest("sq_dune_caravan", "Karawana przepadła na pustynnym szlaku. Ludzie na skraju Barin-Amal nie dostali wody.");
                         Msg("Karawana z wodą przepadła. Wróć do Ashdath.", MsgType.Bad);
                     }
                     else
@@ -376,7 +377,11 @@ namespace Arthalion
                             RunScript("give:dune_guardian_spear:1;complete:sq_dune_caravan", null);
                             Msg("Nahir wyciąga ku tobie włócznię. „Nie raz odganiała skorpiony. Dziś wóz dojechał dzięki tobie. Weź ją i niech dalej strzeże ludzi na szlaku.”", MsgType.Quest);
                         }
-                        else Msg("Wóz dotarł bezpiecznie, ale Nahir poległ. Wróć do Ishary w Ashdath.", MsgType.Quest);
+                        else
+                        {
+                            SetVar("dune_guide_dead", 1);
+                            Msg("Wóz dotarł bezpiecznie, ale Nahir poległ. Wróć do Ishary w Ashdath.", MsgType.Quest);
+                        }
                     }
                     RetreatRaiders();
                     break;

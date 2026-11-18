@@ -521,6 +521,8 @@ namespace Arthalion
             log.Clear();
             RestoreContractOutcomes();
             RestoreStoryEnding();
+            foreach (var quest in state.quests.Values)
+                if (quest.done && string.IsNullOrEmpty(quest.resolution)) quest.resolution = QuestResolution(quest);
             if (state.mode == "world")
             {
                 level = null;

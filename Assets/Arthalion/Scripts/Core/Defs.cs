@@ -632,6 +632,8 @@ namespace Arthalion
     public class QuestDef
     {
         public string id, name, desc;
+        public string resolution;
+        public List<DialogueAlt> resolutionVariants = new List<DialogueAlt>();
         public bool main;
         public string giver;
         public List<string> npcs = new List<string>();   // zleceniodawca i miejsce rozliczenia – ich śmierć z ręki gracza kończy zadanie porażką

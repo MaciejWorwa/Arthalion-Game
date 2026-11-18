@@ -106,6 +106,7 @@ class Program {
       Choose(game, "end", "take:rolan_head");
       Check(game.state.quests[quest].done && game.state.pc.gold == gold + 450
         && game.CountItem("rolan_head") == 0 && game.CountItem("last_witness") == 0, "Edren rozlicza głowę bez sztyletu");
+      Check(game.state.quests[quest].resolution?.Contains("Rolan Merth zginął") == true, "wynik listu gończego opisuje śmierć Rolana");
     }
 
     for (int seed = 1; seed <= 16; seed++) {
@@ -144,6 +145,7 @@ class Program {
     Choose(game, "cleared");
     Check(game.state.quests[quest].done && game.Var("rolan_cleared") == 1
       && game.CountItem("last_witness") == 1 && game.CountItem("venn_order") == 0, "dowody oczyszczają Rolana i odblokowują Ostatniego Świadka");
+    Check(game.state.quests[quest].resolution?.Contains("Venn został aresztowany") == true, "wynik uniewinnienia Rolana opisuje los Venna");
 
     game.LoadFromJson(afterRescue);
     game.StartDialogue(Person(game, fugitive));
@@ -499,6 +501,8 @@ class Program {
       g.ApplyDamage(champion, 5000, "blunt", g.player);
       Talk(g,"skadra"); Select(g,"done"); Select(g,"end");
       Check(g.state.quests["sq_skadra"].failed, "atak po kapitulacji łamie umowę");
+      Check(g.state.quests["sq_skadra"].resolution?.Contains("Harek zginął po kapitulacji") == true,
+        "dziennik pokazuje konkretny powód niepowodzenia pojedynku");
 
       foreach (bool guardFalls in new[] { false, true })
       {
@@ -570,7 +574,8 @@ class Program {
       Talk(g,"abbot_milczacy"); Select(g,"done");
       Check(g.state.quests["sq_monastery"].done && g.CountItem("piaskun_sand")==0, "kanały klasztoru uruchamiają się po oddaniu piasku");
 
-      foreach (string ending in new[] {"keep", "dark"}) {
+      Check(db.quests.Values.All(q => !string.IsNullOrWhiteSpace(q.resolution)), "każde zadanie ma opis zakończenia");
+      foreach (var (ending, result) in new[] { ("keep", "Wrota Śmierci są nadal otwarte"), ("dark", "Klucz Tigarusa trafił do Kainera") }) {
         g = NewGame();
         g.RunScript("flag:know_gates;stage:main:gates", null);
         g.AddItem("tigarus_key"); g.AddItem("wrota_seal");
@@ -581,6 +586,10 @@ class Program {
         Select(g,ending); Select(g,"end");
         Check(g.state.quests["main"].done && g.Var("story_ending")== (ending=="keep" ? 2 : 3)
               && g.CountItem("tigarus_key")== (ending=="keep" ? 1 : 0), "finał "+ending+" rozlicza Klucz i zapisuje skutek");
+        Check(g.state.quests["main"].resolution?.Contains(result) == true, "dziennik wybiera rozstrzygnięcie zapisane po właściwym finale");
+        g.state.quests["main"].resolution = null;
+        g.LoadFromJson(g.SaveToJson());
+        Check(g.state.quests["main"].resolution?.Contains(result) == true, "dziennik odtwarza finał ze starszego zapisu");
       }
 
       foreach (string action in new[] { "take_tiara", "leave_tiara" }) {
@@ -669,6 +678,8 @@ class Program {
       g.EnterLocation("walenhall","gate");
       Talk(g,"kasztelan_walenhall"); Select(g,"sealed"); Select(g,"end");
       Check(g.state.quests["sq_tiara_seal"].done && g.CountOwned("stone_tiara")==1 && g.CountOwned("arenda_amulet")==0, "pieczęć bez tiary: tiara zostaje, nagroda kręgu nie");
+      Check(g.QuestResolution(g.state.quests["sq_tiara"]).Contains("zagrożone kamienieniem")
+        && g.QuestResolution(g.state.quests["sq_tiara_seal"]).Contains("zatrzymały kamienienie"), "dziennik zachowuje skutki zabrania tiary i osobno opisuje naprawę pieczęci");
       Check(Math.Abs(g.RouteDanger(forestRoute) - 0.3f) < 0.001f, "pieczęć bez tiary nie zabezpiecza traktu");
       Console.WriteLine("  ścieżki dialogowe i ślady fabularne: sprawdzone");
     } catch (Exception e) { Check(false, "ścieżki dialogowe: " + e); }
@@ -1424,6 +1435,7 @@ class Program {
       game.Interact(gatesSigil); game.ChooseOption(0); g=0; while (game.dialogue != null && g++<10) game.ChooseOption(0);
       Check(game.state.quests["main"].done, "główny wątek ukończony");
       Check(game.Var("story_ending") == 1 && game.CountItem("tigarus_key") == 0, "zapieczętowanie Wrót zużywa Klucz raz");
+      Check(game.state.quests["main"].resolution?.Contains("stopił się w pieczęci") == true, "dziennik opisuje zapieczętowanie Wrót i los Klucza");
       Check(gatesSigil.sprite == "death_gate_sealed" && !game.level.Lights().Any(l => l.x == gatesSigil.x && l.y == gatesSigil.y),
         "pieczęć wygasza portal");
       game.Interact(gatesSigil);
@@ -4264,6 +4276,8 @@ class Program {
       Check(gc.state.quests["sq_cistern"].stage == "report", "nocna zasadzka: gobliny z kanału");
       TalkN(gc, "strazniczka_aldis"); Go(gc, "done"); Txt(gc, "Opat powinien");
       Check(gc.state.quests["sq_cistern"].done && gc.Var("cistern_abbot") > 0 && gc.CountItem("water") >= 4, "Aldis: zapłata, bukłaki i wizyta u opata");
+      Check(gc.state.quests["sq_cistern"].resolution?.Contains("pójść do opata Aethana") == true,
+        "dziennik zapisuje obietnicę Aldis podjętą przy zdaniu zadania");
 
       // --- Thadwen: kaskada (z błędami po drodze) i zielone pola następnego dnia
       var gt = G46("mardania", 48);

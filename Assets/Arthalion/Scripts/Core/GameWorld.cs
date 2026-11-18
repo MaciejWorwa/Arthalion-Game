@@ -502,7 +502,7 @@ namespace Arthalion
             {
                 if (q.npcs == null || !q.npcs.Contains(n.npcId)) continue;
                 if (!state.quests.TryGetValue(q.id, out var qs) || qs.done || qs.failed) continue;
-                FailQuest(q.id);
+                FailQuest(q.id, "Śmierć postaci „" + n.name + "” uniemożliwiła dokończenie zadania.");
                 Msg("Zadanie przepadło – " + n.name + " nie żyje.", MsgType.Bad);
                 Journal("„" + q.name + "”: " + n.name + " nie żyje, więc zadanie przepadło.");
             }

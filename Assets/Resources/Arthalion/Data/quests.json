@@ -3,6 +3,21 @@
   "id": "main",
   "name": "Piąty Klucz",
   "desc": "Rok 1046 III Ery. Od otwarcia Wrót Wymiarów słudzy Kainera pustoszą Galithię. Licze szukają zaginionego Klucza Tigarusa – piątego Klucza do Twierdzy Arthal.",
+  "resolution": "Morvath został pokonany, a los Klucza Tigarusa rozstrzygnął się przy Wrotach Śmierci.",
+  "resolutionVariants": [
+   {
+    "cond": "var:story_ending=1",
+    "text": "Klucz Tigarusa stopił się w pieczęci i zamknął Wrota Śmierci. Umarli na Rubieżach osłabli, a Twierdza Arthal pozostała zamknięta."
+   },
+   {
+    "cond": "var:story_ending=2",
+    "text": "Klucz Tigarusa pozostał przy tobie, a Wrota Śmierci są nadal otwarte. Władcy zwołują radę w sprawie pięciu odnalezionych kluczy i losu Twierdzy Arthal."
+   },
+   {
+    "cond": "var:story_ending=3",
+    "text": "Klucz Tigarusa trafił do Kainera. W zamian dał ci nieśmiertelność. W Galithii mówi się o nowym liczu, który prowadzi umarłych na zachód."
+   }
+  ],
   "stages": [
    {
     "id": "courier",
@@ -170,6 +185,13 @@
   "id": "sq_torfun",
   "name": "Torfuny z Hebanowych Moczarów",
   "desc": "Wójt Przylesia prosi o zabicie torfunów, które polują na bagniarzy.",
+  "resolution": "Torfuny przestały napadać na bagniarzy przy składzie torfu. Wójt Przylesia może posłać ludzi z powrotem do pracy.",
+  "resolutionVariants": [
+   {
+    "cond": "flag:torfun_bypass",
+    "text": "Oznaczone obejście prowadzi suchym grzbietem do składu torfu. Bagniarze mogą wrócić do pracy, a wozy mają drogę omijającą żerowisko torfunów."
+   }
+  ],
   "stages": [
    {
     "id": "hunt",
@@ -208,6 +230,7 @@
   "id": "sq_honey",
   "name": "Nektar modrzenicy",
   "desc": "Pszczelarz Pim z Ankandilu potrzebuje płatków modrzenicy ligortańskiej.",
+  "resolution": "Pim dostał płatki modrzenicy dla swoich pszczół. W podzięce podzielił się przepisem na Esencję Nocy.",
   "stages": [
    {
     "id": "gather",
@@ -250,6 +273,7 @@
   "id": "sq_menhir",
   "name": "Poza menhirami",
   "desc": "Druid Fenwick chce odzyskać odłamek świętego menhiru.",
+  "resolution": "Odłamek menhiru wrócił do Fenwicka, a ziemia wokół świętego miejsca zaczęła się uspokajać. Druidzi uznali cię za sprzymierzeńca.",
   "stages": [
    {
     "id": "get",
@@ -296,6 +320,13 @@
   "id": "sq_lisciopior",
   "name": "Pióra liściopióra",
   "desc": "Matrona Zielonej Grani chce powstrzymać kłusowników w Bezkresnej Puszczy.",
+  "resolution": "Obóz kłusowników został rozbity. Liściopióry wracają nad strumienie Bezkresnej Puszczy.",
+  "resolutionVariants": [
+   {
+    "cond": "flag:poachers_released",
+    "text": "Liściopióry zostały wypuszczone z klatek i wróciły do puszczy. Rachunek przekazany Aelirze pozwala ustalić, kto kupował pióra."
+   }
+  ],
   "stages": [
    {
     "id": "hunt",
@@ -348,6 +379,17 @@
   "id": "sq_rowni",
   "name": "Równi Żywiołom",
   "desc": "Król Ladrigal chce zakończyć legendę pięciu przeklętych paladynów Erwina Żelaznorękiego.",
+  "resolution": "Pięciu przeklętych paladynów zostało pokonanych. Król Ladrigal zgodził się oddać ich ciała rodzinom do pochówku.",
+  "resolutionVariants": [
+   {
+    "cond": "flag:rowni_public",
+    "text": "Pięciu Równych Żywiołom zostało pokonanych. Ladrigal urządził jawny pochówek i ogłosił nazwiska paladynów oraz wyrok wydany za ich czyny."
+   },
+   {
+    "cond": "flag:rowni_quiet",
+    "text": "Pięciu Równych Żywiołom zostało pokonanych. Ich rodziny pochowały ich w ciszy, bez dzwonów i publicznej ceremonii."
+   }
+  ],
   "stages": [
    {
     "id": "hunt",
@@ -390,6 +432,17 @@
   "id": "sq_vexra",
   "name": "Iskra i proch",
   "desc": "Vexra Ningal z Kazalfell potrzebuje składników do nowej kapsułki.",
+  "resolution": "Vexra dostała składniki i pomyślnie wypróbowała nową kapsułkę. Jej receptura trafiła w twoje ręce.",
+  "resolutionVariants": [
+   {
+    "cond": "flag:vexra_supervised",
+    "text": "Vexra pomyślnie wypróbowała kapsułkę na pustym placu, który udostępnił Filipus. Thorgar nadzorował próbę i plac pozostał cały."
+   },
+   {
+    "cond": "flag:vexra_private",
+    "text": "Vexra wypróbowała kapsułkę przy starej sztolni. Ładunek zadziałał, a Thorgar postanowił sprawdzić strop po wstrząsie."
+   }
+  ],
   "stages": [
    {
     "id": "gather",
@@ -442,6 +495,7 @@
   "id": "sq_born",
   "name": "Kamień Przodków",
   "desc": "Born Żelazobrody chce odzyskać Kamień Przodków swojego rodu z Bastionu Sępów.",
+  "resolution": "Kamień Przodków wrócił do rodu Żelazobrodych. Born podzielił się recepturami Czerwonej Stali i otworzył przed tobą swoją kuźnię.",
   "stages": [
    {
     "id": "get",
@@ -484,6 +538,13 @@
   "id": "sq_topielica",
   "name": "Śmiech nad rozlewiskiem",
   "desc": "Wiesna z Wiedźmich Torfowisk chce pomścić siostrę.",
+  "resolution": "Topielica zginęła, a jej śmiech ucichł nad rozlewiskiem. Wiesna może wreszcie spokojnie pożegnać siostrę.",
+  "resolutionVariants": [
+   {
+    "cond": "flag:wiesna_truth",
+    "text": "Topielica zginęła. Wiesna odzyskała sznur siostry i dowiedziała się, gdzie go znaleziono. Może wrócić za dnia do starego zejścia nad wodę."
+   }
+  ],
   "stages": [
    {
     "id": "hunt",
@@ -526,6 +587,7 @@
   "id": "sq_slonogrod",
   "name": "Ostatni port",
   "desc": "Gunnar, dawny zarządca portu Słonogrodu, chce, by zatopione doki zostały oczyszczone.",
+  "resolution": "Plugawy troll został pokonany. Gunnar dowiedział się, że zatopione doki Słonogrodu są oczyszczone i może zacząć planować powrót.",
   "stages": [
    {
     "id": "kill",
@@ -568,6 +630,17 @@
   "id": "sq_uspieni",
   "name": "Uśpieni",
   "desc": "Kapłan Kultu Wstrzymanego Oddechu prosi o ochronę krypt Elonhall przed kultystami Kainera.",
+  "resolution": "Arcykapłan kultu śmierci został pokonany. Uśpieni spoczywają dalej w kryptach pod opieką brata Hostomiła.",
+  "resolutionVariants": [
+   {
+    "cond": "flag:uspieni_examined",
+    "text": "Arcykapłan kultu śmierci został pokonany. Hostomił i Radosz ustalili, że sami zejdą do krypt sprawdzić stan Uśpionych."
+   },
+   {
+    "cond": "flag:uspieni_closed",
+    "text": "Arcykapłan kultu śmierci został pokonany. Hostomił zostawił Uśpionych w spokoju i pozostawił straż przy wejściu do krypt."
+   }
+  ],
   "stages": [
    {
     "id": "kill",
@@ -611,6 +684,7 @@
   "id": "sq_monastery",
   "name": "Milczący Grom",
   "desc": "Opat klasztoru w Cienistej Skale potrzebuje piasku z ciał piaskunów.",
+  "resolution": "Piasek z piaskunów dotarł do opata w Cienistej Skale. Klasztor przyjął dar, a Aethan udzielił błogosławieństwa Buaana.",
   "stages": [
    {
     "id": "gather",
@@ -657,6 +731,21 @@
   "id": "sq_zmijorosl",
   "name": "Białe kwiaty",
   "desc": "Sołtys Granndilu prosi o wytępienie żmijorośli przy ścieżkach.",
+  "resolution": "Przejścia w Smoczych Lasach zostały sprawdzone i zabezpieczone. Tamir może znów wypuszczać dzieci z Granndilu po jagody.",
+  "resolutionVariants": [
+   {
+    "cond": "flag:zmij_trail_berries",
+    "text": "Oznaczone obejścia prowadzą z dala od żmijorośli. Dzieci z Granndilu mogą znów zbierać jagody, idąc objazdem przy kamieniach."
+   },
+   {
+    "cond": "flag:zmij_trail_creek|flag:zmij_trail_ridge",
+    "text": "Część przejść oczyszczono, a pozostałe oznaczono tak, by ominąć żmijorośle. Tamir może znów wypuszczać dzieci po jagody."
+   },
+   {
+    "cond": "flag:zmij_cleared_berries",
+    "text": "Żmijorośl przy drodze na jagody została pokonana. Tamir może znów wypuszczać dzieci z Granndilu starą ścieżką."
+   }
+  ],
   "stages": [
    {
     "id": "kill",
@@ -700,6 +789,17 @@
   "id": "sq_tiara",
   "name": "Las Ostatniej Pieśni",
   "desc": "Kasztelan Walenhall prosi o oczyszczenie serca skażonego lasu.",
+  "resolution": "Spaczony strażnik Serca Lasu został pokonany. Hrodvar otrzymał wieści o losie tiary Arendy.",
+  "resolutionVariants": [
+   {
+    "cond": "flag:arenda_tiara_left",
+    "text": "Tiara została zapieczętowana pod korzeniami. Krąg Arendy zabezpieczył las, a trakt między Walenhall a Lasem Ostatniej Pieśni jest bezpieczniejszy dla wozów."
+   },
+   {
+    "cond": "flag:arenda_tiara_taken",
+    "text": "Spaczony strażnik został pokonany, a tiara trafiła w twoje ręce. Serce Lasu bez tiary jest zagrożone kamienieniem, więc krąg Arendy przygotował kamienie do osobnej pieczęci."
+   }
+  ],
   "stages": [
    {
     "id": "kill",
@@ -751,6 +851,7 @@
   "id": "sq_tiara_seal",
   "name": "Pieczęć bez tiary",
   "desc": "Krąg Arendy przygotował kamienie pieczętne. Mają zatrzymać kamienienie Serca Lasu, choć tiara nie wróciła pod korzenie.",
+  "resolution": "Kamienie kręgu Arendy zatrzymały kamienienie Serca Lasu. Dreniry się uspokoiły, a tiara pozostała przy tobie.",
   "stages": [
    {
     "id": "seal",
@@ -787,6 +888,17 @@
   "id": "sq_lost_wagon",
   "name": "Zaginiony wóz",
   "desc": "Podsłuchana wieść: wóz kupca Tobiasza z Elonhall zaginął w drodze do Czarnego Brodu.",
+  "resolution": "Tobiasz został odnaleziony przy starym brodzie. Sprawa zaginionego wozu została rozstrzygnięta.",
+  "resolutionVariants": [
+   {
+    "cond": "flag:ford_wagon_saved",
+    "text": "Wóz Tobiasza bezpiecznie przejechał przez bród. Kupiec ocalił swój towar i zaoferował ci lepsze ceny na swoim kramie."
+   },
+   {
+    "cond": "flag:ford_wagon_lost",
+    "text": "Wóz przewrócił się w brodzie i nurt porwał towar. Tobiasz przeżył i wypłacił niewielką nagrodę za pomoc."
+   }
+  ],
   "stages": [
    {
     "id": "search",
@@ -813,6 +925,17 @@
   "id": "sq_bell_camp",
   "name": "Dzwon w obozie",
   "desc": "Wilhelm Karawaniarz stracił na jarmarcznym trakcie połowę wozów – zabrała je banda znad Czarnego Lustra.",
+  "resolution": "Herszt padł, a obóz nad Czarnym Lustrem został rozbity. Wozy Wilhelma znów mogą jeździć traktem.",
+  "resolutionVariants": [
+   {
+    "cond": "flag:camp_silent",
+    "text": "Posłaniec nie dotarł do dzwonu. Herszt padł, a beczki i bele sukna Wilhelma udało się odzyskać w całości."
+   },
+   {
+    "cond": "flag:camp_done",
+    "text": "Herszt padł, a wozy Wilhelma znów mogą jeździć traktem. Po alarmie zbóje podpalili namiot i część towaru spłonęła."
+   }
+  ],
   "stages": [
    {
     "id": "camp",
@@ -849,6 +972,25 @@
   "id": "sq_ritual",
   "name": "Drugi krąg",
   "desc": "Kultyści Kainera wrócili do krypt pod Elonhall – w starszej krypcie trwa rytuał przebudzenia.",
+  "resolution": "Wyprawa do starszej krypty zakończyła się. Brat Hostomił otrzymał relację o losie rytuału przebudzenia.",
+  "resolutionVariants": [
+   {
+    "cond": "flag:crypt_ritual_stopped;flag:crypt_guide_alive",
+    "text": "Rytuał przebudzenia został przerwany. Uśpiony pozostał w spoczynku, a brat Radosz wrócił żywy do Hostomiła."
+   },
+   {
+    "cond": "flag:crypt_ritual_stopped;flag:crypt_guide_dead",
+    "text": "Rytuał przebudzenia został przerwany, ale brat Radosz poległ w krypcie. Hostomił dowiedział się, jak zginął."
+   },
+   {
+    "cond": "flag:crypt_ritual_done;flag:crypt_guide_alive",
+    "text": "Kultyści zdołali obudzić Uśpionego. Brat Radosz przeżył i wrócił do świątyni."
+   },
+   {
+    "cond": "flag:crypt_ritual_done;flag:crypt_guide_dead",
+    "text": "Kultyści zdołali obudzić Uśpionego, a brat Radosz zginął. Hostomił otrzymał wieści o obu stratach."
+   }
+  ],
   "stages": [
    {
     "id": "descend",
@@ -885,6 +1027,7 @@
   "id": "sq_skadra",
   "name": "Burza Północy",
   "desc": "Skadra, przywódczyni Drimharów, wystawia cię na próbę.",
+  "resolution": "Harek opuścił broń, a Skadra uznała wynik pojedynku. W Grodach Drimharów znalazło się dla ciebie miejsce przy ogniu.",
   "stages": [
    {
     "id": "duel",
@@ -931,6 +1074,13 @@
   "id": "sq_dune_caravan",
   "name": "Woda dla Barin-Amal",
   "desc": "Ishara potrzebuje pomocy przy osłonie wozu z wodą na pustynnym szlaku.",
+  "resolution": "Wóz z wodą dotarł do ludzi na skraju Barin-Amal. Włócznia Nahira trafiła w twoje ręce.",
+  "resolutionVariants": [
+   {
+    "cond": "flag:dune_guide_dead",
+    "text": "Wóz dostarczył wodę ludziom na skraju Barin-Amal. Nahir poległ podczas obrony karawany, a Ishara przekazała ci jego włócznię."
+   }
+  ],
   "stages": [
    {
     "id": "prepare",
@@ -982,6 +1132,7 @@
   "id": "sq_ancestors_hammer",
   "name": "Próba przy kowadle",
   "desc": "Bram Miedzionity zaprasza na próbę podczas Święta Młota.",
+  "resolution": "Klamra do wozu została wykuta i zahartowana. Bram uznał próbę przy kowadle i wręczył ci Młot Przodków.",
   "stages": [
    {
     "id": "work",
@@ -1018,6 +1169,7 @@
   "id": "sq_last_powdermaster",
   "name": "Ostatni Prochmistrz",
   "desc": "Pod Trzema Gardłami kryje się warsztat wygnanego rusznikarza z Kazalfell.",
+  "resolution": "Ostatni Prochmistrz zginął w warsztacie pod Trzema Gardłami. Jego rusznica, Oko Kazalfell, trafiła w twoje ręce.",
   "stages": [
    {
     "id": "meet",
@@ -1058,6 +1210,17 @@
   "id": "sq_kurrak",
   "name": "Czaszki z kurhanów",
   "desc": "Starszy Orvald z Graven chce odzyskać czaszki wykopane z valorańskich kurhanów.",
+  "resolution": "Czaszki wykopane z valorańskich kurhanów wróciły do Orvalda i zostały ponownie złożone w grobach.",
+  "resolutionVariants": [
+   {
+    "cond": "flag:kurrak_dead",
+    "text": "Czaszki wróciły do valorańskich kurhanów. Kurrak zginął, a gobliny Krwawych Piór omijają wzgórza."
+   },
+   {
+    "cond": "flag:kurrak_barrow",
+    "text": "Czaszki wróciły do valorańskich kurhanów. Kurrak przeżył, więc Orvald nadal ma powód, by trzymać straż przy grobach."
+   }
+  ],
   "stages": [
    {
     "id": "barrow",
@@ -1109,6 +1272,17 @@
   "id": "sq_flour",
   "name": "Mąka dla nabrzeża",
   "desc": "Bryn z kuchni portowej w Walenhall dostała tylko dwa worki mąki z sześciu.",
+  "resolution": "Cztery zaginione worki mąki wróciły do Bryn. Kuchnia portowa w Walenhall znów ma z czego piec chleb dla uchodźców.",
+  "resolutionVariants": [
+   {
+    "cond": "flag:flour_osmund_spared",
+    "text": "Mąka wróciła do kuchni portowej i Bryn znów piecze chleb dla uchodźców. Osmund odpracowuje kradzież, pomagając bez zapłaty w kuchni."
+   },
+   {
+    "cond": "flag:flour_osmund_reported",
+    "text": "Mąka wróciła do kuchni portowej w Walenhall. Bryn znów piecze chleb dla uchodźców, a Osmund trafił w dyby."
+   }
+  ],
   "stages": [
    {
     "id": "find",
@@ -1150,6 +1324,13 @@
   "id": "sq_cistern",
   "name": "Woda pod skałą",
   "desc": "Aldis, strażniczka cystern w Cienistej Skale, mówi, że co noc ubywa wody.",
+  "resolution": "Gobliny kradły wodę lanaryjskim kanałem. Aldis zleciła zakratowanie wylotu i zbiorniki w Cienistej Skale są bezpieczniejsze.",
+  "resolutionVariants": [
+   {
+    "cond": "flag:cistern_abbot",
+    "text": "Gobliny kradły wodę lanaryjskim kanałem, więc Aldis poleciła zakratować wylot. Zgodziła się też pójść do opata Aethana, żeby wyjaśnić dawne podejrzenia wobec mnichów."
+   }
+  ],
   "stages": [
    {
     "id": "hunt",
@@ -1193,6 +1374,7 @@
   "id": "sq_cascade",
   "name": "Kaskada Thadwen",
   "desc": "Sztorm zamulił kaskadę zastawek, która nawadnia tarasy Słonecznej Wyspy.",
+  "resolution": "Kaskada zastawek znów nawadnia wszystkie tarasy Thadwen. Wieś poniżej pozostała sucha, a uprawy mają wodę.",
   "stages": [
    {
     "id": "fix",
@@ -1235,6 +1417,7 @@
   "id": "sq_seal",
   "name": "Pieczęć bez rysy",
   "desc": "Z barki z Jonduru zniknęła skrzynia złota, a rejestr na nabrzeżu w Złotej Przystani nie zna jej numeru.",
+  "resolution": "Brannoc dowiedział się, że Lorens fałszował rejestr dla przemytników. Straż odzyskała skrzynię XLII, a Lorens odpowiedział za kradzież.",
   "stages": [
    {
     "id": "proof",
@@ -1272,6 +1455,17 @@
   "id": "sq_names",
   "name": "Imiona na pomniku",
   "desc": "Hadrek z Xulvanu nie może skończyć tablicy na pomniku poległych z Pól Popielnych.",
+  "resolution": "Hadrek otrzymał świadectwa z Pól Popielnych i ukończył tablicę na pomniku w Xulvanie.",
+  "resolutionVariants": [
+   {
+    "cond": "flag:names_all",
+    "text": "Hadrek wyrył na jednej tablicy imiona Mardanów i elfów z Zielonego Hufca. Rodziny obu stron mogą przyjść pod ten sam pomnik."
+   },
+   {
+    "cond": "flag:names_mardan",
+    "text": "Na tablicy znalazły się imiona Mardanów. Elfy składają liście pod pomnikiem, a ich polegli mogą zostać upamiętnieni osobno."
+   }
+  ],
   "stages": [
    {
     "id": "witness",
@@ -1328,6 +1522,7 @@
   "id": "sq_front_convoy",
   "name": "Zaopatrzenie na Rubieże",
   "desc": "Irmina z Hondfell potrzebuje eskorty dla wozu z żywnością i wyposażeniem dla wojsk Galithii na Rubieżach Umarłych.",
+  "resolution": "Wóz z żywnością i wyposażeniem dotarł do Żelaznego Fortu. Straż przejęła zapasy dla wojsk broniących Rubieży Umarłych.",
   "stages": [
    {
     "id": "prepare",
@@ -1364,6 +1559,17 @@
   "id": "sq_head_price",
   "name": "Cena głowy",
   "desc": "Edren Vosk, łowca nagród z Białego Nabrzeża w Amalren, szuka Rolana Mertha. Skazany za zabójstwo królewskiego rewidenta i dwóch strażników zbiegł na południe.",
+  "resolution": "Edren zamknął sprawę listu gończego za Rolanem Merthem w Amalren.",
+  "resolutionVariants": [
+   {
+    "cond": "flag:rolan_cleared",
+    "text": "Dowody oczyściły Rolana Mertha z zarzutów i może on wrócić do Amalren. Silar Venn został aresztowany za zabójstwo rewidenta i eskorty."
+   },
+   {
+    "cond": "flag:dead_fugitive_rolan",
+    "text": "Rolan Merth zginął. Edren potwierdził jego śmierć i wypłacił nagrodę za list gończy."
+   }
+  ],
   "stages": [
    {
     "id": "search",
