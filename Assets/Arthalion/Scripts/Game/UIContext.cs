@@ -319,7 +319,8 @@ namespace Arthalion.UnityGame
                 case "book": main = "Czytaj"; break;
                 case "stairs_down": main = game.level.floor == 1 ? "Zejdź do podstawy wieży" : "Zejdź w dół"; onto = true; break;
                 case "stairs_up": main = game.level.floor == 0 && game.level.depth == 1 ? "Wyjdź na powierzchnię" : "Wejdź wyżej"; onto = true; break;
-                case "exit": main = "Wyjdź"; onto = true; break;
+                case "exit": main = IsShipHatch(o) ? "Wróć do rejsu" : "Wyjdź"; onto = true; break;
+                case "trail_end": main = "Oznacz obejście"; break;
                 case "mine": main = o.used ? null : "Wydobywaj rudę"; break;
                 case "lever": main = "Pociągnij dźwignię"; break;
                 case "portal": main = "Wejdź w światło"; onto = true; break;
@@ -422,6 +423,7 @@ namespace Arthalion.UnityGame
 
         string DescribeObject(MapObject o)
         {
+            if (IsShipHatch(o)) return ObjName(o) + ". " + ShipHatchHint;
             if (o.kind == "plant" && db.plants.TryGetValue(o.data ?? "", out var pd)) return pd.name + (o.used ? " (zebrana)" : !game.PlantInSeason(pd) ? " (nie kwitnie)" : "") + ". " + pd.desc + (pd.seasonMonths.Count > 0 ? " Kwitnie " + Game.PlantSeasonText(pd) + "." : "");
             switch (o.kind)
             {

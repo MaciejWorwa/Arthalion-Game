@@ -615,6 +615,7 @@ namespace Arthalion
         public string id;
         public string text;                // opis w dzienniku
         public List<QuestObjective> objectives = new List<QuestObjective>();
+        public string alternative;         // warunek ukończenia etapu inną drogą
         public string onComplete;          // akcje DSL
         public string next;                // następny etap (pusty = zakończ zadanie)
         public string marker;              // lokacja do zaznaczenia na mapie

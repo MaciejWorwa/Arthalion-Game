@@ -173,18 +173,19 @@
   "stages": [
    {
     "id": "hunt",
-    "text": "Upoluj torfuny w Hebanowych Moczarach albo uzgodnij z Olkiem bezpieczne przejście.",
+    "text": "Upoluj trzy torfuny albo zapytaj Olka o suchy grzbiet. Od martwej olchy dotrzyj niezauważenie do składu torfu i oznacz obejście. Przy wrogach pomoże skradanie (X).",
     "objectives": [
      {
       "type": "kill",
       "target": "torfun",
       "count": 3,
-      "text": "Zabij torfuny",
+      "text": "Walka — zabij torfuny",
       "location": "hebanowe_moczary"
      }
     ],
     "next": "report",
-    "marker": "hebanowe_moczary"
+    "marker": "hebanowe_moczary",
+    "alternative": "flag:torfun_track_checked"
    },
    {
     "id": "report",
@@ -659,18 +660,19 @@
   "stages": [
    {
     "id": "kill",
-    "text": "Oczyść trzy przejścia w Smoczych Lasach albo wytycz obejścia.",
+    "text": "Sprawdź trzy przejścia w Smoczych Lasach. Na północy idź od rozdwojonego pnia do wiadra, na wprost od głazu do wiązki drewna, na południu od połamanego pnia do koszyka. Pokonaj żmijorośle albo przejdź niezauważenie, używając osłon i skradania (X), i oznacz obejścia u celu.",
     "objectives": [
      {
       "type": "kill",
       "target": "zmijorosl",
       "count": 3,
-      "text": "Żmijorośle",
+      "text": "Walka — żmijorośle",
       "location": "smocze_lasy"
      }
     ],
     "next": "report",
-    "marker": "smocze_lasy"
+    "marker": "smocze_lasy",
+    "alternative": "flag:zmij_trail_creek|flag:zmij_cleared_creek;flag:zmij_trail_ridge|flag:zmij_cleared_ridge;flag:zmij_trail_berries|flag:zmij_cleared_berries"
    },
    {
     "id": "report",

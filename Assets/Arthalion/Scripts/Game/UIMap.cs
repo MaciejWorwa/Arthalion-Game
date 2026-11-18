@@ -171,7 +171,10 @@ namespace Arthalion.UnityGame
                 switch (o.kind)
                 {
                     case "stairs_down": case "stairs_up": tip = lv.StairLabel(o); break;
-                    case "exit": tip = string.IsNullOrEmpty(o.name) ? "Wyjście" : o.name; break;
+                    case "exit":
+                        tip = string.IsNullOrEmpty(o.name) ? "Wyjście" : o.name;
+                        if (IsShipHatch(o)) tip += "\n" + ShipHatchHint;
+                        break;
                     case "altar": tip = string.IsNullOrEmpty(o.name) ? "Ołtarz" : o.name; break;
                     case "notice": tip = "Tablica ogłoszeń – kontrakty"; break;
                     case "well": tip = "Studnia"; break;

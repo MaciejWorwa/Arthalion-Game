@@ -75,6 +75,7 @@ namespace Arthalion
         public string script;
     }
 
+    [Serializable]
     public class GroundItem
     {
         public int x, y;
@@ -234,6 +235,7 @@ namespace Arthalion
         public void InvalidateLights() { lights = null; litMask = null; }
         public string ambient;
         public int nextObjectId = 1;
+        public readonly List<QuestTrail> questTrails = new List<QuestTrail>();
         public List<PendingNpc> pendingNpcs = new List<PendingNpc>();
         public List<MapLabel> labels = new List<MapLabel>();
         public List<RoofDef> roofs = new List<RoofDef>();      // dachy budynków (generowane z mapą, nie zapisywane)
@@ -309,6 +311,7 @@ namespace Arthalion
         public int id;
         public int x, y;
         public string monster;
+        public bool restoreMissing;  // dodany punkt fabularny ma pojawić się również w starszym zapisie lokacji
         public bool night;
         public SpawnChanceDef chance;
     }

@@ -4590,12 +4590,6 @@
             "once": false
           },
           {
-            "text": "Olek pokazał mi suche przejście.",
-            "next": "bypass",
-            "cond": "quest:sq_torfun=hunt;flag:torfun_route",
-            "once": false
-          },
-          {
             "text": "Jak się żyje w Przylesiu?",
             "next": "village",
             "once": false
@@ -4708,18 +4702,6 @@
         ]
       },
       {
-        "id": "bypass",
-        "text": "Bogumił wyciąga rachunek za torf. „Dłuższa droga. Kupiec będzie miał coś do powiedzenia.” Chowa rachunek. „Niech sam spróbuje po ciemku zejść z kładki.”",
-        "options": [
-          {
-            "text": "Ustal z Olkiem, którędy poprowadzicie ludzi.",
-            "next": "done",
-            "act": "flag:torfun_bypass;stage:sq_torfun:report",
-            "once": false
-          }
-        ]
-      },
-      {
         "id": "bonus",
         "text": "Wójt wzdycha jak człowiek, któremu wyrywają ząb, i odlicza monety. „Słowo to słowo.”",
         "options": [
@@ -4790,9 +4772,9 @@
         "text": "Mężczyzna po pas w błocie, z łopatą do torfu. „Uważaj, gdzie stawiasz stopy. Torfun ma kilkanaście oczu i widzi każdy ruch. Najlepiej podejść cicho – albo przypalić go ogniem. Choć mokry, pali się jak torf.”",
         "options": [
           {
-            "text": "Da się wytyczyć przejście z dala od nich?",
+            "text": "Którędy prowadzi suchy grzbiet?",
             "next": "route",
-            "cond": "quest:sq_torfun=hunt;!flag:torfun_route",
+            "cond": "quest:sq_torfun=hunt",
             "once": false
           },
           {
@@ -4834,12 +4816,19 @@
       },
       {
         "id": "route",
-        "text": "Olek kreśli trzonkiem łopaty linię na błocie. „Tu jest suchy grzbiet. Nadłożysz drogi, ale trzcina zasłoni cię od wody. Jak wójt opłaci tyczki, poprowadzę pierwszy wóz.”",
+        "text": "Olek kreśli trzonkiem łopaty linię na błocie. „Od wejścia trzymaj się twardej ziemi i odbij na północ do martwej olchy. Od niej idź cicho za drzewami aż do składu torfu. Obejrzyj pryzmę na końcu. Jak któryś torfun cię dostrzeże, wróć do olchy i zacznij od nowa. Muszę wiedzieć, czy bagniarze przejdą tamtędy spokojnie.”",
         "options": [
           {
-            "text": "Pokażę Bogumiłowi drogę.",
+            "text": "Sprawdzę grzbiet.",
             "next": "end",
-            "act": "flag:torfun_route;journal:Olek pokazał mi suchy grzbiet w Hebanowych Moczarach.",
+            "cond": "!flag:torfun_route",
+            "act": "flag:torfun_route;journal:Od martwej olchy na północ od wejścia przejdź niezauważenie do składu torfu i obejrzyj pryzmę.",
+            "once": false
+          },
+          {
+            "text": "Pamiętam drogę.",
+            "next": "end",
+            "cond": "flag:torfun_route",
             "once": false
           }
         ]
@@ -7270,7 +7259,7 @@
       },
       {
         "id": "q",
-        "text": "„Żmijorośl rozrasta się przy ścieżkach. Wielkie białe kwiaty, kolczaste pnącza – wciągają dzieci i kozy.” Zaciska dłoń na trzonku siekiery. „Po wodę chodzimy do strumienia, z drewnem przez grzbiet, a po jagody starym traktem. Jeśli możesz, zacznij od wody.”",
+        "text": "„Żmijorośl rozrasta się przy ścieżkach. Wielkie białe kwiaty, kolczaste pnącza – wciągają dzieci i kozy.” Tamir zaciska dłoń na trzonku siekiery. „Od wejścia w las ścieżka rozchodzi się w trzy strony. Na północy od rozdwojonego pnia dojdziesz do wiadra przy strumieniu. Na wprost, od głazu, szukaj wiązki drewna na grzbiecie. Na południu od połamanego pnia dojdziesz do koszyka przy jagodniku. Możesz wytępić rośliny albo dojść do tych miejsc po cichu i oznaczyć obejścia. Jeśli pnącza cię wypatrzą, wróć do początku ścieżki albo oczyść ją mieczem.”",
         "options": [
           {
             "text": "Zajmę się tym.",
@@ -9015,78 +9004,6 @@
         "id": "freed",
         "text": "Pierwszy ptak przysiada na zasuwie. Dopiero kiedy pozostałe trzepoczą w krzakach, sam podrywa się do lotu.",
         "options": [
-          {
-            "text": "Odejdź.",
-            "next": "end",
-            "once": false
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "id": "dlg_granndil_creek",
-    "start": "start",
-    "nodes": [
-      {
-        "id": "start",
-        "text": "Tu widać ślad po wiadrze ciągniętym po ziemi. Można odsunąć przejście na twardy brzeg.",
-        "options": [
-          {
-            "text": "[Wytycz bezpieczne obejście]",
-            "next": "end",
-            "cond": "quest:sq_zmijorosl=kill;!flag:zmij_trail_creek",
-            "act": "clear_trail:creek;journal:Wytyczono obejście. Kładka przy strumieniu.",
-            "once": false
-          },
-          {
-            "text": "Odejdź.",
-            "next": "end",
-            "once": false
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "id": "dlg_granndil_ridge",
-    "start": "start",
-    "nodes": [
-      {
-        "id": "start",
-        "text": "Obok płytkich korzeni zmieści się przejście wokół zwalonego drzewa.",
-        "options": [
-          {
-            "text": "[Wytycz bezpieczne obejście]",
-            "next": "end",
-            "cond": "quest:sq_zmijorosl=kill;!flag:zmij_trail_ridge",
-            "act": "clear_trail:ridge;journal:Wytyczono obejście. Droga przez grzbiet.",
-            "once": false
-          },
-          {
-            "text": "Odejdź.",
-            "next": "end",
-            "once": false
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "id": "dlg_granndil_berries",
-    "start": "start",
-    "nodes": [
-      {
-        "id": "start",
-        "text": "Pnącza przecinają stare przejście. Od strony kamieni można oznaczyć objazd wąskim przesmykiem.",
-        "options": [
-          {
-            "text": "[Wytycz bezpieczne obejście]",
-            "next": "end",
-            "cond": "quest:sq_zmijorosl=kill;!flag:zmij_trail_berries",
-            "act": "clear_trail:berries;journal:Wytyczono obejście. Ścieżka po jagody.",
-            "once": false
-          },
           {
             "text": "Odejdź.",
             "next": "end",

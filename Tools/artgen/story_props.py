@@ -188,6 +188,43 @@ def powder_exhaust_valve():
     return c
 
 
+def trail_props():
+    bucket = Canvas(32, 32)
+    wood = wood_pal('#9c7952')
+    bucket.poly([(10, 18), (22, 18), (20, 28), (12, 28)], wood[1])
+    bucket.rect(13, 20, 19, 26, wood[3])
+    bucket.ellipse(16, 18, 6, 2, wood[4])
+    bucket.ellipse(16, 18, 4, 1, hx('#57839a'))
+    bucket.line(10, 18, 15, 13, hx('#786b53')); bucket.line(15, 13, 22, 18, hx('#aa9880'))
+
+    bundle = Canvas(32, 32)
+    for x, y in ((9, 25), (12, 22), (16, 26), (19, 23)):
+        bundle.thick(x, y, x + 7, y - 6, wood[1], 3)
+        bundle.line(x + 1, y - 1, x + 7, y - 6, wood[3])
+        bundle.px(x, y, wood[4])
+    bundle.line(12, 19, 21, 25, hx('#c6aa76'))
+
+    basket = Canvas(32, 32)
+    basket.poly([(9, 18), (23, 18), (21, 26), (11, 27)], wood[2])
+    basket.ellipse(16, 18, 7, 2, wood[4])
+    basket.ellipse(16, 18, 5, 1, wood[0])
+    for y in (21, 24): basket.hline(11, 21, y, wood[3])
+    basket.line(9, 17, 15, 12, wood[3]); basket.line(15, 12, 23, 17, wood[3])
+    for x, y in ((12, 17), (16, 18), (19, 17), (23, 26), (25, 27), (27, 25)):
+        basket.px(x, y, hx('#754263'))
+
+    peat = Canvas(32, 32)
+    for x, y in ((6, 24), (14, 25), (20, 24), (10, 18), (17, 18)):
+        peat.poly([(x, y), (x + 2, y - 4), (x + 8, y - 4), (x + 9, y), (x + 6, y + 3), (x, y + 2)], hx('#49382f'))
+        peat.hline(x + 2, x + 7, y - 3, hx('#82644d'))
+        peat.px(x + 3, y - 1, hx('#685038'))
+    props = {'trail_bucket': bucket, 'trail_wood': bundle, 'trail_basket': basket, 'trail_peat': peat}
+    for name, canvas in props.items():
+        canvas.outline(k=0.35)
+        canvas.save('objects', name)
+    return len(props)
+
+
 def build():
     props = {
         'cliff_eagle': cliff_eagle(), 'banner_scorched': scorched_banner(), 'banner_scorched_bare': scorched_banner(False),
@@ -197,4 +234,4 @@ def build():
     }
     for name, canvas in props.items():
         canvas.save('objects', name)
-    return len(props)
+    return len(props) + trail_props()

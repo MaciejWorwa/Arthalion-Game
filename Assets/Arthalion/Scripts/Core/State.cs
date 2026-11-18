@@ -217,6 +217,7 @@ namespace Arthalion
         public Dictionary<string, int> waits = new Dictionary<string, int>();    // działania z odnowieniem (studnia) → minuta gry, od której znów można
         public Dictionary<string, List<ItemStack>> houseStorage = new Dictionary<string, List<ItemStack>>();   // skrzynie we własnych domach (lokacja → zawartość)
         public EncounterSave encounter;    // trwająca walka w drodze – po wczytaniu zaczyna się od nowa (bez ucieczki przez zapis)
+        public TrailAttempt trailAttempt;
     }
 
     [Serializable]
@@ -233,6 +234,7 @@ namespace Arthalion
         public string biome, name, kingdom;
         public List<string> monsters = new List<string>();
         public bool sea, alerted;
+        public List<GroundItem> lootAfterVictory;   // null, dopóki trwa walka ze smokiem morskim
     }
 
     /// <summary>Pobyt w areszcie: kiedy koniec wyroku, co zabrano do depozytu, czy więzień uciekł.</summary>

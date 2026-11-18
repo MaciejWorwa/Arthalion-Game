@@ -777,7 +777,6 @@ namespace Arthalion
                         Fight(true);
                         return;
                     }
-                    if (ev.enc.id == "sea_dragon") SetVar(SeaDragonMetKey, 1);
                     Msg(ev.sea ? "Załoga zwiększa dystans. Udaje się odpłynąć." : "Udaje ci się ominąć zagrożenie bocznymi ścieżkami.", MsgType.Good);
                     continue;
                 }

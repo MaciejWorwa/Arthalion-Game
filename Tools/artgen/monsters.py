@@ -1,5 +1,6 @@
 # Arthalion – potwory i zwierzęta (zgodnie z opisami z wiki).
 import math
+import os
 import numpy as np
 from core import *
 from humanoid import Hum, dress, unity_shade
@@ -505,47 +506,6 @@ def stone_humanoid(name, stone, crystal=None, H=40, axe=False, third_eye=None):
     return c
 
 
-def dragon(name, col, belly='#d8e8f0', H=32):
-    rng = R(name)
-    c = Canvas(32, H)
-    p = ramp(hx(col), 6, 0.4)
-    bp = ramp(hx(belly), 4, 0.25)
-    base = H - 2
-    c.shadow(16, base, 12, 2.2, 80)
-    # skrzydła
-    for side, colw in ((-1, p[2]), (1, p[1])):
-        x0 = 15
-        pts = [(x0, base - 13), (x0 + side * 3, base - 26), (x0 + side * 9, base - 29), (x0 + side * 13, base - 24), (x0 + side * 10, base - 20), (x0 + side * 7, base - 15)]
-        c.poly(pts, colw)
-        c.line(x0, base - 13, x0 + side * 9, base - 29, p[4] if side < 0 else p[3])
-        c.line(x0 + side * 9, base - 29, x0 + side * 7, base - 15, p[0])
-    # ogon
-    for k in range(10):
-        c.blob(8 - k * 0.6, base - 6 + k * 0.4, 2.4 - k * 0.15, 2 - k * 0.12, p)
-    # tułów
-    c.blob(15, base - 8, 7, 5, p)
-    c.shaded(c.ellipse_mask(16, base - 6, 5, 2.5), bp, 16, base - 6, 5, 2.5)
-    # nogi
-    for x in (11, 19):
-        c.rect(x, base - 5, x + 2, base, p[2]); c.hline(x - 1, x + 3, base, p[0])
-    # szyja i głowa
-    for k in range(6):
-        c.blob(20 + k * 1.1, base - 12 - k * 1.4, 2.6, 2.3, p)
-    c.blob(27, base - 21, 3.5, 2.8, p)
-    c.poly([(28, base - 22), (31.5, base - 20), (28, base - 19)], p[3])
-    c.px(27, base - 22, (255, 240, 120, 255))
-    c.line(25, base - 23, 22, base - 27, (220, 220, 230, 255)); c.line(26, base - 23, 24, base - 27, (190, 190, 200, 255))
-    # kolce grzbietu
-    for k in range(5):
-        c.px(13 + k * 2, base - 14 + (k % 2), p[4])
-    # iskry elektryczne (niebieski smok)
-    for _ in range(5):
-        x, y = rng.randint(4, 30), rng.randint(2, base - 10)
-        c.px(x, y, (200, 240, 255, 255))
-    c.outline(k=0.3)
-    return c
-
-
 def bird_ground(name, body, neck='#c8a8a0', head='#b08070', s=1.0, H=40, beak='#d0c080'):
     c = Canvas(32, H)
     base = H - 3
@@ -672,7 +632,6 @@ def build(db_monsters):
     M['piaskun'] = lambda: sand_elemental('piaskun')
     M['lanar_guardian'] = lambda: stone_humanoid('lanar_guardian', '#5a8aa0', crystal='#a0e8ff', third_eye='#c0f0ff')
     M['lanar_colossus'] = lambda: stone_humanoid('lanar_colossus', '#c8a870', crystal='#70d0ff', third_eye='#c0f0ff')
-    M['blue_dragon'] = lambda: dragon('blue_dragon', '#3a6ab0')
     # --- trolle
     troll = lambda n, skin, extra=None: hm(n, 'troll', skin, mul(hx(skin), 0.6), dict(shirt=mul(hx(skin), 0.85), style='rags', bare_arms=True, pants='#5a4a30', boots=skin, weapon='mace', weapon_col='#8a7a60', **(extra or {})), hs='mohawk')
     M['forest_troll'] = lambda: mossify(troll('forest_troll', '#5a7a4a'), 'forest_troll')
@@ -731,8 +690,8 @@ def build(db_monsters):
         spr = m.get('sprite') or mid
         if mid in M:
             c = M[mid]()
-        elif spr in M:
-            continue   # wariant korzysta z grafiki innego potwora
+        elif spr in M or os.path.isfile(os.path.join(OUT, "actors", spr + ".png")):
+            continue   # wariant lub samodzielnie przygotowana grafika (np. smoki)
         else:
             print('BRAK grafiki potwora', mid)
             continue

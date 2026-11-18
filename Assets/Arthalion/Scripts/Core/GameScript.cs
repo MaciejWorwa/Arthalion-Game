@@ -395,7 +395,6 @@ namespace Arthalion
                 case "end": EndDialogue(); break;
                 case "endgame": EndDialogue(); Victory(arg); break;
                 case "duel": EnsureDuelChampion(); break;
-                case "clear_trail": ClearGranndilTrail(arg); break;
                 case "release_birds": ReleasePoacherCamp(); break;
                 case "take_tiara": ResolveArendaTiara(true); break;
                 case "leave_tiara": ResolveArendaTiara(false); break;
@@ -657,7 +656,7 @@ namespace Arthalion
                 if (st.objectives.Count == 0) return;
                 bool all = true;
                 for (int i = 0; i < st.objectives.Count; i++) if (!ObjectiveDone(qs, st.objectives[i], i)) { all = false; break; }
-                if (!all) return;
+                if (!all && (string.IsNullOrEmpty(st.alternative) || !CheckCond(st.alternative))) return;
                 // etap ukończony
                 string before = qs.stage;
                 if (!string.IsNullOrEmpty(st.onComplete)) RunScript(st.onComplete, currentNpc);
@@ -780,14 +779,6 @@ namespace Arthalion
             RunScript("flag:duel_yielded", null);
             Msg("Harek opuszcza broń. „Dość. Poddaję się.”", MsgType.Lore);
             return true;
-        }
-
-        void ClearGranndilTrail(string trail)
-        {
-            if (trail != "creek" && trail != "ridge" && trail != "berries") return;
-            RunScript("flag:zmij_trail_" + trail, null);
-            if (Var("zmij_trail_creek") > 0 && Var("zmij_trail_ridge") > 0 && Var("zmij_trail_berries") > 0)
-                RunScript("stage:sq_zmijorosl:report", null);
         }
 
         void ResolveArendaTiara(bool take)

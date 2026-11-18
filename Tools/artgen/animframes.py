@@ -3,12 +3,29 @@
 #   paleniska, ogniska, świece – płomienie tańczą (<nazwa>_f1, _f2).
 # WorldView odtwarza je automatycznie, jeśli pliki istnieją.
 import glob, os
+from math import pi, sin
 import numpy as np
 from PIL import Image
 from core import OUT
 
 SWAY = ('tree_oak', 'tree_birch', 'tree_pine', 'tree_snow', 'tree_willow', 'tree_gold', 'tree_jungle', 'tree_palm', 'tree_ebony', 'tree_dead', 'reeds', 'crops')
 FIRE = (('tiles', 'brazier'), ('tiles', 'hearth'), ('tiles', 'forge'), ('tiles', 'candles'), ('objects', 'campfire'))
+
+# (lewa, prawa, kolano, koniec łapy), od zadu do głowy.
+DRAGON_LEGS = {
+    'blue_dragon': ((20, 28, 39, 50), (28, 35, 41, 50), (36, 44, 39, 50), (44, 53, 40, 50)),
+    'green_dragon': ((19, 27, 39, 49), (29, 37, 41, 49), (37, 46, 39, 49), (46, 55, 41, 49)),
+    'red_dragon': ((17, 22, 40, 51), (22, 30, 41, 51), (34, 40, 40, 51), (40, 47, 41, 51)),
+    'white_dragon': ((20, 28, 38, 47), (28, 36, 40, 46), (36, 43, 38, 47), (43, 51, 39, 46)),
+}
+
+# Naprzemienne przeniesienie ciężaru i postawienie łap.
+DRAGON_STEPS = (
+    ((2, 2), (-2, 0), (2, 0), (-2, 2)),
+    ((4, 0), (-3, 0), (3, 0), (-4, 0)),
+    ((-2, 0), (2, 2), (-2, 2), (2, 0)),
+    ((-3, 0), (4, 0), (-4, 0), (3, 0)),
+)
 
 
 def _load(p):
@@ -17,6 +34,48 @@ def _load(p):
 
 def _save(a, p):
     Image.fromarray(a, 'RGBA').save(p)
+
+
+def dragon_stride(sprite, legs, pose):
+    frame = sprite.copy()
+    moving = []
+    for (left, right, knee, foot), (stride, lift) in zip(legs, pose):
+        for y in range(knee + 1, foot + 1):
+            t = (y - knee) / (foot - knee)
+            dx, dy = round(stride * t), -round(lift * t)
+            for x in range(left, right):
+                pixel = sprite[y, x]
+                if pixel[3]:
+                    frame[y, x] = 0
+                    moving.append((y + dy, x + dx, pixel))
+    for y, x, pixel in moving:
+        frame[y, x] = pixel
+    return frame
+
+
+def sea_dragon_stroke(sprite, pose):
+    frame = np.zeros_like(sprite)
+    height, width = sprite.shape[:2]
+    for x in range(width):
+        tail = max(0, 1 - x / (width * 0.86))
+        dy = round(4 * tail * sin(pose * pi / 2 + x / 7))
+        # Spójny obrys wzdłuż ciała, ze stopniowo wygaszonym ruchem przy głowie.
+        for y in range(max(0, -dy), min(height, height - dy)):
+            if sprite[y, x, 3]:
+                frame[y + dy, x] = sprite[y, x]
+    return frame
+
+
+def build_dragons():
+    count = 0
+    actors = os.path.join(OUT, 'actors')
+    for name in (*DRAGON_LEGS, 'sea_dragon'):
+        sprite = _load(os.path.join(actors, name + '.png'))
+        for index, pose in enumerate(DRAGON_STEPS):
+            frame = dragon_stride(sprite, DRAGON_LEGS[name], pose) if name in DRAGON_LEGS else sea_dragon_stroke(sprite, index)
+            _save(frame, os.path.join(actors, f'{name}_move{index + 1}.png'))
+            count += 1
+    return count
 
 
 def sway(a, d, frac):

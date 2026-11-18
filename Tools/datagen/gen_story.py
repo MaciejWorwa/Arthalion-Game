@@ -706,7 +706,6 @@ dlg("dlg_soltys_przylesie",
         o("Grzbiet jest gotów na pierwszy wóz.","done","quest:sq_torfun=report;flag:torfun_bypass"),
         o("{g:Zabiłem|Zabiłam} torfuny.","done","quest:sq_torfun=report;!flag:torfun_bypass"),
         o("[Torfuny] Jak je najlepiej znaleźć?","hint","quest:sq_torfun=hunt"),
-        o("Olek pokazał mi suche przejście.","bypass","quest:sq_torfun=hunt;flag:torfun_route"),
         o("Jak się żyje w Przylesiu?","village"),
         RUM, o("Bywaj.","end")],
       alts=[("questdone:sq_torfun;flag:torfun_bypass;since:torfun_done<1","Bogumił liczy tyczki na wozie. „Olek wbija je od rana. Jutro puścimy grzbietem pierwszy wóz.”"),
@@ -723,22 +722,21 @@ dlg("dlg_soltys_przylesie",
         o("Proszę bardzo.","end",None,"complete:sq_torfun;stamp:torfun_done"),
         o("A obiecane czterdzieści talorów?","bonus","flag:torfun_haggle")],
       alts=[("flag:torfun_bypass","„Postawimy tyczki przed świtem. Olek sprawdzi, czy wozy zmieszczą się na zakręcie.”")]),
-    n("bypass","Bogumił wyciąga rachunek za torf. „Dłuższa droga. Kupiec będzie miał coś do powiedzenia.” Chowa rachunek. „Niech sam spróbuje po ciemku zejść z kładki.”",[
-        o("Ustal z Olkiem, którędy poprowadzicie ludzi.","done",None,"flag:torfun_bypass;stage:sq_torfun:report")]),
     n("bonus","Wójt wzdycha jak człowiek, któremu wyrywają ząb, i odlicza monety. „Słowo to słowo.”",[o("Dziękuję.","end",None,"complete:sq_torfun;stamp:torfun_done;gold:40;unflag:torfun_haggle")]),
     n("village","„Torf, drewno, trochę zboża. Kupcy przyjeżdżają po torf aż z Kaldornu.” Wzdycha. „A teraz jeszcze uchodźcy ze wschodu. Ludzie dobrzy, ale gęby trzeba wykarmić.”",[o("Rozumiem.","start")]),
     RUMN, RUMN2)
 
 dlg("dlg_bagniarz_olek",
     n("start","Mężczyzna po pas w błocie, z łopatą do torfu. „Uważaj, gdzie stawiasz stopy. Torfun ma kilkanaście oczu i widzi każdy ruch. Najlepiej podejść cicho – albo przypalić go ogniem. Choć mokry, pali się jak torf.”",[
-        o("Da się wytyczyć przejście z dala od nich?","route","quest:sq_torfun=hunt;!flag:torfun_route"),
+        o("Którędy prowadzi suchy grzbiet?","route","quest:sq_torfun=hunt"),
         o("Jak wygląda torfun?","looks"),
         o("Jak się pracuje w moczarach?","work"),
         RUM, o("Dzięki.","end")],
       alts=[("questdone:sq_torfun;flag:torfun_bypass;since:torfun_done<1","Olek ostrzy tyczki siekierą. „Do wieczora wbiję wszystkie. Jutro pierwszy wóz pójdzie grzbietem.”"),
             ("questdone:sq_torfun;flag:torfun_bypass","Olek obiera korę z tyczki. „Pierwszą ktoś ukradł na opał. Druga stoi. Dziś wszyscy wrócili.”"),("questdone:sq_torfun","Olek uśmiecha się szeroko, pokazując brak dwóch zębów. „To ty je {g:ubiłeś|ubiłaś}! Pierwszy raz od miesiąca kopię bez oglądania się za siebie.”")], returnText="Olek opiera łopatę o udo. „Jeszcze coś?”"),
-    n("route","Olek kreśli trzonkiem łopaty linię na błocie. „Tu jest suchy grzbiet. Nadłożysz drogi, ale trzcina zasłoni cię od wody. Jak wójt opłaci tyczki, poprowadzę pierwszy wóz.”",[
-        o("Pokażę Bogumiłowi drogę.","end",None,"flag:torfun_route;journal:Olek pokazał mi suchy grzbiet w Hebanowych Moczarach.")]),
+    n("route","Olek kreśli trzonkiem łopaty linię na błocie. „Od wejścia trzymaj się twardej ziemi i odbij na północ do martwej olchy. Od niej idź cicho za drzewami aż do składu torfu. Obejrzyj pryzmę na końcu. Jak któryś torfun cię dostrzeże, wróć do olchy i zacznij od nowa. Muszę wiedzieć, czy bagniarze przejdą tamtędy spokojnie.”",[
+        o("Sprawdzę grzbiet.","end","!flag:torfun_route","flag:torfun_route;journal:Od martwej olchy na północ od wejścia przejdź niezauważenie do składu torfu i obejrzyj pryzmę."),
+        o("Pamiętam drogę.","end","flag:torfun_route")]),
     n("looks","„Jak stary pień, oblepiony mchem i rzęsą. Tylko oczy ma – małe, czarne, pełno ich. Jak je zobaczysz, to już za późno, bo one widzą ciebie od dawna.”",[o("Brr.","start")]),
     n("work","„Mokro, zimno, plecy bolą. Ale torf się dobrze sprzedaje, a pan wójt płaci uczciwie. Prawie.”",[o("Rozumiem.","start")]),
     RUMN, RUMN2)
@@ -1032,7 +1030,7 @@ dlg("dlg_granndil_headman",
       alts=[("questdone:sq_zmijorosl;since:zmij_done<1","Tamir rozdaje dzieciom koszyki na jutro. „Rano sam przejdę ścieżkę, potem je puszczę. W Granndilu zawsze znajdzie się dla ciebie miska.”"),
             ("questdone:sq_zmijorosl;flag:zmij_trail_berries","„Dzieci chodzą po jagody objazdem przy kamieniach!” Tamir klepie cię w ramię. „Starą ścieżką już nikt. W Granndilu zawsze znajdzie się dla ciebie miska.”"),
             ("questdone:sq_zmijorosl","„Dzieci znów chodzą po jagody starą ścieżką!” Tamir klepie cię w ramię. „W Granndilu zawsze znajdzie się dla ciebie miska.”")]),
-    n("q","„Żmijorośl rozrasta się przy ścieżkach. Wielkie białe kwiaty, kolczaste pnącza – wciągają dzieci i kozy.” Zaciska dłoń na trzonku siekiery. „Po wodę chodzimy do strumienia, z drewnem przez grzbiet, a po jagody starym traktem. Jeśli możesz, zacznij od wody.”",[o("Zajmę się tym.","end",None,"quest:sq_zmijorosl"),o("Nie teraz.","start")]),
+    n("q","„Żmijorośl rozrasta się przy ścieżkach. Wielkie białe kwiaty, kolczaste pnącza – wciągają dzieci i kozy.” Tamir zaciska dłoń na trzonku siekiery. „Od wejścia w las ścieżka rozchodzi się w trzy strony. Na północy od rozdwojonego pnia dojdziesz do wiadra przy strumieniu. Na wprost, od głazu, szukaj wiązki drewna na grzbiecie. Na południu od połamanego pnia dojdziesz do koszyka przy jagodniku. Możesz wytępić rośliny albo dojść do tych miejsc po cichu i oznaczyć obejścia. Jeśli pnącza cię wypatrzą, wróć do początku ścieżki albo oczyść ją mieczem.”",[o("Zajmę się tym.","end",None,"quest:sq_zmijorosl"),o("Nie teraz.","start")]),
     n("forest","„Dziadek mówił, że kiedyś latały nad nimi smoki Tigarusa. Dziś latają tylko wrony.” Wzrusza ramionami. „Ale łuski czasem się znajduje. Łowcy Smoków płacą za nie dobrze.”",[o("Ciekawe.","start")]),
     n("first","Tamir chowa siekierę za pas. „Po wodę wyślę dorosłych. Dzieci zaczekają, aż jutro sprawdzę, czy pnącza znowu nie zeszły do strumienia.”",[
         o("Sprawdzę pozostałe przejścia.","end",None,"flag:tamir_first;journal:Tamir otworzył dojście do strumienia dla dorosłych.")]),
@@ -1258,13 +1256,6 @@ dlg("dlg_poacher_camp",
       alts=[("flag:poachers_released","Klatki stoją otwarte. Na jednej zasuwie zostało pióro.")]),
     n("freed","Pierwszy ptak przysiada na zasuwie. Dopiero kiedy pozostałe trzepoczą w krzakach, sam podrywa się do lotu.",[LEAVE]))
 
-for trail, source, reason in [
-    ("creek","Kładka przy strumieniu","Tu widać ślad po wiadrze ciągniętym po ziemi. Można odsunąć przejście na twardy brzeg."),
-    ("ridge","Droga przez grzbiet","Obok płytkich korzeni zmieści się przejście wokół zwalonego drzewa."),
-    ("berries","Ścieżka po jagody","Pnącza przecinają stare przejście. Od strony kamieni można oznaczyć objazd wąskim przesmykiem.")]:
-    dlg("dlg_granndil_"+trail,n("start",reason,[
-        o("[Wytycz bezpieczne obejście]","end","quest:sq_zmijorosl=kill;!flag:zmij_trail_"+trail,"clear_trail:"+trail+";journal:Wytyczono obejście. "+source+"."),
-        LEAVE]))
 dlg("dlg_arenda_tiara",
     n("start","Między korzeniami tkwi ciemna obręcz. Srebro prześwituje tylko na krawędzi. Korzenie, które jej dotykają, są żywe i wilgotne, ale krok dalej przechodzą w szary kamień. Granica biegnie równo wokół obręczy, jakby to ona trzymała kamień z dala od lasu.",[
         o("[Przyjrzyj się granicy korzeni]","roots","!flag:arenda_tiara_decided"),
@@ -1721,7 +1712,7 @@ write("dialogues", DL)
 
 # ===================== ZADANIA
 Q = []
-def stage(id, text, objs, next=None, onComplete=None, marker=None, level=None): return clean({"id":id,"text":text,"objectives":objs,"next":next,"onComplete":onComplete,"marker":marker,"level":level})
+def stage(id, text, objs, next=None, onComplete=None, marker=None, level=None, alternative=None): return clean({"id":id,"text":text,"objectives":objs,"next":next,"onComplete":onComplete,"marker":marker,"level":level,"alternative":alternative})
 def ob(type, target, count=1, text=None, location=None, tag=None, prior=False): return clean({"type":type,"target":target,"count":count,"text":text,"location":location,"tag":tag,"prior":prior or None})
 QUEST_NPCS = {'sq_torfun': ['soltys_przylesie'], 'sq_honey': ['beekeeper_pim'], 'sq_menhir': ['druid_fenwick'], 'sq_lisciopior': ['matron_aelira'], 'sq_rowni': ['ladrigal'], 'sq_vexra': ['vexra'], 'sq_born': ['born'], 'sq_topielica': ['bagniarka_wiesna'], 'sq_slonogrod': ['harbor_master_gunnar'], 'sq_uspieni': ['priest_uspienie'], 'sq_ritual': ['priest_uspienie'], 'sq_monastery': ['abbot_milczacy'], 'sq_zmijorosl': ['granndil_headman'], 'sq_tiara': ['kasztelan_walenhall'], 'sq_tiara_seal': ['kasztelan_walenhall'], 'sq_bell_camp': ['fair_wilhelm'], 'sq_skadra': ['skadra'], 'sq_kurrak': ['starszy_orvald'], 'sq_flour': ['kucharka_bryn'], 'sq_cistern': ['strazniczka_aldis'], 'sq_cascade': ['kanalarka_pippa'], 'sq_seal': ['faktor_brannoc'], 'sq_names': ['kamieniarz_hadrek']}
 QUEST_NPCS["sq_front_convoy"] = ["quartermaster_irmina"]
@@ -1745,7 +1736,7 @@ quest("main","Piąty Klucz","Rok 1046 III Ery. Od otwarcia Wrót Wymiarów słud
   stage("choice","Podejdź do Wrót Śmierci między monolitami. Zdecyduj o losie Klucza Tigarusa.",[ob("flag","flag:ending_chosen",text="Podejmij decyzję")],None,marker="wrota_wymiarow"),
 ],xp=3000,main=True,level=1)
 quest("sq_torfun","Torfuny z Hebanowych Moczarów","Wójt Przylesia prosi o zabicie torfunów, które polują na bagniarzy.",[
-  stage("hunt","Upoluj torfuny w Hebanowych Moczarach albo uzgodnij z Olkiem bezpieczne przejście.",[ob("kill","torfun",3,"Zabij torfuny",location="hebanowe_moczary")],"report",marker="hebanowe_moczary"),
+  stage("hunt","Upoluj trzy torfuny albo zapytaj Olka o suchy grzbiet. Od martwej olchy dotrzyj niezauważenie do składu torfu i oznacz obejście. Przy wrogach pomoże skradanie (X).",[ob("kill","torfun",3,"Walka — zabij torfuny",location="hebanowe_moczary")],"report",marker="hebanowe_moczary",alternative="flag:torfun_track_checked"),
   stage("report","Wróć do wójta Przylesia.",[],None,marker="przylesie")],xp=200,gold=120,level=5,region="ligort")
 quest("sq_honey","Nektar modrzenicy","Pszczelarz Pim z Ankandilu potrzebuje płatków modrzenicy ligortańskiej.",[
   stage("gather","Zbierz 6 płatków modrzenicy na Modrych Wzgórzach (kwitnie od Wodnia do Skwarca).",[ob("collect","modrzenica_petals",6,"Płatki modrzenicy")],"report",marker="modre_wzgorza"),
@@ -1781,7 +1772,8 @@ quest("sq_monastery","Milczący Grom","Opat klasztoru w Cienistej Skale potrzebu
   stage("gather","Zdobądź 3 garście piasku z ciał piaskunów (pustynia Barin-Amal).",[ob("collect","piaskun_sand",3,"Piasek z piaskuna")],"report",marker="barin_amal"),
    stage("report","Zanieś piasek do klasztoru.",[],None,marker="cienista_skala")],xp=350,gold=120,rewards=[("symbol_buaan",1),("desert_whisper",2)],onComplete="bless;faith:3",level=5,region="antryian")
 quest("sq_zmijorosl","Białe kwiaty","Sołtys Granndilu prosi o wytępienie żmijorośli przy ścieżkach.",[
-  stage("kill","Oczyść trzy przejścia w Smoczych Lasach albo wytycz obejścia.",[ob("kill","zmijorosl",3,"Żmijorośle",location="smocze_lasy")],"report",marker="smocze_lasy"),
+  stage("kill","Sprawdź trzy przejścia w Smoczych Lasach. Na północy idź od rozdwojonego pnia do wiadra, na wprost od głazu do wiązki drewna, na południu od połamanego pnia do koszyka. Pokonaj żmijorośle albo przejdź niezauważenie, używając osłon i skradania (X), i oznacz obejścia u celu.",[ob("kill","zmijorosl",3,"Walka — żmijorośle",location="smocze_lasy")],"report",marker="smocze_lasy",
+    alternative=";".join("flag:zmij_trail_"+trail+"|flag:zmij_cleared_"+trail for trail in ("creek","ridge","berries"))),
   stage("report","Wróć do sołtysa Tamira.",[],None,marker="granndil")],xp=250,gold=120,rewards=[("zmijorosl_ointment",3)],level=4,region="mardania")
 quest("sq_tiara","Las Ostatniej Pieśni","Kasztelan Walenhall prosi o oczyszczenie serca skażonego lasu.",[
   stage("kill","Oczyść Serce Lasu Ostatniej Pieśni – pokonaj spaczonego strażnika.",[ob("flag","flag:arenda_grove_cleansed",text="Oczyść Serce Lasu")],"decide",marker="las_ostatniej_piesni"),

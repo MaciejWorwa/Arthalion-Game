@@ -207,12 +207,18 @@ class Hum:
         c = self.c
         cx, cy, r = b['cx'], b['head_cy'], b['head_r']
         m = c.ellipse_mask(cx, cy, r, r)
+        if self.race == 'drimhar':
+            # Szeroka żuchwa i kark łączą się z barkami. Punkty nakładek twarzy zostają na miejscu.
+            c.poly([(12, 11), (19, 11), (20, 13), (23, 15), (8, 15), (11, 13)], self.skin_d)
+            c.poly([(12, 12), (16, 12), (16, 14), (10, 14)], self.skin)
+            m |= c.mask_poly([(11, 9), (20, 9), (19, 12), (17, 13), (13, 13), (11, 11)])
         ys, xs = np.nonzero(m)
         for y, x in zip(ys, xs):
             nx, ny = (x + 0.5 - cx) / r, (y + 0.5 - cy) / r
             c.px(x, y, self.skin_d if (nx > 0.45 or ny > 0.62) else self.skin)
         # szyja
-        c.rect(cx - 1, int(cy + r) - 1, cx, b['top'], self.skin_d)
+        if self.race != 'drimhar':
+            c.rect(cx - 1, int(cy + r) - 1, cx, b['top'], self.skin_d)
         # uszy
         ears = b.get('ears', 0)
         if ears:

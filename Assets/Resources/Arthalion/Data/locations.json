@@ -3614,27 +3614,7 @@
   "bosses": [],
   "rareMonsters": {
    "green_dragon": 0.22
-  },
-  "storyObjects": [
-   {
-    "depth": 0,
-    "name": "Kładka do strumienia",
-    "dialogue": "dlg_granndil_creek",
-    "sprite": "sign_generic"
-   },
-   {
-    "depth": 0,
-    "name": "Droga przez grzbiet",
-    "dialogue": "dlg_granndil_ridge",
-    "sprite": "sign_generic"
-   },
-   {
-    "depth": 0,
-    "name": "Ścieżka po jagody",
-    "dialogue": "dlg_granndil_berries",
-    "sprite": "sign_generic"
-   }
-  ]
+  }
  },
  {
   "id": "amalren",

@@ -454,6 +454,13 @@ namespace Arthalion
         public string SaveToJson()
         {
             SaveLevelState();
+            if (level?.isEncounter == true && state.encounter?.sea == true
+                && state.encounter.monsters.Contains("sea_dragon") && DragonDefeated("sea_dragon"))
+            {
+                state.encounter.lootAfterVictory = level.items;
+                state.px = player.x;
+                state.py = player.y;
+            }
             return JsonMapper.ToJson(state, false);
         }
 

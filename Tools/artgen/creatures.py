@@ -704,10 +704,65 @@ def giant_scorpion():
 
 
 def spider_rider():
-    b = Beast(42, 44, 'spider_rider')
-    spider_draw(b, 1, 13, col='#2e2a30', mark='#6a2a20', saddle=True)
-    rider_side(b, 14, 24, '#c08860', '#c08860', 'human', 'bow_front', hat='bandana', hat_col='#c0a050', leg_to=(17, 31), trim='#6a4a2a', beard='#2a1a10')
-    return b.finish()
+    # Ten sam pająk i to samo ułożenie nóg co u zwykłego olbrzymiego pająka.
+    mount = Canvas(42, 44)
+    mount.paste(giant_spider(), 1, 10)
+    rider = Canvas(42, 44)
+    leather = ramp(hx('#826044'), 5, 0.45)
+    skin = ramp(hx('#bb8a63'), 5, 0.36)
+    cloth = ramp(hx('#934e3b'), 5, 0.4)
+    iron = ramp(hx('#85817a'), 4, 0.42)
+    # Siodło i wodze zachowują skalę wierzchowca.
+    tack = Canvas(42, 44)
+    tack.poly([(13, 22), (21, 22), (24, 25), (21, 28), (14, 28), (12, 25)], leather[1])
+    tack.line(13, 23, 22, 23, leather[4])
+    tack.line(26, 20, 30, 27, leather[2])
+    tack.line(30, 27, 29, 29, leather[2])
+    tack.outline(k=0.31)
+    mount.paste(tack, 0, 0)
+    # Dalsza noga.
+    rider.poly([(19, 24), (23, 24), (26, 26), (24, 30), (22, 30), (23, 27)], leather[0])
+    # Pochylony tułów i udo biegnące od siodła ku zgiętemu kolanu.
+    rider.poly([(14, 16), (17, 13), (22, 15), (24, 19), (21, 22), (20, 26),
+                (15, 26), (13, 23)], leather[2])
+    rider.poly([(14, 16), (17, 14), (20, 15), (19, 18), (15, 21)], leather[4])
+    rider.line(14, 23, 20, 23, leather[0])
+    rider.poly([(16, 24), (20, 23), (24, 26), (23, 29), (20, 33), (17, 33),
+                (19, 30), (20, 27), (16, 27)], cloth[1])
+    rider.line(17, 25, 21, 26, cloth[3]); rider.px(22, 27, cloth[4])
+    rider.line(22, 28, 20, 31, cloth[2]); rider.line(23, 28, 22, 30, leather[0])
+    rider.poly([(19, 30), (22, 31), (20, 33), (21, 34), (17, 34), (17, 33)], leather[0])
+    rider.line(19, 31, 18, 33, leather[2]); rider.hline(19, 21, 33, iron[2])
+    # Wyciągnięte przedramię kończy się na wodzach, a bark przy szyi.
+    rider.poly([(19, 16), (22, 16), (24, 19), (27, 18), (28, 19), (27, 21),
+                (23, 22), (20, 20)], skin[2])
+    rider.line(23, 19, 26, 19, skin[4])
+    rider.px(27, 19, leather[0])
+    # Głowa w profilu, włosy związane z tyłu i opaska Murahina.
+    rider.poly([(16, 8), (19, 6), (22, 7), (23, 9), (23, 11), (25, 12),
+                (23, 13), (22, 15), (18, 15), (16, 12)], skin[3])
+    rider.poly([(15, 9), (17, 6), (21, 6), (23, 8), (19, 9), (18, 12),
+                (16, 14), (15, 12), (13, 14), (12, 12)], leather[0])
+    rider.line(16, 9, 22, 8, cloth[4])
+    rider.line(21, 13, 23, 13, skin[1])
+    # Łuk przy siodle, odsunięty od sylwetki jeźdźca.
+    rider.line(12, 11, 10, 14, leather[4])
+    rider.line(10, 14, 10, 19, leather[3])
+    rider.line(10, 19, 13, 23, leather[3])
+    rider.line(12, 11, 13, 23, hx('#b5a17a'))
+    # Zmniejsz samą postać o ok. 12%, zachowując położenie bioder w siodle.
+    image = rider.image()
+    left, top, right, bottom = image.getbbox()
+    scale = 0.88
+    width, height = round((right - left) * scale), round((bottom - top) * scale)
+    smaller = Canvas(width, height)
+    smaller.a = np.array(image.crop((left, top, right, bottom)).resize((width, height), Image.Resampling.NEAREST))
+    positioned = Canvas(42, 44)
+    positioned.paste(smaller, 18 + round((left - 18) * scale), 24 + round((top - 24) * scale))
+    positioned.px(22, 12, leather[0])  # Oko w profilu, rysowane po pomniejszeniu postaci.
+    positioned.outline(k=0.31)
+    mount.paste(positioned, 0, 0)
+    return mount
 
 
 def scorpion_rider():
@@ -719,11 +774,11 @@ def scorpion_rider():
 
 # =========================================================================== TROLLE
 TROLLS = {
-    'forest_troll': dict(skin='#5e6e44', moss='#4a7a2e', hair='#3a4a24', tree=True, tusks=False, belly=False),
-    'mountain_troll': dict(skin='#7c8690', moss=None, hair='#4a5058', tree=False, tusks=True, belly=False, snow=True),
-    'cave_troll': dict(skin='#b4a894', moss=None, hair=None, tree=False, tusks=False, belly=True),
-    'plague_troll': dict(skin='#4a4e40', moss=None, hair=None, tree=False, tusks=False, belly=False, plague=True),
-    'plague_troll_boss': dict(skin='#3e463c', moss=None, hair=None, tree=False, tusks=False, belly=True, plague=True, big=True),
+    'forest_troll': dict(skin='#626848', moss='#646f3f', hair='#45472e', tree=True, tusks=False, belly=False),
+    'mountain_troll': dict(skin='#78838a', moss=None, hair=None, tree=False, tusks=True, belly=False, snow=True),
+    'cave_troll': dict(skin='#a0998c', moss=None, hair=None, tree=False, tusks=False, belly=True),
+    'plague_troll': dict(skin='#5b5957', moss=None, hair=None, tree=False, tusks=False, belly=False, plague=True),
+    'plague_troll_boss': dict(skin='#52484d', moss=None, hair=None, tree=False, tusks=False, belly=True, plague=True, big=True),
 }
 
 
@@ -736,21 +791,25 @@ def troll(name):
     X = lambda x: x + ox
     Y = lambda y: y + oy
     sk = P(t['skin'], 6, 0.42)
-    tex = tex_warts(0.08, 3) if not t.get('plague') else chain(tex_warts(0.14, 3), tex_spots(-2, 0.05, 7, 2))
+    tex = tex_warts(0.035, 3)
     # dalsza noga + ręka
     b.part(b.C([(X(13), Y(30)), (X(10), Y(36)), (X(12), Y(42))], [3.2, 2.6, 2.4]), sk[:4], R=2)
     b.part(b.C([(X(12), Y(42)), (X(16), Y(42.5))], 1.4), sk[:3], R=1)
-    b.part(b.C([(X(19), Y(15)), (X(23), Y(25)), (X(25), Y(34)), (X(26), Y(39))], [2.6, 2.3, 2.0, 2.2]), sk[:4], R=1.8)
+    b.part(b.C([(X(17), Y(15)), (X(22), Y(23)), (X(26), Y(29)), (X(28), Y(34))], [3.8, 3.0, 2.0, 2.2]), sk[:4], R=2.4)
     # tułów – zgarbiony, pochylony do przodu
-    body = b.E(X(15), Y(22), 8.2, 10.5, 28)
+    body = b.E(X(15), Y(20), 9.2, 11.5, 32)
     if t.get('belly'):
-        body |= b.E(X(16), Y(28), 7, 6)
+        body |= b.E(X(16), Y(27), 8, 6.5)
     b.part(body, sk, R=6, tex=tex, vgrad=0.1)
     if t.get('plague'):   # narośla i dodatkowa kończyna
-        for (gx, gy, r) in ((10, 16, 2.4), (8, 22, 1.8), (13, 12, 1.6)):
-            b.part(b.E(X(gx), Y(gy), r, r), P('#6a5a48', 5, 0.4), R=1.5)
-            b.px(X(gx), Y(gy), (150, 140, 90, 255))
+        for gx, gy, r in ((10, 13, 2.8), (7, 20, 1.8), (15, 10, 2.5)):
+            b.part(b.E(X(gx), Y(gy), r, r), P('#795444', 5, 0.4), R=1.8)
+            b.px(X(gx), Y(gy - 1), '#a47b54')
         b.part(b.C([(X(9), Y(20)), (X(4), Y(24)), (X(3), Y(29))], [1.3, 1.0, 0.8]), sk[:4], R=1)
+        if t.get('big'):
+            for x, y, ex in ((9, 13, 5), (13, 11, 11), (17, 10, 19)):
+                b.part(b.P([(X(x - 2), Y(y)), (X(ex), Y(y - 6)), (X(x + 3), Y(y + 1))]), sk[1:], R=1.8)
+            b.part(b.C([(X(11), Y(21)), (X(7), Y(28)), (X(3), Y(35))], [2.2, 1.5, 0.9]), sk[:4], R=1.5)
     if t.get('moss'):
         mp = P(t['moss'], 5, 0.4)
         moss = b.E(X(12), Y(14), 6, 4.5, 20) | b.E(X(8), Y(20), 3, 5) | b.E(X(17), Y(12), 3.5, 2.5)
@@ -759,32 +818,43 @@ def troll(name):
             sx = X(7 + k * 2); sy = Y(18 + (k % 3) * 2)
             b.line(sx, sy, sx - 0.4, sy + 3 + k % 2, mp[1])
     if t.get('tree'):   # drzewko wyrastające z grzbietu
-        b.line(X(10), Y(10), X(9), Y(2), (80, 60, 40, 255))
+        b.part(b.C([(X(13), Y(13)), (X(11), Y(9)), (X(9), Y(3))], [1.3, 0.9, 0.5]), P('#584938', 4, 0.38), R=1.1)
         tp = P('#3e6a30', 5, 0.4)
-        for k, (cx, cy, rx) in enumerate(((9, 3, 2.0), (9, 5.5, 3.0), (9, 8, 3.6))):
+        for cx, cy, rx in ((9, 8, 3.6), (9, 5.5, 3.0), (9, 3, 2.0)):
             b.part(b.P([(X(cx - rx), Y(cy + 1.5)), (X(cx), Y(cy - 2.2)), (X(cx + rx), Y(cy + 1.5))]), tp, R=1.5)
-        b.part(b.E(X(14), Y(9), 2, 1.6), P('#5a8a3a', 4, 0.4), R=1)
+        b.px(X(8), Y(3), tp[4]); b.px(X(7), Y(7), tp[4])
+        leaf = P('#708c44', 5, 0.4)
+        b.part(b.E(X(16), Y(9), 2.4, 1.8, -25), leaf, R=1.4)
+        b.part(b.E(X(8), Y(15), 2.4, 1.8, 20), leaf, R=1.4)
+        b.line(X(8), Y(16), X(6), Y(20), leaf[2])
     if t.get('snow'):
-        for (sx, sy) in ((12, 12), (13, 12), (14, 12), (11, 13), (17, 11), (18, 11)):
-            b.px(X(sx), Y(sy), (236, 244, 250, 255))
+        frost = P('#a3b5ba', 5, 0.38)
+        for x, y, w in ((8, 15, 5), (12, 10, 5), (17, 8, 6)):
+            b.part(b.P([(X(x), Y(y + 4)), (X(x + 1), Y(y + 1)), (X(x + 3), Y(y)),
+                        (X(x + w), Y(y + 3)), (X(x + 2), Y(y + 5))]), frost, R=2.4)
+    if name == 'cave_troll':
+        b.part(b.E(X(19), Y(25), 6.5, 5, -15), P('#beb19c', 5, 0.35), R=3.4)
+        for x, y in ((13, 13), (9, 17), (11, 20), (17, 17)):
+            b.line(X(x), Y(y), X(x + 2), Y(y + 1), sk[2])
     # bliższa noga – krótka, ugięta
     b.part(b.C([(X(16), Y(31)), (X(20), Y(36)), (X(18), Y(42))], [3.6, 2.8, 2.6]), sk, R=2.2, tex=tex)
     b.part(b.C([(X(17), Y(42.5)), (X(23), Y(42.5))], 1.5), sk[:4], R=1)
     # głowa – nisko, wysunięta do przodu
-    hx_, hy = X(25), Y(13)
-    b.part(b.E(hx_, hy, 4.2, 3.8, 10), sk, R=2.6, tex=tex_warts(0.1, 8))
+    hx_, hy = X(25), Y(14 if t.get('belly') else 12)
+    b.part(b.E(hx_, hy, 5.0, 4.0, 10), sk, R=2.9)
     # ucho (spiczaste, do tyłu)
     b.part(b.P([(hx_ - 2, hy - 1), (hx_ - 6, hy - 4), (hx_ - 2.5, hy + 1.5)]), sk[1:], R=1)
     # wielki zwisający nos
-    b.part(b.C([(hx_ + 3, hy - 0.5), (hx_ + 5.5, hy + 1.5), (hx_ + 5, hy + 3.5)], [1.4, 1.5, 1.2]), sk[1:], R=1.2)
+    b.part(b.C([(hx_ + 2, hy - 0.6), (hx_ + 5, hy + 1.3), (hx_ + 4, hy + 2.4)], [1.5, 1.5, 1.2]), sk[1:], R=1.3)
     # oko, brew, paszcza
     b.line(hx_, hy - 1.5, hx_ + 3, hy - 1, sk[0])
     b.px(hx_ + 2, hy - 0.5, (250, 210, 80, 255) if not t.get('plague') else (200, 240, 90, 255))
     b.line(hx_ + 1, hy + 2.6, hx_ + 3.5, hy + 2.4, (40, 20, 20, 255))
     if t.get('tusks'):
-        b.px(hx_ + 3, hy + 1.6, (236, 232, 210, 255)); b.px(hx_ + 3, hy + 1.2, (236, 232, 210, 255))
+        b.line(hx_ + 3, hy + 4, hx_ + 4, hy + 1, '#e0d3b5')
     if t.get('plague'):   # długi język
-        b.part(b.C([(hx_ + 3, hy + 3), (hx_ + 4, hy + 7), (hx_ + 2.5, hy + 10)], [0.9, 0.8, 0.6]), P('#a84a5a', 4, 0.35), R=1)
+        b.part(b.E(hx_ + 2, hy + 3.8, 3.2, 2.3, 20), P('#321f26', 4, 0.35), R=1.5)
+        b.part(b.C([(hx_ + 3, hy + 4), (hx_ + 5, hy + 8), (hx_ + 4, hy + 12)], [1.0, 0.9, 0.5]), P('#9c535a', 4, 0.35), R=1)
         for k in range(3):
             b.px(hx_ + 1.5 + k, hy + 3, (230, 220, 190, 255))
     if t.get('hair'):
@@ -793,13 +863,13 @@ def troll(name):
         if t.get('moss'):   # broda z mchu
             b.part(b.C([(hx_ + 1, hy + 3), (hx_ + 1, hy + 7)], [1.6, 0.8]), P(t['moss'], 4, 0.35), R=1, tex=tex_fur(0.3, 2))
     # bliższa ręka – długa, do ziemi, wielka dłoń z pazurami
-    b.part(b.C([(X(21), Y(16)), (X(26), Y(25)), (X(29), Y(33)), (X(30), Y(39))], [3.0, 2.6, 2.2, 2.4]), sk, R=2, tex=tex)
-    b.part(b.E(X(30.5), Y(40), 2.8, 2.2), sk[1:], R=1.5)
+    fist_x = 29 if t.get('snow') else 14 if name == 'cave_troll' else 27
+    b.part(b.C([(X(13), Y(15)), (X(10), Y(23)), (X(fist_x - 4), Y(32)), (X(fist_x), Y(39))],
+               [4.3, 3.2, 2.4, 2.9]), sk, R=3, tex=tex)
+    b.part(b.E(X(fist_x), Y(40), 3.7 if t.get('big') else 3, 2.4), sk[1:], R=2)
     claw = (220, 212, 190, 255) if not t.get('plague') else (150, 150, 110, 255)
     for k in range(3):
-        b.line(X(29 + k * 1.5), Y(42), X(30 + k * 1.5), Y(43.5), claw)
-    if t.get('big'):
-        b.part(b.E(X(30.5), Y(40), 2.8, 2.2), sk[1:], R=1.5)
+        b.line(X(fist_x - 2 + k * 1.5), Y(41), X(fist_x - 1 + k * 1.5), Y(42.5), claw)
     return b.finish()
 
 
@@ -891,30 +961,21 @@ def czerwiec_swarm():
 def thought_thief():
     """Złodziej Myśli – fioletowy kot o skrzydłach nietoperza, wielkich uszach i świecących oczach."""
     b = Beast(34, 32, 'thought_thief')
-    fur = P('#4e3a78', 6, 0.42)
-    wing = P('#5a3a6a', 5, 0.4)
-    # dalsze skrzydło
-    b.part(b.P([(13, 13), (5, 2), (2, 9), (4, 12), (2, 17), (9, 16)]), wing[:4], R=2, alpha=235)
-    # ogon – długi, puszysty na końcu
-    b.part(b.C([(8, 24), (3, 26), (2, 21), (5, 18)], [1.4, 1.3, 1.6, 2.2]), fur, R=1.5, tex=tex_fur(0.2, 3))
-    # tułów (siedzący)
-    b.part(b.E(14, 22, 6.5, 6, 5), fur, R=4, tex=tex_fur(0.15, 2))
-    b.part(b.C([(17, 25), (19, 29), (21, 29.5)], [1.6, 1.4, 1.2]), fur[1:], R=1)
-    b.part(b.C([(11, 26), (12, 29), (14, 29.5)], [1.8, 1.5, 1.2]), fur[:5], R=1)
-    # bliższe skrzydło – błona z palcami
-    b.part(b.P([(15, 14), (21, 1), (25, 3), (26, 9), (30, 10), (28, 15), (31, 18), (22, 18)]), wing, R=2.5)
-    for (x0, y0, x1, y1) in ((16, 14, 21, 1), (21, 1, 26, 9), (21, 1, 28, 15), (21, 1, 31, 18)):
-        b.line(x0, y0, x1, y1, wing[0])
-    # głowa z wielkimi uszami
-    hx_, hy = 22, 18
-    b.part(b.P([(hx_ - 3, hy - 2), (hx_ - 4, hy - 9), (hx_, hy - 3)]), fur[1:], R=1)
-    b.part(b.P([(hx_ + 1, hy - 3), (hx_ + 4, hy - 9), (hx_ + 4, hy - 1)]), fur, R=1)
-    b.px(hx_ + 3, hy - 5, (200, 140, 190, 255)); b.px(hx_ - 3, hy - 5, (180, 120, 170, 255))
-    b.part(b.E(hx_, hy, 4.0, 3.4), fur, R=2.4)
-    b.part(b.E(hx_ + 3, hy + 1.2, 1.6, 1.2), fur[2:], R=1)
-    for ex in (hx_ - 0.5, hx_ + 2):
-        b.px(ex, hy - 0.5, (255, 230, 90, 255))
-    b.px(hx_ + 4, hy + 1, (60, 30, 60, 255))
+    fur = P('#524071', 5, 0.48)
+    wing = P('#74527f', 5, 0.46)
+    b.part(b.C([(11, 24), (6, 22), (4, 17), (6, 12)], [2.1, 1.6, 1.3, 0.9]), fur, R=1.7)
+    b.part(b.P([(4, 15), (2, 10), (4, 5), (6, 10), (8, 7), (9, 10), (7, 14)]), fur, R=1.6)
+    b.part(b.P([(14, 19), (11, 8), (10, 4), (16, 8), (18, 13), (22, 17)]), wing[:4], R=1.6)
+    b.part(b.E(15, 23, 7.1, 5.2, -24), fur, R=3.5)
+    b.part(b.C([(12, 25), (15, 28), (17, 28)], [2.3, 1.4, 0.8]), fur, R=1.5)
+    b.part(b.P([(22, 18), (19, 15), (9, 17), (5, 21), (10, 20), (9, 25), (15, 23),
+                (15, 28), (20, 25), (23, 22)]), wing, R=2.2)
+    b.line(20, 18, 7, 20, wing[2]); b.line(20, 18, 11, 24, wing[1]); b.line(21, 19, 16, 26, wing[1])
+    b.part(b.P([(20, 13), (19, 6), (23, 8), (25, 12), (27, 5), (29, 8), (28, 13),
+                (30, 16), (28, 19), (23, 19), (20, 17)]), fur, R=2.8)
+    b.line(22, 11, 20, 8, wing[2]); b.line(27, 11, 28, 7, wing[3])
+    b.line(26, 17, 29, 17, wing[3]); b.px(30, 16, '#211c31')
+    b.px(23, 14, '#d6a9dd'); b.px(27, 14, '#efd0ef'); b.px(27, 15, fur[0])
     return b.finish()
 
 
@@ -944,72 +1005,95 @@ def peszak():
 
 # =========================================================================== PTAKI
 def rogodziob():
-    """Smoczy Ptak – pierzasty drapieżnik z rogowym grzebieniem na czaszce, zębatym dziobem i długim ogonem."""
-    b = Beast(46, 42, 'rogodziob')
-    fe = P('#2e2a30', 6, 0.42)
-    red = P('#8a2a24', 5, 0.4)
-    lg = P('#4a4038', 5, 0.35)
-    # dalsza noga
-    b.part(b.C([(19, 27), (16, 33), (18, 40)], [2.4, 1.4, 1.1]), lg[:4], R=1.5)
-    b.part(b.C([(18, 40), (22, 40.5)], 0.9), lg[:3], R=1)
-    # ogon – długi, łuskowaty
-    b.part(b.C([(15, 24), (8, 28), (3, 33), (1, 38)], [3.2, 2.4, 1.6, 0.9]), fe, R=2, tex=tex_scales(2))
-    # dalsze skrzydło (uniesione)
-    b.part(b.P([(18, 16), (12, 4), (8, 1), (10, 7), (6, 6), (9, 11), (5, 12), (12, 17)]), red[:4], R=2, tex=tex_feathers(2, 1, 4))
-    # tułów
-    b.part(b.E(21, 22, 8.5, 6.5, -10), fe, R=5, tex=tex_feathers(3, 1, 2))
-    # bliższe skrzydło – czarne z czerwienią, pióra jak kolce
-    wing = b.P([(20, 17), (14, 8), (17, 4), (16, 9), (21, 6), (20, 11), (25, 9), (23, 14), (28, 14), (25, 20)])
-    b.part(wing, fe, R=2.5, tex=tex_feathers(2, 1, 9))
-    for (x0, y0, x1, y1) in ((19, 15, 15, 8), (21, 15, 20, 9), (23, 16, 24, 11)):
-        b.line(x0, y0, x1, y1, red[2])
-    # bliższa noga – szponiasta
-    b.part(b.E(24, 26, 3.6, 4.5), fe[1:], R=2.5, tex=tex_feathers(2, 1, 5))
-    b.part(b.C([(25, 29), (27, 34), (25, 40)], [2.0, 1.4, 1.1]), lg, R=1.5)
-    for (dx, dy) in ((5, 1), (3, 1.5), (-3, 1)):
-        b.line(25, 40, 25 + dx, 40 + dy, lg[1])
-    b.px(30, 41, (220, 210, 190, 255)); b.px(28, 41, (220, 210, 190, 255))
-    # szyja + głowa z rogowym grzebieniem
-    b.part(b.C([(27, 18), (31, 12), (33, 9)], [3.0, 2.4, 2.2]), fe, R=2, tex=tex_feathers(2, 1, 6))
-    b.part(b.E(35, 8, 3.6, 3.0), fe, R=2)
-    b.part(b.P([(32, 6), (29, 0), (34, 2), (37, 5)]), P('#b8a080', 4, 0.35), R=1.2)   # róg/grzebień
-    b.part(b.P([(37, 6), (45, 9), (43, 11), (37, 11)]), P('#5a4a3e', 4, 0.35), R=1)   # górna szczęka
-    b.part(b.P([(37, 11), (42, 11.5), (37, 13)]), P('#4a3a30', 4, 0.35), R=1)
-    for k in range(3):
-        b.px(38 + k * 2, 11, (236, 230, 210, 255))
-    b.px(35, 7, (255, 200, 60, 255)); b.px(36, 7, (40, 20, 10, 255))
-    return b.finish()
+    c = Canvas(46, 42)
+    feather = tuple(map(hx, ('#201d2a', '#2c3044', '#3e465d', '#536079', '#687e96', '#93a5b0')))
+    rust = tuple(map(hx, ('#30212b', '#4d2832', '#6f3434', '#9e4f3f', '#c37550')))
+    horn = tuple(map(hx, ('#362a28', '#60453a', '#826144', '#a98456', '#ccb286', '#e8cfa0')))
+    # Dalsza noga i długi, łuskowaty ogon.
+    c.poly([(24, 24), (28, 25), (27, 31), (29, 36), (32, 37), (31, 39),
+            (27, 39), (25, 37), (25, 33), (23, 30)], horn[0])
+    c.hline(28, 31, 38, horn[2])
+    c.poly([(19, 24), (22, 28), (16, 30), (10, 34), (4, 37), (2, 37),
+            (7, 33), (10, 29), (14, 26)], feather[2])
+    c.line(6, 34, 14, 29, feather[4])
+    # W oddali widoczny tylko węższy, uniesiony zarys skrzydła.
+    c.poly([(24, 20), (21, 17), (17, 10), (17, 4), (20, 6), (23, 11),
+            (23, 7), (26, 11), (28, 16)], feather[1])
+    c.line(18, 6, 22, 13, feather[3])
+    c.poly([(13, 25), (16, 19), (21, 16), (25, 16), (29, 13), (30, 10),
+            (34, 9), (36, 13), (33, 17), (32, 21), (29, 26), (26, 29),
+            (20, 30), (15, 28)], feather[3])
+    c.poly([(15, 25), (18, 24), (22, 25), (25, 24), (28, 22), (29, 25),
+            (26, 28), (20, 29), (16, 27)], feather[1])
+    c.poly([(26, 25), (29, 20), (30, 16), (33, 13), (35, 14), (32, 19),
+            (32, 23), (29, 26)], horn[2])
+    c.poly([(30, 18), (32, 15), (34, 14), (32, 18), (31, 22), (29, 23)], horn[3])
+    c.line(30, 19, 31, 17, horn[4]); c.line(28, 23, 29, 22, horn[1])
+    c.line(28, 16, 30, 13, feather[4]); c.px(30, 12, feather[5])
+    c.poly([(20, 27), (25, 26), (25, 30), (22, 33), (22, 37), (24, 39),
+            (23, 40), (18, 40), (19, 37), (19, 34), (18, 31)], feather[2])
+    c.line(22, 32, 20, 35, horn[3]); c.hline(18, 22, 39, horn[2]); c.px(24, 39, horn[4])
+    # Duże skrzydło o rozdzielonych, ciemnych lotkach i rdzawych pokrywach.
+    c.poly([(25, 19), (19, 15), (12, 13), (7, 12), (2, 13), (7, 14), (10, 16),
+            (3, 17), (8, 18), (13, 18), (6, 21), (10, 22), (16, 20), (10, 25),
+            (14, 25), (20, 22), (17, 26), (22, 25), (26, 22)], feather[1])
+    c.poly([(23, 20), (19, 17), (14, 15), (8, 14), (13, 16), (10, 17),
+            (15, 17), (12, 20), (18, 19), (16, 23), (20, 21), (22, 22)], feather[4])
+    c.line(19, 17, 13, 15, feather[2]); c.line(18, 19, 12, 19, feather[2])
+    c.poly([(24, 19), (22, 17), (17, 15), (13, 15), (16, 17), (15, 18),
+            (19, 18), (18, 20), (22, 21)], rust[3])
+    c.line(17, 16, 21, 18, rust[4]); c.px(20, 20, rust[2])
+    c.line(9, 21, 14, 19, feather[2]); c.line(13, 24, 19, 21, feather[3])
+    # Wysoki róg wyrasta z czoła, nad okiem i hakowatym dziobem.
+    c.poly([(32, 11), (32, 7), (35, 6), (36, 9), (40, 9), (41, 12),
+            (38, 15), (34, 15), (31, 14)], feather[4])
+    c.poly([(33, 9), (32, 4), (33, 1), (36, 3), (38, 5), (39, 9), (36, 10)], horn[2])
+    c.poly([(33, 5), (33, 2), (35, 3), (37, 6), (37, 8), (35, 7)], horn[4])
+    c.poly([(38, 10), (41, 9), (44, 11), (44, 14), (42, 16), (42, 13),
+            (38, 13), (37, 12)], horn[3])
+    c.line(38, 10, 41, 10, horn[4]); c.line(38, 13, 42, 13, horn[1]); c.px(43, 14, horn[2])
+    c.hline(35, 37, 11, feather[0]); c.px(36, 11, hx('#f4bc61'))
+    c.outline(k=0.34)
+    return c
 
 
 def lisciopior():
-    """Liściopiór – święty ptak o złoto-zielonych piórach przypominających liście; długie pióra ogona."""
-    b = Beast(36, 34, 'lisciopior')
-    gold = P('#c09a2a', 6, 0.42)
-    green = P('#5a8a2a', 5, 0.42)
-    # ogon – długie pióra-liście
-    for k, (ex, ey) in enumerate(((2, 30), (5, 32), (9, 33))):
-        b.part(b.C([(14, 22), ((14 + ex) / 2, (22 + ey) / 2 + 1), (ex, ey)], [1.6, 1.8, 0.8]), green if k % 2 else gold, R=1.5)
-    # dalsze skrzydło
-    b.part(b.P([(16, 15), (6, 2), (3, 6), (8, 9), (4, 12), (12, 18)]), green[:4], R=2, tex=tex_feathers(2, 1, 1))
-    # tułów
-    b.part(b.E(18, 18, 5.5, 6.5, 20), gold, R=3.5, tex=tex_feathers(2, 1, 2))
-    b.part(b.E(19, 21, 3, 3.6), green[2:], R=2)
-    # nogi
-    for lx in (17, 20):
-        b.line(lx, 24, lx, 28, (120, 90, 40, 255)); b.line(lx, 28, lx + 2, 28, (120, 90, 40, 255))
-    # bliższe skrzydło – uniesione, pióra jak liście
-    w = b.P([(19, 14), (23, 1), (28, 3), (26, 6), (31, 6), (28, 10), (33, 11), (27, 15), (22, 18)])
-    b.part(w, gold, R=2.5, tex=tex_feathers(2, 1, 7))
-    for (x0, y0, x1, y1) in ((21, 14, 24, 3), (22, 15, 29, 7), (23, 16, 31, 11)):
-        b.line(x0, y0, x1, y1, green[2])
-    # głowa z czubem
-    hx_, hy = 23, 9
-    b.part(b.E(hx_, hy, 3.2, 2.9), gold, R=2)
-    for k in range(4):
-        b.line(hx_ - 1 + k * 0.5, hy - 2.5, hx_ - 3 + k, hy - 6 - (k % 2), green[2 + (k % 2)])
-    b.part(b.P([(hx_ + 2.5, hy - 0.5), (hx_ + 6, hy + 1), (hx_ + 2.5, hy + 2)]), P('#d8b040', 4, 0.35), R=1)
-    b.px(hx_ + 1, hy - 0.6, (40, 30, 10, 255)); b.px(hx_ + 1, hy - 1.4, (255, 240, 160, 255))
-    return b.finish()
+    c = Canvas(36, 34)
+    leaf = ramp(hx('#66814c'), 6, 0.48)
+    gold = ramp(hx('#a89349'), 5, 0.44)
+    wood = ramp(hx('#8d7651'), 5, 0.42)
+    # Dalsze skrzydło jest wzniesione. Pomiędzy lotkami widać osobne wcięcia.
+    c.poly([(20, 20), (15, 15), (13, 10), (14, 5), (17, 2), (18, 7),
+            (20, 4), (21, 9), (23, 8), (23, 14)], leaf[1])
+    c.poly([(16, 11), (16, 6), (17, 3), (18, 8), (20, 7), (20, 11), (18, 14)], leaf[3])
+    # Ogon ze zwężających się liści, nogi widoczne poniżej piersi.
+    c.poly([(17, 21), (18, 24), (14, 27), (9, 29), (5, 32), (6, 29),
+            (11, 25), (6, 26), (3, 28), (4, 25), (10, 23)], leaf[2])
+    c.line(5, 26, 14, 23, leaf[4]); c.line(8, 29, 14, 25, gold[3])
+    c.line(21, 23, 20, 28, wood[1]); c.line(20, 28, 22, 29, wood[2])
+    c.line(24, 23, 24, 27, wood[3]); c.line(24, 27, 27, 27, wood[3])
+    c.px(27, 28, wood[4]); c.px(22, 30, wood[2])
+    c.poly([(12, 22), (15, 17), (19, 16), (23, 13), (26, 14), (27, 19),
+            (25, 23), (21, 25), (17, 25)], leaf[3])
+    c.poly([(23, 15), (26, 15), (26, 19), (24, 22), (21, 23), (22, 19)], gold[3])
+    c.line(24, 18, 23, 21, gold[4]); c.px(21, 23, gold[2])
+    # Bliższe skrzydło, z długimi i krótkimi lotkami w kształcie liści.
+    c.poly([(21, 19), (16, 16), (9, 11), (3, 4), (3, 8), (7, 14), (2, 12),
+            (5, 17), (10, 19), (5, 19), (8, 22), (13, 23), (17, 22)], leaf[1])
+    c.poly([(18, 19), (13, 16), (8, 12), (4, 6), (9, 9), (13, 13), (18, 15), (21, 18)], leaf[4])
+    c.poly([(15, 21), (10, 19), (6, 15), (10, 16), (14, 17), (18, 20)], leaf[3])
+    c.poly([(12, 22), (8, 20), (13, 20), (17, 21)], leaf[4])
+    c.line(8, 11, 16, 16, leaf[5]); c.line(8, 16, 14, 19, leaf[4])
+    # Gałązkowy czub, wyraźny profil i haczykowaty dziób.
+    c.line(25, 11, 23, 4, wood[2]); c.line(23, 4, 21, 3, gold[4])
+    c.line(24, 8, 26, 5, gold[4]); c.line(26, 5, 26, 3, gold[3])
+    c.poly([(22, 13), (24, 9), (27, 8), (30, 10), (30, 13), (28, 16),
+            (25, 17), (22, 15)], gold[3])
+    c.poly([(24, 11), (26, 9), (28, 9), (29, 11), (26, 13)], gold[4])
+    c.poly([(29, 10), (32, 11), (34, 13), (33, 15), (32, 14), (31, 13), (28, 13)], wood[3])
+    c.line(30, 11, 32, 12, wood[4]); c.px(28, 11, leaf[0])
+    c.outline(k=0.33)
+    return c
 
 
 # =========================================================================== duże zwierzęta
@@ -1119,24 +1203,26 @@ def zmijorosl():
 def torfun():
     """Torfun – bagienna istota z mchu, torfu i korzeni; garbata, długoręka, z zielonymi ślepiami."""
     b = Beast(34, 42, 'torfun')
-    moss = P('#4a5a2e', 6, 0.42)
-    root = P('#4a3a28', 5, 0.38)
-    b.part(b.C([(13, 28), (11, 35), (12, 41)], [3.0, 2.4, 2.4]), root[:4], R=2)
-    b.part(b.C([(18, 14), (22, 23), (24, 32)], [2.2, 2.0, 1.8]), moss[:4], R=1.5)
-    b.part(b.E(15, 21, 7.5, 10, 18), moss, R=5, tex=chain(tex_fur(0.3, 3), tex_spots(-2, 0.04, 2, 2)))
-    for k in range(7):   # zwisające strzępy
-        x = 8 + k * 2.2
-        b.line(x, 27 + k % 2, x - 0.5, 33 + (k % 3), moss[1 + k % 2])
-    b.part(b.C([(17, 28), (19, 35), (18, 41)], [3.2, 2.6, 2.6]), root, R=2)
-    hx_, hy = 22, 11
-    b.part(b.E(hx_, hy, 4.2, 4.2), moss, R=2.6, tex=tex_fur(0.25, 6))
-    b.px(hx_ + 1, hy, (170, 255, 120, 255)); b.px(hx_ + 3, hy, (170, 255, 120, 255))
-    b.line(hx_ + 0.5, hy + 2.5, hx_ + 3.5, hy + 2.5, (30, 30, 20, 255))
-    b.part(b.C([(21, 15), (26, 22), (28, 30), (28, 35)], [2.4, 2.0, 1.8, 1.6]), root, R=1.5)
-    for k in range(3):
-        b.line(27 + k, 35, 27 + k * 1.5, 38, root[1])
-    for (x, y) in ((11, 13), (16, 10), (19, 8)):
-        b.line(x, y, x - 1, y - 3, root[2])
+    moss = P('#646a39', 5, 0.43)
+    root = P('#594a32', 5, 0.45)
+    b.part(b.C([(15, 25), (12, 33), (12, 39), (8, 40)], [3.0, 2.0, 1.6, 0.9]), root[:4], R=2)
+    b.part(b.C([(21, 14), (26, 23), (28, 31), (29, 35)], [2.7, 2.1, 1.5, 1.4]), root[:4], R=1.8)
+    b.part(b.P([(8, 13), (13, 8), (19, 7), (24, 11), (23, 17), (20, 23), (17, 28),
+                (13, 26), (10, 24), (7, 20)]), root, R=4)
+    b.part(b.P([(8, 14), (11, 9), (15, 8), (18, 5), (23, 7), (27, 11), (25, 15),
+                (21, 14), (19, 17), (17, 13), (13, 16), (12, 14)]), moss, R=3)
+    b.part(b.C([(17, 25), (22, 32), (19, 38), (23, 40)], [3.1, 2.3, 1.7, 0.8]), root, R=2.0)
+    b.part(b.C([(12, 13), (10, 19), (7, 27), (9, 34)], [3.2, 2.6, 1.7, 1.8]), root, R=2.5)
+    for x, y, ex, ey in ((9, 32, 6, 38), (10, 34, 10, 38), (28, 33, 32, 38), (27, 31, 28, 37),
+                         (12, 19, 13, 25), (19, 16, 17, 23), (15, 9, 15, 5)):
+        b.line(x, y, ex, ey, root[2])
+    b.line(10, 15, 8, 21, moss[3]); b.line(8, 21, 7, 27, moss[2])
+    b.part(b.P([(19, 11), (22, 9), (26, 10), (29, 13), (28, 18), (24, 21), (20, 18), (18, 15)]), root, R=2.2)
+    # Rozrzucone po całej głowie oczy, z ciemną oprawą oddzielającą je od kory.
+    for x, y in ((21, 12), (24, 11), (27, 13), (19, 14), (23, 14), (26, 16), (21, 17), (24, 18)):
+        b.line(x, y, x + 1, y, '#27281d')
+        b.px(x, y, '#d5dc95' if (x, y) in ((23, 14), (27, 13)) else '#a3b460')
+    b.line(22, 18, 23, 22, moss[2]); b.line(24, 18, 26, 21, moss[1])
     return b.finish()
 
 
@@ -1161,36 +1247,61 @@ def hasai():
 
 # =========================================================================== nowe istoty z podręcznika / lore
 def wywerna():
-    """Wywerna – smukła, łuskowata, dwie silne tylne łapy, błoniaste skrzydła, wąska głowa, grzechotka na ogonie."""
-    b = Beast(46, 40, 'wywerna')
-    sc = P('#3e5236', 6, 0.42)
-    mem = P('#4a5a3a', 5, 0.38)
-    # dalsze skrzydło
-    b.part(b.P([(20, 14), (14, 0), (6, 2), (8, 6), (2, 8), (8, 12), (4, 15), (16, 18)]), mem[:4], R=2)
-    # ogon z grzechotką
-    b.part(b.C([(14, 24), (8, 28), (4, 33), (8, 37), (14, 37)], [3.0, 2.4, 1.8, 1.4, 1.2]), sc, R=2, tex=tex_scales(3))
-    for k in range(4):
-        b.part(b.E(15 + k * 1.6, 37 - k * 0.2, 1.3, 1.5), P('#a89070', 4, 0.35), R=1)
-    # tułów
-    b.part(b.E(21, 22, 8.5, 6.2, -15), sc, R=4.5, tex=tex_scales(1), vgrad=0.1)
-    b.part(b.E(23, 25, 5, 3.5, -15), P('#8a9a6a', 4, 0.35), R=2)
-    # nogi
-    b.part(b.E(20, 27, 3.5, 4.5), sc[1:], R=2.5)
-    b.part(b.C([(20, 30), (23, 34), (20, 38)], [2.0, 1.5, 1.2]), sc, R=1.5)
-    for dx in (4, 2, -2):
-        b.line(20, 38, 20 + dx, 39, (210, 200, 170, 255))
-    # bliższe skrzydło – błona rozpięta na palcach
-    w = b.P([(22, 16), (28, 2), (36, 0), (33, 5), (38, 8), (32, 10), (34, 15), (26, 19)])
-    b.part(w, mem, R=2.5)
-    for (x0, y0, x1, y1) in ((24, 15, 28, 2), (28, 2, 36, 0), (28, 2, 38, 8), (28, 2, 34, 15)):
-        b.line(x0, y0, x1, y1, sc[1])
-    # długa, giętka szyja i wąska głowa
-    b.part(b.C([(27, 19), (32, 16), (36, 17), (39, 15)], [2.6, 2.0, 1.8, 1.6]), sc, R=1.8, tex=tex_scales(4))
-    b.part(b.P([(38, 12.5), (45, 15), (44, 17), (38, 17.5)]), sc, R=1.5)
-    b.line(40, 16.5, 44, 16.2, (60, 20, 20, 255))
-    b.px(40, 14, (230, 220, 120, 255))
-    b.px(45, 18, (150, 230, 80, 255)); b.px(45, 19, (120, 200, 60, 200))   # kropla jadu
-    return b.finish()
+    c = Canvas(46, 40)
+    scale = tuple(map(hx, ('#222925', '#303f30', '#485841', '#637650', '#839762', '#a8b783')))
+    belly = tuple(map(hx, ('#3b3428', '#655234', '#917744', '#b69a5d', '#d1b87c')))
+    membrane = tuple(map(hx, ('#332525', '#493327', '#634631', '#855a37', '#ac7749', '#c39764')))
+    # Dalszy płat skrzydła i jego twardsza krawędź.
+    c.poly([(24, 21), (24, 15), (27, 9), (30, 6), (35, 5), (39, 6), (35, 8),
+            (33, 11), (32, 10), (29, 13), (29, 16), (26, 15)], membrane[1])
+    c.line(25, 18, 30, 7, scale[2]); c.line(30, 7, 36, 6, membrane[3])
+    # Ogon zakręca w lewo. Grzechotka jest oddzielona od łap pustą przestrzenią.
+    c.poly([(19, 22), (21, 26), (14, 28), (9, 29), (6, 31), (6, 34), (10, 36),
+            (14, 35), (16, 33), (17, 34), (15, 37), (10, 38), (5, 37), (3, 34),
+            (4, 30), (8, 27), (13, 25)], scale[2])
+    c.line(6, 30, 13, 26, scale[4]); c.line(4, 34, 7, 36, scale[4])
+    for x, y in ((15, 34), (16, 32), (17, 30)):
+        c.ellipse(x, y, 1.5, 1.5, belly[2])
+        c.px(x, y-1, belly[4])
+    # Dwie tylne łapy, zgięte w stawach i rozdzielone w sylwetce.
+    c.poly([(26, 23), (29, 22), (30, 25), (29, 28), (33, 30), (33, 33),
+            (31, 34), (30, 32), (27, 30), (26, 27)], scale[1])
+    c.line(32, 32, 34, 33, belly[2]); c.px(35, 33, belly[3])
+    c.poly([(17, 23), (22, 22), (24, 26), (22, 28), (22, 30), (26, 33),
+            (25, 36), (27, 37), (25, 38), (22, 37), (23, 34), (20, 32),
+            (18, 29), (17, 27)], scale[3])
+    c.poly([(21, 25), (24, 26), (22, 28), (22, 30), (26, 33), (25, 36),
+            (23, 35), (24, 33), (20, 31), (20, 29)], scale[2])
+    c.line(19, 27, 20, 30, scale[4]); c.line(23, 35, 22, 37, scale[2])
+    c.hline(25, 28, 37, belly[3])
+    # Tułów i szyja układają się w jedną linię pod skrzydłami.
+    c.poly([(14, 24), (15, 19), (20, 17), (25, 18), (29, 16), (29, 13),
+            (31, 10), (35, 10), (38, 13), (37, 17), (34, 15), (33, 15),
+            (32, 19), (28, 24), (23, 27), (19, 27)], scale[2])
+    c.poly([(18, 21), (23, 21), (28, 20), (31, 17), (31, 14), (33, 12), (35, 12),
+            (34, 14), (32, 19), (28, 24), (23, 26), (20, 24)], belly[2])
+    c.line(26, 23, 30, 20, belly[3])
+    c.line(30, 17, 32, 18, belly[1]); c.line(28, 19, 29, 21, belly[1])
+    # Bliższe skrzydło dzielą trzy duże płaty między palcami.
+    c.poly([(22, 23), (19, 20), (15, 17), (11, 16), (7, 19), (8, 14), (5, 12),
+            (2, 14), (3, 9), (1, 6), (5, 4), (11, 3), (15, 1), (19, 6),
+            (22, 12), (24, 17), (24, 20)], membrane[1])
+    c.poly([(15, 3), (11, 4), (5, 6), (3, 6), (6, 8), (11, 9), (16, 13), (20, 18)], membrane[4])
+    c.poly([(15, 6), (12, 9), (7, 11), (8, 14), (10, 13), (15, 14), (19, 18),
+            (22, 20)], membrane[3])
+    c.poly([(17, 12), (19, 16), (20, 18), (15, 15), (11, 14), (8, 14), (12, 12)], membrane[2])
+    c.poly([(20, 9), (17, 6), (19, 13), (20, 16), (23, 20), (23, 16)], membrane[3])
+    c.line(3, 6, 14, 2, scale[4]); c.line(14, 2, 21, 12, scale[3])
+    c.line(6, 6, 12, 4, membrane[5]); c.px(15, 2, scale[5])
+    c.line(21, 12, 23, 19, scale[3]); c.line(15, 5, 8, 13, membrane[2])
+    # Wąski pysk i duże ucho; paszcza podkreślona ciemną linią.
+    c.poly([(33, 12), (33, 8), (36, 10), (39, 11), (41, 13), (44, 14), (44, 16),
+            (41, 17), (38, 17), (36, 15), (33, 15)], scale[3])
+    c.line(34, 9, 35, 11, membrane[3]); c.line(36, 11, 40, 13, scale[4])
+    c.line(39, 16, 43, 15, scale[0]); c.px(41, 16, belly[4])
+    c.px(39, 13, hx('#d5bc78')); c.px(43, 14, scale[1]); c.px(44, 17, hx('#adc16b'))
+    c.outline(k=0.33)
+    return c
 
 
 def pozeracz_dusz():
@@ -1354,6 +1465,106 @@ def zombie():
     return b.finish()
 
 
+def wolf():
+    b = Beast(32, 32, 'wolf')
+    fur = P('#6e7276', 5, 0.4)
+    pale = P('#aba7a0', 4, 0.35)
+    b.part(b.C([(12, 22), (11, 25), (13, 28)], [1.6, 0.9, 0.8]), fur[:3], R=1.3)
+    b.part(b.C([(22, 22), (23, 28), (25, 28)], [1.5, 0.8, 0.7]), fur[:3], R=1.3)
+    b.part(b.P([(10, 18), (7, 17), (4, 20), (3, 24), (2, 25), (5, 25), (8, 23), (11, 20)]), fur, R=1.9)
+    b.part(b.P([(7, 19), (10, 16), (15, 16), (20, 14), (23, 15), (25, 20), (22, 23),
+                (17, 23), (14, 22), (10, 23), (8, 22)]), fur, R=3.1)
+    b.part(b.P([(19, 19), (23, 17), (25, 19), (23, 23), (19, 24), (17, 22)]), pale[:3], R=1.8)
+    b.part(b.C([(10, 21), (12, 23), (9, 26), (10, 29), (12, 29)], [2.1, 1.5, 0.8, 0.9, 0.8]), fur, R=1.3)
+    b.part(b.C([(21, 22), (20, 26), (21, 29), (23, 29)], [1.8, 1.1, 0.8, 0.8]), fur, R=1.3)
+    b.part(b.P([(21, 14), (21, 10), (24, 13), (26, 12), (27, 15), (29, 16), (28, 18),
+                (25, 19), (23, 21), (20, 19), (19, 17)]), fur, R=2.1)
+    b.line(24, 18, 28, 17, pale[2]); b.px(29, 16, '#2a272b')
+    b.px(25, 14, '#d0a46e'); b.px(22, 12, fur[0])
+    return b.finish()
+
+
+def woolly_rhino():
+    b = Beast(32, 32, 'woolly_rhino')
+    fur = P('#765642', 5, 0.44)
+    face = P('#62534d', 5, 0.4)
+    ivory = P('#d0b78e', 5, 0.38)
+    for x in (9, 20):
+        b.part(b.C([(x, 22), (x, 28), (x + 2, 28)], [2.2, 1.7, 1.2]), fur[:3], R=1.8)
+    b.part(b.C([(5, 19), (2, 22)], [1.3, 0.7]), fur[:4], R=1.1)
+    b.part(b.P([(4, 17), (8, 13), (12, 13), (15, 10), (19, 10), (23, 13), (25, 20),
+                (23, 24), (20, 23), (16, 25), (14, 24), (11, 25), (9, 23), (6, 24), (3, 21)]), fur, R=4)
+    b.part(b.P([(5, 19), (8, 17), (12, 16), (14, 14), (19, 14), (21, 18), (19, 19),
+                (18, 22), (15, 20), (14, 22), (11, 21), (10, 23), (8, 20)]), fur[1:4], R=2.6, edge=False)
+    for x in (7, 18):
+        b.part(b.C([(x, 22), (x, 27), (x + 2, 28)], [2.5, 1.8, 1.2]), fur, R=1.6)
+        b.line(x - 1, 29, x + 2, 29, face[0])
+    b.part(b.P([(20, 15), (20, 12), (23, 14), (24, 17), (28, 20), (29, 23),
+                (26, 25), (23, 24), (21, 22), (19, 20)]), face, R=2.7)
+    b.part(b.P([(24, 19), (25, 15), (26, 18), (26, 20)]), ivory[:4], R=1.3)
+    b.part(b.P([(26, 22), (28, 17), (29, 13), (30, 15), (30, 19), (29, 22)]), ivory, R=1.7)
+    b.line(28, 20, 29, 15, ivory[4]); b.px(23, 18, '#bc9c71')
+    b.px(27, 23, face[0]); b.line(25, 24, 27, 24, face[0])
+    return b.finish()
+
+
+def lanar_colossus():
+    b = Beast(32, 40, 'lanar_colossus')
+    stone = P('#aa8d65', 6, 0.42)
+    crystal = P('#50a9cb', 5, 0.46)
+    b.part(b.P([(10, 24), (16, 24), (15, 31), (14, 36), (10, 37), (7, 36), (8, 32)]), stone[:5], R=3)
+    b.part(b.P([(18, 24), (24, 25), (25, 30), (24, 33), (26, 36), (23, 37), (18, 37), (17, 32)]), stone, R=3)
+    b.part(b.P([(6, 11), (11, 10), (12, 17), (9, 23), (8, 30), (3, 31), (2, 28), (3, 20)]), stone, R=3)
+    b.part(b.P([(10, 11), (15, 9), (22, 11), (25, 16), (22, 21), (22, 26), (16, 29),
+                (11, 26), (11, 22), (8, 17)]), stone, R=5)
+    b.part(b.P([(22, 12), (26, 11), (28, 15), (27, 20), (29, 23), (30, 29), (27, 32),
+                (23, 31), (22, 27), (23, 22), (21, 19)]), stone, R=3.5)
+    b.part(b.P([(12, 4), (16, 2), (21, 4), (21, 8), (19, 12), (15, 13), (12, 10), (11, 7)]), stone, R=2.6)
+    b.part(b.P([(14, 16), (17, 12), (21, 15), (21, 19), (17, 23), (14, 21)]), crystal, R=2.1)
+    b.line(16, 16, 17, 13, crystal[4]); b.line(16, 16, 17, 21, crystal[1])
+    b.part(b.P([(23, 13), (25, 7), (28, 10), (27, 14)]), crystal[:4], R=1.4)
+    b.line(12, 23, 15, 25, stone[0]); b.line(15, 25, 19, 25, stone[1])
+    b.line(24, 23, 28, 25, stone[0]); b.line(8, 32, 13, 32, stone[1])
+    b.px(14, 7, crystal[4]); b.px(19, 7, crystal[3]); b.px(17, 5, '#bbf3fa')
+    return b.finish()
+
+
+def skamienialy_drwal():
+    c = Canvas(32, 40)
+    bark = ramp(hx('#72675a'), 6, 0.48)
+    stone = ramp(hx('#a09d8e'), 5, 0.42)
+    moss = ramp(hx('#777550'), 4, 0.35)
+    # Korzenie, rozgałęzienia i pień wyrastający w miejscu ramion.
+    c.poly([(13, 26), (18, 26), (17, 33), (13, 35), (11, 37), (3, 37),
+            (5, 35), (10, 34), (10, 30)], bark[1])
+    c.poly([(16, 27), (22, 26), (22, 32), (24, 34), (28, 36), (26, 37),
+            (21, 36), (19, 34), (16, 38), (13, 38), (15, 34)], bark[2])
+    c.line(7, 35, 11, 34, stone[2]); c.line(21, 34, 25, 36, stone[2])
+    c.poly([(11, 30), (10, 24), (11, 18), (9, 15), (6, 13), (4, 8),
+            (5, 6), (7, 10), (11, 11), (11, 7), (8, 3), (10, 2), (13, 5),
+            (15, 8), (16, 5), (16, 2), (19, 4), (18, 10), (21, 10), (23, 15),
+            (20, 20), (21, 26), (20, 32), (17, 34), (13, 33)], bark[2])
+    c.poly([(10, 7), (11, 5), (14, 9), (15, 12), (18, 11), (20, 14), (17, 17),
+            (14, 19), (14, 24), (13, 28), (14, 31), (12, 30), (11, 25), (12, 21),
+            (12, 17), (9, 13), (7, 12), (5, 8), (8, 11), (12, 12)], bark[4])
+    # Szare, odłupane płaszczyzny tworzą twarz wrośniętą w pień.
+    c.poly([(16, 12), (20, 11), (21, 14), (20, 17), (17, 19), (15, 17), (15, 14)], stone[2])
+    c.line(16, 14, 20, 13, stone[4])
+    c.px(16, 15, bark[0]); c.px(19, 14, bark[0])
+    c.line(17, 17, 19, 16, bark[1]); c.line(16, 21, 16, 25, stone[0])
+    c.line(18, 24, 17, 29, bark[0]); c.line(13, 32, 11, 35, bark[0])
+    c.line(8, 12, 10, 13, moss[3]); c.line(12, 24, 12, 27, moss[2])
+    # Gałąź w kształcie ręki zaciska się na drewnianym trzonku.
+    c.poly([(19, 19), (22, 17), (23, 20), (24, 22), (27, 21), (28, 23),
+            (25, 26), (22, 25), (19, 22)], bark[3])
+    c.line(28, 12, 24, 29, bark[0]); c.line(29, 12, 25, 29, hx('#a28258'))
+    c.poly([(26, 9), (30, 10), (30, 14), (28, 16), (24, 14), (25, 11)], stone[3])
+    c.line(26, 9, 24, 14, stone[4]); c.px(29, 13, stone[1])
+    c.poly([(25, 20), (27, 21), (27, 23), (25, 24), (23, 23)], bark[4])
+    c.outline(k=0.33)
+    return c
+
+
 # =========================================================================== rejestr (nadpisuje grafiki z monsters.py)
 OVERRIDES = {
     'kurhaniec': kurhaniec, 'krwawe_piora_rider': krwawe_piora_rider,
@@ -1367,4 +1578,5 @@ OVERRIDES = {
     'zmijorosl': zmijorosl, 'torfun': torfun, 'hasai': hasai,
     'wywerna': wywerna, 'pozeracz_dusz': pozeracz_dusz, 'nienazwany': nienazwany, 'pomiot_kainera': pomiot_kainera,
     'krwiopij': krwiopij, 'rat': rat, 'bloodhound': hound, 'magma_golem': magma_golem, 'zombie': zombie,
+    'wolf': wolf, 'woolly_rhino': woolly_rhino, 'lanar_colossus': lanar_colossus, 'skamienialy_drwal': skamienialy_drwal,
 }

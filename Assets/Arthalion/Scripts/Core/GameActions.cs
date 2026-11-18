@@ -85,28 +85,31 @@ namespace Arthalion
             if (WarnKnownTrap(np)) return false;
             if (lava && WarnHazard(np)) return false;
             if (TooHeavyToMove()) return false;
+            var from = player.Pos;
             player.x = np.x; player.y = np.y;
             if (lava) HazardEnter(player);
             float cost = level.map.MoveCost(np.x, np.y);
             if (player.Has("stealth")) { cost *= 1.3f; PracticeStealth(); }
-            FinishPlayerStep((int)(100 * cost));
+            FinishPlayerStep((int)(100 * cost), from);
             return true;
         }
 
         bool SwapWithActor(Actor actor, P2 destination)
         {
+            var from = player.Pos;
             actor.x = player.x; actor.y = player.y;
             player.x = destination.x; player.y = destination.y;
             TriggerTrap(level.ObjectAt(actor.x, actor.y), actor);
-            FinishPlayerStep(100);
+            FinishPlayerStep(100, from);
             return true;
         }
 
-        void FinishPlayerStep(int cost)
+        void FinishPlayerStep(int cost, P2 from)
         {
             if (player.dead) return;
             TriggerTrap(level.ObjectAt(player.x, player.y), player);
             if (player.dead) return;
+            RecordTrailStep(from);
             EndPlayerAction(cost);
             AfterStep();
         }
@@ -354,6 +357,7 @@ namespace Arthalion
             if (!PlayerCanAct) return;
             switch (o.kind)
             {
+                case "trail_end": ConfirmTrail(o); return;
                 case "channel": Msg(o.name == "Źródło kaskady" ? "Ze skały bije źródło – stąd woda spływa korytem przez trzy zastawki." : "Kamienne koryto kaskady. Zastawki otwiera się i zamyka przy samych zastawkach.", MsgType.Info); return;
                 case "trap":
                     if (TrapKnown(o)) DisarmTrap(o);

@@ -104,6 +104,8 @@ namespace Arthalion
                     bi++;
                 }
             }
+            // Zachowaj identyfikatory obiektów zapisywanych po trzech dawnych tabliczkach.
+            if (depth == 0 && def.id == "smocze_lasy") res.nextObjectId += 3;
             PlaceStoryObjects(def, depth);
             if (depth == 0 && def.house != null) PlaceHouseForSale(def, seed);
             if (floor == 0) PlaceTraps(def, depth, seed);
@@ -115,6 +117,7 @@ namespace Arthalion
             if (depth == 0 && (def.id == "dolina_kosci" || def.id == "smocze_lasy")) PlaceDragonRemains(def);
             BalanceSpawns(def, depth, seed);
             PlaceStoryObjects(def, depth, late: true);
+            if (depth == 0) PlaceQuestTrails(def.id);
             if (def.dungeon?.id == "wrota_halls" && depth == def.UndergroundLevels) BuildDeathGateChamber();
             if (depth == 0 && def.tower != null) PlaceTowerEntrance(def);
             foreach (var chest in res.objects)
@@ -3024,12 +3027,16 @@ namespace Arthalion
             for (int x = x0; x <= x1 + 4; x++)
             {
                 int inset = x <= x1 ? 0 : (x - x1);          // dziób zwęża się ku przodowi
-                for (int y = y0 + inset; y <= y1 - inset; y++) m.SetG(x, y, "dock");
+                for (int y = y0 + inset; y <= y1 - inset; y++)
+                {
+                    m.SetG(x, y, "dock");
+                    m.variant[m.I(x, y)] = (byte)((x + 2 * y) % 3);
+                }
             }
             foreach (var p in new[] { new P2(15, 13), new P2(23, 14) }) m.SetF(p.x, p.y, "support_beam");   // maszty
             foreach (var p in new[] { new P2(x0 + 1, y0), new P2(x0 + 2, y0), new P2(x0 + 1, y1), new P2(19, y0), new P2(26, y1), new P2(27, y0) })
                 m.SetF(p.x, p.y, rng.Chance(0.5) ? "barrel" : "crate");
-            var hatch = lv.AddObject("exit", x0 + 1, 14, "stairs_down", false, false);
+            var hatch = lv.AddObject("exit", x0 + 1, 14, "ship_hatch", false, false);
             hatch.data = "world"; hatch.name = "Luk pod pokład";
             lv.entries["start"] = new P2(x0 + 4, 14);
             lv.entries["enemies"] = new P2(x1 - 2, 14);

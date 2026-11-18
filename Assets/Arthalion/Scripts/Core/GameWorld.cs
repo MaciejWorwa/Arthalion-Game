@@ -105,6 +105,7 @@ namespace Arthalion
 
         void LoadLevel(string locId, int depth, string entry, out bool layoutChanged)
         {
+            if (entry != null) state.trailAttempt = null;
             var ld = db.Location(locId);
             tempLevelState = null;
             wards.Clear();
@@ -564,6 +565,8 @@ namespace Arthalion
 
         bool SpawnWindowOpen(SpawnPoint sp, MonsterDef def)
         {
+            // Po odejściu z leża ten sam niebieski smok może wrócić wyłącznie na powierzchni.
+            if (def.id == "blue_dragon" && (Var("dragon_peace") > 0 || DragonDefeated("wild_blue_dragon"))) return false;
             bool night = Calendar.IsNight(state.time);
             if ((sp.night || (def.nightOnly && !(def.id == "bies" && level.depth > 0))) && !night) return false;
             if (def.dayOnly && night || def.fullMoonOnly && !(night && Calendar.FullMoon(state.time))) return false;
@@ -588,7 +591,7 @@ namespace Arthalion
                 var md = db.Monster(sp.monster);
                 if (md == null || !SpawnWindowOpen(sp, md)) continue;
                 bool timed = sp.night || md.nightOnly || md.fullMoonOnly || md.dayOnly;
-                if (missingOnly && ((!timed && sp.monster != "great_vulture") || living.Contains(sp.id))) continue;
+                if (missingOnly && (living.Contains(sp.id) || (!timed && sp.monster != "great_vulture" && !sp.restoreMissing))) continue;
                 if (hourly && (!timed || P2.Cheb(new P2(sp.x, sp.y), player.Pos) < 8)) continue;
                 if (ls.deadSpawns.Contains(sp.id))
                 {
@@ -604,7 +607,6 @@ namespace Arthalion
             && state.quests.TryGetValue("main", out var main) && !main.failed
             && (main.done || main.stage == "return_key" || main.stage == "gates" || main.stage == "choice");
         static string DragonDefeatedKey(string id) => "dragon_defeated_" + id;
-        const string SeaDragonMetKey = "sea_dragon_met";
 
         bool DragonDefeated(string id) => Var(DragonDefeatedKey(id)) > 0
             || U.GetOr(state.pc.killsByType, id) > 0
@@ -624,7 +626,7 @@ namespace Arthalion
             }
         }
 
-        bool SeaDragonAvailable => DragonStoryResolved && Var(SeaDragonMetKey) == 0 && !DragonDefeated("sea_dragon");
+        bool SeaDragonAvailable => DragonStoryResolved && state.encounter == null && !DragonDefeated("sea_dragon");
 
         // Jedno losowanie na fazę księżyca lub tydzień sezonu. Odnaleziony smok wraca w następnym
         // odpowiednim oknie, jeśli przeżył spotkanie; jego gatunek nigdy nie odnawia się po śmierci.
@@ -765,12 +767,14 @@ namespace Arthalion
             if (LeaveScenario()) return;
             OnLeaveJailLocation();
             bool wasEncounter = level != null && level.isEncounter;
+            bool wasSeaEncounter = wasEncounter && state.encounter?.sea == true;
             state.encounter = null;
+            state.trailAttempt = null;
             SaveLevelState();
             state.mode = "world";
             level = null;
             if (!wasEncounter) state.worldNode = state.location;
-            Msg(wasEncounter ? "Wracasz na szlak." : "Wychodzisz na trakt. Mapa świata przed tobą.", MsgType.System);
+            Msg(wasSeaEncounter ? "Wracasz do rejsu." : wasEncounter ? "Wracasz na szlak." : "Wychodzisz na trakt. Mapa świata przed tobą.", MsgType.System);
             OnLevelChanged?.Invoke();
         }
 
@@ -783,6 +787,8 @@ namespace Arthalion
                 return;
             }
             SaveLevelState();
+            state.encounter = null;
+            state.trailAttempt = null;
             var c = state.pc;
             state.mode = "local";
             wards.Clear();
@@ -852,17 +858,13 @@ namespace Arthalion
             var ids = new List<string>();
             if (must != null) foreach (var kv in must) for (int i = 0; i < kv.Value; i++) ids.Add(kv.Key);
             while (ids.Count < count) { string mid = rng.Weighted(monsters); if (mid == null) break; ids.Add(mid); }
-            if (ids.Contains("sea_dragon"))
-            {
-                if (!SeaDragonAvailable) return;
-                SetVar(SeaDragonMetKey, 1);
-            }
-            BeginEncounter(biome, ids, name, kingdom, sea, alerted);
+            if (ids.Contains("sea_dragon") && (!sea || !SeaDragonAvailable)) return;
+            BeginEncounter(new EncounterSave { biome = biome, name = name, kingdom = kingdom, sea = sea, alerted = alerted, monsters = ids });
         }
 
         /// <summary>Mapa walki w drodze (na morzu – pokład statku otoczony głęboką wodą) i przeciwnicy. Skład trafia do zapisu,
         /// więc wczytanie gry w trakcie walki zaczyna ją od nowa z tymi samymi przeciwnikami.</summary>
-        void BeginEncounter(string biome, List<string> ids, string name, string kingdom, bool sea, bool alerted)
+        void BeginEncounter(EncounterSave encounter, P2? savedPosition = null)
         {
             SaveLevelState();
             state.mode = "local";
@@ -870,17 +872,47 @@ namespace Arthalion
             long seed = state.seed + state.time.day * 13 + state.time.minute;
             bool winter = Calendar.IsWinter(state.time);
             var climateLocation = TravelClimateLocation();
-            level = sea ? Gen.GenerateShipDeck(seed, winter, climateLocation) : Gen.GenerateEncounter(biome, seed, winter, climateLocation);
-            level.name = name;
+            level = encounter.sea ? Gen.GenerateShipDeck(seed, winter, climateLocation)
+                : Gen.GenerateEncounter(encounter.biome ?? "plains", seed, winter, climateLocation);
+            level.name = encounter.name ?? "Walka w drodze";
             tempLevelState = new LevelState();
-            state.encounter = new EncounterSave { biome = biome, name = name, kingdom = kingdom, sea = sea, alerted = alerted, monsters = new List<string>(ids) };
+            state.encounter = encounter;
             PlacePlayer("start");
-            if (sea) PlaceDeckEnemies(ids);
-            else PlaceRoadEnemies(ids, new Rng(seed + 2971), alerted);
+            if (encounter.lootAfterVictory != null)
+            {
+                level.items.AddRange(encounter.lootAfterVictory);
+                if (savedPosition is P2 p && level.map.In(p) && !level.Blocked(p.x, p.y))
+                {
+                    player.x = p.x;
+                    player.y = p.y;
+                }
+            }
+            else if (encounter.sea) PlaceDeckEnemies(encounter.monsters);
+            else PlaceRoadEnemies(encounter.monsters, new Rng(seed + 2971), encounter.alerted);
             UpdateVisibility();
-            Msg(name + (sea ? "! Walcz na pokładzie albo użyj luku na rufie, by statek spróbował odpłynąć."
-                : "! Walcz albo spróbuj uciec drogą po przeciwnej stronie mapy."), MsgType.Bad);
+            if (encounter.lootAfterVictory == null)
+                Msg(level.name + (encounter.sea ? "! Użyj luku na rufie, by uciec ze starcia i wrócić do rejsu."
+                    : "! Walcz albo spróbuj uciec drogą po przeciwnej stronie mapy."), MsgType.Bad);
             OnLevelChanged?.Invoke();
+        }
+
+        P2 SeaDragonLootPosition(P2 from)
+        {
+            var map = level.map;
+            var reachable = MapGenerator.ReachableFrom(level, player.Pos);
+            var closest = player.Pos;
+            float distance = P2.Dist(from, closest);
+            for (int y = 0; y < map.h; y++)
+                for (int x = 0; x < map.w; x++)
+                {
+                    if (!reachable[map.I(x, y)] || map.GId(x, y) != "dock" || level.Blocked(x, y)) continue;
+                    var p = new P2(x, y);
+                    float d = P2.Dist(from, p);
+                    if (d >= distance) continue;
+                    closest = p;
+                    distance = d;
+                }
+            return closest;
         }
 
         void PlaceDeckEnemies(List<string> ids)
@@ -967,7 +999,7 @@ namespace Arthalion
             if (e == null || e.monsters == null || e.monsters.Count == 0) { state.encounter = null; return; }
             if (e.monsters.Contains("sea_dragon"))
             {
-                if (!DragonStoryResolved || DragonDefeated("sea_dragon"))
+                if (!DragonStoryResolved || (DragonDefeated("sea_dragon") && e.lootAfterVictory == null))
                 {
                     state.encounter = null;
                     state.mode = "world";
@@ -975,9 +1007,8 @@ namespace Arthalion
                     OnLevelChanged?.Invoke();
                     return;
                 }
-                SetVar(SeaDragonMetKey, 1); // kontynuacja tego samego spotkania, także w starszym zapisie
             }
-            BeginEncounter(e.biome ?? "plains", e.monsters, e.name ?? "Walka w drodze", e.kingdom, e.sea, e.alerted);
+            BeginEncounter(e, new P2(state.px, state.py));
         }
 
         /// <summary>Thadwen: dzień po odetkaniu kaskady suche tarasy po wschodniej stronie koryta zielenieją (zadanie „Kaskada Thadwen”).</summary>

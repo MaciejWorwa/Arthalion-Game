@@ -330,12 +330,18 @@ namespace Arthalion.UnityGame
                     if (game.IsOwnedContainer(o) && !(o.open && o.items.Count == 0))
                         sb.Append("\n").Append(UIStyle.Col((o.locked ? "Zamknięta na zamek · " : "") + "cudza własność (PPM – kradzież)", UIStyle.dim));
                     else if (o.kind == "well") sb.Append("\n").Append(UIStyle.Col("PPM – napij się, nabierz wody", UIStyle.dim));
+                    else if (IsShipHatch(o)) sb.Append("\n").Append(UIStyle.Col(ShipHatchHint, UIStyle.dim));
+                    else if (o.kind == "trail_end") sb.Append("\n").Append(UIStyle.Col("Cel obejścia · E albo LPM przy przedmiocie", UIStyle.dim));
                 }
                 foreach (var gi in lv.items) if (gi.x == t.x && gi.y == t.y) sb.Append(sb.Length > 0 ? "\n" : "").Append(game.StackName(gi.stack));
                 // samo podłoże (trawa, bruk…) nie ma dymka – można je obejrzeć pod PPM
             }
             if (sb.Length > 0) tooltipText = sb.ToString();
         }
+
+        const string ShipHatchHint = "Wracasz do rejsu. W trakcie walki użycie luku oznacza ucieczkę ze starcia.";
+
+        bool IsShipHatch(MapObject o) => o.kind == "exit" && o.data == "world" && game.state.encounter?.sea == true;
 
         string ObjName(MapObject o)
         {

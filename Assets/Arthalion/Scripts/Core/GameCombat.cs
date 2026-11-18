@@ -139,8 +139,10 @@ namespace Arthalion
         {
             var res = new AttackResult();
             if (def == null || def.dead) return res;
+            if (def == player && att != null) TrailSpotted(att);
             if (att != null && def.x != att.x) att.flipX = def.x < att.x;
-            if (!ranged && att != null) Fx("attack", att.Pos, def.Pos);   // animacja wypadu
+            if (att != null && (!ranged || (ab == null && att is MonsterActor dragon && dragon.def.tags.Contains("dragon"))))
+                Fx("attack", att.Pos, def.Pos);   // animacja wypadu
             if (level != null && level.isDeathRealm && def == player && att is MonsterActor)
             {
                 res.hit = true;
@@ -556,6 +558,12 @@ namespace Arthalion
                     }
                 }
                 // łup
+                var lootPosition = m.Pos;
+                if (m.def.id == "sea_dragon" && state.encounter?.sea == true)
+                {
+                    lootPosition = SeaDragonLootPosition(m.Pos);
+                    Msg("Załoga wyciąga smoczy łup na pokład.", MsgType.Good);
+                }
                 foreach (var l in m.def.loot)
                 {
                     float ch = l.chance;
@@ -564,15 +572,16 @@ namespace Arthalion
                     {
                         var drop = new ItemStack(l.item, rng.Range(l.min, Math.Max(l.min, l.max)));
                         if ((db.Item(l.item)?.durability ?? 0) > 0) Gear.SetCond(db, drop, 0.2f + rng.Next(50) / 100f);   // broń i pancerz po walce są poobijane
-                        DropItem(a.x, a.y, drop);
+                        DropItem(lootPosition.x, lootPosition.y, drop);
                     }
                 }
-                if (m.def.gold > 0) { int g = rng.Range(m.def.gold / 2, m.def.gold); if (g > 0) DropItem(a.x, a.y, new ItemStack("gold", g)); }
+                if (m.def.gold > 0) { int g = rng.Range(m.def.gold / 2, m.def.gold); if (g > 0) DropItem(lootPosition.x, lootPosition.y, new ItemStack("gold", g)); }
                 if (m.spawnId >= 0)
                 {
                     var ls = CurrentLevelState();
                     if (!ls.deadSpawns.Contains(m.spawnId)) ls.deadSpawns.Add(m.spawnId);
-                    ls.respawnDay[m.spawnId] = m.def.tags.Contains("boss") || m.def.tags.Contains("unique") ? int.MaxValue : state.time.day + 5 + rng.Next(5);
+                    ls.respawnDay[m.spawnId] = TrailGuardDefeated(m) || m.def.tags.Contains("boss") || m.def.tags.Contains("unique")
+                        ? int.MaxValue : state.time.day + 5 + rng.Next(5);
                 }
                 if (m.duelChampion) RunScript("flag:duel_killed", null);
                 if (!string.IsNullOrEmpty(m.def.deathScript)) RunScript(m.def.deathScript, null);
@@ -806,6 +815,8 @@ namespace Arthalion
             if (isPlayer && ab.element == "death" && !string.IsNullOrEmpty(state.pc.god) && state.pc.god != "kainer") ChangeFaith(-10);
             string col = ElementColor(ab.element);
             if (isPlayer || CanSee(caster)) Msg((isPlayer ? "Używasz: " : caster.name + " używa: ") + ab.name + ".", isPlayer ? MsgType.Magic : MsgType.Combat);
+            if (caster is MonsterActor dragon && dragon.def.tags.Contains("dragon") && (ab.kind == "spell" || ab.kind == "ranged"))
+                Fx("attack", caster.Pos, target);
             // wsparcie sojusznika: wywar leczy, napar z feromonów wprawia bestię w szał
             if (ab.target == "ally")
             {

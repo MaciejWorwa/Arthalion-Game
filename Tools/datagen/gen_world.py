@@ -184,7 +184,6 @@ STORY_OBJECTS = {
     "slonogrod": [(-1,"Księga załóg","slonogrod_manifest")],
     "elonhall": [(-1,"Sarkofag ze śladem pęknięcia","uspieni_sarcophagus")],
     "bezkresna_puszcza": [(0,"Ukryte klatki kłusowników","poacher_camp"),(-1,"Słowa Równego Żywiołom: ogień","rowny_fire")],
-    "smocze_lasy": [(0,"Kładka do strumienia","granndil_creek"),(0,"Droga przez grzbiet","granndil_ridge"),(0,"Ścieżka po jagody","granndil_berries")],
     "las_ostatniej_piesni": [(-1,"Obręcz między korzeniami","arenda_tiara")],
     "czarny_brod": [(0,"Drogowskaz: stary bród","ford_tracks")],
     "czarne_lustro": [(0,"Ścieżka do obozu rozbójników","camp_path")],
@@ -230,7 +229,6 @@ STORY_MONSTERS = {
 STORY_SPRITES = {
     "wojslaw_family": "sign_smith", "poacher_camp": "chest", "galithia_followup": "notice_board",
     "born_manifest": "lectern", "slonogrod_manifest": "lectern", "kurrak_barrow": "barrow_dug", "kurrak_skulls": "skull_rack",
-    "granndil_creek": "sign_generic", "granndil_ridge": "sign_generic", "granndil_berries": "sign_generic",
     "ford_tracks": "sign_generic", "camp_path": "sign_generic",
     "flour_ledger": "lectern", "flour_shed": "trunk", "cistern_grate": "drain_grate", "names_mardan": "shield_cairn", "names_elf": "banner_scorched",
     "names_nest": "memory_nest", "seal_crate": "chest", "seal_camp": "campfire", "seal_registry": "lectern", "bounty_register": "lectern", "pass_watchtower": "pass_watchtower",

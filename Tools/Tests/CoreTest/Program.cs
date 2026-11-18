@@ -285,6 +285,27 @@ class Program {
     }
     void Talk(Game game, string id) => game.StartDialogue(game.level.actors.OfType<NpcActor>().Single(n => n.npcId == id));
     void OpenClue(Game game, string id) => game.Interact(game.level.objects.Single(o => o.script == "dialogue:dlg_" + id));
+    void Walk(Game game, P2 to) {
+      if (game.player.Pos == to) return;
+      var path = PathFinder.Find(game.level, game.player.Pos, to, 4000, false, false);
+      if (path == null) throw new InvalidOperationException("brak przejścia do " + to);
+      foreach (var p in path) {
+        var step = p - game.player.Pos;
+        if (P2.Cheb(p, game.player.Pos) != 1 || !game.TryMove(step.x, step.y) || game.player.Pos != p)
+          throw new InvalidOperationException("przerwany marsz do " + to + " na " + p);
+      }
+    }
+    void VerifyBypass(Game game, QuestTrail trail) {
+      game.player.x = trail.start.x - 2; game.player.y = trail.start.y;
+      if (!game.player.Has("stealth")) game.ToggleStealth();
+      Walk(game, trail.start);
+      Walk(game, new P2(17, trail.start.y + 5));
+      Walk(game, new P2(30, trail.start.y + 5));
+      Walk(game, trail.end.Pos());
+      Check(game.Var(trail.flag) == 0, trail.name + " wymaga interakcji po dojściu");
+      game.Interact(trail.end);
+      Check(game.Var(trail.flag) == 1, trail.name + " zalicza się po przejściu niezauważenie");
+    }
 
     try {
       BountyChecks(db, gen);
@@ -370,8 +391,25 @@ class Program {
       Talk(g, "soltys_przylesie"); Select(g, "torfun"); Select(g, "hint"); g.EndDialogue();
       g.EnterLocation("hebanowe_moczary", "edge");
       Talk(g, "bagniarz_olek"); Select(g, "route"); Select(g, "end");
+      Check(g.CheckCond("quest:sq_torfun=hunt") && g.Var("torfun_bypass") == 0, "Olek wskazuje drogę bez zaliczania obejścia");
+      var peatTrail = g.level.questTrails.Single();
+      var peatSave = g.SaveToJson();
+      g.level.actors.RemoveAll(a => a is MonsterActor m && m.def.id != "torfun");
+      g.player.x = peatTrail.start.x - 2; g.player.y = peatTrail.start.y;
+      for (int i = 0; i < 8 && g.state.trailAttempt?.spotted != true; i++) g.TryMove(1, 0);
+      Check(g.state.trailAttempt?.spotted == true && g.CheckCond("quest:sq_torfun=hunt"), "wykrycie zamyka próbę, pozostawia aktywne zadanie");
+      var spottedSave = g.SaveToJson();
+      g.LoadFromJson(spottedSave);
+      Check(g.state.trailAttempt?.spotted == true, "wczytanie nie usuwa wykrycia");
+      foreach (var enemy in g.level.actors.OfType<MonsterActor>().Where(m => m.def.id == "torfun").Take(3).ToArray())
+        g.ApplyDamage(enemy, 5000, "fire", g.player);
+      Check(g.CheckCond("quest:sq_torfun=report") && g.Var("torfun_bypass") == 0, "po wykryciu nadal można pokonać trzy torfuny walką");
+      g.LoadFromJson(peatSave);
+      peatTrail = g.level.questTrails.Single();
+      g.level.actors.RemoveAll(a => a is MonsterActor m && m.spawnId != peatTrail.guardId);
+      VerifyBypass(g, peatTrail);
       g.EnterLocation("przylesie", "gate");
-      Talk(g, "soltys_przylesie"); Select(g, "bypass"); Select(g, "done"); Select(g, "end");
+      Talk(g, "soltys_przylesie"); Select(g, "done"); Select(g, "end");
       Check(g.state.quests["sq_torfun"].done && g.Var("torfun_bypass") > 0, "suchy grzbiet kończy zadanie torfunów");
       var inn = g.level.actors.OfType<NpcActor>().First(n => n.role == "innkeeper");
       g.StartDialogue(inn); Select(g, "olek");
@@ -391,11 +429,32 @@ class Program {
       g = NewGame();
       g.StartQuest("sq_zmijorosl");
       g.EnterLocation("smocze_lasy","edge");
-      foreach (string trail in new[] { "creek", "ridge", "berries" }) {
-        OpenClue(g, "granndil_"+trail);
-        g.ChooseOption(0);
-      }
+      Check(g.level.questTrails.Count == 3 && !g.level.objects.Any(o => o.script?.StartsWith("dialogue:dlg_granndil_") == true), "trzy trasy i brak dawnych tabliczek");
+      var forestSave = g.SaveToJson();
+      var first = g.level.questTrails[0];
+      g.player.x = first.end.x; g.player.y = first.end.y;
+      g.Interact(first.end);
+      Check(g.Var(first.flag) == 0, "interakcja u celu bez przejścia nie wystarcza");
+      g.level.actors.RemoveAll(a => a is MonsterActor m && !g.level.questTrails.Exists(t => t.guardId == m.spawnId));
+      g.player.x = first.start.x - 2; g.player.y = first.start.y;
+      for (int i = 0; i < 10 && g.state.trailAttempt?.spotted != true; i++) g.TryMove(1, 0);
+      Check(g.state.trailAttempt?.spotted == true, "żmijorośl wykrywa przejście odsłoniętą ścieżką");
+      Walk(g, new P2(first.start.x - 2, first.start.y));
+      VerifyBypass(g, first);
+      Check(g.Var(first.flag) > 0, "po powrocie na początek można ponowić obejście");
+      foreach (var trail in g.level.questTrails.Skip(1)) VerifyBypass(g, trail);
       Check(g.state.quests["sq_zmijorosl"].stage == "report", "trzy obejścia zastępują walkę z żmijoroślami");
+      g.LoadFromJson(forestSave);
+      g.level.actors.RemoveAll(a => a is MonsterActor m && !g.level.questTrails.Exists(t => t.guardId == m.spawnId));
+      VerifyBypass(g, g.level.questTrails[0]);
+      VerifyBypass(g, g.level.questTrails[1]);
+      var guard = g.level.actors.OfType<MonsterActor>().Single(m => m.spawnId == g.level.questTrails[2].guardId);
+      g.ApplyDamage(guard, 5000, "fire", g.player);
+      Check(g.CheckCond("quest:sq_zmijorosl=report"), "dwa obejścia można połączyć z pokonaniem żmijorośli na trzeciej trasie");
+      g.LoadFromJson(forestSave);
+      foreach (var enemy in g.level.actors.OfType<MonsterActor>().Where(m => m.def.id == "zmijorosl").Take(3).ToArray())
+        g.ApplyDamage(enemy, 5000, "fire", g.player);
+      Check(g.CheckCond("quest:sq_zmijorosl=report"), "trzy żmijorośle nadal można pokonać walką");
 
       g = NewGame();
       g.EnterLocation("grody_drimharow","gate");
@@ -2246,8 +2305,8 @@ class Program {
 
       // 14. Przylesie: tego samego dnia przygotowania, następnego – pierwszy wóz
       var g = NG(); Go(g, "przylesie");
-      g.RunScript("quest:sq_torfun;flag:torfun_route", null);
-      g.StartDialogue(Npc(g, "soltys_przylesie")); Pick(g, "bypass"); Pick(g, "done"); Pick(g, "end");
+      g.RunScript("quest:sq_torfun;flag:torfun_route;flag:torfun_bypass;flag:torfun_track_checked", null);
+      g.StartDialogue(Npc(g, "soltys_przylesie")); Pick(g, "done"); Pick(g, "end");
       g.StartDialogue(Npc(g, "soltys_przylesie"));
       Check(g.dialogue.text.Contains("Jutro puścimy"), "Bogumił tego dnia mówi o przygotowaniach: " + g.dialogue.text);
       g.EndDialogue(); NextDay(g);
@@ -2562,7 +2621,10 @@ class Program {
       }
       foreach (var kv in db.texts) if (kv.Key.EndsWith("_if")) { CondOk("tekst " + kv.Key, kv.Value); Check(db.texts.ContainsKey(kv.Key.Substring(0, kv.Key.Length - 3)), "warunek bez tekstu " + kv.Key); }
       foreach (var e in db.encounters.Values) { CondOk("spotkanie " + e.id, e.reqFlag); foreach (var op in e.options) CondOk("spotkanie " + e.id, op.cond); }
-      foreach (var q in db.quests.Values) foreach (var st in q.stages) { ActOk("zadanie " + q.id, st.onComplete); foreach (var ob in st.objectives) if (ob.type == "flag") CondOk("zadanie " + q.id, ob.target); }
+      foreach (var q in db.quests.Values) foreach (var st in q.stages) {
+        ActOk("zadanie " + q.id, st.onComplete); CondOk("zadanie " + q.id, st.alternative);
+        foreach (var ob in st.objectives) if (ob.type == "flag") CondOk("zadanie " + q.id, ob.target);
+      }
       Check(badDsl.Count == 0, "nieznane warunki/akcje DSL: " + string.Join("; ", badDsl.Take(12)));
       Console.WriteLine("  część 21: OK (kolejność wieści, warunki, usługi kapłana, list gończy, plotki, zdarzenia, sezon modrzenicy)");
     } catch (Exception e) { Check(false, "część 21: " + e); }
@@ -4724,7 +4786,11 @@ class Program {
         (id: "green_dragon", loc: "smocze_lasy", day: 140, invalid: 154),
       };
       g.RunScript("stage:main:dragon", null);
+      Check(!db.Monster("blue_dragon").tags.Contains("flying") && db.Monster("blue_dragon").density == 1,
+        "niebieski smok fabularny chodzi po ziemi i ma zwykłą gęstość pikseli");
       foreach (var d in dragons) {
+        Check(!db.Monster(d.id).tags.Contains("flying") && db.Monster(d.id).density == 1,
+          d.id + " chodzi po ziemi i ma zwykłą gęstość pikseli");
         SetDate(d.day);
         g.SetVar("dragon_found_" + d.id, 1);
         g.SetVar("dragon_peace", 1);
@@ -4733,6 +4799,10 @@ class Program {
       }
 
       g.RunScript("stage:main:return_key", null);
+      SetDate(dragons[0].day);
+      LoadAt(dragons[0].loc);
+      g.ChangeDepth(3, "stairs_up");
+      Check(Find("blue_dragon") == null, "po pokojowym odejściu smok nie wraca do leża, także bez wcześniejszego zapisu lochu");
       g.SetVar("dragon_slain", 1);
       SetDate(dragons[0].day);
       LoadAt(dragons[0].loc);
@@ -4753,6 +4823,11 @@ class Program {
         Check(dragon != null && g.level.actors.OfType<MonsterActor>().Count(m => !m.dead && m.def.id == d.id) == 1,
           d.id + " pozostaje jednym osobnikiem po wczytaniu");
         if (dragon == null) continue;
+        g.LeaveToWorld();
+        g.EnterLocation(d.loc, "start");
+        dragon = Find(d.id);
+        Check(dragon != null, d.id + " można spotkać ponownie po odejściu, gdy przeżył");
+        if (dragon == null) continue;
         g.ApplyDamage(dragon, 10000, "holy", g.player);
         g.LoadFromJson(g.SaveToJson());
         LoadAt(d.loc);
@@ -4767,11 +4842,68 @@ class Program {
       g.SetVar("dragon_peace", 1);
       g.StartEncounterBattle("coast", seaDragons, 1, "Smok morski", "antryian", sea: true);
       Check(Find("sea_dragon") != null, "pierwsze spotkanie z morskim smokiem");
-      g.LoadFromJson(g.SaveToJson());
+      var hatch = g.level.objects.Single(o => o.data == "world");
+      Check(hatch.sprite == "ship_hatch" && !g.level.Blocked(hatch.x, hatch.y),
+        "luk statku ma własną grafikę i jest osiągalny");
+      string seaBattle = g.SaveToJson();
+      g.LoadFromJson(seaBattle);
       Check(Find("sea_dragon") != null, "zapis w czasie spotkania ze smokiem morskim");
-      g.LeaveToWorld();
+      var activeBattle = g.state.encounter;
       g.StartEncounterBattle("coast", seaDragons, 1, "Smok morski", "antryian", sea: true);
-      Check(g.state.encounter == null, "po ucieczce smok morski nie wszczyna drugiego spotkania");
+      Check(g.state.encounter == activeBattle && Find("sea_dragon") != null, "ponowne wywołanie nie rozpoczyna drugiej trwającej walki");
+      hatch = g.level.objects.Single(o => o.data == "world");
+      g.player.x = hatch.x; g.player.y = hatch.y;
+      g.Interact(hatch);
+      Check(g.state.encounter == null && g.state.mode == "world", "użycie luku kończy starcie i pozwala wrócić do rejsu");
+      g.SetVar("sea_dragon_met", 1); // dawny zapis po spotkaniu, które nie zakończyło się pokonaniem smoka
+      g.LoadFromJson(g.SaveToJson());
+      g.StartEncounterBattle("coast", seaDragons, 1, "Smok morski", "antryian", sea: true);
+      Check(g.state.encounter != null && Find("sea_dragon") != null, "żywy smok morski wraca po ucieczce, także w starszym zapisie");
+
+      var defeat = new Game(db);
+      defeat.LoadFromJson(seaBattle);
+      defeat.ApplyDamage(defeat.player, 10000, "holy", defeat.level.actors.OfType<MonsterActor>().Single(m => m.def.id == "sea_dragon"));
+      Check(defeat.player.dead, "próba porażki w walce ze smokiem morskim");
+      defeat.BeginLastJourney();
+      Check(defeat.level.isDeathRealm && defeat.state.encounter == null, "Ostatnia Podróż zamyka przegrane spotkanie");
+      defeat.DeathRealmCaught();
+      defeat.LeaveToWorld();
+      defeat.StartEncounterBattle("coast", seaDragons, 1, "Smok morski", "antryian", sea: true);
+      Check(defeat.state.encounter != null && defeat.level.actors.OfType<MonsterActor>().Count(m => m.def.id == "sea_dragon" && !m.dead) == 1,
+        "po porażce i powrocie do świata można ponownie spotkać jednego morskiego smoka");
+
+      var seaDragon = Find("sea_dragon");
+      if (seaDragon != null)
+      {
+        P2 death = seaDragon.Pos;
+        g.ApplyDamage(seaDragon, 10000, "holy", g.player);
+        var loot = g.level.items.Single(i => i.stack.id == "sea_dragon_blood");
+        P2 shore = new P2(loot.x, loot.y);
+        var map = g.level.map;
+        var reachable = MapGenerator.ReachableFrom(g.level, g.player.Pos);
+        Check(map.GId(shore.x, shore.y) == "dock" && reachable[map.I(shore.x, shore.y)]
+          && !g.level.Blocked(shore.x, shore.y), "łup morskiego smoka leży na osiągalnym pokładzie");
+        Check(!Enumerable.Range(0, reachable.Length).Any(i => reachable[i]
+          && map.GId(i % map.w, i / map.w) == "dock" && !g.level.Blocked(i % map.w, i / map.w)
+          && P2.Dist(death, new P2(i % map.w, i / map.w)) < P2.Dist(death, shore)),
+          "łup leży na najbliższym osiągalnym polu");
+        Check(g.level.items.Count == 3 && g.level.items.All(i => i.x == shore.x && i.y == shore.y),
+          "wszystkie trzy smocze składniki trafiają na to samo pole");
+        g.player.x = shore.x; g.player.y = shore.y;
+        g.LoadFromJson(g.SaveToJson());
+        Check(Find("sea_dragon") == null && g.player.Pos == shore && g.level.items.Count == 3,
+          "zapis po zwycięstwie zachowuje łup, pozycję i śmierć smoka");
+        g.PickUp();
+        int blood = g.CountItem("sea_dragon_blood");
+        g.LoadFromJson(g.SaveToJson());
+        Check(blood > 0 && g.CountItem("sea_dragon_blood") == blood
+          && g.CountItem("sea_dragon_scale") > 0 && g.CountItem("aquamarine_heart") == 1 && g.level.items.Count == 0,
+          "łup można podnieść, a wczytanie go nie powiela");
+      }
+      g.LeaveToWorld();
+      g.LoadFromJson(g.SaveToJson());
+      g.StartEncounterBattle("coast", seaDragons, 1, "Smok morski", "antryian", sea: true);
+      Check(g.state.encounter == null, "po śmierci wczytany smok morski nie pojawia się w nowym spotkaniu");
 
       SetDate(154);
       g.EnterLocation("bastion_sepow", "start");

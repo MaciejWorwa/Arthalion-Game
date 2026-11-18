@@ -1,6 +1,7 @@
 // Arthalion RPG - sztuczna inteligencja potworów i mieszkańców.
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Arthalion
 {
@@ -91,9 +92,18 @@ namespace Arthalion
             if (reactive && !m.provoked && !string.IsNullOrEmpty(def.dialogue)) return 100;
             if (def.ai == "ambush" && !m.aware && !m.roadPatrol.HasValue)
             {
-                bool nearby = P2.Cheb(m.Pos, player.Pos) <= 2;
-                if (!nearby && def.tags.Contains("static")) nearby = ActorSees(m, player, StaticAttackRange(def));
-                if (nearby && !player.Has("stealth")) { m.aware = true; m.lostTurns = 0; if (CanSee(m)) Msg(def.name + " wyłania się z ukrycia!", MsgType.Bad); }
+                bool detects;
+                if (level.questTrails.Exists(t => t.guardId == m.spawnId))
+                    detects = ActorSees(m, player, def.sight);
+                else
+                    detects = !player.Has("stealth") && (P2.Cheb(m.Pos, player.Pos) <= 2
+                        || (def.tags.Contains("static") && ActorSees(m, player, StaticAttackRange(def))));
+                if (detects)
+                {
+                    m.aware = true; m.lostTurns = 0;
+                    TrailSpotted(m);
+                    if (CanSee(m)) Msg(def.name + " wyłania się z ukrycia!", MsgType.Bad);
+                }
                 else return 100;
             }
             Actor target = null;
@@ -103,6 +113,7 @@ namespace Arthalion
             if (m.role != null) target = ScenarioRetarget(m, target);
             if (target != null)
             {
+                if (target == player) TrailSpotted(m);
                 if (!m.aware && target == player && CanSee(m)) Msg(def.name + " zauważa cię!", MsgType.Bad);
                 if (target == player && m.roadPatrol.HasValue && (!m.aware || m.lastSeen != player.Pos))
                     AlertRoadAllies(m);
@@ -167,8 +178,16 @@ namespace Arthalion
                     m.abilityCd = 8;
                     return 100;
                 }
+                bool seaDragon = def.id == "sea_dragon";
+                if (seaDragon && target == player && dist > 1 && !m.Has("root") && level.map.GId(target.x, target.y) == "dock"
+                    && P2.Dirs8.Any(d => SwimTile(def, target.x + d.x, target.y + d.y)) && rng.Chance(0.65))
+                {
+                    var before = m.Pos;
+                    SwimToward(m, target.Pos);
+                    if (m.Pos != before) return 100;
+                }
                 // strzelec przy wrogu: czasem odskakuje, żeby znów mieć pole do strzału (nie gdy unieruchomiony albo przyparty)
-                if (def.ranged > 1 && dist <= 1 && !m.Has("root") && rng.Chance(0.5))
+                if (!seaDragon && def.ranged > 1 && dist <= 1 && !m.Has("root") && rng.Chance(0.5))
                 {
                     var before = m.Pos;
                     StepAway(m, target.Pos);
@@ -234,6 +253,7 @@ namespace Arthalion
                 var t = player;
                 if (ActorSees(n, t, 9))
                 {
+                    TrailSpotted(n);
                     int dist = P2.Cheb(n.Pos, t.Pos);
                     if (dist <= 1) { n.flipX = t.x < n.x; Attack(n, t); return 100; }
                     MoveToward(n, t.Pos); return 100;

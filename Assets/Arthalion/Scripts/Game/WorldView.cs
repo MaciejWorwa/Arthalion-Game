@@ -46,6 +46,7 @@ namespace Arthalion.UnityGame
         readonly List<DynLight> dynLights = new List<DynLight>();
         readonly List<Dying> dying = new List<Dying>();
         readonly HashSet<int> doorCells = new HashSet<int>();
+        const float DragonFeetY = -14f / SpriteLib.PPU;
         Level shownLevel;
         string shownSeason;
         string weather;                 // snow, leaves, fireflies, dust, souls, pollen lub null
@@ -59,13 +60,17 @@ namespace Arthalion.UnityGame
         {
             public GameObject go;
             public SpriteRenderer sr, hpBg, hpFg, shadow;
+            public Sprite still;
+            public Sprite[] strides;
             public Vector3 pos, from, to;
             public float moveT = 1f, moveDur = 0.12f;
             public P2 grid;
             public string sprite;
             public float flash, lungeT = 1f, shakeT, phase, scale = 1f;
             public Vector3 lungeDir;
-            public bool flying, visible;
+            public bool flying, visible, dragon, seaDragon;
+            public int stride;
+            public float groundOffset;
             public Color tint = Color.white;
             public Actor actor;
         }
@@ -202,16 +207,18 @@ namespace Arthalion.UnityGame
             for (int i = 0; i < blendMaps.Length; i++) { bpos[i] = new List<Vector3Int>(); btiles[i] = new List<TileBase>(); }
             var ovT = new TileDef[8];
             var ovB = new int[8];
+            bool ship = lv.isEncounter && game.state.encounter?.sea == true;
             int fi = 0;
             for (int y = 0; y < m.h; y++)
                 for (int x = 0; x < m.w; x++)
                 {
                     var g = m.G(x, y);
                     var cell = new Vector3Int(x, -y, 0);
+                    bool deck = ship && g.id == "dock";
                     pos.Add(cell);
-                    tiles.Add(TileFor(g, m.variant[m.I(x, y)]));
+                    tiles.Add(TileFor(g, m.variant[m.I(x, y)], deck ? "ship_deck" : null));
                     // przejścia podłoża
-                    int n = TerrainBlend.CellOverlays(m, x, y, ovT, ovB);
+                    int n = ship ? 0 : TerrainBlend.CellOverlays(m, x, y, ovT, ovB);
                     int layer = 0;
                     for (int k = Mathf.Max(0, n - blendMaps.Length); k < n; k++)
                     {
@@ -220,11 +227,13 @@ namespace Arthalion.UnityGame
                         bpos[layer].Add(cell); btiles[layer].Add(ov);
                         layer++;
                     }
+                    if (deck) AddShipRails(m, x, y, ref fi);
                     if (m.feature[m.I(x, y)] != 0)
                     {
                         var f = m.F(x, y);
                         var sr = FeatureRenderer(fi++);
-                        string name = FeatureSpriteName(x, y, f, m.variant[m.I(x, y)]);
+                        string name = ship && f.id == "support_beam" ? "ship_mast"
+                            : FeatureSpriteName(x, y, f, m.variant[m.I(x, y)]);
                         sr.sprite = SpriteLib.Get("tiles", name);
                         sr.transform.position = W(x, y);
                         sr.sortingOrder = y * 4 + (f.walk ? 0 : 1);
@@ -338,6 +347,24 @@ namespace Arthalion.UnityGame
             return featurePool[i];
         }
 
+        static readonly string[] RailSprites = { "ship_rail_south", "ship_rail_east", "ship_rail_north", "ship_rail_west" };
+
+        void AddShipRails(MapGrid map, int x, int y, ref int nextRenderer)
+        {
+            for (int i = 0; i < P2.Dirs4.Length; i++)
+            {
+                var direction = P2.Dirs4[i];
+                int nx = x + direction.x, ny = y + direction.y;
+                if (!map.In(nx, ny) || !map.G(nx, ny).water) continue;
+                var rail = FeatureRenderer(nextRenderer++);
+                rail.sprite = SpriteLib.Get("tiles", RailSprites[i]);
+                rail.transform.position = W(x, y);
+                rail.sortingOrder = y * 4;
+                rail.color = Color.white;
+                rail.gameObject.SetActive(true);
+            }
+        }
+
         string SpriteNameFor(string cat, string name, int variant)
         {
             if (variant > 0 && SpriteLib.Has(cat, name + "_" + variant)) return name + "_" + variant;
@@ -357,9 +384,9 @@ namespace Arthalion.UnityGame
             return Color.white;
         }
 
-        TileBase TileFor(TileDef d, int variant)
+        TileBase TileFor(TileDef d, int variant, string spriteOverride = null)
         {
-            string baseName = d.sprite ?? d.id;
+            string baseName = spriteOverride ?? d.sprite ?? d.id;
             bool animated = SpriteLib.Has("tiles", baseName + "_f1");
             string name = animated ? baseName : SpriteNameFor("tiles", baseName, variant);
             string key = name + (d.seasonal ? "@" + shownSeason : "");
@@ -563,17 +590,34 @@ namespace Arthalion.UnityGame
                 {
                     int dist = P2.Cheb(av.grid, a.Pos);
                     if (snap || dist > 2) { av.pos = av.from = av.to = W(a.x, a.y); av.moveT = 1f; }
-                    else { av.from = av.pos; av.to = W(a.x, a.y); av.moveT = 0f; av.moveDur = a == game.player ? 0.11f : 0.14f; }
+                    else
+                    {
+                        av.from = av.pos; av.to = W(a.x, a.y); av.moveT = 0f;
+                        if (av.dragon) av.stride = 1 - av.stride;
+                        av.moveDur = av.seaDragon ? 0.25f : av.dragon ? 0.19f : a == game.player ? 0.11f : 0.14f;
+                    }
                     av.grid = a.Pos;
                 }
                 if (snap) { av.pos = av.from = av.to = W(a.x, a.y); av.moveT = 1f; }
                 av.actor = a;
                 string spr = ActorSprite(a);
-                if (av.sprite != spr) { av.sprite = spr; av.sr.sprite = ActorSpriteObj(a, spr); }
+                if (av.sprite != spr)
+                {
+                    av.sprite = spr;
+                    av.still = av.sr.sprite = ActorSpriteObj(a, spr);
+                    if (av.dragon && !av.seaDragon)
+                        av.groundOffset = DragonFeetY - (spr == "white_dragon" ? 3f / SpriteLib.PPU : 0f);
+                    if (av.dragon)
+                    {
+                        av.strides = new Sprite[4];
+                        for (int i = 0; i < av.strides.Length; i++)
+                            av.strides[i] = SpriteLib.Get("actors", spr + "_move" + (i + 1), false) ?? av.still;
+                    }
+                }
                 bool vis = a == game.player || (game.CanSee(a) && !RoofCovers(a.x, a.y));
                 av.visible = vis;
                 av.go.SetActive(vis);
-                av.shadow.gameObject.SetActive(vis);
+                av.shadow.gameObject.SetActive(vis && !av.seaDragon);
                 av.sr.flipX = a.flipX;
                 av.sr.sortingOrder = a.y * 4 + 2;
                 av.hpBg.sortingOrder = 31000; av.hpFg.sortingOrder = 31001;
@@ -638,6 +682,11 @@ namespace Arthalion.UnityGame
         ActorView NewActorView(Actor a)
         {
             var av = new ActorView();
+            if (a is MonsterActor monster)
+            {
+                av.dragon = monster.def.tags.Contains("dragon");
+                av.seaDragon = monster.def.id == "sea_dragon";
+            }
             av.go = new GameObject("a" + a.uid);
             av.go.transform.SetParent(actorRoot, false);
             av.sr = av.go.AddComponent<SpriteRenderer>();
@@ -917,14 +966,20 @@ namespace Arthalion.UnityGame
                     av.moveT = Mathf.Min(1f, av.moveT + dt / av.moveDur);
                     float k = av.moveT * av.moveT * (3f - 2f * av.moveT);
                     av.pos = Vector3.Lerp(av.from, av.to, k);
-                    hop = Mathf.Sin(Mathf.PI * av.moveT) * (av.flying ? 0.04f : 0.12f);
+                    if (!av.dragon) hop = Mathf.Sin(Mathf.PI * av.moveT) * (av.flying ? 0.04f : 0.12f);
                 }
                 else av.pos = av.to;
+                if (av.strides != null)
+                    av.sr.sprite = av.moveT < 1f ? av.strides[av.stride * 2 + (av.moveT < 0.52f ? 0 : 1)] : av.still;
                 Vector3 off = Vector3.zero;
+                var charging = a as MonsterActor;
+                bool dragonWindingUp = av.dragon && charging?.pendingAb != null;
+                if (dragonWindingUp)
+                    off -= (W(charging.pendingTarget) - W(a.Pos)).normalized * 0.12f;
                 if (av.lungeT < 1f)
                 {
-                    av.lungeT = Mathf.Min(1f, av.lungeT + dt / 0.17f);
-                    off += av.lungeDir * 0.32f * Mathf.Sin(Mathf.PI * av.lungeT);
+                    av.lungeT = Mathf.Min(1f, av.lungeT + dt / (av.dragon ? 0.29f : 0.17f));
+                    off += av.lungeDir * (av.dragon ? 0.43f : 0.32f) * Mathf.Sin(Mathf.PI * av.lungeT);
                 }
                 if (av.shakeT > 0)
                 {
@@ -933,17 +988,27 @@ namespace Arthalion.UnityGame
                 }
                 // oddech: 1 piksel w górę co ~0,7 s (latające istoty unoszą się płynnie)
                 float bob = 0;
-                if (av.moveT >= 1f)
+                if (av.moveT >= 1f && (!av.dragon || (av.lungeT >= 1f && !dragonWindingUp)))
                 {
                     if (av.flying) bob = 0.06f + Mathf.Sin(time * 3.2f + av.phase * 6.28f) * 0.05f;
                     else bob = (((int)(time * 1.45f + av.phase * 2f)) & 1) == 0 ? 0f : 1f / SpriteLib.PPU;
                 }
-                else if (av.flying) bob = 0.06f;
-                av.go.transform.position = Snap(av.pos + off + new Vector3(0, hop + bob, 0));
+                else if (!av.dragon && av.flying) bob = 0.06f;
+                av.go.transform.position = Snap(av.pos + off + new Vector3(0, hop + bob + av.groundOffset * av.scale, 0));
                 // cień zostaje na ziemi i maleje w podskoku
                 float s = av.scale * (av.flying ? 0.75f : 1f) * (1f - hop * 1.6f - (av.flying ? bob * 1.5f : 0f));
-                av.shadow.transform.position = Snap(av.pos + new Vector3(off.x + 0.03f, -0.44f * Mathf.Max(1f, av.scale) - (av.flying ? 0.08f : 0f), 0));
-                av.shadow.transform.localScale = new Vector3(s, s, 1);
+                if (av.dragon && !av.seaDragon)
+                {
+                    // Pysk jest wysunięty na bok, a łapy stoją bliżej niego niż środka tekstury.
+                    float stance = (av.sr.flipX ? -6f : 6f) / SpriteLib.PPU;
+                    av.shadow.transform.position = Snap(av.pos + off + new Vector3(stance * av.scale, DragonFeetY * av.scale, 0));
+                    av.shadow.transform.localScale = new Vector3(s * 1.65f, s, 1);
+                }
+                else
+                {
+                    av.shadow.transform.position = Snap(av.pos + new Vector3(off.x + 0.03f, -0.44f * Mathf.Max(1f, av.scale) - (av.flying ? 0.08f : 0f), 0));
+                    av.shadow.transform.localScale = new Vector3(s, s, 1);
+                }
                 av.shadow.color = new Color(1, 1, 1, av.flying ? 0.6f : 1f);
                 if (av.flash > 0) av.flash = Mathf.Max(0, av.flash - dt * 4);
                 var c = av.tint;
@@ -963,7 +1028,7 @@ namespace Arthalion.UnityGame
                         float rot = Mathf.Min(1f, k * 1.8f);
                         rot = 1f - (1f - rot) * (1f - rot);
                         d.av.go.transform.rotation = Quaternion.Euler(0, 0, 90f * d.dir * rot);
-                        d.av.go.transform.position = Snap(d.av.pos + new Vector3(0, -0.12f * rot, 0));
+                        d.av.go.transform.position = Snap(d.av.pos + new Vector3(0, d.av.groundOffset * d.av.scale - 0.12f * rot, 0));
                     }
                     var c = d.av.sr.color;
                     c.a = k < 0.55f ? 1f : 1f - (k - 0.55f) / 0.45f;
