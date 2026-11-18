@@ -486,6 +486,24 @@ namespace Arthalion.UnityGame
             GUI.matrix = m; GUI.color = Color.white;
         }
 
+        static GUIStyle questBadgeStyle;
+
+        void DrawQuestMapBadge(Rect rect)
+        {
+            if (questBadgeStyle == null)
+                questBadgeStyle = new GUIStyle(UIStyle.center)
+                {
+                    fontSize = 12, fontStyle = FontStyle.Bold, wordWrap = false,
+                    padding = new RectOffset(0, 0, 0, 0), normal = { textColor = Color.black }
+                };
+            GUI.color = Color.black;
+            GUI.DrawTexture(rect, SpriteLib.White);
+            GUI.color = new Color(0.43f, 0.94f, 0.87f);
+            GUI.DrawTexture(new Rect(rect.x + 1, rect.y + 1, rect.width - 2, rect.height - 2), SpriteLib.White);
+            GUI.color = Color.white;
+            GUI.Label(rect, "!", questBadgeStyle);
+        }
+
         void DrawWorldOverview(Rect area)
         {
             if (worldMapTex == null) worldMapTex = Resources.Load<Texture2D>("Arthalion/Sprites/world/" + db.config.worldMapTexture);
@@ -557,14 +575,26 @@ namespace Arthalion.UnityGame
             foreach (var pl in planCol) MapLineAdd(pl.a, pl.b, pl.c, pl.w, localView);
             FlushMapLines(clipOff, localView);
             Vector2 MapPoint((float x, float y) p) => new Vector2(mr.x + p.x * sc, mr.y + p.y * sc);
-            // wszystkie miejsca (jak na mapie świata) – poza ukrytymi, których jeszcze nie odkryłeś
-            string hoverTip = null, hoverId = null, labelHoverId = null, labelTip = null; float bd = 12f * 12f;
+            var questsByLocation = new Dictionary<string, List<string>>();
+            foreach (var quest in game.state.quests.Values)
+            {
+                var location = game.QuestMapLocation(quest);
+                if (location == null) continue;
+                if (!questsByLocation.TryGetValue(location.id, out var names))
+                    questsByLocation[location.id] = names = new List<string>();
+                names.Add(db.Quest(quest.id).name);
+            }
+            var questBadges = new List<Rect>();
+            string hoverTip = null, hoverId = null, labelHoverId = null, labelTip = null;
+            string badgeHoverId = null, badgeTip = null;
+            float bd = 12f * 12f;
             int known = 0, visited = 0;
             bool allNames = worldZoom >= 2.4f;
             foreach (var l in db.locations.Values)
             {
                 var ls = game.Loc(l.id);
-                if (l.hidden && !ls.discovered) continue;
+                bool questTarget = questsByLocation.TryGetValue(l.id, out var quests);
+                if (l.hidden && !ls.discovered && !questTarget) continue;
                 if (ls.discovered) known++;
                 if (ls.visited) visited++;
                 var c = new Vector2(mr.x + l.x * sc, mr.y + l.y * sc);
@@ -579,6 +609,15 @@ namespace Arthalion.UnityGame
                 GUI.color = col; GUI.DrawTexture(new Rect(c.x - d / 2, c.y - d / 2, d, d), SpriteLib.White);
                 if (!ls.discovered) { GUI.color = new Color(0.1f, 0.1f, 0.1f, 0.85f); GUI.DrawTexture(new Rect(c.x - d / 2 + 2, c.y - d / 2 + 2, d - 4, d - 4), SpriteLib.White); }   // nieodkryte – pusty środek
                 GUI.color = Color.white;
+                bool onBadge = false;
+                if (questTarget)
+                {
+                    float badgeX = c.x + d / 2 + 3;
+                    if (badgeX + 14 > inner.width) badgeX = c.x - d / 2 - 17;
+                    var badge = new Rect(badgeX, c.y - 8, 14, 16);
+                    questBadges.Add(badge);
+                    onBadge = badge.Contains(mouse);
+                }
                 bool onLabel = false;
                 // nazwy poza paskiem podpowiedzi u dołu (ten zostaje czytelny)
                 if ((big || allNames || l.id == hereId || selHere) && (c.y < inner.height - 34 || l.id == hereId || selHere))
@@ -588,12 +627,14 @@ namespace Arthalion.UnityGame
                     if (onLabel) labelHoverId = l.id;
                 }
                 float dd = (c - mouse).sqrMagnitude;
-                if (dd < bd || onLabel)
+                if (dd < bd || onLabel || onBadge)
                 {
                     string tip = "<b>" + l.name + "</b>\n" + KindName(l) + (ls.visited ? UIStyle.Col("  · odwiedzone", UIStyle.good) : ls.discovered ? UIStyle.Col("  · jeszcze nie odwiedzone", UIStyle.dim) : UIStyle.Col("  · znane tylko ze słyszenia", UIStyle.dim)) +
+                                 (questTarget ? "\n" + U.Plural(quests.Count, "Zadanie", "Zadania", "Zadania") + ": " + string.Join(", ", quests) : "") +
                                  (l.id == hereId ? UIStyle.Col("\nJesteś tutaj.", UIStyle.gold) : UIStyle.Col("\nKliknij, aby zaplanować podróż.", UIStyle.dim));
+                    if (onBadge) { badgeHoverId = l.id; badgeTip = tip; }
                     if (onLabel) labelTip = tip;
-                    else { bd = dd; hoverId = l.id; hoverTip = tip; }
+                    else if (dd < bd) { bd = dd; hoverId = l.id; hoverTip = tip; }
                 }
             }
             // gracz
@@ -604,7 +645,9 @@ namespace Arthalion.UnityGame
                 GUI.color = new Color(1f, 0.92f, 0.4f, 0.5f); GUI.DrawTexture(new Rect(c.x - pulse / 2, c.y - pulse / 2, pulse, pulse), SpriteLib.White); GUI.color = Color.white;
                 UIStyle.Icon(new Rect(c.x - 12, c.y - 22, 24, 24), PlayerSprite());
             }
-            if (labelHoverId != null) { hoverId = labelHoverId; hoverTip = labelTip; }   // podpis ma pierwszeństwo przed sąsiednim znacznikiem
+            foreach (var badge in questBadges) DrawQuestMapBadge(badge);
+            if (badgeHoverId != null) { hoverId = badgeHoverId; hoverTip = badgeTip; }
+            else if (labelHoverId != null) { hoverId = labelHoverId; hoverTip = labelTip; }
             var localArea = new Rect(0, 0, inner.width, inner.height);
             if (localArea.Contains(mouse) && !worldDragging && hoverTip != null) tooltipText = hoverTip;
             // przeciąganie mapy (LPM) albo klik w miejsce
@@ -697,6 +740,8 @@ namespace Arthalion.UnityGame
             // legenda
             y += 8;
             GUI.Label(new Rect(x, y, iw, 20), "Legenda", UIStyle.labelBold); y += 24;
+            DrawQuestMapBadge(new Rect(x + 4, y + 2, 14, 16));
+            GUI.Label(new Rect(x + 28, y, iw - 28, 20), "cel aktywnego zadania", UIStyle.labelSmall); y += 26;
             LegendRow(x, ref y, null, new Color(1f, 0.85f, 0.35f), "stolica");
             LegendRow(x, ref y, null, new Color(0.95f, 0.9f, 0.75f), "miasto / osada");
             LegendRow(x, ref y, null, new Color(0.95f, 0.45f, 0.35f), "niebezpieczne miejsce");

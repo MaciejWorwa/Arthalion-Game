@@ -87,6 +87,7 @@ class Program {
       var route = game.PlanTravel(islands, "foot");
       Check(game.Loc(islands).discovered && route.error == null && route.legs.Last().from == "szary_jezyk" && route.legs.Last().mode == "ship",
         "zlecenie z Amalren odkrywa rejs przez Szary Język");
+      Check(game.QuestMapLocation(game.state.quests[quest])?.id == islands, "mapa pokazuje Wyspy jako cel zadania po przyjęciu zlecenia");
       game.EnterLocation(islands, "dock");
       Check(Stage(game) == "rescue", "walka o Rolana rozpoczyna się przy lądowaniu");
       return game;
@@ -99,6 +100,7 @@ class Program {
       game.player.y = head.y;
       game.PickUp();
       Check(Stage(game) == "report_head", "podniesienie głowy aktualizuje zadanie");
+      Check(game.QuestMapLocation(game.state.quests[quest])?.id == port, "po zdobyciu głowy znacznik celu wraca do Amalren");
       game.EnterLocation(port, "dock");
       int gold = game.state.pc.gold;
       game.StartDialogue(Person(game, hunter));
@@ -106,6 +108,7 @@ class Program {
       Choose(game, "end", "take:rolan_head");
       Check(game.state.quests[quest].done && game.state.pc.gold == gold + 450
         && game.CountItem("rolan_head") == 0 && game.CountItem("last_witness") == 0, "Edren rozlicza głowę bez sztyletu");
+      Check(game.QuestMapLocation(game.state.quests[quest]) == null, "rozliczenie zadania usuwa znacznik celu");
       Check(game.state.quests[quest].resolution?.Contains("Rolan Merth zginął") == true, "wynik listu gończego opisuje śmierć Rolana");
     }
 

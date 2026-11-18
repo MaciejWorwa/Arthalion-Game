@@ -812,7 +812,8 @@ namespace Arthalion.UnityGame
                         {
                             sb.Append("» ").Append(st.text).Append("\n");
                             for (int i = 0; i < st.objectives.Count; i++) sb.Append("   ◦ ").Append(game.ObjectiveText(qs, st.objectives[i], i)).Append("\n");
-                            if (st.marker != null) sb.Append(UIStyle.Col("   (miejsce oznaczone na mapie świata: " + game.LocName(st.marker) + ")", UIStyle.dim)).Append("\n");
+                            var marker = game.QuestMapLocation(qs);
+                            if (marker != null) sb.Append(UIStyle.Col("   (! na mapie świata: " + marker.name + ")", UIStyle.dim)).Append("\n");
                         }
                     }
                     sb.Append("\n");

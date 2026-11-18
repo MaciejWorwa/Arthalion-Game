@@ -599,6 +599,12 @@ namespace Arthalion
             return null;
         }
 
+        public LocationDef QuestMapLocation(QuestState qs)
+        {
+            if (qs == null || qs.done || qs.failed) return null;
+            return db.Location(CurrentStage(qs)?.marker);
+        }
+
         void SetQuestStage(string id, string stage)
         {
             var definition = db.Quest(id);

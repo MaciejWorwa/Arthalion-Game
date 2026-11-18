@@ -284,6 +284,18 @@ class Program
                 || GUI.Records.Any(r => r.text?.Contains(honey.desc) == true))
             { Console.WriteLine($"[{tag}Dziennik] nieprawidłowy opis ukończonego zadania"); exceptions++; }
             game.state.quests.Remove(honey.id);
+            const string markedQuest = "sq_head_price", markedIsland = "wyspy_przekletych";
+            var islandQuest = new QuestState { id = markedQuest, stage = "search" };
+            game.state.quests[markedQuest] = islandQuest;
+            Frame(tag + "Mapa świata/cel ukryty", () => { root.panel = Panel.Map; Set("mapTab", 1); });
+            int Badges() => GUI.Records.Count(r => r.text == "!" && r.where.Contains("DrawQuestMapBadge"));
+            if (Badges() != 2 || game.Loc(markedIsland).discovered)
+            { Console.WriteLine($"[{tag}Mapa świata] brak znacznika przy nieodkrytym celu lub zmieniony stan odkrycia"); exceptions++; }
+            islandQuest.done = true;
+            Frame(tag + "Mapa świata/cel ukończony", () => { root.panel = Panel.Map; Set("mapTab", 1); });
+            if (Badges() != 1)
+            { Console.WriteLine($"[{tag}Mapa świata] znacznik ukończonego zadania pozostał na mapie"); exceptions++; }
+            game.state.quests.Remove(markedQuest);
             Frame(tag + "Bestiariusz (pusty)", () => { root.panel = Panel.Bestiary; c.killsByType.Clear(); });
             // pokonane istoty: najdłuższe nazwy, najwięcej odporności, zdolności i łupów (Piaskun miał ucięte odporności)
             foreach (var md in db.monsters.Values.OrderByDescending(m => m.resist.Count * 3 + m.abilities.Count + m.loot.Count + m.name.Length / 4).Take(24)) c.killsByType[md.id] = 1 + md.level % 6;
