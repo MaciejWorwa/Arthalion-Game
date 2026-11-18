@@ -1879,7 +1879,7 @@ quest("sq_uspieni","Uśpieni","Kapłan Kultu Wstrzymanego Oddechu prosi o ochron
   stage("report","Wróć do brata Hostomiła.",[],None,marker="elonhall")],xp=450,gold=250,rewards=[("tome_frost_armor",1)],onComplete="faith:5;rep:antryian:10",level=8,region="antryian")
 quest("sq_monastery","Milczący Grom","Opat klasztoru w Cienistej Skale potrzebuje piasku z ciał piaskunów.",[
   stage("gather","Zdobądź 3 garście piasku z ciał piaskunów (pustynia Barin-Amal).",[ob("collect","piaskun_sand",3,"Piasek z piaskuna")],"report",marker="barin_amal"),
-   stage("report","Zanieś piasek do klasztoru.",[],None,marker="cienista_skala")],xp=350,gold=120,rewards=[("symbol_buaan",1),("desert_whisper",2)],onComplete="bless;faith:3",level=5,region="antryian")
+   stage("report","Zanieś piasek do klasztoru.",[],None,marker="cienista_skala")],xp=350,gold=120,rewards=[("symbol_buaan",1),("desert_whisper",2)],onComplete="bless;faith:3",level=7,region="antryian")
 quest("sq_zmijorosl","Białe kwiaty","Sołtys Granndilu prosi o wytępienie żmijorośli przy ścieżkach.",[
   stage("kill","Sprawdź trzy przejścia w Smoczych Lasach. Na północy idź od rozdwojonego pnia do wiadra, na wprost od głazu do wiązki drewna, na południu od połamanego pnia do koszyka. Pokonaj żmijorośle albo przejdź niezauważenie, używając osłon i skradania (X), i oznacz obejścia u celu.",[ob("kill","zmijorosl",3,"Walka — żmijorośle",location="smocze_lasy")],"report",marker="smocze_lasy",
     alternative=";".join("flag:zmij_trail_"+trail+"|flag:zmij_cleared_"+trail for trail in ("creek","ridge","berries"))),
@@ -1892,7 +1892,7 @@ quest("sq_tiara_seal","Pieczęć bez tiary","Krąg Arendy przygotował kamienie 
   stage("seal","Ułóż kamienie pieczętne wokół pustego miejsca po tiarze w Sercu Lasu. Dreniry atakują bez ostrzeżenia.",[ob("flag","flag:arenda_seal_done",text="Ułóż kamienie pieczętne")],"report",marker="las_ostatniej_piesni"),
    stage("report","Wróć do Hrodvara do Walenhall.",[],None,marker="walenhall")],xp=350,gold=100,level=9,region="galithia")
 quest("sq_lost_wagon","Zaginiony wóz","Podsłuchana wieść: wóz kupca Tobiasza z Elonhall zaginął w drodze do Czarnego Brodu.",[
-  stage("search","Woźnice widzieli wóz Tobiasza przy starym brodzie pod Czarnym Brodem. Idź śladem kolein i przeprowadź wóz przez bród – woły nie ruszą, gdy obok jest napastnik.",[ob("flag","flag:ford_done",text="Przeprowadź wóz przez bród")],None,marker="czarny_brod")],xp=400,level=6,region="antryian")
+  stage("search","Woźnice widzieli wóz Tobiasza przy starym brodzie pod Czarnym Brodem. Idź śladem kolein i przeprowadź wóz przez bród – woły nie ruszą, gdy obok jest napastnik.",[ob("flag","flag:ford_done",text="Przeprowadź wóz przez bród")],None,marker="czarny_brod")],xp=400,level=5,region="antryian")
 quest("sq_bell_camp","Dzwon w obozie","Wilhelm Karawaniarz stracił na jarmarcznym trakcie połowę wozów – zabrała je banda znad Czarnego Lustra.",[
   stage("camp","Rozbij obóz rozbójników nad Czarnym Lustrem. Zatrzymaj posłańca, zanim dobiegnie do dzwonu – inaczej zleci się reszta bandy.",[ob("flag","flag:camp_done",text="Zabij herszta bandy")],"report",marker="czarne_lustro"),
   stage("report","Wróć do Wilhelma Karawaniarza – czeka w Marwen.",[],None,marker="marwen")],xp=600,level=7,region="ligort")

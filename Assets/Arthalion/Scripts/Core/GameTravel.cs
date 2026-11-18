@@ -585,8 +585,7 @@ namespace Arthalion
                 if (pc.food > 0) pc.hp = Math.Min(stats.MaxHp, pc.hp + stats.MaxHp / 5);
                 pc.energy = stats.MaxEnergy;
                 foreach (var el in GameDB.Elements) pc.strain[el] = Math.Max(0, U.GetOr(pc.strain, el) - 12);
-                player.statuses.RemoveAll(s => s.turns < 9999 && s.id != "weakened" && !IsBlessing(s.id)); // łaska boga nie gaśnie w drodze
-                if (player.Has("weakened")) RemoveStatus(player, "weakened");
+                player.statuses.RemoveAll(s => s.turns < 9999 && !KeepsThroughTravel(s.id));
                 // dzień drogi uczy Przetrwania tym więcej, im trudniejszy szlak (bezdroża, góry, pustynia, zima, niebezpieczeństwo)
                 float sd = 25 + RouteDanger(r) * 40 + (r.type == "wild" || r.type == "pass" ? 10 : 0) + (nb == "mountains" || nb == "tundra" || nb == "snow" || nb == "desert" || nb == "swamp" ? 20 : 0) + (Calendar.IsWinter(state.time) ? 10 : 0);
                 TrainSkill("survival", mode == "foot" ? 0.8f : 0.3f, sd);
@@ -595,6 +594,26 @@ namespace Arthalion
                 stats.Recalc();
             }
         }
+        bool KeepsThroughTravel(string id)
+        {
+            string policy = db.Status(id)?.travel;
+            return policy == "keep" || policy == "elapse" || IsBlessing(id);
+        }
+
+        void ElapseTravelStatuses(int minutes)
+        {
+            int turns = (int)Math.Min(int.MaxValue, (long)minutes * 60 / Math.Max(1, db.config.secondsPerTurn));
+            foreach (var s in player.statuses.ToArray())
+            {
+                var def = db.Status(s.id);
+                if (def?.travel != "elapse" || s.turns >= 9999) continue;
+                s.turns -= turns;
+                if (s.turns > 0) continue;
+                RemoveStatus(player, s.id);
+                Msg("Mija: " + def.name + ".", MsgType.Info);
+            }
+        }
+
         /// <summary>Status łaski któregoś z bogów (modlitwa, błogosławieństwo kapłana) – podróż po mapie świata go nie skraca.</summary>
         bool IsBlessing(string id) { foreach (var g in db.gods.Values) if (g.blessing == id) return true; return false; }
         /// <summary>Bilet na rejs (nagroda z Walenhall): jeden odcinek morski bez opłaty.</summary>

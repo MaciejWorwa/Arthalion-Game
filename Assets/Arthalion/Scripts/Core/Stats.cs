@@ -17,8 +17,8 @@ namespace Arthalion
         public readonly List<RuneDef> weaponRunes = new List<RuneDef>();                      // runy na trzymanej broni (efekty przy trafieniu)
         public float runePen;                                                                  // przebicie pancerza z run
         public static readonly string[] PhysicalTypes = { "cut", "pierce", "blunt" };
-        /// <summary>Wszystkie typy obrażeń, na które postać może mieć odporność (kolejność jak w panelu postaci).</summary>
-        public static readonly string[] ResistTypes = { "cut", "pierce", "blunt", "fire", "ice", "water", "earth", "air", "poison", "acid", "death" };
+        /// <summary>Typy obrażeń z dostępną dla gracza odpornością procentową, wyświetlane w panelu postaci.</summary>
+        public static readonly string[] ResistTypes = { "fire", "ice", "water", "earth", "air", "poison", "acid", "death" };
 
         public const int LowNeed = 25;
         public static string HungerCondition(float food) => food <= 0 ? "starving" : food < LowNeed ? "hungry" : null;

@@ -573,6 +573,8 @@ class Program {
 
       g = NewGame();
       g.StartQuest("sq_monastery"); g.EnterLocation("cienista_skala","gate");
+      Check(g.QuestSuggestedLevel("sq_monastery") == 7 && g.QuestSuggestedLevel("sq_lost_wagon") == 5,
+        "Milczący Grom jest sugerowany od poziomu 7, a Zaginiony wóz od 5");
       g.AddItem("piaskun_sand",3);
       Talk(g,"abbot_milczacy"); Select(g,"done");
       Check(g.state.quests["sq_monastery"].done && g.CountItem("piaskun_sand")==0, "kanały klasztoru uruchamiają się po oddaniu piasku");
@@ -3992,14 +3994,25 @@ class Program {
       g6.ChangeDepth(0, "stairs_down"); g6.ChangeDepth(1, "stairs_up");
       Check(g6.level.objects.Count(o => o.kind == "trap") == limit6 && Spent(g6, ta.id), "odnowioną pułapkę znów można zużyć – limit się nie przekracza");
 
-      // łaska boga: podróż po mapie świata jej nie skraca (noclegi w drodze zdejmują inne stany)
+      // Podróż zachowuje łaskę, Osłabienie, rany i działanie preparatów.
       var gb = new Game(db);
       gb.NewGame(new Game.NewGameOptions { name="Pielgrzym", race="human", profession="mercenary", homeland="ligort", seed=36 });
       gb.AddItem("ration", 40, false); gb.state.pc.gold = 2000;
       var god6 = db.gods.Values.First(gd => !string.IsNullOrEmpty(gd.blessing));
       gb.LeaveToWorld();
       gb.AddStatus(gb.player, god6.blessing, 900);
+      gb.AddStatus(gb.player, "weakened", 400);
+      gb.AddStatus(gb.player, "poison", 12, 2);
+      gb.AddStatus(gb.player, "bleed", 6);
+      gb.AddStatus(gb.player, "coldproof", 90);
       gb.AddStatus(gb.player, "haste", 300);
+      gb.AddStatus(gb.player, "grave_scent", Game.GraveScentTurns);
+      gb.AddStatus(gb.player, "kainer_grace", Game.KainerGiftTurns);
+      gb.RunScript("time:480", null);
+      int eightHours = 8 * 3600 / db.config.secondsPerTurn;
+      Check(gb.player.GetStatus("grave_scent")?.turns == Game.GraveScentTurns - eightHours
+        && gb.player.GetStatus("kainer_grace")?.turns == Game.KainerGiftTurns - eightHours,
+        "Woń grobu i Łaska Kainera odliczają czas na mapie świata");
       string dest6 = new[] { "elonhall", "durvan", "kentrahs", "walenhall" }.First(d => d != gb.state.worldNode && gb.PlanTravel(d, "foot").error == null && gb.PlanTravel(d, "foot").days >= 2);
       int startDay6 = gb.state.time.day;
       Check(gb.StartTravel(gb.PlanTravel(dest6, "foot")), "podróż z łaską boga");
@@ -4014,9 +4027,14 @@ class Program {
         if (st6 == TravelStatus.Arrived || st6 == TravelStatus.Stopped) break;
       }
       var bl6 = gb.player.statuses.FirstOrDefault(x => x.id == god6.blessing);
+      Check(gb.state.location == dest6, "podróż ze stanami kończy się dotarciem do celu");
       Check(gb.state.time.day > startDay6, "podróż trwała dłużej niż dzień (" + (gb.state.time.day - startDay6) + ")");
       Check(bl6 != null && bl6.turns == 900, "łaska boga po podróży nadal trwa w pełni (" + (bl6?.turns.ToString() ?? "brak") + "/900, starć: " + battles6 + ")");
-      Check(!gb.player.Has("haste"), "inne stany czasowe gasną na noclegu w drodze");
+      Check(gb.player.GetStatus("weakened")?.turns == 400 && gb.player.GetStatus("poison")?.turns == 12
+        && gb.player.GetStatus("poison")?.power == 2 && gb.player.GetStatus("bleed")?.turns == 6
+        && gb.player.GetStatus("coldproof")?.turns == 90, "noclegi zachowują Osłabienie, truciznę, krwawienie i maść w pełni");
+      Check(!gb.player.Has("haste"), "krótkie efekty walki gasną na noclegu");
+      Check(!gb.player.Has("grave_scent") && !gb.player.Has("kainer_grace"), "Woń grobu i Łaska Kainera wygasają po należnym czasie drogi");
       Console.WriteLine($"  część 36: OK (nieczynne pułapki odnawiają się po 5–9 dniach w limicie {limit6}, łaska {god6.blessing} przetrwała {gb.state.time.day - startDay6} dni drogi do {dest6})");
     } catch (Exception e) { Check(false, "część 36: " + e); }
     // 18q. część 37: Piętno – mnożnik profesji, zmniejszenia najwyżej o połowę, Rozchwianie guślarza

@@ -164,6 +164,7 @@ namespace Arthalion
         public Dictionary<string, float> mods = new Dictionary<string, float>();
         public bool good;
         public bool stack;
+        public string travel;              // keep = zachowaj licznik, elapse = odliczaj czas na mapie świata
     }
 
     // ---------- przedmioty ----------

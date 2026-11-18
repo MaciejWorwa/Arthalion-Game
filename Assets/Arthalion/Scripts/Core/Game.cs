@@ -307,6 +307,7 @@ namespace Arthalion
         {
             int previousDay = state.time.day;
             Calendar.AddMinutes(state.time, minutes);
+            if (state.mode == "world" && minutes > 0) ElapseTravelStatuses(minutes);
             if (state.time.day > previousDay) CheckContractsDeadline();
         }
 

@@ -721,7 +721,7 @@
   ],
   "main": false,
   "onComplete": "bless;faith:3",
-  "level": 5,
+  "level": 7,
   "region": "antryian",
   "npcs": [
    "abbot_milczacy"
@@ -918,7 +918,7 @@
   "gold": 0,
   "rewards": [],
   "main": false,
-  "level": 6,
+  "level": 5,
   "region": "antryian"
  },
  {

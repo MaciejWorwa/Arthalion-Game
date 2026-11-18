@@ -1,5 +1,5 @@
 // Arthalion RPG - panel postaci (C): atrybuty, statystyki walki w procentach, pancerz wg typu obrażeń,
-// wszystkie odporności, umiejętności, stan postaci, wiara, Piętno i reputacja – każdy wiersz z dymkiem objaśniającym.
+// odporności, umiejętności, stan postaci, wiara, Piętno i reputacja – każdy wiersz z dymkiem objaśniającym.
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -340,7 +340,6 @@ namespace Arthalion.UnityGame
             if (t == "poison") sb.Append("\nTyle samo wynosi szansa, że zatrucie i jad cię nie obejmą.");
             if (t == "fire") sb.Append("\nTyle samo wynosi szansa, że nie zajmiesz się ogniem.");
             if (t == "ice") sb.Append("\nTyle samo wynosi szansa uniknięcia wychłodzenia.");
-            if (t == "cut" || t == "pierce" || t == "blunt") sb.Append("\nDziała przed pancerzem – to coś innego niż sam pancerz.");
             sb.Append("\n").Append(UIStyle.Col("Źródła: cechy rasowe, błogosławieństwa, maści, zaklęcia ochronne i niektóre przedmioty.", UIStyle.dim));
             return sb.ToString();
         }
