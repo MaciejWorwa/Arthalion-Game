@@ -46,7 +46,7 @@ def auto_sprite(L, x, y, f, var, doors):
         nx, ny = x+dx, y+dy
         if nx < 0 or ny < 0 or nx >= w or ny >= h: return True
         if group(L['feature'][ny*w+nx]) == g: return True
-        if g == 'wall' and dy == 0 and (nx, ny) in doors: return True
+        if g in ('wall', 'rock') and dy == 0 and (nx, ny) in doors: return True
         return False
     m = (1 if con(0,-1) else 0) | (2 if con(1,0) else 0) | (4 if con(0,1) else 0) | (8 if con(-1,0) else 0)
     if g in ('wall', 'rock'):
@@ -89,7 +89,7 @@ def render(L, cx, cy, cols, rows, out, scale=2):
         if o['kind'] in ('door','chest') and o['open']: spr += '_open'
         if o['kind'] in ('plant','mine') and o['used']: spr += '_used'
         if o['kind']=='door':
-            wv = lambda xx,yy: 0<=xx<w and 0<=yy<h and group(L['feature'][yy*w+xx])=='wall'
+            wv = lambda xx,yy: 0<=xx<w and 0<=yy<h and group(L['feature'][yy*w+xx]) in ('wall', 'rock')
             if wv(o['x'],o['y']-1) and wv(o['x'],o['y']+1):
                 spr = o['sprite'] + '_side' + ('_open' if o['open'] else '')
         im = load('objects', spr) or load('objects', o['sprite'])

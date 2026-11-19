@@ -648,6 +648,7 @@ namespace Arthalion
         {
             if (player.dead) return;
             player.dead = true;
+            ClearTravelRoute();
             string cause = killer != null ? killer.name : (deathCause ?? "rany");
             Msg("Padasz martwy. Przyczyna: " + cause + ".", MsgType.Bad);
             state.deaths++;

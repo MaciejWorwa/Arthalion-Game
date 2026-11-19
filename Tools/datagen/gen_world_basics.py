@@ -11,8 +11,9 @@ write("config", config)
 T = []
 def g(id, name, color, walk=True, opaque=False, water=False, deep=False, cost=1.0, seasonal=False, indoor=False, hazard=None, sprite=None):
     T.append(clean({"id": id, "name": name, "color": color, "walk": walk, "opaque": opaque, "water": water, "deep": deep, "hazard": hazard, "moveCost": cost, "seasonal": seasonal, "indoor": indoor, "feature": False, "sprite": sprite}))
-def f(id, name, color, walk=False, opaque=False, cost=1.0):
-    T.append(clean({"id": id, "name": name, "color": color, "walk": walk, "opaque": opaque, "moveCost": cost, "feature": True}))
+def f(id, name, color, walk=False, opaque=False, cost=1.0, allow_diagonal_past=None):
+    T.append(clean({"id": id, "name": name, "color": color, "walk": walk, "opaque": opaque,
+                    "moveCost": cost, "feature": True, "allowDiagonalPast": allow_diagonal_past}))
 # podłoża
 g("grass","trawa","#4f8a3a",seasonal=True); g("grass_lush","bujna trawa","#3f7d2e",seasonal=True); g("dry_grass","sucha trawa","#a59a4f")
 g("leaf_litter","ściółka","#6b5a32",seasonal=True); g("gold_leaves","złote liście","#c9a43a"); g("moss","mech","#4a6b3a")
@@ -29,13 +30,24 @@ g("ice_floor","lodowe dno","#a8cfe0", cost=1.2); g("basalt_floor","bazalt","#3a3
 g("ash","popiół","#6b6662"); g("ash_dark","martwy popiół","#2c2a2e"); g("bridge","most","#7d5a36"); g("dock","pomost","#76552f")
 g("bone_field","pole kości","#bdb5a0")
 # obiekty/warstwa cech
-f("tree_oak","dąb","#2f5a22", opaque=True); f("tree_birch","brzoza","#5b7d3a", opaque=True); f("tree_pine","sosna","#24452a", opaque=True)
-f("tree_snow","ośnieżona jodła","#c8d8d0", opaque=True); f("tree_dead","martwe drzewo","#5a4a3a"); f("tree_willow","wierzba","#4a6a3a", opaque=True)
-f("tree_gold","złote drzewo","#d0a030", opaque=True); f("tree_jungle","drzewo tropikalne","#1f5a2a", opaque=True); f("tree_palm","palma","#5a8a3a")
-f("tree_ebony","hebanowe drzewo","#2a2620", opaque=True); f("mushroom_giant","olbrzymi grzyb","#8a6a9a", opaque=True)
+f("tree_oak","dąb","#2f5a22", opaque=True, allow_diagonal_past=True)
+f("tree_birch","brzoza","#5b7d3a", opaque=True, allow_diagonal_past=True)
+f("tree_pine","sosna","#24452a", opaque=True, allow_diagonal_past=True)
+f("tree_snow","ośnieżona jodła","#c8d8d0", opaque=True, allow_diagonal_past=True)
+f("tree_dead","martwe drzewo","#5a4a3a", allow_diagonal_past=True)
+f("tree_willow","wierzba","#4a6a3a", opaque=True, allow_diagonal_past=True)
+f("tree_gold","złote drzewo","#d0a030", opaque=True, allow_diagonal_past=True)
+f("tree_jungle","drzewo tropikalne","#1f5a2a", opaque=True, allow_diagonal_past=True)
+f("tree_palm","palma","#5a8a3a", allow_diagonal_past=True)
+f("tree_ebony","hebanowe drzewo","#2a2620", opaque=True, allow_diagonal_past=True)
+f("mushroom_giant","olbrzymi grzyb","#8a6a9a", opaque=True, allow_diagonal_past=True)
 f("bush","krzak","#3f6a2f", walk=True, cost=1.6); f("reeds","trzcina","#7a8a4a", walk=True, cost=1.5); f("crops","zboże","#c8b04a", walk=True, cost=1.3)
-f("flowers_blue","modrzenica","#4a6ad0", walk=True); f("rock","skała","#7a7470"); f("boulder","głaz","#6a6460", opaque=True)
-f("dune","wydma","#d8b670", walk=True, cost=1.8); f("cactus","kaktus","#5a8a4a"); f("stalagmite","stalagmit","#6a625a")
+f("flowers_blue","modrzenica","#4a6ad0", walk=True)
+f("rock","skała","#7a7470", allow_diagonal_past=True)
+f("boulder","głaz","#6a6460", opaque=True, allow_diagonal_past=True)
+f("dune","wydma","#d8b670", walk=True, cost=1.8)
+f("cactus","kaktus","#5a8a4a", allow_diagonal_past=True)
+f("stalagmite","stalagmit","#6a625a", allow_diagonal_past=True)
 f("rock_wall","ściana skalna","#3a3532", opaque=True); f("mountain_wall","zbocze","#5a5550", opaque=True); f("basalt_wall","bazaltowa ściana","#262222", opaque=True)
 f("wall_wood","drewniana ściana","#6a4a2a", opaque=True); f("wall_wood_window","okno","#6a4a2a", opaque=False)
 f("wall_stone","kamienny mur","#7a7672", opaque=True); f("wall_stone_window","okno","#7a7672", opaque=False)

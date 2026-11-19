@@ -130,7 +130,7 @@ namespace Arthalion
             }
             int settlementVersion = locId switch
             {
-                "argent" or "elonhall" or "cienista_skala" or "kaldorn" or "durvan" => 2,
+                "argent" or "elonhall" or "cienista_skala" or "kaldorn" or "durvan" or "veymark" => 2,
                 _ => 1
             };
             if (level.hasCustomSettlement && ls.layoutVersion < settlementVersion)
@@ -243,7 +243,16 @@ namespace Arthalion
             if (ls.objects.Count > 0)
             {
                 // Numery obiektów zależą od kolejności generacji. Dopasuj typy obiektów z dawnego planu.
-                (string, string, string, string, string) Key(MapObject o) => (o.kind, o.sprite, o.data, o.data2, o.script);
+                (string, string, string, string, string) Key(MapObject o)
+                {
+                    string sprite = o.sprite switch
+                    {
+                        "door_rock" => "door_stone",
+                        "door_rock_bars" => "door_bars",
+                        _ => o.sprite
+                    };
+                    return (o.kind, sprite, o.data, o.data2, o.script);
+                }
                 var destinations = new Dictionary<(string, string, string, string, string), Queue<MapObject>>();
                 foreach (var o in level.objects)
                 {

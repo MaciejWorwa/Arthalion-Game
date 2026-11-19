@@ -564,11 +564,48 @@ class Program
             if (missing.Count > 0) exceptions++;
         }
 
+        TravelPlanChecks();
+
         foreach (var g in issues.Values.OrderBy(i => i.where))
             Console.WriteLine($"{g.where,-48} [{g.kind}] {g.info} ×{g.count}  «{Trunc(g.text, 70)}»  ({g.scenario})");
         Console.WriteLine($"\nsprawdzonych napisów: {analyzed}, najciaśniejszy: {worstRatio:0.00} ({worstTxt})");
         Console.WriteLine($"{issues.Count} miejsc z przyciętym tekstem, {exceptions} wyjątków.");
         return 0;
+    }
+
+    static void TravelPlanChecks()
+    {
+        string auditDataPath = Application.persistentDataPath;
+        var temp = Directory.CreateTempSubdirectory("arthalion-travel-audit-");
+        try
+        {
+            Application.persistentDataPath = temp.FullName;
+            var traveler = new Game.NewGameOptions { name = "Wędrowiec", seed = 42 };
+            root.StartNewGame(traveler);
+            root.game.LeaveToWorld();
+            root.selectedNode = "elonhall";
+            root.RecalcPlan();
+            var oldPlan = root.plan;
+            if (oldPlan == null || oldPlan.error != null) throw new InvalidOperationException("Brak trasy testowej.");
+            root.game.DamagePlayerRaw(root.game.state.pc.hp, "próba");
+            if (root.panel != Panel.Death || root.selectedNode != null || root.plan != null || root.planVariants.Count != 0)
+                throw new InvalidOperationException("Mapa zachowała plan podróży po śmierci.");
+
+            root.selectedNode = "elonhall";
+            root.plan = oldPlan;
+            root.planVariants["fast"] = oldPlan;
+            root.mapView.ShowPlan(oldPlan);
+            traveler.name = "Nowy wędrowiec";
+            root.StartNewGame(traveler);
+            if (root.game.Traveling || root.selectedNode != null || root.plan != null || root.planVariants.Count != 0)
+                throw new InvalidOperationException("Nowa postać odziedziczyła plan podróży.");
+            Console.WriteLine("podróż: mapa czyści plan po śmierci i przy tworzeniu postaci");
+        }
+        finally
+        {
+            Application.persistentDataPath = auditDataPath;
+            temp.Delete(recursive: true);
+        }
     }
 
     static int dupCount;

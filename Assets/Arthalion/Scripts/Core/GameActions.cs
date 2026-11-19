@@ -43,7 +43,8 @@ namespace Arthalion
                 }
                 if (a is MonsterActor m2)
                 {
-                    if (m2.summoned) return !WarnKnownTrap(np) && !TooHeavyToMove() && SwapWithActor(m2, np);
+                    if (m2.summoned) return !level.BlocksDiagonalStep(player.x, player.y, np.x, np.y)
+                        && !WarnKnownTrap(np) && !TooHeavyToMove() && SwapWithActor(m2, np);
                     Msg(m2.def.name + (CanAddress(m2) ? " stoi ci na drodze. Kliknij, aby porozmawiać." : " stoi ci na drodze. (Shift + kierunek, aby zaatakować)"), MsgType.Info);
                     return false;
                 }
@@ -80,8 +81,7 @@ namespace Arthalion
             {
                 return false;
             }
-            // nie przecinaj narożników
-            if (dx != 0 && dy != 0 && level.Blocked(player.x + dx, player.y) && level.Blocked(player.x, player.y + dy)) return false;
+            if (level.BlocksDiagonalStep(player.x, player.y, np.x, np.y)) return false;
             if (WarnKnownTrap(np)) return false;
             if (lava && WarnHazard(np)) return false;
             if (TooHeavyToMove()) return false;
@@ -226,7 +226,7 @@ namespace Arthalion
         {
             if (n == null || n.hostile) return false;
             bool atPost = !string.IsNullOrEmpty(n.shop) || n.role == "king" || n.role == "priest" || n.role == "trainer";
-            return !atPost && (dx == 0 || dy == 0 || !(level.Blocked(player.x + dx, player.y) && level.Blocked(player.x, player.y + dy)));
+            return !atPost && !level.BlocksDiagonalStep(player.x, player.y, player.x + dx, player.y + dy);
         }
 
         int autoWait;

@@ -131,6 +131,9 @@ namespace Arthalion
             res.name = floor > 0 ? def.tower.name + " – piętro " + floor
                 : depth > 0 ? (def.dungeon?.name ?? def.name) + " – poziom " + depth : def.name;
             if (floor > 0 && floor <= def.tower.floorNames.Count) res.name += " · " + def.tower.floorNames[floor - 1];
+            // Przerzedź daktylowce po generacji, aby zachować identyfikatory obiektów w zapisach.
+            long palmSeed = seed ^ Rng.Hash("date_palm");
+            res.objects.RemoveAll(o => o.kind == "plant" && o.data == "date_palm" && U.Noise(palmSeed, o.x, o.y) < 0.2f);
             return res;
         }
 
@@ -875,7 +878,8 @@ namespace Arthalion
             b.doorSide = doorSide;
             m.SetF(door.x, door.y, null);
             m.SetG(door.x, door.y, floor);
-            var d = lv.AddObject("door", door.x, door.y, wall.Contains("stone") || wall.Contains("sand") || b.carved ? "door_stone" : "door_wood", true, true);
+            string doorSprite = b.carved ? "door_rock" : wall.Contains("stone") || wall.Contains("sand") ? "door_stone" : "door_wood";
+            lv.AddObject("door", door.x, door.y, doorSprite, true, true);
             b.door = door;
             // okna
             for (int i = 0; i < 2; i++)
@@ -1068,7 +1072,7 @@ namespace Arthalion
             int gy = r.h / 2;
             var gate = new P2(r.x + px, r.y + gy);
             m.SetF(gate.x, gate.y, null);
-            var d = lv.AddObject("door", gate.x, gate.y, "door_bars", true, false);
+            var d = lv.AddObject("door", gate.x, gate.y, b.carved ? "door_rock_bars" : "door_bars", true, false);
             d.locked = true; d.lockLevel = 3; d.data2 = "cell"; d.name = "Krata celi";
             int cx0 = east ? px + 1 : 1, cx1 = east ? r.w - 2 : px - 1;
             lv.jailX0 = r.x + cx0; lv.jailX1 = r.x + cx1; lv.jailY0 = r.y + 1; lv.jailY1 = r.y + r.h - 2;

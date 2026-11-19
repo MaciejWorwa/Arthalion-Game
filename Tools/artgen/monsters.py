@@ -598,7 +598,6 @@ def build(db_monsters):
     M['boar'] = lambda: quad('boar', '#4a3a30', None, leg=4, snout=4, ears='pointy', tail='thin', bulk=1.15, tusks='up', mane='#2e2420')
     M['deer'] = lambda: quad('deer', '#9a6a3a', '#d8c0a0', leg=9, snout=3, ears='long', tail='short', horns='antlers', s=0.95, bulk=0.85, spots='#c8a070')
     M['bear'] = lambda: quad('bear', '#5a3e2a', None, leg=5, snout=3, ears='round', tail='short', bulk=1.35, head_size=1.25, s=1.05, legw=3)
-    M['orox'] = lambda: quad('orox', '#5a4030', None, leg=6, snout=3, ears='round', tail='tuft', bulk=1.3, horns='curled', hump=True, mane='#3e2c20', s=1.05, legw=3)
     M['mammoth'] = lambda: quad('mammoth', '#7a5236', None, leg=7, snout=1, ears='round', tail='short', bulk=1.4, hump=True, tusks='up', trunk=True, mane='#5a3a24', legw=3, head_size=1.2)
     M['woolly_rhino'] = lambda: quad('woolly_rhino', '#6a5a48', None, leg=5, snout=4, ears='pointy', tail='short', bulk=1.35, horns='nose', mane='#4a3e30', legw=3)
     M['peszak'] = lambda: quad('peszak', '#c86a30', '#f0d0a0', leg=3, snout=2, ears='pointy', tail='bushy', s=0.75, head_size=1.3, eye=(255, 190, 40, 255))

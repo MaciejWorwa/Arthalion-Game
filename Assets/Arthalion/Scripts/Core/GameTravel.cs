@@ -389,13 +389,17 @@ namespace Arthalion
         // ---------------------------------------------------------------- wykonanie podróży
         public bool StartTravel(TravelPlan plan)
         {
-            if (plan == null || plan.error != null || plan.legs.Count == 0) return false;
+            if (gameOver || player?.dead == true || plan == null || plan.error != null || plan.legs.Count == 0) return false;
+            if (plan.legs[0].from != state.worldNode) return false;
+            string dest = plan.legs[plan.legs.Count - 1].to;
+            var destination = db.Location(dest);
+            if (destination == null || (destination.hidden && !Loc(dest).discovered)) return false;
             if (stats.CarryWeight() > CarryLimit) { Msg("Z takim ciężarem nie wyruszysz w drogę (" + stats.CarryWeight().ToString("0") + " / " + CarryLimit.ToString("0") + " kg) – zostaw część rzeczy.", MsgType.Bad); return false; }
             edgeReturn = null;
             state.travelPath.Clear();
             state.travelLegModes.Clear();
             foreach (var l in plan.legs) { state.travelPath.Add(l.to); state.travelLegModes.Add(l.mode); }
-            state.travelDest = plan.legs[plan.legs.Count - 1].to;
+            state.travelDest = dest;
             state.travelMode = travelPreference;
             state.travelKmLeft = -1;
             Msg("Wyruszasz w drogę do " + LocName(state.travelDest) + " (" + U.F(plan.days, 1) + " dni).", MsgType.System);
@@ -406,10 +410,23 @@ namespace Arthalion
 
         public void CancelTravel()
         {
+            ClearTravelRoute();
+            Msg("Przerywasz podróż.", MsgType.Info);
+        }
+
+        void ClearTravelRoute()
+        {
             state.travelPath.Clear();
             state.travelLegModes.Clear();
+            state.travelDest = null;
+            state.travelMode = null;
             state.travelKmLeft = -1;
-            Msg("Przerywasz podróż.", MsgType.Info);
+            state.pendingTravelRoute = null;
+            if (pendingEvent != null)
+            {
+                pendingEvent = null;
+                OnTravelEvent?.Invoke(null);
+            }
         }
 
         RouteDef CurrentRoute(out string next)
@@ -471,14 +488,14 @@ namespace Arthalion
             if (!Traveling) return TravelStatus.Stopped;
             if (pendingEvent != null) return TravelStatus.Event;
             var r = CurrentRoute(out var next);
-            if (r == null) { Msg("Droga się urywa.", MsgType.Bad); state.travelPath.Clear(); return TravelStatus.Stopped; }
+            if (r == null) { Msg("Droga się urywa.", MsgType.Bad); ClearTravelRoute(); return TravelStatus.Stopped; }
             string mode = state.travelLegModes.Count > 0 ? state.travelLegModes[0] : ModeForLeg(r, state.travelMode ?? "foot", out _);
             bool snowedIn = mode != "ship" && mode != "boat" && r.winterClosed && Calendar.IsWinter(state.time);
             if (snowedIn || mode == null)
             {
                 string blocker = snowedIn ? WinterDestinationBlock(next) ?? "Droga jest zasypana do Czasu Roztopów." : "Nie można jechać dalej: droga jest nieprzejezdna.";
                 Msg(blocker, MsgType.Bad);
-                state.travelPath.Clear(); state.travelLegModes.Clear();
+                ClearTravelRoute();
                 return TravelStatus.Stopped;
             }
             var pc = state.pc;
@@ -499,7 +516,7 @@ namespace Arthalion
                             Msg("Nie stać cię na przejazd – ruszasz " + (mode == "horse" ? "konno" : "pieszo") + (r.type == "river" ? " brzegiem rzeki" : "") + ".", MsgType.Info);
                             if (state.travelLegModes.Count > 0) state.travelLegModes[0] = mode;
                         }
-                        else { Msg("Nie stać cię na przejazd (" + cost + " " + db.config.currencyShort + ").", MsgType.Bad); state.travelPath.Clear(); state.travelLegModes.Clear(); return TravelStatus.Stopped; }
+                        else { Msg("Nie stać cię na przejazd (" + cost + " " + db.config.currencyShort + ").", MsgType.Bad); ClearTravelRoute(); return TravelStatus.Stopped; }
                     }
                     else
                     {
@@ -533,6 +550,7 @@ namespace Arthalion
                 Loc(next).discovered = true;
                 if (state.travelPath.Count == 0)
                 {
+                    ClearTravelRoute();
                     Msg("Docierasz do celu: " + LocName(next) + ".", MsgType.Good);
                     EnterLocation(next, r.type == "sea" || r.type == "river" ? "dock" : "edge");
                     return TravelStatus.Arrived;
@@ -703,14 +721,16 @@ namespace Arthalion
                         break;
                 }
             }
-            pendingEvent.effects = ApplyTravelWeather(enc.weather, pendingEvent.sea);
-            if (gameOver || player.dead || level?.isDeathRealm == true) { pendingEvent = null; return false; }
+            var travelEvent = pendingEvent;
+            travelEvent.effects = ApplyTravelWeather(enc.weather, travelEvent.sea);
+            if (pendingEvent != travelEvent) return false;
             // natychmiastowe efekty zdarzeń bez wyboru
             if (enc.type == "find" || enc.type == "weather" || enc.type == "rumor" || enc.type == "event")
             {
                 var got = new List<string>();
                 foreach (var l in enc.loot) if (rng.Chance(l.chance)) { int n = rng.Range(l.min, Math.Max(l.min, l.max)); AddItem(l.item, n, true); got.Add(db.ItemName(l.item) + (n > 1 ? " ×" + n : "")); }
                 if (!string.IsNullOrEmpty(enc.script)) RunScript(enc.script, null);
+                if (pendingEvent != travelEvent) return false;
                 var eff = DescribeEffects(enc.script);
                 if (got.Count > 0) eff = (eff != null ? eff + ", " : "") + "znajdujesz: " + string.Join(", ", got);
                 if (!string.IsNullOrEmpty(eff))

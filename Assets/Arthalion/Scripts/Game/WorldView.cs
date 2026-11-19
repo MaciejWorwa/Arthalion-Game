@@ -480,7 +480,7 @@ namespace Arthalion.UnityGame
         {
             if (!m.In(x, y)) return true;
             if (m.feature[m.I(x, y)] != 0 && Group(m.F(x, y)) == g) return true;
-            if (g == "wall" && horizontal && doorCells.Contains(m.I(x, y))) return true;
+            if ((g == "wall" || g == "rock") && horizontal && doorCells.Contains(m.I(x, y))) return true;
             return false;
         }
 
@@ -705,9 +705,8 @@ namespace Arthalion.UnityGame
 
         bool SideDoor(MapGrid m, int x, int y)
         {
-            bool n = m.In(x, y - 1) && m.feature[m.I(x, y - 1)] != 0 && Group(m.F(x, y - 1)) == "wall";
-            bool s = m.In(x, y + 1) && m.feature[m.I(x, y + 1)] != 0 && Group(m.F(x, y + 1)) == "wall";
-            return n && s;
+            bool WallAt(int wy) => m.In(x, wy) && Group(m.F(x, wy)) is "wall" or "rock";
+            return WallAt(y - 1) && WallAt(y + 1);
         }
 
         float TallFactor(ActorView av) => av.sr.sprite != null ? Mathf.Max(1f, av.sr.sprite.bounds.size.y) : 1f;   // w polach – także dla grafik o większej gęstości

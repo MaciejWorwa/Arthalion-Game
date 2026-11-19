@@ -819,6 +819,11 @@ def mushroom(c, rng, cap, stem=(220, 210, 190, 255), n=4, big=False):
 def plant(pid, used=False):
     rng = R('plant' + pid)
     c = Canvas(32, 32)
+    if pid == 'date_palm':
+        dates(c, ripe=not used)
+        c.outline(k=0.4)
+        c.shadow(16, 27, 7, 2, 60)
+        return c
     c.ellipse(16, 27, 9, 2.5, (0, 0, 0, 60))
     if used:
         # ścięte łodyżki
@@ -851,7 +856,6 @@ def plant(pid, used=False):
         'resin_pine': lambda: resin(c, rng),
         'salt_crust': lambda: [c.blob(16 + rng.randint(-8, 8), 24 + rng.randint(-3, 3), 3, 2, ramp((235, 235, 230, 255), 4, 0.2)) for _ in range(6)],
         'berries': lambda: berries(c, rng),
-        'date_palm': lambda: dates(c, rng),
     }
     P.get(pid, lambda: herb(c, rng, (90, 150, 70, 255), (230, 230, 120, 255)))()
     if pid == 'noctus':
@@ -916,13 +920,38 @@ def berries(c, rng):
         c.px(x, y, (60, 50, 140, 255)); c.px(x + 1, y, (100, 80, 190, 255))
 
 
-def dates(c, rng):
-    c.rect(15, 10, 17, 27, (130, 100, 60, 255))
-    for a in range(6):
-        ang = a / 6 * math.tau
-        c.line(16, 10, 16 + math.cos(ang) * 10, 10 + math.sin(ang) * 5 + 2, (80, 140, 60, 255))
-    for k in range(5):
-        c.px(14 + k, 13 + (k % 2), (160, 90, 40, 255))
+def dates(c, ripe):
+    bark = hx('#8b623e')
+    c.poly([(13, 27), (14, 23), (14, 19), (16, 11), (20, 10),
+            (19, 16), (18, 19), (17, 24), (18, 27)], bark)
+    for y, x, width in ((16, 15, 4), (19, 14, 4), (22, 14, 3), (25, 14, 3)):
+        c.hline(x, x + width - 1, y, hx('#5d422e'))
+        c.hline(x, x + width - 2, y + 1, hx('#b18956'))
+    c.hline(13, 16, 27, hx('#694932'))
+
+    # Górne liście łapią światło, a niższe zwisają po obu stronach pnia.
+    fronds = [
+        ('#3d6337', [(18, 10), (22, 10), (25, 13), (24, 19), (23, 15), (20, 13)]),
+        ('#4e743a', [(17, 10), (13, 11), (10, 13), (9, 18), (12, 15), (15, 14), (18, 13)]),
+        ('#59824a', [(17, 11), (20, 7), (25, 7), (28, 9), (29, 13), (25, 10), (21, 10)]),
+        ('#628c48', [(17, 11), (12, 7), (8, 7), (4, 10), (3, 15), (7, 12), (10, 11), (14, 12)]),
+        ('#729b4c', [(18, 11), (14, 7), (14, 4), (16, 2), (16, 6), (19, 8)]),
+        ('#82a954', [(17, 11), (18, 6), (22, 3), (26, 3), (22, 6), (20, 10)]),
+    ]
+    for color, points in fronds:
+        c.poly(points, hx(color))
+    for x0, y0, x1, y1 in ((8, 9, 12, 9), (5, 12, 8, 10), (22, 8, 25, 8),
+                           (20, 7, 23, 4), (15, 5, 17, 8)):
+        c.line(x0, y0, x1, y1, hx('#9bbf65'))
+    c.line(15, 12, 19, 11, hx('#a3b965'))
+
+    if ripe:
+        for x, y in ((12, 12), (20, 12)):
+            c.poly([(x, y + 1), (x + 2, y), (x + 3, y + 2),
+                    (x + 2, y + 4), (x + 1, y + 3)], hx('#754126'))
+            c.px(x + 1, y + 1, hx('#e4ae59'))
+            c.px(x + 2, y + 2, hx('#c58742'))
+            c.px(x + 1, y + 3, hx('#a7612e'))
 
 
 def signpost(kind):

@@ -111,11 +111,7 @@ namespace Arthalion
                         bool door = o != null && o.kind == "door" && !o.locked && m.TileWalkable(nx, ny);
                         if (!door && !(isTarget && allowTargetBlocked)) continue;
                     }
-                    if (d.x != 0 && d.y != 0)
-                    {
-                        // nie przecinaj narożników ścian
-                        if (lv.Blocked(cx + d.x, cy) && lv.Blocked(cx, cy + d.y)) continue;
-                    }
+                    if (lv.BlocksDiagonalStep(cx, cy, nx, ny)) continue;
                     if (!ignoreActors && !isTarget)
                     {
                         var a = lv.ActorAt(nx, ny);

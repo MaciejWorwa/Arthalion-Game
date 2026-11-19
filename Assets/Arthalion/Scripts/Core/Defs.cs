@@ -339,6 +339,7 @@ namespace Arthalion
     {
         public string id, name, sprite;
         public bool walk = true;
+        public bool allowDiagonalPast;     // można przejść po skosie obok tej przeszkody
         public bool opaque;
         public bool water;                 // płytka/głęboka woda
         public bool deep;

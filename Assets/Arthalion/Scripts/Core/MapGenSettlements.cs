@@ -20,7 +20,7 @@ namespace Arthalion
                 case "tessedorn": BuildTessedorn(d, seed); break;
                 case "blizniacze_skaly": BuildBlizniaczeSkaly(d, seed); break;
                 case "ashdath": BuildAshdath(d, seed); break;
-                case "veymark": BuildVeymark(d, seed); break;
+                case "veymark": BuildVeymark(d, seed, legacyLandmarks); break;
                 default: return null;
             }
             var start = lv.entries["start"];
@@ -937,17 +937,17 @@ namespace Arthalion
             SettlementEntries(new P2(34, 39), new P2(2, 38), "Trakt karawan");
         }
 
-        void BuildVeymark(LocationDef d, long seed)
+        void BuildVeymark(LocationDef d, long seed, bool legacy)
         {
             SettlementGround(d, seed, 76, 60);
             SettlementChannel(true, 5, new P2(41, 0), new P2(38, 19), new P2(39, 32), new P2(42, 48), new P2(45, 59));
             SettlementPave(0, 29, m.w, 7);
             SettlementPave(30, 28, 19, 9, "bridge_stone", replaceTerrain: true);
             for (int x = 30; x < 49; x++)
-                foreach (int y in new[] { 28, 36 }) m.SetF(x, y, "wall_stone");
+                foreach (int y in new[] { 28, 36 }) m.SetF(x, y, legacy ? "wall_stone" : "bridge_rail_east");
             foreach (int x in new[] { 30, 48 })
                 foreach (int y in new[] { 29, 35 }) m.SetF(x, y, "brazier");
-            SettlementPave(12, 16, 4, 33);
+            SettlementPave(12, 16, 4, legacy ? 33 : 23);
             SettlementPave(59, 16, 4, 33);
             SettlementSquare(new P2(20, 33), "Rynek");
             SettlementBuilding("inn", 12, 19, 11, 8, BuildingLabel("inn"));
@@ -955,6 +955,11 @@ namespace Arthalion
             SettlementBuilding("barracks", 50, 19, 11, 8, roof: "slate");
             SettlementBuilding("house", 52, 40, 7, 7, side: 0);
             SettlementBuilding("warehouse", 64, 20, 7, 7, side: 2);
+            if (!legacy)
+            {
+                SettlementBuilding("house", 10, 39, 6, 7, side: 0);
+                SettlementBuilding("house", 64, 38, 8, 8, side: 3);
+            }
             SettlementWalls(new RectI(8, 14, 22, 37), "wall_stone");
             SettlementWalls(new RectI(49, 14, 24, 37), "wall_stone");
             lv.AddLabel("Szeroki Most", 39, 27, "landmark", 39, 32);

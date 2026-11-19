@@ -139,7 +139,7 @@ namespace Arthalion.UnityGame
             game.OnDialogue += s => { panel = s == null ? (panel == Panel.Dialogue ? Panel.None : panel) : Panel.Dialogue; dialogueScroll = dialogueOptionsScroll = Vector2.zero; };
             game.OnOpenShop += (id, npc) => { if (id == null || !db.shops.ContainsKey(id)) return; shopId = id; shopNpc = npc; panel = Panel.Shop; };
             game.OnOpenScreen += OpenScreen;
-            game.OnPlayerDied += () => { panel = Panel.Death; targeting = null; };
+            game.OnPlayerDied += () => { ClearTravelPlan(); panel = Panel.Death; targeting = null; };
             game.OnTravelEvent += ev => { if (ev != null) panel = Panel.TravelEvent; else if (panel == Panel.TravelEvent) panel = Panel.None; };
             game.OnGameOver += txt => { screen = Screen2.GameOver; panel = Panel.None; };
         }
@@ -182,6 +182,7 @@ namespace Arthalion.UnityGame
         // ------------------------------------------------------------------ nowa gra / zapis
         public void StartNewGame(Game.NewGameOptions o)
         {
+            ClearTravelPlan();
             game = new Game(db);
             HookGame();
             view = view ?? new WorldView(this);
@@ -219,6 +220,7 @@ namespace Arthalion.UnityGame
             {
                 string p = SlotPath(slot);
                 if (!File.Exists(p)) return false;
+                ClearTravelPlan();
                 game = new Game(db);
                 HookGame();
                 game.LoadFromJson(File.ReadAllText(p));
@@ -375,8 +377,7 @@ namespace Arthalion.UnityGame
                 {
                     travelTimer = 0.35f;
                     var st = game.TravelStep();
-                    if (st == TravelStatus.Arrived) { plan = null; mapView.ShowPlan(null); selectedNode = null; }
-                    else if (st == TravelStatus.Stopped) { plan = null; mapView.ShowPlan(null); }
+                    if (st == TravelStatus.Arrived || st == TravelStatus.Stopped) ClearTravelPlan();
                 }
             }
         }
@@ -796,6 +797,15 @@ namespace Arthalion.UnityGame
             var a = mapView.W(x, y); var b = mapView.W(l.x, l.y);
             var mid = (a + b) * 0.5f;
             cam.transform.position = new Vector3(mid.x, mid.y, -10);
+        }
+
+        void ClearTravelPlan()
+        {
+            selectedNode = null;
+            plan = null;
+            planVariants.Clear();
+            travelTimer = 0;
+            mapView?.ShowPlan(null);
         }
 
         public void RecalcPlan()

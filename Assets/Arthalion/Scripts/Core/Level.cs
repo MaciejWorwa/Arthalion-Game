@@ -33,13 +33,15 @@ namespace Arthalion
         public string FId(int x, int y) => In(x, y) ? db.TileDefOf(feature[I(x, y)]).id : null;
         public bool HasF(int x, int y) => In(x, y) && feature[I(x, y)] != 0;
 
-        public bool TileWalkable(int x, int y)
+        public bool TileWalkable(int x, int y) => TileWalkable(x, y, false);
+
+        internal bool TileWalkable(int x, int y, bool besideDiagonalStep)
         {
             if (!In(x, y)) return false;
             var g = G(x, y);
             if (!g.walk || g.deep) return false;
-            if (feature[I(x, y)] != 0 && !F(x, y).walk) return false;
-            return true;
+            var f = F(x, y);
+            return f.walk || (besideDiagonalStep && f.allowDiagonalPast);
         }
         public bool TileOpaque(int x, int y)
         {
@@ -268,13 +270,21 @@ namespace Arthalion
             foreach (var a in actors) if (!a.dead && a.x == x && a.y == y) return a;
             return null;
         }
-        public bool Blocked(int x, int y)
+        public bool Blocked(int x, int y) => Blocked(x, y, false);
+
+        bool Blocked(int x, int y, bool besideDiagonalStep)
         {
-            if (!map.TileWalkable(x, y)) return true;
+            if (!map.TileWalkable(x, y, besideDiagonalStep)) return true;
             var o = ObjectAt(x, y);
             if (o != null && o.blocks && !(o.kind == "door" && o.open)) return true;
             return false;
         }
+
+        public bool BlocksDiagonalStep(int fromX, int fromY, int toX, int toY)
+            => fromX != toX && fromY != toY
+                && Blocked(toX, fromY, besideDiagonalStep: true)
+                && Blocked(fromX, toY, besideDiagonalStep: true);
+
         public bool Opaque(int x, int y)
         {
             if (map.TileOpaque(x, y)) return true;

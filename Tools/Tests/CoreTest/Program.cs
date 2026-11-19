@@ -777,6 +777,19 @@ class Program {
           Check(path != null && path.Any(p => m.GId(p.x, p.y) == "bridge_east")
             && m.GId(25, 18) == "spire_face" && m.GId(64, 18) == "spire_face",
             "Bliźniacze Skały: dwie turnie połączone Korzennym Mostem");
+          var cellGate = lv.objects.Single(o => o.data2 == "cell");
+          Check(cellGate.sprite == "door_rock_bars" && cellGate.locked
+            && m.FId(cellGate.x, cellGate.y - 1) == "mountain_wall" && m.FId(cellGate.x, cellGate.y + 1) == "mountain_wall"
+            && lv.ObjectAt(33, 39)?.sprite == "door_rock", "Bliźniacze Skały: skalne wejście i krata wzdłuż przegrody celi");
+        }
+        if (city == "veymark") {
+          Check(lv.RoofAt(12, 42) != null && CanWalk(new P2(13, 41))
+            && lv.RoofAt(67, 42) != null && CanWalk(new P2(66, 42)), "Veymark: wejścia do obu nowych domów są dostępne z traktu");
+          var visible = new bool[m.w * m.h];
+          Fov.Compute(lv, 39, 32, 8, visible);
+          Check(Enumerable.Range(30, 19).All(x => new[] { 28, 36 }.All(y =>
+              m.FId(x, y) == "bridge_rail_east" && lv.Blocked(x, y) && !lv.Opaque(x, y)))
+            && visible[m.I(39, 27)] && visible[m.I(39, 37)], "Veymark: balustrady blokują ruch i pozwalają widzieć rzekę po obu stronach");
         }
       }
 
@@ -822,6 +835,19 @@ class Program {
     Check(loaded.CurrentLevelState().layoutVersion == 2
       && loaded.level.objects.Any(o => o.kind == "chest" && o.data == "guild" && o.open && o.items.Any(i => i.id == "bandage" && i.count == 19)),
       "Elonhall: zapis sprzed przebudowy ogrodu zachowuje zawartość schowka Akademii");
+
+    game.EnterLocation("veymark", "start");
+    var oldVeymark = gen.Generate(db.locations["veymark"], 0, game.state.seed * 7919 + Rng.Hash("veymark") * 31,
+      Calendar.IsWinter(game.state.time), legacySettlement: false, legacyLandmarks: true);
+    var smithChest = oldVeymark.objects.Single(o => o.data2 == "owned" && o.data == "smith");
+    smithChest.open = true;
+    smithChest.items = new List<ItemStack> { new ItemStack("bandage", 5) };
+    game.level = oldVeymark;
+    game.CurrentLevelState().layoutVersion = 1;
+    loaded.LoadFromJson(game.SaveToJson());
+    Check(loaded.CurrentLevelState().layoutVersion == 2 && loaded.level.RoofAt(67, 42) != null
+      && loaded.level.objects.Any(o => o.data2 == "owned" && o.data == "smith" && o.open && o.items.Any(i => i.id == "bandage" && i.count == 5)),
+      "Veymark: starszy zapis dostaje nową zabudowę i zachowuje zawartość skrzyni kowala");
     Console.WriteLine("  plany miast i migracja zapisów: sprawdzone");
   }
 
@@ -1073,6 +1099,41 @@ class Program {
     Console.WriteLine("  nauczyciele: posługi kapłańskie, lekcje alchemii i przebudowa Argent");
   }
 
+  static void DiagonalMovementChecks(GameDB db) {
+    var game = new Game(db);
+    game.NewGame(new Game.NewGameOptions { name = "Próba", race = "human", profession = "mercenary", homeland = "mardania", seed = 13 });
+    game.EnterLocation("przylesie", "start");
+    var map = new MapGrid(db, 2, 2);
+    game.level = new Level { locationId = "przylesie", map = map };
+    game.level.actors.Add(game.player);
+    game.player.x = game.player.y = 1;
+    for (int y = 0; y < map.h; y++)
+      for (int x = 0; x < map.w; x++) map.SetG(x, y, "grass");
+
+    var start = game.player.Pos;
+    var target = new P2(0, 0);
+    map.SetF(0, 1, "tree_pine");
+    map.SetF(1, 0, "tree_pine");
+    Check(!game.TryMove(-1, 0) && game.player.Pos == start, "sosna nadal blokuje wejście na swoje pole");
+    Check(game.TryMove(-1, -1) && game.player.Pos == target, "ręczny krok po skosie między dwiema sosnami");
+    game.player.x = start.x;
+    game.player.y = start.y;
+    Check(game.SetAutoPath(target) && game.autoPath.Count == 1 && game.StepAutoPath()
+      && game.player.Pos == target, "kliknięcie prowadzi jednym krokiem między dwiema sosnami");
+
+    map.SetF(0, 1, "boulder");
+    map.SetF(1, 0, "rock");
+    game.player.x = start.x;
+    game.player.y = start.y;
+    Check(game.TryMove(-1, -1) && game.player.Pos == target, "ręczny krok po skosie między kamieniami");
+
+    map.SetF(0, 1, "wall_stone");
+    map.SetF(1, 0, "wall_stone");
+    game.player.x = start.x;
+    game.player.y = start.y;
+    Check(!game.TryMove(-1, -1) && game.player.Pos == start && !game.SetAutoPath(target), "narożnik muru nadal blokuje ruch i trasę");
+  }
+
   static int Main(string[] args) {
     var db = LoadDB();
     Console.WriteLine("validate: " + db.Validate().Count);
@@ -1086,6 +1147,7 @@ class Program {
       NarrativeChecks(db, gen);
       return fails == 0 ? 0 : 1;
     }
+    DiagonalMovementChecks(db);
     ClimateChecks(db, gen);
     AlchemyBookChecks(db);
     PickpocketRefillChecks(db);
@@ -2240,11 +2302,30 @@ class Program {
         int hp = tc.hp;
         gt.StartTravel(trip); gt.TravelStep();
         Check(tc.food == 0 && tc.fatigue == 25 && tc.hp < hp, "nocleg w podróży nie odrabia obrażeń od wygłodzenia");
+        var resumed = new Game(db);
+        resumed.LoadFromJson(gt.SaveToJson());
+        Check(resumed.Traveling && resumed.state.travelKmLeft == gt.state.travelKmLeft,
+          "przy wczytywaniu zapisu z drogi aktywna trasa zachowuje postęp");
+        resumed.StartEncounterBattle("plains", new Dictionary<string, float> { ["wolf"] = 1 }, 1, "Wilk na trakcie", null);
+        resumed.LoadFromJson(resumed.SaveToJson());
+        Check(resumed.Traveling && resumed.level?.isEncounter == true, "zapis ze starcia zachowuje trasę do wznowienia");
+        resumed.EnterLocation(route.a, "temple");
+        resumed.LoadFromJson(resumed.SaveToJson());
+        Check(!resumed.Traveling && resumed.state.travelDest == null, "stary zapis po powrocie do świątyni usuwa osieroconą trasę");
         gt.CancelTravel();
         Check(gt.ForecastCampSatiety() == 0, "prognoza obozu bez jedzenia pokazuje Sytość 0");
         hp = tc.hp;
         gt.CampInWild();
         Check(tc.hp == hp && tc.fatigue == 10, "obóz przy Sytości 0 daje wyłącznie wypoczęcie z tych dwóch efektów");
+        tc.hp = 1;
+        Check(gt.StartTravel(trip) && gt.TravelStep() == TravelStatus.Stopped && gt.player.dead
+          && !gt.Traveling && gt.state.travelDest == null && gt.state.travelLegModes.Count == 0
+          && gt.state.travelKmLeft < 0, "śmierć z głodu kończy trasę i czyści postęp odcinka");
+        gt.BeginLastJourney();
+        gt.DeathRealmCaught();
+        gt.LeaveToWorld();
+        Check(!gt.player.dead && !gt.Traveling && gt.StartTravel(gt.PlanTravel(route.b, "foot")),
+          "po powrocie z Ostatniej Podróży można zaplanować nową trasę");
       } finally { db.routes.Remove(route); }
       // wiara słabnie dokładnie wtedy, gdy dymek to mówi
       var gp = new Game(db);

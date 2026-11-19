@@ -511,6 +511,8 @@ namespace Arthalion
             currentNpc = null;
             dialogue = null;
             pendingEvent = null;
+            if (Traveling && (state.pc.hp <= 0 || (state.mode != "world" && state.encounter == null) || CurrentRoute(out _) == null))
+                ClearTravelRoute();
             if (CheckSavedQuestStage("sq_skadra", "duel")) SetVar("duel_started", 1);
             if (CheckSavedQuestStage("sq_skadra", "report") && Var("duel_started") == 0) SetVar("duel_yielded", 1);
             gameOver = false;

@@ -514,7 +514,8 @@
   "walk": false,
   "opaque": true,
   "moveCost": 1.0,
-  "feature": true
+  "feature": true,
+  "allowDiagonalPast": true
  },
  {
   "id": "tree_birch",
@@ -523,7 +524,8 @@
   "walk": false,
   "opaque": true,
   "moveCost": 1.0,
-  "feature": true
+  "feature": true,
+  "allowDiagonalPast": true
  },
  {
   "id": "tree_pine",
@@ -532,7 +534,8 @@
   "walk": false,
   "opaque": true,
   "moveCost": 1.0,
-  "feature": true
+  "feature": true,
+  "allowDiagonalPast": true
  },
  {
   "id": "tree_snow",
@@ -541,7 +544,8 @@
   "walk": false,
   "opaque": true,
   "moveCost": 1.0,
-  "feature": true
+  "feature": true,
+  "allowDiagonalPast": true
  },
  {
   "id": "tree_dead",
@@ -550,7 +554,8 @@
   "walk": false,
   "opaque": false,
   "moveCost": 1.0,
-  "feature": true
+  "feature": true,
+  "allowDiagonalPast": true
  },
  {
   "id": "tree_willow",
@@ -559,7 +564,8 @@
   "walk": false,
   "opaque": true,
   "moveCost": 1.0,
-  "feature": true
+  "feature": true,
+  "allowDiagonalPast": true
  },
  {
   "id": "tree_gold",
@@ -568,7 +574,8 @@
   "walk": false,
   "opaque": true,
   "moveCost": 1.0,
-  "feature": true
+  "feature": true,
+  "allowDiagonalPast": true
  },
  {
   "id": "tree_jungle",
@@ -577,7 +584,8 @@
   "walk": false,
   "opaque": true,
   "moveCost": 1.0,
-  "feature": true
+  "feature": true,
+  "allowDiagonalPast": true
  },
  {
   "id": "tree_palm",
@@ -586,7 +594,8 @@
   "walk": false,
   "opaque": false,
   "moveCost": 1.0,
-  "feature": true
+  "feature": true,
+  "allowDiagonalPast": true
  },
  {
   "id": "tree_ebony",
@@ -595,7 +604,8 @@
   "walk": false,
   "opaque": true,
   "moveCost": 1.0,
-  "feature": true
+  "feature": true,
+  "allowDiagonalPast": true
  },
  {
   "id": "mushroom_giant",
@@ -604,7 +614,8 @@
   "walk": false,
   "opaque": true,
   "moveCost": 1.0,
-  "feature": true
+  "feature": true,
+  "allowDiagonalPast": true
  },
  {
   "id": "bush",
@@ -649,7 +660,8 @@
   "walk": false,
   "opaque": false,
   "moveCost": 1.0,
-  "feature": true
+  "feature": true,
+  "allowDiagonalPast": true
  },
  {
   "id": "boulder",
@@ -658,7 +670,8 @@
   "walk": false,
   "opaque": true,
   "moveCost": 1.0,
-  "feature": true
+  "feature": true,
+  "allowDiagonalPast": true
  },
  {
   "id": "dune",
@@ -676,7 +689,8 @@
   "walk": false,
   "opaque": false,
   "moveCost": 1.0,
-  "feature": true
+  "feature": true,
+  "allowDiagonalPast": true
  },
  {
   "id": "stalagmite",
@@ -685,7 +699,8 @@
   "walk": false,
   "opaque": false,
   "moveCost": 1.0,
-  "feature": true
+  "feature": true,
+  "allowDiagonalPast": true
  },
  {
   "id": "rock_wall",

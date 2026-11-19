@@ -290,6 +290,51 @@ def door(name, wallcol, kind, open_, side=False):
     return c
 
 
+def rock_door(name, color, bars, open_, side):
+    kind = 'bars' if bars else 'stone'
+    if not side:
+        c = cliff_tile('mountain_wall', color, E | W, 0)
+        leaf = door(name, color, kind, open_)
+        # Nieregularny otwór wycięty w tej samej skale co sąsiednie kafle.
+        for y in range(18, 48):
+            inset = max(0, 22 - y)
+            left = 4 + inset + int(y < 30)
+            right = 27 - inset - int(y >= 33)
+            for x in range(left, right + 1):
+                c.px(x, y, leaf.get(x, max(20, y)))
+            c.px(left - 1, y, mul(c.get(left - 1, y), 0.70))
+            c.px(right + 1, y, mul(c.get(right + 1, y), 1.12))
+        return c
+
+    c = Canvas(32, 48)
+    iron = hx('#3b3939')
+    lit = hx('#9b9690')
+    c.poly([(11, 10), (14, 9), (21, 25), (21, 46), (18, 47), (11, 31)], hx('#242222', 166))
+    if bars and not open_:
+        for x in (12, 14, 16, 18, 20):
+            top = 10 + (x - 12) * 2
+            c.vline(x, top, top + 20, iron)
+            c.vline(x + 1, top + 1, top + 19, lit)
+        for y in (12, 26):
+            c.line(12, y, 21, y + 18, iron)
+            c.line(12, y - 1, 21, y + 17, lit)
+        c.rect(16, 26, 18, 29, iron)
+        c.px(17, 27, hx('#b0a18d'))
+    elif bars:
+        c.rect(7, 11, 13, 29, iron)
+        c.vline(8, 12, 28, lit)
+        c.vline(11, 12, 28, lit)
+    elif not open_:
+        c.poly([(12, 11), (20, 27), (20, 46), (12, 30)], hx('#594434'))
+        c.vline(14, 17, 33, hx('#775a43'))
+        c.vline(17, 23, 39, hx('#775a43'))
+        for y in (14, 25):
+            c.line(12, y, 20, y + 16, iron)
+    c.vline(12, 10, 30, iron)
+    c.vline(20, 26, 46, iron)
+    return c
+
+
 def build(tiles):
     n = 0
     tmap = {t['id']: t for t in tiles}
@@ -319,4 +364,11 @@ def build(tiles):
             for op in (False, True):
                 nm = dname + ('_side' if side else '') + ('_open' if op else '')
                 door(nm, col, kind, op, side).save('objects', nm); n += 1
+    if 'mountain_wall' in tmap:
+        col = tmap['mountain_wall']['color']
+        for dname, bars in (('door_rock', False), ('door_rock_bars', True)):
+            for side in (False, True):
+                for op in (False, True):
+                    nm = dname + ('_side' if side else '') + ('_open' if op else '')
+                    rock_door(nm, col, bars, op, side).save('objects', nm); n += 1
     return n
