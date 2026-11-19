@@ -36,8 +36,8 @@ namespace Arthalion.UnityGame
                 bestTitleStyle = new GUIStyle(UIStyle.header) { wordWrap = true };
                 bestSecStyle = new GUIStyle(UIStyle.labelBold) { fontSize = 14, normal = { textColor = UIStyle.gold } };
             }
-            int known = 0; foreach (var m in db.monsters.Values) if (game.Kills(m.id) > 0) known++;
-            GUI.Label(new Rect(r.x + 170, r.y + 16, 300, 22), UIStyle.Col("Poznane istoty: " + known + " z " + db.monsters.Count, UIStyle.dim), UIStyle.labelSmall);
+            var (known, target) = game.BestiaryAchievementProgress();
+            GUI.Label(new Rect(r.x + 170, r.y + 16, 300, 22), UIStyle.Col("Postęp osiągnięcia " + known + " / " + target, UIStyle.dim), UIStyle.labelSmall);
             var jb = new Rect(r.xMax - 40 - 8 - 160, r.y + 12, 160, 28);
             if (GUI.Button(jb, "‹ Dziennik (J)", UIStyle.buttonSmall)) { panel = Panel.Journal; return; }
 

@@ -400,6 +400,7 @@ namespace Arthalion
                     break;
                 default:
                     RunScript("flag:crypt_done" + (scen.ritualStopped ? ";flag:crypt_ritual_stopped" : ";flag:crypt_ritual_done") + (scen.guideDead ? ";flag:crypt_guide_dead" : ";flag:crypt_guide_alive"), null);
+                    CheckAchievement(BestiaryAchievement);
                     Msg(scen.guideDead ? "W krypcie zapada cisza. Ciało brata Radosza trzeba będzie wynieść na górę." : "Radosz podnosi się z kolan, blady, ale żywy. „Wracajmy do Hostomiła.”", scen.guideDead ? MsgType.Bad : MsgType.Good);
                     Msg("Schody w południowym przedsionku są otwarte. Wróć nimi do świątyni Orillana.", MsgType.System);
                     return;

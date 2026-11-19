@@ -24,6 +24,15 @@ namespace Arthalion
         }
         LevelState tempLevelState;
 
+        bool DiscoverLocation(string id)
+        {
+            var location = Loc(id);
+            if (location.discovered) return false;
+            location.discovered = true;
+            CheckAchievement(ExplorationAchievement);
+            return true;
+        }
+
         // -------------------------------------------------- wejście do lokacji
         public bool EnterLocation(string locId, string entry)
         {
@@ -44,7 +53,8 @@ namespace Arthalion
             state.depth = 0;
             var ls = Loc(locId);
             bool first = !ls.visited;
-            ls.discovered = true; ls.visited = true; if (!back) ls.visitCount++;
+            DiscoverLocation(locId);
+            ls.visited = true; if (!back) ls.visitCount++;
             if (Var("wanted_pass_" + locId) > 0) SetVar("wanted_pass_" + locId, 0);
             LoadLevel(locId, 0, entry);
             if (first)

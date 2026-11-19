@@ -823,9 +823,10 @@ namespace Arthalion.UnityGame
             else if (journalTab == 1)
             {
                 // kontrakty jako wiersze: postęp, termin, rezygnacja; zakończone ukryte, chyba że zaznaczono filtr
-                showDoneContracts = GUI.Toggle(new Rect(cr.x + 4, cr.yMax + 6, 240, 22), showDoneContracts, " Pokaż zakończone kontrakty", UIStyle.toggle);
+                showDoneContracts = GUI.Toggle(new Rect(cr.x + 4, cr.yMax + 6, 300, 22), showDoneContracts, " Pokaż zakończone (ostatni rok)", UIStyle.toggle);
                 var list = new List<ContractState>();
-                foreach (var c in game.state.contracts) if (c.accepted && (showDoneContracts || !c.done)) list.Add(c);
+                foreach (var c in game.state.contracts)
+                    if (c.accepted && (!c.done || (showDoneContracts && c.IsInHistory(game.state.time.day)))) list.Add(c);
                 float rowH = 112;
                 journalScroll = GUI.BeginScrollView(new Rect(cr.x + 8, cr.y + 8, cr.width - 16, cr.height - 16), journalScroll, new Rect(0, 0, cr.width - 40, Mathf.Max(cr.height - 20, list.Count * rowH)));
                 for (int i = 0; i < list.Count; i++)
@@ -850,7 +851,8 @@ namespace Arthalion.UnityGame
                         if (br.Contains(Event.current.mousePosition)) tooltipText = "Rezygnacja zwalnia miejsce na kolejny kontrakt.";
                     }
                 }
-                if (list.Count == 0) GUI.Label(new Rect(4, 4, 600, 40), "Brak aktywnych kontraktów. Zajrzyj na tablicę ogłoszeń w osadzie.", UIStyle.label);
+                if (list.Count == 0)
+                    GUI.Label(new Rect(4, 4, 600, 40), showDoneContracts ? "Brak aktywnych kontraktów i historii z ostatniego roku." : "Brak aktywnych kontraktów. Zajrzyj na tablicę ogłoszeń w osadzie.", UIStyle.label);
                 GUI.EndScrollView();
                 return;
             }

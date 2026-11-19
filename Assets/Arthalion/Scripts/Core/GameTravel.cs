@@ -547,7 +547,7 @@ namespace Arthalion
                 state.travelPath.RemoveAt(0);
                 if (state.travelLegModes.Count > 0) state.travelLegModes.RemoveAt(0);
                 state.travelKmLeft = -1;
-                Loc(next).discovered = true;
+                DiscoverLocation(next);
                 if (state.travelPath.Count == 0)
                 {
                     ClearTravelRoute();
@@ -647,7 +647,7 @@ namespace Arthalion
                 float d = Dist(sx, sy, l.x, l.y);
                 if (d < 90 && rng.Chance(0.15 + stats.Skill("survival") / 300f + stats.Attr("percepcja") / 60f))
                 {
-                    Loc(l.id).discovered = true;
+                    DiscoverLocation(l.id);
                     Msg("Zbaczając ze szlaku, dostrzegasz: " + l.name + ". Miejsce trafia na twoją mapę.", MsgType.Quest);
                     GainXp(15, "odkrycie");
                 }
@@ -857,6 +857,7 @@ namespace Arthalion
             void Fight(bool alerted)
             {
                 int count = rng.Range(ev.enc.minCount, ev.enc.maxCount);
+                if (ev.enc.id == "inquisitors") count += Math.Min(state.pc.level / 8, 3);
                 StartEncounterBattle(ev.biome, ev.enc.monsters, count, ev.enc.name, null, ev.enc.must, ev.sea, alerted);
             }
 

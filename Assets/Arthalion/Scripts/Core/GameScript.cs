@@ -338,7 +338,7 @@ namespace Arthalion
                     }
                     break;
                 case "recipe":
-                    if (!pc.recipes.Contains(arg)) { pc.recipes.Add(arg); Msg("Poznajesz recepturę: " + (db.recipes.TryGetValue(arg, out var rr) ? rr.name : arg) + ".", MsgType.Good); }
+                    if (LearnRecipe(arg)) Msg("Poznajesz recepturę: " + (db.recipes.TryGetValue(arg, out var rr) ? rr.name : arg) + ".", MsgType.Good);
                     break;
                 case "msg": Msg(Substitute(arg), MsgType.Info); break;
                 case "lore": Msg(Substitute(arg), MsgType.Lore); break;
@@ -392,7 +392,7 @@ namespace Arthalion
                         break;
                     }
                 case "discover":
-                    if (db.locations.ContainsKey(arg) && !Loc(arg).discovered) { Loc(arg).discovered = true; Msg("Na mapie pojawia się nowe miejsce: " + LocName(arg) + ".", MsgType.Quest); }
+                    if (db.locations.ContainsKey(arg) && DiscoverLocation(arg)) Msg("Na mapie pojawia się nowe miejsce: " + LocName(arg) + ".", MsgType.Quest);
                     break;
                 case "horse": BuyHorse(ParseInt(arg, 120)); break;
                 case "bless": { if (ScentRefused(npc)) { EndDialogue(); break; } var g = db.God(NpcGodId); if (g != null) GiveBlessing(g, g.id == pc.god ? OwnBlessingTurns : ForeignBlessingTurns); break; }
@@ -645,6 +645,7 @@ namespace Arthalion
             if (!string.IsNullOrEmpty(q.onComplete)) RunScript(q.onComplete, null);
             qs.resolution = ResolveQuestEnding(q);
             Journal("Ukończono: " + q.name + ".");
+            CheckAchievement(QuestsAchievement);
         }
 
         void FailQuest(string id, string reason = null)
@@ -757,8 +758,7 @@ namespace Arthalion
                     }
                     // dawne zapisy: kontrakt bez adresata kończy się po dotarciu na miejsce
                     RemoveItem("parcel", 1);
-                    c.done = true;
-                    c.outcome = ContractOutcome.Completed;
+                    CloseContract(c, state.time.day, ContractOutcome.Completed);
                     state.pc.gold += c.reward;
                     GainXp(c.xp, "dostawa");
                     Msg("Dostarczasz przesyłkę do " + LocName(locId) + ". Zapłata: " + c.reward + " " + db.config.currencyShort + ".", MsgType.Quest);
@@ -1292,7 +1292,8 @@ namespace Arthalion
         public void AbandonContract(ContractState c)
         {
             if (!c.accepted || c.done) return;
-            c.done = true; c.abandoned = true;
+            CloseContract(c, state.time.day, ContractOutcome.Unknown);
+            c.abandoned = true;
             if (c.type == "deliver") RemoveItem("parcel", 1);
             Msg("Rezygnujesz z kontraktu: " + c.title + ".", MsgType.Info);
         }
@@ -1311,8 +1312,7 @@ namespace Arthalion
         {
             if (!CanTurnIn(c)) return;
             if (c.type == "gather") RemoveItem(c.target, c.count);
-            c.done = true;
-            c.outcome = ContractOutcome.Completed;
+            CloseContract(c, state.time.day, ContractOutcome.Completed);
             state.pc.gold += c.reward;
             GainXp(c.xp, "kontrakt");
             var ld = db.Location(c.giverLocation);
@@ -1320,15 +1320,32 @@ namespace Arthalion
             Msg("Kontrakt rozliczony: " + c.title + " (+" + c.reward + " " + db.config.currencyShort + ").", MsgType.Quest);
         }
 
-        void RestoreContractOutcomes()
+        void CloseContract(ContractState c, int day, ContractOutcome outcome)
+        {
+            c.done = true;
+            c.endDay = day;
+            c.outcome = outcome;
+            if (outcome == ContractOutcome.Completed)
+            {
+                state.completedContracts++;
+                CheckAchievement(ContractsAchievement);
+            }
+        }
+
+        void RestoreContracts()
         {
             // Starsze zapisy przechowywały wspólną flagę done dla rozliczenia i wygaśnięcia.
             foreach (var c in state.contracts)
             {
-                if (!c.done || c.abandoned || c.outcome != ContractOutcome.Unknown) continue;
+                if (!c.done) continue;
+                // Bez daty zakończenia termin zlecenia wyznacza najpóźniejszy możliwy dzień rozliczenia.
+                if (c.endDay < 0) c.endDay = Math.Min(c.deadlineDay, state.time.day);
+                if (c.abandoned || c.outcome != ContractOutcome.Unknown) continue;
                 if (state.time.day <= c.deadlineDay) c.outcome = ContractOutcome.Completed;
                 else if (c.type == "hunt" && c.progress < c.count) c.outcome = ContractOutcome.Expired;
             }
+            if (state.completedContracts < 0)
+                state.completedContracts = state.contracts.Count(c => c.done && !c.abandoned && c.outcome == ContractOutcome.Completed);
             CheckContractsDeadline();
         }
 
@@ -1337,12 +1354,11 @@ namespace Arthalion
             foreach (var c in state.contracts)
                 if (c.accepted && !c.done && state.time.day > c.deadlineDay)
                 {
-                    c.done = true;
-                    c.outcome = ContractOutcome.Expired;
+                    CloseContract(c, c.deadlineDay + 1, ContractOutcome.Expired);
                     if (c.type == "deliver") RemoveItem("parcel", 1);
                     Msg("Minął termin kontraktu „" + c.title + "”.", MsgType.Bad);
                 }
-            state.contracts.RemoveAll(c => c.done && state.time.day - c.deadlineDay > 30);
+            state.contracts.RemoveAll(c => c.done && !c.IsInHistory(state.time.day));
         }
 
         // ================================================================= rozkazy liczy dla archiwum Durvanu

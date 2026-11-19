@@ -476,8 +476,7 @@ namespace Arthalion
             if (c == null || !c.accepted || c.done || !IsRecipient(c, npc)) return;
             if (CountItem("parcel") <= 0) { Msg("Nie masz przy sobie przesyłki.", MsgType.Bad); return; }
             RemoveItem("parcel", 1);
-            c.done = true;
-            c.outcome = ContractOutcome.Completed;
+            CloseContract(c, state.time.day, ContractOutcome.Completed);
             state.pc.gold += c.reward;
             GainXp(c.xp, "dostawa");
             Msg("Przesyłka doręczona do rąk własnych: " + RecipientLabel(c) + ". Zapłata: " + Money(c.reward) + ".", MsgType.Quest);
@@ -505,8 +504,7 @@ namespace Arthalion
             foreach (var c in state.contracts)
                 if (c.accepted && !c.done && IsRecipient(c, n))
                 {
-                    c.done = true;
-                    c.outcome = ContractOutcome.Expired;
+                    CloseContract(c, state.time.day, ContractOutcome.Expired);
                     RemoveItem("parcel", 1);
                     Msg(n.name + " nie żyje – przesyłka nie ma już adresata. Kontrakt „" + c.title + "” przepada.", MsgType.Bad);
                 }

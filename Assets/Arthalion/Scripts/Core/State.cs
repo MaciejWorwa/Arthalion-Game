@@ -161,6 +161,7 @@ namespace Arthalion
         public string destLocation;
         public int reward, xp;
         public int deadlineDay;
+        public int endDay = -1;
         public int completionDays;
         public string title, text;
         public string hint;                                   // „Gdzie szukać: …” (miejsca w okolicy tablicy)
@@ -169,6 +170,8 @@ namespace Arthalion
         public string recipientName, recipientTitle, recipientRole, recipientRace, recipientGender, recipientNpc;
         public bool accepted, done, abandoned;
         public ContractOutcome outcome;
+
+        public bool IsInHistory(int day) => done && endDay >= 0 && endDay >= day - Calendar.DaysPerYear;
     }
 
     [Serializable]
@@ -196,6 +199,8 @@ namespace Arthalion
         public Dictionary<string, LocationState> locations = new Dictionary<string, LocationState>();
         public Dictionary<string, QuestState> quests = new Dictionary<string, QuestState>();
         public List<ContractState> contracts = new List<ContractState>();
+        public int completedContracts = -1;   // -1 w zapisie bez licznika
+        public List<string> unlockedAchievements = new List<string>();
         public Dictionary<string, int> vars = new Dictionary<string, int>();      // flagi i zmienne fabularne
         public Dictionary<string, int> reputation = new Dictionary<string, int>();
         public string lastShrine;          // miejsce wskrzeszenia

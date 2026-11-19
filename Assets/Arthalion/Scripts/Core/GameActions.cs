@@ -878,7 +878,7 @@ namespace Arthalion
                     foreach (var id in d.use.TaughtRecipes())
                     {
                         if (string.IsNullOrEmpty(id) || !db.recipes.TryGetValue(id, out var recipe) || KnowsRecipe(recipe)) continue;
-                        state.pc.recipes.Add(id);
+                        LearnRecipe(id);
                         Msg("Uczysz się receptury: " + recipe.name + ".", MsgType.Good);
                         learned = true;
                     }

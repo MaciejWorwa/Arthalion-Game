@@ -87,7 +87,7 @@ namespace Arthalion
 
         public void NewGame(NewGameOptions o)
         {
-            state = new GameState();
+            state = new GameState { completedContracts = 0 };
             state.seed = o.seed != 0 ? o.seed : Environment.TickCount;
             rng = new Rng(state.seed * 31 + 7);
             state.hardcore = o.hardcore;
@@ -155,6 +155,7 @@ namespace Arthalion
             StartQuest("main", false);
             EnterLocation(start, "start");
             RunScript("journal:{g:Wyruszyłeś|Wyruszyłaś} w drogę z miejsca, które zwiesz domem – " + db.locations[start].name + ".", null);
+            RestoreAchievements();
         }
 
         // -------------------------------------------------- pomocnicze dostępy
@@ -522,8 +523,9 @@ namespace Arthalion
             player.statuses = state.pc.statuses;
             stats = new Stats(db, state);
             log.Clear();
-            RestoreContractOutcomes();
+            RestoreContracts();
             RestoreStoryEnding();
+            RestoreAchievements();
             foreach (var quest in state.quests.Values)
                 if (quest.done && string.IsNullOrEmpty(quest.resolution)) quest.resolution = QuestResolution(quest);
             if (state.mode == "world")

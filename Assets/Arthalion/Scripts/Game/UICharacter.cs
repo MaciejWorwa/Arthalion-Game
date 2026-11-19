@@ -2,6 +2,7 @@
 // odporności, umiejętności, stan postaci, wiara, Piętno i reputacja – każdy wiersz z dymkiem objaśniającym.
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using UnityEngine;
 
@@ -13,6 +14,9 @@ namespace Arthalion.UnityGame
         // punkty atrybutów rozdane w tym otwarciu panelu – można je cofnąć, dopóki panel jest otwarty
         readonly Dictionary<string, int> attrSpent = new Dictionary<string, int>();
         Panel lastPanelSeen;
+        bool showAchievements;
+        Vector2 achievementsScroll;
+        GUIStyle characterHeader, achievementStatus;
 
         // ------------------------------------------------------------------ formatowanie liczb (po polsku: przecinek, znak minus)
         public static string Num(float v, int dec = 1)
@@ -62,12 +66,21 @@ namespace Arthalion.UnityGame
         // ------------------------------------------------------------------ panel
         void DrawCharacter()
         {
+            if (showAchievements) { DrawAchievements(); return; }
             var c = game.state.pc;
             var stt = game.stats;
             var r = PanelRect(Mathf.Min(1000, VW - 20), Mathf.Min(680, VH - 30));
             var race = db.races[c.race]; var prof = db.professions[c.profession];
-            GUI.Label(new Rect(r.x + 16, r.y + 10, 760, 28), c.name + " – " + race.name + ", " + prof.name + ", poziom " + c.level, UIStyle.header);
+            var achievementsButton = new Rect(r.xMax - 177, r.y + 10, 128, 28);
+            if (characterHeader == null) characterHeader = new GUIStyle(UIStyle.header) { clipping = TextClipping.Clip };
+            GUI.Label(new Rect(r.x + 16, r.y + 10, r.width - 201, 28), c.name + " – " + race.name + ", " + prof.name + ", poziom " + c.level, characterHeader);
             if (CloseButton(r)) return;
+            if (GUI.Button(achievementsButton, "Osiągnięcia ›", UIStyle.buttonSmall))
+            {
+                showAchievements = true;
+                achievementsScroll = Vector2.zero;
+                return;
+            }
             float colW = (r.width - 64) / 3f;
             float x = r.x + 16, y = r.y + 48;
             var ws = stt.WeaponStats;
@@ -271,6 +284,43 @@ namespace Arthalion.UnityGame
             }
             y3 += 44;
             GUI.Label(new Rect(x3, y3, colW, 20), "Ojczyzna: " + db.homelands[c.homeland].name, UIStyle.labelSmall);
+        }
+
+        void DrawAchievements()
+        {
+            var r = PanelRect(Mathf.Min(700, VW - 20), Mathf.Min(620, VH - 30));
+            GUI.Label(new Rect(r.x + 16, r.y + 10, r.width - 201, 28), "Osiągnięcia", UIStyle.header);
+            if (CloseButton(r)) return;
+            if (GUI.Button(new Rect(r.xMax - 177, r.y + 10, 128, 28), "‹ Postać", UIStyle.buttonSmall))
+            {
+                showAchievements = false;
+                return;
+            }
+
+            var achievements = game.Achievements().ToArray();
+            int unlocked = achievements.Count(a => a.unlocked);
+            GUI.Label(new Rect(r.x + 16, r.y + 43, r.width - 32, 20),
+                "Odblokowane osiągnięcia " + unlocked + " / " + achievements.Length, UIStyle.labelSmall);
+
+            const float rowHeight = 65;
+            var area = new Rect(r.x + 16, r.y + 69, r.width - 32, r.height - 85);
+            float rowWidth = area.width - 18;
+            achievementsScroll = GUI.BeginScrollView(area, achievementsScroll,
+                new Rect(0, 0, rowWidth, achievements.Length * rowHeight));
+            if (achievementStatus == null) achievementStatus = UIStyle.labelSmall.Clone(TextAnchor.MiddleRight);
+            for (int i = 0; i < achievements.Length; i++)
+            {
+                var a = achievements[i];
+                float y = i * rowHeight;
+                GUI.Box(new Rect(0, y, rowWidth, rowHeight - 5), "", UIStyle.slot);
+                GUI.Label(new Rect(10, y + 3, rowWidth - 185, 22), a.name, UIStyle.labelBold);
+                string status = (a.unlocked ? "✓ Odblokowane · " : "") + a.current + " / " + a.target;
+                GUI.Label(new Rect(rowWidth - 177, y + 3, 167, 22), UIStyle.Col(status, a.unlocked ? UIStyle.good : UIStyle.dim), achievementStatus);
+                GUI.Label(new Rect(10, y + 24, rowWidth - 20, 21), a.description, UIStyle.labelSmall);
+                UIStyle.Bar(new Rect(10, y + 46, rowWidth - 20, 7), a.target > 0 ? (float)a.current / a.target : 0,
+                    a.unlocked ? UIStyle.good : UIStyle.gold);
+            }
+            GUI.EndScrollView();
         }
 
         static string Cap(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpper(s[0]) + s.Substring(1);

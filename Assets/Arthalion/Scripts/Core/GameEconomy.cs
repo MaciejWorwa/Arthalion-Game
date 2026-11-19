@@ -301,6 +301,21 @@ namespace Arthalion
 
         internal bool KnowsRecipe(RecipeDef r) => state.pc.recipes.Contains(r.id) || ((r.station ?? "alchemy") != "alchemy" && r.known);
 
+        bool LearnRecipe(string id)
+        {
+            if (state.pc.recipes.Contains(id)) return false;
+            state.pc.recipes.Add(id);
+            if (db.recipes.TryGetValue(id, out var recipe))
+            {
+                switch (recipe.station ?? "alchemy")
+                {
+                    case "alchemy": CheckAchievement(AlchemyAchievement); break;
+                    case "forge": CheckAchievement(ForgeAchievement); break;
+                }
+            }
+            return true;
+        }
+
         /// <summary>Umiejętność decydująca o wyrobie na danym stanowisku.</summary>
         public float CraftSkill(string station) => station == "alchemy" ? stats.Skill("alchemy") : station == "forge" ? stats.Skill("smithing") : stats.Skill("survival");
         /// <summary>Wartość porównywana z trudnością receptury.</summary>
@@ -464,7 +479,7 @@ namespace Arthalion
             if (match != null)
             {
                 if (match.forbidden && rng.Chance(0.5)) { Msg("Pod twoimi palcami zarodniki zaczynają się poruszać... To zakazana sztuka.", MsgType.Bad); state.pc.heresy = Math.Min(100, state.pc.heresy + 10); }
-                state.pc.recipes.Add(match.id);
+                LearnRecipe(match.id);
                 GainXp(25, "odkrycie receptury");
                 int q = CraftQuality(CraftSkill("alchemy"));
                 int needed = VialsNeeded(match), vials = Math.Min(needed, CountItem(EmptyVial));

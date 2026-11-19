@@ -1134,6 +1134,84 @@ class Program {
     Check(!game.TryMove(-1, -1) && game.player.Pos == start && !game.SetAutoPath(target), "narożnik muru nadal blokuje ruch i trasę");
   }
 
+  static void AchievementChecks(GameDB db) {
+    var g = new Game(db);
+    g.NewGame(new Game.NewGameOptions { name = "Łowca osiągnięć", seed = 19 });
+    var ids = new[] { "bestiary", "alchemy", "forge", "dragons", "quests", "contracts", "exploration", "houses" };
+    Check(g.Achievements().Select(a => a.id).SequenceEqual(ids), "panel ma wszystkie osiem osiągnięć");
+    (int current, int target, bool unlocked) Progress(string id) {
+      var a = g.Achievements().Single(entry => entry.id == id);
+      return (a.current, a.target, a.unlocked);
+    }
+
+    int forgeKnown = db.recipes.Values.Count(r => r.station == "forge" && r.known);
+    Check(Progress("forge").current == forgeKnown, "przepisy kowalskie znane od początku liczą się do postępu");
+    foreach (var recipe in db.recipes.Values.Where(r => r.station == "alchemy" || r.station == "forge"))
+      g.RunScript("recipe:" + recipe.id, null);
+    Check(Progress("alchemy").unlocked && Progress("forge").unlocked, "nauka ostatnich receptur odblokowuje osiągnięcia");
+
+    g.state.completedContracts = 98;
+    var first = new ContractState { id = "achievement_contract_1", title = "Polowanie I", type = "hunt", accepted = true, count = 1, progress = 1 };
+    var last = new ContractState { id = "achievement_contract_2", title = "Polowanie II", type = "hunt", accepted = true, count = 1, progress = 1 };
+    var abandoned = new ContractState { id = "achievement_contract_abandoned", title = "Porzucone polowanie", type = "hunt", accepted = true };
+    g.state.contracts.AddRange(new[] { first, last, abandoned });
+    g.TurnInContract(first);
+    g.TurnInContract(first);
+    g.AbandonContract(abandoned);
+    Check(Progress("contracts") == (99, 100, false), "powtórne rozliczenie i porzucony kontrakt nie zwiększają licznika");
+    g.TurnInContract(last);
+    Check(Progress("contracts") == (100, 100, true) && g.log.Count(m => m.text.StartsWith("Osiągnięcie odblokowane: Łowca Nagród")) == 1,
+      "setny rozliczony kontrakt odblokowuje osiągnięcie raz");
+
+    var legacy = (Dictionary<string, object>)Json.Parse(g.SaveToJson());
+    legacy.Remove("completedContracts");
+    legacy.Remove("unlockedAchievements");
+    var legacyGame = new Game(db);
+    legacyGame.LoadFromJson(Json.Write(legacy));
+    Check(legacyGame.state.completedContracts == 2 && legacyGame.Achievements().Single(a => a.id == "alchemy").unlocked,
+      "stary zapis przywraca osiągnięcia z postępu i liczy zachowane rozliczone kontrakty");
+    g.RunScript("time:" + ((Calendar.DaysPerYear + 1) * 1440), null);
+    Check(g.state.contracts.Count == 0 && Progress("contracts") == (100, 100, true),
+      "historia kontraktów znika po roku, a licznik i osiągnięcie pozostają");
+
+    var total = Progress("bestiary").target;
+    g.PC.killsByType["blue_dragon"] = 1;
+    g.PC.killsByType["wild_blue_dragon"] = 1;
+    g.PC.killsByType["merchant_wagon"] = 1;
+    Check(Progress("dragons") == (1, 5, false) && Progress("bestiary").current == 1,
+      "dwie wersje niebieskiego smoka liczą się raz, a wóz nie jest przeciwnikiem");
+    g.SetVar("crypt_ritual_stopped", 1);
+    Check(Progress("bestiary").target == total - 1, "przerwany rytuał usuwa nieprzebudzonego przeciwnika z celu");
+    foreach (var monster in db.monsters.Values.Where(m => m.id != "red_dragon" && m.id != "awakened_sleeper"))
+      g.PC.killsByType[monster.id] = 1;
+    var red = g.SpawnMonster("red_dragon", g.player.x, g.player.y, true);
+    g.ApplyDamage(red, 10000, "holy", g.player);
+    Check(Progress("bestiary").unlocked && Progress("dragons").unlocked, "ostatni z pokonanych przeciwników i smoków odblokowuje oba osiągnięcia");
+
+    foreach (var quest in db.quests.Values.Where(q => q.id != "sq_tiara" && q.id != "sq_tiara_seal"))
+      g.state.quests[quest.id] = new QuestState { id = quest.id, done = true };
+    g.RunScript("flag:arenda_tiara_left;quest:sq_tiara;complete:sq_tiara", null);
+    Check(Progress("quests").unlocked && Progress("quests").target == db.quests.Count - 1,
+      "ukończenie zadania ścieżką z pozostawieniem tiary nie wymaga wykonania niedostępnej pieczęci");
+
+    foreach (var location in db.locations.Values) g.RunScript("discover:" + location.id, null);
+    Check(Progress("exploration") == (db.locations.Count, db.locations.Count, true), "pełna mapa uwzględnia ukryte miejsca");
+    var houses = db.locations.Values.Where(l => l.house != null).ToArray();
+    var purchase = houses.First(l => string.IsNullOrEmpty(l.reqFlag));
+    foreach (var house in houses.Where(l => l != purchase)) g.SetVar("house_" + house.id, 1);
+    g.EnterLocation(purchase.id, "edge");
+    g.PC.gold = 100000;
+    g.state.reputation[purchase.kingdom] = purchase.house.rep;
+    Check(g.BuyHouse() && Progress("houses") == (houses.Length, houses.Length, true), "kupno ostatniego domu odblokowuje osiągnięcie");
+
+    g.LoadFromJson(g.SaveToJson());
+    Check(g.Achievements().All(a => a.unlocked) && g.state.completedContracts == 100 && !g.log.Any(m => m.text.StartsWith("Osiągnięcie odblokowane:")),
+      "osiągnięcia i licznik utrzymują się po wczytaniu bez ponownych powiadomień");
+    g.NewGame(new Game.NewGameOptions { seed = 19 });
+    Check(g.state.completedContracts == 0 && g.Achievements().All(a => !a.unlocked), "nowa postać ma osobne osiągnięcia");
+    Console.WriteLine("  osiągnięcia: sprawdzono postęp, odblokowanie, zapis i migrację");
+  }
+
   static int Main(string[] args) {
     var db = LoadDB();
     Console.WriteLine("validate: " + db.Validate().Count);
@@ -1147,6 +1225,11 @@ class Program {
       NarrativeChecks(db, gen);
       return fails == 0 ? 0 : 1;
     }
+    if (args.Contains("--achievements")) {
+      AchievementChecks(db);
+      return fails == 0 ? 0 : 1;
+    }
+    AchievementChecks(db);
     DiagonalMovementChecks(db);
     ClimateChecks(db, gen);
     AlchemyBookChecks(db);
@@ -2900,6 +2983,20 @@ class Program {
       Check(g.pendingEvent != null && g.pendingEvent.options.Count == before - 1 && g.pendingEvent.text.Contains("palisadzie"), "po odpowiedzi można dalej pomóc");
       var inq = db.encounters["inquisitors"];
       Check(inq.options.Any(o => o.cond == "!bribe:60") && inq.options.Any(o => o.act.StartsWith("fine:60;") && o.cond == "bribe:60"), "inkwizytorzy: bez pieniędzy osobna kwestia");
+      foreach (var (level, extra) in new[] { (7, 0), (8, 1), (15, 1), (16, 2), (23, 2), (24, 3), (30, 3) }) {
+        g = NG();
+        g.LeaveToWorld();
+        g.state.pc.level = level;
+        g.state.pc.attrs["oglada"] = 1;
+        g.stats.Recalc();
+        g.pendingEvent = new TravelEventInfo { enc = inq, biome = "plains" };
+        var option = level == 30 ? inq.options.Single(o => o.act.StartsWith("check:oglada:")) : inq.options.Single(o => o.act == "fight");
+        g.pendingEvent.options.Add(option);
+        g.ResolveTravelEvent(0);
+        int spawned = g.level?.actors.OfType<MonsterActor>().Count(m => m.def.id == "inquisitor") ?? 0;
+        Check(spawned >= 1 + extra && spawned <= 2 + extra && g.state.encounter?.monsters.Count == spawned,
+          $"inkwizytorzy na poziomie {level}: {spawned}, oczekiwano {1 + extra}–{2 + extra}");
+      }
       Check(db.encounters["storm"].text.Contains("kilka godzin"), "burza: kilka godzin");
 
       // lore: modrzenica kwitnie tylko w swoich miesiącach
@@ -3103,6 +3200,7 @@ class Program {
       Check(g.state.contracts.Single(c => c.id == "late").outcome == ContractOutcome.Expired &&
         g.state.contracts.Single(c => c.id == "paid").outcome == ContractOutcome.Completed &&
         g.state.contracts.Single(c => c.id == "legacy").outcome == ContractOutcome.Expired, "zapis zachowuje wyniki i rozpoznaje dawne niedokończone polowanie");
+      Check(g.state.contracts.Single(c => c.id == "legacy").endDay == delivery.deadlineDay, "starszy zapis bez daty zakończenia używa terminu zlecenia");
       Check(U.GetOr(g.state.reputation, "galithia") == reputation, "wczytanie i kolejny dzień nie zmieniają reputacji");
       var newOffers = Enumerable.Range(1, 6).Select(i => new ContractState
         { id = "offer_" + i, title = "Polowanie " + i, type = "hunt", giverLocation = "walenhall" }).ToArray();
@@ -3113,6 +3211,17 @@ class Program {
       g.AcceptContract(newOffers[5]);
       Check(newOffers[0].abandoned && newOffers[5].accepted && U.GetOr(g.state.reputation, "galithia") == reputation,
         "rezygnacja zwalnia miejsce bez utraty reputacji");
+
+      var early = newOffers[1];
+      early.progress = early.count = 1;
+      g.TurnInContract(early);
+      int endDay = g.state.time.day;
+      Check(early.endDay == endDay && early.endDay < early.deadlineDay, "wcześniejsze rozliczenie zapisuje dzień zakończenia przed terminem");
+      g.RunScript("time:" + (Calendar.DaysPerYear * 1440), null);
+      g.LoadFromJson(g.SaveToJson());
+      Check(g.state.contracts.Any(c => c.id == early.id && c.endDay == endDay), "kontrakt sprzed roku pozostaje w zapisie");
+      g.RunScript("time:1440", null);
+      Check(!JsonMapper.FromJson<GameState>(g.SaveToJson()).contracts.Any(c => c.id == early.id), "kontrakt starszy niż rok od zakończenia znika z zapisu");
       Console.WriteLine("  terminy kontraktów: OK (podróż, reputacja, zapis)");
     } catch (Exception e) { Check(false, "terminy kontraktów: " + e); }
     // 18g. część 23: AI zdolności, zapowiedziane ataki, skład band, rzadkie żywioły
@@ -4771,7 +4880,7 @@ class Program {
       int oi = gp.dialogue.options.FindIndex(o => o.act == "deliver:" + p1.id);
       Check(oi >= 0, "adresat ma w rozmowie opcję przekazania przesyłki");
       gp.ChooseOption(oi);
-      Check(p1.done && p1.outcome == ContractOutcome.Completed && gp.PC.gold == gold0 + 55 && gp.CountItem("parcel") == 0, "przekazanie: zapłata i przesyłka oddana");
+      Check(p1.done && p1.outcome == ContractOutcome.Completed && p1.endDay == gp.state.time.day && gp.PC.gold == gold0 + 55 && gp.CountItem("parcel") == 0, "przekazanie: zapłata, przesyłka oddana i data doręczenia zapisana");
       Check(gp.dialogue != null && gp.dialogue.node.id == "@reply" && gp.dialogue.text.Contains("55 talor") && !gp.dialogue.text.Contains("{"), "adresat odpowiada: " + gp.dialogue?.text);
       gp.ChooseOption(gp.dialogue.options.FindIndex(o => o.next != "end"));
       Check(gp.dialogue != null && !gp.dialogue.options.Any(o => o.act != null && o.act.StartsWith("deliver:")), "po przekazaniu opcji już nie ma, rozmowa trwa dalej");
@@ -4801,7 +4910,7 @@ class Program {
       var p4 = new ContractState { id="p51d", template="deliver", title="Przesyłka – Marwen", type="deliver", giverLocation="przylesie", destLocation="marwen", reward=30, xp=40, accepted=true, deadlineDay=gp.state.time.day + 20 };
       gp.state.contracts.Add(p4); gp.AddItem("parcel", 1, true);
       gp.LeaveToWorld(); gp.EnterLocation("marwen", "edge");
-      Check(p4.done && p4.outcome == ContractOutcome.Completed, "dawny kontrakt bez adresata – jak dotąd, po dotarciu");
+      Check(p4.done && p4.outcome == ContractOutcome.Completed && p4.endDay == gp.state.time.day, "dawny kontrakt bez adresata kończy się w dniu dotarcia");
       Console.WriteLine($"  część 51: OK (przesyłki do rąk własnych: {deliveries} dostaw, {namedRec} do postaci nazwanych, role: {string.Join(", ", recRoles)})");
     } catch (Exception e) { Check(false, "część 51: " + e); }
     // 18za. część 52: zmiany w alchemii – spoiwa naprawcze, Skałożer na broni, Mikstura Głębin, antytoksyna, atramenty, usunięte wyroby

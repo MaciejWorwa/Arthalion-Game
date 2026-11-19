@@ -82,6 +82,7 @@ namespace Arthalion
             Msg("Kupujesz dom: " + h.name + " (" + Money(price) + "). Rada wręcza ci klucz – łóżko już stoi, resztę możesz zamówić przy tabliczce.", MsgType.Good);
             Journal("Mam własny dom w osadzie " + LocName(loc) + ": " + h.name + ".");
             ApplyHouse();
+            CheckAchievement(HousesAchievement);
             return true;
         }
 

@@ -10,7 +10,11 @@ namespace Arthalion.UnityGame
         void DrawGameUI()
         {
             if (game.state == null) return;
-            if (lastPanelSeen == Panel.Character && panel != Panel.Character) attrSpent.Clear();
+            if (lastPanelSeen == Panel.Character && panel != Panel.Character)
+            {
+                attrSpent.Clear();
+                showAchievements = false;
+            }
             if (panel != lastPanelSeen && GUIUtility.keyboardControl != 0) GUIUtility.keyboardControl = 0;
             if (panel == Panel.Dialogue && panel != lastPanelSeen) GUIUtility.hotControl = 0;
             if (panel != Panel.SaveLoad && renameSaveId != null) CloseRenameSave();

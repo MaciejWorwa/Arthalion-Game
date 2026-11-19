@@ -585,6 +585,7 @@ namespace Arthalion
                     GainXp(m.def.xp);
                     state.pc.kills++;
                     U.Add(state.pc.killsByType, m.def.id, 1);
+                    if (Kills(m.def.id) == 1) CheckAchievement(BestiaryAchievement);
                     OnKillHook(m.def);
                     if (m.def.tags.Contains("sacred"))
                     {
@@ -621,6 +622,7 @@ namespace Arthalion
                 }
                 if (m.duelChampion) RunScript("flag:duel_killed", null);
                 if (!string.IsNullOrEmpty(m.def.deathScript)) RunScript(m.def.deathScript, null);
+                if (m.def.tags.Contains("dragon")) CheckAchievement(DragonsAchievement);
                 if (!string.IsNullOrEmpty(m.def.onDeathSpawn)) SpawnMonster(m.def.onDeathSpawn, a.x, a.y, true);
             }
             else if (a is NpcActor n)
