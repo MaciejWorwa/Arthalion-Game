@@ -18,6 +18,7 @@ namespace Arthalion
         public string color = "#ffffff";
         public int radius;
         public string sprite;
+        public int actorUid;
     }
 
     public partial class Game
@@ -59,9 +60,9 @@ namespace Arthalion
             if (log.Count > 400) log.RemoveRange(0, 100);
             OnMessage?.Invoke(m);
         }
-        public void Fx(string kind, P2 from, P2 to, string text = null, string color = "#ffffff", int radius = 0, string sprite = null)
+        public void Fx(string kind, P2 from, P2 to, string text = null, string color = "#ffffff", int radius = 0, string sprite = null, int actorUid = 0)
         {
-            fx.Enqueue(new VisualEvent { kind = kind, from = from, to = to, text = text, color = color, radius = radius, sprite = sprite });
+            fx.Enqueue(new VisualEvent { kind = kind, from = from, to = to, text = text, color = color, radius = radius, sprite = sprite, actorUid = actorUid });
             while (fx.Count > 200) fx.Dequeue();
         }
         public void Journal(string text)

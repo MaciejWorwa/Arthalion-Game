@@ -1758,9 +1758,38 @@ class Program {
     Console.WriteLine("  mamut wierzchowy: stajnie, ceny, quest, zapis i wpływ klimatu");
   }
 
+  static void ChargeChecks(GameDB db) {
+    var game = new Game(db);
+    game.NewGame(new Game.NewGameOptions { race = "human", profession = "mercenary", homeland = "ligort", seed = 41 });
+    game.level = new Level { locationId = "przylesie", map = new MapGrid(db, 8, 5) };
+    var from = new P2(1, 2);
+    var target = new P2(5, 2);
+    var end = new P2(4, 2);
+    for (int x = from.x; x <= target.x; x++) game.level.map.SetG(x, from.y, "grass");
+    game.level.map.visible[game.level.map.I(target.x, target.y)] = true;
+    game.player.x = from.x; game.player.y = from.y;
+    game.level.actors.Add(game.player);
+    var enemy = new MonsterActor { x = target.x, y = target.y, hp = 20, maxHp = 20, aware = true,
+      name = "cel testowy", def = new MonsterDef { id = "wolf", level = 12, evasion = 500 }, nextTime = long.MaxValue };
+    game.level.actors.Add(enemy);
+    game.state.pc.abilities.Add("charge");
+    game.state.pc.energy = game.stats.MaxEnergy;
+    game.fx.Clear();
+    game.rng = new Rng(Enumerable.Range(1, 100).First(seed => new Rng(seed).Next(100) >= 5));
+
+    Check(game.UseAbility("charge", target), "Szarża została wykonana");
+    Check(game.fx.Any(e => e.kind == "miss" && e.to == target) && enemy.hp == 20 && game.player.Pos == end,
+      "chybiona Szarża kończy się obok celu, bez obrażeń");
+    Check(game.fx.Any(e => e.kind == "dash" && e.from == from && e.to == end && e.actorUid == game.player.uid),
+      "animacja Szarży obejmuje rzeczywistą drogę gracza niezależnie od trafienia");
+    Console.WriteLine("  Szarża: ruch i animacja przy pudle");
+  }
+
   static int Main(string[] args) {
     var db = LoadDB();
     Console.WriteLine("validate: " + db.Validate().Count);
+    ChargeChecks(db);
+    if (args.Contains("--charge")) return fails == 0 ? 0 : 1;
     var gen = new MapGenerator(db);
     if (args.Contains("--mammoths")) {
       MammothChecks(db, gen);

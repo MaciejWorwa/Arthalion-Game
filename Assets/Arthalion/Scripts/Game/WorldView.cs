@@ -622,12 +622,16 @@ namespace Arthalion.UnityGame
                 if (av.grid != a.Pos)
                 {
                     int dist = P2.Cheb(av.grid, a.Pos);
-                    if (snap || dist > 2) { av.pos = av.from = av.to = W(a.x, a.y); av.moveT = 1f; }
+                    bool charge = false;
+                    if (!snap)
+                        foreach (var e in game.fx)
+                            if (e.kind == "dash" && e.actorUid == a.uid && e.to == a.Pos) { charge = true; break; }
+                    if (snap || (dist > 2 && !charge)) { av.pos = av.from = av.to = W(a.x, a.y); av.moveT = 1f; }
                     else
                     {
                         av.from = av.pos; av.to = W(a.x, a.y); av.moveT = 0f;
                         if (av.dragon) av.stride = 1 - av.stride;
-                        av.moveDur = av.seaDragon ? 0.25f : av.dragon ? 0.19f : a == game.player ? 0.11f : 0.14f;
+                        av.moveDur = charge ? 0.12f + 0.035f * dist : av.seaDragon ? 0.25f : av.dragon ? 0.19f : a == game.player ? 0.11f : 0.14f;
                     }
                     av.grid = a.Pos;
                 }

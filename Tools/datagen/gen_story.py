@@ -1942,7 +1942,7 @@ quest("sq_last_powdermaster","Ostatni Prochmistrz","Pod Trzema Gardłami kryje s
 quest("sq_kurrak","Czaszki z kurhanów","Starszy Orvald z Graven chce odzyskać czaszki wykopane z valorańskich kurhanów.",[
   stage("barrow","Obejrzyj rozkopany kurhan na Wzgórzach Kurhanów.",[ob("flag","flag:kurrak_barrow",text="Zbadaj rozkopany kurhan")],"skulls",marker="wzgorza_kurhanow"),
   stage("skulls","Ślady prowadzą do obozu Krwawych Piór. Zdejmij czaszki ze stelaża szamana Kurraka – pokonaj go albo zakradnij się do ogniska.",[ob("collect","valoran_skulls",1,"Czaszki z kurhanów")],"report",marker="krwawe_piora"),
-  stage("report","Zanieś czaszki Orvaldowi do Graven.",[],None,marker="graven")],xp=650,gold=200,onComplete="rep:antryian:8",level=6,region="antryian")
+  stage("report","Zanieś czaszki Orvaldowi do Graven.",[],None,marker="graven")],xp=650,gold=200,onComplete="rep:antryian:8",level=10,region="antryian")
 # ======================================================================= część 46: zadania
 quest("sq_flour","Mąka dla nabrzeża","Bryn z kuchni portowej w Walenhall dostała tylko dwa worki mąki z sześciu.",[
   stage("find","Dowiedz się, gdzie podziały się cztery worki mąki z dostawy z Atelborn. Księga wyładunków leży przy przystani.",[ob("collect","flour_sack",4,"Worki mąki")],"report",marker="walenhall"),

@@ -1262,7 +1262,7 @@
   "rewards": [],
   "main": false,
   "onComplete": "rep:antryian:8",
-  "level": 6,
+  "level": 10,
   "region": "antryian",
   "npcs": [
    "starszy_orvald"

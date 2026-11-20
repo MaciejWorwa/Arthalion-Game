@@ -908,7 +908,9 @@ namespace Arthalion
             // szarża
             if (ab.moveTo > 0)
             {
-                var line = U.Line(caster.Pos, target);
+                var from = caster.Pos;
+                var line = U.Line(from, target);
+                bool interrupted = false;
                 foreach (var p in line)
                 {
                     if (p == target) break;
@@ -916,9 +918,10 @@ namespace Arthalion
                     var trap = level.ObjectAt(p.x, p.y);
                     if (!isPlayer && ArmedTrap(trap)) break;
                     caster.x = p.x; caster.y = p.y;
-                    if (TriggerTrap(trap, caster)) return;
+                    if (TriggerTrap(trap, caster)) { interrupted = true; break; }
                 }
-                Fx("dash", caster.Pos, target, null, "#ffffff");
+                if (!caster.dead && caster.Pos != from) Fx("dash", from, caster.Pos, actorUid: caster.uid);
+                if (interrupted) return;
             }
             switch (ab.kind)
             {
