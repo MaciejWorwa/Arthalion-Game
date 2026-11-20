@@ -7722,7 +7722,7 @@
  {
   "id": "saddlebags",
   "name": "Juki",
-  "desc": "Skórzane torby na koński grzbiet. W plecaku dają 20 kg dodatkowego udźwigu podczas podróży konnej, zanim ciężar zacznie spowalniać konia.",
+  "desc": "Skórzane torby na grzbiet wierzchowca. W plecaku dają 20 kg dodatkowego udźwigu podczas jazdy, zanim ciężar zacznie spowalniać wierzchowca.",
   "type": "tool",
   "value": 42,
   "weight": 1.2,

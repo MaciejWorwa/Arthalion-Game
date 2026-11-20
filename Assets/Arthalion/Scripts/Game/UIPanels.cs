@@ -485,7 +485,7 @@ namespace Arthalion.UnityGame
                 UIStyle.Icon(portrait, OwnedMountSprite());
                 if (hr.Contains(mouse) || portrait.Contains(mouse))
                     tooltipText = "<b>" + name + "</b>\n" + (mammoth ? Game.MammothTravelDescription : Game.DescribeHorseTraits(c.horseTraits))
-                        + (game.HasTravelSaddlebags ? "\nJuki · +" + Game.SaddlebagsCapacity + " kg udźwigu w podróży konnej" : "");
+                        + (game.HasTravelSaddlebags ? "\nJuki · +" + Game.SaddlebagsCapacity + " kg udźwigu podczas jazdy" : "");
             }
 
             // ---- środek: filtry, sortowanie, wyszukiwanie, siatka

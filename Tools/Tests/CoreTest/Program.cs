@@ -1737,6 +1737,12 @@ class Program {
     game.TravelStep();
     Check(game.CountItem("horse_feed") == feed - 1 && game.state.pc.mammothFeedUsed == 0, "dwie zimowe doby jazdy zużywają jedną porcję obroku");
     game.CancelTravel();
+    game.EnterLocation(durvan, "gate");
+    while (game.stats.CarryWeight() <= game.stats.CarryCapacity()) game.AddItem("horse_feed", 1, false);
+    float loaded = game.PlanTravel("zelazny_fort", "mammoth", "land").days;
+    game.AddItem(Game.SaddlebagsItem, 1, false);
+    Check(game.HasTravelSaddlebags && game.PlanTravel("zelazny_fort", "mammoth", "land").days < loaded,
+      "juki zmniejszają spowolnienie przeciążonego mamuta");
     game.EnterLocation("ashdath", "gate");
     ride = game.PlanTravel("barin_amal", "mammoth", "land");
     walk = game.PlanTravel("barin_amal", "foot", "land");

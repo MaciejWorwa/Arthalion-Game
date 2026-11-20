@@ -335,7 +335,7 @@ namespace Arthalion.UnityGame
             y += 28;
             Line(x, ref y, w, mammoth ? Game.MammothTravelDescription : Game.DescribeHorseTraits(c.horseTraits));
             Line(x, ref y, w, "Obrok w plecaku · " + game.CountItem("horse_feed"));
-            if (game.HasTravelSaddlebags) Line(x, ref y, w, "Juki · +" + Game.SaddlebagsCapacity + " kg udźwigu w podróży konnej");
+            if (game.HasTravelSaddlebags) Line(x, ref y, w, "Juki · +" + Game.SaddlebagsCapacity + " kg udźwigu podczas jazdy");
             y += 8;
             horseRename = GUI.TextField(new Rect(x, y, 180, 28), horseRename ?? (mammoth ? c.mammothName : c.horseName), 20, UIStyle.textField);
             if (GUI.Button(new Rect(x + 188, y, 120, 28), "Zmień imię", UIStyle.buttonSmall))

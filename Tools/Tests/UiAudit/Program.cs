@@ -313,6 +313,7 @@ class Program
                 exceptions++;
             }
             drimhar.BuyMammoth();
+            drimhar.AddItem(Game.SaddlebagsItem, 1, false);
             Frame(tag + "Stajnia/mój mamut", () => Set("stableTab", 1));
             Frame(tag + "Ekwipunek z mamutem", () => root.panel = Panel.Inventory);
             root.game = game;

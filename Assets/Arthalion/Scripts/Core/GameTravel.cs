@@ -165,7 +165,7 @@ namespace Arthalion
 
         public const string SaddlebagsItem = "saddlebags";
         public const int SaddlebagsCapacity = 20;
-        public bool HasTravelSaddlebags => state.pc.horse && state.pc.race != "drimhar" && CountItem(SaddlebagsItem) > 0;
+        public bool HasTravelSaddlebags => (OwnsMammoth || state.pc.horse && state.pc.race != "drimhar") && CountItem(SaddlebagsItem) > 0;
         public const string MammothTravelDescription = "Szybszy od marszu, wolniejszy od konia. Zimą zużywa pół porcji obroku dziennie. W ciepłym klimacie i na pustyni idziesz pieszo.";
 
         bool TooWarmForMammoth(string locationId)
@@ -207,11 +207,14 @@ namespace Arthalion
                 var traits = state.pc.horseTraits;
                 if ((traits & HorseTraits.Steppe) != 0) v *= rt == "road" || rt == "trail" ? 1.2f : rt == "pass" ? 0.9f : 1f;
                 if ((traits & HorseTraits.Mountain) != 0) v *= rt == "pass" || rt == "wild" ? 1.2f : rt == "road" ? 0.9f : 1f;
+            }
+            if (MountFeedPerDay(mode, destination) > 0 && CountItem("horse_feed") <= 0) v *= mode == "mammoth" ? 0.8f : 0.6f;
+            if (mode == "horse" || mode == "mammoth")
+            {
                 float capacity = stats.CarryCapacity() + (HasTravelSaddlebags ? SaddlebagsCapacity : 0);
                 if (stats.CarryWeight() > capacity) v *= 0.8f;
             }
-            if (MountFeedPerDay(mode, destination) > 0 && CountItem("horse_feed") <= 0) v *= mode == "mammoth" ? 0.8f : 0.6f;
-            if ((mode == "foot" || mode == "mammoth") && stats.CarryWeight() > stats.CarryCapacity()) v *= 0.6f;
+            if (mode == "foot" && stats.CarryWeight() > stats.CarryCapacity()) v *= 0.6f;
             return Math.Max(5, v);
         }
 

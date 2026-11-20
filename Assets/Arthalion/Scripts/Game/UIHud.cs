@@ -1151,8 +1151,8 @@ namespace Arthalion.UnityGame
             string[] mtips = { "Za darmo, ok. 30 km dziennie traktem. Potrzebny prowiant.",
                 drimhar ? Game.MammothTravelDescription : "Ok. 2× szybciej niż pieszo. Koń zimą i na pustyni je obrok.",
                 "Wóz kupiecki – tylko traktami między osadami, płatny (ok. 0,12 tal./km), bezpieczniejszy." };
-            if (c.horse) mtips[1] += "\n" + Game.DescribeHorseTraits(c.horseTraits)
-                + (game.HasTravelSaddlebags ? "\nJuki · +" + Game.SaddlebagsCapacity + " kg udźwigu w podróży konnej" : "");
+            if (c.horse) mtips[1] += "\n" + Game.DescribeHorseTraits(c.horseTraits);
+            if (game.HasTravelSaddlebags) mtips[1] += "\nJuki · +" + Game.SaddlebagsCapacity + " kg udźwigu podczas jazdy";
             float mw = (w - 88 - 8) / 3f;
             for (int i = 0; i < 3; i++)
             {
