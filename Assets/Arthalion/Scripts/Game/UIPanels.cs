@@ -139,7 +139,7 @@ namespace Arthalion.UnityGame
         Vector2 dragStart, dragMouse;
         bool dragActive;
         bool hotbarShown;
-        readonly Rect[] hotbarSlotRects = new Rect[10];
+        readonly Rect[] hotbarSlotRects = new Rect[CharacterData.HotbarSlots];
 
         // przybory: narzędzia, źródła światła, opatrunki i przedmioty obrzędowe (nie mikstury i nie pancerz)
         static readonly string[] SupplyIds = { "bandage", "holy_water", "incense", "magic_incense" };
@@ -205,16 +205,16 @@ namespace Arthalion.UnityGame
             {
                 menu.items.Add(new CtxItem
                 {
-                    label = "Na pasek", sub = true,
+                    label = "Na pasek " + HotbarPageLabel, sub = true,
                     act = () =>
                     {
-                        var sm = NewMenu("Na który klawisz?");
+                        var sm = NewMenu("Pasek " + HotbarPageLabel + " – wybierz klawisz");
                         sm.pos = menu.rect.position + new Vector2(24, 0);
-                        var c = game.state.pc;
-                        for (int k = 0; k < 10; k++)
+                        var slots = game.state.pc.ActiveHotbar;
+                        for (int k = 0; k < slots.Count; k++)
                         {
                             int slot = k;
-                            string cur = slot < c.hotbar.Count ? c.hotbar[slot] : "";
+                            string cur = slots[slot];
                             string curName = string.IsNullOrEmpty(cur) ? "pusty" : cur.StartsWith("a:") ? db.Ability(cur.Substring(2))?.name : db.Item(cur.Substring(2))?.name;
                             sm.items.Add(Item(((slot + 1) % 10) + "  " + UIStyle.Col(curName ?? "", UIStyle.dim), () => SetHotbar(slot, "i:" + d.id)));
                         }
@@ -332,7 +332,7 @@ namespace Arthalion.UnityGame
             {
                 if (d.use != null || d.type == "consumable" || d.type == "food")
                 {
-                    hint = "Na pasek – klawisz " + ((hb + 1) % 10);
+                    hint = "Na pasek " + HotbarPageLabel + " – klawisz " + ((hb + 1) % 10);
                     string id = d.id; int slot = hb;
                     act = () => SetHotbar(slot, "i:" + id);
                 }
@@ -595,7 +595,7 @@ namespace Arthalion.UnityGame
                 by += 36;
                 bool usable = sd.use != null || sd.type == "consumable" || sd.type == "food";
                 GUI.enabled = usable;
-                if (GUI.Button(new Rect(dr.x + 12, by, (dr.width - 30) / 2, 28), "Na pasek", UIStyle.buttonSmall)) AssignHotbar("i:" + sd.id);
+                if (GUI.Button(new Rect(dr.x + 12, by, (dr.width - 30) / 2, 28), "Na pasek " + HotbarPageLabel, UIStyle.buttonSmall)) AssignHotbar("i:" + sd.id);
                 GUI.enabled = game.state.mode == "local";
                 if (GUI.Button(new Rect(dr.x + 18 + (dr.width - 30) / 2, by, (dr.width - 30) / 2, 28), "Upuść", UIStyle.buttonSmall)) { InvDrop(ss, false); return; }
                 by += 32;
@@ -702,14 +702,17 @@ namespace Arthalion.UnityGame
 
         public void AssignHotbar(string entry)
         {
-            var c = game.state.pc;
-            int idx = c.hotbar.IndexOf(entry);
-            if (idx >= 0) { game.Msg("Już jest na pasku (" + ((idx + 1) % 10) + ").", MsgType.Info); return; }
-            int free = c.hotbar.IndexOf("");
-            if (free < 0) { free = 9; }
-            while (c.hotbar.Count <= free) c.hotbar.Add("");
-            c.hotbar[free] = entry;
-            game.Msg("Dodano do paska (klawisz " + ((free + 1) % 10) + "). PPM na pasku usuwa.", MsgType.Info);
+            var slots = game.state.pc.ActiveHotbar;
+            int idx = slots.IndexOf(entry);
+            if (idx >= 0) { game.Msg("Już jest na pasku " + HotbarPageLabel + " (klawisz " + ((idx + 1) % 10) + ").", MsgType.Info); return; }
+            int free = slots.IndexOf("");
+            if (free < 0)
+            {
+                game.Msg("Pasek " + HotbarPageLabel + " jest pełny. Przełącz go klawiszem Y lub wybierz slot prawym przyciskiem.", MsgType.Info);
+                return;
+            }
+            slots[free] = entry;
+            game.Msg("Dodano do paska " + HotbarPageLabel + " (klawisz " + ((free + 1) % 10) + ").", MsgType.Info);
         }
 
         // ------------------------------------------------------------------ zdolności i talenty
@@ -733,7 +736,7 @@ namespace Arthalion.UnityGame
                 UIStyle.Icon(new Rect(row.x, row.y + 2, 36, 36), SpriteLib.Get("icons", ab.icon));
                 GUI.Label(new Rect(row.x + 42, row.y + 2, half - 160, 20), ab.name + (ab.kind == "passive" ? UIStyle.Col(" (pasywna)", UIStyle.dim) : ""), UIStyle.label);
                 GUI.Label(new Rect(row.x + 42, row.y + 20, half - 160, 18), UIStyle.Col(ab.kind == "passive" ? "" : (ab.energy > 0 ? "Energia " + ab.energy : "") + (ab.strain > 0 ? " · Piętno " + ab.strain : ""), UIStyle.dim), UIStyle.labelSmall);
-                if (ab.kind != "passive" && GUI.Button(new Rect(row.xMax - 96, row.y + 6, 92, 26), "Na pasek", UIStyle.buttonSmall)) AssignHotbar("a:" + id);
+                if (ab.kind != "passive" && GUI.Button(new Rect(row.xMax - 96, row.y + 6, 92, 26), "Na pasek " + HotbarPageLabel, UIStyle.buttonSmall)) AssignHotbar("a:" + id);
                 if (row.Contains(Event.current.mousePosition)) tooltipText = AbilityTip(ab);
                 y += 42;
                 if (y > lr.yMax - 40) break;

@@ -465,25 +465,35 @@ namespace Arthalion.UnityGame
             }
         }
 
+        GUIStyle hotbarKeyStyle;
+
         void DrawHotbar()
         {
             var c = game.state.pc;
+            var slots = c.ActiveHotbar;
             // pasek mieści się między dziennikiem wiadomości (lewy dół) a kolumną przycisków menu (prawy dół)
             float left = Mathf.Min(560, VW * 0.42f) + 20, right = VW - 132 - 20;
             float gap = 4;
-            float s = Mathf.Clamp(Mathf.Floor((right - left - 8) / 10f - gap), 34, 48);
-            float w = 10 * (s + gap) + 8;
+            float s = Mathf.Clamp(Mathf.Floor((right - left - 8) / CharacterData.HotbarSlots - gap), 34, 48);
+            float w = CharacterData.HotbarSlots * (s + gap) + 8;
             var r = new Rect(Mathf.Max(left, left + (right - left - w) / 2), VH - s - 22, w, s + 16);
             UIRect(r);
             GUI.Box(r, "", UIStyle.panelDark);
             hotbarShown = true;
-            for (int i = 0; i < 10; i++)
+            hotbarKeyStyle ??= new GUIStyle(UIStyle.labelBold)
+            {
+                alignment = TextAnchor.MiddleCenter,
+                fontSize = 12,
+                padding = new RectOffset(0, 0, 0, 0),
+                normal = { textColor = UIStyle.parchment },
+            };
+            for (int i = 0; i < hotbarSlotRects.Length; i++)
             {
                 var sr = new Rect(r.x + 6 + i * (s + gap), r.y + 8, s, s);
                 hotbarSlotRects[i] = sr;
                 GUI.Box(sr, "", UIStyle.slot);
                 if (dragActive && dragStack != null && sr.Contains(Event.current.mousePosition)) { GUI.color = new Color(1f, 0.85f, 0.35f, 0.35f); GUI.DrawTexture(sr, SpriteLib.White); GUI.color = Color.white; }
-                string h = i < c.hotbar.Count ? c.hotbar[i] : "";
+                string h = slots[i];
                 if (!string.IsNullOrEmpty(h))
                 {
                     if (h.StartsWith("a:"))
@@ -515,7 +525,12 @@ namespace Arthalion.UnityGame
                         }
                     }
                 }
-                GUI.Label(new Rect(sr.x + 2, sr.y, 20, 16), ((i + 1) % 10).ToString(), new GUIStyle(UIStyle.labelSmall) { fontSize = 11, normal = { textColor = UIStyle.gold } });
+                var keyBadge = new Rect(sr.x + 2, sr.y - 4, 14, 17);
+                var oldColor = GUI.color;
+                GUI.color = new Color(0.10f, 0.08f, 0.06f);
+                GUI.DrawTexture(keyBadge, SpriteLib.White);
+                GUI.color = oldColor;
+                GUI.Label(keyBadge, ((i + 1) % 10).ToString(), hotbarKeyStyle);
                 if (Event.current.type == EventType.MouseDown && sr.Contains(Event.current.mousePosition))
                 {
                     if (Event.current.button == 1) OpenHotbarMenu(i);
@@ -524,6 +539,38 @@ namespace Arthalion.UnityGame
                 }
             }
             DrawWeaponSetWidget(new Rect(r.x, r.y - 40, 168, 36));
+            DrawHotbarPageWidget(new Rect(r.xMax - 150, r.y - 40, 150, 36));
+        }
+
+        string HotbarPageLabel => game.state.pc.hotbarPage == 0 ? "I" : "II";
+
+        void DrawHotbarPageWidget(Rect r)
+        {
+            UIRect(r);
+            GUI.Box(r, "", UIStyle.panelDark);
+            GUI.Label(new Rect(r.x + 8, r.y + 5, 48, 26), "Pasek", UIStyle.labelSmall);
+            bool wasEnabled = GUI.enabled;
+            GUI.enabled = wasEnabled && panel == Panel.None;
+            for (int page = 0; page < 2; page++)
+            {
+                var button = new Rect(r.x + 54 + page * 35, r.y + 5, 32, 26);
+                bool active = page == game.state.pc.hotbarPage;
+                if (GUI.Button(button, page == 0 ? "I" : "II", active ? UIStyle.buttonSel : UIStyle.buttonSmall))
+                    SelectHotbarPage(page);
+            }
+            GUI.enabled = wasEnabled;
+            GUI.Label(new Rect(r.xMax - 22, r.y + 5, 18, 26), UIStyle.Col("Y", UIStyle.dim), UIStyle.labelSmall);
+            if (r.Contains(Event.current.mousePosition))
+                tooltipText = "<b>Pasek szybkiego dostępu " + HotbarPageLabel + "</b>\nKliknij I lub II albo naciśnij Y. Klawisze 1–0 używają slotów aktywnego paska.";
+        }
+
+        void SelectHotbarPage(int page)
+        {
+            if (game.state.pc.hotbarPage == page) return;
+            game.state.pc.hotbarPage = page;
+            ctx = null;
+            targeting = null;
+            game.pendingThrow = null;
         }
 
         /// <summary>Nad paskiem: broń w rękach i drugi zestaw (przygaszony) – klik albo T zamienia.</summary>
@@ -643,7 +690,7 @@ namespace Arthalion.UnityGame
                 float power = !string.IsNullOrEmpty(ab.element) ? stt.SpellPower(ab.element) : ab.holy ? stt.PrayerPower : 1f;
                 if (ab.damage != null && ab.damage.max > 0)
                 {
-                    sb.Append("\nObrażenia: <b>").Append(ab.damage.min).Append("–").Append(ab.damage.max).Append(" ").Append(GameDB.DamageTypeName(ab.damage.type)).Append("</b>");
+                    sb.Append("\nObrażenia: <b>").Append(ab.damage.min).Append("–").Append(ab.damage.max).Append(" ").Append(AbilityDamageTypeText(ab)).Append("</b>");
                     if (Mathf.RoundToInt(ab.damage.min * power) != ab.damage.min || Mathf.RoundToInt(ab.damage.max * power) != ab.damage.max) sb.Append(UIStyle.Col("  (u ciebie " + Mathf.RoundToInt(ab.damage.min * power) + "–" + Mathf.RoundToInt(ab.damage.max * power) + ", " + (ab.holy ? "moc modlitw" : "moc") + " ×" + Num(power, 2) + ")", UIStyle.dim));
                     if (ab.unholyOnly) sb.Append("\n").Append(UIStyle.Col("Rani tylko nieumarłych, demony i sługi Kainera – żywym nie szkodzi.", UIStyle.dim));
                     else if (ab.damage.type == "holy") sb.Append("\n").Append(UIStyle.Col("Pełne obrażenia nieumarłym, demonom i sługom Kainera; żywym – połowa.", UIStyle.dim));
@@ -854,6 +901,13 @@ namespace Arthalion.UnityGame
             }
         }
 
+        static string AbilityDamageTypeText(AbilityDef ab)
+        {
+            if (ab.damageTypes.Count == 0) return GameDB.DamageTypeName(ab.damage.type);
+            if (ab.damageTypes.Count == 1) return GameDB.DamageTypeName(ab.damageTypes[0]);
+            return ab.damageTypes.TrueForAll(t => Array.IndexOf(GameDB.Elements, t) >= 0) ? "(losowy żywioł)" : "(losowy typ)";
+        }
+
         /// <summary>Preparat rzucany: zasięg, obszar, obrażenia (święte – osobno dla żywych i nieumarłych) i nakładane stany.</summary>
         void ThrowTip(System.Text.StringBuilder sb, ItemDef d)
         {
@@ -864,7 +918,7 @@ namespace Arthalion.UnityGame
             sb.Append("\n").Append(UIStyle.Col("Rzucana – zasięg " + range + " " + U.Plural(range, "pole", "pola", "pól") + ", " + area + "." + (game.IsVialItem(d) ? " Fiolka pęka." : ""), UIStyle.gold));
             if (ab.damage != null && ab.damage.max > 0)
             {
-                sb.Append("\nObrażenia: <b>").Append(ab.damage.min).Append("–").Append(ab.damage.max).Append(" ").Append(GameDB.DamageTypeName(ab.damage.type)).Append("</b>");
+                sb.Append("\nObrażenia: <b>").Append(ab.damage.min).Append("–").Append(ab.damage.max).Append(" ").Append(AbilityDamageTypeText(ab)).Append("</b>");
                 if (ab.unholyOnly)
                     sb.Append("\n").Append(UIStyle.Col("Rani tylko nieumarłych, demony i sługi Kainera – żywym nie szkodzi.", UIStyle.dim));
                 else if (ab.damage.type == "holy")

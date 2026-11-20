@@ -1584,6 +1584,45 @@ class Program {
     Check(bought, "przynajmniej jedna dostawa zawierała zupę do kupienia");
   }
 
+  static void HotbarChecks(GameDB db) {
+    var game = new Game(db);
+    game.NewGame(new Game.NewGameOptions { seed = 11 });
+    var pc = game.state.pc;
+    Check(pc.hotbarPage == 0 && pc.hotbar.Count == 10 && pc.altHotbar.Count == 10 && pc.altHotbar.All(string.IsNullOrEmpty),
+      "nowa postać ma dwa paski, drugi jest pusty");
+    pc.hotbar[0] = "i:ration";
+    var legacy = (Dictionary<string, object>)Json.Parse(game.SaveToJson());
+    var savedPc = (Dictionary<string, object>)legacy["pc"];
+    savedPc.Remove("altHotbar");
+    savedPc.Remove("hotbarPage");
+    game.LoadFromJson(Json.Write(legacy));
+    pc = game.state.pc;
+    Check(pc.ActiveHotbar[0] == "i:ration" && pc.altHotbar.Count == 10 && pc.altHotbar.All(string.IsNullOrEmpty),
+      "stary zapis zachowuje skróty pierwszego paska");
+
+    game.AddItem("bread", 2, false);
+    game.AddItem("ration", 2, false);
+    pc.altHotbar[0] = "i:bread";
+    pc.altHotbar[1] = "i:alchemical_wax";
+    pc.hotbarPage = 1;
+    game.LoadFromJson(game.SaveToJson());
+    pc = game.state.pc;
+    Check(pc.hotbarPage == 1 && pc.ActiveHotbar[0] == "i:bread" && pc.hotbar[0] == "i:ration" && pc.ActiveHotbar[1] == "i:wax",
+      "oba paski, aktywna strona i migracja przedmiotów działają po wczytaniu");
+    int bread = game.CountItem("bread"), ration = game.CountItem("ration");
+    game.UseHotbar(0, null);
+    Check(game.CountItem("bread") == bread - 1 && game.CountItem("ration") == ration, "skrót używa przedmiotu z aktywnego paska II");
+    pc.hotbarPage = 0;
+    game.UseHotbar(0, null);
+    Check(game.CountItem("ration") == ration - 1, "ten sam klawisz używa przedmiotu z aktywnego paska I");
+
+    for (int i = 0; i < pc.hotbar.Count; i++) pc.hotbar[i] = "i:ration";
+    var learned = db.abilities.Values.First(a => a.kind != "passive" && !pc.abilities.Contains(a.id));
+    game.LearnAbility(learned.id, false);
+    Check(pc.hotbar.All(s => s == "i:ration") && pc.altHotbar[2] == "a:" + learned.id,
+      "nowa zdolność trafia na wolne miejsce drugiego paska, gdy aktywny jest pełny");
+  }
+
   static int Main(string[] args) {
     var db = LoadDB();
     Console.WriteLine("validate: " + db.Validate().Count);
@@ -1601,6 +1640,7 @@ class Program {
       AchievementChecks(db);
       return fails == 0 ? 0 : 1;
     }
+    HotbarChecks(db);
     InnStockChecks(db);
     if (args.Contains("--inn-stock")) return fails == 0 ? 0 : 1;
     CookingChecks(db);
@@ -2126,6 +2166,21 @@ class Program {
       gg.AddItem("rune_ember", 1, false);
       Check(gg.InscribeRune(w, "rune_ember", true) && w.runes != null && w.runes.Contains("rune_ember") && gg.stats.weaponRunes.Count == 1, "runa żaru na broni");
       Check(!gg.PlanRune(w, "rune_guard", true).can, "runa pancerza nie pasuje do broni");
+      gg.AddItem("lanar_aegis", 1, false);
+      gg.Equip(c.inventory.FindIndex(s => s.id == "lanar_aegis"));
+      var shield = c.equip["offhand"];
+      float block = gg.stats.Mod("block");
+      gg.AddItem("rune_guard", 1, false);
+      Check(Gear.RuneSlots(db, shield) == 1 && gg.InscribeRune(shield, "rune_guard", true)
+        && shield.runes.Contains("rune_guard"), "Egida Lanarów przyjmuje runę pancerza w pierwszym gnieździe");
+      Check(gg.Upgrade(shield, true) && shield.up == 1 && gg.stats.Mod("block") == block + 3,
+        "ulepszenie Egidy u kowala zwiększa blok o 3 pkt");
+      gg.WearSlot("offhand", 50);
+      Check(Gear.Cond(db, shield) < 1f && gg.Repair(shield, "npc") && Gear.Cond(db, shield) == 1f,
+        "kowal naprawia zużytą Egidę do pełna");
+      var tiara = new ItemStack("stone_tiara");
+      Gear.SetCond(db, tiara, 0.5f);
+      Check(gg.PlanRepair(tiara, "forge").material == "rune_stone", "Kamienna Tiara wymaga kamienia runicznego przy kowadle");
       // zapis i odczyt zachowują stan egzemplarza
       string js = gg.SaveToJson(); var g3 = new Game(db); g3.LoadFromJson(js);
       var w3 = g3.state.pc.equip["weapon"];
@@ -3753,6 +3808,23 @@ class Program {
         Check(any, "zwykły przeciwnik zadaje obrażenia: " + el);
       }
       Check(db.monsters["krwawe_piora_rider"].ranged > 1, "jeźdźcy Krwawych Piór strzelają");
+      g = NewF();
+      var shaman = Put(g, "goblin_shaman", 2);
+      shaman.pendingAb = "m_ember_feathers";
+      shaman.pendingTarget = g.player.Pos;
+      shaman.pendingTurns = 2;
+      var chargePos = shaman.Pos;
+      g.MonsterTurn(shaman);
+      Check(shaman.Pos == chargePos && shaman.pendingAb != null, "potwór pozostaje w miejscu podczas przygotowania ataku");
+      var pushed = Free(g, g.player.Pos, 1).Value;
+      shaman.x = pushed.x; shaman.y = pushed.y;
+      int shamanHp = shaman.hp, targetHp = g.state.pc.hp;
+      g.MonsterTurn(shaman);
+      Check(shaman.pendingAb == null && shaman.hp == shamanHp && !shaman.Has("burning") && g.state.pc.hp < targetHp,
+        "potwór w obszarze własnego zapowiedzianego ataku nie otrzymuje obrażeń ani stanu, a gracz nadal jest trafiany");
+      g.state.pc.hp = g.stats.MaxHp;
+      g.ExecuteAbility(g.player, db.Ability("throw_elemental_core"), g.player.Pos);
+      Check(g.state.pc.hp < g.stats.MaxHp, "wybuch rdzenia wciąż zagraża graczowi, który go rzucił");
       Console.WriteLine($"  część 23: OK (AI zdolności, zapowiedzi – linia {hitOnLine}/obok {hitAside}, bandy z łucznikiem {withArcher}/20, odskok {stepped}/20)");
     } catch (Exception e) { Check(false, "część 23: " + e); }
     // 18h. część 25: rodzaje pułapek, szamani (ogień, lód, wsparcie sojuszników), zadanie „Czaszki z kurhanów”
@@ -4222,7 +4294,10 @@ class Program {
         Check(it.type != "weapon" || it.durability > 0, id + ": broń ma wytrzymałość");
       }
       Check(db.Item("steppe_bow").weapon.cls == "bow" && db.Item("drenir_bow").weapon.cls == "bow" && db.Item("scorpion_spear").weapon.cls == "spear" && !db.Item("scorpion_spear").tags.Contains("giant"), "luki: łuki i włócznia dla nie-olbrzymów");
-      Check(db.Item("lanar_aegis").durability == 0 && db.Item("lanar_aegis").armor.block > 0, "Egida Lanarów: lanarska – nie zużywa się");
+      var aegis = db.Item("lanar_aegis");
+      var aegisStack = JsonMapper.FromJson<ItemStack>("{\"id\":\"lanar_aegis\"}");
+      Check(aegis.armor.block > 0 && aegis.durability > 0 && Gear.Dur(db, aegisStack) == aegis.durability
+        && Gear.RepairMaterial(aegis, out _) == "rune_stone", "Egida Lanarów: blok, pełna wytrzymałość po wczytaniu starego zapisu i materiał naprawy");
       // Jutrzenka: mocniej przeciw nieumarłym, zwykle przeciw żywym; świeci
       g = NG("priest", 83);
       var skel = g.SpawnMonster("skeleton", g.player.x + 2, g.player.y, false) ?? g.SpawnMonster("skeleton", g.player.x - 2, g.player.y, false);
@@ -5405,11 +5480,10 @@ class Program {
         "dawny zapis: usunięte przedmioty zamienione na odpowiedniki, receptura zapomniana");
       Console.WriteLine($"  część 52: OK (Szept Pustyni, spoiwa +25/+35%, Skałożer, Mikstura Głębin, antytoksyna, atramenty – droga {best} kroków, migracja zapisów)");
     } catch (Exception e) { Check(false, "część 52: " + e); }
-    // 19. broń i pancerze: wytrzymałość (bez niej nie ma ulepszeń, run ani naprawy) – wyjątki tylko celowe
+    // 19. broń, tarcze i pancerze z ochroną fizyczną muszą mieć wytrzymałość
     try {
-      var noWear = new HashSet<string> { "lanar_staff", "golden_willow_staff", "lanar_robe", "stone_tiara", "lanar_aegis" };
-      var missing = db.items.Values.Where(d => (d.type == "weapon" || ((d.type == "armor" || d.type == "shield") && d.armor != null && (d.armor.armor > 0 || d.armor.block > 0)))
-                                             && d.durability <= 0 && !noWear.Contains(d.id)).Select(d => d.id).ToList();
+      var missing = db.items.Values.Where(d => (d.type == "weapon" || d.type == "shield" || (d.type == "armor" && d.armor != null && (d.armor.armor > 0 || d.armor.block > 0)))
+                                             && d.durability <= 0).Select(d => d.id).ToList();
       Check(missing.Count == 0, "broń/pancerz bez wytrzymałości: " + string.Join(", ", missing));
       var gw = new Game(db);
       gw.NewGame(new Game.NewGameOptions { name="Erwin", race="human", profession="blacksmith", homeland="ligort", seed=19 });

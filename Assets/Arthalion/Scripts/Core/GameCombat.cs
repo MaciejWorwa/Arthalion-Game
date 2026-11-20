@@ -972,7 +972,8 @@ namespace Arthalion
                         else if (ab.radius > 0 || ab.target == "tile")
                         {
                             Fx("projectile", caster.Pos, target, null, col, 0, ab.projectile ?? "orb");
-                            AreaEffect(caster, ab, target, power, col, false, damageType);
+                            bool excludeCaster = caster is MonsterActor && ab.windup > 0;
+                            AreaEffect(caster, ab, target, power, col, excludeCaster, damageType);
                         }
                         else
                         {

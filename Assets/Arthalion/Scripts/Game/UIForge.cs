@@ -40,9 +40,9 @@ namespace Arthalion.UnityGame
                 if (GUI.Button(rects[i], ForgeTabs[i], forgeTab == i ? UIStyle.buttonSel : UIStyle.buttonSmall)) { forgeTab = i; gearSel = null; runeSel = null; }
                 if (rects[i].Contains(Event.current.mousePosition))
                     // krótko – szczegóły (stan po naprawie, materiał, czas, szansa, cena) pokazuje panel wybranego przedmiotu
-                    tooltipText = i == 0 ? "Wykuwanie przedmiotów, sztab i run z receptur." : i == 1 ? "<b>Naprawa</b>\nPrzywraca wytrzymałość broni i pancerza zużytych w walce."
-                        : i == 2 ? "<b>Ulepszanie</b>\nWzmacnia broń lub pancerz o poziom, do +3. Poziom +3 daje drugie gniazdo na runę."
-                        : "<b>Runy</b>\nRuna wyryta w broni lub pancerzu daje stały efekt.";
+                    tooltipText = i == 0 ? "Wykuwanie przedmiotów, sztab i run z receptur." : i == 1 ? "<b>Naprawa</b>\nPrzywraca wytrzymałość sprzętu zużytego w walce."
+                        : i == 2 ? "<b>Ulepszanie</b>\nWzmacnia broń, pancerz lub tarczę. Poziom +3 daje drugie gniazdo na runę."
+                        : "<b>Runy</b>\nRuna wyryta w broni, pancerzu lub tarczy daje stały efekt.";
             }
             if (smithService)
             {
@@ -60,7 +60,7 @@ namespace Arthalion.UnityGame
         {
             var c = game.state.pc;
             var res = new List<ItemStack>();
-            foreach (var sl in new[] { "weapon", "offhand", "head", "body", "legs" })
+            foreach (var sl in new[] { "weapon", "offhand", "head", "body", "legs", "cloak", "amulet", "ring" })
                 if (c.equip.TryGetValue(sl, out var s) && s != null && Gear.MaxDur(db, s) > 0) res.Add(s);
             foreach (var s in c.inventory) if (Gear.MaxDur(db, s) > 0) res.Add(s);
             return res;
@@ -105,7 +105,7 @@ namespace Arthalion.UnityGame
                     if (Event.current.type == EventType.MouseDown && Event.current.button == 0) { gearSel = s; Event.current.Use(); }
                 }
             }
-            if (list.Count == 0) GUI.Label(new Rect(8, 8, lw - 40, 60), UIStyle.Col("Nie masz broni ani pancerza, które się zużywają.", UIStyle.dim), UIStyle.wrap);
+            if (list.Count == 0) GUI.Label(new Rect(8, 8, lw - 40, 60), UIStyle.Col("Nie masz sprzętu, który się zużywa.", UIStyle.dim), UIStyle.wrap);
             GUI.EndScrollView();
 
             var dr = new Rect(lr.xMax + 12, area.y, area.width - lw - 12, area.height);
@@ -186,7 +186,7 @@ namespace Arthalion.UnityGame
             var p = game.PlanUpgrade(gearSel, smithService);
             if (gearSel.up >= Gear.MaxUpgrade) { Line(x, ref y, w, UIStyle.Col("Najwyższy poziom ulepszenia (+" + Gear.MaxUpgrade + ").", UIStyle.good), UIStyle.label); return; }
             Line(x, ref y, w, "Ulepszenie: <b>+" + gearSel.up + " → +" + p.toLevel + "</b>", UIStyle.label);
-            Line(x, ref y, w, "Efekt: " + UIStyle.Col(d.weapon != null ? "+7% obrażeń i +1 celności" : (d.armor != null && d.armor.armor > 0 ? "+1 pancerza" : "") + (d.armor != null && d.armor.block > 0 ? (d.armor.armor > 0 ? ", " : "") + "+3% bloku" : ""), UIStyle.good) + ", +10% wytrzymałości" + (p.toLevel == Gear.MaxUpgrade ? UIStyle.Col(", drugie gniazdo na runę", UIStyle.magic) : ""));
+            Line(x, ref y, w, "Efekt: " + UIStyle.Col(Game.UpgradeEffects(d), UIStyle.good) + (p.toLevel == Gear.MaxUpgrade ? UIStyle.Col(", drugie gniazdo na runę", UIStyle.magic) : ""));
             if (smithService)
             {
                 Line(x, ref y, w, "Cena: " + UIStyle.Col(p.price + " " + db.config.currencyShort, game.state.pc.gold >= p.price ? UIStyle.gold : UIStyle.bad) + (p.minutes > 0 ? " · czas: " + Hours(p.minutes) : ""));

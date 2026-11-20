@@ -95,6 +95,7 @@ namespace Arthalion
             state.time.dayOfYearStart = db.config.startDayOfYear;
             state.time.minute = db.config.startMinute;
             var c = state.pc;
+            c.NormalizeHotbars();
             c.name = string.IsNullOrWhiteSpace(o.name) ? "Wędrowiec" : o.name.Trim();
             c.race = o.race; c.profession = o.profession; c.god = o.god ?? ""; c.homeland = o.homeland; c.gender = o.gender;
             c.skin = o.skin; c.hair = o.hair; c.hairStyle = o.hairStyle; c.beard = o.gender == "f" ? null : o.beard; c.eyes = o.eyes; c.mark = o.mark; c.outfit = o.outfit;
@@ -141,10 +142,13 @@ namespace Arthalion
             c.hp = stats.MaxHp; c.energy = stats.MaxEnergy;
             c.food = 80; c.fatigue = 10;
             // pasek szybkiego dostępu
-            c.hotbar.Clear();
-            foreach (var a in c.abilities) { var ad = db.Ability(a); if (ad != null && ad.kind != "passive") c.hotbar.Add("a:" + a); }
-            foreach (var s in c.inventory) { var d = db.Item(s.id); if (d != null && d.use != null && c.hotbar.Count < 10 && (d.type == "consumable")) c.hotbar.Add("i:" + s.id); }
-            while (c.hotbar.Count < 10) c.hotbar.Add("");
+            foreach (var s in c.inventory)
+            {
+                int slot = c.hotbar.IndexOf("");
+                if (slot < 0) break;
+                var d = db.Item(s.id);
+                if (d?.use != null && d.type == "consumable") c.hotbar[slot] = "i:" + s.id;
+            }
             string start = home?.startLocation ?? "przylesie";
             state.lastShrine = start;
             foreach (var l in db.locations.Values)
@@ -487,9 +491,9 @@ namespace Arthalion
             }
             var pc = state.pc;
             Fix(pc.inventory);
-            if (pc.hotbar != null)
-                for (int i = 0; i < pc.hotbar.Count; i++)
-                    if (pc.hotbar[i] != null && pc.hotbar[i].StartsWith("i:") && RemovedItems.TryGetValue(pc.hotbar[i].Substring(2), out var hn)) pc.hotbar[i] = "i:" + hn;
+            foreach (var slots in new[] { pc.hotbar, pc.altHotbar })
+                for (int i = 0; i < slots.Count; i++)
+                    if (slots[i].StartsWith("i:") && RemovedItems.TryGetValue(slots[i].Substring(2), out var hn)) slots[i] = "i:" + hn;
             pc.recipes?.RemoveAll(r => RemovedItems.ContainsKey(r));
             if (state.locations != null)
                 foreach (var ls in state.locations.Values)
@@ -510,6 +514,7 @@ namespace Arthalion
         public void LoadFromJson(string json)
         {
             state = JsonMapper.FromJson<GameState>(json);
+            state.pc.NormalizeHotbars();
             MigrateRemovedItems();
             level = null;
             currentNpc = null;

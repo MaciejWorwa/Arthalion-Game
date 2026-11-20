@@ -388,7 +388,7 @@ namespace Arthalion.UnityGame
         {
             var c = game.state.pc;
             var list = new List<AbilityDef>();
-            foreach (var h in c.hotbar)
+            foreach (var h in c.ActiveHotbar)
             {
                 if (string.IsNullOrEmpty(h) || !h.StartsWith("a:")) continue;
                 var ab = db.Ability(h.Substring(2));
@@ -479,9 +479,8 @@ namespace Arthalion.UnityGame
         void OpenHotbarMenu(int slot)
         {
             var c = game.state.pc;
-            while (c.hotbar.Count <= slot) c.hotbar.Add("");
-            string cur = c.hotbar[slot];
-            var menu = NewMenu("Pasek – klawisz " + ((slot + 1) % 10));
+            string cur = c.ActiveHotbar[slot];
+            var menu = NewMenu("Pasek " + HotbarPageLabel + " – klawisz " + ((slot + 1) % 10));
             if (!string.IsNullOrEmpty(cur)) menu.items.Add(Item("Użyj", () => UseHotbar(slot)));
             menu.items.Add(new CtxItem
             {
@@ -528,10 +527,13 @@ namespace Arthalion.UnityGame
 
         void SetHotbar(int slot, string entry)
         {
-            var c = game.state.pc;
-            if (!string.IsNullOrEmpty(entry)) { int old = c.hotbar.IndexOf(entry); if (old >= 0 && old != slot) c.hotbar[old] = c.hotbar[slot]; }
-            while (c.hotbar.Count <= slot) c.hotbar.Add("");
-            c.hotbar[slot] = entry;
+            var slots = game.state.pc.ActiveHotbar;
+            if (!string.IsNullOrEmpty(entry))
+            {
+                int old = slots.IndexOf(entry);
+                if (old >= 0 && old != slot) slots[old] = slots[slot];
+            }
+            slots[slot] = entry;
         }
     }
 }

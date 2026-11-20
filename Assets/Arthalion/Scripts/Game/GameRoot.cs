@@ -478,6 +478,7 @@ namespace Arthalion.UnityGame
                 case KeyCode.O: ToggleCraft(); return true;
                 case KeyCode.L: logExpanded = !logExpanded; logStick = true; return true;
                 case KeyCode.T: SwapWeaponSetsUI(); return true;
+                case KeyCode.Y: SelectHotbarPage(1 - game.state.pc.hotbarPage); return true;
                 case KeyCode.H: case KeyCode.F1: Toggle(Panel.Help); return true;
                 case KeyCode.F5: SaveGame("quick"); return true;
                 case KeyCode.F9: LoadGame("quick"); return true;
@@ -689,9 +690,9 @@ namespace Arthalion.UnityGame
 
         public void UseHotbar(int slot)
         {
-            var c = game.state.pc;
-            if (slot < 0 || slot >= c.hotbar.Count) return;
-            string h = c.hotbar[slot];
+            var slots = game.state.pc.ActiveHotbar;
+            if (slot < 0 || slot >= slots.Count) return;
+            string h = slots[slot];
             if (string.IsNullOrEmpty(h)) return;
             if (h.StartsWith("a:"))
             {

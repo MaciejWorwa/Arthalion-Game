@@ -2867,8 +2867,17 @@ namespace Arthalion
                 // skarbiec i strażnik
                 AddChest(new P2(far.cx, Math.Max(far.y + 1, far.cy - 1)), 2, false);
                 var ch = lv.ObjectAt(far.cx, Math.Max(far.y + 1, far.cy - 1));
-                if (ch != null) ch.data = "treasure";   // skarbiec – nie odnawia się
-                if (ch != null) foreach (var t in dg.treasure) if (rng.Chance(t.chance)) ch.items.Add(new ItemStack(t.item, rng.Range(t.min, Math.Max(t.min, t.max))));
+                if (ch != null)
+                {
+                    ch.data = "treasure";   // skarbiec – nie odnawia się
+                    foreach (var t in dg.treasure)
+                    {
+                        if (!rng.Chance(t.chance)) continue;
+                        // Gwarantowany fragment zastępuje ewentualny fragment z ogólnego losowania skrzyni.
+                        if (t.item == "lanar_fragment" && t.chance >= 1) ch.items.RemoveAll(i => i.id == t.item);
+                        ch.items.Add(new ItemStack(t.item, rng.Range(t.min, Math.Max(t.min, t.max))));
+                    }
+                }
                 if (!formerJondurEnd && !string.IsNullOrEmpty(dg.boss)) lv.spawns.Add(new SpawnPoint { id = 9000 + depth, x = far.cx, y = far.cy + 1, monster = dg.boss });
                 if (!string.IsNullOrEmpty(dg.bossScript)) { var o = lv.AddObject("special", far.cx + 1, far.cy, "lanar_sigil", false, false); o.script = dg.bossScript; o.name = db.Text("sigil_" + d.id, "Dziwny znak na posadzce."); }
             }

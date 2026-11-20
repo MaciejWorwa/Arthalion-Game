@@ -4332,7 +4332,7 @@
   "loot": [
    {
     "item": "lanar_fragment",
-    "chance": 0.15,
+    "chance": 0.05,
     "min": 1,
     "max": 1
    },

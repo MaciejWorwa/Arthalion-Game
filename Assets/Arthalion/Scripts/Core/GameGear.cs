@@ -51,8 +51,8 @@ namespace Arthalion
                 if (rng.Chance(Math.Min(1, 0.9f * WearChance("offhand")))) WearSlot("offhand", amount);
                 return;
             }
-            // trafienie w tułów, nogi albo głowę – tylko części, które w ogóle się zużywają
-            string[] slots = { "body", "body", "legs", "head" };
+            // trafienie w jedną z części pancerza – tylko części, które w ogóle się zużywają
+            string[] slots = { "body", "body", "legs", "head", "cloak" };
             var cand = new List<string>();
             foreach (var sl in slots) if (c.equip.TryGetValue(sl, out var st) && st != null && Gear.MaxDur(db, st) > 0) cand.Add(sl);
             if (cand.Count == 0) return;
@@ -199,6 +199,16 @@ namespace Arthalion
         static readonly int[] UpBaseUnits = { 2, 3, 3 };
         static readonly int[] UpMinutes = { 120, 180, 240 };
 
+        public static string UpgradeEffects(ItemDef item)
+        {
+            var effects = new List<string>();
+            if (item.weapon != null) effects.Add("+7% obrażeń i +1 celności");
+            if (item.armor?.armor > 0) effects.Add("+1 pancerza");
+            if (item.armor?.block > 0) effects.Add("+3 pkt bloku");
+            effects.Add("+10% maks. wytrzymałości");
+            return string.Join(", ", effects);
+        }
+
         public UpgradePlan PlanUpgrade(ItemStack s, bool npc)
         {
             var p = new UpgradePlan();
@@ -256,7 +266,7 @@ namespace Arthalion
             s.up = p.toLevel;
             Gear.SetCond(db, s, cond);
             var d = db.Item(s.id);
-            Msg("Ulepszono: " + Gear.DisplayName(db, s) + (d.weapon != null ? " (+7% obrażeń, +1 celności na poziom)" : " (+1 pancerza na poziom)") + (s.up >= Gear.MaxUpgrade ? " – zyskuje drugie gniazdo na runę!" : "."), MsgType.Good);
+            Msg("Ulepszono: " + Gear.DisplayName(db, s) + " (" + UpgradeEffects(d) + ")" + (s.up >= Gear.MaxUpgrade ? " – zyskuje drugie gniazdo na runę!" : "."), MsgType.Good);
             stats.Recalc();
             return true;
         }

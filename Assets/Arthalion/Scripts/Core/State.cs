@@ -43,6 +43,7 @@ namespace Arthalion
     [Serializable]
     public class CharacterData
     {
+        public const int HotbarSlots = 10;
         public string name = "Wędrowiec";
         public string race = "human", profession = "mercenary", god = "", homeland = "ligort", gender = "m";
         public int skin, hair;
@@ -72,11 +73,27 @@ namespace Arthalion
         public string horseCoat = "";       // maść konia (gniady, kary, siwy…)
         public int horsePrice;              // za ile kupiony (sprzedaż za część tej kwoty)
         public List<string> hotbar = new List<string>();        // "a:id" zdolność, "i:id" przedmiot
+        public List<string> altHotbar = new List<string>();
+        public int hotbarPage;
+        public List<string> ActiveHotbar => hotbarPage == 1 ? altHotbar : hotbar;
         public int kainerMarks;
         public List<string> kainerGifts = new List<string>();   // dary za Piętno przyjęte przy ołtarzu Kainera: drain, breath, shadow
         public float heresy;                                     // podejrzenie herezji 0-100
         public int kills;
         public Dictionary<string, int> killsByType = new Dictionary<string, int>();
+
+        internal void NormalizeHotbars()
+        {
+            hotbar ??= new List<string>();
+            altHotbar ??= new List<string>();
+            if (hotbarPage != 1) hotbarPage = 0;
+            foreach (var slots in new[] { hotbar, altHotbar })
+            {
+                if (slots.Count > HotbarSlots) slots.RemoveRange(HotbarSlots, slots.Count - HotbarSlots);
+                while (slots.Count < HotbarSlots) slots.Add("");
+                for (int i = 0; i < slots.Count; i++) slots[i] ??= "";
+            }
+        }
     }
 
     [Serializable]

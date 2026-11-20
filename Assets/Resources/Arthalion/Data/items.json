@@ -704,7 +704,9 @@
   },
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "stone",
+  "durability": 85
  },
  {
   "id": "golden_willow_staff",
@@ -735,7 +737,9 @@
   "categories": [],
   "tags": [],
   "light": 0,
-  "wiki": "Korzeń Złotej Wierzby"
+  "wiki": "Korzeń Złotej Wierzby",
+  "material": "wood",
+  "durability": 135
  },
  {
   "id": "hunting_bow",
@@ -2142,7 +2146,9 @@
   },
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "cloth",
+  "durability": 225
  },
  {
   "id": "drimhar_furs",
@@ -2341,7 +2347,9 @@
   "categories": [],
   "tags": [],
   "light": 0,
-  "wiki": "Kamienna Tiara"
+  "wiki": "Kamienna Tiara",
+  "material": "stone",
+  "durability": 175
  },
  {
   "id": "drimhar_helm",
@@ -9296,7 +9304,7 @@
   "desc": "Kamienna płyta z układem ciał niebieskich – Wymiarów. Jedno miejsce zaznaczono płonącym okiem.",
   "type": "quest",
   "value": 0,
-  "weight": 0.2,
+  "weight": 1,
   "stack": 1,
   "rarity": "rare",
   "mods": {},
@@ -10048,7 +10056,9 @@
   },
   "categories": [],
   "tags": [],
-  "light": 0
+  "light": 0,
+  "material": "stone",
+  "durability": 225
  },
  {
   "id": "wraith_shroud",

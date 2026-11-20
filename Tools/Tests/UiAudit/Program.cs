@@ -260,6 +260,18 @@ class Program
             click.type = EventType.MouseDown;
             drawGameUI.Invoke(root, null);
             if (Get("ctx") == null) { Console.WriteLine("[dialog] pasek skrótów nie reaguje po zamknięciu rozmowy"); exceptions++; }
+            var switchBar = typeof(GameRoot).GetMethod("HandleGlobalKey", BindingFlags.Instance | BindingFlags.NonPublic);
+            var hotbarKey = new Event { type = EventType.KeyDown, keyCode = KeyCode.Y };
+            var primarySlots = game.state.pc.hotbar.ToArray();
+            switchBar.Invoke(root, new object[] { hotbarKey });
+            root.AssignHotbar("i:bread");
+            if (game.state.pc.hotbarPage != 1 || game.state.pc.altHotbar[0] != "i:bread" || !game.state.pc.hotbar.SequenceEqual(primarySlots) || Get("ctx") != null)
+            {
+                Console.WriteLine("[pasek] Y powinno przełączyć na niezależny pasek II i zamknąć menu slotu");
+                exceptions++;
+            }
+            switchBar.Invoke(root, new object[] { hotbarKey });
+            if (game.state.pc.hotbarPage != 0) { Console.WriteLine("[pasek] Y powinno przywrócić pasek I"); exceptions++; }
             Set("ctx", null);
             Event.current = hudClick;
             var c = game.state.pc;
@@ -335,6 +347,17 @@ class Program
             Frame(tag + "Rzemiosło/forge – nieznane receptury", () => { root.panel = Panel.Craft; root.craftStation = "forge"; Set("forgeTab", 0); Set("smithService", false); Set("craftScroll", new Vector2(0, 5000)); foreach (var fh in new[] { "forgehint_born", "forgehint_sun", "forgehint_runes" }) game.state.vars[fh] = 1; });
             Set("craftScroll", Vector2.zero);
             // kuźnia: naprawa, ulepszanie, runy (samodzielnie i u kowala), zestaw naprawczy
+            c.equip.TryGetValue("cloak", out var oldCloak);
+            var shroud = new ItemStack("dreamers_shroud");
+            c.equip["cloak"] = shroud;
+            var forgeList = typeof(GameRoot).GetMethod("GearList", BindingFlags.Instance | BindingFlags.NonPublic);
+            if (!((List<ItemStack>)forgeList.Invoke(root, null)).Contains(shroud))
+            {
+                Console.WriteLine("[kuźnia] brak założonego Całunu Śniących na liście sprzętu");
+                exceptions++;
+            }
+            if (oldCloak != null) c.equip["cloak"] = oldCloak;
+            else c.equip.Remove("cloak");
             game.AddItem("rune_ember", 1, false); game.AddItem("rune_guard", 2, false); game.AddItem("repair_kit", 2, false);
             game.WearSlot("weapon", 60); game.WearSlot("body", 200);
             for (int t = 1; t <= 3; t++) foreach (bool svc in new[] { false, true })

@@ -93,6 +93,7 @@ namespace Arthalion
                 case "bone": return "bone_shards";
                 case "plate": perUnit = 0.5f; return "tarczogrzbiet_plate";
                 case "obsidian": return "obsidian_shard";
+                case "stone": return "rune_stone";
                 default: return "iron_ingot";
             }
         }
@@ -103,6 +104,7 @@ namespace Arthalion
             {
                 case "steel": return "stal"; case "red_steel": return "Czerwona Stal"; case "wood": return "drewno"; case "leather": return "skóra";
                 case "cloth": return "płótno"; case "bone": return "kość"; case "plate": return "pancerz tarczogrzbieta"; case "obsidian": return "obsydian";
+                case "stone": return "kamień";
                 default: return "żelazo";
             }
         }

@@ -450,7 +450,8 @@ namespace Arthalion.UnityGame
                 KeyRow(x1, ref y1, colW, "F", "strzał – potem wskaż cel");
                 KeyRow(x1, ref y1, colW, "Tab", "najbliższy wróg (strzał lub cel)");
                 KeyRow(x1, ref y1, colW, "T", "zamiana broni: zestaw I ⇄ II (pół tury)");
-                KeyRow(x1, ref y1, colW, "1|2|…|0", "pasek szybkiego dostępu");
+                KeyRow(x1, ref y1, colW, "Y", "przełącz pasek szybkiego dostępu I ⇄ II");
+                KeyRow(x1, ref y1, colW, "1|2|…|0", "użyj slotu aktywnego paska");
                 KeyRow(x1, ref y1, colW, "Spacja|.", "czekaj turę");
                 KeyRow(x1, ref y1, colW, "X", "skradanie – włącz/wyłącz");
                 HelpSection(x1, ref y1, colW, "Działania");
@@ -481,6 +482,7 @@ namespace Arthalion.UnityGame
                 KeyRow(x1, ref y1, colW, "LPM na obiekcie", "podejdź i użyj: drzwi, skrzynie, zioła, ołtarze");
                 KeyRow(x1, ref y1, colW, "Shift + LPM", "atak na kogokolwiek");
                 KeyRow(x1, ref y1, colW, "Dwuklik", "w ekwipunku: użyj / załóż / zdejmij");
+                KeyRow(x1, ref y1, colW, "I / II nad paskiem", "wybierz pasek szybkiego dostępu");
                 HelpSection(x2, ref y2, colW, "Prawy przycisk (PPM)");
                 KeyRow(x2, ref y2, colW, "PPM na postaci", "menu: rozmawiaj, handluj, obejrzyj, atakuj, zdolności");
                 KeyRow(x2, ref y2, colW, "PPM na obiekcie", "menu: działania i „Obejrzyj”");

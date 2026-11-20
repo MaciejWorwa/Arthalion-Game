@@ -1113,8 +1113,8 @@ def ing_icon(c, iid, name, rng):
         'diamond': '#f0ffff', 'sea_dragon': '#30a0a0', 'aquamarine': '#60e0e0', 'sulfur': '#e0d040', 'animal_fat': '#e8dcb0', 'alcohol': '#d0e8f0',
         'resin': '#e0a030', 'honey': '#e8b030', 'ash': '#808080', 'bone': '#e0d8c0', 'oak': '#8a6040', 'priest': '#c0e0ff', 'blood': '#a01a1a',
         'wax': '#e8dca0', 'salt': '#f0f0ee', 'milk': '#f4f2ea', 'yeast': '#d8c890', 'water': '#4a90d0',
-        'iron_ore': '#8a7060', 'red_ore': '#a04030', 'silver_ore': '#c0c8d0', 'coal': '#2a2a2e', 'iron_ingot': '#a0a4ac', 'steel_ingot': '#c8ccd4',
-        'red_steel_ingot': '#c0503a', 'leather': '#8a5a34', 'plate': '#c8b880', 'mammoth_fur': '#7a5236', 'wolf_pelt': '#7a7470', 'bear_pelt': '#5a3e2a',
+        'iron_ore': '#8a7060', 'red_ore': '#a04030', 'silver_ore': '#c0c8d0', 'coal': '#2a2a2e', 'iron_ingot': '#a0a4ac',
+        'red_steel_ingot': '#c6333d', 'steel_ingot': '#c8ccd4', 'leather': '#8a5a34', 'plate': '#c8b880', 'mammoth_fur': '#7a5236', 'wolf_pelt': '#7a7470', 'bear_pelt': '#5a3e2a',
         'troll_hide': '#6a7a5a', 'obsidian': '#2a2030', 'narwhal': '#ece6d8', 'orox': '#c8b890', 'rogodziob': '#5a4a40', 'drenir': '#8a6a30',
         'goblin': '#d0b040', 'cultist': '#7a3aa0', 'lich': '#7a40c0', 'mammoth_tusk': '#ece6d8', 'rhino': '#b0a090', 'silk': '#f0f0ec', 'elemental': '#c0a0ff',
     }

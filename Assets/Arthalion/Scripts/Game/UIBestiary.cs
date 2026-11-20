@@ -258,7 +258,7 @@ namespace Arthalion.UnityGame
             sb.Append("\nCel: ").Append(target);
             float power = 1 + m.level * 0.05f;
             if (ab.damage != null && ab.damage.max > 0)
-                sb.Append("\nObrażenia: <b>").Append(Mathf.RoundToInt(ab.damage.min * power)).Append("–").Append(Mathf.RoundToInt(ab.damage.max * power)).Append(" ").Append(GameDB.DamageTypeName(ab.damage.type)).Append("</b>");
+                sb.Append("\nObrażenia: <b>").Append(Mathf.RoundToInt(ab.damage.min * power)).Append("–").Append(Mathf.RoundToInt(ab.damage.max * power)).Append(" ").Append(AbilityDamageTypeText(ab)).Append("</b>");
             else if (ab.kind == "melee" || ab.kind == "ranged")
                 sb.Append("\nObrażenia: ").Append(Mathf.RoundToInt(ab.dmgMult * 100)).Append("% zwykłego ataku (")
                   .Append(Mathf.RoundToInt(m.attack.min * ab.dmgMult)).Append("–").Append(Mathf.RoundToInt(m.attack.max * ab.dmgMult)).Append(" ").Append(GameDB.DamageTypeName(m.attack.type)).Append(")");

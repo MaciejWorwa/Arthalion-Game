@@ -1056,8 +1056,9 @@ namespace Arthalion
         public void UseHotbar(int slot, P2? target)
         {
             var c = state.pc;
-            if (slot < 0 || slot >= c.hotbar.Count) return;
-            string h = c.hotbar[slot];
+            var slots = c.ActiveHotbar;
+            if (slot < 0 || slot >= slots.Count) return;
+            string h = slots[slot];
             if (string.IsNullOrEmpty(h)) return;
             if (h.StartsWith("i:"))
             {
@@ -1537,9 +1538,14 @@ namespace Arthalion
             c.abilities.Add(id);
             if (ab.kind != "passive")
             {
-                int free = c.hotbar.IndexOf("");
-                if (free >= 0) c.hotbar[free] = "a:" + id;
-                else if (c.hotbar.Count < 10) c.hotbar.Add("a:" + id);
+                var slots = c.ActiveHotbar;
+                int free = slots.IndexOf("");
+                if (free < 0)
+                {
+                    slots = c.hotbarPage == 0 ? c.altHotbar : c.hotbar;
+                    free = slots.IndexOf("");
+                }
+                if (free >= 0) slots[free] = "a:" + id;
             }
             if (announce) Msg("Nowa zdolność: " + ab.name + "!", MsgType.Good);
             stats?.Recalc();

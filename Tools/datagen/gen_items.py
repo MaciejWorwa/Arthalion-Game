@@ -434,7 +434,7 @@ for suffix, name, desc, value, recipes in alchemy_books:
 item("rolan_head","Głowa Rolana Mertha","Nad lewym uchem widać bliznę opisaną w liście gończym. Edren Vosk z Amalren wypłaci za nią nagrodę.","quest",0,2.0)
 item("venn_order","Rozkaz Silara Venna","Oryginał rozkazu z pieczęcią odprawy. Zarządca poleca wyciągnąć sworzeń steru z łodzi przewożącej królewskiego rewidenta i jego eskortę przed nocnym wyjściem na Zachodnią Mieliznę.","quest",0,0.1)
 for qid,nm,desc in [("courier_letter","List z pieczęcią Durvanu","Zakrwawiony list Hadrika z Durvanu. Na pieczęci archiwum odcisnęły się ślady palców."),("kaldorn_seal","Glejt do Wysokiej Akademii","Zapieczętowany dokument. Noszący go może prosić Magistrę Ilse Varn o wgląd w zbiory."),("lanar_star_map","Gwiezdna mapa Lanarów","Kamienna płyta z układem ciał niebieskich – Wymiarów. Jedno miejsce zaznaczono płonącym okiem."),("tigarus_key_shard","Odłamek Klucza Tigarusa","Rozgrzany do czerwoności fragment metalu, który nigdy nie stygnie."),("tigarus_key","Klucz Tigarusa","Piąty Klucz do Twierdzy Arthal – zaginiony wraz z Lanarami. Pulsuje żarem Słońca."),("lich_orders","Rozkazy licza","Pergamin z rozkazami dla armii Kainera. Pismo wije się jak robaki – to szyfr kapłanów Kainera. Archiwista Thoren w Durvanie umie go odczytać i zapłaci za każdy taki pergamin."),("born_stone","Kamień Przodków rodu Żelazobrodych","Kamień, w którym ukryto duszę przodka Borna."),("bormfar_journal","Dziennik Bormfara","Notatki Łowcy Smoków o leżu w Wichrowych Grzbietach."),("vexra_sample","Próbka dla Vexry","Szczelnie zamknięta fiolka."),("blekitnik_cask","Beczułka Błękitnika","Beczułka miodu dla karczmy."),("refugee_amulet","Amulet uchodźczyni","Mały symbol Vinriego na rzemyku."),("menhir_shard","Odłamek menhiru","Kamień z kręgu druidów, pulsujący magią ziemi."),("arenda_seal_stones","Kamienie pieczętne kręgu","Siedem płaskich kamieni z wyrytymi znakami kręgu Arendy, każdy owinięty łykiem lipowym. Ciężkie jak na swój rozmiar."),("white_lady_silk","Biały jedwab","Nić Białej Pani – zimna jak lód."),("wrota_seal","Pieczęć Wrót","Kamień, który – według Lanarów – może zamknąć przejście między wymiarami."),("valoran_skulls","Czaszki z kurhanów","Siedem valorańskich czaszek owiniętych w rzemień z czerwonymi piórami. Na każdej ktoś wymalował popiołem znak ognia.")]:
-    item(qid,nm,desc,"quest",0,0.2,1,rarity="rare")
+    item(qid,nm,desc,"quest",0,1 if qid == "lanar_star_map" else 0.2,1,rarity="rare")
 # --- skuteczność pancerzy wobec obrażeń cięte / kłute / obuchowe (1.0 = 100%; domyślnie 100% / 80% / 70%)
 #     Kolczuga świetnie zatrzymuje cięcia, ale grot i obuch przechodzą; przeszywanica i futra tłumią uderzenia;
 #     płyty chronią przed cięciem i pchnięciem, gorzej przed obuchem; skóra jest uniwersalna, ale słabo chroni przed grotem.
@@ -498,6 +498,7 @@ MATERIAL = [
     (("red_steel",), "red_steel"),
     (("sun_",), "plate"),
     (("morgras",), "obsidian"),
+    (("lanar_staff","lanar_aegis","stone_tiara"), "stone"),
     (("narwhal",), "bone"),
     (("lodowy_kat","storm_blade","rowny_sword","last_witness"), "red_steel"),
     (("steel_","silver_sword","silver_dagger","rapier","greatsword","halberd","glaive","flail","plate_greaves","pistol","arquebus","eye_of_kazalfell","heavy_crossbow","warhammer","dawn_mace","ancestors_hammer","dune_guardian_spear"), "steel"),
@@ -506,14 +507,13 @@ MATERIAL = [
     (("leather","studded","drimhar_furs","giant_leggings","zmijorosl","smith_apron"), "leather"),
     (("gambeson","robe"), "cloth"),
 ]
-NO_WEAR = ("lanar_staff","golden_willow_staff","lanar_robe","stone_tiara","lanar_aegis")
 BASE_W = {"dagger":90,"sword":120,"axe":110,"mace":150,"spear":100,"staff":90,"bow":80,"crossbow":100}
 BASE_A = {"body":160,"head":110,"legs":130,"offhand":140}
-MAT_MULT = {"wood":0.75,"leather":0.85,"cloth":0.7,"bone":0.9,"iron":1.0,"steel":1.3,"red_steel":1.9,"plate":1.5,"obsidian":0.8}
+MAT_MULT = {"wood":0.75,"leather":0.85,"cloth":0.7,"bone":0.9,"iron":1.0,"steel":1.3,"red_steel":1.9,"plate":1.5,"obsidian":0.8,"stone":0.8}
 for it in I:
-    if it["type"] not in ("weapon","armor","shield") or it["id"] in NO_WEAR: continue
+    if it["type"] not in ("weapon","armor","shield"): continue
     a = it.get("armor") or {}
-    if it["type"] != "weapon" and a.get("armor",0) <= 0 and a.get("block",0) <= 0: continue
+    if it["type"] == "armor" and a.get("armor",0) <= 0 and a.get("block",0) <= 0: continue
     mat = None
     for keys, mname in MATERIAL:
         if any(k in it["id"] for k in keys): mat = mname; break
