@@ -3930,7 +3930,7 @@
       },
       {
         "id": "bormfar_hint",
-        "text": "„Ostatni z Burzowych – tak Lanarowie nazywali smoki Tigarusa. Smok? Ostatni smok?” Ilse siada ciężko na stosie ksiąg, nie zważając na kurz. „W Aethren pije Bormfar Szalony – jedyny człowiek, który przeżył spotkanie ze smokiem. W Wichrowych Grzbietach. Jeśli ktoś wie, gdzie jest leże, to on. A Oko… jeśli w skarbcu Twierdzy leżał kryształ z wyrytym okiem, to było Oko Lanara. Lanarowie rozmawiali ze smokami przez trzecie oko.”",
+        "text": "„Burzowymi Lanarowie nazywali smoki związane z Buaanem. Ostatni z Burzowych… A więc smok?” Ilse siada ciężko na stosie ksiąg, nie zważając na kurz. „W Aethren pije Bormfar Szalony – jedyny ocalały z wyprawy w Wichrowe Grzbiety. Jeśli ktoś wie, gdzie jest leże, to on. A Oko… jeśli w skarbcu Twierdzy leżał kryształ z wyrytym okiem, to było Oko Lanara. Lanarowie rozmawiali ze smokami przez trzecie oko.”",
         "options": [
           {
             "text": "Idę do Aethren.",
@@ -3942,13 +3942,13 @@
         "alts": [
           {
             "cond": "has:lanar_eye",
-            "text": "„Ostatni z Burzowych – tak Lanarowie nazywali smoki Tigarusa. Smok? Ostatni smok?” Ilse siada ciężko na stosie ksiąg, nie zważając na kurz. „W Aethren pije Bormfar Szalony – jedyny człowiek, który przeżył spotkanie ze smokiem. W Wichrowych Grzbietach. Jeśli ktoś wie, gdzie jest leże, to on.” Spogląda na kryształ, który {g:przyniosłeś|przyniosłaś} z Twierdzy. „A to… Oko Lanara. Lanarowie rozmawiali ze smokami przez trzecie oko. Może ty też zdołasz.”"
+            "text": "„Burzowymi Lanarowie nazywali smoki związane z Buaanem. Ostatni z Burzowych… A więc smok?” Ilse siada ciężko na stosie ksiąg, nie zważając na kurz. „W Aethren pije Bormfar Szalony – jedyny ocalały z wyprawy w Wichrowe Grzbiety. Jeśli ktoś wie, gdzie jest leże, to on.” Spogląda na kryształ, który {g:przyniosłeś|przyniosłaś} z Twierdzy. „A to… Oko Lanara. Lanarowie rozmawiali ze smokami przez trzecie oko. Może ty też zdołasz.”"
           }
         ]
       },
       {
         "id": "bormfar_unread",
-        "text": "Ilse marszczy brwi. „Lanarowie nie budowali hal bez napisów. Przy leżu Białej Pani na pewno coś wyryli – wróć i przepisz glify.” Zastanawia się. „Najstarsze odpisy łączą Twierdzę z Burzowymi, smokami Tigarusa. Jeśli to prawda, w Aethren pije Bormfar Szalony. On jeden przeżył spotkanie ze smokiem.”",
+        "text": "Ilse marszczy brwi. „Lanarowie nie budowali hal bez napisów. Przy leżu Białej Pani na pewno coś wyryli – wróć i przepisz glify.” Zastanawia się. „Najstarsze odpisy łączą Twierdzę z Burzowymi, smokami związanymi z Buaanem. Jeśli to prawda, w Aethren pije Bormfar Szalony. Tylko on wrócił z wyprawy w Wichrowe Grzbiety.”",
         "options": [
           {
             "text": "Przepiszę glify i pójdę do Aethren.",
@@ -8501,7 +8501,7 @@
     "nodes": [
       {
         "id": "start",
-        "text": "Arcykapłanka Iriel, elfka o włosach w kolorze żaru, stoi przy wiecznym ogniu. „Płomień oczyszcza, {g:wędrowcze|wędrowczyni}. Tigarus był bogiem Lanarów i smoków – i wciąż patrzy na Mardanię.”",
+        "text": "Arcykapłanka Iriel, elfka o włosach w kolorze żaru, stoi przy wiecznym ogniu. „Płomień oczyszcza, {g:wędrowcze|wędrowczyni}. Tigarus opiekował się Lanarami i smokami. I wciąż patrzy na Mardanię.”",
         "options": [
           {
             "text": "[Kapłan] Chcę rozmawiać o wierze.",
@@ -8538,7 +8538,7 @@
       },
       {
         "id": "dragons",
-        "text": "„Smoki były jego dziećmi, Lanarowie – jego uczniami. Gdy Wojna Smoków niemal zgładziła jednych i drugich, Tigarus zapłakał ogniem.” Patrzy w płomienie. „Mówią, że ostatni smok wciąż śpi gdzieś w burzy. Chciałabym w to wierzyć.”",
+        "text": "„Ogniste smoki były jego dziećmi, Lanarowie – jego uczniami. Gdy Wojna Smoków niemal zgładziła jednych i drugich, Tigarus zapłakał ogniem.” Patrzy w płomienie. „Mówią, że ostatni z Burzowych wciąż śpi gdzieś w burzy. Chciałabym w to wierzyć.”",
         "options": [
           {
             "text": "Może to prawda.",
@@ -8562,11 +8562,11 @@
         "alts": [
           {
             "cond": "flag:dragon_slain|flag:dragon_defeated_wild_blue_dragon",
-            "text": "„Smoki były jego dziećmi, Lanarowie – jego uczniami. Gdy Wojna Smoków niemal zgładziła jednych i drugich, Tigarus zapłakał ogniem.” Długo patrzy w płomienie. „Smok z Wichrowych Grzbietów nie żyje. Dziś o zmierzchu dołożę do ognia dwa polana zamiast jednego.”"
+            "text": "„Ogniste smoki były jego dziećmi, Lanarowie – jego uczniami. Gdy Wojna Smoków niemal zgładziła jednych i drugich, Tigarus zapłakał ogniem.” Długo patrzy w płomienie. „Smok z Wichrowych Grzbietów nie żyje. Dziś o zmierzchu dołożę do ognia dwa polana zamiast jednego.”"
           },
           {
             "cond": "flag:dragon_peace",
-            "text": "„Smoki były jego dziećmi, Lanarowie – jego uczniami. Gdy Wojna Smoków niemal zgładziła jednych i drugich, Tigarus zapłakał ogniem.” Patrzy w płomienie. „Nad Wichrowymi Grzbietami znów widziano błękit w burzy. Smok wrócił. Tego wieczoru płomień palił się wyżej.”"
+            "text": "„Ogniste smoki były jego dziećmi, Lanarowie – jego uczniami. Gdy Wojna Smoków niemal zgładziła jednych i drugich, Tigarus zapłakał ogniem.” Patrzy w płomienie. „Nad Wichrowymi Grzbietami znów widziano błękit w burzy. Smok wrócił. Tego wieczoru płomień palił się wyżej.”"
           }
         ]
       },
@@ -11615,7 +11615,7 @@
       },
       {
         "id": "bormfar",
-        "text": "„Ostatni z Burzowych – smoki Tigarusa. Magistra pisała o człowieku z Aethren, Bormfarze Szalonym. Przeżył spotkanie ze smokiem w Wichrowych Grzbietach.”",
+        "text": "„Ostatni z Burzowych… To smoki związane z Buaanem. Magistra pisała o człowieku z Aethren, Bormfarze Szalonym. Przeżył spotkanie ze smokiem w Wichrowych Grzbietach.”",
         "options": [
           {
             "text": "Pójdę do Aethren.",
@@ -11626,7 +11626,7 @@
         "alts": [
           {
             "cond": "dead:bormfar",
-            "text": "„Ostatni z Burzowych – smoki Tigarusa. Magistra pisała o Bormfarze Szalonym z Aethren, ale Bormfar nie żyje.” Teodor patrzy na ciebie dłużej, niż wypada. „Jego mapy przejęła córka, Brenna. Może z tobą porozmawia. Ja bym nie rozmawiał.”"
+            "text": "„Ostatni z Burzowych… To smoki związane z Buaanem. Magistra pisała o Bormfarze Szalonym z Aethren, ale Bormfar nie żyje.” Teodor patrzy na ciebie dłużej, niż wypada. „Jego mapy przejęła córka, Brenna. Może z tobą porozmawia. Ja bym nie rozmawiał.”"
           }
         ]
       },
