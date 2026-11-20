@@ -418,6 +418,12 @@ def armor_icon(c, slot, col, iid):
         c.ellipse(16, 18, 7, 7, p[3]); c.ellipse(16, 18, 4.5, 4.5, (0, 0, 0, 0))
         c.a[c.ellipse_mask(16, 18, 4.5, 4.5)] = 0
         c.blob(16, 10, 3, 3, ramp(col, 4, 0.3) if 'silver' not in iid else ramp((120, 200, 255, 255), 4, 0.3))
+        if iid == 'night_wanderer_ring':
+            c.ellipse(16, 18, 7, 7, hx('#515369'))
+            c.ellipse(16, 17, 6, 5.5, hx('#85899e'))
+            c.a[c.ellipse_mask(16, 18, 4.5, 4.5)] = 0
+            c.blob(16, 10, 4, 4, ramp(hx('#363553'), 5, 0.48))
+            c.poly([(16, 7), (14, 9), (14, 11), (16, 13), (19, 11), (16, 11), (15, 9)], hx('#d1def2'))
         if 'thief' in iid:   # złota obrączka, fioletowe oczko jak źrenica
             c.ellipse(16, 18, 7, 7, (220, 180, 70, 255)); c.a[c.ellipse_mask(16, 18, 4.5, 4.5)] = 0
             c.blob(16, 10, 3.5, 3, ramp((150, 100, 220, 255), 4, 0.3)); c.vline(16, 8, 12, (30, 20, 40, 255))
@@ -465,7 +471,21 @@ def special_weapon(c, iid):
         c.shaded(hd, dk)
         c.line(15, 8, 18, 4, st[4]); c.line(24, 16, 27, 12, st[1])
         return True
-    if iid == 'knife':
+    if iid == 'morgras_ripper':
+        obsidian = ramp(hx('#4d425b'), 5, 0.48)
+        c.thick(7, 27, 21, 10, w[2], 3)
+        c.line(7, 26, 20, 10, w[3])
+        c.shaded(c.mask_poly([(5, 8), (9, 5), (13, 6), (16, 4), (23, 9),
+                              (21, 13), (25, 16), (19, 17), (15, 21), (12, 17),
+                              (8, 17), (10, 14), (6, 13), (8, 11)]), obsidian)
+        c.line(5, 8, 9, 5, hx('#9586a9'))
+        c.line(6, 13, 10, 14, obsidian[4])
+        c.line(9, 8, 15, 9, obsidian[3])
+        c.line(17, 9, 22, 14, hx('#a5794f'))
+        c.line(19, 8, 23, 12, hx('#805638'))
+        for x, y in ((8, 25), (10, 23), (12, 20)):
+            c.line(x, y, x + 2, y + 1, hx('#483039'))
+    elif iid == 'knife':
         for k in range(9):
             c.px(12 + k, 20 - k, st[4]); c.px(13 + k, 20 - k, st[2]); c.px(13 + k, 21 - k, st[1])
         c.thick(7, 25, 12, 20, w[2], 2)
@@ -766,8 +786,15 @@ def make(item):
             'bread': lambda: [c.blob(16, 18, 11, 7, ramp((200, 140, 70, 255), 5, 0.38)), [c.line(10 + k * 4, 15, 12 + k * 4, 19, (240, 200, 140, 255)) for k in range(3)]],
             'cheese': lambda: [c.shaded(c.mask_poly([(5, 22), (26, 12), (27, 22), (6, 27)]), ramp((240, 200, 80, 255), 5, 0.3)), c.ellipse(15, 22, 1.5, 1.5, (200, 150, 50, 255)), c.ellipse(21, 19, 1.2, 1.2, (200, 150, 50, 255))],
             'apple': lambda: [c.blob(16, 18, 8, 8, ramp((200, 40, 40, 255), 5, 0.38)), c.line(16, 10, 17, 6, (90, 60, 30, 255)), c.blob(19, 7, 2.5, 1.5, ramp((80, 150, 50, 255), 3, 0.3))],
-            'dried_meat': lambda: [c.shaded(c.mask_poly([(6, 20), (12, 9), (26, 11), (22, 25)]), ramp((130, 60, 40, 255), 5, 0.35))],
+            'dried_meat': lambda: dried_meat_icon(c),
             'smoked_fish': lambda: fish(c, (170, 120, 60, 255)),
+            'date_sweets': lambda: date_sweets_icon(c),
+            'apple_compote': lambda: compote_icon(c),
+            'lard_toast': lambda: toast_icon(c),
+            'broth': lambda: soup_icon(c, iid),
+            'morgras_soup': lambda: soup_icon(c, iid),
+            'fish_soup': lambda: soup_icon(c, iid),
+            'smoked_szronica': lambda: smoked_szronica_icon(c),
             'raw_meat': lambda: [c.blob(16, 18, 10, 7, ramp((200, 70, 70, 255), 5, 0.35)), c.ellipse(19, 17, 2.5, 2, (240, 220, 210, 255))],
             'cooked_meat': lambda: [c.blob(14, 18, 9, 7, ramp((150, 80, 40, 255), 5, 0.38)), c.thick(20, 14, 27, 7, (230, 220, 200, 255), 2)],
             'szronica_fin': lambda: [c.shaded(c.mask_poly([(5, 25), (16, 6), (27, 25)]), ramp((150, 190, 210, 255), 5, 0.3))],
@@ -833,7 +860,8 @@ def make(item):
             c.blob(16, 16, 8, 8, ramp((160, 150, 140, 255), 4, 0.3)); c.ellipse(16, 16, 3, 3, (120, 200, 255, 255))
     elif t == 'quest':
         Q = {'parcel': lambda: [c.shaded(c.mask_poly([(6, 10), (26, 10), (26, 26), (6, 26)]), ramp((170, 130, 80, 255), 4, 0.3)), c.vline(16, 10, 26, (100, 70, 40, 255)), c.hline(6, 26, 18, (100, 70, 40, 255))],
-             'courier_letter': lambda: letter(c, (170, 40, 40, 255)), 'kaldorn_seal': lambda: letter(c, (210, 170, 60, 255)), 'lich_orders': lambda: letter(c, (90, 50, 140, 255)),
+             'courier_letter': lambda: letter(c, (170, 40, 40, 255)), 'kaldorn_seal': lambda: letter(c, (210, 170, 60, 255)),
+             'lich_orders': lambda: quest_document(c, rolled=True), 'smuggler_note': lambda: quest_document(c),
              'wrota_seal': lambda: [c.blob(16, 16, 9, 9, ramp((90, 140, 190, 255), 5, 0.38)), c.ellipse(16, 16, 3, 3, (200, 240, 255, 255))],
              'lanar_star_map': lambda: [c.rect(5, 7, 26, 25, (40, 50, 90, 255)), [c.px(rng.randint(7, 24), rng.randint(9, 23), (240, 240, 200, 255)) for _ in range(14)], c.line(8, 20, 23, 10, (120, 220, 255, 255))],
              'tigarus_key_shard': lambda: part_icon(c, 'crystal', (255, 120, 40, 255), rng),
@@ -841,14 +869,9 @@ def make(item):
              'born_stone': lambda: [c.blob(16, 17, 9, 8, ramp((130, 120, 110, 255), 5, 0.38)), c.line(12, 14, 20, 20, (220, 180, 80, 255))],
              'bormfar_journal': lambda: book_icon(c, 'b', (90, 60, 40, 255)), 'vexra_sample': lambda: potion(c, (160, 220, 120, 255), 'vial'),
              'blekitnik_cask': lambda: [c.blob(16, 17, 9, 10, ramp((120, 84, 50, 255), 5, 0.35)), c.hline(7, 25, 12, (70, 70, 74, 255)), c.hline(7, 25, 22, (70, 70, 74, 255)), c.ellipse(16, 17, 2, 2, (70, 110, 220, 255))],
-             'arenda_seal_stones': lambda: [[c.blob(x, y, 4.5, 3.2, ramp((132, 128, 118, 255), 4, 0.34)) for (x, y) in ((10, 22), (21, 23), (16, 15))],
-                                            [c.line(x - 2, y, x + 2, y, (110, 190, 120, 255)) for (x, y) in ((10, 22), (21, 23), (16, 15))],
-                                            c.vline(16, 13, 17, (110, 190, 120, 255)), c.line(6, 26, 26, 27, (190, 160, 100, 255))],
-             'refugee_amulet': lambda: armor_icon(c, 'amulet', (200, 160, 80, 255), 'x'), 'menhir_shard': lambda: part_icon(c, 'shards', (130, 140, 120, 255), rng),
-             'white_lady_silk': lambda: part_icon(c, 'fibers' if False else 'pelt', (240, 240, 235, 255), rng),
-             'valoran_skulls': lambda: [[c.blob(x, y, 4.2, 4, ramp((222, 212, 188, 255), 4, 0.32)) for (x, y) in ((11, 19), (21, 19), (16, 12))],
-                                        [c.px(x + dx, y, (40, 30, 26, 255)) for (x, y) in ((11, 19), (21, 19), (16, 12)) for dx in (-1, 2)],
-                                        c.line(6, 25, 26, 25, (150, 40, 30, 255)), c.line(25, 25, 28, 21, (190, 50, 40, 255)), c.px(28, 20, (30, 24, 20, 255))]}
+             'arenda_seal_stones': lambda: seal_stones(c),
+             'refugee_amulet': lambda: armor_icon(c, 'amulet', (200, 160, 80, 255), 'x'), 'menhir_shard': lambda: menhir_shard(c),
+             'white_lady_silk': lambda: white_silk(c), 'valoran_skulls': lambda: bundled_skulls(c)}
         Q.update({
             'rolan_head': lambda: [c.shaded(c.mask_poly([(6, 20), (10, 10), (19, 9), (24, 13), (27, 25), (21, 28), (9, 27)]), ramp(hx('#aeaca1'), 5, 0.35)),
                                     c.poly([(12, 15), (14, 8), (20, 7), (23, 10), (21, 16), (17, 18)], hx('#b48b74')),
@@ -897,6 +920,177 @@ def potion_small(c, x, y, col):
 def letter(c, seal):
     c.rect(5, 9, 26, 24, (236, 228, 205, 255)); c.line(5, 9, 16, 17, (190, 180, 160, 255)); c.line(26, 9, 16, 17, (190, 180, 160, 255))
     c.blob(16, 17, 3, 3, ramp(seal, 4, 0.35))
+
+
+def quest_document(c, rolled=False):
+    paper = ramp(hx('#b6a784' if rolled else '#d3c098'), 5, 0.38)
+    if rolled:
+        c.poly([(9, 6), (27, 5), (24, 25), (6, 27)], paper[2])
+        c.thick(9, 6, 27, 5, paper[4], 3)
+        c.thick(6, 26, 24, 24, paper[1], 4)
+        c.px(7, 25, paper[0]); c.px(26, 6, paper[1])
+        ink = hx('#653d65')
+        for x, y in ((13, 10), (11, 14), (11, 18), (9, 22)):
+            c.line(x, y, x + 3, y - 1, ink)
+            c.line(x + 5, y - 1, x + 7, y, ink)
+            c.px(x + 9, y - 1, ink)
+    else:
+        c.poly([(6, 7), (19, 5), (25, 11), (26, 25), (8, 27)], paper[3])
+        c.poly([(19, 5), (19, 12), (25, 11)], paper[1])
+        c.line(7, 8, 9, 26, paper[4])
+        ink = hx('#55575b')
+        for x, y in ((10, 10), (10, 14), (11, 17), (11, 20)):
+            c.px(x, y, ink)
+            c.line(x + 3, y, x + 8, y - 1, ink)
+        c.line(19, 20, 19, 23, hx('#463e5d')); c.px(20, 23, hx('#463e5d'))
+
+
+def seal_stones(c):
+    stone = ramp(hx('#86837c'), 5, 0.42)
+    for x, y in ((12, 8), (21, 8), (8, 16), (16, 16), (24, 16), (12, 24), (21, 24)):
+        c.ellipse(x, y, 3.6, 2.8, stone[1])
+        c.ellipse(x, y - 1, 3, 2.1, stone[3])
+        c.line(x - 2, y - 1, x + 1, y + 1, hx('#b7a06d'))
+        c.px(x + 1, y - 1, hx('#7da185'))
+
+
+def menhir_shard(c):
+    stone = ramp(hx('#788577'), 5, 0.44)
+    c.poly([(5, 24), (11, 9), (17, 4), (25, 8), (27, 17), (22, 26), (13, 29)], stone[1])
+    c.poly([(7, 23), (17, 5), (24, 9), (21, 20), (13, 27)], stone[3])
+    c.line(17, 6, 12, 12, stone[4]); c.line(23, 10, 19, 22, stone[0])
+    c.line(14, 13, 17, 16, hx('#94c18b')); c.line(17, 16, 13, 21, hx('#c2d6a1'))
+    c.px(16, 16, hx('#deedbf'))
+
+
+def white_silk(c):
+    silk = ramp(hx('#d1dade'), 5, 0.39)
+    c.ellipse(15, 16, 9, 8, silk[1]); c.ellipse(15, 15, 8, 7, silk[3]); c.ellipse(15, 15, 4, 4, silk[0])
+    c.line(9, 12, 16, 8, silk[4]); c.line(8, 17, 17, 22, silk[2]); c.line(11, 20, 20, 20, silk[4])
+    for x, y, xx, yy in ((20, 20, 24, 24), (24, 24, 27, 22), (27, 22, 29, 25)):
+        c.line(x, y, xx, yy, silk[4])
+
+
+def bundled_skulls(c):
+    bone = ramp(hx('#ded4bc'), 4, 0.32)
+    leather = hx('#77523e')
+    c.ellipse(16, 16, 11, 12, leather)
+    for x, y in ((12, 7), (20, 7), (8, 15), (16, 15), (24, 15), (12, 23), (20, 23)):
+        c.blob(x, y, 3.3, 3, bone)
+        c.px(x - 1, y, hx('#281e1a')); c.px(x + 1, y, hx('#281e1a'))
+        c.hline(x - 1, x + 1, y + 2, bone[1])
+    c.line(10, 27, 22, 27, hx('#aa7a55'))
+    c.line(24, 24, 28, 20, hx('#be3228')); c.px(29, 19, hx('#442c2b'))
+
+
+def date_sweets_icon(c):
+    plate = ramp(hx('#8b6e54'), 5, 0.34)
+    dates = ramp(hx('#a9502f'), 5, 0.5)
+    c.blob(16, 21, 12, 7, plate)
+    c.ellipse(16, 20, 10, 5, plate[1])
+    for x, y in ((11, 14), (21, 15), (15, 22), (23, 22)):
+        c.blob(x, y, 4.4, 4.3, dates)
+        c.line(x - 2, y - 2, x, y - 3, hx('#f2ac56'))
+        c.px(x + 1, y + 1, hx('#753521'))
+    for x, y in ((8, 20), (18, 16), (20, 25), (25, 19)):
+        c.px(x, y, hx('#e2a35b'))
+
+
+def compote_icon(c):
+    glass = ramp(hx('#97b5b0'), 5, 0.36)
+    juice = ramp(hx('#b35637'), 5, 0.49)
+    jar = [(10, 7), (21, 7), (21, 11), (24, 15), (24, 25), (21, 28),
+           (10, 28), (7, 25), (7, 15), (10, 11)]
+    c.shaded(c.mask_poly(jar), glass)
+    c.poly([(9, 15), (12, 13), (19, 13), (22, 15), (22, 24), (20, 26),
+            (11, 26), (9, 24)], juice[2])
+    c.ellipse(15.5, 15, 6.5, 2, juice[4])
+    for x, y in ((13, 18), (18, 21), (14, 24)):
+        c.poly([(x - 2, y), (x + 1, y - 2), (x + 2, y), (x, y + 1)], hx('#f0b666'))
+        c.line(x - 2, y, x, y + 1, hx('#8e3931'))
+    c.line(9, 16, 9, 23, glass[4])
+    c.line(22, 16, 22, 24, glass[3])
+    c.shaded(c.mask_poly([(9, 9), (10, 5), (21, 5), (22, 9)]), ramp(hx('#b48b57'), 5, 0.37))
+    c.hline(9, 22, 9, hx('#66482d'))
+
+
+def toast_icon(c):
+    crust = ramp(hx('#ab612b'), 5, 0.42)
+    crumb = ramp(hx('#e6b974'), 5, 0.34)
+    c.shaded(c.mask_poly([(4, 15), (10, 10), (16, 11), (22, 19), (22, 23),
+                          (12, 28), (8, 26), (4, 19)]), crust)
+    c.poly([(6, 16), (11, 12), (15, 13), (20, 20), (12, 25), (9, 24)], crumb[2])
+    c.shaded(c.mask_poly([(13, 10), (19, 6), (25, 7), (28, 11), (28, 22),
+                          (24, 26), (15, 25), (12, 20)]), crust)
+    c.shaded(c.mask_poly([(15, 11), (20, 8), (24, 9), (26, 12), (26, 21),
+                          (23, 23), (16, 22), (14, 19)]), crumb)
+    c.poly([(18, 13), (22, 11), (25, 13), (23, 17), (19, 19), (16, 17)], hx('#f1d69b'))
+    c.line(18, 14, 22, 12, hx('#fff0bd'))
+    for x, y in ((8, 18), (11, 21), (14, 23), (18, 20), (24, 19), (25, 15)):
+        c.px(x, y, crust[2])
+
+
+def soup_icon(c, iid):
+    bowl_color, liquid_color = {
+        'broth': ('#a36a46', '#d69442'),
+        'morgras_soup': ('#656c68', '#b08d65'),
+        'fish_soup': ('#4d7898', '#cfaa62'),
+    }[iid]
+    bowl = ramp(hx(bowl_color), 5, 0.45)
+    liquid = ramp(hx(liquid_color), 5, 0.39)
+    c.shaded(c.mask_poly([(4, 15), (28, 15), (27, 21), (24, 25), (20, 28),
+                          (12, 28), (8, 25), (5, 21)]), bowl)
+    c.hline(13, 19, 28, bowl[0])
+    c.blob(16, 15, 13, 6, bowl)
+    c.ellipse(16, 15, 11, 4.5, liquid[1])
+    c.ellipse(16, 14.5, 10, 3.5, liquid[3])
+    c.line(8, 17, 12, 18, liquid[4])
+    if iid == 'broth':
+        c.line(19, 14, 24, 6, hx('#9a9a98'))
+        c.line(20, 14, 25, 6, hx('#e2ddc8'))
+        c.ellipse(18.5, 15.5, 2.4, 1.6, hx('#c4bba5'))
+        c.line(11, 14, 14, 15, hx('#e9c074'))
+        for x, y in ((10, 15), (13, 13), (14, 16)):
+            c.px(x, y, hx('#70904c'))
+    elif iid == 'morgras_soup':
+        for x, y in ((10, 14), (17, 13), (20, 16), (14, 17)):
+            c.thick(x, y, x + 2, y - 1, hx('#674937'), 2)
+            c.line(x, y - 1, x + 2, y - 2, hx('#dfb989'))
+        c.line(8, 22, 12, 24, bowl[1])
+        c.hline(14, 20, 25, bowl[3])
+    else:
+        c.poly([(12, 16), (15, 12), (20, 11), (23, 14), (21, 16), (16, 17)], hx('#e8d7a7'))
+        c.line(15, 12, 20, 11, hx('#87a6aa'))
+        c.line(16, 16, 19, 14, hx('#aa7750'))
+        c.poly([(8, 13), (11, 12), (13, 14), (10, 16), (8, 15)], hx('#b46b3d'))
+        c.line(8, 13, 11, 13, hx('#f0c78c'))
+        c.hline(11, 20, 24, bowl[4])
+    for x, y in ((11, 6), (16, 4)):
+        c.px(x, y, (197, 197, 181, 155))
+        c.line(x - 1, y + 1, x - 1, y + 2, (225, 221, 198, 195))
+
+
+def smoked_szronica_icon(c):
+    flesh = ramp(hx('#ac7049'), 5, 0.46)
+    skin = ramp(hx('#798f99'), 5, 0.42)
+    fin = [(4, 23), (9, 18), (15, 8), (19, 5), (20, 12), (24, 18),
+           (29, 22), (25, 25), (19, 27), (11, 27)]
+    c.shaded(c.mask_poly(fin), skin)
+    c.shaded(c.mask_poly([(6, 22), (11, 17), (17, 8), (18, 13), (23, 20),
+                          (27, 22), (22, 24), (15, 25), (9, 24)]), flesh)
+    for x0, y0, x1, y1 in ((17, 12, 10, 22), (18, 15, 15, 23), (21, 18, 22, 22)):
+        c.line(x0, y0, x1, y1, flesh[1])
+    c.line(11, 26, 20, 26, skin[3])
+    c.px(24, 24, skin[4])
+
+
+def dried_meat_icon(c):
+    meat = ramp(hx('#9f523e'), 5, 0.43)
+    for x, y in ((5, 17), (8, 21), (12, 25)):
+        c.shaded(c.mask_poly([(x, y), (x + 3, y - 4), (x + 13, y - 9),
+                              (x + 16, y - 8), (x + 14, y - 4), (x + 3, y + 2)]), meat)
+        c.line(x + 3, y, x + 13, y - 6, meat[4])
+        c.line(x + 6, y, x + 12, y - 3, meat[1])
 
 
 def fish(c, col):

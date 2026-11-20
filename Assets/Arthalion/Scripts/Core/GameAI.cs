@@ -61,6 +61,17 @@ namespace Arthalion
         internal int MonsterTurn(MonsterActor m)
         {
             if (ChampionYielded(m)) return 100;
+            if (IsJondurCampMember(m) && JondurCampTruce)
+            {
+                m.pendingAb = null;
+                const int campWanderRadius = 4;
+                if (!m.Has("root"))
+                {
+                    if (P2.Cheb(m.Pos, m.home) > campWanderRadius) MoveToward(m, m.home);
+                    else if (rng.Chance(0.35)) RandomStep(m, campWanderRadius);
+                }
+                return 100;
+            }
             var def = m.def;
             if (m.role != null) { int sr = ScenarioMonsterTurn(m); if (sr >= 0) return sr; }   // starcie z celem: wóz, przewodnik, posłaniec, kultyści
             if (ShadeWaits(m)) return 100;   // dar „Cień Kainera”: cienie chwilę biorą cię za swojego

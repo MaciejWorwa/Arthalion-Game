@@ -2960,14 +2960,113 @@
  },
  {
   "id": "c_fish",
-  "name": "Wędzona ryba",
-  "product": "smoked_fish",
+  "name": "Wędzona szronica",
+  "product": "smoked_szronica",
   "ingredients": [
    [
     "szronica_fin"
    ],
    [
     "salt"
+   ]
+  ],
+  "skill": 35,
+  "known": true,
+  "station": "cooking",
+  "count": 1,
+  "optional": [],
+  "xp": 19,
+  "forbidden": false,
+  "minutes": 35
+ },
+ {
+  "id": "c_fish_soup",
+  "name": "Zupa rybna",
+  "product": "fish_soup",
+  "ingredients": [
+   [
+    "szronica_fin"
+   ],
+   [
+    "water"
+   ],
+   [
+    "bread"
+   ],
+   [
+    "salt"
+   ]
+  ],
+  "skill": 40,
+  "known": true,
+  "station": "cooking",
+  "count": 2,
+  "optional": [],
+  "xp": 21,
+  "forbidden": false,
+  "minutes": 35
+ },
+ {
+  "id": "c_date_sweets",
+  "name": "Słodycze",
+  "product": "date_sweets",
+  "ingredients": [
+   [
+    "dates"
+   ],
+   [
+    "dates"
+   ],
+   [
+    "honey"
+   ]
+  ],
+  "skill": 30,
+  "known": true,
+  "station": "cooking",
+  "count": 2,
+  "optional": [],
+  "xp": 18,
+  "forbidden": false,
+  "minutes": 20
+ },
+ {
+  "id": "c_apple_compote",
+  "name": "Kompot",
+  "product": "apple_compote",
+  "ingredients": [
+   [
+    "apple"
+   ],
+   [
+    "apple"
+   ],
+   [
+    "water"
+   ],
+   [
+    "honey"
+   ]
+  ],
+  "skill": 15,
+  "known": true,
+  "station": "cooking",
+  "count": 2,
+  "optional": [],
+  "xp": 13,
+  "forbidden": false,
+  "minutes": 20
+ },
+ {
+  "id": "c_lard_toast",
+  "name": "Grzanki na smalcu",
+  "product": "lard_toast",
+  "ingredients": [
+   [
+    "bread"
+   ],
+   [
+    "animal_fat"
    ]
   ],
   "skill": 0,
@@ -2977,7 +3076,82 @@
   "optional": [],
   "xp": 8,
   "forbidden": false,
-  "minutes": 30
+  "minutes": 10
+ },
+ {
+  "id": "c_dried_meat",
+  "name": "Suszone mięso",
+  "product": "dried_meat",
+  "ingredients": [
+   [
+    "raw_meat"
+   ],
+   [
+    "salt"
+   ]
+  ],
+  "skill": 35,
+  "known": true,
+  "station": "cooking",
+  "count": 2,
+  "optional": [],
+  "xp": 19,
+  "forbidden": false,
+  "minutes": 75
+ },
+ {
+  "id": "c_broth",
+  "name": "Rosół",
+  "product": "broth",
+  "ingredients": [
+   [
+    "raw_meat"
+   ],
+   [
+    "water"
+   ],
+   [
+    "salt"
+   ],
+   [
+    "animal_fat"
+   ]
+  ],
+  "skill": 25,
+  "known": true,
+  "station": "cooking",
+  "count": 2,
+  "optional": [],
+  "xp": 16,
+  "forbidden": false,
+  "minutes": 60
+ },
+ {
+  "id": "c_morgras_soup",
+  "name": "Zupa morgrasów",
+  "product": "morgras_soup",
+  "ingredients": [
+   [
+    "wargul_milk"
+   ],
+   [
+    "water"
+   ],
+   [
+    "skalokorzen_fibers"
+   ],
+   [
+    "skalokorzen_fibers"
+   ]
+  ],
+  "skill": 50,
+  "known": false,
+  "station": "cooking",
+  "count": 2,
+  "optional": [],
+  "xp": 24,
+  "forbidden": false,
+  "minutes": 70
  },
  {
   "id": "thadwen_sun_balm",

@@ -1579,7 +1579,7 @@
    },
    {
     "id": "rescue",
-    "text": "Rolan odpiera atak przy miejscu lądowania. Pokonaj napastników, zanim go zabiją.",
+    "text": "Rolan odpiera atak przy wraku w głębi wyspy. Pokonaj napastników, zanim go zabiją.",
     "objectives": [
      {
       "type": "flag",
@@ -1650,6 +1650,53 @@
   "region": "mardania",
   "npcs": [
    "bounty_hunter_edren"
+  ]
+ },
+ {
+  "id": "sq_morgras_cook",
+  "name": "Miska dla wodza",
+  "desc": "Krag, kucharz z drugiego poziomu sztolni Jonduru, potrzebuje świeżych składników. Obiecał nauczyć cię gotować zupę morgrasów i zapewnić gościnę w obozie piętro niżej.",
+  "resolution": "Krag dostał składniki na posiłek dla wodza. W zamian zdradził przepis na zupę morgrasów i uzyskał zgodę na wejście do obozu w sztolniach Jonduru.",
+  "stages": [
+   {
+    "id": "collect",
+    "text": "Zdobądź dwa włókna skałokorzenia, surowe mięso i sól.",
+    "objectives": [
+     {
+      "type": "collect",
+      "target": "skalokorzen_fibers",
+      "count": 2
+     },
+     {
+      "type": "collect",
+      "target": "raw_meat",
+      "count": 1
+     },
+     {
+      "type": "collect",
+      "target": "salt",
+      "count": 1
+     }
+    ],
+    "next": "report",
+    "marker": "jondur"
+   },
+   {
+    "id": "report",
+    "text": "Zanieś składniki Kragowi na drugi poziom kopalni. Po oddaniu możesz zejść do obozu morgrasów.",
+    "objectives": [],
+    "marker": "jondur"
+   }
+  ],
+  "xp": 180,
+  "gold": 0,
+  "rewards": [],
+  "main": false,
+  "onComplete": "recipe:c_morgras_soup;flag:morgras_camp_truce",
+  "level": 5,
+  "region": "ligort",
+  "npcs": [
+   "morgras_cook"
   ]
  }
 ]

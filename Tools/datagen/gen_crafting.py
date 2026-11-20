@@ -168,10 +168,17 @@ rec("r_rune_endurance","Runa Trwałości","rune_endurance",["rune_stone","iron_i
 # ---- kuchnia
 rec("c_meat","Pieczone mięso","cooked_meat",["raw_meat"],0,True,"cooking")
 rec("c_ration","Racje podróżne (3)","ration",["raw_meat","bread","salt"],0,True,"cooking",count=3)
-rec("c_fish","Wędzona ryba","smoked_fish",["szronica_fin","salt"],0,True,"cooking")
+rec("c_fish","Wędzona szronica","smoked_szronica",["szronica_fin","salt"],35,True,"cooking")
+rec("c_fish_soup","Zupa rybna","fish_soup",["szronica_fin","water","bread","salt"],40,True,"cooking",count=2)
+rec("c_date_sweets","Słodycze","date_sweets",["dates","dates","honey"],30,True,"cooking",count=2)
+rec("c_apple_compote","Kompot","apple_compote",["apple","apple","water","honey"],15,True,"cooking",count=2)
+rec("c_lard_toast","Grzanki na smalcu","lard_toast",["bread","animal_fat"],0,True,"cooking")
+rec("c_dried_meat","Suszone mięso","dried_meat",["raw_meat","salt"],35,True,"cooking",count=2)
+rec("c_broth","Rosół","broth",["raw_meat","water","salt","animal_fat"],25,True,"cooking",count=2)
+rec("c_morgras_soup","Zupa morgrasów","morgras_soup",["wargul_milk","water","skalokorzen_fibers","skalokorzen_fibers"],50,False,"cooking",count=2)
 
 # ---- normy czasu pracy (minuty gry; talent „Sprawne ręce” i podobne skracają je w grze)
-#   kuchnia: pieczeń 20 min, wędzona ryba 30 min, racje (suszenie, 3 szt.) 1 h
+#   kuchnia: pieczeń 20 min, wędzona szronica 35 min, racje (suszenie, 3 szt.) 1 h
 #   alchemia: napar/wywar 15 min, maść/pasta/spoiwo 30 min, mikstura/eliksir 40 min, trucizna/olej na broń 45 min,
 #             ciecz/proszek do rzucania 60 min (+0,75 min za każdy punkt trudności), esencja żywiołu 8 h
 #   kuźnia: wytop sztaby 1–3 h, wyprawianie skóry 2 h, amunicja 1 h, zestaw naprawczy 45 min, sztylet 1,5 h, miecz 3 h,
@@ -182,7 +189,8 @@ FORGE_MIN = {"f_iron_ingot": 60, "f_steel_ingot": 90, "f_red_steel": 180, "f_lea
              "f_steel_dagger": 90, "f_steel_sword": 180, "f_warhammer": 180, "f_sun_helm": 150, "f_sun_greaves": 180, "f_red_sword": 240, "f_morgras_sword": 180, "f_iron_shield": 150, "f_sun_shield": 180,
              "f_spear": 90, "f_iron_helm": 120, "f_gambeson": 120, "f_plate_greaves": 240, "f_steel_breastplate": 360, "f_lockpick": 45, "f_crossbow": 180,
              "f_fur_cloak": 120, "f_chainmail": 360, "f_zmijorosl_armor": 240, "f_sun_armor": 300, "f_red_plate": 480}
-COOK_MIN = {"c_meat": 20, "c_fish": 30, "c_ration": 60}
+COOK_MIN = {"c_meat": 20, "c_fish": 35, "c_fish_soup": 35, "c_ration": 60, "c_date_sweets": 20, "c_apple_compote": 20,
+            "c_lard_toast": 10, "c_dried_meat": 75, "c_broth": 60, "c_morgras_soup": 70}
 def _r5(v): return int(round(v / 5.0) * 5)
 for r in R:
     st = r.get("station", "alchemy")

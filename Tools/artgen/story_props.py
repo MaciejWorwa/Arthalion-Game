@@ -1,6 +1,269 @@
 # Arthalion – grafiki miejsc i śladów, które gracz może zbadać.
 from core import Canvas, R, hx, ramp
-from features import iron_lantern, wood_pal
+from features import bench, iron_lantern, wood_pal
+
+
+def forge_mug(upside_down=False):
+    c = bench('forge_mug_bench', '#73563d')
+    wood = wood_pal('#73563d')
+    c.hline(5, 10, 18, wood[2])
+    c.hline(22, 27, 18, wood[2])
+    c.px(10, 17, hx('#c4a475'))
+    c.px(22, 19, hx('#b79564'))
+    c.ellipse(16, 18, 5, 1, wood[1])
+
+    mug = Canvas(12, 11)
+    clay = ramp(hx('#b46e4e'), 5, 0.47)
+    mug.line(7, 4, 9, 4, clay[3])
+    mug.vline(9, 4, 6, clay[2])
+    mug.line(9, 6, 7, 7, clay[1])
+    if upside_down:
+        mug.poly([(3, 3), (6, 3), (8, 8), (7, 9), (2, 9), (1, 8)], clay[2])
+        mug.hline(3, 6, 3, clay[4])
+        mug.line(3, 4, 2, 7, clay[3])
+        mug.hline(2, 7, 8, clay[3])
+    else:
+        mug.poly([(1, 4), (8, 4), (7, 8), (6, 9), (3, 9), (2, 8)], clay[2])
+        mug.ellipse(4.5, 4, 3.5, 1.4, clay[4])
+        mug.hline(3, 6, 4, clay[0])
+        mug.vline(3, 6, 7, clay[3])
+    mug.line(8, 4, 9, 5, hx('#d1b489'))
+    mug.outline(k=0.4)
+    c.paste(mug, 11, 9)
+    return c
+
+
+def notched_axe_handle():
+    c = Canvas(32, 32)
+    cloth = ramp(hx('#544e3c'), 5, 0.4)
+    wood = wood_pal('#a36f42')
+    c.shadow(16, 25, 13, 3, 65)
+    c.poly([(4, 20), (5, 13), (10, 12), (12, 7), (23, 9), (25, 14), (28, 19), (23, 23), (18, 23), (16, 28), (4, 27)], cloth[2])
+    c.line(6, 23, 9, 15, cloth[4]); c.line(11, 26, 12, 19, cloth[1]); c.line(17, 10, 21, 13, cloth[3])
+    grip = [(5, 25), (7, 23), (13, 21), (18, 17), (22, 11), (25, 6), (27, 5), (29, 7), (27, 12), (24, 17), (20, 22), (13, 26), (7, 29), (5, 28)]
+    c.poly(grip, wood[1]); c.line(7, 25, 15, 22, wood[4]); c.line(15, 22, 21, 17, wood[3]); c.line(21, 17, 27, 7, wood[4])
+    c.line(8, 27, 16, 24, wood[2]); c.line(18, 22, 24, 15, wood[2]); c.line(25, 9, 28, 8, wood[0])
+    for x, y, length in ((13, 23, 2), (16, 21, 3), (19, 18, 4)):
+        c.line(x, y, x + 1, y + length - 1, wood[0]); c.px(x + 2, y + length - 1, wood[3])
+    c.outline(k=0.42)
+    return c
+
+
+def wiesna_reeds(with_rope=True):
+    c = Canvas(32, 32)
+    c.ellipse(17, 26, 12, 3, hx('#424635'))
+    for x, y, tip in ((7, 9, 4), (11, 5, 10), (15, 10, 17), (21, 4, 22), (25, 8, 28)):
+        c.line(x, 26, tip, y, hx('#a39b5d')); c.line(x, 25, x - 4, 18, hx('#727d46'))
+        c.vline(tip, y - 2, y + 1, hx('#60503a'))
+    if with_rope:
+        rope = ramp(hx('#bd8e52'), 5, 0.39)
+        c.ellipse(16, 21, 9, 5, rope[0]); c.ellipse(16, 20, 8, 4, rope[3]); c.ellipse(17, 20, 5, 2, hx('#51513a'))
+        c.thick(10, 20, 11, 12, rope[2], 2); c.thick(11, 13, 19, 11, rope[3], 2)
+        c.thick(19, 11, 22, 15, rope[2], 3); c.line(20, 11, 20, 14, hx('#e7c19a')); c.line(22, 12, 22, 15, hx('#d6b7a4'))
+        c.line(22, 15, 23, 23, rope[2]); c.px(24, 23, rope[4]); c.px(23, 24, rope[3])
+    c.outline(k=0.38)
+    return c
+
+
+def frosted_sarcophagus():
+    c = Canvas(40, 34)
+    stone = ramp(hx('#819198'), 5, 0.42)
+    c.shadow(20, 27, 17, 3, 90)
+    top = [(3, 16), (8, 10), (28, 5), (36, 10), (37, 16), (30, 22), (10, 26), (4, 23)]
+    c.poly([(x, y + 5) for x, y in top], stone[0]); c.poly(top, stone[2])
+    c.poly([(5, 16), (9, 12), (28, 7), (34, 10), (34, 15), (29, 19), (10, 23), (6, 22)], stone[3])
+    c.line(8, 11, 28, 6, stone[4]); c.line(11, 24, 31, 20, stone[1]); c.line(11, 27, 30, 23, stone[3])
+    crack = [(23, 11), (21, 15), (24, 17), (22, 20), (23, 24), (21, 27)]
+    for (x, y), (xx, yy) in zip(crack, crack[1:]):
+        c.line(x + 1, y, xx + 1, yy, hx('#b6cbd1')); c.line(x, y, xx, yy, stone[0])
+    for x, y in ((8, 14), (12, 12), (18, 10), (27, 9), (31, 10), (10, 21), (28, 18), (34, 13)):
+        c.px(x, y, hx('#d3e3e6'))
+    c.outline(k=0.46)
+    return c
+
+
+def poacher_cages(opened=False):
+    c = Canvas(48, 36)
+    wood = wood_pal('#896645')
+    bars = ramp(hx('#7c7d71'), 5, 0.36)
+    cloth = ramp(hx('#666946'), 5, 0.37)
+    c.shadow(24, 31, 21, 3, 88)
+    for x, y in ((4, 12), (23, 15)):
+        c.poly([(x, y), (x + 5, y - 5), (x + 19, y - 4), (x + 22, y), (x + 22, y + 11), (x + 17, y + 16), (x, y + 15)], wood[0])
+        c.rect(x + 1, y + 1, x + 16, y + 14, bars[0])
+        c.poly([(x + 17, y + 1), (x + 21, y - 2), (x + 21, y + 10), (x + 17, y + 14)], wood[2])
+        c.hline(x, x + 17, y + 14, wood[3])
+        if not opened:
+            c.ellipse(x + 9, y + 10, 4, 2, hx('#859a58')); c.ellipse(x + 12, y + 8, 2, 2, hx('#adc37b'))
+            c.px(x + 13, y + 8, bars[0]); c.px(x + 14, y + 9, hx('#c5a362'))
+            for offset in (2, 6, 10, 14, 17): c.vline(x + offset, y + 2, y + 13, bars[3])
+            c.rect(x + 8, y + 6, x + 11, y + 7, wood[4])
+        else:
+            c.poly([(x, y + 12), (x + 17, y + 13), (x + 14, y + 17), (x - 2, y + 16)], bars[1])
+            c.line(x - 1, y + 16, x + 14, y + 17, bars[4]); c.px(x + 12, y + 11, hx('#aec879'))
+        c.poly([(x - 1, y + 2), (x + 3, y - 4), (x + 6, y - 6), (x + 19, y - 5), (x + 22, y - 1), (x + 17, y + 3), (x + 14, y + 2), (x + 10, y + 4), (x + 5, y + 2)], cloth[2])
+        c.line(x + 5, y - 5, x + 18, y - 4, cloth[4]); c.line(x + 1, y + 1, x + 9, y + 2, cloth[3])
+    c.outline(k=0.42)
+    return c
+
+
+def tiara_roots(state='tiara'):
+    c = Canvas(40, 35)
+    roots = wood_pal('#6c583b')
+    stone = ramp(hx('#84847a'), 5, 0.37)
+    moss = ramp(hx('#677e45'), 5, 0.38)
+    c.shadow(20, 28, 17, 4, 95)
+    ground = stone if state in ('taken', 'stone', 'sealed') else moss
+    c.ellipse(20, 25, 15, 6, ground[1]); c.ellipse(19, 23, 13, 5, ground[2])
+    for x, y, end in ((3, 20, 14), (6, 11, 16), (35, 13, 25), (37, 23, 28), (6, 30, 17), (31, 30, 23)):
+        grain = stone if state == 'stone' or (state != 'hidden' and x < 6) else roots
+        c.thick(x, y, end, 23, grain[1], 4); c.line(x + 1, y - 1, end, 22, grain[3])
+        c.px(x + 1, y + 1, moss[3])
+    if state == 'tiara':
+        silver = ramp(hx('#9b999a'), 5, 0.43)
+        c.ellipse(20, 21, 9, 5, silver[0]); c.ellipse(20, 19, 9, 4, silver[3]); c.ellipse(20, 19, 7, 2, moss[0])
+        c.poly([(11, 20), (15, 23), (17, 20), (20, 23), (23, 19), (26, 22), (29, 19), (27, 25), (14, 26)], silver[1])
+        c.line(14, 24, 25, 23, silver[3]); c.px(23, 20, silver[4]); c.px(18, 23, hx('#8e7a5b'))
+    elif state == 'hidden':
+        c.thick(13, 18, 27, 25, roots[1], 5); c.line(14, 17, 27, 23, roots[3])
+        c.thick(24, 17, 15, 25, roots[2], 4); c.line(24, 17, 17, 23, moss[4])
+    else:
+        c.ellipse(20, 22, 8, 4, stone[0]); c.ellipse(20, 21, 7, 2, ground[2])
+        if state == 'sealed':
+            for x, y in ((12, 20), (17, 17), (23, 17), (28, 20), (25, 25), (18, 26), (12, 24)):
+                c.ellipse(x, y, 2, 1.5, stone[3]); c.px(x, y - 1, stone[4])
+    c.outline(k=0.42)
+    return c
+
+
+def exile_shield():
+    c = Canvas(34, 32)
+    wood = wood_pal('#735138')
+    c.shadow(17, 25, 14, 3, 84)
+    for x, y, end in ((3, 8, 12), (5, 24, 12), (25, 9, 22), (30, 19, 20)):
+        c.thick(x, y, end, 19, wood[1], 4); c.line(x, y, end, 18, wood[3])
+    c.poly([(7, 13), (17, 6), (27, 10), (26, 20), (18, 27), (9, 24)], wood[0])
+    c.poly([(9, 13), (17, 8), (25, 11), (24, 20), (18, 24), (10, 22)], wood[3])
+    for x, y, bottom in ((12, 12, 22), (17, 9, 24), (22, 10, 21)):
+        c.line(x, y, x + 1, bottom, wood[1]); c.px(x, y - 1, hx('#a19476'))
+    for y in (14, 17, 20): c.hline(14, 21, y, wood[0]); c.px(16, y, wood[4])
+    c.line(9, 14, 10, 21, hx('#79864c')); c.line(24, 12, 24, 17, hx('#8a8a72'))
+    c.outline(k=0.41)
+    return c
+
+
+def exile_helmet():
+    c = Canvas(32, 32)
+    ice = ramp(hx('#7ca1b3'), 5, 0.38)
+    iron = ramp(hx('#797d84'), 5, 0.42)
+    c.poly([(2, 25), (7, 18), (15, 19), (19, 16), (28, 20), (30, 26), (23, 29), (8, 29)], ice[1])
+    c.line(4, 25, 12, 23, ice[3]); c.line(18, 26, 24, 22, ice[4]); c.line(24, 25, 29, 26, ice[2])
+    c.poly([(7, 20), (8, 13), (12, 8), (20, 8), (25, 13), (26, 19), (23, 23), (11, 23)], iron[0])
+    c.poly([(9, 18), (10, 13), (14, 9), (19, 9), (23, 13), (24, 18), (20, 20), (11, 21)], iron[2])
+    c.line(11, 15, 15, 10, iron[4]); c.line(16, 9, 16, 17, iron[3]); c.hline(15, 23, 18, iron[4])
+    c.hline(16, 22, 19, iron[0]); c.vline(19, 17, 22, iron[3]); c.px(13, 20, iron[4])
+    c.line(8, 22, 14, 24, ice[4]); c.line(19, 24, 24, 23, ice[3]); c.px(14, 6, ice[4])
+    c.outline(k=0.43)
+    return c
+
+
+def exile_inscription(scorched=False):
+    c = Canvas(36, 34)
+    rock = ramp(hx('#625953' if scorched else '#787b68'), 5, 0.44)
+    c.shadow(18, 28, 15, 3, 76)
+    if scorched:
+        c.poly([(2, 25), (5, 11), (10, 5), (25, 3), (32, 10), (34, 25), (12, 28)], rock[1])
+        c.poly([(6, 23), (8, 12), (13, 8), (25, 6), (29, 12), (31, 23)], rock[2])
+        c.poly([(14, 25), (15, 19), (13, 13), (18, 8), (22, 15), (24, 21), (24, 25)], rock[0])
+        c.ellipse(18, 27, 9, 3, rock[0]); c.line(12, 27, 20, 26, hx('#866749')); c.line(16, 29, 23, 26, hx('#5d4937'))
+        start, end, y = 10, 27, 14
+    else:
+        c.poly([(3, 23), (7, 16), (18, 12), (28, 14), (33, 20), (30, 26), (17, 29), (6, 27)], rock[1])
+        c.poly([(5, 22), (9, 16), (19, 13), (27, 15), (31, 20), (25, 23), (13, 25)], rock[3])
+        for x, yy in ((4, 24), (9, 26), (22, 26), (30, 23)): c.hline(x, x + 2, yy, hx('#77834e'))
+        start, end, y = 10, 26, 17
+    for row in range(2):
+        for x in range(start + row, end, 4):
+            yy = y + 3 * row - (x - start) // 7
+            c.line(x, yy, x + 1, yy + 1, rock[0]); c.px(x + 2, yy + 1, rock[4])
+    c.outline(k=0.43)
+    return c
+
+
+def exile_pennant():
+    c = Canvas(32, 39)
+    wood = wood_pal('#635445')
+    cloth = ramp(hx('#8c775d'), 5, 0.41)
+    c.shadow(12, 34, 9, 2, 79)
+    c.thick(9, 35, 12, 5, wood[1], 5); c.line(9, 31, 11, 7, wood[3]); c.line(11, 16, 4, 9, wood[2])
+    c.thick(11, 11, 28, 8, wood[1], 3); c.line(14, 10, 28, 7, wood[4])
+    c.poly([(15, 10), (25, 9), (27, 23), (24, 22), (23, 27), (19, 24), (18, 29), (15, 25), (14, 16)], cloth[2])
+    c.line(15, 11, 25, 10, cloth[4]); c.line(15, 14, 17, 24, cloth[3]); c.line(25, 11, 27, 23, cloth[1])
+    for x, y in ((18, 14), (20, 14), (23, 13), (18, 17), (21, 17), (23, 16), (19, 20), (22, 20)):
+        c.px(x, y, cloth[0]); c.px(x + 1, y + 1, cloth[1])
+    c.outline(k=0.42)
+    return c
+
+
+def marked_camp_trail():
+    c = Canvas(32, 36)
+    wood = wood_pal('#785840')
+    dirt = ramp(hx('#78634a'), 5, 0.41)
+    for x in (14, 23):
+        c.thick(x - 3, 34, x, 23, dirt[1], 3); c.thick(x, 23, x + 4, 18, dirt[2], 2)
+    for x, y in ((18, 29), (20, 25), (21, 21)):
+        c.rect(x, y, x + 1, y + 1, dirt[0]); c.px(x + 1, y + 2, dirt[4])
+    c.poly([(2, 30), (5, 24), (6, 9), (12, 5), (13, 9), (13, 23), (16, 29), (10, 31)], wood[1])
+    c.ellipse(9, 8, 4, 2, wood[4]); c.line(7, 11, 6, 26, wood[3]); c.line(12, 13, 12, 25, wood[0])
+    c.line(7, 16, 10, 14, wood[4]); c.line(10, 14, 11, 17, wood[4]); c.line(8, 19, 11, 18, wood[3])
+    c.outline(k=0.36)
+    return c
+
+
+def crew_manifest():
+    c = Canvas(32, 32)
+    wood = wood_pal('#725440')
+    paper = ramp(hx('#d7c398'), 5, 0.43)
+    c.shadow(16, 25, 14, 3, 80)
+    c.poly([(3, 16), (23, 7), (27, 12), (7, 21)], wood[1]); c.line(4, 16, 23, 8, wood[4])
+    c.thick(5, 16, 5, 10, wood[2], 3); c.thick(24, 10, 26, 4, wood[2], 3)
+    c.poly([(9, 19), (14, 15), (20, 15), (24, 14), (28, 20), (26, 25), (20, 26), (12, 27)], wood[0])
+    c.poly([(11, 19), (14, 16), (20, 17), (23, 15), (26, 21), (25, 23), (20, 24), (13, 25)], paper[3])
+    c.line(19, 17, 20, 24, paper[1]); c.px(24, 21, hx('#9f503f'))
+    c.line(14, 19, 17, 18, paper[1]); c.line(15, 22, 18, 21, paper[1]); c.line(21, 19, 23, 18, paper[1])
+    c.outline(k=0.43)
+    return c
+
+
+def smuggler_camp():
+    c = Canvas(46, 36)
+    wood = wood_pal('#8d6745')
+    c.shadow(23, 29, 19, 4, 84)
+    hull = [(4, 21), (8, 13), (23, 7), (39, 10), (34, 18), (20, 24), (9, 25)]
+    c.poly(hull, wood[0]); c.poly([(6, 21), (10, 15), (24, 9), (36, 11), (32, 16), (19, 22), (10, 23)], wood[3])
+    c.poly([(11, 18), (24, 11), (33, 12), (29, 16), (16, 21)], wood[1])
+    for x, y in ((14, 16), (21, 13), (28, 10)):
+        c.line(x, y, x + 2, y + 4, wood[4])
+    c.line(7, 22, 19, 23, wood[2]); c.line(20, 23, 33, 17, wood[2])
+    c.ellipse(32, 28, 8, 4, hx('#696255')); c.ellipse(32, 28, 5, 2, hx('#443a37'))
+    c.poly([(28, 28), (27, 25), (30, 25), (32, 20), (34, 25), (36, 24), (36, 28), (32, 30)], hx('#cf6d39'))
+    c.poly([(30, 28), (32, 24), (34, 27), (34, 29), (31, 29)], hx('#f5c161'))
+    c.line(33, 19, 35, 16, hx('#a69d87', 150)); c.line(35, 15, 37, 14, hx('#9f9c93', 102))
+    c.outline(k=0.42)
+    return c
+
+
+def black_altar():
+    c = Canvas(36, 37)
+    stone = ramp(hx('#514956'), 5, 0.41)
+    c.shadow(18, 31, 15, 3, 95)
+    c.poly([(4, 28), (16, 23), (32, 26), (32, 31), (20, 35), (4, 32)], stone[1])
+    c.poly([(9, 16), (27, 14), (27, 27), (20, 30), (9, 27)], stone[0])
+    c.poly([(3, 15), (16, 7), (33, 11), (33, 16), (21, 23), (3, 20)], stone[1])
+    c.poly([(3, 15), (16, 7), (33, 11), (21, 19)], stone[3]); c.line(5, 15, 16, 8, stone[4])
+    c.poly([(10, 14), (17, 10), (26, 12), (20, 16)], stone[0]); c.line(12, 14, 17, 11, hx('#89668c'))
+    c.line(12, 23, 12, 26, stone[2]); c.line(20, 23, 20, 29, stone[3]); c.outline(k=0.47)
+    return c
 
 
 def cliff_eagle():
@@ -225,8 +488,22 @@ def trail_props():
     return len(props)
 
 
+def quest_props():
+    return {
+        'forge_mug': forge_mug(), 'forge_mug_inverted': forge_mug(True), 'notched_axe_handle': notched_axe_handle(),
+        'wiesna_rope': wiesna_reeds(), 'wiesna_reeds': wiesna_reeds(False), 'frosted_sarcophagus': frosted_sarcophagus(),
+        'poacher_cages': poacher_cages(), 'poacher_cages_open': poacher_cages(True),
+        'tiara_roots': tiara_roots(), 'tiara_roots_hidden': tiara_roots('hidden'), 'tiara_roots_empty': tiara_roots('taken'),
+        'tiara_roots_stone': tiara_roots('stone'), 'tiara_roots_sealed': tiara_roots('sealed'),
+        'exile_shield': exile_shield(), 'exile_helmet': exile_helmet(), 'exile_water_inscription': exile_inscription(),
+        'exile_fire_inscription': exile_inscription(True), 'exile_pennant': exile_pennant(),
+        'marked_camp_trail': marked_camp_trail(), 'crew_manifest': crew_manifest(), 'smuggler_camp': smuggler_camp(),
+        'black_altar': black_altar(),
+    }
+
+
 def build():
-    props = {
+    props = quest_props() | {
         'cliff_eagle': cliff_eagle(), 'banner_scorched': scorched_banner(), 'banner_scorched_bare': scorched_banner(False),
         'fort_signal_lamps': signal_lamps(), 'fort_signal_lamps_lit': signal_lamps(True), 'pass_watchtower': pass_watchtower(),
         'shield_cairn': shield_cairn(), 'cliff_hook': cliff_hook(), 'memory_nest': memory_nest(),

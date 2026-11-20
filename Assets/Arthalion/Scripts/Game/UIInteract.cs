@@ -297,7 +297,7 @@ namespace Arthalion.UnityGame
 
         string CraftButtonTip(RecipeDef rc, bool near, List<string> miss, float power, string interruption)
         {
-            string formula = craftStation == "alchemy" ? "Alchemia" : craftStation == "forge" ? "Kowalstwo + 2×(Siła − 5)" : "Przetrwanie + 2×Percepcja + 10";
+            string formula = craftStation == "alchemy" ? "Alchemia" : craftStation == "forge" ? "Kowalstwo + 2×(Siła − 5)" : "Przetrwanie";
             var sb = new System.Text.StringBuilder("<b>" + rc.name + "</b>\n");
             bool ok = near && interruption == null && miss.Count == 0 && power >= rc.skill;
             if (!ok) sb.Append(UIStyle.Col("Nie możesz teraz tego wytworzyć:", UIStyle.bad)).Append("\n");
@@ -325,7 +325,7 @@ namespace Arthalion.UnityGame
         {
             switch (st)
             {
-                case "cooking": return "Wymagania: ogień w pobliżu – ognisko, palenisko w domu lub karczmie, kuźnia – albo kociołek w plecaku. Na mapie świata gotujesz przy obozowym ognisku.\nGotowane jedzenie syci mocniej niż surowe i lepiej nadaje się na prowiant. Pieczeń zajmuje ok. 20 min, wędzenie i suszenie – do godziny.";
+                case "cooking": return "Wymagania: ogień w pobliżu – ognisko, palenisko w domu lub karczmie, kuźnia – albo kociołek w plecaku. Na mapie świata gotujesz przy obozowym ognisku.\nGotowane jedzenie syci mocniej niż surowe i lepiej nadaje się na prowiant. Proste dania zajmują 10–20 min, a suszenie mięsa 75 min.";
                 case "forge": return "Wymagania: kowadło w kuźni – kuźnie są w większości osad, a kowal może nauczyć podstaw.\nKowalstwo (" + (int)game.stats.Skill("smithing") + ") i Siła decydują, co wykujesz. Broń i zbroje zyskują ★ od Kowalstwa " + Game.CraftQualityOne + " i ★★ od " + Game.CraftQualityTwo + ".\nKucie trwa godzinami: amunicja i sztaby ok. 1 h, broń 1,5–4 h, pancerz 4–8 h.";
                 default: return "Potrzebujesz stołu lub zestawu alchemika. Trudność receptury to wymagana Alchemia (masz " + (int)game.stats.Skill("alchemy") + "). Wyższa Alchemia i Percepcja poprawiają szansę warzenia.\nŁącząc 2–5 składników, możesz odkryć recepturę i od razu otrzymać wyrób.";
             }

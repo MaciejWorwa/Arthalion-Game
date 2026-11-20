@@ -74,9 +74,18 @@ npc("fugitive_rolan","Rolan Merth","Zbieg z Amalren","human","guard","Były stra
 write("npcs", N)
 
 S = []
+def stock_entry(item, chance, minimum, maximum, region=None):
+    return {"item":item,"chance":chance,"min":minimum,"max":maximum,"region":region}
+
 def shop(id, name, stock, buys=None, priceMod=1.0, buyMod=0.4, restock=5, gold=300):
-    S.append(clean({"id":id,"name":name,"stock":[{"item":i,"chance":c,"min":a,"max":b} for i,c,a,b in stock],"buysTypes":buys or [],"priceMod":priceMod,"buyMod":buyMod,"restockDays":restock,"gold":gold}))
-shop("inn","Karczma",[("ration",1,5,12),("bread",1,4,10),("cheese",0.8,2,6),("ale",1,4,10),("dried_meat",0.8,2,6),("smoked_fish",0.5,2,5),("wine",0.3,1,3),("blekitnik",0.25,1,2),("torch",0.8,2,5),("candle",0.6,2,5),("horse_feed",0.6,4,10),("water",1,5,10)],["food","ingredient"],gold=150)
+    S.append(clean({"id":id,"name":name,"stock":[stock_entry(*entry) for entry in stock],"buysTypes":buys or [],"priceMod":priceMod,"buyMod":buyMod,"restockDays":restock,"gold":gold}))
+shop("inn","Karczma",[
+    ("ration",1,5,12),("bread",1,4,10),("cheese",0.8,2,6),("ale",1,4,10),("dried_meat",0.8,2,6),
+    ("smoked_fish",0.5,2,5),("wine",0.3,1,3),("blekitnik",0.25,1,2),("torch",0.8,2,5),
+    ("candle",0.6,2,5),("horse_feed",0.6,4,10),("water",1,5,10),
+    ("lard_toast",0.45,1,3),("apple_compote",0.35,1,2),
+    ("fish_soup",0.40,1,2,"Coastal"),("broth",0.45,1,2,"Inland")
+],["food","ingredient"],gold=150)
 shop("smith","Kuźnia",[("iron_sword",1,1,2),("iron_axe",0.8,1,1),("mace",0.7,1,1),("spear",0.7,1,1),("iron_dagger",1,1,3),("steel_sword",0.5,1,1),("steel_dagger",0.4,1,1),("battle_axe",0.3,1,1),("warhammer",0.25,1,1),("wooden_shield",1,1,2),("iron_shield",0.6,1,1),("gambeson",0.8,1,1),("leather_jacket",0.8,1,1),("studded_leather",0.5,1,1),("chainmail",0.4,1,1),("scale_armor",0.2,1,1),("leather_cap",0.8,1,1),("iron_helm",0.6,1,1),("leather_trousers",0.8,1,1),("chain_leggings",0.3,1,1),("arrows",1,20,60),("bolts",0.6,15,40),("hunting_bow",0.7,1,1),("short_bow",0.6,1,1),("crossbow",0.3,1,1),("knife",1,1,3),("cudgel",0.7,1,1),("spiked_club",0.4,1,1),("war_pick",0.4,1,1),("flail",0.25,1,1),("saber",0.4,1,1),("greatsword",0.25,1,1),("glaive",0.25,1,1),("halberd",0.2,1,1),("buckler",0.6,1,1),("pavise",0.2,1,1),("chain_coif",0.3,1,1),("pickaxe",0.6,1,1),("lockpick",0.3,2,5),("iron_ingot",0.6,2,5),("coal",0.6,3,8),("repair_kit",1,1,3),("timber",0.8,2,6),("steel_ingot",0.4,1,3),("cloth",0.5,2,5)],["weapon","armor","shield","material","ammo","tool"],gold=500)
 shop("smith_master","Kuźnia Borna Żelazobrodego",[("red_steel_sword",0.7,1,1),("red_steel_dagger",0.7,1,1),("red_steel_axe",0.5,1,1),("red_steel_shield",0.5,1,1),("red_steel_helm",0.5,1,1),("steel_breastplate",0.5,1,1),("plate_greaves",0.6,1,1),("steel_sword",1,1,2),("chainmail",1,1,1),("warhammer",0.7,1,1),("crossbow",0.6,1,1),("heavy_crossbow",0.4,1,1),("great_maul",0.4,1,1),("halberd",0.5,1,1),("rapier",0.4,1,1),("red_steel_greaves",0.4,1,1),("chain_coif",0.6,1,1),("pavise",0.5,1,1),("bolts",1,20,50),("steel_ingot",1,2,5),("red_steel_ingot",0.4,1,2),("repair_kit",1,2,4),("rune_stone",0.8,1,3),("rune_guard",0.4,1,1),("rune_endurance",0.4,1,1),("rune_ember",0.3,1,1),("rune_edge",0.3,1,1),("book_runes",0.35,1,1),("iron_ingot",1,3,6),("timber",0.8,2,6)],["weapon","armor","shield","material","ammo"],priceMod=1.1,gold=1500)
 shop("general","Kupiec",[("ration",1,5,12),("torch",1,3,6),("lantern",0.4,1,1),("bandage",1,4,8),("travel_cloak",0.8,1,1),("fur_cloak",0.5,1,1),("dark_cloak",0.3,1,1),("linen_shirt",0.8,1,2),("linen_trousers",0.8,1,2),("leather_cap",0.5,1,1),("lockpick",0.5,2,5),("pickaxe",0.4,1,1),("cooking_pot",0.6,1,1),("empty_flask",1,3,10),("salt",1,3,8),("wax",1,3,8),("animal_fat",1,3,8),("alcohol",1,2,6),("honey",0.8,2,5),("water",1,4,10),("horse_feed",0.7,4,10),("silver_ring",0.2,1,1),("amber_amulet",0.15,1,1),("throwing_knives",0.5,4,10),("parcel",0,0,0),("lamp_oil",0.9,2,5),("candle",0.8,2,6),("repair_kit",0.4,1,2),("cloth",0.6,2,5),("timber",0.6,2,5)],[],gold=400)

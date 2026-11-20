@@ -2,13 +2,16 @@ import json, os
 from core import OUT
 from core import DATA
 D=DATA+os.sep
-L=lambda f: json.load(open(D+f))
+L=lambda f: json.load(open(D+f, encoding='utf-8'))
 need=[]
 for t in L('tiles.json'): need.append(('tiles', t.get('sprite') or t['id']))
 for m in L('monsters.json'):
     need.append(('actors', m.get('sprite') or m['id']))
     if m.get('projectile'): need.append(('fx', m['projectile']))
 for p in L('plants.json'): need.append(('objects', p.get('sprite') or 'plant_'+p['id']))
+for location in L('locations.json'):
+    for prop in location.get('storyObjects', []):
+        need.append(('objects', prop['sprite']))
 for i in L('items.json'): need.append(('items', i.get('icon') or i['id']))
 for a in L('abilities.json'):
     need.append(('icons', a.get('icon') or 'ab_'+a['id']))

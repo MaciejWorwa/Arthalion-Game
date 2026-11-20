@@ -37,6 +37,7 @@ namespace Arthalion
         public int turns;
         public int power = 1;
         public string source;
+        public bool elapseOnTravel;
     }
 
     [Serializable]

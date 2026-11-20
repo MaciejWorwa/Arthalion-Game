@@ -29,7 +29,7 @@ loc("kamienne_ostepy","Kamienne Ostępy","wild","ligort","stone_forest",2,3,["me
     dungeon=D("ostepy_cave","Jaskinia pod Menhirem","cave",2,{"skamielec":3,"drenir":1,"rock_snail":1},boss="skamienialy_drwal",danger=3,treasure=[T("skamielec_crystal",1,2,3),T("tome_stone_skin",0.6),T("stone_tiara",0)]),
     desc="Las, który budzi niepokój i respekt. Poza obszarem wyznaczonym przez święte menhiry magia ziemi przemienia ludzi w Skamielce.",plants=["skalokorzen","zastojnica"])
 loc("jondur","Jondur","town","ligort","mountains",1,1,["inn","smith","market","temple:orillan","notice","mine_ore"],[],desc="Górskie miasto krasnoludów przy źródłach Farny – wydobycie złota.",races=GAL_R,god="orillan",
-    dungeon=D("jondur_mine","Złote sztolnie Jonduru","mine",2,{"cave_bat":1,"rock_snail":1,"morgras":2,"wargul":1},boss="morgras_chieftain",danger=3,treasure=[T("gold",1,60,140),T("morgras_sword",0.7)]))
+    dungeon=D("jondur_mine","Złote sztolnie Jonduru","mine",3,{"cave_bat":1,"rock_snail":1,"morgras":2,"wargul":1},boss="morgras_chieftain",danger=3,treasure=[T("gold",1,60,140),T("morgras_sword",0.7)]))
 loc("czarne_lustro","Czarne Lustro","wild","ligort","pine_forest",1,2,["lake"],monsters={"wolf":2,"bear":1,"topielica":0.5},desc="Ciemne jezioro na granicy Wilczych Borów – jego tafla pochłania niemal całe światło.",plants=["czarna_szelma"])
 loc("wilcze_bory","Wilcze Bory","wild","ligort","pine_forest",2,3,["camp"],bosses=["rowny_ice"],monsters={"wolf":4,"bear":1.5,"forest_troll":1},desc="Gęste bory u podnóża Gór Północnych. Watahy wilków i ślady leśnych krasnoludów.")
 loc("blizniacze_skaly","Bliźniacze Skały","town","ligort","pine_forest",1,1,["inn","smith","market","stable","notice"],[],desc="Ukryte miasto Leśnych Krasnoludów wykute we wnętrzu dwóch strzelistych skał w głębi Wilczych Borów.",races=["dwarf"],god="orillan",hidden=True)
@@ -208,6 +208,7 @@ STORY_OBJECTS = {
 STORY_LANDMARKS = {"wojslaw_family": "smith", "galithia_followup": "notice", "flour_ledger": "dock", "flour_shed": "home:Dom Osmunda", "cascade_middle": "cascade", "seal_registry": "dock", "pass_watchtower": "pass_watchtower", "fort_lamps": "plaza", "cistern_grate": "cistern", "ford_tracks": "ford"}
 STORY_LANDMARKS["bounty_register"] = "dock"
 STORY_LANDMARKS["powder_workshop"] = "remote"
+STORY_LANDMARKS["seal_crate"] = "reeds"
 # podpis na mapie dopiero po wskazówce (albo gdy postać zobaczy obiekt) – miejsca publiczne podpisane od razu
 STORY_LABEL_IF = {
     "flour_shed": "flag:flour_osmund_talked|flag:flour_shed_known",
@@ -227,11 +228,15 @@ STORY_MONSTERS = {
     "names_mardan": "skeleton", "names_elf": "bies", "names_nest": "thought_thief", "seal_camp": "wrzatnik", "cliff_hook": "giant_spider",
 }
 STORY_SPRITES = {
-    "wojslaw_family": "sign_smith", "poacher_camp": "chest", "galithia_followup": "notice_board",
-    "born_manifest": "lectern", "slonogrod_manifest": "lectern", "kurrak_barrow": "barrow_dug", "kurrak_skulls": "skull_rack",
-    "ford_tracks": "sign_generic", "camp_path": "sign_generic",
+    "wojslaw_family": "forge_mug", "wojslaw_clue": "notched_axe_handle", "wiesna_rope": "wiesna_rope",
+    "poacher_camp": "poacher_cages", "arenda_tiara": "tiara_roots", "uspieni_sarcophagus": "frosted_sarcophagus",
+    "rowny_earth": "exile_shield", "rowny_fire": "exile_fire_inscription", "rowny_ice": "exile_helmet",
+    "rowny_water": "exile_water_inscription", "rowny_air": "exile_pennant",
+    "galithia_followup": "notice_board", "born_manifest": "lectern", "slonogrod_manifest": "crew_manifest",
+    "kurrak_barrow": "barrow_dug", "kurrak_skulls": "skull_rack",
+    "ford_tracks": "sign_generic", "camp_path": "marked_camp_trail", "cascade_middle": "sluice_jam",
     "flour_ledger": "lectern", "flour_shed": "trunk", "cistern_grate": "drain_grate", "names_mardan": "shield_cairn", "names_elf": "banner_scorched",
-    "names_nest": "memory_nest", "seal_crate": "chest", "seal_camp": "campfire", "seal_registry": "lectern", "bounty_register": "lectern", "pass_watchtower": "pass_watchtower",
+    "names_nest": "memory_nest", "seal_crate": "chest", "seal_camp": "smuggler_camp", "seal_registry": "lectern", "bounty_register": "lectern", "pass_watchtower": "pass_watchtower",
     "fort_lamps": "fort_signal_lamps", "cliff_eagle": "cliff_eagle", "cliff_hook": "cliff_hook", "powder_workshop": "powder_workshop_door",
 }
 for location in L:
@@ -239,7 +244,7 @@ for location in L:
         location["storyObjects"] = [
             clean({"depth":depth,"name":name,"dialogue":"dlg_"+dialogue,
                    "landmark":STORY_LANDMARKS.get(dialogue),"monster":STORY_MONSTERS.get(dialogue),
-                   "sprite":STORY_SPRITES.get(dialogue),"labelIf":STORY_LABEL_IF.get(dialogue),"entrance":dialogue in STORY_ENTRANCES or None,
+                   "sprite":STORY_SPRITES[dialogue],"labelIf":STORY_LABEL_IF.get(dialogue),"entrance":dialogue in STORY_ENTRANCES or None,
                    "late":dialogue == "powder_workshop" or None})
             for depth,name,dialogue in STORY_OBJECTS[location["id"]]]
 

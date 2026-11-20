@@ -13,6 +13,7 @@ namespace Arthalion
             if (a is MonsterActor m)
             {
                 if (ChampionYielded(m) || (m.summoned && m.faction == Faction.Player)) return false;
+                if (IsJondurCampMember(m)) return !JondurCampTruce;
                 if (m.def.ai == "neutral" || m.def.ai == "critter" || m.def.ai == "passive") return m.provoked;
                 if (KainerSpares(m)) return false;
                 return true;
@@ -20,6 +21,10 @@ namespace Arthalion
             if (a is NpcActor n) return n.hostile;
             return false;
         }
+
+        public bool IsPotentiallyHostileToPlayer(Actor a, bool includeAmbush = true)
+            => IsHostileToPlayer(a) || a is MonsterActor m && !IsJondurCampMember(m)
+                && (m.def.ai == "aggressive" || (includeAmbush && m.def.ai == "ambush"));
 
         public bool AreHostile(Actor a, Actor b)
         {
@@ -102,7 +107,7 @@ namespace Arthalion
                 if (a == shooter || a.dead || P2.Cheb(a.Pos, shooter.Pos) > 1) continue;
                 if (a.Has("sleep") || a.Has("stun") || a.Has("paralyze")) continue;
                 bool threat = shooter == player
-                    ? IsHostileToPlayer(a) || (a is MonsterActor ma && (ma.def.ai == "aggressive" || ma.def.ai == "ambush"))
+                    ? IsPotentiallyHostileToPlayer(a)
                     : a == player || AreHostile(shooter, a);
                 if (threat) return a;
             }
@@ -311,6 +316,9 @@ namespace Arthalion
             else
             {
                 if (def is MonsterActor champion && champion.duelChampion && HandleDuelDamage(champion, final, src)) return final;
+                if (def is MonsterActor campMember && IsJondurCampMember(campMember)
+                    && (src == player || src is MonsterActor ally && ally.summoned && ally.faction == Faction.Player))
+                    BreakJondurCampTruce("Morgrasi zrywają rozejm po twoim ataku!");
                 def.hp -= final;
                 if (def.hp <= 0) Kill(def, src);
             }
@@ -393,6 +401,7 @@ namespace Arthalion
             if (def is MonsterActor m)
             {
                 m.aware = true;
+                if (att == player && IsJondurCampMember(m)) BreakJondurCampTruce("Morgrasi zrywają rozejm po twoim ataku!");
                 if (att == player) { m.provoked = true; m.lostTurns = 0; m.lastSeen = player.Pos; }
             }
             if (def is NpcActor n && att == player && !n.hostile)
@@ -483,7 +492,7 @@ namespace Arthalion
         /// <summary>Znacznik źródła stanu nałożonego przez gracza (StatusInstance.source).</summary>
         public const string PlayerSource = "@gracz";
 
-        public void AddStatus(Actor target, string id, int turns, int power = 1, string source = null)
+        public void AddStatus(Actor target, string id, int turns, int power = 1, string source = null, bool elapseOnTravel = false)
         {
             if (id == "venom") { id = "poison"; power *= 2; }   // dawny „Jad” = Zatrucie o podwójnej mocy (stare zapisy)
             if (id == "fear" && target == player && RelentlessActive) { Msg("Nie ma w tobie miejsca na strach – Nieustępliwy.", MsgType.Info); return; }
@@ -495,11 +504,12 @@ namespace Arthalion
             var ex = target.GetStatus(id);
             if (ex != null)
             {
+                if (turns > ex.turns) ex.elapseOnTravel = elapseOnTravel;
                 ex.turns = Math.Max(ex.turns, turns);
                 if (source != null) ex.source = source;   // ostatnia dawka decyduje, czyje jest zabójstwo trucizną
                 if (sd.stack) ex.power = Math.Min(10, ex.power + power); else ex.power = Math.Max(ex.power, power);
             }
-            else target.statuses.Add(new StatusInstance { id = id, turns = turns, power = power, source = source });
+            else target.statuses.Add(new StatusInstance { id = id, turns = turns, power = power, source = source, elapseOnTravel = elapseOnTravel });
             if (target == player) { Msg((sd.good ? "Zyskujesz: " : "Cierpisz: ") + sd.name + ".", sd.good ? MsgType.Good : MsgType.Bad); stats.Recalc(); }
             else if (CanSee(target)) Fx("text", target.Pos, target.Pos, sd.name, sd.color);
         }
@@ -617,9 +627,10 @@ namespace Arthalion
                 {
                     var ls = CurrentLevelState();
                     if (!ls.deadSpawns.Contains(m.spawnId)) ls.deadSpawns.Add(m.spawnId);
-                    ls.respawnDay[m.spawnId] = TrailGuardDefeated(m) || m.def.tags.Contains("boss") || m.def.tags.Contains("unique")
+                    ls.respawnDay[m.spawnId] = IsJondurCampMember(m) || TrailGuardDefeated(m) || m.def.tags.Contains("boss") || m.def.tags.Contains("unique")
                         ? int.MaxValue : state.time.day + 5 + rng.Next(5);
                 }
+                if (!string.IsNullOrEmpty(m.def.dialogue)) FailQuestsLinkedTo(m.def.id, m.name);
                 if (m.duelChampion) RunScript("flag:duel_killed", null);
                 if (!string.IsNullOrEmpty(m.def.deathScript)) RunScript(m.def.deathScript, null);
                 if (m.def.tags.Contains("dragon")) CheckAchievement(DragonsAchievement);

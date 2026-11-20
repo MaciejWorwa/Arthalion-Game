@@ -709,7 +709,7 @@
             "once": false
           },
           {
-            "text": "Nauczysz mnie fachu? ({lessonprice:smithing:50}, jedna lekcja dziennie)",
+            "text": "Nauczysz mnie fachu? ({lessonprice:smithing:50}, {lessongain:smithing:4}, jedna lekcja dziennie)",
             "next": "teach",
             "cond": "lesson:smithing:50",
             "once": false
@@ -821,12 +821,18 @@
       },
       {
         "id": "teach",
-        "text": "{n:Kowal|Kowalka} mierzy cię wzrokiem, potem podaje młot. „Młot prowadzi nadgarstek, nie bark. Widzisz, jak zmienia się kolor? Za późno. Następnym razem wyjmij wcześniej.” Przez dwie godziny poprawia każdy twój ruch.||„Dobra. Najpierw nauczysz się dmuchać miechem, potem trzymać szczypce, a na końcu – może – uderzysz.” {n:Kowal|Kowalka} nie żartuje, ale po dwóch godzinach coś zaczyna ci wychodzić.",
+        "text": "{n:Kowal|Kowalka} mierzy cię wzrokiem, potem wskazuje młot. „Młot prowadzi nadgarstek, nie bark. Pokażę ci, jak poznać po kolorze, kiedy wyjmować stal.”||„Dobra. Najpierw nauczysz się dmuchać miechem, potem trzymać szczypce, a na końcu – może – uderzysz.”",
         "options": [
           {
-            "text": "Dziękuję, {n:mistrzu|mistrzyni}.",
+            "text": "Zaczynajmy. ({lessonprice:smithing:50}, {lessongain:smithing:4}, 2 godziny)",
             "next": "start",
+            "cond": "lesson:smithing:50",
             "act": "lesson:smithing:4:50",
+            "once": false
+          },
+          {
+            "text": "Innym razem.",
+            "next": "start",
             "once": false
           }
         ]
@@ -1302,7 +1308,7 @@
             "once": false
           },
           {
-            "text": "Poproszę o lekcję alchemii. ({lessonprice:alchemy:50})",
+            "text": "Poproszę o lekcję alchemii. ({lessonprice:alchemy:50}, {lessongain:alchemy:4})",
             "next": "teach",
             "cond": "lesson:alchemy:50",
             "once": false
@@ -1363,7 +1369,7 @@
         "text": "„Zacznij od odmierzenia składników. Jeśli wywar zmieni kolor przed dodaniem ostatniej porcji, zdejmij go z ognia. Pokażę ci, jak rozpoznać ten moment.”",
         "options": [
           {
-            "text": "Zaczynajmy. ({lessonprice:alchemy:50}, 2 godziny)",
+            "text": "Zaczynajmy. ({lessonprice:alchemy:50}, {lessongain:alchemy:4}, 2 godziny)",
             "next": "start",
             "cond": "lesson:alchemy:50",
             "act": "lesson:alchemy:4:50",
@@ -2344,7 +2350,7 @@
         "text": "{greeting} Uczę tych, którzy płacą – jedna lekcja dziennie, a im więcej umiesz, tym drożej. Pokażę ci, od czego {n:zaczynałem|zaczynałam}. Dalej trzeba ćwiczyć w drodze.||{n:Nauczyciel|Nauczycielka} zakłada ręce na piersi. „Chcesz się czegoś nauczyć, czy tylko pomachać kijem? Jedna lekcja dziennie, cena rośnie z tym, co już umiesz. Podstawy pokażę, mistrzem zrobi cię dopiero droga.”",
         "options": [
           {
-            "text": "Trening walki wręcz. ({lessonprice:melee:50})",
+            "text": "Trening walki wręcz. ({lessonprice:melee:50}, {lessongain:melee:4})",
             "next": "done_melee",
             "cond": "lesson:melee:50",
             "act": "lesson:melee:4:50",
@@ -2357,7 +2363,7 @@
             "once": false
           },
           {
-            "text": "Trening strzelectwa. ({lessonprice:ranged:50})",
+            "text": "Trening strzelectwa. ({lessonprice:ranged:50}, {lessongain:ranged:4})",
             "next": "done_ranged",
             "cond": "lesson:ranged:50",
             "act": "lesson:ranged:4:50",
@@ -2370,7 +2376,7 @@
             "once": false
           },
           {
-            "text": "Nauka przetrwania. ({lessonprice:survival:50})",
+            "text": "Nauka przetrwania. ({lessonprice:survival:50}, {lessongain:survival:4})",
             "next": "done_survival",
             "cond": "lesson:survival:50",
             "act": "lesson:survival:4:50",
@@ -2383,7 +2389,7 @@
             "once": false
           },
           {
-            "text": "Lekcja handlu i targowania. ({lessonprice:trade:50})",
+            "text": "Lekcja handlu i targowania. ({lessonprice:trade:50}, {lessongain:trade:4})",
             "next": "done_trade",
             "cond": "lesson:trade:50",
             "act": "lesson:trade:4:50",
@@ -2396,7 +2402,7 @@
             "once": false
           },
           {
-            "text": "Nauka skradania. ({lessonprice:stealth:50})",
+            "text": "Nauka skradania. ({lessonprice:stealth:50}, {lessongain:stealth:4})",
             "next": "done_stealth",
             "cond": "lesson:stealth:50",
             "act": "lesson:stealth:4:50",
@@ -4072,7 +4078,7 @@
           {
             "text": "[Ogłada] Licze szukają tej samej drogi. Pokaż mi, którędy iść.",
             "next": "story",
-            "cond": "quest:main=bormfar;oglada>=8",
+            "cond": "quest:main=bormfar;oglada>=10",
             "once": false
           },
           {
@@ -4703,7 +4709,7 @@
           {
             "text": "[Ogłada] Sto dwadzieścia za trzy potwory? Trzech bagniarzy już zginęło.",
             "next": "haggle",
-            "cond": "oglada>=6;!flag:torfun_haggle",
+            "cond": "oglada>=8;!flag:torfun_haggle",
             "once": false
           },
           {
@@ -8805,7 +8811,7 @@
     "nodes": [
       {
         "id": "start",
-        "text": "Pod ścianą kuźni stoi kubek z uchem przewiązanym sznurkiem. Kobieta odgarnia z niego trociny. „Wojsław zawsze pił z tego. Mówił, że ucho naprawi po robocie.”",
+        "text": "Na niskiej ławie przy ścianie kuźni stoi kubek z uchem przewiązanym sznurkiem. Kobieta odgarnia z niego trociny. „Wojsław zawsze pił z tego. Mówił, że ucho naprawi po robocie.”",
         "options": [
           {
             "text": "W jaskini został trzonek z imionami dzieci.",
@@ -8828,7 +8834,7 @@
         "alts": [
           {
             "cond": "flag:wojslaw_family_told",
-            "text": "Kubek wciąż stoi pod ścianą, teraz odwrócony dnem do góry."
+            "text": "Kubek wciąż stoi na ławie, teraz odwrócony dnem do góry."
           }
         ]
       },
@@ -8900,6 +8906,12 @@
             "text": "Odejdź.",
             "next": "end",
             "once": false
+          }
+        ],
+        "alts": [
+          {
+            "cond": "flag:wiesna_rope",
+            "text": "W miejscu, gdzie wisiał sznur, łodygi trzciny są przygięte i odbarwione."
           }
         ]
       }
@@ -11092,7 +11104,7 @@
           {
             "text": "[Ogłada] Pomyłka? To powiesz straży. Albo powiesz prawdę mnie.",
             "next": "confess",
-            "cond": "oglada>=6",
+            "cond": "oglada>=11",
             "act": "flag:seal_proof",
             "once": false
           },
@@ -11152,13 +11164,13 @@
           {
             "text": "[Percepcja] Przyjrzyj się skrzyni",
             "next": "look",
-            "cond": "quest:sq_seal;!flag:seal_clue_boat;percepcja>=6",
+            "cond": "quest:sq_seal;!flag:seal_clue_boat;percepcja>=10",
             "once": false
           },
           {
             "text": "[Przetrwanie] Odczytaj ślady w mule",
             "next": "look",
-            "cond": "quest:sq_seal;!flag:seal_clue_boat;survival>=15",
+            "cond": "quest:sq_seal;!flag:seal_clue_boat;survival>=40",
             "once": false
           },
           {
@@ -11280,7 +11292,7 @@
           {
             "text": "[Percepcja] Przyjrzyj się stronie pod światło",
             "next": "scraped",
-            "cond": "quest:sq_seal;!flag:seal_clue_registry;percepcja>=5",
+            "cond": "quest:sq_seal;!flag:seal_clue_registry;percepcja>=9",
             "once": false
           },
           {
@@ -11633,7 +11645,7 @@
           {
             "text": "[Ogłada] Licze szukają tej samej drogi. Twój ojciec chciałby, żeby ktoś ich wyprzedził.",
             "next": "story",
-            "cond": "quest:main=bormfar;oglada>=8",
+            "cond": "quest:main=bormfar;oglada>=10",
             "once": false
           },
           {
@@ -11795,7 +11807,7 @@
       },
       {
         "id": "route",
-        "text": "Edren pokazuje na mapie półwysep na południu Ant-Ryianu. „Na ostatni odcinek bierz załogę z Szarego Języka. Tutejsi kapitanowie nie znają przejścia przez rafy.”",
+        "text": "Edren pokazuje na mapie półwysep na południu Ant-Ryianu. „Na ostatni odcinek bierz załogę z Szarego Języka. Tutejsi kapitanowie nie znają przejścia przez rafy. Na wyspie szukaj z dala od lądowiska. Zbieg nie siedziałby tam, gdzie przypływają łodzie.”",
         "options": [
           {
             "text": "Ruszam.",
@@ -11932,5 +11944,101 @@
         ]
       }
     ]
-  }
+  },
+ {
+  "id": "dlg_morgras_cook",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Przy ścianie szaroskóry morgras podważa włókna skałokorzenia. Gdy cię dostrzega, odkłada nóż. „Krag. Gotuję dla wodza pod następnymi schodami. Na dole wartownicy nie znają cię po głosie, więc trzymaj się od nich z daleka.”",
+    "options": [
+     {
+      "text": "Czego szukasz?",
+      "next": "offer",
+      "cond": "!queststarted:sq_morgras_cook",
+      "once": false
+     },
+     {
+      "text": "[Oddaj składniki]",
+      "next": "done",
+      "cond": "quest:sq_morgras_cook;item:skalokorzen_fibers>=2;item:raw_meat;item:salt",
+      "act": "take:skalokorzen_fibers:2;take:raw_meat:1;take:salt:1;complete:sq_morgras_cook",
+      "once": false
+     },
+     {
+      "text": "A jeśli zajrzę do waszego obozu?",
+      "next": "camp",
+      "cond": "questdone:sq_morgras_cook",
+      "once": false
+     },
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "act": "flag:morgras_camp_known",
+    "speaker": "Krag, kucharz morgrasów",
+    "alts": [
+     {
+      "cond": "questdone:sq_morgras_cook",
+      "text": "Krag otrzepuje ręce o fartuch. „Zupa wyszła gęsta. Wódz jeszcze przy ogniu?”"
+     },
+     {
+      "cond": "quest:sq_morgras_cook",
+      "text": "„Dwa włókna skałokorzenia, mięso i sól. W mleku wargula to wszystko zmięknie, tylko trzeba cierpliwości.”"
+     }
+    ]
+   },
+   {
+    "id": "offer",
+    "text": "„Wódz czeka na swoją miskę. Mleko mam, ale skończyła się sól, a korzenie z tej ściany są suche jak kości. Przynieś dwa dobre włókna skałokorzenia, kawałek surowego mięsa i sól. Pokażę ci, jak gotujemy, i dam wartownikom znać, że jesteś gościem.”",
+    "options": [
+     {
+      "text": "Przyniosę składniki.",
+      "next": "end",
+      "act": "quest:sq_morgras_cook",
+      "once": false
+     },
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "speaker": "Krag, kucharz morgrasów"
+   },
+   {
+    "id": "done",
+    "text": "Krag nacina włókna w poprzek. „Rozgotuj je do miękkości. Potem powoli dolewaj mleka, bo przy gwałtownym ogniu przywrze. A na dole możesz podejść do ognia. Powiem wodzowi, kto dostarczył składniki.”",
+    "options": [
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "speaker": "Krag, kucharz morgrasów"
+   },
+   {
+    "id": "camp",
+    "text": "„Możesz wejść i ogrzać ręce. Kufer przy skórzanym namiocie należy do wodza. Rozpruwacza trzyma dla siebie.”",
+    "options": [
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "speaker": "Krag, kucharz morgrasów",
+    "alts": [
+     {
+      "cond": "flag:morgras_camp_betrayed",
+      "text": "„Wódz cofnął swoje słowo. Jeśli wrócisz na dół, wartownicy przywitają cię bronią.”"
+     }
+    ]
+   }
+  ]
+ }
 ]

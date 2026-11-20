@@ -358,7 +358,9 @@ namespace Arthalion.UnityGame
             }
             else sb.Append("Podejdź do schowka, żeby ocenić ryzyko przyłapania.");
             if (!sneak) sb.Append("\n").Append(UIStyle.Col("Skradanie (X) zmniejsza ryzyko przyłapania.", UIStyle.dim));
-            sb.Append("\n").Append(UIStyle.Col("Przyłapany: grzywna, areszt, wykręcenie się albo walka.", UIStyle.dim));
+            sb.Append("\n").Append(UIStyle.Col(game.IsJondurCampChest(o)
+                ? "Morgrasi w pobliżu mogą cię usłyszeć. Przyłapanie zrywa rozejm."
+                : "Przyłapany: grzywna, areszt, wykręcenie się albo walka.", UIStyle.dim));
             string label = o.locked ? "Otwórz wytrychem (" + game.LockpickChance(o) + "%) – kradzież" : "Przeszukaj – kradzież";
             menu.items.Add(new CtxItem { label = label, danger = true, enabled = !o.locked || lp > 0, tip = sb.ToString(), act = () => ApproachThen(t, () => game.Interact(o)) });
         }

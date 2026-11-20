@@ -16,7 +16,7 @@ namespace Arthalion
             var np = new P2(player.x + dx, player.y + dy);
             if (dx != 0) player.flipX = dx < 0;
             var a = level.ActorAt(np.x, np.y);
-            if (a != null && (IsHostileToPlayer(a) || (a is MonsterActor ma && (ma.def.ai == "aggressive" || ma.def.ai == "ambush"))))
+            if (a != null && IsPotentiallyHostileToPlayer(a))
             {
                 if (stats.RangedWeapon) { RangedCloseAttack(a); return true; }
                 Attack(player, a);
@@ -209,7 +209,7 @@ namespace Arthalion
             foreach (var a in level.actors)
             {
                 if (!(a is MonsterActor m) || m.dead || m.aware || m.summoned) continue;
-                if (!(IsHostileToPlayer(m) || m.def.ai == "aggressive" || m.def.ai == "ambush")) continue;
+                if (!IsPotentiallyHostileToPlayer(m)) continue;
                 if (m.stealthPractice >= 12) continue;
                 int d = P2.Cheb(m.Pos, player.Pos);
                 if (d > 8 || d >= bd) continue;
@@ -243,7 +243,7 @@ namespace Arthalion
             var a = level.ActorAt(next.x, next.y);
             if (a != null && a != player && autoPath.Count > 0)
             {
-                bool hostile = IsHostileToPlayer(a) || (a is MonsterActor mh && (mh.def.ai == "aggressive" || mh.def.ai == "ambush"));
+                bool hostile = IsPotentiallyHostileToPlayer(a);
                 if (hostile) { autoPath = null; return false; }
                 bool swap = (a is NpcActor ns && CanSwapWith(ns, dx, dy)) || (a is MonsterActor msu && msu.summoned);
                 if (!swap)
@@ -285,7 +285,7 @@ namespace Arthalion
         bool InCombatVisibleEnemy()
         {
             foreach (var a in level.actors)
-                if (!a.dead && a != player && (IsHostileToPlayer(a) || (a is MonsterActor m && m.def.ai == "aggressive")) && CanSee(a)) return true;
+                if (!a.dead && a != player && IsPotentiallyHostileToPlayer(a, includeAmbush: false) && CanSee(a)) return true;
             return false;
         }
 
@@ -962,7 +962,9 @@ namespace Arthalion
                 else { SetVar("item_faith_day", state.time.day + 1); ChangeFaith(u.faith); }
             }
             else if (u.faith < 0) ChangeFaith(u.faith);
-            foreach (var e in u.statuses) AddStatus(player, e.status, (int)(e.duration * qm * (db.Status(e.status)?.good == true ? brew : 1f)), e.power);
+            foreach (var e in u.statuses)
+                AddStatus(player, e.status, (int)(e.duration * qm * (db.Status(e.status)?.good == true ? brew : 1f)), e.power,
+                    elapseOnTravel: e.status == "warmth" && d.type == "food" && !d.tags.Contains("alcohol"));
             foreach (var cu in u.cure) RemoveStatus(player, cu);
             foreach (var kv in u.weaken)
             {
@@ -1164,7 +1166,7 @@ namespace Arthalion
             foreach (var a in level.actors)
             {
                 if (a.dead || a == player) continue;
-                bool hostile = IsHostileToPlayer(a) || (a is MonsterActor m && m.def.ai == "aggressive");
+                bool hostile = IsPotentiallyHostileToPlayer(a, includeAmbush: false);
                 if (!hostile || StaticOutOfReach(a)) continue;
                 if (CanSee(a) || P2.Cheb(a.Pos, player.Pos) <= 1) return true;
             }

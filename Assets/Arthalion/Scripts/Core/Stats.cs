@@ -11,6 +11,7 @@ namespace Arthalion
         readonly GameState gs;
         CharacterData c => gs.pc;
         public Dictionary<string, float> mods = new Dictionary<string, float>();
+        readonly Dictionary<string, float> permanentSkillMods = new Dictionary<string, float>();
         public List<string> activeConditions = new List<string>();   // cechy wynikające ze stanu (głód, piętno)
         readonly Dictionary<string, float> itemArmorVs = new Dictionary<string, float>();   // pancerz z ekwipunku już przeliczony na typ obrażeń
         float itemArmor;                                                                       // suma „gołego” pancerza z ekwipunku
@@ -31,6 +32,7 @@ namespace Arthalion
         internal void Recalc(float food, float fatigue)
         {
             mods.Clear();
+            permanentSkillMods.Clear();
             activeConditions.Clear();
             itemArmorVs.Clear(); itemArmor = 0;
             var race = Race;
@@ -79,7 +81,7 @@ namespace Arthalion
             foreach (var a in c.abilities)
             {
                 var ad = db.Ability(a);
-                if (ad != null && ad.kind == "passive") foreach (var m in ad.passive) U.Add(mods, m.Key, m.Value);
+                if (ad != null && ad.kind == "passive") foreach (var m in ad.passive) AddMod(m.Key, m.Value, true);
             }
             // Piętno żywiołów
             foreach (var el in GameDB.Elements)
@@ -99,16 +101,22 @@ namespace Arthalion
             if (c.kainerGifts != null) { if (c.kainerGifts.Contains("breath")) AddTrait("kainer_breath"); if (c.kainerGifts.Contains("shadow")) AddTrait("kainer_shadow"); }
         }
 
-        void Cond(string traitId) { activeConditions.Add(traitId); AddTrait(traitId); }
+        void Cond(string traitId) { activeConditions.Add(traitId); AddTrait(traitId, false); }
 
-        void AddTrait(string id)
+        void AddTrait(string id, bool permanent = true)
         {
             if (!db.traits.TryGetValue(id, out var t)) return;
             foreach (var m in t.mods)
             {
                 if (m.Key == "energy_regen_pct") mods[m.Key] = (1 + Mod(m.Key)) * (1 + m.Value) - 1;
-                else U.Add(mods, m.Key, m.Value);
+                else AddMod(m.Key, m.Value, permanent);
             }
+        }
+
+        void AddMod(string key, float value, bool permanent)
+        {
+            U.Add(mods, key, value);
+            if (permanent && key.StartsWith("skill_", StringComparison.Ordinal)) U.Add(permanentSkillMods, key, value);
         }
 
         public RaceDef Race => db.races.TryGetValue(c.race, out var r) ? r : null;
@@ -117,6 +125,8 @@ namespace Arthalion
 
         public int Attr(string a) => U.GetOr(c.attrs, a) + (int)Math.Round(Mod(a));
         public float Skill(string s) => U.GetOr(c.skills, s) + Mod("skill_" + s);
+        // Wartość zapisana w c.skills zawiera już poziom początkowy profesji.
+        public float PermanentSkill(string s) => U.GetOr(c.skills, s) + U.GetOr(permanentSkillMods, "skill_" + s);
 
         public int MaxHp => Math.Max(5, (int)((20 + Attr("kondycja") * 5 + (c.level - 1) * 5 + (Race?.hpBonus ?? 0) + Mod("hp")) * (1 + Mod("hp_pct"))));
         public int MaxEnergy => Math.Max(5, (int)((15 + Attr("wola") * 3 + Attr("kondycja") + (c.level - 1) * 2 + Mod("energy")) * (1 + Mod("energy_pct"))));

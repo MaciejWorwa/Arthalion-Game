@@ -311,7 +311,7 @@ namespace Arthalion.UnityGame
                     var res = new List<string>();
                     foreach (var kv in m.def.resist) if (Mathf.Abs(kv.Value) >= 0.2f) res.Add(GameDB.DamageTypeName(kv.Key) + (kv.Value > 0 ? " +" : " −") + Mathf.RoundToInt(Mathf.Abs(kv.Value) * 100) + "%");
                     if (res.Count > 0 && U.GetOr(game.state.pc.killsByType, m.def.id) > 0) sb.Append("Odporności: ").Append(string.Join(", ", res)).Append("\n");
-                    if (game.IsHostileToPlayer(m) || m.def.ai == "aggressive") sb.Append(UIStyle.Col("Wrogi", UIStyle.bad)); else sb.Append(UIStyle.Col("Neutralny", UIStyle.dim));
+                    if (game.IsPotentiallyHostileToPlayer(m, includeAmbush: false)) sb.Append(UIStyle.Col("Wrogi", UIStyle.bad)); else sb.Append(UIStyle.Col("Neutralny", UIStyle.dim));
                 }
                 else if (a is NpcActor n) sb.Append("<b>").Append(n.name).Append("</b>\n").Append(n.Title).Append(game.DeliveryFor(n) != null ? UIStyle.Col("\nAdresat twojej przesyłki", UIStyle.gold) : "").Append(n.hostile ? UIStyle.Col("\nWrogi!", UIStyle.bad) : UIStyle.Col("\nLPM – rozmowa · PPM – handel, atak, obejrzyj", UIStyle.dim));
                 else sb.Append("<b>").Append(game.state.pc.name).Append("</b> (ty)");
@@ -783,7 +783,15 @@ namespace Arthalion.UnityGame
                     if (dz > 0) sb.Append(UIStyle.Col("  (u ciebie " + Mathf.RoundToInt(d.use.heal * (1 + dz)) + " – Znachor)", UIStyle.dim));
                 }
                 if (d.use.energy > 0) sb.Append("\nEnergia: +").Append(d.use.energy);
-                if (d.use.food > 0) sb.Append("\nSytość: +").Append(d.use.food).Append(game.IsTravelFood(d) ? UIStyle.Col("  (prowiant: " + Num(d.use.food / (float)Game.DailyRation, 2) + " dnia drogi)", UIStyle.dim) : "");
+                if (d.use.food > 0)
+                {
+                    sb.Append("\nSytość: +").Append(d.use.food);
+                    if (game.IsTravelFood(d))
+                    {
+                        string provision = d.tags.Contains("soup") ? "prowiant awaryjny" : "prowiant";
+                        sb.Append(UIStyle.Col("  (" + provision + ": " + Num(d.use.food / (float)Game.DailyRation, 2) + " dnia drogi)", UIStyle.dim));
+                    }
+                }
                 if (d.use.fatigue != 0) sb.Append("\nWypoczęcie: ").Append(d.use.fatigue < 0 ? "+" + (-d.use.fatigue) : "−" + d.use.fatigue);
                 if (d.weapon == null) foreach (var s in d.use.statuses) { var sd = db.Status(s.status); if (sd != null) sb.Append("\n").Append(UIStyle.Col(sd.name, sd.good ? UIStyle.good : UIStyle.bad)).Append(" (").Append(Tury(s.duration)).Append("): ").Append(StatusEffectText(sd, s.power)); }
                 if (d.use.strain.Count > 0)

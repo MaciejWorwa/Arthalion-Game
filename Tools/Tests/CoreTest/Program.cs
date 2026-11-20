@@ -59,6 +59,21 @@ class Program {
         { bool ok = Reachable(lv, start, new P2(o.x,o.y)); Check(ok, $"{id}: {o.kind} {o.name} ({o.x},{o.y}) nieosiągalny"); if (!ok) Dump(lv, new P2(o.x,o.y), 6); }
   }
 
+  static void QuestArrivalChecks(GameDB db, MapGenerator gen) {
+    foreach (var location in db.locations.Values.Where(l => l.storyObjects.Any(s => s.depth == 0)))
+      for (int seed = 1; seed <= 16; seed++) {
+        var map = gen.Generate(location, 0, seed * 7919L + Rng.Hash(location.id) * 31, false);
+        foreach (var story in location.storyObjects.Where(s => s.depth == 0)) {
+          var clue = map.objects.Single(o => o.script == "dialogue:" + story.dialogue);
+          var arrivals = map.entries.Where(e => e.Key is "start" or "edge" or "gate" or "dock" || (!story.entrance && e.Key == "stairs_down"));
+          int setback = map.settlement ? 6 : 16;
+          Check(arrivals.All(e => P2.Cheb(e.Value, clue.Pos()) >= setback)
+            && PathFinder.Find(map, map.entries["start"], clue.Pos(), 7000, true) != null,
+            $"{location.id}: dojście do {story.dialogue} z dala od punktów wejścia, ziarno {seed}");
+        }
+      }
+  }
+
   static void BountyChecks(GameDB db, MapGenerator gen) {
     const string quest = "sq_head_price", port = "amalren", islands = "wyspy_przekletych";
     const string hunter = "bounty_hunter_edren", fugitive = "fugitive_rolan";
@@ -89,7 +104,19 @@ class Program {
         "zlecenie z Amalren odkrywa rejs przez Szary Język");
       Check(game.QuestMapLocation(game.state.quests[quest])?.id == islands, "mapa pokazuje Wyspy jako cel zadania po przyjęciu zlecenia");
       game.EnterLocation(islands, "dock");
-      Check(Stage(game) == "rescue", "walka o Rolana rozpoczyna się przy lądowaniu");
+      game.level.actors.RemoveAll(a => a is MonsterActor m && m.def.id != skeleton && m.def.id != ghoul);
+      var shore = game.player.Pos;
+      var site = game.level.marks["island_bounty"];
+      var routeToRolan = PathFinder.Find(game.level, shore, site, 6000, true, false);
+      Check(P2.Cheb(shore, site) >= 16 && routeToRolan != null, "od lądowiska można dojść do kryjówki Rolana w głębi wyspy");
+      for (int i = 0; i < 3; i++) game.Wait();
+      Check(Stage(game) == "search" && !game.level.actors.Any(a => (a is NpcActor n && n.npcId == fugitive)
+        || (a is MonsterActor m && (m.def.id == skeleton || m.def.id == ghoul))), "zasadzka czeka, aż gracz odnajdzie kryjówkę");
+      foreach (var step in routeToRolan) {
+        game.TryMove(step.x - game.player.x, step.y - game.player.y);
+        if (Stage(game) == "rescue") break;
+      }
+      Check(Stage(game) == "rescue" && P2.Cheb(game.player.Pos, site) <= 6, "zasadzka rozpoczyna się po podejściu do kryjówki");
       return game;
     }
 
@@ -117,16 +144,33 @@ class Program {
       var dock = city.labels.Single(l => l.kind == "dock" && l.text == "Białe Nabrzeże");
       var edren = city.pendingNpcs.Single(n => n.npc == hunter);
       var position = new P2(edren.x, edren.y);
-      Check(P2.Cheb(position, new P2(dock.tx, dock.ty)) <= 8 && Reachable(city, city.entries["start"], position),
+      Check(P2.Cheb(position, new P2(dock.tx, dock.ty)) <= 8 && P2.Cheb(position, city.entries["dock"]) >= 6
+        && Reachable(city, city.entries["start"], position),
         $"Edren dostępny na Białym Nabrzeżu, ziarno {seed}");
+
+      var islandMap = gen.Generate(db.locations[islands], 0, seed, false);
+      var shore = islandMap.entries["start"];
+      Check(islandMap.marks.TryGetValue("island_bounty", out var site) && P2.Cheb(shore, site) >= 16
+        && PathFinder.Find(islandMap, shore, site, 6000, true, false) != null, $"kryjówka Rolana w głębi wyspy, ziarno {seed}");
     }
 
     var game = Arrive();
     var rolan = Person(game, fugitive);
     var attacker = Monster(game, ghoul);
-    Check(P2.Cheb(attacker.Pos, rolan.Pos) == 1 && game.AreHostile(attacker, rolan)
-      && P2.Cheb(attacker.Pos, game.player.Pos) > 1, "ghul zagraża Rolanowi tuż po lądowaniu");
-    string landing = game.SaveToJson();
+    Check(P2.Cheb(attacker.Pos, rolan.Pos) == 1 && game.AreHostile(attacker, rolan), "ghul zagraża Rolanowi przy kryjówce");
+    string rescueStart = game.SaveToJson();
+    var oldIslandSave = JsonMapper.FromJson<GameState>(rescueStart);
+    var oldShore = game.level.entries["start"];
+    var oldActors = oldIslandSave.locations[islands].levels["0"].actors;
+    foreach (var actor in oldActors.Where(a => a.npc == fugitive || a.def == skeleton || a.def == ghoul)) {
+      actor.x = actor.homeX = oldShore.x + (actor.npc == fugitive ? 2 : 3);
+      actor.y = actor.homeY = oldShore.y + (actor.def == skeleton ? -1 : actor.def == ghoul ? 1 : 0);
+    }
+    game.LoadFromJson(JsonMapper.ToJson(oldIslandSave));
+    Check(Stage(game) == "rescue" && P2.Cheb(Person(game, fugitive).Pos, oldShore) >= 16
+      && P2.Cheb(Monster(game, ghoul).Pos, oldShore) >= 15, "zapis starej zasadzki przenosi uczestników w głąb wyspy");
+    game.LoadFromJson(rescueStart);
+    attacker = Monster(game, ghoul);
     Kill(game, Monster(game, skeleton), game.player);
     string duringRescue = game.SaveToJson();
     Kill(game, attacker, game.player);
@@ -162,7 +206,7 @@ class Program {
 
     game.LoadFromJson(duringRescue);
     Check(!game.level.actors.OfType<MonsterActor>().Any(m => !m.dead && m.def.id == skeleton), "zabity szkielet nie wraca po wczytaniu");
-    game.LoadFromJson(landing);
+    game.LoadFromJson(rescueStart);
     for (int turn = 0; turn < 20 && Stage(game) == "rescue"; turn++) game.Wait();
     if (Stage(game) != "recover") {
       Check(false, "bez interwencji napastnicy powinni zabić Rolana. Etap: " + Stage(game) + ". " +
@@ -289,7 +333,8 @@ class Program {
       game.ChooseOption(index);
     }
     void Talk(Game game, string id) => game.StartDialogue(game.level.actors.OfType<NpcActor>().Single(n => n.npcId == id));
-    void OpenClue(Game game, string id) => game.Interact(game.level.objects.Single(o => o.script == "dialogue:dlg_" + id));
+    MapObject ClueObject(Game game, string id) => game.level.objects.Single(o => o.script == "dialogue:dlg_" + id);
+    void OpenClue(Game game, string id) => game.Interact(ClueObject(game, id));
     void Walk(Game game, P2 to) {
       if (game.player.Pos == to) return;
       var path = PathFinder.Find(game.level, game.player.Pos, to, 4000, false, false);
@@ -313,6 +358,7 @@ class Program {
     }
 
     try {
+      QuestArrivalChecks(db, gen);
       BountyChecks(db, gen);
       PowdermasterChecks(db, gen);
       foreach (var location in db.locations.Values.Where(l => l.storyObjects.Count > 0))
@@ -322,6 +368,8 @@ class Program {
             foreach (var obj in group) {
               var clue = lv.objects.SingleOrDefault(o => o.script == "dialogue:" + obj.dialogue);
               Check(clue != null && Reachable(lv, lv.entries["start"], new P2(clue.x, clue.y)), $"ślad {obj.dialogue} osiągalny z wejścia, ziarno {seed}");
+              if (obj.landmark != "cascade")
+                Check(clue != null && !string.IsNullOrEmpty(obj.sprite) && clue.sprite == obj.sprite, $"ślad {obj.dialogue} ma przypisaną grafikę, ziarno {seed}");
             }
           }
 
@@ -424,9 +472,30 @@ class Program {
       Check(g.dialogue.text.Contains("od strony trzcin"), "karczmarz komentuje obejście");
 
       g = NewGame();
+      g.EnterLocation("kamienne_ostepy", "edge");
+      g.ChangeDepth(db.locations["kamienne_ostepy"].UndergroundLevels, "stairs_up");
+      Check(ClueObject(g, "wojslaw_clue").sprite == "notched_axe_handle", "w jaskini widać trzonek siekiery Wojsława");
+      OpenClue(g, "wojslaw_clue"); Select(g, "end");
+      g.EnterLocation("grassdren", "gate");
+      Check(ClueObject(g, "wojslaw_family").sprite == "forge_mug", "przy kuźni w Grassdren widać kubek");
+      OpenClue(g, "wojslaw_family"); Select(g, "told"); Select(g, "end");
+      Check(ClueObject(g, "wojslaw_family").sprite == "forge_mug_inverted", "po rozmowie z siostrą Wojsława kubek stoi dnem do góry");
+      g.LoadFromJson(g.SaveToJson());
+      Check(ClueObject(g, "wojslaw_family").sprite == "forge_mug_inverted", "po wczytaniu kubek nadal stoi dnem do góry");
+
+      g.EnterLocation("wiedzmie_torfowiska", "edge");
+      OpenClue(g, "wiesna_rope"); Select(g, "end");
+      OpenClue(g, "wiesna_rope");
+      Check(ClueObject(g, "wiesna_rope").sprite == "wiesna_reeds" && g.dialogue.text.Contains("gdzie wisiał sznur"),
+        "po zabraniu sznura wygląd i opis pokazują puste trzciny");
+      g.EndDialogue();
+
+      g = NewGame();
       g.StartQuest("sq_lisciopior");
       g.EnterLocation("bezkresna_puszcza","edge");
+      Check(ClueObject(g, "poacher_camp").sprite == "poacher_cages", "w obozie kłusowników widać zamknięte klatki");
       OpenClue(g,"poacher_camp"); Select(g,"freed"); Select(g,"end");
+      Check(ClueObject(g, "poacher_camp").sprite == "poacher_cages_open", "klatki otwierają się po wypuszczeniu ptaków");
       g.EnterLocation("zielona_gran","gate");
       Talk(g,"matron_aelira"); Select(g,"done"); Select(g,"end");
       Check(g.state.quests["sq_lisciopior"].done, "uwolnienie ptaków prowadzi do rozliczenia z Aelirą");
@@ -638,6 +707,7 @@ class Program {
       Check(g.dialogue.text.Contains("granica nie miałaby"), "oględziny granicy wyjaśniają rolę obręczy");
       Select(g,"start");
       Choose(g,"leave_tiara");
+      Check(ClueObject(g, "arenda_tiara").sprite == "tiara_roots_hidden", "korzenie zasłaniają pozostawioną tiarę");
       g.EnterLocation("walenhall","gate");
       int goldLeft = g.state.pc.gold;
       Talk(g,"kasztelan_walenhall"); Select(g,"done");
@@ -656,6 +726,7 @@ class Program {
 
       g = TiaraGrove();
       Choose(g,"take_tiara");
+      Check(ClueObject(g, "arenda_tiara").sprite == "tiara_roots_empty", "po zabraniu tiary pozostaje po niej ślad");
       g.ChangeDepth(1,"stairs_down");
       Check(g.Var("arenda_roots_stone")==0 && g.level.actors.OfType<MonsterActor>().Where(m=>m.def.id=="drenir").All(m=>!m.provoked), "zabranie: tego samego dnia las jeszcze się nie zmienia");
       g.EnterLocation("walenhall","gate");
@@ -675,8 +746,10 @@ class Program {
       Check(angry.provoked && g.IsHostileToPlayer(angry), "nowe dreniry też atakują bez prowokacji");
       g.ChangeDepth(2,"stairs_up");
       OpenClue(g,"arenda_tiara");
-      Check(g.dialogue.text.Contains("szary pierścień"), "obręcz: widać kamienienie wokół pustego miejsca");
+      Check(g.dialogue.text.Contains("szary pierścień") && ClueObject(g, "arenda_tiara").sprite == "tiara_roots_stone",
+        "obręcz: widać kamienienie wokół pustego miejsca");
       Choose(g,"seal_grove");
+      Check(ClueObject(g, "arenda_tiara").sprite == "tiara_roots_sealed", "po pieczęci widać krąg z kamieni");
       Check(g.Var("arenda_seal_done")>0 && g.CountItem("arenda_seal_stones")==0 && g.state.quests["sq_tiara_seal"].stage=="report", "pieczęć z kamieni ułożona");
       var calm = g.SpawnMonster("drenir", g.player.x, g.player.y, true);
       Check(!calm.provoked && !g.IsHostileToPlayer(calm) && g.level.actors.OfType<MonsterActor>().Where(m=>m.def.id=="drenir").All(m=>!m.provoked), "po pieczęci dreniry znów obojętne");
@@ -851,6 +924,36 @@ class Program {
     Console.WriteLine("  plany miast i migracja zapisów: sprawdzone");
   }
 
+  static void CrossingVegetationChecks(GameDB db, MapGenerator gen) {
+    int forestBridgeTiles = 0, dockTiles = 0;
+    foreach (string location in new[] { "bezkresna_puszcza", "amalren", "durvan", "elonhall", "tessedorn" })
+      for (int seed = 1; seed <= 24; seed++) {
+        var level = gen.Generate(db.locations[location], 0, seed * 7919L + Rng.Hash(location) * 31, false);
+        var map = level.map;
+        var decks = new HashSet<P2>();
+        for (int y = 0; y < map.h; y++) for (int x = 0; x < map.w; x++) {
+          var ground = map.GId(x, y);
+          if (ground is not ("bridge" or "bridge_east" or "bridge_south" or "bridge_stone" or "dock" or "iron_walkway")) continue;
+          decks.Add(new P2(x, y));
+          var feature = map.FId(x, y);
+          Check(feature == null || !(feature.StartsWith("tree_") || feature.StartsWith("flowers_")
+            || feature is "bush" or "cactus" or "reeds" or "mushroom_giant"), $"{location}: roślinność na {ground} ({x}, {y})");
+          if (location == "bezkresna_puszcza" && ground == "bridge") {
+            forestBridgeTiles++;
+            Check(!level.Blocked(x, y), $"{location}: most jest przechodni, ziarno {seed}");
+            foreach (var dir in P2.Dirs4) {
+              var bank = new P2(x, y) + dir;
+              if (map.In(bank) && map.GId(bank.x, bank.y) == "dirt_road")
+                Check(!level.Blocked(bank.x, bank.y), $"{location}: dojście do mostu jest przechodnie, ziarno {seed}");
+            }
+          }
+          if (ground == "dock") dockTiles++;
+        }
+        Check(level.objects.All(o => o.kind != "plant" || !decks.Contains(o.Pos())), $"{location}: rośliny do zbierania poza przeprawami");
+      }
+    Check(forestBridgeTiles > 0 && dockTiles > 0, "test objął mosty w Puszczy i pomosty");
+  }
+
   static void ClimateChecks(GameDB db, MapGenerator gen) {
     var snow = db.Tile("snow");
     var snowyTree = db.Tile("tree_snow");
@@ -986,9 +1089,9 @@ class Program {
   }
 
   static void TeacherChecks(GameDB db, MapGenerator gen) {
-    Game NewStudent() {
+    Game NewStudent(string race = "human", string profession = "mercenary") {
       var game = new Game(db);
-      game.NewGame(new Game.NewGameOptions { name = "Uczeń", race = "human", profession = "mercenary", homeland = "ligort", seed = 88 });
+      game.NewGame(new Game.NewGameOptions { name = "Uczeń", race = race, profession = profession, homeland = "ligort", seed = 88 });
       game.state.pc.level = 3;
       game.state.pc.gold = 500;
       return game;
@@ -1096,6 +1199,37 @@ class Program {
     }
     Check(smithStudent.state.pc.skills["smithing"] == 50 && smithStudent.state.pc.gold == 155,
       "Kowalstwo: 15 lekcji w kuźni od 0 do 50 kosztuje 1845 talorów");
+
+    var dwarf = NewStudent("dwarf", "blacksmith");
+    dwarf.EnterLocation("przylesie", "start");
+    smith = dwarf.level.actors.OfType<NpcActor>().Single(n => n.role == "smith");
+    dwarf.StartDialogue(smith);
+    var offer = dwarf.dialogue.options.Single(o => o.next == "teach");
+    Check(dwarf.Substitute(offer.text).Contains(Game.Money(150) + ", +2,55 pkt"),
+      "Krasnoludzki kowal: podgląd liczy cenę i przyrost od 40 (30 z profesji i 10 z rasy)");
+    dwarf.PC.skills["smithing"] = 43;
+    dwarf.StartDialogue(smith);
+    Check(!dwarf.dialogue.options.Any(o => o.next == "teach") && !dwarf.Lesson("smithing", 4, 50) && dwarf.PC.gold == 500,
+      "Krasnolud z Kowalstwem 53 nie kupi lekcji nawet przy bazowej wartości 43");
+
+    dwarf.PC.skills["smithing"] = 39.5f;
+    dwarf.PC.equip["weapon"] = new ItemStack("ancestors_hammer");
+    dwarf.stats.Recalc();
+    dwarf.StartDialogue(smith);
+    Choose(dwarf, o => o.next == "teach");
+    var confirmation = dwarf.dialogue.options.Single(o => o.act == "lesson:smithing:4:50");
+    Check(dwarf.stats.Skill("smithing") == 61.5f && dwarf.PC.gold == 500
+      && dwarf.Substitute(confirmation.text).Contains(Game.Money(175) + ", +0,5 pkt"),
+      "Młot Przodków nie zmienia ceny ani przyrostu ostatniej lekcji i opłata następuje po potwierdzeniu");
+    Choose(dwarf, o => o.act == "lesson:smithing:4:50");
+    Check(dwarf.PC.skills["smithing"] == 40 && dwarf.stats.PermanentSkill("smithing") == 50 && dwarf.PC.gold == 325
+      && dwarf.log.Any(m => m.text.Contains("Kowalstwo 49 → 50")) && !dwarf.CheckCond("lessondone:smithing"),
+      "Lekcja dolicza zapowiedziane 0,5 pkt i kończy naukę na 50 po uwzględnieniu rasy");
+    Calendar.AddMinutes(dwarf.state.time, 1440);
+    dwarf.PC.skills["smithing"] = 30;
+    dwarf.LearnAbility("master_smith", false);
+    Check(dwarf.stats.PermanentSkill("smithing") == 50 && !dwarf.LessonOpen("smithing"),
+      "Przy limicie lekcji liczy się również stały talent Mistrz kuźni");
     Console.WriteLine("  nauczyciele: posługi kapłańskie, lekcje alchemii i przebudowa Argent");
   }
 
@@ -1212,6 +1346,244 @@ class Program {
     Console.WriteLine("  osiągnięcia: sprawdzono postęp, odblokowanie, zapis i migrację");
   }
 
+  static void CookingChecks(GameDB db) {
+    var g = new Game(db);
+    g.NewGame(new Game.NewGameOptions { seed = 31 });
+    g.LeaveToWorld();
+    var dishes = new[] {
+      (id: "c_date_sweets", skill: 30, time: 20, portions: 2, food: 25, energy: 5, warmth: 0),
+      (id: "c_apple_compote", skill: 15, time: 20, portions: 2, food: 18, energy: 4, warmth: 0),
+      (id: "c_lard_toast", skill: 0, time: 10, portions: 1, food: 32, energy: 0, warmth: 0),
+      (id: "c_dried_meat", skill: 35, time: 75, portions: 2, food: 35, energy: 0, warmth: 0),
+      (id: "c_broth", skill: 25, time: 60, portions: 2, food: 26, energy: 7, warmth: 60),
+      (id: "c_morgras_soup", skill: 50, time: 70, portions: 2, food: 36, energy: 10, warmth: 80),
+      (id: "c_fish", skill: 35, time: 35, portions: 1, food: 50, energy: 4, warmth: 0),
+      (id: "c_fish_soup", skill: 40, time: 35, portions: 2, food: 35, energy: 6, warmth: 70)
+    };
+    int startSurvival = (int)g.stats.Skill("survival");
+    g.PC.attrs["percepcja"] = 30;
+    g.stats.Recalc();
+    Check(g.CraftPower("cooking") == startSurvival, "Percepcja nie podnosi mocy gotowania");
+    Check(!g.KnownRecipes("cooking").Any(r => r.id == "c_morgras_soup"), "nowa postać nie zna przepisu Kraga");
+    g.RunScript("recipe:c_morgras_soup", null);
+    Check(dishes.All(d => g.KnownRecipes("cooking").Any(r => r.id == d.id)), "poznane przepisy widać w gotowaniu");
+    var soup = db.recipes["c_morgras_soup"];
+    g.AddItem("wargul_milk", 1, false);
+    g.AddItem("water", 1, false);
+    g.AddItem("skalokorzen_fibers", 1, false);
+    Check(g.MissingIngredients(soup).Count == 1, "zupa morgrasów wymaga dwóch włókien skałokorzenia");
+    foreach (var d in dishes) {
+      var recipe = db.recipes[d.id];
+      foreach (var group in recipe.ingredients) g.AddItem(group.Single(), 1, false);
+      if (d.skill > 0) {
+        g.PC.skills["survival"] = d.skill - 1;
+        g.stats.Recalc();
+        Check(!g.Craft(d.id), "gotowanie jest zablokowane poniżej progu " + recipe.name);
+      }
+      g.PC.skills["survival"] = d.skill;
+      g.stats.Recalc();
+      int before = g.CountItem(recipe.product);
+      int minute = g.state.time.day * 1440 + g.state.time.minute;
+      Check(g.Craft(d.id) && g.CountItem(recipe.product) == before + d.portions
+        && g.state.time.day * 1440 + g.state.time.minute == minute + d.time, "gotowanie: czas i porcje " + recipe.name);
+      g.PC.food = 0;
+      g.PC.energy = 0;
+      g.RemoveStatus(g.player, "warmth");
+      g.UseInventoryItem(g.PC.inventory.FindIndex(s => s.id == recipe.product));
+      Check(g.CountItem(recipe.product) == before + d.portions - 1 && g.PC.food == d.food &&
+        g.PC.energy == d.energy && (g.player.GetStatus("warmth")?.turns ?? 0) == d.warmth, "posiłek: sytość, energia i rozgrzanie " + recipe.name);
+    }
+    g.LoadFromJson(g.SaveToJson());
+    g.RunScript("time:34", null);
+    Check(g.player.GetStatus("warmth")?.turns == 2, "rozgrzanie po zupie odlicza czas na mapie świata także po wczytaniu");
+    g.RunScript("time:1", null);
+    Check(!g.player.Has("warmth"), "rozgrzanie po zupie mija w podróży");
+    g.ApplyUse(db.Item("blekitnik"), 0);
+    g.RunScript("time:60", null);
+    Check(g.player.GetStatus("warmth")?.turns == 300, "rozgrzanie od Błękitnika zachowuje swoje zasady w podróży");
+
+    g.PC.inventory.Clear();
+    g.AddItem("broth", 1, false);
+    g.AddItem("morgras_soup", 1, false);
+    g.AddItem("fish_soup", 1, false);
+    g.AddItem("date_sweets", 3, false);
+    Check(g.EatProvisions(1) == 1 && g.CountItem("date_sweets") == 1 && g.CountItem("broth") == 1,
+      "zwykły prowiant ma pierwszeństwo przed tańszą zupą");
+    Check(g.EatProvisions(1) == 1 && g.CountItem("date_sweets") == 0 && g.CountItem("broth") == 0 &&
+      g.CountItem("morgras_soup") == 1 && g.CountItem("fish_soup") == 1, "zupa uzupełnia rację po wyczerpaniu zwykłego prowiantu");
+    Check(g.EatProvisions(1) == 1 && g.CountItem("morgras_soup") == 0 && g.CountItem("fish_soup") == 0,
+      "pozostałe zupy można zużyć jako jedyny prowiant");
+  }
+
+  static void JondurMorgrasChecks(GameDB db, MapGenerator generator) {
+    const string quest = "sq_morgras_cook", axe = "morgras_ripper", recipe = "c_morgras_soup";
+    var jondur = db.Location("jondur");
+    Check(jondur.UndergroundLevels == 3, "Jondur ma trzy poziomy pod ziemią");
+    for (int seed = 1; seed <= 48; seed++) {
+      var mine = generator.Generate(jondur, 2, seed * 7919L + Rng.Hash(jondur.id) * 31 + 2 * 104729L, false);
+      var start = mine.entries["start"];
+      var route = mine.entries.TryGetValue("stairs_down", out var stairs) ? PathFinder.Find(mine, start, stairs) : null;
+      Check(route != null, "dojście do obozu z kopalni, ziarno " + seed);
+      var cookSpawn = mine.spawns.SingleOrDefault(sp => sp.monster == "morgras_cook");
+      Check(cookSpawn != null && Reachable(mine, start, new P2(cookSpawn.x, cookSpawn.y)), "dojście do Kraga, ziarno " + seed);
+      if (route != null && cookSpawn != null) {
+        var cookPos = new P2(cookSpawn.x, cookSpawn.y);
+        var middle = route.Skip(route.Count / 3).Take(route.Count / 3 + 1);
+        Check(!route.Contains(cookPos) && middle.Any(p => P2.Cheb(p, cookPos) <= 2 && Fov.LineOfSight(mine, p, cookPos)),
+          "Krag jest w zasięgu rozmowy z trasy w środkowej części kopalni, ziarno " + seed);
+      }
+      Check(mine.spawns.All(sp => sp.monster != "morgras_chieftain"), "wódz przeniósł się na trzeci poziom");
+    }
+    var g = new Game(db);
+    g.NewGame(new Game.NewGameOptions { seed = 19 });
+    g.EnterLocation("jondur", "edge");
+    g.ChangeDepth(2, "stairs_up");
+    var cook = g.level.actors.OfType<MonsterActor>().Single(m => m.def.id == "morgras_cook");
+    Check(g.CanAddress(cook) && !g.IsHostileToPlayer(cook), "Krag jest rozmowny i neutralny");
+    var cookHome = cook.home;
+    var oldSave = JsonMapper.FromJson<GameState>(g.SaveToJson());
+    var oldCook = oldSave.locations["jondur"].levels["2"].actors.Single(a => a.def == "morgras_cook");
+    var oldEntrance = g.level.entries["stairs_up"];
+    oldCook.x = oldCook.homeX = oldEntrance.x;
+    oldCook.y = oldCook.homeY = oldEntrance.y;
+    oldCook.hp -= 5;
+    g.LoadFromJson(JsonMapper.ToJson(oldSave));
+    cook = g.level.actors.OfType<MonsterActor>().Single(m => m.def.id == "morgras_cook");
+    Check(cook.Pos == cookHome && cook.home == cookHome && cook.hp == oldCook.hp, "stary zapis przenosi Kraga i zachowuje jego zdrowie");
+    var campLabel = g.level.labels.Single(l => l.text == "Zejście do obozu morgrasów");
+    Check(!g.LabelShown(campLabel), "znacznik obozu ukryty przed rozmową");
+    P2 SpotNextTo(P2 point) => P2.Dirs8.Select(dir => point + dir)
+      .First(p => !g.level.Blocked(p.x, p.y) && g.level.ActorAt(p.x, p.y) == null);
+    void MoveTo(P2 p) { g.player.x = p.x; g.player.y = p.y; g.UpdateVisibility(); }
+    void Choose(string node) {
+      int option = g.dialogue.options.FindIndex(o => o.next == node);
+      if (option < 0) throw new InvalidOperationException("Brak opcji rozmowy z Kragiem: " + node);
+      g.ChooseOption(option);
+    }
+    MoveTo(SpotNextTo(cook.Pos));
+    g.InteractAt(cook.Pos);
+    Check(g.LabelShown(campLabel) && campLabel.showUnexplored && !g.state.quests.ContainsKey(quest),
+      "Krag odsłania obóz we mgle mapy już na początku rozmowy");
+    Choose("offer");
+    Choose("end");
+    Check(g.state.quests.ContainsKey(quest), "rozmowa z kucharzem rozpoczyna zadanie");
+    g.Interact(g.level.objects.Single(o => o.kind == "stairs_down"));
+    Check(g.level.depth == 3 && g.level.actors.OfType<MonsterActor>().Count(m => g.IsHostileToPlayer(m)) == 4, "wódz i wartownicy atakują przed zawarciem rozejmu");
+    g.Interact(g.level.objects.Single(o => o.kind == "stairs_up"));
+    string beforeDelivery = g.SaveToJson();
+
+    g.PC.inventory.Clear();
+    g.AddItem("skalokorzen_fibers", 2, false);
+    g.AddItem("raw_meat", 1, false);
+    g.AddItem("salt", 1, false);
+    cook = g.level.actors.OfType<MonsterActor>().Single(m => !m.dead && m.def.id == "morgras_cook");
+    MoveTo(SpotNextTo(cook.Pos));
+    g.InteractAt(cook.Pos);
+    Choose("done");
+    g.EndDialogue();
+    Check(g.state.quests[quest].done && g.PC.recipes.Contains(recipe) && g.CountItem("skalokorzen_fibers") == 0
+      && g.CountItem("raw_meat") == 0 && g.CountItem("salt") == 0, "oddanie składników uczy przepisu i kończy zadanie");
+    g.Interact(g.level.objects.Single(o => o.kind == "stairs_down"));
+    var camp = g.level.actors.OfType<MonsterActor>().ToArray();
+    Check(camp.Length == 4 && camp.All(m => !g.IsPotentiallyHostileToPlayer(m)), "rozejm obejmuje wyłącznie obsadę obozu");
+    var chief = camp.Single(m => m.def.id == "morgras_chieftain");
+    Check(new[] { "kazallach", "trzy_gardla" }.All(id => chief.def == db.Monster(db.Location(id).dungeon.boss)),
+      "wszyscy wodzowie morgrasów korzystają z tej samej definicji i skali");
+    var chest = g.level.objects.Single(o => o.kind == "chest");
+    string truce = g.SaveToJson();
+    MoveTo(new P2(21, 9));
+    foreach (var guard in camp.Where(m => m != chief)) g.AddStatus(guard, "sleep", 10);
+    chief.x = 19; chief.y = 9;
+    int behindRockRisk = g.OwnedContainerRisk(chest);
+    Check(!Fov.LineOfSight(g.level, chief.Pos, g.player.Pos) && behindRockRisk is > 0 and < 100,
+      "wódz może usłyszeć przeszukiwanie kufra za skałą");
+    g.ToggleStealth();
+    chief.x = 19; chief.y = 9;
+    int sneakingRisk = g.OwnedContainerRisk(chest);
+    Check(sneakingRisk > 0 && sneakingRisk < behindRockRisk, "skradanie ogranicza ryzyko usłyszenia przy kufrze");
+    g.LoadFromJson(truce);
+    camp = g.level.actors.OfType<MonsterActor>().ToArray();
+    chest = g.level.objects.Single(o => o.kind == "chest");
+    var approaches = P2.Dirs8.Select(dir => new P2(chest.x, chest.y) + dir).Where(p => !g.level.Blocked(p.x, p.y)).ToArray();
+    var seen = approaches.First(p => { MoveTo(p); return g.OwnedContainerRisk(chest) == 100; });
+    g.Interact(chest);
+    Check(g.CountItem(axe) == 0 && g.Var("morgras_camp_betrayed") == 1 && camp.All(m => g.IsHostileToPlayer(m)), "świadek przerywa kradzież i zrywa rozejm");
+    Check(g.Var("wanted_ligort") == 0, "przyłapanie w obozie nie wciąga do sprawy straży Jonduru");
+    g.LoadFromJson(g.SaveToJson());
+    Check(g.level.actors.OfType<MonsterActor>().All(m => g.IsHostileToPlayer(m)), "wrogość całego obozu przetrwała zapis");
+
+    g.LoadFromJson(truce);
+    chest = g.level.objects.Single(o => o.kind == "chest");
+    MoveTo(seen);
+    g.ToggleStealth();
+    var hidden = approaches.First(p => { MoveTo(p); return g.OwnedContainerRisk(chest) == 0; });
+    MoveTo(hidden);
+    g.Interact(chest);
+    Check(g.CountItem(axe) == 1 && g.Var("morgras_camp_betrayed") == 0, "ukradziony bez świadków Rozpruwacz nie zrywa rozejmu");
+    g.LoadFromJson(g.SaveToJson());
+    chest = g.level.objects.Single(o => o.kind == "chest");
+    Check(chest.items.Count == 0 && chest.regrowDay < 0 && g.CountItem(axe) == 1, "Rozpruwacz nie odradza się w kufrze po wczytaniu");
+    var peacefulCamp = g.level.actors.OfType<MonsterActor>().ToArray();
+    var moved = new HashSet<int>();
+    for (int turn = 0; turn < 64; turn++) {
+      foreach (var m in peacefulCamp) {
+        var pos = m.Pos;
+        g.ActorTakeTurnPublic(m);
+        if (m.Pos != pos) moved.Add(m.spawnId);
+      }
+    }
+    Check(moved.Count == 4 && peacefulCamp.All(m => !g.IsPotentiallyHostileToPlayer(m) && P2.Cheb(m.Pos, m.home) <= 4),
+      "wódz i trzej wartownicy chodzą po obozie w czasie rozejmu");
+    var weapon = db.Item(axe);
+    var bleed = weapon.use.statuses.Single();
+    Check(weapon.material == "obsidian" && !weapon.weapon.twoHanded && weapon.weapon.min == 7 && weapon.weapon.max == 13
+      && weapon.weapon.acc == 2 && weapon.weapon.crit == 14 && Math.Abs(weapon.weapon.armorPen - 0.1f) < 0.001f
+      && bleed.status == "bleed" && bleed.duration == 3 && Math.Abs(bleed.chance - 0.2f) < 0.001f, "Rozpruwacz ma uzgodnione parametry");
+    g.LoadFromJson(beforeDelivery);
+    g.SetVar("morgras_camp_known", 0);
+    Check(g.LabelShown(g.level.labels.Single(l => l.text == "Zejście do obozu morgrasów")),
+      "wcześniej rozpoczęte zadanie ujawnia obóz w starym zapisie");
+    g.ApplyDamage(g.level.actors.OfType<MonsterActor>().Single(m => m.def.id == "morgras_cook"), 1000, "cut", g.player);
+    Check(g.state.quests[quest].failed && !g.PC.recipes.Contains(recipe), "śmierć Kraga kończy nieoddane zadanie");
+    Console.WriteLine("  Jondur: gotowanie, rozmowa, rozejm, kufer i zapis");
+  }
+
+  static void InnStockChecks(GameDB db) {
+    const string inn = "inn", fish = "fish_soup", broth = "broth";
+    var g = new Game(db);
+    g.NewGame(new Game.NewGameOptions { seed = 31 });
+    bool bought = false;
+    foreach (var location in new[] { "vindil", "durvan", "przylesie", "kentrahs" }) {
+      g.EnterLocation(location, "edge");
+      bool coastal = location == "vindil" || location == "durvan";
+      string soup = coastal ? fish : broth;
+      var counts = new Dictionary<string, int>();
+      const int deliveries = 32;
+      for (int cycle = 0; cycle < deliveries; cycle++) {
+        var stock = g.ShopStock(inn);
+        Check(stock.All(s => s.id != (coastal ? broth : fish)), location + ": właściwa regionalna zupa");
+        foreach (var item in stock) U.Add(counts, item.id, 1);
+        int nextDelivery = g.Loc(location).shopRestockDay[inn];
+        Check(nextDelivery == g.state.time.day + 5 && ReferenceEquals(g.ShopStock(inn), stock),
+          location + ": ponowne otwarcie karczmy nie losuje nowej dostawy");
+        int soupIndex = stock.FindIndex(s => s.id == soup);
+        if (!bought && soupIndex >= 0) {
+          g.PC.gold = 100;
+          Check(g.Buy(inn, soupIndex, stock[soupIndex].count), "można wykupić zupę z dostawy");
+          g.LoadFromJson(g.SaveToJson());
+          Check(g.CountItem(soup) > 0 && g.ShopStock(inn).All(s => s.id != soup),
+            "wykupiona zupa pozostaje wyprzedana po wczytaniu");
+          bought = true;
+        }
+        g.state.time.day = nextDelivery;
+      }
+      foreach (string item in new[] { soup, "lard_toast", "apple_compote" })
+        Check(U.GetOr(counts, item) > 0 && U.GetOr(counts, item) < deliveries,
+          location + ": " + item + " pojawia się w wybranych dostawach");
+    }
+    Check(bought, "przynajmniej jedna dostawa zawierała zupę do kupienia");
+  }
+
   static int Main(string[] args) {
     var db = LoadDB();
     Console.WriteLine("validate: " + db.Validate().Count);
@@ -1229,8 +1601,15 @@ class Program {
       AchievementChecks(db);
       return fails == 0 ? 0 : 1;
     }
+    InnStockChecks(db);
+    if (args.Contains("--inn-stock")) return fails == 0 ? 0 : 1;
+    CookingChecks(db);
+    if (args.Contains("--cooking")) return fails == 0 ? 0 : 1;
+    JondurMorgrasChecks(db, gen);
+    if (args.Contains("--jondur")) return fails == 0 ? 0 : 1;
     AchievementChecks(db);
     DiagonalMovementChecks(db);
+    CrossingVegetationChecks(db, gen);
     ClimateChecks(db, gen);
     AlchemyBookChecks(db);
     PickpocketRefillChecks(db);
@@ -3388,6 +3767,10 @@ class Program {
         for (int depth = 1; depth <= ld.dungeon.levels; depth++) {
           var lv = gen25.Generate(ld, depth, 77 + depth, false);
           var traps = lv.objects.Where(o => o.kind == "trap").ToList();
+          if (ld.id == "jondur" && depth == MapGenerator.JondurCampDepth) {
+            Check(traps.Count == 0, "droga do ogniska w obozie Jonduru jest bez pułapek");
+            continue;
+          }
           dungeons++; if (traps.Count >= 2) dungeonsWithTraps++;
           int budget = Game.TrapBudget(ld.dungeon.theme, depth);
           Check(traps.Count <= budget && budget <= 5, $"{ld.id}: liczba pułapek na poziomie {depth} ({traps.Count}/{budget})");
@@ -4633,13 +5016,36 @@ class Program {
       Check(farm1 > farm0 + 5, $"dzień później pola wokół zastawek się zazieleniły ({farm0} → {farm1} pól uprawnych)");
 
       // --- Złota Przystań: pieczęć bez rysy (wszystkie tropy) i łapówka
+      var marsh = db.Location("szepczace_rozlewisko");
+      for (int seed = 1; seed <= 64; seed++) {
+        var map = gen.Generate(marsh, 0, seed * 7919L + Rng.Hash(marsh.id) * 31, false);
+        var crate = map.objects.Single(o => o.script == "dialogue:dlg_seal_crate");
+        var edge = map.entries["edge"];
+        Check(P2.Cheb(crate.Pos(), edge) >= 16 && map.map.FId(crate.x, crate.y) == "reeds"
+          && PathFinder.Find(map, edge, crate.Pos(), 6000, true, false) != null,
+          "skrzynia stoi w dostępnych trzcinach poza zasięgiem wzroku od wejścia, ziarno " + seed);
+      }
       var gs = G46("ligort", 49);
       gs.EnterLocation("zlota_przystan", "edge");
       TalkN(gs, "faktor_brannoc"); Go(gs, "q"); Txt(gs, "Dowiem się");
-      gs.state.pc.attrs["percepcja"] = 7; gs.stats.Recalc();
+      gs.state.pc.attrs["percepcja"] = 8; gs.stats.Recalc();
+      Clue6(gs, "seal_registry");
+      Check(gs.dialogue.options.All(o => o.next != "scraped"), "Percepcja 8 nie wystarcza do odczytania śladu w rejestrze");
+      gs.EndDialogue();
+      gs.state.pc.attrs["percepcja"] = 9; gs.stats.Recalc();
       Clue6(gs, "seal_registry"); Go(gs, "scraped"); Txt(gs, "Zapamiętaj");
       gs.EnterLocation("szepczace_rozlewisko", "edge"); Clear6(gs);
       { var camp = gs.level.labels.FirstOrDefault(l => l.text == "Ognisko przemytników"); Check(camp != null && !gs.LabelShown(camp), "obóz przemytników niepodpisany przed obejrzeniem skrzyni"); }
+      gs.state.pc.skills["survival"] = 39; gs.stats.Recalc();
+      Clue6(gs, "seal_crate");
+      Check(gs.dialogue.options.All(o => o.next != "look"), "Percepcja 9 i Przetrwanie 39 nie wystarczają przy skrzyni");
+      gs.EndDialogue();
+      gs.state.pc.skills["survival"] = 40; gs.stats.Recalc();
+      Clue6(gs, "seal_crate");
+      Check(gs.dialogue.options.Any(o => o.next == "look" && o.text.Contains("[Przetrwanie]")), "Przetrwanie 40 wystarcza przy skrzyni");
+      gs.EndDialogue();
+      gs.state.pc.skills["survival"] = 5;
+      gs.state.pc.attrs["percepcja"] = 10; gs.stats.Recalc();
       Clue6(gs, "seal_crate"); Go(gs, "look"); Txt(gs, "Zapamiętaj");
       { var camp = gs.level.labels.FirstOrDefault(l => l.text == "Ognisko przemytników"); Check(camp != null && gs.LabelShown(camp), "ślady przy skrzyni – obóz podpisany na mapie"); }
       Check(gs.Var("seal_clue_boat") > 0 && gs.Var("seal_clue_registry") > 0, "oględziny skrzyni i rejestru");
@@ -4656,7 +5062,7 @@ class Program {
       var gb6 = G46("ligort", 50);
       gb6.EnterLocation("zlota_przystan", "edge");
       TalkN(gb6, "faktor_brannoc"); Go(gb6, "q"); Txt(gb6, "Dowiem się");
-      gb6.state.pc.attrs["percepcja"] = 7; gb6.stats.Recalc();
+      gb6.state.pc.attrs["percepcja"] = 9; gb6.stats.Recalc();
       Clue6(gb6, "seal_registry"); Go(gb6, "scraped"); Txt(gb6, "Zapamiętaj");
       int goldB = gb6.state.pc.gold;
       TalkN(gb6, "pisarz_lorens"); Go(gb6, "press"); Txt(gb6, "Weź 120");
@@ -4664,10 +5070,17 @@ class Program {
       var gl6 = G46("ligort", 51);
       gl6.EnterLocation("zlota_przystan", "edge");
       TalkN(gl6, "faktor_brannoc"); Go(gl6, "q"); Txt(gl6, "Dowiem się");
-      gl6.state.pc.attrs["percepcja"] = 7; gl6.state.pc.attrs["oglada"] = 7; gl6.stats.Recalc();
+      gl6.state.pc.attrs["percepcja"] = 9; gl6.state.pc.attrs["oglada"] = 10; gl6.stats.Recalc();
       Clue6(gl6, "seal_registry"); Go(gl6, "scraped"); Txt(gl6, "Zapamiętaj");
+      TalkN(gl6, "pisarz_lorens"); Go(gl6, "press");
+      Check(gl6.dialogue.options.All(o => o.next != "confess"), "Ogłada 10 i sam rejestr nie wystarczają do wymuszenia zeznania");
+      gl6.EndDialogue();
+      gl6.state.pc.attrs["oglada"] = 11; gl6.stats.Recalc();
       TalkN(gl6, "pisarz_lorens"); Go(gl6, "press"); Txt(gl6, "[Ogłada]");
       Check(gl6.state.quests["sq_seal"].stage == "report", "Ogłada: Lorens się przyznaje");
+      gl6.EndDialogue();
+      TalkN(gl6, "faktor_brannoc"); Go(gl6, "proof"); Txt(gl6, "Bywaj");
+      Check(gl6.state.quests["sq_seal"].done, "wysoka Ogłada pozwala ukończyć zadanie w mieście");
 
       // --- Xulvan: imiona na pomniku – droga bez walki
       var gn = G46("mardania", 52);
@@ -4833,7 +5246,9 @@ class Program {
       gq.ApplyDamage(Npc9(gq, "kucharka_bryn"), 9999, "cut", gq.player);
       Check(gq.state.quests["sq_flour"].failed && gq.log.Any(m => m.text.StartsWith("Zadanie przepadło")), "śmierć zleceniodawcy kończy zadanie porażką");
       var independentQuests = new HashSet<string> { "sq_lost_wagon", "sq_last_powdermaster" };
-      Check(db.quests.Values.Where(q => !q.main && !independentQuests.Contains(q.id)).All(q => q.npcs != null && q.npcs.Count > 0 && q.npcs.All(id => db.npcs.ContainsKey(id))), "zadania poboczne powiązane z NPC znają swoich zleceniodawców");
+      Check(db.quests.Values.Where(q => !q.main && !independentQuests.Contains(q.id)).All(q => q.npcs != null && q.npcs.Count > 0 &&
+        q.npcs.All(id => db.npcs.ContainsKey(id) || !string.IsNullOrEmpty(db.Monster(id)?.dialogue))),
+        "zadania poboczne powiązane z postaciami znają swoich zleceniodawców");
       Console.WriteLine("  część 49: OK (list z ciała, Teodor za Ilse, Brenna za Bormfara, porażka zadań)");
     } catch (Exception e) { Check(false, "część 49: " + e); }
     // 18z. część 51: przesyłki do rąk własnych – adresat w miejscu doręczenia, przekazanie w rozmowie

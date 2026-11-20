@@ -72,7 +72,9 @@ namespace Arthalion
             Level res = null;
             List<RectI> dungeonRooms = null;
             int floor = def.TowerFloor(depth);
+            bool jondurCamp = def.id == "jondur" && depth == JondurCampDepth;
             if (def.id == "warsztat_prochmistrza") res = GeneratePowderWorkshop(seed);
+            else if (jondurCamp) res = GenerateJondurCamp(seed);
             else if (floor > 0) res = GenerateTower(def, depth, floor, seed);
             else if (depth > 0 && def.dungeon != null) res = GenerateDungeon(def, depth, seed, out dungeonRooms);
             else if (depth == 0 && !legacySettlement) res = GenerateCustomSettlement(def, seed, legacyArgentGuild, legacyLandmarks);
@@ -107,9 +109,10 @@ namespace Arthalion
             }
             // Zachowaj identyfikatory obiektów zapisywanych po trzech dawnych tabliczkach.
             if (depth == 0 && def.id == "smocze_lasy") res.nextObjectId += 3;
+            if (depth == 0 && res.settlement) KeepSettlementStartClear();
             PlaceStoryObjects(def, depth);
             if (depth == 0 && def.house != null) PlaceHouseForSale(def, seed);
-            if (floor == 0) PlaceTraps(def, depth, seed);
+            if (floor == 0 && !jondurCamp) PlaceTraps(def, depth, seed);
             if (depth == 0 && def.id == "szary_jezyk") AddGreyTongueShallows(seed);
             if (dungeonRooms != null && def.dungeon.id == "slono_harbor") FloodHarborRooms(dungeonRooms);
             if (dungeonRooms != null && def.dungeon.id == "cistern_drains") BuildCisternReservoir(dungeonRooms);
@@ -118,8 +121,14 @@ namespace Arthalion
             // szczątki smoków (Dolina Kości) i juki Łowców Smoków (Smocze Lasy) – też na końcu, osobnym losowaniem
             if (depth == 0 && (def.id == "dolina_kosci" || def.id == "smocze_lasy")) PlaceDragonRemains(def);
             BalanceSpawns(def, depth, seed);
+            if (def.id == "jondur" && depth == JondurCookDepth) AddJondurMineExtension();
             PlaceStoryObjects(def, depth, late: true);
             if (depth == 0) PlaceQuestTrails(def.id);
+            if (depth == 0 && def.id == "wyspy_przekletych")
+            {
+                var site = RemoteStorySpot(lv.entries["start"], preferred: new P2(m.w / 2, m.h / 3), fits: IslandBountySiteFits);
+                if (site.HasValue) lv.marks["island_bounty"] = site.Value;
+            }
             if (def.dungeon?.id == "wrota_halls" && depth == def.UndergroundLevels) BuildDeathGateChamber();
             if (depth == 0 && def.tower != null) PlaceTowerEntrance(def);
             if (depth == 0 && res.settlement && !legacySettlement && !legacyLandmarks) PaveSettlementApproaches();
@@ -131,10 +140,39 @@ namespace Arthalion
             res.name = floor > 0 ? def.tower.name + " – piętro " + floor
                 : depth > 0 ? (def.dungeon?.name ?? def.name) + " – poziom " + depth : def.name;
             if (floor > 0 && floor <= def.tower.floorNames.Count) res.name += " · " + def.tower.floorNames[floor - 1];
+            if (jondurCamp) res.name += " · Obóz morgrasów";
             // Przerzedź daktylowce po generacji, aby zachować identyfikatory obiektów w zapisach.
             long palmSeed = seed ^ Rng.Hash("date_palm");
             res.objects.RemoveAll(o => o.kind == "plant" && o.data == "date_palm" && U.Noise(palmSeed, o.x, o.y) < 0.2f);
+            ClearCrossingVegetation();
             return res;
+        }
+
+        static bool CrossingGround(string tile) => tile is "bridge" or "bridge_east" or "bridge_south" or "bridge_stone"
+            or "dock" or "iron_walkway" or "suspended_deck" or "suspended_edge";
+
+        bool CrossingOrApproach(int x, int y)
+        {
+            if (CrossingGround(m.GId(x, y))) return true;
+            if (!RoadTile(x, y)) return false;
+            foreach (var dir in P2.Dirs4)
+                if (m.In(x + dir.x, y + dir.y) && CrossingGround(m.GId(x + dir.x, y + dir.y))) return true;
+            return false;
+        }
+
+        void ClearCrossingVegetation()
+        {
+            // Oczyść po generowaniu, aby zachować losowania mapy i ID obiektów w starszych zapisach.
+            for (int y = 0; y < m.h; y++)
+                for (int x = 0; x < m.w; x++)
+                {
+                    if (!m.HasF(x, y)) continue;
+                    string feature = m.FId(x, y);
+                    if ((feature.StartsWith("tree_", StringComparison.Ordinal) || feature.StartsWith("flowers_", StringComparison.Ordinal)
+                        || feature is "bush" or "cactus" or "reeds" or "mushroom_giant") && CrossingOrApproach(x, y))
+                        m.SetF(x, y, null);
+                }
+            lv.objects.RemoveAll(o => o.kind == "plant" && CrossingOrApproach(o.x, o.y));
         }
 
         // Po wygenerowaniu mapy: ograniczenia nie zmieniają losowań terenu, skrzyń ani identyfikatorów ocalałych punktów.
@@ -419,14 +457,21 @@ namespace Arthalion
                 }
                 bool watchtower = depth == 0 && story.landmark == "pass_watchtower";
                 bool remote = depth == 0 && story.landmark == "remote";
-                var point = watchtower ? PassWatchtowerSpot(anchor) : remote ? RemoteStorySpot(anchor) : StoryObjectSpot(target);
-                if (!watchtower && !remote)
+                bool reeds = depth == 0 && story.landmark == "reeds";
+                int setback = lv.settlement ? 6 : 16;
+                bool AwayFromEntrance(P2 p) => depth != 0 || AwayFromArrival(p, setback, includeStairs: !story.entrance);
+                var point = watchtower ? PassWatchtowerSpot(anchor)
+                    : reeds ? RemoteStorySpot(anchor, "reeds") ?? RemoteStorySpot(anchor)
+                    : remote ? RemoteStorySpot(anchor) : StoryObjectSpot(target, AwayFromEntrance);
+                if (!watchtower && !remote && !reeds)
                 {
                     if (point.HasValue && depth == 0 && PathFinder.Find(lv, anchor, point.Value, 7000, true) == null) point = null;
-                    if (!point.HasValue) point = StoryObjectSpot(anchor);
+                    if (!point.HasValue) point = depth == 0
+                        ? RemoteStorySpot(anchor, preferred: lv.settlement ? target : null, setback: setback)
+                        : StoryObjectSpot(anchor);
                 }
                 if (!point.HasValue) continue;
-                var o = lv.AddObject("special", point.Value.x, point.Value.y, story.sprite ?? "lanar_sigil", blocks: watchtower, opaque: watchtower);
+                var o = lv.AddObject("special", point.Value.x, point.Value.y, story.sprite, blocks: watchtower, opaque: watchtower);
                 o.name = story.name;
                 o.script = "dialogue:" + story.dialogue;
                 lv.AddLabel(story.name, o.x, o.y, "landmark", o.x, o.y + (watchtower ? 1 : 0));
@@ -440,13 +485,43 @@ namespace Arthalion
             }
         }
 
-        P2? RemoteStorySpot(P2 start)
+        bool AwayFromArrival(P2 p, int distance, bool includeStairs = false)
         {
-            var target = new P2(m.w / 4, m.h / 4);
+            foreach (var entry in lv.entries)
+                if ((entry.Key == "start" || entry.Key == "edge" || entry.Key == "gate" || entry.Key == "dock"
+                    || (includeStairs && entry.Key == "stairs_down"))
+                    && P2.Cheb(p, entry.Value) < distance) return false;
+            return true;
+        }
+
+        void KeepSettlementStartClear()
+        {
+            var start = lv.entries["start"];
+            bool NearNamedNpc(P2 p) => lv.pendingNpcs.Exists(n => n.npc != null && P2.Cheb(p, new P2(n.x, n.y)) < 6);
+            if (!NearNamedNpc(start)) return;
+            var away = StoryObjectSpot(start, p => !m.G(p.x, p.y).indoor && !NearNamedNpc(p));
+            if (away.HasValue) lv.entries["start"] = away.Value;
+        }
+
+        bool IslandBountySiteFits(P2 p)
+        {
+            int open = 0;
+            foreach (var dir in P2.Dirs4)
+            {
+                var q = p + dir;
+                if (!lv.Blocked(q.x, q.y) && !m.G(q.x, q.y).water && lv.ObjectAt(q.x, q.y) == null) open++;
+            }
+            return open >= 3;
+        }
+
+        P2? RemoteStorySpot(P2 start, string feature = null, P2? preferred = null, Predicate<P2> fits = null, int setback = 16)
+        {
+            var target = preferred ?? new P2(m.w / 4, m.h / 4);
             var reach = ReachableFrom(lv, start);
             var occupied = new HashSet<P2>(lv.entries.Values);
             foreach (var sp in lv.spawns) occupied.Add(new P2(sp.x, sp.y));
             foreach (var o in lv.objects) occupied.Add(o.Pos());
+            foreach (var n in lv.pendingNpcs) occupied.Add(new P2(n.x, n.y));
             P2? best = null;
             int distance = int.MaxValue;
             for (int y = 3; y < m.h - 3; y++)
@@ -454,13 +529,17 @@ namespace Arthalion
                 {
                     var p = new P2(x, y);
                     int offset = Math.Abs(x - target.x) + Math.Abs(y - target.y);
-                    if (offset >= distance || !reach[m.I(x, y)] || P2.Cheb(p, start) < 16 || lv.Blocked(x, y)
-                        || m.G(x, y).water || occupied.Contains(p) || IsRoadNear(x, y)) continue;
+                    if (offset >= distance || !reach[m.I(x, y)] || !AwayFromArrival(p, setback, includeStairs: true) || lv.Blocked(x, y)
+                        || m.G(x, y).water || occupied.Contains(p)) continue;
+                    if (feature != null && m.FId(x, y) != feature) continue;
+                    if (fits != null && !fits(p)) continue;
+                    if (IsRoadNear(x, y)) offset += m.w + m.h;
+                    if (offset >= distance) continue;
                     if (PathFinder.Find(lv, start, p, 6000, true) == null) continue;
                     best = p;
                     distance = offset;
                 }
-            return best ?? StoryObjectSpot(start);
+            return best;
         }
 
         Level GeneratePowderWorkshop(long seed)
@@ -596,6 +675,8 @@ namespace Arthalion
         /// <summary>Czy w kolumnie x (y−7..y+7) zmieści się kaskada. Najpierw bez dróg w pobliżu; w drugim przejściu koryto może przeciąć drogę (kładka), ale nie zastawka.</summary>
         bool CascadeFits(int x, int y, bool strict)
         {
+            if (!AwayFromArrival(new P2(x, y - 6), 6) || !AwayFromArrival(new P2(x, y), 6)
+                || !AwayFromArrival(new P2(x, y + 6), 6)) return false;
             foreach (int k in new[] { -4, 0, 4 }) if (RoadTile(x, y + k)) return false;
             for (int k = -7; k <= 7; k++)
                 for (int t = -1; t <= 1; t++)
@@ -657,7 +738,8 @@ namespace Arthalion
                     for (int x = b.r.x + 1; x < b.r.x + b.r.w - 1; x++)
                     {
                         var p = new P2(x, y);
-                        if (lv.Blocked(x, y) || lv.ObjectAt(x, y) != null || p == inner.Value || lv.pendingNpcs.Exists(n => n.x == x && n.y == y)) continue;
+                        if (lv.Blocked(x, y) || lv.ObjectAt(x, y) != null || p == inner.Value || !AwayFromArrival(p, 6)
+                            || lv.pendingNpcs.Exists(n => n.x == x && n.y == y)) continue;
                         if (PathFinder.Find(lv, inner.Value, p, 400, true) == null) continue;
                         int d = P2.Cheb(p, inner.Value);
                         if (d > bd) { bd = d; best = p; }
@@ -675,7 +757,7 @@ namespace Arthalion
             return false;
         }
 
-        P2? StoryObjectSpot(P2 anchor)
+        P2? StoryObjectSpot(P2 anchor, Predicate<P2> fits = null)
         {
             for (int radius = 1; radius <= 8; radius++)
                 for (int dy = -radius; dy <= radius; dy++)
@@ -686,6 +768,7 @@ namespace Arthalion
                     if (!m.In(p) || lv.Blocked(p.x, p.y) || m.G(p.x, p.y).water || lv.ObjectAt(p.x, p.y) != null) continue;
                     if (lv.entries.ContainsValue(p) || lv.pendingNpcs.Exists(n => n.x == p.x && n.y == p.y)) continue;
                     if (lv.spawns.Exists(s => s.x == p.x && s.y == p.y)) continue;
+                    if (fits != null && !fits(p)) continue;
                     if (PathFinder.Find(lv, anchor, p, 600, true) != null) return p;
                 }
             return null;
@@ -1805,7 +1888,8 @@ namespace Arthalion
                     P2 p;
                     if (np.npc != null && lv.entries.TryGetValue("npc:" + np.npc, out var site)) p = site;
                     else if (np.building == "dock" && lv.labels.Find(l => l.kind == "dock") is MapLabel dock
-                        && StoryObjectSpot(new P2(dock.tx, dock.ty)) is P2 shore) p = shore;
+                        && (StoryObjectSpot(new P2(dock.tx, dock.ty), p => AwayFromArrival(p, 6))
+                            ?? StoryObjectSpot(new P2(dock.tx, dock.ty))) is P2 shore) p = shore;
                     else if (b != null && b.npcSpots.Count > 0) { p = b.npcSpots[0]; b.npcSpots.RemoveAt(0); }
                     else if (b != null) p = new P2(b.r.cx, b.r.cy);
                     else p = RandomOpen(lv.entries.TryGetValue("plaza", out var pl) ? pl : new P2(m.w / 2, m.h / 2), 6);
@@ -2576,7 +2660,7 @@ namespace Arthalion
         }
 
         /// <summary>Pola, do których da się dojść z punktu (drzwi przechodnie – także zamknięte na klucz, bo jest wytrych).</summary>
-        internal static bool[] ReachableFrom(Level lv, P2 from)
+        internal static bool[] ReachableFrom(Level lv, P2 from, bool respectCorners = false)
         {
             var m = lv.map;
             var seen = new bool[m.w * m.h];
@@ -2589,6 +2673,7 @@ namespace Arthalion
                 {
                     var n = p + dd;
                     if (!m.In(n) || seen[m.I(n.x, n.y)]) continue;
+                    if (respectCorners && lv.BlocksDiagonalStep(p.x, p.y, n.x, n.y)) continue;
                     var o = lv.ObjectAt(n.x, n.y);
                     if (lv.Blocked(n.x, n.y) && !(o != null && o.kind == "door")) continue;
                     seen[m.I(n.x, n.y)] = true; q.Enqueue(n);
@@ -2770,7 +2855,8 @@ namespace Arthalion
             lv.entries["start"] = lv.entries["stairs_up"];
             RectI far = first; int bd = -1;
             foreach (var r in rooms) { int dd = P2.Cheb(new P2(r.cx, r.cy), start); if (dd > bd) { bd = dd; far = r; } }
-            bool last = depth >= dg.levels;
+            bool formerJondurEnd = d.id == "jondur" && depth == JondurCookDepth;
+            bool last = depth >= dg.levels || formerJondurEnd;
             if (!last)
             {
                 lv.AddObject("stairs_down", far.cx, far.cy, "stairs_down", false, false);
@@ -2783,7 +2869,7 @@ namespace Arthalion
                 var ch = lv.ObjectAt(far.cx, Math.Max(far.y + 1, far.cy - 1));
                 if (ch != null) ch.data = "treasure";   // skarbiec – nie odnawia się
                 if (ch != null) foreach (var t in dg.treasure) if (rng.Chance(t.chance)) ch.items.Add(new ItemStack(t.item, rng.Range(t.min, Math.Max(t.min, t.max))));
-                if (!string.IsNullOrEmpty(dg.boss)) lv.spawns.Add(new SpawnPoint { id = 9000 + depth, x = far.cx, y = far.cy + 1, monster = dg.boss });
+                if (!formerJondurEnd && !string.IsNullOrEmpty(dg.boss)) lv.spawns.Add(new SpawnPoint { id = 9000 + depth, x = far.cx, y = far.cy + 1, monster = dg.boss });
                 if (!string.IsNullOrEmpty(dg.bossScript)) { var o = lv.AddObject("special", far.cx + 1, far.cy, "lanar_sigil", false, false); o.script = dg.bossScript; o.name = db.Text("sigil_" + d.id, "Dziwny znak na posadzce."); }
             }
             // dekoracje wg motywu
@@ -3053,6 +3139,7 @@ namespace Arthalion
             lv.entries["enemies"] = new P2(m.w / 2 + 6, m.h / 2);
             lv.isEncounter = true;
             lv.name = "Na szlaku";
+            ClearCrossingVegetation();
             return lv;
         }
 
@@ -3219,7 +3306,7 @@ namespace Arthalion
                         Room(25, 20, 8, 6); Room(23, 22, 2, 2);   // wschodnia nisza
                         foreach (var p in new[] { new P2(4, 21), new P2(4, 23), new P2(31, 21), new P2(31, 23), new P2(10, 3), new P2(25, 3), new P2(10, 9), new P2(25, 9) }) m.SetF(p.x, p.y, "coffin");
                         var cc = new P2(18, 6);
-                        var altar = lv.AddObject("special", cc.x, cc.y, "lanar_sigil", true, false); altar.name = "Czarny ołtarz";
+                        var altar = lv.AddObject("special", cc.x, cc.y, "black_altar", true, false); altar.name = "Czarny ołtarz";
                         for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) if (dx != 0 || dy != 0) lv.circle.Add(new P2(cc.x + dx, cc.y + dy));
                         foreach (var p in new[] { new P2(cc.x - 2, cc.y - 2), new P2(cc.x + 2, cc.y - 2), new P2(cc.x - 2, cc.y + 2), new P2(cc.x + 2, cc.y + 2) }) m.SetF(p.x, p.y, "candles");
                         for (int i = 0; i < 6; i++) { var p = new P2(rng.Range(14, 22), rng.Range(22, 26)); if (!m.HasF(p.x, p.y)) m.SetF(p.x, p.y, "bones"); }
@@ -3239,6 +3326,7 @@ namespace Arthalion
             }
             lv.scenario = id;
             lv.isEncounter = true;
+            ClearCrossingVegetation();
             return lv;
         }
 

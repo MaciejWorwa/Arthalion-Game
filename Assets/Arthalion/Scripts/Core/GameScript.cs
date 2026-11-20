@@ -131,7 +131,7 @@ namespace Arthalion
                 case "questdone": return state.quests.TryGetValue(arg, out var qd) && qd.done;
                 // lekcja u nauczyciela: lesson:umiejętność:cena_bazowa – dziś jeszcze nie było, poniżej 50 i stać cię
                 case "lesson": { var la = arg.Split(':'); return LessonOpen(la[0]) && pc.gold >= LessonPrice(la[0], la.Length > 1 ? ParseInt(la[1], 50) : 50); }
-                case "lessondone": return LessonToday(arg) && U.GetOr(pc.skills, arg) < LessonCap;
+                case "lessondone": return LessonToday(arg) && stats.PermanentSkill(arg) < LessonCap;
                 case "queststarted": return state.quests.ContainsKey(arg);
                 case "item": { if (SplitOp(arg, out var l, out var op, out var r)) return Compare(CountItem(l), op, r); return CountItem(arg) > 0; }
                 // „masz przy sobie” – w plecaku, na sobie albo w drugim zestawie broni (np. Oko Lanara noszone jako amulet)
@@ -1072,24 +1072,30 @@ namespace Arthalion
         public const int LessonCap = 50;
         public const int LessonMinutes = 120;
         /// <summary>Cena lekcji rośnie z umiejętnością: bazowa przy 0, ×2 przy 20, ×3 przy 40 (zaokrąglona do 5).</summary>
-        public int LessonPrice(string skill, int basePrice) => Math.Max(5, (int)Math.Round(basePrice * (1 + U.GetOr(state.pc.skills, skill) / 20f) / 5f) * 5);
+        public int LessonPrice(string skill, int basePrice) => Math.Max(5, (int)Math.Round(basePrice * (1 + stats.PermanentSkill(skill) / 20f) / 5f) * 5);
         /// <summary>Lekcja tej umiejętności była już dziś (jedna dziennie – ręka i głowa muszą odpocząć).</summary>
         public bool LessonToday(string skill) => Var("lesson_" + skill) == state.time.day + 1;
-        public bool LessonOpen(string skill) => !LessonToday(skill) && U.GetOr(state.pc.skills, skill) < LessonCap;
+        public bool LessonOpen(string skill) => !LessonToday(skill) && stats.PermanentSkill(skill) < LessonCap;
 
-        public bool Lesson(string skill, float gain, int basePrice)
+        float LessonGain(string skill, float amount)
+        {
+            float current = stats.PermanentSkill(skill);
+            return U.Clamp(SkillGain(current, amount), 0, Math.Max(0, LessonCap - current));
+        }
+
+        public bool Lesson(string skill, float amount, int basePrice)
         {
             var pc = state.pc;
             if (!LessonOpen(skill)) { Msg(LessonToday(skill) ? "Na dziś dość nauki – następna lekcja jutro." : "Podstawy już znasz – dalej ucz się {g:sam|sama}, w praktyce.", MsgType.Info); return false; }
             int price = LessonPrice(skill, basePrice);
             if (pc.gold < price) { Msg("Nie stać cię na lekcję (" + Money(price) + ").", MsgType.Bad); return false; }
             pc.gold -= price;
-            float before = U.GetOr(pc.skills, skill);
-            TrainSkill(skill, gain);
-            if (U.GetOr(pc.skills, skill) > LessonCap) pc.skills[skill] = LessonCap;
+            float before = stats.PermanentSkill(skill);
+            pc.skills[skill] = U.GetOr(pc.skills, skill) + LessonGain(skill, amount);
+            float after = stats.PermanentSkill(skill);
             SetVar("lesson_" + skill, state.time.day + 1);
             AdvanceTimeMinutes(LessonMinutes);
-            Msg("Lekcja: " + GameDB.SkillName(skill) + " " + (int)before + " → " + (int)U.GetOr(pc.skills, skill) + " (" + Money(price) + "). Następna lekcja jutro.", MsgType.Good);
+            Msg("Lekcja: " + GameDB.SkillName(skill) + " " + (int)before + " → " + (int)after + " (" + Money(price) + "). Następna lekcja jutro.", MsgType.Good);
             return true;
         }
 
@@ -1122,6 +1128,12 @@ namespace Arthalion
                 var lp = t.Substring(li + 13, le - li - 13).Split(':');
                 t = t.Substring(0, li) + Money(LessonPrice(lp[0], lp.Length > 1 ? ParseInt(lp[1], 50) : 50)) + t.Substring(le + 1);
             }
+            // {lessongain:umiejętność:przyrost_bazowy} – rzeczywisty przyrost z uwzględnieniem limitu nauczyciela.
+            if (t.Contains("{lessongain:")) t = Regex.Replace(t, @"\{lessongain:([a-z0-9_]+):([^}]+)\}", m =>
+            {
+                float gain = LessonGain(m.Groups[1].Value, ParseFloat(m.Groups[2].Value));
+                return gain > 0 && gain < 0.01f ? "<0,01 pkt" : "+" + gain.ToString("0.##", CultureInfo.InvariantCulture).Replace('.', ',') + " pkt";
+            });
             // {rumor} – wieści, {advice} – praktyczna rada na drogę, {secret} – coś mówionego w zaufaniu
             foreach (var kind in RumorKinds)
             {

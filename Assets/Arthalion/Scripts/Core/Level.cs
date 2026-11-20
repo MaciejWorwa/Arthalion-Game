@@ -251,7 +251,12 @@ namespace Arthalion
         public List<P2> route = new List<P2>();
         public List<P2> circle = new List<P2>();
         public RoofDef RoofAt(int x, int y) { foreach (var r in roofs) if (r.Covers(x, y)) return r; return null; }
-        public void AddLabel(string text, int x, int y, string kind, int tx = -1, int ty = -1) { labels.Add(new MapLabel { text = text, x = x, y = y, kind = kind, tx = tx < 0 ? x : tx, ty = ty < 0 ? y : ty }); }
+        public MapLabel AddLabel(string text, int x, int y, string kind, int tx = -1, int ty = -1)
+        {
+            var label = new MapLabel { text = text, x = x, y = y, kind = kind, tx = tx < 0 ? x : tx, ty = ty < 0 ? y : ty };
+            labels.Add(label);
+            return label;
+        }
 
         public string StairLabel(MapObject o)
         {
@@ -307,6 +312,7 @@ namespace Arthalion
         public int x, y;
         public int tx = -1, ty = -1;   // pole, do którego prowadzi kliknięcie na mapie (np. przed drzwiami)
         public string cond, seen;      // podpis ukryty, dopóki warunek nie jest spełniony albo postać nie zobaczy pola (ox, oy)
+        public bool showUnexplored;
         public int ox = -1, oy = -1;
     }
 

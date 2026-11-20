@@ -254,6 +254,44 @@
   "durability": 240
  },
  {
+  "id": "morgras_ripper",
+  "name": "Rozpruwacz",
+  "desc": "Jednoręczny topór wodza morgrasów. Obsydianowe ostrze jest wyszczerbione tak, by szarpać rany.",
+  "type": "weapon",
+  "value": 190,
+  "weight": 1.9,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "rare",
+  "weapon": {
+   "min": 7,
+   "max": 13,
+   "type": "cut",
+   "cls": "axe",
+   "range": 1,
+   "twoHanded": false,
+   "acc": 2,
+   "crit": 14,
+   "armorPen": 0.1
+  },
+  "use": {
+   "statuses": [
+    {
+     "status": "bleed",
+     "duration": 3,
+     "chance": 0.2,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "material": "obsidian",
+  "durability": 100
+ },
+ {
   "id": "mace",
   "name": "Buzdygan",
   "desc": "Obuch skuteczny przeciw pancerzom i kościom nieumarłych.",
@@ -3170,6 +3208,31 @@
   "light": 0
  },
  {
+  "id": "night_wanderer_ring",
+  "name": "Pierścień Nocnego Wędrowca",
+  "desc": "W ciemnym oczku obsydianowej obrączki widać cienki, srebrny sierp.",
+  "type": "armor",
+  "value": 550,
+  "weight": 0.05,
+  "stack": 1,
+  "slot": "ring",
+  "rarity": "rare",
+  "armor": {
+   "armor": 0,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {
+   "darkvision": 2,
+   "kondycja": 1,
+   "speed_pct": 0.05
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
   "id": "golden_ring_council",
   "name": "Złoty Pierścień Rady",
   "desc": "Pierścień członka Rady Złotych Pierścieni w Elonhall.",
@@ -3457,6 +3520,161 @@
   "mods": {},
   "categories": [],
   "tags": [],
+  "light": 0
+ },
+ {
+  "id": "date_sweets",
+  "name": "Słodycze",
+  "desc": "Kulki z daktyli zlepionych miodem.",
+  "type": "food",
+  "value": 6,
+  "weight": 0.16,
+  "stack": 20,
+  "rarity": "common",
+  "use": {
+   "food": 25,
+   "energy": 5
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "apple_compote",
+  "name": "Kompot",
+  "desc": "Jabłka gotowane w wodzie z miodem.",
+  "type": "food",
+  "value": 4,
+  "weight": 0.3,
+  "stack": 20,
+  "rarity": "common",
+  "use": {
+   "food": 18,
+   "energy": 4
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "lard_toast",
+  "name": "Grzanki na smalcu",
+  "desc": "Chleb zrumieniony na wytopionym tłuszczu.",
+  "type": "food",
+  "value": 4,
+  "weight": 0.25,
+  "stack": 20,
+  "rarity": "common",
+  "use": {
+   "food": 32
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "broth",
+  "name": "Rosół",
+  "desc": "Tłusty, rozgrzewający wywar mięsny.",
+  "type": "food",
+  "value": 4,
+  "weight": 0.4,
+  "stack": 20,
+  "rarity": "common",
+  "use": {
+   "food": 26,
+   "statuses": [
+    {
+     "status": "warmth",
+     "duration": 60,
+     "chance": 1,
+     "power": 1
+    }
+   ],
+   "energy": 7
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "soup"
+  ],
+  "light": 0
+ },
+ {
+  "id": "morgras_soup",
+  "name": "Zupa morgrasów",
+  "desc": "Gęsta zupa z mleka wargula i długo gotowanego skałokorzenia.",
+  "type": "food",
+  "value": 18,
+  "weight": 0.3,
+  "stack": 20,
+  "rarity": "common",
+  "use": {
+   "food": 36,
+   "statuses": [
+    {
+     "status": "warmth",
+     "duration": 80,
+     "chance": 1,
+     "power": 1
+    }
+   ],
+   "energy": 10
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "soup"
+  ],
+  "light": 0
+ },
+ {
+  "id": "smoked_szronica",
+  "name": "Wędzona szronica",
+  "desc": "Płetwa szronicy uwędzona w soli.",
+  "type": "food",
+  "value": 15,
+  "weight": 0.3,
+  "stack": 20,
+  "rarity": "common",
+  "use": {
+   "food": 50,
+   "energy": 4
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "fish_soup",
+  "name": "Zupa rybna",
+  "desc": "Rozgrzewająca zupa z płetwy szronicy, zagęszczona chlebem.",
+  "type": "food",
+  "value": 9,
+  "weight": 0.45,
+  "stack": 20,
+  "rarity": "common",
+  "use": {
+   "food": 35,
+   "statuses": [
+    {
+     "status": "warmth",
+     "duration": 70,
+     "chance": 1,
+     "power": 1
+    }
+   ],
+   "energy": 6
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "soup"
+  ],
   "light": 0
  },
  {
@@ -10269,7 +10487,7 @@
   {
     "id": "silver_dagger",
     "name": "Srebrny sztylet",
-    "desc": "Smukłe stalowe ostrze pokryte cienką warstwą srebra. Szczególnie cenione przez łowców nieumarłych.",
+    "desc": "Smukłe stalowe ostrze pokryte cienką warstwą srebra. Szczególnie cenione przez łowców nieumarłych. Zadaje nieumarłym o 25% więcej obrażeń w walce wręcz.",
     "type": "weapon",
     "value": 120,
     "weight": 0.6,
@@ -10299,7 +10517,7 @@
   {
     "id": "silver_sword",
     "name": "Srebrny miecz",
-    "desc": "Stalowe ostrze pokryte srebrem. Broń wykorzystywana przez tych, którzy stawiają czoła istotom powracającym zza grobu.",
+    "desc": "Stalowe ostrze pokryte srebrem. Broń wykorzystywana przez tych, którzy stawiają czoła istotom powracającym zza grobu. Zadaje nieumarłym o 25% więcej obrażeń w walce wręcz.",
     "type": "weapon",
     "value": 200,
     "weight": 1.4,

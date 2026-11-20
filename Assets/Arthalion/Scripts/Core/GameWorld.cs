@@ -163,7 +163,6 @@ namespace Arthalion
             scen = null;
             ApplyLevelState(ls);
             UpdateDeathGate();
-            UpdateStoryObjectVisuals();
             ApplyHouse();
             if (locId == "las_ostatniej_piesni" && Var("arenda_tiara_decided") > 0)
                 foreach (var o in level.objects)
@@ -184,6 +183,7 @@ namespace Arthalion
             BindDeliveryRecipients();
             ApplyFestival();
             ApplyArendaGrove();
+            UpdateStoryObjectVisuals();
             ApplyThadwenFields();
             PlacePlayer(entry);
             EnsureDuelChampion();
@@ -220,23 +220,52 @@ namespace Arthalion
 
         void UpdateStoryObjectVisuals()
         {
-            if (level == null || level.depth != 0) return;
+            if (level == null) return;
             switch (level.locationId)
             {
                 case "zelazny_fort":
-                    var lamps = level.objects.Find(o => o.script == "dialogue:dlg_fort_lamps");
-                    if (lamps == null) break;
                     bool lit = Var("fort_signal_lit") > 0 || Var("fort_signal_done") > 0;
-                    string sprite = lit ? "fort_signal_lamps_lit" : "fort_signal_lamps";
-                    if (lamps.sprite == sprite) break;
-                    lamps.sprite = sprite;
-                    level.InvalidateLights();
+                    SetStorySprite("fort_lamps", lit ? "fort_signal_lamps_lit" : "fort_signal_lamps");
                     break;
                 case "pola_popielne":
-                    var banner = level.objects.Find(o => o.script == "dialogue:dlg_names_elf");
-                    if (banner != null) banner.sprite = Var("names_ribbon_taken") > 0 ? "banner_scorched_bare" : "banner_scorched";
+                    SetStorySprite("names_elf", Var("names_ribbon_taken") > 0 ? "banner_scorched_bare" : "banner_scorched");
+                    break;
+                case "grassdren":
+                    SetStorySprite("wojslaw_family", Var("wojslaw_family_told") > 0 ? "forge_mug_inverted" : "forge_mug");
+                    break;
+                case "wiedzmie_torfowiska":
+                    SetStorySprite("wiesna_rope", Var("wiesna_rope") > 0 ? "wiesna_reeds" : "wiesna_rope");
+                    break;
+                case "bezkresna_puszcza":
+                    SetStorySprite("poacher_camp", Var("poachers_released") > 0 ? "poacher_cages_open" : "poacher_cages");
+                    break;
+                case "las_ostatniej_piesni":
+                    string tiara = "tiara_roots";
+                    if (Var("arenda_seal_done") > 0) tiara = "tiara_roots_sealed";
+                    else if (Var("arenda_roots_stone") > 0) tiara = "tiara_roots_stone";
+                    else if (Var("arenda_tiara_taken") > 0) tiara = "tiara_roots_empty";
+                    else if (Var("arenda_tiara_left") > 0) tiara = "tiara_roots_hidden";
+                    SetStorySprite("arenda_tiara", tiara);
+                    break;
+                case "krwawe_piora":
+                    SetStorySprite("kurrak_skulls", Var("valoran_skulls_taken") > 0 ? "skull_rack_empty" : "skull_rack");
+                    break;
+                case "wzgorza_kurhanow":
+                    SetStorySprite("kurrak_barrow", CheckCond("questdone:sq_kurrak") ? "barrow_restored" : "barrow_dug");
+                    break;
+                case "walenhall":
+                    SetStorySprite("flour_shed", Var("flour_found") > 0 ? "trunk_open" : "trunk");
                     break;
             }
+        }
+
+        void SetStorySprite(string dialogue, string sprite)
+        {
+            string script = "dialogue:dlg_" + dialogue;
+            var story = level.objects.Find(o => o.script == script);
+            if (story == null || story.sprite == sprite) return;
+            story.sprite = sprite;
+            level.InvalidateLights();
         }
 
         void MoveDroppedItemsToStart(LevelState ls)
@@ -520,13 +549,18 @@ namespace Arthalion
                 if (!string.IsNullOrEmpty(def.deathJournal)) { Journal(def.deathJournal); Msg(def.deathJournal, MsgType.Quest); }
                 if (!string.IsNullOrEmpty(def.deathScript)) RunScript(def.deathScript, null);
             }
+            FailQuestsLinkedTo(n.npcId, n.name);
+        }
+
+        void FailQuestsLinkedTo(string id, string name)
+        {
             foreach (var q in db.quests.Values)
             {
-                if (q.npcs == null || !q.npcs.Contains(n.npcId)) continue;
+                if (q.npcs == null || !q.npcs.Contains(id)) continue;
                 if (!state.quests.TryGetValue(q.id, out var qs) || qs.done || qs.failed) continue;
-                FailQuest(q.id, "Śmierć postaci „" + n.name + "” uniemożliwiła dokończenie zadania.");
-                Msg("Zadanie przepadło – " + n.name + " nie żyje.", MsgType.Bad);
-                Journal("„" + q.name + "”: " + n.name + " nie żyje, więc zadanie przepadło.");
+                FailQuest(q.id, "Śmierć postaci „" + name + "” uniemożliwiła dokończenie zadania.");
+                Msg("Zadanie przepadło – " + name + " nie żyje.", MsgType.Bad);
+                Journal("„" + q.name + "”: " + name + " nie żyje, więc zadanie przepadło.");
             }
         }
 
@@ -553,13 +587,17 @@ namespace Arthalion
                     {
                         var def = db.Monster(sa.def);
                         if (def == null) continue;
-                        if (sa.spawn >= 0 && (!points.TryGetValue(sa.spawn, out var sp) || sp.monster != sa.def || !SpawnWindowOpen(sp, def))) continue;
+                        SpawnPoint sp = null;
+                        if (sa.spawn >= 0 && (!points.TryGetValue(sa.spawn, out sp) || sp.monster != sa.def || !SpawnWindowOpen(sp, def))) continue;
                         if (def.tags.Contains("wild_dragon") && !LandDragonWindow(sa.def)) continue;
-                        var m = SpawnMonster(sa.def, sa.x, sa.y, false, seekWater: false);
+                        var home = new P2(sa.homeX, sa.homeY);
+                        var pos = new P2(sa.x, sa.y);
+                        if (sp?.id == MapGenerator.JondurCookSpawn && sp.monster == "morgras_cook" && home != new P2(sp.x, sp.y))
+                            pos = home = new P2(sp.x, sp.y);
+                        var m = SpawnMonster(sa.def, pos.x, pos.y, false, seekWater: false);
                         if (m == null) continue;
                         m.hp = Math.Max(1, sa.hp); m.spawnId = sa.spawn;
-                        if (!Swimmer(m.def) || SwimTile(m.def, sa.homeX, sa.homeY))
-                            m.home = new P2(sa.homeX, sa.homeY);
+                        if (!Swimmer(m.def) || SwimTile(m.def, home.x, home.y)) m.home = home;
                         m.provoked = sa.provoked; m.duelChampion = sa.duelChampion;
                         if (reloading && sa.sleepTurns > 0) AddStatus(m, "sleep", sa.sleepTurns);
                         if (m.duelChampion) m.name = "Harek, czempion Skadry";
@@ -567,8 +605,17 @@ namespace Arthalion
                     else if (sa.kind == "npc")
                     {
                         if (!sa.generic && !CanPlaceNamedNpc(sa.npc, ld)) continue;
-                        var n = CreateNpc(sa.npc, sa.role, sa.race, sa.x, sa.y, sa.shop, sa.dialogue, sa.god, sa.name, sa.generic, sa.outfit, sa.gender);
-                        n.hostile = sa.hostile; n.home = new P2(sa.homeX, sa.homeY);
+                        var pos = new P2(sa.x, sa.y);
+                        var home = new P2(sa.homeX, sa.homeY);
+                        if (!sa.generic && sa.npc != null && level.entries.TryGetValue("dock", out var dock)
+                            && P2.Cheb(home, dock) < 6
+                            && level.pendingNpcs.Find(p => p.npc == sa.npc) is PendingNpc shore && P2.Cheb(new P2(shore.x, shore.y), dock) >= 6)
+                        {
+                            home = new P2(shore.x, shore.y);
+                            pos = FreeSpotNear(home);
+                        }
+                        var n = CreateNpc(sa.npc, sa.role, sa.race, pos.x, pos.y, sa.shop, sa.dialogue, sa.god, sa.name, sa.generic, sa.outfit, sa.gender);
+                        n.hostile = sa.hostile; n.home = home;
                         RestoreNpcHp(n, sa);
                         n.dialogueProfile = sa.dialogueProfile;
                     }

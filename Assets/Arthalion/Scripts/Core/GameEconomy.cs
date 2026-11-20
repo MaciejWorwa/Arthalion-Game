@@ -17,9 +17,13 @@ namespace Arthalion
             {
                 stock = new List<ItemStack>();
                 var r = new Rng(state.seed + Rng.Hash(loc + shopId) + day);
+                bool coastal = sd.stock.Exists(e => e.region != ShopStockRegion.Any)
+                    && (db.Location(loc)?.biome == "coast" || db.routes.Exists(route => route.type == "sea" && (route.a == loc || route.b == loc)));
+                var region = coastal ? ShopStockRegion.Coastal : ShopStockRegion.Inland;
+                bool InRegion(ShopStockEntry entry) => entry.region == ShopStockRegion.Any || entry.region == region;
                 foreach (var e in sd.stock)
                 {
-                    if (!db.items.ContainsKey(e.item)) continue;
+                    if (!InRegion(e) || !db.items.ContainsKey(e.item)) continue;
                     if (r.Chance(e.chance)) stock.Add(new ItemStack(e.item, r.Range(e.min, Math.Max(e.min, e.max))));
                 }
                 // Drimhar: kupiec ma też pancerze na olbrzyma odpowiadające zwykłym z listy (osobne losowanie – reszta towaru bez zmian)
@@ -28,6 +32,7 @@ namespace Arthalion
                     var rg = new Rng(state.seed + Rng.Hash(loc + shopId + "giant") + day);
                     foreach (var e in sd.stock)
                     {
+                        if (!InRegion(e)) continue;
                         string gid = FitForRace(e.item);
                         if (gid == e.item || !db.items.ContainsKey(gid) || stock.Exists(st => st.id == gid)) continue;
                         if (rg.Chance(Math.Max(e.chance, 0.6f))) stock.Add(new ItemStack(gid, 1));
@@ -322,9 +327,8 @@ namespace Arthalion
         public float CraftPower(string station)
         {
             float skill = CraftSkill(station);
-            if (station == "alchemy") return skill;
             if (station == "forge") return skill + (stats.Attr("sila") - 5) * 2;
-            return skill + stats.Attr("percepcja") * 2 + 10;
+            return skill;
         }
 
         public float BrewSuccessChance(RecipeDef r)
@@ -391,7 +395,7 @@ namespace Arthalion
             if (!NearStation(station)) return station == "alchemy" ? "Potrzebujesz stołu alchemicznego lub zestawu alchemika." : station == "forge" ? "Potrzebujesz kowadła i paleniska." : "Potrzebujesz ognia.";
             if (!KnowsRecipe(r)) return "Nie znasz tej receptury.";
             if (CraftPower(station) < r.skill)
-                return station == "alchemy" ? "Wymagana Alchemia " + r.skill + "." : "Ta receptura przekracza twoje umiejętności (trudność " + r.skill + ").";
+                return station == "alchemy" ? "Wymagana Alchemia " + r.skill + "." : station == "cooking" ? "Wymagane Przetrwanie " + r.skill + "." : "Ta receptura przekracza twoje umiejętności (trudność " + r.skill + ").";
             if (ingredients == null)
             {
                 ingredients = new List<string>();

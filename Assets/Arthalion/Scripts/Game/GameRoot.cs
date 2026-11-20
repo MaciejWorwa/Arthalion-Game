@@ -594,8 +594,7 @@ namespace Arthalion.UnityGame
             if (!explored && !(combat && d > 1)) return;
             var a = explored ? lv.ActorAt(t.x, t.y) : null;
             bool visibleActor = a != null && game.CanSee(a);
-            bool hostile = visibleActor && (game.IsHostileToPlayer(a)
-                || a is MonsterActor ma && (ma.def.ai == "aggressive" || ma.def.ai == "ambush"));
+            bool hostile = visibleActor && game.IsPotentiallyHostileToPlayer(a);
             if (combat && d > 1 && !(visibleActor && (hostile || shift) && game.stats.RangedWeapon))
             {
                 MoveByCombatClick(t);

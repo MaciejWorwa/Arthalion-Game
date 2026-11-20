@@ -127,7 +127,8 @@ namespace Arthalion
         }
 
         // ================================================================= cudze schowki (szafy, komody, kufry, skrzynie kupieckie)
-        public bool IsOwnedContainer(MapObject o) => o != null && o.kind == "chest" && o.data2 == "owned" && level != null && level.settlement;
+        public bool IsOwnedContainer(MapObject o) => o != null && o.kind == "chest" && level != null
+            && ((o.data2 == "owned" && level.settlement) || IsJondurCampChest(o));
 
         const float SearchNotice = 0.42f;
         const float OpenLockNotice = 0.48f;
@@ -172,6 +173,7 @@ namespace Arthalion
         public int OwnedContainerRisk(MapObject o)
         {
             if (!IsOwnedContainer(o)) return 0;
+            if (IsJondurCampChest(o)) return o.items.Count > 0 ? JondurCampContainerRisk() : 0;
             double safe = o.items.Count > 0 ? ContainerUnnoticedChance(SearchNotice) : 1;
             if (o.locked)
             {
@@ -198,7 +200,14 @@ namespace Arthalion
                 EndPlayerAction(100);
                 return;
             }
-            var w = ContainerWitness(SearchNotice);
+            bool campChest = IsJondurCampChest(o);
+            if (campChest && JondurCampWitness() is MonsterActor witness)
+            {
+                BreakJondurCampTruce(witness.name + " przyłapuje cię przy kufrze. Obóz zrywa rozejm!");
+                EndPlayerAction(100);
+                return;
+            }
+            var w = campChest ? null : ContainerWitness(SearchNotice);
             if (w != null)
             {
                 EndPlayerAction(100);
@@ -212,7 +221,7 @@ namespace Arthalion
             o.items = TakeAllFitting(o.items);
             foreach (var it in before) { int kept = 0; foreach (var l in o.items) if (l.id == it.id && l.q == it.q) kept += l.count; int took = Math.Max(0, it.count - kept); value += it.id == "gold" ? took : (db.Item(it.id)?.value ?? 0) * took; }
             o.open = true;
-            o.regrowDay = state.time.day + rng.Range(10, 20);
+            if (!campChest) o.regrowDay = state.time.day + rng.Range(10, 20);
             SaveObjectState(o);
             TrainSkill("stealth", 0.6f, 20 + o.lockLevel * 15);
             Msg("Nikt nie widział, jak opróżniasz: " + o.name.ToLowerInvariant() + ".", MsgType.Good);

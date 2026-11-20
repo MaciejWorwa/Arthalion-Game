@@ -294,7 +294,8 @@ namespace Arthalion
         public const int DailyRation = 50;
 
         /// <summary>Jedzenie zabierane w drogę: racje, chleb, ser, owoce, mięso pieczone i suszone… – bez surowego mięsa i drogich przysmaków.</summary>
-        public bool IsTravelFood(ItemDef d) => d != null && d.type == "food" && d.use != null && d.use.food >= 8 && d.id != "raw_meat" && d.value <= Math.Max(3f, d.use.food * 0.6f);
+        public bool IsTravelFood(ItemDef d) => d != null && d.type == "food" && d.use != null && d.use.food >= 8 && d.id != "raw_meat"
+            && (d.tags.Contains("soup") || d.value <= Math.Max(3f, d.use.food * 0.6f));
 
         /// <summary>Na ile dni drogi wystarczy jedzenie w plecaku.</summary>
         public float ProvisionDays()
@@ -332,7 +333,11 @@ namespace Arthalion
         {
             float need = DailyRation * dayFraction, eaten = 0;
             var items = new List<ItemDef>(food.Keys);
-            items.Sort((a, b) => (a.value / (float)a.use.food).CompareTo(b.value / (float)b.use.food));
+            items.Sort((a, b) =>
+            {
+                int soupOrder = a.tags.Contains("soup").CompareTo(b.tags.Contains("soup"));
+                return soupOrder != 0 ? soupOrder : (a.value / (float)a.use.food).CompareTo(b.value / (float)b.use.food);
+            });
             foreach (var item in items)
             {
                 if (eaten >= need - 0.01f) break;
@@ -603,7 +608,7 @@ namespace Arthalion
                 if (pc.food > 0) pc.hp = Math.Min(stats.MaxHp, pc.hp + stats.MaxHp / 5);
                 pc.energy = stats.MaxEnergy;
                 foreach (var el in GameDB.Elements) pc.strain[el] = Math.Max(0, U.GetOr(pc.strain, el) - 12);
-                player.statuses.RemoveAll(s => s.turns < 9999 && !KeepsThroughTravel(s.id));
+                player.statuses.RemoveAll(s => s.turns < 9999 && !s.elapseOnTravel && !KeepsThroughTravel(s.id));
                 // dzień drogi uczy Przetrwania tym więcej, im trudniejszy szlak (bezdroża, góry, pustynia, zima, niebezpieczeństwo)
                 float sd = 25 + RouteDanger(r) * 40 + (r.type == "wild" || r.type == "pass" ? 10 : 0) + (nb == "mountains" || nb == "tundra" || nb == "snow" || nb == "desert" || nb == "swamp" ? 20 : 0) + (Calendar.IsWinter(state.time) ? 10 : 0);
                 TrainSkill("survival", mode == "foot" ? 0.8f : 0.3f, sd);
@@ -624,7 +629,7 @@ namespace Arthalion
             foreach (var s in player.statuses.ToArray())
             {
                 var def = db.Status(s.id);
-                if (def?.travel != "elapse" || s.turns >= 9999) continue;
+                if ((!s.elapseOnTravel && def?.travel != "elapse") || s.turns >= 9999) continue;
                 s.turns -= turns;
                 if (s.turns > 0) continue;
                 RemoveStatus(player, s.id);

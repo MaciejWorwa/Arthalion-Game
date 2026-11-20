@@ -18,15 +18,17 @@ def arm(id,name,desc,slot,value,w,a,rarity="common",mods=None,tags=None,wiki=Non
 # ===================== BROŃ
 weapon("iron_dagger","Żelazny sztylet","Prosty sztylet – przydatny do skórowania i cięcia ziół, w zręcznej ręce zabójczy.",15,0.6,W(2,5,"pierce","dagger",acc=5,crit=8))
 weapon("steel_dagger","Stalowy sztylet","Dobrze wyważony, ostry jak brzytwa.",50,0.6,W(3,7,"pierce","dagger",acc=6,crit=10),"uncommon")
-weapon("silver_dagger","Srebrny sztylet","Stalowe ostrze pokryte srebrem. Zadaje o 25% więcej obrażeń wręcz nieumarłym.",120,0.6,W(3,7,"pierce","dagger",acc=6,crit=10),"uncommon",tags=["silvered"])
+weapon("silver_dagger","Srebrny sztylet","Smukłe stalowe ostrze pokryte cienką warstwą srebra. Szczególnie cenione przez łowców nieumarłych. Zadaje nieumarłym o 25% więcej obrażeń w walce wręcz.",120,0.6,W(3,7,"pierce","dagger",acc=6,crit=10),"uncommon",tags=["silvered"])
 weapon("red_steel_dagger","Sztylet z Czerwonej Stali","Wykuty w Durvanu z rudy Kazallachu. Nie tępi się.",240,0.6,W(5,9,"pierce","dagger",acc=8,crit=12,pen=0.2),"rare",wiki="Czerwona Stal")
 weapon("iron_sword","Żelazny miecz","Typowy miecz najemnika.",35,1.4,W(4,8,"cut","sword"))
 weapon("steel_sword","Stalowy miecz","Miecz z dobrej stali, popularny wśród straży Kaldornu.",95,1.4,W(5,10,"cut","sword",acc=3,crit=2),"uncommon")
-weapon("silver_sword","Srebrny miecz","Stalowe ostrze pokryte srebrem. Zadaje o 25% więcej obrażeń wręcz nieumarłym.",200,1.4,W(5,10,"cut","sword",acc=3,crit=2),"uncommon",tags=["silvered"])
+weapon("silver_sword","Srebrny miecz","Stalowe ostrze pokryte srebrem. Broń wykorzystywana przez tych, którzy stawiają czoła istotom powracającym zza grobu. Zadaje nieumarłym o 25% więcej obrażeń w walce wręcz.",200,1.4,W(5,10,"cut","sword",acc=3,crit=2),"uncommon",tags=["silvered"])
 weapon("red_steel_sword","Miecz z Czerwonej Stali","Rdzawoczerwone ostrze z Durvanu – wytrzymalsze i twardsze niż zwykła stal.",420,1.5,W(8,14,"cut","sword",acc=5,crit=4,pen=0.25),"rare",wiki="Czerwona Stal")
 weapon("iron_axe","Topór","Topór drwala, który awansował na broń.",30,1.8,W(4,9,"cut","axe",crit=4))
 weapon("battle_axe","Topór bojowy","Dwuręczny topór o szerokim ostrzu.",115,3.5,W(7,14,"cut","axe",two=True,crit=6),"uncommon")
 weapon("red_steel_axe","Topór z Czerwonej Stali","Dwuręczny topór krasnoludzkich mistrzów.",460,3.6,W(11,19,"cut","axe",two=True,crit=8,pen=0.25),"rare")
+weapon("morgras_ripper","Rozpruwacz","Jednoręczny topór wodza morgrasów. Obsydianowe ostrze jest wyszczerbione tak, by szarpać rany.",190,1.9,W(7,13,"cut","axe",acc=2,crit=14,pen=0.10),"rare",
+       use={"statuses":[{"status":"bleed","duration":3,"chance":0.20,"power":1}]})
 weapon("mace","Buzdygan","Obuch skuteczny przeciw pancerzom i kościom nieumarłych.",40,2.0,W(4,8,"blunt","mace"))
 # Młot bojowy – jednoręczny (część 29; wcześniej dwuręczny i prawie taki sam jak „Młot dwuręczny”)
 weapon("warhammer","Młot bojowy","Jednoręczny młot o kwadratowym obuchu z krótkim dziobem z tyłu. Wgniata hełmy, a w drugiej ręce zostaje miejsce na tarczę.",110,2.4,W(5,10,"blunt","mace",crit=2,pen=0.1),"uncommon",use={"statuses":[{"status":"stun","duration":1,"chance":0.1,"power":1}]})
@@ -139,14 +141,15 @@ arm("silver_ring","Srebrny pierścień","","ring",60,0.05,A(0),mods={"oglada":1}
 arm("ring_vigor","Pierścień krzepy","","ring",220,0.05,A(0),"uncommon",mods={"hp":10,"kondycja":1})
 arm("ring_focus","Pierścień skupienia","","ring",240,0.05,A(0),"uncommon",mods={"spell":0.1,"energy":8})
 arm("ring_shadow","Pierścień cienia","","ring",230,0.05,A(0),"uncommon",mods={"skill_stealth":10,"evasion":3})
+arm("night_wanderer_ring","Pierścień Nocnego Wędrowca","W ciemnym oczku obsydianowej obrączki widać cienki, srebrny sierp.","ring",550,0.05,A(0),"rare",mods={"darkvision":2,"kondycja":1,"speed_pct":0.05})
 arm("golden_ring_council","Złoty Pierścień Rady","Pierścień członka Rady Złotych Pierścieni w Elonhall.","ring",600,0.05,A(0),"rare",mods={"trade":0.1,"oglada":1})
 
 # ===================== JEDZENIE
-def food(id,name,desc,value,food,w=0.3,st=None,extra=None):
+def food(id,name,desc,value,food,w=0.3,st=None,extra=None,tags=None):
     u = {"food":food}
     if st: u["statuses"]=[{"status":s,"duration":d,"chance":1,"power":1} for s,d in st]
     if extra: u.update(extra)
-    item(id,name,desc,"food",value,w,20,use=u)
+    item(id,name,desc,"food",value,w,20,use=u,tags=tags)
 food("ration","Racja podróżna","Suchary, ser i suszone mięso na jeden dzień drogi.",3,50,0.5)
 food("bread","Chleb","Bochenek chleba.",2,25)
 food("cheese","Ser","Krąg sera.",4,25)
@@ -160,6 +163,13 @@ food("blekitnik","Błękitnik","Miód pitny z Ankandilu – ciemnozłoty z błę
 food("ale","Piwo","",2,8,0.6,[("drunk",60)])
 food("wine","Wino z Winnych Stopni","Słynne wino z Kazalfell.",25,8,0.8,[("drunk",80)])
 food("dates","Daktyle","Z oaz Barin-Amal.",4,20,0.2)
+food("date_sweets","Słodycze","Kulki z daktyli zlepionych miodem.",6,25,0.16,extra={"energy":5})
+food("apple_compote","Kompot","Jabłka gotowane w wodzie z miodem.",4,18,0.30,extra={"energy":4})
+food("lard_toast","Grzanki na smalcu","Chleb zrumieniony na wytopionym tłuszczu.",4,32,0.25)
+food("broth","Rosół","Tłusty, rozgrzewający wywar mięsny.",4,26,0.40,[("warmth",60)],extra={"energy":7},tags=["soup"])
+food("morgras_soup","Zupa morgrasów","Gęsta zupa z mleka wargula i długo gotowanego skałokorzenia.",18,36,0.30,[("warmth",80)],extra={"energy":10},tags=["soup"])
+food("smoked_szronica","Wędzona szronica","Płetwa szronicy uwędzona w soli.",15,50,0.30,extra={"energy":4})
+food("fish_soup","Zupa rybna","Rozgrzewająca zupa z płetwy szronicy, zagęszczona chlebem.",9,35,0.45,[("warmth",70)],extra={"energy":6},tags=["soup"])
 item("horse_feed","Obrok","Owies dla konia – na zimę i pustynię.","food",3,1.0,30)
 item("water","Woda","Fiolka czystej wody – podstawowy rozpuszczalnik alchemików i ratunek na pustyni.","ingredient",1,0.5,20,cats=["Woda"],use={"food":2,"fatigue":-2})
 

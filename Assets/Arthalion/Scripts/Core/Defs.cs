@@ -548,11 +548,19 @@ namespace Arthalion
     [Serializable]
     public class DeathDrop { public string item, cond; }
 
+    public enum ShopStockRegion { Any, Coastal, Inland }
+
+    [Serializable]
+    public class ShopStockEntry : LootEntry
+    {
+        public ShopStockRegion region;
+    }
+
     [Serializable]
     public class ShopDef
     {
         public string id, name;
-        public List<LootEntry> stock = new List<LootEntry>();
+        public List<ShopStockEntry> stock = new List<ShopStockEntry>();
         public List<string> buysTypes = new List<string>();   // jakie typy skupuje (puste = wszystko)
         public float priceMod = 1f;
         public float buyMod = 0.4f;        // ile płaci za towar

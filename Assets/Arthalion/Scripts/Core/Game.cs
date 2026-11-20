@@ -383,6 +383,7 @@ namespace Arthalion
                 for (int i = 0; i < m.visible.Length; i++) if (farSight[i] && level.litMask[i]) m.visible[i] = true;
             }
             for (int i = 0; i < m.visible.Length; i++) if (m.visible[i]) m.explored[i] = true;
+            DiscoverIslandBounty();
             // podpisy obiektów fabularnych: zobaczony obiekt zostaje podpisany na stałe
             foreach (var lb in level.labels)
                 if (lb.seen != null && m.In(lb.ox, lb.oy) && m.visible[m.I(lb.ox, lb.oy)] && Var(lb.seen) == 0) SetVar(lb.seen, 1);
@@ -439,6 +440,9 @@ namespace Arthalion
         /// <summary>Trudność handlu wg wartości transakcji: 1 tal. → 10, 10 → 35, 50 → 57, 100 → 67, 500 → 90.</summary>
         public static float TradeDifficulty(int price) => 10f * (float)Math.Log(Math.Max(0, price) + 1, 2);
 
+        float SkillGain(float current, float amount, float difficulty = -1) =>
+            amount * LearnCurve(current) * (difficulty < 0 ? 1f : Challenge(difficulty, current)) * (1 + stats.Mod("learn"));
+
         /// <summary>Ćwiczenie umiejętności. amount – bazowy przyrost za czynność, difficulty – trudność zadania w skali 0–100
         /// (ujemna = bez mnożnika wyzwania, np. lekcja u nauczyciela). Zwraca faktyczny przyrost.</summary>
         public float TrainSkill(string skill, float amount, float difficulty = -1)
@@ -446,8 +450,7 @@ namespace Arthalion
             var c = state.pc;
             float v = U.GetOr(c.skills, skill);
             if (v >= 100) return 0;
-            float gain = amount * LearnCurve(v) * (difficulty < 0 ? 1f : Challenge(difficulty, v)) * (1 + stats.Mod("learn"));
-            float nv = Math.Min(100, v + gain);
+            float nv = Math.Min(100, v + SkillGain(v, amount, difficulty));
             c.skills[skill] = nv;
             if ((int)nv / 10 > (int)v / 10) Msg("Twoja umiejętność „" + GameDB.SkillName(skill) + "” wzrasta do " + (int)nv + ".", MsgType.Good);
             return nv - v;

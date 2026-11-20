@@ -534,6 +534,21 @@ def hm(name, race, skin, hair, o, hs='short', beard=None, female=False):
     return dress(h, o)
 
 
+def morgras_cook():
+    c = hm('morgras_cook', 'human', '#93989b', '#34323b',
+           dict(shirt='#dbc49b', style='apron', bare_arms=True, pants='#4c403b',
+                boots='#302b2c', hat='bandana', hat_col='#844535', tail='#777980'), hs='bald')
+    copper = ramp(hx('#b8734a'), 5, 0.4)
+    c.thick(21, 22, 26, 12, copper[1], 2)
+    c.ellipse(26, 11.5, 2.6, 3.3, copper[0])
+    c.blob(25.5, 11, 2, 2.8, copper)
+    c.px(24, 11, copper[4])
+    for x, y in ((13, 17), (17, 17), (14, 22)):
+        c.px(x, y, hx('#a87959'))
+    c.outline(k=0.3)
+    return c
+
+
 def skeleton(name, weapon='sword', bow=False, robe=None, crown=False, H=32, big=False):
     b = 'drimhar' if big else 'skeleton'
     h = Hum(b, False, '#ddd6c0', '#ddd6c0', 'bald', None, name)
@@ -657,6 +672,7 @@ def build(db_monsters):
     M['scorpion_rider'] = lambda: rider('scorpion_rider', scorpion('sc_m', '#8a5a2a'), '#a87150', dict(shirt='#8a6a40', style='leather', weapon='spear', hat='bandana', hat_col='#a03a20'))
     M['morgras'] = lambda: hm('morgras', 'human', '#8a8c90', '#3a3a40', dict(shirt='#4a4440', style='leather', bare_arms=True, pants='#3a3430', boots='#2a2420', weapon='mace', tail='#7a7c80'), hs='bald')
     M['morgras_chieftain'] = lambda: hm('morgras_chieftain', 'human', '#7a7c80', '#2a2a30', dict(shirt='#5a5a60', style='plate', bare_arms=True, pants='#3a3430', boots='#2a2420', weapon='hammer', tail='#6a6c70', hat='horned', hat_col='#4a4a50'), hs='bald')
+    M['morgras_cook'] = morgras_cook
     M['drimhar_warrior'] = lambda: hm('drimhar_warrior', 'drimhar', '#a8c0d8', '#f0e8c8', dict(shirt='#8a6a48', style='leather', sleeve='#7a5a3a', pants='#6a4a30', boots='#4a3424', weapon='axe', hat='horned', hat_col='#8a8a90', belt='#4a3020'), beard='braided')
     M['kainer_cultist'] = lambda: hm('kainer_cultist', 'human', '#d9a37c', '#1a1410', dict(ROLE_CULT))
     M['cult_leader'] = lambda: hm('cult_leader', 'human', '#f1c7a5', '#cccccc', dict(ROLE_CULT, shirt='#1e1424', trim='#9a5cff', weapon='staff_dark', cloak='#2a1a30'))

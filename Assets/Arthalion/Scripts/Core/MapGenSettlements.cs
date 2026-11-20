@@ -464,7 +464,7 @@ namespace Arthalion
                 lv.AddObject("well", 58, 53, "cistern_head", true).name = "Studnia podziemnej cysterny";
                 lv.AddLabel("Cysterna", 59, 51, "cistern", 59, 56);
             }
-            lv.entries["npc:strazniczka_aldis"] = new P2(63, 56);
+            lv.entries["npc:strazniczka_aldis"] = new P2(65, 56);
             SettlementWalls(new RectI(7, 43, 84, 37), adobe);
             ScatterFeatures(0.12f, (x, y) => m.zone[m.I(x, y)] == 0 && FreeOutside(x, y) && (y > 80 || x < 6 || x > 92));
             SettlementEntries(new P2(46, 72), new P2(46, 84), "Trakt karawan");
@@ -702,7 +702,7 @@ namespace Arthalion
             SettlementBridge(new P2(26, 73), new P2(46, 73), 3);
             RiverPier(new P2(21, 85), 9, new P2(0, 1), "Port Zachodni", arrival: false);
             RiverPier(new P2(96, 85), 9, new P2(0, 1), "Port Wschodni", arrival: true);
-            lv.entries["npc:harbor_master_gunnar"] = lv.entries["dock"] + new P2(1, 0);
+            lv.entries["npc:harbor_master_gunnar"] = new P2(94, 78);
             SettlementPave(60, 86, 10, 9, "cobble", replaceTerrain: true);
             lv.AddObject("special", 65, 92, "statue", true).name = db.Text("statue_durvan", "Pomnik Ostilgara.");
             lv.AddLabel("Molo Ostilgara", 65, 92, "landmark", 65, 90);

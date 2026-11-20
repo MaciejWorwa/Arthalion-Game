@@ -746,7 +746,7 @@ def trap_kind(kind):
     return c
 
 
-def barrow_dug():
+def barrow_dug(restored=False):
     """Rozkopany kurhan: kopiec ziemi z wyrwą, wokół rozrzucone kości i popiół."""
     c = Canvas(32, 32)
     c.shadow(16, 27, 12, 3, 70)
@@ -755,17 +755,21 @@ def barrow_dug():
     grass = (110, 120, 60, 255)
     for x in range(5, 28, 3):
         c.px(x, 15 + abs(16 - x) // 4, grass)
-    c.ellipse(15, 20, 5, 3, (36, 28, 22, 255)); c.ellipse(15, 19, 3.5, 1.6, (22, 16, 12, 255))
-    bone = (225, 215, 190, 255)
-    c.line(23, 24, 27, 22, bone); c.px(23, 23, bone); c.px(27, 23, bone)
-    c.line(5, 25, 8, 26, bone)
-    for (x, y) in ((20, 27), (11, 27), (25, 26)):
-        c.px(x, y, (60, 56, 52, 255)); c.px(x + 1, y, (90, 86, 80, 255))
+    if restored:
+        for x, y in ((9, 19), (12, 16), (17, 16), (21, 17), (23, 20), (19, 22), (14, 23), (10, 22)):
+            c.ellipse(x, y, 1.7, 1.1, hx('#8e8b81')); c.px(x, y - 1, hx('#b6b2a1'))
+    else:
+        c.ellipse(15, 20, 5, 3, hx('#241c16')); c.ellipse(15, 19, 3.5, 1.6, hx('#16100c'))
+        bone = hx('#e1d7be')
+        c.line(23, 24, 27, 22, bone); c.px(23, 23, bone); c.px(27, 23, bone)
+        c.line(5, 25, 8, 26, bone)
+        for x, y in ((20, 27), (11, 27), (25, 26)):
+            c.px(x, y, hx('#3c3834')); c.px(x + 1, y, hx('#5a5652'))
     c.outline(k=0.4)
     return c
 
 
-def skull_rack():
+def skull_rack(empty=False):
     """Stelaż Kurraka: drewniana rama z czaszkami i czerwonymi piórami."""
     c = Canvas(32, 48)
     c.shadow(16, 45, 11, 2, 80)
@@ -774,10 +778,12 @@ def skull_rack():
         c.rect(x, 12, x + 1, 45, wood[2]); c.vline(x + 1, 12, 45, wood[1])
     for y in (15, 28):
         c.rect(5, y, 27, y + 1, wood[2]); c.hline(5, 27, y, wood[3])
-    bone = ramp((220, 210, 186, 255), 4, 0.3)
-    for (x, y) in ((10, 20), (16, 20), (22, 20), (13, 33), (19, 33)):
-        c.blob(x, y, 2.6, 2.6, bone); c.px(x - 1, y, (30, 24, 20, 255)); c.px(x + 1, y, (30, 24, 20, 255)); c.hline(x - 1, x + 1, y + 2, bone[1])
-        c.px(x, y - 3, (190, 50, 40, 255))
+    if not empty:
+        bone = ramp((220, 210, 186, 255), 4, 0.3)
+        for x, y in ((7, 20), (13, 20), (19, 20), (25, 20), (10, 33), (16, 33), (22, 33)):
+            c.blob(x, y, 2.6, 2.6, bone); c.px(x - 1, y, hx('#1e1814')); c.px(x + 1, y, hx('#1e1814'))
+            c.hline(x - 1, x + 1, y + 2, bone[1]); c.px(x, y + 3, hx('#be3228'))
+        c.ellipse(16, 43, 5, 2, hx('#544031')); c.hline(14, 19, 43, hx('#b15035')); c.px(16, 42, hx('#ee9651'))
     for (x, y) in ((6, 10), (26, 9), (16, 12)):
         c.line(x, y + 3, x + 1, y - 2, (190, 40, 30, 255)); c.px(x + 1, y - 3, (30, 24, 20, 255))
     c.outline(k=0.4)
@@ -1023,6 +1029,7 @@ def build(db_plants):
     entrance('cave').save('objects', 'cave_entrance'); entrance('crypt').save('objects', 'crypt_entrance'); entrance('ruin').save('objects', 'ruin_entrance')
     trap().save('objects', 'trap_hidden')
     barrow_dug().save('objects', 'barrow_dug'); skull_rack().save('objects', 'skull_rack')
+    barrow_dug(True).save('objects', 'barrow_restored'); skull_rack(True).save('objects', 'skull_rack_empty'); n += 2
     for k in TRAP_KINDS:
         trap_kind(k).save('objects', 'trap_' + k); n += 1
     F.statue('statue', '#9a9a9a').save('objects', 'statue')

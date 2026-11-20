@@ -194,7 +194,7 @@ namespace Arthalion.UnityGame
             var placeList = new List<MapLabel>();
             foreach (var lb in lv.labels)
             {
-                if (!Explored(lb.x, lb.y) && !Explored(lb.tx, lb.ty)) continue;
+                if (!lb.showUnexplored && !Explored(lb.x, lb.y) && !Explored(lb.tx, lb.ty)) continue;
                 if (!game.LabelShown(lb)) continue;
                 placeList.Add(lb);
                 var c = S(lb.x, lb.y);

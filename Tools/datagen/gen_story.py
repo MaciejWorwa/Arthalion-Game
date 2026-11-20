@@ -22,6 +22,9 @@ NIGHT_TIRED = ("night", "Ziewa szeroko. „O tej porze? Mów, tylko szybko – j
 HERETIC = ("heresy>=30", "Rozmówca odsuwa się o krok i zerka, czy nikt nie patrzy. „Ludzie różnie o tobie gadają… Czego chcesz?”")
 FARMING_VILLAGES = "loc:marwen|loc:evankan|loc:wzgorza_uciekinierow"
 
+def lesson_preview(skill):
+    return f"{{lessonprice:{skill}:50}}, {{lessongain:{skill}:4}}"
+
 VILLAGER_PROFILES = [
     {"id":"villager_carpenter", "lines":{
         "life":"Robię ławy i stołki. Ostatnio najczęściej wymieniam nogi w tych, które mój ojciec zrobił jeszcze za młodu.",
@@ -195,7 +198,7 @@ dlg("role_innkeeper",
 dlg("role_smith",
     n("start","Uderzenia młota cichną. {greeting} Potrzebujesz ostrza czy pancerza?||{n:Kowal|Kowalka} ociera pot z czoła. „{hello}. Tylko szybko, żelazo stygnie.”||„Hm? Klient czy {g:ciekawski|ciekawska}?” {greeting}",[
         o("Czy mogę skorzystać z twojej kuźni?","forge"),
-        o("Nauczysz mnie fachu? ({lessonprice:smithing:50}, jedna lekcja dziennie)","teach","lesson:smithing:50"),
+        o(f"Nauczysz mnie fachu? ({lesson_preview('smithing')}, jedna lekcja dziennie)","teach","lesson:smithing:50"),
         o("Nauczysz mnie fachu? (dziś już była lekcja)","tomorrow","lessondone:smithing"),
         o("Gdzie nauczę się kuć coś lepszego?","masters"),
         o("Pokażesz mi, jak pokrywać ostrza srebrem?","silver","loc:jondur;!recipe:f_silver_sword|!recipe:f_silver_dagger"),
@@ -212,8 +215,9 @@ dlg("role_smith",
     n("silver","{n:Kowal|Kowalka} wskazuje skrzynkę z rudą. „W tutejszych sztolniach obok złota trafia się i srebro. Na klingę jest za miękkie, ale można nim pokryć stal. Przydaje się, gdy z kurhanu wyjdzie coś, co powinno w nim zostać.”",[
         o("Mam rudę. Pokaż mi oba wzory.","start","item:silver_ore","recipe:f_silver_sword;recipe:f_silver_dagger"),
         o("Poszukam rudy w sztolniach.","start")]),
-    n("teach","{n:Kowal|Kowalka} mierzy cię wzrokiem, potem podaje młot. „Młot prowadzi nadgarstek, nie bark. Widzisz, jak zmienia się kolor? Za późno. Następnym razem wyjmij wcześniej.” Przez dwie godziny poprawia każdy twój ruch.||„Dobra. Najpierw nauczysz się dmuchać miechem, potem trzymać szczypce, a na końcu – może – uderzysz.” {n:Kowal|Kowalka} nie żartuje, ale po dwóch godzinach coś zaczyna ci wychodzić.",[
-        o("Dziękuję, {n:mistrzu|mistrzyni}.","start",None,"lesson:smithing:4:50")]),
+    n("teach","{n:Kowal|Kowalka} mierzy cię wzrokiem, potem wskazuje młot. „Młot prowadzi nadgarstek, nie bark. Pokażę ci, jak poznać po kolorze, kiedy wyjmować stal.”||„Dobra. Najpierw nauczysz się dmuchać miechem, potem trzymać szczypce, a na końcu – może – uderzysz.”",[
+        o(f"Zaczynajmy. ({lesson_preview('smithing')}, 2 godziny)","start","lesson:smithing:50","lesson:smithing:4:50"),
+        o("Innym razem.","start")]),
     n("tomorrow","„Na dziś dość. Ręka musi zapamiętać, czego się nauczyła. Wróć jutro.”||{n:Kowal|Kowalka} kręci głową. „Jedna lekcja dziennie. Więcej i tak byś nie {g:spamiętał|spamiętała}.”",[o("Dobrze.","start")]),
     # każdy kowal (losowo, ale zawsze ten sam – npcpick) zna jedno źródło receptur; rozmowa odsłania je w oknie kuźni
     n("masters","{n:Kowal|Kowalka} odkłada szczypce. „Na płyty idź do Borna Żelazobrodego w Kazalfell. Rysuje wykroje napierśników i nagolenników, a jak przyniesiesz obsydian, pokaże, jak go osadzić w drenirze. Czerwonej Stali nie zdradzi byle komu – tylko przyjacielowi rodu.”",[
@@ -281,7 +285,7 @@ dlg("role_merchant",
 dlg("role_alchemist",
     n("start","{greeting} Uważaj, czego dotykasz – połowa tych fiolek wybucha.||Pracownia pachnie siarką i miętą. „Nie dotykaj tego zielonego! …Ani tego. Właściwie niczego.” {greeting}||{n:Alchemik|Alchemiczka} nie odrywa wzroku od kolby. „Mów. Słucham. Mniej więcej.”",[
         o("Mogę skorzystać z twojego stołu alchemicznego?","table"),
-        o("Poproszę o lekcję alchemii. ({lessonprice:alchemy:50})","teach","lesson:alchemy:50"),
+        o(f"Poproszę o lekcję alchemii. ({lesson_preview('alchemy')})","teach","lesson:alchemy:50"),
         o("Lekcja alchemii – następna jutro.","tomorrow","lessondone:alchemy"),
         o("Skąd brać składniki?","ingredients"),
         o("Czy da się leczyć Piętno żywiołów?","strain"),
@@ -289,7 +293,7 @@ dlg("role_alchemist",
         RUM, o("Bywaj.","end")], returnText="Z kąta słychać, jak woda dochodzi do wrzenia. „Jeszcze coś?”"),
     n("table","„Proszę bardzo. Tylko sprzątnij po sobie i nie mieszaj siarki z czymkolwiek, co kocha ogień.”",[o("[Alchemia] Do pracy.","end",None,"alchemy"),o("Później.","start")]),
     n("teach","„Zacznij od odmierzenia składników. Jeśli wywar zmieni kolor przed dodaniem ostatniej porcji, zdejmij go z ognia. Pokażę ci, jak rozpoznać ten moment.”",[
-        o("Zaczynajmy. ({lessonprice:alchemy:50}, 2 godziny)","start","lesson:alchemy:50","lesson:alchemy:4:50"),
+        o(f"Zaczynajmy. ({lesson_preview('alchemy')}, 2 godziny)","start","lesson:alchemy:50","lesson:alchemy:4:50"),
         o("Innym razem.","start")]),
     n("tomorrow","„Na dziś wystarczy. Wróć jutro, zaczniemy od tego samego wywaru.”",[o("Dobrze.","start")]),
     n("ingredients","„Zioła rosną w dziczy – mlecznik i zimnica prawie wszędzie, szarzyca w chłodnych dolinach, a złamaniec tylko tam, gdzie ziemia napiła się krwi. Części zwierząt bierz z upolowanych bestii. A jeśli połączysz składniki, których receptury nie znasz…” Uśmiecha się krzywo. „Cóż, czasem coś z tego wychodzi. Czasem wychodzą brwi.”",[o("Dzięki.","start")]),
@@ -406,7 +410,7 @@ dlg("role_captain",
 dlg("role_trainer",
     n("start","{greeting} Uczę tych, którzy płacą – jedna lekcja dziennie, a im więcej umiesz, tym drożej. Pokażę ci, od czego {n:zaczynałem|zaczynałam}. Dalej trzeba ćwiczyć w drodze.||{n:Nauczyciel|Nauczycielka} zakłada ręce na piersi. „Chcesz się czegoś nauczyć, czy tylko pomachać kijem? Jedna lekcja dziennie, cena rośnie z tym, co już umiesz. Podstawy pokażę, mistrzem zrobi cię dopiero droga.”",[
         *[x for sk,nm in [("melee","Trening walki wręcz"),("ranged","Trening strzelectwa"),("survival","Nauka przetrwania"),("trade","Lekcja handlu i targowania"),("stealth","Nauka skradania")]
-           for x in (o(nm+". ({lessonprice:"+sk+":50})","done_"+sk,"lesson:"+sk+":50","lesson:"+sk+":4:50"),
+           for x in (o(f"{nm}. ({lesson_preview(sk)})","done_"+sk,"lesson:"+sk+":50","lesson:"+sk+":4:50"),
                      o(nm+" – następna lekcja jutro.","tomorrow","lessondone:"+sk))],
         o("Masz jakąś radę za darmo?","advice"),
         o("Bywaj.","end")]),
@@ -633,7 +637,7 @@ dlg("dlg_bormfar",
         o("Wróćmy do twojego szkicu.","story","quest:main=bormfar;flag:bormfar_paid"),
         o("W Twierdzy wyryli oko z trzema kreskami. Znasz ten znak?","glyph","quest:main=bormfar;flag:read_glyphs"),
         o("[Łowca] Gdzie znaleźliście pierwszy świeży trop?","first_trail","quest:main=bormfar;prof:hunter"),
-        o("[Ogłada] Licze szukają tej samej drogi. Pokaż mi, którędy iść.","story","quest:main=bormfar;oglada>=8"),
+        o("[Ogłada] Licze szukają tej samej drogi. Pokaż mi, którędy iść.","story","quest:main=bormfar;oglada>=10"),
         o("Co się stało z ludźmi z wyprawy?","scar"),
         o("Innym razem.","end")],
       alts=[("flag:dragon_slain|flag:dragon_defeated_wild_blue_dragon","Bormfar odkłada nóż. „Umarł? Czy przy nim ktoś jeszcze zginął?”"),
@@ -724,7 +728,7 @@ dlg("dlg_soltys_przylesie",
             ("questdone:sq_torfun","„O, nasz {g:obrońca|obrończyni}! Bagniarze piją za twoje zdrowie co wieczór – a raczej za darmo, na mój koszt.” Wójt się krzywi. „Czym mogę służyć?”")], returnText="Bogumił nadal trzyma rachunek w dłoni. „To co jeszcze ustalamy?”"),
     n("torfun","„Torfuny. W Hebanowych Moczarach zginęło trzech bagniarzy w tym miesiącu. Stoją w bagnie jak pnie oblepione mchem i czekają, aż ktoś podejdzie.” Ociera czoło. „Ubij trzy, a zapłacę z kasy wsi – sto dwadzieścia talorów.”",[
         o("Zajmę się tym.","end",None,"quest:sq_torfun"),
-        o("[Ogłada] Sto dwadzieścia za trzy potwory? Trzech bagniarzy już zginęło.","haggle","oglada>=6;!flag:torfun_haggle"),
+        o("[Ogłada] Sto dwadzieścia za trzy potwory? Trzech bagniarzy już zginęło.","haggle","oglada>=8;!flag:torfun_haggle"),
         o("Zapytam Olka, czy da się obejść legowiska.","hint",None,"quest:sq_torfun"),o("Nie teraz.","start")]),
     n("haggle","Wójt wierci się na ławie. „No… no dobrze. Dołożę czterdzieści z własnej kieszeni. Ale ani słowa żonie.”",[o("Umowa stoi.","end",None,"quest:sq_torfun;flag:torfun_haggle")]),
     n("hint","„Olek Torfiarz wie najlepiej – siedzi w moczarach od świtu. Mówi, żeby podchodzić cicho albo palić. Ja tam się nie znam, ja liczę worki.”",[o("Dzięki.","start")]),
@@ -1230,17 +1234,19 @@ def clue(id, text, action, cond, choice="[Zapisz w dzienniku]"):
 clue("dlg_wojslaw_clue","Pod przegniłym płaszczem leży trzonek siekiery. Z jednej strony są różnej długości kreski, obok nich imiona napisane ręką dziecka.",
      "flag:wojslaw_clue;journal:W jaskini leży trzonek siekiery Wojsława z imionami dzieci i kreskami ich wzrostu.","!flag:wojslaw_clue")
 dlg("dlg_wojslaw_family",
-    n("start","Pod ścianą kuźni stoi kubek z uchem przewiązanym sznurkiem. Kobieta odgarnia z niego trociny. „Wojsław zawsze pił z tego. Mówił, że ucho naprawi po robocie.”",[
+    n("start","Na niskiej ławie przy ścianie kuźni stoi kubek z uchem przewiązanym sznurkiem. Kobieta odgarnia z niego trociny. „Wojsław zawsze pił z tego. Mówił, że ucho naprawi po robocie.”",[
         o("W jaskini został trzonek z imionami dzieci.","told","flag:wojslaw_clue;!flag:wojslaw_family_told"),
         o("Czy ktoś poszedł go szukać?","search","!flag:wojslaw_family_told"),o("Zostawię cię na chwilę.","end")],
-      alts=[("flag:wojslaw_family_told","Kubek wciąż stoi pod ścianą, teraz odwrócony dnem do góry.")]),
+      alts=[("flag:wojslaw_family_told","Kubek wciąż stoi na ławie, teraz odwrócony dnem do góry.")]),
     n("search","„Fenwick poszedł. Wrócił sam. Za każdym razem, kiedy słyszę kroki przy kuźni, jeszcze wyglądam.”",[LEAVE]),
     n("told","„Tę najkrótszą kreskę wyciął dla najmłodszej. Powiem im dziś po kolacji.”",[
         o("Niech ktoś z tobą posiedzi.","end",None,"flag:wojslaw_family_told;journal:{g:Powiedziałem|Powiedziałam} siostrze Wojsława, co się z nim stało.")]))
 clue("dlg_born_manifest","Na liście ładunków ostatni wóz dopisano węglem. Obok ktoś zaznaczył, że zawrócił przed napaścią.",
      "flag:born_manifest;journal:Rejestr z Bastionu potwierdza, że ostatni wóz karawany Borna zawrócił.","!flag:born_manifest")
-clue("dlg_wiesna_rope","Sznur tkwi w trzcinie, wysoko nad wodą. Jeden koniec spuchł od wilgoci, w drugim węzeł obwiązano dwiema nitkami.",
-     "flag:wiesna_rope;journal:Na brzegu rozlewiska został sznur z węzłem przewiązanym dwiema nitkami.","!flag:wiesna_rope","[Zabierz sznur do Wiesny]")
+dlg("dlg_wiesna_rope",
+    n("start","Sznur tkwi w trzcinie, wysoko nad wodą. Jeden koniec spuchł od wilgoci, w drugim węzeł obwiązano dwiema nitkami.",[
+        o("[Zabierz sznur do Wiesny]","end","!flag:wiesna_rope","flag:wiesna_rope;journal:Na brzegu rozlewiska został sznur z węzłem przewiązanym dwiema nitkami."), LEAVE],
+      alts=[("flag:wiesna_rope","W miejscu, gdzie wisiał sznur, łodygi trzciny są przygięte i odbarwione.")]))
 clue("dlg_slonogrod_manifest","Spod przewróconej ławy wychyla się oprawiona w skórę księga. Spis załóg da się odczytać tam, gdzie kartki ocalił przyschnięty wosk.",
      "flag:slonogrod_manifest;journal:Z doków udało się wydobyć księgę załóg Słonogrodu.","!flag:slonogrod_manifest","[Zabierz księgę]")
 clue("dlg_uspieni_sarcophagus","Spod oszronionego wieku ciągnie się pęknięcie. Zaczyna się od wewnątrz, na wysokości dłoni.",
@@ -1574,7 +1580,7 @@ dlg("dlg_pisarz_lorens",
             ("flag:seal_bribed","Lorens uśmiecha się do ciebie znad rejestru. „Wszystko się zgadza. Co do skrzyni.”")]),
     n("write","„Wszystko. Każdą skrzynię, każdy worek, każdą beczkę. Gdyby nie ja, w tym porcie nikt by nie wiedział, co ma.”",[o("Rozumiem.","start")]),
     n("press","Lorens przestaje pisać. Pióro drży mu w palcach, atrament kapie na kartkę. „To pomyłka. Barka przypłynęła późno, numery się zamazały.” Zniża głos. „Słuchaj. Sto dwadzieścia talorów. Skrzynia i tak wróci do faktora, nikt nie straci złota, a ja nie stracę głowy.”",[
-        o("[Ogłada] Pomyłka? To powiesz straży. Albo powiesz prawdę mnie.","confess","oglada>=6","flag:seal_proof"),
+        o("[Ogłada] Pomyłka? To powiesz straży. Albo powiesz prawdę mnie.","confess","oglada>=11","flag:seal_proof"),
         o("Rejestr wyskrobano, a skrzynię zdjęto na łódź przemytników. Dość kłamstw.","confess","flag:seal_clue_boat;flag:seal_clue_registry","flag:seal_proof"),
         o("[Weź 120 talorów]","bribe",None,"flag:seal_bribed;gold:120;fail:sq_seal:Lorens zapłacił 120 talorów za milczenie. Brannoc nie otrzymał dowodów na jego udział w kradzieży."),
         o("Jeszcze wrócę.","end")]),
@@ -1583,8 +1589,8 @@ dlg("dlg_pisarz_lorens",
     n("bribe","Lorens odlicza monety pod pulpitem, szybko i bez patrzenia. „Faktor dostanie skrzynię. Ty dostałeś swoje. Zapomnijmy o tym.”",[LEAVE]))
 dlg("dlg_seal_crate",
     n("start","W trzcinach, na wpół zanurzona w mule, leży okuta skrzynia. Pieczęć Jonduru na wieku jest cała – głęboki odcisk młota i góry. Obok wymalowano numer: XLII.",[
-        o("[Percepcja] Przyjrzyj się skrzyni","look","quest:sq_seal;!flag:seal_clue_boat;percepcja>=6"),
-        o("[Przetrwanie] Odczytaj ślady w mule","look","quest:sq_seal;!flag:seal_clue_boat;survival>=15"),
+        o("[Percepcja] Przyjrzyj się skrzyni","look","quest:sq_seal;!flag:seal_clue_boat;percepcja>=10"),
+        o("[Przetrwanie] Odczytaj ślady w mule","look","quest:sq_seal;!flag:seal_clue_boat;survival>=40"),
         o("[Obejrzyj skrzynię]","plain","quest:sq_seal;!flag:seal_clue_boat"),
         LEAVE]),
     n("look","Na boku skrzyni są świeże otarcia od liny i smoła – taką smaruje się łodzie, nie barki. W mule odcisnął się kil płaskodennej łodzi i ślady butów, które prowadzą w głąb rozlewiska, ku dymowi nad trzcinami.",[
@@ -1603,7 +1609,7 @@ dlg("dlg_seal_camp",
     n("busy","Najpierw trzeba się pozbyć przemytników.",[LEAVE]))
 dlg("dlg_seal_registry",
     n("start","Gruba księga przykuta łańcuchem do pulpitu. Strona z barką z Jonduru: skrzynie od XXXII do XLIII – bez XLII. Wpis jest czysty i równy.",[
-        o("[Percepcja] Przyjrzyj się stronie pod światło","scraped","quest:sq_seal;!flag:seal_clue_registry;percepcja>=5"),
+        o("[Percepcja] Przyjrzyj się stronie pod światło","scraped","quest:sq_seal;!flag:seal_clue_registry;percepcja>=9"),
         o("[Policz skrzynie]","count","quest:sq_seal;!flag:seal_clue_registry"),
         LEAVE]),
     n("scraped","Pod światło widać, że pergamin w jednym miejscu jest cieńszy – ktoś go wyskrobał nożem i zapisał na nowo. Pismo jest to samo co na całej stronie, a rejestr prowadzi tylko jeden człowiek.",[
@@ -1675,7 +1681,7 @@ dlg("dlg_magister_teodor",
 dlg("dlg_brenna",
     n("start","Kobieta o twarzy Bormfara – z tą samą blizną nad brwią – składa na stole jego mapy. Na twój widok kładzie dłoń na nożu. „Wiem, kim jesteś. Mów, czego chcesz, i wyjdź.”",[
         o("Kupię szkic drogi do leża w Wichrowych Grzbietach. (150 talorów)","story","quest:main=bormfar;gold>=150","gold:-150"),
-        o("[Ogłada] Licze szukają tej samej drogi. Twój ojciec chciałby, żeby ktoś ich wyprzedził.","story","quest:main=bormfar;oglada>=8"),
+        o("[Ogłada] Licze szukają tej samej drogi. Twój ojciec chciałby, żeby ktoś ich wyprzedził.","story","quest:main=bormfar;oglada>=10"),
         o("Odejdę.","end")]),
     n("story","Brenna rzuca na stół pomięty szkic, nie patrząc ci w oczy. „Trzy doliny na południe od Aethren. Półka, na której nagle przestaje wiać. Za nią lód i rozpadlina.” Odwraca się do okna. „Weź to i nie wracaj.”",[
         o("[Weź szkic leża]","end","quest:main=bormfar","flag:bormfar_told;flag:know_lair;discover:wichrowe_grzbiety;give:bormfar_journal")]))
@@ -1692,7 +1698,7 @@ dlg("dlg_bounty_hunter_edren",
         o("Podejmuję się pościgu.","route","!queststarted:sq_head_price",
           "quest:sq_head_price;discover:wyspy_przekletych;journal:Edren Vosk zaznaczył Wyspy Przeklętych na mapie. Na archipelag pływają miejscowe załogi z Szarego Języka."),
         o("Jeszcze się zastanowię.","start")]),
-    n("route","Edren pokazuje na mapie półwysep na południu Ant-Ryianu. „Na ostatni odcinek bierz załogę z Szarego Języka. Tutejsi kapitanowie nie znają przejścia przez rafy.”",[o("Ruszam.","end")]),
+    n("route","Edren pokazuje na mapie półwysep na południu Ant-Ryianu. „Na ostatni odcinek bierz załogę z Szarego Języka. Tutejsi kapitanowie nie znają przejścia przez rafy. Na wyspie szukaj z dala od lądowiska. Zbieg nie siedziałby tam, gdzie przypływają łodzie.”",[o("Ruszam.","end")]),
     n("head","Edren rozsuwa płótno i sprawdza bliznę nad uchem. „Zgadza się. Za tę głowę płacę tyle, ile obiecałem.”",[
         o("[Oddaj głowę i odbierz nagrodę]","end","quest:sq_head_price=report_head;item:rolan_head",
           "take:rolan_head;complete:sq_head_price;journal:Edren potwierdził śmierć Rolana i wypłacił nagrodę za list gończy.")]),
@@ -1719,6 +1725,21 @@ dlg("dlg_bounty_register",
     n("match","Numer i odcisk wyszczerbionej pieczęci na rozkazie zgadzają się z odprawą łodzi rewidenta. W rejestrze pod zgodą na wypłynięcie widnieje podpis Venna. Na sąsiedniej stronie dowódca wachty potwierdza, że Rolan od zmierzchu do świtu stał z nim na ostrodze.",[
         o("[Przepisz oba wpisy dla Edrena]","end","quest:sq_head_price=verify;item:venn_order",
           "stage:sq_head_price:report_truth;journal:Rejestr odpraw potwierdza autentyczność rozkazu Venna i zawiera podpisane alibi Rolana.")]))
+dlg("dlg_morgras_cook",
+    n("start","Przy ścianie szaroskóry morgras podważa włókna skałokorzenia. Gdy cię dostrzega, odkłada nóż. „Krag. Gotuję dla wodza pod następnymi schodami. Na dole wartownicy nie znają cię po głosie, więc trzymaj się od nich z daleka.”",[
+        o("Czego szukasz?","offer","!queststarted:sq_morgras_cook"),
+        o("[Oddaj składniki]","done","quest:sq_morgras_cook;item:skalokorzen_fibers>=2;item:raw_meat;item:salt",
+          "take:skalokorzen_fibers:2;take:raw_meat:1;take:salt:1;complete:sq_morgras_cook"),
+        o("A jeśli zajrzę do waszego obozu?","camp","questdone:sq_morgras_cook"),
+        LEAVE],act="flag:morgras_camp_known",speaker="Krag, kucharz morgrasów",
+      alts=[("questdone:sq_morgras_cook","Krag otrzepuje ręce o fartuch. „Zupa wyszła gęsta. Wódz jeszcze przy ogniu?”"),
+            ("quest:sq_morgras_cook","„Dwa włókna skałokorzenia, mięso i sól. W mleku wargula to wszystko zmięknie, tylko trzeba cierpliwości.”")]),
+    n("offer","„Wódz czeka na swoją miskę. Mleko mam, ale skończyła się sól, a korzenie z tej ściany są suche jak kości. Przynieś dwa dobre włókna skałokorzenia, kawałek surowego mięsa i sól. Pokażę ci, jak gotujemy, i dam wartownikom znać, że jesteś gościem.”",[
+        o("Przyniosę składniki.","end",None,"quest:sq_morgras_cook"),LEAVE],speaker="Krag, kucharz morgrasów"),
+    n("done","Krag nacina włókna w poprzek. „Rozgotuj je do miękkości. Potem powoli dolewaj mleka, bo przy gwałtownym ogniu przywrze. A na dole możesz podejść do ognia. Powiem wodzowi, kto dostarczył składniki.”",[LEAVE],speaker="Krag, kucharz morgrasów"),
+    n("camp","„Możesz wejść i ogrzać ręce. Kufer przy skórzanym namiocie należy do wodza. Rozpruwacza trzyma dla siebie.”",[LEAVE],
+      speaker="Krag, kucharz morgrasów",
+      alts=[("flag:morgras_camp_betrayed","„Wódz cofnął swoje słowo. Jeśli wrócisz na dół, wartownicy przywitają cię bronią.”")]))
 write("dialogues", DL)
 
 
@@ -1732,7 +1753,9 @@ QUEST_NPCS["sq_front_convoy"] = ["quartermaster_irmina"]
 QUEST_NPCS["sq_dune_caravan"] = ["ashdath_elder"]
 QUEST_NPCS["sq_head_price"] = ["bounty_hunter_edren"]
 QUEST_NPCS["sq_ancestors_hammer"] = ["durvan_smith_bram"]
+QUEST_NPCS["sq_morgras_cook"] = ["morgras_cook"]
 QUEST_RESOLUTIONS = {
+    "sq_morgras_cook": "Krag dostał składniki na posiłek dla wodza. W zamian zdradził przepis na zupę morgrasów i uzyskał zgodę na wejście do obozu w sztolniach Jonduru.",
     "main": "Morvath został pokonany, a los Klucza Tigarusa rozstrzygnął się przy Wrotach Śmierci.",
     "sq_torfun": "Torfuny przestały napadać na bagniarzy przy składzie torfu. Wójt Przylesia może posłać ludzi z powrotem do pracy.",
     "sq_honey": "Pim dostał płatki modrzenicy dla swoich pszczół. W podzięce podzielił się przepisem na Esencję Nocy.",
@@ -1935,7 +1958,7 @@ quest("sq_names","Imiona na pomniku","Hadrek z Xulvanu nie może skończyć tabl
   stage("report","Wróć do Hadreka do Xulvanu.",[],None,marker="xulvan")],xp=450,gold=200,level=6,region="mardania")
 quest("sq_head_price","Cena głowy","Edren Vosk, łowca nagród z Białego Nabrzeża w Amalren, szuka Rolana Mertha. Skazany za zabójstwo królewskiego rewidenta i dwóch strażników zbiegł na południe.",[
   stage("search","Popłyń z Szarego Języka na Wyspy Przeklętych i odszukaj Rolana Mertha.",[],marker="wyspy_przekletych"),
-  stage("rescue","Rolan odpiera atak przy miejscu lądowania. Pokonaj napastników, zanim go zabiją.",[
+  stage("rescue","Rolan odpiera atak przy wraku w głębi wyspy. Pokonaj napastników, zanim go zabiją.",[
       ob("flag","flag:island_skeleton_slain",text="Pokonaj szkielet"),
       ob("flag","flag:island_ghoul_slain",text="Pokonaj ghula")],"listen",marker="wyspy_przekletych"),
   stage("listen","Rolan przeżył atak. Możesz wysłuchać jego wersji wydarzeń.",[],marker="wyspy_przekletych"),
@@ -1945,4 +1968,9 @@ quest("sq_head_price","Cena głowy","Edren Vosk, łowca nagród z Białego Nabrz
   stage("verify","Porównaj rozkaz Venna z rejestrem odpraw i wacht na Białym Nabrzeżu w Amalren.",[],marker="amalren"),
   stage("report_truth","Pokaż Edrenowi rozkaz Venna i odpisy z rejestru. Razem przedstawicie dowody sędziemu portowemu.",[],marker="amalren"),
 ],xp=850,gold=450,level=8,region="mardania")
+quest("sq_morgras_cook","Miska dla wodza","Krag, kucharz z drugiego poziomu sztolni Jonduru, potrzebuje świeżych składników. Obiecał nauczyć cię gotować zupę morgrasów i zapewnić gościnę w obozie piętro niżej.",[
+  stage("collect","Zdobądź dwa włókna skałokorzenia, surowe mięso i sól.",[
+      ob("collect","skalokorzen_fibers",2),ob("collect","raw_meat"),ob("collect","salt")],"report",marker="jondur"),
+  stage("report","Zanieś składniki Kragowi na drugi poziom kopalni. Po oddaniu możesz zejść do obozu morgrasów.",[],None,marker="jondur")
+],xp=180,onComplete="recipe:c_morgras_soup;flag:morgras_camp_truce",level=5,region="ligort")
 write("quests", Q)

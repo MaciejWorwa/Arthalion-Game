@@ -275,7 +275,7 @@
     "name": "Kubek przy kuźni",
     "dialogue": "dlg_wojslaw_family",
     "landmark": "smith",
-    "sprite": "sign_smith"
+    "sprite": "forge_mug"
    }
   ]
  },
@@ -349,13 +349,15 @@
    {
     "depth": -1,
     "name": "Trzonek siekiery",
-    "dialogue": "dlg_wojslaw_clue"
+    "dialogue": "dlg_wojslaw_clue",
+    "sprite": "notched_axe_handle"
    },
    {
     "depth": 0,
     "name": "Ślad Równego Żywiołom: ziemia",
     "dialogue": "dlg_rowny_earth",
-    "monster": "rowny_earth"
+    "monster": "rowny_earth",
+    "sprite": "exile_shield"
    }
   ]
  },
@@ -383,7 +385,7 @@
    "id": "jondur_mine",
    "name": "Złote sztolnie Jonduru",
    "theme": "mine",
-   "levels": 2,
+   "levels": 3,
    "monsters": {
     "cave_bat": 1,
     "rock_snail": 1,
@@ -461,7 +463,7 @@
     "depth": 0,
     "name": "Ścieżka do obozu rozbójników",
     "dialogue": "dlg_camp_path",
-    "sprite": "sign_generic"
+    "sprite": "marked_camp_trail"
    }
   ]
  },
@@ -498,7 +500,8 @@
     "depth": 0,
     "name": "Ślad Równego Żywiołom: lód",
     "dialogue": "dlg_rowny_ice",
-    "monster": "rowny_ice"
+    "monster": "rowny_ice",
+    "sprite": "exile_helmet"
    }
   ]
  },
@@ -622,7 +625,8 @@
     "depth": 0,
     "name": "Ślad Równego Żywiołom: woda",
     "dialogue": "dlg_rowny_water",
-    "monster": "rowny_water"
+    "monster": "rowny_water",
+    "sprite": "exile_water_inscription"
    }
   ]
  },
@@ -664,6 +668,7 @@
     "depth": 0,
     "name": "Skrzynia w trzcinach",
     "dialogue": "dlg_seal_crate",
+    "landmark": "reeds",
     "sprite": "chest",
     "labelIf": "queststarted:sq_seal"
    },
@@ -672,7 +677,7 @@
     "name": "Ognisko przemytników",
     "dialogue": "dlg_seal_camp",
     "monster": "wrzatnik",
-    "sprite": "campfire",
+    "sprite": "smuggler_camp",
     "labelIf": "flag:seal_clue_boat"
    }
   ]
@@ -809,12 +814,13 @@
     "name": "Ukryte klatki kłusowników",
     "dialogue": "dlg_poacher_camp",
     "monster": "poacher",
-    "sprite": "chest"
+    "sprite": "poacher_cages"
    },
    {
     "depth": -1,
     "name": "Słowa Równego Żywiołom: ogień",
-    "dialogue": "dlg_rowny_fire"
+    "dialogue": "dlg_rowny_fire",
+    "sprite": "exile_fire_inscription"
    }
   ]
  },
@@ -1387,7 +1393,8 @@
     "depth": 0,
     "name": "Sznur u brzegu",
     "dialogue": "dlg_wiesna_rope",
-    "monster": "topielica"
+    "monster": "topielica",
+    "sprite": "wiesna_rope"
    }
   ]
  },
@@ -1460,7 +1467,8 @@
    {
     "depth": -1,
     "name": "Obręcz między korzeniami",
-    "dialogue": "dlg_arenda_tiara"
+    "dialogue": "dlg_arenda_tiara",
+    "sprite": "tiara_roots"
    }
   ]
  },
@@ -1663,7 +1671,7 @@
     "depth": -1,
     "name": "Księga załóg",
     "dialogue": "dlg_slonogrod_manifest",
-    "sprite": "lectern"
+    "sprite": "crew_manifest"
    }
   ]
  },
@@ -2128,7 +2136,8 @@
    {
     "depth": -1,
     "name": "Sarkofag ze śladem pęknięcia",
-    "dialogue": "dlg_uspieni_sarcophagus"
+    "dialogue": "dlg_uspieni_sarcophagus",
+    "sprite": "frosted_sarcophagus"
    }
   ],
   "house": {
@@ -3413,7 +3422,8 @@
     "depth": 0,
     "name": "Ślad Równego Żywiołom: powietrze",
     "dialogue": "dlg_rowny_air",
-    "monster": "rowny_air"
+    "monster": "rowny_air",
+    "sprite": "exile_pennant"
    }
   ]
  },
@@ -3951,7 +3961,8 @@
     "depth": 0,
     "name": "Zastawki kaskady",
     "dialogue": "dlg_cascade_middle",
-    "landmark": "cascade"
+    "landmark": "cascade",
+    "sprite": "sluice_jam"
    }
   ]
  }
