@@ -3051,12 +3051,12 @@
  {
   "id": "harvest_wreath",
   "name": "Dożynkowy wianuszek",
-  "desc": "Wianuszek z kłosów, maków i chabrów, upleciony przez starościnę dożynek dla zwycięzcy zawodów. Ludzie uśmiechają się na jego widok.",
+  "desc": "Wieniec z maków, chabrów i kłosów, noszony na głowie. Starościna dożynek uplotła go dla zwycięzcy zawodów.",
   "type": "armor",
   "value": 60,
   "weight": 0.1,
   "stack": 1,
-  "slot": "amulet",
+  "slot": "head",
   "rarity": "uncommon",
   "armor": {
    "armor": 0,
@@ -3069,7 +3069,9 @@
    "trade": 0.05
   },
   "categories": [],
-  "tags": [],
+  "tags": [
+   "fits_all"
+  ],
   "light": 0
  },
  {
@@ -7409,10 +7411,19 @@
   "stack": 10,
   "rarity": "legendary",
   "use": {
-   "script": "attr:wola:1;strain:fire:-100;bond:fire",
+   "script": "bond:fire",
+   "strain": {
+    "fire": -100
+   },
    "statuses": [
     {
      "status": "focused",
+     "duration": 600,
+     "chance": 1,
+     "power": 1
+    },
+    {
+     "status": "essence_ward_fire",
      "duration": 600,
      "chance": 1,
      "power": 1
@@ -7422,6 +7433,7 @@
   "mods": {},
   "categories": [],
   "tags": [
+   "fixed_status_duration",
    "vial",
    "drink"
   ],
@@ -7438,10 +7450,19 @@
   "stack": 10,
   "rarity": "legendary",
   "use": {
-   "script": "attr:wola:1;strain:earth:-100;bond:earth",
+   "script": "bond:earth",
+   "strain": {
+    "earth": -100
+   },
    "statuses": [
     {
      "status": "focused",
+     "duration": 600,
+     "chance": 1,
+     "power": 1
+    },
+    {
+     "status": "essence_ward_earth",
      "duration": 600,
      "chance": 1,
      "power": 1
@@ -7451,6 +7472,7 @@
   "mods": {},
   "categories": [],
   "tags": [
+   "fixed_status_duration",
    "vial",
    "drink"
   ],
@@ -7467,10 +7489,19 @@
   "stack": 10,
   "rarity": "legendary",
   "use": {
-   "script": "attr:wola:1;strain:air:-100;bond:air",
+   "script": "bond:air",
+   "strain": {
+    "air": -100
+   },
    "statuses": [
     {
      "status": "focused",
+     "duration": 600,
+     "chance": 1,
+     "power": 1
+    },
+    {
+     "status": "essence_ward_air",
      "duration": 600,
      "chance": 1,
      "power": 1
@@ -7480,6 +7511,7 @@
   "mods": {},
   "categories": [],
   "tags": [
+   "fixed_status_duration",
    "vial",
    "drink"
   ],
@@ -7496,10 +7528,19 @@
   "stack": 10,
   "rarity": "legendary",
   "use": {
-   "script": "attr:wola:1;strain:ice:-100;bond:ice",
+   "script": "bond:ice",
+   "strain": {
+    "ice": -100
+   },
    "statuses": [
     {
      "status": "focused",
+     "duration": 600,
+     "chance": 1,
+     "power": 1
+    },
+    {
+     "status": "essence_ward_ice",
      "duration": 600,
      "chance": 1,
      "power": 1
@@ -7509,6 +7550,7 @@
   "mods": {},
   "categories": [],
   "tags": [
+   "fixed_status_duration",
    "vial",
    "drink"
   ],
@@ -7525,10 +7567,19 @@
   "stack": 10,
   "rarity": "legendary",
   "use": {
-   "script": "attr:wola:1;strain:water:-100;bond:water",
+   "script": "bond:water",
+   "strain": {
+    "water": -100
+   },
    "statuses": [
     {
      "status": "focused",
+     "duration": 600,
+     "chance": 1,
+     "power": 1
+    },
+    {
+     "status": "essence_ward_water",
      "duration": 600,
      "chance": 1,
      "power": 1
@@ -7538,6 +7589,7 @@
   "mods": {},
   "categories": [],
   "tags": [
+   "fixed_status_duration",
    "vial",
    "drink"
   ],

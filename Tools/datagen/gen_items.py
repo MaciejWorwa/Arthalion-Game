@@ -134,7 +134,7 @@ for g, n, m in [("vinri","Symbol Vinriego (krąg z kroplą)",{"resist_water":0.1
     arm("symbol_"+g,n,"Święty symbol. Wierni noszą go na szyi.","amulet",40,0.1,A(0),mods=m)
 arm("lanar_eye","Oko Lanara","Kryształ z trzecim okiem wyrzeźbionym w środku. Pozwala dostrzec przepływy energii.","amulet",950,0.1,A(0),"legendary",mods={"sight":2,"spell":0.12,"darkvision":3})
 arm("ash_feather","Popielne Pióro","Amulet Kurraka: pióro kurhańca zatopione w zastygłym popiele z kości. Ciepłe w dotyku – płomienie ustępują przed tym, kto je nosi, i chętniej go słuchają.","amulet",340,0.1,A(0),"rare",mods={"resist_fire":0.25,"spell_fire":0.1,"wola":1})
-arm("harvest_wreath","Dożynkowy wianuszek","Wianuszek z kłosów, maków i chabrów, upleciony przez starościnę dożynek dla zwycięzcy zawodów. Ludzie uśmiechają się na jego widok.","amulet",60,0.1,A(0),"uncommon",mods={"oglada":1,"trade":0.05})
+arm("harvest_wreath","Dożynkowy wianuszek","Wieniec z maków, chabrów i kłosów, noszony na głowie. Starościna dożynek uplotła go dla zwycięzcy zawodów.","head",60,0.1,A(0),"uncommon",mods={"oglada":1,"trade":0.05},tags=["fits_all"])
 arm("arenda_amulet","Amulet kręgu Arendy","Krążek z kory zalanej srebrem, przewiązany korzeniem, który nie usycha. Druidzi z kręgu Arendy dają go tym, którzy oddali lasowi to, co do niego należy.","amulet",420,0.1,A(0),"rare",mods={"kondycja":1,"resist_death":0.15})
 arm("ancestor_stone","Kamień Przodków","Krasnoludzki kamień, w którym ukryto duszę przodka. Szepcze, gdy grozi niebezpieczeństwo.","amulet",300,0.5,A(0),"rare",mods={"resist_death":0.3,"wola":1})
 arm("silver_ring","Srebrny pierścień","","ring",60,0.05,A(0),mods={"oglada":1})
@@ -346,7 +346,9 @@ pot("earth_weight","Ciężar Ziemi","Zwiększa odporność i więź z ziemią.",
 pot("stoneskin_salve","Maść Kamiennej Skóry","Tymczasowo zwiększa twardość skóry.",90,{"statuses":S(("stone_skin_salve",200,1))},"uncommon")
 pot("luck_elixir","Eliksir Szczęścia","Zwiększa prawdopodobieństwo korzystnych zbiegów okoliczności.",500,{"statuses":S(("luck",600,1))},"rare")
 for eid, nm, el in [("essence_fire","Esencja Ognia","fire"),("essence_earth","Esencja Ziemi","earth"),("essence_storm","Esencja Burzy","air"),("essence_frost","Esencja Mrozu","ice"),("essence_water","Esencja Wody","water")]:
-    pot(eid, nm, "Najrzadszy i najdroższy wytwór alchemiczny świata. Trwale wzmacnia więź z żywiołem.", 15000, {"script":"attr:wola:1;strain:"+el+":-100;bond:"+el,"statuses":S(("focused",600,1))},"legendary")
+    pot(eid, nm, "Najrzadszy i najdroższy wytwór alchemiczny świata. Trwale wzmacnia więź z żywiołem.", 15000,
+        {"script":"bond:"+el,"strain":{el:-100},"statuses":S(("focused",600,1),("essence_ward_"+el,600,1))},
+        "legendary",tags=["fixed_status_duration"])
 pot("holy_water","Woda święcona","Poświęcona w świątyni. Rani nieumarłych – rzuć w cel.",15,{"throwAbility":"throw_holy"})
 pot("bandage","Bandaż","Tamuje krwawienie i leczy drobne rany.",4,{"heal":8,"cure":["bleed"]})
 pot("incense","Kadzidło","Pomaga w modlitwie (+wiara).",10,{"faith":1})

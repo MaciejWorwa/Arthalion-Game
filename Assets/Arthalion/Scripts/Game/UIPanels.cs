@@ -743,7 +743,7 @@ namespace Arthalion.UnityGame
                 var row = new Rect(lr.x + 6, y, half - 12, 40);
                 UIStyle.Icon(new Rect(row.x, row.y + 2, 36, 36), SpriteLib.Get("icons", ab.icon));
                 GUI.Label(new Rect(row.x + 42, row.y + 2, half - 160, 20), ab.name + (ab.kind == "passive" ? UIStyle.Col(" (pasywna)", UIStyle.dim) : ""), UIStyle.label);
-                GUI.Label(new Rect(row.x + 42, row.y + 20, half - 160, 18), UIStyle.Col(ab.kind == "passive" ? "" : (ab.energy > 0 ? "Energia " + ab.energy : "") + (ab.strain > 0 ? " · Piętno " + ab.strain : ""), UIStyle.dim), UIStyle.labelSmall);
+                GUI.Label(new Rect(row.x + 42, row.y + 20, half - 160, 18), UIStyle.Col(ab.kind == "passive" ? "" : (ab.energy > 0 ? "Energia " + game.SpellEnergy(ab) : "") + (ab.strain > 0 ? " · Piętno " + ab.strain : ""), UIStyle.dim), UIStyle.labelSmall);
                 if (ab.kind != "passive" && GUI.Button(new Rect(row.xMax - 96, row.y + 6, 92, 26), "Na pasek " + HotbarPageLabel, UIStyle.buttonSmall)) AssignHotbar("a:" + id);
                 if (row.Contains(Event.current.mousePosition)) tooltipText = AbilityTip(ab);
                 y += 42;

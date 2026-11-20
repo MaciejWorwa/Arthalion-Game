@@ -963,7 +963,7 @@ namespace Arthalion
             }
             else if (u.faith < 0) ChangeFaith(u.faith);
             foreach (var e in u.statuses)
-                AddStatus(player, e.status, (int)(e.duration * qm * (db.Status(e.status)?.good == true ? brew : 1f)), e.power,
+                AddStatus(player, e.status, d.tags.Contains("fixed_status_duration") ? e.duration : (int)(e.duration * qm * (db.Status(e.status)?.good == true ? brew : 1f)), e.power,
                     elapseOnTravel: e.status == "warmth" && d.type == "food" && !d.tags.Contains("alcohol"));
             foreach (var cu in u.cure) RemoveStatus(player, cu);
             foreach (var kv in u.weaken)

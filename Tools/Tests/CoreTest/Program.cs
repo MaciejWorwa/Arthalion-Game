@@ -1785,9 +1785,66 @@ class Program {
     Console.WriteLine("  Szarża: ruch i animacja przy pudle");
   }
 
+  static void EssenceAndFairChecks(GameDB db) {
+    var game = new Game(db);
+    game.NewGame(new Game.NewGameOptions { race = "human", profession = "wildmage", homeland = "ligort", seed = 37 });
+    var pc = game.state.pc;
+    int will = pc.attrs["wola"];
+    var essences = new[] { ("essence_fire", "fire"), ("essence_earth", "earth"), ("essence_storm", "air"),
+      ("essence_frost", "ice"), ("essence_water", "water") };
+    foreach (var (id, element) in essences) {
+      var spell = new AbilityDef { kind = "spell", element = element, energy = 15 };
+      Check(game.SpellEnergy(spell) == 15, id + ": żywioł bez więzi kosztuje tyle co wcześniej");
+      game.RemoveStatus(game.player, "focused");
+      float spellBefore = game.stats.Mod("spell"), resistanceBefore = game.stats.Mod("resist_" + element);
+      pc.strain[element] = 35;
+      game.ApplyUse(db.Item(id), 2);
+      will++;
+      Check(pc.bonds.Contains(element) && pc.attrs["wola"] == will && pc.strain[element] == 0 && game.SpellEnergy(spell) == 12,
+        id + ": stała więź, +1 Siły Woli i -20% energii");
+      Check(game.player.GetStatus("focused")?.turns == 600 && game.player.GetStatus("essence_ward_" + element)?.turns == 600
+        && Math.Abs(game.stats.Mod("spell") - spellBefore - 0.25f) < 0.001f
+        && Math.Abs(game.stats.Mod("resist_" + element) - resistanceBefore - 0.5f) < 0.001f,
+        id + ": tymczasowa moc i odporność działają przez 600 tur także przy wyższej jakości");
+      game.ApplyUse(db.Item(id), 0);
+      Check(pc.attrs["wola"] == will && game.SpellEnergy(spell) == 12, id + ": ponowne wypicie nie mnoży stałych premii");
+      game.RemoveStatus(game.player, "essence_ward_" + element);
+    }
+    pc.equip["amulet"] = new ItemStack("harvest_wreath");
+    pc.equip["head"] = new ItemStack("leather_cap");
+    game.LoadFromJson(game.SaveToJson());
+    pc = game.state.pc;
+    Check(pc.equip["head"].id == "leather_cap" && !pc.equip.ContainsKey("amulet") && game.CountItem("harvest_wreath") == 1
+      && db.Item("harvest_wreath").slot == "head", "dawny wianek jest przenoszony do plecaka, gdy głowa jest zajęta");
+    Check(pc.attrs["wola"] == will && game.SpellEnergy(new AbilityDef { kind = "spell", element = "fire", energy = 15 }) == 12,
+      "zapis zachowuje Siłę Woli i zniżkę więzi");
+
+    game.EnterLocation("kaldorn", "gate");
+    for (int day = 0; day < Calendar.DaysPerYear && !game.FairHere; day++) game.state.time.day++;
+    pc.gold = 100;
+    pc.attrs["sila"] = pc.attrs["kondycja"] = 25;
+    game.stats.Recalc();
+    int seed = Enumerable.Range(1, 200).First(n => {
+      var r = new Rng(n);
+      r.Range(1, 20);
+      for (int i = 0; i < 3; i++) { r.Next(6 - i); r.Range(38, 73); }
+      return Game.FairContestPlace(1, r.Range(1, 100)) == 2;
+    });
+    game.rng = new Rng(seed);
+    Check(game.FairContest("sila"), "wystartowano w rzucie snopem");
+    string result = game.log.LastOrDefault(m => m.text.StartsWith("Rzut snopem"))?.text ?? "";
+    var distances = System.Text.RegularExpressions.Regex.Matches(result, @"([0-9]+\.[0-9]+) m")
+      .Cast<System.Text.RegularExpressions.Match>().Select(m => float.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+    Check(distances.Length == 4 && distances.Skip(1).Count(distance => distance > distances[0]) == 1
+      && game.log.Any(m => m.text.StartsWith("Drugie miejsce")), "drugie miejsce w rzucie snopem ma dokładnie jednego rywala z dłuższym rzutem");
+    Console.WriteLine("  esencje, wianek i wyniki dożynek: sprawdzone");
+  }
+
   static int Main(string[] args) {
     var db = LoadDB();
     Console.WriteLine("validate: " + db.Validate().Count);
+    EssenceAndFairChecks(db);
+    if (args.Contains("--essences-and-fair")) return fails == 0 ? 0 : 1;
     ChargeChecks(db);
     if (args.Contains("--charge")) return fails == 0 ? 0 : 1;
     var gen = new MapGenerator(db);

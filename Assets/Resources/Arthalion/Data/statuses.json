@@ -1099,6 +1099,96 @@
   "travel": "keep"
  },
  {
+  "id": "essence_ward_fire",
+  "name": "Ochrona przed ogniem",
+  "desc": "Esencja smoczego serca osłania przed obrażeniami tego żywiołu.",
+  "color": "#ff7a2a",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "resist_fire": 0.5
+  },
+  "stack": false,
+  "travel": "keep"
+ },
+ {
+  "id": "essence_ward_earth",
+  "name": "Ochrona przed ziemią",
+  "desc": "Esencja smoczego serca osłania przed obrażeniami tego żywiołu.",
+  "color": "#a57855",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "resist_earth": 0.5
+  },
+  "stack": false,
+  "travel": "keep"
+ },
+ {
+  "id": "essence_ward_air",
+  "name": "Ochrona przed powietrzem",
+  "desc": "Esencja smoczego serca osłania przed obrażeniami tego żywiołu.",
+  "color": "#ffff90",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "resist_air": 0.5
+  },
+  "stack": false,
+  "travel": "keep"
+ },
+ {
+  "id": "essence_ward_ice",
+  "name": "Ochrona przed mrozem",
+  "desc": "Esencja smoczego serca osłania przed obrażeniami tego żywiołu.",
+  "color": "#c8f0ff",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "resist_ice": 0.5
+  },
+  "stack": false,
+  "travel": "keep"
+ },
+ {
+  "id": "essence_ward_water",
+  "name": "Ochrona przed wodą",
+  "desc": "Esencja smoczego serca osłania przed obrażeniami tego żywiołu.",
+  "color": "#2f7fd0",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "resist_water": 0.5
+  },
+  "stack": false,
+  "travel": "keep"
+ },
+ {
   "id": "surge",
   "name": "Dziki przypływ",
   "desc": "Żywioł płynie przez ciebie bez kontroli.",

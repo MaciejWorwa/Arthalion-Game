@@ -333,8 +333,9 @@ namespace Arthalion
                     if (Array.IndexOf(GameDB.Elements, arg) >= 0 && !pc.bonds.Contains(arg))
                     {
                         pc.bonds.Add(arg);
+                        pc.attrs["wola"] = U.GetOr(pc.attrs, "wola") + 1;
                         stats.Recalc();
-                        Msg("Więź z żywiołem (" + GameDB.ElementName(arg) + "): Piętno tego żywiołu narasta odtąd o połowę wolniej – na zawsze.", MsgType.Magic);
+                        Msg("Więź z żywiołem (" + GameDB.ElementName(arg) + ") daje na stałe +1 do Siły Woli. Zaklęcia tego żywiołu kosztują o 20% mniej energii, a Piętno narasta o połowę wolniej.", MsgType.Magic);
                     }
                     break;
                 case "recipe":

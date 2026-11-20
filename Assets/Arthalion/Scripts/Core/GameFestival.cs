@@ -146,9 +146,17 @@ namespace Arthalion
             for (int i = 0; i < 3; i++) { var n = rng.Pick(pick); pick.Remove(n); rivals.Add((n, rng.Range(38, 73))); }
             int scoredPlace = 1; foreach (var r in rivals) if (r.Item2 >= score) scoredPlace++;
             int place = FairContestPlace(scoredPlace, rng.Range(1, 100));
-            var parts = new List<string>(); foreach (var r in rivals) parts.Add(r.Item1 + " " + r.Item2);
-            Msg(name + ": twój wynik " + score + " (" + string.Join(", ", parts) + ").", MsgType.Info);
-            if (place > scoredPlace) Msg("Sędziowie obniżają twoją lokatę za błąd techniczny.", MsgType.Info);
+            // Lokata jest już rozstrzygnięta. Pokazujemy wyniki rywali zgodne z końcową kolejnością.
+            rivals.Sort((a, b) => b.Item2.CompareTo(a.Item2));
+            string FormatScore(int result) => discipline == "sila" ? U.F(result / 10f, 1) + " m" : result + " pkt";
+            var parts = new List<string>();
+            for (int i = 0; i < rivals.Count; i++)
+            {
+                var rival = rivals[i];
+                int shown = i < place - 1 ? Math.Max(rival.Item2, score + place - 1 - i) : rival.Item2;
+                parts.Add(rival.Item1 + " " + FormatScore(shown));
+            }
+            Msg(name + ": twój wynik " + FormatScore(score) + " (" + string.Join(", ", parts) + ").", MsgType.Info);
             var ld = db.Location(loc);
             bool harvest = HarvestFairNow;
             string rep = ld?.kingdom != null ? ";rep:" + ld.kingdom + ":" + (harvest ? 3 : 2) : "";

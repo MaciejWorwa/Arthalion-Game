@@ -808,12 +808,15 @@ namespace Arthalion
             }
         }
 
-        /// <summary>Koszt energii zdolności gracza: zaklęcia w Rozchwianiu guślarza drożeją o 25%.</summary>
+        /// <summary>Koszt energii po uwzględnieniu więzi z żywiołem i Rozchwiania guślarza.</summary>
         public int SpellEnergy(AbilityDef ab)
         {
             if (ab == null) return 0;
-            if (ab.kind == "spell" && ab.energy > 0 && stats.StrainChaos) return (int)Math.Ceiling(ab.energy * Stats.StrainChaosMult);
-            return ab.energy;
+            if (ab.kind != "spell" || ab.energy <= 0) return ab.energy;
+            decimal cost = ab.energy;
+            if (state.pc.bonds?.Contains(ab.element) == true) cost *= 0.8m;
+            if (stats.StrainChaos) cost *= (decimal)Stats.StrainChaosMult;
+            return (int)Math.Ceiling(cost);
         }
 
         public void AddStrain(string element, float amount)

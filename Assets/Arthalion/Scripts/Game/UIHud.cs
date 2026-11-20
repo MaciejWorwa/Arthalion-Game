@@ -503,7 +503,7 @@ namespace Arthalion.UnityGame
                         {
                             UIStyle.Icon(new Rect(sr.x + 4, sr.y + 4, s - 8, s - 8), SpriteLib.Get("icons", ab.icon));
                             int cd = U.GetOr(c.cooldowns, ab.id);
-                            bool noEn = c.energy < ab.energy;
+                            bool noEn = c.energy < game.SpellEnergy(ab);
                             if (cd > 0 || noEn)
                             {
                                 GUI.color = new Color(0, 0, 0, 0.6f); GUI.DrawTexture(sr, SpriteLib.White); GUI.color = Color.white;
@@ -849,7 +849,8 @@ namespace Arthalion.UnityGame
                 {
                     string bel = d.use.script.Substring(d.use.script.IndexOf("bond:") + 5).Split(';')[0];
                     bool has = game.state.pc.bonds != null && game.state.pc.bonds.Contains(bel);
-                    sb.Append("\n").Append(UIStyle.Col("Na zawsze: Piętno (" + GameDB.ElementName(bel) + ") narasta o połowę wolniej" + (has ? " – tę więź już masz" : "") + ".", has ? UIStyle.dim : UIStyle.magic));
+                    sb.Append("\n").Append(UIStyle.Col("Więź z żywiołem (" + GameDB.ElementName(bel) + ")" + (has ? " – tę więź już masz" : " – na zawsze")
+                        + "\n+1 Siły Woli, −20% kosztu energii zaklęć tego żywiołu, −50% narastania jego Piętna.", has ? UIStyle.dim : UIStyle.magic));
                 }
                 if (d.use.script == "glow_trail") sb.Append("\n").Append(UIStyle.Col("W podziemiach: odkrywa na mapie drogę do wyjścia na wyższy poziom.", UIStyle.gold));
                 if (d.use.cure.Count > 0) { sb.Append("\nUsuwa: "); var cl = new List<string>(); foreach (var cu in d.use.cure) cl.Add(db.Status(cu)?.name ?? cu); sb.Append(string.Join(", ", cl)); }

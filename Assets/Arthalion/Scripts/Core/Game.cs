@@ -517,6 +517,13 @@ namespace Arthalion
             state = JsonMapper.FromJson<GameState>(json);
             state.pc.NormalizeHotbars();
             MigrateRemovedItems();
+            var pc = state.pc;
+            if (pc.equip.TryGetValue("amulet", out var wreath) && wreath?.id == "harvest_wreath")
+            {
+                pc.equip.Remove("amulet");
+                if (pc.equip.TryGetValue("head", out var head) && head != null) pc.inventory.Add(wreath);
+                else pc.equip["head"] = wreath;
+            }
             level = null;
             currentNpc = null;
             dialogue = null;

@@ -192,7 +192,7 @@
  {
   "id": "bond_fire",
   "name": "Więź z ogniem",
-  "desc": "Esencja zostawiła w tobie cząstkę smoczego serca – magia ognia płynie przez ciało, nie raniąc go tak jak dawniej.",
+  "desc": "Magia ognia kosztuje o 20% mniej energii i zostawia o połowę mniej Piętna.",
   "mods": {
    "strain_bond_fire": 0.5
   }
@@ -200,7 +200,7 @@
  {
   "id": "bond_ice",
   "name": "Więź z lodem",
-  "desc": "Esencja zostawiła w tobie cząstkę smoczego serca – magia lodu płynie przez ciało, nie raniąc go tak jak dawniej.",
+  "desc": "Magia lodu kosztuje o 20% mniej energii i zostawia o połowę mniej Piętna.",
   "mods": {
    "strain_bond_ice": 0.5
   }
@@ -208,7 +208,7 @@
  {
   "id": "bond_water",
   "name": "Więź z wodą",
-  "desc": "Esencja zostawiła w tobie cząstkę smoczego serca – magia wody płynie przez ciało, nie raniąc go tak jak dawniej.",
+  "desc": "Magia wody kosztuje o 20% mniej energii i zostawia o połowę mniej Piętna.",
   "mods": {
    "strain_bond_water": 0.5
   }
@@ -216,7 +216,7 @@
  {
   "id": "bond_earth",
   "name": "Więź z ziemią",
-  "desc": "Esencja zostawiła w tobie cząstkę smoczego serca – magia ziemi płynie przez ciało, nie raniąc go tak jak dawniej.",
+  "desc": "Magia ziemi kosztuje o 20% mniej energii i zostawia o połowę mniej Piętna.",
   "mods": {
    "strain_bond_earth": 0.5
   }
@@ -224,7 +224,7 @@
  {
   "id": "bond_air",
   "name": "Więź z powietrzem",
-  "desc": "Esencja zostawiła w tobie cząstkę smoczego serca – magia powietrza płynie przez ciało, nie raniąc go tak jak dawniej.",
+  "desc": "Magia powietrza kosztuje o 20% mniej energii i zostawia o połowę mniej Piętna.",
   "mods": {
    "strain_bond_air": 0.5
   }

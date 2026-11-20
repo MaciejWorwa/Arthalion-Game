@@ -68,6 +68,10 @@ st("insulated","Izolacja","Wyładowania spływają po skórze.","#ffff90",good=T
 st("sun_ward","Maść Lustrzana","Odbija światło i żar.","#fff0a0",good=True,mods={"resist_fire":0.25},travel="keep")
 st("stone_skin_salve","Maść Kamiennej Skóry","Skóra tymczasowo twardnieje.","#a09080",good=True,mods={"armor":3},travel="keep")
 st("focused","Skupienie","Błogosławiony eliksir wzmacnia zaklęcia.","#c0a0ff",good=True,mods={"spell":0.25},travel="keep")
+for el, name, color in [("fire","Ochrona przed ogniem","#ff7a2a"),("earth","Ochrona przed ziemią","#a57855"),
+                        ("air","Ochrona przed powietrzem","#ffff90"),("ice","Ochrona przed mrozem","#c8f0ff"),
+                        ("water","Ochrona przed wodą","#2f7fd0")]:
+    st("essence_ward_"+el,name,"Esencja smoczego serca osłania przed obrażeniami tego żywiołu.",color,good=True,mods={"resist_"+el:0.5},travel="keep")
 st("surge","Dziki przypływ","Żywioł płynie przez ciebie bez kontroli.","#ff80ff",good=True,mods={"spell":0.35,"strain_resist":-0.2})
 st("elemental_ward","Osłona żywiołów","Bariera przed żywiołami.","#80ffff",good=True,mods={"resist_fire":0.25,"resist_ice":0.25,"resist_water":0.25,"resist_earth":0.25,"resist_air":0.25})
 st("drunk","Upojenie","Świat jest weselszy, ręka mniej pewna.","#e0a040",good=True,mods={"acc":-8,"stun_resist":0.2,"oglada":1})
@@ -100,7 +104,7 @@ for el, n1, d1, m1, n2, d2, m2 in [
     tr("strain_"+el+"_1", n1, d1, m1); tr("strain_"+el+"_2", n2, d2, m2)
 tr("strain_chaos","Rozchwianie żywiołów","Dziki dar guślarza nie ma kanału: przy sumie Piętna 120+ zaklęcia kosztują o 25% więcej energii i naznaczają o 25% mocniej.",{})
 for _el, _nm, _gen in [("fire","Więź z ogniem","ognia"),("ice","Więź z lodem","lodu"),("water","Więź z wodą","wody"),("earth","Więź z ziemią","ziemi"),("air","Więź z powietrzem","powietrza")]:
-    tr("bond_"+_el,_nm,"Esencja zostawiła w tobie cząstkę smoczego serca – magia "+_gen+" płynie przez ciało, nie raniąc go tak jak dawniej.",{"strain_bond_"+_el:0.5})
+    tr("bond_"+_el,_nm,"Magia "+_gen+" kosztuje o 20% mniej energii i zostawia o połowę mniej Piętna.",{"strain_bond_"+_el:0.5})
 tr("scar_fire","Blizny Tigarusa","Ciało trwale naznaczone ogniem: odporność na żar i silniejsza magia ognia, ale budzisz odrazę.",{"resist_fire":0.25,"spell_fire":0.1,"oglada":-1,"hp":-5})
 tr("scar_ice","Lodowa krew","Trwale wychłodzone ciało: odporność na mróz, silniejsza magia lodu, wolniejsze ruchy.",{"resist_ice":0.3,"spell_ice":0.1,"speed":-5})
 tr("scar_earth","Skalna skóra","Fragmenty skóry zamieniły się w kamień.",{"armor":1,"spell_earth":0.1,"speed":-8,"zrecznosc":-1})

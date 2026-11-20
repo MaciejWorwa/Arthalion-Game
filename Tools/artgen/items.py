@@ -321,6 +321,16 @@ def part_icon(c, kind, col, rng):
 
 
 def armor_icon(c, slot, col, iid):
+    if iid == 'harvest_wreath':
+        band = c.ellipse_mask(16, 17, 12, 8) & ~c.ellipse_mask(16, 16, 8, 5)
+        c.shaded(band, ramp(hx('#618446'), 5, 0.38), dither=False)
+        for x, y, dx in ((4,16,-2),(8,12,-2),(12,10,-1),(20,10,1),(24,12,2),(27,16,2),(23,23,2),(9,23,-2)):
+            c.line(x, y, x + dx, y - 3, hx('#a1b16a'))
+            c.px(x + dx, y - 2, hx('#718b50'))
+        for x, y, petals in ((8,13,'#668acb'),(16,10,'#d45554'),(24,14,'#718fce'),(21,23,'#cd4c51'),(11,23,'#d36256')):
+            c.ellipse(x, y, 2, 2, hx(petals))
+            c.px(x, y, hx('#efca82'))
+        return
     p = ramp(col, 5, 0.38)
     if slot == 'body':
         m = c.mask_poly([(9, 6), (13, 6), (16, 9), (19, 6), (23, 6), (28, 11), (25, 15), (23, 13), (23, 27), (9, 27), (9, 13), (7, 15), (4, 11)])
