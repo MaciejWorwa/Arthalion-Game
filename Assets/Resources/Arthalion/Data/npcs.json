@@ -278,6 +278,19 @@
     "combatArmor": 7
   },
   {
+    "id": "grody_stablemaster",
+    "name": "Hagrun Zaganiacz",
+    "title": "Opiekun mamutów",
+    "race": "drimhar",
+    "role": "stablemaster",
+    "desc": "Prowadzi stajnię mamutów klanu Rogatych Czaszek.",
+    "dialogue": "role_stablemaster",
+    "shop": "stable",
+    "gender": "m",
+    "teaches": [],
+    "location": "grody_drimharow"
+  },
+  {
     "id": "watch_captain_dagna",
     "name": "Dagna Klin",
     "title": "Dowódczyni straży Tessedornu",

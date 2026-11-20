@@ -71,7 +71,13 @@ namespace Arthalion
         public bool horse;
         public string horseName = "";
         public string horseCoat = "";       // maść konia (gniady, kary, siwy…)
+        public HorseTraits horseTraits;
+        public float horseFeedUsed;         // część porcji obroku od ostatniego karmienia
         public int horsePrice;              // za ile kupiony (sprzedaż za część tej kwoty)
+        public bool mammoth;
+        public string mammothName = "";
+        public int mammothPrice;
+        public float mammothFeedUsed;
         public List<string> hotbar = new List<string>();        // "a:id" zdolność, "i:id" przedmiot
         public List<string> altHotbar = new List<string>();
         public int hotbarPage;
@@ -150,6 +156,8 @@ namespace Arthalion
         public Dictionary<string, List<ItemStack>> shopStock = new Dictionary<string, List<ItemStack>>();
         public Dictionary<string, int> shopRestockDay = new Dictionary<string, int>();
         public Dictionary<string, int> shopGold = new Dictionary<string, int>();
+        public int horseSalesWeek = -1;
+        public int horseSalesMask;
         public bool cleared;
     }
 

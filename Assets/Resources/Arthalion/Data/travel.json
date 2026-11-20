@@ -29,6 +29,20 @@
   "needsMount": true
  },
  {
+  "id": "mammoth",
+  "name": "Na mamucie",
+  "desc": "Szybciej niż pieszo w chłodnym klimacie. Zimą pół porcji obroku dziennie.",
+  "kmPerDay": {
+   "road": 44,
+   "trail": 32,
+   "wild": 19,
+   "pass": 18,
+   "default": 28
+  },
+  "costPerKm": 0,
+  "needsMount": true
+ },
+ {
   "id": "wagon",
   "name": "Wozem kupieckim",
   "desc": "Tylko traktami między osadami. Płatne, bezpieczniej.",

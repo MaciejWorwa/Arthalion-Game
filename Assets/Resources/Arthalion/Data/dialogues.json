@@ -2067,17 +2067,18 @@
     "nodes": [
       {
         "id": "start",
-        "text": "{greeting} Konie, obrok, siodła – wszystko u mnie.||{n:Stajenny|Stajenna} poklepuje gniadosza po szyi. „Spokojnie, mały… {hello}. Szukasz wierzchowca?”||Pachnie sianem i końskim potem. „Uważaj na tego karego, gryzie. Czego trzeba?”",
+        "text": "{greeting} Konie, obrok, juki – wszystko u mnie.||{n:Stajenny|Stajenna} poklepuje gniadosza po szyi. „Spokojnie, mały… {hello}. Szukasz wierzchowca?”||Pachnie sianem i końskim potem. „Uważaj na tego karego, gryzie. Czego trzeba?”",
         "options": [
           {
             "text": "Ile za konia?",
             "next": "price",
-            "cond": "!race:drimhar",
+            "cond": "!race:drimhar;!loc:grody_drimharow",
             "once": false
           },
           {
             "text": "Jak dbać o konia w podróży?",
             "next": "care",
+            "cond": "!race:drimhar;!loc:grody_drimharow",
             "once": false
           },
           {
@@ -2094,8 +2095,24 @@
         "returnText": "{n:Stajenny|Stajenna} prowadzi konia za uzdę. „Mów dalej.”",
         "alts": [
           {
+            "cond": "loc:grody_drimharow;race:drimhar;questdone:sq_skadra",
+            "text": "„Skadra ręczy za ciebie. Chodź, pokażę ci mamuta gotowego do drogi.”"
+          },
+          {
+            "cond": "loc:grody_drimharow;race:drimhar",
+            "text": "„O mamucie porozmawiamy, kiedy Skadra da słowo. Obrok mogę ci sprzedać od ręki.”"
+          },
+          {
+            "cond": "loc:grody_drimharow",
+            "text": "„Trzymamy tu mamuty wierzchowe dla Drimharów. Mogę ci sprzedać obrok.”"
+          },
+          {
+            "cond": "loc:durvan;race:drimhar",
+            "text": "„Mamy mamuta z królewskiej hodowli. Pokażę ci go, jeśli masz dość złota.”"
+          },
+          {
             "cond": "race:drimhar",
-            "text": "{n:Stajenny|Stajenna} zadziera głowę, coraz wyżej. „Na Pansusa… {g:Olbrzymie|Olbrzymko}, żaden koń cię nie uniesie. Ale obrok sprzedam, jak masz osła.”"
+            "text": "{n:Stajenny|Stajenna} zadziera głowę. „{g:Olbrzymie|Olbrzymko}, żaden koń cię nie uniesie. Popytaj o mamuta w Grodach albo w Durvanie.”"
           },
           {
             "cond": "horse",

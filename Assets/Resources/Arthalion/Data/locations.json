@@ -1978,7 +1978,8 @@
   "danger": 2,
   "features": [
    "inn",
-   "notice"
+   "notice",
+   "stable"
   ],
   "npcs": [
    {

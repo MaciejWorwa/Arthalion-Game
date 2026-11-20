@@ -288,6 +288,35 @@ class Program
 
             Frame(tag + "HUD", () => root.panel = Panel.None);
             Frame(tag + "Ekwipunek", () => { root.panel = Panel.Inventory; Set("invSelStack", c.inventory.OrderByDescending(s => db.Item(s.id).name.Length).First()); });
+            c.horse = true; c.horseName = "Złocisty Orkan"; c.horseCoat = "izabelowaty";
+            c.horseTraits = HorseTraits.Enduring | HorseTraits.Mountain;
+            Frame(tag + "Ekwipunek z koniem", () => root.panel = Panel.Inventory);
+            Frame(tag + "Stajnia/oferta przy posiadaniu konia", () => { root.panel = Panel.Shop; root.shopId = "stable"; Set("stableTab", 0); });
+            if (GUI.Records.Count(r => r.kind == "button" && r.text.StartsWith("Wymień ·")) != 3)
+            {
+                Console.WriteLine("[stajnia] właściciel konia powinien widzieć trzy oferty wymiany");
+                exceptions++;
+            }
+            Frame(tag + "Stajnia/mój koń", () => Set("stableTab", 1));
+            Frame(tag + "Stajnia/zaopatrzenie", () => Set("stableTab", 2));
+            Set("stableTab", 0);
+            c.horse = false; c.horseName = ""; c.horseCoat = ""; c.horseTraits = HorseTraits.None;
+            var drimhar = new Game(db);
+            drimhar.NewGame(new Game.NewGameOptions { race = "drimhar", profession = "mercenary", homeland = "ligort", seed = 7 });
+            drimhar.EnterLocation("durvan", "gate");
+            drimhar.state.pc.gold = 3000;
+            root.game = drimhar;
+            Frame(tag + "Stajnia/królewski mamut", () => { root.panel = Panel.Shop; root.shopId = "stable"; });
+            if (!GUI.Records.Any(r => r.kind == "button" && r.text == "Kup mamuta…"))
+            {
+                Console.WriteLine("[stajnia] Drimhar powinien móc kupić mamuta w Durvanie");
+                exceptions++;
+            }
+            drimhar.BuyMammoth();
+            Frame(tag + "Stajnia/mój mamut", () => Set("stableTab", 1));
+            Frame(tag + "Ekwipunek z mamutem", () => root.panel = Panel.Inventory);
+            root.game = game;
+            Set("stableTab", 0);
             for (int t = 0; t < 11; t++) { int tt = t; Frame(tag + "Ekwipunek/zakł." + t, () => { root.panel = Panel.Inventory; Set("invTab", tt); }); }
             // przeciąganie: przedmiot przy kursorze + podpowiedź (środek siatki, prawa krawędź ekranu, sylwetka po lewej)
             foreach (var mp in new[] { (0.5f, 0.5f), (0.985f, 0.5f), (0.22f, 0.3f), (0.5f, 0.97f) })

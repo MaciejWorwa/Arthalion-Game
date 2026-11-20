@@ -834,10 +834,7 @@ namespace Arthalion.UnityGame
                 {
                     sb.Append("\nSytość: +").Append(d.use.food);
                     if (game.IsTravelFood(d))
-                    {
-                        string provision = d.tags.Contains("soup") ? "prowiant awaryjny" : "prowiant";
-                        sb.Append(UIStyle.Col("  (" + provision + ": " + Num(d.use.food / (float)Game.DailyRation, 2) + " dnia drogi)", UIStyle.dim));
-                    }
+                        sb.Append(UIStyle.Col("  (prowiant: " + Num(d.use.food / (float)Game.DailyRation, 2) + " dnia drogi)", UIStyle.dim));
                 }
                 if (d.use.fatigue != 0) sb.Append("\nWypoczęcie: ").Append(d.use.fatigue < 0 ? "+" + (-d.use.fatigue) : "−" + d.use.fatigue);
                 if (d.weapon == null) foreach (var s in d.use.statuses) { var sd = db.Status(s.status); if (sd != null) sb.Append("\n").Append(UIStyle.Col(sd.name, sd.good ? UIStyle.good : UIStyle.bad)).Append(" (").Append(Tury(s.duration)).Append("): ").Append(StatusEffectText(sd, s.power)); }
@@ -1032,7 +1029,7 @@ namespace Arthalion.UnityGame
         {
             var c = game.state.pc;
             var t = game.state.time;
-            var r = new Rect(8, 8, 400, c.horse ? 130 : 112);
+            var r = new Rect(8, 8, 400, c.horse || game.OwnsMammoth ? 130 : 112);
             UIRect(r);
             GUI.Box(r, "", UIStyle.panelDark);
             var clip = new GUIStyle(UIStyle.labelSmall) { clipping = TextClipping.Clip };
@@ -1045,7 +1042,11 @@ namespace Arthalion.UnityGame
             GUI.Label(new Rect(r.x + 10, r.y + 50, 380, 20), Calendar.DateString(t) + ", " + Calendar.ClockString(t), clip);
             GUI.Label(new Rect(r.x + 10, r.y + 68, 380, 20), UIStyle.Col(Calendar.Season(t) + " (" + god?.name + ")", SpriteLib.Hex(god?.color ?? "#fff")) + " · Księżyc: " + Calendar.MoonName(t), clip);
             float ly2 = r.y + 86;
-            if (c.horse) { GUI.Label(new Rect(r.x + 10, ly2, 380, 20), "Koń: " + game.HorseDesc() + " · obrok: " + game.CountItem("horse_feed"), clip); ly2 += 18; }
+            if (c.horse || game.OwnsMammoth)
+            {
+                string mount = game.OwnsMammoth ? "Mamut: " + c.mammothName : "Koń: " + game.HorseDesc();
+                GUI.Label(new Rect(r.x + 10, ly2, 380, 20), mount + " · obrok: " + game.CountItem("horse_feed"), clip); ly2 += 18;
+            }
             GUI.Label(new Rect(r.x + 10, ly2, 380, 20), game.Traveling ? UIStyle.Col("W drodze do: " + game.LocName(game.state.travelDest), UIStyle.gold) : "Jesteś w: " + game.LocName(game.state.worldNode), clip);
             // podpisy lokacji
             DrawMapLabels();
@@ -1144,18 +1145,25 @@ namespace Arthalion.UnityGame
             var c = game.state.pc;
             var mouse = Event.current.mousePosition;
             GUI.Label(new Rect(x, y + 3, 90, 22), "Po lądzie:", UIStyle.labelBold);
-            string[] modes = { "foot", "horse", "wagon" };
-            string[] mnames = { "Pieszo", "Konno", "Wozem" };
-            string[] mtips = { "Za darmo, ok. 30 km dziennie traktem. Potrzebny prowiant.", "Ok. 2× szybciej niż pieszo. Koń zimą i na pustyni je obrok.", "Wóz kupiecki – tylko traktami między osadami, płatny (ok. 0,12 tal./km), bezpieczniejszy." };
+            bool drimhar = c.race == "drimhar";
+            string[] modes = { "foot", drimhar ? "mammoth" : "horse", "wagon" };
+            string[] mnames = { "Pieszo", drimhar ? "Na mamucie" : "Konno", "Wozem" };
+            string[] mtips = { "Za darmo, ok. 30 km dziennie traktem. Potrzebny prowiant.",
+                drimhar ? Game.MammothTravelDescription : "Ok. 2× szybciej niż pieszo. Koń zimą i na pustyni je obrok.",
+                "Wóz kupiecki – tylko traktami między osadami, płatny (ok. 0,12 tal./km), bezpieczniejszy." };
+            if (c.horse) mtips[1] += "\n" + Game.DescribeHorseTraits(c.horseTraits)
+                + (game.HasTravelSaddlebags ? "\nJuki · +" + Game.SaddlebagsCapacity + " kg udźwigu w podróży konnej" : "");
             float mw = (w - 88 - 8) / 3f;
             for (int i = 0; i < 3; i++)
             {
-                bool can = modes[i] != "horse" || (c.horse && c.race != "drimhar");
+                bool can = i != 1 || (drimhar ? game.OwnsMammoth : c.horse);
                 GUI.enabled = can;
                 var br = new Rect(x + 88 + i * (mw + 4), y, mw, 26);
                 if (GUI.Button(br, mnames[i], travelPref == modes[i] ? UIStyle.buttonSel : UIStyle.buttonSmall)) { travelPref = modes[i]; RecalcPlan(); }
                 GUI.enabled = true;
-                if (br.Contains(mouse)) tooltipText = "<b>" + mnames[i] + "</b>\n" + mtips[i] + (can ? "" : UIStyle.Col("\nNie masz konia" + (c.race == "drimhar" ? " (Drimharowie są za ciężcy do jazdy konnej)" : " – kupisz go u stajennego") + ".", UIStyle.bad));
+                if (br.Contains(mouse)) tooltipText = "<b>" + mnames[i] + "</b>\n" + mtips[i] + (can ? "" : UIStyle.Col(drimhar
+                    ? "\nMamuta kupisz w Grodach Drimharów po zadaniu Skadry albo w Durvanie."
+                    : "\nKonia kupisz u stajennego.", UIStyle.bad));
             }
             y += 32;
             if (plan == null) RecalcPlan();

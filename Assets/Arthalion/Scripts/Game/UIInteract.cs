@@ -178,7 +178,9 @@ namespace Arthalion.UnityGame
             if (shopId == null || !db.shops.TryGetValue(shopId, out var sd)) { panel = Panel.None; return; }
             var c = game.state.pc;
             var r = PanelRect(Mathf.Min(1000, VW - 20), Mathf.Min(640, VH - 40));
-            GUI.Label(new Rect(r.x + 16, r.y + 10, r.width - 80, 28), sd.name + (shopNpc != null ? UIStyle.Col("  – " + shopNpc.name, UIStyle.dim) : ""), UIStyle.header);
+            string shopName = shopId == "stable" && game.state.location == "durvan" ? "Stajnia królewska"
+                : shopId == "stable" && game.state.location == "grody_drimharow" ? "Stajnia mamutów" : sd.name;
+            GUI.Label(new Rect(r.x + 16, r.y + 10, r.width - 80, 28), shopName + (shopNpc != null ? UIStyle.Col("  – " + shopNpc.name, UIStyle.dim) : ""), UIStyle.header);
             if (CloseButton(r)) { qtyMode = null; return; }
             bool modal = qtyMode != null;
             var stock = game.ShopStock(shopId);
@@ -195,7 +197,12 @@ namespace Arthalion.UnityGame
             bool stable = shopId == "stable";
             float top = r.y + 66;
             GUI.enabled = !modal;
-            if (stable) { DrawHorseStrip(new Rect(r.x + 16, top, r.width - 32, 104)); top += 112; GUI.enabled = !modal; }
+            if (stable)
+            {
+                var stableArea = new Rect(r.x + 16, top, r.width - 32, r.yMax - top - 16);
+                if (DrawStable(stableArea)) { GUI.enabled = true; return; }
+                top += 38;
+            }
             var lr = new Rect(r.x + 16, top, half, r.yMax - 16 - top);
             GUI.Box(lr, "", UIStyle.panelDark);
             GUI.Label(new Rect(lr.x + 8, lr.y + 4, 200, 22), "Kupno", UIStyle.labelBold);
@@ -252,44 +259,186 @@ namespace Arthalion.UnityGame
             if (modal) DrawQtyDialog();
         }
 
-        string horseRename;
+        static readonly string[] StableTabs = { "Oferta koni", "Mój koń", "Zaopatrzenie" };
+        static readonly string[] MammothTabs = { "Mamuty", "Mój mamut", "Zaopatrzenie" };
+        string horseRename, stableLocation;
+        int stableTab;
+        bool confirmMammoth;
+        Game.HorseOffer selectedHorse;
 
-        /// <summary>Stajnia: konie na sprzedaż (imię, maść, cecha), sprzedaż własnego konia i zmiana jego imienia.</summary>
-        void DrawHorseStrip(Rect hr)
+        static Sprite HorseSprite(string coat)
+        {
+            string asset = coat switch
+            {
+                "kary" => "black",
+                "siwy" => "grey",
+                "kasztanowaty" => "chestnut",
+                "bułany" => "dun",
+                "srokaty" => "pinto",
+                "jabłkowity" => "dapple",
+                "izabelowaty" => "palomino",
+                _ => "bay"
+            };
+            return SpriteLib.Get("ui", "horse_" + asset);
+        }
+
+        // Zwraca true po narysowaniu zakładki koni. Zaopatrzenie używa zwykłego panelu handlu.
+        bool DrawStable(Rect area)
         {
             var c = game.state.pc;
-            GUI.Box(hr, "", UIStyle.panelDark);
-            GUI.Label(new Rect(hr.x + 8, hr.y + 4, 200, 22), "Konie", UIStyle.labelBold);
-            if (c.horse)
+            bool drimhar = c.race == "drimhar";
+            var tabs = drimhar ? MammothTabs : StableTabs;
+            bool ownsMount = drimhar ? game.OwnsMammoth : c.horse;
+            bool enabled = GUI.enabled;
+            if (stableLocation != game.state.location)
             {
-                var hc = SpriteLib.Hex(Game.HorseCoatColor(c.horseCoat));
-                GUI.color = hc; GUI.DrawTexture(new Rect(hr.x + 12, hr.y + 34, 18, 18), SpriteLib.White); GUI.color = Color.white;
-                GUI.Label(new Rect(hr.x + 38, hr.y + 32, 300, 22), "Twój koń: <b>" + c.horseName + "</b>" + (string.IsNullOrEmpty(c.horseCoat) ? "" : UIStyle.Col(" – " + c.horseCoat, UIStyle.dim)), UIStyle.label);
-                if (GUI.Button(new Rect(hr.x + 12, hr.y + 64, 210, 30), "Sprzedaj za " + game.HorseSellPrice() + " " + db.config.currencyShort, UIStyle.buttonSmall)) { game.SellHorse(); return; }
-                GUI.Label(new Rect(hr.x + 350, hr.y + 32, 110, 22), "Nowe imię:", UIStyle.labelSmall);
-                if (horseRename == null) horseRename = c.horseName;
-                horseRename = GUI.TextField(new Rect(hr.x + 440, hr.y + 30, 180, 28), horseRename, 20, new GUIStyle(UIStyle.textField) { fontSize = 14 });
-                if (GUI.Button(new Rect(hr.x + 628, hr.y + 30, 100, 28), "Zmień", UIStyle.buttonSmall)) { game.RenameHorse(horseRename); GUIUtility.keyboardControl = 0; }
-                GUI.Label(new Rect(hr.x + 350, hr.y + 64, hr.width - 360, 36), UIStyle.Col("Masz już wierzchowca. Aby kupić innego, najpierw sprzedaj obecnego. Obrok kupisz po lewej.", UIStyle.dim), UIStyle.wrapSmall);
+                stableLocation = game.state.location;
+                stableTab = 0;
+                selectedHorse = null;
+                horseRename = null;
+                confirmMammoth = false;
+            }
+            if (stableTab == 1 && !ownsMount) stableTab = 0;
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                GUI.enabled = enabled && (i != 1 || ownsMount);
+                string title = i == 0 && game.state.location == "grody_drimharow" ? "Mamuty" : tabs[i];
+                if (GUI.Button(new Rect(area.x + i * 132, area.y, 124, 28), title,
+                    stableTab == i ? UIStyle.buttonSel : UIStyle.buttonSmall))
+                {
+                    stableTab = i;
+                    selectedHorse = null;
+                    horseRename = null;
+                    confirmMammoth = false;
+                }
+            }
+            GUI.enabled = enabled;
+            if (stableTab == 2) return false;
+
+            var pane = new Rect(area.x, area.y + 38, area.width, area.height - 38);
+            GUI.Box(pane, "", UIStyle.panelDark);
+            if (stableTab == 1) DrawOwnedMount(pane);
+            else if (drimhar || game.state.location == "grody_drimharow") DrawMammothOffer(pane);
+            else DrawHorseOffers(pane);
+            return true;
+        }
+
+        Sprite OwnedMountSprite() => game.OwnsMammoth ? SpriteLib.Get("actors", "mammoth") : HorseSprite(game.state.pc.horseCoat);
+
+        void DrawOwnedMount(Rect pane)
+        {
+            var c = game.state.pc;
+            bool mammoth = game.OwnsMammoth;
+            UIStyle.Icon(new Rect(pane.x + 20, pane.y + 16, 144, 144), OwnedMountSprite());
+            float x = pane.x + 184, w = pane.width - 204, y = pane.y + 16;
+            GUI.Label(new Rect(x, y, w, 24), mammoth ? c.mammothName : game.HorseDesc(), UIStyle.labelBold);
+            y += 28;
+            Line(x, ref y, w, mammoth ? Game.MammothTravelDescription : Game.DescribeHorseTraits(c.horseTraits));
+            Line(x, ref y, w, "Obrok w plecaku · " + game.CountItem("horse_feed"));
+            if (game.HasTravelSaddlebags) Line(x, ref y, w, "Juki · +" + Game.SaddlebagsCapacity + " kg udźwigu w podróży konnej");
+            y += 8;
+            horseRename = GUI.TextField(new Rect(x, y, 180, 28), horseRename ?? (mammoth ? c.mammothName : c.horseName), 20, UIStyle.textField);
+            if (GUI.Button(new Rect(x + 188, y, 120, 28), "Zmień imię", UIStyle.buttonSmall))
+            {
+                if (mammoth) game.RenameMammoth(horseRename);
+                else game.RenameHorse(horseRename);
+                horseRename = mammoth ? c.mammothName : c.horseName;
+                GUIUtility.keyboardControl = 0;
+            }
+            bool canSell = !mammoth || game.state.location == "grody_drimharow" || game.state.location == "durvan";
+            int value = mammoth ? game.MammothSellPrice() : game.HorseSellPrice();
+            if (canSell && GUI.Button(new Rect(x, y + 40, 230, 28), "Sprzedaj za " + Game.Money(value), UIStyle.buttonSmall))
+            {
+                if (mammoth) game.SellMammoth();
+                else game.SellHorse();
+                stableTab = 0;
+            }
+        }
+
+        void DrawMammothOffer(Rect pane)
+        {
+            string blocked = game.MammothOfferBlock();
+            float y = pane.y + 14;
+            if (blocked != null)
+            {
+                Line(pane.x + 12, ref y, pane.width - 24, blocked, UIStyle.wrap);
                 return;
             }
-            horseRename = null;
-            if (c.race == "drimhar") { GUI.Label(new Rect(hr.x + 12, hr.y + 32, hr.width - 24, 40), UIStyle.Col("Żaden koń nie uniesie olbrzyma.", UIStyle.dim), UIStyle.wrap); return; }
+
+            UIStyle.Icon(new Rect(pane.x + 20, y, 144, 144), SpriteLib.Get("actors", "mammoth"));
+            float x = pane.x + 184, w = pane.width - 204;
+            Line(x, ref y, w, "Mamut wierzchowy", UIStyle.labelBold);
+            Line(x, ref y, w, Game.MammothTravelDescription);
+            int price = game.MammothPrice();
+            Line(x, ref y, w, "Cena " + Game.Money(price));
+            y += 8;
+            bool enabled = GUI.enabled;
+            GUI.enabled = enabled && game.state.pc.gold >= price;
+            if (GUI.Button(new Rect(x, y, 180, 28), confirmMammoth ? "Potwierdź zakup" : "Kup mamuta…", UIStyle.buttonSmall))
+            {
+                if (!confirmMammoth) confirmMammoth = true;
+                else if (game.BuyMammoth())
+                {
+                    confirmMammoth = false;
+                    stableTab = 1;
+                    audioManager?.Play("coins", 0.6f);
+                }
+            }
+            GUI.enabled = enabled;
+            if (confirmMammoth && GUI.Button(new Rect(x + 188, y, 100, 28), "Anuluj", UIStyle.buttonSmall)) confirmMammoth = false;
+        }
+
+        void DrawHorseOffers(Rect pane)
+        {
+            var c = game.state.pc;
+            bool enabled = GUI.enabled;
+            int tradeValue = game.HorseSellPrice();
+            string current = c.horse ? "Twój koń · " + game.HorseDesc() + " · " + Game.DescribeHorseTraits(c.horseTraits, false)
+                + " · wycena " + Game.Money(tradeValue) : "Oferta zmienia się co tydzień.";
+            var currentLine = new Rect(pane.x + 12, pane.y + 8, pane.width - 24, 22);
+            GUI.Label(currentLine, current, UIStyle.labelSmall);
+            if (c.horse && currentLine.Contains(Event.current.mousePosition)) tooltipText = Game.DescribeHorseTraits(c.horseTraits);
             var offers = game.HorseOffers(game.state.location);
-            float w = (hr.width - 24 - (offers.Count - 1) * 8) / Mathf.Max(1, offers.Count);
+            if (offers.Count == 0)
+            {
+                GUI.Label(new Rect(pane.x + 12, pane.y + 40, pane.width - 24, 24), "Wszystkie konie z tego tygodnia zostały sprzedane.", UIStyle.label);
+                return;
+            }
+
+            float width = (pane.width - 40) / 3f;
             for (int i = 0; i < offers.Count; i++)
             {
-                var o = offers[i];
-                var cr = new Rect(hr.x + 12 + i * (w + 8), hr.y + 28, w, 70);
-                GUI.Box(cr, "", UIStyle.slot);
-                GUI.color = SpriteLib.Hex(Game.HorseCoatColor(o.coat)); GUI.DrawTexture(new Rect(cr.x + 8, cr.y + 10, 16, 16), SpriteLib.White); GUI.color = Color.white;
-                GUI.Label(new Rect(cr.x + 30, cr.y + 6, cr.width - 130, 22), "<b>" + o.name + "</b>", UIStyle.label);
-                GUI.Label(new Rect(cr.x + 30, cr.y + 26, cr.width - 130, 40), UIStyle.Col(o.coat + (o.trait != null ? ", " + o.trait : ""), UIStyle.dim), UIStyle.wrapSmall);
-                GUI.enabled = c.gold >= o.price;
-                if (GUI.Button(new Rect(cr.xMax - 100, cr.y + 18, 92, 32), o.price + " " + db.config.currencyShort, UIStyle.buttonSmall)) { game.BuyHorseOffer(o); }
-                GUI.enabled = true;
-                if (cr.Contains(Event.current.mousePosition)) tooltipText = "<b>" + o.name + "</b> – " + o.coat + "\nKonno podróżujesz ok. 2× szybciej niż pieszo. Zimą i na pustyni koń potrzebuje obroku." + (o.trait == "wytrzymały" ? "\nWytrzymały: droższy, lepiej znosi długie trasy." : o.trait == "narowisty" ? "\nNarowisty: tańszy, bywa kapryśny." : "");
+                var offer = offers[i];
+                var card = new Rect(pane.x + 12 + i * (width + 8), pane.y + 36, width, 186);
+                GUI.Box(card, "", UIStyle.slot);
+                UIStyle.Icon(new Rect(card.center.x - 49, card.y + 4, 98, 98), HorseSprite(offer.coat));
+                GUI.Label(new Rect(card.x + 9, card.y + 103, width - 18, 22), offer.name + " · " + offer.coat, UIStyle.labelBold);
+                GUI.Label(new Rect(card.x + 9, card.y + 125, width - 18, 20), Game.DescribeHorseTraits(offer.traits, false), UIStyle.labelSmall);
+                int balance = offer.price - tradeValue;
+                string action = c.horse
+                    ? "Wymień · " + (balance < 0 ? "zwrot " : "") + Game.Money(Math.Abs(balance))
+                    : "Kup · " + Game.Money(offer.price);
+                GUI.enabled = enabled && c.gold >= balance;
+                if (GUI.Button(new Rect(card.x + 8, card.yMax - 35, width - 16, 27), action, UIStyle.buttonSmall)) selectedHorse = offer;
+                GUI.enabled = enabled;
+                if (card.Contains(Event.current.mousePosition))
+                    tooltipText = "Cena " + Game.Money(offer.price) + "\n" + Game.DescribeHorseTraits(offer.traits);
             }
+
+            if (selectedHorse == null) return;
+            int due = selectedHorse.price - tradeValue;
+            float y = pane.y + 234;
+            string settlement = due < 0 ? "Otrzymasz " + Game.Money(-due) : "Zapłacisz " + Game.Money(due);
+            GUI.Label(new Rect(pane.x + 12, y, pane.width - 24, 22),
+                (c.horse ? "Wymiana na " : "Zakup konia ") + selectedHorse.name + " · " + settlement, UIStyle.labelBold);
+            GUI.enabled = enabled && c.gold >= due;
+            if (GUI.Button(new Rect(pane.x + 12, y + 26, 124, 28), "Potwierdź", UIStyle.button))
+            {
+                if (game.BuyHorseOffer(selectedHorse, c.horse)) { horseRename = null; audioManager?.Play("coins", 0.6f); }
+                selectedHorse = null;
+            }
+            GUI.enabled = enabled;
+            if (GUI.Button(new Rect(pane.x + 144, y + 26, 100, 28), "Anuluj", UIStyle.buttonSmall)) selectedHorse = null;
         }
 
         // ------------------------------------------------------------------ rzemiosło

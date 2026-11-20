@@ -139,6 +139,7 @@ write("biomes", B)
 travel = [
  {"id":"foot","name":"Pieszo","desc":"Najtaniej, ale powoli. Potrzebny prowiant.","kmPerDay":{"road":30,"trail":24,"wild":15,"pass":14,"default":20},"costPerKm":0,"encounterMult":1.0},
  {"id":"horse","name":"Konno","desc":"Dwa razy szybciej. Koń zimą i na pustyni potrzebuje obroku.","kmPerDay":{"road":60,"trail":42,"wild":22,"pass":20,"default":35},"costPerKm":0,"encounterMult":0.8,"needsMount":True},
+ {"id":"mammoth","name":"Na mamucie","desc":"Szybciej niż pieszo w chłodnym klimacie. Zimą pół porcji obroku dziennie.","kmPerDay":{"road":44,"trail":32,"wild":19,"pass":18,"default":28},"costPerKm":0,"needsMount":True},
  {"id":"wagon","name":"Wozem kupieckim","desc":"Tylko traktami między osadami. Płatne, bezpieczniej.","kmPerDay":{"road":40,"default":30},"costPerKm":0.12,"encounterMult":0.45,"needsSettlements":True},
  {"id":"boat","name":"Łodzią","desc":"Rzekami. Płatne, szybkie i spokojne.","kmPerDay":{"river":55,"default":50},"costPerKm":0.1,"encounterMult":0.4},
  {"id":"ship","name":"Statkiem","desc":"Morzem między portami. Drogo, ale bardzo szybko. Wyżywienie w cenie.","kmPerDay":{"sea":130,"default":120},"costPerKm":0.15,"encounterMult":0.5,"rationsIncluded":True}

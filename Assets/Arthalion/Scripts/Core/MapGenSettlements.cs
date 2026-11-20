@@ -718,7 +718,7 @@ namespace Arthalion
             SettlementPave(61, 24, 9, 15, "rock_steps", replaceTerrain: true);
             var castle = SettlementBuilding("castle", 55, 10, 24, 15, "Twierdza Ostilgara", roof: "slate");
             lv.entries["castle"] = new P2(castle.door.x, castle.door.y + 1);
-            SettlementBuilding("stable", 81, 12, 13, 9);
+            SettlementBuilding("stable", 81, 12, 13, 9, "Stajnia królewska");
             SettlementBuilding("barracks", 16, 43, 13, 9);
             SettlementBuilding("temple", 47, legacy ? 37 : 35, 12, legacy ? 11 : 10, god: "tigarus", side: legacy ? 2 : 3);
             SettlementBuilding("temple", 72, 38, 13, 11, god: "orillan");

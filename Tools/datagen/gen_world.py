@@ -80,7 +80,7 @@ loc("zelazny_fort","Żelazny Fort","fort","galithia","mountains",1,1,["inn","smi
 loc("kazallach","Kazallach","wild","galithia","volcanic",2,3,["mine_ore"],monsters={"czerwiec_swarm":2,"rock_snail":1,"morgras":1.5,"wargul":1,"magma_golem":0.5,"morgras_rider":0.35},rare={"red_dragon":0.12},
     dungeon=D("kazallach_mine","Wnętrze Żelaznego Wulkanu","volcano",3,{"czerwiec_swarm":2,"morgras":2,"wargul":1.5},boss="morgras_chieftain",danger=4,treasure=[T("red_ore",1,3,6),T("red_steel_ingot",0.6,1,2)]),
     desc="Żelazny Wulkan na północ od Durvanu – źródło rudy Czerwonej Stali. Czerwce w szczelinach wskazują najbogatsze żyły.")
-loc("grody_drimharow","Grody Drimharów","village","galithia","tundra",1,2,["inn","notice"],[N("skadra",role="noble",race="drimhar")],races=["drimhar"],monsters={"mammoth":1,"woolly_rhino":1},desc="Twierdze z lodu, kości i kamienia na północnych krańcach – klany olbrzymów.",hidden=True)
+loc("grody_drimharow","Grody Drimharów","village","galithia","tundra",1,2,["inn","notice","stable"],[N("skadra",role="noble",race="drimhar")],races=["drimhar"],monsters={"mammoth":1,"woolly_rhino":1},desc="Twierdze z lodu, kości i kamienia na północnych krańcach – klany olbrzymów.",hidden=True)
 loc("tessedorn","Tessedorn","town","galithia","tundra",1,1,["inn","smith","shop","barracks","notice","walls"],
     [N("watch_captain_dagna",building="barracks"),N("innkeeper_mira",building="inn")],
     monsters={"wolf":1},races=["dwarf","dwarf","dwarf","human"],god="orillan",

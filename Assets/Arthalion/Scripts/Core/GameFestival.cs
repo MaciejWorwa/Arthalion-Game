@@ -117,7 +117,10 @@ namespace Arthalion
             return "Starościna " + rd.femaleNames[(int)(((Rng.Hash("host_" + ld.id) % rd.femaleNames.Count) + rd.femaleNames.Count) % rd.femaleNames.Count)];
         }
 
-        /// <summary>Jarmarczne zawody (raz na jarmark w danej osadzie): wynik = atrybuty dyscypliny + umiejętność + rzut k20, przeciw trzem rywalom.
+        internal static int FairContestPlace(int scoredPlace, int techniqueRoll)
+            => Math.Max(scoredPlace, techniqueRoll <= 90 ? 1 : techniqueRoll <= 95 ? 2 : 3);
+
+        /// <summary>Jarmarczne zawody (raz na jarmark w danej osadzie): atrybuty konkurencji, umiejętność i rzut k20 przeciw trzem rywalom.
         /// W Święto Plonów nagrody są większe, a zwycięzca dostaje dożynkowy wianuszek.</summary>
         public bool FairContest(string discipline)
         {
@@ -140,10 +143,12 @@ namespace Arthalion
             var rivals = new List<(string, int)>();
             var names = new[] { "Bartosz Kowalczyk", "Jagna z Młyna", "Wielki Mieszko", "Hanka Snopkówna", "Dobromir Łucznik", "Stary Wit" };
             var pick = new List<string>(names);
-            for (int i = 0; i < 3; i++) { var n = rng.Pick(pick); pick.Remove(n); rivals.Add((n, 34 + rng.Range(0, 26))); }
-            int place = 1; foreach (var r in rivals) if (r.Item2 >= score) place++;
+            for (int i = 0; i < 3; i++) { var n = rng.Pick(pick); pick.Remove(n); rivals.Add((n, rng.Range(38, 73))); }
+            int scoredPlace = 1; foreach (var r in rivals) if (r.Item2 >= score) scoredPlace++;
+            int place = FairContestPlace(scoredPlace, rng.Range(1, 100));
             var parts = new List<string>(); foreach (var r in rivals) parts.Add(r.Item1 + " " + r.Item2);
             Msg(name + ": twój wynik " + score + " (" + string.Join(", ", parts) + ").", MsgType.Info);
+            if (place > scoredPlace) Msg("Sędziowie obniżają twoją lokatę za błąd techniczny.", MsgType.Info);
             var ld = db.Location(loc);
             bool harvest = HarvestFairNow;
             string rep = ld?.kingdom != null ? ";rep:" + ld.kingdom + ":" + (harvest ? 3 : 2) : "";

@@ -828,6 +828,7 @@ def make(item):
             'pickaxe': lambda: [c.thick(8, 28, 20, 10, (120, 84, 50, 255), 2), c.thick(9, 8, 27, 14, (150, 155, 165, 255), 2), c.line(9, 7, 27, 13, (200, 205, 215, 255))],
             'empty_flask': lambda: potion(c, (200, 225, 240, 120), 'round'),
             'repair_kit': lambda: repair_kit_icon(c),
+            'saddlebags': lambda: saddlebags_icon(c),
             'lamp_oil': lambda: [potion(c, (230, 190, 60, 255), 'round'), c.rect(13, 4, 19, 7, (110, 80, 50, 255))],
         }
         T.get(iid, lambda: c.blob(16, 16, 8, 8, ramp((150, 150, 150, 255), 4, 0.3)))()
@@ -842,11 +843,7 @@ def make(item):
             c.poly([(20 + k * 4, 6), (23 + k * 4, 3), (21 + k * 4, 8)], (190, 195, 205, 255))
             c.line(6 + k * 4, 27, 4 + k * 4, 24, (230, 230, 220, 255)) if iid == 'arrows' else c.px(6 + k * 4, 27, (90, 90, 90, 255))
     elif t == 'mount':
-        c.blob(14, 18, 9, 6, ramp((130, 85, 50, 255), 5, 0.38))
-        c.blob(23, 10, 3.5, 4, ramp((130, 85, 50, 255), 5, 0.38)); c.thick(20, 14, 23, 10, (130, 85, 50, 255), 3)
-        for x in (8, 11, 17, 20):
-            c.vline(x, 22, 28, (100, 65, 40, 255))
-        c.line(20, 8, 17, 13, (40, 30, 25, 255)); c.px(24, 9, (20, 20, 20, 255))
+        return horse_icon('bay')
     elif t == 'misc':
         if iid == 'ship_pass':
             c.shaded(c.mask_poly([(5, 10), (27, 8), (28, 22), (6, 24)]), ramp((226, 214, 180, 255), 4, 0.3))
@@ -1188,10 +1185,71 @@ def repair_kit_icon(c):
         c.px(x, y, (200, 200, 210, 255))
 
 
+HORSE_PALETTES = {
+    'bay': ('#995a36', '#352725'), 'black': ('#45424a', '#28252c'),
+    'grey': ('#b9b8b5', '#777b85'), 'chestnut': ('#ac5937', '#784034'),
+    'dun': ('#b6955d', '#514032'), 'pinto': ('#d3bda1', '#513632'),
+    'dapple': ('#8c9098', '#555762'), 'palomino': ('#c59753', '#e3ca9c'),
+}
+
+
+def horse_icon(coat):
+    c = Canvas(32, 32)
+    hide_color, hair_color = HORSE_PALETTES[coat]
+    hide, hair = ramp(hx(hide_color), 5, 0.37), ramp(hx(hair_color), 5, 0.29)
+    hoof = hx('#343038')
+    c.poly([(24, 13), (27, 14), (29, 18), (28, 22), (29, 26), (26, 24), (25, 19)], hair[1])
+    c.line(26, 15, 28, 20, hair[3])
+
+    # Nogi po dalszej stronie są zacienione i lekko przesunięte względem przednich.
+    c.poly([(12, 17), (16, 18), (15, 22), (15, 27), (12, 27), (13, 25), (13, 21)], hide[1])
+    c.poly([(22, 16), (25, 17), (23, 22), (24, 25), (24, 27), (21, 27), (22, 25), (21, 21)], hide[0])
+    c.hline(12, 14, 27, hoof)
+    c.hline(21, 23, 27, hoof)
+
+    torso = [(9, 13), (13, 11), (17, 13), (22, 12), (25, 13), (26, 17), (24, 20), (19, 21), (12, 20), (9, 18)]
+    neck = [(6, 7), (10, 6), (14, 11), (14, 15), (12, 19), (9, 18), (8, 14), (6, 12)]
+    head = [(4, 8), (7, 6), (10, 7), (10, 10), (8, 12), (5, 14), (2, 13), (2, 11)]
+    front_leg = [(9, 17), (13, 18), (12, 22), (12, 26), (11, 29), (8, 29), (9, 27), (9, 23)]
+    back_leg = [(21, 16), (25, 16), (25, 19), (23, 23), (25, 26), (25, 29), (22, 29), (23, 27), (21, 24), (20, 21)]
+    for part in (torso, back_leg, neck, front_leg, head):
+        c.shaded(c.mask_poly(part), hide, dither=False)
+
+    if coat == 'pinto':
+        for spot in ([(10, 10), (12, 12), (11, 15), (9, 16), (8, 13)],
+                     [(17, 14), (20, 13), (23, 14), (24, 16), (22, 18), (19, 18), (18, 20), (16, 18)]):
+            c.shaded(c.mask_poly(spot), ramp(hx('#8a563b'), 4, 0.36), dither=False)
+    elif coat == 'dapple':
+        for x, y in ((15, 15), (18, 16), (20, 14), (22, 15), (23, 17), (20, 18), (17, 18), (22, 20)):
+            c.px(x, y, hide[3]); c.px(x + 1, y, hide[4])
+    c.poly([(6, 8), (6, 4), (8, 5), (9, 7), (9, 3), (11, 5), (11, 8)], hide[3])
+    c.poly([(5, 8), (8, 6), (11, 7), (14, 10), (17, 13), (13, 13), (12, 12), (11, 13), (10, 10), (8, 8)], hair[2])
+    c.line(10, 7, 14, 11, hair[3]); c.px(7, 9, hx('#211e23'))
+    c.px(3, 12, hide[0]); c.hline(8, 11, 29, hoof); c.hline(22, 25, 29, hoof)
+    c.outline(k=0.48)
+    return c
+
+
+def saddlebags_icon(c):
+    leather = ramp(hx('#925d36'), 5, 0.39)
+    c.thick(9, 15, 13, 7, leather[1], 3)
+    c.thick(13, 7, 20, 7, leather[3], 3)
+    c.thick(20, 7, 24, 15, leather[1], 3)
+    for x, y in ((4, 14), (17, 12)):
+        bag = [(x, y), (x + 9, y - 1), (x + 12, y + 2), (x + 11, y + 12), (x + 2, y + 13), (x, y + 11)]
+        c.shaded(c.mask_poly(bag), leather)
+        c.hline(x + 1, x + 10, y + 4, leather[1])
+        c.vline(x + 5, y + 2, y + 9, leather[0])
+        c.rect(x + 4, y + 6, x + 6, y + 8, hx('#c4a267'))
+        c.px(x + 5, y + 7, leather[0])
+
+
 def build(items):
     n = 0
     for it in items:
         c = make(it)
         c.save('items', it.get('icon') or it['id'])
         n += 1
+    for coat in HORSE_PALETTES:
+        horse_icon(coat).save('ui', 'horse_' + coat)
     return n

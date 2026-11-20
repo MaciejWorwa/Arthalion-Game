@@ -1406,13 +1406,17 @@ class Program {
     g.AddItem("broth", 1, false);
     g.AddItem("morgras_soup", 1, false);
     g.AddItem("fish_soup", 1, false);
-    g.AddItem("date_sweets", 3, false);
-    Check(g.EatProvisions(1) == 1 && g.CountItem("date_sweets") == 1 && g.CountItem("broth") == 1,
-      "zwykły prowiant ma pierwszeństwo przed tańszą zupą");
-    Check(g.EatProvisions(1) == 1 && g.CountItem("date_sweets") == 0 && g.CountItem("broth") == 0 &&
-      g.CountItem("morgras_soup") == 1 && g.CountItem("fish_soup") == 1, "zupa uzupełnia rację po wyczerpaniu zwykłego prowiantu");
-    Check(g.EatProvisions(1) == 1 && g.CountItem("morgras_soup") == 0 && g.CountItem("fish_soup") == 0,
-      "pozostałe zupy można zużyć jako jedyny prowiant");
+    g.AddItem("bread", 2, false);
+    g.AddItem("date_sweets", 2, false);
+    g.AddItem("ration", 1, false);
+    int WarmPortions() => g.CountItem("broth") + g.CountItem("morgras_soup") + g.CountItem("fish_soup");
+    Check(g.EatProvisions(1) == 1 && g.CountItem("ration") == 0 && g.CountItem("date_sweets") == 2 && g.CountItem("bread") == 2 && WarmPortions() == 3,
+      "racje podróżne są zjadane w pierwszej kolejności");
+    Check(g.EatProvisions(1) == 1 && g.CountItem("bread") == 0 && g.CountItem("date_sweets") == 2 && WarmPortions() == 3,
+      "zwykłe jedzenie ma pierwszeństwo przed odnawiającym energię i rozgrzewającym");
+    Check(g.EatProvisions(1) == 1 && g.CountItem("date_sweets") == 0 && WarmPortions() == 3,
+      "jedzenie odnawiające energię ma pierwszeństwo przed zupami, także gdy zupy odnawiają energię");
+    Check(g.EatProvisions(1) == 1 && WarmPortions() == 1, "rozgrzewające jedzenie służy jako ostatnie źródło prowiantu");
   }
 
   static void JondurMorgrasChecks(GameDB db, MapGenerator generator) {
@@ -1623,10 +1627,142 @@ class Program {
       "nowa zdolność trafia na wolne miejsce drugiego paska, gdy aktywny jest pełny");
   }
 
+  static void HorseChecks(GameDB db) {
+    var game = new Game(db);
+    game.NewGame(new Game.NewGameOptions { race = "human", homeland = "ligort", seed = 27 });
+    var c = game.state.pc;
+    var location = game.state.location;
+    var seen = new HashSet<HorseTraits>();
+    int startDay = game.state.time.day;
+    for (int week = 0; week < 32; week++) {
+      game.state.time.day = startDay + week * 7;
+      foreach (var offer in game.HorseOffers(location)) {
+        var traits = offer.traits;
+        seen.Add(traits);
+        var terrain = HorseTraits.Steppe | HorseTraits.Mountain;
+        Check((traits & terrain) != terrain && Enum.GetValues<HorseTraits>().Count(t => t != HorseTraits.None && (traits & t) != 0) <= 2,
+          "koń ma najwyżej dwie zgodne cechy");
+      }
+    }
+    Check(seen.Contains(HorseTraits.None) && seen.Contains(HorseTraits.Enduring | HorseTraits.Skittish), "stajnia oferuje konie bez cech i z parą cech");
+    game.state.time.day = startDay;
+    var choices = game.HorseOffers(location).OrderBy(offer => offer.price).ToList();
+    var first = choices[0];
+    var second = choices[choices.Count - 1];
+    c.gold = first.price;
+    Check(game.BuyHorseOffer(first) && c.horse && c.horseTraits == first.traits && c.gold == 0, "zakup zapisuje cechy konia");
+    Check(game.HorseOffers(location).Count == 2 && !game.BuyHorseOffer(first, true), "kupiona oferta znika, pozostałe widać po zakupie");
+    c.horseName = "Stary koń";
+    Check(second.price > game.HorseSellPrice() && !game.BuyHorseOffer(second, true) && c.horseName == "Stary koń" && c.gold == 0,
+      "brak dopłaty zachowuje obecnego konia");
+    int balance = second.price - game.HorseSellPrice();
+    c.gold = 1000;
+    Check(game.BuyHorseOffer(second, true) && c.gold == 1000 - balance && c.horseTraits == second.traits, "wymiana rozlicza różnicę cen");
+    game.LoadFromJson(game.SaveToJson());
+    c = game.state.pc;
+    Check(c.horse && c.horseTraits == second.traits && game.HorseOffers(location).Count == 1, "zapis zachowuje cechy i sprzedane oferty");
+
+    game.state.time.dayOfYearStart = 290 - game.state.time.day;
+    game.AddItem("horse_feed", 20, false);
+    string target = "kaldorn";
+    c.horseTraits = HorseTraits.None;
+    var plain = game.PlanTravel(target, "horse", "land");
+    c.horseTraits = HorseTraits.Enduring | HorseTraits.Steppe;
+    var steed = game.PlanTravel(target, "horse", "land");
+    Check(plain.error == null && steed.error == null && plain.feed > steed.feed && plain.days > steed.days,
+      "wytrzymały koń potrzebuje mniej obroku, stepowy jedzie szybciej drogą");
+    c.horseTraits = HorseTraits.None;
+    while (game.stats.CarryWeight() <= game.stats.CarryCapacity()) game.AddItem("horse_feed", 1, false);
+    float walk = game.PlanTravel(target, "foot", "land").days;
+    float loaded = game.PlanTravel(target, "horse", "land").days;
+    var stock = game.ShopStock("stable");
+    int juki = stock.FindIndex(s => s.id == Game.SaddlebagsItem);
+    Check(juki >= 0 && game.Buy("stable", juki), "juki są dostępne w stajni");
+    Check(game.HasTravelSaddlebags && game.PlanTravel(target, "horse", "land").days < loaded
+      && game.PlanTravel(target, "foot", "land").days == walk, "juki zmniejszają spowolnienie tylko w siodle");
+    c.skills["survival"] = 55;
+    var ambush = new TravelEventInfo { enc = new EncounterDef { type = "ambush" }, mounted = true };
+    int evade = game.TravelEvadeChance(ambush);
+    c.horseTraits = HorseTraits.Skittish;
+    Check(game.TravelEvadeChance(ambush) == evade - 15, "płochliwy koń utrudnia ominięcie zasadzki");
+    ambush.mounted = false;
+    Check(game.TravelEvadeChance(ambush) == evade, "płochliwość działa tylko podczas jazdy");
+    Console.WriteLine("  stajnia, cechy koni i juki: sprawdzone");
+  }
+
+  static void MammothChecks(GameDB db, MapGenerator generator) {
+    const string grody = "grody_drimharow", durvan = "durvan";
+    var location = db.Location(grody);
+    for (int seed = 1; seed <= 12; seed++) {
+      var map = generator.Generate(location, 0, seed, seed % 2 == 0);
+      Check(map.pendingNpcs.Any(n => n.npc == "grody_stablemaster" && n.shop == "stable"), "Grody mają stajnię mamutów dla ziarna " + seed);
+    }
+    var game = new Game(db);
+    game.NewGame(new Game.NewGameOptions { race = "drimhar", profession = "mercenary", homeland = "ligort", seed = 31 });
+    game.state.pc.gold = 3000;
+    string oldSave;
+    location.features.Remove("stable");
+    try {
+      game.EnterLocation(grody, "gate");
+      oldSave = game.SaveToJson();
+    } finally { location.features.Add("stable"); }
+    game.LoadFromJson(oldSave);
+    Check(game.level.actors.OfType<NpcActor>().Any(n => n.npcId == "grody_stablemaster" && n.shop == "stable"), "stary zapis z Grodów dostaje stajennego");
+    Check(!game.BuyMammoth() && game.state.pc.gold == 3000, "Grody wymagają ukończenia zadania Skadry");
+    int localPrice = game.MammothPrice();
+    game.EnterLocation(durvan, "gate");
+    int royalPrice = game.MammothPrice();
+    Check(royalPrice > localPrice * 1.5f && localPrice > db.Item("horse").value * 3, "królewski mamut jest znacznie droższy od mamuta w Grodach i konia");
+    Check(game.BuyMammoth() && game.OwnsMammoth && game.state.pc.gold == 3000 - royalPrice && !game.BuyMammoth(), "zakup w Durvanie bez zadania i limit jednego mamuta");
+    game.SellMammoth();
+    game.EnterLocation(grody, "gate");
+    game.RunScript("quest:sq_skadra;complete:sq_skadra", null);
+    Check(game.BuyMammoth(), "Skadra odblokowuje zakup mamuta w Grodach");
+    game.RenameMammoth("Grom");
+    game.LoadFromJson(game.SaveToJson());
+    Check(game.OwnsMammoth && game.state.pc.mammothName == "Grom", "mamut i jego imię przechodzą przez zapis");
+
+    game.EnterLocation(durvan, "gate");
+    game.state.time.dayOfYearStart = 295 - game.state.time.day;
+    game.AddItem("horse_feed", 6, false);
+    var ride = game.PlanTravel("zelazny_fort", "mammoth", "land");
+    var walk = game.PlanTravel("zelazny_fort", "foot", "land");
+    Check(ride.error == null && ride.legs.All(l => l.mode == "mammoth") && ride.days < walk.days && ride.feed == (int)Math.Ceiling(ride.days * 0.5f),
+      "w chłodnym klimacie mamut przyspiesza podróż i zużywa zimą pół porcji obroku dziennie");
+    float pace = db.travelModes["mammoth"].kmPerDay["road"];
+    Check(pace < db.travelModes["horse"].kmPerDay["road"], "mamut jest wolniejszy od konia na trakcie");
+    game.state.pc.mammothFeedUsed = 0.5f;
+    int feed = game.CountItem("horse_feed");
+    Check(ride.legs[0].days >= 1 && game.StartTravel(ride), "można wyruszyć na mamucie z Durvanu");
+    game.TravelStep();
+    Check(game.CountItem("horse_feed") == feed - 1 && game.state.pc.mammothFeedUsed == 0, "dwie zimowe doby jazdy zużywają jedną porcję obroku");
+    game.CancelTravel();
+    game.EnterLocation("ashdath", "gate");
+    ride = game.PlanTravel("barin_amal", "mammoth", "land");
+    walk = game.PlanTravel("barin_amal", "foot", "land");
+    Check(ride.error == null && ride.legs.All(l => l.mode == "foot") && ride.days == walk.days && ride.feed == 0,
+      "na pustyni mamut nie daje efektu i nie zużywa obroku");
+    Check(game.ModeForLeg(new RouteDef { a = durvan, b = "graven" }, "mammoth", out _) == "foot", "mamut nie działa na odcinku z końcem w ciepłym klimacie");
+
+    var human = new Game(db);
+    human.NewGame(new Game.NewGameOptions { race = "human", profession = "mercenary", homeland = "ligort", seed = 31 });
+    human.EnterLocation(durvan, "gate");
+    human.state.pc.gold = 10000;
+    Check(!human.BuyMammoth() && !human.OwnsMammoth && human.state.pc.gold == 10000, "tylko Drimhar kupi mamuta");
+    Console.WriteLine("  mamut wierzchowy: stajnie, ceny, quest, zapis i wpływ klimatu");
+  }
+
   static int Main(string[] args) {
     var db = LoadDB();
     Console.WriteLine("validate: " + db.Validate().Count);
     var gen = new MapGenerator(db);
+    if (args.Contains("--mammoths")) {
+      MammothChecks(db, gen);
+      return fails == 0 ? 0 : 1;
+    }
+    HorseChecks(db);
+    if (args.Contains("--horses")) return fails == 0 ? 0 : 1;
+    MammothChecks(db, gen);
     if (args.Contains("--settlements")) {
       SettlementChecks(db, gen);
       TeacherChecks(db, gen);
@@ -4679,6 +4815,11 @@ class Program {
         && gd.state.quests["sq_ritual"].stage == "report", "po pokonaniu Uśpionego można wrócić do Hostomiła");
 
       // JARMARKI: każda osada z targiem co 70 dni przez 10 dni, w królestwie po kolei szlakiem; Święto Plonów – wszędzie naraz
+      var techniqueRolls = Enumerable.Range(1, 100).ToArray();
+      Check(techniqueRolls.Count(roll => Game.FairContestPlace(1, roll) == 1) == 90
+        && techniqueRolls.Count(roll => Game.FairContestPlace(1, roll) <= 2) == 95,
+        "pierwsze miejsce ma limit 90%, a pierwsza dwójka 95% nawet przy przewadze punktowej");
+      Check(techniqueRolls.All(roll => Game.FairContestPlace(4, roll) == 4), "błąd techniczny nie poprawia lokaty");
       var gj = NewG(); gj.EnterLocation("kaldorn", "gate");
       var markets = db.locations.Values.Where(Game.HasFair).Select(l => l.id).ToList();
       int maxGap = 0, gap = 0, activeSum = 0, harvestDays = 0;

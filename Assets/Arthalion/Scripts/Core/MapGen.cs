@@ -863,6 +863,16 @@ namespace Arthalion
         bool IsBuildingTile(string id) => id != null && (id.StartsWith("wall") || id == "fence" || id == "palisade");
 
         // ================================================================= budynki
+        bool BuildingSiteFree(RectI r, List<RectI> taken, int margin)
+        {
+            if (r.x < 3 || r.y < 3 || r.x + r.w > m.w - 3 || r.y + r.h > m.h - 3) return false;
+            foreach (var o in taken) if (r.Overlaps(o, margin)) return false;
+            for (int y = r.y; y < r.y + r.h; y++)
+                for (int x = r.x; x < r.x + r.w; x++)
+                    if (m.G(x, y).water || IsRoadNear(x, y) || m.HasF(x, y) && IsBuildingTile(m.FId(x, y))) return false;
+            return true;
+        }
+
         Building PlaceBuilding(string type, int w, int h, P2 near, int radius, string wall, string floor, List<RectI> taken, int margin = 1)
         {
             // Najpierw szukamy działki przy drodze (front budynku do ulicy, drzwi od strony drogi), potem gdziekolwiek.
@@ -873,13 +883,7 @@ namespace Arthalion
                 int x = near.x + rng.Range(-rad, rad) - w / 2;
                 int y = near.y + rng.Range(-rad, rad) - h / 2;
                 var r = new RectI(x, y, w, h);
-                if (x < 3 || y < 3 || x + w > m.w - 3 || y + h > m.h - 3) continue;
-                bool bad = false;
-                foreach (var o in taken) if (r.Overlaps(o, margin)) { bad = true; break; }
-                if (bad) continue;
-                // nie stawiaj na wodzie ani na drodze
-                for (int yy = y; yy < y + h && !bad; yy++) for (int xx = x; xx < x + w && !bad; xx++) if (m.G(xx, yy).water || IsRoadNear(xx, yy) || m.HasF(xx, yy) && IsBuildingTile(m.FId(xx, yy))) bad = true;
-                if (bad) continue;
+                if (!BuildingSiteFree(r, taken, margin)) continue;
                 int side = -1, best = 0, bestW = int.MinValue;
                 // drzwi najchętniej od frontu (południe) – widoczne spod dachu; z tyłu tylko gdy droga jest wyłącznie tam
                 for (int sd = 0; sd < 4; sd++) { int sc = RoadScore(r, sd); if (sc < 2) continue; int wsc = sc + (sd == 2 ? 3 : sd == 0 ? -2 : 0); if (wsc > bestW) { bestW = wsc; best = sc; side = sd; } }
@@ -973,7 +977,7 @@ namespace Arthalion
         }
 
         /// <summary>Budynki, których drzwi wychodzą w zamknięty zaułek (otoczony innymi domami), dostają drzwi w innej ścianie.</summary>
-        void FixUnreachableDoors(P2 from)
+        void FixUnreachableDoors(P2 from, Building only = null)
         {
             var reach = new bool[m.w * m.h];
             var q = new Queue<P2>();
@@ -993,6 +997,7 @@ namespace Arthalion
             }
             foreach (var b in buildings)
             {
+                if (only != null && b != only) continue;
                 if (b.doorSide < 0 || b.type == "castle") continue;
                 var f0 = b.door + SideDir[b.doorSide];
                 if (m.In(f0) && reach[m.I(f0.x, f0.y)]) continue;
@@ -1039,10 +1044,11 @@ namespace Arthalion
         /// a do miejsc NPC – na odległość rozmowy. Meble (ławki, stoły, beczki…) stojące na drodze są usuwane, przedmiot blokujący
         /// samo wejście – przenoszony w głąb budynku. Zabezpiecza np. przed ołtarzem zasłaniającym drzwi świątyni.
         /// </summary>
-        void FixBlockedInteriors()
+        void FixBlockedInteriors(Building only = null)
         {
             foreach (var b in buildings)
             {
+                if (only != null && b != only) continue;
                 if (b.doorSide < 0 || b.type == "castle") continue;
                 var r = b.r;
                 bool Interior(P2 p) => p.x > r.x && p.x < r.x + r.w - 1 && p.y > r.y && p.y < r.y + r.h - 1
@@ -1976,6 +1982,7 @@ namespace Arthalion
             // budynki z cech lokacji
             foreach (var f in SettlementFeatures(d))
             {
+                if (d.id == "grody_drimharow" && f == "stable") continue;
                 string type = f, god = null;
                 if (f.StartsWith("temple")) { type = "temple"; god = f.Contains(":") ? f.Split(':')[1] : (d.god ?? "pansus"); }
                 int bw = 7, bh = 6;
@@ -2046,7 +2053,42 @@ namespace Arthalion
             lv.entries["start"] = new P2(center.x + 1, center.y + 2);
             if (!lv.entries.ContainsKey("temple")) lv.entries["temple"] = new P2(center.x, center.y + 1);
             FinalizeSettlement(lv.entries["start"]);
+            if (d.id == "grody_drimharow" && d.features.Contains("stable"))
+            {
+                // Dopisz stajnię po dotychczasowych obiektach i NPC, aby zachować identyfikatory ze starych zapisów.
+                foreach (var o in lv.objects) taken.Add(new RectI(o.x, o.y, 1, 1));
+                foreach (var n in lv.pendingNpcs) taken.Add(new RectI(n.x, n.y, 1, 1));
+                foreach (var s in lv.spawns) taken.Add(new RectI(s.x, s.y, 1, 1));
+                var stable = PlaceMammothStable(center, wall, floor, taken);
+                if (stable != null)
+                {
+                    FixUnreachableDoors(lv.entries["start"], stable);
+                    FixBlockedInteriors(stable);
+                    AddNpc("stablemaster", stable.npcSpots[0], "drimhar", "grody_stablemaster", "stable");
+                }
+            }
             return lv;
+        }
+
+        Building PlaceMammothStable(P2 center, string wall, string floor, List<RectI> taken)
+        {
+            const int width = 9, height = 6;
+            RectI site = null;
+            int best = int.MinValue, door = -1;
+            for (int y = 3; y <= m.h - height - 3; y++)
+                for (int x = 3; x <= m.w - width - 3; x++)
+                {
+                    var r = new RectI(x, y, width, height);
+                    if (!BuildingSiteFree(r, taken, 1)) continue;
+                    int distance = P2.Cheb(center, new P2(r.cx, r.cy));
+                    for (int side = 0; side < 4; side++)
+                    {
+                        int score = RoadScore(r, side) * 4 - distance;
+                        if (score <= best) continue;
+                        site = r; best = score; door = side;
+                    }
+                }
+            return site == null ? null : SettlementBuilding("stable", site.x, site.y, width, height, "Stajnia mamutów", wall: wall, floor: floor, side: door);
         }
 
         /// <summary>Ostatnie sprawdzenie osady po postawieniu obiektów krajobrazu: drzwi z dostępem z ulicy, drożne wnętrza,

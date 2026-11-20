@@ -372,11 +372,15 @@ dlg("role_priest",
     RUMN, RUMN2)
 
 dlg("role_stablemaster",
-    n("start","{greeting} Konie, obrok, siodła – wszystko u mnie.||{n:Stajenny|Stajenna} poklepuje gniadosza po szyi. „Spokojnie, mały… {hello}. Szukasz wierzchowca?”||Pachnie sianem i końskim potem. „Uważaj na tego karego, gryzie. Czego trzeba?”",[
-        o("Ile za konia?","price","!race:drimhar"),
-        o("Jak dbać o konia w podróży?","care"),
+    n("start","{greeting} Konie, obrok, juki – wszystko u mnie.||{n:Stajenny|Stajenna} poklepuje gniadosza po szyi. „Spokojnie, mały… {hello}. Szukasz wierzchowca?”||Pachnie sianem i końskim potem. „Uważaj na tego karego, gryzie. Czego trzeba?”",[
+        o("Ile za konia?","price","!race:drimhar;!loc:grody_drimharow"),
+        o("Jak dbać o konia w podróży?","care","!race:drimhar;!loc:grody_drimharow"),
         RUM, o("Bywaj.","end")],
-      alts=[("race:drimhar","{n:Stajenny|Stajenna} zadziera głowę, coraz wyżej. „Na Pansusa… {g:Olbrzymie|Olbrzymko}, żaden koń cię nie uniesie. Ale obrok sprzedam, jak masz osła.”"),
+      alts=[("loc:grody_drimharow;race:drimhar;questdone:sq_skadra","„Skadra ręczy za ciebie. Chodź, pokażę ci mamuta gotowego do drogi.”"),
+            ("loc:grody_drimharow;race:drimhar","„O mamucie porozmawiamy, kiedy Skadra da słowo. Obrok mogę ci sprzedać od ręki.”"),
+            ("loc:grody_drimharow","„Trzymamy tu mamuty wierzchowe dla Drimharów. Mogę ci sprzedać obrok.”"),
+            ("loc:durvan;race:drimhar","„Mamy mamuta z królewskiej hodowli. Pokażę ci go, jeśli masz dość złota.”"),
+            ("race:drimhar","{n:Stajenny|Stajenna} zadziera głowę. „{g:Olbrzymie|Olbrzymko}, żaden koń cię nie uniesie. Popytaj o mamuta w Grodach albo w Durvanie.”"),
             ("horse","„Jak się sprawuje twój wierzchowiec? Daj mu czasem marchew, to ci się odwdzięczy.”")], returnText="{n:Stajenny|Stajenna} prowadzi konia za uzdę. „Mów dalej.”"),
     n("price","„Cena zależy od konia. Pokażę ci, co dziś mam. Konno pojedziesz dwa razy szybciej niż na piechotę. Pamiętaj tylko o obroku – zimą i na pustyni koń nie znajdzie trawy.”",[o("Rozumiem.","start")]),
     n("care","„Obrok, woda, odpoczynek. Nie goń go po przełęczach zimą, bo straci kopyta. A na pustyni bierz dwa razy więcej wody – dla siebie i dla niego.”",[o("Zapamiętam.","start")]),

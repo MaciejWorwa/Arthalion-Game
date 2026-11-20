@@ -30,6 +30,7 @@ namespace Arthalion
         public EncounterDef enc;
         public string biome;
         public bool sea;                   // odcinek morski – walka na pokładzie statku
+        public bool mounted;
     }
 
     public enum TravelStatus { Continue, Arrived, Event, Stopped }
@@ -157,11 +158,34 @@ namespace Arthalion
             if (r.type == "river" && water) return "boat";
             if (r.winterClosed && Calendar.IsWinter(state.time)) { why = "Przełęcz zasypana śniegiem (pora Orillana)."; return null; }
             if (pref == "wagon" && r.type == "road" && IsSettlement(r.a) && IsSettlement(r.b)) return "wagon";
+            if ((pref == "mammoth" || pref == "wagon") && CanRideMammoth(r)) return "mammoth";
             if ((pref == "horse" || pref == "wagon") && pc.horse && pc.race != "drimhar") return "horse";
             return "foot";
         }
 
-        float KmPerDay(string mode, RouteDef r, bool standardPace = false, float? weatherFatigue = null)
+        public const string SaddlebagsItem = "saddlebags";
+        public const int SaddlebagsCapacity = 20;
+        public bool HasTravelSaddlebags => state.pc.horse && state.pc.race != "drimhar" && CountItem(SaddlebagsItem) > 0;
+        public const string MammothTravelDescription = "Szybszy od marszu, wolniejszy od konia. Zimą zużywa pół porcji obroku dziennie. W ciepłym klimacie i na pustyni idziesz pieszo.";
+
+        bool TooWarmForMammoth(string locationId)
+        {
+            var location = db.Location(locationId);
+            return location != null && (location.SnowFree || Biome(location.biome).hot);
+        }
+
+        bool CanRideMammoth(RouteDef route) => OwnsMammoth && !TooWarmForMammoth(route.a) && !TooWarmForMammoth(route.b);
+
+        float MountFeedPerDay(string mode, string destination)
+        {
+            bool winter = Calendar.IsWinter(state.time);
+            if (mode == "mammoth") return winter ? 0.5f : 0;
+            if (mode == "horse" && (winter || db.Location(destination)?.biome == "desert"))
+                return (state.pc.horseTraits & HorseTraits.Enduring) != 0 ? 0.5f : 1f;
+            return 0;
+        }
+
+        float KmPerDay(string mode, RouteDef r, bool standardPace = false, float? weatherFatigue = null, string destination = null)
         {
             if (!db.travelModes.TryGetValue(mode, out var md)) return 25;
             string rt = EffType(r, mode);
@@ -173,20 +197,28 @@ namespace Arthalion
             if (season == "buaan" && r.type == "sea") v *= 0.85f;
             if (season == "tigarus" && r.type == "pass") v *= 1.1f;
             if (standardPace) return Math.Max(5, v);
-            if (mode == "foot" || mode == "horse")
+            if (mode == "foot" || mode == "horse" || mode == "mammoth")
             {
                 v *= 1 + stats.Skill("survival") / 400f + stats.Mod("travel_speed");
                 v *= 1 - Math.Min(0.25f, (weatherFatigue ?? OutstandingWeatherFatigue) / 100f);
             }
-            if (mode == "horse" && Calendar.IsWinter(state.time) && CountItem("horse_feed") <= 0) v *= 0.6f;
-            if (stats.CarryWeight() > stats.CarryCapacity() && mode == "foot") v *= 0.6f;
+            if (mode == "horse")
+            {
+                var traits = state.pc.horseTraits;
+                if ((traits & HorseTraits.Steppe) != 0) v *= rt == "road" || rt == "trail" ? 1.2f : rt == "pass" ? 0.9f : 1f;
+                if ((traits & HorseTraits.Mountain) != 0) v *= rt == "pass" || rt == "wild" ? 1.2f : rt == "road" ? 0.9f : 1f;
+                float capacity = stats.CarryCapacity() + (HasTravelSaddlebags ? SaddlebagsCapacity : 0);
+                if (stats.CarryWeight() > capacity) v *= 0.8f;
+            }
+            if (MountFeedPerDay(mode, destination) > 0 && CountItem("horse_feed") <= 0) v *= mode == "mammoth" ? 0.8f : 0.6f;
+            if ((mode == "foot" || mode == "mammoth") && stats.CarryWeight() > stats.CarryCapacity()) v *= 0.6f;
             return Math.Max(5, v);
         }
 
         float EncMult(string mode) => db.travelModes.TryGetValue(mode, out var md) ? md.encounterMult : 1f;
 
         /// <summary>Waga odcinka w danym wariancie trasy (dni albo dni ważone ryzykiem); zwraca wybrany środek transportu.</summary>
-        string BestLegMode(RouteDef r, string pref, string variant, bool standardPace, out float weight, out string why)
+        string BestLegMode(RouteDef r, string destination, string pref, string variant, bool standardPace, out float weight, out string why)
         {
             weight = float.MaxValue;
             bool water = variant != "land";
@@ -198,7 +230,7 @@ namespace Arthalion
             {
                 if (m == null) continue;
                 float km = RouteKm(r);
-                float days = km / KmPerDay(m, r, standardPace);
+                float days = km / KmPerDay(m, r, standardPace, destination: destination);
                 float w = days;
                 if (variant == "safe") w += LegRisk(r, m, km) * 5f + (EffType(r, m) == "wild" ? days * 0.5f : 0f);
                 if (w < weight) { weight = w; best = m; }
@@ -243,7 +275,7 @@ namespace Arthalion
                     var nl = db.Location(nx);
                     if (nl == null) continue;
                     if (nx != dest && nl.hidden && !Loc(nx).discovered) continue;
-                    string mode = BestLegMode(r, pref, variant, standardPace, out float days, out var why);
+                    string mode = BestLegMode(r, nx, pref, variant, standardPace, out float days, out var why);
                     if (mode == null)
                     {
                         if (nx == dest && arrivalBlock == null) arrivalBlock = why;
@@ -264,27 +296,32 @@ namespace Arthalion
             nodes.Reverse();
             string from = start;
             int passes = CountItem(ShipPassItem);   // bilet na rejs zastępuje opłatę za odcinek morski
+            float feedUsed = 0;
             foreach (var n in nodes)
             {
                 var r = prev[n];
                 string mode = prevMode[n];
                 float km = RouteKm(r);
-                var leg = new TravelLeg { from = from, to = n, route = r, mode = mode, km = km, days = km / KmPerDay(mode, r, standardPace) };
+                var leg = new TravelLeg { from = from, to = n, route = r, mode = mode, km = km, days = km / KmPerDay(mode, r, standardPace, destination: n) };
                 if (db.travelModes.TryGetValue(mode, out var md)) leg.cost = (int)Math.Ceiling(km * md.costPerKm * RepFactor());
                 if (mode == "ship" && passes > 0 && leg.cost > 0) { leg.cost = 0; passes--; }
                 plan.legs.Add(leg);
                 plan.days += leg.days; plan.km += km; plan.cost += leg.cost; plan.risk += LegRisk(r, mode, km);
                 if (!(db.travelModes.TryGetValue(mode, out var md2) && md2.rationsIncluded)) plan.rations += (int)Math.Ceiling(leg.days);
-                if (mode == "horse" && (Calendar.IsWinter(state.time) || db.Location(n)?.biome == "desert")) plan.feed += (int)Math.Ceiling(leg.days);
+                feedUsed += leg.days * MountFeedPerDay(mode, n);
                 if (r.type == "sea" && Calendar.SeasonGodId(state.time) == "buaan") { if (!plan.warnings.Contains("sztorm")) plan.warnings.Add("Pora Buaana – na morzu szaleją sztormy."); }
                 if (RouteDanger(r) >= 0.35f && !plan.warnings.Contains("Niebezpieczna droga: " + LocName(n))) plan.warnings.Add("Niebezpieczna droga: " + LocName(r.a) + " – " + LocName(r.b) + ".");
                 from = n;
             }
+            if (feedUsed > 0) plan.feed = (int)Math.Ceiling((OwnsMammoth ? state.pc.mammothFeedUsed : state.pc.horseFeedUsed) + feedUsed);
+            if (plan.feed > CountItem("horse_feed")) plan.warnings.Add("Dokup obroku. Wierzchowiec zwalnia, gdy go zabraknie.");
+            if (pref == "mammoth" && OwnsMammoth && plan.legs.Exists(l => l.mode == "foot" && !CanRideMammoth(l.route)))
+                plan.warnings.Add("Mamut źle znosi ciepły klimat. Te odcinki pokonasz pieszo.");
             float prov = ProvisionDays();
             if (plan.rations > prov + 0.01f) plan.warnings.Add("Prowiantu starczy na ~" + U.F(prov, 1) + " dnia, a w drodze zjesz ~" + plan.rations + ". Dokup jedzenia (racje, chleb, ser, mięso…).");
             if (plan.cost > state.pc.gold) plan.warnings.Add("Nie stać cię na wszystkie przejazdy (" + plan.cost + " " + db.config.currencyShort + ").");
-            if (OutstandingWeatherFatigue > 0 && plan.legs.Exists(l => l.mode == "foot" || l.mode == "horse"))
-                plan.warnings.Add("Zmęczenie po pogodzie spowalnia marsz i jazdę konną. Noclegi po drodze stopniowo je zmniejszają.");
+            if (OutstandingWeatherFatigue > 0 && plan.legs.Exists(l => l.mode == "foot" || l.mode == "horse" || l.mode == "mammoth"))
+                plan.warnings.Add("Zmęczenie po pogodzie spowalnia marsz i jazdę wierzchem. Noclegi po drodze stopniowo je zmniejszają.");
             if (Calendar.IsWinter(state.time) && stats.Resist("ice") < 0.15f) foreach (var l in plan.legs) if (l.route.type == "pass" || db.Location(l.to)?.biome == "mountains" || db.Location(l.to)?.biome == "tundra") { plan.warnings.Add("Mróz w górach – bez ciepłego płaszcza stracisz zdrowie."); break; }
             return plan;
         }
@@ -329,14 +366,21 @@ namespace Arthalion
             return fed;
         }
 
+        static int TravelFoodPriority(ItemDef item)
+        {
+            if (item.id == "ration") return 0;
+            if (item.use.statuses.Exists(effect => effect.status == "warmth")) return 3;
+            return item.use.energy > 0 ? 2 : 1;
+        }
+
         static float ConsumeProvisions(Dictionary<ItemDef, int> food, float dayFraction, Action<ItemDef, int> consume = null)
         {
             float need = DailyRation * dayFraction, eaten = 0;
             var items = new List<ItemDef>(food.Keys);
             items.Sort((a, b) =>
             {
-                int soupOrder = a.tags.Contains("soup").CompareTo(b.tags.Contains("soup"));
-                return soupOrder != 0 ? soupOrder : (a.value / (float)a.use.food).CompareTo(b.value / (float)b.use.food);
+                int order = TravelFoodPriority(a).CompareTo(TravelFoodPriority(b));
+                return order != 0 ? order : (a.value / (float)a.use.food).CompareTo(b.value / (float)b.use.food);
             });
             foreach (var item in items)
             {
@@ -495,6 +539,11 @@ namespace Arthalion
             var r = CurrentRoute(out var next);
             if (r == null) { Msg("Droga się urywa.", MsgType.Bad); ClearTravelRoute(); return TravelStatus.Stopped; }
             string mode = state.travelLegModes.Count > 0 ? state.travelLegModes[0] : ModeForLeg(r, state.travelMode ?? "foot", out _);
+            if (mode == "mammoth" && !CanRideMammoth(r))
+            {
+                mode = "foot";
+                if (state.travelLegModes.Count > 0) state.travelLegModes[0] = mode;
+            }
             bool snowedIn = mode != "ship" && mode != "boat" && r.winterClosed && Calendar.IsWinter(state.time);
             if (snowedIn || mode == null)
             {
@@ -517,8 +566,9 @@ namespace Arthalion
                     {
                         if (mode == "wagon" || (mode == "boat" && r.type == "river"))
                         {
-                            mode = pc.horse && pc.race != "drimhar" ? "horse" : "foot";
-                            Msg("Nie stać cię na przejazd – ruszasz " + (mode == "horse" ? "konno" : "pieszo") + (r.type == "river" ? " brzegiem rzeki" : "") + ".", MsgType.Info);
+                            mode = ModeForLeg(r, pc.race == "drimhar" ? "mammoth" : "horse", out var why, water: false);
+                            if (mode == null) { Msg(why ?? "Droga jest nieprzejezdna.", MsgType.Bad); ClearTravelRoute(); return TravelStatus.Stopped; }
+                            Msg("Nie stać cię na przejazd – ruszasz " + ModeName(mode) + (r.type == "river" ? " brzegiem rzeki" : "") + ".", MsgType.Info);
                             if (state.travelLegModes.Count > 0) state.travelLegModes[0] = mode;
                         }
                         else { Msg("Nie stać cię na przejazd (" + cost + " " + db.config.currencyShort + ").", MsgType.Bad); ClearTravelRoute(); return TravelStatus.Stopped; }
@@ -532,11 +582,22 @@ namespace Arthalion
                 state.travelKmLeft = km;
                 Msg("Odcinek: " + LocName(state.worldNode) + " → " + LocName(next) + " (" + RouteTypeName(r.type) + (r.type == "river" && mode != "boat" ? " – brzegiem" : "") + ", " + (int)km + " km, " + ModeName(mode) + ").", MsgType.Info);
             }
-            float perDay = KmPerDay(mode, r);
+            float perDay = KmPerDay(mode, r, destination: next);
             float routeRisk = RouteEncounterChance(r, mode);
             float standardKmPerDay = KmPerDay(mode, r, standardPace: true);
             float todayKm = Math.Min(state.travelKmLeft, perDay);
             float frac = todayKm / perDay;
+            float feedPerDay = MountFeedPerDay(mode, next);
+            if (feedPerDay > 0)
+            {
+                ref float feedUsed = ref (mode == "mammoth" ? ref pc.mammothFeedUsed : ref pc.horseFeedUsed);
+                feedUsed += frac * feedPerDay;
+                if (feedUsed >= 1f)
+                {
+                    feedUsed -= 1f;
+                    if (!RemoveItem("horse_feed", 1)) Msg((mode == "mammoth" ? "Mamut" : "Koń") + " nie ma obroku – słabnie i zwalnia.", MsgType.Bad);
+                }
+            }
             state.travelKmLeft -= todayKm;
             AdvanceTimeMinutes((int)(24 * 60 * frac));
             DailyNeeds(mode, r, next, frac);
@@ -567,7 +628,7 @@ namespace Arthalion
 
         public static string ModeName(string mode)
         {
-            switch (mode) { case "foot": return "pieszo"; case "horse": return "konno"; case "wagon": return "wozem"; case "boat": return "łodzią"; case "ship": return "statkiem"; }
+            switch (mode) { case "foot": return "pieszo"; case "horse": return "konno"; case "mammoth": return "na mamucie"; case "wagon": return "wozem"; case "boat": return "łodzią"; case "ship": return "statkiem"; }
             return mode;
         }
 
@@ -585,10 +646,6 @@ namespace Arthalion
                 {
                     Msg(fed > 0 ? "Prowiant się kończy – jesz za mało." : "Brak prowiantu – głodujesz.", MsgType.Bad);
                     if (pc.food <= 0) { pc.hp -= Math.Max(3, stats.MaxHp / 8); Msg("Głód wyniszcza twoje ciało.", MsgType.Bad); }
-                }
-                if (mode == "horse" && (Calendar.IsWinter(state.time) || db.Location(next)?.biome == "desert"))
-                {
-                    if (!RemoveItem("horse_feed", 1)) Msg("Koń nie ma obroku – słabnie i zwalnia.", MsgType.Bad);
                 }
                 // mróz
                 var destination = db.Location(next);
@@ -706,7 +763,7 @@ namespace Arthalion
             string id = rng.Weighted(weights);
             if (id == null) return false;
             var enc = db.encounters[id];
-            pendingEvent = new TravelEventInfo { title = enc.name, text = Substitute(enc.text), enc = enc, biome = biome, sea = EffType(r, mode) == "sea" };
+            pendingEvent = new TravelEventInfo { title = enc.name, text = Substitute(enc.text), enc = enc, biome = biome, sea = EffType(r, mode) == "sea", mounted = mode == "horse" };
             if (enc.options.Count > 0) pendingEvent.options.AddRange(enc.options.FindAll(o => CheckCond(o.cond)));
             else
             {
@@ -795,7 +852,11 @@ namespace Arthalion
         {
             float chance = 30 + stats.Skill("survival") * 0.6f + stats.Attr("percepcja") * 2
                 + stats.Skill("stealth") * 0.25f + stats.Mod("ambush_avoid") * 100;
-            if (ev.enc.type == "ambush") chance -= 25;
+            if (ev.enc.type == "ambush")
+            {
+                chance -= 25;
+                if (ev.mounted && (state.pc.horseTraits & HorseTraits.Skittish) != 0) chance -= 15;
+            }
             if (ev.sea) chance -= 10;
             return U.Clamp((int)Math.Round(chance), 5, 95);
         }

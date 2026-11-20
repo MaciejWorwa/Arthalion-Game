@@ -4,6 +4,9 @@ using System.Collections.Generic;
 
 namespace Arthalion
 {
+    [Flags]
+    public enum HorseTraits { None = 0, Enduring = 1, Skittish = 2, Steppe = 4, Mountain = 8 }
+
     public partial class Game
     {
         // ================================================================= sklepy
@@ -42,6 +45,8 @@ namespace Arthalion
                 ls.shopRestockDay[shopId] = day + Math.Max(1, sd.restockDays);
                 ls.shopGold[shopId] = sd.gold;
             }
+            if (shopId == "stable" && db.Item(SaddlebagsItem) != null && stock.RemoveAll(s => s.id == "horse") > 0
+                && !stock.Exists(s => s.id == SaddlebagsItem)) stock.Add(new ItemStack(SaddlebagsItem));
             return stock;
         }
 
@@ -126,48 +131,92 @@ namespace Arthalion
         public bool ShopBuys(string shopId, ItemDef d)
         {
             if (d == null || d.type == "quest") return false;
+            if (shopId == "stable" && d.id == SaddlebagsItem) return true;
             if (!db.shops.TryGetValue(shopId ?? "", out var sd)) return true;
             if (sd.buysTypes.Count == 0) return true;
             return sd.buysTypes.Contains(d.type);
         }
 
         // ---------------------------------------------------------------- konie: oferta stajni, sprzedaż, imię
-        public class HorseOffer { public string name, coat, trait; public int price; }
+        public class HorseOffer
+        {
+            public string name, coat;
+            public HorseTraits traits;
+            public int price;
+            internal string location;
+            internal int week, stall;
+        }
+
+        static readonly HorseTraits[] HorseTraitOptions = { HorseTraits.Enduring, HorseTraits.Skittish, HorseTraits.Steppe, HorseTraits.Mountain };
         static readonly string[] HorseCoats = { "gniady", "kary", "siwy", "kasztanowaty", "bułany", "srokaty", "jabłkowity", "izabelowaty" };
         static readonly float[] HorseCoatPrice = { 1f, 1.1f, 1.05f, 1f, 0.95f, 1.15f, 1.2f, 1.25f };
         static readonly string[] HorseNames = { "Siwek", "Kasztan", "Wicher", "Bury", "Gniady", "Kara", "Iskra", "Mroźny", "Płomyk", "Dereń", "Sokół", "Burza", "Łata", "Miodek", "Kruk", "Zefir" };
-        public static string HorseCoatColor(string coat)
+        public static string DescribeHorseTraits(HorseTraits traits, bool details = true)
         {
-            switch (coat) { case "kary": return "#2a2422"; case "siwy": return "#c8c8c8"; case "kasztanowaty": return "#a0522d"; case "bułany": return "#c8a060"; case "srokaty": return "#e8e0d0"; case "jabłkowity": return "#a8a8b0"; case "izabelowaty": return "#e0c890"; default: return "#7a4a28"; }
+            var names = new List<string>();
+            if ((traits & HorseTraits.Enduring) != 0) names.Add(details ? "Wytrzymały · połowa zwykłego zużycia obroku" : "wytrzymały");
+            if ((traits & HorseTraits.Skittish) != 0) names.Add(details ? "Płochliwy · −15 pkt proc. szansy ominięcia zasadzki" : "płochliwy");
+            if ((traits & HorseTraits.Steppe) != 0) names.Add(details ? "Stepowy · +20% tempa na drogach i szlakach, −10% na przełęczach" : "stepowy");
+            if ((traits & HorseTraits.Mountain) != 0) names.Add(details ? "Górski · +20% tempa na przełęczach i bezdrożach, −10% na drogach" : "górski");
+            return names.Count == 0 ? "bez cech" : string.Join(details ? "\n" : ", ", names);
         }
 
         /// <summary>Konie wystawione na sprzedaż w stajni tej osady (zmieniają się co tydzień).</summary>
         public List<HorseOffer> HorseOffers(string locId)
         {
             var res = new List<HorseOffer>();
+            if (locId == "grody_drimharow") return res;
             int week = state.time.day / 7;
-            var r = new Rng(Rng.Hash(locId ?? "travel") + week * 7919L + state.seed);
-            int n = 3;
-            for (int i = 0; i < n; i++)
+            string location = locId ?? "travel";
+            var stable = Loc(location);
+            var r = new Rng(Rng.Hash(location) + week * 7919L + state.seed);
+            for (int i = 0; i < 3; i++)
             {
                 int ci = r.Next(HorseCoats.Length);
-                string trait = r.Chance(0.3) ? "wytrzymały" : r.Chance(0.3) ? "narowisty" : null;
-                float pm = HorseCoatPrice[ci] * (trait == "wytrzymały" ? 1.2f : trait == "narowisty" ? 0.8f : 1f);
-                res.Add(new HorseOffer { name = HorseNames[r.Next(HorseNames.Length)], coat = HorseCoats[ci], trait = trait, price = (int)(150 * pm * stats.PriceFactor()) });
+                string name = HorseNames[r.Next(HorseNames.Length)];
+                HorseTraits traits = HorseTraits.None;
+                if (r.Chance(0.7))
+                {
+                    traits = HorseTraitOptions[r.Next(HorseTraitOptions.Length)];
+                    if (r.Chance(0.4))
+                    {
+                        var others = new List<HorseTraits>(HorseTraitOptions);
+                        others.Remove(traits);
+                        if (traits == HorseTraits.Steppe) others.Remove(HorseTraits.Mountain);
+                        if (traits == HorseTraits.Mountain) others.Remove(HorseTraits.Steppe);
+                        traits |= others[r.Next(others.Count)];
+                    }
+                }
+                if (stable.horseSalesWeek == week && (stable.horseSalesMask & (1 << i)) != 0) continue;
+                float price = 150 * HorseCoatPrice[ci] * stats.PriceFactor();
+                if ((traits & HorseTraits.Enduring) != 0) price *= 1.2f;
+                if ((traits & HorseTraits.Skittish) != 0) price *= 0.8f;
+                if ((traits & (HorseTraits.Steppe | HorseTraits.Mountain)) != 0) price *= 1.25f;
+                res.Add(new HorseOffer { name = name, coat = HorseCoats[ci], traits = traits, price = (int)price, location = location, week = week, stall = i });
             }
             return res;
         }
 
-        public bool BuyHorseOffer(HorseOffer o)
+        public bool BuyHorseOffer(HorseOffer o, bool exchange = false)
         {
             var pc = state.pc;
             if (pc.race == "drimhar") { Msg("Żaden koń nie uniesie olbrzyma.", MsgType.Bad); return false; }
-            if (pc.horse) { Msg("Masz już wierzchowca – najpierw sprzedaj obecnego.", MsgType.Info); return false; }
-            if (pc.gold < o.price) { Msg("Nie stać cię.", MsgType.Bad); return false; }
-            pc.gold -= o.price;
-            pc.horse = true; pc.horseName = o.name; pc.horseCoat = o.coat; pc.horsePrice = o.price;
-            Msg("Kupujesz konia: " + o.name + " (" + o.coat + (o.trait != null ? ", " + o.trait : "") + "). Podróże konno są szybsze, ale koń potrzebuje obroku zimą i na pustyni.", MsgType.Good);
-            AddItem("horse_feed", 2, true);
+            if (pc.horse != exchange) { Msg("Twój wierzchowiec się zmienił. Wybierz ofertę ponownie.", MsgType.Info); return false; }
+            string location = state.location ?? "travel";
+            var offer = o != null && o.location == location && o.week == state.time.day / 7
+                ? HorseOffers(location).Find(candidate => candidate.stall == o.stall && candidate.price == o.price) : null;
+            if (offer == null) { Msg("Oferta jest już nieaktualna.", MsgType.Info); return false; }
+            int balance = offer.price - HorseSellPrice();
+            if (pc.gold < balance) { Msg("Nie stać cię.", MsgType.Bad); return false; }
+
+            pc.gold -= balance;
+            var stable = Loc(location);
+            if (stable.horseSalesWeek != offer.week) { stable.horseSalesWeek = offer.week; stable.horseSalesMask = 0; }
+            stable.horseSalesMask |= 1 << offer.stall;
+            pc.horse = true; pc.horseName = offer.name; pc.horseCoat = offer.coat; pc.horsePrice = offer.price;
+            pc.horseTraits = offer.traits; pc.horseFeedUsed = 0;
+            Msg((exchange ? "Wymieniasz konia. Twój nowy wierzchowiec to " : "Kupujesz konia: ") + HorseDesc() + ".", MsgType.Good);
+            if (!exchange) AddItem("horse_feed", 2, true);
             return true;
         }
 
@@ -181,6 +230,7 @@ namespace Arthalion
             pc.gold += p;
             Msg("Sprzedajesz konia " + pc.horseName + " za " + Money(p) + ". Stajenny poklepuje go po szyi.", MsgType.Info);
             pc.horse = false; pc.horseName = ""; pc.horseCoat = ""; pc.horsePrice = 0;
+            pc.horseTraits = HorseTraits.None; pc.horseFeedUsed = 0;
         }
 
         public void RenameHorse(string name)
@@ -193,6 +243,56 @@ namespace Arthalion
         }
 
         public string HorseDesc() => state.pc.horse ? state.pc.horseName + (string.IsNullOrEmpty(state.pc.horseCoat) ? "" : " (" + state.pc.horseCoat + ")") : null;
+
+        public bool OwnsMammoth => state.pc.mammoth && state.pc.race == "drimhar";
+        public string MammothOfferBlock()
+        {
+            if (state.location != "grody_drimharow" && state.location != "durvan") return "Mamuty kupisz w Grodach Drimharów lub w królewskiej stajni Durvanu.";
+            if (state.pc.race != "drimhar") return "Mamuty wierzchowe są dostępne wyłącznie dla Drimharów.";
+            if (state.location == "grody_drimharow" && !CheckCond("questdone:sq_skadra")) return "Stajenny sprzeda ci mamuta, gdy ukończysz zadanie „Burza Północy” u Skadry.";
+            if (OwnsMammoth) return "Masz już mamuta. Jego imię i wycenę znajdziesz w zakładce Mój mamut.";
+            return null;
+        }
+
+        public int MammothPrice() => (int)Math.Round((state.location == "durvan" ? 1200 : 700) * stats.PriceFactor());
+
+        public bool BuyMammoth()
+        {
+            string blocked = MammothOfferBlock();
+            if (blocked != null) { Msg(blocked, MsgType.Info); return false; }
+            int price = MammothPrice();
+            var pc = state.pc;
+            if (pc.gold < price) { Msg("Nie stać cię na mamuta.", MsgType.Bad); return false; }
+            pc.gold -= price;
+            pc.mammoth = true;
+            pc.mammothName = "Mamut wierzchowy";
+            pc.mammothPrice = price;
+            pc.mammothFeedUsed = 0;
+            Msg("Kupujesz mamuta wierzchowego za " + Money(price) + ".", MsgType.Good);
+            return true;
+        }
+
+        public int MammothSellPrice() => OwnsMammoth ? Math.Max(30, (int)(state.pc.mammothPrice * 0.55f / Math.Max(0.5f, stats.PriceFactor()))) : 0;
+
+        public void SellMammoth()
+        {
+            if (!OwnsMammoth || (state.location != "durvan" && state.location != "grody_drimharow")) return;
+            int price = MammothSellPrice();
+            var pc = state.pc;
+            pc.gold += price;
+            Msg("Sprzedajesz mamuta za " + Money(price) + ".", MsgType.Info);
+            pc.mammoth = false;
+            pc.mammothName = "";
+            pc.mammothPrice = 0;
+            pc.mammothFeedUsed = 0;
+        }
+
+        public void RenameMammoth(string name)
+        {
+            name = (name ?? "").Trim();
+            if (!OwnsMammoth || name.Length == 0) return;
+            state.pc.mammothName = name.Length <= 20 ? name : name.Substring(0, 20);
+        }
 
         public bool Buy(string shopId, int stockIndex, int count = 1)
         {
