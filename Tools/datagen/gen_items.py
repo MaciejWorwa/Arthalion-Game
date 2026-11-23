@@ -170,6 +170,7 @@ food("broth","Rosół","Tłusty, rozgrzewający wywar mięsny.",4,26,0.40,[("war
 food("morgras_soup","Zupa morgrasów","Gęsta zupa z mleka wargula i długo gotowanego skałokorzenia.",18,36,0.30,[("warmth",80)],extra={"energy":10},tags=["soup"])
 food("smoked_szronica","Wędzona szronica","Płetwa szronicy uwędzona w soli.",15,50,0.30,extra={"energy":4})
 food("fish_soup","Zupa rybna","Rozgrzewająca zupa z płetwy szronicy, zagęszczona chlebem.",9,35,0.45,[("warmth",70)],extra={"energy":6},tags=["soup"])
+item("dried_czerwiec","Suszone czerwce","Garść wysuszonych chrząszczy z roju czerwców. Człowiek się nimi nie naje, ale błyskoloty i peszaki przepadają za nimi.","food",1,0.05,50,use={"food":3},tags=["alchemy_trade"])   # przysmak do oswajania; skupują tylko zielarka i alchemik
 item("horse_feed","Obrok","Pasza dla wierzchowca. Konie potrzebują jej zimą i na pustyni, mamuty tylko zimą.","food",3,1.0,30)
 item("water","Woda","Fiolka czystej wody – podstawowy rozpuszczalnik alchemików i ratunek na pustyni.","ingredient",1,0.5,20,cats=["Woda"],use={"food":2,"fatigue":-2})
 

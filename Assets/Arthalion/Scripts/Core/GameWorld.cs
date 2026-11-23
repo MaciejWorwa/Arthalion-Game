@@ -186,6 +186,7 @@ namespace Arthalion
             UpdateStoryObjectVisuals();
             ApplyThadwenFields();
             PlacePlayer(entry);
+            PlaceCompanion();
             EnsureDuelChampion();
             PlaceIslandBounty();
             ls.lastVisitDay = state.time.day;
@@ -477,6 +478,7 @@ namespace Arthalion
 
         public void SaveLevelState()
         {
+            SyncCompanionOnLeave();
             if (level == null || level.isEncounter || level.isDeathRealm) return;
             var ls = CurrentLevelState();
             foreach (var o in level.objects)
@@ -495,7 +497,7 @@ namespace Arthalion
                 if (a is MonsterActor m)
                 {
                     if (m.summoned) continue;
-                    ls.actors.Add(new SavedActor { kind = "monster", def = m.def.id, x = m.x, y = m.y, hp = m.hp, spawn = m.spawnId, homeX = m.home.x, homeY = m.home.y, provoked = m.provoked, duelChampion = m.duelChampion,
+                    ls.actors.Add(new SavedActor { kind = "monster", def = m.def.id, x = m.x, y = m.y, hp = m.hp, spawn = m.spawnId, homeX = m.home.x, homeY = m.home.y, provoked = m.provoked, duelChampion = m.duelChampion, tameTried = m.tameTried, tameBlocked = m.tameBlocked,
                         sleepTurns = m.def.id == "last_powdermaster" ? (m.GetStatus("sleep")?.turns ?? 0) : 0 });
                 }
                 else if (a is NpcActor n)
@@ -599,6 +601,7 @@ namespace Arthalion
                         m.hp = Math.Max(1, sa.hp); m.spawnId = sa.spawn;
                         if (!Swimmer(m.def) || SwimTile(m.def, home.x, home.y)) m.home = home;
                         m.provoked = sa.provoked; m.duelChampion = sa.duelChampion;
+                        m.tameTried = sa.tameTried; m.tameBlocked = sa.tameBlocked;
                         if (reloading && sa.sleepTurns > 0) AddStatus(m, "sleep", sa.sleepTurns);
                         if (m.duelChampion) m.name = "Harek, czempion Skadry";
                     }
@@ -1002,6 +1005,7 @@ namespace Arthalion
             }
             else if (encounter.sea) PlaceDeckEnemies(encounter.monsters);
             else PlaceRoadEnemies(encounter.monsters, new Rng(seed + 2971), encounter.alerted);
+            PlaceCompanion();
             UpdateVisibility();
             if (encounter.lootAfterVictory == null)
                 Msg(level.name + (encounter.sea ? "! Użyj luku na rufie, by uciec ze starcia i wrócić do rejsu."

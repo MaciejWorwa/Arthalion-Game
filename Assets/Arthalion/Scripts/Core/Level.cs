@@ -135,9 +135,15 @@ namespace Arthalion
         public P2 pendingTarget;   // punkt, w który uderzy (linia przedłużona do zasięgu)
         public int pendingTurns;   // ile tur jeszcze zbiera moc
         public string role;        // rola w starciu z celem: runner, escort, guide, ritualist, raider, hunter
+        public bool companion;     // oswojone zwierzę gracza (stan w GameState.companion)
+        public bool tameTried;     // była już próba oswojenia
+        public bool tameBlocked;   // zaatakowane / zranione przez gracza lub towarzysza – nie da się oswoić
+        public int levelOverride;  // towarzysz: poziom rośnie z postacią
+        public int accBonus, evaBonus;
+        public float dmgMult = 1f;
         public override string Sprite => def.sprite;
         public override int Speed => def.speed;
-        public override int Level => def.level;
+        public override int Level => levelOverride > 0 ? levelOverride : def.level;
     }
 
     public class NpcActor : Actor

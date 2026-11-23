@@ -132,6 +132,7 @@ namespace Arthalion
         {
             if (d == null || d.type == "quest") return false;
             if (shopId == "stable" && d.id == SaddlebagsItem) return true;
+            if (d.tags.Contains("alchemy_trade")) return shopId == "herbalist" || shopId == "alchemist" || shopId == "alchemist_guild";   // np. suszone czerwce
             if (!db.shops.TryGetValue(shopId ?? "", out var sd)) return true;
             if (sd.buysTypes.Count == 0) return true;
             return sd.buysTypes.Contains(d.type);
@@ -161,6 +162,16 @@ namespace Arthalion
             return names.Count == 0 ? "bez cech" : string.Join(details ? "\n" : ", ", names);
         }
 
+        /// <summary>Cena konia przed maścią i reputacją: bez cech 190; wytrzymały ×1,4, stepowy/górski ×1,5 (zalety podnoszą cenę mocniej), płochliwy ×0,7.</summary>
+        public static float HorseOfferPrice(HorseTraits traits)
+        {
+            float price = 190;
+            if ((traits & HorseTraits.Enduring) != 0) price *= 1.4f;
+            if ((traits & (HorseTraits.Steppe | HorseTraits.Mountain)) != 0) price *= 1.5f;
+            if ((traits & HorseTraits.Skittish) != 0) price *= 0.7f;
+            return price;
+        }
+
         /// <summary>Konie wystawione na sprzedaż w stajni tej osady (zmieniają się co tydzień).</summary>
         public List<HorseOffer> HorseOffers(string locId)
         {
@@ -188,10 +199,7 @@ namespace Arthalion
                     }
                 }
                 if (stable.horseSalesWeek == week && (stable.horseSalesMask & (1 << i)) != 0) continue;
-                float price = 150 * HorseCoatPrice[ci] * stats.PriceFactor();
-                if ((traits & HorseTraits.Enduring) != 0) price *= 1.2f;
-                if ((traits & HorseTraits.Skittish) != 0) price *= 0.8f;
-                if ((traits & (HorseTraits.Steppe | HorseTraits.Mountain)) != 0) price *= 1.25f;
+                float price = HorseOfferPrice(traits) * HorseCoatPrice[ci] * stats.PriceFactor();
                 res.Add(new HorseOffer { name = name, coat = HorseCoats[ci], traits = traits, price = (int)price, location = location, week = week, stall = i });
             }
             return res;

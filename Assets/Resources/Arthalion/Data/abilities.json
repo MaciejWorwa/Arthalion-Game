@@ -522,6 +522,32 @@
   "hostileMagic": true
  },
  {
+  "id": "beast_friend",
+  "name": "Przyjaciel zwierząt",
+  "desc": "Doświadczenie w obchodzeniu się z dzikimi zwierzętami – łatwiej je oswoić, a więź rośnie szybciej.",
+  "kind": "passive",
+  "target": "enemy",
+  "range": 1,
+  "radius": 0,
+  "energy": 0,
+  "strain": 0,
+  "cooldown": 0,
+  "reqLevel": 1,
+  "dmgMult": 1.0,
+  "heal": 0,
+  "effects": [],
+  "selfEffects": [],
+  "passive": {
+   "tame": 0.1,
+   "bond_gain": 0.25
+  },
+  "knockback": 0,
+  "moveTo": 0,
+  "sneakBonus": false,
+  "price": 0,
+  "hostileMagic": true
+ },
+ {
   "id": "skinner",
   "name": "Myśliwy",
   "desc": "Oprawiasz zwierzynę tak, że nic się nie marnuje.",

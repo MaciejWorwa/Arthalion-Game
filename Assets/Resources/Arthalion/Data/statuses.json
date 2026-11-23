@@ -200,6 +200,57 @@
   "stack": false
  },
  {
+  "id": "pack_call",
+  "name": "Zew stada",
+  "desc": "Wycie wilka-towarzysza dodaje ci zapału.",
+  "color": "#c8d0e0",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "dmg": 0.1
+  },
+  "stack": false
+ },
+ {
+  "id": "bear_roar",
+  "name": "Ryk niedźwiedzia",
+  "desc": "Ogłuszający ryk wybija z rytmu.",
+  "color": "#a07850",
+  "good": false,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "acc": -5
+  },
+  "stack": false
+ },
+ {
+  "id": "bear_roar_2",
+  "name": "Ryk niedźwiedzia",
+  "desc": "Ogłuszający ryk wybija z rytmu.",
+  "color": "#a07850",
+  "good": false,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "acc": -10
+  },
+  "stack": false
+ },
+ {
   "id": "blind",
   "name": "Oślepienie",
   "desc": "Prawie nic nie widzi.",

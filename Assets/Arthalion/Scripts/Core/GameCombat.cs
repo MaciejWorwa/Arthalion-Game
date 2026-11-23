@@ -23,7 +23,7 @@ namespace Arthalion
         }
 
         public bool IsPotentiallyHostileToPlayer(Actor a, bool includeAmbush = true)
-            => IsHostileToPlayer(a) || a is MonsterActor m && !IsJondurCampMember(m)
+            => IsHostileToPlayer(a) || a is MonsterActor m && !(m.summoned && m.faction == Faction.Player) && !IsJondurCampMember(m)
                 && (m.def.ai == "aggressive" || (includeAmbush && m.def.ai == "ambush"));
 
         public bool AreHostile(Actor a, Actor b)
@@ -31,6 +31,9 @@ namespace Arthalion
             if (a == b) return false;
             if (a == player) return IsHostileToPlayer(b);
             if (b == player) return IsHostileToPlayer(a);
+            // towarzysz gracza: wrogowie gracza (także dzikie zwierzęta) są i jego wrogami
+            if (a is MonsterActor ca && ca.companion) return IsHostileToPlayer(b);
+            if (b is MonsterActor cb && cb.companion) return IsHostileToPlayer(a);
             bool aTown = a.faction == Faction.Town || (a is MonsterActor am && am.summoned);
             bool bTown = b.faction == Faction.Town || (b is MonsterActor bm && bm.summoned);
             if (a is NpcActor na && na.hostile) aTown = false;
@@ -47,7 +50,7 @@ namespace Arthalion
         {
             int v;
             if (a == player) v = stats.Accuracy(ranged);
-            else if (a is MonsterActor m) v = m.def.acc;
+            else if (a is MonsterActor m) v = m.def.acc + m.accBonus;
             else v = 70 + a.Level * 2;
             if (a != player) v += (int)StatusMod(a, "acc");   // u gracza stany są już w stats.Accuracy (wcześniej np. Dezorientacja liczyła się dwa razy)
             return v;
@@ -56,7 +59,7 @@ namespace Arthalion
         {
             int v;
             if (a == player) v = stats.Evasion;
-            else if (a is MonsterActor m) v = m.def.evasion;
+            else if (a is MonsterActor m) v = m.def.evasion + m.evaBonus;
             else v = 8 + a.Level;
             if (a != player) v += (int)StatusMod(a, "evasion");
             return Math.Max(0, v);
@@ -152,6 +155,7 @@ namespace Arthalion
             var res = new AttackResult();
             if (def == null || def.dead) return res;
             if (def == player && att != null) TrailSpotted(att);
+            if (def is MonsterActor tameTarget && (att == player || att is MonsterActor ally0 && ally0.companion)) tameTarget.tameBlocked = true;   // zaatakowanego zwierzęcia nie oswoisz
             if (att != null && def.x != att.x) att.flipX = def.x < att.x;
             if (att != null && (!ranged || (ab == null && att is MonsterActor dragon && dragon.def.tags.Contains("dragon"))))
                 Fx("attack", att.Pos, def.Pos);   // animacja wypadu
@@ -178,7 +182,7 @@ namespace Arthalion
                 mult = ranged ? stats.RangedMult : stats.MeleeMult;
                 TrainSkill(ranged ? "ranged" : "melee", 0.12f, FoeDifficulty(def));   // słabi przeciwnicy uczą coraz mniej
             }
-            else if (att is MonsterActor m) { dmin = m.def.attack.min; dmax = m.def.attack.max; dtype = m.def.attack.type; }
+            else if (att is MonsterActor m) { dmin = (int)Math.Round(m.def.attack.min * m.dmgMult); dmax = Math.Max(dmin, (int)Math.Round(m.def.attack.max * m.dmgMult)); dtype = m.def.attack.type; }
             else
             {
                 int strengthBonus = att is NpcActor n && n.race == "drimhar" ? 3 : 0;
@@ -212,7 +216,7 @@ namespace Arthalion
             }
             res.hit = true;
             float dmg = rng.Range(dmin, dmax) * mult;
-            int critChance = att == player ? stats.Crit : 5;
+            int critChance = att == player ? stats.Crit + CompanionFlankCrit(def) : 5;
             if (att == player && unaware && player.Has("stealth")) TrainSkill("stealth", 0.8f, FoeDifficulty(def));
             if (att == player && unaware && (ab?.sneakBonus ?? false)) { dmg *= 2.5f; Msg("Cios z ukrycia!", MsgType.Good); }
             else if (att == player && unaware) dmg *= 1.4f;
@@ -285,6 +289,7 @@ namespace Arthalion
         int ApplyDamage(Actor def, float dmg, string type, Actor src, float armorPen, bool shieldBlock)
         {
             if (def.dead) return 0;
+            if (def is MonsterActor hurt && (src == player || src is MonsterActor ally1 && ally1.companion)) hurt.tameBlocked = true;
             bool incomingDamage = dmg > 0;
             float resist = ActorResist(def, type);
             dmg *= 1 - resist;
@@ -583,6 +588,7 @@ namespace Arthalion
         void Kill(Actor a, Actor killer)
         {
             if (a.dead) return;
+            if (a is MonsterActor pet && pet.companion) { CompanionDowned(pet); return; }
             a.dead = true;
             a.hp = 0;
             Fx("death", a.Pos, a.Pos, null, "#ffffff", 0, a.Sprite);

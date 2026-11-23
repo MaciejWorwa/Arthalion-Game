@@ -811,6 +811,7 @@ def make(item):
             'blekitnik': lambda: potion(c, (70, 110, 220, 255), 'tall'),
             'ale': lambda: [c.rect(9, 10, 22, 27, (150, 110, 60, 255)), c.rect(10, 12, 21, 26, (210, 160, 60, 255)), c.rect(9, 7, 22, 11, (250, 245, 230, 255)), c.rect(22, 13, 25, 22, (150, 110, 60, 255))],
             'wine': lambda: potion(c, (120, 30, 60, 255), 'tall'),
+            'dried_czerwiec': lambda: dried_czerwiec_icon(c),
             'dates': lambda: [c.blob(10 + k * 4, 16 + (k % 2) * 4, 3, 4, ramp((150, 80, 40, 255), 4, 0.35)) for k in range(4)],
             'horse_feed': lambda: [c.shaded(c.mask_poly([(8, 10), (24, 10), (26, 27), (6, 27)]), ramp((170, 140, 90, 255), 4, 0.3)), [c.px(rng.randint(10, 22), rng.randint(6, 10), (220, 200, 100, 255)) for _ in range(10)]],
         }
@@ -1098,6 +1099,14 @@ def dried_meat_icon(c):
                               (x + 16, y - 8), (x + 14, y - 4), (x + 3, y + 2)]), meat)
         c.line(x + 3, y, x + 13, y - 6, meat[4])
         c.line(x + 6, y, x + 12, y - 3, meat[1])
+
+
+def dried_czerwiec_icon(c):
+    # garść suszonych czerwców: rdzawoczerwone pancerzyki z ciemną główką i szwem pokryw
+    for x, y in ((11, 19), (19, 21), (15, 13), (22, 14), (9, 25), (17, 26)):
+        c.blob(x, y, 3.2, 2.4, ramp((176, 64, 32, 255), 4, 0.35))
+        c.line(x - 2, y, x + 2, y, (110, 34, 18, 255))
+        c.px(x + 3, y, (40, 22, 14, 255)); c.px(x + 4, y - 1, (40, 22, 14, 255))
 
 
 def fish(c, col):

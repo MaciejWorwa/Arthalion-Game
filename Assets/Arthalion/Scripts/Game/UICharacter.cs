@@ -568,7 +568,8 @@ namespace Arthalion.UnityGame
             if (k.StartsWith("strain_bond_")) return "Piętno (" + GameDB.ElementName(k.Substring(12)) + ") narasta o " + Mathf.RoundToInt(v * 100) + "% wolniej";
             if (k == "witness_range") return "Świadkowie dostrzegą twój czar tylko z " + Math.Max(2, 9 + (int)v) + " pól (zamiast 9)";
             if (k == "field_repair") return Pct(v) + " " + name + " (granica naprawy " + Signed(v * 75, 0) + "%)";
-            if (k == "persuade" || k == "pickpocket") return Signed(v * 100, 0) + "% " + name;   // punkty procentowe szansy
+            if (k == "persuade" || k == "pickpocket" || k == "tame") return Signed(v * 100, 0) + "% " + name;   // punkty procentowe szansy
+            if (k == "bond_gain") return Pct(v) + " " + name;
             if (k == "lockpick_break") return Pct(v) + " " + name;
             if (k == "relentless") return Pct(v) + " " + name + " i odporność na strach";
             if (k == "fine_discount" || k == "dot_short") return Pct(-v) + " " + name;          // 0,3 = o 30% mniej / krócej

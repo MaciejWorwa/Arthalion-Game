@@ -3688,6 +3688,25 @@
   "light": 0
  },
  {
+  "id": "dried_czerwiec",
+  "name": "Suszone czerwce",
+  "desc": "Garść wysuszonych chrząszczy z roju czerwców. Człowiek się nimi nie naje, ale błyskoloty i peszaki przepadają za nimi.",
+  "type": "food",
+  "value": 1,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "use": {
+   "food": 3
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "alchemy_trade"
+  ],
+  "light": 0
+ },
+ {
   "id": "horse_feed",
   "name": "Obrok",
   "desc": "Pasza dla wierzchowca. Konie potrzebują jej zimą i na pustyni, mamuty tylko zimą.",

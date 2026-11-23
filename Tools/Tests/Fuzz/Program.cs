@@ -22,6 +22,8 @@ class Program {
       g.NewGame(new Game.NewGameOptions { name="Fuzz", race=races[s % races.Count], profession=prof, homeland="ligort", seed=500+s, god = db.professions[prof].needsGod ? "pansus" : "", startElement="fire", gender = s%2==0?"m":"f" });
       g.OnPlayerDied += () => { if (!g.gameOver) g.BeginLastJourney(); };
       g.AddItem("ration", 30, false); g.state.pc.gold = 5000;
+      var species = Companions.Table.Keys.ToList();
+      g.state.companion = new CompanionState { species = species[s % species.Count], name = "Fuzz", bond = 40 };
       foreach (var loc in locs.OrderBy(x => rnd.Next()).Take(18)) {
         string lastWhat = null;
         void Try(string what, Action a) { lastWhat = what; try { a(); total++; } catch (Exception e) { var key = what + ": " + e.GetType().Name + " " + e.Message + "\n" + string.Join("\n", (e.StackTrace ?? "").Split('\n').Take(4)); errors[key] = errors.TryGetValue(key, out var c) ? c + 1 : 1; } }
@@ -30,7 +32,7 @@ class Program {
           if (g.gameOver) break;
           if (g.state.mode != "local" || g.level == null) { Try("reenter", () => g.EnterLocation(loc, "edge")); continue; }
           g.state.pc.hp = Math.Max(g.state.pc.hp, 15);
-          int k = rnd.Next(31);
+          int k = rnd.Next(33);
           var lv = g.level; var p = g.player.Pos;
           P2 near = new P2(p.x + rnd.Next(7) - 3, p.y + rnd.Next(7) - 3);
           if (g.dialogue != null) { var dl = g.dialogue; Try("dialog " + dl.def.id + "/" + dl.node?.id, () => { if (dl.options.Count > 0) g.ChooseOption(rnd.Next(dl.options.Count)); else g.EndDialogue(); }); continue; }
@@ -69,6 +71,23 @@ class Program {
             case 29: Try("brew/shoot", () => { if (rnd.Next(2) == 0) { g.AddItem("empty_flask", 1, false); var rs = db.recipes.Values.Where(r => (r.station ?? "alchemy") == "alchemy").ToList(); var r0 = rs[rnd.Next(rs.Count)]; foreach (var grp in r0.ingredients) g.AddItem(grp[0], 1, false); if (!g.state.pc.recipes.Contains(r0.id)) g.state.pc.recipes.Add(r0.id); g.AddItem("alchemy_kit", 1, false); g.Craft(r0.id); }
                                          else { var bow = rnd.Next(2) == 0 ? "crossbow" : "hunting_bow"; g.AddItem(bow, 1, false); g.AddItem(bow == "crossbow" ? "bolts" : "arrows", rnd.Next(0, 3), false); var bi = g.state.pc.inventory.FindIndex(x => x.id == bow); if (bi >= 0) g.Equip(bi); g.AttackDirection(rnd.Next(3)-1, rnd.Next(3)-1); g.TryMove(rnd.Next(3)-1, rnd.Next(3)-1); } }); break;
             case 30: Try("kainer", () => { var sp = g.FreeSpotNear(new P2(g.player.x + 1, g.player.y)); var o = lv.AddObject("altar", sp.x, sp.y, "altar_kainer", true, false); o.data = "kainer"; o.name = "Ołtarz Kainera"; int r = rnd.Next(5); if (r == 0) g.KainerPray(o); else if (r == 1) g.KainerBlood(o); else if (r == 2) g.KainerMark(o, Game.KainerGifts[rnd.Next(3)]); else if (r == 3) g.DesecrateKainerAltar(o); else { g.AddItem("holy_water", 1, false); g.UseInventoryItem(g.state.pc.inventory.FindIndex(x => x.id == "holy_water")); } if (rnd.Next(4) == 0) { var alt = lv.objects.FirstOrDefault(a => a.kind == "altar" && a.data == g.state.pc.god); if (alt != null) { g.state.pc.gold += 500; g.Penance(alt); } } }); break;
+            case 31: case 32: Try("companion", () => {
+                       var pet = g.CompanionActor; int o = rnd.Next(12);
+                       if (g.Companion == null && rnd.Next(3) == 0) g.state.companion = new CompanionState { species = species[rnd.Next(species.Count)], name = "Fuzz2", bond = 25 };
+                       if (o == 0) { var sp = species[rnd.Next(species.Count)]; var m = g.SpawnMonster(sp, p.x + 2, p.y, true); var td = Companions.Of(sp); if (m != null) { g.AddItem(td.treats[rnd.Next(td.treats.Count)].Key, 1, false); foreach (var t in td.treats) if (g.CountItem(t.Key) > 0) { g.TryTame(m, t.Key); break; } } }
+                       else if (o == 1) g.ToggleCompanionStay();
+                       else if (o == 2) g.CompanionGoTo(near);
+                       else if (o == 3) g.RecallCompanion();
+                       else if (o == 4 && g.Companion != null) { var td = Companions.Of(g.Companion.species); g.AddItem(td.Favorite, 1, false); if (rnd.Next(2) == 0) g.Companion.lastTreatDay = -1; g.FeedCompanion(td.Favorite); }
+                       else if (o == 5) { g.AddItem("bandage", 1, false); g.BandageCompanion(); }
+                       else if (o == 6) g.SetCompanionCombat(rnd.Next(2) == 0 ? "offensive" : "defensive");
+                       else if (o == 7 && pet != null) g.ApplyDamage(pet, rnd.Next(3) == 0 ? 9999 : 5, "cut", null, 0);
+                       else if (o == 8 && rnd.Next(8) == 0) g.ReleaseCompanion();
+                       else if (o == 9 && pet != null) { var e = g.SpawnMonster("wolf", pet.x + 2, pet.y, true); if (e != null) e.aware = true; }
+                       else if (o == 10) { var hs = g.OwnedHouses(); if (hs.Count > 0) g.SetCompanionDen(hs[rnd.Next(hs.Count)]); g.RenameCompanion("Burek" + rnd.Next(9)); }
+                       else if (o == 11) { g.LeaveToWorld(); if (rnd.Next(2) == 0) g.RecallCompanion(); g.EnterLocation(loc, "edge"); }
+                       if (g.Companion != null && g.CompanionActor != null && g.Companion.wounded && g.CompanionActor.hp > g.CompanionActor.maxHp) throw new Exception("zdrowie towarzysza");
+                     }); break;
             case 21: Try("save/load", () => { if (rnd.Next(10) == 0) { var js = g.SaveToJson(); var g2 = new Game(db); g2.LoadFromJson(js); } }); break;
           }
           // stosy w plecaku po każdej akcji: nie więcej niż limit (zwykłe egzemplarze)

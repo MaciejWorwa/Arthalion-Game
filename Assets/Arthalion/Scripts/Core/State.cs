@@ -118,6 +118,7 @@ namespace Arthalion
         public int homeX, homeY;
         public bool generic;
         public string outfit;
+        public bool tameTried, tameBlocked;   // oswajanie: była już próba / zwierzę zaatakowane
     }
 
     [Serializable]
@@ -251,6 +252,31 @@ namespace Arthalion
         public Dictionary<string, List<ItemStack>> houseStorage = new Dictionary<string, List<ItemStack>>();   // skrzynie we własnych domach (lokacja → zawartość)
         public EncounterSave encounter;    // trwająca walka w drodze – po wczytaniu zaczyna się od nowa (bez ucieczki przez zapis)
         public TrailAttempt trailAttempt;
+        public CompanionState companion;   // oswojone zwierzę (null = brak)
+    }
+
+    /// <summary>Oswojone zwierzę: gatunek, imię, więź, tryb i miejsce, gdy nie idzie z graczem.</summary>
+    [Serializable]
+    public class CompanionState
+    {
+        public string species;             // id potwora (wolf, wild_dog, bear, peszak, lisciopior, blyskolot)
+        public string name;
+        public int hp = -1;                // −1 = pełne
+        public float bond = 20;            // więź 0–100
+        public string combat = "offensive";   // offensive / defensive
+        public bool stay;                  // stój (true) / podążaj (false)
+        public bool away;                  // nie idzie z graczem – czeka w loc/depth/x/y
+        public string loc;
+        public int depth;
+        public int x = -1, y = -1;         // −1 = legowisko (dom albo świątynia)
+        public int postX = -1, postY = -1; // posterunek w trybie „stój”
+        public bool wounded, bandaged, woundFed;
+        public int lastTreatDay = -1;
+        public int tamedDay;
+        public int deaths;
+        public string den;                 // wybrany dom-legowisko (puste = ostatnio kupiony)
+        public int recallTurns;            // >0 – gwizd: tyle tur do przybycia
+        public long seenAt;                // minuta gry, kiedy ostatnio był z graczem (leczenie z upływem czasu)
     }
 
     [Serializable]

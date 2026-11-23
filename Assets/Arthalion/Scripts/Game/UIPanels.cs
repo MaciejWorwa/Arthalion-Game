@@ -404,7 +404,7 @@ namespace Arthalion.UnityGame
             }
             ly += 26;
             string[] doll = { "weapon", "offhand", "head", "body", "cloak", "legs", "amulet", "ring" };
-            bool showMount = c.horse || game.OwnsMammoth;
+            bool showMount = c.horse || game.OwnsMammoth || game.Companion != null;   // zwierzęta: koń/mamut i towarzysz
             float slotH = Mathf.Clamp((r.yMax - ly - (showMount ? 226 : 120)) / doll.Length, showMount ? 36 : 40, 50);
             if (slotNameStyle == null)
             {
@@ -474,19 +474,7 @@ namespace Arthalion.UnityGame
             if (wb.Contains(mouse)) tooltipText = "<b>Udźwig</b>\nPo przekroczeniu: Przeciążenie (−35 szybkości, −10% uniku), wolniejsza podróż pieszo. Najwięcej " + game.CarryLimit.ToString("0") + " kg (125%) – ponad to nic nie podniesiesz i nie ruszysz się z miejsca. Założony ekwipunek waży połowę.";
             ly += 22;
             GUI.Label(new Rect(lx, ly, lw, 20), UIStyle.Col(Game.Money(c.gold), UIStyle.gold), UIStyle.labelSmall);
-            if (showMount)
-            {
-                var hr = new Rect(lx, ly + 18, lw, 20);
-                bool mammoth = game.OwnsMammoth;
-                string name = mammoth ? c.mammothName : game.HorseDesc();
-                GUI.Label(hr, (mammoth ? "Mamut: " : "Koń: ") + name, new GUIStyle(UIStyle.labelSmall) { clipping = TextClipping.Clip });
-                float size = Mathf.Clamp(r.yMax - hr.yMax - 14, 32, 112);
-                var portrait = new Rect(lx + (lw - size) * 0.5f, hr.yMax + 2, size, size);
-                UIStyle.Icon(portrait, OwnedMountSprite());
-                if (hr.Contains(mouse) || portrait.Contains(mouse))
-                    tooltipText = "<b>" + name + "</b>\n" + (mammoth ? Game.MammothTravelDescription : Game.DescribeHorseTraits(c.horseTraits))
-                        + (game.HasTravelSaddlebags ? "\nJuki · +" + Game.SaddlebagsCapacity + " kg udźwigu podczas jazdy" : "");
-            }
+            if (showMount) DrawAnimals(lx, ly + 18, lw, r.yMax - 6, mouse);
 
             // ---- środek: filtry, sortowanie, wyszukiwanie, siatka
             float gx = lx + lw + 16, gw = r.width - lw - 300 - 48, gy = r.y + 48;

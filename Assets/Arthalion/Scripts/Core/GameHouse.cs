@@ -77,6 +77,7 @@ namespace Arthalion
             if (why != null) { Msg(why, MsgType.Bad); return false; }
             int price = HousePrice(loc);
             state.pc.gold -= price;
+            NoteHousePurchase(loc);
             SetVar("house_" + loc, 1);
             var h = HouseHere;
             Msg("Kupujesz dom: " + h.name + " (" + Money(price) + "). Rada wręcza ci klucz – łóżko już stoi, resztę możesz zamówić przy tabliczce.", MsgType.Good);

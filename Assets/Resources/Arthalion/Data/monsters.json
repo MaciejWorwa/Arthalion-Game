@@ -1281,7 +1281,13 @@
   "loot": [
    {
     "item": "czerwiec_powder",
-    "chance": 0.7,
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "dried_czerwiec",
+    "chance": 0.3,
     "min": 1,
     "max": 1
    }

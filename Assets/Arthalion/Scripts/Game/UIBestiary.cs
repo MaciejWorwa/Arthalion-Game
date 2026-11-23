@@ -124,6 +124,8 @@ namespace Arthalion.UnityGame
             if (flags.Count > 0) sub += " · " + string.Join(", ", flags);
             ly += Para(sub, UIStyle.wrapSmall, UIStyle.dim, tx, ly, tw, draw);
             ly += Para("Pokonane: " + game.Kills(m.id) + " · PD za pokonanie: " + m.xp, UIStyle.wrapSmall, UIStyle.parchment, tx, ly, tw, draw);
+            var tame = Companions.Of(m.id);
+            if (tame != null) ly += Para("Da się oswoić – przysmaki: " + game.TreatList(tame), UIStyle.wrapSmall, UIStyle.good, tx, ly, tw, draw);
             y = Mathf.Max(y + iw, ly) + 8;
             if (!string.IsNullOrEmpty(m.desc)) y += Para(m.desc, UIStyle.wrap, UIStyle.parchment, x, y, w - 16, draw) + 6;
 

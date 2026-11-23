@@ -60,6 +60,7 @@ namespace Arthalion
 
         internal int MonsterTurn(MonsterActor m)
         {
+            if (m.companion) return CompanionTurn(m);
             if (ChampionYielded(m)) return 100;
             if (IsJondurCampMember(m) && JondurCampTruce)
             {

@@ -187,7 +187,8 @@ namespace Arthalion
         public void Wait()
         {
             if (!PlayerCanAct) return;
-            EndPlayerAction(100);
+            playerWaiting = true;
+            try { EndPlayerAction(100); } finally { playerWaiting = false; }
         }
 
         /// <summary>Automatyczny ruch do celu (klik myszą). Zwraca false gdy brak drogi.</summary>

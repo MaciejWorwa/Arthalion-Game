@@ -357,7 +357,7 @@ GLYPH_RULES = [
     # Tropiciel
     ('aimed_shot', lambda c: (g_arrow(c), g_ring(c, (255, 80, 80, 255)))), ('double_shot', lambda c: g_arrow(c, 2)), ('pinning_shot', lambda c: (g_arrow(c), c.hline(4, 28, 27, W))),
     ('poison_arrow', lambda c: g_arrow(c, 1, (150, 240, 100, 255))), ('hunters_mark', lambda c: (g_eye(c), g_ring(c, (255, 80, 80, 255)))), ('volley', lambda c: g_arrow(c, 3)),
-    ('camouflage', g_leaves), ('trailblazer', g_footprints), ('skinner', lambda c: (g_pelt(c), mini(g_dagger)(c))), ('eagle_eye', g_bird),
+    ('camouflage', g_leaves), ('trailblazer', g_footprints), ('beast_friend', lambda c: (g_footprints(c), mini(g_heart)(c))), ('skinner', lambda c: (g_pelt(c), mini(g_dagger)(c))), ('eagle_eye', g_bird),
     # Kapłan
     ('prayer_heal', lambda c: (g_hand(c, (245, 225, 170, 255)), mini(lambda t: g_plus(t, (150, 255, 150, 255)))(c))), ('exorcism', lambda c: (g_sun(c), g_skull(c, (60, 40, 60, 255)))),
     ('sanctify', lambda c: (g_shield(c, GOLD), mini(g_sun)(c))), ('divine_light', g_sun), ('devotion', lambda c: (g_heart(c, (255, 230, 150, 255)), mini(g_star)(c))),

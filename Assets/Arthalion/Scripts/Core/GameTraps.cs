@@ -117,6 +117,7 @@ namespace Arthalion
             float p = 0.02f + 0.018f * (stats.Attr("percepcja") - 5) + stats.Skill("stealth") / 650f;
             if (player.Has("stealth")) p += 0.03f;
             if (dist <= 1) p *= 1.5f;
+            p *= 1 + CompanionTrapBonus;   // pies-towarzysz węszy
             float difficulty = 1f + 0.06f * Math.Max(0, state.pc.level - 1);
             return U.Clamp(p / difficulty, 0.005f, 0.4f);
         }
@@ -129,7 +130,7 @@ namespace Arthalion
             {
                 if (o.kind != "trap" || o.used || o.open) continue;
                 int d = P2.Cheb(OPos(o), player.Pos);
-                if (d > 3 || d == 0 || !Fov.LineOfSight(level, player.Pos, OPos(o))) continue;
+                if (d > CompanionTrapRange || d == 0 || !Fov.LineOfSight(level, player.Pos, OPos(o))) continue;
                 if (!rng.Chance(TrapSpotChance(d))) continue;
                 o.open = true;
                 SaveObjectState(o);

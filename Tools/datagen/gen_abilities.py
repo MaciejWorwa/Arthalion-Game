@@ -26,6 +26,7 @@ ab("hunters_mark","Znak łowcy","Oznaczasz cel – łatwiej go trafić i zranić
 ab("volley","Grad strzał","Zasypujesz obszar strzałami.",kind="throw",target="tile",range=8,radius=1,energy=12,cooldown=10,damage=d(5,10,"pierce"),reqWeapon="bow|crossbow",reqLevel=5,hostileMagic=False,projectile="arrow",ammo=5)
 ab("camouflage","Kamuflaż","Wtapiasz się w otoczenie, zanim wróg cię dostrzeże – podejście do zwierzyny albo zasadzki.",kind="self",target="self",energy=5,cooldown=12,selfEffects=[e("stealth",9999),e("camouflaged",40)],reqLevel=3,noCombat=True)
 ab("trailblazer","Tropiciel szlaków","Szybciej poruszasz się w drodze i zyskujesz 20 punktów procentowych do próby ominięcia walki.",kind="passive",passive={"travel_speed":0.15,"ambush_avoid":0.2,"skill_survival":10})
+ab("beast_friend","Przyjaciel zwierząt","Doświadczenie w obchodzeniu się z dzikimi zwierzętami – łatwiej je oswoić, a więź rośnie szybciej.",kind="passive",passive={"tame":0.1,"bond_gain":0.25})
 ab("skinner","Myśliwy","Oprawiasz zwierzynę tak, że nic się nie marnuje.",kind="passive",passive={"skinning":1})
 ab("eagle_eye","Sokole oko","Wypatrujesz wroga z daleka i dostrzegasz luki w jego obronie.",kind="passive",passive={"sight":2,"crit":4},reqLevel=4)
 # ===== Kapłan
@@ -211,7 +212,7 @@ prof("mercenary","Najemnik","Miecz do wynajęcia. W czasach, gdy armie Ant-Ryian
 prof("hunter","Tropiciel","Łowca i przewodnik, który zna szlaki Bezkresnej Puszczy i stepów Ant-Ryianu. Łuk, kamuflaż i wiedza o bestiach – oraz o tym, które z nich są święte.",
  {"zrecznosc":2,"percepcja":1},{"ranged":20,"survival":15,"herbalism":10,"stealth":5},{"weapon":"hunting_bow","body":"leather_jacket","legs":"leather_trousers","cloak":"travel_cloak"},
  [("arrows",50),("iron_dagger",1),("ration",6),("bandage",2),("healing_potion",1)],["aimed_shot"],
- ["pinning_shot","hunters_mark","double_shot","camouflage","poison_arrow","volley","trailblazer","skinner","eagle_eye","heart_shot"],25,"#3a5a2a")
+ ["pinning_shot","hunters_mark","double_shot","camouflage","poison_arrow","volley","beast_friend","skinner","eagle_eye","heart_shot"],25,"#3a5a2a")
 prof("priest","Kapłan","Wyświęcony sługa jednego z pięciu bogów, noszący Znamię na lewym przedramieniu. Jako jedyny może legalnie władać magią – ale tylko żywiołem swojego boga. Każde zaklęcie zostawia Piętno na ciele.",
  {"wola":2,"oglada":1},{"magic":20,"herbalism":5},{"weapon":"oak_staff","body":"priest_robe","legs":"linen_trousers"},
  [("healing_potion",2),("ration",4),("candle",2),("holy_water",2)],["prayer_heal"],

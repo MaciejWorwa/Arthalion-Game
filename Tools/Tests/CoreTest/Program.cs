@@ -1843,6 +1843,7 @@ class Program {
   static int Main(string[] args) {
     var db = LoadDB();
     Console.WriteLine("validate: " + db.Validate().Count);
+    if (args.Contains("--companions")) { CompanionChecks(db); Console.WriteLine(fails == 0 ? "OK" : "BŁĘDY: " + fails); return fails == 0 ? 0 : 1; }
     EssenceAndFairChecks(db);
     if (args.Contains("--essences-and-fair")) return fails == 0 ? 0 : 1;
     ChargeChecks(db);
@@ -6541,9 +6542,303 @@ class Program {
         "oba pierścienie rzadko pojawiają się w cennych skrzyniach");
       Console.WriteLine("  wyposażenie: nowe źródła i wybory nagród");
     } catch (Exception e) { Check(false, "źródła wyposażenia: " + e); }
+    CompanionChecks(db);
     // 10. odmiana imion bogów: „Ołtarz Pansusa”, nie „Ołtarz Pansus”
     foreach (var g in db.gods.Values) Check(db.GodGen(g.id) != g.name || g.id == "none", "brak dopełniacza dla boga " + g.id);
     Console.WriteLine(fails == 0 ? "WSZYSTKIE TESTY OK" : ("BŁĘDY: " + fails));
     return fails;
+  }
+  // ---------------------------------------------------------------- oswajanie i towarzysze
+  static void CompanionChecks(GameDB db) {
+    // dane
+    foreach (var kv in Companions.Table) {
+      Check(db.Monster(kv.Key) != null, "oswajanie: brak potwora " + kv.Key);
+      foreach (var t in kv.Value.treats) Check(db.Item(t.Key) != null, "oswajanie: brak przysmaku " + t.Key);
+      Check(kv.Value.treats.Count > 0 && kv.Value.treats.All(t => t.Value <= kv.Value.treats[0].Value), "oswajanie: ulubiony przysmak pierwszy i najcenniejszy – " + kv.Key);
+      Check(kv.Value.treats.Min(t => t.Value) == 0 && kv.Value.baseChance >= 1, "oswajanie: najsłabszy przysmak bez premii, baza co najmniej 1% – " + kv.Key);
+    }
+    Check(Companions.Of("wild_dog").treats.All(t => t.Key != "cheese") && Companions.Of("bear").treats.All(t => t.Key != "apple")
+      && Companions.Of("peszak").Favorite == "dates" && Companions.Of("peszak").treats.All(t => t.Key != "date_sweets")
+      && Companions.Of("blyskolot").treats.Count == 1 && Companions.Of("blyskolot").Favorite == "dried_czerwiec", "przysmaki zgodne z ustaleniami");
+    var czerwce = db.Item("dried_czerwiec");
+    Check(czerwce != null && czerwce.value == 1 && czerwce.use.food == 3 && czerwce.type == "food", "suszone czerwce: 1 talor, sytość 3");
+    var swarm = db.Monster("czerwiec_swarm");
+    Check(swarm.loot.Any(l => l.item == "czerwiec_powder" && Math.Abs(l.chance - 0.4f) < 0.001f) && swarm.loot.Any(l => l.item == "dried_czerwiec" && Math.Abs(l.chance - 0.3f) < 0.001f),
+      "rój czerwców: 40% pancerz, 30% suszone czerwce");
+    Check(!db.shops.Values.Any(s => s.stock.Any(st => st.item == "dried_czerwiec")), "suszonych czerwców nie da się kupić");
+    Check(db.professions["hunter"].talents.Contains("beast_friend") && !db.professions["hunter"].talents.Contains("trailblazer") && db.professions["hunter"].talents.Count == 10,
+      "Tropiciel: Przyjaciel zwierząt zamiast Tropiciela szlaków");
+    var bf = db.Ability("beast_friend");
+    Check(bf != null && bf.kind == "passive" && Math.Abs(U.GetOr(bf.passive, "tame") - 0.1f) < 0.001f && Math.Abs(U.GetOr(bf.passive, "bond_gain") - 0.25f) < 0.001f && bf.passive.Count == 2,
+      "Przyjaciel zwierząt: +10 pkt proc. i więź +25%");
+    foreach (var st in new[] { "pack_call", "bear_roar", "bear_roar_2" }) Check(db.Status(st) != null, "stan " + st);
+    float hp0 = Game.HorseOfferPrice(HorseTraits.None);
+    Check(hp0 == 190 && Game.HorseOfferPrice(HorseTraits.Enduring) >= hp0 * 1.4f - 0.01f && Game.HorseOfferPrice(HorseTraits.Steppe) >= hp0 * 1.5f - 0.01f
+      && Game.HorseOfferPrice(HorseTraits.Skittish) < hp0 && Game.HorseOfferPrice(HorseTraits.Skittish | HorseTraits.Steppe) < Game.HorseOfferPrice(HorseTraits.Steppe), "ceny koni: zalety drożej, płochliwość taniej");
+
+    Game NewG(string prof = "mercenary", long seed = 77) {
+      var g = new Game(db);
+      g.NewGame(new Game.NewGameOptions { race = "human", profession = prof, homeland = "ligort", seed = seed });
+      g.EnterLocation("przylesie", "gate");
+      g.level.actors.RemoveAll(a => a is MonsterActor);
+      g.state.time.minute = 12 * 60;
+      return g;
+    }
+    MonsterActor Spawn(Game g, string id, int dist = 2) {
+      var m = g.SpawnMonster(id, g.player.x + dist, g.player.y, true);
+      if (P2.Cheb(m.Pos, g.player.Pos) > dist || !Fov.LineOfSight(g.level, g.player.Pos, m.Pos)) {
+        foreach (var d in P2.Dirs8) { var p = g.player.Pos + d; if (!g.level.Blocked(p.x, p.y) && g.level.ActorAt(p.x, p.y) == null) { m.x = p.x; m.y = p.y; break; } }
+      }
+      return m;
+    }
+    void SetOgl(Game g, int v) { g.state.pc.attrs["oglada"] = v; g.stats.Recalc(); g.state.pc.attrs["oglada"] = v + (v - g.stats.Attr("oglada")); g.stats.Recalc(); }
+
+    try {
+      var g = NewG();
+      Check(g.ShopBuys("herbalist", czerwce) && g.ShopBuys("alchemist", czerwce) && !g.ShopBuys("inn", czerwce) && !g.ShopBuys("general", czerwce) && !g.ShopBuys("fair", czerwce),
+        "suszone czerwce skupują tylko zielarka i alchemik");
+      SetOgl(g, 5);
+      var wolf = Spawn(g, "wolf");
+      Check(g.TameOf(wolf) != null && g.TameBlocker(wolf).Contains("przysmaku"), "bez przysmaku nie da się oswajać");
+      g.AddItem("raw_meat", 5, false); g.AddItem("dried_meat", 2, false);
+      Check(g.TameBlocker(wolf) == null, "z przysmakiem – można");
+      Check(g.TameChance(wolf, "raw_meat") == 15 && g.TameChance(wolf, "dried_meat") == 11, "szansa: baza 9 + przysmak (6 / 2) przy Ogładzie 5");
+      SetOgl(g, 10);
+      Check(g.TameChance(wolf, "raw_meat") == 30, "Ogłada 10: +15 pkt proc.");
+      SetOgl(g, 16);
+      Check(g.TameChance(wolf, "raw_meat") == 48, "bez limitu 40% – Ogłada 16 daje 48%");
+      SetOgl(g, 1);
+      Check(g.TameChance(wolf, "dried_meat") == 1, "najmniej 1%");
+      SetOgl(g, 5);
+      var bear = Spawn(g, "bear", 3);
+      g.AddItem("honey", 1, false);
+      Check(g.TameChance(bear, "honey") == 8 && g.TameChance(bear, "raw_meat") == 1, "niedźwiedź: z miodem 8%, z mięsem 1%");
+      Check(g.TameBlocker(wolf).Contains("agresywne") && g.TameBlocker(bear).Contains("agresywne"), "dwa agresywne zwierzęta obok siebie – oswajanie niemożliwe");
+      bear.dead = true; g.level.actors.Remove(bear);
+      Check(g.TameBlocker(wolf) == null, "sam na sam – znów można");
+      var pesz = Spawn(g, "peszak", 3);
+      g.AddItem("dates", 1, false);
+      Check(g.TameBlocker(pesz) == null, "płochliwe zwierzę nie liczy się jako stado");
+      g.player.statuses.Add(new StatusInstance { id = "stealth", turns = 9999 });
+      Check(g.TameChance(pesz, "dates") == 9 + 5 + 8, "skradanie: +8 pkt proc. przy nieświadomym zwierzęciu");
+      g.player.statuses.RemoveAll(s => s.id == "stealth");
+      pesz.dead = true; g.level.actors.Remove(pesz);
+      // atak blokuje
+      var wolf2 = Spawn(g, "wolf", 4);
+      g.level.actors.Remove(wolf);
+      g.Attack(g.player, wolf2);
+      Check(wolf2.tameBlocked && g.TameBlocker(wolf2).Contains("Zaatakowane"), "zaatakowane zwierzę nie da się oswoić");
+      g.level.actors.Remove(wolf2); g.level.actors.Add(wolf);
+      // nieudana i udana próba
+      g.state.pc.hp = 9999;
+      SetOgl(g, 14);
+      int meat = g.CountItem("raw_meat");
+      g.level.actors.RemoveAll(a => a is MonsterActor);
+      MonsterActor tamed = null;
+      for (int i = 0; i < 60 && tamed == null; i++) {
+        var w = Spawn(g, "wolf", 2);
+        g.AddItem("raw_meat", 1, false);
+        int before = g.CountItem("raw_meat");
+        Check(g.TryTame(w, "raw_meat") && g.CountItem("raw_meat") == before - 1 && w.tameTried, "próba zużywa przysmak");
+        if (g.Companion != null) tamed = w;
+        else { Check(!g.TryTame(w, "raw_meat") && g.TameBlocker(w).Contains("Próba już była"), "jedna próba na zwierzę"); w.dead = true; g.level.actors.Remove(w); }
+        g.state.pc.hp = 9999;
+      }
+      Check(tamed != null, "w końcu wilk daje się oswoić");
+      var c = g.Companion;
+      Check(c.species == "wolf" && Math.Abs(c.bond - 20) < 0.01f && c.lastTreatDay == g.state.time.day && tamed.companion && tamed.faction == Faction.Player && !g.IsHostileToPlayer(tamed),
+        "oswojony wilk: więź 20, sprzymierzony");
+      Check(Companions.Of("wolf").names.Contains(c.name) && tamed.name == c.name, "oswojony dostaje losowe imię z puli gatunku");
+      var wild = Spawn(g, "wolf", 4);
+      Check(g.AreHostile(wild, tamed) && g.AreHostile(tamed, wild), "dzikie zwierzęta są wrogami towarzysza");
+      wild.dead = true; g.level.actors.Remove(wild);
+      Check(g.TameBlocker(Spawn(g, "wild_dog", 3)).Contains("Masz już towarzysza"), "jeden towarzysz naraz");
+      g.level.actors.RemoveAll(a => a is MonsterActor m2 && !m2.companion);
+      g.RenameCompanion("Kieł");
+      Check(g.CompanionActor.name == "Kieł", "zmiana imienia");
+      g.state.pc.horse = true; g.RenameHorse("Siwek");
+      Check(g.state.pc.horseName == "Siwek", "imię konia bez stajni");
+      // zapis
+      g.LoadFromJson(g.SaveToJson());
+      Check(g.Companion?.name == "Kieł" && g.CompanionActor != null && P2.Cheb(g.CompanionActor.Pos, g.player.Pos) <= 3, "towarzysz przechodzi przez zapis i stoi przy graczu");
+      // podążanie przez lokacje
+      g.EnterLocation("walendorn", "gate");
+      Check(g.CompanionActor != null && P2.Cheb(g.CompanionActor.Pos, g.player.Pos) <= 2 && !g.Companion.away, "towarzysz idzie z graczem do innej lokacji");
+      // podążanie w czasie tur
+      var pet = g.CompanionActor;
+      for (int i = 0; i < 8; i++) { var p = g.player.Pos; foreach (var d in P2.Dirs8) if (g.TryMove(d.x, d.y)) break; }
+      for (int i = 0; i < 6; i++) g.Wait();
+      Check(P2.Cheb(g.CompanionActor.Pos, g.player.Pos) <= 3, "towarzysz trzyma się blisko");
+      // stój i powrót
+      g.ToggleCompanionStay();
+      var post = g.CompanionActor.Pos;
+      for (int i = 0; i < 5; i++) g.Wait();
+      Check(g.Companion.stay && g.CompanionActor.Pos == post, "„stój” – zostaje na miejscu");
+      g.EnterLocation("przylesie", "gate");
+      Check(g.CompanionActor == null && g.Companion.away && g.Companion.loc == "walendorn", "zostawiony – czeka w poprzedniej lokacji");
+      Check(g.RecallBlocker() == null, "można go przywołać");
+      g.RecallCompanion();
+      for (int i = 0; i < 40 && g.CompanionActor == null; i++) g.Wait();
+      Check(g.CompanionActor != null && !g.Companion.away && !g.Companion.stay, "gwizd: po chwili jest przy graczu");
+      for (int i = 0; i < 30; i++) g.Wait();
+      Check(P2.Cheb(g.CompanionActor.Pos, g.player.Pos) <= 3, "przywołany dobiega do gracza");
+      // stój i powrót do tej samej lokacji
+      g.ToggleCompanionStay(); var post2 = g.CompanionActor.Pos;
+      g.EnterLocation("walendorn", "gate"); g.EnterLocation("przylesie", "gate");
+      Check(g.CompanionActor != null && g.CompanionActor.Pos == post2 && g.Companion.stay, "po powrocie stoi tam, gdzie został");
+      g.ToggleCompanionStay();
+      Check(!g.Companion.stay && !g.Companion.away, "znów podąża");
+      // przysmak raz dziennie
+      Check(g.CompanionFeedBlocker() != null, "dzień oswojenia liczy się jako dzień przysmaku");
+      g.Companion.lastTreatDay = g.state.time.day - 1;
+      g.CompanionActor.x = g.player.x; g.CompanionActor.y = g.player.y; { var fp = g.FreeSpotNear(g.player.Pos); g.CompanionActor.x = fp.x; g.CompanionActor.y = fp.y; }
+      Check(g.FeedCompanion("raw_meat") && Math.Abs(g.Companion.bond - 23) < 0.01f, "ulubiony przysmak: więź +3");
+      Check(!g.FeedCompanion("raw_meat") && Math.Abs(g.Companion.bond - 23) < 0.01f, "drugi przysmak tego dnia odmówiony");
+      g.Companion.lastTreatDay = g.state.time.day - 1;
+      { var fp = g.FreeSpotNear(g.player.Pos); g.CompanionActor.x = fp.x; g.CompanionActor.y = fp.y; }
+      Check(g.FeedCompanion("dried_meat") && Math.Abs(g.Companion.bond - 25) < 0.01f, "zwykły przysmak: więź +2");
+      // poziomy więzi i siła
+      g.state.pc.level = 10; g.Wait();
+      Check(g.CompanionActor.maxHp == (int)Math.Round(21 * 1.7), "siła rośnie z poziomem postaci");
+      g.Companion.bond = 75; g.Wait();
+      Check(g.CompanionActor.maxHp == (int)Math.Round(21 * 1.7 * 1.1) && Companions.Tier(75) == 2, "wierny: +10% zdrowia");
+      // śmierć – legowisko bez domu: świątynia
+      g.Companion.bond = 25;
+      g.ApplyDamage(g.CompanionActor, 10000, "cut", null, 1f);
+      c = g.Companion;
+      Check(c != null && c.wounded && c.away && Math.Abs(c.bond - 10) < 0.01f && c.loc == g.CompanionDenLocation() && c.loc == g.state.lastShrine,
+        "śmierć: ranny, więź −15, wraca do legowiska");
+      Check(g.RecallBlocker() != null && g.RecallBlocker().Contains("ranny"), "rannego nie przywołasz");
+      g.EnterLocation(c.loc, "gate");
+      Check(g.CompanionActor != null && g.CompanionActor.hp <= g.CompanionActor.maxHp / 10, "ranny czeka w legowisku");
+      { var den = g.CompanionActor; var roof = g.level.entries.TryGetValue("temple", out var te) ? g.level.RoofAt(te.x, te.y) : null;
+        bool okSpot = true; for (int i = 0; i < 40; i++) { g.Wait(); if (g.level.entries.Values.Any(en => P2.Cheb(en, den.Pos) < 2) || (roof != null && !roof.Covers(den.x, den.y))) okSpot = false; }
+        Check(roof != null && okSpot, "ranny czeka w świątyni, z dala od drzwi i miejsca przebudzenia"); }
+      var pa = g.CompanionActor; { var fp = g.FreeSpotNear(g.player.Pos); g.player.x = pa.x; g.player.y = pa.y; var q = g.FreeSpotNear(pa.Pos); g.player.x = q.x; g.player.y = q.y; }
+      g.ToggleCompanionStay();
+      Check(!g.Companion.stay || g.Companion.wounded, "ranny nie rusza za graczem");
+      g.AddItem("bandage", 1, false);
+      Check(g.BandageCompanion() && g.Companion.wounded && g.Companion.bandaged, "opatrzony, ale jeszcze głodny");
+      Check(g.FeedCompanion("raw_meat") && !g.Companion.wounded && g.CompanionActor.hp == g.CompanionActor.maxHp, "opatrzony i nakarmiony – zdrowy");
+      // śmierć przy niskiej więzi – odchodzi
+      g.Companion.bond = 10;
+      g.ApplyDamage(g.CompanionActor, 10000, "cut", null, 1f);
+      Check(g.Companion == null, "więź 0 – towarzysz odchodzi na zawsze");
+
+      // legowisko w domu
+      var h = NewG(seed: 78);
+      h.state.pc.gold = 100000;
+      foreach (var loc in new[] { "walendorn", "przylesie" }) { h.EnterLocation(loc, "gate"); h.state.reputation[db.Location(loc).kingdom] = 50; h.BuyHouse(); }
+      h.state.companion = new CompanionState { species = "wild_dog", name = "Burek" };
+      Check(h.CompanionDenLocation() == "przylesie", "legowisko: ostatnio kupiony dom");
+      h.SetCompanionDen("walendorn");
+      Check(h.CompanionDenLocation() == "walendorn", "legowisko: wybrany dom");
+      h.EnterLocation("przylesie", "gate");
+      Check(h.CompanionActor != null, "towarzysz z zapisu stawiany przy graczu");
+      h.ApplyDamage(h.CompanionActor, 10000, "cut", null, 1f);
+      h.EnterLocation("walendorn", "gate");
+      var dog = h.CompanionActor;
+      Check(dog != null && h.Companion.wounded && h.level.houseRect.Contains(dog.x, dog.y), "ranny pies czeka w wybranym domu");
+
+      // premie gatunków
+      Game Pet(string species, float bond) {
+        var gg = NewG(seed: 90 + species.Length);
+        gg.state.companion = new CompanionState { species = species, name = species, bond = bond, combat = Companions.Of(species).fighter ? "offensive" : "defensive" };
+        gg.EnterLocation("walendorn", "gate");
+        gg.level.actors.RemoveAll(a => a is MonsterActor m3 && !m3.companion);
+        gg.Wait();
+        return gg;
+      }
+      var none = NewG(seed: 95); none.Wait();
+      int ev0 = none.stats.Evasion, cr0 = none.stats.Crit;
+      var ps = Pet("peszak", 75);
+      Check(ps.stats.Evasion == ev0 + 6 && ps.stats.Crit == cr0 + 6, "wierny peszak: unik i kryt +6");
+      var ps0 = Pet("peszak", 10);
+      Check(ps0.stats.Evasion == ev0 + 2 && ps0.stats.Crit == cr0 + 2, "oswojony peszak: +2");
+      var lp = Pet("lisciopior", 50);
+      Check(Math.Abs(lp.stats.Mod("sight") - 1) < 0.01f && Math.Abs(lp.stats.Mod("skill_stealth") - 5) < 0.01f, "zaufany liściopiór: wzrok +1, skradanie +5");
+      var dg = Pet("wild_dog", 50); float baseSpot = none.TrapSpotChance(2);
+      Check(Math.Abs(dg.TrapSpotChance(2) - Math.Min(0.4f, baseSpot * 1.3f)) < 0.0001f, "zaufany pies: pułapki +30%");
+      var dg2 = Pet("wild_dog", 80);
+      Check(Math.Abs(dg2.TrapSpotChance(2) - Math.Min(0.4f, baseSpot * 1.5f)) < 0.0001f, "wierny pies: pułapki +50%");
+      var bl = Pet("blyskolot", 75);
+      bl.state.time.minute = 23 * 60; bl.Wait();
+      Check(bl.stats.companionLight == 4 && bl.stats.Sight(0f, false) >= 4, "wierny błyskolot świeci nocą (promień 4)");
+      bl.state.time.minute = 12 * 60; bl.Wait();
+      Check(bl.stats.companionLight == 0, "w dzień nie świeci");
+      Check(bl.CompanionCanFight == false, "błyskolot nie walczy");
+      bl.SetCompanionCombat("offensive");
+      Check(bl.Companion.combat == "defensive", "nie da się go ustawić na ofensywny");
+      // wycie i ryk
+      var wl = Pet("wolf", 80);
+      wl.state.pc.hp = 9999;
+      var foe = Spawn(wl, "bear", 3); foe.aware = true; foe.tameBlocked = true;
+      for (int i = 0; i < 4; i++) wl.Wait();
+      Check(wl.log.Any(l => l.text.Contains("wyje")) && wl.player.Has("pack_call"), "wierny wilk wyje, Zew stada dla gracza");
+      var br = Pet("bear", 80);
+      br.state.pc.hp = 9999;
+      var foe2 = Spawn(br, "wolf", 3); foe2.aware = true;
+      for (int i = 0; i < 6 && !br.log.Any(l => l.text.Contains("ryczy")); i++) br.Wait();
+      Check(br.log.Any(l => l.text.Contains("ryczy")) && (foe2.dead || foe2.Has("bear_roar_2")), "wierny niedźwiedź ryczy (−10 celności)");
+      // defensywny unika walki
+      var df = Pet("peszak", 30);
+      df.state.pc.hp = 9999;
+      var pp = df.CompanionActor;
+      P2 open = df.player.Pos;
+      for (int y = 3; y < df.level.map.h - 3 && open == df.player.Pos; y++) for (int x = 3; x < df.level.map.w - 3; x++) {
+        bool ok = true; for (int dy = -3; dy <= 3 && ok; dy++) for (int dx = -3; dx <= 3; dx++) if (df.level.Blocked(x + dx, y + dy) || df.level.ActorAt(x + dx, y + dy) != null) { ok = false; break; }
+        if (ok) { open = new P2(x, y); break; } }
+      df.player.x = open.x - 1; df.player.y = open.y; pp.x = open.x; pp.y = open.y;
+      var threat = df.SpawnMonster("wolf", pp.x + 1, pp.y, false); threat.aware = true;
+      int d0 = P2.Cheb(pp.Pos, threat.Pos);
+      df.ActorTakeTurnPublic(pp);
+      Check(P2.Cheb(pp.Pos, threat.Pos) > d0, "defensywny odchodzi od wroga");
+      // idź tam
+      var gt = Pet("wild_dog", 30);
+      var gp = gt.CompanionActor;
+      P2 target = gt.FreeSpotNear(new P2(gt.player.x + 4, gt.player.y + 1));
+      Check(gt.CompanionGoTo(target), "rozkaz „idź tam”");
+      for (int i = 0; i < 20 && gp.Pos != target; i++) gt.Wait();
+      Check(gp.Pos == target && gt.CompanionGotoActive, "doszedł i czeka");
+      gt.Wait(); gt.Wait();
+      Check(gt.CompanionGotoActive && gp.Pos == target, "czekanie gracza nie kończy rozkazu");
+      foreach (var d in P2.Dirs8) if (gt.TryMove(d.x, d.y)) break;
+      Check(!gt.CompanionGotoActive, "działanie gracza przywraca zwykłe zachowanie");
+      // walka w drodze – idzie z graczem
+      var en = Pet("wolf", 30);
+      en.StartEncounterBattle("plains", new Dictionary<string, float> { ["bandit"] = 1 }, 1, "Test", "ligort");
+      Check(en.level.isEncounter && en.CompanionActor != null, "towarzysz walczy w starciu w drodze");
+      en.LeaveToWorld(); en.EnterLocation("przylesie", "gate");
+      Check(en.CompanionActor != null, "po starciu dalej idzie z graczem");
+      // gwizd z mapy świata
+      var wm = Pet("wolf", 30);
+      wm.ToggleCompanionStay(); wm.EnterLocation("przylesie", "gate"); wm.LeaveToWorld();
+      Check(wm.RecallCompanion() && !wm.Companion.away, "gwizd w drodze");
+      wm.EnterLocation("kaldorn", "gate");
+      Check(wm.CompanionActor != null, "dołącza w najbliższym miejscu");
+      // wypuszczenie
+      wm.ReleaseCompanion();
+      Check(wm.Companion == null && wm.CompanionActor == null, "wypuszczony na wolność");
+      // Przyjaciel zwierząt
+      var hu = NewG("hunter", 99);
+      hu.state.pc.abilities.Add("beast_friend"); hu.stats.Recalc();
+      SetOgl(hu, 16);
+      var w3 = Spawn(hu, "wolf"); hu.AddItem("raw_meat", 1, false);
+      Check(hu.TameChance(w3, "raw_meat") == 58, "z Przyjacielem zwierząt +10 także przy wysokiej Ogładzie");
+      SetOgl(hu, 30);
+      Check(hu.TameChance(w3, "raw_meat") == 90, "bezpiecznik: najwyżej 90%");
+      SetOgl(hu, 5);
+      Check(hu.TameChance(w3, "raw_meat") == 25, "Przyjaciel zwierząt: +10 pkt proc.");
+      hu.state.companion = new CompanionState { species = "wolf", name = "W", lastTreatDay = -5 };
+      hu.EnterLocation("walendorn", "gate"); hu.AddItem("raw_meat", 1, false);
+      { var fp = hu.FreeSpotNear(hu.player.Pos); hu.CompanionActor.x = fp.x; hu.CompanionActor.y = fp.y; }
+      Check(hu.FeedCompanion("raw_meat") && Math.Abs(hu.Companion.bond - 23.75f) < 0.01f, "Przyjaciel zwierząt: więź rośnie o 25% szybciej");
+      // migracja dawnego talentu
+      var old = NewG("hunter", 100);
+      old.state.pc.abilities.Add("trailblazer");
+      old.LoadFromJson(old.SaveToJson());
+      Check(old.state.pc.abilities.Contains("beast_friend") && !old.state.pc.abilities.Contains("trailblazer"), "migracja: Tropiciel szlaków → Przyjaciel zwierząt");
+      Console.WriteLine("  oswajanie i towarzysze: OK");
+    } catch (Exception e) { Check(false, "oswajanie i towarzysze: " + e); }
   }
 }

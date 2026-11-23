@@ -475,6 +475,7 @@ namespace Arthalion
             var cell = FreeSpotNear(level.entries["jail"]);
             if (!j.InCell(cell.x, cell.y)) cell = level.entries["jail"];
             player.x = cell.x; player.y = cell.y;
+            CompanionOnImprison();
             ApplyJailToLevel();
             stats.Recalc();
             UpdateVisibility();

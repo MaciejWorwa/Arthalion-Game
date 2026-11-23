@@ -861,6 +861,24 @@ namespace Arthalion.UnityGame
                     float warm = lv.dark || day < 0.5f ? 0.55f : 0.2f;
                     lightAcc[i] += v; lightR[i] += v * 1f * warm; lightG[i] += v * 0.72f * warm; lightB[i] += v * 0.42f * warm;
                 }
+            // błyskolot-towarzysz: chodzące, zielonkawe światło z jego pola
+            var petLight = game.stats.companionLight > 0 ? game.CompanionActor : null;
+            if (petLight != null)
+            {
+                float lr = game.stats.companionLight;
+                float pulse = 0.9f + 0.1f * Mathf.Sin(t * 2.3f);
+                int cr = Mathf.CeilToInt(lr + 1);
+                for (int y = Mathf.Max(0, petLight.y - cr); y <= Mathf.Min(m.h - 1, petLight.y + cr); y++)
+                    for (int x = Mathf.Max(0, petLight.x - cr); x <= Mathf.Min(m.w - 1, petLight.x + cr); x++)
+                    {
+                        int i = m.I(x, y);
+                        if (!m.visible[i]) continue;
+                        float d = Mathf.Sqrt((x - petLight.x) * (x - petLight.x) + (y - petLight.y) * (y - petLight.y));
+                        float v = Mathf.Clamp01(1.1f - d / Mathf.Max(1f, lr)) * pulse;
+                        if (v <= 0) continue;
+                        lightAcc[i] += v; lightR[i] += v * 0.35f; lightG[i] += v * 0.75f; lightB[i] += v * 0.55f;
+                    }
+            }
             // rozbłyski zaklęć
             foreach (var dl in dynLights)
             {

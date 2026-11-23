@@ -184,6 +184,7 @@ namespace Arthalion
         public void EndPlayerAction(int cost = 100)
         {
             if (gameOver) return;
+            CompanionPlayerActed();
             int spd = stats.Speed;
             player.nextTime = now + Math.Max(10, cost * 100 / spd);
             RunUntilPlayer();
@@ -275,6 +276,7 @@ namespace Arthalion
             // efekty ciężkiego piętna ognia
             if (U.GetOr(c.strain, "fire") >= 70 && rng.Chance(0.05)) { DamagePlayerRaw(1, "wewnętrzny żar"); Msg("Żar Tigarusa pali cię od środka.", MsgType.Bad); }
             if (U.GetOr(c.strain, "air") >= 70 && rng.Chance(0.03)) { Msg("Kręci ci się w głowie – brakuje tchu.", MsgType.Bad); }
+            CompanionTick();
             stats.Recalc();
             if (c.hp > stats.MaxHp) c.hp = stats.MaxHp;
             if (c.energy > stats.MaxEnergy) c.energy = stats.MaxEnergy;
@@ -395,12 +397,12 @@ namespace Arthalion
             // monstra z kamuflażem widoczne tylko z bliska
             foreach (var a in level.actors)
             {
-                if (a is MonsterActor ma && ma.def.camouflage && !ma.aware && P2.Cheb(a.Pos, player.Pos) > 2 + (int)(stats.Attr("percepcja") / 4))
+                if (a is MonsterActor ma && ma.def.camouflage && !ma.aware && P2.Cheb(a.Pos, player.Pos) > 2 + (int)(stats.Attr("percepcja") / 4) + CompanionRevealBonus)
                     m.visible[m.I(a.x, a.y)] = m.visible[m.I(a.x, a.y)] && false;
             }
         }
 
-        public bool CanSee(Actor a) => level != null && level.map.In(a.x, a.y) && level.map.visible[level.map.I(a.x, a.y)] && !(a is MonsterActor ma && ma.def.camouflage && !ma.aware && P2.Cheb(a.Pos, player.Pos) > 2 + stats.Attr("percepcja") / 4);
+        public bool CanSee(Actor a) => level != null && level.map.In(a.x, a.y) && level.map.visible[level.map.I(a.x, a.y)] && !(a is MonsterActor ma && ma.def.camouflage && !ma.aware && P2.Cheb(a.Pos, player.Pos) > 2 + stats.Attr("percepcja") / 4 + CompanionRevealBonus);
 
         // -------------------------------------------------- doświadczenie
         public int XpForLevel(int lvl) => (int)(80 * Math.Pow(lvl, 1.55));
@@ -518,6 +520,8 @@ namespace Arthalion
             state.pc.NormalizeHotbars();
             MigrateRemovedItems();
             var pc = state.pc;
+            // Tropiciel szlaków zastąpiony talentem Przyjaciel zwierząt
+            if (pc.profession == "hunter" && pc.abilities.Remove("trailblazer") && !pc.abilities.Contains("beast_friend")) pc.abilities.Add("beast_friend");
             if (pc.equip.TryGetValue("amulet", out var wreath) && wreath?.id == "harvest_wreath")
             {
                 pc.equip.Remove("amulet");
@@ -565,6 +569,7 @@ namespace Arthalion
                         player.y = position.y;
                     }
                 }
+                CompanionToPlayerAfterLoad();
                 UpdateVisibility();
                 OnLevelChanged?.Invoke();
                 Msg("Wczytano grę: " + LocName(state.location) + ".", MsgType.System);

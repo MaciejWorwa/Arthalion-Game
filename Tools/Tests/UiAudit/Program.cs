@@ -291,6 +291,47 @@ class Program
             c.horse = true; c.horseName = "Złocisty Orkan"; c.horseCoat = "izabelowaty";
             c.horseTraits = HorseTraits.Enduring | HorseTraits.Mountain;
             Frame(tag + "Ekwipunek z koniem", () => root.panel = Panel.Inventory);
+            // towarzysz: HUD, ekwipunek z koniem i towarzyszem, menu, okno imienia, oswajanie
+            {
+                var placeCompanion = typeof(Game).GetMethod("PlaceCompanion", BindingFlags.Instance | BindingFlags.NonPublic);
+                game.state.companion = new CompanionState { species = "lisciopior", name = "Szelestowiec Długi", bond = 55, combat = "offensive" };
+                placeCompanion.Invoke(game, new object[] { null });
+                if (game.CompanionActor == null) { Console.WriteLine("[towarzysz] nie stanął na mapie"); exceptions++; }
+                Frame(tag + "HUD z towarzyszem", () => { root.panel = Panel.None; Set("ctx", null); });
+                Frame(tag + "HUD z towarzyszem/cel „idź tam”", () => { root.panel = Panel.None; root.targeting = "companion_goto"; });
+                root.targeting = null;
+                Frame(tag + "Ekwipunek z koniem i towarzyszem", () => root.panel = Panel.Inventory);
+                var companionMenu = typeof(GameRoot).GetMethod("CompanionMenu", BindingFlags.Instance | BindingFlags.NonPublic);
+                game.AddItem("bandage", 2, false); game.AddItem("raw_meat", 3, false); game.state.companion.lastTreatDay = -1;
+                game.CompanionActor.hp = 3;
+                foreach (var hs in new[] { "przylesie", "walendorn", "kaldorn" }) game.SetVar("house_" + hs, 1);
+                Frame(tag + "Menu towarzysza", () => { root.panel = Panel.None; Set("ctx", Centered(companionMenu.Invoke(root, null))); });
+                Set("ctx", null);
+                Frame(tag + "Imię towarzysza", () => { root.panel = Panel.None; Set("renameKind", "companion"); Set("renameBuf", "Szelestowiec Długi"); });
+                Frame(tag + "Imię konia", () => { root.panel = Panel.Inventory; Set("renameKind", "mount"); Set("renameBuf", "Złocisty Orkan"); });
+                Set("renameKind", null);
+                game.state.companion.wounded = true; game.state.companion.bond = 12;
+                Frame(tag + "HUD z rannym towarzyszem", () => { root.panel = Panel.None; Set("ctx", null); });
+                Frame(tag + "Menu rannego towarzysza", () => { root.panel = Panel.None; Set("ctx", Centered(companionMenu.Invoke(root, null))); });
+                Set("ctx", null);
+                foreach (var hs in new[] { "przylesie", "walendorn", "kaldorn" }) game.SetVar("house_" + hs, 0);
+                game.ReleaseCompanion();
+                game.level.actors.RemoveAll(a2 => a2.dead);
+                // oswajanie: menu PPM na niedźwiedziu (z przysmakami) i na wilku bez przysmaku
+                var addTame = typeof(GameRoot).GetMethod("AddTameItems", BindingFlags.Instance | BindingFlags.NonPublic);
+                var newMenu = typeof(GameRoot).GetMethod("NewMenu", BindingFlags.Instance | BindingFlags.NonPublic);
+                var bear = game.SpawnMonster("bear", game.player.x + 2, game.player.y, true);
+                game.AddItem("honey", 2, false); game.AddItem("smoked_fish", 1, false);
+                object Centered(object m) { m.GetType().GetField("pos").SetValue(m, new Vector2(root.VW / 2, root.VH / 2)); return m; }
+                object TameMenu(MonsterActor mo) { var m = newMenu.Invoke(root, new object[] { mo.def.name + " (poz. " + mo.def.level + ")" }); addTame.Invoke(root, new object[] { m, mo }); return Centered(m); }
+                Frame(tag + "Menu PPM: oswój", () => { root.panel = Panel.None; Set("ctx", TameMenu(bear)); });
+                var subAct = (Action)((System.Collections.IList)Get("ctx").GetType().GetField("items").GetValue(Get("ctx")))[0].GetType().GetField("act").GetValue(((System.Collections.IList)Get("ctx").GetType().GetField("items").GetValue(Get("ctx")))[0]);
+                Frame(tag + "Menu PPM: przysmaki", () => { root.panel = Panel.None; subAct(); });
+                var blyskolot = game.SpawnMonster("blyskolot", game.player.x - 2, game.player.y, true);
+                Frame(tag + "Menu PPM: oswój bez przysmaku", () => { root.panel = Panel.None; Set("ctx", TameMenu(blyskolot)); });
+                Set("ctx", null);
+                bear.dead = true; blyskolot.dead = true; game.level.actors.RemoveAll(a2 => a2.dead);
+            }
             Frame(tag + "Stajnia/oferta przy posiadaniu konia", () => { root.panel = Panel.Shop; root.shopId = "stable"; Set("stableTab", 0); });
             if (GUI.Records.Count(r => r.kind == "button" && r.text.StartsWith("Wymień ·")) != 3)
             {

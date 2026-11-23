@@ -356,7 +356,7 @@ namespace Arthalion
                         break;
                     }
                 case "despawn":
-                    if (level != null) foreach (var a2 in level.actors) if (a2 is MonsterActor m2 && m2.def.id == arg && !m2.dead)
+                    if (level != null) foreach (var a2 in level.actors) if (a2 is MonsterActor m2 && m2.def.id == arg && !m2.dead && !m2.companion)
                         {
                             m2.dead = true;
                             var ls = CurrentLevelState();

@@ -32,6 +32,7 @@ namespace Arthalion
             PlacePlayer("start");
             scen = new ScenarioRun { id = id, returnLoc = ret };
             SetupScenario();
+            PlaceCompanion();
             UpdateVisibility();
             OnLevelChanged?.Invoke();
         }
@@ -445,6 +446,7 @@ namespace Arthalion
             string ret = scen?.returnLoc;
             if (level.scenario == "convoy" && Var("convoy_delivered") > 0 && player.x >= level.marks["exit"].x)
                 ret = "zelazny_fort";
+            SyncCompanionOnLeave();
             scen = null;
             level = null;
             if (!string.IsNullOrEmpty(ret)) EnterLocation(ret, crypt ? "stairs_down" : "edge");

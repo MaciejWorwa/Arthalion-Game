@@ -341,6 +341,7 @@ namespace Arthalion.UnityGame
         {
             var res = new List<P2>();
             int r = 1;
+            if (targeting == CompanionGotoTarget) return res;
             if (targeting == "shoot") r = game.stats.WeaponStats.range;
             else if (targeting.StartsWith("throw:")) { var d = db.Item(targeting.Substring(6)); var ab = d?.use != null ? db.Ability(d.use.throwAbility) : null; r = (ab?.range ?? 5) + (int)game.stats.Mod("throw_range"); }
             else { var ab = db.Ability(targeting); if (ab != null) r = ab.kind == "ranged" ? Math.Max(ab.range, game.stats.WeaponStats.range) : (ab.moveTo > 0 ? ab.moveTo + 1 : ab.range + ab.sneakStep); }
@@ -384,7 +385,7 @@ namespace Arthalion.UnityGame
 
         bool BlockingPanel()
         {
-            return panel != Panel.None && panel != Panel.Help;
+            return (panel != Panel.None && panel != Panel.Help) || renameKind != null;
         }
 
         public void AfterPlayerAction()
@@ -438,6 +439,7 @@ namespace Arthalion.UnityGame
             if (k == KeyCode.Escape)
             {
                 if (dragActive) { CancelInvDrag(); return true; }
+                if (renameKind != null) { renameKind = null; GUIUtility.keyboardControl = 0; return true; }
                 if (targeting != null) { targeting = null; return true; }
                 if (panel == Panel.Dialogue) return true;
                 if (panel == Panel.Storage && stQtyStack != null) { stQtyStack = null; return true; }   // Esc zamyka najpierw okno liczby sztuk
@@ -567,6 +569,7 @@ namespace Arthalion.UnityGame
                     case KeyCode.X: game.ToggleStealth(); AfterPlayerAction(); e.Use(); return;
                     case KeyCode.R: panel = Panel.Rest; e.Use(); return;
                     case KeyCode.Tab: TargetNearest(); e.Use(); return;
+                    case KeyCode.V: game.ToggleCompanionStay(); e.Use(); return;
                 }
             }
             if (e.type == EventType.MouseDown && !MouseOverUI() && hoverTile != null)
@@ -580,6 +583,7 @@ namespace Arthalion.UnityGame
                 }
                 pendingAction = null;
                 if (targeting != null) { FireTarget(t); e.Use(); return; }
+                if (e.alt && game.CompanionActor != null) { game.CompanionGoTo(t); e.Use(); return; }   // Alt + klik – towarzysz idzie na pole
                 ClickTile(t, e.shift);
                 e.Use();
             }
@@ -602,6 +606,7 @@ namespace Arthalion.UnityGame
                 return;
             }
             if (a == game.player) { game.InteractHere(); AfterPlayerAction(); return; }
+            if (visibleActor && a is MonsterActor petClick && petClick.companion && !shift) { OpenCompanionMenu(); return; }
             if (visibleActor)
             {
                 // mieszkaniec: klik = rozmowa (także przez ladę, do 2 pól); atak – Shift+klik albo PPM → „Atakuj”
@@ -671,6 +676,7 @@ namespace Arthalion.UnityGame
         {
             string tg = targeting;
             targeting = null;
+            if (tg == CompanionGotoTarget) { game.CompanionGoTo(t); return; }
             if (tg == "shoot") game.ShootAt(t);
             else if (tg.StartsWith("throw:")) game.ThrowItem(tg.Substring(6), t);
             else game.UseAbility(tg, t);

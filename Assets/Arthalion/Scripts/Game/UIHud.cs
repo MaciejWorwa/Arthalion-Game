@@ -27,8 +27,10 @@ namespace Arthalion.UnityGame
             var eventType = currentEvent.type;
             bool modalPointer = (panel == Panel.Dialogue || panel == Panel.LearnFragment) && (eventType == EventType.MouseDown || eventType == EventType.MouseUp
                 || eventType == EventType.MouseDrag || eventType == EventType.ScrollWheel || eventType == EventType.ContextClick);
+            // okno imienia (towarzysz, koń) zasłania wszystko pod spodem – kliknięcia trafiają tylko do niego
+            bool renameModal = renameKind != null && (eventType == EventType.MouseDown || eventType == EventType.MouseUp || eventType == EventType.MouseDrag || eventType == EventType.ScrollWheel || eventType == EventType.ContextClick);
             // HUD obsługuje też własne kliknięcia, z pominięciem GUI.enabled.
-            if (modalPointer) currentEvent.type = EventType.Ignore;
+            if (modalPointer || renameModal) currentEvent.type = EventType.Ignore;
             try
             {
                 if (world) DrawWorldHud(); else DrawLocalHud();
@@ -37,6 +39,7 @@ namespace Arthalion.UnityGame
             {
                 if (modalPointer) currentEvent.type = eventType;
             }
+            if (renameModal) currentEvent.type = EventType.Ignore;
             switch (panel)
             {
                 case Panel.Inventory: DrawInventory(); break;
@@ -66,6 +69,8 @@ namespace Arthalion.UnityGame
                 case Panel.Arrest: DrawArrest(); break;
                 case Panel.Storage: DrawStorage(); break;
             }
+            if (renameModal) currentEvent.type = eventType;
+            DrawRenamePopup();
             if (modalPointer && currentEvent.type != EventType.Used) currentEvent.Use();
             DrawInvDragGhost();
             if (levelUpFlash > 0) GUI.Label(new Rect(0, VH * 0.22f, VW, 50), UIStyle.Col("AWANS! Poziom " + game.state.pc.level + " – (C) atrybuty, (K) talenty", UIStyle.gold), new GUIStyle(UIStyle.centerBig) { fontSize = 26 });
@@ -212,6 +217,7 @@ namespace Arthalion.UnityGame
                 stx += 22;
                 if (stx > r.xMax - 20) break;
             }
+            float leftBottom = DrawCompanionHud(r.yMax + 4);   // towarzysz pod panelem postaci
             // prawy górny: czas
             var tr = new Rect(VW - 318, 8, 310, 84);
             UIRect(tr);
@@ -240,11 +246,12 @@ namespace Arthalion.UnityGame
             if (hoverTile != null && panel == Panel.None) HoverInfo(hoverTile.Value);
             if (targeting != null)
             {
-                string tn = targeting == "shoot" ? "Strzał" : targeting.StartsWith("throw:") ? "Rzut: " + db.ItemName(targeting.Substring(6)) : db.Ability(targeting)?.name;
-                GUI.Label(new Rect(0, 166, VW, 26), UIStyle.Col("Wybierz cel: " + tn + "  (LPM – cel, Tab/Enter – najbliższy wróg, PPM/Esc – anuluj)", UIStyle.gold), UIStyle.center);
+                string tn = targeting == CompanionGotoTarget ? "dokąd ma iść " + game.Companion?.name : targeting == "shoot" ? "Strzał" : targeting.StartsWith("throw:") ? "Rzut: " + db.ItemName(targeting.Substring(6)) : db.Ability(targeting)?.name;
+                float ty = Mathf.Max(166, leftBottom + 4);
+                GUI.Label(new Rect(0, ty, VW, 26), UIStyle.Col("Wybierz cel: " + tn + "  (LPM – cel, Tab/Enter – najbliższy wróg, PPM/Esc – anuluj)", UIStyle.gold), UIStyle.center);
                 // ostrzeżenie w chwili decyzji: świadkowie widzą czarowanie bez Znamienia
                 string hw = HeresyWarning(db.Ability(targeting));
-                if (hw != null) GUI.Label(new Rect(0, 192, VW, 26), UIStyle.Col(hw, UIStyle.bad), UIStyle.center);
+                if (hw != null) GUI.Label(new Rect(0, ty + 26, VW, 26), UIStyle.Col(hw, UIStyle.bad), UIStyle.center);
             }
         }
 
@@ -1015,6 +1022,7 @@ namespace Arthalion.UnityGame
                 case "skinning": return "Łup ze zwierząt"; case "shots": return "Liczba strzałów";
                 case "persuade": return "Szansa na wykręcenie się przy zatrzymaniu"; case "pickpocket": return "Szansa na kradzież kieszonkową"; case "lockpick_break": return "Ryzyko złamania wytrycha";
                 case "brew_power": return "Moc mikstur i eliksirów (leczenie, czas działania)"; case "relentless": return "Obrażenia poniżej 30% zdrowia"; case "dmg_unholy": return "Obrażenia przeciw nieumarłym, demonom i sługom Kainera"; case "fine_discount": return "Grzywny i łapówki"; case "rep_gain": return "Reputacja za zadania";
+                case "tame": return "Szansa na oswojenie zwierzęcia"; case "bond_gain": return "Przyrost więzi z towarzyszem";
                 case "dressing_heal": return "Leczenie bandaży i maści"; case "dot_short": return "Czas zatrucia i krwawienia";
                 case "wear": return "Zużycie sprzętu"; case "craft_speed": return "Czas pracy w kuźni"; case "rune_luck": return "Szansa na runę"; case "field_repair": return "Naprawa w polu";
             }

@@ -17,6 +17,9 @@ namespace Arthalion
         float itemArmor;                                                                       // suma „gołego” pancerza z ekwipunku
         public readonly List<RuneDef> weaponRunes = new List<RuneDef>();                      // runy na trzymanej broni (efekty przy trafieniu)
         public float runePen;                                                                  // przebicie pancerza z run
+        public string companionSpecies;    // towarzysz blisko i zdrowy (ustawia Game co turę) – premie wg gatunku i więzi
+        public int companionTier;
+        public int companionLight;         // światło błyskolota (po zmroku i w podziemiach)
         public static readonly string[] PhysicalTypes = { "cut", "pierce", "blunt" };
         /// <summary>Typy obrażeń z dostępną dla gracza odpornością procentową, wyświetlane w panelu postaci.</summary>
         public static readonly string[] ResistTypes = { "fire", "ice", "water", "earth", "air", "poison", "acid", "death" };
@@ -83,6 +86,7 @@ namespace Arthalion
                 var ad = db.Ability(a);
                 if (ad != null && ad.kind == "passive") foreach (var m in ad.passive) AddMod(m.Key, m.Value, true);
             }
+            if (companionSpecies != null) foreach (var m in Companions.AuraMods(companionSpecies, companionTier)) AddMod(m.Key, m.Value, false);
             // Piętno żywiołów
             foreach (var el in GameDB.Elements)
             {
@@ -225,7 +229,7 @@ namespace Arthalion
             int full = (int)(8 + (Attr("percepcja") - 5) / 2f + Mod("sight"));
             float amb = dark ? 0 : daylight;
             int nightSight = (int)(2 + Mod("darkvision"));
-            int light = (int)Mod("light");
+            int light = Math.Max((int)Mod("light"), companionLight);
             int s = (int)Math.Round(nightSight + (full - nightSight) * amb);
             s = Math.Max(s, light);
             return U.Clamp(s, 1, 14);
