@@ -500,7 +500,7 @@ class Program
             game.RemoveStatus(game.player, "poison"); game.RemoveStatus(game.player, "focused");
             Frame(tag + "Opcje", () => root.panel = Panel.Options);
             Frame(tag + "Pauza", () => root.panel = Panel.Pause);
-            Frame(tag + "Zapis", () => root.panel = Panel.SaveLoad);
+            SaveLoadLayoutChecks(tag, sw);
             Frame(tag + "Kontrakty", () => root.panel = Panel.Contracts);
             Frame(tag + "Kontrakty/przyjęty w dzienniku", () => { var cl = game.BoardContracts(game.state.location); var cc = cl.FirstOrDefault(x => x.hint != null && !x.accepted); if (cc != null) game.AcceptContract(cc); root.panel = Panel.Journal; Set("journalTab", 1); });
             int journalDay = game.state.time.day;
@@ -750,6 +750,45 @@ class Program
         Console.WriteLine($"\nsprawdzonych napisów: {analyzed}, najciaśniejszy: {worstRatio:0.00} ({worstTxt})");
         Console.WriteLine($"{issues.Count} miejsc z przyciętym tekstem, {exceptions} wyjątków.");
         return 0;
+    }
+
+    static void SaveLoadLayoutChecks(string tag, int screenWidth)
+    {
+        const string title = "Atrament Świetlny – podziemia Słonogrodu";
+        const string details = "Łowca Smoków · poz. 30 · Zatopione doki Słonogrodu · 11 Kłośnia 1046 r. III Ery";
+        const string date = "18.11.2026 00:07";
+        string auditDataPath = Application.persistentDataPath;
+        float originalScale = root.guiScale;
+        var temp = Directory.CreateTempSubdirectory("arthalion-saveload-audit-");
+        try
+        {
+            Application.persistentDataPath = temp.FullName;
+            Directory.CreateDirectory(GameRoot.SaveDir);
+            File.WriteAllText(GameRoot.SlotPath("audit"), "{}");
+            File.WriteAllText(GameRoot.MetaPath("audit"),
+                $"title={title}\nmeta={details}\nsaved={new DateTime(2026, 11, 18, 0, 7, 0).Ticks}\nkind=manual\n");
+            Set("saveCache", null);
+            foreach (int width in new[] { 900, 600 })
+            {
+                root.guiScale = screenWidth / (float)width;
+                Frame(tag + "Wczytywanie / " + width, () => root.panel = Panel.SaveLoad);
+                var name = GUI.Records.FirstOrDefault(r => r.text.Contains(title));
+                var info = GUI.Records.FirstOrDefault(r => r.text.Contains(details));
+                var buttons = GUI.Records.Where(r => r.inScroll && r.kind == "button").ToArray();
+                if (name == null || info == null || !info.text.Contains(date) || buttons.Length != 3
+                    || name.rect.Overlaps(info.rect)
+                    || buttons.Any(b => b.rect.Overlaps(name.rect) || b.rect.Overlaps(info.rect))
+                    || new[] { name, info }.Any(r => !r.style.wordWrap || r.style.CalcHeight(new GUIContent(r.text), r.rect.width) > r.rect.height))
+                    throw new InvalidOperationException($"Długi zapis nie mieści się w oknie wczytywania przy szerokości {width}.");
+            }
+        }
+        finally
+        {
+            root.guiScale = originalScale;
+            Application.persistentDataPath = auditDataPath;
+            Set("saveCache", null);
+            temp.Delete(recursive: true);
+        }
     }
 
     static void TravelPlanChecks()

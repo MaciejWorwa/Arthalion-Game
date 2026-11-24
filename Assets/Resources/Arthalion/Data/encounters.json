@@ -1061,41 +1061,6 @@
   "seasonMonths": []
  },
  {
-  "id": "lisciopior_sign",
-  "name": "Liściopiór",
-  "text": "Na gałęzi siedzi ptak o piórach jak liście. Patrzy na ciebie długo – mówią, że ostrzega wędrowców przed niebezpieczeństwem.",
-  "type": "event",
-  "biomes": [
-   "forest",
-   "deep_forest",
-   "golden_forest"
-  ],
-  "routeTypes": [
-   "road",
-   "trail",
-   "wild",
-   "pass"
-  ],
-  "kingdoms": [],
-  "monsters": {},
-  "minCount": 1,
-  "maxCount": 3,
-  "weight": 1,
-  "minDanger": 0,
-  "loot": [],
-  "options": [
-   {
-    "text": "Posłuchaj ostrzeżenia i zmień ścieżkę",
-    "act": "time:180;msg:Nadkładasz drogi, ale coś mówi ci, że {g:uniknąłeś|uniknęłaś} czegoś złego."
-   },
-   {
-    "text": "Idź dalej",
-    "act": "continue"
-   }
-  ],
-  "seasonMonths": []
- },
- {
   "id": "mykari",
   "name": "Opętany wędrowiec",
   "text": "Człowiek idzie chwiejnym krokiem. Z jego ust sypie się szary pył – zarodniki!",

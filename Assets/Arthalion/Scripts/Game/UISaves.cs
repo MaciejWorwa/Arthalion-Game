@@ -154,34 +154,55 @@ namespace Arthalion.UnityGame
             }
             var lr = new Rect(r.x + 16, y, r.width - 32, r.yMax - 60 - y);
             GUI.Box(lr, "", UIStyle.panelDark);
-            float rowH = 58;
-            var view = new Rect(0, 0, lr.width - 26, Mathf.Max(lr.height - 10, saves.Count * rowH));
-            saveScroll = GUI.BeginScrollView(new Rect(lr.x + 5, lr.y + 5, lr.width - 10, lr.height - 10), saveScroll, view);
-            var ev = Event.current;
+            const float rowPadding = 10, rowGap = 4, labelGap = 2, buttonHeight = 28, buttonGroupWidth = 308;
+            float rowWidth = lr.width - 26;
+            bool buttonsBelow = rowWidth < 560;
+            float textWidth = rowWidth - 2 * rowPadding - (buttonsBelow ? 0 : buttonGroupWidth + rowPadding);
+            var rows = new (GUIContent title, GUIContent details, float titleHeight, float detailsHeight, float height)[saves.Count];
+            float listHeight = 0;
             for (int i = 0; i < saves.Count; i++)
             {
                 var si = saves[i];
-                var row = new Rect(0, i * rowH, view.width, rowH - 4);
+                Color tagCol = si.kind == "auto" ? new Color(0.55f, 0.75f, 1f) : si.kind == "quick" ? new Color(0.7f, 0.9f, 0.6f) : UIStyle.gold;
+                var title = new GUIContent(UIStyle.Col("[" + si.KindName + "] ", tagCol) + "<b>" + si.title + "</b>");
+                var details = new GUIContent(UIStyle.Col(string.IsNullOrEmpty(si.meta) ? si.When : si.meta + "\n" + si.When, UIStyle.dim));
+                float titleHeight = Mathf.Max(22, Mathf.Ceil(UIStyle.wrap.CalcHeight(title, textWidth)));
+                float detailsHeight = Mathf.Max(20, Mathf.Ceil(UIStyle.wrapSmall.CalcHeight(details, textWidth)));
+                float height = 2 * rowPadding + titleHeight + labelGap + detailsHeight;
+                if (buttonsBelow) height += rowPadding + buttonHeight;
+                rows[i] = (title, details, titleHeight, detailsHeight, height);
+                listHeight += height + rowGap;
+            }
+            var view = new Rect(0, 0, rowWidth, Mathf.Max(lr.height - 10, listHeight));
+            saveScroll = GUI.BeginScrollView(new Rect(lr.x + 5, lr.y + 5, lr.width - 10, lr.height - 10), saveScroll, view);
+            var ev = Event.current;
+            float rowY = 0;
+            for (int i = 0; i < saves.Count; i++)
+            {
+                var si = saves[i];
+                var layout = rows[i];
+                var row = new Rect(0, rowY, rowWidth, layout.height);
+                rowY += row.height + rowGap;
                 bool sel = saveSelected == si.id;
                 GUI.Box(row, "", UIStyle.slot);
                 if (sel) { GUI.color = new Color(1, 0.85f, 0.4f, 0.16f); GUI.DrawTexture(row, SpriteLib.White); GUI.color = Color.white; }
-                Color tagCol = si.kind == "auto" ? new Color(0.55f, 0.75f, 1f) : si.kind == "quick" ? new Color(0.7f, 0.9f, 0.6f) : UIStyle.gold;
-                float bx = row.xMax - 318;
-                GUI.Label(new Rect(row.x + 10, row.y + 5, bx - row.x - 138, 22), UIStyle.Col("[" + si.KindName + "] ", tagCol) + "<b>" + si.title + "</b>", UIStyle.label);
-                GUI.Label(new Rect(row.x + 10, row.y + 28, bx - row.x - 138, 20), UIStyle.Col(si.meta, UIStyle.dim), UIStyle.labelSmall);
-                GUI.Label(new Rect(bx - 126, row.y + 16, 120, 22), UIStyle.Col(si.When, UIStyle.dim), UIStyle.labelSmall);
+                float textY = row.y + rowPadding;
+                GUI.Label(new Rect(row.x + rowPadding, textY, textWidth, layout.titleHeight), layout.title, UIStyle.wrap);
+                GUI.Label(new Rect(row.x + rowPadding, textY + layout.titleHeight + labelGap, textWidth, layout.detailsHeight), layout.details, UIStyle.wrapSmall);
+                float bx = row.xMax - rowPadding - buttonGroupWidth;
+                float by = buttonsBelow ? row.yMax - rowPadding - buttonHeight : row.center.y - buttonHeight / 2;
                 if (saveMode)
                 {
                     GUI.enabled = si.kind != "auto";
                     string lbl = Confirming("over", si.id) ? "Na pewno?" : "Nadpisz";
-                    if (GUI.Button(new Rect(bx, row.y + 12, 92, 28), lbl, UIStyle.buttonSmall) && Confirmed("over", si.id)) { SaveGame(si.id, si.title); saveCache = null; saveSelected = si.id; }
+                    if (GUI.Button(new Rect(bx, by, 92, buttonHeight), lbl, UIStyle.buttonSmall) && Confirmed("over", si.id)) { SaveGame(si.id, si.title); saveCache = null; saveSelected = si.id; }
                     GUI.enabled = true;
                 }
                 else
                 {
-                    if (GUI.Button(new Rect(bx, row.y + 12, 92, 28), "Wczytaj", UIStyle.button)) { if (LoadGame(si.id)) { panel = Panel.None; GUI.EndScrollView(); return; } }
+                    if (GUI.Button(new Rect(bx, by, 92, buttonHeight), "Wczytaj", UIStyle.button)) { if (LoadGame(si.id)) { panel = Panel.None; GUI.EndScrollView(); return; } }
                 }
-                if (GUI.Button(new Rect(bx + 98, row.y + 12, 110, 28), "Zmień nazwę", UIStyle.buttonSmall))
+                if (GUI.Button(new Rect(bx + 98, by, 110, buttonHeight), "Zmień nazwę", UIStyle.buttonSmall))
                 {
                     renameSaveId = saveSelected = si.id;
                     renameTitle = si.title;
@@ -192,7 +213,7 @@ namespace Arthalion.UnityGame
                     return;
                 }
                 string dl = Confirming("del", si.id) ? "Na pewno?" : "Usuń";
-                if (GUI.Button(new Rect(bx + 214, row.y + 12, 94, 28), dl, UIStyle.buttonSmall) && Confirmed("del", si.id)) { DeleteSave(si.id); saveCache = null; GUI.EndScrollView(); return; }
+                if (GUI.Button(new Rect(bx + 214, by, 94, buttonHeight), dl, UIStyle.buttonSmall) && Confirmed("del", si.id)) { DeleteSave(si.id); saveCache = null; GUI.EndScrollView(); return; }
                 if (row.Contains(ev.mousePosition) && ev.type == EventType.MouseDown && ev.button == 0)
                 {
                     saveSelected = si.id;

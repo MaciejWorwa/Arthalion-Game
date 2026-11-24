@@ -1855,7 +1855,7 @@
     "alcohol"
    ]
   ],
-  "skill": 90,
+  "skill": 80,
   "known": false,
   "station": "alchemy",
   "count": 1,
@@ -1879,7 +1879,7 @@
     "water"
    ]
   ],
-  "skill": 90,
+  "skill": 80,
   "known": false,
   "station": "alchemy",
   "count": 1,
@@ -1906,7 +1906,7 @@
     "alcohol"
    ]
   ],
-  "skill": 90,
+  "skill": 80,
   "known": false,
   "station": "alchemy",
   "count": 1,
@@ -1933,7 +1933,7 @@
     "water"
    ]
   ],
-  "skill": 90,
+  "skill": 80,
   "known": false,
   "station": "alchemy",
   "count": 1,
@@ -1960,7 +1960,7 @@
     "water"
    ]
   ],
-  "skill": 90,
+  "skill": 80,
   "known": false,
   "station": "alchemy",
   "count": 1,
