@@ -1305,6 +1305,8 @@ namespace Arthalion.UnityGame
                     case "block":
                         if (seen)
                             floats.Add(new FloatingText { pos = W(e.to) + new Vector3(Random.Range(-0.15f, 0.15f), 0.45f, 0), vel = new Vector3(Random.Range(-0.4f, 0.4f), e.kind == "dmg" ? 2.6f : 1.6f, 0), text = e.text, color = col, big = e.kind == "dmg", life = e.kind == "dmg" ? 1.0f : 1.3f });
+                        if (e.kind == "dmg" && seen && game.IsDummyAt(e.to))   // manekin: zamiast krwi – sypiąca się słoma
+                            Burst(W(e.to) + new Vector3(0, 0.3f, 0), new Color(0.86f, 0.74f, 0.42f, 1f), 8, 1.8f, 0.5f, 6f);
                         if (e.kind == "dmg")
                         {
                             foreach (var a in game.level.actors)

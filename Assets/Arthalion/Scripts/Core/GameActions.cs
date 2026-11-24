@@ -16,6 +16,7 @@ namespace Arthalion
             var np = new P2(player.x + dx, player.y + dy);
             if (dx != 0) player.flipX = dx < 0;
             var a = level.ActorAt(np.x, np.y);
+            if (a == null && IsDummyAt(np)) return StrikeDummy(np);   // wejście w manekin = cios (jak we wroga)
             if (a != null && IsPotentiallyHostileToPlayer(a))
             {
                 if (stats.RangedWeapon) { RangedCloseAttack(a); return true; }
@@ -126,7 +127,7 @@ namespace Arthalion
         {
             if (!PlayerCanAct) return;
             var a = level.ActorAt(player.x + dx, player.y + dy);
-            if (a == null) return;
+            if (a == null) { StrikeDummy(new P2(player.x + dx, player.y + dy)); return; }
             if (stats.RangedWeapon) { RangedCloseAttack(a); return; }
             if (a is NpcActor n && !n.hostile)
             {
@@ -309,6 +310,8 @@ namespace Arthalion
             foreach (var a in level.actors) if (a is NpcActor nn && !nn.dead && !nn.hostile && CanTalkTo(nn) && (best == null || P2.Cheb(nn.Pos, player.Pos) < P2.Cheb(best.Pos, player.Pos))) best = nn;
             if (best != null) { StartDialogue(best); return; }
             foreach (var a in level.actors) if (a is MonsterActor m && TryTalkTo(m)) return;
+            // nic do podniesienia – fontanna, palenisko, koksownik, pomnik obok
+            if (!level.items.Exists(gi => gi.x == player.x && gi.y == player.y) && InteractNearbyFeature()) return;
             PickUp();
         }
 

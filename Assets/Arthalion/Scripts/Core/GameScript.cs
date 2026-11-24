@@ -766,7 +766,7 @@ namespace Arthalion
                 }
         }
 
-        public void OnCollectHook() { if (state != null) ForEachActiveQuest((qs, st) => CheckQuestProgress(qs)); }
+        public void OnCollectHook() { if (state == null) return; NoteLegendaries(); ForEachActiveQuest((qs, st) => CheckQuestProgress(qs)); }
         public void OnFlagHook()
         {
             if (state != null) ForEachActiveQuest((qs, st) => CheckQuestProgress(qs));

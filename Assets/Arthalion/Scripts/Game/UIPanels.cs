@@ -581,11 +581,40 @@ namespace Arthalion.UnityGame
             GUI.Box(ib, "", UIStyle.slot); RarityFrame(ib, sd.rarity);
             UIStyle.Icon(new Rect(ib.x + 6, ib.y + 6, 52, 52), SpriteLib.Get("items", sd.icon));
             GUI.Label(new Rect(dr.x + 84, y + 2, dr.width - 96, 44), UIStyle.Col("<b>" + (inst != null ? Gear.DisplayName(db, inst) : sd.name) + "</b>", UIStyle.RarityColor(sd.rarity)) + (ss != null && ss.count > 1 ? " ×" + ss.count : "") + (sq > 0 ? " " + UIStyle.Col(new string('★', sq), UIStyle.gold) : ""), new GUIStyle(UIStyle.wrap) { fontSize = 15 });
-            GUI.Label(new Rect(dr.x + 84, y + 44, dr.width - 96, 20), UIStyle.Col(TypeName(sd) + " · " + Num(sd.weight) + " kg · " + (inst != null ? Gear.Value(db, inst) : sd.value) + " " + db.config.currencyShort, UIStyle.dim), UIStyle.labelSmall);
+            string wv = " · " + Num(sd.weight) + " kg · " + (inst != null ? Gear.Value(db, inst) : sd.value) + " " + db.config.currencyShort;   // waga i cena zawsze w całości, skraca się najwyżej rodzaj
+            GUI.Label(new Rect(dr.x + 84, y + 44, dr.width - 96, 20), UIStyle.Col(UIStyle.Fit(UIStyle.labelSmall, TypeName(sd), dr.width - 96 - UIStyle.labelSmall.CalcSize(new GUIContent(wv)).x, 20) + wv, UIStyle.dim), UIStyle.labelSmall);
             y += 74;
             string tip = ItemTip(sd, sq, inst);
-            float th = Mathf.Min(UIStyle.wrapSmall.CalcHeight(new GUIContent(tip), dr.width - 28), dr.yMax - y - 120);
+            // stany, które przedmiot nakłada lub leczy – kafelki prowadzą do opisu w Pomocy (H → Stany)
+            var stIds = ItemStatusIds(sd);
+            Rect[] stR = null; float stH = 0;
+            if (stIds.Count > 0)
+            {
+                var stLabels = new string[stIds.Count];
+                for (int i = 0; i < stIds.Count; i++) stLabels[i] = db.Status(stIds[i]).name;
+                stR = FlowRects(dr.x + 14, 0, dr.width - 28, 22, 4, stLabels, UIStyle.labelSmall, 16);
+                stH = 20 + stR[stR.Length - 1].yMax + 4;
+            }
+            float th = Mathf.Min(UIStyle.wrapSmall.CalcHeight(new GUIContent(tip), dr.width - 28), dr.yMax - y - 120 - stH);
             GUI.Label(new Rect(dr.x + 14, y, dr.width - 28, th), tip, UIStyle.wrapSmall);
+            if (stR != null)
+            {
+                float sy = y + th + 4;
+                GUI.Label(new Rect(dr.x + 14, sy, dr.width - 28, 18), UIStyle.Col("Stany – kliknij, by przeczytać, co robią:", UIStyle.dim), UIStyle.labelSmall);
+                sy += 20;
+                for (int i = 0; i < stIds.Count; i++)
+                {
+                    var st = db.Status(stIds[i]);
+                    var cr = new Rect(stR[i].x, sy + stR[i].y, stR[i].width, stR[i].height);
+                    Color col = st.good ? new Color(0.55f, 0.85f, 1f) : new Color(1f, 0.62f, 0.4f);
+                    bool hov = cr.Contains(Event.current.mousePosition);
+                    GUI.color = new Color(col.r, col.g, col.b, hov ? 0.32f : 0.16f); GUI.DrawTexture(cr, SpriteLib.White);
+                    GUI.color = new Color(col.r, col.g, col.b, 0.6f); GUI.DrawTexture(new Rect(cr.x, cr.y, 2, cr.height), SpriteLib.White); GUI.color = Color.white;
+                    GUI.Label(new Rect(cr.x + 7, cr.y, cr.width - 8, cr.height), UIStyle.Col(st.name, col), UIStyle.labelSmall);
+                    if (hov) tooltipText = "<b>" + st.name + "</b>\n" + UIStyle.Col(CodexClickHint, UIStyle.dim);
+                    CodexClick(cr, stIds[i]);
+                }
+            }
             float by = dr.yMax - 112;
             if (ss != null)
             {
@@ -605,6 +634,23 @@ namespace Arthalion.UnityGame
             {
                 if (GUI.Button(new Rect(dr.x + 12, by, dr.width - 24, 32), "Zdejmij", UIStyle.button)) { game.Unequip(invSelSlot); AfterPlayerAction(); invSelSlot = null; }
             }
+        }
+
+        /// <summary>Stany ze spisu, które przedmiot nakłada (użycie, trafienie, rzut, runa), usuwa albo osłabia – bez powtórzeń.</summary>
+        List<string> ItemStatusIds(ItemDef d)
+        {
+            var res = new List<string>();
+            void Add(string id) { id = game.CodexIdFor(id); if (id != null && !res.Contains(id)) res.Add(id); }
+            if (d.use != null)
+            {
+                foreach (var e in d.use.statuses) { Add(e.status); if (e.status != null && e.status.StartsWith("coat_")) Add(e.status.Substring(5)); }
+                var ta = string.IsNullOrEmpty(d.use.throwAbility) ? null : db.Ability(d.use.throwAbility);
+                if (ta != null) foreach (var e in ta.effects) Add(e.status);
+                foreach (var c in d.use.cure) Add(c);
+                foreach (var kv in d.use.weaken) Add(kv.Key);
+            }
+            if (d.rune != null) foreach (var e in d.rune.onHit) Add(e.status);
+            return res;
         }
 
         GUIStyle slotNameStyle, slotItemStyle, slotItemSmall;

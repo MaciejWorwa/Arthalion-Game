@@ -306,6 +306,14 @@ class Program
             root.guiScale = originalScale;
             game.level.name = localName;
             Frame(tag + "Ekwipunek", () => { root.panel = Panel.Inventory; Set("invSelStack", c.inventory.OrderByDescending(s => db.Item(s.id).name.Length).First()); });
+            // szczegóły przedmiotów, które nakładają lub leczą najwięcej stanów (kafelki stanów pod opisem)
+            foreach (var it0 in db.items.Values.Where(i => i.use != null && (i.use.statuses.Count + i.use.cure.Count + i.use.weaken.Count) > 0)
+                       .OrderByDescending(i => i.use.statuses.Count + i.use.cure.Count + i.use.weaken.Count + (i.use.statuses.Count > 0 ? 0 : 0)).ThenByDescending(i => (i.desc ?? "").Length).Take(8).ToList())
+            {
+                game.AddItem(it0.id, 1, false);
+                var st0 = c.inventory.First(s => s.id == it0.id);
+                Frame(tag + "Ekwipunek/stany " + it0.id, () => { root.panel = Panel.Inventory; Set("invSelStack", st0); });
+            }
             c.horse = true; c.horseName = "Złocisty Orkan"; c.horseCoat = "izabelowaty";
             c.horseTraits = HorseTraits.Enduring | HorseTraits.Mountain;
             Frame(tag + "Ekwipunek z koniem", () => root.panel = Panel.Inventory);
@@ -483,6 +491,13 @@ class Program
             }
             Frame(tag + "Pomoc", () => root.panel = Panel.Help);
             for (int t = 0; t < 3; t++) { int tt = t; Frame(tag + "Pomoc/" + t, () => { root.panel = Panel.Help; Set("helpTab", tt); }); }
+            // Pomoc → Stany: każdy wpis (także działający teraz, z wysokim stopniem mocy), filtry, puste wyszukiwanie
+            game.AddStatus(game.player, "poison", 30, 7); game.AddStatus(game.player, "focused", 200);
+            foreach (var sd0 in game.StatusCodexList(0, "")) { var sid = sd0.id; Frame(tag + "Pomoc/Stany/" + sid, () => { root.panel = Panel.Help; Set("helpTab", GameRoot.HelpTabStatuses); Set("codexSel", sid); Set("codexSearch", ""); Set("codexFilter", 0); }); }
+            for (int fl = 1; fl < Game.StatusCodexFilters.Length; fl++) { int f0 = fl; Frame(tag + "Pomoc/Stany/filtr " + fl, () => { root.panel = Panel.Help; Set("helpTab", GameRoot.HelpTabStatuses); Set("codexFilter", f0); }); }
+            Frame(tag + "Pomoc/Stany/szukaj", () => { root.panel = Panel.Help; Set("helpTab", GameRoot.HelpTabStatuses); Set("codexFilter", 0); Set("codexSearch", "zzz"); });
+            Set("codexSearch", "");
+            game.RemoveStatus(game.player, "poison"); game.RemoveStatus(game.player, "focused");
             Frame(tag + "Opcje", () => root.panel = Panel.Options);
             Frame(tag + "Pauza", () => root.panel = Panel.Pause);
             Frame(tag + "Zapis", () => root.panel = Panel.SaveLoad);
@@ -529,6 +544,28 @@ class Program
                         if (o == null) continue;
                         var oo = o;
                         Frame(tag + locId + "/Menu PPM " + (o.name ?? o.kind), () => { root.panel = Panel.None; Set("ctx", null); openMenu.Invoke(root, new object[] { new P2(oo.x, oo.y) }); });
+                    }
+                    // smaczki otoczenia: manekin, fontanna, woda, koksownik, palenisko, ława, stóg, pomnik
+                    {
+                        // dla każdego rodzaju – pole najbliżej postaci (środek ekranu, menu nie wpada na HUD)
+                        var mm = game.level.map; var bestF = new Dictionary<string, P2>();
+                        for (int y = 0; y < mm.h; y++) for (int x = 0; x < mm.w; x++)
+                        {
+                            string key = mm.HasF(x, y) ? mm.FId(x, y) : mm.G(x, y).water ? "woda:" + mm.G(x, y).id : null;
+                            if (key == null || game.level.ObjectAt(x, y) != null || game.FeatureActions(new P2(x, y)).Count == 0) continue;
+                            var cand = new P2(x, y);
+                            if (!bestF.TryGetValue(key, out var cur) || P2.Cheb(cand, game.player.Pos) < P2.Cheb(cur, game.player.Pos)) bestF[key] = cand;
+                        }
+                        foreach (var kv in bestF)
+                        {
+                            var fp = kv.Value;
+                            Frame(tag + locId + "/Menu PPM " + kv.Key, () =>
+                            {
+                                root.panel = Panel.None; Set("ctx", null); openMenu.Invoke(root, new object[] { fp });
+                                var cm = Fld("ctx").GetValue(root);   // menu na środku ekranu (kursor w audycie stoi poza ekranem – menu wpadałoby na HUD)
+                                cm?.GetType().GetField("pos").SetValue(cm, new Vector2(sw / 2f, sh / 2f));
+                            });
+                        }
                     }
                     // wykryta pułapka obok gracza (część 25): menu z rozbrojeniem i dymkiem zagrożenia
                     if (locId == "przylesie")

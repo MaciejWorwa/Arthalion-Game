@@ -533,7 +533,7 @@ namespace Arthalion
                 ex.strength = strength;
             }
             else target.statuses.Add(new StatusInstance { id = id, turns = turns, power = power, source = source, elapseOnTravel = elapseOnTravel, strength = strength });
-            if (target == player) { Msg((sd.good ? "Zyskujesz: " : "Cierpisz: ") + sd.name + ".", sd.good ? MsgType.Good : MsgType.Bad); stats.Recalc(); }
+            if (target == player) { NoteStatusMet(id); Msg((sd.good ? "Zyskujesz: " : "Cierpisz: ") + sd.name + ".", sd.good ? MsgType.Good : MsgType.Bad); stats.Recalc(); }
             else if (CanSee(target)) Fx("text", target.Pos, target.Pos, sd.name, sd.color);
         }
 

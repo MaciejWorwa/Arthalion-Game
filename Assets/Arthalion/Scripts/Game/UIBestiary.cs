@@ -168,11 +168,14 @@ namespace Arthalion.UnityGame
             var abl = new List<(string, string, Color)>();
             foreach (var a in m.abilities) { var ad = db.Ability(a); if (ad != null) abl.Add((ad.name, MonsterAbilityTip(ad, m), UIStyle.parchment)); }
             var hits = new List<(string, string, Color)>();
+            var hitIds = new List<string>();
             foreach (var e in m.onHit)
             {
                 var sd = db.Status(e.status); if (sd == null) continue;
                 hits.Add((sd.name + " " + Mathf.RoundToInt(e.chance * 100) + "%", "<b>" + sd.name + "</b>" + (string.IsNullOrEmpty(sd.desc) ? "" : "\n" + UIStyle.Col(sd.desc, UIStyle.dim))
-                    + "\nSzansa przy trafieniu: " + Mathf.RoundToInt(e.chance * 100) + "%, " + Tury(e.duration) + ".\n" + StatusEffectText(sd, e.power), sd.good ? UIStyle.good : UIStyle.bad));
+                    + "\nSzansa przy trafieniu: " + Mathf.RoundToInt(e.chance * 100) + "%, " + Tury(e.duration) + ".\n" + StatusEffectText(sd, e.power)
+                    + (game.CodexIdFor(e.status) != null ? "\n" + UIStyle.Col(CodexClickHint, UIStyle.dim) : ""), sd.good ? UIStyle.good : UIStyle.bad));
+                hitIds.Add(e.status);
             }
             if (abl.Count > 0 || hits.Count > 0 || m.summons.Count > 0)
             {
@@ -182,7 +185,7 @@ namespace Arthalion.UnityGame
                 {
                     float lw0 = UIStyle.wrapSmall.CalcSize(new GUIContent("Trafienie może wywołać:")).x + 8;
                     if (draw) GUI.Label(new Rect(x, y + 3, lw0, 20), UIStyle.Col("Trafienie może wywołać:", UIStyle.dim), UIStyle.labelSmall);
-                    y += Chips(hits, x + lw0, y, w - 16 - lw0, draw) + 2;
+                    y += Chips(hits, x + lw0, y, w - 16 - lw0, draw, hitIds) + 2;
                 }
                 if (m.summons.Count > 0)
                 {
@@ -220,13 +223,14 @@ namespace Arthalion.UnityGame
         }
 
         /// <summary>Kafelki (zdolności, stany) zawijane do szerokości; po najechaniu – dymek. Zwraca wysokość.</summary>
-        float Chips(List<(string label, string tip, Color col)> items, float x, float y, float w, bool draw)
+        float Chips(List<(string label, string tip, Color col)> items, float x, float y, float w, bool draw, List<string> statusIds = null)
         {
             if (bestChipStyle == null) bestChipStyle = new GUIStyle(UIStyle.labelSmall) { alignment = TextAnchor.MiddleCenter };
             const float h = 24, gap = 6;
             float cx = x, cy = y;
-            foreach (var it in items)
+            for (int i = 0; i < items.Count; i++)
             {
+                var it = items[i];
                 float cw = Mathf.Min(w, Mathf.Ceil(bestChipStyle.CalcSize(new GUIContent(it.label)).x) + 18);
                 if (cx > x && cx + cw > x + w) { cx = x; cy += h + gap; }
                 var r = new Rect(cx, cy, cw, h);
@@ -237,6 +241,7 @@ namespace Arthalion.UnityGame
                     if (hover) { GUI.color = new Color(1f, 0.85f, 0.4f, 0.18f); GUI.DrawTexture(r, SpriteLib.White); GUI.color = Color.white; }
                     GUI.Label(r, UIStyle.Col(it.label, it.col), bestChipStyle);
                     if (hover && !string.IsNullOrEmpty(it.tip)) tooltipText = it.tip;
+                    if (bestMouseInDetail && statusIds != null && i < statusIds.Count && statusIds[i] != null) CodexClick(r, statusIds[i]);
                 }
                 cx += cw + gap;
             }

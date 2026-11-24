@@ -1271,8 +1271,8 @@ class Program {
   static void AchievementChecks(GameDB db) {
     var g = new Game(db);
     g.NewGame(new Game.NewGameOptions { name = "Łowca osiągnięć", seed = 19 });
-    var ids = new[] { "bestiary", "alchemy", "forge", "dragons", "quests", "contracts", "exploration", "houses" };
-    Check(g.Achievements().Select(a => a.id).SequenceEqual(ids), "panel ma wszystkie osiem osiągnięć");
+    var ids = new[] { "bestiary", "alchemy", "forge", "dragons", "quests", "contracts", "exploration", "houses", "collector" };
+    Check(g.Achievements().Select(a => a.id).SequenceEqual(ids), "panel ma wszystkie dziewięć osiągnięć");
     (int current, int target, bool unlocked) Progress(string id) {
       var a = g.Achievements().Single(entry => entry.id == id);
       return (a.current, a.target, a.unlocked);
@@ -1337,6 +1337,26 @@ class Program {
     g.PC.gold = 100000;
     g.state.reputation[purchase.kingdom] = purchase.house.rep;
     Check(g.BuyHouse() && Progress("houses") == (houses.Length, houses.Length, true), "kupno ostatniego domu odblokowuje osiągnięcie");
+
+    var legendary = db.items.Values.Where(d => d.rarity == "legendary").Select(d => d.id).ToArray();
+    Check(legendary.Length > 0 && Progress("collector").target == legendary.Length - 2,
+      "Kolekcjoner: pozostawiona tiara i sztylet ze ścieżki z oczyszczeniem Rolana nie są wymagane, gdy wybrano inaczej");
+    g.AddItem("ruby_heart");
+    g.RemoveItem("ruby_heart");
+    Check(Progress("collector").current == 1, "Kolekcjoner: zużyty czy sprzedany przedmiot nadal się liczy");
+    g.state.houseStorage["achievement_box"] = new List<ItemStack> { new ItemStack("lanar_aegis") };
+    var legacyCollector = (Dictionary<string, object>)Json.Parse(g.SaveToJson());
+    legacyCollector.Remove("legendaryFound");
+    var legacyCollectorGame = new Game(db);
+    legacyCollectorGame.LoadFromJson(Json.Write(legacyCollector));
+    var lc = legacyCollectorGame.Achievements().Single(a => a.id == "collector");
+    Check(lc.current == 2 && !lc.unlocked, "Kolekcjoner: stary zapis liczy przedmiot w skrzyni domu i włócznię z ukończonego zadania");
+    g.state.houseStorage.Remove("achievement_box");
+    foreach (var id in legendary.Where(id => id != "stone_tiara" && id != "last_witness" && id != "lanar_robe")) { g.AddItem(id, 1, false); g.RemoveItem(id); }
+    Check(Progress("collector") == (legendary.Length - 3, legendary.Length - 2, false), "Kolekcjoner: brak jednego przedmiotu blokuje");
+    g.AddStack(new ItemStack("lanar_robe"));
+    Check(Progress("collector").unlocked && g.log.Count(m => m.text == "Osiągnięcie odblokowane: Kolekcjoner.") == 1,
+      "Kolekcjoner: ostatni legendarny przedmiot odblokowuje osiągnięcie");
 
     g.LoadFromJson(g.SaveToJson());
     Check(g.Achievements().All(a => a.unlocked) && g.state.completedContracts == 100 && !g.log.Any(m => m.text.StartsWith("Osiągnięcie odblokowane:")),
@@ -2100,6 +2120,10 @@ class Program {
     if (args.Contains("--companions")) { CompanionChecks(db); Console.WriteLine(fails == 0 ? "OK" : "BŁĘDY: " + fails); return fails == 0 ? 0 : 1; }
     EssenceAndFairChecks(db);
     if (args.Contains("--essences-and-fair")) return fails == 0 ? 0 : 1;
+    FlavorChecks(db);
+    if (args.Contains("--flavor")) { Console.WriteLine(fails == 0 ? "OK" : "BŁĘDY: " + fails); return fails == 0 ? 0 : 1; }
+    StatusCodexChecks(db);
+    if (args.Contains("--status-codex")) { Console.WriteLine(fails == 0 ? "OK" : "BŁĘDY: " + fails); return fails == 0 ? 0 : 1; }
     ChargeChecks(db);
     if (args.Contains("--charge")) return fails == 0 ? 0 : 1;
     SummonChecks(db);
@@ -6876,6 +6900,148 @@ class Program {
     return fails;
   }
   // ---------------------------------------------------------------- oswajanie i towarzysze
+  static void FlavorChecks(GameDB db) {
+    try {
+      Game NewF(string loc) {
+        var g = new Game(db);
+        g.NewGame(new Game.NewGameOptions { race = "human", profession = "mercenary", homeland = "ligort", seed = 11 });
+        g.EnterLocation(loc, "gate");
+        foreach (var a in g.level.actors) if (a is MonsterActor) a.dead = true;
+        g.level.actors.RemoveAll(a => a.dead);
+        return g;
+      }
+      // stań na wolnym polu obok p (bez przechodnia); false – nie ma takiego
+      bool StandNear(Game g, P2 p) {
+        foreach (var d in P2.Dirs8) { var q = new P2(p.x + d.x, p.y + d.y);
+          if (!g.level.map.In(q) || g.level.Blocked(q.x, q.y) || g.level.ActorAt(q.x, q.y) != null || g.level.ObjectAt(q.x, q.y) != null) continue;
+          g.player.x = q.x; g.player.y = q.y; return true; }
+        return false;
+      }
+      List<P2> FindF(Game g, string f) { var res = new List<P2>(); var m = g.level.map;
+        for (int y = 0; y < m.h; y++) for (int x = 0; x < m.w; x++) if (m.HasF(x, y) && m.FId(x, y) == f) res.Add(new P2(x, y)); return res; }
+
+      // manekin: wejście, Shift + kierunek, menu – cios, liczba nad manekinem, manekin zostaje, broń się nie tępi
+      var g = NewF("kaldorn");
+      var dummies = FindF(g, Game.TrainingDummy);
+      Check(dummies.Count > 0, "smaczki: w Kaldornie brak manekinów przy koszarach");
+      var dm = dummies.First(p => StandNear(g, p)); StandNear(g, dm);
+      var wpn = g.state.pc.equip.TryGetValue("weapon", out var ws0) ? ws0 : null; int dur0 = wpn?.dur ?? 0;
+      var before = g.player.Pos; int t0 = g.NowMinutes * 100 + g.state.time.second; g.fx.Clear();
+      bool moved = g.TryMove(dm.x - g.player.x, dm.y - g.player.y);
+      var dmgFx = g.fx.FirstOrDefault(e => e.kind == "dmg");
+      Check(moved && g.player.Pos == before && dmgFx != null && dmgFx.to == dm && int.Parse(dmgFx.text) > 0, "smaczki: wejście w manekin = cios z liczbą obrażeń");
+      Check(g.IsDummyAt(dm) && (g.NowMinutes * 100 + g.state.time.second) > t0 && (wpn == null || wpn.dur == dur0), "smaczki: manekin zostaje, czas płynie, broń się nie tępi");
+      for (int i = 0; i < 30; i++) g.AttackDirection(dm.x - g.player.x, dm.y - g.player.y);
+      Check(g.IsDummyAt(dm), "smaczki: 30 ciosów i manekin stoi");
+      Check(g.FeatureClickAction(dm) == "strike" && g.FeatureActions(dm).Any(a => a.id == "strike"), "smaczki: klik i menu manekina");
+      // E przy manekinie nie atakuje
+      g.fx.Clear(); g.InteractHere(); Check(!g.fx.Any(e => e.kind == "dmg"), "smaczki: E przy manekinie nie atakuje");
+
+      // fontanna w Elonhall: łyk i woda do fiolek bez odnowienia studni
+      var ge = NewF("elonhall");
+      var fnt = FindF(ge, "garden_fountain");
+      Check(fnt.Count > 0, "smaczki: brak fontanny w Elonhall");
+      if (fnt.Count > 0) {
+        var fp = fnt.First(p => StandNear(ge, p)); StandNear(ge, fp);
+        ge.state.pc.fatigue = 50;
+        Check(ge.FeatureClickAction(fp) == "drink", "smaczki: klik w fontannę = łyk");
+        ge.DoFeatureAction(fp, "drink");
+        Check(ge.state.pc.fatigue <= 50 - Game.WellDrinkRest + 1 && ge.WaterDrinkBlocker(fp) != null, "smaczki: łyk z fontanny jak ze studni, potem bez pragnienia (" + ge.state.pc.fatigue + ")");
+        ge.AddItem(Game.EmptyVial, 5, false); int water0 = ge.CountItem("water");
+        ge.DoFeatureAction(fp, "fill"); ge.DoFeatureAction(fp, "fill");
+        Check(ge.CountItem("water") == water0 + 5 && ge.CountItem(Game.EmptyVial) == 0, "smaczki: fontanna napełnia fiolki bez odnowienia");
+        Check(ge.WaterFillBlocker(fp) != null, "smaczki: bez fiolek nie nabierzesz");
+      }
+      // rzeka/staw: zwykła woda zdatna, na wybrzeżu słona, na bagnie cuchnie
+      int Kind(string loc, string tile) { var gg = NewF(loc); var m = gg.level.map;
+        for (int y = 0; y < m.h; y++) for (int x = 0; x < m.w; x++) if (!m.HasF(x, y) && m.G(x, y).id == tile) return gg.WaterKindAt(new P2(x, y)); return -1; }
+      int fresh = -1; foreach (var l in new[] { "przylesie", "kaldorn", "walendorn_las", "lipowy_gaj" }) { if (!db.locations.ContainsKey(l)) continue; fresh = Kind(l, "water_shallow"); if (fresh >= 0) break; }
+      Check(fresh == 1, "smaczki: woda w głębi lądu zdatna do picia (" + fresh + ")");
+      int salt = Kind("walendorn", "water_shallow"); if (salt < 0) salt = Kind("walendorn", "water_deep");
+      Check(salt == 2, "smaczki: woda na wybrzeżu słona (" + salt + ")");
+      var sw = db.locations.Values.FirstOrDefault(l => l.biome == "swamp");
+      if (sw != null) { int k = Kind(sw.id, "swamp_water"); Check(k == 3 || k == -1, "smaczki: bagienna woda cuchnie"); }
+      // koksownik i palenisko, ława, opisy
+      var gb = NewF("kaldorn");
+      var br = FindF(gb, "brazier").Concat(FindF(gb, "hearth")).FirstOrDefault(p => StandNear(gb, p));
+      if (br != default(P2) || FindF(gb, "brazier").Count > 0) {
+        StandNear(gb, br); gb.DoFeatureAction(br, "warm");
+        Check(gb.player.Has("warmth"), "smaczki: ogrzanie przy koksowniku/palenisku");
+      }
+      string opened = null; gb.OnOpenScreen += sc => opened = sc;
+      var bench = FindF(gb, "bench").FirstOrDefault(p => StandNear(gb, p));
+      if (FindF(gb, "bench").Count > 0) { StandNear(gb, bench); gb.DoFeatureAction(bench, "sit"); Check(opened == "rest", "smaczki: ława otwiera odpoczynek"); }
+      foreach (var lf in new[] { "statue", "weapon_rack", "trough", "gravestone" })
+        foreach (var p in FindF(gb, lf).Take(1)) { Check(gb.FeatureClickAction(p) == "look", "smaczki: opis po kliknięciu – " + lf); }
+      Console.WriteLine("  smaczki otoczenia: OK (" + dummies.Count + " manekinów w Kaldornie)");
+    } catch (Exception e) { Check(false, "smaczki otoczenia: " + e); }
+  }
+
+  static void StatusCodexChecks(GameDB db) {
+    try {
+      var g = new Game(db);
+      g.NewGame(new Game.NewGameOptions { race = "human", profession = "alchemist", homeland = "ligort", seed = 5 });
+      g.EnterLocation("przylesie", "gate");
+      var all = g.StatusCodexList(0, "");
+      var bad = g.StatusCodexList(1, ""); var good = g.StatusCodexList(2, "");
+      Check(all.Count == bad.Count + good.Count && bad.All(s => !s.good) && good.All(s => s.good), "spis stanów: filtry szkodliwe/korzystne");
+      foreach (var id in new[] { "blind", "spores", "focused", "chill", "drown", "poison", "bleed", "frozen", "hallucination" })
+        Check(all.Any(s => s.id == id), "spis stanów: brak " + id);
+      foreach (var id in Game.CodexNever) Check(all.All(s => s.id != id), "spis stanów: techniczny stan widoczny – " + id);
+      foreach (var id in Game.CodexHiddenUntilMet) Check(all.All(s => s.id != id), "spis stanów: stan Kainera widoczny przed zetknięciem – " + id);
+      Check(all.Count >= db.statuses.Count - Game.CodexNever.Length - Game.CodexHiddenUntilMet.Length, "spis stanów: wszystkie zwykłe stany");
+      // alfabetycznie i bez powtórzonych nazw na liście
+      var labels = all.Select(s => g.CodexLabel(s)).ToList();
+      Check(labels.Distinct().Count() == labels.Count, "spis stanów: dwie pozycje o tej samej nazwie – " + string.Join(", ", labels.GroupBy(l => l).Where(x => x.Count() > 1).Select(x => x.Key)));
+      Check(g.StatusCodexList(0, "topiel").Select(s => s.id).SequenceEqual(new[] { "drown" }), "spis stanów: wyszukiwanie „topiel”");
+      Check(g.StatusCodexList(0, "oslep").Any(s => s.id == "blind"), "spis stanów: wyszukiwanie bez polskich znaków");
+      // każdy stan w spisie ma działanie lub źródło
+      foreach (var sd in all) {
+        var e = g.StatusCodex(sd.id);
+        Check(e.sources.Any(x => x.Value.Count > 0) || e.unknownMonsters > 0, "spis stanów: nie wiadomo, skąd się bierze – " + sd.id);
+        Check(e.rules != null, "spis stanów: zasady – " + sd.id);
+      }
+      // źródła i leki z danych
+      var poison = g.StatusCodex("poison");
+      Check(poison.cures.Contains(db.Item("antidote")?.name ?? "Odtrutka") && poison.weakens.Count > 0, "spis stanów: odtrutka usuwa, napar osłabia zatrucie");
+      Check(poison.sources.Any(x => x.Key == "Preparaty rzucane" && x.Value.Count > 0) && poison.sources.Any(x => x.Key == "Pułapki"), "spis stanów: zatrucie – preparaty i pułapki");
+      var drown = g.StatusCodex("drown");
+      Check(drown.cures.Count > 0 && drown.rules.Any(r => r.Contains("Płuca głębin")), "spis stanów: Topiel – Mikstura Głębin");
+      var focused = g.StatusCodex("focused");
+      Check(focused.sources.Any(x => x.Key == "Mikstury, maści i jedzenie" && x.Value.Count >= 3), "spis stanów: Skupienie z mikstur");
+      Check(g.StatusCodex("blessing_tigarus").sources.Any(x => x.Value.Any(n => n.Contains("ołtarzu"))), "spis stanów: łaska boga z ołtarza");
+      // istoty: przed pokonaniem nieznane, potem z nazwy
+      var drownE = g.StatusCodex("drown");
+      Check(drownE.unknownMonsters > 0 && !drownE.sources.Any(x => x.Key == "Istoty" && x.Value.Count > 0), "spis stanów: niepokonane istoty bez nazw");
+      var topielica = db.monsters.Values.First(m => m.onHit.Any(h => h.status == "drown") || m.abilities.Any(a => db.Ability(a)?.effects.Any(x => x.status == "drown") == true));
+      g.state.pc.killsByType[topielica.id] = 1;
+      drownE = g.StatusCodex("drown");
+      Check(drownE.sources.Any(x => x.Key == "Istoty" && x.Value.Contains(topielica.name)), "spis stanów: pokonana istota z nazwy");
+      // zasady
+      Check(g.StatusCodex("fear").rules.Any(r => r.Contains("Siła Woli")), "spis stanów: strach – Siła Woli");
+      Check(g.StatusCodex("burning").rules.Any(r => r.Contains("Odporność na ogień")), "spis stanów: podpalenie – odporność na ogień");
+      Check(g.StatusCodex("poison").rules.Any(r => r.Contains("sumują")), "spis stanów: zatrucie się sumuje");
+      Check(g.StatusCodex("chill").rules.Any(r => r.Contains("dnia drogi")) && g.StatusCodex("poison").rules.Any(r => r.Contains("Przetrwa podróż")), "spis stanów: zachowanie w podróży");
+      // Kainer: widoczny dopiero po zetknięciu, także po zapisie
+      g.AddStatus(g.player, "grave_chill", 50);
+      Check(g.StatusCodexList(0, "").Any(s => s.id == "grave_chill"), "spis stanów: Chłód grobu po zetknięciu");
+      g.RemoveStatus(g.player, "grave_chill");
+      var g2 = new Game(db); g2.LoadFromJson(g.SaveToJson());
+      Check(g2.StatusCodexList(0, "").Any(s => s.id == "grave_chill") && g2.StatusCodexList(0, "").All(s => s.id != "kainer_grace"), "spis stanów: zetknięcie zapamiętane w zapisie");
+      Check(g.CodexIdFor("bear_roar_2") == "bear_roar" && g.CodexIdFor("summoned") == null, "spis stanów: przekierowanie ryku i stan techniczny");
+      if (Environment.GetEnvironmentVariable("CODEX_DUMP") != null)
+        foreach (var sd in g.StatusCodexList(0, "")) {
+          var e = g.StatusCodex(sd.id);
+          Console.WriteLine("== " + g.CodexLabel(sd) + (sd.good ? " [+]" : " [-]") + " – " + sd.desc);
+          foreach (var x in e.sources) Console.WriteLine("   " + x.Key + ": " + string.Join(", ", x.Value) + (x.Key == "Istoty" ? " (+" + e.unknownMonsters + " nieznanych)" : ""));
+          if (e.cures.Count > 0) Console.WriteLine("   Usuwa: " + string.Join(", ", e.cures));
+          if (e.weakens.Count > 0) Console.WriteLine("   Osłabia: " + string.Join(", ", e.weakens));
+          foreach (var r in e.rules) Console.WriteLine("   • " + r);
+        }
+      Console.WriteLine("  spis stanów: OK (" + all.Count + " stanów)");
+    } catch (Exception e) { Check(false, "spis stanów: " + e); }
+  }
+
   static void CompanionChecks(GameDB db) {
     // dane
     foreach (var kv in Companions.Table) {

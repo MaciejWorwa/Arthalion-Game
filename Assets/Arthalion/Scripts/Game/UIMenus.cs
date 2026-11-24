@@ -434,14 +434,15 @@ namespace Arthalion.UnityGame
             var r = Center(Mathf.Min(1000, VW - 20), Mathf.Min(700, VH - 20));
             GUI.Box(r, "", UIStyle.panel);
             GUI.Label(new Rect(r.x + 20, r.y + 12, 300, 30), "Pomoc", UIStyle.header);
-            string[] tabs = { "Sterowanie", "Mysz", "Zasady gry" };
+            string[] tabs = { "Sterowanie", "Mysz", "Zasady gry", "Stany" };
             for (int i = 0; i < tabs.Length; i++) if (GUI.Button(new Rect(r.x + 140 + i * 140, r.y + 14, 134, 28), tabs[i], helpTab == i ? UIStyle.buttonSel : UIStyle.buttonSmall)) helpTab = i;
             if (GUI.Button(new Rect(r.xMax - 40, r.y + 10, 30, 28), "×", UIStyle.buttonSmall)) { panel = Panel.None; return; }
             var cr = new Rect(r.x + 16, r.y + 54, r.width - 32, r.height - 110);
             GUI.Box(cr, "", UIStyle.panelDark);
             float colW = (cr.width - 48) / 2;
             float x1 = cr.x + 16, x2 = cr.x + 32 + colW, y1 = cr.y + 8, y2 = cr.y + 8;
-            if (helpTab == 0)
+            if (helpTab == HelpTabStatuses) DrawStatusCodex(cr);
+            else if (helpTab == 0)
             {
                 HelpSection(x1, ref y1, colW, "Ruch i walka");
                 KeyRow(x1, ref y1, colW, "W|A|S|D", "ruch (także strzałki i klaw. numeryczna)");
@@ -492,7 +493,7 @@ namespace Arthalion.UnityGame
                 KeyRow(x2, ref y2, colW, "PPM na pasku", "przypisz zdolność lub przedmiot, wyczyść");
                 KeyRow(x2, ref y2, colW, "PPM w ekwipunku", "użyj, na pasek, upuść");
                 KeyRow(x2, ref y2, colW, "PPM", "anuluj celowanie / zamknij mapę");
-                GUI.Label(new Rect(x1, Mathf.Max(y1, y2) + 10, cr.width - 32, 60), UIStyle.Col("Najedź myszą na wartość w panelu postaci, przedmiot, zdolność, budynek lub wroga, by zobaczyć dymek z wyjaśnieniem. Nad bronią i pancerzem pojawia się też dymek z tym, co masz założone – do porównania.", UIStyle.dim), UIStyle.wrapSmall);
+                GUI.Label(new Rect(x1, Mathf.Max(y1, y2) + 10, cr.width - 32, 84), UIStyle.Col("Najedź myszą na wartość w panelu postaci, przedmiot, zdolność, budynek lub wroga, by zobaczyć dymek z wyjaśnieniem. Nad bronią i pancerzem pojawia się też dymek z tym, co masz założone – do porównania. Kliknięcie stanu (ikonka pod paskami w lewym górnym rogu, panel postaci, szczegóły przedmiotu) otwiera jego opis w zakładce „Stany”.", UIStyle.dim), UIStyle.wrapSmall);
             }
             else
             {
@@ -514,7 +515,7 @@ namespace Arthalion.UnityGame
                 "<b>Jarmarki.</b> Każde miasto i każda wieś z targiem ma jarmark co dwa miesiące, zawsze przez 10 dni – w królestwie jarmarki idą po kolei szlakiem z zachodu na wschód, a w Święto Plonów (Darzyn, 15–21) jest wielki jarmark wszędzie naraz. Termin najbliższego widać w panelu miejsca na mapie świata (M), a mieszkańcy chętnie powiedzą, gdzie jarmark trwa. Na jarmarku: zawody (raz na jarmark), kupiec jarmarczny z rzadkim towarem i goście, którzy przyjeżdżają tylko na jarmark – czasem z zadaniem.\n\n" +
                 "<b>Własny dom.</b> W kilku osadach (Kaldorn, Walendorn, Przylesie, Durvan, Walenhall, Lipowy Gaj, Elonhall, Kazalfell, Cienista Skała, Kentrahs, Xulvan, Granndil) jeden dom stoi na sprzedaż – tabliczka przy drzwiach, podpis na mapie (M). Kupisz go przy dość wysokiej reputacji w królestwie; najtaniej na wsi, najdrożej w stolicy, a reputacja obniża cenę. Łóżko jest w cenie (noc za darmo, pełne siły), resztę zamawiasz przy tabliczce: skrzynię (rzeczy nie obciążają postaci), kominek (gotowanie i światło), stół alchemiczny i kowadło.\n\n" +
                 "<b>Towarzysze.</b> Psa (zdziczałego), wilka, niedźwiedzia, peszaka, liściopióra i błyskolota da się oswoić: PPM na zwierzęciu → „Oswój” i wybór przysmaku z plecaka (każde zwierzę ma swoje, ★ – ulubiony; przy każdym widać szansę). Przysmak rzucasz z najwyżej 3 pól. Szansa zależy przede wszystkim od Ogłady i przysmaku, rośnie, gdy zwierzę cię nie zauważyło (skradanie), a talent tropiciela Przyjaciel zwierząt dodaje 10 punktów procentowych. Każde zwierzę daje jedną próbę; zaatakowanego nie oswoisz, a agresywnego – gdy w pobliżu są inne agresywne zwierzęta. Masz jednego towarzysza naraz. Towarzysz idzie za tobą (także przez schody i w podróży), a polecenia wydajesz PPM na nim albo klikając jego portret pod panelem postaci: tryb walki (ofensywny – pomaga w walce, defensywny – trzyma się z dala od wrogów), zostań / chodź za mną (V), idź tam (Alt + klik). Zostawionego w innym miejscu przywołasz gwizdem. Więź (0–100) rośnie o 2 za przysmak raz dziennie (ulubiony +3): od 30 towarzysz jest zaufany, od 70 wierny – i daje więcej (pies wyczuwa pułapki, wilk wyje, niedźwiedź ryczy, peszak zwiększa unik i krytyki, liściopiór – wzrok i skradanie, błyskolot świeci). Gdy padnie w walce, traci 15 więzi i czeka ranny w twoim domu (ostatnio kupionym albo wybranym w jego menu) albo w świątyni – opatrz go bandażem i nakarm przysmakiem. Gdy więź spadnie do 0, odchodzi na zawsze. Imię towarzysza i konia zmienisz w ekwipunku (I).\n\n" +
-                "<b>Fiolki i studnie.</b> Mikstury, woda i alkohol są w fiolkach – po wypiciu zostaje pusta fiolka, a warzenie napoju wymaga pustej fiolki. Ze studni napijesz się raz na 2 godziny, a wodę do pustych fiolek nabierzesz (PPM → „Nabierz wody”) z tej samej studni raz na godzinę. Alkohol rozgrzewa i dodaje odwagi, ale mąci celność; pity po pijanemu może zamroczyć.\n\n" +
+                "<b>Fiolki i studnie.</b> Mikstury, woda i alkohol są w fiolkach – po wypiciu zostaje pusta fiolka, a warzenie napoju wymaga pustej fiolki. Ze studni napijesz się raz na 2 godziny, a wodę do pustych fiolek nabierzesz (PPM → „Nabierz wody”) z tej samej studni raz na godzinę. Napijesz się i nabierzesz wody także z fontanny, rzeki czy jeziora (PPM na wodzie) – morska woda jest słona, a bagienna cuchnie. Alkohol rozgrzewa i dodaje odwagi, ale mąci celność; pity po pijanemu może zamroczyć.\n\n" +
                 "<b>Światło.</b> Pochodnie, świece i latarnie palą się tylko po zmroku i w podziemiach. Pochodnia starcza na ok. 2 h (potem zapalasz następną z plecaka), świeca na 4 h, latarnia na 8 h na jednym flakonie oleju.\n\n" +
                 "<b>Pory roku.</b> Rok ma 5 pór bogów; w porze danego boga jego żywioł jest silniejszy. Roztopy spowalniają drogi, zimą przełęcze bywają zamknięte, jesienią na morzu szaleją sztormy. Przy pełni wychodzą topielice.\n\n" +
                 "<b>Śmierć.</b> Ostatnia Podróż – biegnij do światła swojego boga przez Wymiar Umarłych, unikając cieni Kainera.";

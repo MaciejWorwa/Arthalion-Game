@@ -291,6 +291,13 @@ namespace Arthalion.UnityGame
             var g = m.G(t.x, t.y);
             var f = m.HasF(t.x, t.y) ? m.F(t.x, t.y) : null;
             if (menu.title == null) menu.title = U.Cap(f != null ? f.name : g.name);
+            // smaczki otoczenia: manekin, woda, palenisko, koksownik, ława, siano, pomniki
+            if (o == null)
+                foreach (var fa in game.FeatureActions(t))
+                {
+                    var fa0 = fa;
+                    menu.items.Add(new CtxItem { label = fa.label, enabled = fa.blocker == null, tip = fa.tip, act = () => ApproachThen(t, () => game.DoFeatureAction(t, fa0.id)) });
+                }
             if (game.level.Blocked(t.x, t.y) == false && d > 0) menu.items.Add(Item("Idź tutaj", () => { if (game.SetAutoPath(t)) { pendingInteract = null; pendingAction = null; } }));
             if (game.level.Blocked(t.x, t.y) == false && game.CompanionActor is MonsterActor petGo && !game.Companion.wounded && petGo.Pos != t)
                 menu.items.Add(new CtxItem { label = "Wyślij tutaj: " + game.Companion.name, tip = "Gdy dojdzie i zaczniesz coś robić, wróci do zwykłego zachowania." + UIStyle.Col("\nSkrót: Alt + klik na polu", UIStyle.dim), act = () => game.CompanionGoTo(t) });

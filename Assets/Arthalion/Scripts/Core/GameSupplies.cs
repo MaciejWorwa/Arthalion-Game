@@ -55,12 +55,18 @@ namespace Arthalion
                 Msg(why + hint, MsgType.Info);
                 return;
             }
+            DrinkFresh("Pijesz zimną wodę ze studni – orzeźwia");
+        }
+
+        /// <summary>Łyk świeżej wody (studnia, fontanna, rzeka): Wypoczęcie i odrobina sytości, potem 2 godziny bez pragnienia.</summary>
+        void DrinkFresh(string text)
+        {
             var c = state.pc;
             c.fatigue = Math.Max(0, c.fatigue - WellDrinkRest);
             c.food = Math.Min(100, c.food + WellDrinkFood);
             stats.Recalc();
             SetWait("well_drink", WellDrinkCooldown);
-            Msg("Pijesz zimną wodę ze studni – orzeźwia (Wypoczęcie +" + WellDrinkRest + ").", MsgType.Info);
+            Msg(text + " (Wypoczęcie +" + WellDrinkRest + ").", MsgType.Info);
             EndPlayerAction(100);
         }
 

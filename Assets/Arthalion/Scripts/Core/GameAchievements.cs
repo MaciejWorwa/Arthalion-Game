@@ -40,11 +40,14 @@ namespace Arthalion
         static readonly Achievement HousesAchievement = new Achievement("houses", "Magnat",
             "Kup wszystkie domy dostępne na sprzedaż.", g => Measure(g.db.locations.Values.Where(l => l.house != null),
                 l => g.HouseOwned(l.id)));
+        static readonly Achievement CollectorAchievement = new Achievement("collector", "Kolekcjoner",
+            "Zdobądź wszystkie legendarne przedmioty.", g => g.CollectorAchievementProgress());
 
         static readonly Achievement[] achievementList =
         {
             BestiaryAchievement, AlchemyAchievement, ForgeAchievement, DragonsAchievement,
             QuestsAchievement, ContractsAchievement, ExplorationAchievement, HousesAchievement,
+            CollectorAchievement,
         };
 
         public IEnumerable<(string id, string name, string description, int current, int target, bool unlocked)> Achievements()
@@ -59,6 +62,7 @@ namespace Arthalion
 
         void RestoreAchievements()
         {
+            BackfillLegendaries();
             foreach (var achievement in achievementList) CheckAchievement(achievement, notify: false);
         }
 
@@ -92,6 +96,56 @@ namespace Arthalion
 
         // Po pozostawieniu tiary Las Ostatniej Pieśni ma już pomyślne zakończenie.
         bool QuestRequiredForAchievement(string id) => id != "sq_tiara_seal" || Var("arenda_tiara_left") == 0;
+
+        // Kolekcjoner: legendarny przedmiot liczy się, gdy choć raz trafi do plecaka – można go potem sprzedać czy zużyć.
+        public (int current, int target) CollectorAchievementProgress() =>
+            Measure(db.items.Values.Where(d => d.rarity == "legendary" && LegendaryRequired(d.id)),
+                d => state.legendaryFound.Contains(d.id));
+
+        // Przedmioty tylko z jednej ścieżki wyboru nie są wymagane, gdy gracz wybrał drugą.
+        bool LegendaryRequired(string id)
+        {
+            if (state.legendaryFound.Contains(id)) return true;
+            switch (id)
+            {
+                case "stone_tiara": return Var("arenda_tiara_left") == 0;
+                case "last_witness": return !(state.quests.TryGetValue("sq_head_price", out var q) && q.done) || Var("rolan_cleared") > 0;
+                default: return true;
+            }
+        }
+
+        /// <summary>Zapisuje legendarne przedmioty przy sobie jako zdobyte (wołane przy każdym zdobyciu przedmiotu).</summary>
+        void NoteLegendaries()
+        {
+            if (state?.pc == null) return;
+            bool added = false;
+            void Note(ItemStack s)
+            {
+                if (s == null || state.legendaryFound.Contains(s.id) || db.Item(s.id)?.rarity != "legendary") return;
+                state.legendaryFound.Add(s.id);
+                added = true;
+            }
+            foreach (var s in state.pc.inventory) Note(s);
+            foreach (var s in state.pc.equip.Values) Note(s);
+            if (state.pc.altEquip != null) foreach (var s in state.pc.altEquip.Values) Note(s);
+            if (added) CheckAchievement(CollectorAchievement);
+        }
+
+        // Zapisy sprzed osiągnięcia: to, co gracz ma w domach, i nagrody, których odebranie zostawiło ślad w zmiennych.
+        void BackfillLegendaries()
+        {
+            if (state.legendaryFound == null) state.legendaryFound = new List<string>();
+            if (state.houseStorage != null)
+                foreach (var box in state.houseStorage.Values)
+                    foreach (var s in box)
+                        if (s != null && db.Item(s.id)?.rarity == "legendary" && !state.legendaryFound.Contains(s.id)) state.legendaryFound.Add(s.id);
+            void Mark(bool had, string id) { if (had && !state.legendaryFound.Contains(id)) state.legendaryFound.Add(id); }
+            Mark(Var("willow_staff_given") > 0, "golden_willow_staff");
+            Mark(Var("rolan_cleared") > 0, "last_witness");
+            Mark(Var("arenda_tiara_taken") > 0, "stone_tiara");
+            Mark(CompletedQuest("sq_dune_caravan"), "dune_guardian_spear");
+            NoteLegendaries();
+        }
 
         (int current, int target) RecipeAchievementProgress(string station) =>
             Measure(db.recipes.Values.Where(r => (r.station ?? "alchemy") == station), KnowsRecipe);

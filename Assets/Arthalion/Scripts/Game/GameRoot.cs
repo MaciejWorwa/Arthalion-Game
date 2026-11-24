@@ -651,6 +651,14 @@ namespace Arthalion.UnityGame
                 }
                 return;
             }
+            // element otoczenia, na który nie da się wejść: manekin – cios, fontanna – łyk, palenisko, koksownik, pomnik…
+            string fa = o == null ? game.FeatureClickAction(t) : null;
+            if (fa != null)
+            {
+                if (d <= 1) { game.DoFeatureAction(t, fa); AfterPlayerAction(); }
+                else ApproachThen(t, () => game.DoFeatureAction(t, fa));
+                return;
+            }
             if (d == 0) { game.PickUp(); AfterPlayerAction(); return; }
             // lawa obok: krok w nią (z ostrzeżeniem przy pierwszym kliknięciu); marsz po kliknięciu nigdy przez nią nie prowadzi
             if (d == 1 && game.HazardAt(t.x, t.y)) { game.autoPath = null; pendingInteract = null; game.TryMove(t.x - game.player.x, t.y - game.player.y); AfterPlayerAction(); return; }

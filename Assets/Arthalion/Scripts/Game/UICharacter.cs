@@ -143,23 +143,24 @@ namespace Arthalion.UnityGame
             // cechy i stany pod spodem
             y += 6;
             // same nazwy (chipy); opis i skutki mechaniczne w podpowiedzi
-            var chips = new List<(string name, Color col, string tip)>();
-            foreach (var t in race.traits) if (db.traits.TryGetValue(t, out var td)) chips.Add((td.name, UIStyle.good, TraitTip(td, "cecha rasowa – działa zawsze")));
+            var chips = new List<(string name, Color col, string tip, string status)>();
+            foreach (var t in race.traits) if (db.traits.TryGetValue(t, out var td)) chips.Add((td.name, UIStyle.good, TraitTip(td, "cecha rasowa – działa zawsze"), null));
             var seenCond = new HashSet<string>();
             foreach (var t in stt.activeConditions)
                 if (db.traits.TryGetValue(t, out var td) && seenCond.Add(t))
                 {
                     int n = stt.activeConditions.FindAll(x0 => x0 == t).Count;
-                    chips.Add((td.name + (n > 1 ? " ×" + n : ""), UIStyle.bad, TraitTip(td, "stan – mija, gdy ustąpi przyczyna", n)));
+                    chips.Add((td.name + (n > 1 ? " ×" + n : ""), UIStyle.bad, TraitTip(td, "stan – mija, gdy ustąpi przyczyna", n), null));
                 }
-            foreach (var s in c.scars) if (db.traits.TryGetValue(s, out var td)) chips.Add((td.name, UIStyle.magic, TraitTip(td, "blizna – trwała przemiana ciała")));
-            if (c.bonds != null) foreach (var b in c.bonds) if (db.traits.TryGetValue("bond_" + b, out var bd)) chips.Add((bd.name, UIStyle.good, TraitTip(bd, "więź z żywiołem – na zawsze, po wypiciu esencji")));
+            foreach (var s in c.scars) if (db.traits.TryGetValue(s, out var td)) chips.Add((td.name, UIStyle.magic, TraitTip(td, "blizna – trwała przemiana ciała"), null));
+            if (c.bonds != null) foreach (var b in c.bonds) if (db.traits.TryGetValue("bond_" + b, out var bd)) chips.Add((bd.name, UIStyle.good, TraitTip(bd, "więź z żywiołem – na zawsze, po wypiciu esencji"), null));
             foreach (var s in game.player.statuses)
             {
                 var sd = db.Status(s.id);
                 if (sd == null) continue;
                 string left = s.turns < 9999 ? "pozostało ok. " + DurationText(s.turns) : "do odwołania";
-                chips.Add((sd.name, sd.good ? new Color(0.55f, 0.85f, 1f) : new Color(1f, 0.62f, 0.4f), "<b>" + sd.name + "</b>  " + UIStyle.Col("(efekt – " + left + ")", UIStyle.dim) + "\n" + sd.desc + "\n" + UIStyle.Col(StatusEffectText(sd, s.power, s.strength), sd.good ? UIStyle.good : UIStyle.bad)));
+                chips.Add((sd.name, sd.good ? new Color(0.55f, 0.85f, 1f) : new Color(1f, 0.62f, 0.4f), "<b>" + sd.name + "</b>  " + UIStyle.Col("(efekt – " + left + ")", UIStyle.dim) + "\n" + sd.desc + "\n" + UIStyle.Col(StatusEffectText(sd, s.power, s.strength), sd.good ? UIStyle.good : UIStyle.bad)
+                    + (game.CodexIdFor(s.id) != null ? "\n" + UIStyle.Col(CodexClickHint, UIStyle.dim) : ""), s.id));
             }
             if (chips.Count > 0)
             {
@@ -176,6 +177,7 @@ namespace Arthalion.UnityGame
                     GUI.color = new Color(ch.col.r, ch.col.g, ch.col.b, 0.6f); GUI.DrawTexture(new Rect(cr.x, cr.y, 2, cr.height), SpriteLib.White); GUI.color = Color.white;
                     GUI.Label(new Rect(cr.x + 7, cr.y, cr.width - 8, cr.height), UIStyle.Col(ch.name, ch.col), statLeft ?? UIStyle.labelSmall);
                     if (hov) tooltipText = ch.tip;
+                    if (ch.status != null) CodexClick(cr, ch.status);
                     cx += cw + 6;
                 }
                 y += 24;

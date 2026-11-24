@@ -238,6 +238,7 @@ namespace Arthalion
         public List<ContractState> contracts = new List<ContractState>();
         public int completedContracts = -1;   // -1 w zapisie bez licznika
         public List<string> unlockedAchievements = new List<string>();
+        public List<string> legendaryFound = new List<string>();   // legendarne przedmioty zdobyte choć raz (Kolekcjoner)
         public Dictionary<string, int> vars = new Dictionary<string, int>();      // flagi i zmienne fabularne
         public Dictionary<string, int> reputation = new Dictionary<string, int>();
         public string lastShrine;          // miejsce wskrzeszenia

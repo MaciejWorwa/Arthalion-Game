@@ -213,7 +213,8 @@ namespace Arthalion.UnityGame
                 GUI.color = SpriteLib.Hex(sd.color);
                 GUI.DrawTexture(sr, SpriteLib.White);
                 GUI.color = Color.white;
-                if (sr.Contains(Event.current.mousePosition)) tooltipText = "<b>" + sd.name + "</b>" + (s.turns < 9999 ? " (" + Tury(s.turns) + ")" : "") + "\n" + sd.desc + "\n" + UIStyle.Col(StatusEffectText(sd, s.power, s.strength), sd.good ? UIStyle.good : UIStyle.bad);
+                if (sr.Contains(Event.current.mousePosition)) tooltipText = "<b>" + sd.name + "</b>" + (s.turns < 9999 ? " (" + Tury(s.turns) + ")" : "") + "\n" + sd.desc + "\n" + UIStyle.Col(StatusEffectText(sd, s.power, s.strength), sd.good ? UIStyle.good : UIStyle.bad) + (game.CodexIdFor(s.id) != null ? "\n" + UIStyle.Col(CodexClickHint, UIStyle.dim) : "");
+                CodexClick(new Rect(sr.x - 2, sr.y - 3, sr.width + 4, sr.height + 6), s.id);
                 stx += 22;
                 if (stx > r.xMax - 20) break;
             }
