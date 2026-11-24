@@ -164,7 +164,12 @@ namespace Arthalion
         public Dictionary<string, float> mods = new Dictionary<string, float>();
         public bool good;
         public bool stack;
+        public bool scaleModsWithPower;
         public string travel;              // keep = zachowaj licznik, elapse = odliczaj czas na mapie świata
+
+        public int ModMultiplier(int power) => stack || scaleModsWithPower ? Math.Max(1, power) : 1;
+        public float ScaledMod(string key, float value, int power, float strength)
+            => value * ModMultiplier(power) * (good && key == "speed" && value < 0 ? 1f : strength);
     }
 
     // ---------- przedmioty ----------
@@ -200,6 +205,7 @@ namespace Arthalion
         public int energy;
         public int food;
         public int fatigue;
+        public int xp;
         public float faith;
         public List<EffectRef> statuses = new List<EffectRef>();
         public List<string> cure = new List<string>();

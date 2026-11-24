@@ -159,7 +159,7 @@ namespace Arthalion.UnityGame
                 var sd = db.Status(s.id);
                 if (sd == null) continue;
                 string left = s.turns < 9999 ? "pozostało ok. " + DurationText(s.turns) : "do odwołania";
-                chips.Add((sd.name, sd.good ? new Color(0.55f, 0.85f, 1f) : new Color(1f, 0.62f, 0.4f), "<b>" + sd.name + "</b>  " + UIStyle.Col("(efekt – " + left + ")", UIStyle.dim) + "\n" + sd.desc + "\n" + UIStyle.Col(StatusEffectText(sd, s.power), sd.good ? UIStyle.good : UIStyle.bad)));
+                chips.Add((sd.name, sd.good ? new Color(0.55f, 0.85f, 1f) : new Color(1f, 0.62f, 0.4f), "<b>" + sd.name + "</b>  " + UIStyle.Col("(efekt – " + left + ")", UIStyle.dim) + "\n" + sd.desc + "\n" + UIStyle.Col(StatusEffectText(sd, s.power, s.strength), sd.good ? UIStyle.good : UIStyle.bad)));
             }
             if (chips.Count > 0)
             {
@@ -573,6 +573,7 @@ namespace Arthalion.UnityGame
             if (k == "lockpick_break") return Pct(v) + " " + name;
             if (k == "relentless") return Pct(v) + " " + name + " i odporność na strach";
             if (k == "fine_discount" || k == "dot_short") return Pct(-v) + " " + name;          // 0,3 = o 30% mniej / krócej
+            if (k == "hunger_saving") return Pct(-v) + " tempo utraty sytości";
             bool frac = k.StartsWith("resist_") || k.StartsWith("spell") || k == "dmg" || k == "dmg_ranged" || k == "xp" || k == "trade" || k == "regen" || k == "energy_regen" || k.EndsWith("_pct")
                         || k == "prayer" || k == "extra_harvest" || k == "strain_resist" || k == "stun_resist" || k == "mind_resist" || k == "travel_speed" || k == "ambush_avoid" || k == "learn" || k == "alchemy_luck" || k == "wear" || k == "rep_gain" || k == "dressing_heal" || k == "brew_power" || k == "dmg_unholy";
             bool pctPts = k == "acc" || k == "evasion" || k == "crit" || k == "block";

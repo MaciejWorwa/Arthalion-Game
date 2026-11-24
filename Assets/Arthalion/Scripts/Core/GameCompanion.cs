@@ -42,12 +42,12 @@ namespace Arthalion
         public static readonly Dictionary<string, TameDef> Table = new Dictionary<string, TameDef>
         {
             // premie przysmaków liczone od 0: najsłabszy przysmak tylko pozwala oswajać, lepsze dodają punkty procentowe
-            ["wild_dog"] = T("wild_dog", "Pies", 13, true, new[] { "Burek", "Łapa", "Kruczek", "Azor", "Reks", "Łatek", "Szarik", "Pirat", "Kropka", "Bystry" }, ("cooked_meat", 5), ("dried_meat", 2), ("raw_meat", 0)),
-            ["wolf"] = T("wolf", "Wilk", 9, true, new[] { "Szary", "Kieł", "Wicher", "Zawierucha", "Cień", "Mróz", "Popiel", "Wilczur", "Bies", "Sroga" }, ("raw_meat", 6), ("dried_meat", 2), ("cooked_meat", 0)),
-            ["bear"] = T("bear", "Niedźwiedź", 1, true, new[] { "Bury", "Kudłacz", "Grom", "Miś", "Łapiszon", "Gawra", "Mrukacz", "Brunon", "Kłak", "Borsuk" }, ("honey", 7), ("smoked_fish", 3), ("raw_meat", 0)),
-            ["peszak"] = T("peszak", "Peszak", 9, false, new[] { "Bursztyn", "Psotka", "Rudzik", "Figiel", "Ogonek", "Licho", "Pech", "Miodek", "Wiewiór", "Szczęściarz" }, ("dates", 5), ("dried_czerwiec", 2), ("apple", 0)),
-            ["lisciopior"] = T("lisciopior", "Liściopiór", 3, true, new[] { "Szelest", "Kora", "Jesień", "Listek", "Gałązka", "Szpon", "Dębina", "Pierzak", "Mech", "Klon" }, ("raw_meat", 5), ("dried_meat", 0)),
-            ["blyskolot"] = T("blyskolot", "Błyskolot", 12, false, new[] { "Iskra", "Świetlik", "Migot", "Płomyk", "Gwiazdka", "Zorza", "Lśniak", "Ognik", "Błysk", "Rosa" }, ("dried_czerwiec", 0)),
+            ["wild_dog"] = T("wild_dog", "Pies", 13, true, new[] { "Kruczek", "Bystrzak", "Raban", "Szajba", "Faron", "Harna", "Torka", "Zadra", "Kropka", "Łapek" }, ("cooked_meat", 5), ("dried_meat", 2), ("raw_meat", 0)),
+            ["wolf"] = T("wolf", "Wilk", 9, true, new[] { "Boran", "Arka", "Kiera", "Wadra", "Sorn", "Popiel", "Kieł", "Bury", "Runa", "Skarn" }, ("raw_meat", 6), ("dried_meat", 2), ("cooked_meat", 0)),
+            ["bear"] = T("bear", "Niedźwiedź", 1, true, new[] { "Borun", "Bruma", "Garna", "Krępak", "Burdan", "Morga", "Orda", "Miodek", "Mruk", "Kudłacz" }, ("honey", 7), ("smoked_fish", 3), ("raw_meat", 0)),
+            ["peszak"] = T("peszak", "Peszak", 9, false, new[] { "Bursztyn", "Figiel", "Ogonek", "Trzpiotek", "Firka", "Kiwka", "Rudy", "Szurka", "Psotek", "Gryzek" }, ("dates", 5), ("dried_czerwiec", 2), ("apple", 0)),
+            ["lisciopior"] = T("lisciopior", "Liściopiór", 3, true, new[] { "Szelest", "Listek", "Kora", "Pazur", "Drenka", "Sara", "Wrzosek", "Paprotka", "Olcha", "Szyszka" }, ("raw_meat", 5), ("dried_meat", 0)),
+            ["blyskolot"] = T("blyskolot", "Błyskolot", 12, false, new[] { "Iskra", "Migot", "Zorza", "Płomyk", "Ognik", "Luma", "Iskierka", "Mira", "Fira", "Łuna" }, ("dried_czerwiec", 0)),
         };
 
         public static TameDef Of(string id) => id != null && Table.TryGetValue(id, out var d) ? d : null;
@@ -557,7 +557,7 @@ namespace Arthalion
                     for (int x = 0; x < level.map.w; x++)
                         if (DenTile(inside, door, x, y)) spots.Add(new P2(x, y));
                 if (spots.Count > 0) return spots[rng.Next(spots.Count)];
-                return FreeSpotNear(door);
+                return FindFreeSpotNear(door) ?? door;
             }
             if (level.entries.TryGetValue("start", out var s)) return s;
             return player.Pos;
@@ -630,7 +630,7 @@ namespace Arthalion
         {
             var c = state.companion; var m = CompanionActor;
             if (c == null || m == null || c.away || c.wounded || P2.Cheb(m.Pos, player.Pos) <= 3) return;
-            var p = FreeSpotNear(player.Pos);
+            if (!(FindFreeSpotNear(player.Pos) is P2 p)) return;
             m.x = p.x; m.y = p.y; m.home = p;
         }
 
@@ -856,10 +856,9 @@ namespace Arthalion
                 return 100;
             }
             int dist = P2.Cheb(m.Pos, player.Pos);
-            if (dist > 20 && !CanSee(m))
+            if (dist > 20 && !CanSee(m) && FindFreeSpotNear(player.Pos) is P2 nearby)
             {
-                var p = FreeSpotNear(player.Pos);
-                m.x = p.x; m.y = p.y;
+                m.x = nearby.x; m.y = nearby.y;
                 return 100;
             }
             if (dist > 3) { MoveToward(m, player.Pos); return 100; }

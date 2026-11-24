@@ -717,9 +717,9 @@
   "camouflage": false,
   "ranged": 0,
   "summons": [],
-  "scale": 1.0,
-  "light": 2,
-  "wiki": "Błyskolot"
+   "scale": 0.85,
+   "light": 2,
+   "wiki": "Błyskolot"
  },
  {
   "id": "migotnik",
@@ -810,9 +810,9 @@
   "camouflage": false,
   "ranged": 0,
   "summons": [],
-  "scale": 1.0,
-  "light": 0,
-  "wiki": "Peszak"
+   "scale": 0.85,
+   "light": 0,
+   "wiki": "Peszak"
  },
  {
   "id": "lisciopior",

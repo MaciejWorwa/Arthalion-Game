@@ -10585,12 +10585,18 @@
     "nodes": [
       {
         "id": "start",
-        "text": "Żelazna krata nad starym odpływem jest mokra, choć od kilku dni nie padało. Pod nią widać jasne nitki rozpięte nad wodą. Ktoś niedawno odsunął osad na krawędzi.",
+        "text": "Żelazna krata nad starym odpływem jest mokra, choć od kilku dni nie padało. Pod nią widać jasne nitki rozpięte nad wodą i kamienne stopnie ginące w mroku. Ktoś niedawno odsunął osad na krawędzi.",
         "options": [
           {
             "text": "[Obejrzyj ślady]",
             "next": "trace",
             "cond": "!flag:veymark_mykari_exposed",
+            "once": false
+          },
+          {
+            "text": "[Podnieś kratę i zejdź do kanałów]",
+            "next": "end",
+            "act": "dungeon:1",
             "once": false
           },
           {
@@ -10602,7 +10608,7 @@
         "alts": [
           {
             "cond": "flag:veymark_mykari_exposed",
-            "text": "Za kratą nadal są jasne nitki. Wiesz już, którędy grzybnia dociera do miejskiej wody."
+            "text": "Jasne nitki ciągną się w dół po mokrych stopniach. Wiesz już, którędy grzybnia dociera do miejskiej wody."
           }
         ]
       },

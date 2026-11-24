@@ -2651,6 +2651,19 @@
   ],
   "npcs": [],
   "monsters": {},
+  "dungeon": {
+   "id": "veymark_tunnels",
+   "name": "Kanały pod Veymarkiem",
+   "theme": "ruins",
+   "levels": 1,
+   "monsters": {
+    "rat": 4,
+    "mykari_host": 1.5
+   },
+   "danger": 1,
+   "treasure": [],
+   "entrance": "story"
+  },
   "desc": "Miasto-forteca wokół kamiennego mostu na ważnym trakcie.",
   "wiki": "Veymark",
   "races": [
@@ -2669,6 +2682,7 @@
     "dialogue": "dlg_veymark_cistern",
     "landmark": "well",
     "sprite": "drain_grate",
+    "entrance": true,
     "late": true
    }
   ]

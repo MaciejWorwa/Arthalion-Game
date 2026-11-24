@@ -459,8 +459,8 @@ namespace Arthalion
                     P2 p;
                     if (!level.entries.TryGetValue("plaza", out p) && !level.entries.TryGetValue("start", out p) && !level.entries.TryGetValue("gate", out p))
                         p = new P2(level.map.w / 2, level.map.h / 2);
-                    p = FreeSpotNear(p);
                     n = CreateNpc(null, c.recipientRole, c.recipientRace, p.x, p.y, null, null, null, c.recipientName, true, null, c.recipientGender);
+                    if (n == null) continue;
                 }
                 n.name = c.recipientName;
                 n.gender = c.recipientGender == "f" ? "f" : "m";

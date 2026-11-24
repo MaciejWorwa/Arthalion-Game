@@ -151,7 +151,7 @@ namespace Arthalion
         static readonly HorseTraits[] HorseTraitOptions = { HorseTraits.Enduring, HorseTraits.Skittish, HorseTraits.Steppe, HorseTraits.Mountain };
         static readonly string[] HorseCoats = { "gniady", "kary", "siwy", "kasztanowaty", "bułany", "srokaty", "jabłkowity", "izabelowaty" };
         static readonly float[] HorseCoatPrice = { 1f, 1.1f, 1.05f, 1f, 0.95f, 1.15f, 1.2f, 1.25f };
-        static readonly string[] HorseNames = { "Siwek", "Kasztan", "Wicher", "Bury", "Gniady", "Kara", "Iskra", "Mroźny", "Płomyk", "Dereń", "Sokół", "Burza", "Łata", "Miodek", "Kruk", "Zefir" };
+        static readonly string[] HorseNames = { "Wicher", "Tajfun", "Kreska", "Orsza", "Halna", "Smuga", "Siwek", "Kasztan", "Gniady", "Kara", "Iskra", "Płomyk", "Sokół", "Zefir", "Burza", "Kruk" };
         public static string DescribeHorseTraits(HorseTraits traits, bool details = true)
         {
             var names = new List<string>();
@@ -252,6 +252,8 @@ namespace Arthalion
 
         public string HorseDesc() => state.pc.horse ? state.pc.horseName + (string.IsNullOrEmpty(state.pc.horseCoat) ? "" : " (" + state.pc.horseCoat + ")") : null;
 
+        static readonly string[] MammothNames = { "Urga", "Brum", "Morna", "Ornak", "Dorna", "Burda", "Rugan", "Horga", "Numa", "Kudra" };
+
         public bool OwnsMammoth => state.pc.mammoth && state.pc.race == "drimhar";
         public string MammothOfferBlock()
         {
@@ -273,7 +275,7 @@ namespace Arthalion
             if (pc.gold < price) { Msg("Nie stać cię na mamuta.", MsgType.Bad); return false; }
             pc.gold -= price;
             pc.mammoth = true;
-            pc.mammothName = "Mamut wierzchowy";
+            pc.mammothName = rng.Pick(MammothNames);
             pc.mammothPrice = price;
             pc.mammothFeedUsed = 0;
             Msg("Kupujesz mamuta wierzchowego za " + Money(price) + ".", MsgType.Good);
@@ -478,7 +480,11 @@ namespace Arthalion
             foreach (var grp in r.ingredients)
             {
                 string found = null;
-                foreach (var alt in grp) if (CountItem(alt) - U.GetOr(reserved, alt) > 0) { found = alt; break; }
+                foreach (var alt in grp)
+                {
+                    if (CountItem(alt) - U.GetOr(reserved, alt) <= 0) continue;
+                    if (found == null || db.Item(alt).value < db.Item(found).value) found = alt;
+                }
                 if (found == null) { miss.Add(string.Join(" / ", grp.ConvertAll(x => db.ItemName(x)))); continue; }
                 U.Add(reserved, found, 1);
                 ingredients?.Add(found);

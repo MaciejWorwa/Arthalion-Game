@@ -1499,9 +1499,10 @@ dlg("dlg_names_nest",
     n("wait","Czekasz. Coś obserwuje cię z koron drzew – czujesz to na karku. Pamięciożerca nie zejdzie do obcego. Trzeba go zmusić do walki albo przynieść coś, co rozpozna.",[LEAVE]))
 
 dlg("dlg_veymark_cistern",
-    n("start","Żelazna krata nad starym odpływem jest mokra, choć od kilku dni nie padało. Pod nią widać jasne nitki rozpięte nad wodą. Ktoś niedawno odsunął osad na krawędzi.",[
-        o("[Obejrzyj ślady]","trace","!flag:veymark_mykari_exposed"),LEAVE],
-      alts=[("flag:veymark_mykari_exposed","Za kratą nadal są jasne nitki. Wiesz już, którędy grzybnia dociera do miejskiej wody.")]),
+    n("start","Żelazna krata nad starym odpływem jest mokra, choć od kilku dni nie padało. Pod nią widać jasne nitki rozpięte nad wodą i kamienne stopnie ginące w mroku. Ktoś niedawno odsunął osad na krawędzi.",[
+        o("[Obejrzyj ślady]","trace","!flag:veymark_mykari_exposed"),
+        o("[Podnieś kratę i zejdź do kanałów]","end",None,"dungeon:1"),LEAVE],
+      alts=[("flag:veymark_mykari_exposed","Jasne nitki ciągną się w dół po mokrych stopniach. Wiesz już, którędy grzybnia dociera do miejskiej wody.")]),
     n("trace","Człowiek z wiadrem mówi, że kanał zasypano przed laty. Po chwili, zapytany o mokre sznury przy kracie, bez wahania opisuje ich drogę aż do cysterny. Ma świeżo przycięte włosy. Na pytanie, skąd zna przejście, odruchowo chwyta cię za nadgarstek.",[
         o("[Odsuń się i zażądaj wyjaśnień]","exposed","!flag:veymark_mykari_exposed",
           "flag:veymark_mykari_exposed;journal:Przy cysternie Veymarku został zdemaskowany nosiciel Mykari. Jasna grzybnia porasta odpływ prowadzący do miejskiej wody.;spawnclose:mykari_host:1"),LEAVE]),

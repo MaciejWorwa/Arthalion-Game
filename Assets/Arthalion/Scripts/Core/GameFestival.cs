@@ -104,7 +104,7 @@ namespace Arthalion
             foreach (var id in want)
             {
                 if (level.actors.Exists(a => a is NpcActor n && !n.dead && n.npcId == id)) continue;
-                var p = FreeSpotNear(new P2(plaza.x + offs[id].x, plaza.y + offs[id].y));
+                var p = plaza + offs[id];
                 CreateNpc(id, null, null, p.x, p.y, null, null, null, id == "fair_contest" ? ContestHostName(ld) : null, false, null);
             }
         }

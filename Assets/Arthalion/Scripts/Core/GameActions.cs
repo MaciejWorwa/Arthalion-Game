@@ -700,6 +700,16 @@ namespace Arthalion
             return true;
         }
 
+        bool ConsumeOne(ItemStack stack)
+        {
+            var inventory = state.pc.inventory;
+            if (stack == null || stack.count <= 0 || !inventory.Contains(stack)) return false;
+            stack.TakeOne();
+            if (stack.count == 0) inventory.Remove(stack);
+            stats.Recalc();
+            return true;
+        }
+
         // ------------------------------------------------------------------ udźwig: ponad limit (125%) nic już nie weźmiesz
         public const float CarryLimitMult = 1.25f;
         /// <summary>Najwięcej, ile postać może nieść: 125% udźwigu. Między 100% a 125% – Przeciążenie.</summary>
@@ -910,22 +920,38 @@ namespace Arthalion
             }
             if (d.tags.Contains("lamp_fuel")) { if (Refuel(s.id) && state.mode == "local") EndPlayerAction(100); return; }
             if (d.tags.Contains("repair_kit")) { OnOpenScreen?.Invoke("repair_kit"); return; }
-            if (d.use != null && d.use.repair > 0) { OnOpenScreen?.Invoke("repair:" + d.id); return; }
+            if (d.use != null && d.use.repair > 0) { selectedRepairGlue = s; OnOpenScreen?.Invoke("repair:" + d.id); return; }
             if (d.use == null) { Msg("Nie można tego użyć.", MsgType.Info); return; }
             if (d.use.script == "glow_trail")
             {
                 // Atrament Świetlny: zużywany tylko wtedy, gdy wskazał drogę
-                if (GlowTrail()) { RemoveItem(s.id, 1); if (state.mode == "local") EndPlayerAction(100); }
+                if (GlowTrail()) { ConsumeOne(s); if (state.mode == "local") EndPlayerAction(100); }
                 return;
             }
-            if (!string.IsNullOrEmpty(d.use.throwAbility)) { Msg("Wybierz cel rzutu (kliknij pole).", MsgType.Info); pendingThrow = s.id; OnOpenScreen?.Invoke("target"); return; }
+            if (!string.IsNullOrEmpty(d.use.throwAbility))
+            {
+                Msg("Wybierz cel rzutu (kliknij pole).", MsgType.Info);
+                pendingThrow = s.id;
+                pendingThrowStack = s;
+                OnOpenScreen?.Invoke("target");
+                return;
+            }
+            if (d.use.script == "screen:prophecy" && !RevealTreasure()) return;
             bool wasDrunk = player.Has("drunk");
+            if (d.use.consumed && !ConsumeOne(s)) return;
             ApplyUse(d, s.q);
-            if (d.use.consumed) { RemoveItem(s.id, 1); ReturnVialAfterUse(d); }
+            if (d.use.consumed) ReturnVialAfterUse(d);
             AfterAlcohol(d, wasDrunk);
             if (state.mode == "local") EndPlayerAction(100);
         }
         public string pendingThrow;
+        ItemStack pendingThrowStack;
+
+        public void CancelItemThrow()
+        {
+            pendingThrow = null;
+            pendingThrowStack = null;
+        }
 
         public bool ThrowItem(string itemId, P2 target)
         {
@@ -937,25 +963,41 @@ namespace Arthalion
             int range = ab.range + (int)stats.Mod("throw_range");
             if (P2.Cheb(player.Pos, target) > range) { Msg("Za daleko (zasięg " + range + ").", MsgType.Bad); return false; }
             if (!Fov.LineOfSight(level, player.Pos, target)) { Msg("Brak linii rzutu.", MsgType.Bad); return false; }
-            if (!RemoveItem(itemId, 1)) return false;
-            ExecuteAbility(player, ab, target);
+            var stack = pendingThrow == itemId ? pendingThrowStack : state.pc.inventory.FindLast(s => s.id == itemId);
+            if (!ConsumeOne(stack)) { CancelItemThrow(); return false; }
+            ExecuteAbility(player, ab, target, stack.q);
             if (d.type != "material") TrainSkill("alchemy", 0.15f, FoeDifficulty(level?.ActorAt(target.x, target.y)));
-            pendingThrow = null;
+            CancelItemThrow();
             EndPlayerAction(100);
             return true;
         }
+
+        public static float QualityMultiplier(int q) => 1f + Math.Max(0, q) * 0.15f;
+        public static int QualityAmount(int amount, int q) => (int)(amount * QualityMultiplier(q));
+
+        float DrinkPower(ItemDef d) => IsDrink(d) && !d.tags.Contains("alcohol") ? 1 + Math.Max(0f, stats.Mod("brew_power")) : 1f;
+        public int UseHealing(ItemDef d, int q)
+        {
+            float dressing = d.tags.Contains("dressing") ? 1 + Math.Max(0f, stats.Mod("dressing_heal")) : 1f;
+            return (int)(d.use.heal * QualityMultiplier(q) * dressing * DrinkPower(d));
+        }
+
+        public float UseStatusStrength(ItemDef d, EffectRef e, int q)
+            => db.Status(e.status)?.good == true && !d.tags.Contains("fixed_status_duration") ? QualityMultiplier(q) : 1f;
+
+        public int UseStatusDuration(ItemDef d, EffectRef e, int q)
+            => d.tags.Contains("fixed_status_duration") || db.Status(e.status)?.good != true
+                ? e.duration : (int)(e.duration * QualityMultiplier(q) * DrinkPower(d));
 
         public void ApplyUse(ItemDef d, int q)
         {
             var u = d.use;
             var c = state.pc;
-            float qm = 1 + q * 0.15f;
-            float dress = d.tags.Contains("dressing") ? 1 + Math.Max(0f, stats.Mod("dressing_heal")) : 1f;   // Znachor: opatrunki i maści leczą mocniej
-            float brew = d.tags.Contains("drink") && !d.tags.Contains("alcohol") ? 1 + Math.Max(0f, stats.Mod("brew_power")) : 1f;   // Mistrz destylacji
-            if (u.heal > 0) { Heal(player, (int)(u.heal * qm * dress * brew)); }
-            if (u.energy > 0) c.energy = Math.Min(stats.MaxEnergy, c.energy + (int)(u.energy * qm));
-            if (u.food != 0) c.food = U.Clamp(c.food + u.food, 0, 100);
-            if (u.fatigue != 0) c.fatigue = U.Clamp(c.fatigue + u.fatigue, 0, 100);
+            if (u.heal > 0) Heal(player, UseHealing(d, q));
+            if (u.energy > 0) c.energy = Math.Min(stats.MaxEnergy, c.energy + QualityAmount(u.energy, q));
+            if (u.food != 0) c.food = U.Clamp(c.food + (u.food > 0 ? QualityAmount(u.food, q) : u.food), 0, 100);
+            if (u.fatigue != 0) c.fatigue = U.Clamp(c.fatigue + (u.fatigue < 0 ? QualityAmount(u.fatigue, q) : u.fatigue), 0, 100);
+            if (u.xp > 0) GainXp(QualityAmount(u.xp, q), d.name);
             // wiara z kadzideł i wywarów rośnie najwyżej raz na dobę (wcześniej dało się ją po prostu kupić)
             if (u.faith > 0 && !string.IsNullOrEmpty(c.god))
             {
@@ -964,18 +1006,20 @@ namespace Arthalion
             }
             else if (u.faith < 0) ChangeFaith(u.faith);
             foreach (var e in u.statuses)
-                AddStatus(player, e.status, d.tags.Contains("fixed_status_duration") ? e.duration : (int)(e.duration * qm * (db.Status(e.status)?.good == true ? brew : 1f)), e.power,
-                    elapseOnTravel: e.status == "warmth" && d.type == "food" && !d.tags.Contains("alcohol"));
+                AddStatus(player, e.status, UseStatusDuration(d, e, q), e.power,
+                    elapseOnTravel: e.status == "warmth" && d.type == "food" && !d.tags.Contains("alcohol"),
+                    strength: UseStatusStrength(d, e, q));
             foreach (var cu in u.cure) RemoveStatus(player, cu);
             foreach (var kv in u.weaken)
             {
                 var st = player.GetStatus(kv.Key);
                 if (st == null) continue;
-                st.power -= kv.Value;
+                st.power -= QualityAmount(kv.Value, q);
                 if (st.power <= 0) { RemoveStatus(player, kv.Key); Msg((db.Status(kv.Key)?.name ?? kv.Key) + " mija.", MsgType.Good); }
                 else Msg((db.Status(kv.Key)?.name ?? kv.Key) + " słabnie (moc " + st.power + ").", MsgType.Good);
             }
-            foreach (var kv in u.strain) c.strain[kv.Key] = Math.Max(0, U.GetOr(c.strain, kv.Key) + kv.Value);
+            foreach (var kv in u.strain)
+                c.strain[kv.Key] = Math.Max(0, U.GetOr(c.strain, kv.Key) + kv.Value * (kv.Value < 0 ? QualityMultiplier(q) : 1f));
             if (!string.IsNullOrEmpty(u.script)) RunScript(u.script, null);
             bool coat = false; foreach (var e in u.statuses) if (e.status.StartsWith("coat_")) coat = true;
             bool vial = IsVialItem(d) && u.consumed;
@@ -1175,9 +1219,9 @@ namespace Arthalion
             return false;
         }
 
-        static double FoodAfterTurn(double food, double hours)
+        static double FoodAfterTurn(double food, double hours, float hungerSaving)
         {
-            double remaining = food - 2.5 * hours;
+            double remaining = food - 2.5 * hours * (1 - U.Clamp(hungerSaving, 0, 0.8f));
             return remaining > 1e-9 ? remaining : 0;
         }
         static double FatigueAfterTurn(double fatigue, double hours, int sleepQuality) => Math.Max(0, Math.Min(100, fatigue + 3 * hours) - 0.25 * sleepQuality);
@@ -1192,10 +1236,10 @@ namespace Arthalion
             public RestProgress(CharacterData c, bool sleep, int quality)
             { food = c.food; fatigue = c.fatigue; sleepQuality = sleep ? quality : 0; }
 
-            public float AdvanceFood(float current, double hours)
+            public float AdvanceFood(float current, double hours, float hungerSaving)
             {
                 if ((float)food != current) food = current; // np. posiłek od klucznika
-                food = FoodAfterTurn(food, hours);
+                food = FoodAfterTurn(food, hours, hungerSaving);
                 return (float)food;
             }
 
@@ -1251,6 +1295,8 @@ namespace Arthalion
             int hp = c.hp, energy = c.energy;
             float hpAcc = regenAcc, enAcc = energyAcc;
             var projected = new Stats(db, state);
+            int hibernationTurns = player.GetStatus("hibernation")?.turns ?? 0;
+            float hungerSaving = projected.Mod("hunger_saving");
             long nowSeconds = (long)NowMinutes * 60 + state.time.second;
             var time = new TimeState { minute = state.time.minute, second = state.time.second };
             bool hasBreath = level != null && c.kainerGifts.Contains("breath");
@@ -1262,7 +1308,7 @@ namespace Arthalion
                 float hpRate = projected.HpRegenPer100Turns * (hasBreath && (level.dark || Calendar.IsNight(time)) ? 1.5f : 1f);
                 RestoreOverTime(ref hp, ref hpAcc, hpRate / 100f, projected.MaxHp);
                 RestoreOverTime(ref energy, ref enAcc, projected.EnergyRegenPer100Turns / 100f, projected.MaxEnergy);
-                float nextFood = rest.AdvanceFood(food, hours);
+                float nextFood = rest.AdvanceFood(food, hours, i < hibernationTurns ? hungerSaving : 0);
                 if (fedInJail && nowSeconds + (i + 1L) * secondsPerTurn < j.releaseAt * 60L) nextFood = Math.Max(35, nextFood);
                 float nextFatigue = rest.AdvanceFatigue(fatigue, hours);
                 if (Stats.HungerCondition(nextFood) != Stats.HungerCondition(food) || Stats.FatigueCondition(nextFatigue) != Stats.FatigueCondition(fatigue))

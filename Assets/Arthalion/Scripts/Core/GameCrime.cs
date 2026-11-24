@@ -270,10 +270,9 @@ namespace Arthalion
             ar.jailHere = officer != null && level.entries.ContainsKey("jail") && level.jailX0 >= 0;
             ar.talkChance = Math.Max(5, Math.Min(85, (int)(20 + (stats.Attr("oglada") - 5) * 7 + stats.Skill("trade") * 0.25f + stats.Mod("persuade") * 100 - ar.offences * 10 - (stolenGold + itemsValue > 50 ? 10 : 0))));
             // ofiara i straż zatrzymują się przy złodzieju
-            if (officer != null && best > 2)
+            if (officer != null && best > 2 && FindFreeSpotNear(player.Pos) is P2 spot && P2.Cheb(spot, player.Pos) <= 2)
             {
-                var spot = FreeSpotNear(player.Pos);
-                if (P2.Cheb(spot, player.Pos) <= 2) { officer.x = spot.x; officer.y = spot.y; }
+                officer.x = spot.x; officer.y = spot.y;
             }
             arrest = ar;
             Msg((ar.officer?.name ?? "Ktoś") + (officer != null ? " (straż): „Stój! W imieniu prawa!”" : ": „Oddawaj, co {g:ukradłeś|ukradłaś}!”"), MsgType.Bad);
@@ -456,6 +455,12 @@ namespace Arthalion
                 loc = level.locationId, kingdom = ar.kingdom, hours = ar.hours, releaseAt = NowMinutes + ar.hours * 60,
                 cellX0 = level.jailX0, cellY0 = level.jailY0, cellX1 = level.jailX1, cellY1 = level.jailY1
             };
+            if (!(FindFreeSpotNear(level.entries["jail"], p => j.InCell(p.x, p.y)) is P2 cell))
+            {
+                Stocks(ar);
+                if (ar.wanted) ClearWanted(ar.kingdom);
+                return;
+            }
             // konfiskata: sakiewka, broń i plecak (przedmioty fabularne zostają); czasem wytrych w cholewie buta umyka uwadze
             bool hidLockpick = CountItem("lockpick") > 0 && rng.Chance(0.2f + stats.Skill("stealth") / 250f);
             j.depositGold = c.gold; c.gold = 0;
@@ -472,8 +477,6 @@ namespace Arthalion
             BreakStealth();
             foreach (var a in level.actors) if (a is NpcActor n && (n.role == "guard" || n == ar.victim)) n.hostile = false;
             if (!string.IsNullOrEmpty(ar.kingdom)) SetVar("wanted_" + ar.kingdom, 0);
-            var cell = FreeSpotNear(level.entries["jail"]);
-            if (!j.InCell(cell.x, cell.y)) cell = level.entries["jail"];
             player.x = cell.x; player.y = cell.y;
             CompanionOnImprison();
             ApplyJailToLevel();

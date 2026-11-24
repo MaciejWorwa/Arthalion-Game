@@ -79,7 +79,7 @@ namespace Arthalion
             {
                 var sd = db.Status(s.id);
                 if (sd == null) continue;
-                foreach (var m in sd.mods) U.Add(mods, m.Key, m.Value * Math.Max(1, sd.stack ? s.power : 1));
+                foreach (var m in sd.mods) U.Add(mods, m.Key, sd.ScaledMod(m.Key, m.Value, s.power, s.strength));
             }
             foreach (var a in c.abilities)
             {

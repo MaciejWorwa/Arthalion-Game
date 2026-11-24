@@ -1923,9 +1923,180 @@ class Program {
     Console.WriteLine("  esencje, wianek i wyniki dożynek: sprawdzone");
   }
 
+  static void ActorOccupancyChecks(GameDB db) {
+    var game = new Game(db);
+    game.NewGame(new Game.NewGameOptions { race = "human", profession = "mercenary", homeland = "ligort", seed = 41 });
+    game.EnterLocation("przylesie", "start");
+    var position = game.FreeSpotNear(game.player.Pos);
+    var first = game.CreateNpc(null, "villager", "human", position.x, position.y, null, null, null, "Test pola A", true, null);
+    var second = game.CreateNpc(null, "villager", "human", position.x, position.y, null, null, null, "Test pola B", true, null);
+    Check(first != null && second != null && first.Pos == position && second.Pos != position,
+      "dwa NPC umieszczane na tych samych współrzędnych dostają osobne pola");
+    if (first != null && second != null) {
+      second.x = first.x;
+      second.y = first.y;
+      var loaded = new Game(db);
+      loaded.LoadFromJson(game.SaveToJson());
+      var restored = loaded.level.actors.Where(a => a.name == "Test pola A" || a.name == "Test pola B").ToArray();
+      Check(restored.Length == 2 && restored[0].Pos != restored[1].Pos
+        && loaded.level.actors.Where(a => !a.dead).GroupBy(a => a.Pos).All(group => group.Count() == 1),
+        "wczytanie starego zapisu rozdziela istoty z tego samego pola");
+    }
+
+    var map = new MapGrid(db, 1, 1);
+    map.SetG(0, 0, "grass");
+    game.level = new Level { map = map };
+    game.player.x = game.player.y = 0;
+    game.level.actors.Add(game.player);
+    Check(game.CreateNpc(null, "villager", "human", 0, 0, null, null, null, null, true, null) == null
+      && game.SpawnMonster("wolf", 0, 0, false) == null && game.level.actors.Count == 1,
+      "na zapełnionej planszy NPC i potwór nie pojawiają się na zajętym polu");
+    Console.WriteLine("  zajętość pól: tworzenie NPC, wczytywanie i brak miejsca");
+  }
+
+  static void AlchemyBalanceChecks(GameDB db) {
+    Game Make(long seed = 327) {
+      var game = new Game(db);
+      game.NewGame(new Game.NewGameOptions { race = "gnome", profession = "alchemist", god = "pansus", seed = seed });
+      game.level.actors.RemoveAll(a => a != game.player);
+      game.state.pc.inventory.Clear();
+      game.state.pc.level = db.config.maxLevel;
+      game.state.pc.food = 100;
+      game.state.pc.fatigue = 0;
+      game.stats.Recalc();
+      return game;
+    }
+    void Use(Game game, string id, int q = 0) {
+      game.AddItem(id, 1, false, q);
+      game.UseInventoryItem(game.state.pc.inventory.FindIndex(s => s.id == id && s.q == q));
+    }
+
+    var g = Make();
+    g.state.pc.skills["alchemy"] = 100;
+    g.stats.Recalc();
+    g.RunScript("recipe:hibernation_elixir", null);
+    foreach (string id in new[] { "alchemy_kit", Game.EmptyVial, "white_dragon_blood", "szronica_scale", "szronica_heart", "honey", "salt" })
+      g.AddItem(id, 1, false);
+    Check(g.Craft("hibernation_elixir") && g.CountItem("white_dragon_blood") == 1 && g.CountItem("szronica_scale") == 0,
+      "alchemia wybiera tańszy zamiennik, nawet gdy pierwszy w recepturze jest smoczy składnik");
+
+    Check(db.Item("noctus_flower").value == 30 && db.Item("noctus_nectar").value == 35 && db.Item("peszak_whisker").value == 20,
+      "nowa wartość kwiatu i nektaru Noctusa oraz wibrysa peszaka");
+    foreach (var (recipeId, ingredient) in new[] {
+      ("elixir_awareness", "wargul_nose"), ("vigilance_elixir", "wargul_nose"),
+      ("sleep_powder", "viper_tongue_sap"), ("paralyzing_capsule", "viper_tongue_sap"),
+      ("dragon_frost", "white_dragon_glands")
+    }) {
+      g = Make();
+      g.state.pc.skills["alchemy"] = 100;
+      g.stats.Recalc();
+      if (recipeId == "dragon_frost") Use(g, "book_alchemy_dragon_brews");
+      else g.RunScript("recipe:" + recipeId, null);
+      var recipe = db.recipes[recipeId];
+      g.AddItem("alchemy_kit", 1, false);
+      g.AddItem(Game.EmptyVial, 1, false);
+      foreach (var group in recipe.ingredients) g.AddItem(group.Contains(ingredient) ? ingredient : group[0], 1, false);
+      Check(g.Craft(recipeId) && g.CountItem(ingredient) == 0 && g.CountItem(recipe.product) == 1,
+        "alchemia zużywa " + ingredient + " w " + recipeId);
+    }
+    var blast = db.Ability(db.Item("dragon_frost").use.throwAbility);
+    Check(g.IsVialItem(db.Item("dragon_frost")) && blast.radius == 2 && blast.damage.type == "ice"
+      && blast.effects.Exists(e => e.status == "frozen" && e.duration == 5),
+      "Smoczy Mróz to fiolka z obszarowymi obrażeniami od lodu i Wychłodzeniem");
+
+    g = Make();
+    g.AddItem("healing_potion", 1, false, 2);
+    g.AddItem("healing_potion", 1, false);
+    g.state.pc.hp = 5;
+    g.UseInventoryItem(0);
+    Check(g.state.pc.hp == 50 && g.state.pc.inventory.Single(s => s.id == "healing_potion").q == 0,
+      "leczenie zużywa dokładnie napój wybranej jakości");
+    int xp = g.state.pc.xp;
+    Use(g, "echo_past", 2);
+    Check(g.state.pc.xp - xp == 195, "Echo Przeszłości ★★ daje 195 PD bez premii postaci");
+    g.state.pc.faith = 20;
+    g.state.pc.fatigue = 70;
+    g.state.pc.strain["fire"] = 30;
+    g.AddStatus(g.player, "fear", 20);
+    Use(g, "dream_gate");
+    Check(g.state.pc.faith == 28 && g.state.pc.fatigue < 16 && g.state.pc.strain["fire"] <= 15 && !g.player.Has("fear"),
+      "Brama Snów wzmacnia wiarę, wypoczynek i oczyszcza Piętno oraz strach");
+
+    int Throw(int q) {
+      var game = Make();
+      var foe = game.SpawnMonster("giant_spider", game.player.x + 2, game.player.y, true);
+      game.AddItem("flash_bomb", 1, false, q);
+      game.AddItem("flash_bomb", 1, false, 1);
+      game.UseInventoryItem(0);
+      game.rng = new Rng(822);
+      int hp = foe.hp;
+      Check(game.ThrowItem("flash_bomb", foe.Pos) && game.state.pc.inventory.Single(s => s.id == "flash_bomb").q == 1,
+        "rzut zużywa przygotowany stos bomby");
+      return hp - foe.hp;
+    }
+    Check(Throw(2) > Throw(0), "bomba ★★ zadaje większe obrażenia przy tym samym rzucie RNG");
+
+    g = Make();
+    g.state.pc.food = 40;
+    Use(g, "hibernation_elixir");
+    g.state.pc.food = 80;
+    var forecast = g.ForecastRest(60, false);
+    g.Rest(60, false);
+    Check(Math.Abs(78.75f - g.state.pc.food) < 0.02f && Math.Abs(forecast.foodAfter - g.state.pc.food) < 0.02f,
+      "Hibernacja w lokacji o połowę zmniejsza głód w symulacji i podczas odpoczynku");
+
+    var desertRoute = db.routes.First(r => db.Location(r.a)?.biome == "desert" || db.Location(r.b)?.biome == "desert");
+    string desert = db.Location(desertRoute.a)?.biome == "desert" ? desertRoute.a : desertRoute.b;
+    string from = desertRoute.a == desert ? desertRoute.b : desertRoute.a;
+    g.LeaveToWorld();
+    g.state.worldNode = g.state.location = from;
+    g.state.time.dayOfYearStart = 80;
+    g.state.travelPath.Add(desert);
+    g.state.travelLegModes.Add("foot");
+    g.state.travelKmLeft = 200;
+    g.AddItem("ration", 2, false);
+    g.AddItem("water", 2, false);
+    Use(g, "hydration_gel");
+    g.TravelStep();
+    Check(g.CountItem("water") == 2 && g.CountItem("ration") == 2 && !g.player.Has("hydrated") && !g.player.Has("hibernation"),
+      "na szlaku Żel zastępuje wodę, Hibernacja rację, oba działają przez jedną dobę");
+
+    g = Make();
+    g.EnterLocation("dolina_kosci", "edge");
+    g.ChangeDepth(2, "stairs_up");
+    g.level.actors.RemoveAll(a => a != g.player);
+    var chests = g.level.objects.Where(o => o.kind == "chest").ToDictionary(o => o.id, o => string.Join(",", o.items.Select(i => i.id + ":" + i.count)));
+    Use(g, "prophetic_dream");
+    var vision = g.state.treasureVision;
+    Check(vision != null && g.VisionMatches(g.level), "Proroczy Sen wybiera nieodkrytą skrzynię w bieżącym lochu");
+    if (vision != null && g.VisionMatches(g.level)) {
+      var chest = g.level.objects.Single(o => o.id == vision.chestId && o.kind == "chest");
+      Check(chest.x >= vision.x && chest.x < vision.x + TreasureVision.AreaSize && chest.y >= vision.y
+        && chest.y < vision.y + TreasureVision.AreaSize && !chest.open
+        && chests.Count == g.level.objects.Count(o => o.kind == "chest")
+        && chests[vision.chestId] == string.Join(",", chest.items.Select(i => i.id + ":" + i.count)),
+        "obszar obejmuje skrzynię, a Sen nie tworzy skrzyni ani łupu");
+      Use(g, "prophetic_dream");
+      Check(g.CountItem("prophetic_dream") == 1 && g.state.treasureVision == vision, "aktywna wizja nie zużywa kolejnego eliksiru");
+      var restored = new Game(db);
+      restored.LoadFromJson(g.SaveToJson());
+      Check(restored.VisionMatches(restored.level) && restored.state.treasureVision.chestId == chest.id,
+        "obszar poszukiwań wraca po wczytaniu");
+      chest = restored.level.objects.Single(o => o.id == chest.id && o.kind == "chest");
+      chest.locked = false;
+      restored.Interact(chest);
+      Check(restored.state.treasureVision == null, "otwarcie wskazanej skrzyni usuwa obszar poszukiwań");
+    }
+    Console.WriteLine("  balans alchemii: składniki, jakość, podróż i wizja skarbu");
+  }
+
   static int Main(string[] args) {
     var db = LoadDB();
     Console.WriteLine("validate: " + db.Validate().Count);
+    AlchemyBalanceChecks(db);
+    if (args.Contains("--alchemy-balance")) return fails == 0 ? 0 : 1;
+    ActorOccupancyChecks(db);
+    if (args.Contains("--actor-occupancy")) return fails == 0 ? 0 : 1;
     if (args.Contains("--companions")) { CompanionChecks(db); Console.WriteLine(fails == 0 ? "OK" : "BŁĘDY: " + fails); return fails == 0 ? 0 : 1; }
     EssenceAndFairChecks(db);
     if (args.Contains("--essences-and-fair")) return fails == 0 ? 0 : 1;
@@ -3389,11 +3560,11 @@ class Program {
       {
         var g = NewG("hunter", 96); var c = g.state.pc; c.level = 10; g.LearnAbility("volley", false);
         var m = Foe(g, 4); string ammo = g.stats.WeaponStats.ammo;
-        c.inventory.RemoveAll(s => s.id == ammo); g.AddItem(ammo, 7, false);
+        c.inventory.RemoveAll(s => s.id == ammo); g.AddItem(ammo, 5, false);
         c.cooldowns.Clear(); c.energy = g.stats.MaxEnergy;
-        Check(m != null && g.UseAbility("volley", m.Pos) && g.CountItem(ammo) == 2, "Grad strzał zużywa 5 strzał (zostało " + g.CountItem(ammo) + ")");
+        Check(m != null && g.UseAbility("volley", m.Pos) && g.CountItem(ammo) == 2, "Grad strzał zużywa 3 strzały (zostało " + g.CountItem(ammo) + ")");
         c.cooldowns.Clear(); c.energy = g.stats.MaxEnergy;
-        Check(m == null || g.CanUseAbility("volley", m.Pos, out _) != null, "przy 2 strzałach Grad strzał odmówiony");
+        Check(m != null && (g.CanUseAbility("volley", m.Pos, out _) ?? "").Contains("Za mało amunicji"), "przy 2 strzałach Grad strzał odmówiony z powodu braku amunicji");
       }
       // nauka z ksiąg: dar magii i poziom
       {
@@ -5757,12 +5928,34 @@ class Program {
       ga.AddItem("rock_eater", 1, false); ga.UseInventoryItem(Idx("rock_eater"));
       var coat = ga.player.GetStatus("coat_corroded");
       Check(coat != null && coat.power == 2 && ga.CountItem("empty_flask") == flasks + 1, "Skałożer nałożony na broń (moc 2, fiolka wraca)");
-      // Mikstura Głębin: zdejmuje Topiel, +50% odporności na wodę na 150 tur
+      // Mikstura Głębin: zdejmuje Topiel, +50% odporności na wodę na 240 tur
       float rw0 = ga.stats.Mod("resist_water");
       ga.player.statuses.Add(new StatusInstance { id = "drown", turns = 5, power = 2 }); ga.stats.Recalc();
       ga.AddItem("depth_potion", 1, false); ga.UseInventoryItem(Idx("depth_potion"));
       var dl = ga.player.GetStatus("deep_lungs");
-      Check(!ga.player.Has("drown") && dl != null && dl.turns >= 148 && dl.turns <= 150 && Math.Abs(ga.stats.Mod("resist_water") - rw0 - 0.5f) < 0.01f, "Mikstura Głębin: bez Topieli, odporność na wodę +50% na 150 tur");
+      Check(!ga.player.Has("drown") && dl != null && dl.turns >= 238 && dl.turns <= 240 && Math.Abs(ga.stats.Mod("resist_water") - rw0 - 0.5f) < 0.01f, "Mikstura Głębin: bez Topieli, odporność na wodę +50% na 240 tur");
+      ga.AddStatus(ga.player, "drown", 4, 2);
+      Check(!ga.player.Has("drown"), "Płuca głębin blokują ponowne nałożenie Topieli");
+      ga.RemoveStatus(ga.player, "deep_lungs");
+      ga.AddStatus(ga.player, "drown", 4, 2);
+      Check(ga.player.Has("drown"), "Topiel działa po ustąpieniu Płuc głębin");
+      ga.RemoveStatus(ga.player, "drown");
+
+      float armor0 = ga.stats.Mod("armor");
+      ga.TryApply(ga.player, db.Ability("throw_dragon_acid").effects.Single(), ga.player);
+      ga.AddStatus(ga.player, "corroded", 14);
+      Check(ga.player.GetStatus("corroded")?.turns == 12 && ga.stats.Mod("armor") == armor0 - 4,
+        "Smoczy Kwas: −4 pancerza przez 12 tur, zwykła korozja nie wzmacnia ani nie przedłuża efektu");
+      ga.RemoveStatus(ga.player, "corroded");
+
+      ga.AddItem("thunder_oil", 1, false); ga.UseInventoryItem(Idx("thunder_oil"));
+      var thunder = ga.player.GetStatus("coat_shocked");
+      Check(thunder != null && thunder.turns >= 118 && thunder.turns <= 120 && thunder.power == 2, "Olej Gromowy: powłoka na 120 tur");
+      float acc0 = ga.stats.Mod("acc"), evasion0 = ga.stats.Mod("evasion");
+      ga.AddStatus(ga.player, "shocked", 6, 2);
+      Check(ga.stats.Mod("acc") == acc0 - 20 && ga.stats.Mod("evasion") == evasion0 - 10 && db.Status("shocked").dot == 1,
+        "silne Porażenie: −20 celności, −10 uniku, 2 bazowe obrażenia na turę");
+      ga.RemoveStatus(ga.player, "shocked");
       // Antytoksyna: usuwa zatrucie i chroni przed nim
       ga.player.statuses.Add(new StatusInstance { id = "poison", turns = 20, power = 3 }); ga.stats.Recalc();
       float rp0 = ga.stats.Mod("resist_poison");
@@ -6387,15 +6580,32 @@ class Program {
 
       g.EnterLocation("veymark", "start");
       var cistern = g.level.objects.Single(o => o.script == "dialogue:dlg_veymark_cistern");
-      var above = g.FreeSpotNear(new P2(cistern.x, cistern.y));
+      var above = g.level.entries["stairs_down"];
+      Check(P2.Cheb(above, cistern.Pos()) == 1 && Reachable(g.level, g.player.Pos, above), "Veymark: dojście do kratki i punkt powrotu przy wejściu");
       g.player.x = above.x; g.player.y = above.y;
-      g.StartScriptDialogue("dlg_veymark_cistern");
+      g.Interact(cistern);
+      g.ChooseOption(g.dialogue.options.FindIndex(o => o.act == "dungeon:1"));
+      Check(g.level.depth == 1 && g.state.location == "veymark" && g.level.dark && Find("rat") != null && Find("mykari_host") != null
+        && g.Var("veymark_mykari_exposed") == 0, "Veymark: można zejść do kanałów ze szczurami i Mykari bez oglądania śladów");
+      var tunnelHost = Find("mykari_host");
+      if (tunnelHost != null) {
+        int spawnId = tunnelHost.spawnId;
+        g.ApplyDamage(tunnelHost, 10000, "fire", g.player);
+        g.LoadFromJson(g.SaveToJson());
+        Check(g.level.depth == 1 && g.CurrentLevelState().deadSpawns.Contains(spawnId)
+          && !g.level.actors.OfType<MonsterActor>().Any(m => m.spawnId == spawnId && !m.dead), "Veymark: zapis w kanałach zachowuje pokonanego nosiciela");
+      }
+      UseStairs("stairs_up", 0, 0);
+      cistern = g.level.objects.Single(o => o.script == "dialogue:dlg_veymark_cistern");
+      Check(P2.Cheb(g.player.Pos, cistern.Pos()) == 1, "Veymark: wyjście z kanałów wraca pod kratkę cysterny");
+      g.Interact(cistern);
       g.ChooseOption(0);
       g.ChooseOption(0);
       Check(g.Var("veymark_mykari_exposed") > 0 && Find("mykari_host") != null, "scena przy cysternie ujawnia jednego nosiciela Mykari");
       g.EndDialogue();
       g.StartScriptDialogue("dlg_veymark_cistern");
-      Check(g.dialogue.options.All(o => o.next != "trace"), "scena Mykari działa tylko raz");
+      Check(g.dialogue.options.All(o => o.next != "trace") && g.dialogue.options.Any(o => o.act == "dungeon:1"),
+        "Veymark: scena Mykari działa tylko raz, zejście pozostaje dostępne");
       g.EndDialogue();
       Console.WriteLine("  smoki i spotkania fabularne: OK");
     } catch (Exception e) { Check(false, "smoki i spotkania fabularne: " + e); }
@@ -6567,6 +6777,36 @@ class Program {
       Check(db.Monster("goblin_warlord").name == "Gobliński wódz z Bastionu", "poprawna nazwa wodza Bastionu");
       Console.WriteLine("  odnawianie skrzyń: OK");
     } catch (Exception e) { Check(false, "odnawianie skrzyń: " + e); }
+    try {
+      var dragonItems = db.monsters.Values.Where(m => m.tags.Contains("dragon"))
+        .SelectMany(m => m.loot).Select(l => l.item).ToHashSet();
+      var greenFinds = new[] { "green_dragon_scale", "green_dragon_blood" };
+      var scales = dragonItems.Where(id => id.EndsWith("_dragon_scale", StringComparison.Ordinal)).ToArray();
+      foreach (var (region, allowed) in new[] { ("smocze_lasy", greenFinds), ("dolina_kosci", scales) }) {
+        var rng = new Rng(42);
+        void CheckFinds(string source, Func<List<ItemStack>> roll) {
+          var seen = new HashSet<string>();
+          for (int i = 0; i < 2048; i++)
+            seen.UnionWith(roll().Select(s => s.id).Where(dragonItems.Contains));
+          Check(seen.SetEquals(allowed), region + ": dozwolone smocze składniki w " + source);
+        }
+        CheckFinds("skrzyniach", () => MapGenerator.SpecialChestLoot(db, rng, 2, region));
+        CheckFinds("odnowionych skrzyniach", () => MapGenerator.RefillLoot(db, rng, 2, region));
+        CheckFinds("skrytkach terenowych", () => MapGenerator.RemainsLoot(db, rng, region));
+      }
+
+      var g = new Game(db);
+      g.NewGame(new Game.NewGameOptions { name = "Łowca", race = "human", profession = "mercenary", homeland = "ligort", seed = 42 });
+      g.EnterLocation("smocze_lasy", "edge");
+      var cache = g.level.objects.First(o => o.data == "remains");
+      cache.items = new List<ItemStack> { new ItemStack("emerald_heart"), new ItemStack("green_dragon_scale") };
+      g.AddItem("emerald_heart", 1);
+      int cacheId = cache.id;
+      g.LoadFromJson(g.SaveToJson());
+      Check(g.level.objects.Single(o => o.id == cacheId).items.Select(s => s.id).SequenceEqual(new[] { "green_dragon_scale" })
+        && g.CountItem("emerald_heart") == 1, "wczytanie usuwa serce z losowej skrytki i zachowuje zdobyte serce");
+      Console.WriteLine("  smocze łupy: skrzynie, skrytki i starsze zapisy");
+    } catch (Exception e) { Check(false, "smocze łupy: " + e); }
     try {
       Game NewLootGame(string race = "human") {
         var g = new Game(db);

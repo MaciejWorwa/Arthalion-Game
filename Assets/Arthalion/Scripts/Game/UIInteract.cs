@@ -1200,17 +1200,28 @@ namespace Arthalion.UnityGame
 
         void DrawProphecy()
         {
-            var r = PanelRect(620, 300);
+            var r = PanelRect(560, 204);
             GUI.Label(new Rect(r.x + 16, r.y + 10, 500, 28), "Proroczy Sen", UIStyle.header);
             if (CloseButton(r)) return;
-            string t = game.Substitute("Śnisz o miejscu, w którym nigdy nie {g:byłeś|byłaś}…");
-            if (game.state.quests.TryGetValue("main", out var qs) && !qs.done)
+            var vision = game.state.treasureVision;
+            if (vision == null)
             {
-                var st = game.CurrentStage(qs);
-                if (st != null) t = "We śnie widzisz drogę przed sobą: " + st.text + (st.marker != null ? "\n\nObraz miejsca jest wyraźny: " + game.LocName(st.marker) + "." : "");
-                if (st?.marker != null) game.RunScript("discover:" + st.marker, null);
+                GUI.Label(new Rect(r.x + 24, r.y + 55, r.width - 48, 70), "Obraz ze snu zbladł.", UIStyle.wrap);
+                return;
             }
-            GUI.Label(new Rect(r.x + 24, r.y + 56, r.width - 48, r.height - 80), t, UIStyle.wrap);
+            var place = db.Location(vision.location);
+            int floor = place?.TowerFloor(vision.depth) ?? 0;
+            string depth = floor > 0 ? " – piętro " + floor : vision.depth > 0 ? " – poziom podziemi " + vision.depth : "";
+            GUI.Label(new Rect(r.x + 24, r.y + 54, r.width - 48, 76),
+                "Śnisz o zamkniętej skrzyni. Rozpoznajesz miejsce: " + game.LocName(vision.location) + depth
+                + ". Obszar poszukiwań zaznaczasz na mapie.", UIStyle.wrap);
+            if (GUI.Button(new Rect(r.x + 24, r.yMax - 52, 156, 32), "Pokaż na mapie", UIStyle.button))
+            {
+                mapTab = game.VisionMatches(game.level) ? 0 : 1;
+                if (mapTab == 1 && place != null) worldCenter = new Vector2(place.x, place.y);
+                locMapStamp = -1f;
+                panel = Panel.Map;
+            }
         }
 
         // ------------------------------------------------------------------ zdarzenia w podróży

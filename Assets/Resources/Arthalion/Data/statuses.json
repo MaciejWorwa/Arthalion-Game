@@ -303,7 +303,8 @@
    "acc": -10,
    "evasion": -5
   },
-  "stack": false
+  "stack": false,
+  "scaleModsWithPower": true
  },
  {
   "id": "corroded",
@@ -321,7 +322,8 @@
    "armor": -2
   },
   "stack": false,
-  "travel": "keep"
+  "travel": "keep",
+  "scaleModsWithPower": true
  },
  {
   "id": "confused",
@@ -665,7 +667,7 @@
  {
   "id": "awareness",
   "name": "Uważność",
-  "desc": "Wyostrzone zmysły.",
+  "desc": "Wyostrzone zmysły i pewniejsza ręka.",
   "color": "#ffffa0",
   "good": true,
   "dot": 0,
@@ -675,6 +677,7 @@
   "stealth": false,
   "fear": false,
   "mods": {
+   "percepcja": 1,
    "sight": 2,
    "crit": 5,
    "acc": 5
@@ -894,7 +897,7 @@
  {
   "id": "luck",
   "name": "Szczęście",
-  "desc": "Los ci sprzyja.",
+  "desc": "Los sprzyja w walce i w alchemii.",
   "color": "#ffd700",
   "good": true,
   "dot": 0,
@@ -904,10 +907,10 @@
   "stealth": false,
   "fear": false,
   "mods": {
-   "crit": 8,
-   "acc": 5,
-   "evasion": 3,
-   "alchemy_luck": 0.1
+   "crit": 12,
+   "acc": 8,
+   "evasion": 6,
+   "alchemy_luck": 0.2
   },
   "stack": false,
   "travel": "keep"
@@ -1097,8 +1100,8 @@
  },
  {
   "id": "sun_ward",
-  "name": "Maść Lustrzana",
-  "desc": "Odbija światło i żar.",
+  "name": "Ochrona przed słońcem",
+  "desc": "Chroni przed ogniem i jedną dobą żaru na szlaku, gdy zabraknie wody.",
   "color": "#fff0a0",
   "good": true,
   "dot": 0,
@@ -1110,6 +1113,22 @@
   "mods": {
    "resist_fire": 0.25
   },
+  "stack": false,
+  "travel": "keep"
+ },
+ {
+  "id": "hydrated",
+  "name": "Nawodnienie",
+  "desc": "Zastępuje wodę na jedną dobę drogi przez pustynię w porze Tigarusa.",
+  "color": "#75d7e5",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {},
   "stack": false,
   "travel": "keep"
  },
@@ -1134,7 +1153,7 @@
  {
   "id": "focused",
   "name": "Skupienie",
-  "desc": "Błogosławiony eliksir wzmacnia zaklęcia.",
+  "desc": "Zaklęcia zyskują moc.",
   "color": "#c0a0ff",
   "good": true,
   "dot": 0,
@@ -1145,6 +1164,25 @@
   "fear": false,
   "mods": {
    "spell": 0.25
+  },
+  "stack": false,
+  "travel": "keep"
+ },
+ {
+  "id": "storm_focus",
+  "name": "Skupienie Burzy",
+  "desc": "Zaklęcia powietrza są silniejsze, a energia wraca szybciej.",
+  "color": "#a9caff",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {
+   "spell_air": 0.2,
+   "energy_regen": 0.5
   },
   "stack": false,
   "travel": "keep"
@@ -1369,7 +1407,7 @@
  {
   "id": "hibernation",
   "name": "Hibernacja",
-  "desc": "Metabolizm zwolniony – głód i zimno niestraszne.",
+  "desc": "W lokacjach spowalnia utratę sytości. Na szlaku zastępuje prowiant na jedną dobę.",
   "color": "#b0e0ff",
   "good": true,
   "dot": 0,
@@ -1380,6 +1418,7 @@
   "fear": false,
   "mods": {
    "resist_ice": 0.4,
+   "hunger_saving": 0.5,
    "speed": -10
   },
   "stack": false,

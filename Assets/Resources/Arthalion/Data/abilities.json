@@ -427,7 +427,7 @@
   "hostileMagic": false
  },
  {
-  "ammo": 5,
+  "ammo": 3,
   "id": "volley",
   "name": "Grad strzał",
   "desc": "Zasypujesz obszar strzałami.",
@@ -2759,23 +2759,29 @@
  {
   "id": "throw_foam",
   "name": "Rzut: Piana Wrzątnika",
-  "desc": "Gorąca, parząca piana.",
+  "desc": "Rozlewa się szeroko, parzy i spowalnia.",
   "kind": "throw",
   "target": "tile",
   "range": 5,
-  "radius": 1,
+  "radius": 2,
   "energy": 0,
   "strain": 0,
   "cooldown": 0,
   "reqLevel": 1,
   "dmgMult": 1.0,
   "damage": {
-   "min": 5,
-   "max": 9,
+   "min": 4,
+   "max": 7,
    "type": "fire"
   },
   "heal": 0,
   "effects": [
+   {
+    "status": "slow",
+    "duration": 5,
+    "chance": 0.85,
+    "power": 1
+   },
    {
     "status": "blind",
     "duration": 2,
@@ -2853,6 +2859,42 @@
     "status": "burning",
     "duration": 5,
     "chance": 1,
+    "power": 1
+   }
+  ],
+  "selfEffects": [],
+  "passive": {},
+  "knockback": 0,
+  "moveTo": 0,
+  "sneakBonus": false,
+  "price": 0,
+  "projectile": "flask",
+  "hostileMagic": false
+ },
+ {
+  "id": "throw_dragonfrost",
+  "name": "Rzut: Smoczy Mróz",
+  "desc": "Obłok mrozu rani i wychładza.",
+  "kind": "throw",
+  "target": "tile",
+  "range": 5,
+  "radius": 2,
+  "energy": 0,
+  "strain": 0,
+  "cooldown": 0,
+  "reqLevel": 1,
+  "dmgMult": 1.0,
+  "damage": {
+   "min": 18,
+   "max": 28,
+   "type": "ice"
+  },
+  "heal": 0,
+  "effects": [
+   {
+    "status": "frozen",
+    "duration": 5,
+    "chance": 0.9,
     "power": 1
    }
   ],
@@ -2998,7 +3040,7 @@
     "status": "corroded",
     "duration": 12,
     "chance": 1,
-    "power": 1
+    "power": 2
    }
   ],
   "selfEffects": [],

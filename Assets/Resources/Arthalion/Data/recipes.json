@@ -458,7 +458,8 @@
     "wolfflower_pollen"
    ],
    [
-    "viper_tongue_root"
+    "viper_tongue_root",
+    "viper_tongue_sap"
    ],
    [
     "ash_powder"
@@ -588,7 +589,8 @@
   "product": "elixir_awareness",
   "ingredients": [
    [
-    "lisciopior_feather"
+    "lisciopior_feather",
+    "wargul_nose"
    ],
    [
     "resin"
@@ -639,7 +641,8 @@
     "czerwiec_powder"
    ],
    [
-    "lisciopior_feather"
+    "lisciopior_feather",
+    "wargul_nose"
    ],
    [
     "honey"
@@ -868,7 +871,8 @@
     "zastojnica_spores"
    ],
    [
-    "zastojnica_skin"
+    "zastojnica_skin",
+    "viper_tongue_sap"
    ],
    [
     "wax"
@@ -1313,6 +1317,30 @@
    ],
    [
     "alcohol"
+   ]
+  ],
+  "skill": 70,
+  "known": false,
+  "station": "alchemy",
+  "count": 1,
+  "optional": [],
+  "xp": 31,
+  "forbidden": false,
+  "minutes": 110
+ },
+ {
+  "id": "dragon_frost",
+  "name": "Smoczy Mróz",
+  "product": "dragon_frost",
+  "ingredients": [
+   [
+    "white_dragon_glands"
+   ],
+   [
+    "salt"
+   ],
+   [
+    "water"
    ]
   ],
   "skill": 70,

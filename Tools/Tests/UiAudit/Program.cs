@@ -414,14 +414,23 @@ class Program
             var islandQuest = new QuestState { id = markedQuest, stage = "search" };
             game.state.quests[markedQuest] = islandQuest;
             Frame(tag + "Mapa świata/cel ukryty", () => { root.panel = Panel.Map; Set("mapTab", 1); });
-            int Badges() => GUI.Records.Count(r => r.text == "!" && r.where.Contains("DrawQuestMapBadge"));
-            if (Badges() != 2 || game.Loc(markedIsland).discovered)
+            // Legenda jest w przewijanym panelu. Nazwy metod w stosie zależą od optymalizacji JIT.
+            int MapBadges() => GUI.Records.Count(r => r.kind == "label" && r.text == "!" && !r.inScroll && r.clip.Overlaps(r.rect));
+            if (MapBadges() != 1 || game.Loc(markedIsland).discovered)
             { Console.WriteLine($"[{tag}Mapa świata] brak znacznika przy nieodkrytym celu lub zmieniony stan odkrycia"); exceptions++; }
             islandQuest.done = true;
             Frame(tag + "Mapa świata/cel ukończony", () => { root.panel = Panel.Map; Set("mapTab", 1); });
-            if (Badges() != 1)
+            if (MapBadges() != 0)
             { Console.WriteLine($"[{tag}Mapa świata] znacznik ukończonego zadania pozostał na mapie"); exceptions++; }
             game.state.quests.Remove(markedQuest);
+            game.state.treasureVision = new TreasureVision { location = game.level.locationId, depth = game.level.depth, x = 12, y = 12 };
+            Frame(tag + "Proroczy Sen", () => root.panel = Panel.Prophecy);
+            if (!GUI.Records.Any(rec => rec.text == "Pokaż na mapie")
+                || !GUI.Records.Any(rec => rec.text?.Contains(game.LocName(game.level.locationId)) == true))
+            { Console.WriteLine($"[{tag}Proroczy Sen] brakuje miejsca lub przejścia na mapę"); exceptions++; }
+            Frame(tag + "Mapa lokacji/obszar ze snu", () => { root.panel = Panel.Map; Set("mapTab", 0); });
+            Frame(tag + "Mapa świata/obszar ze snu", () => { root.panel = Panel.Map; Set("mapTab", 1); });
+            game.state.treasureVision = null;
             Frame(tag + "Bestiariusz (pusty)", () => { root.panel = Panel.Bestiary; c.killsByType.Clear(); });
             // pokonane istoty: najdłuższe nazwy, najwięcej odporności, zdolności i łupów (Piaskun miał ucięte odporności)
             foreach (var md in db.monsters.Values.OrderByDescending(m => m.resist.Count * 3 + m.abilities.Count + m.loot.Count + m.name.Length / 4).Take(24)) c.killsByType[md.id] = 1 + md.level % 6;
@@ -643,7 +652,10 @@ class Program
             foreach (var td in root.db.traits.Values) CheckDup("cecha " + td.id, td.desc, Call<string>("TraitTip", td, "cecha", 1));
             foreach (var ab in root.db.abilities.Values) CheckDup("zdolność " + ab.id, ab.desc, Call<string>("AbilityTip", ab));
             foreach (var it in root.db.items.Values.Where(x => x.id != "gold")) CheckDup("przedmiot " + it.id, it.desc ?? "", Call<string>("ItemTip", it, 0, null));
-            foreach (var sd in root.db.statuses.Values) CheckDup("status " + sd.id, sd.desc, sd.desc + "\n" + Call<string>("StatusEffectText", sd, 1));
+            foreach (var sd in root.db.statuses.Values) CheckDup("status " + sd.id, sd.desc, sd.desc + "\n" + Call<string>("StatusEffectText", sd, 1, 1f));
+            if (!Call<string>("ItemTip", root.db.Item("echo_past"), 2, null).Contains("195 PD")
+                || !Call<string>("ItemTip", root.db.Item("flash_bomb"), 2, null).Contains("6–12"))
+            { Console.WriteLine("[Jakość alchemii] dymek nie pokazuje PD lub obrażeń poprawionych jakością"); exceptions++; }
             foreach (var g in root.db.gods.Values) CheckDup("modlitwa " + g.id, g.desc, Call<string>("PrayTip", g, 0));
             // ekran tworzenia postaci: opis rasy / profesji / ojczyzny vs wyliczone cechy i zdolności
             var cc = new Game.NewGameOptions { name = "Test", homeland = "ligort", god = "pansus", gender = "m" };

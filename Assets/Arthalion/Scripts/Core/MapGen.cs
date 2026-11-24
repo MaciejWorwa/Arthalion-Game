@@ -115,7 +115,7 @@ namespace Arthalion
             if (floor == 0 && !jondurCamp) PlaceTraps(def, depth, seed);
             if (depth == 0 && def.id == "szary_jezyk") AddGreyTongueShallows(seed);
             if (dungeonRooms != null && def.dungeon.id == "slono_harbor") FloodHarborRooms(dungeonRooms);
-            if (dungeonRooms != null && def.dungeon.id == "cistern_drains") BuildCisternReservoir(dungeonRooms);
+            if (dungeonRooms != null && def.dungeon.id is "cistern_drains" or "veymark_tunnels") BuildCisternReservoir(dungeonRooms);
             // Append the new veins after existing objects so their IDs stay stable in saved games.
             if (def.id == "kazallach" && depth > 0) PlaceKazallachVeins();
             // szczątki smoków (Dolina Kości) i juki Łowców Smoków (Smocze Lasy) – też na końcu, osobnym losowaniem
@@ -1583,8 +1583,8 @@ namespace Arthalion
             c.items.AddRange(SpecialChestLoot(db, new Rng(genSeed * 131 + p.x * 7919L + p.y * 104729L), tier, ld?.id));
         }
 
-        /// <summary>Bardzo rzadkie dodatki do skrzyń: liść i kora Złotej Wierzby (od średniej półki), smocze łuski i serca
-        /// w Dolinie Kości (szczątki wszystkich odmian), zielone smocze szczątki w Smoczych Lasach i pierścienie w cennych skrzyniach.</summary>
+        /// <summary>Bardzo rzadkie dodatki do skrzyń: liść i kora Złotej Wierzby (od średniej półki), smocze łuski w Dolinie Kości,
+        /// łuska i krew zielonego smoka w Smoczych Lasach oraz pierścienie w cennych skrzyniach.</summary>
         public static List<ItemStack> SpecialChestLoot(GameDB db, Rng r, int tier, string loc)
         {
             var res = new List<ItemStack>();
@@ -1595,14 +1595,12 @@ namespace Arthalion
             }
             if (loc == "dolina_kosci")
             {
-                if (r.Chance(0.05)) res.Add(new ItemStack(r.Pick(DragonScales)));
-                if (r.Chance(0.004)) res.Add(new ItemStack(r.Pick(DragonHearts)));
+                if (r.Chance(0.03)) res.Add(new ItemStack(r.Pick(DragonScales)));
             }
             else if (loc == "smocze_lasy")
             {
-                if (r.Chance(0.05)) res.Add(new ItemStack("green_dragon_scale"));
-                if (r.Chance(0.015)) res.Add(new ItemStack("green_dragon_blood"));
-                if (r.Chance(0.003)) res.Add(new ItemStack("emerald_heart"));
+                if (r.Chance(0.03)) res.Add(new ItemStack("green_dragon_scale"));
+                if (r.Chance(0.01)) res.Add(new ItemStack("green_dragon_blood"));
             }
             if (tier >= 2 && r.Chance(0.04))
                 res.Add(new ItemStack(r.Chance(0.5) ? "ring_focus" : "ring_vigor"));
@@ -1612,7 +1610,6 @@ namespace Arthalion
             return res;
         }
         static readonly string[] DragonScales = { "red_dragon_scale", "green_dragon_scale", "blue_dragon_scale", "white_dragon_scale", "sea_dragon_scale" };
-        static readonly string[] DragonHearts = { "ruby_heart", "emerald_heart", "sapphire_heart", "diamond_heart", "aquamarine_heart" };
 
         /// <summary>Ponowne napełnienie zwykłej skrzyni (lochy, ruiny, obozy): skromniej niż przy pierwszym otwarciu – zwykle jedna rzecz,
         /// złoto o połowę mniejsze, najwyżej jeden cenny przedmiot.</summary>
@@ -1635,16 +1632,15 @@ namespace Arthalion
         }
 
         /// <summary>Szczątki smoka (Dolina Kości) albo porzucone juki Łowców Smoków (Smocze Lasy): kości, trochę złota,
-        /// rzadko smocza łuska, krew (tylko świeże juki łowców) albo – bardzo rzadko – smocze serce.</summary>
+        /// rzadko smocza łuska lub krew (tylko w jukach łowców).</summary>
         public static List<ItemStack> RemainsLoot(GameDB db, Rng r, string loc)
         {
             var res = new List<ItemStack>();
             bool bones = loc == "dolina_kosci";
             if (bones) res.Add(new ItemStack("bone_dust", r.Range(1, 3)));
             if (r.Chance(0.6)) res.Add(new ItemStack("gold", r.Range(5, 25)));
-            if (r.Chance(0.2)) res.Add(new ItemStack(bones ? r.Pick(DragonScales) : "green_dragon_scale"));
-            if (!bones && r.Chance(0.06)) res.Add(new ItemStack("green_dragon_blood"));
-            if (r.Chance(0.015)) res.Add(new ItemStack(bones ? r.Pick(DragonHearts) : "emerald_heart"));
+            if (r.Chance(0.10)) res.Add(new ItemStack(bones ? r.Pick(DragonScales) : "green_dragon_scale"));
+            if (!bones && r.Chance(0.03)) res.Add(new ItemStack("green_dragon_blood"));
             if (!bones && r.Chance(0.4)) res.Add(new ItemStack(r.Pick(new[] { "torch", "ration", "arrows", "bandage" })));
             res.RemoveAll(s => !db.items.ContainsKey(s.id));
             return res;

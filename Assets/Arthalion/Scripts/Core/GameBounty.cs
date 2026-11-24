@@ -28,16 +28,14 @@ namespace Arthalion
                 var fugitive = level.actors.OfType<NpcActor>().FirstOrDefault(n => !n.dead && n.npcId == fugitiveId);
                 if (fugitive == null && CanPlaceNamedNpc(fugitiveId, db.Location(level.locationId)))
                 {
-                    var p = FreeSpotNear(site);
-                    fugitive = CreateNpc(fugitiveId, null, null, p.x, p.y, null, null, null, null, false, null);
-                    if (run.stage == "rescue") fugitive.hp = fugitive.maxHp * 3 / 4;
+                    fugitive = CreateNpc(fugitiveId, null, null, site.x, site.y, null, null, null, null, false, null);
+                    if (fugitive != null && run.stage == "rescue") fugitive.hp = fugitive.maxHp * 3 / 4;
                 }
                 if (fugitive != null)
                 {
                     // Starsze zapisy miały obóz obok lądowiska.
-                    if (P2.Cheb(fugitive.home, landing) < 8)
+                    if (P2.Cheb(fugitive.home, landing) < 8 && FindFreeSpotNear(site) is P2 p)
                     {
-                        var p = FreeSpotNear(site);
                         fugitive.x = p.x; fugitive.y = p.y; fugitive.home = p;
                     }
                     if (run.stage == "duel")
@@ -60,7 +58,7 @@ namespace Arthalion
             if (Var(id + "_slain") > 0) return;
             var attacker = level.actors.OfType<MonsterActor>().FirstOrDefault(m => !m.dead && m.def.id == id);
             if (attacker != null && P2.Cheb(attacker.home, landing) >= 8) return;
-            var position = FreeSpotNear(site);
+            if (!(FindFreeSpotNear(site) is P2 position)) return;
             if (attacker == null) SpawnMonster(id, position.x, position.y, false);
             else { attacker.x = position.x; attacker.y = position.y; attacker.home = position; }
         }

@@ -320,6 +320,11 @@ namespace Arthalion
             if (plan.feed > CountItem("horse_feed")) plan.warnings.Add("Dokup obroku. Wierzchowiec zwalnia, gdy go zabraknie.");
             if (pref == "mammoth" && OwnsMammoth && plan.legs.Exists(l => l.mode == "foot" && !CanRideMammoth(l.route)))
                 plan.warnings.Add("Mamut źle znosi ciepły klimat. Te odcinki pokonasz pieszo.");
+            if (plan.rations > 0 && player.Has("hibernation"))
+            {
+                plan.rations--;
+                plan.warnings.Add("Hibernacja zastąpi prowiant na jedną dobę.");
+            }
             float prov = ProvisionDays();
             if (plan.rations > prov + 0.01f) plan.warnings.Add("Prowiantu starczy na ~" + U.F(prov, 1) + " dnia, a w drodze zjesz ~" + plan.rations + ". Dokup jedzenia (racje, chleb, ser, mięso…).");
             if (plan.cost > state.pc.gold) plan.warnings.Add("Nie stać cię na wszystkie przejazdy (" + plan.cost + " " + db.config.currencyShort + ").");
@@ -412,6 +417,7 @@ namespace Arthalion
         public (float foodAfter, float restedAfter, bool starvationDamage) ForecastTravelNeeds(TravelPlan plan)
         {
             float food = state.pc.food, rested = 100 - state.pc.fatigue, day = state.travelFoodAcc;
+            bool hibernating = player.Has("hibernation");
             float weatherFatigue = OutstandingWeatherFatigue;
             bool starvationDamage = false;
             var provisions = TravelFoodCounts();
@@ -427,7 +433,8 @@ namespace Arthalion
                     day += km / kmPerDay;
                     if (day < 1) continue;
                     day -= 1;
-                    food = FoodAfterTravelMeal(food, included ? 1 : ConsumeProvisions(provisions, 1));
+                    food = FoodAfterTravelMeal(food, included || hibernating ? 1 : ConsumeProvisions(provisions, 1));
+                    if (!included) hibernating = false;
                     starvationDamage |= food <= 0;
                     weatherFatigue = WeatherAfterSleep(weatherFatigue);
                     rested = 100 - TravelRestFloor - weatherFatigue;
@@ -643,7 +650,9 @@ namespace Arthalion
             if (state.travelFoodAcc >= 1)
             {
                 state.travelFoodAcc -= 1;
-                float fed = included ? 1 : EatProvisions(1f);
+                bool hibernating = player.Has("hibernation");
+                float fed = included || hibernating ? 1 : EatProvisions(1f);
+                if (hibernating && !included) Msg("Hibernacja pozwala przebyć ten dzień bez zużywania prowiantu.", MsgType.Good);
                 pc.food = FoodAfterTravelMeal(pc.food, fed);
                 if (fed < 0.99f)
                 {
@@ -654,13 +663,32 @@ namespace Arthalion
                 var destination = db.Location(next);
                 var nb = destination?.biome ?? "";
                 if (Calendar.IsWinter(state.time) && (r.type == "pass" || nb == "mountains" || nb == "tundra" || nb == "snow")
-                    && TravelClimateLocation()?.SnowFree != true && stats.Resist("ice") < 0.15f && !included && mode != "wagon")
-                { int d = Math.Max(3, stats.MaxHp / 10); pc.hp -= d; Msg("Mróz Orillana kąsa cię w nocy (−" + d + " PZ). Ciepły płaszcz by pomógł.", MsgType.Bad); }
+                    && TravelClimateLocation()?.SnowFree != true && !included && mode != "wagon")
+                {
+                    if (stats.Resist("ice") < 0.15f)
+                    { int d = Math.Max(3, stats.MaxHp / 10); pc.hp -= d; Msg("Mróz Orillana kąsa cię w nocy (−" + d + " PZ). Ciepły płaszcz by pomógł.", MsgType.Bad); }
+                    if (player.Has("coldproof")) RemoveStatus(player, "coldproof");
+                }
                 // upał i pustynia
                 if ((nb == "desert") && Calendar.SeasonGodId(state.time) == "tigarus" && !included)
                 {
-                    if (!RemoveItem("water", 1)) { int d = Math.Max(3, stats.MaxHp / 10); pc.hp -= d; Msg("Żar Tigarusa i brak wody (−" + d + " PZ).", MsgType.Bad); }
+                    if (player.Has("hydrated"))
+                    {
+                        RemoveStatus(player, "hydrated");
+                        Msg("Żel Nawadniający zastępuje wodę potrzebną dziś na pustyni.", MsgType.Good);
+                    }
+                    else if (!RemoveItem("water", 1))
+                    {
+                        if (player.Has("sun_ward"))
+                        {
+                            RemoveStatus(player, "sun_ward");
+                            Msg("Ochrona przed słońcem pozwala przetrwać dzisiejszy żar bez wody.", MsgType.Good);
+                        }
+                        else
+                        { int d = Math.Max(3, stats.MaxHp / 10); pc.hp -= d; Msg("Żar Tigarusa i brak wody (−" + d + " PZ).", MsgType.Bad); }
+                    }
                 }
+                if (hibernating && !included) RemoveStatus(player, "hibernation");
                 // nocleg – regeneracja
                 state.travelWeatherFatigue = WeatherAfterSleep(OutstandingWeatherFatigue);
                 pc.fatigue = TravelRestFloor + state.travelWeatherFatigue;

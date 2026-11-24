@@ -176,6 +176,7 @@ namespace Arthalion.UnityGame
         {
             if (panel == Panel.Shop || panel == Panel.Craft || panel == Panel.Rest || panel == Panel.Altar || panel == Panel.Contracts || panel == Panel.Dialogue || panel == Panel.KainerAltar || panel == Panel.Storage) panel = Panel.None;
             targeting = null;
+            game.CancelItemThrow();
             pendingInteract = null;
         }
 
@@ -440,7 +441,7 @@ namespace Arthalion.UnityGame
             {
                 if (dragActive) { CancelInvDrag(); return true; }
                 if (renameKind != null) { renameKind = null; GUIUtility.keyboardControl = 0; return true; }
-                if (targeting != null) { targeting = null; return true; }
+                if (targeting != null) { targeting = null; game.CancelItemThrow(); return true; }
                 if (panel == Panel.Dialogue) return true;
                 if (panel == Panel.Storage && stQtyStack != null) { stQtyStack = null; return true; }   // Esc zamyka najpierw okno liczby sztuk
                 if (panel == Panel.Shop && qtyMode != null) { qtyMode = null; return true; }
@@ -577,7 +578,7 @@ namespace Arthalion.UnityGame
                 var t = hoverTile.Value;
                 if (e.button == 1)
                 {
-                    if (targeting != null) targeting = null;
+                    if (targeting != null) { targeting = null; game.CancelItemThrow(); }
                     else { game.autoPath = null; pendingAction = null; OpenTileMenu(t); }
                     e.Use(); return;
                 }
@@ -678,7 +679,7 @@ namespace Arthalion.UnityGame
             targeting = null;
             if (tg == CompanionGotoTarget) { game.CompanionGoTo(t); return; }
             if (tg == "shoot") game.ShootAt(t);
-            else if (tg.StartsWith("throw:")) game.ThrowItem(tg.Substring(6), t);
+            else if (tg.StartsWith("throw:")) { game.ThrowItem(tg.Substring(6), t); game.CancelItemThrow(); }
             else game.UseAbility(tg, t);
             AfterPlayerAction();
         }

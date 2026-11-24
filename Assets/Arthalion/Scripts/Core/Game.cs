@@ -236,6 +236,7 @@ namespace Arthalion
         /// <summary>Raz na turę: czas, statusy, regeneracja, głód.</summary>
         void TurnTick(RestProgress rest)
         {
+            float hungerSaving = stats.Mod("hunger_saving");
             int prevDay = state.time.day;
             int prevHour = Calendar.Hour(state.time);
             Calendar.AddSeconds(state.time, db.config.secondsPerTurn);
@@ -258,7 +259,7 @@ namespace Arthalion
             RestoreOverTime(ref c.hp, ref regenAcc, hpRate / 100f, stats.MaxHp);
             RestoreOverTime(ref c.energy, ref energyAcc, stats.EnergyRegenPer100Turns / 100f, stats.MaxEnergy);
             double hours = db.config.secondsPerTurn / 3600.0;
-            c.food = rest == null ? (float)FoodAfterTurn(c.food, hours) : rest.AdvanceFood(c.food, hours);
+            c.food = rest == null ? (float)FoodAfterTurn(c.food, hours, hungerSaving) : rest.AdvanceFood(c.food, hours, hungerSaving);
             TickLight();
             TickJail();
             CheckGraveScent();
@@ -562,11 +563,11 @@ namespace Arthalion
                 {
                     var savedPosition = new P2(px, py);
                     var occupant = level.ActorAt(px, py);
-                    var position = occupant == null || occupant == player ? savedPosition : FreeSpotNear(savedPosition);
-                    if (level.ActorAt(position.x, position.y) == null || position == player.Pos)
+                    var position = occupant == null || occupant == player ? savedPosition : FindFreeSpotNear(savedPosition);
+                    if (position is P2 spot)
                     {
-                        player.x = position.x;
-                        player.y = position.y;
+                        player.x = spot.x;
+                        player.y = spot.y;
                     }
                 }
                 CompanionToPlayerAfterLoad();

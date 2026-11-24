@@ -1,6 +1,7 @@
 // Arthalion RPG - lokacje, poziomy lochów, zapis stanu poziomów, potwory, Ostatnia Podróż (śmierć).
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 
 namespace Arthalion
@@ -162,12 +163,15 @@ namespace Arthalion
             }
             scen = null;
             ApplyLevelState(ls);
+            if (VisionMatches(level) && !level.objects.Exists(o => !o.open && VisionChest(o)))
+                state.treasureVision = null;
             UpdateDeathGate();
             ApplyHouse();
             if (locId == "las_ostatniej_piesni" && Var("arenda_tiara_decided") > 0)
                 foreach (var o in level.objects)
                     if (o.kind == "chest" && o.items.RemoveAll(s => s.id == "stone_tiara") > 0) SaveObjectState(o);
             ApplyJailToLevel();
+            PlacePlayer(entry);
             PopulateLevel(ls, ld, reloading: entry == null);
             if (previousActors != null)
                 foreach (var actor in level.actors)
@@ -185,7 +189,6 @@ namespace Arthalion
             ApplyArendaGrove();
             UpdateStoryObjectVisuals();
             ApplyThadwenFields();
-            PlacePlayer(entry);
             PlaceCompanion();
             EnsureDuelChampion();
             PlaceIslandBounty();
@@ -390,6 +393,9 @@ namespace Arthalion
         }
 
         public P2 FreeSpotNear(P2 p)
+            => FindFreeSpotNear(p) ?? throw new InvalidOperationException("Brak wolnego pola w pobliżu.");
+
+        P2? FindFreeSpotNear(P2 p, Func<P2, bool> accepts = null)
         {
             for (int r = 0; r < 20; r++)
                 for (int dy = -r; dy <= r; dy++)
@@ -401,19 +407,25 @@ namespace Arthalion
                         var o = level.ObjectAt(x, y);
                         if (o != null && (o.kind == "exit" && r > 0)) continue;
                         if (level.map.G(x, y).water && level.map.G(x, y).moveCost > 1.5f) continue;
-                        return new P2(x, y);
+                        var spot = new P2(x, y);
+                        if (accepts == null || accepts(spot)) return spot;
                     }
-            return p;
+            return null;
         }
 
         void ApplyLevelState(LevelState ls)
         {
+            bool dragonLootArea = level.locationId == "dolina_kosci" || level.locationId == "smocze_lasy";
             foreach (var o in level.objects)
             {
                 if (!ls.objects.TryGetValue(o.id, out var so)) continue;
                 bool genLocked = o.locked;
                 o.open = so.open; o.used = so.used; o.regrowDay = so.regrowDay;
                 if (o.kind == "chest" || o.kind == "corpse") { o.items = new List<ItemStack>(); foreach (var it in so.items) o.items.Add(it.Clone()); }
+                // W starszych zapisach losowe skrzynie mogły już mieć smocze serce.
+                if (o.kind == "chest" && dragonLootArea && ChestRefills(o)
+                    && o.items.RemoveAll(s => s.id is "ruby_heart" or "emerald_heart" or "sapphire_heart" or "diamond_heart" or "aquamarine_heart") > 0)
+                    SaveObjectState(o);
                 if (o.kind == "chest" && so.open) o.locked = false;
                 if (o.kind == "chest" && o.data2 == "owned" && o.open && o.regrowDay >= 0 && state.time.day >= o.regrowDay) RestockContainer(o, genLocked);
                 if (o.kind == "chest") RefillChest(o);
@@ -474,6 +486,7 @@ namespace Arthalion
             var so = new SavedObject { id = o.id, open = o.open, used = o.used, regrowDay = o.regrowDay };
             foreach (var it in o.items) so.items.Add(it.Clone());
             ls.objects[o.id] = so;
+            if (o.open && VisionMatches(level) && VisionChest(o)) state.treasureVision = null;
         }
 
         public void SaveLevelState()
@@ -525,6 +538,103 @@ namespace Arthalion
                 for (int i = 0; i < e.Length && (i >> 3) < bytes.Length; i++) e[i] = (bytes[i >> 3] & (1 << (i & 7))) != 0;
             }
             catch { }
+        }
+
+        public bool VisionMatches(Level area) => area != null && !area.isEncounter && !area.isDeathRealm
+            && state.treasureVision is TreasureVision vision && area.locationId == vision.location && area.depth == vision.depth;
+
+        bool VisionChest(MapObject chest)
+        {
+            var vision = state.treasureVision;
+            return chest.kind == "chest" && chest.id == vision.chestId
+                && chest.x >= vision.x && chest.x < vision.x + TreasureVision.AreaSize
+                && chest.y >= vision.y && chest.y < vision.y + TreasureVision.AreaSize;
+        }
+
+        long TreasureValue(List<ItemStack> items)
+        {
+            long value = 0;
+            foreach (var stack in items)
+            {
+                var item = db.Item(stack.id);
+                if (item?.type == "quest") return 0;
+                value += (long)Gear.Value(db, stack) * stack.count;
+            }
+            return value;
+        }
+
+        MapObject FindUnseenTreasure(Level area, LevelState saved = null)
+        {
+            if (!string.IsNullOrEmpty(saved?.explored)) DecodeExplored(saved.explored, area.map.explored);
+            MapObject best = null;
+            const int minimumTreasureValue = 150;
+            long bestValue = minimumTreasureValue - 1;
+            foreach (var chest in area.objects)
+            {
+                if (chest.kind != "chest" || chest.data2 != null || !string.IsNullOrEmpty(chest.script)
+                    || chest.open || area.map.explored[area.map.I(chest.x, chest.y)]) continue;
+                SavedObject previous = null;
+                saved?.objects.TryGetValue(chest.id, out previous);
+                if (previous?.open == true || previous?.used == true) continue;
+                long value = TreasureValue(previous?.items ?? chest.items);
+                if (value <= bestValue) continue;
+                best = chest;
+                bestValue = value;
+            }
+            return best;
+        }
+
+        bool RevealTreasure()
+        {
+            if (state.treasureVision != null)
+            {
+                Msg("Wciąż pamiętasz poprzednią wizję. Zaznaczony obszar jest na mapie.", MsgType.Info);
+                OnOpenScreen?.Invoke("prophecy");
+                return false;
+            }
+            if (level != null && !level.isEncounter && !level.isDeathRealm && FindUnseenTreasure(level) is MapObject here)
+                return MarkTreasure(level, here);
+
+            var origin = db.Location(state.worldNode ?? state.location);
+            var generator = new MapGenerator(db);
+            bool winter = Calendar.IsWinter(state.time);
+            foreach (var location in db.locations.Values.Where(d => state.locations.TryGetValue(d.id, out var known)
+                         && known.discovered && (string.IsNullOrEmpty(d.reqFlag) || Var(d.reqFlag) > 0))
+                     .OrderBy(d => origin == null ? 0 : (d.x - origin.x) * (d.x - origin.x) + (d.y - origin.y) * (d.y - origin.y))
+                     .ThenBy(d => d.id, StringComparer.Ordinal))
+            {
+                var known = state.locations[location.id];
+                for (int depth = 0; depth <= location.LevelCount; depth++)
+                {
+                    if (level != null && level.locationId == location.id && level.depth == depth) continue;
+                    var structure = location.TowerFloor(depth) > 0 ? location.tower : location.dungeon;
+                    if (depth > 0 && !string.IsNullOrEmpty(structure?.reqFlag) && Var(structure.reqFlag) == 0) continue;
+                    known.levels.TryGetValue(depth.ToString(), out var saved);
+                    if (depth > 0 && structure?.entrance == "story" && saved == null) continue;
+                    long seed = LevelSeed(location.id, depth);
+                    var area = generator.Generate(location, depth, seed, winter);
+                    var chest = FindUnseenTreasure(area, saved);
+                    if (chest == null) continue;
+                    // Wizja na trasie musi pozostać aktualna po zmianie pory roku.
+                    var otherSeason = generator.Generate(location, depth, seed, !winter);
+                    if (!otherSeason.objects.Exists(o => o.kind == "chest" && o.id == chest.id && o.x == chest.x && o.y == chest.y)) continue;
+                    return MarkTreasure(area, chest);
+                }
+            }
+            Msg("Sen nie wskazuje tu żadnej nieodkrytej skrzyni. Zachowujesz eliksir.", MsgType.Info);
+            return false;
+        }
+
+        bool MarkTreasure(Level area, MapObject chest)
+        {
+            int size = TreasureVision.AreaSize;
+            state.treasureVision = new TreasureVision
+            {
+                location = area.locationId, depth = area.depth, chestId = chest.id,
+                x = Math.Min(chest.x / size * size, Math.Max(0, area.map.w - size)),
+                y = Math.Min(chest.y / size * size, Math.Max(0, area.map.h - size))
+            };
+            return true;
         }
 
         // -------------------------------------------------- zaludnianie poziomu
@@ -621,9 +731,10 @@ namespace Arthalion
                             && level.pendingNpcs.Find(p => p.npc == sa.npc) is PendingNpc shore && P2.Cheb(new P2(shore.x, shore.y), dock) >= 6)
                         {
                             home = new P2(shore.x, shore.y);
-                            pos = FreeSpotNear(home);
+                            pos = home;
                         }
                         var n = CreateNpc(sa.npc, sa.role, sa.race, pos.x, pos.y, sa.shop, sa.dialogue, sa.god, sa.name, sa.generic, sa.outfit, sa.gender);
+                        if (n == null) continue;
                         n.hostile = sa.hostile; n.home = home;
                         if (sa.uid != 0) restored[sa.uid] = n;
                         RestoreNpcHp(n, sa);
@@ -639,9 +750,8 @@ namespace Arthalion
                     if (!string.IsNullOrEmpty(np.reqVar) && Var(np.reqVar) == 0) continue;
                     if (CanPlaceNamedNpc(np.npc, ld))
                     {
-                        var p = FreeSpotNear(new P2(np.x, np.y));
-                        CreateNpc(np.npc, np.role, np.race, p.x, p.y, np.shop, np.dialogue, np.god, np.name, false, np.outfit);
-                        present.Add(np.npc);
+                        if (CreateNpc(np.npc, np.role, np.race, np.x, np.y, np.shop, np.dialogue, np.god, np.name, false, np.outfit) != null)
+                            present.Add(np.npc);
                     }
                     else { var su = SuccessorFor(np.npc, ld); if (su != null && !present.Contains(su)) { CreateNpc(su, null, null, np.x, np.y, null, null, null, null, false, null); present.Add(su); } }
                 }
@@ -798,11 +908,12 @@ namespace Arthalion
 
         public NpcActor CreateNpc(string npcId, string role, string race, int x, int y, string shop, string dialogue, string god, string name, bool generic, string outfit, string gender = null)
         {
+            if (!(FindFreeSpotNear(new P2(x, y)) is P2 p)) return null;
             var def = db.Npc(npcId);
             var n = new NpcActor
             {
                 uid = NewUid(), npcId = npcId, def = def, role = role ?? def?.role ?? "villager", race = race ?? def?.race ?? "human",
-                x = x, y = y, home = new P2(x, y), faction = Faction.Town, shop = shop ?? def?.shop, dialogue = dialogue ?? def?.dialogue,
+                x = p.x, y = p.y, home = p, faction = Faction.Town, shop = shop ?? def?.shop, dialogue = dialogue ?? def?.dialogue,
                 god = god ?? def?.god, generic = generic, outfit = outfit ?? def?.outfit
             };
             // płeć: nazwany – z definicji; zapisany – z zapisu albo (dawne zapisy) z imienia; nowy – wg roli, a imię do płci
@@ -860,7 +971,11 @@ namespace Arthalion
                 p = water.Value;
             }
             else if (id == "topielica" && seekWater && FreeWaterNear(md, p, 8, shallowOnly: true) is P2 water) p = water;
-            else if (findFree || level.Blocked(x, y) || level.ActorAt(x, y) != null) p = FreeSpotNear(p);
+            else if (findFree || level.Blocked(x, y) || level.ActorAt(x, y) != null)
+            {
+                if (!(FindFreeSpotNear(p) is P2 spot)) return null;
+                p = spot;
+            }
             var m = new MonsterActor
             {
                 uid = NewUid(), def = md, name = md.name, x = p.x, y = p.y, home = p,

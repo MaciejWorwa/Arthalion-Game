@@ -2,8 +2,8 @@ from common import write, clean
 
 # ---------------- statusy ----------------
 S = []
-def st(id, name, desc, color, good=False, dot=0, dotType=None, hot=0, stun=False, root=False, stealth=False, fear=False, mods=None, stack=False, travel=None):
-    S.append(clean({"id":id,"name":name,"desc":desc,"color":color,"good":good,"dot":dot,"dotType":dotType,"hot":hot,"stun":stun,"root":root,"stealth":stealth,"fear":fear,"mods":mods or {},"stack":stack,"travel":travel}))
+def st(id, name, desc, color, good=False, dot=0, dotType=None, hot=0, stun=False, root=False, stealth=False, fear=False, mods=None, stack=False, travel=None, scaleModsWithPower=None):
+    S.append(clean({"id":id,"name":name,"desc":desc,"color":color,"good":good,"dot":dot,"dotType":dotType,"hot":hot,"stun":stun,"root":root,"stealth":stealth,"fear":fear,"mods":mods or {},"stack":stack,"travel":travel,"scaleModsWithPower":scaleModsWithPower}))
 st("bleed","Krwawienie","Rana broczy krwią, dopóki nie zakrzepnie – kolejne rany się sumują. Bandaż albo maść z szarzycy tamuje krwawienie od razu.","#c02020",dot=2,dotType="bleed",stack=True,travel="keep")
 st("poison","Zatrucie","Trucizna długo sączy się w żyłach, a kolejne dawki się sumują. Napar z Szarzycy osłabia zatrucie, Odtrutka usuwa je całkiem.","#7ac040",dot=1,dotType="poison",stack=True,travel="keep")
 st("burning","Podpalenie","Płonie!","#ff7a20",dot=3,dotType="fire")
@@ -21,8 +21,8 @@ st("bear_roar","Ryk niedźwiedzia","Ogłuszający ryk wybija z rytmu.","#a07850"
 st("bear_roar_2","Ryk niedźwiedzia","Ogłuszający ryk wybija z rytmu.","#a07850",mods={"acc":-10})
 st("blind","Oślepienie","Prawie nic nie widzi.","#e0e0e0",mods={"acc":-30,"sight":-5})
 st("drown","Topiel","Woda wypełnia płuca.","#3070e0",dot=3,dotType="water",mods={"speed":-10})
-st("shocked","Porażenie","Mięśnie drgają od wyładowań.","#ffff40",dot=1,dotType="air",mods={"acc":-10,"evasion":-5})
-st("corroded","Korozja","Pancerz przeżarty kwasem.","#a0a040",mods={"armor":-2},travel="keep")
+st("shocked","Porażenie","Mięśnie drgają od wyładowań.","#ffff40",dot=1,dotType="air",mods={"acc":-10,"evasion":-5},scaleModsWithPower=True)
+st("corroded","Korozja","Pancerz przeżarty kwasem.","#a0a040",mods={"armor":-2},travel="keep",scaleModsWithPower=True)
 st("confused","Dezorientacja","Świat wiruje.","#d080ff",mods={"acc":-12,"evasion":-10})
 st("hallucination","Halucynacje","Widzi rzeczy, których nie ma.","#ff80ff",mods={"acc":-10,"sight":-2,"wola":-1})
 st("spores","Zarodniki","Zarodniki Mykari kiełkują w ciele.","#80a060",dot=1,dotType="poison",stack=True,travel="keep")
@@ -43,7 +43,7 @@ st("ice_armor","Lodowy pancerz","Warstwa lodu chroni ciało.","#aeeeff",good=Tru
 st("haste","Wicher","Wiatr niesie twoje kroki.","#f4f4a0",good=True,mods={"speed":35,"evasion":5})
 st("regeneration","Regeneracja","Rany zasklepiają się szybciej.","#7dff7d",good=True,hot=2,travel="keep")
 st("healing_slow","Gojenie","Powolne leczenie.","#7dff7d",good=True,hot=1,travel="keep")
-st("awareness","Uważność","Wyostrzone zmysły.","#ffffa0",good=True,mods={"sight":2,"crit":5,"acc":5},travel="keep")
+st("awareness","Uważność","Wyostrzone zmysły i pewniejsza ręka.","#ffffa0",good=True,mods={"percepcja":1,"sight":2,"crit":5,"acc":5},travel="keep")
 st("night_vision","Esencja Nocy","Widzisz w niemal całkowitych ciemnościach.","#a0a0ff",good=True,mods={"darkvision":7},travel="keep")
 st("battle_fury","Zapał bojowy","Krew wrze przed walką.","#ff6040",good=True,mods={"dmg":0.2,"acc":5})
 st("camouflaged","Kamuflaż","Liście, błoto i bezruch – skradając się, jesteś niemal niewidoczny.","#5a7a3a",good=True)
@@ -57,7 +57,7 @@ st("coat_paralyze","Jad Hasai na ostrzu","Trafiony może zostać sparaliżowany.
 st("coat_shocked","Olej Gromowy","Broń trzeszczy od wyładowań.","#ffff40",good=True)
 st("coat_corroded","Kwasowa powłoka","Ostrze pokrywa żrąca maź – przeżera pancerz trafionego i parzy go kwasem.","#c8d040",good=True)
 st("smoke_cover","Zasłona dymna","Gęsty dym zasłania cię przed wzrokiem wrogów – możesz zacząć się skradać mimo walki.","#9a9aa8",good=True)
-st("luck","Szczęście","Los ci sprzyja.","#ffd700",good=True,mods={"crit":8,"acc":5,"evasion":3,"alchemy_luck":0.1},travel="keep")
+st("luck","Szczęście","Los sprzyja w walce i w alchemii.","#ffd700",good=True,mods={"crit":12,"acc":8,"evasion":6,"alchemy_luck":0.2},travel="keep")
 st("warmth","Rozgrzanie","Ciepło rozlewa się po ciele.","#ffb070",good=True,mods={"resist_ice":0.25},travel="keep")
 st("calm","Spokojna głowa","Strach nie ma do ciebie dostępu.","#c0e0c0",good=True,mods={"stun_resist":0.4,"wola":1},travel="keep")
 st("stimulant","Pobudzenie","Serce bije szybciej, zmęczenie znika.","#ff5050",good=True,mods={"speed":10,"acc":5},travel="keep")
@@ -68,9 +68,11 @@ st("deep_lungs","Płuca głębin","Woda nie dławi płuc, a jej napór słabnie.
 st("masked_magic","Maskujący atrament","Iskry twoich zaklęć gasną w smugach atramentu – z daleka nikt ich nie dostrzeże.","#6a5a8a",good=True,mods={"witness_range":-4},travel="keep")
 st("coldproof","Ochrona przed mrozem","Maść chroni przed odmrożeniami.","#c8f0ff",good=True,mods={"resist_ice":0.45},travel="keep")
 st("insulated","Izolacja","Wyładowania spływają po skórze.","#ffff90",good=True,mods={"resist_air":0.5},travel="keep")
-st("sun_ward","Maść Lustrzana","Odbija światło i żar.","#fff0a0",good=True,mods={"resist_fire":0.25},travel="keep")
+st("sun_ward","Ochrona przed słońcem","Chroni przed ogniem i jedną dobą żaru na szlaku, gdy zabraknie wody.","#fff0a0",good=True,mods={"resist_fire":0.25},travel="keep")
+st("hydrated","Nawodnienie","Zastępuje wodę na jedną dobę drogi przez pustynię w porze Tigarusa.","#75d7e5",good=True,travel="keep")
 st("stone_skin_salve","Maść Kamiennej Skóry","Skóra tymczasowo twardnieje.","#a09080",good=True,mods={"armor":3},travel="keep")
-st("focused","Skupienie","Błogosławiony eliksir wzmacnia zaklęcia.","#c0a0ff",good=True,mods={"spell":0.25},travel="keep")
+st("focused","Skupienie","Zaklęcia zyskują moc.","#c0a0ff",good=True,mods={"spell":0.25},travel="keep")
+st("storm_focus","Skupienie Burzy","Zaklęcia powietrza są silniejsze, a energia wraca szybciej.","#a9caff",good=True,mods={"spell_air":0.2,"energy_regen":0.5},travel="keep")
 for el, name, color in [("fire","Ochrona przed ogniem","#ff7a2a"),("earth","Ochrona przed ziemią","#a57855"),
                         ("air","Ochrona przed powietrzem","#ffff90"),("ice","Ochrona przed mrozem","#c8f0ff"),
                         ("water","Ochrona przed wodą","#2f7fd0")]:
@@ -82,7 +84,7 @@ st("mist_veil","Zasłona mgły","Mgła Vinriego otula cię.","#c0d0e0",good=True
 st("sanctified","Uświęcenie","Moc bogów chroni przed śmiercią.","#ffffc0",good=True,mods={"armor":2,"resist_death":0.4})
 st("summoned","Przywołanie","Istota przywołana – zniknie po czasie.","#ffffff",good=True)
 st("strength","Siła wargula","Kaloryczne mleko daje moc.","#e0c0a0",good=True,mods={"sila":1,"regen":0.5},travel="keep")
-st("hibernation","Hibernacja","Metabolizm zwolniony – głód i zimno niestraszne.","#b0e0ff",good=True,mods={"resist_ice":0.4,"speed":-10},travel="keep")
+st("hibernation","Hibernacja","W lokacjach spowalnia utratę sytości. Na szlaku zastępuje prowiant na jedną dobę.","#b0e0ff",good=True,mods={"resist_ice":0.4,"hunger_saving":0.5,"speed":-10},travel="keep")
 write("statuses", S)
 
 # ---------------- cechy ----------------

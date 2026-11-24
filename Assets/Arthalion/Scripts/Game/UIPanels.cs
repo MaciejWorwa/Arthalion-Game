@@ -507,11 +507,14 @@ namespace Arthalion.UnityGame
             list.Sort(InvComparison(c.inventory));
             var gr = new Rect(gx, gy, gw, r.yMax - 16 - gy);
             GUI.Box(gr, "", UIStyle.panelDark);
-            float cell = 56, gap = 4;
-            int cols = Mathf.Max(1, Mathf.FloorToInt((gw - 24 + gap) / (cell + gap)));
-            int rows = (list.Count + cols - 1) / cols;
-            var view = new Rect(0, 0, gw - 24, Mathf.Max(gr.height - 10, rows * (cell + gap) + 4));
             var scrollR = new Rect(gr.x + 5, gr.y + 5, gw - 10, gr.height - 10);
+            var scrollbar = GUI.skin.verticalScrollbar;
+            // Rezerwuj miejsce na pionowy pasek, żeby siatka mieściła się również w pełnym plecaku.
+            float viewWidth = Mathf.Max(0, scrollR.width - scrollbar.fixedWidth - scrollbar.margin.left);
+            float cell = 56, gap = 4;
+            int cols = Mathf.Max(1, Mathf.FloorToInt(viewWidth / (cell + gap)));
+            int rows = (list.Count + cols - 1) / cols;
+            var view = new Rect(0, 0, viewWidth, Mathf.Max(scrollR.height, rows * (cell + gap) + 4));
             bool inGrid = scrollR.Contains(mouse);
             ItemStack cellHover = null; bool cellAfter = false;
             if (dragActive && ev.type == EventType.MouseDrag && inGrid)   // przeciąganie przy krawędzi przewija siatkę

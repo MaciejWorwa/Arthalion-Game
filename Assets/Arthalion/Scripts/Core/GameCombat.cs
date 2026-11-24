@@ -91,7 +91,7 @@ namespace Arthalion
         float StatusMod(Actor a, string key)
         {
             float v = 0;
-            foreach (var s in a.statuses) { var sd = db.Status(s.id); if (sd != null) v += U.GetOr(sd.mods, key) * (sd.stack ? Math.Max(1, s.power) : 1); }
+            foreach (var s in a.statuses) { var sd = db.Status(s.id); if (sd != null) v += sd.ScaledMod(key, U.GetOr(sd.mods, key), s.power, s.strength); }
             return v;
         }
         public int ActorMaxHp(Actor a) => a == player ? stats.MaxHp : a.maxHp;
@@ -255,10 +255,11 @@ namespace Arthalion
                             "paralyze" => 3,
                             _ => 4 + s.power
                         };
-                        float chance = 0.7f;
+                        float chance = CoatingChance(s.strength);
                         if (status == "paralyze") chance *= 1f - Math.Max(0f, ActorResist(def, "poison"));
-                        TryApply(def, new EffectRef { status = status, duration = duration, chance = chance, power = s.power }, att);
-                        if (status == "corroded" && !def.dead) ApplyDamage(def, rng.Range(2, 4) + 2 * (Math.Max(1, s.power) - 1), "acid", att);   // Kwasowa powłoka 2–4, Skałożer (moc 2) 4–6
+                        int statusPower = status == "corroded" ? 1 : s.power;   // moc kwasowej powłoki zwiększa obrażenia, siłę korozji zwiększa Smoczy Kwas
+                        TryApply(def, new EffectRef { status = status, duration = duration, chance = chance, power = statusPower }, att, strength: s.strength);
+                        if (status == "corroded" && !def.dead) ApplyDamage(def, (rng.Range(2, 4) + 2 * (Math.Max(1, s.power) - 1)) * s.strength, "acid", att);   // Kwasowa powłoka 2–4, Skałożer (moc 2) 4–6
                     }
                 }
             }
@@ -471,10 +472,16 @@ namespace Arthalion
         }
 
         // -------------------------------------------------- statusy
-        public void TryApply(Actor target, EffectRef e, Actor src)
+        public static int QualityThrowDuration(EffectRef e, int q) => (int)Math.Round(e.duration * QualityMultiplier(q));
+        public static float QualityThrowChance(EffectRef e, int q) => Math.Min(1f, e.chance + 0.05f * Math.Max(0, q));
+        public static float CoatingChance(float strength) => Math.Min(1f, 0.7f + (strength - 1f) / 3f);
+        public static int StatusTickAmount(int amount, int power, float strength)
+            => (int)Math.Round(amount * Math.Max(1, power) * strength);
+
+        public void TryApply(Actor target, EffectRef e, Actor src, int quality = 0, float strength = 1f)
         {
             if (e == null || string.IsNullOrEmpty(e.status) || target.dead) return;
-            if (!rng.Chance(e.chance)) return;
+            if (!rng.Chance(QualityThrowChance(e, quality))) return;
             var sd = db.Status(e.status);
             if (sd == null) return;
             // odporności na statusy
@@ -488,7 +495,8 @@ namespace Arthalion
                 // Siła Woli chroni umysł: strach, dezorientacja, halucynacje, uśpienie
                 if (target == player && (sd.fear || e.status == "confused" || e.status == "hallucination" || e.status == "sleep") && rng.Chance(MindResist())) { Msg("Siła woli pozwala ci się otrząsnąć (" + sd.name + ").", MsgType.Good); return; }
             }
-            AddStatus(target, e.status, e.duration, e.power, src == player ? PlayerSource : src?.name);
+            AddStatus(target, e.status, QualityThrowDuration(e, quality), e.power, src == player ? PlayerSource : src?.name,
+                strength: sd.stack ? 1f : strength * QualityMultiplier(quality));
         }
 
         /// <summary>Szansa gracza na oparcie się efektom umysłowym: 5% za każdy punkt Siły Woli powyżej 5 (maks. 40%).</summary>
@@ -497,9 +505,10 @@ namespace Arthalion
         /// <summary>Znacznik źródła stanu nałożonego przez gracza (StatusInstance.source).</summary>
         public const string PlayerSource = "@gracz";
 
-        public void AddStatus(Actor target, string id, int turns, int power = 1, string source = null, bool elapseOnTravel = false)
+        public void AddStatus(Actor target, string id, int turns, int power = 1, string source = null, bool elapseOnTravel = false, float strength = 1f)
         {
             if (id == "venom") { id = "poison"; power *= 2; }   // dawny „Jad” = Zatrucie o podwójnej mocy (stare zapisy)
+            if (id == "drown" && target.Has("deep_lungs")) return;
             if (id == "fear" && target == player && RelentlessActive) { Msg("Nie ma w tobie miejsca na strach – Nieustępliwy.", MsgType.Info); return; }
             if (id == "fear" && target == player && player.Has("grave_chill")) { Msg("Strach nie ma do ciebie dostępu – Chłód grobu.", MsgType.Info); return; }
             var sd = db.Status(id);
@@ -507,14 +516,23 @@ namespace Arthalion
             // Znachor: zatrucie i krwawienie trwają u ciebie krócej
             if (target == player && (id == "poison" || id == "bleed") && turns < 9999) { float ds = U.Clamp(stats.Mod("dot_short"), 0f, 0.8f); if (ds > 0) turns = Math.Max(1, (int)Math.Round(turns * (1 - ds))); }
             var ex = target.GetStatus(id);
+            // Słabsza wersja nie przedłuża silniejszej, a silniejsza ma własny czas działania.
+            if (ex != null && !sd.stack && (sd.scaleModsWithPower || strength != ex.strength))
+            {
+                float oldStrength = ex.strength * ex.power;
+                float newStrength = strength * power;
+                if (newStrength < oldStrength) return;
+                if (newStrength > oldStrength) { ex.turns = 0; ex.power = power; }
+            }
             if (ex != null)
             {
                 if (turns > ex.turns) ex.elapseOnTravel = elapseOnTravel;
                 ex.turns = Math.Max(ex.turns, turns);
                 if (source != null) ex.source = source;   // ostatnia dawka decyduje, czyje jest zabójstwo trucizną
                 if (sd.stack) ex.power = Math.Min(10, ex.power + power); else ex.power = Math.Max(ex.power, power);
+                ex.strength = strength;
             }
-            else target.statuses.Add(new StatusInstance { id = id, turns = turns, power = power, source = source, elapseOnTravel = elapseOnTravel });
+            else target.statuses.Add(new StatusInstance { id = id, turns = turns, power = power, source = source, elapseOnTravel = elapseOnTravel, strength = strength });
             if (target == player) { Msg((sd.good ? "Zyskujesz: " : "Cierpisz: ") + sd.name + ".", sd.good ? MsgType.Good : MsgType.Bad); stats.Recalc(); }
             else if (CanSee(target)) Fx("text", target.Pos, target.Pos, sd.name, sd.color);
         }
@@ -548,7 +566,7 @@ namespace Arthalion
                 if (sd == null) { a.statuses.Remove(s); continue; }
                 if (sd.dot > 0)
                 {
-                    int d = sd.dot * Math.Max(1, s.power);
+                    int d = StatusTickAmount(sd.dot, s.power, s.strength);
                     // trucizna, krwawienie, ogień zadane przez gracza: zabójstwo liczy się graczowi (PD, bestiariusz, zadania)
                     ApplyDamage(a, d, sd.dotType, s.source == PlayerSource && a != player ? player : null);
                     if (a == player && !player.dead) Msg(sd.name + ": -" + d + " PZ", MsgType.Damage);
@@ -556,7 +574,7 @@ namespace Arthalion
                 }
                 if (sd.hot > 0)
                 {
-                    int h = sd.hot * Math.Max(1, s.power);
+                    int h = StatusTickAmount(sd.hot, s.power, s.strength);
                     Heal(a, h, false);
                 }
                 if (s.turns < 9999) s.turns--;
@@ -873,13 +891,14 @@ namespace Arthalion
             return "Piętno żywiołu narasta.";
         }
 
-        public void ExecuteAbility(Actor caster, AbilityDef ab, P2 target)
+        public void ExecuteAbility(Actor caster, AbilityDef ab, P2 target, int throwQuality = 0)
         {
             bool isPlayer = caster == player;
             float power = 1f;
             if (isPlayer && !string.IsNullOrEmpty(ab.element)) power = stats.SpellPower(ab.element);
             else if (isPlayer && ab.holy) power = stats.PrayerPower;
             else if (!isPlayer) power = 1 + caster.Level * 0.05f;
+            power *= QualityMultiplier(throwQuality);
             // magia śmierci to grzech wobec każdego boga (poza Kainerem)
             if (isPlayer && ab.element == "death" && !string.IsNullOrEmpty(state.pc.god) && state.pc.god != "kainer") ChangeFaith(-10);
             string damageType = ab.damageTypes.Count > 0 ? ab.damageTypes[rng.Next(ab.damageTypes.Count)] : ab.damage?.type;
@@ -987,7 +1006,7 @@ namespace Arthalion
                                 if (++n > ab.range) break;
                                 if (level.Opaque(p.x, p.y)) break;
                                 var a = level.ActorAt(p.x, p.y);
-                                if (a != null && a != caster) SpellHit(caster, a, ab, power, damageType);
+                                if (a != null && a != caster) SpellHit(caster, a, ab, power, damageType, throwQuality);
                                 Fx("spell", p, p, null, col, 0);
                             }
                         }
@@ -995,13 +1014,13 @@ namespace Arthalion
                         {
                             Fx("projectile", caster.Pos, target, null, col, 0, ab.projectile ?? "orb");
                             bool excludeCaster = caster is MonsterActor && ab.windup > 0;
-                            AreaEffect(caster, ab, target, power, col, excludeCaster, damageType);
+                            AreaEffect(caster, ab, target, power, col, excludeCaster, damageType, throwQuality);
                         }
                         else
                         {
                             var a = level.ActorAt(target.x, target.y);
                             Fx("projectile", caster.Pos, target, null, col, 0, ab.projectile ?? "orb");
-                            if (a != null) SpellHit(caster, a, ab, power, damageType);
+                            if (a != null) SpellHit(caster, a, ab, power, damageType, throwQuality);
                         }
                         if (ab.heal > 0 && ab.target != "self")
                         {
@@ -1030,7 +1049,7 @@ namespace Arthalion
             return AreHostile(caster, a) || a == player;
         }
 
-        void AreaEffect(Actor caster, AbilityDef ab, P2 center, float power, string col, bool excludeCaster, string damageType)
+        void AreaEffect(Actor caster, AbilityDef ab, P2 center, float power, string col, bool excludeCaster, string damageType, int throwQuality = 0)
         {
             Fx("spell", center, center, null, col, Math.Max(1, ab.radius));
             foreach (var a in level.actors.ToArray())
@@ -1040,11 +1059,11 @@ namespace Arthalion
                 if (P2.Cheb(a.Pos, center) > ab.radius) continue;
                 if (!Fov.LineOfSight(level, center, a.Pos) && a.Pos != center) continue;
                 if (ab.target == "self" && !AreHostileOrPlayerTarget(caster, a)) continue;
-                SpellHit(caster, a, ab, power, damageType);
+                SpellHit(caster, a, ab, power, damageType, throwQuality);
             }
         }
 
-        void SpellHit(Actor caster, Actor a, AbilityDef ab, float power, string damageType)
+        void SpellHit(Actor caster, Actor a, AbilityDef ab, float power, string damageType, int throwQuality)
         {
             if (ab.damage != null && ab.damage.max > 0 && ab.unholyOnly && !IsUnholy(a))
             {
@@ -1066,7 +1085,7 @@ namespace Arthalion
                 else if (a == player && caster != player) Msg(ab.name + " nie zadaje ci obrażeń.", MsgType.Combat);
             }
             if (a.dead) return;
-            foreach (var e in ab.effects) TryApply(a, e, caster);
+            foreach (var e in ab.effects) TryApply(a, e, caster, throwQuality);
             TryAbilityKnockback(caster, a, ab);
         }
 

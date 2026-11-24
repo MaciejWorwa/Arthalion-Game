@@ -106,7 +106,9 @@ loc("barin_amal","Pustynia Barin-Amal","wild","antryian","desert",3,4,["bones"],
 loc("dolina_kosci","Dolina Kości","wild","antryian","bone_valley",2,4,["dragon_bones"],monsters={"piaskun":1,"kurhaniec":1.5,"wraith":1,"skeleton":1},
     dungeon=D("drakdorn","Ruiny Drakdornu","lanar",2,{"lanar_guardian":2,"wraith":1.5,"skeleton":1},boss="lanar_colossus",danger=5,treasure=[T("lanar_fragment"),T("lanar_robe",0.3),T("gold",1,100,250)]),
     desc="Nekropolia smoków – miejsce największej bitwy Wojny Smoków. Tu leżał Drakdorn, stolica Lanarów.",warmClimate=True)
-loc("veymark","Veymark","town","antryian","savanna",0,1,["inn","smith","notice","barracks"],[],desc="Miasto-forteca wokół kamiennego mostu na ważnym trakcie.",races=["human","gnome"],god="buaan",warmClimate=True)
+loc("veymark","Veymark","town","antryian","savanna",0,1,["inn","smith","notice","barracks"],[],
+    dungeon=D("veymark_tunnels","Kanały pod Veymarkiem","ruins",1,{"rat":4,"mykari_host":1.5},danger=1,entrance="story"),
+    desc="Miasto-forteca wokół kamiennego mostu na ważnym trakcie.",races=["human","gnome"],god="buaan",warmClimate=True)
 loc("winna_przystan","Winna Przystań","port","antryian","savanna",0,0,["inn","market","port","notice"],[],desc="Port Kazalfell – wina z Winnych Stopni płyną stąd w świat.",races=["human","gnome"],god="vinri",port=True,warmClimate=True)
 loc("kazalfell","Kazalfell","city","antryian","volcanic",2,0,["inn","smith","alchemist","market","notice","guild","temple:buaan","warehouse"],
     [N("vexra",building="guild"),N("born",building="smith"),N("filipus",building="shop"),N("thorgar",role="noble",race="dwarf")],
@@ -252,7 +254,7 @@ for location in L:
     if location["id"] == "veymark":
         location["storyObjects"] = [
             {"depth":0, "name":"Kratka starej cysterny", "dialogue":"dlg_veymark_cistern",
-             "landmark":"well", "sprite":"drain_grate", "late":True}
+             "landmark":"well", "sprite":"drain_grate", "entrance":True, "late":True}
         ]
 
 # ============================ DOMY NA SPRZEDAŻ

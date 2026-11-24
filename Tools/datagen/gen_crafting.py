@@ -53,15 +53,15 @@ rec("last_chance","Ostatnia Szansa","last_chance",["green_dragon_bile",["hasai_s
 # 3. Sen i umysł
 rec("sleep_elixir","Eliksir Nasenny","sleep_elixir",["wolfflower_petals",["viper_tongue_leaf","viper_tongue_root"],"honey","water"],5,True)
 rec("sleep_tea","Wywar Nasenny","sleep_tea",[["viper_tongue_leaf","viper_tongue_root"],"water"],0,True)
-rec("sleep_powder","Proszek Nasenny","sleep_powder",["wolfflower_pollen","viper_tongue_root","ash_powder"],20)
+rec("sleep_powder","Proszek Nasenny","sleep_powder",["wolfflower_pollen",["viper_tongue_root","viper_tongue_sap"],"ash_powder"],20)
 rec("calm_elixir","Eliksir Spokojnej Głowy","calm_elixir",["viper_tongue_leaf","szarzyca_root","honey","water"],15)
 rec("dream_gate","Brama Snów","dream_gate",["thief_wing","viper_tongue_leaf","honey","water"],45)
 rec("echo_past","Echo Przeszłości","echo_past",["thief_brain","noctus_nectar","honey","water"],50)
 rec("prophetic_dream","Proroczy Sen","prophetic_dream",[["thief_brain","thief_wing"],"zludokwiat_nectar","noctus_nectar","honey"],60)
 # 4. Percepcja
-rec("elixir_awareness","Eliksir Uważności","elixir_awareness",["lisciopior_feather","resin","alcohol"],15,True)
+rec("elixir_awareness","Eliksir Uważności","elixir_awareness",[["lisciopior_feather","wargul_nose"],"resin","alcohol"],15,True)
 rec("night_essence","Esencja Nocy","night_essence",["modrzenica_pollen","bat_eye","honey"],10,True)
-rec("vigilance_elixir","Eliksir Czujności","vigilance_elixir",["czerwiec_powder","lisciopior_feather","honey",["water","alcohol"]],30)
+rec("vigilance_elixir","Eliksir Czujności","vigilance_elixir",["czerwiec_powder",["lisciopior_feather","wargul_nose"],"honey",["water","alcohol"]],30)
 # 5. Światło
 rec("glow_paint","Świetlista Farba","glow_paint",[["modrzenica_petals","blyskolot_glands"],"alcohol","resin"],10)
 rec("glow_ink","Atrament Świetlny","glow_ink",[["migotnik_organ","modrzenica_pollen"],"alcohol","water"],10)
@@ -73,7 +73,7 @@ rec("masking_ink","Atrament Maskujący","masking_ink",["zludokwiat_petals","alco
 rec("false_memories","Eliksir Fałszywych Wspomnień","false_memories",["thief_wing","zludokwiat_stamens","szelma_extract","honey"],55)
 # 7. Trucizny
 rec("paralyzing_gas","Gaz Paraliżujący","paralyzing_gas",[["zastojnica_spores","wyvern_venom_gland"],"ash_powder","bone_dust"],10,True)
-rec("paralyzing_capsule","Kapsułka Paraliżująca","paralyzing_capsule",["zastojnica_spores","zastojnica_skin","wax","resin"],30)
+rec("paralyzing_capsule","Kapsułka Paraliżująca","paralyzing_capsule",["zastojnica_spores",["zastojnica_skin","viper_tongue_sap"],"wax","resin"],30)
 rec("spider_venom","Jad Olbrzymiego Pająka","spider_venom",["spider_venom_gland","resin","water"],10,True)
 rec("hasai_venom","Jad Hasai","hasai_venom",["hasai_gland","resin","water"],25,True)
 rec("scorpion_venom","Jad Olbrzymiego Skorpiona","scorpion_venom",["scorpion_gland","resin","water"],20,True)
@@ -89,11 +89,12 @@ rec("rust_ointment","Maść z Rdzawnika","rust_ointment",[["rdzawnik_sap","rdzaw
 rec("corroding_paste","Pasta Korodująca","corroding_paste",["rdzawnik_sap","wax","resin"],20)
 rec("dragon_acid","Smoczy Kwas","dragon_acid",["green_dragon_glands","zmijorosl_nectar","resin"],70)
 rec("rock_eater","Skałożer","rock_eater",[["wargul_acid","rdzawnik_silver"],"water","resin"],30)
-# 9. Ogień
+# 9. Ogień i mróz
 rec("alchemical_fire","Ogień Alchemiczny","alchemical_fire",["sulfur","animal_fat","alcohol"],5,True)
 rec("flash_bomb","Bomba Błyskowa","flash_bomb",["migotnik_bladder","sulfur","wax"],20)
 rec("wrzatnik_foam","Piana Wrzątnika","wrzatnik_foam",["wrzatnik_glands","resin","water"],20)
 rec("dragon_fire","Smoczy Ogień","dragon_fire",["red_dragon_glands","sulfur","alcohol"],70)
+rec("dragon_frost","Smoczy Mróz","dragon_frost",["white_dragon_glands","salt","water"],70)
 rec("dragon_oil","Smoczy Olej","dragon_oil",["red_dragon_glands","animal_fat","resin"],70)
 # 10. Kleje
 rec("miners_glue","Górniczy Klej","miners_glue",["snail_slime","spider_silk_gland","resin"],15)

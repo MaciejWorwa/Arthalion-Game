@@ -160,7 +160,7 @@ namespace Arthalion.UnityGame
                         var gd2 = db.Item(modes[i]);
                         tooltipText = i == 0 ? "Pełniejsza naprawa przy kowadle: potrzebny materiał (" + db.ItemName(Gear.RepairMaterial(db.Item(gearSel.id), out _)) + ") i czas. Granica: " + Mathf.RoundToInt(game.ForgeRepairCap * 100) + "% (Kowalstwo)."
                             : i == 1 ? "Naprawa w drodze, bez kowadła: +35% wytrzymałości, najwyżej do " + Mathf.RoundToInt(game.KitRepairCap * 100) + "%. Zużywa jeden zestaw, trwa pół godziny."
-                            : "Klejenie bez kowadła i bez Kowalstwa: +" + Mathf.RoundToInt(gd2.use.repair * 100) + "% wytrzymałości (do pełna). Zużywa jedną porcję, trwa " + Game.GlueRepairMinutes + " minut.";
+                            : "Klejenie bez kowadła i bez Kowalstwa: +" + Num(gd2.use.repair * Game.QualityMultiplier(game.RepairGlueStack(modes[i])?.q ?? 0) * 100, 1) + "% wytrzymałości (do pełna). Zużywa jedną porcję, trwa " + Game.GlueRepairMinutes + " minut.";
                     }
                 }
                 y += ((modes.Count + 1) / 2) * 30 + 4;
@@ -170,7 +170,7 @@ namespace Arthalion.UnityGame
             if (mode == "npc") Line(x, ref y, w, "Cena: " + UIStyle.Col(p.price + " " + db.config.currencyShort, game.state.pc.gold >= p.price ? UIStyle.gold : UIStyle.bad) + " · czas: 1 h (czekasz w kuźni)");
             else
             {
-                if (p.material != null) Line(x, ref y, w, "Zużyjesz: " + db.ItemName(p.material) + " ×" + p.units + UIStyle.Col("  (masz " + game.CountItem(p.material) + ")", game.CountItem(p.material) >= p.units ? UIStyle.good : UIStyle.bad));
+                if (p.material != null) Line(x, ref y, w, "Zużyjesz: " + (p.glue != null ? Gear.DisplayName(db, p.glue) : db.ItemName(p.material)) + " ×" + p.units + UIStyle.Col("  (masz " + game.CountItem(p.material) + ")", game.CountItem(p.material) >= p.units ? UIStyle.good : UIStyle.bad));
                 Line(x, ref y, w, "Czas pracy: " + Hours(p.minutes) + UIStyle.Col("  (przerwie ją wróg – wtedy naprawa częściowa)", UIStyle.dim));
                 if (mode == "kit" || mode == "forge")
                     Line(x, ref y, w, UIStyle.Col("Granica naprawy " + (mode == "kit" ? "zestawem: " + Mathf.RoundToInt(game.KitRepairCap * 100) : "przy kowadle: " + Mathf.RoundToInt(game.ForgeRepairCap * 100)) + "% – rośnie z Kowalstwem (masz " + (int)game.stats.Skill("smithing") + ").", UIStyle.dim));

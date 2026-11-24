@@ -149,6 +149,18 @@ namespace Arthalion.UnityGame
 
         struct MapMark { public Vector2 pos; public string tip; public P2 target; public bool hasTarget; }
 
+        static void DrawTreasureArea(Rect area)
+        {
+            GUI.color = new Color(0.65f, 0.45f, 0.95f, 0.24f);
+            GUI.DrawTexture(area, SpriteLib.White);
+            GUI.color = new Color(0.78f, 0.62f, 1f, 0.9f);
+            GUI.DrawTexture(new Rect(area.x, area.y, area.width, 2), SpriteLib.White);
+            GUI.DrawTexture(new Rect(area.x, area.yMax - 2, area.width, 2), SpriteLib.White);
+            GUI.DrawTexture(new Rect(area.x, area.y, 2, area.height), SpriteLib.White);
+            GUI.DrawTexture(new Rect(area.xMax - 2, area.y, 2, area.height), SpriteLib.White);
+            GUI.color = Color.white;
+        }
+
         void DrawLocationMap(Rect area)
         {
             var lv = game.level; var m = lv.map;
@@ -159,6 +171,14 @@ namespace Arthalion.UnityGame
             float sc = Mathf.Min((mapArea.width - 12) / m.w, (mapArea.height - 12) / m.h);
             var mr = new Rect(mapArea.x + (mapArea.width - m.w * sc) / 2, mapArea.y + (mapArea.height - m.h * sc) / 2, m.w * sc, m.h * sc);
             GUI.DrawTexture(mr, locMapTex);
+            Rect treasureArea = default;
+            if (game.VisionMatches(lv))
+            {
+                var vision = game.state.treasureVision;
+                treasureArea = new Rect(mr.x + vision.x * sc, mr.y + vision.y * sc,
+                    Mathf.Min(m.w - vision.x, TreasureVision.AreaSize) * sc, Mathf.Min(m.h - vision.y, TreasureVision.AreaSize) * sc);
+                DrawTreasureArea(treasureArea);
+            }
             Vector2 S(float x, float y) => new Vector2(mr.x + (x + 0.5f) * sc, mr.y + (y + 0.5f) * sc);
             var marks = new List<MapMark>();
             var mouse = Event.current.mousePosition;
@@ -251,6 +271,7 @@ namespace Arthalion.UnityGame
             {
                 var t = new P2(Mathf.FloorToInt((mouse.x - mr.x) / sc), Mathf.FloorToInt((mouse.y - mr.y) / sc));
                 if (best != null) tooltipText = best.Value.tip + (best.Value.hasTarget ? UIStyle.Col("\nKliknij, aby tam pójść.", UIStyle.dim) : "");
+                else if (treasureArea.width > 0 && treasureArea.Contains(mouse)) tooltipText = "Proroczy Sen – obszar poszukiwań";
                 else if (m.In(t) && m.explored[m.I(t.x, t.y)])
                 {
                     var rd = lv.RoofAt(t.x, t.y);
@@ -540,6 +561,12 @@ namespace Arthalion.UnityGame
             var mouse = ev.mousePosition;   // w grupie – współrzędne lokalne
             var mr = new Rect(inner.width / 2 - worldCenter.x * sc, inner.height / 2 - worldCenter.y * sc, mw * sc, mh * sc);
             if (worldMapTex != null) GUI.DrawTexture(mr, worldMapTex);
+            if (game.state.treasureVision is TreasureVision vision && db.Location(vision.location) is LocationDef treasureLocation)
+            {
+                Vector2 mark = MapPoint((treasureLocation.x, treasureLocation.y));
+                float half = Mathf.Clamp(80f * sc, 18f, 75f);
+                DrawTreasureArea(new Rect(mark.x - half, mark.y - half, half * 2, half * 2));
+            }
             var clipOff = inner.position;
             var localView = new Rect(0, 0, inner.width, inner.height);
             string hereId = game.state.mode == "world" ? game.state.worldNode : game.state.location;

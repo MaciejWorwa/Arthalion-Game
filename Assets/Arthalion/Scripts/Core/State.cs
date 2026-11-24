@@ -36,6 +36,7 @@ namespace Arthalion
         public string id;
         public int turns;
         public int power = 1;
+        public float strength = 1f;
         public string source;
         public bool elapseOnTravel;
     }
@@ -150,6 +151,14 @@ namespace Arthalion
     }
 
     [Serializable]
+    public class TreasureVision
+    {
+        public string location;
+        public int depth, chestId, x, y;
+        public const int AreaSize = 12;
+    }
+
+    [Serializable]
     public class LocationState
     {
         public bool discovered, visited;
@@ -253,6 +262,7 @@ namespace Arthalion
         public Dictionary<string, List<ItemStack>> houseStorage = new Dictionary<string, List<ItemStack>>();   // skrzynie we własnych domach (lokacja → zawartość)
         public EncounterSave encounter;    // trwająca walka w drodze – po wczytaniu zaczyna się od nowa (bez ucieczki przez zapis)
         public TrailAttempt trailAttempt;
+        public TreasureVision treasureVision;
         public CompanionState companion;   // oswojone zwierzę (null = brak)
     }
 

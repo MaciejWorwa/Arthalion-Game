@@ -91,10 +91,18 @@ namespace Arthalion
             public bool can; public string why;
             public float from, to;            // stan przed i po
             public string material; public int units;
+            public ItemStack glue;
             public int minutes, price;
         }
 
         public const int GlueRepairMinutes = 20;
+        ItemStack selectedRepairGlue;
+
+        public ItemStack RepairGlueStack(string id)
+        {
+            if (selectedRepairGlue?.id == id && state.pc.inventory.Contains(selectedRepairGlue)) return selectedRepairGlue;
+            return state.pc.inventory.FindLast(s => s.id == id);
+        }
         /// <summary>Spoiwa alchemiczne do naprawy (przedmioty z <c>use.repair</c>), od najsłabszego.</summary>
         public List<ItemDef> RepairGlues() => db.items.Values.Where(d => d.use != null && d.use.repair > 0).OrderBy(d => d.use.repair).ToList();
 
@@ -121,10 +129,11 @@ namespace Arthalion
             if (glue?.use != null && glue.use.repair > 0)
             {
                 // spoiwo alchemiczne: stała część wytrzymałości, do pełna, bez kowadła i bez Kowalstwa
-                p.to = Math.Min(1f, p.from + glue.use.repair);
+                p.glue = RepairGlueStack(mode);
+                p.to = Math.Min(1f, p.from + glue.use.repair * QualityMultiplier(p.glue?.q ?? 0));
                 p.material = glue.id; p.units = 1;
                 p.minutes = GlueRepairMinutes;
-                if (CountItem(glue.id) < 1) { p.why = "Brakuje: " + glue.name + " (uwarzysz w alchemii)."; return p; }
+                if (p.glue == null) { p.why = "Brakuje: " + glue.name + " (uwarzysz w alchemii)."; return p; }
                 p.can = true; return p;
             }
             if (mode == "kit")
@@ -176,7 +185,8 @@ namespace Arthalion
                 stats.Recalc();
                 return true;
             }
-            RemoveItem(p.material, p.units);
+            if (p.glue != null) { if (!ConsumeOne(p.glue)) return false; selectedRepairGlue = null; }
+            else if (!RemoveItem(p.material, p.units)) return false;
             float done = WorkFor(p.minutes);
             float to = p.from + (p.to - p.from) * done;
             Gear.SetCond(db, s, to);
