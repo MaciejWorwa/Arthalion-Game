@@ -218,16 +218,31 @@ namespace Arthalion.UnityGame
                 if (stx > r.xMax - 20) break;
             }
             float leftBottom = DrawCompanionHud(r.yMax + 4);   // towarzysz pod panelem postaci
-            // prawy górny: czas
-            var tr = new Rect(VW - 318, 8, 310, 84);
+            // Nazwa lochu z numerem poziomu może wymagać szerszego panelu lub dodatkowego wiersza.
+            var t = game.state.time;
+            var god = db.God(Calendar.SeasonGodId(t));
+            var title = new GUIContent(game.level.name ?? "");
+            var date = new GUIContent(Calendar.ClockString(t) + " · " + Calendar.TimeOfDayName(t) + " · " + Calendar.DateString(t));
+            var season = new GUIContent(UIStyle.Col(Calendar.Season(t) + " (" + god?.name + ")", SpriteLib.Hex(god?.color ?? "#ffffff")) + " · Księżyc: " + Calendar.MoonName(t));
+            var carry = new GUIContent(UIStyle.Col(c.gold + " " + db.config.currencyShort, UIStyle.gold) + "   Udźwig " + stt.CarryWeight().ToString("0") + "/" + stt.CarryCapacity().ToString("0") + " kg");
+            const float padding = 10;
+            const float preferredWidth = 310;
+            float sideWidth = VW - r.xMax - 16;
+            bool fitsBeside = sideWidth >= preferredWidth;
+            float available = fitsBeside ? sideWidth : VW - 16;
+            float width = Mathf.Min(available, Mathf.Max(preferredWidth, Mathf.Ceil(UIStyle.labelBold.CalcSize(title).x) + 2 * padding));
+            float textWidth = width - 2 * padding;
+            float th = Mathf.Max(20, Mathf.Ceil(UIStyle.wrapBold.CalcHeight(title, textWidth)));
+            float InfoHeight(GUIContent content, float minimum) => Mathf.Max(minimum, Mathf.Ceil(UIStyle.wrapSmall.CalcHeight(content, textWidth)));
+            float dh = InfoHeight(date, 18), sh = InfoHeight(season, 18), ch = InfoHeight(carry, 20);
+            var tr = new Rect(VW - width - 8, fitsBeside ? 8 : leftBottom + 4, width, 8 + th + dh + sh + ch);
             UIRect(tr);
             GUI.Box(tr, "", UIStyle.panelDark);
-            var t = game.state.time;
-            GUI.Label(new Rect(tr.x + 10, tr.y + 6, 290, 20), "<b>" + (game.level.name ?? "") + "</b>", UIStyle.label);
-            GUI.Label(new Rect(tr.x + 10, tr.y + 26, 290, 20), Calendar.ClockString(t) + " · " + Calendar.TimeOfDayName(t) + " · " + Calendar.DateString(t), UIStyle.labelSmall);
-            var god = db.God(Calendar.SeasonGodId(t));
-            GUI.Label(new Rect(tr.x + 10, tr.y + 44, 290, 20), UIStyle.Col(Calendar.Season(t) + " (" + god?.name + ")", SpriteLib.Hex(god?.color ?? "#ffffff")) + " · Księżyc: " + Calendar.MoonName(t), UIStyle.labelSmall);
-            GUI.Label(new Rect(tr.x + 10, tr.y + 62, 290, 20), UIStyle.Col(c.gold + " " + db.config.currencyShort, UIStyle.gold) + "   Udźwig " + stt.CarryWeight().ToString("0") + "/" + stt.CarryCapacity().ToString("0") + " kg", UIStyle.labelSmall);
+            float tx = tr.x + padding, tyInfo = tr.y + 6;
+            GUI.Label(new Rect(tx, tyInfo, textWidth, th), title, UIStyle.wrapBold);
+            GUI.Label(new Rect(tx, tyInfo + th, textWidth, dh), date, UIStyle.wrapSmall);
+            GUI.Label(new Rect(tx, tyInfo + th + dh, textWidth, sh), season, UIStyle.wrapSmall);
+            GUI.Label(new Rect(tx, tyInfo + th + dh + sh, textWidth, ch), carry, UIStyle.wrapSmall);
             var fest = game.CurrentFestival();
             if (fest != null) GUI.Label(new Rect(tr.x, tr.yMax + 2, tr.width, 20), UIStyle.Col("Święto: " + fest.name, UIStyle.gold), UIStyle.labelSmall.Clone(TextAnchor.MiddleRight));
             string jailTxt = game.JailStatusText();

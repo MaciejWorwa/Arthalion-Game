@@ -358,7 +358,7 @@ namespace Arthalion
                 case "despawn":
                     if (level != null) foreach (var a2 in level.actors) if (a2 is MonsterActor m2 && m2.def.id == arg && !m2.dead && !m2.companion)
                         {
-                            m2.dead = true;
+                            MarkDead(m2, null);
                             var ls = CurrentLevelState();
                             if (m2.spawnId >= 0) { if (!ls.deadSpawns.Contains(m2.spawnId)) ls.deadSpawns.Add(m2.spawnId); ls.respawnDay[m2.spawnId] = int.MaxValue; }
                         }
@@ -411,7 +411,7 @@ namespace Arthalion
                 case "home_sleep": EndDialogue(); SleepAtHome(); break;
                 case "seal_grove": SealArendaGrove(); break;
                 case "sethome": if (level != null) state.lastShrine = level.locationId; break;
-                case "kill_npc": if (npc != null) { npc.dead = true; } break;
+                case "kill_npc": if (npc != null) MarkDead(npc, null); break;
                 case "hostile": if (npc != null) { npc.hostile = true; npc.faction = Faction.Bandit; } EndDialogue(); break;
                 case "leave": if (npc != null) { SetVar("gone_" + (npc.npcId ?? npc.name), 1); npc.dead = true; } break;
                 case "strain": if (args.Length > 1) pc.strain[args[0]] = Math.Max(0, U.GetOr(pc.strain, args[0]) + ParseFloat(args[1])); break;

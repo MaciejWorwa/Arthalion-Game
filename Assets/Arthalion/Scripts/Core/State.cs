@@ -110,6 +110,7 @@ namespace Arthalion
         public int x, y, hp;
         public int maxHp;
         public int spawn;        // identyfikator punktu narodzin
+        public int uid, summonerUid; // powiązanie aktorów w obrębie zapisu poziomu
         public bool hostile;
         public bool provoked, duelChampion;
         public int sleepTurns;

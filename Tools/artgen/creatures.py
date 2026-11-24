@@ -3,11 +3,32 @@
 # od krawędzi → normalne → światło z lewej-góry). Części rysowane od tyłu do przodu; przednia dostaje
 # ciemną krawędź tam, gdzie zachodzi na tylną – dzięki temu sylwetka jest czytelna nawet w 32 px.
 import math
+from contextlib import contextmanager
 import numpy as np
 from core import *
 
 LIGHT = (-0.55, -0.75, 0.62)
 _BAYER = np.array([[0, 2], [3, 1]]) / 4.0
+
+
+@contextmanager
+def rotated_part(canvas, pivot, angle, reach=1):
+    """Rysuje ruchomą część na osobnej warstwie i obraca ją wokół stawu."""
+    if angle == 0 and reach == 1:
+        yield
+        return
+    body = canvas.a
+    canvas.a = np.zeros_like(body)
+    yield
+    x, y = pivot
+    a = math.radians(angle)
+    cos, sin = math.cos(a) / reach, math.sin(a) / reach
+    layer = Image.fromarray(canvas.a).transform(
+        (canvas.w, canvas.h), Image.Transform.AFFINE,
+        (cos, sin, x - cos * x - sin * y, -sin, cos, y + sin * x - cos * y),
+        Image.Resampling.NEAREST,
+    )
+    canvas.a = np.array(Image.alpha_composite(Image.fromarray(body), layer))
 
 
 # --------------------------------------------------------------------------- maski
@@ -958,19 +979,23 @@ def czerwiec_swarm():
     return b.finish()
 
 
-def thought_thief():
+def thought_thief(pose=None):
     """Złodziej Myśli – fioletowy kot o skrzydłach nietoperza, wielkich uszach i świecących oczach."""
     b = Beast(34, 32, 'thought_thief')
     fur = P('#524071', 5, 0.48)
     wing = P('#74527f', 5, 0.46)
-    b.part(b.C([(11, 24), (6, 22), (4, 17), (6, 12)], [2.1, 1.6, 1.3, 0.9]), fur, R=1.7)
-    b.part(b.P([(4, 15), (2, 10), (4, 5), (6, 10), (8, 7), (9, 10), (7, 14)]), fur, R=1.6)
-    b.part(b.P([(14, 19), (11, 8), (10, 4), (16, 8), (18, 13), (22, 17)]), wing[:4], R=1.6)
+    lift, spread, trail = pose or (0, 1, 0)
+    with rotated_part(b.c, (11, 24), 10 * trail):
+        b.part(b.C([(11, 24), (6, 22), (4, 17), (6, 12)], [2.1, 1.6, 1.3, 0.9]), fur, R=1.7)
+        b.part(b.P([(4, 15), (2, 10), (4, 5), (6, 10), (8, 7), (9, 10), (7, 14)]), fur, R=1.6)
+    with rotated_part(b.c, (19, 17), 48 * lift - 5 * trail - (22 if pose else 0), spread):
+        b.part(b.P([(14, 19), (11, 8), (10, 4), (16, 8), (18, 13), (22, 17)]), wing[:4], R=1.6)
     b.part(b.E(15, 23, 7.1, 5.2, -24), fur, R=3.5)
     b.part(b.C([(12, 25), (15, 28), (17, 28)], [2.3, 1.4, 0.8]), fur, R=1.5)
-    b.part(b.P([(22, 18), (19, 15), (9, 17), (5, 21), (10, 20), (9, 25), (15, 23),
-                (15, 28), (20, 25), (23, 22)]), wing, R=2.2)
-    b.line(20, 18, 7, 20, wing[2]); b.line(20, 18, 11, 24, wing[1]); b.line(21, 19, 16, 26, wing[1])
+    with rotated_part(b.c, (21, 19), 49 * lift + (8 if pose else 0), spread):
+        b.part(b.P([(22, 18), (19, 15), (9, 17), (5, 21), (10, 20), (9, 25), (15, 23),
+                    (15, 28), (20, 25), (23, 22)]), wing, R=2.2)
+        b.line(20, 18, 7, 20, wing[2]); b.line(20, 18, 11, 24, wing[1]); b.line(21, 19, 16, 26, wing[1])
     b.part(b.P([(20, 13), (19, 6), (23, 8), (25, 12), (27, 5), (29, 8), (28, 13),
                 (30, 16), (28, 19), (23, 19), (20, 17)]), fur, R=2.8)
     b.line(22, 11, 20, 8, wing[2]); b.line(27, 11, 28, 7, wing[3])
@@ -1004,22 +1029,29 @@ def peszak():
 
 
 # =========================================================================== PTAKI
-def rogodziob():
+def rogodziob(pose=None):
     c = Canvas(46, 42)
     feather = tuple(map(hx, ('#201d2a', '#2c3044', '#3e465d', '#536079', '#687e96', '#93a5b0')))
     rust = tuple(map(hx, ('#30212b', '#4d2832', '#6f3434', '#9e4f3f', '#c37550')))
     horn = tuple(map(hx, ('#362a28', '#60453a', '#826144', '#a98456', '#ccb286', '#e8cfa0')))
+    lift, spread, trail = pose or (0, 1, 0)
     # Dalsza noga i długi, łuskowaty ogon.
-    c.poly([(24, 24), (28, 25), (27, 31), (29, 36), (32, 37), (31, 39),
-            (27, 39), (25, 37), (25, 33), (23, 30)], horn[0])
-    c.hline(28, 31, 38, horn[2])
-    c.poly([(19, 24), (22, 28), (16, 30), (10, 34), (4, 37), (2, 37),
-            (7, 33), (10, 29), (14, 26)], feather[2])
-    c.line(6, 34, 14, 29, feather[4])
+    if pose:
+        c.poly([(24, 25), (28, 25), (27, 30), (24, 33), (21, 32), (23, 31)], horn[0])
+        c.line(22, 32, 25, 31, horn[2])
+    else:
+        c.poly([(24, 24), (28, 25), (27, 31), (29, 36), (32, 37), (31, 39),
+                (27, 39), (25, 37), (25, 33), (23, 30)], horn[0])
+        c.hline(28, 31, 38, horn[2])
+    with rotated_part(c, (19, 26), 9 * trail):
+        c.poly([(19, 24), (22, 28), (16, 30), (10, 34), (4, 37), (2, 37),
+                (7, 33), (10, 29), (14, 26)], feather[2])
+        c.line(6, 34, 14, 29, feather[4])
     # W oddali widoczny tylko węższy, uniesiony zarys skrzydła.
-    c.poly([(24, 20), (21, 17), (17, 10), (17, 4), (20, 6), (23, 11),
-            (23, 7), (26, 11), (28, 16)], feather[1])
-    c.line(18, 6, 22, 13, feather[3])
+    with rotated_part(c, (24, 18), 53 * lift - 5 * trail - (37 if pose else 0), spread):
+        c.poly([(24, 20), (21, 17), (17, 10), (17, 4), (20, 6), (23, 11),
+                (23, 7), (26, 11), (28, 16)], feather[1])
+        c.line(18, 6, 22, 13, feather[3])
     c.poly([(13, 25), (16, 19), (21, 16), (25, 16), (29, 13), (30, 10),
             (34, 9), (36, 13), (33, 17), (32, 21), (29, 26), (26, 29),
             (20, 30), (15, 28)], feather[3])
@@ -1030,20 +1062,27 @@ def rogodziob():
     c.poly([(30, 18), (32, 15), (34, 14), (32, 18), (31, 22), (29, 23)], horn[3])
     c.line(30, 19, 31, 17, horn[4]); c.line(28, 23, 29, 22, horn[1])
     c.line(28, 16, 30, 13, feather[4]); c.px(30, 12, feather[5])
-    c.poly([(20, 27), (25, 26), (25, 30), (22, 33), (22, 37), (24, 39),
-            (23, 40), (18, 40), (19, 37), (19, 34), (18, 31)], feather[2])
-    c.line(22, 32, 20, 35, horn[3]); c.hline(18, 22, 39, horn[2]); c.px(24, 39, horn[4])
+    if pose:
+        c.poly([(19, 27), (24, 26), (24, 30), (21, 32), (21, 34),
+                (17, 35), (16, 33), (19, 32), (18, 30)], feather[2])
+        c.line(21, 31, 19, 33, horn[3]); c.hline(16, 19, 34, horn[2])
+        c.px(16, 35, horn[4])
+    else:
+        c.poly([(20, 27), (25, 26), (25, 30), (22, 33), (22, 37), (24, 39),
+                (23, 40), (18, 40), (19, 37), (19, 34), (18, 31)], feather[2])
+        c.line(22, 32, 20, 35, horn[3]); c.hline(18, 22, 39, horn[2]); c.px(24, 39, horn[4])
     # Duże skrzydło o rozdzielonych, ciemnych lotkach i rdzawych pokrywach.
-    c.poly([(25, 19), (19, 15), (12, 13), (7, 12), (2, 13), (7, 14), (10, 16),
-            (3, 17), (8, 18), (13, 18), (6, 21), (10, 22), (16, 20), (10, 25),
-            (14, 25), (20, 22), (17, 26), (22, 25), (26, 22)], feather[1])
-    c.poly([(23, 20), (19, 17), (14, 15), (8, 14), (13, 16), (10, 17),
-            (15, 17), (12, 20), (18, 19), (16, 23), (20, 21), (22, 22)], feather[4])
-    c.line(19, 17, 13, 15, feather[2]); c.line(18, 19, 12, 19, feather[2])
-    c.poly([(24, 19), (22, 17), (17, 15), (13, 15), (16, 17), (15, 18),
-            (19, 18), (18, 20), (22, 21)], rust[3])
-    c.line(17, 16, 21, 18, rust[4]); c.px(20, 20, rust[2])
-    c.line(9, 21, 14, 19, feather[2]); c.line(13, 24, 19, 21, feather[3])
+    with rotated_part(c, (24, 20), 55 * lift - (10 if pose else 0), spread):
+        c.poly([(25, 19), (19, 15), (12, 13), (7, 12), (2, 13), (7, 14), (10, 16),
+                (3, 17), (8, 18), (13, 18), (6, 21), (10, 22), (16, 20), (10, 25),
+                (14, 25), (20, 22), (17, 26), (22, 25), (26, 22)], feather[1])
+        c.poly([(23, 20), (19, 17), (14, 15), (8, 14), (13, 16), (10, 17),
+                (15, 17), (12, 20), (18, 19), (16, 23), (20, 21), (22, 22)], feather[4])
+        c.line(19, 17, 13, 15, feather[2]); c.line(18, 19, 12, 19, feather[2])
+        c.poly([(24, 19), (22, 17), (17, 15), (13, 15), (16, 17), (15, 18),
+                (19, 18), (18, 20), (22, 21)], rust[3])
+        c.line(17, 16, 21, 18, rust[4]); c.px(20, 20, rust[2])
+        c.line(9, 21, 14, 19, feather[2]); c.line(13, 24, 19, 21, feather[3])
     # Wysoki róg wyrasta z czoła, nad okiem i hakowatym dziobem.
     c.poly([(32, 11), (32, 7), (35, 6), (36, 9), (40, 9), (41, 12),
             (38, 15), (34, 15), (31, 14)], feather[4])
@@ -1057,19 +1096,22 @@ def rogodziob():
     return c
 
 
-def lisciopior():
+def lisciopior(pose=None):
     c = Canvas(36, 34)
     leaf = ramp(hx('#66814c'), 6, 0.48)
     gold = ramp(hx('#a89349'), 5, 0.44)
     wood = ramp(hx('#8d7651'), 5, 0.42)
+    lift, spread, trail = pose or (0, 1, 0)
     # Dalsze skrzydło jest wzniesione. Pomiędzy lotkami widać osobne wcięcia.
-    c.poly([(20, 20), (15, 15), (13, 10), (14, 5), (17, 2), (18, 7),
-            (20, 4), (21, 9), (23, 8), (23, 14)], leaf[1])
-    c.poly([(16, 11), (16, 6), (17, 3), (18, 8), (20, 7), (20, 11), (18, 14)], leaf[3])
+    with rotated_part(c, (20, 18), 55 * lift - 4 * trail - (34 if pose else 0), spread):
+        c.poly([(20, 20), (15, 15), (13, 10), (14, 5), (17, 2), (18, 7),
+                (20, 4), (21, 9), (23, 8), (23, 14)], leaf[1])
+        c.poly([(16, 11), (16, 6), (17, 3), (18, 8), (20, 7), (20, 11), (18, 14)], leaf[3])
     # Ogon ze zwężających się liści, nogi widoczne poniżej piersi.
-    c.poly([(17, 21), (18, 24), (14, 27), (9, 29), (5, 32), (6, 29),
-            (11, 25), (6, 26), (3, 28), (4, 25), (10, 23)], leaf[2])
-    c.line(5, 26, 14, 23, leaf[4]); c.line(8, 29, 14, 25, gold[3])
+    with rotated_part(c, (16, 23), 10 * trail + (5 if pose else 0)):
+        c.poly([(17, 21), (18, 24), (14, 27), (9, 29), (5, 32), (6, 29),
+                (11, 25), (6, 26), (3, 28), (4, 25), (10, 23)], leaf[2])
+        c.line(5, 26, 14, 23, leaf[4]); c.line(8, 29, 14, 25, gold[3])
     c.line(21, 23, 20, 28, wood[1]); c.line(20, 28, 22, 29, wood[2])
     c.line(24, 23, 24, 27, wood[3]); c.line(24, 27, 27, 27, wood[3])
     c.px(27, 28, wood[4]); c.px(22, 30, wood[2])
@@ -1078,12 +1120,13 @@ def lisciopior():
     c.poly([(23, 15), (26, 15), (26, 19), (24, 22), (21, 23), (22, 19)], gold[3])
     c.line(24, 18, 23, 21, gold[4]); c.px(21, 23, gold[2])
     # Bliższe skrzydło, z długimi i krótkimi lotkami w kształcie liści.
-    c.poly([(21, 19), (16, 16), (9, 11), (3, 4), (3, 8), (7, 14), (2, 12),
-            (5, 17), (10, 19), (5, 19), (8, 22), (13, 23), (17, 22)], leaf[1])
-    c.poly([(18, 19), (13, 16), (8, 12), (4, 6), (9, 9), (13, 13), (18, 15), (21, 18)], leaf[4])
-    c.poly([(15, 21), (10, 19), (6, 15), (10, 16), (14, 17), (18, 20)], leaf[3])
-    c.poly([(12, 22), (8, 20), (13, 20), (17, 21)], leaf[4])
-    c.line(8, 11, 16, 16, leaf[5]); c.line(8, 16, 14, 19, leaf[4])
+    with rotated_part(c, (20, 18), 47 * lift - (33 if pose else 0), spread):
+        c.poly([(21, 19), (16, 16), (9, 11), (3, 4), (3, 8), (7, 14), (2, 12),
+                (5, 17), (10, 19), (5, 19), (8, 22), (13, 23), (17, 22)], leaf[1])
+        c.poly([(18, 19), (13, 16), (8, 12), (4, 6), (9, 9), (13, 13), (18, 15), (21, 18)], leaf[4])
+        c.poly([(15, 21), (10, 19), (6, 15), (10, 16), (14, 17), (18, 20)], leaf[3])
+        c.poly([(12, 22), (8, 20), (13, 20), (17, 21)], leaf[4])
+        c.line(8, 11, 16, 16, leaf[5]); c.line(8, 16, 14, 19, leaf[4])
     # Gałązkowy czub, wyraźny profil i haczykowaty dziób.
     c.line(25, 11, 23, 4, wood[2]); c.line(23, 4, 21, 3, gold[4])
     c.line(24, 8, 26, 5, gold[4]); c.line(26, 5, 26, 3, gold[3])
@@ -1097,6 +1140,61 @@ def lisciopior():
 
 
 # =========================================================================== duże zwierzęta
+def bear():
+    """Niedźwiedź brunatny z wysokim kłębem, ciężkimi łapami i jasnym pyskiem."""
+    c = Canvas(32, 32)
+    ink, deep, shadow, brown, warm, light, tip = map(hx, (
+        '#211815', '#30201b', '#493024', '#65432e', '#875939', '#a9784d', '#c29361',
+    ))
+    # Dalsze łapy pod brzuchem i mały, schowany ogon.
+    c.poly([(9, 21), (15, 22), (14, 25), (16, 27), (16, 28), (11, 28), (10, 26)], deep)
+    c.poly([(22, 20), (25, 20), (25, 25), (28, 27), (27, 28), (23, 28), (21, 26)], deep)
+    c.hline(12, 15, 27, shadow); c.hline(24, 27, 27, shadow)
+    c.poly([(4, 15), (2, 16), (2, 19), (5, 19), (6, 16)], shadow)
+    # Szeroka pierś, zaokrąglony zad i wypukły kłąb.
+    c.poly([(3, 16), (5, 13), (8, 11), (12, 11), (15, 9), (19, 9),
+            (22, 11), (24, 14), (24, 20), (22, 23), (17, 25), (11, 24),
+            (7, 25), (4, 22), (3, 19)], brown)
+    c.poly([(4, 17), (6, 14), (9, 12), (13, 12), (16, 10), (19, 10),
+            (22, 12), (20, 15), (18, 14), (16, 16), (13, 15), (12, 17),
+            (10, 16), (8, 18), (6, 18), (5, 20)], warm)
+    c.poly([(6, 15), (9, 13), (13, 13), (16, 11), (19, 11), (21, 12),
+            (18, 12), (17, 13), (14, 13), (13, 14), (10, 14), (8, 16)], light)
+    c.poly([(5, 20), (8, 21), (11, 21), (13, 20), (15, 21), (17, 20),
+            (19, 19), (23, 19), (22, 23), (17, 24), (11, 24), (7, 24)], shadow)
+    # Bliższe łapy zachodzą na brzuch i mają szerokie pazury.
+    c.poly([(6, 19), (9, 18), (12, 19), (12, 22), (9, 26), (10, 27),
+            (12, 28), (12, 29), (6, 29), (5, 27), (6, 24)], brown)
+    c.poly([(6, 24), (8, 23), (9, 22), (9, 26), (8, 27), (11, 28), (11, 29),
+            (6, 29), (5, 27)], shadow)
+    c.px(7, 28, brown); c.hline(9, 11, 28, warm)
+    c.poly([(17, 15), (19, 13), (23, 14), (25, 17), (24, 20), (22, 23),
+            (21, 27), (24, 28), (24, 29), (18, 29), (17, 27), (18, 23),
+            (16, 20)], brown)
+    c.poly([(17, 17), (19, 14), (22, 15), (21, 18), (19, 18), (19, 20),
+            (17, 19)], warm)
+    c.poly([(21, 21), (23, 19), (24, 20), (22, 23), (21, 27), (24, 28),
+            (24, 29), (18, 29), (17, 27), (19, 26)], shadow)
+    c.hline(20, 23, 28, warm); c.px(23, 29, light); c.px(11, 29, light)
+    # Zaokrąglone uszy, brew, jasna kufa i ciemny nos.
+    c.poly([(25, 14), (25, 11), (27, 11), (28, 12), (27, 15)], shadow)
+    c.poly([(19, 15), (21, 12), (25, 12), (27, 14), (28, 16), (30, 17),
+            (30, 20), (28, 21), (25, 21), (22, 19), (20, 20)], brown)
+    c.poly([(20, 15), (22, 13), (25, 13), (27, 15), (26, 16), (23, 16),
+            (22, 18), (21, 17)], warm)
+    c.poly([(25, 17), (27, 16), (29, 17), (30, 18), (30, 19), (28, 20),
+            (25, 20), (24, 19)], light)
+    c.hline(26, 28, 17, tip); c.line(26, 20, 29, 19, shadow)
+    c.px(30, 17, deep); c.px(30, 18, ink); c.px(29, 17, brown)
+    c.px(26, 15, ink); c.px(25, 14, light)
+    c.poly([(20, 14), (19, 12), (19, 11), (20, 10), (22, 10), (23, 11),
+            (22, 14)], shadow)
+    c.px(20, 11, light); c.px(21, 11, warm); c.px(21, 12, deep)
+    c.px(15, 14, light); c.px(14, 17, warm); c.px(9, 18, warm); c.px(7, 20, warm)
+    c.outline(ink)
+    return c
+
+
 def wrzatnik():
     """Wrzątnik – masywny, guzowaty roślinożerca z bagien; z gruczołów na karku bucha para."""
     b = Beast(42, 34, 'wrzatnik')
@@ -1246,23 +1344,26 @@ def hasai():
 
 
 # =========================================================================== nowe istoty z podręcznika / lore
-def wywerna():
+def wywerna(pose=None):
     c = Canvas(46, 40)
     scale = tuple(map(hx, ('#222925', '#303f30', '#485841', '#637650', '#839762', '#a8b783')))
     belly = tuple(map(hx, ('#3b3428', '#655234', '#917744', '#b69a5d', '#d1b87c')))
     membrane = tuple(map(hx, ('#332525', '#493327', '#634631', '#855a37', '#ac7749', '#c39764')))
+    lift, spread, trail = pose or (0, 1, 0)
     # Dalszy płat skrzydła i jego twardsza krawędź.
-    c.poly([(24, 21), (24, 15), (27, 9), (30, 6), (35, 5), (39, 6), (35, 8),
-            (33, 11), (32, 10), (29, 13), (29, 16), (26, 15)], membrane[1])
-    c.line(25, 18, 30, 7, scale[2]); c.line(30, 7, 36, 6, membrane[3])
+    with rotated_part(c, (25, 19), -46 * lift + 5 * trail + (28 if pose else 0), spread):
+        c.poly([(24, 21), (24, 15), (27, 9), (30, 6), (35, 5), (39, 6), (35, 8),
+                (33, 11), (32, 10), (29, 13), (29, 16), (26, 15)], membrane[1])
+        c.line(25, 18, 30, 7, scale[2]); c.line(30, 7, 36, 6, membrane[3])
     # Ogon zakręca w lewo. Grzechotka jest oddzielona od łap pustą przestrzenią.
-    c.poly([(19, 22), (21, 26), (14, 28), (9, 29), (6, 31), (6, 34), (10, 36),
-            (14, 35), (16, 33), (17, 34), (15, 37), (10, 38), (5, 37), (3, 34),
-            (4, 30), (8, 27), (13, 25)], scale[2])
-    c.line(6, 30, 13, 26, scale[4]); c.line(4, 34, 7, 36, scale[4])
-    for x, y in ((15, 34), (16, 32), (17, 30)):
-        c.ellipse(x, y, 1.5, 1.5, belly[2])
-        c.px(x, y-1, belly[4])
+    with rotated_part(c, (18, 24), 16 * trail + (8 if pose else 0)):
+        c.poly([(19, 22), (21, 26), (14, 28), (9, 29), (6, 31), (6, 34), (10, 36),
+                (14, 35), (16, 33), (17, 34), (15, 37), (10, 38), (5, 37), (3, 34),
+                (4, 30), (8, 27), (13, 25)], scale[2])
+        c.line(6, 30, 13, 26, scale[4]); c.line(4, 34, 7, 36, scale[4])
+        for x, y in ((15, 34), (16, 32), (17, 30)):
+            c.ellipse(x, y, 1.5, 1.5, belly[2])
+            c.px(x, y-1, belly[4])
     # Dwie tylne łapy, zgięte w stawach i rozdzielone w sylwetce.
     c.poly([(26, 23), (29, 22), (30, 25), (29, 28), (33, 30), (33, 33),
             (31, 34), (30, 32), (27, 30), (26, 27)], scale[1])
@@ -1283,17 +1384,18 @@ def wywerna():
     c.line(26, 23, 30, 20, belly[3])
     c.line(30, 17, 32, 18, belly[1]); c.line(28, 19, 29, 21, belly[1])
     # Bliższe skrzydło dzielą trzy duże płaty między palcami.
-    c.poly([(22, 23), (19, 20), (15, 17), (11, 16), (7, 19), (8, 14), (5, 12),
-            (2, 14), (3, 9), (1, 6), (5, 4), (11, 3), (15, 1), (19, 6),
-            (22, 12), (24, 17), (24, 20)], membrane[1])
-    c.poly([(15, 3), (11, 4), (5, 6), (3, 6), (6, 8), (11, 9), (16, 13), (20, 18)], membrane[4])
-    c.poly([(15, 6), (12, 9), (7, 11), (8, 14), (10, 13), (15, 14), (19, 18),
-            (22, 20)], membrane[3])
-    c.poly([(17, 12), (19, 16), (20, 18), (15, 15), (11, 14), (8, 14), (12, 12)], membrane[2])
-    c.poly([(20, 9), (17, 6), (19, 13), (20, 16), (23, 20), (23, 16)], membrane[3])
-    c.line(3, 6, 14, 2, scale[4]); c.line(14, 2, 21, 12, scale[3])
-    c.line(6, 6, 12, 4, membrane[5]); c.px(15, 2, scale[5])
-    c.line(21, 12, 23, 19, scale[3]); c.line(15, 5, 8, 13, membrane[2])
+    with rotated_part(c, (23, 19), 47 * lift - (32 if pose else 0), spread):
+        c.poly([(22, 23), (19, 20), (15, 17), (11, 16), (7, 19), (8, 14), (5, 12),
+                (2, 14), (3, 9), (1, 6), (5, 4), (11, 3), (15, 1), (19, 6),
+                (22, 12), (24, 17), (24, 20)], membrane[1])
+        c.poly([(15, 3), (11, 4), (5, 6), (3, 6), (6, 8), (11, 9), (16, 13), (20, 18)], membrane[4])
+        c.poly([(15, 6), (12, 9), (7, 11), (8, 14), (10, 13), (15, 14), (19, 18),
+                (22, 20)], membrane[3])
+        c.poly([(17, 12), (19, 16), (20, 18), (15, 15), (11, 14), (8, 14), (12, 12)], membrane[2])
+        c.poly([(20, 9), (17, 6), (19, 13), (20, 16), (23, 20), (23, 16)], membrane[3])
+        c.line(3, 6, 14, 2, scale[4]); c.line(14, 2, 21, 12, scale[3])
+        c.line(6, 6, 12, 4, membrane[5]); c.px(15, 2, scale[5])
+        c.line(21, 12, 23, 19, scale[3]); c.line(15, 5, 8, 13, membrane[2])
     # Wąski pysk i duże ucho; paszcza podkreślona ciemną linią.
     c.poly([(33, 12), (33, 8), (36, 10), (39, 11), (41, 13), (44, 14), (44, 16),
             (41, 17), (38, 17), (36, 15), (33, 15)], scale[3])
@@ -1374,13 +1476,16 @@ def pomiot_kainera():
     return b.finish()
 
 
-def krwiopij():
+def krwiopij(pose=None):
     """Krwiopij – drobny, latający krwiopijca: owadzie ciało, przezroczyste skrzydła, długi kłujący ryjek."""
     b = Beast(24, 20, 'krwiopij')
     body = P('#5a2a2e', 5, 0.42)
     wing = [(200, 220, 230, 140), (220, 235, 240, 150), (240, 248, 252, 160)]
-    b.part(b.E(9, 6, 5, 2.4, -30), wing, R=1.5, edge=False, alpha=150)
-    b.part(b.E(13, 5, 4.5, 2.2, 20), wing, R=1.5, edge=False, alpha=150)
+    lift, spread, trail = pose or (0, 1, 0)
+    with rotated_part(b.c, (11, 10), 56 * lift - (42 if pose else 0), spread):
+        b.part(b.E(9, 6, 5, 2.4, -30), wing, R=1.5, edge=False, alpha=150)
+    with rotated_part(b.c, (12, 9), -48 * lift + (30 if pose else 0) - 10 * trail, spread):
+        b.part(b.E(13, 5, 4.5, 2.2, 20), wing, R=1.5, edge=False, alpha=150)
     b.part(b.E(8, 11, 4.5, 2.6, 15), body, R=2)
     b.part(b.E(14, 10, 2.4, 2.0), body, R=1.5)
     b.line(16, 10, 22, 12, (60, 30, 30, 255))
@@ -1567,6 +1672,7 @@ def skamienialy_drwal():
 
 # =========================================================================== rejestr (nadpisuje grafiki z monsters.py)
 OVERRIDES = {
+    'bear': bear,
     'kurhaniec': kurhaniec, 'krwawe_piora_rider': krwawe_piora_rider,
     'wargul': wargul, 'morgras': morgras, 'morgras_chieftain': morgras_chieftain, 'morgras_rider': morgras_rider,
     'giant_spider': giant_spider, 'biala_pani': biala_pani, 'spider_rider': spider_rider,

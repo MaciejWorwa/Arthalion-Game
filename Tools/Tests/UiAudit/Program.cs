@@ -287,6 +287,24 @@ class Program
             c.food = 10; c.fatigue = 90; c.heresy = 45; c.kainerMarks = 2;
 
             Frame(tag + "HUD", () => root.panel = Panel.None);
+            string localName = game.level.name;
+            string lairName = db.Location("wichrowe_grzbiety").dungeon.name + " – poziom 3";
+            game.level.name = lairName;
+            Frame(tag + "HUD / Leże smoka", () => root.panel = Panel.None);
+            float originalScale = root.guiScale;
+            root.guiScale = sw / 640f;
+            Frame(tag + "HUD / Leże smoka z zawinięciem", null);
+            var lairTitle = GUI.Records.FirstOrDefault(r => GUIStyle.Strip(r.text, true) == lairName);
+            var calendar = GUI.Records.FirstOrDefault(r => r.text.StartsWith(Calendar.ClockString(game.state.time) + " · "));
+            if (lairTitle == null || calendar == null || lairTitle.rect.xMax > root.VW - 8
+                || lairTitle.style.CalcHeight(new GUIContent(lairTitle.text), lairTitle.rect.width) > lairTitle.rect.height + 0.5f
+                || lairTitle.rect.yMax > calendar.rect.yMin)
+            {
+                Console.WriteLine($"[{tag}Leże smoka] Pełna nazwa poziomu powinna się zmieścić nad datą.");
+                exceptions++;
+            }
+            root.guiScale = originalScale;
+            game.level.name = localName;
             Frame(tag + "Ekwipunek", () => { root.panel = Panel.Inventory; Set("invSelStack", c.inventory.OrderByDescending(s => db.Item(s.id).name.Length).First()); });
             c.horse = true; c.horseName = "Złocisty Orkan"; c.horseCoat = "izabelowaty";
             c.horseTraits = HorseTraits.Enduring | HorseTraits.Mountain;

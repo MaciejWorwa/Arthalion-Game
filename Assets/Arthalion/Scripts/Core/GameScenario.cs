@@ -200,7 +200,7 @@ namespace Arthalion
                                 scen.ritualStopped = true;
                                 int fell = 0;
                                 foreach (var a in level.actors)
-                                    if (a is MonsterActor h && !h.dead && h.role == "hunter" && h.def.tags.Contains("undead") && rng.Chance(0.5)) { h.dead = true; fell++; Fx("death", h.Pos, h.Pos, null, "#9a5cff", 0, h.Sprite); }
+                                    if (a is MonsterActor h && !h.dead && h.role == "hunter" && h.def.tags.Contains("undead") && rng.Chance(0.5)) { MarkDead(h, "#9a5cff"); fell++; }
                                 Msg("Ostatni kultysta pada. Czarne świece gasną jedna po drugiej – rytuał przerwany." + (fell > 0 ? " Część umarłych rozsypuje się w proch." : ""), MsgType.Good);
                             }
                             else

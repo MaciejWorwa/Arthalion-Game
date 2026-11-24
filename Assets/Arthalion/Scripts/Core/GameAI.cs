@@ -61,6 +61,11 @@ namespace Arthalion
         internal int MonsterTurn(MonsterActor m)
         {
             if (m.companion) return CompanionTurn(m);
+            if (m.summoner != null && m.summoner != player && (m.summoner.dead || !level.actors.Contains(m.summoner)))
+            {
+                MarkDead(m);
+                return 100;
+            }
             if (ChampionYielded(m)) return 100;
             if (IsJondurCampMember(m) && JondurCampTruce)
             {
@@ -93,7 +98,7 @@ namespace Arthalion
                 }
             }
             // przywołane istoty znikają po czasie
-            if (m.summoned && !m.Has("summoned") && m.faction == Faction.Player) { m.dead = true; Fx("death", m.Pos, m.Pos, null, "#ffffff", 0, m.Sprite); return 100; }
+            if (m.summoned && !m.Has("summoned") && m.faction == Faction.Player) { MarkDead(m); return 100; }
             if (def.ai == "critter")
             {
                 if (P2.Cheb(m.Pos, player.Pos) <= 3 && ActorSees(m, player, def.sight)) { StepAway(m, player.Pos); return 100; }
@@ -184,7 +189,9 @@ namespace Arthalion
                     {
                         if (count >= 2) break;
                         var p = m.Pos + d;
-                        if (!level.Blocked(p.x, p.y) && level.ActorAt(p.x, p.y) == null) { var s = SpawnMonster(rng.Pick(def.summons), p.x, p.y, true); if (s != null) { s.aware = true; count++; } }
+                        if (level.Blocked(p.x, p.y) || level.ActorAt(p.x, p.y) != null) continue;
+                        var s = SpawnSummon(m, rng.Pick(def.summons), p);
+                        if (s != null) { s.aware = true; count++; }
                     }
                     if (count > 0 && CanSee(m)) Msg(def.name + " przyzywa sługi!", MsgType.Bad);
                     m.abilityCd = 8;

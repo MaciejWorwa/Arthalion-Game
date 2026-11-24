@@ -1785,6 +1785,89 @@ class Program {
     Console.WriteLine("  Szarża: ruch i animacja przy pudle");
   }
 
+  static void SummonChecks(GameDB db) {
+    var game = new Game(db);
+    game.NewGame(new Game.NewGameOptions { race = "human", profession = "mercenary", homeland = "ligort", seed = 41 });
+    game.state.pc.level = db.config.maxLevel;
+    game.level = new Level { locationId = game.state.location, map = new MapGrid(db, 12, 10) };
+    for (int y = 0; y < game.level.map.h; y++)
+      for (int x = 0; x < game.level.map.w; x++)
+        game.level.map.SetG(x, y, "grass");
+    game.player.x = 2; game.player.y = 2;
+    game.level.actors.Add(game.player);
+
+    MonsterActor[] Summons(Actor caster) => game.level.actors.OfType<MonsterActor>()
+      .Where(m => !m.dead && m.summoner == caster).ToArray();
+    void Defeat(MonsterActor m) => game.ApplyDamage(m, 5000, "blunt", game.player, 1f);
+    int Xp(int amount) => (int)Math.Round(amount * (1 + game.stats.Mod("xp")));
+
+    var kurrak = game.SpawnMonster("kurrak", 4, 2, false);
+    int seed = Enumerable.Range(1, 1000).First(n => {
+      var rng = new Rng(n);
+      return !rng.Chance(kurrak.def.abilityChance) && rng.Chance(0.15);
+    });
+    game.rng = new Rng(seed);
+    game.MonsterTurn(kurrak);
+    var goblins = Summons(kurrak);
+    Check(goblins.Length == 2 && goblins.All(m => m.def.id == "goblin" && !m.summoned && game.IsHostileToPlayer(m)),
+      "przyzwanie przez AI wiąże wrogie gobliny z Kurrakiem");
+    if (goblins.Length != 2) return;
+
+    int xp = game.state.pc.xp;
+    Defeat(goblins[0]);
+    Check(game.state.pc.xp - xp == Xp(db.Monster("goblin").xp / 2) && game.level.items.Count == 0,
+      "zabity przyzwany goblin daje połowę PD i nie zostawia złota");
+
+    var normal = game.SpawnMonster("goblin", 6, 2, false);
+    xp = game.state.pc.xp;
+    Defeat(normal);
+    Check(game.state.pc.xp - xp == Xp(normal.def.xp) && game.level.items.Any(i => i.stack.id == "gold"),
+      "zwykły goblin tego samego typu daje pełne PD i złoto");
+
+    var cultist = game.SpawnMonster("cult_leader", 8, 4, false);
+    var spell = new AbilityDef { name = "Przyzwanie testowe", kind = "spell", target = "tile", summon = "drenir" };
+    game.ExecuteAbility(cultist, spell, new P2(8, 5));
+    var target = Summons(cultist).Single();
+    int items = game.level.items.Count;
+    xp = game.state.pc.xp;
+    Defeat(target);
+    Check(game.state.pc.xp - xp == Xp(target.def.xp / 2) && items == game.level.items.Count,
+      "przyzwanie przez zdolność nie daje nawet gwarantowanego przedmiotu, a nieparzyste PD zaokrągla w dół");
+
+    game.ExecuteAbility(cultist, spell, new P2(8, 5));
+    game.ExecuteAbility(goblins[1], spell, new P2(4, 4));
+    game.ExecuteAbility(game.player, spell, new P2(2, 4));
+    var ally = Summons(game.player).Single();
+    Check(ally.summoned && ally.faction == Faction.Player && ally.GetStatus("summoned")?.turns == 25
+      && !game.IsHostileToPlayer(ally), "przyzwanie gracza zachowuje sojusz i limit czasu");
+
+    var loaded = new Game(db);
+    loaded.LoadFromJson(game.SaveToJson());
+    game = loaded;
+    kurrak = game.level.actors.OfType<MonsterActor>().Single(m => m.def.id == "kurrak");
+    cultist = game.level.actors.OfType<MonsterActor>().Single(m => m.def.id == "cult_leader");
+    var child = Summons(kurrak).Single();
+    var descendant = Summons(child).Single();
+    var other = Summons(cultist).Single();
+    Check(Summons(game.player).Length == 0, "tymczasowe przyzwanie gracza nie jest zapisywane na mapie");
+
+    xp = game.state.pc.xp;
+    int kills = game.state.pc.kills;
+    game.fx.Clear();
+    Defeat(kurrak);
+    Check(child.dead && child.hp == 0 && descendant.dead && descendant.hp == 0 && !other.dead
+      && game.fx.Count(e => e.kind == "death") == 3, "śmierć po wczytaniu usuwa tylko drzewo przyzwań danego przyzywacza");
+    Check(game.state.pc.xp - xp == Xp(kurrak.def.xp) && game.state.pc.kills == kills + 1,
+      "automatyczny zgon przyzwań nie daje PD ani dodatkowych zabójstw");
+
+    items = game.level.items.Count;
+    xp = game.state.pc.xp;
+    game.RunScript("despawn:cult_leader", null);
+    Check(other.dead && game.level.items.Count == items && game.state.pc.xp == xp,
+      "usunięcie przyzywacza skryptem kończy przyzwanie bez łupu i PD");
+    Console.WriteLine("  przyzwania: AI, czary, nagrody i śmierć przyzywacza po zapisie");
+  }
+
   static void EssenceAndFairChecks(GameDB db) {
     var game = new Game(db);
     game.NewGame(new Game.NewGameOptions { race = "human", profession = "wildmage", homeland = "ligort", seed = 37 });
@@ -1848,6 +1931,8 @@ class Program {
     if (args.Contains("--essences-and-fair")) return fails == 0 ? 0 : 1;
     ChargeChecks(db);
     if (args.Contains("--charge")) return fails == 0 ? 0 : 1;
+    SummonChecks(db);
+    if (args.Contains("--summons")) return fails == 0 ? 0 : 1;
     var gen = new MapGenerator(db);
     if (args.Contains("--mammoths")) {
       MammothChecks(db, gen);
@@ -2250,9 +2335,11 @@ class Program {
       game.EndDialogue();
       game.AddItem("lanar_eye"); game.Equip(game.state.pc.inventory.FindIndex(s => s.id == "lanar_eye"));
       Check(game.CountItem("lanar_eye") == 0 && game.CountOwned("lanar_eye") == 1 && game.state.pc.equip.TryGetValue("amulet", out var eyeWorn) && eyeWorn?.id == "lanar_eye", "Oko Lanara założone jako amulet");
-      game.InteractAt(new P2(dragonSigil.x, dragonSigil.y));
+      game.level.objects.Remove(dragonSigil);
+      Check(game.CanAddress(dragon), "smok w leżu jest dostępny do bezpośredniej rozmowy");
+      game.InteractAt(dragon.Pos);
       idx = game.dialogue?.options.FindIndex(o => o.next == "speak") ?? -1;
-      Check(idx >= 0, "Oko Lanara noszone jako amulet pozwala przemówić do smoka");
+      Check(idx >= 0, "Oko Lanara noszone jako amulet pozwala zagadać bezpośrednio do smoka bez znaku");
       game.ChooseOption(idx); g=0; while (game.dialogue != null && g++<10) game.ChooseOption(0);
       Check(game.CountItem("tigarus_key")==1, "klucz od smoka");
       Check(game.state.quests["main"].stage=="return_key", "etap return_key, jest " + game.state.quests["main"].stage);

@@ -6,7 +6,9 @@ import glob, os
 from math import pi, sin
 import numpy as np
 from PIL import Image
-from core import OUT
+from core import OUT, SHADOWS
+import creatures
+from monsters import cave_bat
 
 SWAY = ('tree_oak', 'tree_birch', 'tree_pine', 'tree_snow', 'tree_willow', 'tree_gold', 'tree_jungle', 'tree_palm', 'tree_ebony', 'tree_dead', 'reeds', 'crops')
 FIRE = (('tiles', 'brazier'), ('tiles', 'hearth'), ('tiles', 'forge'), ('tiles', 'candles'), ('objects', 'campfire'))
@@ -26,6 +28,24 @@ DRAGON_STEPS = (
     ((-2, 0), (2, 2), (-2, 2), (2, 0)),
     ((-3, 0), (4, 0), (-4, 0), (3, 0)),
 )
+
+# Uniesienie skrzydeł, rozpiętość i opóźnione wychylenie ogona.
+# Mocne uderzenie rozwija lotki, powrót do góry odbywa się ze złożonym skrzydłem.
+FLIGHT_POSES = (
+    (0.96, 0.85, 0.45),
+    (0.88, 0.98, 0.82),
+    (0.44, 1.00, 0.96),
+    (-0.30, 0.99, 0.60),
+    (-0.85, 0.94, -0.12),
+    (-0.92, 0.80, -0.74),
+    (-0.38, 0.73, -0.93),
+    (0.39, 0.76, -0.42),
+)
+FLYERS = {
+    'rogodziob': creatures.rogodziob, 'lisciopior': creatures.lisciopior,
+    'wywerna': creatures.wywerna, 'thought_thief': creatures.thought_thief,
+    'cave_bat': cave_bat, 'krwiopij': creatures.krwiopij,
+}
 
 
 def _load(p):
@@ -76,6 +96,20 @@ def build_dragons():
             _save(frame, os.path.join(actors, f'{name}_move{index + 1}.png'))
             count += 1
     return count
+
+
+def build_flights():
+    """Zapisuje poziome arkusze ośmiu klatek, z takim samym kadrem jak sprite bazowy."""
+    actors = os.path.join(OUT, 'actors')
+    shadows = SHADOWS[0]
+    SHADOWS[0] = False
+    try:
+        for name, draw in FLYERS.items():
+            frames = [draw(pose).a for pose in FLIGHT_POSES]
+            _save(np.concatenate(frames, axis=1), os.path.join(actors, f'{name}_flight.png'))
+    finally:
+        SHADOWS[0] = shadows
+    return len(FLYERS)
 
 
 def sway(a, d, frac):

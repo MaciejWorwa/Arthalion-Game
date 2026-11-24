@@ -4703,7 +4703,8 @@
   "scale": 1.0,
   "deathScript": "flag:dragon_slain",
   "light": 0,
-  "wiki": "Smoki"
+  "wiki": "Smoki",
+  "dialogue": "dlg_dragon"
  },
  {
   "id": "rowny_fire",

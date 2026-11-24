@@ -10,6 +10,7 @@ namespace Arthalion.UnityGame
         public const int PPU = 32;
         static readonly Dictionary<string, Sprite> cache = new Dictionary<string, Sprite>();
         static readonly Dictionary<string, Texture2D> texCache = new Dictionary<string, Texture2D>();
+        static readonly Dictionary<Sprite, Sprite[]> flightCache = new Dictionary<Sprite, Sprite[]>();
         static readonly HashSet<string> missing = new HashSet<string>();
 
         public static Texture2D Tex(string category, string name)
@@ -27,6 +28,24 @@ namespace Arthalion.UnityGame
         }
 
         public static bool Has(string category, string name) => Tex(category, name) != null;
+
+        internal static Sprite[] FlightFrames(string name, Sprite still)
+        {
+            if (flightCache.TryGetValue(still, out var frames)) return frames;
+            const int count = 8; // Poziomy arkusz z Tools/artgen/animframes.py.
+            var texture = Tex("actors", name + "_flight");
+            int width = (int)still.rect.width, height = (int)still.rect.height;
+            if (texture == null || texture.width != width * count || texture.height != height) return null;
+            var pivot = new Vector2(still.pivot.x / width, still.pivot.y / height);
+            frames = new Sprite[count];
+            for (int i = 0; i < count; i++)
+            {
+                frames[i] = Sprite.Create(texture, new Rect(i * width, 0, width, height), pivot, still.pixelsPerUnit);
+                frames[i].name = name + "_flight" + (i + 1);
+            }
+            flightCache.Add(still, frames);
+            return frames;
+        }
 
         /// <summary>Sprite o większej gęstości pikseli (density = ile pikseli tekstury przypada na piksel gry, np. smoki: 2).
         /// Wielkość na ekranie jak grafiki 32 px/pole, a szczegóły dwa razy drobniejsze. Punkt obrotu w środku dolnego kafla.</summary>

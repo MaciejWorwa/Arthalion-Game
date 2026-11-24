@@ -125,7 +125,8 @@ namespace Arthalion
         public bool patrolOutbound;
         public int lostTurns;
         public int abilityCd;
-        public bool summoned;
+        public bool summoned;              // sojusznik gracza, w tym towarzysz i postacie ze scenariuszy
+        public Actor summoner;              // tylko istoty przyzwane zdolnością lub przez AI
         public bool fleeing;
         public int fleeTurns;      // ile tur jeszcze ucieka
         public bool rallied;       // już raz uciekał – teraz walczy do końca

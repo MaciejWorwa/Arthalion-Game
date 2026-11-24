@@ -61,16 +61,17 @@ namespace Arthalion.UnityGame
             public GameObject go;
             public SpriteRenderer sr, hpBg, hpFg, shadow;
             public Sprite still;
-            public Sprite[] strides;
+            public Sprite[] strides, flightFrames, walkFrames;
             public Vector3 pos, from, to;
             public float moveT = 1f, moveDur = 0.12f;
             public P2 grid;
             public string sprite;
             public float flash, lungeT = 1f, shakeT, phase, scale = 1f;
             public Vector3 lungeDir;
-            public bool flying, visible, dragon, seaDragon;
-            public int stride;
+            public bool flying, visible, dragon, seaDragon, walks;
+            public int stride, walkStart, nextFoot, walkSteps;
             public float groundOffset;
+            public float wingbeats;
             public Color tint = Color.white;
             public Actor actor;
         }
@@ -631,17 +632,37 @@ namespace Arthalion.UnityGame
                     {
                         av.from = av.pos; av.to = W(a.x, a.y); av.moveT = 0f;
                         if (av.dragon) av.stride = 1 - av.stride;
+                        if (av.walks)
+                        {
+                            av.walkStart = av.nextFoot;
+                            av.nextFoot ^= dist & 1;
+                            av.walkSteps = dist;
+                        }
                         av.moveDur = charge ? 0.12f + 0.035f * dist : av.seaDragon ? 0.25f : av.dragon ? 0.19f : a == game.player ? 0.11f : 0.14f;
                     }
                     av.grid = a.Pos;
                 }
                 if (snap) { av.pos = av.from = av.to = W(a.x, a.y); av.moveT = 1f; }
+                if (av.moveT >= 1f && av.walkFrames != null) av.sr.sprite = av.still;
                 av.actor = a;
                 string spr = ActorSprite(a);
                 if (av.sprite != spr)
                 {
                     av.sprite = spr;
                     av.still = av.sr.sprite = ActorSpriteObj(a, spr);
+                    av.walkFrames = null;
+                    av.flightFrames = av.flying ? SpriteLib.FlightFrames(spr, av.still) : null;
+                    if (av.flightFrames != null)
+                        av.wingbeats = spr switch
+                        {
+                            "rogodziob" => 1.55f,
+                            "wywerna" => 1.35f,
+                            "lisciopior" => 2.05f,
+                            "thought_thief" => 2.35f,
+                            "cave_bat" => 2.7f,
+                            "krwiopij" => 3.2f,
+                            _ => 2f,
+                        };
                     if (av.dragon && !av.seaDragon)
                         av.groundOffset = DragonFeetY - (spr == "white_dragon" ? 3f / SpriteLib.PPU : 0f);
                     if (av.dragon)
@@ -653,6 +674,8 @@ namespace Arthalion.UnityGame
                 }
                 bool vis = a == game.player || (game.CanSee(a) && !RoofCovers(a.x, a.y));
                 av.visible = vis;
+                if (vis && av.walks && av.moveT < 1f)
+                    av.walkFrames ??= WalkSprites.Get(av.still);
                 av.go.SetActive(vis);
                 av.shadow.gameObject.SetActive(vis && !av.seaDragon);
                 av.sr.flipX = a.flipX;
@@ -681,7 +704,6 @@ namespace Arthalion.UnityGame
                 av.tint = tint;
                 float sc = a is MonsterActor mm ? mm.def.scale : 1f;
                 av.scale = sc;
-                av.flying = a is MonsterActor fm && fm.def.tags.Contains("flying");
                 av.go.transform.localScale = new Vector3(sc, sc, 1);
             }
             var gone = new List<int>();
@@ -713,15 +735,17 @@ namespace Arthalion.UnityGame
             return WallAt(y - 1) && WallAt(y + 1);
         }
 
-        float TallFactor(ActorView av) => av.sr.sprite != null ? Mathf.Max(1f, av.sr.sprite.bounds.size.y) : 1f;   // w polach – także dla grafik o większej gęstości
+        float TallFactor(ActorView av) => av.still != null ? Mathf.Max(1f, av.still.bounds.size.y) : 1f;   // w polach – także dla grafik o większej gęstości
 
         ActorView NewActorView(Actor a)
         {
-            var av = new ActorView();
+            var av = new ActorView { walks = true };
             if (a is MonsterActor monster)
             {
+                av.flying = monster.def.tags.Contains("flying");
                 av.dragon = monster.def.tags.Contains("dragon");
                 av.seaDragon = monster.def.id == "sea_dragon";
+                av.walks = !av.flying && !av.dragon && !monster.def.tags.Contains("static");
             }
             av.go = new GameObject("a" + a.uid);
             av.go.transform.SetParent(actorRoot, false);
@@ -1010,7 +1034,7 @@ namespace Arthalion.UnityGame
             if (game.level == null) return;
             float time = Time.time;
             DrawDangerTiles(time);
-            // istoty: ruch z podskokiem, oddech, wypad, drżenie
+            // istoty: chód, lot, oddech, wypad i drżenie
             foreach (var a in game.level.actors)
             {
                 if (!actorViews.TryGetValue(a.uid, out var av)) continue;
@@ -1021,15 +1045,33 @@ namespace Arthalion.UnityGame
                     av.moveT = Mathf.Min(1f, av.moveT + dt / av.moveDur);
                     float k = av.moveT * av.moveT * (3f - 2f * av.moveT);
                     av.pos = Vector3.Lerp(av.from, av.to, k);
-                    if (!av.dragon)
+                    if (!av.dragon && av.flightFrames == null && av.walkFrames == null)
                     {
                         float hopHeight = rat ? 1f / SpriteLib.PPU : av.flying ? 0.04f : 0.12f;
                         hop = Mathf.Sin(Mathf.PI * av.moveT) * hopHeight;
                     }
                 }
                 else av.pos = av.to;
-                if (av.strides != null)
+                float flightPhase = 0f;
+                if (av.flightFrames != null)
+                {
+                    flightPhase = Mathf.Repeat(time * av.wingbeats + av.phase, 1f);
+                    av.sr.sprite = av.flightFrames[(int)(flightPhase * av.flightFrames.Length)];
+                }
+                else if (av.strides != null)
                     av.sr.sprite = av.moveT < 1f ? av.strides[av.stride * 2 + (av.moveT < 0.52f ? 0 : 1)] : av.still;
+                else if (av.walkFrames != null)
+                {
+                    if (av.moveT >= 1f) av.sr.sprite = av.still;
+                    else
+                    {
+                        float step = av.moveT * av.walkSteps;
+                        int completed = (int)step;
+                        int foot = (av.walkStart + completed) & 1;
+                        int frame = (int)((step - completed) * WalkSprites.FramesPerStep);
+                        av.sr.sprite = av.walkFrames[foot * WalkSprites.FramesPerStep + frame];
+                    }
+                }
                 Vector3 off = Vector3.zero;
                 var charging = a as MonsterActor;
                 bool dragonWindingUp = av.dragon && charging?.pendingAb != null;
@@ -1047,7 +1089,12 @@ namespace Arthalion.UnityGame
                 }
                 // oddech: 1 piksel w górę co ~0,7 s (latające istoty unoszą się płynnie)
                 float bob = 0;
-                if (av.moveT >= 1f && (!av.dragon || (av.lungeT >= 1f && !dragonWindingUp)))
+                if (av.flightFrames != null)
+                {
+                    // Tułów unosi się po uderzeniu skrzydeł w dół, także między polami.
+                    bob = (3f + Mathf.Cos((flightPhase - 0.7f) * 2f * Mathf.PI)) / SpriteLib.PPU;
+                }
+                else if (av.moveT >= 1f && (!av.dragon || (av.lungeT >= 1f && !dragonWindingUp)))
                 {
                     if (av.flying) bob = 0.06f + Mathf.Sin(time * 3.2f + av.phase * 6.28f) * 0.05f;
                     else bob = (((int)(time * 1.45f + av.phase * 2f)) & 1) == 0 ? 0f : 1f / SpriteLib.PPU;

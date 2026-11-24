@@ -24,6 +24,7 @@ if __name__ == '__main__':
     print('autokafle (ściany, skały, drzwi)', autotile.build(T))
     print('klatki animacji (wiatr, płomienie)', animframes.build())
     print('klatki animacji smoków', animframes.build_dragons())
+    print('arkusze animacji lotu', animframes.build_flights())
     src = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'WorldMap_source.jpg')
     if os.path.exists(src):
         print('mapa świata', icons.world_map(src, os.path.join(OUT, 'world'), 3456))

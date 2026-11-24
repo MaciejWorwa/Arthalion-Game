@@ -585,20 +585,29 @@ namespace Arthalion
         }
 
         // -------------------------------------------------- śmierć istot
+        void MarkDead(Actor a, string color = "#ffffff")
+        {
+            a.dead = true;
+            a.hp = 0;
+            if (color != null) Fx("death", a.Pos, a.Pos, null, color, 0, a.Sprite);
+            if (level == null) return;
+            foreach (var actor in level.actors)
+                if (actor is MonsterActor m && !m.dead && m.summoner == a)
+                    MarkDead(m);
+        }
+
         void Kill(Actor a, Actor killer)
         {
             if (a.dead) return;
             if (a is MonsterActor pet && pet.companion) { CompanionDowned(pet); return; }
-            a.dead = true;
-            a.hp = 0;
-            Fx("death", a.Pos, a.Pos, null, "#ffffff", 0, a.Sprite);
+            MarkDead(a);
             if (a is MonsterActor m)
             {
                 if (CanSee(a) || killer == player) Msg(m.def.name + " ginie.", MsgType.Combat);
-                if (m.def.tags.Contains("wild_dragon")) SetVar(DragonDefeatedKey(m.def.id), 1);
+                if (m.summoner == null && m.def.tags.Contains("wild_dragon")) SetVar(DragonDefeatedKey(m.def.id), 1);
                 if (killer == player || (killer is MonsterActor km && km.summoned))
                 {
-                    GainXp(m.def.xp);
+                    GainXp(m.summoner != null ? m.def.xp / 2 : m.def.xp);
                     state.pc.kills++;
                     U.Add(state.pc.killsByType, m.def.id, 1);
                     if (Kills(m.def.id) == 1) CheckAchievement(BestiaryAchievement);
@@ -610,6 +619,7 @@ namespace Arthalion
                         U.Add(state.reputation, "ligort", -5);
                     }
                 }
+                if (m.summoner != null) return;
                 // łup
                 var lootPosition = m.Pos;
                 if (m.def.id == "sea_dragon" && state.encounter?.sea == true)
@@ -999,11 +1009,7 @@ namespace Arthalion
                             if (a != null) Heal(a, (int)(ab.heal * power));
                         }
                         foreach (var e in ab.selfEffects) TryApply(caster, e, caster);
-                        if (!string.IsNullOrEmpty(ab.summon))
-                        {
-                            var sm = SpawnMonster(ab.summon, target.x, target.y, true);
-                            if (sm != null && isPlayer) { sm.summoned = true; sm.faction = Faction.Player; sm.aware = true; AddStatus(sm, "summoned", 25); }
-                        }
+                        if (!string.IsNullOrEmpty(ab.summon)) SpawnSummon(caster, ab.summon, target);
                         break;
                     }
             }

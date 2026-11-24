@@ -5,6 +5,7 @@ import numpy as np
 from core import *
 from humanoid import Hum, dress, unity_shade
 import features as F
+import creatures
 
 
 # =========================================================================== czworonogi (widok z boku, pysk w prawo)
@@ -123,7 +124,7 @@ def quad(name, fur, belly=None, s=1.0, leg=7, snout=4, ears='pointy', tail='bush
 
 
 # =========================================================================== stwory latające (widok z przodu)
-def flyer(name, body, wing, s=1.0, head=None, eye=(240, 60, 40, 255), ears=True, wingtype='bat', glow=None, H=32, feathers=None, beak=None, tail=None):
+def flyer(name, body, wing, s=1.0, head=None, eye=(240, 60, 40, 255), ears=True, wingtype='bat', glow=None, H=32, feathers=None, beak=None, tail=None, pose=None):
     rng = R(name)
     c = Canvas(32, H)
     base = H - 3
@@ -132,12 +133,15 @@ def flyer(name, body, wing, s=1.0, head=None, eye=(240, 60, 40, 255), ears=True,
     wp = ramp(hx(wing), 5, 0.35)
     bp = ramp(hx(body), 5, 0.35)
     span = 13 * s
+    lift, spread, _ = pose or (0, 1, 0)
     for side in (-1, 1):
         if wingtype == 'bat':
-            pts = [(16, cy - 2), (16 + side * span * 0.5, cy - 7 * s), (16 + side * span, cy - 4 * s), (16 + side * span * 0.85, cy + 2 * s),
-                   (16 + side * span * 0.6, cy + 1 * s), (16 + side * span * 0.4, cy + 4 * s), (16 + side * 2, cy + 2)]
-            c.poly(pts, wp[2] if side < 0 else wp[1])
-            c.line(16, cy - 2, 16 + side * span * 0.5, cy - 7 * s, wp[4]); c.line(16 + side * span * 0.5, cy - 7 * s, 16 + side * span * 0.6, cy + 1 * s, wp[0])
+            angle = side * ((14 if pose else 0) - 60 * lift)
+            with creatures.rotated_part(c, (16 + side * 2, cy), angle, spread):
+                pts = [(16, cy - 2), (16 + side * span * 0.5, cy - 7 * s), (16 + side * span, cy - 4 * s), (16 + side * span * 0.85, cy + 2 * s),
+                       (16 + side * span * 0.6, cy + 1 * s), (16 + side * span * 0.4, cy + 4 * s), (16 + side * 2, cy + 2)]
+                c.poly(pts, wp[2] if side < 0 else wp[1])
+                c.line(16, cy - 2, 16 + side * span * 0.5, cy - 7 * s, wp[4]); c.line(16 + side * span * 0.5, cy - 7 * s, 16 + side * span * 0.6, cy + 1 * s, wp[0])
         else:
             for k in range(5):
                 y = cy - 5 * s + k * 2 * s
@@ -164,6 +168,10 @@ def flyer(name, body, wing, s=1.0, head=None, eye=(240, 60, 40, 255), ears=True,
             c.px(x, y, hx(glow))
     c.outline(k=0.3)
     return c
+
+
+def cave_bat(pose=None):
+    return flyer('cave_bat', '#4a3a3a', '#3a2e30', s=0.85, pose=pose)
 
 
 # =========================================================================== pajęczaki, robactwo
@@ -612,7 +620,6 @@ def build(db_monsters):
     M['wild_dog'] = lambda: quad('wild_dog', '#8a6a44', '#b8a080', leg=6, snout=4, ears='pointy', tail='thin', s=0.9)
     M['boar'] = lambda: quad('boar', '#4a3a30', None, leg=4, snout=4, ears='pointy', tail='thin', bulk=1.15, tusks='up', mane='#2e2420')
     M['deer'] = lambda: quad('deer', '#9a6a3a', '#d8c0a0', leg=9, snout=3, ears='long', tail='short', horns='antlers', s=0.95, bulk=0.85, spots='#c8a070')
-    M['bear'] = lambda: quad('bear', '#5a3e2a', None, leg=5, snout=3, ears='round', tail='short', bulk=1.35, head_size=1.25, s=1.05, legw=3)
     M['mammoth'] = lambda: quad('mammoth', '#7a5236', None, leg=7, snout=1, ears='round', tail='short', bulk=1.4, hump=True, tusks='up', trunk=True, mane='#5a3a24', legw=3, head_size=1.2)
     M['woolly_rhino'] = lambda: quad('woolly_rhino', '#6a5a48', None, leg=5, snout=4, ears='pointy', tail='short', bulk=1.35, horns='nose', mane='#4a3e30', legw=3)
     M['peszak'] = lambda: quad('peszak', '#c86a30', '#f0d0a0', leg=3, snout=2, ears='pointy', tail='bushy', s=0.75, head_size=1.3, eye=(255, 190, 40, 255))
@@ -621,7 +628,7 @@ def build(db_monsters):
                                  back=lambda c, r: [c.blob(24 + k, 17 + k, 1.5, 1.5, ramp((230, 200, 90, 255), 3, 0.3)) for k in range(2)])
     M['tarczogrzbiet'] = lambda: tarczogrzbiet()
     M['kurhaniec'] = lambda: bird_ground('kurhaniec', '#4a3a30', '#c8a090', '#b07060')
-    M['cave_bat'] = lambda: flyer('cave_bat', '#4a3a3a', '#3a2e30', s=0.85)
+    M['cave_bat'] = cave_bat
     M['blyskolot'] = lambda: flyer('blyskolot', '#4a8a5a', '#6aa070', s=0.8, ears=False, eye=(30, 30, 30, 255), glow='#c0ffb0')
     M['migotnik'] = lambda: orb_creature('migotnik', '#a0e0ff')
     M['lisciopior'] = lambda: flyer('lisciopior', '#6a7a3a', '#5a8a3a', wingtype='bird', s=0.9, ears=False, eye=(250, 200, 40, 255), beak='#d0b040', feathers='#a0c050', tail=True)
@@ -697,7 +704,6 @@ def build(db_monsters):
     M['dune_guard_nahir'] = lambda: hm('dune_guard_nahir', 'elf', '#c88e62', '#382d29', dict(shirt='#b39867', style='leather', pants='#887453', boots='#614d35', hat='hood', hat_col='#e0c38f', weapon='spear', belt='#43748b'))
     M['last_powdermaster'] = lambda: hm('last_powdermaster', 'gnome', '#b49b7d', '#a8a195', dict(shirt='#665e48', style='apron', pants='#4e4d51', boots='#403430', hat='bandana', hat_col='#835245', weapon='arquebus', belt='#b27a46'), hs='bald', beard='short')
     M['merchant_wagon'] = lambda: wagon()
-    import creatures   # grafiki rysowane na podstawie ilustracji z Lore świata
     M.update(creatures.OVERRIDES)
     n = 0
     for m in db_monsters:

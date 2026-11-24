@@ -6,7 +6,7 @@ namespace Arthalion.UnityGame
 {
     public static class UIStyle
     {
-        public static GUIStyle panel, panelDark, button, buttonSmall, buttonSel, label, labelSmall, labelBold, title, header, wrap, wrapSmall, slot, tooltip, center, centerBig, textField, log, toggle;
+        public static GUIStyle panel, panelDark, button, buttonSmall, buttonSel, label, labelSmall, labelBold, title, header, wrap, wrapSmall, wrapBold, slot, tooltip, center, centerBig, textField, log, toggle;
         public static Color gold = new Color(0.95f, 0.82f, 0.45f);
         public static Color parchment = new Color(0.93f, 0.88f, 0.76f);
         public static Color dim = new Color(0.65f, 0.62f, 0.56f);
@@ -57,6 +57,7 @@ namespace Arthalion.UnityGame
             header = new GUIStyle(label) { fontSize = 20, fontStyle = FontStyle.Bold, normal = { textColor = gold } };
             wrap = new GUIStyle(label) { wordWrap = true };
             wrapSmall = new GUIStyle(labelSmall) { wordWrap = true };
+            wrapBold = new GUIStyle(labelBold) { wordWrap = true };
             slot = new GUIStyle(skin.box) { normal = { background = T("slot", new Color(0.18f, 0.15f, 0.12f, 1)) }, border = new RectOffset(4, 4, 4, 4), padding = new RectOffset(2, 2, 2, 2) };
             // dymki wyrównane do lewej (panel dziedziczy wyśrodkowanie po GUI.skin.box – trudno było przebiegać wzrokiem wiersze)
             tooltip = new GUIStyle(panelDark) { fontSize = 13, wordWrap = true, richText = true, alignment = TextAnchor.UpperLeft, padding = new RectOffset(8, 8, 6, 6), normal = { background = T("panel_dark", new Color(0.05f, 0.05f, 0.04f, 0.95f)), textColor = parchment } };

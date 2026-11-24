@@ -497,12 +497,12 @@ namespace Arthalion
                 if (a is MonsterActor m)
                 {
                     if (m.summoned) continue;
-                    ls.actors.Add(new SavedActor { kind = "monster", def = m.def.id, x = m.x, y = m.y, hp = m.hp, spawn = m.spawnId, homeX = m.home.x, homeY = m.home.y, provoked = m.provoked, duelChampion = m.duelChampion, tameTried = m.tameTried, tameBlocked = m.tameBlocked,
+                    ls.actors.Add(new SavedActor { kind = "monster", def = m.def.id, uid = m.uid, summonerUid = m.summoner?.uid ?? 0, x = m.x, y = m.y, hp = m.hp, spawn = m.spawnId, homeX = m.home.x, homeY = m.home.y, provoked = m.provoked, duelChampion = m.duelChampion, tameTried = m.tameTried, tameBlocked = m.tameBlocked,
                         sleepTurns = m.def.id == "last_powdermaster" ? (m.GetStatus("sleep")?.turns ?? 0) : 0 });
                 }
                 else if (a is NpcActor n)
                 {
-                    ls.actors.Add(new SavedActor { kind = "npc", def = n.npcId, x = n.x, y = n.y, hp = n.hp, maxHp = n.maxHp, hostile = n.hostile, role = n.role, npc = n.npcId, name = n.name, shop = n.shop, dialogue = n.dialogue, dialogueProfile = n.dialogueProfile, god = n.god, race = n.race, gender = n.gender, homeX = n.home.x, homeY = n.home.y, generic = n.generic, outfit = n.outfit });
+                    ls.actors.Add(new SavedActor { kind = "npc", def = n.npcId, uid = n.uid, x = n.x, y = n.y, hp = n.hp, maxHp = n.maxHp, hostile = n.hostile, role = n.role, npc = n.npcId, name = n.name, shop = n.shop, dialogue = n.dialogue, dialogueProfile = n.dialogueProfile, god = n.god, race = n.race, gender = n.gender, homeX = n.home.x, homeY = n.home.y, generic = n.generic, outfit = n.outfit });
                 }
             }
             ls.actorsSaved = true;
@@ -583,12 +583,16 @@ namespace Arthalion
             {
                 var points = new Dictionary<int, SpawnPoint>();
                 foreach (var sp in level.spawns) points[sp.id] = sp;
+                // Przyzwania są dopisywane do listy za przyzywaczem; zapis zachowuje tę kolejność.
+                var restored = new Dictionary<int, Actor>();
                 foreach (var sa in ls.actors)
                 {
                     if (sa.kind == "monster")
                     {
                         var def = db.Monster(sa.def);
                         if (def == null) continue;
+                        Actor summoner = null;
+                        if (sa.summonerUid != 0 && !restored.TryGetValue(sa.summonerUid, out summoner)) continue;
                         SpawnPoint sp = null;
                         if (sa.spawn >= 0 && (!points.TryGetValue(sa.spawn, out sp) || sp.monster != sa.def || !SpawnWindowOpen(sp, def))) continue;
                         if (def.tags.Contains("wild_dragon") && !LandDragonWindow(sa.def)) continue;
@@ -599,6 +603,8 @@ namespace Arthalion
                         var m = SpawnMonster(sa.def, pos.x, pos.y, false, seekWater: false);
                         if (m == null) continue;
                         m.hp = Math.Max(1, sa.hp); m.spawnId = sa.spawn;
+                        m.summoner = summoner;
+                        if (sa.uid != 0) restored[sa.uid] = m;
                         if (!Swimmer(m.def) || SwimTile(m.def, home.x, home.y)) m.home = home;
                         m.provoked = sa.provoked; m.duelChampion = sa.duelChampion;
                         m.tameTried = sa.tameTried; m.tameBlocked = sa.tameBlocked;
@@ -619,6 +625,7 @@ namespace Arthalion
                         }
                         var n = CreateNpc(sa.npc, sa.role, sa.race, pos.x, pos.y, sa.shop, sa.dialogue, sa.god, sa.name, sa.generic, sa.outfit, sa.gender);
                         n.hostile = sa.hostile; n.home = home;
+                        if (sa.uid != 0) restored[sa.uid] = n;
                         RestoreNpcHp(n, sa);
                         n.dialogueProfile = sa.dialogueProfile;
                     }
@@ -862,6 +869,22 @@ namespace Arthalion
             };
             if (md.id == "drenir" && ArendaRootsAngry && level.locationId == "las_ostatniej_piesni") m.provoked = true;
             level.actors.Add(m);
+            return m;
+        }
+
+        MonsterActor SpawnSummon(Actor summoner, string id, P2 at)
+        {
+            if (summoner.dead || level == null || !level.actors.Contains(summoner)) return null;
+            var m = SpawnMonster(id, at.x, at.y, true);
+            if (m == null) return null;
+            m.summoner = summoner;
+            if (summoner == player)
+            {
+                m.summoned = true;
+                m.faction = Faction.Player;
+                m.aware = true;
+                AddStatus(m, "summoned", 25);
+            }
             return m;
         }
 
