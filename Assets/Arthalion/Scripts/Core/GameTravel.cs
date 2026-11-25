@@ -138,16 +138,23 @@ namespace Arthalion
         bool IsPort(string id) { var l = db.Location(id); return l != null && (l.port || l.type == "port" || l.features.Contains("port")); }
 
         /// <summary>Warianty trasy do wyboru w oknie podróży.</summary>
-        public static readonly string[] RouteVariants = { "fast", "cheap", "land", "safe" };
+        public static readonly string[] RouteVariants = { "fast", "safe", "cheap" };   // „land” (bez łodzi, statków i wozu) to wariant wewnętrzny – zlecenia i testy
         public static string VariantName(string v) => v == "land" ? "Tylko lądem" : v == "safe" ? "Najbezpieczniejsza" : v == "cheap" ? "Najtańsza" : "Najszybsza";
         public static string VariantShort(string v) => v == "land" ? "Lądem" : v == "safe" ? "Bezpieczna" : VariantName(v);
         public static string VariantDesc(string v) => v == "land" ? "Podróż bez łodzi i statków. Wzdłuż rzek biegnie brzegiem." :
-            v == "safe" ? "Ogranicza ryzyko spotkań, biorąc pod uwagę także czas podróży." :
-            v == "cheap" ? "Najniższe opłaty za przejazdy i rejsy, z uwzględnieniem biletów. Przy tej samej cenie wybiera szybszą trasę." :
+            v == "safe" ? "Ogranicza ryzyko spotkań (wóz, łódź i statek są spokojniejsze), biorąc pod uwagę także czas podróży." :
+            v == "cheap" ? "Najniższy łączny koszt: opłaty za przewozy (wóz, łódź, statek) i własny prowiant, z uwzględnieniem biletów. Przy tej samej cenie wybiera szybszą trasę." :
             "Najkrótszy przewidywany czas podróży.";
 
         /// <summary>Rodzaj drogi z punktu widzenia podróżnego: wzdłuż rzeki pieszo/konno idzie się jak ścieżką.</summary>
         public static string EffType(RouteDef r, string mode) => r.type == "river" && mode != "boat" ? "trail" : r.type;
+
+        /// <summary>Wóz kupiecki to przewóz, nie sposób podróży: planer sam wstawia go na traktach między osadami.</summary>
+        bool WagonFits(RouteDef r) => r.type == "road" && IsSettlement(r.a) && IsSettlement(r.b)
+            && (string.IsNullOrEmpty(r.reqFlag) || Var(r.reqFlag) != 0);
+
+        /// <summary>Cena dnia wyżywienia z własnego prowiantu (racja) – do porównania wariantu „najtańsza” z przewozami z wyżywieniem w cenie.</summary>
+        const float TravelFoodPrice = 3f;
 
         /// <summary>Wybór środka transportu dla odcinka. null = nieprzejezdny.</summary>
         public string ModeForLeg(RouteDef r, string pref, out string why, bool water = true)
@@ -163,12 +170,6 @@ namespace Arthalion
             }
             if (r.type == "river" && water) return "boat";
             if (r.winterClosed && Calendar.IsWinter(state.time)) { why = "Przełęcz zasypana śniegiem (pora Orillana)."; return null; }
-            if (pref == "wagon")
-            {
-                if (r.type == "road" && IsSettlement(r.a) && IsSettlement(r.b)) return "wagon";
-                why = "Wóz jeździ tylko traktami między osadami.";
-                return null;
-            }
             if (pref == "mammoth" && CanRideMammoth(r)) return "mammoth";
             if (pref == "horse")
             {
@@ -252,11 +253,12 @@ namespace Arthalion
             if (mode == null && landMode == null) { why = why ?? why2; return null; }
             string best = null;
             float km = RouteKm(r);
-            foreach (var m in new[] { mode, landMode })
+            string wagon = variant != "land" && WagonFits(r) ? "wagon" : null;
+            foreach (var m in new[] { mode, landMode, wagon })
             {
                 if (m == null) continue;
                 float days = km / KmPerDay(m, r, standardPace, destination: destination);
-                int fare = cheapest ? TravelFare(m, km) : 0;
+                int fare = cheapest ? TravelFare(m, km) + (IncludesRations(m) ? 0 : (int)Math.Ceiling(days * TravelFoodPrice)) : 0;
                 bool usePass = m == "ship" && fare > 0 && passes > 0;
                 if (variant == "safe") days += LegRisk(r, m, km) * 5f + (EffType(r, m) == "wild" ? days * 0.5f : 0f);
                 var candidate = (usePass ? 0 : fare, days);
@@ -323,9 +325,7 @@ namespace Arthalion
             }
             if (goal == origin)
             {
-                plan.error = WinterDestinationBlock(dest) ?? (pref == "wagon"
-                    ? "Brak trasy wozem. Wóz jeździ tylko traktami między osadami."
-                    : arrivalBlock ?? "Nie znasz drogi do tego miejsca.");
+                plan.error = WinterDestinationBlock(dest) ?? arrivalBlock ?? "Nie znasz drogi do tego miejsca.";
                 return plan;
             }
             var nodes = new List<(string node, int passes)>();
@@ -506,6 +506,21 @@ namespace Arthalion
         }
 
         public bool Traveling => state != null && state.travelPath.Count > 0;
+
+        /// <summary>Można zakończyć podróż na najbliższym przystanku (zostają jeszcze co najmniej dwa odcinki).</summary>
+        public bool CanStopAtNextStop => Traveling && state.travelPath.Count >= 2;
+
+        /// <summary>Skraca trasę do najbliższego przystanku: podróż dojeżdża tam i się kończy – bez cofania i utraty postępu.</summary>
+        public bool StopAtNextStop()
+        {
+            if (!CanStopAtNextStop) return false;
+            string stop = state.travelPath[0];
+            state.travelPath.RemoveRange(1, state.travelPath.Count - 1);
+            if (state.travelLegModes.Count > 1) state.travelLegModes.RemoveRange(1, state.travelLegModes.Count - 1);
+            state.travelDest = stop;
+            Msg("Zatrzymasz się w: " + LocName(stop) + ".", MsgType.Info);
+            return true;
+        }
 
         public void CancelTravel()
         {

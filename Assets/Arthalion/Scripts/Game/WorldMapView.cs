@@ -13,7 +13,9 @@ namespace Arthalion.UnityGame
         readonly Dictionary<string, SpriteRenderer> nodes = new Dictionary<string, SpriteRenderer>();
         readonly List<LineRenderer> lines = new List<LineRenderer>();
         SpriteRenderer marker, destMarker;
-        LineRenderer planLine;
+        LineRenderer planLine;                                      // czarny obrys całej trasy
+        readonly List<LineRenderer> planLegLines = new List<LineRenderer>();   // kolorowe odcinki wg sposobu podróży
+        TravelPlan shownPlan;
         public float mapW, mapH;
         bool built;
 
@@ -66,7 +68,7 @@ namespace Arthalion.UnityGame
                 for (int i = 0; i < pts.Length; i++) pts[i] = W(path[i].x, path[i].y);
                 lr.positionCount = pts.Length;
                 lr.SetPositions(pts);
-                Color c = r.type == "road" ? new Color(0.45f, 0.3f, 0.15f, 0.75f) : r.type == "trail" ? new Color(0.5f, 0.42f, 0.25f, 0.6f) : r.type == "river" ? new Color(0.2f, 0.45f, 0.8f, 0.7f) : r.type == "sea" ? new Color(0.9f, 0.95f, 1f, 0.45f) : r.type == "pass" ? new Color(0.85f, 0.85f, 0.9f, 0.7f) : new Color(0.35f, 0.25f, 0.15f, 0.45f);
+                Color c = MapStyle.RouteColor(r.type);
                 lr.startColor = lr.endColor = c;
                 // szerokość w pikselach ekranu; mnożnik (jednostki na piksel) ustawia Refresh
                 lr.startWidth = lr.endWidth = r.type == "road" ? 4f : r.type == "sea" ? 2.5f : 3f;
@@ -96,9 +98,9 @@ namespace Arthalion.UnityGame
             var pl = new GameObject("plan"); pl.transform.SetParent(go.transform, false);
             planLine = pl.AddComponent<LineRenderer>();
             if (SpriteLib.SpriteMaterial != null) planLine.sharedMaterial = SpriteLib.SpriteMaterial;
-            planLine.startColor = planLine.endColor = new Color(1f, 0.85f, 0.2f, 0.9f);
+            planLine.startColor = planLine.endColor = MapStyle.PlanOutline;
             planLine.startWidth = planLine.endWidth = 6f;
-            planLine.sortingOrder = -40;
+            planLine.sortingOrder = -41;
             planLine.positionCount = 0;
         }
 
@@ -142,16 +144,34 @@ namespace Arthalion.UnityGame
                 lr.widthMultiplier = root.mapUnitsPerPixel;
             }
             game.TravelPosition(out float px, out float py);
-            marker.transform.position = W(px, py) + new Vector3(0, 0, -1);
-            marker.transform.localScale = Vector3.one * root.mapIconScale * 1.2f;
+            // portret postaci (jak na mapie pod M); stopy stoją w punkcie na trasie
+            var portrait = root.PlayerSprite();
+            if (portrait != null && marker.sprite != portrait) marker.sprite = portrait;
+            float markerScale = root.mapIconScale * 1.1f;
+            var pb = marker.sprite != null ? marker.sprite.bounds : new Bounds();
+            marker.transform.position = W(px, py) + new Vector3(0, (pb.extents.y - pb.center.y) * markerScale, -1);
+            marker.transform.localScale = Vector3.one * markerScale;
             planLine.widthMultiplier = root.mapUnitsPerPixel;
+            // kolorowe odcinki planu; przebyte (podczas podróży) są przygaszone
+            int done = shownPlan != null && game.Traveling ? shownPlan.legs.Count - game.state.travelPath.Count : 0;
+            for (int i = 0; i < planLegLines.Count; i++)
+            {
+                var col = MapStyle.PlanColor(shownPlan.legs[i].mode);
+                if (i < done) col = MapStyle.Done(col);
+                planLegLines[i].startColor = planLegLines[i].endColor = col;
+                planLegLines[i].widthMultiplier = root.mapUnitsPerPixel;
+            }
             destMarker.transform.localScale = Vector3.one * root.mapIconScale * 1.3f;
         }
 
         public void ShowPlan(TravelPlan plan)
         {
             if (!built) return;
+            foreach (var ll in planLegLines) if (ll != null) Object.Destroy(ll.gameObject);
+            planLegLines.Clear();
+            shownPlan = null;
             if (plan == null || plan.legs.Count == 0) { planLine.positionCount = 0; destMarker.enabled = false; return; }
+            shownPlan = plan;
             var pts = new List<Vector3>();
             var start = game.db.Location(plan.legs[0].from);
             pts.Add(W(start.x, start.y));
@@ -159,11 +179,26 @@ namespace Arthalion.UnityGame
             {
                 var path = game.RouteMapPath(leg.route);
                 bool forward = leg.route.a == leg.from;
-                for (int i = 1; i < path.Count; i++)
+                var legPts = new List<Vector3>();
+                for (int i = 0; i < path.Count; i++)
                 {
                     var p = path[forward ? i : path.Count - 1 - i];
-                    pts.Add(W(p.x, p.y));
+                    var w = W(p.x, p.y);
+                    legPts.Add(w);
+                    if (i > 0) pts.Add(w);
                 }
+                var lg = new GameObject("planLeg");
+                lg.transform.SetParent(go.transform, false);
+                var lr = lg.AddComponent<LineRenderer>();
+                if (SpriteLib.SpriteMaterial != null) lr.sharedMaterial = SpriteLib.SpriteMaterial;
+                lr.useWorldSpace = true;
+                lr.positionCount = legPts.Count;
+                lr.SetPositions(legPts.ToArray());
+                lr.startColor = lr.endColor = MapStyle.PlanColor(leg.mode);
+                lr.startWidth = lr.endWidth = 3f;
+                lr.sortingOrder = -40;
+                lr.numCapVertices = 2;
+                planLegLines.Add(lr);
             }
             planLine.positionCount = pts.Count;
             planLine.SetPositions(pts.ToArray());

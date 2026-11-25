@@ -552,48 +552,62 @@ def ui_all():
 
 # ------------------------------------------------------------------ mapa świata
 def node_icon(kind):
+    """Znaczek miejsca na mapie świata: okrągła plakietka w barwie rodzaju z ciemnym, czytelnym symbolem."""
     c = Canvas(32, 32)
-    stone = (150, 140, 128, 255); roof = (150, 60, 45, 255); wood = (120, 84, 50, 255)
-    if kind in ('capital', 'city', 'town', 'fort'):
-        sz = {'capital': 12, 'city': 10, 'town': 8, 'fort': 9}[kind]
-        p = ramp(stone, 5, 0.35)
-        c.rect(16 - sz, 30 - sz, 16 + sz, 29, p[2]); c.hline(16 - sz, 16 + sz, 30 - sz, p[4])
-        for x in range(16 - sz, 16 + sz + 1, 3):
-            c.px(x, 29 - sz, p[3])
-        c.rect(16 - 3, 30 - sz - 8, 16 + 3, 30 - sz, p[3]); c.poly([(12, 22 - sz), (16, 16 - sz), (20, 22 - sz)], roof)
-        if kind != 'town':
-            for x in (16 - sz, 16 + sz - 3):
-                c.rect(x, 26 - sz, x + 3, 29 - sz + 2, p[3]); c.poly([(x - 1, 26 - sz), (x + 1.5, 22 - sz), (x + 4, 26 - sz)], roof)
-        c.rect(15, 25, 17, 29, (40, 30, 26, 255))
-        if kind == 'capital':
-            c.vline(16, 2, 8, (90, 70, 50, 255)); c.rect(17, 2, 21, 5, (200, 40, 40, 255))
-    elif kind in ('village', 'port'):
-        for (x, y) in ((10, 22), (20, 20), (15, 27)):
-            c.rect(x - 4, y - 3, x + 4, y + 3, (190, 170, 130, 255)); c.poly([(x - 5, y - 3), (x, y - 8), (x + 5, y - 3)], roof)
-            c.rect(x - 1, y, x, y + 3, (60, 40, 30, 255))
-        if kind == 'port':
-            c.vline(26, 8, 22, wood); c.poly([(26, 9), (31, 16), (26, 18)], (230, 225, 210, 255)); c.rect(21, 22, 30, 24, wood)
-    elif kind == 'ruin':
-        p = ramp(stone, 5, 0.35)
-        for (x, h) in ((8, 14), (14, 9), (20, 16), (25, 7)):
-            c.rect(x, 29 - h, x + 3, 29, p[2 + (x % 2)]); c.px(x, 29 - h, p[4])
-        c.hline(5, 29, 29, p[1])
-    elif kind == 'camp':
-        c.poly([(5, 29), (13, 12), (21, 29)], (170, 150, 110, 255)); c.poly([(13, 12), (21, 29), (13, 29)], (140, 120, 85, 255))
-        c.ellipse(25, 27, 3, 2, (255, 160, 40, 255)); c.px(25, 24, (255, 230, 140, 255))
-    elif kind == 'pass':
-        c.poly([(2, 29), (11, 9), (17, 20), (21, 13), (30, 29)], (130, 125, 120, 255)); c.poly([(11, 9), (14, 14), (8, 14)], (245, 245, 250, 255))
-        c.line(10, 29, 19, 22, (200, 180, 130, 255))
-    elif kind == 'special':
-        c.blob(16, 18, 9, 9, ramp((150, 110, 220, 255), 5, 0.4)); c.ellipse(16, 18, 3, 3, (255, 255, 255, 255))
-        for a in range(4):
-            ang = a * math.pi / 2
-            c.line(16 + math.cos(ang) * 10, 18 + math.sin(ang) * 10, 16 + math.cos(ang) * 14, 18 + math.sin(ang) * 14, (220, 200, 255, 255))
-    elif kind == 'dungeon':
-        c.blob(16, 22, 13, 9, ramp((110, 100, 92, 255), 5, 0.4)); c.ellipse(16, 25, 6, 5, (14, 10, 10, 255)); c.rect(10, 25, 22, 30, (14, 10, 10, 255))
-        g_skull_small(c, 16, 12)
-    else:  # wild
-        c.blob(12, 20, 7, 7, ramp((60, 110, 50, 255), 5, 0.4)); c.blob(21, 17, 7, 8, ramp((50, 100, 45, 255), 5, 0.4)); c.rect(11, 26, 12, 29, wood); c.rect(20, 25, 21, 29, wood)
+    ink = (44, 30, 22, 255); light = (244, 236, 218, 255)
+    fills = {'capital': (236, 190, 72), 'city': (230, 212, 172), 'town': (230, 212, 172), 'fort': (196, 192, 186),
+             'village': (222, 200, 150), 'port': (140, 190, 225), 'ruin': (178, 172, 160), 'camp': (228, 168, 92),
+             'pass': (206, 216, 228), 'special': (186, 150, 236), 'dungeon': (112, 100, 96), 'wild': (142, 186, 112)}
+    fill = fills[kind] + (255,)
+    dark = tuple(int(v * 0.62) for v in fills[kind]) + (255,)
+    r = {'capital': 14, 'city': 13}.get(kind, 12)
+    c.ellipse(16, 16, r, r, dark); c.ellipse(16, 16, r - 1.6, r - 1.6, fill)
+    c.ellipse(14, 13.5, r - 6, r - 7, tuple(min(255, v + 14) for v in fills[kind]) + (255,))   # delikatny blask
+    if kind == 'capital':      # korona
+        c.poly([(9, 21), (9, 10), (12.5, 15), (16, 8), (19.5, 15), (23, 10), (23, 21)], ink)
+        c.rect(9, 20, 23, 23, ink)
+        for x in (12, 16, 20): c.px(x, 21, (236, 190, 72, 255))
+    elif kind == 'city':       # zamek z trzema wieżami
+        c.rect(8, 12, 11, 23, ink); c.rect(21, 12, 24, 23, ink); c.rect(12, 15, 20, 23, ink)
+        for x in (8, 10, 21, 23): c.rect(x, 10, x, 11, ink)
+        for x in (13, 15, 17, 19): c.rect(x, 13, x, 14, ink)
+        c.rect(15, 18, 17, 23, fill); c.px(9, 15, fill); c.px(22, 15, fill)
+    elif kind == 'town':       # dom z wieżą
+        c.rect(9, 17, 18, 23, ink); c.poly([(8, 17), (13.5, 11), (19, 17)], ink)
+        c.rect(19, 13, 23, 23, ink); c.poly([(18.5, 13), (21, 8), (23.5, 13)], ink)
+        c.rect(12, 20, 14, 23, fill); c.px(21, 16, fill)
+    elif kind == 'fort':       # wieża obronna
+        c.rect(10, 13, 22, 23, ink)
+        for x in (10, 13, 16, 19, 22): c.rect(x, 10, x, 12, ink)
+        c.rect(15, 19, 17, 23, fill); c.rect(15, 15, 16, 16, fill)
+    elif kind == 'village':    # chata
+        c.rect(10, 17, 22, 23, ink); c.poly([(8, 17), (16, 9), (24, 17)], ink)
+        c.rect(15, 19, 17, 23, fill); c.rect(19, 19, 20, 20, fill)
+    elif kind == 'port':       # kotwica
+        c.ellipse(16, 9.5, 2.4, 2.4, ink); c.ellipse(16, 9.5, 1, 1, fill)
+        c.vline(16, 12, 22, ink); c.vline(15, 12, 22, ink); c.hline(12, 19, 14, ink); c.hline(12, 19, 15, ink)
+        c.thick(9, 17, 15, 23, ink, 2); c.thick(23, 17, 16, 23, ink, 2); c.rect(8, 15, 9, 18, ink); c.rect(23, 15, 24, 18, ink)
+    elif kind == 'ruin':       # łuk z odłamaną kolumną
+        c.rect(8, 23, 24, 24, ink)
+        c.rect(8, 13, 11, 22, ink); c.rect(8, 11, 9, 12, ink)                      # wysoka kolumna ze szczerbą
+        c.rect(13, 18, 16, 22, ink); c.poly([(13, 18), (16, 18), (14.5, 16)], ink)  # niska
+        c.rect(19, 15, 22, 22, ink); c.rect(21, 12, 22, 14, ink); c.px(10, 16, fill); c.px(20, 19, fill)
+    elif kind == 'camp':       # namiot
+        c.poly([(7, 23), (16, 9), (25, 23)], ink); c.poly([(16, 14), (12.5, 23), (19.5, 23)], fill)
+        c.hline(6, 26, 23, ink)
+    elif kind == 'pass':       # góry z przełomem
+        c.poly([(6, 23), (12, 11), (16, 18), (20, 12), (26, 23)], ink)
+        c.poly([(12, 11), (14.5, 15.5), (9.5, 15.5)], light); c.poly([(20, 12), (22.5, 16), (17.5, 16)], light)
+    elif kind == 'special':    # gwiazda mocy
+        c.poly([(16, 6), (18.2, 13.8), (26, 16), (18.2, 18.2), (16, 26), (13.8, 18.2), (6, 16), (13.8, 13.8)], ink)
+        c.ellipse(16, 16, 2, 2, light)
+    elif kind == 'dungeon':    # wejście do podziemi
+        c.ellipse(16, 15, 7, 7, light); c.rect(9, 15, 23, 24, light)
+        c.ellipse(16, 16.5, 3.8, 4.6, ink); c.rect(12, 16, 20, 24, ink)
+    else:                      # dzicz – drzewo
+        g = (52, 98, 44, 255)
+        c.ellipse(16, 12, 7, 6, g); c.ellipse(11.5, 16, 4.5, 4, g); c.ellipse(20.5, 16, 4.5, 4, g)
+        c.rect(15, 19, 17, 24, (92, 62, 36, 255))
     c.outline(col=(20, 14, 10, 255))
     return c
 

@@ -1225,8 +1225,14 @@ namespace Arthalion.UnityGame
                 GUI.Box(pr, "", UIStyle.panel);
                 GUI.Label(new Rect(pr.x + 12, pr.y + 8, 380, 24), "Podróż: " + game.LocName(game.state.worldNode) + " → " + game.LocName(game.state.travelDest), UIStyle.labelBold);
                 GUI.Label(new Rect(pr.x + 12, pr.y + 32, 380, 22), "Przystanki: " + string.Join(", ", game.state.travelPath.ConvertAll(x => game.LocName(x))), UIStyle.labelSmall);
-                if (GUI.Button(new Rect(pr.x + 12, pr.y + 58, 180, 30), "Zatrzymaj się", UIStyle.buttonSmall)) { game.CancelTravel(); }
-                if (GUI.Button(new Rect(pr.x + 200, pr.y + 58, 188, 30), "Pokaż mnie", UIStyle.buttonSmall)) CenterOnPlayer();
+                if (game.CanStopAtNextStop)
+                {
+                    var stopR = new Rect(pr.x + 12, pr.y + 58, 250, 30);
+                    if (GUI.Button(stopR, "Zatrzymaj się w: " + game.LocName(game.state.travelPath[0]), UIStyle.buttonSmall)) StopTravelAtNextStop();
+                    if (stopR.Contains(Event.current.mousePosition)) tooltipText = "<b>Zatrzymaj się na przystanku</b>\nPodróż dojedzie do najbliższego miejsca na trasie i tam się skończy. Nagłe zdarzenia na szlaku mogą ją przerwać wcześniej.";
+                    if (GUI.Button(new Rect(pr.x + 270, pr.y + 58, 118, 30), "Pokaż mnie", UIStyle.buttonSmall)) CenterOnPlayer();
+                }
+                else if (GUI.Button(new Rect(pr.x + 12, pr.y + 58, 188, 30), "Pokaż mnie", UIStyle.buttonSmall)) CenterOnPlayer();
                 return;
             }
             string node = selectedNode ?? game.state.worldNode;
@@ -1292,15 +1298,15 @@ namespace Arthalion.UnityGame
             var mouse = Event.current.mousePosition;
             GUI.Label(new Rect(x, y + 3, 90, 22), "Po lądzie:", UIStyle.labelBold);
             bool drimhar = c.race == "drimhar";
-            string[] modes = { "foot", drimhar ? "mammoth" : "horse", "wagon" };
-            string[] mnames = { "Pieszo", drimhar ? "Na mamucie" : "Konno", "Wozem" };
-            string[] mtips = { "Za darmo, ok. 30 km dziennie traktem. Potrzebny prowiant.",
-                drimhar ? Game.MammothTravelDescription : "Ok. 2× szybciej niż pieszo. Koń zimą i na pustyni je obrok.",
-                "Płatny przejazd wozem po traktach między osadami. Planer uwzględnia też dostępne przeprawy wodne." };
+            if (travelPref == "wagon") travelPref = "foot";   // wóz to przewóz wstawiany przez planer, nie sposób podróży
+            string[] modes = { "foot", drimhar ? "mammoth" : "horse" };
+            string[] mnames = { "Pieszo", drimhar ? "Na mamucie" : "Konno" };
+            string[] mtips = { "Za darmo, ok. 30 km dziennie traktem. Potrzebny prowiant.\nNa traktach między osadami planer może wstawić płatny wóz, a na wodzie łódź lub statek.",
+                (drimhar ? Game.MammothTravelDescription : "Ok. 2× szybciej niż pieszo. Koń zimą i na pustyni je obrok.") + "\nPłatne przewozy (wóz, łódź, statek) planer wstawia sam." };
             if (c.horse) mtips[1] += "\n" + Game.DescribeHorseTraits(c.horseTraits);
             if (game.HasTravelSaddlebags) mtips[1] += "\nJuki · +" + Game.SaddlebagsCapacity + " kg udźwigu podczas jazdy";
-            float mw = (w - 88 - 8) / 3f;
-            for (int i = 0; i < 3; i++)
+            float mw = (w - 88 - 4) / 2f;
+            for (int i = 0; i < 2; i++)
             {
                 bool can = i != 1 || (drimhar ? game.OwnsMammoth : c.horse);
                 GUI.enabled = can;
@@ -1316,28 +1322,34 @@ namespace Arthalion.UnityGame
             if (plan == null) return y;
             // warianty trasy
             GUI.Label(new Rect(x, y, w, 20), "Trasa:", UIStyle.labelBold); y += 22;
-            var shown = new List<string>(); var sigs = new List<string>();
+            // warianty o tej samej trasie łączą się w jeden przycisk („Najszybsza · Bezpieczna”)
+            var groups = new List<List<string>>(); var sigs = new List<string>();
             foreach (var v in Game.RouteVariants)
             {
                 if (!planVariants.TryGetValue(v, out var pv) || pv.error != null) continue;
-                string sig = pv.Signature();
-                if (v != "cheap" && sigs.Contains(sig) && v != routeVariant) continue;
-                if (v != "cheap") sigs.Add(sig);
-                shown.Add(v);
+                int gi = sigs.IndexOf(pv.Signature());
+                if (gi < 0) { sigs.Add(pv.Signature()); groups.Add(new List<string>()); gi = groups.Count - 1; }
+                groups[gi].Add(v);
             }
             if (variantStyle == null) { variantStyle = new GUIStyle(UIStyle.buttonSmall) { richText = true, wordWrap = false, fontSize = 12 }; variantSel = UIStyle.Sel(variantStyle); }
-            int columns = shown.Count == 4 && w < 350 ? 2 : Mathf.Max(1, shown.Count);
+            int columns = Mathf.Max(1, groups.Count);
             float vw = (w - (columns - 1) * 6) / columns;
-            for (int i = 0; i < shown.Count; i++)
+            for (int i = 0; i < groups.Count; i++)
             {
-                var v = shown[i]; var pv = planVariants[v];
-                var br = new Rect(x + i % columns * (vw + 6), y + i / columns * 48, vw, 42);
+                var grp = groups[i]; var pv = planVariants[grp[0]];
+                bool sel = grp.Contains(routeVariant);
+                var br = new Rect(x + i * (vw + 6), y, vw, 42);
                 string timeAndFare = U.F(pv.days, 1) + " d · " + pv.cost + " " + db.config.currencyShort;
-                string lbl = Game.VariantShort(v) + "\n" + UIStyle.Col(timeAndFare, routeVariant == v ? Color.white : UIStyle.dim);
-                if (GUI.Button(br, lbl, routeVariant == v ? variantSel : variantStyle)) { routeVariant = v; plan = pv; mapView.ShowPlan(plan); }
-                if (br.Contains(mouse)) tooltipText = "<b>" + Game.VariantName(v) + "</b>\n" + Game.VariantDesc(v) + "\n" + timeAndFare + " opłat · " + pv.km.ToString("0") + " km";
+                string names = string.Join(" · ", grp.ConvertAll(Game.VariantShort));
+                string lbl = names + "\n" + UIStyle.Col(timeAndFare, sel ? Color.white : UIStyle.dim);
+                if (GUI.Button(br, lbl, sel ? variantSel : variantStyle)) { routeVariant = grp[0]; plan = pv; mapView.ShowPlan(plan); }
+                if (br.Contains(mouse))
+                {
+                    string desc = string.Join("\n", grp.ConvertAll(v => "<b>" + Game.VariantName(v) + "</b> – " + Game.VariantDesc(v)));
+                    tooltipText = desc + "\n" + timeAndFare + " opłat · " + pv.km.ToString("0") + " km";
+                }
             }
-            y += (shown.Count + columns - 1) / columns * 48;
+            y += 48;
             if (plan.error == null)
             {
                 // odcinki trasy

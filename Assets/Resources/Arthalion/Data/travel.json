@@ -45,25 +45,27 @@
  {
   "id": "wagon",
   "name": "Wozem kupieckim",
-  "desc": "Tylko traktami między osadami. Płatne, bezpieczniej.",
+  "desc": "Przewóz traktami między osadami. Płatny, z wyżywieniem, bezpieczniej.",
   "kmPerDay": {
    "road": 40,
    "default": 30
   },
-  "costPerKm": 0.12,
+  "costPerKm": 0.15,
   "encounterMult": 0.45,
-  "needsSettlements": true
+  "needsSettlements": true,
+  "rationsIncluded": true
  },
  {
   "id": "boat",
   "name": "Łodzią",
-  "desc": "Rzekami. Płatne, szybkie i spokojne.",
+  "desc": "Rzekami. Płatne, z wyżywieniem, szybkie i spokojne.",
   "kmPerDay": {
    "river": 55,
    "default": 50
   },
   "costPerKm": 0.1,
-  "encounterMult": 0.4
+  "encounterMult": 0.4,
+  "rationsIncluded": true
  },
  {
   "id": "ship",

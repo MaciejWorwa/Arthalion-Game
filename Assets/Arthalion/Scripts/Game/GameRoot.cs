@@ -842,6 +842,17 @@ namespace Arthalion.UnityGame
             mapView?.ShowPlan(null);
         }
 
+        /// <summary>„Zatrzymaj się w: …” – kończy podróż na najbliższym przystanku i przycina rysowany plan.</summary>
+        public void StopTravelAtNextStop()
+        {
+            int before = game.state.travelPath.Count;
+            if (!game.StopAtNextStop()) return;
+            if (plan == null) return;
+            int keep = plan.legs.Count - before + 1;
+            if (keep > 0 && keep < plan.legs.Count) plan.legs.RemoveRange(keep, plan.legs.Count - keep);
+            mapView.ShowPlan(plan);
+        }
+
         public void RecalcPlan()
         {
             planVariants.Clear();

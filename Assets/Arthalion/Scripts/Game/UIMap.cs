@@ -581,8 +581,7 @@ namespace Arthalion.UnityGame
                     var la = db.Location(rt.a); var lb = db.Location(rt.b);
                     if (la == null || lb == null) continue;
                     if (la.hidden && !game.Loc(la.id).discovered || lb.hidden && !game.Loc(lb.id).discovered) continue;
-                    Color rc = rt.type == "road" ? new Color(0.45f, 0.3f, 0.15f, 0.8f) : rt.type == "trail" ? new Color(0.5f, 0.42f, 0.25f, 0.7f) : rt.type == "river" ? new Color(0.2f, 0.45f, 0.8f, 0.75f)
-                             : rt.type == "sea" ? new Color(0.9f, 0.95f, 1f, 0.55f) : rt.type == "pass" ? new Color(0.85f, 0.85f, 0.9f, 0.75f) : new Color(0.35f, 0.25f, 0.15f, 0.55f);
+                    Color rc = MapStyle.RouteColor(rt.type);
                     var path = game.RouteMapPath(rt);
                     for (int i = 1; i < path.Count; i++)
                         MapLineAdd(MapPoint(path[i - 1]), MapPoint(path[i]), rc, rw, localView);
@@ -593,17 +592,20 @@ namespace Arthalion.UnityGame
             var planCol = new List<MapLine>();   // kolor trasy rysowany nad czarnym obrysem
             if (shownPlan != null && ev.type == EventType.Repaint)
             {
-                foreach (var leg in shownPlan.legs)
+                int legsDone = game.Traveling ? shownPlan.legs.Count - game.state.travelPath.Count : 0;   // przebyte odcinki są przygaszone
+                for (int li = 0; li < shownPlan.legs.Count; li++)
                 {
+                    var leg = shownPlan.legs[li];
                     var path = game.RouteMapPath(leg.route);
                     bool forward = leg.route.a == leg.from;
-                    Color lc = leg.mode == "boat" || leg.mode == "ship" ? new Color(0.45f, 0.75f, 1f, 0.95f) : new Color(1f, 0.85f, 0.3f, 0.95f);
+                    Color lc = MapStyle.PlanColor(leg.mode);
+                    if (li < legsDone) lc = MapStyle.Done(lc);
                     for (int i = 1; i < path.Count; i++)
                     {
                         int to = forward ? i : path.Count - 1 - i;
                         var a = MapPoint(path[to + (forward ? -1 : 1)]);
                         var b = MapPoint(path[to]);
-                        MapLineAdd(a, b, new Color(0, 0, 0, 0.7f), 5f, localView);
+                        MapLineAdd(a, b, MapStyle.PlanOutline, 5f, localView);
                         planCol.Add(new MapLine { a = a, b = b, c = lc, w = 2.5f });
                     }
                 }
@@ -636,15 +638,13 @@ namespace Arthalion.UnityGame
                 var c = new Vector2(mr.x + l.x * sc, mr.y + l.y * sc);
                 if (c.x < -20 || c.y < -20 || c.x > inner.width + 20 || c.y > inner.height + 20) continue;
                 bool big = l.type == "capital" || l.type == "city";
-                float d = (big ? 9 : 6) * Mathf.Lerp(1f, 1.5f, Mathf.Clamp01((worldZoom - 1) / 4));
+                // te same ikony miejsc co na mapie podróży (WorldMapView)
+                float d = 22f * (l.type == "capital" ? 1.25f : l.type == "city" ? 1.12f : 1f) * Mathf.Lerp(1f, 1.3f, Mathf.Clamp01((worldZoom - 1) / 4));
                 bool selHere = l.id == selectedNode;
-                Color col = l.type == "capital" ? new Color(1f, 0.85f, 0.35f) : big ? new Color(0.95f, 0.9f, 0.75f) : l.type == "village" || l.type == "port" || l.type == "fort" || l.type == "town" ? new Color(0.8f, 0.75f, 0.6f) : l.danger >= 3 ? new Color(0.95f, 0.45f, 0.35f) : new Color(0.7f, 0.8f, 0.7f);
-                if (!ls.visited) col = col * new Color(0.75f, 0.75f, 0.75f, 1f);
-                if (selHere) { GUI.color = new Color(1f, 0.85f, 0.3f, 0.9f); GUI.DrawTexture(new Rect(c.x - d / 2 - 4, c.y - d / 2 - 4, d + 8, d + 8), SpriteLib.White); }
-                GUI.color = Color.black; GUI.DrawTexture(new Rect(c.x - d / 2 - 1, c.y - d / 2 - 1, d + 2, d + 2), SpriteLib.White);
-                GUI.color = col; GUI.DrawTexture(new Rect(c.x - d / 2, c.y - d / 2, d, d), SpriteLib.White);
-                if (!ls.discovered) { GUI.color = new Color(0.1f, 0.1f, 0.1f, 0.85f); GUI.DrawTexture(new Rect(c.x - d / 2 + 2, c.y - d / 2 + 2, d - 4, d - 4), SpriteLib.White); }   // nieodkryte – pusty środek
-                GUI.color = Color.white;
+                if (selHere) { GUI.color = new Color(1f, 0.85f, 0.3f, 0.9f); GUI.DrawTexture(new Rect(c.x - d / 2 - 3, c.y - d / 2 - 3, d + 6, d + 6), SpriteLib.White); GUI.color = Color.white; }
+                var nodeIcon = SpriteLib.Get("world", "node_" + WorldMapView.NodeKind(l));
+                if (nodeIcon != null) UIStyle.Icon(new Rect(c.x - d / 2, c.y - d / 2, d, d), nodeIcon, ls.visited ? Color.white : ls.discovered ? new Color(0.95f, 0.9f, 0.8f) : new Color(0.8f, 0.8f, 0.8f, 0.75f));
+                else { GUI.color = Color.black; GUI.DrawTexture(new Rect(c.x - 4, c.y - 4, 8, 8), SpriteLib.White); GUI.color = Color.white; }
                 bool onBadge = false;
                 if (questTarget)
                 {
@@ -679,7 +679,12 @@ namespace Arthalion.UnityGame
                 var c = new Vector2(mr.x + px * sc, mr.y + py * sc);
                 float pulse = 14f + 4f * Mathf.Sin(Time.unscaledTime * 5f);
                 GUI.color = new Color(1f, 0.92f, 0.4f, 0.5f); GUI.DrawTexture(new Rect(c.x - pulse / 2, c.y - pulse / 2, pulse, pulse), SpriteLib.White); GUI.color = Color.white;
-                UIStyle.Icon(new Rect(c.x - 12, c.y - 22, 24, 24), PlayerSprite());
+                UIStyle.Icon(new Rect(c.x - 12, c.y - 22, 24, 24), PlayerSprite());   // portret postaci tam, gdzie jesteś
+            }
+            if (shownPlan != null && db.Location(shownPlan.legs[shownPlan.legs.Count - 1].to) is LocationDef planDest)
+            {
+                var dm = SpriteLib.Get("world", "marker_dest");
+                if (dm != null) UIStyle.Icon(new Rect(mr.x + planDest.x * sc - 15, mr.y + planDest.y * sc - 15, 30, 30), dm);
             }
             foreach (var badge in questBadges) DrawQuestMapBadge(badge);
             if (badgeHoverId != null) { hoverId = badgeHoverId; hoverTip = badgeTip; }
@@ -734,9 +739,14 @@ namespace Arthalion.UnityGame
             if (game.Traveling)
             {
                 GUI.Label(new Rect(x, y, iw, 36), "Przystanki: " + string.Join(", ", game.state.travelPath.ConvertAll(n => game.LocName(n))), UIStyle.wrapSmall); y += 40;
-                if (GUI.Button(new Rect(x, y, iw, 32), "Zatrzymaj się", UIStyle.buttonSmall)) game.CancelTravel();
-                y += 38;
-                GUI.Label(new Rect(x, y, iw, 40), UIStyle.Col("Zamknij mapę (M), by podróż toczyła się dalej.", UIStyle.dim), UIStyle.wrapSmall); y += 44;
+                if (game.CanStopAtNextStop)
+                {
+                    var stopR = new Rect(x, y, iw, 32);
+                    if (GUI.Button(stopR, "Zatrzymaj się w: " + game.LocName(game.state.travelPath[0]), UIStyle.buttonSmall)) StopTravelAtNextStop();
+                    if (stopR.Contains(Event.current.mousePosition)) tooltipText = "<b>Zatrzymaj się na przystanku</b>\nPodróż dojedzie do najbliższego miejsca na trasie i tam się skończy.";
+                    y += 38;
+                }
+                GUI.Label(new Rect(x, y, iw, 40), UIStyle.Col("Zamknij mapę (M), by podróż toczyła się dalej. Nagłe zdarzenia na szlaku mogą ją przerwać.", UIStyle.dim), UIStyle.wrapSmall); y += 44;
             }
             else if (selectedNode != null && db.Location(selectedNode) != null)
             {
@@ -778,11 +788,25 @@ namespace Arthalion.UnityGame
             GUI.Label(new Rect(x, y, iw, 20), "Legenda", UIStyle.labelBold); y += 24;
             DrawQuestMapBadge(new Rect(x + 4, y + 2, 14, 16));
             GUI.Label(new Rect(x + 28, y, iw - 28, 20), "cel aktywnego zadania", UIStyle.labelSmall); y += 26;
-            LegendRow(x, ref y, null, new Color(1f, 0.85f, 0.35f), "stolica");
-            LegendRow(x, ref y, null, new Color(0.95f, 0.9f, 0.75f), "miasto / osada");
-            LegendRow(x, ref y, null, new Color(0.95f, 0.45f, 0.35f), "niebezpieczne miejsce");
-            LegendRow(x, ref y, null, new Color(1f, 0.85f, 0.3f), "trasa lądem");
-            LegendRow(x, ref y, null, new Color(0.45f, 0.75f, 1f), "trasa wodą");
+            // wszystkie rodzaje miejsc w dwóch kolumnach (te same ikony co na mapie)
+            var legendKinds = new[] { ("capital", "stolica"), ("city", "miasto"), ("town", "miasteczko"), ("fort", "twierdza"), ("village", "wieś"), ("port", "port"),
+                ("ruin", "ruiny"), ("camp", "obóz"), ("pass", "przełęcz"), ("special", "miejsce mocy"), ("dungeon", "podziemia"), ("wild", "dzicz") };
+            float colW = (iw - 4) / 2;
+            for (int li = 0; li < legendKinds.Length; li++)
+            {
+                float lx = x + (li % 2) * colW, ly = y + (li / 2) * 28;
+                UIStyle.Icon(new Rect(lx, ly - 2, 24, 24), SpriteLib.Get("world", "node_" + legendKinds[li].Item1));
+                GUI.Label(new Rect(lx + 28, ly, colW - 28, 20), legendKinds[li].Item2, UIStyle.labelSmall);
+            }
+            y += (legendKinds.Length / 2) * 28 + 4;
+            UIStyle.Icon(new Rect(x, y - 2, 24, 24), PlayerSprite());
+            GUI.Label(new Rect(x + 28, y, colW - 28, 20), "ty", UIStyle.labelSmall);
+            UIStyle.Icon(new Rect(x + colW, y - 2, 24, 24), SpriteLib.Get("world", "marker_dest"));
+            GUI.Label(new Rect(x + colW + 28, y, colW - 28, 20), "cel podróży", UIStyle.labelSmall);
+            y += 30;
+            LegendRow(x, ref y, null, MapStyle.PlanColor("foot"), "trasa pieszo i konno");
+            LegendRow(x, ref y, null, MapStyle.PlanColor("wagon"), "przejazd wozem");
+            LegendRow(x, ref y, null, MapStyle.PlanColor("boat"), "przeprawa wodą");
             worldSideH = y + 6;
             GUI.EndScrollView();
         }

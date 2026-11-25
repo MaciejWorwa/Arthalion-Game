@@ -135,35 +135,48 @@ class Program {
     game.Loc("wyspy_przekletych").discovered = true;
     const string destination = "wyspa_thadwen";
     foreach (var variant in Game.RouteVariants)
-      Check(game.PlanTravel(destination, "wagon", variant).error != null, "z Wzgórz Kurhanów nie da się wyruszyć wozem · " + variant);
+    {
+      var fromWilds = game.PlanTravel(destination, "foot", variant);
+      Check(fromWilds.error == null && fromWilds.legs[0].mode != "wagon", "z Wzgórz Kurhanów trasa mieszana nie zaczyna się wozem · " + variant);
+    }
+    Check(game.PlanTravel(destination, "wagon", "fast").legs.All(l => l.mode != "wagon" || l.route.type == "road"), "stary wybór „wóz” nie psuje planowania");
 
     game.state.worldNode = "veymark";
-    var fast = game.PlanTravel(destination, "wagon", "fast");
-    var cheap = game.PlanTravel(destination, "wagon", "cheap");
-    var safe = game.PlanTravel(destination, "wagon", "safe");
+    var fast = game.PlanTravel(destination, "foot", "fast");
+    var cheap = game.PlanTravel(destination, "foot", "cheap");
+    var safe = game.PlanTravel(destination, "foot", "safe");
     Check(fast.error == null && cheap.error == null && safe.error == null
       && fast.days <= cheap.days + 0.001f && fast.days <= safe.days + 0.001f
       && cheap.cost <= fast.cost && cheap.cost <= safe.cost,
       $"warianty na Thadwen realizują swoje priorytety (szybka {fast.days:F2} d., tania {cheap.days:F2} d., bezpieczna {safe.days:F2} d.)");
     foreach (var plan in new[] { fast, cheap, safe })
-      Check(plan.legs.Any(l => l.mode == "wagon") && plan.legs.Any(l => l.mode == "ship")
-        && plan.legs.All(l => l.mode is "wagon" or "boat" or "ship"), "plan wozem zachowuje wybrany środek transportu na lądzie");
+      Check(plan.legs.Any(l => l.mode == "ship") && plan.legs.All(l => l.mode is "foot" or "wagon" or "boat" or "ship"), "plan łączy marsz z przewozami");
+    Check(fast.legs.Where(l => l.mode == "wagon").All(l => l.route.type == "road"), "wóz jeździ tylko traktami");
 
-    var shortTrip = game.PlanTravel("winna_przystan", "wagon");
+    var shortTrip = game.PlanTravel("winna_przystan", "foot");
     var horseTrip = game.PlanTravel("winna_przystan", "horse");
     var footTrip = game.PlanTravel("winna_przystan", "foot", "cheap");
     Check(shortTrip.legs.Count == 1 && shortTrip.legs[0].mode == "wagon"
       && horseTrip.legs.Count == 1 && horseTrip.legs[0].mode == "horse" && horseTrip.days < shortTrip.days
       && footTrip.legs.Count == 1 && footTrip.legs[0].mode == "foot", "każdy wybór ma własny czas i środek transportu");
-    Check(shortTrip.rations == 0, "krótki odcinek przed porą posiłku nie zużywa całej racji");
+    Check(shortTrip.rations == 0 && footTrip.rations <= 1, "krótki odcinek przed porą posiłku nie zużywa całej racji");
+    // zatrzymanie na najbliższym przystanku: trasa skraca się do następnego węzła, bez cofania
+    game.state.worldNode = "veymark";
+    var stopPlan = game.PlanTravel(destination, "foot", "fast");
+    if (stopPlan.legs.Count >= 2 && game.StartTravel(stopPlan)) {
+      string firstStop = stopPlan.legs[0].to;
+      Check(game.CanStopAtNextStop && game.StopAtNextStop() && game.state.travelPath.Count == 1 && game.state.travelPath[0] == firstStop
+        && game.state.travelDest == firstStop && game.state.travelLegModes.Count == 1 && !game.CanStopAtNextStop, "zatrzymanie skraca trasę do najbliższego przystanku");
+      game.CancelTravel();
+    }
     game.state.travelFoodAcc = 0.99f;
-    Check(game.PlanTravel("winna_przystan", "wagon").rations == 1, "plan prowiantu uwzględnia czas od poprzedniego posiłku");
+    Check(game.PlanTravel("winna_przystan", "foot", "cheap").rations == 1 && game.PlanTravel("winna_przystan", "foot").rations == 0, "plan prowiantu uwzględnia czas od poprzedniego posiłku, a wóz ma wyżywienie w cenie");
     game.state.worldNode = "xulvan";
-    Check(game.PlanTravel(destination, "wagon").rations == 0, "sam rejs nie zużywa własnego prowiantu");
+    Check(game.PlanTravel(destination, "foot").rations == 0, "sam rejs nie zużywa własnego prowiantu");
     game.EnterLocation("veymark", "edge");
     game.LeaveToWorld();
     game.state.pc.gold = 0;
-    shortTrip = game.PlanTravel("winna_przystan", "wagon");
+    shortTrip = game.PlanTravel("winna_przystan", "foot");
     Check(game.StartTravel(shortTrip) && game.TravelStep() == TravelStatus.Stopped && game.state.worldNode == "veymark",
       "brak opłaty zatrzymuje przejazd zamiast zmieniać wybrany środek transportu");
   }
@@ -225,11 +238,12 @@ class Program {
       var seaLeg = route.legs.Last();
       Check(seaLeg.route.mapPath.Count > 0 && seaLeg.km > 700 && seaLeg.km < 900, "dystans rejsu z Xulvanu uwzględnia kurs przy wybrzeżu");
       var cheap = game.PlanTravel(islands, "foot", "cheap");
-      Check(cheap.error == null && cheap.cost > 0 && cheap.cost < route.cost
-        && cheap.legs.All(l => l.mode != "wagon" && l.mode != "boat"), "najtańsza trasa omija płatne przejazdy, ale może zawierać konieczny rejs");
+      Check(cheap.error == null && cheap.cost > 0 && cheap.cost < route.cost && cheap.legs.Count(l => l.mode == "ship") == 1
+        && cheap.legs.Any(l => l.mode == "boat") && cheap.legs.Where(l => l.mode == "wagon").Sum(l => l.km) < 40, "najtańsza trasa liczy też prowiant: łódź na rzece, wóz tylko na krótkich odcinkach, konieczny rejs");
+      int cheapFare = cheap.cost;
       game.AddItem(Game.ShipPassItem, 1, false);
       cheap = game.PlanTravel(islands, "foot", "cheap");
-      Check(cheap.error == null && cheap.cost == 0 && cheap.legs.Count(l => l.mode == "ship") == 1
+      Check(cheap.error == null && cheap.cost < cheapFare && cheap.legs.Count(l => l.mode == "ship") == 1 && cheap.legs.First(l => l.mode == "ship").cost == 0
         && game.CountItem(Game.ShipPassItem) == 1, "najtańsza trasa uwzględnia posiadany bilet bez zużywania go przy planowaniu");
       game.RemoveItem(Game.ShipPassItem);
       foreach (string from in new[] { "xulvan", "winna_przystan", "szary_jezyk", "wyspa_thadwen" }) {
