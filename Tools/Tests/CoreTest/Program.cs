@@ -74,6 +74,126 @@ class Program {
       }
   }
 
+  // Miejsca fabularne w dziczy: rozrzucone (nie zawsze w tej samej części mapy), z dala od siebie, z zachowaniem wymagań rodzaju.
+  static void StoryScatterChecks(GameDB db, MapGenerator gen) {
+    foreach (var location in db.locations.Values.Where(l => l.storyObjects.Any(s => s.depth == 0))) {
+      var cells = new Dictionary<string, HashSet<int>>();
+      for (int seed = 1; seed <= 12; seed++) {
+        var map = gen.Generate(location, 0, seed * 7919L + Rng.Hash(location.id) * 31, false);
+        if (map.settlement) break;
+        var lm = map.map;
+        var clues = location.storyObjects.Where(s => s.depth == 0)
+          .Select(s => (story: s, obj: map.objects.Single(o => o.script == "dialogue:" + s.dialogue))).ToList();
+        for (int i = 0; i < clues.Count; i++)
+          for (int j = i + 1; j < clues.Count; j++)
+            Check(P2.Cheb(clues[i].obj.Pos(), clues[j].obj.Pos()) >= 10,
+              $"{location.id}: {clues[i].story.name} i {clues[j].story.name} nie stoją obok siebie, ziarno {seed}");
+        foreach (var (story, obj) in clues) {
+          var p = obj.Pos();
+          string landmark = story.landmark ?? "";
+          if (story.landmark == null && story.monster == null || landmark is "reeds" or "cliff" or "edge_trail" || landmark.StartsWith("edge") || landmark.StartsWith("quarter:")) {
+            if (!cells.ContainsKey(story.name)) cells[story.name] = new HashSet<int>();
+            cells[story.name].Add(Math.Min(2, p.x * 3 / lm.w) + 3 * Math.Min(2, p.y * 3 / lm.h));
+          }
+          if (landmark == "reeds") Check(lm.FId(p.x, p.y) == "reeds", $"{location.id}: {story.name} w trzcinach, ziarno {seed}");
+          if (landmark == "cliff")
+            Check(P2.Dirs4.Any(d => lm.In(p + d) && lm.HasF((p + d).x, (p + d).y) && lm.FId((p + d).x, (p + d).y).Contains("wall")),
+              $"{location.id}: {story.name} pod skalną ścianą, ziarno {seed}");
+          if (landmark.StartsWith("quarter:"))
+            Check((landmark[8] == 'n') == (p.y < lm.h / 2) && (landmark[9] == 'w') == (p.x < lm.w / 2), $"{location.id}: {story.name} w ćwiartce {landmark.Substring(8)}, ziarno {seed}");
+          if (landmark.StartsWith("edge")) {
+            int[] fromEdge = { p.y, lm.w - 1 - p.x, lm.h - 1 - p.y, p.x };
+            int side = Array.IndexOf(fromEdge, fromEdge.Min());
+            int want = landmark == "edge:e" ? 1 : landmark == "edge:n" ? 0 : landmark == "edge:s" ? 2 : landmark == "edge:w" ? 3 : -1;
+            Check(fromEdge.Min() <= 8 && side != 3 && (want < 0 || side == want), $"{location.id}: {story.name} przy krawędzi mapy innej niż wejście, ziarno {seed}");
+            if (landmark == "edge_trail") {
+              // od miejsca do krawędzi prowadzi wydeptana ścieżka albo stoi ono przy trakcie, który wychodzi z mapy
+              var seen = new HashSet<P2> { p }; var queue = new Queue<P2>(); queue.Enqueue(p); bool border = false;
+              bool Path(P2 q) => lm.In(q) && (lm.GId(q.x, q.y) == "dirt" || (lm.GId(q.x, q.y) ?? "").Contains("road"));
+              while (queue.Count > 0 && !border) {
+                var q = queue.Dequeue();
+                if (q.x == 0 || q.y == 0 || q.x == lm.w - 1 || q.y == lm.h - 1) border = true;
+                foreach (var d in P2.Dirs8) { var n = q + d; if (Path(n) && seen.Add(n)) queue.Enqueue(n); }
+              }
+              Check(border, $"{location.id}: {story.name} przy drodze wychodzącej z lokacji, ziarno {seed}");
+            }
+          }
+        }
+      }
+      foreach (var kv in cells) Check(kv.Value.Count >= 2, $"{location.id}: {kv.Key} nie stoi zawsze w tej samej części mapy");
+    }
+  }
+
+  static void TravelVariantChecks(GameDB db) {
+    var game = new Game(db);
+    game.NewGame(new Game.NewGameOptions { name="Próba", race="human", profession="mercenary", homeland="mardania", seed=13 });
+    game.state.worldNode = "wzgorza_kurhanow";
+    game.state.pc.horse = true;
+    game.state.pc.horseTraits = HorseTraits.Enduring | HorseTraits.Steppe;
+    game.state.pc.skills["survival"] = 90;
+    game.stats.Recalc();
+    game.Loc("wyspy_przekletych").discovered = true;
+    const string destination = "wyspa_thadwen";
+    foreach (var variant in Game.RouteVariants)
+      Check(game.PlanTravel(destination, "wagon", variant).error != null, "z Wzgórz Kurhanów nie da się wyruszyć wozem · " + variant);
+
+    game.state.worldNode = "veymark";
+    var fast = game.PlanTravel(destination, "wagon", "fast");
+    var cheap = game.PlanTravel(destination, "wagon", "cheap");
+    var safe = game.PlanTravel(destination, "wagon", "safe");
+    Check(fast.error == null && cheap.error == null && safe.error == null
+      && fast.days <= cheap.days + 0.001f && fast.days <= safe.days + 0.001f
+      && cheap.cost <= fast.cost && cheap.cost <= safe.cost,
+      $"warianty na Thadwen realizują swoje priorytety (szybka {fast.days:F2} d., tania {cheap.days:F2} d., bezpieczna {safe.days:F2} d.)");
+    foreach (var plan in new[] { fast, cheap, safe })
+      Check(plan.legs.Any(l => l.mode == "wagon") && plan.legs.Any(l => l.mode == "ship")
+        && plan.legs.All(l => l.mode is "wagon" or "boat" or "ship"), "plan wozem zachowuje wybrany środek transportu na lądzie");
+
+    var shortTrip = game.PlanTravel("winna_przystan", "wagon");
+    var horseTrip = game.PlanTravel("winna_przystan", "horse");
+    var footTrip = game.PlanTravel("winna_przystan", "foot", "cheap");
+    Check(shortTrip.legs.Count == 1 && shortTrip.legs[0].mode == "wagon"
+      && horseTrip.legs.Count == 1 && horseTrip.legs[0].mode == "horse" && horseTrip.days < shortTrip.days
+      && footTrip.legs.Count == 1 && footTrip.legs[0].mode == "foot", "każdy wybór ma własny czas i środek transportu");
+    Check(shortTrip.rations == 0, "krótki odcinek przed porą posiłku nie zużywa całej racji");
+    game.state.travelFoodAcc = 0.99f;
+    Check(game.PlanTravel("winna_przystan", "wagon").rations == 1, "plan prowiantu uwzględnia czas od poprzedniego posiłku");
+    game.state.worldNode = "xulvan";
+    Check(game.PlanTravel(destination, "wagon").rations == 0, "sam rejs nie zużywa własnego prowiantu");
+    game.EnterLocation("veymark", "edge");
+    game.LeaveToWorld();
+    game.state.pc.gold = 0;
+    shortTrip = game.PlanTravel("winna_przystan", "wagon");
+    Check(game.StartTravel(shortTrip) && game.TravelStep() == TravelStatus.Stopped && game.state.worldNode == "veymark",
+      "brak opłaty zatrzymuje przejazd zamiast zmieniać wybrany środek transportu");
+  }
+
+  // Posągi lanarskie tylko w ruinach Lanarów (Martwe Kotliny, Drakdorn, kanały pod Cienistą Skałą); w kanałach Veymarku
+  // i lochach Bastionu Sępów – zwietrzałe posągi.
+  static void RuinStatueChecks(GameDB db, MapGenerator gen) {
+    var expect = new Dictionary<string, string> {
+      ["veymark"] = "weathered_statue", ["bastion_sepow"] = "weathered_statue",
+      ["cienista_skala"] = "lanar_statue", ["martwe_kotliny"] = "lanar_statue", ["dolina_kosci"] = "lanar_statue" };
+    foreach (var kv in expect) {
+      var loc = db.locations[kv.Key];
+      string other = kv.Value == "lanar_statue" ? "weathered_statue" : "lanar_statue";
+      int found = 0, wrong = 0;
+      for (int seed = 1; seed <= 8; seed++)
+        for (int depth = 1; depth <= loc.dungeon.levels; depth++) {
+          var lv = gen.Generate(loc, depth, seed * 7919L + Rng.Hash(loc.id) * 31 + depth * 104729, false);
+          for (int y = 0; y < lv.map.h; y++)
+            for (int x = 0; x < lv.map.w; x++) {
+              if (!lv.map.HasF(x, y)) continue;
+              string f = lv.map.FId(x, y);
+              if (f == kv.Value) found++;
+              if (f == other) wrong++;
+            }
+        }
+      Check(found > 0 && wrong == 0, $"{loc.dungeon.name}: posągi {kv.Value} ({found}), bez {other} ({wrong})");
+    }
+    Check(db.tiles.ContainsKey("weathered_statue") && !db.tiles["weathered_statue"].walk, "zwietrzały posąg jest kaflem, na który nie da się wejść");
+  }
+
   static void BountyChecks(GameDB db, MapGenerator gen) {
     const string quest = "sq_head_price", port = "amalren", islands = "wyspy_przekletych";
     const string hunter = "bounty_hunter_edren", fugitive = "fugitive_rolan";
@@ -100,13 +220,31 @@ class Program {
       Choose(game, "route");
       Choose(game, "end");
       var route = game.PlanTravel(islands, "foot");
-      Check(game.Loc(islands).discovered && route.error == null && route.legs.Last().from == "szary_jezyk" && route.legs.Last().mode == "ship",
-        "zlecenie z Amalren odkrywa rejs przez Szary Język");
+      Check(game.Loc(islands).discovered && route.error == null && route.legs.Select(l => l.to).SequenceEqual(new[] { "kentrahs", "xulvan", islands })
+        && route.legs.Last().mode == "ship", "zlecenie z Amalren prowadzi na Wyspy przez Xulvan");
+      var seaLeg = route.legs.Last();
+      Check(seaLeg.route.mapPath.Count > 0 && seaLeg.km > 700 && seaLeg.km < 900, "dystans rejsu z Xulvanu uwzględnia kurs przy wybrzeżu");
+      var cheap = game.PlanTravel(islands, "foot", "cheap");
+      Check(cheap.error == null && cheap.cost > 0 && cheap.cost < route.cost
+        && cheap.legs.All(l => l.mode != "wagon" && l.mode != "boat"), "najtańsza trasa omija płatne przejazdy, ale może zawierać konieczny rejs");
+      game.AddItem(Game.ShipPassItem, 1, false);
+      cheap = game.PlanTravel(islands, "foot", "cheap");
+      Check(cheap.error == null && cheap.cost == 0 && cheap.legs.Count(l => l.mode == "ship") == 1
+        && game.CountItem(Game.ShipPassItem) == 1, "najtańsza trasa uwzględnia posiadany bilet bez zużywania go przy planowaniu");
+      game.RemoveItem(Game.ShipPassItem);
+      foreach (string from in new[] { "xulvan", "winna_przystan", "szary_jezyk", "wyspa_thadwen" }) {
+        game.state.worldNode = from;
+        var crossing = game.PlanTravel(islands, "foot");
+        Check(crossing.error == null && crossing.legs.All(l => l.mode == "ship")
+          && crossing.legs.Select(l => l.to).SequenceEqual(from == "wyspa_thadwen" ? new[] { "xulvan", islands } : new[] { islands }),
+          $"szlak morski na Wyspy z {from}");
+      }
       Check(game.QuestMapLocation(game.state.quests[quest])?.id == islands, "mapa pokazuje Wyspy jako cel zadania po przyjęciu zlecenia");
       game.EnterLocation(islands, "dock");
       game.level.actors.RemoveAll(a => a is MonsterActor m && m.def.id != skeleton && m.def.id != ghoul);
       var shore = game.player.Pos;
       var site = game.level.marks["island_bounty"];
+      Check(!game.level.labels.Any(l => new P2(l.tx, l.ty) == site), "mapa lokacji nie zdradza kryjówki Rolana");
       var routeToRolan = PathFinder.Find(game.level, shore, site, 6000, true, false);
       Check(P2.Cheb(shore, site) >= 16 && routeToRolan != null, "od lądowiska można dojść do kryjówki Rolana w głębi wyspy");
       for (int i = 0; i < 3; i++) game.Wait();
@@ -157,10 +295,14 @@ class Program {
     var game = Arrive();
     var rolan = Person(game, fugitive);
     var attacker = Monster(game, ghoul);
+    Check(game.CanSee(rolan) && game.CanSee(attacker) && game.CanSee(Monster(game, skeleton)), "na początku zasadzki gracz widzi Rolana i obu przeciwników");
     Check(P2.Cheb(attacker.Pos, rolan.Pos) == 1 && game.AreHostile(attacker, rolan), "ghul zagraża Rolanowi przy kryjówce");
     string rescueStart = game.SaveToJson();
     var oldIslandSave = JsonMapper.FromJson<GameState>(rescueStart);
     var oldShore = game.level.entries["start"];
+    oldIslandSave.vars.Remove("rolan_ambush_seen");
+    oldIslandSave.px = oldShore.x;
+    oldIslandSave.py = oldShore.y;
     var oldActors = oldIslandSave.locations[islands].levels["0"].actors;
     foreach (var actor in oldActors.Where(a => a.npc == fugitive || a.def == skeleton || a.def == ghoul)) {
       actor.x = actor.homeX = oldShore.x + (actor.npc == fugitive ? 2 : 3);
@@ -169,6 +311,16 @@ class Program {
     game.LoadFromJson(JsonMapper.ToJson(oldIslandSave));
     Check(Stage(game) == "rescue" && P2.Cheb(Person(game, fugitive).Pos, oldShore) >= 16
       && P2.Cheb(Monster(game, ghoul).Pos, oldShore) >= 15, "zapis starej zasadzki przenosi uczestników w głąb wyspy");
+    var oldRolan = Person(game, fugitive);
+    int oldHp = oldRolan.hp;
+    for (int turn = 0; turn < 20; turn++) game.Wait();
+    Check(oldRolan.hp == oldHp && !game.CanSee(oldRolan) && Stage(game) == "rescue", "stara zasadzka czeka, aż gracz zobaczy Rolana");
+    var oldSite = game.level.marks["island_bounty"];
+    foreach (var p in PathFinder.Find(game.level, game.player.Pos, oldSite, 6000, true)) {
+      game.TryMove(p.x - game.player.x, p.y - game.player.y);
+      if (game.Var("rolan_ambush_seen") > 0) break;
+    }
+    Check(game.Var("rolan_ambush_seen") == 1 && game.CanSee(oldRolan), "podejście do Rolana wznawia starą zasadzkę");
     game.LoadFromJson(rescueStart);
     attacker = Monster(game, ghoul);
     Kill(game, Monster(game, skeleton), game.player);
@@ -359,6 +511,9 @@ class Program {
 
     try {
       QuestArrivalChecks(db, gen);
+      StoryScatterChecks(db, gen);
+      RuinStatueChecks(db, gen);
+      TravelVariantChecks(db);
       BountyChecks(db, gen);
       PowdermasterChecks(db, gen);
       foreach (var location in db.locations.Values.Where(l => l.storyObjects.Count > 0))
@@ -409,7 +564,9 @@ class Program {
       Check(!explorer.Loc(islands).discovered, "Wyspy Przeklętych ukryte przed wskazówką");
       Select(explorer, "cursed_islands");
       var voyage = explorer.PlanTravel(islands, "foot");
-      Check(explorer.Loc(islands).discovered && voyage.error == null && voyage.legs.Any(l => l.from == "szary_jezyk" && l.to == islands && l.mode == "ship"), "kapitan odsłania rejs na Wyspy Przeklętych przez Szary Język");
+      Check(explorer.Loc(islands).discovered && voyage.error == null && voyage.legs.Count == 1
+        && voyage.legs[0].from == "winna_przystan" && voyage.legs[0].to == islands && voyage.legs[0].mode == "ship",
+        "kapitan odsłania bezpośredni rejs z Winnej Przystani na Wyspy Przeklętych");
       explorer.EndDialogue();
 
       explorer.EnterLocation("zelazny_fort", "gate");
@@ -2118,6 +2275,7 @@ class Program {
     ActorOccupancyChecks(db);
     if (args.Contains("--actor-occupancy")) return fails == 0 ? 0 : 1;
     if (args.Contains("--companions")) { CompanionChecks(db); Console.WriteLine(fails == 0 ? "OK" : "BŁĘDY: " + fails); return fails == 0 ? 0 : 1; }
+    if (args.Contains("--goblins")) { GoblinMushroomChecks(db); Console.WriteLine(fails == 0 ? "OK" : "BŁĘDY: " + fails); return fails == 0 ? 0 : 1; }
     EssenceAndFairChecks(db);
     if (args.Contains("--essences-and-fair")) return fails == 0 ? 0 : 1;
     FlavorChecks(db);
@@ -3993,6 +4151,8 @@ class Program {
       var cmpKeys = new HashSet<string> { "gold","level","faith","heresy","day","marks" };
       var actKeys = new HashSet<string> { "flag","unflag","var","give","take","removeitem","gold","xp","quest","stage","complete","fail","rep","faith","heresy","shop","inn","train","alchemy","contracts","initiate","setgod","licence","heal","cure","teach","recipe","msg","lore","journal","payfine","despawn","provoke","dialogue","spawn","discover","horse","bless","teleport","end","endgame","duel","clear_trail","glow_trail","release_birds","take_tiara","leave_tiara","seal_grove","sethome","kill_npc","hostile","leave","strain","attr","skill","lesson","time","stamp","dungeon","screen","buy_house","buy_furn","home_sleep","scenario","contest","npcmark","lich_orders","spawnclose" };
       condKeys.Add("bribe");
+      condKeys.Add("goblin_haggled"); condKeys.Add("goblin_afford");
+      actKeys.Add("goblin_haggle"); actKeys.Add("goblin_buy"); actKeys.Add("vulture_quest");
       condKeys.Add("discovered");
       condKeys.Add("npc");
       actKeys.Add("bribe");
@@ -5836,7 +5996,7 @@ class Program {
       gq.StartQuest("sq_flour");
       gq.ApplyDamage(Npc9(gq, "kucharka_bryn"), 9999, "cut", gq.player);
       Check(gq.state.quests["sq_flour"].failed && gq.log.Any(m => m.text.StartsWith("Zadanie przepadło")), "śmierć zleceniodawcy kończy zadanie porażką");
-      var independentQuests = new HashSet<string> { "sq_lost_wagon", "sq_last_powdermaster" };
+      var independentQuests = new HashSet<string> { "sq_lost_wagon", "sq_last_powdermaster", "sq_great_vulture" };
       Check(db.quests.Values.Where(q => !q.main && !independentQuests.Contains(q.id)).All(q => q.npcs != null && q.npcs.Count > 0 &&
         q.npcs.All(id => db.npcs.ContainsKey(id) || !string.IsNullOrEmpty(db.Monster(id)?.dialogue))),
         "zadania poboczne powiązane z postaciami znają swoich zleceniodawców");
@@ -6530,10 +6690,32 @@ class Program {
       var vulture = Find("great_vulture");
       Check(vulture != null && g.level.objects.Any(o => o.sprite == "vulture_nest" && P2.Cheb(vulture.Pos, new P2(o.x, o.y)) <= 1) && !g.level.dark
         && !g.level.entries.ContainsKey("stairs_up") && g.level.Blocked(0, 0), "Wielki Sęp gniazduje na dachu wieży Bastionu");
+      var nest = g.level.objects.Single(o => o.sprite == "vulture_nest");
+      var shinies = new[] { "silver_ring", "rune_stone", "amber_amulet", "ring_vigor", "ring_focus", "ring_shadow", "night_wanderer_ring" };
+      Check(nest.kind == "corpse" && nest.name == "Gniazdo Wielkiego Sępa" && nest.items.Any(s => shinies.Contains(s.id))
+        && nest.items.Any(s => s.id == "goblin_trinket") && nest.items.Any(s => s.id == "dried_meat" || s.id == "kurhaniec_feathers"),
+        "gniazdo Wielkiego Sępa: świecidła i dary goblinów");
+      var nestRolls = Enumerable.Range(0, 400).Select(i => MapGenerator.VultureNestLoot(db, new Rng(i * 7919 + 3))).ToList();
+      Check(nestRolls.All(l => l.Count(s => shinies.Contains(s.id)) is >= 1 and <= 2 && l.All(s => db.items.ContainsKey(s.id) && s.count > 0))
+        && shinies.All(id => nestRolls.Any(l => l.Any(s => s.id == id))) && nestRolls.Select(l => string.Join(",", l.Select(s => s.id))).Distinct().Count() > 20,
+        "gniazdo: losowa nagroda z puli (1–2 świecidła, każde się trafia)");
+      string nestShiny = nest.items.First(s => shinies.Contains(s.id)).id;
+      int shinyBefore = g.PC.inventory.Where(s => s.id == nestShiny).Sum(s => s.count);
+      int nestCount = nest.items.Count;
+      g.Interact(nest);
+      Check(vulture == null || (nest.items.Count == nestCount && g.PC.inventory.Where(s => s.id == nestShiny).Sum(s => s.count) == shinyBefore),
+        "przy żywym, wrogim Sępie gniazda nie da się przeszukać");
       if (vulture != null) {
+        Check(vulture.def.hp > db.Monster("rogodziob").hp * 3 / 2 && vulture.def.level > db.Monster("rogodziob").level
+          && vulture.def.abilities.Contains("m_vulture_screech") && vulture.def.sprite == "great_vulture", "Wielki Sęp silniejszy od rogodzioba, z własną grafiką i skrzekiem");
         g.ApplyDamage(vulture, 10000, "holy", g.player);
+      }
+      g.Interact(nest);
+      Check(nest.items.Count == 0 && g.PC.inventory.Where(s => s.id == nestShiny).Sum(s => s.count) > shinyBefore, "przeszukanie gniazda zabiera zawartość");
+      if (vulture != null) {
         g.LoadFromJson(g.SaveToJson());
         Check(g.level.floor == 3 && Find("great_vulture") == null, "zapis na dachu zachowuje piętro i pokonanego Sępa");
+        Check(g.level.objects.Single(o => o.sprite == "vulture_nest").items.Count == 0, "przeszukane gniazdo zostaje puste po wczytaniu");
       }
       UseStairs("stairs_down", 3, 2);
       UseStairs("stairs_down", 2, 1);
@@ -6547,6 +6729,37 @@ class Program {
       UseStairs("stairs_up", 3, 2);
       UseStairs("stairs_up", 4, 3);
       Check(Find("great_vulture") == null, "Sęp pokonany na powierzchni w starym zapisie pozostaje pokonany");
+
+      // Kartka goblina o Wielkim Sępie: łup jednorazowy, tylko póki Sęp żyje; czytanie dopisuje wskazówkę do dziennika raz.
+      var noteLoot = db.Monster("goblin").loot.Single(l => l.item == "vulture_note");
+      float NoteChance(string id) => db.Monster(id).loot.Where(l => l.item == "vulture_note" && l.once).Sum(l => l.chance);
+      Check(noteLoot.chance <= 0.02f && NoteChance("krwawe_piora_rider") > noteLoot.chance
+        && new[] { "goblin_shaman", "kurrak", "goblin_warlord" }.All(id => NoteChance(id) == 0),
+        "kartka o Sępie: rzadko z goblinów, częściej z jeźdźców, nigdy od szamanów i herszta");
+      int NotesAfterKills(int kills) {
+        for (int i = 0; i < kills; i++) {
+          var gob = g.SpawnMonster("goblin", g.player.x, g.player.y, true);
+          if (gob != null) g.ApplyDamage(gob, 1000, "cut", g.player);
+        }
+        return g.level.items.Where(gi => gi.stack.id == "vulture_note").Sum(gi => gi.stack.count);
+      }
+      float savedNoteChance = noteLoot.chance;
+      noteLoot.chance = 1f;
+      Check(NotesAfterKills(3) == 0, "po zabiciu Wielkiego Sępa kartka już nie wypada");
+      g.state.pc.killsByType.Remove("great_vulture");
+      Check(g.Var(Game.VultureLootedVar) == 1 && NotesAfterKills(3) == 0, "po okradzeniu gniazda kartka już nie wypada");
+      g.SetVar(Game.VultureLootedVar, 0);
+      Check(NotesAfterKills(4) == 1 && g.Var(Game.OnceLootKey("vulture_note")) == 1, "kartka o Sępie wypada tylko raz w grze");
+      g.LoadFromJson(g.SaveToJson());
+      Check(NotesAfterKills(2) == 1, "po wczytaniu zapisu kartka nie wypada drugi raz");
+      noteLoot.chance = savedNoteChance;
+      g.AddItem("vulture_note", 1, true);
+      int journalBefore = g.state.journal.Count;
+      g.UseInventoryItem(g.PC.inventory.FindIndex(s => s.id == "vulture_note"));
+      Check(g.currentBook?.id == "vulture_note" && g.state.journal.Count == journalBefore + 1 && g.state.journal.Last().Contains("Wielkim Sępie")
+        && g.PC.inventory.Any(s => s.id == "vulture_note"), "przeczytana kartka: treść, wpis w dzienniku, kartka zostaje");
+      g.UseInventoryItem(g.PC.inventory.FindIndex(s => s.id == "vulture_note"));
+      Check(g.state.journal.Count == journalBefore + 1, "ponowne czytanie kartki nie dubluje wpisu");
 
       g.EnterLocation("gravefell", "start");
       Check(!g.level.entries.ContainsKey("stairs_down"), "wejście w Gravefell prowadzi wyłącznie w górę");
@@ -6894,6 +7107,7 @@ class Program {
       Console.WriteLine("  wyposażenie: nowe źródła i wybory nagród");
     } catch (Exception e) { Check(false, "źródła wyposażenia: " + e); }
     CompanionChecks(db);
+    GoblinMushroomChecks(db);
     // 10. odmiana imion bogów: „Ołtarz Pansusa”, nie „Ołtarz Pansus”
     foreach (var g in db.gods.Values) Check(db.GodGen(g.id) != g.name || g.id == "none", "brak dopełniacza dla boga " + g.id);
     Console.WriteLine(fails == 0 ? "WSZYSTKIE TESTY OK" : ("BŁĘDY: " + fails));
@@ -7333,5 +7547,272 @@ class Program {
       Check(old.state.pc.abilities.Contains("beast_friend") && !old.state.pc.abilities.Contains("trailblazer"), "migracja: Tropiciel szlaków → Przyjaciel zwierząt");
       Console.WriteLine("  oswajanie i towarzysze: OK");
     } catch (Exception e) { Check(false, "oswajanie i towarzysze: " + e); }
+  }
+  // Część 59: świecące grzyby (zeskrobywanie nalotu, ryzyko, odrastanie, Nosiciel Mykari), Gnyk Błyskotnik (handel za świecidełka,
+  // targowanie na Ogładę, ukryty pierścień) i dar dla Wielkiego Sępa (neutralność do kradzieży na jego oczach).
+  static void GoblinMushroomChecks(GameDB db) {
+    void SetOgl(Game g0, int v) { g0.state.pc.attrs["oglada"] = v; g0.stats.Recalc(); g0.state.pc.attrs["oglada"] = v + (v - g0.stats.Attr("oglada")); g0.stats.Recalc(); }
+    try {
+      Game NewW(long seed = 59) {
+        var g = new Game(db);
+        g.NewGame(new Game.NewGameOptions { name = "Zbieracz", race = "human", profession = "mercenary", homeland = "ligort", seed = seed });
+        return g;
+      }
+      void Clear(Game g) { foreach (var a in g.level.actors) if (a is MonsterActor) a.dead = true; g.level.actors.RemoveAll(a => a.dead); }
+      bool StandNear(Game g, P2 p) {
+        foreach (var d in P2.Dirs8) { var q = new P2(p.x + d.x, p.y + d.y);
+          if (!g.level.map.In(q) || g.level.Blocked(q.x, q.y) || g.level.ActorAt(q.x, q.y) != null || g.level.ObjectAt(q.x, q.y) != null) continue;
+          g.player.x = q.x; g.player.y = q.y; return true; }
+        return false;
+      }
+      List<P2> Mushrooms(Game g) { var res = new List<P2>(); var m = g.level.map;
+        for (int y = 0; y < m.h; y++) for (int x = 0; x < m.w; x++) if (m.HasF(x, y) && m.FId(x, y) == Game.GiantMushroom) res.Add(new P2(x, y)); return res; }
+
+      // ---- dane
+      var glow = db.Item("mushroom_glow");
+      Check(glow != null && glow.type == "ingredient" && glow.categories.Contains("Światło"), "grzyby: Świecący nalot to składnik Światła");
+      Check(db.recipes["glow_paint"].ingredients[0].Contains("mushroom_glow") && db.recipes["glow_ink"].ingredients[0].Contains("mushroom_glow"), "grzyby: nalot zastępuje składnik w Świetlistej Farbie i Atramencie Świetlnym");
+      var trader = db.Monster(Game.GoblinTraderId);
+      Check(trader != null && trader.ai == "neutral" && db.dialogues.ContainsKey(trader.dialogue), "Gnyk: neutralny, z rozmową");
+      var shop = db.shops[Game.GoblinTraderShop];
+      Check(shop.currency == Game.GoblinCurrency && shop.stock.All(e => e.price > 0 && db.items.ContainsKey(e.item)), "Gnyk: cennik w świecidełkach");
+      Check(db.Item("barrow_ring")?.slot == "ring", "Gnyk: Pierścień z kurhanu");
+
+      // ---- grzyby: zeskrobywanie, Alt, odrastanie, zapis
+      var g = NewW();
+      string mushLoc = null;
+      foreach (var loc in new[] { "bezkresna_puszcza", "zielona_gran" }) {
+        g.EnterLocation(loc, "start"); Clear(g);
+        if (Mushrooms(g).Any(p => StandNear(g, p))) { mushLoc = loc; break; }
+      }
+      Check(mushLoc != null, "grzyby: olbrzymie grzyby rosną w Puszczy");
+      if (mushLoc != null) {
+        var mp = Mushrooms(g).First(p => StandNear(g, p)); StandNear(g, mp);
+        g.state.pc.skills["herbalism"] = 0; g.stats.Recalc();
+        Check(g.MushroomHallucinationChance() == 30 && g.MushroomSporeChance() == 8, "grzyby: bez Zielarstwa 30% halucynacji, 8% zarodników");
+        var act = g.FeatureActions(mp).SingleOrDefault(a => a.id == "scrape");
+        Check(act != null && act.blocker == null && !act.exhausted && act.tip.Contains("30%") && act.tip.Contains("8%"), "grzyby: działanie „Zeskrob świecący nalot” z ryzykiem w dymku");
+        Check(g.FeatureClickAction(mp) == "scrape", "grzyby: klik w grzyb zeskrobuje nalot");
+        int before = g.CountItem("mushroom_glow");
+        Check(g.DoFeatureAction(mp, "scrape") && g.CountItem("mushroom_glow") == before + 1, "grzyby: jedna porcja nalotu");
+        Check(g.IsGiantMushroomAt(mp), "grzyby: grzyb zostaje (dalej świeci)");
+        act = g.FeatureActions(mp).Single(a => a.id == "scrape");
+        Check(act.exhausted && act.blocker != null && !g.ScrapeMushroom(mp) && g.CountItem("mushroom_glow") == before + 1, "grzyby: wyczerpany okaz – Alt go pomija, drugi zbiór niemożliwy");
+        Check(g.FeatureClickAction(mp) == "look", "grzyby: klik w wyczerpany grzyb tylko go opisuje");
+        g.LoadFromJson(g.SaveToJson());
+        Check(g.MushroomScraped(mp), "grzyby: zeskrobany nalot zapamiętany w zapisie");
+        g.state.time.day += Game.MushroomRegrowDays;
+        g.LoadLevel(mushLoc, 0, "start"); Clear(g);
+        Check(!g.MushroomScraped(mp) && g.CurrentLevelState().featureRegrow.Count == 0, "grzyby: nalot odrasta po " + Game.MushroomRegrowDays + " dniach");
+        g.state.pc.skills["herbalism"] = 100; g.stats.Recalc();
+        Check(g.MushroomHallucinationChance() == 3 && g.MushroomSporeChance() == 1, "grzyby: wysokie Zielarstwo – 3% i 1%");
+        // ryzyko: wiele prób przy zerowym Zielarstwie daje oba stany
+        g.state.pc.skills["herbalism"] = 0; g.stats.Recalc();
+        bool hallu = false, spores = false;
+        for (int i = 0; i < 120 && !(hallu && spores); i++) {
+          g.player.statuses.Clear(); g.player.dead = false; g.player.hp = g.player.maxHp;
+          g.CurrentLevelState().featureRegrow.Clear(); StandNear(g, mp);
+          g.ScrapeMushroom(mp);
+          hallu |= g.player.Has("hallucination"); spores |= g.player.Has("spores");
+        }
+        Check(hallu && spores, "grzyby: przy zbiorze zdarzają się halucynacje i zarodniki Mykari");
+        g.player.statuses.Clear();
+        // Nosiciel Mykari: rzadko, przy grzybach, raz na tydzień
+        int spawns = 0, weeks = 0; bool nearMush = true, again = false;
+        for (int w = 0; w < 300; w++) {
+          g.state.time.dayOfYearStart = w * Game.MykariHostWeekDays; g.state.time.day = 0;
+          g.LoadLevel(mushLoc, 0, "start"); weeks++;
+          var host = g.level.actors.OfType<MonsterActor>().FirstOrDefault(m => m.def.id == "mykari_host" && !m.dead && g.Var("mykari_mush_" + mushLoc + "_0") == w + 1);
+          if (host != null) {
+            spawns++;
+            nearMush &= Mushrooms(g).Any(p => P2.Cheb(p, host.Pos) <= 3);
+            g.ApplyDamage(host, 10000, "holy", g.player);
+            g.LoadLevel(mushLoc, 0, "start");
+            again |= g.level.actors.OfType<MonsterActor>().Any(m => m.def.id == "mykari_host" && !m.dead);
+          }
+          Clear(g);
+        }
+        Check(spawns >= 2 && spawns <= 30 && nearMush, "grzyby: Nosiciel Mykari rzadko (" + spawns + "/" + weeks + " tygodni) i przy grzybach");
+        Check(!again, "grzyby: zabity Nosiciel nie wraca w tym samym tygodniu");
+      }
+
+      // ---- Gnyk Błyskotnik
+      var gt = NewW(60);
+      var where = Enumerable.Range(0, 400).Select(w => gt.GoblinTraderLocation(w)).ToList();
+      Check(where.Count(l => l == null) is > 140 and < 260 && Game.GoblinTraderLocations.All(l => where.Count(x => x == l) is > 25 and < 85),
+        "Gnyk: co drugi tydzień w drodze, po równo w czterech miejscach");
+      int week = Enumerable.Range(10, 300).First(w => gt.GoblinTraderLocation(w) == "brama_wisielcow");
+      gt.state.time.dayOfYearStart = week * Game.GoblinTraderWeekDays; gt.state.time.day = 0;
+      gt.EnterLocation("brama_wisielcow", "start");
+      foreach (var a in gt.level.actors) if (a is MonsterActor mm && mm.def.id != Game.GoblinTraderId) a.dead = true;
+      gt.level.actors.RemoveAll(a => a.dead);
+      var gnyk = gt.level.actors.OfType<MonsterActor>().SingleOrDefault(m => m.def.id == Game.GoblinTraderId);
+      Check(gnyk != null && P2.Cheb(gnyk.Pos, gt.player.Pos) <= 12 && !gt.IsHostileToPlayer(gnyk) && gt.CanAddress(gnyk), "Gnyk: stoi na widoku i można z nim rozmawiać");
+      gt.LoadLevel("brama_wisielcow", 0, "start");
+      Check(gt.level.actors.OfType<MonsterActor>().Count(m => m.def.id == Game.GoblinTraderId && !m.dead) == 1, "Gnyk: nie dubluje się po ponownym wejściu");
+      // ceny i zakupy
+      gt.state.pc.gold = 500;
+      gt.AddItem(Game.GoblinCurrency, 60, false);
+      var stock = gt.ShopStock(Game.GoblinTraderShop);
+      Check(stock.Count > 0 && stock.All(s => gt.BuyPriceOf(Game.GoblinTraderShop, s) == shop.stock.First(e => e.item == s.id).price), "Gnyk: bez targowania ceny z cennika");
+      int idx = stock.FindIndex(s => s.count >= 1);
+      var bought = stock[idx].id; int price = gt.BuyPriceOf(Game.GoblinTraderShop, stock[idx]); int had = gt.CountItem(bought);
+      Check(gt.Buy(Game.GoblinTraderShop, idx, 1) && gt.CountItem(Game.GoblinCurrency) == 60 - price && gt.state.pc.gold == 500 && gt.CountItem(bought) == had + 1,
+        "Gnyk: płacisz świecidełkami, talary zostają");
+      Check(!gt.ShopBuys(Game.GoblinTraderShop, db.Item("lockpick")) && !gt.Sell(Game.GoblinTraderShop, gt.PC.inventory.FindIndex(s => s.id == "lockpick" || s.id == bought)), "Gnyk: niczego nie skupuje");
+      Check(gt.PriceText(Game.GoblinTraderShop, 1) == "1 świecidełek" && gt.PriceText(Game.GoblinTraderShop, 3) == "3 świecidełki" && gt.PriceText(Game.GoblinTraderShop, 7) == "7 świecidełków", "Gnyk: odmiana ceny");
+      // targowanie: szansa z Ogłady i Handlu, jeden rzut na tydzień, ceny wg wyniku
+      SetOgl(gt, 5); gt.state.pc.skills["trade"] = 0; gt.stats.Recalc();
+      int ch5 = gt.GoblinHaggleChance();
+      SetOgl(gt, 10); int ch10 = gt.GoblinHaggleChance();
+      SetOgl(gt, 2); int ch2 = gt.GoblinHaggleChance();
+      Check(ch10 - ch5 == 35 && ch5 - ch2 == 21 && ch5 >= 30 && ch5 <= 33, "Gnyk: szansa targowania ok. 30% przy Ogładzie 5, +7 za punkt (" + ch5 + "/" + ch10 + "/" + ch2 + ")");
+      int ring = shop.stock.First(e => e.item == "night_wanderer_ring").price;
+      int[] expect = { ring, (int)Math.Round(ring * 0.7f), (int)Math.Round(ring * 0.85f), ring, (int)Math.Round(ring * 1.25f) };
+      bool tiersOk = true;
+      for (int t = 1; t <= 4; t++) { gt.SetVar(Game.GoblinHaggleVar, gt.GoblinTraderWeek + 1); gt.SetVar(Game.GoblinHaggleTierVar, t); tiersOk &= gt.BuyPrice(Game.GoblinTraderShop, "night_wanderer_ring") == expect[t]; }
+      gt.SetVar(Game.GoblinHaggleVar, gt.GoblinTraderWeek);   // zeszły tydzień – nie liczy się
+      Check(tiersOk && gt.BuyPrice(Game.GoblinTraderShop, "night_wanderer_ring") == ring, "Gnyk: wynik targowania −30/−15/0/+25%, tylko w bieżącym tygodniu");
+      var tally = new int[5];
+      for (int i = 0; i < 600; i++) { gt.SetVar(Game.GoblinHaggleVar, 0); gt.state.pc.skills["trade"] = 0; SetOgl(gt, 10); tally[gt.GoblinHaggle()]++; }
+      Check(tally[1] > 90 && tally[1] < 175 && tally[1] + tally[2] > 340 && tally[1] + tally[2] < 440 && tally[4] > 40, "Gnyk: rozkład wyników targowania przy szansie 65% (" + string.Join("/", tally) + ")");
+      // rozmowa
+      gt.SetVar(Game.GoblinHaggleVar, 0); SetOgl(gt, 8);
+      gt.StartScriptDialogue(trader.dialogue);
+      var hag = gt.dialogue.options.FindIndex(o => o.act == "goblin_haggle");
+      Check(hag >= 0 && gt.Substitute(gt.dialogue.options[hag].text).Contains(gt.GoblinHaggleChance() + "%") && !gt.dialogue.options.Any(o => o.next == "secret"),
+        "Gnyk: opcja targowania z szansą; ukryty worek dopiero od Ogłady 9");
+      gt.ChooseOption(hag);
+      Check(gt.GoblinHaggledNow && gt.dialogue?.node.id == "haggle" && gt.dialogue.text.Contains("%") || gt.GoblinHaggleTier == 3, "Gnyk: po targowaniu odpowiedź z wynikiem");
+      gt.GotoNode("start");
+      Check(!gt.dialogue.options.Any(o => o.act == "goblin_haggle"), "Gnyk: jedno targowanie na tydzień");
+      gt.EndDialogue();
+      SetOgl(gt, 9); gt.SetVar(Game.GoblinHaggleTierVar, 2);
+      gt.StartScriptDialogue(trader.dialogue);
+      int sec = gt.dialogue.options.FindIndex(o => o.next == "secret");
+      Check(sec >= 0, "Gnyk: Ogłada 9 – pytanie o drugi worek");
+      gt.ChooseOption(sec);
+      int ringPrice = gt.GoblinPrice(35);
+      Check(gt.dialogue.text.Contains(Game.TrinketCount(ringPrice)), "Gnyk: cena pierścienia po targowaniu w tekście");
+      int buyIdx = gt.dialogue.options.FindIndex(o => o.next == "secret_bought");
+      int beforeT = gt.CountItem(Game.GoblinCurrency);
+      if (beforeT < ringPrice) { gt.AddItem(Game.GoblinCurrency, ringPrice, false); gt.GotoNode("secret"); buyIdx = gt.dialogue.options.FindIndex(o => o.next == "secret_bought"); beforeT = gt.CountItem(Game.GoblinCurrency); }
+      Check(buyIdx >= 0, "Gnyk: stać cię na pierścień");
+      if (buyIdx >= 0) gt.ChooseOption(buyIdx);
+      Check(gt.CountItem("barrow_ring") == 1 && gt.CountItem(Game.GoblinCurrency) == beforeT - ringPrice && gt.Var("goblin_barrow_ring") == 1, "Gnyk: Pierścień z kurhanu kupiony");
+      gt.GotoNode("start");
+      Check(!gt.dialogue.options.Any(o => o.next == "secret"), "Gnyk: drugi worek już pusty");
+      gt.EndDialogue();
+      // kolejny tydzień gdzie indziej – Gnyk odchodzi; zabity nie wraca
+      int other = Enumerable.Range(week + 1, 300).First(w => gt.GoblinTraderLocation(w) != "brama_wisielcow");
+      gt.state.time.dayOfYearStart = other * Game.GoblinTraderWeekDays;
+      gt.LoadLevel("brama_wisielcow", 0, "start");
+      Check(!gt.level.actors.OfType<MonsterActor>().Any(m => m.def.id == Game.GoblinTraderId && !m.dead), "Gnyk: w innym tygodniu rusza dalej");
+      gt.state.pc.killsByType[Game.GoblinTraderId] = 1;
+      Check(Enumerable.Range(0, 100).All(w => gt.GoblinTraderLocation(w) == null), "Gnyk: zabity już się nie pojawi");
+
+      // ---- Wielki Sęp: dar ze świecidełek
+      Game Roof(long seed) {
+        var v = NewW(seed);
+        v.EnterLocation("bastion_sepow", "start");
+        v.LoadLevel("bastion_sepow", 4, "stairs_down"); v.state.depth = 4;
+        foreach (var a in v.level.actors) if (a is MonsterActor m && m.def.id != "great_vulture") a.dead = true;
+        v.level.actors.RemoveAll(a => a.dead);
+        var nest0 = v.level.objects.Single(o => Game.IsVultureNest(o));
+        StandNear(v, nest0.Pos());
+        v.player.hp = v.player.maxHp = 5000;
+        return v;
+      }
+      var vg = Roof(61);
+      var vulture = vg.level.actors.OfType<MonsterActor>().SingleOrDefault(m => m.def.id == "great_vulture");
+      var nest = vg.level.objects.Single(o => Game.IsVultureNest(o));
+      Check(vulture != null && vg.IsHostileToPlayer(vulture) && vg.VultureOfferingBlocker() != null && !vg.OfferToVulture(nest), "Sęp: bez świecidełek nie ma daru");
+      vg.AddItem(Game.GoblinCurrency, 5, false);
+      Check(!vg.VultureTipKnown && vg.VultureOfferingBlocker() != null && !vg.OfferToVulture(nest) && vg.CountItem(Game.GoblinCurrency) == 5,
+        "Sęp: bez przeczytanej kartki nie ma opcji daru");
+      vg.AddItem("vulture_note", 1, false);
+      vg.UseInventoryItem(vg.PC.inventory.FindIndex(s => s.id == "vulture_note"));
+      Check(vg.VultureTipKnown, "Sęp: po przeczytaniu kartki opcja daru jest dostępna");
+      // ---- zadanie „Gniazdo Wielkiego Sępa”
+      var vq = db.Quest(Game.VultureQuest);
+      Check(vq != null && vq.xp > 0 && vq.gold == 0 && vq.rewards.Count == 0 && vq.stages.Count == 1 && vq.stages[0].marker == "bastion_sepow",
+        "zadanie Sępa: tylko PD, jeden etap ze znacznikiem Bastionu");
+      Check(vg.state.quests.TryGetValue(Game.VultureQuest, out var vqs) && !vqs.done && vg.QuestSuggestedLevel(vqs) == vq.level,
+        "zadanie Sępa: rusza po przeczytaniu kartki");
+      Check(db.dialogues["dlg_goblin_trader"].nodes.Find(n => n.id == "why").options.Any(o => o.next == "vulture_refuse" && o.act != null && o.act.Contains("vulture_quest")), "zadanie Sępa: rusza też z rozmowy z Gnykiem");
+      Check(db.monsters["goblin"].loot.Single(l => l.item == "vulture_note").cond.Contains("!flag:" + Game.VultureLootedVar), "kartka nie wypada po okradzeniu gniazda");
+      int nestBefore = nest.items.Count;
+      Check(vg.VultureNestBlocker() != null, "gniazdo: przy wrogim Sępie nie da się przeszukać");
+      vg.Interact(nest);
+      Check(nest.items.Count == nestBefore && !vqs.done, "gniazdo: wrogi Sęp nie dopuszcza do gniazda");
+      var tg = Roof(63);
+      tg.AddItem(Game.GoblinCurrency, 3, false);
+      var tnest = tg.level.objects.Single(o => Game.IsVultureNest(o));
+      Check(!tg.VultureTipKnown && !tg.OfferToVulture(tnest), "Sęp: bez wskazówki od Gnyka nie ma daru");
+      var tdlg = db.dialogues["dlg_goblin_trader"];
+      var whyNode = tdlg.nodes.Find(n => n.id == "why");
+      Check(tdlg.nodes.Any(n => n.id == "vulture_tip") && whyNode.options.Any(o => o.next == "vulture_tip" && o.cond.Contains("oglada>=7") && o.act.StartsWith("flag:vulture_tip") && o.act.Contains("vulture_quest"))
+        && !whyNode.text.Contains("Trzy świecidło"), "Gnyk: wskazówka o darze dla Sępa dopiero za Ogładę 7+");
+      tg.RunScript("flag:vulture_tip", null);
+      Check(tg.VultureTipKnown && tg.OfferToVulture(tnest), "Sęp: po rozmowie z Gnykiem dar jest możliwy");
+      int nestTrinkets = nest.items.Where(s => s.id == Game.GoblinCurrency).Sum(s => s.count);
+      Check(vg.OfferToVulture(nest) && vg.CountItem(Game.GoblinCurrency) == 2 && nest.items.Where(s => s.id == Game.GoblinCurrency).Sum(s => s.count) == nestTrinkets + 3,
+        "Sęp: trzy świecidełka trafiają do gniazda");
+      Check(!vg.IsHostileToPlayer(vulture) && !vg.IsPotentiallyHostileToPlayer(vulture) && vg.VultureCalm, "Sęp: po darze neutralny");
+      int hp0 = vg.player.hp;
+      for (int i = 0; i < 12; i++) vg.ActorTakeTurnPublic(vulture);
+      Check(vg.player.hp == hp0, "Sęp: udobruchany nie atakuje");
+      vg.LoadFromJson(vg.SaveToJson());
+      vulture = vg.level.actors.OfType<MonsterActor>().Single(m => m.def.id == "great_vulture");
+      nest = vg.level.objects.Single(o => Game.IsVultureNest(o));
+      Check(!vg.IsHostileToPlayer(vulture), "Sęp: dar zapamiętany w zapisie");
+      // kradzież bez skradania – na pewno przyłapany
+      StandNear(vg, nest.Pos());
+      if (P2.Cheb(vulture.Pos, vg.player.Pos) > 3) { var sp = vg.FreeSpotNear(vg.player.Pos); vulture.x = sp.x; vulture.y = sp.y; }
+      Check(vg.VultureNoticeChance() == 100, "Sęp: bez skradania widzi kradzież na pewno");
+      vg.Interact(nest);
+      Check(vg.IsHostileToPlayer(vulture) && vulture.provoked && vg.Var(Game.VultureOfferingVar) == 0 && vg.VultureOfferingBlocker() != null, "Sęp: przyłapany złodziej – dar przepada, Sęp atakuje");
+      Check(vg.state.quests[Game.VultureQuest].done && vg.QuestResolution(vg.state.quests[Game.VultureQuest]).Contains("na jego oczach"),
+        "zadanie Sępa: kradzież na oczach Sępa kończy zadanie (własne zakończenie)");
+      // kradzież w skradaniu przy śpiącym Sępie – niezauważona
+      var sg = Roof(62);
+      var sv = sg.level.actors.OfType<MonsterActor>().Single(m => m.def.id == "great_vulture");
+      var snest = sg.level.objects.Single(o => Game.IsVultureNest(o));
+      sg.AddItem(Game.GoblinCurrency, 3, false);
+      sg.SetVar("read_vulture_note", 1);
+      sg.RunScript("vulture_quest", null);
+      sg.OfferToVulture(snest);
+      Check(sg.VultureNestBlocker() == null, "gniazdo: po darze można je przeszukać");
+      sg.ToggleStealth();
+      sg.state.pc.skills["stealth"] = 100; sg.stats.Recalc();
+      int sneakChance = sg.VultureNoticeChance();
+      Check(sneakChance < 100 && sneakChance >= 10, "Sęp: skradanie zmniejsza ryzyko (" + sneakChance + "%)");
+      sg.AddStatus(sv, "sleep", 20);
+      Check(sg.VultureNoticeChance() == 0, "Sęp: śpiący nic nie zauważy");
+      StandNear(sg, snest.Pos());
+      sg.Interact(snest);
+      Check(snest.items.Count == 0 && !sg.IsHostileToPlayer(sv), "Sęp: niezauważona kradzież – Sęp dalej neutralny");
+      Check(sg.state.quests[Game.VultureQuest].done && sg.QuestResolution(sg.state.quests[Game.VultureQuest]).Contains("niczego nie zauważył"),
+        "zadanie Sępa: niezauważona kradzież kończy zadanie");
+      var lg = Roof(64);
+      lg.SetVar(Game.VultureLootedVar, 1);
+      lg.RunScript("vulture_quest", null);
+      Check(!lg.state.quests.ContainsKey(Game.VultureQuest), "zadanie Sępa: nie rusza, gdy gniazdo już okradziono");
+      var kg = Roof(65);
+      kg.RunScript("vulture_quest", null);
+      var kv = kg.level.actors.OfType<MonsterActor>().Single(m => m.def.id == "great_vulture");
+      kv.dead = true; kg.level.actors.Remove(kv); kg.PC.killsByType["great_vulture"] = 1;
+      var knest = kg.level.objects.Single(o => Game.IsVultureNest(o));
+      Check(kg.VultureNestBlocker() == null && !kg.state.quests[Game.VultureQuest].done, "gniazdo: po zabiciu Sępa dostępne, zadanie trwa do przeszukania");
+      StandNear(kg, knest.Pos());
+      kg.Interact(knest);
+      Check(kg.state.quests[Game.VultureQuest].done && kg.QuestResolution(kg.state.quests[Game.VultureQuest]).Contains("nie żyje"),
+        "zadanie Sępa: przeszukanie gniazda po zabiciu Sępa kończy zadanie");
+      // atak na udobruchanego Sępa zrywa rozejm
+      sv.statuses.Clear();
+      sg.Wake(sv, sg.player);   // każdy cios i zaklęcie gracza budzi cel (Wake) – tak jak w walce
+      Check(sg.IsHostileToPlayer(sv) && sg.VultureOfferingBlocker() != null, "Sęp: zaatakowany znowu atakuje i nie przyjmie kolejnego daru");
+      Console.WriteLine("  część 59: OK (grzyby " + mushLoc + ", Gnyk, dar dla Sępa)");
+    } catch (Exception e) { Check(false, "część 59: " + e); }
   }
 }

@@ -62,7 +62,7 @@ f("forge","kuźnia","#8a3a1a"); f("weapon_rack","stojak na broń","#5a4a3a"); f(
 f("haystack","stóg siana","#d0b050"); f("throne","tron","#c0a030"); f("pillar","filar","#a09a90"); f("banner","sztandar","#8a2020")
 f("brazier","koksownik","#d07020"); f("stall","stragan","#a0703a"); f("tent","namiot","#a08a60"); f("boat","łódź","#6a4a2a")
 f("coffin","trumna","#4a3a2a"); f("candles","świece","#e0c070", walk=True); f("mine_cart","wózek górniczy","#5a5a5a"); f("support_beam","stempel","#6a4a2a")
-f("lanar_statue","posąg lanarski","#5a8aa0"); f("ice_spike","lodowy kolec","#bfe8ff"); f("obsidian","obsydian","#1a1418"); f("web","pajęczyna","#d8d8d8", walk=True, cost=3.0)
+f("lanar_statue","posąg lanarski","#5a8aa0"); f("weathered_statue","zwietrzały posąg","#8a8478"); f("ice_spike","lodowy kolec","#bfe8ff"); f("obsidian","obsydian","#1a1418"); f("web","pajęczyna","#d8d8d8", walk=True, cost=3.0)
 f("statue","pomnik","#9a9a9a")
 # zabudowa i życie osad
 f("lamp_post","latarnia","#e0b860"); f("wood_pile","stos drewna","#8a6238"); f("cart","wóz","#7a5530"); f("trough","koryto","#6a5a40")

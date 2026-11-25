@@ -398,6 +398,8 @@ namespace Arthalion.UnityGame
 
         // ------------------------------------------------------------------ wejście (wywoływane z OnGUI)
         readonly List<Rect> uiRects = new List<Rect>();
+        /// <summary>Podpisy pól widoczne przy trzymanym Alt (z ostatniego rysowania) – klik w podpis idzie do pola.</summary>
+        readonly List<(Rect rect, P2 tile)> altLabelHits = new List<(Rect rect, P2 tile)>();
         public void UIRect(Rect r) { uiRects.Add(r); }
         bool MouseOverUI()
         {
@@ -573,6 +575,12 @@ namespace Arthalion.UnityGame
                     case KeyCode.V: game.ToggleCompanionStay(); e.Use(); return;
                 }
             }
+            // Alt (podpisy na mapie): klik w podpis podchodzi i podnosi łup albo używa elementu; klik w sam teren po prostu prowadzi postać
+            if (e.type == EventType.MouseDown && e.button == 0 && e.alt && targeting == null && !MouseOverUI())
+            {
+                int hit = altLabelHits.FindIndex(h => h.rect.Contains(e.mousePosition));
+                if (hit >= 0) { pendingAction = null; ClickAltLabel(altLabelHits[hit].tile); e.Use(); return; }
+            }
             if (e.type == EventType.MouseDown && !MouseOverUI() && hoverTile != null)
             {
                 var t = hoverTile.Value;
@@ -584,10 +592,21 @@ namespace Arthalion.UnityGame
                 }
                 pendingAction = null;
                 if (targeting != null) { FireTarget(t); e.Use(); return; }
-                if (e.alt && game.CompanionActor != null) { game.CompanionGoTo(t); e.Use(); return; }   // Alt + klik – towarzysz idzie na pole
+                if (e.control && game.CompanionActor != null) { game.CompanionGoTo(t); e.Use(); return; }   // Ctrl + klik – towarzysz idzie na pole
                 ClickTile(t, e.shift);
                 e.Use();
             }
+        }
+
+        /// <summary>Klik w podpis pola (Alt): łup leżący na polu – podejdź i podnieś; reszta jak zwykły klik na polu.</summary>
+        void ClickAltLabel(P2 t)
+        {
+            var lv = game.level;
+            if (lv == null || !lv.map.In(t)) return;
+            var o = lv.ObjectAt(t.x, t.y);
+            bool loot = lv.items.Exists(i => i.x == t.x && i.y == t.y && i.stack != null && i.stack.count > 0);
+            if (loot && (o == null || !o.blocks)) { ApproachThen(t, () => game.PickUp(), true); return; }
+            ClickTile(t, false);
         }
 
         void ClickTile(P2 t, bool shift)

@@ -8174,7 +8174,7 @@
  {
   "id": "goblin_trinket",
   "name": "Gobliński świecidełek",
-  "desc": "Materiał – do sprzedaży lub rzemiosła.",
+  "desc": "Mosiężny guzik, okruch szkła, wygięta blaszka – wszystko, co lśni. Dla goblinów to waluta: płacą nimi między sobą i niosą je w darze Wielkiemu Sępowi.",
   "type": "material",
   "value": 5,
   "weight": 0.5,
@@ -10750,5 +10750,67 @@
       "heresyOnHit": 3
     },
     "icon": "rune_end"
-  }
+  },
+ {
+  "id": "vulture_note",
+  "name": "Pognieciona kartka goblina",
+  "desc": "Brudna kartka pachnąca dymem i kurhańcem, zapisana koślawymi literami. Obok – rysunek wielkiego ptaka z rogiem na głowie. Przeczytaj (użyj).",
+  "type": "book",
+  "value": 2,
+  "weight": 0.05,
+  "stack": 1,
+  "rarity": "rare",
+  "use": {
+   "consumed": false,
+   "script": "discover:bastion_sepow;vulture_quest;journal:Kartka goblina z Krwawych Piór mówi o Wielkim Sępie – ogromnym rogodziobie, który gnieździ się na szczycie najwyższej wieży Bastionu Sępów. Gobliny znoszą mu suszone mięso i wszystko, co błyszczy. „Kto Sęp zabić – ten mieć całe gniazdo”."
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Krwawe Pióra"
+ },
+ {
+  "id": "mushroom_glow",
+  "name": "Świecący nalot",
+  "desc": "Fioletowo świecący nalot zeskrobany spod kapelusza olbrzymiego grzyba. Składnik świecących farb i atramentów – zastąpi płatki modrzenicy w Świetlistej Farbie albo organ migotnika w Atramencie Świetlnym.",
+  "type": "ingredient",
+  "value": 8,
+  "weight": 0.05,
+  "stack": 50,
+  "rarity": "common",
+  "mods": {},
+  "categories": [
+   "Światło"
+  ],
+  "tags": [],
+  "light": 0,
+  "wiki": "Alchemia"
+ },
+ {
+  "id": "barrow_ring",
+  "name": "Pierścień z kurhanu",
+  "desc": "Valorański pierścień grobowy z poczerniałego srebra, wykopany przez gobliny z samego środka kurhanu. Zimny nawet w słońcu. Kto go nosi, lepiej znosi dotyk śmierci i widzi w mroku jak ci, którzy leżą pod ziemią.",
+  "type": "armor",
+  "value": 480,
+  "weight": 0.05,
+  "stack": 1,
+  "slot": "ring",
+  "rarity": "rare",
+  "armor": {
+   "armor": 0,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {
+   "resist_death": 0.2,
+   "darkvision": 1,
+   "wola": 1
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Wzgórza Kurhanów"
+ }
 ]

@@ -86,6 +86,7 @@ namespace Arthalion
         {
             var d = db.Item(itemId);
             if (d == null) return 0;
+            if (ShopCurrency(shopId) != null) return CurrencyPrice(db.shops[shopId], itemId);
             float f = stats.PriceFactor() * RepFactor();
             if (db.shops.TryGetValue(shopId ?? "", out var sd)) f *= sd.priceMod;
             if (state.pc.heresy >= 30) f *= 1.2f;
@@ -101,7 +102,7 @@ namespace Arthalion
         {
             int p = BuyPrice(shopId, s.id);
             var d = db.Item(s.id);
-            if (s.Plain || d == null || d.value <= 0) return p;
+            if (s.Plain || d == null || d.value <= 0 || ShopCurrency(shopId) != null) return p;
             return Math.Max(1, (int)Math.Round(p * Gear.Value(db, s) / (float)d.value));
         }
 
@@ -134,6 +135,7 @@ namespace Arthalion
             if (shopId == "stable" && d.id == SaddlebagsItem) return true;
             if (d.tags.Contains("alchemy_trade")) return shopId == "herbalist" || shopId == "alchemist" || shopId == "alchemist_guild";   // np. suszone czerwce
             if (!db.shops.TryGetValue(shopId ?? "", out var sd)) return true;
+            if (!string.IsNullOrEmpty(sd.currency)) return false;   // kupiec za świecidełka niczego nie skupuje
             if (sd.buysTypes.Count == 0) return true;
             return sd.buysTypes.Contains(d.type);
         }
@@ -319,11 +321,16 @@ namespace Arthalion
                 if (fit < count) { Msg("Uniesiesz tylko " + fit + " szt.", MsgType.Info); count = fit; }
             }
             int price = BuyPriceOf(shopId, s) * count;
-            if (state.pc.gold < price) { Msg("Nie stać cię.", MsgType.Bad); return false; }
+            string currency = ShopCurrency(shopId);
+            if (ShopFunds(shopId) < price) { Msg(currency == null ? "Nie stać cię." : "Masz za mało: " + db.ItemName(currency) + " (potrzeba " + PriceText(shopId, price) + ").", MsgType.Bad); return false; }
             if (d != null && d.type == "mount") { if (state.pc.race == "drimhar") { Msg("Żaden koń nie uniesie olbrzyma.", MsgType.Bad); return false; } if (state.pc.horse) { Msg("Masz już wierzchowca.", MsgType.Info); return false; } }
-            state.pc.gold -= price;
             var ls = Loc(state.location ?? "travel");
-            ls.shopGold[shopId] = ShopGold(shopId) + price;
+            if (currency == null)
+            {
+                state.pc.gold -= price;
+                ls.shopGold[shopId] = ShopGold(shopId) + price;
+            }
+            else RemoveItem(currency, price);
             s.count -= count;
             if (s.count <= 0) stock.RemoveAt(stockIndex);
             if (d != null && d.type == "mount")
@@ -333,8 +340,8 @@ namespace Arthalion
                 Msg("Kupujesz konia – " + state.pc.horseName + ". Podróże konno są szybsze, ale koń potrzebuje obroku zimą i na pustyni.", MsgType.Good);
             }
             else { var bought = s.Clone(); bought.count = count; AddStack(bought, false); }
-            TrainTrade(price);
-            Msg("Kupujesz: " + db.ItemName(s.id) + (count > 1 ? " ×" + count : "") + " za " + price + " " + db.config.currencyShort + ".", MsgType.Info);
+            TrainTrade(currency == null ? price : price * Math.Max(1, db.Item(currency)?.value ?? 1));
+            Msg("Kupujesz: " + db.ItemName(s.id) + (count > 1 ? " ×" + count : "") + " za " + PriceText(shopId, price) + ".", MsgType.Info);
             return true;
         }
 

@@ -22,7 +22,12 @@ namespace Arthalion.UnityGame
             HandleItemSortMenu();
             hotbarShown = false;
             bool world = game.state.mode == "world";
+            if (Event.current.type == EventType.Repaint) altLabelHits.Clear();
             DrawFloats();
+            if (!world && panel == Panel.None && renameKind == null && view != null && view.go.activeSelf
+                && Event.current.type == EventType.Repaint && Application.isFocused
+                && (Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt)))
+                DrawLocalObjectLabels();
             var currentEvent = Event.current;
             var eventType = currentEvent.type;
             bool modalPointer = (panel == Panel.Dialogue || panel == Panel.LearnFragment) && (eventType == EventType.MouseDown || eventType == EventType.MouseUp
@@ -131,6 +136,118 @@ namespace Arthalion.UnityGame
                 GUI.color = new Color(1, 1, 1, a);
                 GUI.Label(new Rect(r.x + 8, r.y + 5, r.width - 16, r.height - 10), b.text, bubbleStyle);
                 GUI.color = Color.white;
+            }
+        }
+
+        GUIStyle localObjectLabelStyle;
+
+        void DrawLocalObjectLabels()
+        {
+            var lv = game.level;
+            if (lv == null) return;
+            var map = lv.map;
+            var namesByTile = new Dictionary<P2, List<string>>();
+            var bounds = new Rect(4, 4, VW - 8, VH - 8);
+
+            bool IsVisible(int x, int y) =>
+                map.In(x, y) && map.visible[map.I(x, y)] && !view.RoofCovers(x, y);
+
+            void AddName(P2 tile, string name)
+            {
+                if (!namesByTile.TryGetValue(tile, out var names))
+                    namesByTile.Add(tile, names = new List<string>());
+                names.Add(name);
+            }
+
+            foreach (var item in lv.items)
+                if (item.stack != null && item.stack.count > 0 && IsVisible(item.x, item.y))
+                    AddName(new P2(item.x, item.y), game.StackName(item.stack));
+
+            foreach (var obj in lv.objects)
+                if (IsVisible(obj.x, obj.y) && game.HasHighlightAction(obj))
+                    AddName(obj.Pos(), ObjName(obj));
+
+            // Podpisujemy elementy otoczenia z działaniem w menu PPM, np. palenisko,
+            // pomijając samo podłoże i elementy służące tylko do oglądania.
+            for (int y = 0; y < map.h; y++)
+                for (int x = 0; x < map.w; x++)
+                {
+                    if (!map.visible[map.I(x, y)] || !map.HasF(x, y) || view.RoofCovers(x, y)
+                        || lv.ObjectAt(x, y) != null) continue;
+                    var tile = new P2(x, y);
+                    if (game.FeatureActions(tile).Exists(action => action.id != "look" && !action.exhausted))
+                        AddName(tile, U.Cap(map.F(x, y).name));
+                }
+
+            if (localObjectLabelStyle == null)
+            {
+                localObjectLabelStyle = new GUIStyle(UIStyle.labelSmall)
+                {
+                    alignment = TextAnchor.MiddleCenter,
+                    padding = new RectOffset(7, 7, 4, 4),
+                    richText = false,
+                    wordWrap = true,
+                    normal = { textColor = UIStyle.gold }
+                };
+            }
+
+            var labels = new List<(Rect rect, GUIContent content, Vector2 anchor, P2 tile)>();
+            foreach (var entry in namesByTile)
+            {
+                var screenPoint = cam.WorldToScreenPoint(WorldView.W(entry.Key));
+                var anchor = new Vector2(screenPoint.x / guiScale, VH - screenPoint.y / guiScale);
+                if (!bounds.Contains(anchor)) continue;
+
+                var content = new GUIContent(string.Join("\n", entry.Value));
+                localObjectLabelStyle.CalcMinMaxWidth(content, out _, out float maxWidth);
+                float width = Mathf.Min(Mathf.Ceil(maxWidth) + 1, 260, bounds.width);
+                float height = Mathf.Ceil(localObjectLabelStyle.CalcHeight(content, width));
+                if (height > bounds.height) continue;
+                float left = Mathf.Clamp(anchor.x - width / 2, bounds.xMin, bounds.xMax - width);
+                var rect = new Rect(left, anchor.y - height - 7, width, height);
+
+                // Najpierw szukamy miejsca nad polem, a przy górnej krawędzi także pod nim.
+                bool TryPlace(Rect candidate, bool upwards)
+                {
+                    while (candidate.yMin >= bounds.yMin && candidate.yMax <= bounds.yMax)
+                    {
+                        int collision = labels.FindIndex(label => label.rect.Overlaps(candidate));
+                        if (collision < 0)
+                        {
+                            labels.Add((candidate, content, anchor, entry.Key));
+                            return true;
+                        }
+                        var other = labels[collision].rect;
+                        candidate.y = upwards ? other.yMin - candidate.height - 2 : other.yMax + 2;
+                    }
+                    return false;
+                }
+
+                if (!TryPlace(rect, true))
+                {
+                    rect.y = anchor.y + 7;
+                    if (!TryPlace(rect, false))
+                    {
+                        rect.y = bounds.yMin;
+                        TryPlace(rect, false);
+                    }
+                }
+            }
+
+            GUI.color = new Color(0.94f, 0.76f, 0.4f, 0.8f);
+            foreach (var label in labels)
+            {
+                float endY = Mathf.Clamp(label.anchor.y, label.rect.yMin, label.rect.yMax);
+                if (endY != label.anchor.y)
+                    GUI.DrawTexture(new Rect(label.anchor.x - 0.5f, Mathf.Min(endY, label.anchor.y), 1,
+                        Mathf.Abs(endY - label.anchor.y)), SpriteLib.White);
+            }
+            GUI.color = Color.white;
+            foreach (var label in labels)
+            {
+                altLabelHits.Add((label.rect, label.tile));
+                UIStyle.panelDark.Draw(label.rect, GUIContent.none, false, false, false, false);
+                localObjectLabelStyle.Draw(label.rect, label.content, false, false, false, false);
             }
         }
 
@@ -373,12 +490,16 @@ namespace Arthalion.UnityGame
         string ObjName(MapObject o)
         {
             if (o.kind == "chest" && !string.IsNullOrEmpty(o.name) && o.open && o.items.Count == 0 && o.data2 != "deposit") return o.name + " (pusta)";
+            if (o.kind == "corpse" && o.data == "vulture_nest" && o.items.Count == 0) return o.name + " (puste)";
             if (!string.IsNullOrEmpty(o.name)) return o.name;
             switch (o.kind)
             {
                 case "door": return o.open ? "Otwarte drzwi" : (o.locked ? "Zamknięte drzwi" : "Drzwi");
                 case "chest": return o.open ? "Pusta skrzynia" : "Skrzynia";
+                case "corpse": return "Zwłoki";
+                case "exit": return "Wyjście";
                 case "stairs_down": case "stairs_up": return game.level.StairLabel(o);
+                case "plant": return db.plants.TryGetValue(o.data ?? "", out var plant) ? plant.name : "Roślina";
                 case "altar": return "Ołtarz";
                 case "notice": return "Tablica ogłoszeń";
                 case "station": return o.data == "alchemy" ? "Stół alchemiczny" : o.data == "forge" ? "Kowadło" : "Stanowisko";
@@ -386,6 +507,7 @@ namespace Arthalion.UnityGame
                 case "well": return "Studnia";
                 case "campfire": return "Ognisko";
                 case "mine": return o.used ? "Wyczerpana żyła" : "Żyła rudy";
+                case "lever": return "Dźwignia";
                 case "portal": return "Światło";
                 case "trap": { var td = Game.TrapOf(o); return (td?.name ?? "Pułapka") + (o.used ? (o.data2 == "disarmed" ? " (rozbrojona)" : " (uruchomiona)") : ""); }
             }
@@ -1174,7 +1296,7 @@ namespace Arthalion.UnityGame
             string[] mnames = { "Pieszo", drimhar ? "Na mamucie" : "Konno", "Wozem" };
             string[] mtips = { "Za darmo, ok. 30 km dziennie traktem. Potrzebny prowiant.",
                 drimhar ? Game.MammothTravelDescription : "Ok. 2× szybciej niż pieszo. Koń zimą i na pustyni je obrok.",
-                "Wóz kupiecki – tylko traktami między osadami, płatny (ok. 0,12 tal./km), bezpieczniejszy." };
+                "Płatny przejazd wozem po traktach między osadami. Planer uwzględnia też dostępne przeprawy wodne." };
             if (c.horse) mtips[1] += "\n" + Game.DescribeHorseTraits(c.horseTraits);
             if (game.HasTravelSaddlebags) mtips[1] += "\nJuki · +" + Game.SaddlebagsCapacity + " kg udźwigu podczas jazdy";
             float mw = (w - 88 - 8) / 3f;
@@ -1199,20 +1321,23 @@ namespace Arthalion.UnityGame
             {
                 if (!planVariants.TryGetValue(v, out var pv) || pv.error != null) continue;
                 string sig = pv.Signature();
-                if (sigs.Contains(sig) && v != routeVariant) continue;
-                sigs.Add(sig); shown.Add(v);
+                if (v != "cheap" && sigs.Contains(sig) && v != routeVariant) continue;
+                if (v != "cheap") sigs.Add(sig);
+                shown.Add(v);
             }
             if (variantStyle == null) { variantStyle = new GUIStyle(UIStyle.buttonSmall) { richText = true, wordWrap = false, fontSize = 12 }; variantSel = UIStyle.Sel(variantStyle); }
-            float vw = shown.Count > 0 ? (w - (shown.Count - 1) * 6) / shown.Count : w;
+            int columns = shown.Count == 4 && w < 350 ? 2 : Mathf.Max(1, shown.Count);
+            float vw = (w - (columns - 1) * 6) / columns;
             for (int i = 0; i < shown.Count; i++)
             {
                 var v = shown[i]; var pv = planVariants[v];
-                var br = new Rect(x + i * (vw + 6), y, vw, 42);
-                string lbl = Game.VariantShort(v) + "\n" + UIStyle.Col(U.F(pv.days, 1) + " d · " + (pv.cost > 0 ? pv.cost + " " + db.config.currencyShort : "za darmo"), routeVariant == v ? Color.white : UIStyle.dim);
+                var br = new Rect(x + i % columns * (vw + 6), y + i / columns * 48, vw, 42);
+                string timeAndFare = U.F(pv.days, 1) + " d · " + pv.cost + " " + db.config.currencyShort;
+                string lbl = Game.VariantShort(v) + "\n" + UIStyle.Col(timeAndFare, routeVariant == v ? Color.white : UIStyle.dim);
                 if (GUI.Button(br, lbl, routeVariant == v ? variantSel : variantStyle)) { routeVariant = v; plan = pv; mapView.ShowPlan(plan); }
-                if (br.Contains(mouse)) tooltipText = "<b>" + Game.VariantName(v) + "</b>\n" + Game.VariantDesc(v) + "\n" + U.F(pv.days, 1) + " dnia · " + pv.km.ToString("0") + " km · " + (pv.cost > 0 ? pv.cost + " " + db.config.currencyShort : "za darmo");
+                if (br.Contains(mouse)) tooltipText = "<b>" + Game.VariantName(v) + "</b>\n" + Game.VariantDesc(v) + "\n" + timeAndFare + " opłat · " + pv.km.ToString("0") + " km";
             }
-            if (shown.Count > 0) y += 48;
+            y += (shown.Count + columns - 1) / columns * 48;
             if (plan.error == null)
             {
                 // odcinki trasy
@@ -1232,7 +1357,7 @@ namespace Arthalion.UnityGame
                 GUI.Label(riskR, tot, UIStyle.wrapSmall); y += th + 2;
                 if (riskR.Contains(mouse)) tooltipText = "<b>Ryzyko spotkań</b>\nSzacunkowa liczba zdarzeń na tej trasie.";
                 float prov = game.ProvisionDays();
-                string provTxt = "Prowiant: masz na ~" + U.F(prov, 1) + " dnia, potrzeba ~" + plan.rations + (plan.feed > 0 ? " · obrok: " + game.CountItem("horse_feed") + "/" + plan.feed : "");
+                string provTxt = "Prowiant w racjach: masz ~" + U.F(prov, 1) + " · zużyjesz ~" + plan.rations + (plan.feed > 0 ? " · obrok: " + game.CountItem("horse_feed") + "/" + plan.feed : "");
                 float ph = UIStyle.wrapSmall.CalcHeight(new GUIContent(provTxt), w);
                 var provR = new Rect(x, y, w, ph);
                 GUI.Label(provR, UIStyle.Col(provTxt, prov + 0.01f >= plan.rations ? UIStyle.parchment : UIStyle.bad), UIStyle.wrapSmall); y += ph + 4;

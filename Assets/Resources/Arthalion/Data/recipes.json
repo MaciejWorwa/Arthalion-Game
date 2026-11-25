@@ -668,7 +668,8 @@
   "ingredients": [
    [
     "modrzenica_petals",
-    "blyskolot_glands"
+    "blyskolot_glands",
+    "mushroom_glow"
    ],
    [
     "alcohol"
@@ -693,7 +694,8 @@
   "ingredients": [
    [
     "migotnik_organ",
-    "modrzenica_pollen"
+    "modrzenica_pollen",
+    "mushroom_glow"
    ],
    [
     "alcohol"

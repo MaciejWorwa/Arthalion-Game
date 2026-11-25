@@ -270,8 +270,13 @@ namespace UnityEngine
     {
         public delegate void LogCallback(string condition, string stackTrace, LogType type);
         public static event LogCallback logMessageReceived;
+        public static bool isFocused => true;
         public static string persistentDataPath, dataPath, version, productName, streamingAssetsPath; public static int targetFrameRate; public static bool isEditor, isPlaying, runInBackground; public static RuntimePlatform platform;
         public static void Quit() { } public static void OpenURL(string u) { }
+    }
+    public static class Input
+    {
+        public static bool GetKey(KeyCode key) => false;
     }
     public static class QualitySettings { public static int vSyncCount, antiAliasing; }
     public static class PlayerPrefs

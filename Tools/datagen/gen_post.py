@@ -20,6 +20,13 @@ ROWNY_DUR = int(round(120 * 1.9 * 2.0 * 1.3 / 5.0) * 5)
 for el,nm,t in [("fire","ognia","fire"),("ice","lodu","ice"),("water","wody","water"),("earth","ziemi","earth"),("air","powietrza","air")]:
     add({"id":"rowny_sword_"+el,"material":"red_steel","durability":ROWNY_DUR,"name":"Miecz "+nm+" Równego Żywiołom","desc":"Miecz paladyna Erwina Żelaznorękiego, w którym zaklęto żywioł. Jeden z pięciu.","type":"weapon","slot":"weapon","value":900,"weight":1.6,"stack":1,"rarity":"legendary","weapon":{"min":9,"max":16,"type":t,"cls":"sword","range":1,"acc":6,"crit":5,"armorPen":0.2},"mods":{"spell_"+el:0.15,"resist_"+t:0.2},"icon":"rowny_sword_"+el,"set":"rowni","wiki":"Równi Żywiołom"})
 add({"id":"fake_mark","name":"Fałszywe Znamię","desc":"Tatuaż imitujący znak kapłański.","type":"misc","value":0,"weight":0,"stack":1})
+# Kartka goblina o Wielkim Sępie (łup jednorazowy – gen_monsters.py: LO): treść w books.json, przy pierwszym czytaniu wpis i Bastion na mapie
+NOTE_TEXT = 'DARY DLA WIELKIEGO SĘPA!!! NIE ZAPOMNIEĆ!!!\n\nWielki Sęp siedzi na wieży w Bastionie tej najwyższej co dachu niema. Wiatr tam dmucha strasznie. Wielki jak kurhaniec albo i tszy kurhańce. Rug na łbie ma twardy jak kamień i dziub jak hak na jeńca. Ślepia żułte wszystko widzą.\n\nWuc kazał co księżyc dary na gure nosić. Mięsa suszonego dużo i świecidełka bo Sęp lubi jak sie błyszczy. Pierścionek z trupa kupca dać. Kamyk ze znaczkiem tesz dać. Wszystko zabiera do gniazda i siedzi na tym jak kura na jajach.\n\nSkrzek daruw nie zaniósł bo gadał że to tylko ptak i co mu zrobi. Skrzeka niema. But został jeden. Dobry but tylko na złą noge.\n\nJa nosze dary zawsze! Wuc wie że ja dobry goblin. Ale w gnieździe tyle błyskotek i po co mu tyle? Jakby spał to jeden pierścionek można by zabrać mały taki. Nie zauwarzy chyba. Tylko on nie śpi nigdy chyba. Zawsze sie gapi.\n\nJak kto Sępa ubije to wszystkie skarby jego bendą. Ale kto tam pujdzie? Głupi chyba. Skrzek tesz był głupi i gdzie teraz Skrzek.\n\n|||| |||| ||| – tyle razy dary nosiłem. Nie pomylić kresek!!!\n\n(Niżej koślawy rysunek wielkiego ptaka z rogiem na głowie, wieży i małego ludzika bez głowy.)'
+NOTE_JOURNAL = 'Kartka goblina z Krwawych Piór mówi o Wielkim Sępie – ogromnym rogodziobie, który gnieździ się na szczycie najwyższej wieży Bastionu Sępów. Gobliny znoszą mu suszone mięso i wszystko, co błyszczy. „Kto Sęp zabić – ten mieć całe gniazdo”.'
+add({"id":"vulture_note","name":"Pognieciona kartka goblina","desc":"Brudna kartka pachnąca dymem i kurhańcem, zapisana koślawymi literami. Obok – rysunek wielkiego ptaka z rogiem na głowie. Przeczytaj (użyj).","type":"book","value":2,"weight":0.05,"stack":1,"rarity":"rare","use":{"consumed":False,"script":"discover:bastion_sepow;vulture_quest;journal:"+NOTE_JOURNAL},"mods":{},"categories":[],"tags":[],"light":0,"wiki":"Krwawe Pióra"})
+books_data=load("books")
+if not any(b["id"]=="vulture_note" for b in books_data):
+    books_data.append({"id":"vulture_note","title":"Pognieciona kartka goblina","text":NOTE_TEXT,"wiki":"Krwawe Pióra"}); save("books",books_data)
 for b in load("books"):
     add({"id":b["id"],"name":"Księga: "+b["title"],"desc":"Opowieść z Arthalionu. Przeczytaj (użyj).","type":"book","value":25,"weight":0.5,"stack":1,"rarity":"uncommon","use":{"consumed":False},"icon":"lore_book","wiki":b["wiki"]})
 save("items",items)
@@ -39,4 +46,7 @@ for s in shops:
         for b in ["lit_rowni","lit_wierzba","lit_szary","lit_grzbiet","lit_proba","lit_usmiech","lit_burza"]:
             if not any(x["item"]==b for x in s["stock"]): s["stock"].append({"item":b,"chance":0.15 if s["id"]!="academy" else 0.5,"min":1,"max":1})
 save("shops",shops)
+# Gnyk Błyskotnik (handel za świecidełka), Pierścień z kurhanu, świecący nalot z olbrzymich grzybów – dane w goblins_data.py
+import goblins_data
+goblins_data.apply(load, save)
 print("post ok", len(items), len(ab))

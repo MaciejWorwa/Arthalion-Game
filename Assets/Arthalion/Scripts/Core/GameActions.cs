@@ -356,6 +356,25 @@ namespace Arthalion
             if (o != null) Interact(o);
         }
 
+        /// <summary>Czy obiekt ma zastosowanie, które warto oznaczyć na mapie lokalnej.</summary>
+        public bool HasHighlightAction(MapObject o) => o.kind switch
+        {
+            "chest" when o.data2 == "deposit" => state.jail?.loc == level.locationId,
+            "chest" => o.data2 == "home" || !o.open || o.items.Count > 0,
+            "corpse" => o.items.Count > 0,
+            "plant" => !o.used && db.plants.TryGetValue(o.data ?? "", out var plant) && PlantInSeason(plant),
+            "mine" => !o.used,
+            "trap" => TrapKnown(o),
+            "station" => o.data is "alchemy" or "forge" or "cooking",
+            "altar" => db.God(o.data) != null,
+            "book" => !string.IsNullOrEmpty(o.data) && db.books.ContainsKey(o.data),
+            "special" => (!o.used && o.data == "powder_exhaust")
+                || (!string.IsNullOrEmpty(o.script) && (!o.used || o.script.StartsWith("dialogue:"))),
+            "door" or "exit" or "stairs_down" or "stairs_up" or "notice" or
+                "bed" or "campfire" or "well" or "portal" or "lever" or "trail_end" => true,
+            _ => false
+        };
+
         public void Interact(MapObject o)
         {
             if (!PlayerCanAct) return;
@@ -415,6 +434,7 @@ namespace Arthalion
                     return;
                 case "portal": DeathRealmPortal(o); return;
                 case "corpse":
+                    if (o.items.Count > 0 && IsVultureNest(o)) { SearchVultureNest(o); return; }
                     if (o.items.Count > 0) { o.items = TakeAllFitting(o.items); SaveObjectState(o); EndPlayerAction(100); }
                     else Msg("Nic tu już nie ma.", MsgType.Info);
                     return;
@@ -908,6 +928,13 @@ namespace Arthalion
                     if (why != null) { Msg(why, MsgType.Bad); return; }
                     LearnAbility(d.use.teachAbility, true);
                     RemoveItem(s.id, 1); return;
+                }
+                if (!string.IsNullOrEmpty(d.use.script) && db.books.TryGetValue(s.id, out var note))
+                {
+                    // Kartki z treścią (np. notatka goblina o Wielkim Sępie): skutki – wpis w dzienniku, miejsce na mapie – tylko za pierwszym razem.
+                    if (Var("read_" + s.id) == 0) { SetVar("read_" + s.id, 1); RunScript(d.use.script, null); }
+                    currentBook = note; OnOpenScreen?.Invoke("book");
+                    return;
                 }
                 if (!string.IsNullOrEmpty(d.use.script))
                 {

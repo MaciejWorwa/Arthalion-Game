@@ -1029,11 +1029,16 @@ def peszak():
 
 
 # =========================================================================== PTAKI
-def rogodziob(pose=None):
+def rogodziob(pose=None, great=False):
     c = Canvas(46, 42)
     feather = tuple(map(hx, ('#201d2a', '#2c3044', '#3e465d', '#536079', '#687e96', '#93a5b0')))
     rust = tuple(map(hx, ('#30212b', '#4d2832', '#6f3434', '#9e4f3f', '#c37550')))
     horn = tuple(map(hx, ('#362a28', '#60453a', '#826144', '#a98456', '#ccb286', '#e8cfa0')))
+    if great:
+        # Wielki Sęp: pióra czarne jak sadza, popielate pokrywy skrzydeł, stary, ciemniejszy róg.
+        feather = tuple(map(hx, ('#120f10', '#1c1718', '#2a2324', '#3a3230', '#4c4340', '#6a605a')))
+        rust = tuple(map(hx, ('#3a3430', '#5a524a', '#7d7468', '#a59b8a', '#c9bfae')))
+        horn = tuple(map(hx, ('#2b2220', '#4f3c36', '#6e5440', '#8f714f', '#ae9572', '#c9b48f')))
     lift, spread, trail = pose or (0, 1, 0)
     # Dalsza noga i długi, łuskowaty ogon.
     if pose:
@@ -1083,17 +1088,31 @@ def rogodziob(pose=None):
                 (19, 18), (18, 20), (22, 21)], rust[3])
         c.line(17, 16, 21, 18, rust[4]); c.px(20, 20, rust[2])
         c.line(9, 21, 14, 19, feather[2]); c.line(13, 24, 19, 21, feather[3])
+    if great:
+        # Kryza jasnych piór u nasady łysej szyi.
+        c.poly([(28, 17), (29, 13), (31, 11), (33, 13), (34, 16), (32, 19), (29, 20)], rust[4])
+        c.line(29, 16, 32, 14, rust[2]); c.line(30, 19, 33, 16, rust[3])
     # Wysoki róg wyrasta z czoła, nad okiem i hakowatym dziobem.
     c.poly([(32, 11), (32, 7), (35, 6), (36, 9), (40, 9), (41, 12),
-            (38, 15), (34, 15), (31, 14)], feather[4])
+            (38, 15), (34, 15), (31, 14)], hx('#9c4639') if great else feather[4])
+    if great:
+        c.line(33, 13, 37, 14, hx('#7a3029')); c.line(34, 8, 36, 10, hx('#c06655'))
     c.poly([(33, 9), (32, 4), (33, 1), (36, 3), (38, 5), (39, 9), (36, 10)], horn[2])
     c.poly([(33, 5), (33, 2), (35, 3), (37, 6), (37, 8), (35, 7)], horn[4])
     c.poly([(38, 10), (41, 9), (44, 11), (44, 14), (42, 16), (42, 13),
             (38, 13), (37, 12)], horn[3])
     c.line(38, 10, 41, 10, horn[4]); c.line(38, 13, 42, 13, horn[1]); c.px(43, 14, horn[2])
-    c.hline(35, 37, 11, feather[0]); c.px(36, 11, hx('#f4bc61'))
+    c.hline(35, 37, 11, feather[0]); c.px(36, 11, hx('#ff7a2e' if great else '#f4bc61'))
+    if great:
+        # Złota obrączka na rogu – dar goblinów – i wykruszony czubek.
+        c.line(32, 6, 38, 6, hx('#c8962e')); c.px(34, 6, hx('#f6d870')); c.px(37, 6, hx('#8a6420'))
+        c.px(33, 1, (0, 0, 0, 0)); c.px(34, 2, horn[1])
     c.outline(k=0.34)
     return c
+
+
+def great_vulture(pose=None):
+    return rogodziob(pose, great=True)
 
 
 def lisciopior(pose=None):
@@ -1680,7 +1699,7 @@ OVERRIDES = {
     'forest_troll': forest_troll, 'mountain_troll': mountain_troll, 'cave_troll': cave_troll,
     'plague_troll': plague_troll, 'plague_troll_boss': plague_troll_boss,
     'bies': bies, 'blyskolot': blyskolot, 'czerwiec_swarm': czerwiec_swarm, 'thought_thief': thought_thief, 'peszak': peszak,
-    'rogodziob': rogodziob, 'lisciopior': lisciopior, 'wrzatnik': wrzatnik, 'tarczogrzbiet': tarczogrzbiet, 'mammoth': mammoth,
+    'rogodziob': rogodziob, 'great_vulture': great_vulture, 'lisciopior': lisciopior, 'wrzatnik': wrzatnik, 'tarczogrzbiet': tarczogrzbiet, 'mammoth': mammoth,
     'zmijorosl': zmijorosl, 'torfun': torfun, 'hasai': hasai,
     'wywerna': wywerna, 'pozeracz_dusz': pozeracz_dusz, 'nienazwany': nienazwany, 'pomiot_kainera': pomiot_kainera,
     'krwiopij': krwiopij, 'rat': rat, 'bloodhound': hound, 'magma_golem': magma_golem, 'zombie': zombie,

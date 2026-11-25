@@ -1573,7 +1573,7 @@
   "stages": [
    {
     "id": "search",
-    "text": "Popłyń z Szarego Języka na Wyspy Przeklętych i odszukaj Rolana Mertha.",
+    "text": "Popłyń na Wyspy Przeklętych z Xulvanu, Winnej Przystani lub Szarego Języka. Odszukaj Rolana Mertha.",
     "objectives": [],
     "marker": "wyspy_przekletych"
    },
@@ -1698,5 +1698,43 @@
   "npcs": [
    "morgras_cook"
   ]
+ },
+ {
+  "id": "sq_great_vulture",
+  "name": "Gniazdo Wielkiego Sępa",
+  "desc": "Na szczycie najwyższej wieży Bastionu Sępów gnieździ się Wielki Sęp – olbrzymi rogodziób, któremu gobliny z Krwawych Piór znoszą suszone mięso i wszystko, co błyszczy. Jego gniazdo podobno pęka od skarbów.",
+  "resolution": "Skarby z gniazda Wielkiego Sępa są twoje, a olbrzymi rogodziób niczego nie zauważył. Wciąż siedzi na wieży Bastionu i pilnuje pustego gniazda.",
+  "resolutionVariants": [
+   {
+    "cond": "killed:great_vulture",
+    "text": "Wielki Sęp nie żyje, a skarby z jego gniazda trafiły do twojego plecaka. Krwawe Pióra muszą sobie znaleźć nowego pana, któremu będą nosić dary."
+   },
+   {
+    "cond": "flag:vulture_caught",
+    "text": "{g:Okradłeś|Okradłaś} gniazdo Wielkiego Sępa na jego oczach. Skarby są twoje – ale olbrzymi rogodziób zapamiętał złodzieja."
+   }
+  ],
+  "stages": [
+   {
+    "id": "nest",
+    "text": "Zdobądź skarby z gniazda Wielkiego Sępa na szczycie wieży Bastionu Sępów. Sęp nie odda ich po dobroci – trzeba go pokonać albo okraść gniazdo tak, żeby niczego nie zauważył.",
+    "objectives": [
+     {
+      "type": "flag",
+      "target": "flag:vulture_nest_looted",
+      "count": 1,
+      "text": "Okradnij gniazdo Wielkiego Sępa"
+     }
+    ],
+    "marker": "bastion_sepow"
+   }
+  ],
+  "xp": 400,
+  "gold": 0,
+  "rewards": [],
+  "main": false,
+  "level": 11,
+  "region": "antryian",
+  "npcs": []
  }
 ]

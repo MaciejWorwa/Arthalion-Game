@@ -400,9 +400,9 @@ dlg("role_captain",
       alts=[("loc:czarny_brod","„Do Elonhall płyniemy Atherą. Stamtąd można płynąć dalej do Graven. Tylko nie stawiaj pakunków na końcu pomostu. Zabieramy je na pokład dopiero po odprawie.”"),
             ("loc:walenhall","„Do Durvanu, Atelbornu i Amalren. Jeśli zależy ci na czasie, pytaj, który statek skończył już ładować.”"),
             ("loc:graven","„W górę rzeki płyniemy do Elonhall. Do Winnej Przystani i Walendornu wyjdziesz morzem. Sprawdź resztę połączeń na mapie, zanim zapłacisz za miejsce.”"),
-            ("loc:wyspa_thadwen","„Stąd pływamy do Xulvanu. Jeśli chcesz się dostać dalej, tam wynajmiesz miejsce na innym statku.”")]),
-    n("cursed_islands","Kapitan rozwija mapę wybrzeża. „Za Szarym Językiem leżą Wyspy Przeklętych. Z Winnej Przystani złapiesz statek na półwysep. Tam szukaj miejscowej załogi. Znają przesmyk między skałami i wiedzą, gdzie da się przybić. Patrz, tu zaznaczę, dokąd płynąć.”",[o("Dzięki za wskazówkę.","start")],
-      act="discover:wyspy_przekletych;journal:Kapitan w Winnej Przystani zaznaczył Wyspy Przeklętych na mapie. Można tam dopłynąć od strony Szarego Języka."),
+            ("loc:wyspa_thadwen","„Stąd pływamy do Xulvanu i do Amalren. Jeśli chcesz się dostać do portów na południowym wybrzeżu, przesiądź się w Xulvanie.”")]),
+    n("cursed_islands","Kapitan rozwija mapę wybrzeża. „Za Szarym Językiem leżą Wyspy Przeklętych. Nawet stąd znajdziesz załogę, która zna przesmyk między skałami i wie, gdzie przybić. Patrz, tu zaznaczę, dokąd płynąć.”",[o("Dzięki za wskazówkę.","start")],
+      act="discover:wyspy_przekletych;journal:Kapitan w Winnej Przystani zaznaczył Wyspy Przeklętych na mapie. Z portu można popłynąć prosto na archipelag."),
     n("storms","„W porze Buaana zawsze licz dzień zapasu. Jak wiatr obróci, załoga przeczeka w zatoce.”",[o("Dzięki.","start")],
       alts=[("loc:czarny_brod","„Na Atherze najgorsze są wezbrania. Po ulewie nurt potrafi nieść pnie i gałęzie. Wtedy szukamy miejsca, gdzie można bezpiecznie przybić.”"),
             ("season:buaan","Kapitan pokazuje brodą na chmury. „Właśnie trwa pora Buaana. Licz dzień zapasu. Jak wiatr obróci, załoga przeczeka w zatoce.”")]),
@@ -1701,9 +1701,9 @@ dlg("dlg_bounty_hunter_edren",
             ("questdone:sq_head_price","Edren zdejmuje plomby z listu gończego i zwija papier. „Sprawa Mertha zamknięta.”")]),
     n("offer","„Rolan Merth. Skazany za zabójstwo królewskiego rewidenta i dwóch strażników. Wyrwał się konwojentom, nim dowieźli go na Ławy. Rybak przysięga, że widział go na kutrze płynącym na południe. Nie wiem, czy dotarł na Wyspy Przeklętych, ale banici często tam szukają schronienia. Sądzę, że warto sprawdzić. Za jego głowę dostaniesz 450 talorów.”",[
         o("Podejmuję się pościgu.","route","!queststarted:sq_head_price",
-          "quest:sq_head_price;discover:wyspy_przekletych;journal:Edren Vosk zaznaczył Wyspy Przeklętych na mapie. Na archipelag pływają miejscowe załogi z Szarego Języka."),
+          "quest:sq_head_price;discover:wyspy_przekletych;journal:Edren Vosk zaznaczył Wyspy Przeklętych na mapie. Na archipelag można popłynąć z Xulvanu, Winnej Przystani albo Szarego Języka."),
         o("Jeszcze się zastanowię.","start")]),
-    n("route","Edren pokazuje na mapie półwysep na południu Ant-Ryianu. „Na ostatni odcinek bierz załogę z Szarego Języka. Tutejsi kapitanowie nie znają przejścia przez rafy. Na wyspie szukaj z dala od lądowiska. Zbieg nie siedziałby tam, gdzie przypływają łodzie.”",[o("Ruszam.","end")]),
+    n("route","Edren przesuwa palcem po mapie. „Z Amalren jedź przez Kentrahs do Xulvanu. Tam znajdziesz statek na Wyspy Przeklętych. Od zachodu pływają na nie załogi z Winnej Przystani i Szarego Języka. Rybak wspomniał o wraku w głębi wyspy.”",[o("Ruszam.","end")]),
     n("head","Edren rozsuwa płótno i sprawdza bliznę nad uchem. „Zgadza się. Za tę głowę płacę tyle, ile obiecałem.”",[
         o("[Oddaj głowę i odbierz nagrodę]","end","quest:sq_head_price=report_head;item:rolan_head",
           "take:rolan_head;complete:sq_head_price;journal:Edren potwierdził śmierć Rolana i wypłacił nagrodę za list gończy.")]),
@@ -1962,7 +1962,7 @@ quest("sq_names","Imiona na pomniku","Hadrek z Xulvanu nie może skończyć tabl
   stage("memory","Odzyskaj wspomnienia Ewalda w Płaczącym Lesie. Pamięciożerca odda je, jeśli rozpozna coś, co należało do Ewalda – albo gdy zginie.",[ob("flag","flag:names_memory|flag:thought_thief_slain",text="Odzyskaj wspomnienia Ewalda")],"report",marker="placzacy_las"),
   stage("report","Wróć do Hadreka do Xulvanu.",[],None,marker="xulvan")],xp=450,gold=200,level=6,region="mardania")
 quest("sq_head_price","Cena głowy","Edren Vosk, łowca nagród z Białego Nabrzeża w Amalren, szuka Rolana Mertha. Skazany za zabójstwo królewskiego rewidenta i dwóch strażników zbiegł na południe.",[
-  stage("search","Popłyń z Szarego Języka na Wyspy Przeklętych i odszukaj Rolana Mertha.",[],marker="wyspy_przekletych"),
+  stage("search","Popłyń na Wyspy Przeklętych z Xulvanu, Winnej Przystani lub Szarego Języka. Odszukaj Rolana Mertha.",[],marker="wyspy_przekletych"),
   stage("rescue","Rolan odpiera atak przy wraku w głębi wyspy. Pokonaj napastników, zanim go zabiją.",[
       ob("flag","flag:island_skeleton_slain",text="Pokonaj szkielet"),
       ob("flag","flag:island_ghoul_slain",text="Pokonaj ghula")],"listen",marker="wyspy_przekletych"),

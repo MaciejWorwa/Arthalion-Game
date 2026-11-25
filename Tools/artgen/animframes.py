@@ -42,7 +42,7 @@ FLIGHT_POSES = (
     (0.39, 0.76, -0.42),
 )
 FLYERS = {
-    'rogodziob': creatures.rogodziob, 'lisciopior': creatures.lisciopior,
+    'rogodziob': creatures.rogodziob, 'great_vulture': creatures.great_vulture, 'lisciopior': creatures.lisciopior,
     'wywerna': creatures.wywerna, 'thought_thief': creatures.thought_thief,
     'cave_bat': cave_bat, 'krwiopij': creatures.krwiopij,
 }

@@ -358,6 +358,16 @@ class Program
                 Set("ctx", null);
                 bear.dead = true; blyskolot.dead = true; game.level.actors.RemoveAll(a2 => a2.dead);
             }
+            // Gnyk Błyskotnik: handel za świecidełka (bez listy sprzedaży), wybór ilości i rozmowa z testem Ogłady
+            game.AddItem(Game.GoblinCurrency, 23, false);
+            Frame(tag + "Tobół Gnyka", () => { root.panel = Panel.Shop; root.shopId = Game.GoblinTraderShop; root.shopNpc = null; });
+            var gnykStack = game.ShopStock(Game.GoblinTraderShop).FirstOrDefault(s => s.count > 1);
+            if (gnykStack != null) Frame(tag + "Tobół Gnyka/ilość", () => { root.panel = Panel.Shop; root.shopId = Game.GoblinTraderShop; Set("qtyMode", "buy"); Set("qtyStack", gnykStack); Set("qtyMax", gnykStack.count); Set("qtyVal", 1); });
+            Set("qtyMode", null);
+            foreach (var gnykNode in new[] { "start", "why", "origin", "secret" })
+                Frame(tag + "Gnyk/" + gnykNode, () => { game.StartScriptDialogue("dlg_goblin_trader"); game.GotoNode(gnykNode); root.panel = Panel.Dialogue; });
+            game.EndDialogue();
+            root.panel = Panel.None;
             Frame(tag + "Stajnia/oferta przy posiadaniu konia", () => { root.panel = Panel.Shop; root.shopId = "stable"; Set("stableTab", 0); });
             if (GUI.Records.Count(r => r.kind == "button" && r.text.StartsWith("Wymień ·")) != 3)
             {

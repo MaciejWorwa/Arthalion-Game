@@ -6,7 +6,12 @@ using System.Collections.Generic;
 namespace Arthalion
 {
     // ---------- wspólne ----------
-    [Serializable] public class LootEntry { public string item; public float chance = 1f; public int min = 1; public int max = 1; }
+    [Serializable] public class LootEntry
+    {
+        public string item; public float chance = 1f; public int min = 1; public int max = 1;
+        public bool once;      // wypada najwyżej raz w całej grze (np. notatka goblina o Wielkim Sępie)
+        public string cond;    // warunek DSL, np. „!killed:great_vulture”
+    }
     [Serializable] public class DamageDef { public int min = 1; public int max = 2; public string type = "cut"; }
     [Serializable] public class EffectRef { public string status; public int duration = 3; public float chance = 1f; public int power = 1; }
 
@@ -406,6 +411,7 @@ namespace Arthalion
         public string entrance;            // "story" – wejściem jest obiekt fabularny (np. kratka kanału), bez osobnego wejścia na mapie
         public List<string> floorNames = new List<string>();
         public bool openRoof;
+        public string statue;              // posąg w motywie ruin; puste: „lanar” – posąg lanarski, „ruins” – zwietrzały posąg
     }
 
     [Serializable]
@@ -482,6 +488,7 @@ namespace Arthalion
         public float danger = 0.1f;
         public List<P2> path = new List<P2>();   // opcjonalne punkty pośrednie
         public List<P2> mapPath = new List<P2>(); // przebieg rysowany na mapie, w kolejności od a do b
+        public bool retired;               // odcinek zachowany dla podróży rozpoczętych w starszych zapisach
         public bool winterClosed;
         public string reqFlag;
         public string safeFlag;            // po tej fladze odcinek jest bezpieczniejszy (zob. Game.RouteDanger)
@@ -560,6 +567,7 @@ namespace Arthalion
     public class ShopStockEntry : LootEntry
     {
         public ShopStockRegion region;
+        public int price;                  // cena w walucie sklepu (np. świecidełkach); 0 – liczona z wartości
     }
 
     [Serializable]
@@ -572,6 +580,7 @@ namespace Arthalion
         public float buyMod = 0.4f;        // ile płaci za towar
         public int restockDays = 5;
         public int gold = 300;
+        public string currency;            // przedmiot-waluta (np. goblin_trinket); null – talary. Taki kupiec niczego nie skupuje
     }
 
     [Serializable]

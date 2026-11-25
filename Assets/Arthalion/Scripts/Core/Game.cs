@@ -391,7 +391,6 @@ namespace Arthalion
                 for (int i = 0; i < m.visible.Length; i++) if (farSight[i] && level.litMask[i]) m.visible[i] = true;
             }
             for (int i = 0; i < m.visible.Length; i++) if (m.visible[i]) m.explored[i] = true;
-            DiscoverIslandBounty();
             // podpisy obiektów fabularnych: zobaczony obiekt zostaje podpisany na stałe
             foreach (var lb in level.labels)
                 if (lb.seen != null && m.In(lb.ox, lb.oy) && m.visible[m.I(lb.ox, lb.oy)] && Var(lb.seen) == 0) SetVar(lb.seen, 1);
@@ -401,6 +400,7 @@ namespace Arthalion
                 if (a is MonsterActor ma && ma.def.camouflage && !ma.aware && P2.Cheb(a.Pos, player.Pos) > 2 + (int)(stats.Attr("percepcja") / 4) + CompanionRevealBonus)
                     m.visible[m.I(a.x, a.y)] = m.visible[m.I(a.x, a.y)] && false;
             }
+            DiscoverIslandBounty();
         }
 
         public bool CanSee(Actor a) => level != null && level.map.In(a.x, a.y) && level.map.visible[level.map.I(a.x, a.y)] && !(a is MonsterActor ma && ma.def.camouflage && !ma.aware && P2.Cheb(a.Pos, player.Pos) > 2 + stats.Attr("percepcja") / 4 + CompanionRevealBonus);

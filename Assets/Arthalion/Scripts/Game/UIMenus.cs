@@ -458,9 +458,10 @@ namespace Arthalion.UnityGame
                 HelpSection(x1, ref y1, colW, "Działania");
                 KeyRow(x1, ref y1, colW, "E|Enter", "rozmawiaj, otwórz, zbierz, schody…");
                 KeyRow(x1, ref y1, colW, "G", "podnieś przedmioty");
+                KeyRow(x1, ref y1, colW, "Alt (trzymaj)", "pokaż nazwy; klik w nazwę – podejdź, podnieś / użyj");
                 KeyRow(x1, ref y1, colW, "R", "odpoczynek i sen");
                 KeyRow(x1, ref y1, colW, "V", "towarzysz: zostań / chodź za mną");
-                KeyRow(x1, ref y1, colW, "Alt + klik", "towarzysz: idź na wskazane pole");
+                KeyRow(x1, ref y1, colW, "Ctrl + klik", "towarzysz: idź na wskazane pole");
                 HelpSection(x2, ref y2, colW, "Okna");
                 KeyRow(x2, ref y2, colW, "I", "ekwipunek");
                 KeyRow(x2, ref y2, colW, "C", "postać i statystyki");

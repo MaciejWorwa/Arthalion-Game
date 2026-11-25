@@ -577,6 +577,7 @@ namespace Arthalion.UnityGame
                 float rw = worldZoom >= 2f ? 3f : 2f;
                 foreach (var rt in db.routes)
                 {
+                    if (rt.retired) continue;
                     var la = db.Location(rt.a); var lb = db.Location(rt.b);
                     if (la == null || lb == null) continue;
                     if (la.hidden && !game.Loc(la.id).discovered || lb.hidden && !game.Loc(lb.id).discovered) continue;

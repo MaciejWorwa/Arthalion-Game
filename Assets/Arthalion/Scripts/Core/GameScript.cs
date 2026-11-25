@@ -174,6 +174,9 @@ namespace Arthalion
                 case "wanted": { var l = db.Location(state.location); return l != null && l.kingdom != null && Var("wanted_" + l.kingdom) > 0; }
                 case "killed": return U.GetOr(pc.killsByType, arg) > 0;
                 case "bribe": return pc.gold >= FineCost(ParseInt(arg));   // stać cię na łapówkę (po zniżce z Gładkiej mowy)
+                // Gnyk Błyskotnik: targowanie było już w tym tygodniu; stać cię na rzecz za N świecidełek (po targowaniu)
+                case "goblin_haggled": return GoblinHaggledNow;
+                case "goblin_afford": return CountItem(GoblinCurrency) >= GoblinPrice(ParseInt(arg));
                 case "dead": return Var("dead_" + arg) > 0;
                 // npcmark:X – ten konkretny rozmówca (np. uchodźca) został już oznaczony akcją npcmark:X
                 case "npcmark": return currentNpc != null && Var(NpcMarkKey(arg)) > 0;
@@ -275,6 +278,9 @@ namespace Arthalion
                         if (RemoveItem(args[0], n)) Msg("Oddajesz: " + db.ItemName(args[0]) + (n > 1 ? " ×" + n : "") + ".", MsgType.Info);
                         break;
                     }
+                case "goblin_haggle": GoblinHaggle(); break;
+                case "goblin_buy": GoblinBuy(args[0], args.Length > 1 ? ParseInt(args[1]) : 1); break;
+                case "vulture_quest": StartVultureQuest(); break;
                 case "bribe":
                     {
                         int b = FineCost(ParseInt(arg));
@@ -1150,6 +1156,10 @@ namespace Arthalion
             if (t.Contains("{greeting}")) t = t.Replace("{greeting}", Greeting());
             if (t.Contains("{currency}")) t = t.Replace("{currency}", db.config.currency);
             if (t.Contains("{bribe:")) t = System.Text.RegularExpressions.Regex.Replace(t, @"\{bribe:(\d+)\}", mm => Money(FineCost(int.Parse(mm.Groups[1].Value))));
+            // Gnyk Błyskotnik: {goblin_haggle} – szansa targowania, {goblin_deal} – wynik, {goblin_price:N} – cena po targowaniu
+            if (t.Contains("{goblin_haggle}")) t = t.Replace("{goblin_haggle}", GoblinHaggleChance() + "%");
+            if (t.Contains("{goblin_deal}")) t = t.Replace("{goblin_deal}", GoblinDealText());
+            if (t.Contains("{goblin_price:")) t = System.Text.RegularExpressions.Regex.Replace(t, @"\{goblin_price:(\d+)\}", mm => TrinketCount(GoblinPrice(int.Parse(mm.Groups[1].Value))));
             if (t.Contains("{fine}")) { var fl = db.Location(state.location); t = t.Replace("{fine}", fl?.kingdom != null ? Money(WantedFine(fl.kingdom)) : "grzywna"); }
             if (t.Contains("{house") || t.Contains("{furn")) t = SubstituteHouse(t);
             if (t.Contains("{fairnews}")) t = t.Replace("{fairnews}", FairNews());

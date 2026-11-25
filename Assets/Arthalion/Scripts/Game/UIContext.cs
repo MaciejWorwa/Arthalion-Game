@@ -300,7 +300,7 @@ namespace Arthalion.UnityGame
                 }
             if (game.level.Blocked(t.x, t.y) == false && d > 0) menu.items.Add(Item("Idź tutaj", () => { if (game.SetAutoPath(t)) { pendingInteract = null; pendingAction = null; } }));
             if (game.level.Blocked(t.x, t.y) == false && game.CompanionActor is MonsterActor petGo && !game.Companion.wounded && petGo.Pos != t)
-                menu.items.Add(new CtxItem { label = "Wyślij tutaj: " + game.Companion.name, tip = "Gdy dojdzie i zaczniesz coś robić, wróci do zwykłego zachowania." + UIStyle.Col("\nSkrót: Alt + klik na polu", UIStyle.dim), act = () => game.CompanionGoTo(t) });
+                menu.items.Add(new CtxItem { label = "Wyślij tutaj: " + game.Companion.name, tip = "Gdy dojdzie i zaczniesz coś robić, wróci do zwykłego zachowania." + UIStyle.Col("\nSkrót: Ctrl + klik na polu", UIStyle.dim), act = () => game.CompanionGoTo(t) });
             menu.items.Add(Item("Obejrzyj teren", () => Examine(DescribeTile(t))));
             ShowMenu(menu);
         }
@@ -314,7 +314,10 @@ namespace Arthalion.UnityGame
                 case "chest":
                     if (game.IsOwnedContainer(o)) { AddOwnedContainerItem(menu, o, t); main = null; break; }
                     main = o.locked ? "Otwórz (zamek)" : "Przeszukaj skrzynię"; break;
-                case "corpse": main = "Przeszukaj"; break;
+                case "corpse":
+                    main = "Przeszukaj";
+                    if (Game.IsVultureNest(o)) { AddVultureNestItems(menu, o, t); main = null; }
+                    break;
                 case "plant": main = o.used ? null : "Zbierz"; break;
                 case "altar": main = "Módl się"; break;
                 case "notice": main = "Przejrzyj ogłoszenia"; break;
@@ -353,6 +356,33 @@ namespace Arthalion.UnityGame
                 menu.items.Add(Item(main, () => ApproachThen(t, () => game.Interact(o), onto && !o.blocks)));
             }
             menu.items.Add(Item("Obejrzyj", () => Examine(DescribeObject(o))));
+        }
+
+        /// <summary>Gniazdo Wielkiego Sępa: dar ze świecidełek (Sęp staje się neutralny) i przeszukanie – przy udobruchanym Sępie to kradzież na jego oczach.</summary>
+        void AddVultureNestItems(CtxMenu menu, MapObject o, P2 t)
+        {
+            string why = game.VultureOfferingBlocker();
+            if (game.VultureHere && game.VultureTipKnown)
+            {
+                int n = Game.VultureOfferingTrinkets, have = game.CountItem(Game.GoblinCurrency);
+                string tip = "<b>Złóż dar</b>\nZostawiasz w gnieździe " + Game.TrinketCount(n) + " (masz " + have + "). Wielki Sęp przyjmie dar i przestanie cię atakować"
+                    + " – dopóki go nie zranisz albo nie przyłapie cię na okradaniu gniazda." + UIStyle.Col("\n„Sęp lubi jak sie błyszczy.” – z kartki goblina", UIStyle.dim);
+                if (why != null) tip += "\n" + UIStyle.Col(why, UIStyle.bad);
+                menu.items.Add(new CtxItem { label = "Złóż dar (" + Game.TrinketCount(n) + ")", enabled = why == null, tip = tip, act = () => ApproachThen(t, () => game.OfferToVulture(o)) });
+            }
+            if (o.items.Count == 0) { menu.items.Add(new CtxItem { label = "Przeszukaj (puste)", enabled = false, tip = "W gnieździe nic już nie ma." }); return; }
+            string blocked = game.VultureNestBlocker();
+            if (blocked != null) { menu.items.Add(new CtxItem { label = "Przeszukaj", enabled = false, tip = "<b>Przeszukaj gniazdo</b>\n" + UIStyle.Col(blocked, UIStyle.bad) }); return; }
+            if (!game.VultureCalm) { menu.items.Add(Item("Przeszukaj", () => ApproachThen(t, () => game.Interact(o)))); return; }
+            bool near = P2.Cheb(t, game.player.Pos) <= 1;
+            int risk = game.VultureNoticeChance();
+            var sb = new System.Text.StringBuilder("<b>Przeszukaj gniazdo</b> – na oczach Sępa to kradzież.\n");
+            if (near) sb.Append("Ryzyko, że Sęp zauważy: ").Append(UIStyle.Col(risk + "%", risk <= 30 ? UIStyle.good : risk <= 65 ? UIStyle.gold : UIStyle.bad)).Append(".");
+            else sb.Append("Podejdź do gniazda, żeby ocenić ryzyko.");
+            if (!game.player.Has("stealth")) sb.Append("\n").Append(UIStyle.Col("Bez skradania (X) Sęp zauważy na pewno.", UIStyle.bad));
+            else sb.Append("\n").Append(UIStyle.Col("Skradanie, Zręczność i Kamuflaż zmniejszają ryzyko; śpiący, ogłuszony albo oślepiony Sęp – i taki, który cię nie widzi – nic nie zauważy.", UIStyle.dim));
+            sb.Append("\n").Append(UIStyle.Col("Przyłapany: dar przepada, Sęp atakuje.", UIStyle.dim));
+            menu.items.Add(new CtxItem { label = near ? "Przeszukaj – kradzież (" + risk + "%)" : "Przeszukaj – kradzież", danger = true, tip = sb.ToString(), act = () => ApproachThen(t, () => game.Interact(o)) });
         }
 
         /// <summary>Cudza szafa, komoda, kufer czy skrzynia kupiecka: wytrych, ryzyko przyłapania, kradzież.</summary>

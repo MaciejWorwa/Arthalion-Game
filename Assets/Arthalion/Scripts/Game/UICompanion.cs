@@ -88,7 +88,7 @@ namespace Arthalion.UnityGame
                 });
                 menu.items.Add(new CtxItem
                 {
-                    label = "Idź tam…", tip = "Wskaż pole myszą. Gdy dojdzie i zaczniesz coś robić, wróci do zwykłego zachowania." + UIStyle.Col("\nSkrót: Alt + klik na polu", UIStyle.dim),
+                    label = "Idź tam…", tip = "Wskaż pole myszą. Gdy dojdzie i zaczniesz coś robić, wróci do zwykłego zachowania." + UIStyle.Col("\nSkrót: Ctrl + klik na polu", UIStyle.dim),
                     act = () => { targeting = CompanionGotoTarget; }
                 });
             }

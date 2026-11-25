@@ -267,8 +267,13 @@ namespace UnityEngine
     {
         public delegate void LogCallback(string condition, string stackTrace, LogType type);
         public static event LogCallback logMessageReceived;
+        public static bool isFocused => true;
         public static string persistentDataPath, dataPath, version, productName, streamingAssetsPath; public static int targetFrameRate; public static bool isEditor, isPlaying, runInBackground; public static RuntimePlatform platform;
         public static void Quit() { } public static void OpenURL(string u) { }
+    }
+    public static class Input
+    {
+        public static bool GetKey(KeyCode key) => false;
     }
     public static class QualitySettings { public static int vSyncCount, antiAliasing; }
     public static class PlayerPrefs
@@ -308,7 +313,7 @@ namespace UnityEngine
         public static Event current;
         public EventType type, rawType; public KeyCode keyCode; public Vector2 mousePosition, delta; public int button, clickCount; public bool shift, control, alt, command, capsLock, isKey, isMouse, isScrollWheel, functionKey, numeric;
         public char character; public EventModifiers modifiers; public string commandName;
-        public void Use() { }
+        public void Use() { type = EventType.Used; }
         public static Event KeyboardEvent(string k) => null;
     }
     public enum TextAnchor { UpperLeft, UpperCenter, UpperRight, MiddleLeft, MiddleCenter, MiddleRight, LowerLeft, LowerCenter, LowerRight }

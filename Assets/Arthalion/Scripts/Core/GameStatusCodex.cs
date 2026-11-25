@@ -204,6 +204,8 @@ namespace Arthalion
             Src("confused", GOther, "picie alkoholu po pijanemu");
             Src("pack_call", GOther, "wierny wilk-towarzysz (Zew stada)");
             Src("bear_roar", GOther, "ryk niedźwiedzia-towarzysza");
+            Src("hallucination", GOther, "zeskrobywanie świecącego nalotu z olbrzymiego grzyba");
+            Src("spores", GOther, "zeskrobywanie świecącego nalotu z olbrzymiego grzyba");
 
             var pl = PolishCompare;
             Comparison<string> cmp = (a, b) => pl.Compare(a, b, System.Globalization.CompareOptions.IgnoreCase);

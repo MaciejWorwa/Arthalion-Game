@@ -201,7 +201,7 @@ namespace Arthalion.UnityGame
             if (kills >= Game.BestiaryLootKills)
             {
                 var loot = new List<string>();
-                foreach (var l in m.loot) loot.Add(db.ItemName(l.item) + (l.max > 1 ? " ×" + Mathf.Max(1, l.min) + "–" + l.max : "") + " (" + Mathf.RoundToInt(l.chance * 100) + "%)");
+                foreach (var l in m.loot) if (!l.once) loot.Add(db.ItemName(l.item) + (l.max > 1 ? " ×" + Mathf.Max(1, l.min) + "–" + l.max : "") + " (" + Mathf.RoundToInt(l.chance * 100) + "%)");
                 if (m.gold > 0) loot.Add("talory (do " + m.gold + ")");
                 y += Para(loot.Count > 0 ? string.Join(", ", loot) : "Nic cennego.", UIStyle.wrapSmall, UIStyle.parchment, x, y, w - 16, draw);
             }

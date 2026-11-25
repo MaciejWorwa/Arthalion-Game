@@ -2261,13 +2261,13 @@
           },
           {
             "cond": "loc:wyspa_thadwen",
-            "text": "„Stąd pływamy do Xulvanu. Jeśli chcesz się dostać dalej, tam wynajmiesz miejsce na innym statku.”"
+            "text": "„Stąd pływamy do Xulvanu i do Amalren. Jeśli chcesz się dostać do portów na południowym wybrzeżu, przesiądź się w Xulvanie.”"
           }
         ]
       },
       {
         "id": "cursed_islands",
-        "text": "Kapitan rozwija mapę wybrzeża. „Za Szarym Językiem leżą Wyspy Przeklętych. Z Winnej Przystani złapiesz statek na półwysep. Tam szukaj miejscowej załogi. Znają przesmyk między skałami i wiedzą, gdzie da się przybić. Patrz, tu zaznaczę, dokąd płynąć.”",
+        "text": "Kapitan rozwija mapę wybrzeża. „Za Szarym Językiem leżą Wyspy Przeklętych. Nawet stąd znajdziesz załogę, która zna przesmyk między skałami i wie, gdzie przybić. Patrz, tu zaznaczę, dokąd płynąć.”",
         "options": [
           {
             "text": "Dzięki za wskazówkę.",
@@ -2275,7 +2275,7 @@
             "once": false
           }
         ],
-        "act": "discover:wyspy_przekletych;journal:Kapitan w Winnej Przystani zaznaczył Wyspy Przeklętych na mapie. Można tam dopłynąć od strony Szarego Języka."
+        "act": "discover:wyspy_przekletych;journal:Kapitan w Winnej Przystani zaznaczył Wyspy Przeklętych na mapie. Z portu można popłynąć prosto na archipelag."
       },
       {
         "id": "storms",
@@ -11818,7 +11818,7 @@
             "text": "Podejmuję się pościgu.",
             "next": "route",
             "cond": "!queststarted:sq_head_price",
-            "act": "quest:sq_head_price;discover:wyspy_przekletych;journal:Edren Vosk zaznaczył Wyspy Przeklętych na mapie. Na archipelag pływają miejscowe załogi z Szarego Języka.",
+            "act": "quest:sq_head_price;discover:wyspy_przekletych;journal:Edren Vosk zaznaczył Wyspy Przeklętych na mapie. Na archipelag można popłynąć z Xulvanu, Winnej Przystani albo Szarego Języka.",
             "once": false
           },
           {
@@ -11830,7 +11830,7 @@
       },
       {
         "id": "route",
-        "text": "Edren pokazuje na mapie półwysep na południu Ant-Ryianu. „Na ostatni odcinek bierz załogę z Szarego Języka. Tutejsi kapitanowie nie znają przejścia przez rafy. Na wyspie szukaj z dala od lądowiska. Zbieg nie siedziałby tam, gdzie przypływają łodzie.”",
+        "text": "Edren przesuwa palcem po mapie. „Z Amalren jedź przez Kentrahs do Xulvanu. Tam znajdziesz statek na Wyspy Przeklętych. Od zachodu pływają na nie załogi z Winnej Przystani i Szarego Języka. Rybak wspomniał o wraku w głębi wyspy.”",
         "options": [
           {
             "text": "Ruszam.",
@@ -12061,6 +12061,249 @@
       "text": "„Wódz cofnął swoje słowo. Jeśli wrócisz na dół, wartownicy przywitają cię bronią.”"
      }
     ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_goblin_trader",
+  "start": "start",
+  "profiles": [],
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Goblin w połatanym kubraku zrzuca z pleców tobół większy od siebie. Coś w nim brzęczy, coś grzechocze. „Stać! Ty nie bić! Gnyk nie walczyć – Gnyk handlować. Gnyk mieć rzeczy z grób, z kość, z wóz. Dobre rzeczy! Ty mieć świecidło?”",
+    "options": [
+     {
+      "text": "[Handel] Pokaż, co masz w tobole.",
+      "next": "end",
+      "act": "shop:goblin_trader",
+      "once": false
+     },
+     {
+      "text": "[Ogłada – {goblin_haggle}] Za takie rupiecie? Spuść z ceny, to wrócę z całym workiem świecidełek.",
+      "next": "haggle",
+      "cond": "!goblin_haggled",
+      "act": "goblin_haggle",
+      "once": false
+     },
+     {
+      "text": "Skąd masz te rzeczy?",
+      "next": "origin",
+      "once": false
+     },
+     {
+      "text": "Po co goblinom świecidełka?",
+      "next": "why",
+      "once": false
+     },
+     {
+      "text": "[Ogłada] A ten drugi worek? Ten, który trzymasz za plecami.",
+      "next": "secret",
+      "cond": "oglada>=9;!flag:goblin_barrow_ring",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "speaker": "Gnyk Błyskotnik",
+    "alts": [
+     {
+      "cond": "goblin_haggled;var:goblin_haggle_tier=4",
+      "text": "Gnyk mruży oczy i mocniej ściska tobół. „Ty! Ty mówić, że Gnyk rzeczy to rupieć. Gnyk pamiętać. Teraz drożej – ale handlować można.”"
+     },
+     {
+      "cond": "goblin_haggled;var:goblin_haggle_tier<=2",
+      "text": "„Przyjaciel!” Gnyk szczerzy ostre ząbki. „Ty sprytny jak goblin. Gnyk dać tanio, jak obiecać. Ty mieć świecidło?”"
+     }
+    ],
+    "returnText": "„Co jeszcze? Gnyk nie mieć cały dzień. No… mieć dużo dzień. Ale nie cały!”"
+   },
+   {
+    "id": "haggle",
+    "text": "Gnyk mlaska i kręci głową. „Nie, nie, nie. Cena to cena. Gnyk nie głupi – Gnyk liczyć do dwadzieścia!” Pokazuje dziesięć palców, a potem jeszcze raz dziesięć. (Targowanie nieudane – {goblin_deal}.)",
+    "options": [
+     {
+      "text": "[Handel] Pokaż, co masz w tobole.",
+      "next": "end",
+      "act": "shop:goblin_trader",
+      "once": false
+     },
+     {
+      "text": "Jeszcze jedno…",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "speaker": "Gnyk Błyskotnik",
+    "alts": [
+     {
+      "cond": "var:goblin_haggle_tier=1",
+      "text": "Gnyk mruga, drapie się za spiczastym uchem i nagle wybucha piskliwym śmiechem. „Ty sprytny! Ty gadać jak goblin! Dobra, dobra – dla ciebie Gnyk dać tanio. Bardzo tanio. Tylko nie mówić nikt, bo wszyscy chcieć tanio!” (Wielki sukces – {goblin_deal}.)"
+     },
+     {
+      "cond": "var:goblin_haggle_tier=2",
+      "text": "„Hmmm.” Gnyk długo żuje coś, czego lepiej nie oglądać. „Ty dużo gadać… ale ty mieć rację. Trochę taniej. Trochę!” (Targowanie udane – {goblin_deal}.)"
+     },
+     {
+      "cond": "var:goblin_haggle_tier=4",
+      "text": "Gnyk jeży się jak kot. „Rupieć?! Ty mówić, że Gnyk rzeczy to RUPIEĆ?! Gnyk kopać te rzeczy spod kurhan, spod kość, spod trup! Teraz drożej. Za obraza!” (Obraza – {goblin_deal}.)"
+     }
+    ]
+   },
+   {
+    "id": "origin",
+    "text": "„Gnyk zbierać. Gnyk kopać.” Goblin wylicza na palcach. „Wzgórza Kurhanów – tam stary trup mieć pierścień i nie potrzebować. Dolina Kości – tam smok kość i kamień ze znaczek. Brama Wisielców – tam wóz kupca, a kupiec już… też nie potrzebować.” Wzrusza ramionami. „Krwawe Pióra brać czaszki. Gnyk brać resztę. Gnyk mądry.”",
+    "options": [
+     {
+      "text": "Jeszcze jedno…",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "speaker": "Gnyk Błyskotnik"
+   },
+   {
+    "id": "why",
+    "text": "„Świecidło to świecidło! Każdy goblin chcieć. Wódz chcieć, szaman chcieć, a Wielki Sęp chcieć najbardziej.” Gnyk ścisza głos, rozgląda się i nagle urywa, jakby powiedział za dużo.",
+    "options": [
+     {
+      "text": "[Ogłada] Wielki Sęp? Mów śmiało, nikt nas tu nie słyszy.",
+      "next": "vulture_tip",
+      "cond": "oglada>=7;!killed:great_vulture",
+      "act": "flag:vulture_tip;discover:bastion_sepow;vulture_quest",
+      "once": false
+     },
+     {
+      "text": "Wielki Sęp? Co z nim?",
+      "next": "vulture_refuse",
+      "cond": "!oglada>=7;!killed:great_vulture",
+      "act": "discover:bastion_sepow;vulture_quest",
+      "once": false
+     },
+     {
+      "text": "Jeszcze jedno…",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "speaker": "Gnyk Błyskotnik",
+    "alts": [
+     {
+      "cond": "killed:great_vulture",
+      "text": "„Świecidło to świecidło! Każdy goblin chcieć. Wódz chcieć, szaman chcieć… Wielki Sęp chcieć najbardziej. Chcieć.” Gnyk milknie i przygląda ci się spod oka. „Ktoś Sęp zabić. Teraz gniazdo puste i nikt nie wiedzieć, komu nosić dar.” Długa pauza. „Gnyk nic nie mówić. Gnyk nic nie widzieć.”"
+     }
+    ]
+   },
+   {
+    "id": "vulture_tip",
+    "text": "Gnyk długo mierzy cię wzrokiem, potem kiwa głową. „Ty gadać jak goblin. Dobra.” Przysuwa się i szepcze: „Sęp siedzieć na najwyższa wieża w Bastion Sępów, tam gdzie dach nie ma. Gnyk nosić Sęp dar – i Sęp nie jeść Gnyk. Ty też tak móc. Trzy świecidło do gniazdo, i Sęp patrzeć, ale nie dziobać. Tylko nie ruszać gniazdo, jak on patrzeć. Skrzek ruszać. Skrzek teraz tylko jeden but.”",
+    "options": [
+     {
+      "text": "Jeszcze jedno…",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "speaker": "Gnyk Błyskotnik"
+   },
+   {
+    "id": "vulture_refuse",
+    "text": "Gnyk cofa się o krok i szczerzy ząbki. „Gnyk nic nie mówić obcy. Ty gadać jak goblin – to Gnyk gadać. Ty gadać jak człowiek – Gnyk handlować i cicho.” Po chwili jednak mruczy pod nosem: „Sęp siedzieć na wieża w Bastion Sępów. To każdy goblin wiedzieć. Reszta – nie twoja sprawa.”",
+    "options": [
+     {
+      "text": "Jeszcze jedno…",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "speaker": "Gnyk Błyskotnik"
+   },
+   {
+    "id": "secret",
+    "text": "Gnyk zamiera. Potem powoli, bardzo powoli wyciąga spod łachmanów zawiniątko i rozwija je na dłoni: pierścień z poczerniałego srebra, zimny, choć leżał przy ciele. „Z kurhan. Z sam środek, gdzie leżeć wódz Valoran. Trup trzymać go w zęby.” Goblin się wzdryga. „Gnyk nie lubić. Pierścień patrzeć. Ty chcieć? {goblin_price:35}. Mniej nie.”",
+    "options": [
+     {
+      "text": "Biorę. [{goblin_price:35}]",
+      "next": "secret_bought",
+      "cond": "goblin_afford:35",
+      "act": "goblin_buy:barrow_ring:35;flag:goblin_barrow_ring",
+      "once": false
+     },
+     {
+      "text": "Nie mam tylu świecidełek. Odłóż go dla mnie.",
+      "next": "secret_wait",
+      "cond": "!goblin_afford:35",
+      "once": false
+     },
+     {
+      "text": "Zostaw go sobie.",
+      "next": "start",
+      "once": false
+     }
+    ],
+    "speaker": "Gnyk Błyskotnik"
+   },
+   {
+    "id": "secret_wait",
+    "text": "„Gnyk odłożyć. Gnyk nikomu nie pokazać.” Pierścień znika pod łachmanami. „Ty przynieść świecidło – ty dostać.”",
+    "options": [
+     {
+      "text": "Jeszcze jedno…",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "speaker": "Gnyk Błyskotnik"
+   },
+   {
+    "id": "secret_bought",
+    "text": "Gnyk wpycha ci pierścień do ręki i wyciera dłonie o kubrak, jakby mu ulżyło. „Teraz on twój. On patrzeć na ciebie, nie na Gnyk.”",
+    "options": [
+     {
+      "text": "Jeszcze jedno…",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "speaker": "Gnyk Błyskotnik"
    }
   ]
  }

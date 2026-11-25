@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Arthalion
 {
@@ -109,7 +110,11 @@ namespace Arthalion
                 if (tower.boss == "great_vulture")
                 {
                     var nest = new P2(boss.x, boss.y - 1);
-                    lv.AddObject("decoration", nest.x, nest.y, "vulture_nest").name = "Gniazdo Wielkiego Sępa";
+                    // Gniazdo da się przeszukać: świecidła i dary goblinów, losowane osobnym generatorem (reszta piętra bez zmian).
+                    var nestObject = lv.AddObject("corpse", nest.x, nest.y, "vulture_nest");
+                    nestObject.name = "Gniazdo Wielkiego Sępa";
+                    nestObject.data = "vulture_nest";
+                    nestObject.items.AddRange(VultureNestLoot(db, new Rng(genSeed * 211 + VultureSpawnId)));
                     lv.AddLabel("Gniazdo Wielkiego Sępa", nest.x, nest.y, "landmark");
                     MarkRogodziobNest(nest);
                     foreach (var p in new[] { new P2(10, 6), new P2(11, 6), new P2(20, 7), new P2(21, 7), new P2(22, 10), new P2(21, 11), new P2(22, 13), new P2(20, 16) })
@@ -136,6 +141,40 @@ namespace Arthalion
         }
 
         internal const int VultureSpawnId = 8200;
+
+        /// <summary>Zawartość gniazda Wielkiego Sępa: jedno–dwa świecidła (pierścień, amulet, kamień runiczny), błyskotki
+        /// i talary, które gobliny znoszą ptakowi, oraz ich dary – suszone mięso, pióra kurhańca.</summary>
+        internal static List<ItemStack> VultureNestLoot(GameDB db, Rng r)
+        {
+            var loot = new List<ItemStack>();
+            void Add(string id, int count)
+            {
+                if (count <= 0 || !db.items.ContainsKey(id)) return;
+                var same = loot.Find(s => s.id == id);
+                if (same != null) same.count += count;
+                else loot.Add(new ItemStack(id, count));
+            }
+            var shinies = new Dictionary<string, float>
+            {
+                ["silver_ring"] = 4f, ["rune_stone"] = 4f, ["amber_amulet"] = 2.5f,
+                ["ring_vigor"] = 1f, ["ring_focus"] = 1f, ["ring_shadow"] = 1f, ["night_wanderer_ring"] = 0.4f,
+            };
+            string shiny = r.Weighted(shinies);
+            Add(shiny, shiny == "rune_stone" ? r.Range(1, 2) : 1);
+            if (r.Chance(0.4))
+            {
+                shinies.Remove(shiny);
+                shiny = r.Weighted(shinies);
+                Add(shiny, 1);
+            }
+            Add("goblin_trinket", r.Range(2, 5));
+            Add("gold", r.Range(25, 80));
+            var gifts = new Dictionary<string, float> { ["dried_meat"] = 3f, ["kurhaniec_feathers"] = 1.5f };
+            string gift = r.Weighted(gifts);
+            Add(gift, gift == "dried_meat" ? r.Range(2, 5) : r.Range(1, 3));
+            if (r.Chance(0.35)) Add("dried_meat", r.Range(1, 3));
+            return loot;
+        }
 
         void PlaceTowerFlight(P2 p, bool ascending, string name)
         {

@@ -463,6 +463,7 @@
     "depth": 0,
     "name": "Ścieżka do obozu rozbójników",
     "dialogue": "dlg_camp_path",
+    "landmark": "edge_trail",
     "sprite": "marked_camp_trail"
    }
   ]
@@ -2262,7 +2263,8 @@
      "max": 2
     }
    ],
-   "entrance": "story"
+   "entrance": "story",
+   "statue": "lanar_statue"
   },
   "desc": "Miasto karawan na Spękanych Równinach. Na szczycie skały stoi lanaryjski Klasztor Milczącego Gromu.",
   "wiki": "Cienista Skała",
@@ -2881,7 +2883,7 @@
     "depth": 0,
     "name": "Wejście do warsztatu",
     "dialogue": "dlg_powder_workshop",
-    "landmark": "remote",
+    "landmark": "quarter:nw",
     "sprite": "powder_workshop_door",
     "labelIf": "flag:powder_workshop_found",
     "late": true
@@ -3237,6 +3239,7 @@
     "depth": 0,
     "name": "Orzeł wykuty w skale",
     "dialogue": "dlg_cliff_eagle",
+    "landmark": "cliff",
     "sprite": "cliff_eagle",
     "labelIf": "flag:cliff_lead|flag:cliff_hint"
    }
@@ -3392,6 +3395,7 @@
     "depth": 0,
     "name": "Żelazny hak nad klifem",
     "dialogue": "dlg_cliff_hook",
+    "landmark": "edge:e",
     "monster": "giant_spider",
     "sprite": "cliff_hook",
     "labelIf": "flag:cliff_hint"

@@ -11,6 +11,7 @@ namespace Arthalion
     {
         public string id, label, tip, blocker;
         public bool danger;
+        public bool exhausted;   // chwilowo wyczerpane (np. zeskrobany nalot) – Alt nie podpisuje takiego miejsca
     }
 
     public partial class Game
@@ -26,6 +27,13 @@ namespace Arthalion
         {
             ["statue"] = new[] { "Kamienna postać patrzy ponad dachy. U jej stóp ktoś zostawił kilka polnych kwiatów.", "Pomnik dawnego bohatera – gołębie nie okazują mu należnego szacunku.", "Napis na cokole dawno wytarły deszcze i dłonie przechodniów." },
             ["lanar_statue"] = new[] { "Posąg Lanara. Kamień wygładzony przez wieki, a wciąż wydaje się, że trzecie oko na czole śledzi każdy twój ruch.", "Lanarski posąg – rysy tak obce, że trudno uwierzyć, iż ktoś kiedyś tak wyglądał." },
+            ["weathered_statue"] = new[] { "Zwietrzały posąg. Twarz dawno się starła – nie sposób zgadnąć, kogo przedstawiał.",
+                "Kamienna postać z ręką urwaną w łokciu. Z napisu na cokole zostało kilka liter, reszta odpadła razem z kamieniem." },
+            // opisy zależne od miejsca: „posąg@lokacja” ma pierwszeństwo przed ogólnym
+            ["weathered_statue@veymark"] = new[] { "Stary posąg zniesiony do piwnic, kiedy na górze zabrakło dla niego miejsca. Z napisu na cokole da się odczytać tylko „…mark”.",
+                "Kamienna figura w zbroi strażnika mostu. Wilgoć ciągnąca od cysterny wyżarła jej twarz i palce." },
+            ["weathered_statue@bastion_sepow"] = new[] { "Elficki posąg z czasów, gdy Bastion nosił jeszcze inną nazwę. Gobliny odrąbały mu twarz i wymalowały na piersi sępa.",
+                "Smukła kamienna postać z łukiem – elficka robota. Ktoś wydłubał jej oczy i zawiesił na ramieniu sznur z kośćmi." },
             ["menhir"] = new[] { "Prastary kamień porośnięty porostami. Wyryte znaki dawno zatarł wiatr.", "Menhir jest chłodny nawet w słońcu. Ktoś przewiązał go wstążką na szczęście." },
             ["dragon_skull"] = new[] { "Czaszka smoka. W oczodole zmieściłby się dorosły człowiek." },
             ["gravestone"] = new[] { "Zatarte imię i data. Przystajesz na chwilę w ciszy.", "Ktoś niedawno zapalił tu świeczkę – knot jeszcze ciepły.", "Mech zarósł litery. Kimkolwiek był, ktoś o nim pamiętał, skoro postawił kamień." },
@@ -33,6 +41,9 @@ namespace Arthalion
             ["trough"] = new[] { "Woda w korycie jest dla koni – mętna i pełna siana. Lepiej jej nie pić.", "Koryto z wodą dla koni. Pływa w nim kilka źdźbeł i jeden bardzo zadowolony żuk." },
             ["throne"] = new[] { "Tron nie jest dla ciebie. Lepiej nie kusić losu – ani straży." },
             ["haystack"] = new[] { "Stóg pachnie latem. Kusi, żeby się w nim zdrzemnąć." },
+            [GiantMushroom] = new[] { "Grzyb wyższy od człowieka. Spod kapelusza sączy się blady fiolet – podobno takie olbrzymy porastają cały Grzybowy Las na dalekim Południu.",
+                "Trzon jest chłodny i wilgotny jak kamień w piwnicy. Zielarze mówią, żeby nie wdychać pyłu spod kapelusza – i nie pytać, kto go tu zasiał.",
+                "Blaszki pod kapeluszem świecą jak żarzący się popiół, tylko na fioletowo. Wokół krążą ćmy, jak przy latarni." },
         };
 
         static readonly string[] DummyLines =
@@ -167,6 +178,7 @@ namespace Arthalion
             if (f != null && WarmFeatures.Contains(f)) res.Add(new FeatureAction { id = "warm", label = "Ogrzej się", tip = "<b>Ogrzej się</b>\nRozgrzanie na ok. " + Dur(BrazierWarmTurns * db.config.secondsPerTurn / 60) + " – odporność na mróz." });
             if (f != null && SitFeatures.Contains(f)) res.Add(new FeatureAction { id = "sit", label = "Usiądź i odpocznij", tip = "Otwiera okno odpoczynku – czekanie albo sen." });
             if (f == "haystack") res.Add(new FeatureAction { id = "nap", label = "Zdrzemnij się w sianie", tip = "Otwiera okno odpoczynku – czekanie albo sen." });
+            if (f == GiantMushroom) res.Add(MushroomScrapeAction(p));
             if (f != null && FeatureLore.ContainsKey(f) && f != "haystack") res.Add(new FeatureAction { id = "look", label = "Przyjrzyj się", tip = null });
             return res;
         }
@@ -195,8 +207,9 @@ namespace Arthalion
                 case "nap":
                     Msg("Moszczysz sobie legowisko w sianie.", MsgType.Info);
                     OnOpenScreen?.Invoke("rest"); return true;
+                case "scrape": return ScrapeMushroom(p);
                 case "look":
-                    if (f == null || !FeatureLore.TryGetValue(f, out var lines)) return false;
+                    if (f == null || (!FeatureLore.TryGetValue(f + "@" + state.location, out var lines) && !FeatureLore.TryGetValue(f, out lines))) return false;
                     Msg(lines[rng.Next(lines.Length)], MsgType.Lore);
                     return true;
             }
@@ -213,6 +226,7 @@ namespace Arthalion
             if (f == "well_bucket" && WellNear(p) != null) return "well_drink";
             if (f == "hearth") return "cook";
             if (f == "brazier") return "warm";
+            if (f == GiantMushroom && !MushroomScraped(p)) return "scrape";
             if (FeatureLore.ContainsKey(f)) return "look";
             return null;
         }

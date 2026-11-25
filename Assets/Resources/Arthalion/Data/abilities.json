@@ -4050,7 +4050,7 @@
  {
   "id": "m_wing_buffet",
   "name": "Uderzenie skrzydeł",
-  "desc": "Smok bije skrzydłami – podmuch zbija z nóg wszystkich wokół.",
+  "desc": "Bestia bije skrzydłami – podmuch zbija z nóg wszystkich wokół.",
   "kind": "spell",
   "target": "self",
   "range": 1,
@@ -5070,6 +5070,36 @@
   "sneakBonus": false,
   "price": 0,
   "projectile": "orb",
+  "hostileMagic": false
+ },
+ {
+  "id": "m_vulture_screech",
+  "name": "Skrzek Sępa",
+  "desc": "Przeraźliwy skrzek z rogowej krtani. Kto usłyszy go z bliska, kuli się ze strachu.",
+  "kind": "spell",
+  "target": "self",
+  "range": 1,
+  "radius": 4,
+  "energy": 0,
+  "strain": 0,
+  "cooldown": 9,
+  "reqLevel": 1,
+  "dmgMult": 1.0,
+  "heal": 0,
+  "effects": [
+   {
+    "status": "fear",
+    "duration": 3,
+    "chance": 0.45,
+    "power": 1
+   }
+  ],
+  "selfEffects": [],
+  "passive": {},
+  "knockback": 0,
+  "moveTo": 0,
+  "sneakBonus": false,
+  "price": 0,
   "hostileMagic": false
  }
 ]

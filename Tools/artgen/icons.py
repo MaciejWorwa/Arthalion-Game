@@ -408,6 +408,7 @@ GLYPH_RULES = [
     ('m_storm_breath', lambda c: (g_wind(c, (180, 135, 245, 255)), g_bolt(c, (235, 209, 255, 255)))),
     ('m_ice_breath', lambda c: (g_wind(c, (145, 195, 235, 255)), mini(g_flake, 10, 2)(c), mini(g_flake, 16, 15)(c))),
     ('m_wing_buffet', lambda c: (g_bird(c, (197, 167, 143, 255)), mini(g_wind, 7, 14)(c))),
+    ('m_vulture_screech', lambda c: (g_bird(c, (96, 84, 80, 255)), mini(lambda t: g_wave(t, (255, 150, 90, 255)), 14, 14)(c))),
     ('m_dragon_roar', lambda c: (g_horn(c, (215, 160, 100, 255)), mini(lambda t: g_wave(t, (255, 196, 115, 255)), 14, 7)(c))),
     ('m_cavitation', lambda c: (g_burst(c, (145, 211, 235, 255)), mini(g_swirl, 7, 7)(c))),
     ('m_tide_slam', lambda c: (g_wave(c, (123, 206, 247, 255)), mini(lambda t: g_burst(t, (228, 255, 250, 255)), 15, 14)(c))),

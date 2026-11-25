@@ -809,6 +809,33 @@ def statue(name, col, lanar=False):
     return c
 
 
+def weathered_statue(name, col):
+    """Zwykły, zniszczony posąg (piwnice, kanały, dawne twierdze) – bez lanarskiego trzeciego oka i blasku."""
+    c = new(56, 32)
+    rng = R(name)
+    pal = ramp(hx(col), 5, 0.36)
+    c.shadow(16, 52, 11, 3, 80)
+    ped = ramp((104, 98, 90, 255), 4, 0.3)
+    c.rect(6, 42, 25, 53, ped[2]); c.hline(6, 25, 42, ped[3]); c.vline(25, 42, 53, ped[0])
+    for y in range(42, 46):   # odłupany narożnik cokołu
+        for x in range(6, 6 + (46 - y)):
+            c.a[y, x] = 0
+    body = c.mask_poly([(10, 41), (22, 41), (20, 22), (12, 22)])
+    c.shaded(body, pal, 16, 31, 6, 11)
+    c.blob(15, 18, 3.5, 4, pal)                                          # starta, krzywa głowa
+    c.shaded(c.mask_poly([(10, 23), (12, 22), (10, 36), (8, 35)]), pal)  # ręka wzdłuż ciała
+    c.shaded(c.mask_poly([(20, 22), (23, 23), (23, 28), (21, 28)]), pal)  # ręka urwana w łokciu
+    crack = mul(pal[0], 0.7)
+    c.line(14, 24, 17, 30, crack); c.line(17, 30, 15, 35, crack); c.line(19, 26, 21, 29, crack); c.line(16, 15, 14, 19, crack)
+    for _ in range(16):                                                  # zacieki i mech
+        x, y = rng.randint(8, 24), rng.randint(16, 52)
+        if c.opaque(x, y):
+            c.px(x, y, (88, 104, 70, 255) if rng.random() < 0.6 else (70, 66, 60, 255))
+    c.blob(28, 51, 1.8, 1.3, ped); c.blob(3, 52, 1.5, 1.1, ped)          # odłamki u stóp
+    c.outline(k=0.35)
+    return c
+
+
 def menhir(name, col):
     c = new(48, 32)
     rng = R(name)
@@ -1108,6 +1135,8 @@ def build(tiles):
             c = pillar(tid, col, tid == 'ruin_pillar'); c.save('tiles', tid); n += 1; continue
         if tid in ('statue', 'lanar_statue'):
             c = statue(tid, col, tid == 'lanar_statue'); c.save('tiles', tid); n += 1; continue
+        if tid == 'weathered_statue':
+            weathered_statue(tid, col).save('tiles', tid); n += 1; continue
         if tid in ('hearth', 'forge'):
             c = hearth(tid, col, tid == 'forge'); c.save('tiles', tid); n += 1; continue
         if tid in SETTLEMENT_FEATURES:

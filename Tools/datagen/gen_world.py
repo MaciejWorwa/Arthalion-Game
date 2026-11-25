@@ -7,7 +7,7 @@ def loc(id, name, type, kingdom, biome, size=1, danger=0, features=None, npcs=No
     if warmClimate is not None:
         L[-1]["warmClimate"] = warmClimate
 def N(npc=None, role=None, building=None, count=1, race=None, shop=None, dialogue=None, god=None): return clean({"npc":npc,"role":role,"building":building,"count":count,"race":race,"shop":shop,"dialogue":dialogue,"god":god})
-def D(id, name, theme, levels, monsters, boss=None, danger=2, treasure=None, reqFlag=None, bossScript=None, entrance=None, floorNames=None, openRoof=None): return clean({"id":id,"name":name,"theme":theme,"levels":levels,"monsters":monsters,"boss":boss,"danger":danger,"treasure":treasure or [],"reqFlag":reqFlag,"bossScript":bossScript,"entrance":entrance,"floorNames":floorNames,"openRoof":openRoof})
+def D(id, name, theme, levels, monsters, boss=None, danger=2, treasure=None, reqFlag=None, bossScript=None, entrance=None, floorNames=None, openRoof=None, statue=None): return clean({"id":id,"name":name,"theme":theme,"levels":levels,"monsters":monsters,"boss":boss,"danger":danger,"treasure":treasure or [],"reqFlag":reqFlag,"bossScript":bossScript,"entrance":entrance,"floorNames":floorNames,"openRoof":openRoof,"statue":statue})
 def T(item, ch=1.0, mn=1, mx=1): return {"item":item,"chance":ch,"min":mn,"max":mx}
 LIG_R = ["human","human","human","dwarf","gnome","elf"]
 GAL_R = ["dwarf","dwarf","dwarf","gnome","human"]
@@ -92,7 +92,7 @@ loc("elonhall","Elonhall","capital","antryian","plains",3,0,["temple:orillan","t
     dungeon=D("elonhall_crypts","Krypty Uśpionych","crypt",2,{"skeleton":2,"kainer_cultist":2,"ghoul":1},boss="cult_leader",danger=3,treasure=[T("gold",1,80,150),T("tome_ice_shard",0.6)],reqFlag="crypt_open"))
 loc("graven","Graven","city","antryian","savanna",2,0,["inn","smith","market","notice","port","temple:vinri","stable"],[N("starszy_orvald",role="villager",building="temple")],desc="Miasto Valoran w delcie Valory – handel rzeczny i morski.",races=["human"],god="vinri",port=True)
 loc("cienista_skala","Cienista Skała","town","antryian","savanna",1,1,["inn","smith","market","stable","notice","temple:buaan"],[N("courier",building="inn"),N("abbot_milczacy",role="priest",god="buaan",building="temple"),N("strazniczka_aldis",role="villager",race="human")],
-    dungeon=D("cistern_drains","Lanaryjskie kanały","ruins",1,{"goblin":3,"rat":2,"goblin_archer":1},danger=1,treasure=[T("water",1,2,4),T("goblin_trinket",0.7,1,2)],entrance="story"),
+    dungeon=D("cistern_drains","Lanaryjskie kanały","ruins",1,{"goblin":3,"rat":2,"goblin_archer":1},danger=1,treasure=[T("water",1,2,4),T("goblin_trinket",0.7,1,2)],entrance="story",statue="lanar_statue"),
     desc="Miasto karawan na Spękanych Równinach. Na szczycie skały stoi lanaryjski Klasztor Milczącego Gromu.",races=["human","human","elf"],god="buaan",warmClimate=True)
 loc("spekane_rowniny","Spękane Równiny","wild","antryian","savanna",2,2,["camp"],monsters={"kurhaniec":2,"goblin":2,"krwawe_piora_rider":1,"orox":1,"goblin_shaman":0.6},desc="Sawanna ze skalnymi ostrogami na północny zachód od Barin-Amal.",warmClimate=True)
 loc("wzgorza_kurhanow","Wzgórza Kurhanów","wild","antryian","savanna",1,3,["graves"],bosses=["mykari_host"],monsters={"wraith":1,"skeleton":1.5,"kurhaniec":1},desc="Święta nekropolia Valoran.",plants=["zlamaniec"],warmClimate=True)
@@ -209,7 +209,11 @@ STORY_OBJECTS = {
 }
 STORY_LANDMARKS = {"wojslaw_family": "smith", "galithia_followup": "notice", "flour_ledger": "dock", "flour_shed": "home:Dom Osmunda", "cascade_middle": "cascade", "seal_registry": "dock", "pass_watchtower": "pass_watchtower", "fort_lamps": "plaza", "cistern_grate": "cistern", "ford_tracks": "ford"}
 STORY_LANDMARKS["bounty_register"] = "dock"
-STORY_LANDMARKS["powder_workshop"] = "remote"
+STORY_LANDMARKS["powder_workshop"] = "quarter:nw"   # Iskra: dym między skałami na północnym zachodzie
+# miejsca rozrzucane po mapie (MapGen.ScatterStorySpot): przy drodze wychodzącej z lokacji, pod skalną ścianą, przy wschodnim skraju
+STORY_LANDMARKS["camp_path"] = "edge_trail"
+STORY_LANDMARKS["cliff_eagle"] = "cliff"
+STORY_LANDMARKS["cliff_hook"] = "edge:e"   # orzeł: „trzy kopczyki i strzałka na wschód … hak w klifie”
 STORY_LANDMARKS["seal_crate"] = "reeds"
 # podpis na mapie dopiero po wskazówce (albo gdy postać zobaczy obiekt) – miejsca publiczne podpisane od razu
 STORY_LABEL_IF = {
@@ -346,38 +350,53 @@ RIVER_PATHS = {
 
 # Dodatkowe punkty dla tras, które mijają zatoki, półwyspy i przesmyki.
 LAND_PATHS = {
+    ("grassdren", "zlota_przystan"): [(370, 868), (318, 939), (308, 1034), (296, 1101), (291, 1150), (296, 1186)],
     ("marwen", "kaldorn"): [(1203, 1326), (1223, 1367), (1231, 1422), (1246, 1470)],
     ("kaldorn", "walendorn"): [(1296, 1545), (1297, 1604), (1267, 1656), (1221, 1687)],
-    ("durvan", "vanzir"): [(1779, 1129), (1850, 1043), (1956, 1046), (2066, 1030), (2150, 1077)],
+    ("evankan", "atelborn"): [(1445, 1424), (1510, 1375), (1562, 1349)],
+    ("kaldorn", "arkwell"): [(1336, 1514), (1424, 1522), (1474, 1549)],
+    ("arkwell", "atelborn"): [(1526, 1494), (1538, 1430), (1559, 1380)],
+    ("durvan", "vanzir"): [(1733, 1120), (1761, 1080), (1823, 1059), (1935, 1080), (2020, 1054),
+                           (2090, 1053), (2150, 1091)],
     ("slonogrod", "gravefell"): [(1998, 884), (2071, 930), (2155, 948), (2220, 940)],
+    ("lipowy_gaj", "wzgorza_sierot"): [(2438, 1135), (2483, 1103), (2548, 1097)],
     ("zielona_gran", "walendorn"): [(923, 1652), (956, 1601), (1001, 1605), (1051, 1654), (1125, 1674)],
+    ("vindil", "niltharen"): [(872, 1809), (899, 1837), (955, 1854), (994, 1864)],
+    ("kentrahs", "wzgorza_uciekinierow"): [(2538, 2054), (2599, 2060), (2634, 2052)],
+    ("wzgorza_uciekinierow", "xulvan"): [(2689, 1988), (2750, 1994), (2797, 2014), (2845, 2049)],
     ("amalren", "wietrzne_pustkowia"): [(2552, 1892), (2630, 1893)],
     ("wietrzne_pustkowia", "gory_wschodnie"): [(2796, 1855), (2916, 1828), (3032, 1820)],
 }
 SEA_PATHS = {
-    ("atelborn", "durvan"): [(1653, 1393), (1701, 1383), (1701, 1305), (1749, 1197)],
-    ("atelborn", "walenhall"): [(1653, 1393), (1815, 1376), (1990, 1403), (2079, 1407)],
-    ("atelborn", "amalren"): [(1653, 1393), (1707, 1395), (1782, 1455), (1850, 1459), (1906, 1501),
-                             (2042, 1487), (2343, 1780), (2493, 1863)],
-    ("walendorn", "niltharen"): [(1179, 1725), (1111, 1771), (1069, 1822), (1041, 1863)],
-    ("walendorn", "graven"): [(1179, 1725), (1161, 1761), (1197, 1848), (1227, 1905)],
-    ("niltharen", "graven"): [(1041, 1863), (1083, 1839), (1164, 1859), (1227, 1905)],
+    ("atelborn", "durvan"): [(1653, 1393), (1692, 1361), (1702, 1260), (1749, 1197)],
+    ("atelborn", "walenhall"): [(1653, 1393), (1725, 1386), (1985, 1390), (2079, 1407)],
+    ("atelborn", "amalren"): [(1653, 1393), (1725, 1410), (1795, 1458), (1880, 1478), (2005, 1480),
+                             (2180, 1600), (2355, 1778), (2470, 1850)],
+    ("walendorn", "niltharen"): [(1179, 1725), (1172, 1755), (1110, 1821), (1067, 1850), (1041, 1863)],
+    ("walendorn", "graven"): [(1179, 1725), (1193, 1760), (1214, 1828), (1223, 1880), (1227, 1905)],
+    ("niltharen", "graven"): [(1041, 1863), (1084, 1862), (1140, 1854), (1190, 1864), (1214, 1879), (1227, 1905)],
     ("durvan", "walenhall"): [(1749, 1197), (1877, 1296), (2079, 1407)],
     ("durvan", "vanzir"): [(1749, 1197), (1850, 1231), (2019, 1201), (2109, 1167)],
-    ("walenhall", "amalren"): [(2079, 1407), (2049, 1473), (2203, 1593), (2407, 1810), (2493, 1863)],
+    ("walenhall", "amalren"): [(2079, 1407), (2055, 1465), (2140, 1520), (2248, 1600), (2380, 1760), (2490, 1848)],
     ("amalren", "xulvan"): [(2493, 1863), (2511, 1827), (2601, 1789), (2679, 1725), (2850, 1717),
                            (3009, 1717), (3100, 1677), (3303, 1676), (3420, 1788), (3429, 1869),
                            (3439, 1926), (3437, 1991), (3371, 2011), (3263, 2019), (3001, 2200),
                            (2961, 2194), (2932, 2157), (2925, 2134), (2889, 2085)],
-    ("xulvan", "wyspa_thadwen"): [(2889, 2085), (2925, 2134), (2932, 2157), (2961, 2194), (3015, 2187),
-                                 (3273, 2013), (3389, 1998), (3432, 1971), (3419, 1935)],
-    ("graven", "winna_przystan"): [(1227, 1905), (1176, 1875), (1089, 1911), (923, 2094), (807, 2115),
+    ("amalren", "wyspa_thadwen"): [(2493, 1863), (2535, 1819), (2680, 1741), (2860, 1730), (3070, 1705),
+                                  (3320, 1680), (3417, 1760), (3431, 1830), (3429, 1874), (3429, 1906), (3420, 1932)],
+    ("xulvan", "wyspa_thadwen"): [(2889, 2085), (2920, 2133), (2933, 2163), (2974, 2197), (3050, 2180),
+                                 (3286, 2027), (3418, 1990), (3420, 1956)],
+    ("xulvan", "wyspy_przekletych"): [(2889, 2085), (2920, 2133), (2933, 2163), (2917, 2198), (2814, 2292),
+                                     (2615, 2390), (2340, 2487), (2000, 2536), (1760, 2569), (1598, 2600),
+                                     (1544, 2617), (1490, 2634), (1463, 2647), (1453, 2664)],
+    ("graven", "winna_przystan"): [(1227, 1905), (1191, 1902), (1163, 1915), (1120, 1932), (1078, 1952),
+                                  (1020, 2000), (930, 2115), (807, 2115),
                                   (747, 2175), (585, 2235), (573, 2421), (651, 2529), (705, 2547),
-                                  (801, 2643), (1053, 2625), (1113, 2517), (1065, 2427)],
+                                  (801, 2643), (1053, 2625), (1070, 2524), (1084, 2482), (1077, 2450), (1065, 2427)],
     ("zlota_przystan", "graven"): [(279, 1233), (255, 1287), (303, 1335), (304, 1498), (303, 1623),
                                   (465, 1807), (573, 1917), (639, 1923), (699, 1983), (1011, 1983),
-                                  (1089, 1911), (1176, 1875), (1227, 1905)],
-    ("vindil", "niltharen"): [(891, 1791), (1023, 1803), (1059, 1833), (1041, 1863)],
+                                  (1089, 1911), (1160, 1891), (1200, 1896), (1227, 1905)],
+    ("vindil", "niltharen"): [(891, 1791), (943, 1806), (985, 1821), (1015, 1842), (1041, 1863)],
     ("winna_przystan", "szary_jezyk"): [(1065, 2427), (1167, 2565), (1215, 2703), (1250, 2700), (1305, 2702),
                                        (1341, 2673), (1425, 2673), (1467, 2643), (1437, 2571), (1323, 2589)],
     ("atelborn", "graven"): [(1653, 1393), (1707, 1395), (1782, 1455), (1874, 1490), (2376, 1550),
@@ -388,15 +407,17 @@ SEA_PATHS = {
                              (150, 1188), (301, 1341), (304, 1498), (303, 1623), (465, 1807),
                              (573, 1917), (639, 1923), (699, 1983), (1011, 1983), (1089, 1911),
                              (1176, 1875), (1227, 1905)],
-    ("szary_jezyk", "wyspy_przekletych"): [(1323, 2589), (1455, 2583), (1461, 2643), (1431, 2697)],
+    ("winna_przystan", "wyspy_przekletych"): [(1065, 2427), (1082, 2442), (1128, 2517), (1169, 2650), (1195, 2695),
+                                            (1235, 2700), (1278, 2700), (1313, 2690), (1358, 2674), (1403, 2684)],
+    ("szary_jezyk", "wyspy_przekletych"): [(1323, 2589), (1391, 2590), (1440, 2606), (1454, 2630), (1438, 2663)],
 }
 
 R = []
-def r(a,b,type="road",danger=0.1,winter=False,km=0,safeFlag=None,safeDanger=None,path=None,reqFlag=None):
+def r(a,b,type="road",danger=0.1,winter=False,km=0,safeFlag=None,safeDanger=None,path=None,reqFlag=None,retired=None):
     # safeFlag – flaga, po której odcinek staje się bezpieczniejszy (safeDanger zamiast danger)
     paths = RIVER_PATHS if type == "river" else SEA_PATHS if type == "sea" else LAND_PATHS
     map_path = paths.get((a, b))
-    R.append(clean({"a":a,"b":b,"type":type,"danger":danger,"winterClosed":winter,"km":km,"safeFlag":safeFlag,"safeDanger":safeDanger,"reqFlag":reqFlag,
+    R.append(clean({"a":a,"b":b,"type":type,"danger":danger,"winterClosed":winter,"km":km,"safeFlag":safeFlag,"safeDanger":safeDanger,"reqFlag":reqFlag,"retired":retired,
                     "path":[{"x":x,"y":y} for x,y in path] if path else None,
                     "mapPath":[{"x":x,"y":y} for x,y in map_path] if map_path else None}))
 # Ligort
@@ -437,8 +458,12 @@ r("kentrahs","amalren","road",0.1); r("kentrahs","wzgorza_uciekinierow","road",0
 r("pola_popielne","placzacy_las","trail",0.3); r("amalren","wietrzne_pustkowia","trail",0.3); r("wietrzne_pustkowia","gory_wschodnie","wild",0.4); r("placzacy_las","gory_wschodnie","wild",0.35)
 r("kentrahs","xulvan","river",0.05); r("tharwern","kentrahs","river",0.06)
 # Morze
+retired_routes = {("atelborn","graven"), ("amalren","xulvan"), ("winna_przystan","szary_jezyk")}
 for a,b in [("atelborn","durvan"),("atelborn","walenhall"),("atelborn","amalren"),("walendorn","niltharen"),("walendorn","graven"),("niltharen","graven"),("durvan","walenhall"),("durvan","vanzir"),("walenhall","amalren"),("amalren","xulvan"),("xulvan","wyspa_thadwen"),("graven","winna_przystan"),("zlota_przystan","graven"),("vindil","niltharen"),("winna_przystan","szary_jezyk"),("atelborn","graven")]:
-    r(a,b,"sea",0.12)
+    r(a,b,"sea",0.12,retired=True if (a,b) in retired_routes else None)
 r("szary_jezyk","wyspy_przekletych","sea",0.3)
+r("amalren","wyspa_thadwen","sea",0.12)
+r("xulvan","wyspy_przekletych","sea",0.24)
+r("winna_przystan","wyspy_przekletych","sea",0.24)
 r("trzy_gardla","warsztat_prochmistrza","trail",0,km=4,reqFlag="powder_workshop_found")
 write("routes", R)

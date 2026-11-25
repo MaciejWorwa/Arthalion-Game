@@ -40,10 +40,11 @@ namespace Arthalion
         public TravelEventInfo pendingEvent;
         public string travelPreference = "foot";
 
-        public List<RouteDef> RoutesFrom(string node)
+        public List<RouteDef> RoutesFrom(string node, bool includeRetired = false)
         {
             var res = new List<RouteDef>();
-            foreach (var r in db.routes) if (r.a == node || r.b == node) res.Add(r);
+            foreach (var r in db.routes)
+                if ((!r.retired || includeRetired) && (r.a == node || r.b == node)) res.Add(r);
             return res;
         }
 
@@ -56,12 +57,15 @@ namespace Arthalion
             if (a == null || b == null) return 50;
             float px = 0;
             float lx = a.x, ly = a.y;
-            foreach (var p in r.path) { px += Dist(lx, ly, p.x, p.y); lx = p.x; ly = p.y; }
+            var path = r.retired ? r.path : AuthoredRoutePath(r);
+            if (path != null)
+                foreach (var p in path) { px += Dist(lx, ly, p.x, p.y); lx = p.x; ly = p.y; }
             px += Dist(lx, ly, b.x, b.y);
             float wind = r.type == "road" ? 1.15f : r.type == "trail" ? 1.25f : r.type == "wild" ? 1.35f : r.type == "pass" ? 1.45f : r.type == "river" ? 1.1f : 1.15f;
             return (float)Math.Round(px * db.config.kmPerPixel * wind);
         }
         static float Dist(float ax, float ay, float bx, float by) => (float)Math.Sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by));
+        static List<P2> AuthoredRoutePath(RouteDef route) => route.mapPath?.Count > 0 ? route.mapPath : route.path;
 
         readonly Dictionary<RouteDef, IReadOnlyList<(float x, float y)>> routeMapPaths =
             new Dictionary<RouteDef, IReadOnlyList<(float x, float y)>>();
@@ -75,7 +79,7 @@ namespace Arthalion
             if (a == null || b == null) return Array.Empty<(float, float)>();
 
             var anchors = new List<(float x, float y)> { (a.x, a.y) };
-            var authored = route.mapPath?.Count > 0 ? route.mapPath : route.path;
+            var authored = AuthoredRoutePath(route);
             if (authored != null && authored.Count > 0)
             {
                 foreach (var p in authored) anchors.Add((p.x, p.y));
@@ -134,11 +138,13 @@ namespace Arthalion
         bool IsPort(string id) { var l = db.Location(id); return l != null && (l.port || l.type == "port" || l.features.Contains("port")); }
 
         /// <summary>Warianty trasy do wyboru w oknie podróży.</summary>
-        public static readonly string[] RouteVariants = { "fast", "land", "safe" };
-        public static string VariantName(string v) => v == "land" ? "Tylko lądem" : v == "safe" ? "Najbezpieczniejsza" : "Najszybsza";
-        public static string VariantShort(string v) => v == "land" ? "Lądem" : v == "safe" ? "Bezpieczna" : "Najszybsza";
-        public static string VariantDesc(string v) => v == "land" ? "Bez rejsów morskich i łodzi – wzdłuż rzek idziesz brzegiem. Wolniej, ale twoim tempem i za darmo." :
-            v == "safe" ? "Omija groźne bezdroża i szlaki pełne potworów, nawet kosztem dłuższej drogi." : "Najkrótszy czas podróży – także łodzią i statkiem, jeśli to szybsze.";
+        public static readonly string[] RouteVariants = { "fast", "cheap", "land", "safe" };
+        public static string VariantName(string v) => v == "land" ? "Tylko lądem" : v == "safe" ? "Najbezpieczniejsza" : v == "cheap" ? "Najtańsza" : "Najszybsza";
+        public static string VariantShort(string v) => v == "land" ? "Lądem" : v == "safe" ? "Bezpieczna" : VariantName(v);
+        public static string VariantDesc(string v) => v == "land" ? "Podróż bez łodzi i statków. Wzdłuż rzek biegnie brzegiem." :
+            v == "safe" ? "Ogranicza ryzyko spotkań, biorąc pod uwagę także czas podróży." :
+            v == "cheap" ? "Najniższe opłaty za przejazdy i rejsy, z uwzględnieniem biletów. Przy tej samej cenie wybiera szybszą trasę." :
+            "Najkrótszy przewidywany czas podróży.";
 
         /// <summary>Rodzaj drogi z punktu widzenia podróżnego: wzdłuż rzeki pieszo/konno idzie się jak ścieżką.</summary>
         public static string EffType(RouteDef r, string mode) => r.type == "river" && mode != "boat" ? "trail" : r.type;
@@ -157,9 +163,19 @@ namespace Arthalion
             }
             if (r.type == "river" && water) return "boat";
             if (r.winterClosed && Calendar.IsWinter(state.time)) { why = "Przełęcz zasypana śniegiem (pora Orillana)."; return null; }
-            if (pref == "wagon" && r.type == "road" && IsSettlement(r.a) && IsSettlement(r.b)) return "wagon";
-            if ((pref == "mammoth" || pref == "wagon") && CanRideMammoth(r)) return "mammoth";
-            if ((pref == "horse" || pref == "wagon") && pc.horse && pc.race != "drimhar") return "horse";
+            if (pref == "wagon")
+            {
+                if (r.type == "road" && IsSettlement(r.a) && IsSettlement(r.b)) return "wagon";
+                why = "Wóz jeździ tylko traktami między osadami.";
+                return null;
+            }
+            if (pref == "mammoth" && CanRideMammoth(r)) return "mammoth";
+            if (pref == "horse")
+            {
+                if (pc.horse && pc.race != "drimhar") return "horse";
+                why = "Do jazdy konnej potrzebujesz konia.";
+                return null;
+            }
             return "foot";
         }
 
@@ -220,28 +236,36 @@ namespace Arthalion
 
         float EncMult(string mode) => db.travelModes.TryGetValue(mode, out var md) ? md.encounterMult : 1f;
 
-        /// <summary>Waga odcinka w danym wariancie trasy (dni albo dni ważone ryzykiem); zwraca wybrany środek transportu.</summary>
-        string BestLegMode(RouteDef r, string destination, string pref, string variant, bool standardPace, out float weight, out string why)
+        int TravelFare(string mode, float km) => db.travelModes.TryGetValue(mode, out var md)
+            ? (int)Math.Ceiling(km * md.costPerKm * RepFactor()) : 0;
+
+        /// <summary>Wybiera środek transportu według ceny, czasu lub ryzyka.</summary>
+        string BestLegMode(RouteDef r, string destination, string pref, string variant, bool standardPace,
+            int passes, out (int cost, float time) weight, out bool usesPass, out string why)
         {
-            weight = float.MaxValue;
+            weight = (int.MaxValue, float.MaxValue);
+            usesPass = false;
+            bool cheapest = variant == "cheap";
             bool water = variant != "land";
             string landMode = ModeForLeg(r, pref, out why, false);
             string mode = ModeForLeg(r, pref, out var why2, water);
             if (mode == null && landMode == null) { why = why ?? why2; return null; }
             string best = null;
+            float km = RouteKm(r);
             foreach (var m in new[] { mode, landMode })
             {
                 if (m == null) continue;
-                float km = RouteKm(r);
                 float days = km / KmPerDay(m, r, standardPace, destination: destination);
-                float w = days;
-                if (variant == "safe") w += LegRisk(r, m, km) * 5f + (EffType(r, m) == "wild" ? days * 0.5f : 0f);
-                if (w < weight) { weight = w; best = m; }
+                int fare = cheapest ? TravelFare(m, km) : 0;
+                bool usePass = m == "ship" && fare > 0 && passes > 0;
+                if (variant == "safe") days += LegRisk(r, m, km) * 5f + (EffType(r, m) == "wild" ? days * 0.5f : 0f);
+                var candidate = (usePass ? 0 : fare, days);
+                if (candidate.CompareTo(weight) < 0) { weight = candidate; best = m; usesPass = usePass; }
             }
             return best;
         }
 
-        /// <summary>Planowanie trasy (Dijkstra) w jednym z wariantów: najszybsza / tylko lądem / najbezpieczniejsza.</summary>
+        /// <summary>Planowanie trasy według wybranego wariantu (Dijkstra).</summary>
         public TravelPlan PlanTravel(string dest, string pref, string variant = "fast") =>
             PlanTravelFrom(state.worldNode, dest, pref, variant);
 
@@ -257,60 +281,71 @@ namespace Arthalion
         {
             var plan = new TravelPlan { variant = variant };
             if (start == dest) { plan.error = "Już tu jesteś."; return plan; }
-            var dist = new Dictionary<string, float> { [start] = 0 };
-            var prev = new Dictionary<string, RouteDef>();
-            var prevMode = new Dictionary<string, string>();
-            var open = new List<string> { start };
-            var done = new HashSet<string>();
+            int passes = CountItem(ShipPassItem);
+            // Przy szukaniu najtańszej trasy liczba pozostałych biletów wpływa na koszt kolejnych odcinków.
+            var origin = (node: start, passes: variant == "cheap" ? Math.Min(passes, db.locations.Count) : 0);
+            var dist = new Dictionary<(string node, int passes), (int cost, float time)> { [origin] = (0, 0) };
+            var prev = new Dictionary<(string node, int passes), ((string node, int passes) from, RouteDef route, string mode)>();
+            var open = new List<(string node, int passes)> { origin };
+            var done = new HashSet<(string node, int passes)>();
+            var goal = origin;
             string arrivalBlock = null;
             while (open.Count > 0)
             {
-                string cur = open[0]; float cd = dist[cur];
-                foreach (var o in open) if (dist[o] < cd) { cur = o; cd = dist[o]; }
+                var cur = open[0]; var cd = dist[cur];
+                foreach (var o in open) if (dist[o].CompareTo(cd) < 0) { cur = o; cd = dist[o]; }
                 open.Remove(cur);
                 if (done.Contains(cur)) continue;
                 done.Add(cur);
-                if (cur == dest) break;
+                if (cur.node == dest) { goal = cur; break; }
                 // przez lokacje ukryte/nieodkryte nie planujemy (poza celem)
-                foreach (var r in RoutesFrom(cur))
+                foreach (var r in RoutesFrom(cur.node))
                 {
-                    string nx = Other(r, cur);
+                    string nx = Other(r, cur.node);
                     var nl = db.Location(nx);
                     if (nl == null) continue;
                     if (nx != dest && nl.hidden && !Loc(nx).discovered) continue;
-                    string mode = BestLegMode(r, nx, pref, variant, standardPace, out float days, out var why);
+                    string mode = BestLegMode(r, nx, pref, variant, standardPace, cur.passes, out var weight, out bool usesPass, out var why);
                     if (mode == null)
                     {
                         if (nx == dest && arrivalBlock == null) arrivalBlock = why;
                         continue;
                     }
-                    float nd = cd + days;
-                    if (!dist.TryGetValue(nx, out var od) || nd < od) { dist[nx] = nd; prev[nx] = r; prevMode[nx] = mode; open.Add(nx); }
+                    var next = (node: nx, passes: cur.passes - (usesPass ? 1 : 0));
+                    var nd = (cd.cost + weight.cost, cd.time + weight.time);
+                    if (!dist.TryGetValue(next, out var od) || nd.CompareTo(od) < 0)
+                    {
+                        dist[next] = nd;
+                        prev[next] = (cur, r, mode);
+                        open.Add(next);
+                    }
                 }
             }
-            if (!prev.ContainsKey(dest))
+            if (goal == origin)
             {
-                plan.error = WinterDestinationBlock(dest) ?? (arrivalBlock ?? "Nie znasz drogi do tego miejsca") + ".";
+                plan.error = WinterDestinationBlock(dest) ?? (pref == "wagon"
+                    ? "Brak trasy wozem. Wóz jeździ tylko traktami między osadami."
+                    : arrivalBlock ?? "Nie znasz drogi do tego miejsca.");
                 return plan;
             }
-            var nodes = new List<string>();
-            string c = dest;
-            while (c != start) { nodes.Add(c); c = Other(prev[c], c); }
+            var nodes = new List<(string node, int passes)>();
+            for (var step = goal; step != origin; step = prev[step].from) nodes.Add(step);
             nodes.Reverse();
             string from = start;
-            int passes = CountItem(ShipPassItem);   // bilet na rejs zastępuje opłatę za odcinek morski
             float feedUsed = 0;
-            foreach (var n in nodes)
+            float dayProgress = state.travelFoodAcc;
+            foreach (var step in nodes)
             {
-                var r = prev[n];
-                string mode = prevMode[n];
+                string n = step.node;
+                var (_, r, mode) = prev[step];
                 float km = RouteKm(r);
                 var leg = new TravelLeg { from = from, to = n, route = r, mode = mode, km = km, days = km / KmPerDay(mode, r, standardPace, destination: n) };
-                if (db.travelModes.TryGetValue(mode, out var md)) leg.cost = (int)Math.Ceiling(km * md.costPerKm * RepFactor());
+                leg.cost = TravelFare(mode, km);
                 if (mode == "ship" && passes > 0 && leg.cost > 0) { leg.cost = 0; passes--; }
                 plan.legs.Add(leg);
                 plan.days += leg.days; plan.km += km; plan.cost += leg.cost; plan.risk += LegRisk(r, mode, km);
-                if (!(db.travelModes.TryGetValue(mode, out var md2) && md2.rationsIncluded)) plan.rations += (int)Math.Ceiling(leg.days);
+                int completedDays = AdvanceTravelDays(ref dayProgress, leg.days);
+                if (!IncludesRations(mode)) plan.rations += completedDays;
                 feedUsed += leg.days * MountFeedPerDay(mode, n);
                 if (r.type == "sea" && Calendar.SeasonGodId(state.time) == "buaan") { if (!plan.warnings.Contains("sztorm")) plan.warnings.Add("Pora Buaana – na morzu szaleją sztormy."); }
                 if (RouteDanger(r) >= 0.35f && !plan.warnings.Contains("Niebezpieczna droga: " + LocName(n))) plan.warnings.Add("Niebezpieczna droga: " + LocName(r.a) + " – " + LocName(r.b) + ".");
@@ -410,6 +445,13 @@ namespace Arthalion
         static float WeatherAfterSleep(float weather) => Math.Max(0, weather - WeatherRecoveryPerNight);
 
         bool IncludesRations(string mode) => db.travelModes.TryGetValue(mode, out var md) && md.rationsIncluded;
+        static int AdvanceTravelDays(ref float dayProgress, float elapsed)
+        {
+            dayProgress += elapsed;
+            int completed = (int)dayProgress;
+            dayProgress -= completed;
+            return completed;
+        }
         static float FoodAfterTravelMeal(float food, float fed) => fed >= 0.99f ? Math.Max(food, 70) : Math.Max(0, food - 45 * (1 - fed));
         static float FoodAfterCamp(float food, float fed) => fed >= 0.99f ? Math.Max(food, 70) : Math.Max(0, food - 25);
 
@@ -427,12 +469,10 @@ namespace Arthalion
                 bool included = IncludesRations(leg.mode);
                 do
                 {
-                    float kmPerDay = KmPerDay(leg.mode, leg.route, weatherFatigue: weatherFatigue);
+                    float kmPerDay = KmPerDay(leg.mode, leg.route, weatherFatigue: weatherFatigue, destination: leg.to);
                     float km = Math.Min(kmLeft, kmPerDay);
                     kmLeft -= km;
-                    day += km / kmPerDay;
-                    if (day < 1) continue;
-                    day -= 1;
+                    if (AdvanceTravelDays(ref day, km / kmPerDay) == 0) continue;
                     food = FoodAfterTravelMeal(food, included || hibernating ? 1 : ConsumeProvisions(provisions, 1));
                     if (!included) hibernating = false;
                     starvationDamage |= food <= 0;
@@ -494,7 +534,7 @@ namespace Arthalion
             if (next == null) return null;
             string mode = state.travelLegModes.Count > 0 ? state.travelLegModes[0] : null;
             RouteDef first = null;
-            foreach (var r in RoutesFrom(state.worldNode))
+            foreach (var r in RoutesFrom(state.worldNode, includeRetired: true))
             {
                 if (Other(r, state.worldNode) != next) continue;
                 first = first ?? r;
@@ -567,27 +607,19 @@ namespace Arthalion
             if (state.travelKmLeft < 0)
             {
                 // początek odcinka – opłata
-                if (mode == "ship" && db.travelModes.TryGetValue(mode, out var mdp) && mdp.costPerKm > 0 && RemoveItem(ShipPassItem, 1))
+                int cost = TravelFare(mode, km);
+                if (mode == "ship" && cost > 0 && RemoveItem(ShipPassItem, 1))
                     Msg("Oddajesz kapitanowi bilet na rejs – tym razem płynie się za darmo.", MsgType.Info);
-                else if (db.travelModes.TryGetValue(mode, out var md) && md.costPerKm > 0)
+                else if (pc.gold < cost)
                 {
-                    int cost = (int)Math.Ceiling(km * md.costPerKm * RepFactor());
-                    if (pc.gold < cost)
-                    {
-                        if (mode == "wagon" || (mode == "boat" && r.type == "river"))
-                        {
-                            mode = ModeForLeg(r, pc.race == "drimhar" ? "mammoth" : "horse", out var why, water: false);
-                            if (mode == null) { Msg(why ?? "Droga jest nieprzejezdna.", MsgType.Bad); ClearTravelRoute(); return TravelStatus.Stopped; }
-                            Msg("Nie stać cię na przejazd – ruszasz " + ModeName(mode) + (r.type == "river" ? " brzegiem rzeki" : "") + ".", MsgType.Info);
-                            if (state.travelLegModes.Count > 0) state.travelLegModes[0] = mode;
-                        }
-                        else { Msg("Nie stać cię na przejazd (" + cost + " " + db.config.currencyShort + ").", MsgType.Bad); ClearTravelRoute(); return TravelStatus.Stopped; }
-                    }
-                    else
-                    {
-                        pc.gold -= cost;
-                        Msg((mode == "ship" ? "Płacisz za rejs" : mode == "boat" ? "Płacisz przewoźnikowi" : "Płacisz woźnicy") + ": " + cost + " " + db.config.currencyShort + ".", MsgType.Info);
-                    }
+                    Msg("Nie stać cię na przejazd (" + cost + " " + db.config.currencyShort + ").", MsgType.Bad);
+                    ClearTravelRoute();
+                    return TravelStatus.Stopped;
+                }
+                else if (cost > 0)
+                {
+                    pc.gold -= cost;
+                    Msg((mode == "ship" ? "Płacisz za rejs" : mode == "boat" ? "Płacisz przewoźnikowi" : "Płacisz woźnicy") + ": " + cost + " " + db.config.currencyShort + ".", MsgType.Info);
                 }
                 state.travelKmLeft = km;
                 Msg("Odcinek: " + LocName(state.worldNode) + " → " + LocName(next) + " (" + RouteTypeName(r.type) + (r.type == "river" && mode != "boat" ? " – brzegiem" : "") + ", " + (int)km + " km, " + ModeName(mode) + ").", MsgType.Info);
@@ -646,10 +678,8 @@ namespace Arthalion
         {
             var pc = state.pc;
             bool included = IncludesRations(mode);
-            state.travelFoodAcc += frac;
-            if (state.travelFoodAcc >= 1)
+            if (AdvanceTravelDays(ref state.travelFoodAcc, frac) > 0)
             {
-                state.travelFoodAcc -= 1;
                 bool hibernating = player.Has("hibernation");
                 float fed = included || hibernating ? 1 : EatProvisions(1f);
                 if (hibernating && !included) Msg("Hibernacja pozwala przebyć ten dzień bez zużywania prowiantu.", MsgType.Good);

@@ -53,6 +53,7 @@ namespace Arthalion.UnityGame
             // trasy
             foreach (var r in game.db.routes)
             {
+                if (r.retired) continue;
                 var a = game.db.Location(r.a); var b = game.db.Location(r.b);
                 if (a == null || b == null) continue;
                 var lg = new GameObject("route");

@@ -1117,6 +1117,15 @@
   "feature": true
  },
  {
+  "id": "weathered_statue",
+  "name": "zwietrzały posąg",
+  "color": "#8a8478",
+  "walk": false,
+  "opaque": false,
+  "moveCost": 1.0,
+  "feature": true
+ },
+ {
   "id": "ice_spike",
   "name": "lodowy kolec",
   "color": "#bfe8ff",

@@ -15,7 +15,7 @@ namespace Arthalion
                 if (ChampionYielded(m) || (m.summoned && m.faction == Faction.Player)) return false;
                 if (IsJondurCampMember(m)) return !JondurCampTruce;
                 if (m.def.ai == "neutral" || m.def.ai == "critter" || m.def.ai == "passive") return m.provoked;
-                if (KainerSpares(m)) return false;
+                if (KainerSpares(m) || VultureAppeased(m)) return false;
                 return true;
             }
             if (a is NpcActor n) return n.hostile;
@@ -23,7 +23,7 @@ namespace Arthalion
         }
 
         public bool IsPotentiallyHostileToPlayer(Actor a, bool includeAmbush = true)
-            => IsHostileToPlayer(a) || a is MonsterActor m && !(m.summoned && m.faction == Faction.Player) && !IsJondurCampMember(m)
+            => IsHostileToPlayer(a) || a is MonsterActor m && !(m.summoned && m.faction == Faction.Player) && !IsJondurCampMember(m) && !VultureAppeased(m)
                 && (m.def.ai == "aggressive" || (includeAmbush && m.def.ai == "ambush"));
 
         public bool AreHostile(Actor a, Actor b)
@@ -289,7 +289,7 @@ namespace Arthalion
 
         int ApplyDamage(Actor def, float dmg, string type, Actor src, float armorPen, bool shieldBlock)
         {
-            if (def.dead) return 0;
+            if (def.dead || def is NpcActor { npcId: IslandFugitive } && UnseenIslandAmbush) return 0;
             if (def is MonsterActor hurt && (src == player || src is MonsterActor ally1 && ally1.companion)) hurt.tameBlocked = true;
             bool incomingDamage = dmg > 0;
             float resist = ActorResist(def, type);
@@ -614,6 +614,12 @@ namespace Arthalion
                     MarkDead(m);
         }
 
+        internal static string OnceLootKey(string item) => "loot_once_" + item;
+
+        /// <summary>Łup jednorazowy (pole <c>once</c>) wypada najwyżej raz w grze; <c>cond</c> to warunek DSL (np. „!killed:great_vulture”).</summary>
+        internal bool LootAllowed(LootEntry l)
+            => (!l.once || Var(OnceLootKey(l.item)) == 0) && (string.IsNullOrEmpty(l.cond) || CheckCond(l.cond));
+
         void Kill(Actor a, Actor killer)
         {
             if (a.dead) return;
@@ -647,10 +653,12 @@ namespace Arthalion
                 }
                 foreach (var l in m.def.loot)
                 {
+                    if (!LootAllowed(l)) continue;
                     float ch = l.chance;
                     if (killer == player && stats.Mod("skinning") > 0 && m.def.tags.Contains("beast")) ch = Math.Min(1, ch * 1.5f);
                     if (rng.Chance(ch))
                     {
+                        if (l.once) SetVar(OnceLootKey(l.item), 1);
                         var drop = new ItemStack(l.item, rng.Range(l.min, Math.Max(l.min, l.max)));
                         if ((db.Item(l.item)?.durability ?? 0) > 0) Gear.SetCond(db, drop, 0.2f + rng.Next(50) / 100f);   // broń i pancerz po walce są poobijane
                         DropItem(lootPosition.x, lootPosition.y, drop);

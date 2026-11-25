@@ -670,6 +670,7 @@ def build(db_monsters):
     M['goblin_archer'] = lambda: gob('goblin_archer', dict(shirt='#5a5a3a', style='rags', pants='#4a3a2a', boots='#3a2a1a', weapon='bow'))
     M['goblin_shaman'] = lambda: gob('goblin_shaman', dict(shirt='#5a2a1a', style='rags', pants='#3a2a1a', boots='#2a1a10', weapon='staff_orb', weapon_col='#ff8a30', hat='feather_crest', hat_col='#7a1a1a', belt='#c0a060'))
     M['kurrak'] = lambda: gob('kurrak', dict(shirt='#3a1a14', style='rags', pants='#2a1a10', boots='#2a1a10', weapon='staff_orb', weapon_col='#ffb040', hat='feather_crest', hat_col='#4a4440', cloak='#5a1a10', belt='#d0b070'))
+    M['goblin_trader'] = lambda: trinket_glints(gob('goblin_trader', dict(shirt='#7a5a32', style='rags', pants='#4a3a2a', boots='#3a2a1a', weapon='dagger', back='backpack', hat='bandana', hat_col='#b89a40', belt='#c0a060')), 'goblin_trader')
     M['goblin_warlord'] = lambda: gob('goblin_warlord', dict(shirt='#6a6a70', style='chain', pants='#4a3a2a', boots='#2a2018', hat='horned', hat_col='#5a5a60', weapon='axe', cloak='#7a1a1a'))
     M['krwawe_piora_rider'] = lambda: rider('krwawe_piora_rider', bird_ground('kurh_m', '#4a3a30', '#c8a090', '#b07060', H=36), '#6a9a4a',
                                             dict(shirt='#7a2020', style='rags', pants='#4a3a2a', weapon='spear', hat='feather_cap', hat_col='#8a1a1a'), race='goblin')
@@ -784,6 +785,22 @@ def mossify(c, name):
         cc = c.get(xs[j], ys[j])
         if sum(cc[:3]) > 60:
             c.px(xs[j], ys[j], (70, 110, 50, 255) if rng.random() < 0.6 else (100, 140, 60, 255))
+    return c
+
+
+def trinket_glints(c, name):
+    """Gnyk Błyskotnik: tobół większy od niego i świecidełka przy pasie (mosiądz, szkło)."""
+    sack = ramp((128, 98, 62, 255), 4, 0.35)
+    body = c.a.copy()
+    c.ellipse(8, 15, 6, 7.5, (40, 28, 18, 255))   # obrys tobołu (reszta postaci ma już obrys)
+    c.blob(8, 15, 5, 6.5, sack)
+    c.line(5, 10, 11, 21, sack[0])
+    c.px(8, 8, (90, 70, 46, 255)); c.px(9, 9, (90, 70, 46, 255))
+    front = body[:, :, 3] > 0
+    c.a[front] = body[front]                      # tobół za plecami – postać zostaje na wierzchu
+    rng = R(name)
+    for (x, y) in ((6, 13), (9, 17), (7, 19), (14, 24), (17, 24), (19, 23)):
+        c.px(x, y, (250, 220, 110, 255) if rng.random() < 0.6 else (180, 230, 255, 255))
     return c
 
 

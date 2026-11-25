@@ -11,6 +11,8 @@ namespace Arthalion
 
         int ActorTakeTurn(Actor a)
         {
+            if ((a is NpcActor { npcId: IslandFugitive } || a is MonsterActor { def: { id: IslandSkeleton or IslandGhoul } })
+                && UnseenIslandAmbush) return 100;
             if (ConsumeStunTurn(a) || a.Has("paralyze") || a.Has("sleep"))
             {
                 // ogłuszenie, paraliż i sen przerywają zbieranie mocy – zapowiedziany atak przepada
@@ -48,7 +50,7 @@ namespace Arthalion
             {
                 if (o.dead || o == a) continue;
                 bool hostile = a is MonsterActor ma && ma.summoned ? (o is MonsterActor om && !om.summoned && IsHostileToPlayer(o)) || (o is NpcActor on && on.hostile)
-                    : (o == player ? ((a is MonsterActor && !KainerSpares(a)) || (a is NpcActor na && na.hostile)) : AreHostile(a, o));
+                    : (o == player ? ((a is MonsterActor && !KainerSpares(a) && !VultureAppeased(a)) || (a is NpcActor na && na.hostile)) : AreHostile(a, o));
                 if (!hostile) continue;
                 int d = P2.Cheb(a.Pos, o.Pos);
                 // Chłód grobu: nieumarli zauważają cię z połowy odległości

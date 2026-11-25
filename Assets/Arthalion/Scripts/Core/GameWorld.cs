@@ -184,6 +184,8 @@ namespace Arthalion
                         n.dialogueProfile = saved.dialogueProfile;
                     }
             if (level.depth == 0 && !level.isEncounter) SpawnRareMonsters(ld);
+            SpawnMykariNearMushrooms(ld);
+            UpdateGoblinTrader(ld);
             BindDeliveryRecipients();
             ApplyFestival();
             ApplyArendaGrove();
@@ -436,6 +438,7 @@ namespace Arthalion
             for (int i = 0; i < ls.groundItems.Count && i < ls.groundX.Count; i++)
                 level.items.Add(new GroundItem { x = ls.groundX[i], y = ls.groundY[i], stack = ls.groundItems[i].Clone(), day = i < ls.groundDay.Count ? ls.groundDay[i] : state.time.day });
             ExpireGroundItems();
+            ExpireFeatureRegrow(ls);
             if (!string.IsNullOrEmpty(ls.explored)) DecodeExplored(ls.explored, level.map.explored);
         }
 

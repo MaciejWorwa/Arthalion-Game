@@ -131,7 +131,7 @@ namespace Arthalion.UnityGame
             GUI.Box(r, "", UIStyle.panel);
             UIStyle.Icon(new Rect(r.x + 20, r.y + 16, 40, 40), SpriteLib.Get("items", d.icon));
             GUI.Label(new Rect(r.x + 70, r.y + 14, titleWidth, titleHeight), title, UIStyle.wrap);
-            GUI.Label(new Rect(r.x + 70, r.y + 38 + extraHeight, titleWidth, 20), UIStyle.Col(unit + " " + db.config.currencyShort + " za sztukę · " + (buy ? "w sklepie: " : "masz: ") + qtyStack.count, UIStyle.dim), UIStyle.labelSmall);
+            GUI.Label(new Rect(r.x + 70, r.y + 38 + extraHeight, titleWidth, 20), UIStyle.Col(game.PriceText(shopId, unit) + " za sztukę · " + (buy ? "w sklepie: " : "masz: ") + qtyStack.count, UIStyle.dim), UIStyle.labelSmall);
             float y = r.y + 72 + extraHeight;
             if (qtyMax > 1)
             {
@@ -146,13 +146,13 @@ namespace Arthalion.UnityGame
                 y += 36;
             }
             int total = unit * qtyVal;
-            int have = buy ? game.state.pc.gold : game.ShopGold(shopId);
+            int have = buy ? game.ShopFunds(shopId) : game.ShopGold(shopId);
             bool shortfall = total > have;
             bool partialSale = !buy && shortfall && have > 0;
-            GUI.Label(new Rect(r.x + 20, y, r.width - 40, 22), "Razem: " + UIStyle.Col(Game.Money(total), shortfall ? UIStyle.bad : UIStyle.gold), UIStyle.label);
+            GUI.Label(new Rect(r.x + 20, y, r.width - 40, 22), "Razem: " + UIStyle.Col(buy ? game.PriceText(shopId, total) : Game.Money(total), shortfall ? UIStyle.bad : UIStyle.gold), UIStyle.label);
             if (shortfall)
             {
-                string warning = buy ? "Nie stać cię." : partialSale
+                string warning = buy ? (game.ShopCurrency(shopId) == null ? "Nie stać cię." : "Masz za mało: " + db.ItemName(game.ShopCurrency(shopId)) + " (" + have + ").") : partialSale
                     ? "Kupiec nie ma pełnej kwoty. Otrzymasz " + Game.Money(have) + "."
                     : "Kupiec nie ma pieniędzy na zakup.";
                 GUI.Label(new Rect(r.x + 20, y + 24, r.width - 40, 22), UIStyle.Col(warning, UIStyle.bad), UIStyle.labelSmall);
@@ -185,7 +185,15 @@ namespace Arthalion.UnityGame
             bool modal = qtyMode != null;
             var stock = game.ShopStock(shopId);
             int shopGold = game.ShopGold(shopId);
-            GUI.Label(new Rect(r.x + 16, r.y + 40, r.width - 32, 22), "Masz: " + UIStyle.Col(Game.Money(c.gold), UIStyle.gold) + "    Złoto kupca: " + Game.Money(shopGold), UIStyle.labelSmall);
+            string currency = game.ShopCurrency(shopId);
+            int funds = game.ShopFunds(shopId);
+            if (currency == null)
+                GUI.Label(new Rect(r.x + 16, r.y + 40, r.width - 32, 22), "Masz: " + UIStyle.Col(Game.Money(c.gold), UIStyle.gold) + "    Złoto kupca: " + Game.Money(shopGold), UIStyle.labelSmall);
+            else
+            {
+                string deal = shopId == Game.GoblinTraderShop ? "    Targowanie: " + game.GoblinDealText() : "";
+                GUI.Label(new Rect(r.x + 16, r.y + 40, r.width - 32, 22), "Masz: " + UIStyle.Col(game.PriceText(shopId, funds), UIStyle.gold) + "    Płacisz tylko tym – talary się tu nie liczą." + deal, UIStyle.labelSmall);
+            }
             bool smithShop = shopId.StartsWith("smith") || shopNpc?.role == "smith";
             if (smithShop && !modal)
             {
@@ -217,13 +225,26 @@ namespace Arthalion.UnityGame
                 UIStyle.Icon(new Rect(row.x + 2, row.y + 3, 32, 32), SpriteLib.Get("items", d.icon));
                 int price = game.BuyPriceOf(shopId, s);
                 GUI.Label(new Rect(row.x + 40, row.y + 2, row.width - 130, 20), UIStyle.Col(Gear.DisplayName(db, s), UIStyle.RarityColor(d.rarity)) + (s.count > 1 ? " ×" + s.count : ""), UIStyle.label);
-                GUI.Label(new Rect(row.x + 40, row.y + 19, row.width - 130, 18), UIStyle.Col(price + " " + db.config.currencyShort, c.gold >= price ? UIStyle.gold : UIStyle.bad) + CondTag(s), UIStyle.labelSmall);
-                if (GUI.Button(new Rect(row.xMax - 84, row.y + 6, 80, 26), s.count > 1 ? "Kup…" : "Kup", UIStyle.buttonSmall)) { OpenQty("buy", i, s, Mathf.Min(s.count, price > 0 ? Mathf.Max(1, c.gold / price) : s.count)); GUI.EndScrollView(); GUI.enabled = true; return; }
+                GUI.Label(new Rect(row.x + 40, row.y + 19, row.width - 130, 18), UIStyle.Col(game.PriceText(shopId, price), funds >= price ? UIStyle.gold : UIStyle.bad) + CondTag(s), UIStyle.labelSmall);
+                if (GUI.Button(new Rect(row.xMax - 84, row.y + 6, 80, 26), s.count > 1 ? "Kup…" : "Kup", UIStyle.buttonSmall)) { OpenQty("buy", i, s, Mathf.Min(s.count, price > 0 ? Mathf.Max(1, funds / price) : s.count)); GUI.EndScrollView(); GUI.enabled = true; return; }
                 if (!modal && row.Contains(Event.current.mousePosition)) ItemHover(d, s.q, s);
             }
             GUI.EndScrollView();
             var rr = new Rect(lr.xMax + 16, top, half, r.yMax - 16 - top);
             GUI.Box(rr, "", UIStyle.panelDark);
+            if (currency != null)
+            {
+                // kupiec za świecidełka niczego nie skupuje – zamiast listy sprzedaży krótka informacja
+                GUI.Label(new Rect(rr.x + 8, rr.y + 4, half - 16, 22), "Sprzedaż", UIStyle.labelBold);
+                string info = shopId == Game.GoblinTraderShop
+                    ? "„Gnyk nie kupować! Gnyk sprzedawać. Ty mieć świecidło – ty brać rzecz.”\n\nGnyk niczego nie skupuje. Płacisz goblińskimi świecidełkami (masz " + funds + ")."
+                      + "\n\nCeny zależą od targowania w rozmowie (test Ogłady, raz w tygodniu): " + game.GoblinDealText() + "."
+                    : "Ten kupiec niczego nie skupuje. Płacisz: " + db.ItemName(currency) + ".";
+                GUI.Label(new Rect(rr.x + 10, rr.y + 32, half - 20, rr.height - 40), info, UIStyle.wrap);
+                GUI.enabled = true;
+                if (modal) DrawQtyDialog();
+                return;
+            }
             GUI.Label(new Rect(rr.x + 8, rr.y + 4, half - 156, 22), "Sprzedaż", UIStyle.labelBold);
             shopShowAll = GUI.Toggle(new Rect(rr.xMax - 144, rr.y + 4, 136, 22), shopShowAll, " Pokaż wszystkie", UIStyle.toggle);
             float sortWidth = Mathf.Min(190, half - 16);

@@ -11,6 +11,8 @@ def mon(id, name, desc, level, hp, atk, acc=70, eva=5, armor=0, speed=100, sight
     M.append(clean({"id":id,"name":name,"desc":desc,"level":level,"hp":hp,"attack":a,"acc":acc,"evasion":eva,"armor":armor,"speed":speed,"sight":sight,"ai":ai,"tags":tags or [],"loot":loot or [],"xp":xp if xp is not None else int(6+level*level*1.6+hp/6),"resist":resist or {},"abilities":abilities or [],"abilityChance":abch,"onHit":onHit or [],"gold":gold,"nightOnly":night,"fullMoonOnly":fullmoon,"camouflage":camo,"ranged":ranged,"projectile":proj,"summons":summons or [],"scale":scale,"color":color,"deathScript":death,"light":light,"wiki":wiki,"density":hd if hd != 1 else None,"dialogue":dialogue}))
 def L(item, ch=1.0, mn=1, mx=1): return {"item":item,"chance":ch,"min":mn,"max":mx}
 def H(s, d=3, ch=1.0, p=1): return {"status":s,"duration":d,"chance":ch,"power":p}
+# łup jednorazowy: wypada najwyżej raz w grze (Game.LootAllowed), opcjonalnie pod warunkiem DSL
+def LO(item, ch, cond=None): return dict(L(item, ch), once=True, **({"cond": cond} if cond else {}))
 UNDEAD = {"poison":1.0,"holy":-0.5,"fire":-0.25,"death":0.8,"pierce":0.3}
 # --- zwierzęta
 mon("wolf","Wilk","Watahy wilków przemierzają bory Ligortu i Gór Północnych.",2,16,(2,5,"cut"),72,12,0,125,8,tags=["beast","pack"],loot=[L("wolf_pelt",0.6),L("raw_meat",0.7)],abilities=["m_howl"],abch=0.1)
@@ -52,8 +54,12 @@ mon("skamielec","Skamielec","Istota przemieniona przez nieokiełznaną magię zi
 mon("piaskun","Piaskun","Żywiołak z wirującego piasku – broń fizyczna niewiele mu robi, ale woda go skleja.",8,60,(7,12,"earth"),74,10,0,105,8,tags=["elemental"],loot=[L("piaskun_sand",0.8,1,2),L("elemental_core",0.3)],abilities=["m_sandstorm"],abch=0.3,resist={"cut":0.6,"pierce":0.7,"blunt":0.5,"earth":0.8,"air":0.3,"water":-0.75,"poison":1.0},wiki="Piaskun")
 mon("thought_thief","Złodziej Myśli","Purpurowe połączenie kota i nietoperza. Kradnie wspomnienia patrzącym mu w oczy.",7,30,(3,6,"cut"),80,25,0,140,9,ai="coward",tags=["magical","flying"],loot=[L("thief_brain",0.6),L("thief_wing",0.8)],abilities=["m_thought_steal"],abch=0.5,wiki="Złodziej Myśli",death="flag:thought_thief_slain")
 mon("rogodziob","Rogodziób","Smoczy Ptak – ogromny latający drapieżnik o rogowej narośli na czaszce.",10,95,(10,18,"pierce"),76,12,4,125,10,tags=["beast","flying","solitary"],loot=[L("rogodziob_horn",0.7),L("raw_meat",1,2,3)],abilities=["m_charge","m_bleed_claws"],abch=0.3,scale=1.05,wiki="Rogodziób")
-M.append(dict(M[-1], id="great_vulture", name="Wielki Sęp", sprite="rogodziob",
-              desc="Stary rogodziób z najwyższej wieży Bastionu Sępów. Gobliny zostawiają u stóp wieży mięso i jeńców.",
+# Wielki Sęp – boss najwyższej wieży Bastionu Sępów: większy, silniejszy, z własną grafiką (Tools/artgen/creatures.py: great_vulture).
+M.append(dict(M[-1], id="great_vulture", name="Wielki Sęp", sprite="great_vulture",
+              desc="Najstarszy rogodziób Antryianu – większy od trzech kurhańców. Pióra ma czarne jak sadza, szyję łysą i czerwoną od padliny, a róg spękany od starości. Gnieździ się na szczycie najwyższej wieży Bastionu Sępów; gobliny znoszą mu mięso, jeńców i wszystko, co błyszczy.",
+              level=12, hp=230, attack={"min":18,"max":30,"type":"pierce"}, acc=83, evasion=9, armor=4, speed=120, sight=12,
+              xp=300, resist={"air":0.3,"poison":0.3},
+              abilities=["m_charge","m_bleed_claws","m_wing_buffet","m_vulture_screech"], abilityChance=0.4, scale=1.3,
               tags=M[-1]["tags"] + ["boss", "unique"]))
 # --- dzikie smoki (część 53): rzadkie, losowe (rareMonsters w gen_world.py, smok morski – sztorm na morzu)
 DRAGON = ["dragon","boss","wild_dragon"]
@@ -142,6 +148,9 @@ RARE_LOOT = {"krwawe_piora_rider":[L("steppe_bow",0.03)], "spider_rider":[L("ste
              "wraith":[L("wraith_shroud",0.02)], "ice_wraith":[L("wraith_shroud",0.03)], "nienazwany":[L("wraith_shroud",0.03)],
              "thought_thief":[L("thief_ring",0.12)]}
 for k, v in RARE_LOOT.items(): EXTRA_LOOT[k] = EXTRA_LOOT.get(k, []) + v
+# Kartka goblina o Wielkim Sępie – jedna na grę, póki Sęp żyje; pisze ją zwykły goblin, więc nie wypada z szamanów ani wodzów.
+for k, ch in {"goblin": 0.02, "goblin_archer": 0.02, "krwawe_piora_rider": 0.05}.items():
+    EXTRA_LOOT[k] = EXTRA_LOOT.get(k, []) + [LO("vulture_note", ch, "!killed:great_vulture;!flag:vulture_nest_looted")]
 for m in M:
     if m["id"] in EXTRA_LOOT:
         m.setdefault("loot", []).extend(EXTRA_LOOT[m["id"]])

@@ -148,6 +148,7 @@ namespace Arthalion
         public int lastVisitDay;
         public List<int> deadSpawns = new List<int>();
         public Dictionary<int, int> respawnDay = new Dictionary<int, int>();
+        public Dictionary<int, int> featureRegrow = new Dictionary<int, int>();   // pole (indeks mapy) → dzień odrośnięcia (np. nalot olbrzymiego grzyba)
     }
 
     [Serializable]

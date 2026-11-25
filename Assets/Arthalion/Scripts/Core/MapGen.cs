@@ -127,7 +127,7 @@ namespace Arthalion
             if (depth == 0 && def.id == "wyspy_przekletych")
             {
                 var site = RemoteStorySpot(lv.entries["start"], preferred: new P2(m.w / 2, m.h / 3), fits: IslandBountySiteFits);
-                if (site.HasValue) lv.marks["island_bounty"] = site.Value;
+                if (site is P2 p) lv.marks["island_bounty"] = p;
             }
             if (def.dungeon?.id == "wrota_halls" && depth == def.UndergroundLevels) BuildDeathGateChamber();
             if (depth == 0 && def.tower != null) PlaceTowerEntrance(def);
@@ -450,27 +450,47 @@ namespace Arthalion
                     if (well != null) target = new P2(well.x, well.y);
                 }
                 if (depth == 0 && story.landmark == "open") { var op = OpenGroundSpot(anchor); if (op.HasValue) target = op.Value; }
+                // obiekt stoi przy legowisku istoty – przy którymkolwiek jej spawnie (najpierw takim, który jest daleko od wejścia)
+                var lairs = new List<P2>();
                 if (depth == 0 && story.monster != null)
-                {
                     foreach (var spawn in lv.spawns)
-                        if (spawn.monster == story.monster) { target = new P2(spawn.x, spawn.y); break; }
-                }
+                        if (spawn.monster == story.monster) lairs.Add(new P2(spawn.x, spawn.y));
+                bool lair = lairs.Count > 0;
+                if (lair) target = lairs[0];
                 bool watchtower = depth == 0 && story.landmark == "pass_watchtower";
-                bool remote = depth == 0 && story.landmark == "remote";
-                bool reeds = depth == 0 && story.landmark == "reeds";
                 int setback = lv.settlement ? 6 : 16;
                 bool AwayFromEntrance(P2 p) => depth != 0 || AwayFromArrival(p, setback, includeStairs: !story.entrance);
-                var point = watchtower ? PassWatchtowerSpot(anchor)
-                    : reeds ? RemoteStorySpot(anchor, "reeds") ?? RemoteStorySpot(anchor)
-                    : remote ? RemoteStorySpot(anchor) : StoryObjectSpot(target, AwayFromEntrance);
-                if (!watchtower && !remote && !reeds)
+                // Miejsca w dziczy bez punktu odniesienia (dawniej zawsze przy punkcie (szer./4, wys./4), czyli na północny wschód
+                // od wejścia) i rodzaje z ScatterLandmarks są rozrzucane po mapie: daleko od wejścia, z dala od siebie,
+                // w miejscu zależnym od ziarna gry.
+                bool scattered = depth == 0 && (IsScatterLandmark(story.landmark)
+                    || (story.landmark == null && !lair && !lv.settlement));
+                int edgeSide = -1;
+                P2? point;
+                if (watchtower) point = PassWatchtowerSpot(anchor);
+                else if (scattered) point = ScatterStorySpot(story.name, anchor, story.landmark, setback, !story.entrance, null, out edgeSide);
+                else
                 {
-                    if (point.HasValue && depth == 0 && PathFinder.Find(lv, anchor, point.Value, 7000, true) == null) point = null;
+                    int spacing = StorySpacing();
+                    int farLair = Math.Max(setback, Math.Max(m.w, m.h) / 4);
+                    point = null;
+                    var near = lair ? lairs : new List<P2> { target };
+                    for (int relaxed = 0; relaxed < (lair && !lv.settlement ? 2 : 1) && !point.HasValue; relaxed++)
+                        foreach (var t in near)
+                        {
+                            var c = StoryObjectSpot(t, p => AwayFromEntrance(p) && (depth != 0 || lv.settlement || (FarFromStorySpots(p, spacing)
+                                && (!lair || lv.settlement || relaxed == 1 || P2.Cheb(p, anchor) >= farLair))));
+                            if (c.HasValue && depth == 0 && PathFinder.Find(lv, anchor, c.Value, 7000, true) == null) c = null;
+                            if (c.HasValue) { point = c; break; }
+                        }
+                    if (!point.HasValue && depth == 0 && !lv.settlement)
+                        point = ScatterStorySpot(story.name, anchor, null, setback, !story.entrance, null, out edgeSide);
                     if (!point.HasValue) point = depth == 0
                         ? RemoteStorySpot(anchor, preferred: lv.settlement ? target : null, setback: setback)
                         : StoryObjectSpot(anchor);
                 }
                 if (!point.HasValue) continue;
+                if (story.landmark == "edge_trail" && edgeSide >= 0) LayEdgeTrail(point.Value, edgeSide);
                 var o = lv.AddObject("special", point.Value.x, point.Value.y, story.sprite, blocks: watchtower, opaque: watchtower);
                 o.name = story.name;
                 o.script = "dialogue:" + story.dialogue;
@@ -540,6 +560,212 @@ namespace Arthalion
                     distance = offset;
                 }
             return best;
+        }
+
+        /// <summary>Rodzaje miejsc rozrzucanych po mapie (ScatterStorySpot): „remote” – w dalszej połowie mapy, „reeds” – w trzcinach,
+        /// „edge” – przy krawędzi innej niż ta, którą się wchodzi, „edge:e” – przy wskazanej krawędzi (n, e, s, w),
+        /// „edge_trail” – jak „edge”, ale przy drodze wychodzącej z mapy (gdy żadna nie wychodzi tamtędy, wydeptuje się ścieżkę
+        /// do krawędzi), „cliff” – pod skalną ścianą, „quarter:nw” – w danej ćwiartce mapy (nw, ne, sw, se; np. gdy dialog
+        /// wskazuje kierunek).</summary>
+        static readonly HashSet<string> ScatterLandmarks = new HashSet<string> { "remote", "reeds", "edge", "edge_trail", "cliff" };
+
+        static bool IsScatterLandmark(string landmark) => landmark != null
+            && (ScatterLandmarks.Contains(landmark) || landmark.StartsWith("edge:") || landmark.StartsWith("quarter:"));
+
+        static int SideFromLetter(string letter) => letter switch { "n" => 0, "e" => 1, "s" => 2, "w" => 3, _ => -1 };
+
+        /// <summary>Najmniejszy odstęp między miejscami fabularnymi na jednej mapie (ok. 1/4 krótszego boku).</summary>
+        int StorySpacing() => Math.Max(10, Math.Min(m.w, m.h) / 4);
+
+        List<P2> StorySpots()
+        {
+            var list = new List<P2>();
+            foreach (var o in lv.objects)
+                if (o.kind == "special" && o.script != null && o.script.StartsWith("dialogue:")) list.Add(o.Pos());
+            return list;
+        }
+
+        bool FarFromStorySpots(P2 p, int spacing)
+        {
+            foreach (var s in StorySpots()) if (P2.Cheb(s, p) < spacing) return false;
+            return true;
+        }
+
+        /// <summary>Strona mapy najbliższa punktowi: 0 – północ, 1 – wschód, 2 – południe, 3 – zachód (jak SideDir).</summary>
+        int NearestSide(P2 p)
+        {
+            int best = 0;
+            for (int side = 1; side < 4; side++) if (SideDistance(p, side) < SideDistance(p, best)) best = side;
+            return best;
+        }
+
+        int SideDistance(P2 p, int side) => side switch { 0 => p.y, 1 => m.w - 1 - p.x, 2 => m.h - 1 - p.y, _ => p.x };
+
+        /// <summary>Strony mapy, którymi wychodzi droga (trakt, bruk, most).</summary>
+        bool[] RoadExitSides()
+        {
+            var res = new bool[4];
+            for (int x = 0; x < m.w; x++)
+            {
+                if (IsRoadNear(x, 0) || IsRoadNear(x, 1)) res[0] = true;
+                if (IsRoadNear(x, m.h - 1) || IsRoadNear(x, m.h - 2)) res[2] = true;
+            }
+            for (int y = 0; y < m.h; y++)
+            {
+                if (IsRoadNear(0, y) || IsRoadNear(1, y)) res[3] = true;
+                if (IsRoadNear(m.w - 1, y) || IsRoadNear(m.w - 2, y)) res[1] = true;
+            }
+            return res;
+        }
+
+        bool RoadWithin(P2 p, int r)
+        {
+            for (int dy = -r; dy <= r; dy++)
+                for (int dx = -r; dx <= r; dx++)
+                    if (m.In(p.x + dx, p.y + dy) && IsRoadNear(p.x + dx, p.y + dy)) return true;
+            return false;
+        }
+
+        bool UnderCliff(P2 p)
+        {
+            string wall = biome.wall ?? "mountain_wall";
+            foreach (var d in P2.Dirs4)
+            {
+                var q = p + d;
+                if (!m.In(q) || !m.HasF(q.x, q.y)) continue;
+                string f = m.FId(q.x, q.y);
+                if (f == wall || f == "mountain_wall" || f == "rock_wall" || f == "basalt_wall") return true;
+            }
+            return false;
+        }
+
+        /// <summary>Miejsce fabularne rozrzucone po mapie. Losowanie z osobnego ziarna (genSeed + nazwa miejsca), więc w jednej grze
+        /// miejsce stoi zawsze tam samo, w innej – gdzie indziej, a reszta mapy nie przesuwa się. Zawsze co najmniej „setback” pól
+        /// od punktów wejścia; najpierw daleko (≥ 1/4 największej odległości od wejścia, „remote” – ≥ 1/2) i z dala od innych
+        /// miejsc fabularnych, z wymaganiami rodzaju (trzciny, ściana, krawędź); kolejne próby łagodzą te warunki.
+        /// edgeSide – strona mapy, przy której stanęło miejsce „edge”/„edge_trail” (−1, gdy stoi przy istniejącej drodze).</summary>
+        P2? ScatterStorySpot(string key, P2 start, string landmark, int setback, bool awayFromStairs, Predicate<P2> fits, out int edgeSide)
+        {
+            edgeSide = -1;
+            var r = new Rng(genSeed ^ Rng.Hash("story_spot:" + key));
+            bool remote = landmark == "remote", cliff = landmark == "cliff";
+            bool edge = landmark == "edge" || landmark == "edge_trail" || (landmark?.StartsWith("edge:") ?? false);
+            int fixedSide = landmark != null && landmark.StartsWith("edge:") ? SideFromLetter(landmark.Substring(5)) : -1;
+            string feature = landmark == "reeds" ? "reeds" : null;
+            if (landmark != null && landmark.StartsWith("quarter:") && landmark.Length == 10)
+            {
+                bool north = landmark[8] == 'n', west = landmark[9] == 'w';
+                var inner = fits;
+                fits = p => (north ? p.y < m.h / 2 : p.y >= m.h / 2) && (west ? p.x < m.w / 2 : p.x >= m.w / 2) && (inner == null || inner(p));
+            }
+            var reach = ReachableFrom(lv, start);
+            var occupied = new HashSet<P2>(lv.entries.Values);
+            foreach (var sp in lv.spawns) occupied.Add(new P2(sp.x, sp.y));
+            foreach (var o in lv.objects) occupied.Add(o.Pos());
+            foreach (var n in lv.pendingNpcs) occupied.Add(new P2(n.x, n.y));
+            var stories = StorySpots();
+            var free = new List<P2>();
+            int maxD = 0;
+            for (int y = 2; y < m.h - 2; y++)
+                for (int x = 2; x < m.w - 2; x++)
+                {
+                    var p = new P2(x, y);
+                    if (!reach[m.I(x, y)] || lv.Blocked(x, y)) continue;
+                    var g = m.G(x, y);
+                    if (g.water || g.indoor || occupied.Contains(p)) continue;
+                    maxD = Math.Max(maxD, P2.Cheb(p, start));
+                    if (!AwayFromArrival(p, setback, includeStairs: awayFromStairs)) continue;
+                    if (fits != null && !fits(p)) continue;
+                    free.Add(p);
+                }
+
+            // krawędzie: najpierw te, którymi wychodzi droga (miejsce obok traktu), potem pozostałe – nigdy krawędź wejścia
+            var sides = new List<(int side, bool road)>();
+            if (edge)
+            {
+                int entrySide = NearestSide(lv.entries.TryGetValue("edge", out var entryEdge) ? entryEdge : start);
+                var roads = RoadExitSides();
+                var byRoad = new List<int>();
+                var other = new List<int>();
+                for (int s = 0; s < 4; s++)
+                    if (fixedSide >= 0 ? s == fixedSide : s != entrySide) (roads[s] ? byRoad : other).Add(s);
+                r.Shuffle(byRoad); r.Shuffle(other);
+                foreach (int s in byRoad) sides.Add((s, true));
+                foreach (int s in byRoad) sides.Add((s, false));
+                foreach (int s in other) sides.Add((s, false));
+            }
+
+            int far = Math.Max(setback, remote ? maxD / 2 : maxD / 4);
+            int spacing = StorySpacing();
+            for (int pass = 0; pass < 4; pass++)
+            {
+                int needFar = pass == 0 ? far : pass == 1 ? (far + setback) / 2 : setback;
+                int needSpacing = pass == 0 ? spacing : pass == 1 ? spacing * 2 / 3 : pass == 2 ? spacing / 3 : 0;
+                bool strict = pass < 3;   // w ostatniej próbie bez wymagań rodzaju miejsca (trzciny, ściana, krawędź)
+                var attempts = edge && strict ? sides : new List<(int side, bool road)> { (-1, false) };
+                foreach (var (side, road) in attempts)
+                {
+                    var cands = new List<P2>();
+                    foreach (var p in free)
+                    {
+                        if (P2.Cheb(p, start) < needFar) continue;
+                        bool spaced = true;
+                        foreach (var s in stories) if (P2.Cheb(s, p) < needSpacing) { spaced = false; break; }
+                        if (!spaced) continue;
+                        if (strict && feature != null && m.FId(p.x, p.y) != feature) continue;
+                        if (strict && cliff && !UnderCliff(p)) continue;
+                        if (side >= 0)
+                        {
+                            int fromEdge = SideDistance(p, side);
+                            if (fromEdge < 2 || fromEdge > (pass == 0 ? 5 : 8)) continue;
+                            int along = side % 2 == 0 ? Math.Min(p.x, m.w - 1 - p.x) : Math.Min(p.y, m.h - 1 - p.y);
+                            if (along < 6) continue;   // nie w samym narożniku
+                            if (road && (IsRoadNear(p.x, p.y) || !RoadWithin(p, 2))) continue;
+                        }
+                        else
+                        {
+                            if (p.x < 4 || p.y < 4 || p.x >= m.w - 4 || p.y >= m.h - 4) continue;
+                            if (pass < 2 && IsRoadNear(p.x, p.y)) continue;   // nie na samym trakcie
+                        }
+                        cands.Add(p);
+                    }
+                    for (int t = 0; t < 40 && cands.Count > 0; t++)
+                    {
+                        int i = r.Next(cands.Count);
+                        var p = cands[i];
+                        cands[i] = cands[cands.Count - 1];
+                        cands.RemoveAt(cands.Count - 1);
+                        if (PathFinder.Find(lv, start, p, 7000, true) == null) continue;
+                        edgeSide = road ? -1 : side;
+                        return p;
+                    }
+                }
+            }
+            return RemoteStorySpot(start, feature, null, fits, setback);
+        }
+
+        /// <summary>Wydeptana ścieżka od miejsca do krawędzi mapy i kawałek w głąb – miejsce stoi przy drodze wychodzącej z lokacji.</summary>
+        void LayEdgeTrail(P2 p, int side)
+        {
+            var dir = SideDir[side];
+            var border = side switch { 0 => new P2(p.x, 0), 1 => new P2(m.w - 1, p.y), 2 => new P2(p.x, m.h - 1), _ => new P2(0, p.y) };
+            // w głąb mapy ścieżka odbija lekko w bok i rozmywa się po kilku polach
+            var r = new Rng(genSeed ^ Rng.Hash("edge_trail"));
+            int sway = r.Range(-3, 3);
+            var inner = new P2(p.x - dir.x * 8 + (dir.x == 0 ? sway : 0), p.y - dir.y * 8 + (dir.y == 0 ? sway : 0));
+            PaintPathTile(border, "dirt");
+            foreach (var q in U.Line(border, p)) PaintPathTile(q, "dirt");
+            foreach (var q in U.Line(p, inner)) PaintPathTile(q, "dirt");
+        }
+
+        void PaintPathTile(P2 p, string tile)
+        {
+            if (!m.In(p) || lv.ObjectAt(p.x, p.y)?.blocks == true) return;
+            var g = m.G(p.x, p.y);
+            if (g.water || g.deep || g.indoor || IsRoadNear(p.x, p.y)) return;
+            if (m.HasF(p.x, p.y) && IsBuildingTile(m.FId(p.x, p.y))) return;
+            m.SetG(p.x, p.y, tile);
+            m.SetF(p.x, p.y, null);
         }
 
         Level GeneratePowderWorkshop(long seed)
@@ -2873,6 +3099,8 @@ namespace Arthalion
         {
             var dg = d.dungeon;
             string theme = dg.theme ?? "cave";
+            // posągi lanarskie tylko w ruinach Lanarów; w zwykłych piwnicach, kanałach i lochach – zwietrzałe posągi
+            string ruinStatue = !string.IsNullOrEmpty(dg.statue) ? dg.statue : theme == "lanar" ? "lanar_statue" : "weathered_statue";
             int w = 64, h = 48;
             string biomeId = "dungeon_" + theme;
             Init(w, h, seed, db.biomes.ContainsKey(biomeId) ? biomeId : "dungeon_cave");
@@ -2928,7 +3156,7 @@ namespace Arthalion
                 {
                     int x = r.x + 1 + rng.Next(Math.Max(1, r.w - 2)), y = r.y + 1 + rng.Next(Math.Max(1, r.h - 2));
                     if (!m.In(x, y) || m.HasF(x, y) || lv.ObjectAt(x, y) != null) continue;
-                    string f = theme == "crypt" ? rng.Pick(new[] { "coffin", "bones", "pillar", "candles" }) : theme == "mine" ? rng.Pick(new[] { "crate", "rubble", "mine_cart", "support_beam" }) : theme == "lanar" || theme == "ruins" ? rng.Pick(new[] { "ruin_pillar", "rubble", "lanar_statue", "bones" }) : theme == "ice" ? rng.Pick(new[] { "ice_spike", "rubble", "bones" }) : theme == "volcano" ? rng.Pick(new[] { "rubble", "bones", "obsidian" }) : rng.Pick(new[] { "stalagmite", "rubble", "bones", "mushroom_giant", "web" });
+                    string f = theme == "crypt" ? rng.Pick(new[] { "coffin", "bones", "pillar", "candles" }) : theme == "mine" ? rng.Pick(new[] { "crate", "rubble", "mine_cart", "support_beam" }) : theme == "lanar" || theme == "ruins" ? rng.Pick(new[] { "ruin_pillar", "rubble", ruinStatue, "bones" }) : theme == "ice" ? rng.Pick(new[] { "ice_spike", "rubble", "bones" }) : theme == "volcano" ? rng.Pick(new[] { "rubble", "bones", "obsidian" }) : rng.Pick(new[] { "stalagmite", "rubble", "bones", "mushroom_giant", "web" });
                     if (db.tiles.ContainsKey(f)) m.SetF(x, y, f);
                 }
                 if (rng.Chance(0.18)) { var p = new P2(r.x + 1 + rng.Next(Math.Max(1, r.w - 2)), r.y + 1 + rng.Next(Math.Max(1, r.h - 2))); if (!m.HasF(p.x, p.y) && lv.ObjectAt(p.x, p.y) == null) AddChest(p, Math.Min(2, dg.danger / 2), rng.Chance(0.4)); }

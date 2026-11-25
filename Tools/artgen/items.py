@@ -437,6 +437,12 @@ def armor_icon(c, slot, col, iid):
         if 'thief' in iid:   # złota obrączka, fioletowe oczko jak źrenica
             c.ellipse(16, 18, 7, 7, (220, 180, 70, 255)); c.a[c.ellipse_mask(16, 18, 4.5, 4.5)] = 0
             c.blob(16, 10, 3.5, 3, ramp((150, 100, 220, 255), 4, 0.3)); c.vline(16, 8, 12, (30, 20, 40, 255))
+        if iid == 'barrow_ring':   # valorański pierścień grobowy: poczerniałe srebro, ziemia w rowkach, oczko jak zaschnięta krew
+            c.ellipse(16, 18, 7, 7, hx('#4a4c52')); c.ellipse(16, 17, 6, 5.5, hx('#7c7f88'))
+            c.a[c.ellipse_mask(16, 18, 4.5, 4.5)] = 0
+            for (x, y) in ((10, 20), (12, 24), (20, 24), (22, 19)):
+                c.px(x, y, hx('#5a4632'))
+            c.blob(16, 10, 3.5, 3.5, ramp(hx('#5a1a22'), 4, 0.35)); c.px(15, 9, hx('#c8a0a8'))
 
 
 def book_icon(c, iid, col):
@@ -826,6 +832,8 @@ def make(item):
             book_icon(c, iid, (90, 70, 50, 255))
         elif iid == 'spellbook_random':
             book_icon(c, iid, (80, 50, 110, 255))
+        elif iid == 'vulture_note':
+            goblin_note(c)
         else:
             book_icon(c, iid, (140, 60, 40, 255))
     elif t == 'tool':
@@ -928,6 +936,22 @@ def potion_small(c, x, y, col):
 def letter(c, seal):
     c.rect(5, 9, 26, 24, (236, 228, 205, 255)); c.line(5, 9, 16, 17, (190, 180, 160, 255)); c.line(26, 9, 16, 17, (190, 180, 160, 255))
     c.blob(16, 17, 3, 3, ramp(seal, 4, 0.35))
+
+
+def goblin_note(c):
+    """Pognieciona, brudna kartka goblina: węglem rysunek ptaka z rogiem i karby."""
+    paper = ramp(hx('#a89a78'), 5, 0.4)
+    c.poly([(5, 9), (14, 6), (26, 8), (27, 17), (25, 26), (13, 27), (6, 25), (7, 17)], paper[2])
+    c.poly([(14, 6), (26, 8), (24, 13), (15, 11)], paper[3])
+    c.poly([(6, 25), (13, 27), (12, 21), (7, 20)], paper[1])
+    c.line(15, 11, 12, 21, paper[1]); c.line(24, 13, 27, 17, paper[4])
+    c.blob(21, 22, 3, 2, ramp(hx('#6e5a44'), 3, 0.3))
+    ink = hx('#2a2220')
+    c.line(9, 14, 13, 12, ink); c.line(13, 12, 15, 14, ink); c.line(15, 14, 19, 12, ink)
+    c.line(19, 12, 23, 14, ink); c.line(19, 12, 20, 9, ink); c.px(21, 10, ink)
+    for x in (10, 12, 14, 16):
+        c.line(x, 19, x, 22, ink)
+    c.line(9, 22, 17, 19, ink)
 
 
 def quest_document(c, rolled=False):
@@ -1132,7 +1156,7 @@ def ing_icon(c, iid, name, rng):
         'iron_ore': '#8a7060', 'red_ore': '#a04030', 'silver_ore': '#c0c8d0', 'coal': '#2a2a2e', 'iron_ingot': '#a0a4ac',
         'red_steel_ingot': '#c6333d', 'steel_ingot': '#c8ccd4', 'leather': '#8a5a34', 'plate': '#c8b880', 'mammoth_fur': '#7a5236', 'wolf_pelt': '#7a7470', 'bear_pelt': '#5a3e2a',
         'troll_hide': '#6a7a5a', 'obsidian': '#2a2030', 'narwhal': '#ece6d8', 'orox': '#c8b890', 'rogodziob': '#5a4a40', 'drenir': '#8a6a30',
-        'goblin': '#d0b040', 'cultist': '#7a3aa0', 'lich': '#7a40c0', 'mammoth_tusk': '#ece6d8', 'rhino': '#b0a090', 'silk': '#f0f0ec', 'elemental': '#c0a0ff',
+        'mushroom_glow': '#b48cff', 'goblin': '#d0b040', 'cultist': '#7a3aa0', 'lich': '#7a40c0', 'mammoth_tusk': '#ece6d8', 'rhino': '#b0a090', 'silk': '#f0f0ec', 'elemental': '#c0a0ff',
     }
     col = None
     for k, v in base.items():
@@ -1141,7 +1165,7 @@ def ing_icon(c, iid, name, rng):
             break
     col = col or hx('#a08060')
     # rodzaj kształtu
-    kinds = [('_leaf', 'leaf'), ('_root', 'root'), ('petal', 'petals'), ('_flower', 'flower'), ('powder', 'powder'), ('_bark', 'bark'), ('spores', 'spores'),
+    kinds = [('mushroom_glow', 'spores'), ('_leaf', 'leaf'), ('_root', 'root'), ('petal', 'petals'), ('_flower', 'flower'), ('powder', 'powder'), ('_bark', 'bark'), ('spores', 'spores'),
              ('mycelium', 'fibers'), ('seeds', 'seeds'), ('fibers', 'fibers'), ('pollen', 'spores'), ('stamens', 'seeds'), ('_skin', 'leaf'),
              ('gland', 'gland'), ('heart', 'heart'), ('scale', 'scale'), ('feather', 'feather'), ('eye', 'eye'), ('blood', 'vial'), ('saliva', 'vial'),
              ('nectar', 'vial'), ('sap', 'vial'), ('oil', 'vial'), ('extract', 'vial'), ('silver', 'vial'), ('acid', 'vial'), ('milk', 'vial'), ('bile', 'vial'),
