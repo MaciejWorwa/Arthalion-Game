@@ -218,14 +218,18 @@ namespace Arthalion
             return true;
         }
 
+        /// <summary>Najmniejsza szansa (%), że udobruchany Sęp przyłapie cię na okradaniu gniazda – także gdy śpi, jest ogłuszony albo cię nie widzi.</summary>
+        public const int VultureMinNoticeChance = 5;
+
         /// <summary>Szansa (%), że udobruchany Sęp przyłapie cię przy gnieździe: bez skradania – pewne, w skradaniu 90 − 0,7×Skradanie
-        /// − 3 za punkt Zręczności ponad 5 (Kamuflaż −15), od 10 do 95. Śpiący, ogłuszony, sparaliżowany, oślepiony albo nie widzący cię – 0.</summary>
+        /// − 3 za punkt Zręczności ponad 5 (Kamuflaż −15), od 10 do 95. Śpiący, ogłuszony, sparaliżowany, oślepiony albo nie widzący cię
+        /// – tylko <see cref="VultureMinNoticeChance"/> (ptak ma czujny sen, a gniazdo to jego skarbiec).</summary>
         public int VultureNoticeChance()
         {
             var v = GreatVulture();
             if (v == null || !VultureAppeased(v)) return 0;
-            if (v.Has("sleep") || v.Has("stun") || v.Has("paralyze") || v.Has("blind")) return 0;
-            if (!ActorSees(v, player, v.def.sight)) return 0;
+            if (v.Has("sleep") || v.Has("stun") || v.Has("paralyze") || v.Has("blind")) return VultureMinNoticeChance;
+            if (!ActorSees(v, player, v.def.sight)) return VultureMinNoticeChance;
             if (!player.Has("stealth")) return 100;
             float c = 90f - stats.Skill("stealth") * 0.7f - (stats.Attr("zrecznosc") - 5) * 3f - (player.Has("camouflaged") ? 15f : 0f);
             return (int)Math.Round(U.Clamp(c, 10f, 95f));

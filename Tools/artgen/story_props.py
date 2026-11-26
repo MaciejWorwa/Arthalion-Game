@@ -235,6 +235,28 @@ def crew_manifest():
     return c
 
 
+def blood_vein():
+    """Krwawa żyła w Kazallachu: bazaltowa ściana z rudą barwy zaschniętej krwi, kolonia czarnych czerwców
+    i kilof porzucony przez górników sztygara Odruna."""
+    c = Canvas(32, 34)
+    c.shadow(16, 29, 14, 3, 85)
+    rock = ramp(hx('#3e3638'), 5, 0.4)
+    m = c.ellipse_mask(16, 20, 13, 11) | c.ellipse_mask(9, 23, 7, 7) | c.ellipse_mask(23, 22, 7, 7)
+    c.shaded(m, rock, 15, 18, 13, 11)
+    blood = ramp(hx('#8e1b22'), 5, 0.45)
+    for (x0, y0, x1, y1) in ((6, 22, 12, 16), (12, 16, 18, 19), (18, 19, 26, 13), (14, 24, 21, 21), (21, 21, 27, 24), (10, 27, 14, 24)):
+        c.thick(x0, y0, x1, y1, blood[1], 2); c.line(x0, y0 - 1, x1, y1 - 1, blood[3])
+    for (x, y) in ((12, 15), (19, 18), (25, 13), (20, 21)):
+        c.px(x, y, blood[4])
+    for (x, y) in ((9, 20), (15, 18), (23, 16), (17, 23), (25, 22), (11, 25), (20, 14)):   # czerwce
+        c.px(x, y, hx('#191215')); c.px(x + 1, y, hx('#191215')); c.px(x, y - 1, hx('#7c2228'))
+    wood = ramp(hx('#7b5636'), 4, 0.38)
+    c.thick(22, 30, 29, 21, wood[1], 2); c.line(22, 29, 29, 20, wood[3])   # trzonek kilofa
+    c.thick(25, 18, 31, 23, hx('#7d8088'), 2); c.line(25, 17, 31, 22, hx('#b6bac2'))   # żeleźce
+    c.outline(k=0.42)
+    return c
+
+
 def smuggler_camp():
     c = Canvas(46, 36)
     wood = wood_pal('#8d6745')
@@ -508,6 +530,7 @@ def build():
         'fort_signal_lamps': signal_lamps(), 'fort_signal_lamps_lit': signal_lamps(True), 'pass_watchtower': pass_watchtower(),
         'shield_cairn': shield_cairn(), 'cliff_hook': cliff_hook(), 'memory_nest': memory_nest(),
         'powder_workshop_door': powder_workshop_door(), 'powder_exhaust_valve': powder_exhaust_valve(),
+        'blood_vein': blood_vein(),
     }
     for name, canvas in props.items():
         canvas.save('objects', name)

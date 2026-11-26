@@ -44,6 +44,7 @@ namespace Arthalion
                 }
                 if (a is MonsterActor m2)
                 {
+                    if (m2.role == "escort") { Msg(m2.name + " zajmuje drogę – nie przejdziesz przez wóz, obejdź go.", MsgType.Info); return false; }
                     if (m2.summoned) return !level.BlocksDiagonalStep(player.x, player.y, np.x, np.y)
                         && !WarnKnownTrap(np) && !TooHeavyToMove() && SwapWithActor(m2, np);
                     Msg(m2.def.name + (CanAddress(m2) ? " stoi ci na drodze. Kliknij, aby porozmawiać." : " stoi ci na drodze. (Shift + kierunek, aby zaatakować)"), MsgType.Info);
@@ -247,7 +248,7 @@ namespace Arthalion
             {
                 bool hostile = IsPotentiallyHostileToPlayer(a);
                 if (hostile) { autoPath = null; return false; }
-                bool swap = (a is NpcActor ns && CanSwapWith(ns, dx, dy)) || (a is MonsterActor msu && msu.summoned);
+                bool swap = (a is NpcActor ns && CanSwapWith(ns, dx, dy)) || (a is MonsterActor msu && msu.summoned && msu.role != "escort");
                 if (!swap)
                 {
                     // ktoś stoi na drodze i nie ustąpi – obejdź go (nowa ścieżka omija istoty w pobliżu) albo chwilę zaczekaj
@@ -653,7 +654,7 @@ namespace Arthalion
                 state.pc.inventory.Add(new ItemStack(id, add, q));
                 left -= add;
             }
-            if (announce) Msg("Otrzymujesz: " + d.name + (count > 1 ? " ×" + count : "") + ".", MsgType.Loot);
+            if (announce) Msg("Otrzymujesz: " + d.name + (q > 0 ? " (" + new string('★', q) + ")" : "") + (count > 1 ? " ×" + count : "") + ".", MsgType.Loot);
             if (stats != null) stats.Recalc();
             OnCollectHook();
         }

@@ -207,7 +207,9 @@ STORY_OBJECTS = {
     "plaskowyz_cieni": [(0,"Żelazny hak nad klifem","cliff_hook")],
     "wilcze_bory": [(0,"Ślad Równego Żywiołom: lód","rowny_ice")],
     "hebanowe_moczary": [(0,"Ślad Równego Żywiołom: woda","rowny_water")],
-    "zlota_knieja": [(0,"Ślad Równego Żywiołom: powietrze","rowny_air")]
+    "zlota_knieja": [(0,"Ślad Równego Żywiołom: powietrze","rowny_air")],
+    # „Krwawa żyła” (Bram Miedzionity): księga sztygara na pierwszym poziomie Wnętrza Żelaznego Wulkanu, żyła przy wodzu Morgrasów na dnie
+    "kazallach": [(1,"Księga zmian sztygara","red_vein_log"),(-1,"Krwawa żyła","red_vein")]
 }
 STORY_LANDMARKS = {"wojslaw_family": "smith", "galithia_followup": "notice", "flour_ledger": "dock", "flour_shed": "home:Dom Osmunda", "cascade_middle": "cascade", "seal_registry": "dock", "pass_watchtower": "pass_watchtower", "fort_lamps": "plaza", "cistern_grate": "cistern", "ford_tracks": "ford"}
 STORY_LANDMARKS["bounty_register"] = "dock"
@@ -228,6 +230,8 @@ STORY_LABEL_IF = {
     "powder_workshop": "flag:powder_workshop_found",
     "cliff_eagle": "flag:cliff_lead|flag:cliff_hint", "cliff_hook": "flag:cliff_hint",
 }
+# obiekty dodane do istniejących map po fakcie – stawiane na końcu, żeby pułapki, żyły i dawne obiekty zachowały miejsca i identyfikatory
+STORY_LATE = {"powder_workshop", "red_vein_log", "red_vein"}
 STORY_ENTRANCES = {"cistern_grate"}   # obiekt prowadzi do podziemi lokacji (Lanaryjskie kanały pod Cienistą Skałą)
 STORY_MONSTERS = {
     "poacher_camp": "poacher", "wiesna_rope": "topielica", "kurrak_skulls": "kurrak",
@@ -246,6 +250,7 @@ STORY_SPRITES = {
     "flour_ledger": "lectern", "flour_shed": "trunk", "cistern_grate": "drain_grate", "names_mardan": "shield_cairn", "names_elf": "banner_scorched",
     "names_nest": "memory_nest", "seal_crate": "chest", "seal_camp": "smuggler_camp", "seal_registry": "lectern", "bounty_register": "lectern", "pass_watchtower": "pass_watchtower",
     "fort_lamps": "fort_signal_lamps", "cliff_eagle": "cliff_eagle", "cliff_hook": "cliff_hook", "powder_workshop": "powder_workshop_door",
+    "red_vein_log": "crew_manifest", "red_vein": "blood_vein",
 }
 for location in L:
     if location["id"] in STORY_OBJECTS:
@@ -253,7 +258,7 @@ for location in L:
             clean({"depth":depth,"name":name,"dialogue":"dlg_"+dialogue,
                    "landmark":STORY_LANDMARKS.get(dialogue),"monster":STORY_MONSTERS.get(dialogue),
                    "sprite":STORY_SPRITES[dialogue],"labelIf":STORY_LABEL_IF.get(dialogue),"entrance":dialogue in STORY_ENTRANCES or None,
-                   "late":dialogue == "powder_workshop" or None})
+                   "late":dialogue in STORY_LATE or None})
             for depth,name,dialogue in STORY_OBJECTS[location["id"]]]
 
 for location in L:

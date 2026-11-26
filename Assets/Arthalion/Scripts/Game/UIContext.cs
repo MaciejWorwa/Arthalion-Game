@@ -259,7 +259,7 @@ namespace Arthalion.UnityGame
                 }
                 else if (a is MonsterActor mo)
                 {
-                    menu.title = mo.def.name + " (poz. " + mo.def.level + ")";
+                    menu.title = mo.def.name + " (poz. " + mo.Level + ")";
                     AddTameItems(menu, mo);
                     if (game.CanAddress(mo)) menu.items.Add(Item("Rozmawiaj", () => TalkOrApproach(mo)));
                     if (game.stats.RangedWeapon)
@@ -380,7 +380,7 @@ namespace Arthalion.UnityGame
             if (near) sb.Append("Ryzyko, że Sęp zauważy: ").Append(UIStyle.Col(risk + "%", risk <= 30 ? UIStyle.good : risk <= 65 ? UIStyle.gold : UIStyle.bad)).Append(".");
             else sb.Append("Podejdź do gniazda, żeby ocenić ryzyko.");
             if (!game.player.Has("stealth")) sb.Append("\n").Append(UIStyle.Col("Bez skradania (X) Sęp zauważy na pewno.", UIStyle.bad));
-            else sb.Append("\n").Append(UIStyle.Col("Skradanie, Zręczność i Kamuflaż zmniejszają ryzyko; śpiący, ogłuszony albo oślepiony Sęp – i taki, który cię nie widzi – nic nie zauważy.", UIStyle.dim));
+            else sb.Append("\n").Append(UIStyle.Col("Skradanie, Zręczność i Kamuflaż zmniejszają ryzyko; gdy Sęp śpi, jest ogłuszony, oślepiony albo cię nie widzi, zostaje tylko " + Game.VultureMinNoticeChance + "%.", UIStyle.dim));
             sb.Append("\n").Append(UIStyle.Col("Przyłapany: dar przepada, Sęp atakuje.", UIStyle.dim));
             menu.items.Add(new CtxItem { label = near ? "Przeszukaj – kradzież (" + risk + "%)" : "Przeszukaj – kradzież", danger = true, tip = sb.ToString(), act = () => ApproachThen(t, () => game.Interact(o)) });
         }
@@ -508,7 +508,7 @@ namespace Arthalion.UnityGame
 
         string DescribeMonster(MonsterActor mo)
         {
-            string s = mo.def.name + " (poz. " + mo.def.level + ") – " + mo.hp + "/" + mo.maxHp + " PZ. ";
+            string s = mo.def.name + " (poz. " + mo.Level + ") – " + mo.hp + "/" + mo.maxHp + " PZ. ";
             if (!string.IsNullOrEmpty(mo.def.desc)) s += mo.def.desc;
             if (U.GetOr(game.state.pc.killsByType, mo.def.id) > 0)
             {

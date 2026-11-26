@@ -365,9 +365,10 @@ namespace Arthalion.UnityGame
             }
             float baseSize = 420f / Mathf.Max(0.25f, mapZoom);
             cam.orthographicSize = baseSize;
-            // mapa ma 3456 jednostek szerokości: ikony i linie liczone w pikselach ekranu (wcześniej były 2-pikselowymi kropkami)
-            mapUnitsPerPixel = 2f * baseSize / Mathf.Max(1, UnityEngine.Screen.height);
-            mapIconScale = 26f * mapUnitsPerPixel;
+            // mapa ma 3456 jednostek szerokości: ikony i linie liczone w pikselach interfejsu (z guiScale), tak jak na mapie
+            // pod M przy wytyczaniu trasy – wcześniej były w surowych pikselach ekranu i przy wysokiej rozdzielczości wychodziły drobne
+            mapUnitsPerPixel = 2f * baseSize / Mathf.Max(1, UnityEngine.Screen.height) * guiScale;
+            mapIconScale = 22f * mapUnitsPerPixel * Mathf.Lerp(1f, 1.3f, Mathf.Clamp01((mapZoom - 1f) / 3f));
             // podróż stoi, gdy otwarte jest jakiekolwiek okno (np. handel z kupcem spotkanym w drodze)
             if (game.Traveling && !BlockingPanel() && game.pendingEvent == null)
             {

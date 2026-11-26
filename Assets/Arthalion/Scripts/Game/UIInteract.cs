@@ -480,6 +480,13 @@ namespace Arthalion.UnityGame
                 sb.Append(UIStyle.Col((sOk ? "✔ " : "✖ ") + "Trudność " + rc.skill + " – masz " + Mathf.FloorToInt(power), sOk ? UIStyle.good : UIStyle.bad))
                   .Append(UIStyle.Col("\n   (" + formula + ")", UIStyle.dim)).Append("\n");
             }
+            int q = game.ExpectedCraftQuality(rc);
+            if (q > 0)
+            {
+                string opt = craftStation == "alchemy" ? game.CraftOptional(rc) : null;
+                sb.Append(UIStyle.Col("Jakość wyrobu: " + new string('★', q) + (opt != null ? " (z dodatkiem: " + db.ItemName(opt) + " – zużyje się)" : ""), UIStyle.gold))
+                  .Append(UIStyle.Col("\n   (podgląd wyrobu – najedź na ikonę)", UIStyle.dim)).Append("\n");
+            }
             sb.Append("Czas pracy: ").Append(Game.Dur(game.CraftMinutes(rc))).Append(craftStation == "forge" && game.stats.Mod("craft_speed") > 0 ? UIStyle.Col(" (szybciej dzięki talentowi)", UIStyle.dim) : "").Append(UIStyle.Col(" – wróg w pobliżu przerywa pracę.", UIStyle.dim)).Append("\n");
             if (ok)
             {
@@ -686,7 +693,8 @@ namespace Arthalion.UnityGame
                 foreach (var grp in rc.ingredients) parts.Add(string.Join(" / ", grp.ConvertAll(db.ItemName)));
                 int vialsNeed = game.VialsNeeded(rc);
                 if (vialsNeed > 0) parts.Add(db.ItemName(Game.EmptyVial) + (vialsNeed > 1 ? " ×" + vialsNeed : ""));
-                string title = "<b>" + rc.name + "</b>" + (rc.count > 1 ? " ×" + rc.count : "");
+                int cq = game.ExpectedCraftQuality(rc);   // jakość, z jaką wyrób wyjdzie teraz spod twoich rąk
+                string title = "<b>" + rc.name + "</b>" + (rc.count > 1 ? " ×" + rc.count : "") + (cq > 0 ? UIStyle.Col(" " + new string('★', cq), UIStyle.gold) : "");
                 string duration = Game.Dur(game.CraftMinutes(rc));
                 if (filters != null)
                 {
@@ -703,7 +711,7 @@ namespace Arthalion.UnityGame
                 if (GUI.Button(cb, "Wytwórz", UIStyle.buttonSmall)) { if (game.Craft(rc.id)) audioManager?.Play(craftStation == "alchemy" ? "brew" : "craft", 0.8f); AfterPlayerAction(); }
                 GUI.enabled = true;
                 if (cb.Contains(Event.current.mousePosition)) tooltipText = CraftButtonTip(rc, near, miss, power, interruption);
-                if (pd != null && new Rect(row.x, row.y, 40, 48).Contains(Event.current.mousePosition)) tooltipText = ItemTip(pd, 0);
+                if (pd != null && new Rect(row.x, row.y, 40, 48).Contains(Event.current.mousePosition)) tooltipText = ItemTip(pd, cq);
             }
             // nieznane receptury kuźni – wyszarzone, z podpowiedzią, gdzie je poznać
             if (unknown.Count > 0)
@@ -723,7 +731,7 @@ namespace Arthalion.UnityGame
                     GUI.Label(new Rect(row.x + 44, row.y + 20, row.width - 50, 18), UIStyle.Col("Trudność " + rc.skill + " · " + Game.Dur(game.CraftMinutes(rc)), UIStyle.dim), UIStyle.labelSmall);
                     if (ingStyle == null) ingStyle = new GUIStyle(UIStyle.wrapSmall) { padding = new RectOffset(2, 2, 0, 0) };
                     GUI.Label(new Rect(row.x + 44, row.y + 38, row.width - 50, 31), UIStyle.Col(UIStyle.Fit(ingStyle, "Gdzie poznać: " + rc.learn, row.width - 50, 31), UIStyle.dim), ingStyle);
-                    if (pd != null && new Rect(row.x, row.y, 40, 48).Contains(Event.current.mousePosition)) tooltipText = ItemTip(pd, 0);
+                    if (pd != null && new Rect(row.x, row.y, 40, 48).Contains(Event.current.mousePosition)) tooltipText = ItemTip(pd, game.ExpectedCraftQuality(rc));
                     else if (row.Contains(Event.current.mousePosition))
                     {
                         var parts = new List<string>();

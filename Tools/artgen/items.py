@@ -894,6 +894,7 @@ def make(item):
                                     c.poly([(13, 12), (13, 8), (17, 6), (21, 7), (23, 10), (18, 10)], hx('#473338')),
                                     c.line(7, 21, 19, 25, hx('#8b5450')), c.line(10, 20, 22, 24, hx('#dad1bf'))],
             'venn_order': lambda: letter(c, hx('#456d78')),
+            'red_vein_ore': lambda: red_vein_ore(c, rng),
             'flour_sack': lambda: [c.shaded(c.mask_poly([(8, 9), (24, 9), (27, 27), (5, 27)]), ramp((222, 212, 190, 255), 4, 0.3)),
                                    c.hline(9, 23, 9, (150, 120, 80, 255)), c.thick(13, 7, 19, 7, (150, 120, 80, 255), 1),
                                    c.blob(16, 19, 3, 3, ramp((180, 60, 50, 255), 3, 0.3))],
@@ -1285,6 +1286,18 @@ def saddlebags_icon(c):
         c.vline(x + 5, y + 2, y + 9, leather[0])
         c.rect(x + 4, y + 6, x + 6, y + 8, hx('#c4a267'))
         c.px(x + 5, y + 7, leather[0])
+
+
+def red_vein_ore(c, rng):
+    """Bryła z krwawej żyły Kazallachu: ciemny bazalt przecięty żyłami barwy zaschniętej krwi, w szczelinach czarne czerwce."""
+    c.blob(16, 18, 11, 9, ramp((70, 58, 60, 255), 5, 0.36))
+    blood = ramp((150, 28, 34, 255), 4, 0.4)
+    for (x0, y0, x1, y1) in ((8, 15, 15, 21), (15, 21, 24, 17), (12, 12, 19, 18), (19, 18, 22, 24)):
+        c.line(x0, y0, x1, y1, blood[1]); c.line(x0, y0 - 1, x1, y1 - 1, blood[3])
+    for (x, y) in ((11, 13), (21, 14), (17, 23)):
+        c.px(x, y, (230, 90, 80, 255))
+    for (x, y) in ((13, 18), (23, 20), (18, 13)):   # czerwce o czarnych pancerzach
+        c.px(x, y, (22, 16, 20, 255)); c.px(x + 1, y, (22, 16, 20, 255)); c.px(x, y - 1, (120, 30, 30, 255))
 
 
 def build(items):

@@ -597,6 +597,314 @@
   "gold": 1500
  },
  {
+  "id": "smith_durvan",
+  "name": "Kuźnia Brama Miedzionitego",
+  "stock": [
+   {
+    "item": "iron_sword",
+    "chance": 1,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "iron_axe",
+    "chance": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "mace",
+    "chance": 0.7,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "spear",
+    "chance": 0.7,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "iron_dagger",
+    "chance": 1,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "steel_sword",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "steel_dagger",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "battle_axe",
+    "chance": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "warhammer",
+    "chance": 0.25,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "wooden_shield",
+    "chance": 1,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "iron_shield",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "gambeson",
+    "chance": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "leather_jacket",
+    "chance": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "studded_leather",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "chainmail",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "scale_armor",
+    "chance": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "leather_cap",
+    "chance": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "iron_helm",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "leather_trousers",
+    "chance": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "chain_leggings",
+    "chance": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "arrows",
+    "chance": 1,
+    "min": 20,
+    "max": 60
+   },
+   {
+    "item": "bolts",
+    "chance": 0.6,
+    "min": 15,
+    "max": 40
+   },
+   {
+    "item": "hunting_bow",
+    "chance": 0.7,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "short_bow",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "crossbow",
+    "chance": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "knife",
+    "chance": 1,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "cudgel",
+    "chance": 0.7,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "spiked_club",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "war_pick",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "flail",
+    "chance": 0.25,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "saber",
+    "chance": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "greatsword",
+    "chance": 0.25,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "glaive",
+    "chance": 0.25,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "halberd",
+    "chance": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "buckler",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "pavise",
+    "chance": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "chain_coif",
+    "chance": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "pickaxe",
+    "chance": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "lockpick",
+    "chance": 0.3,
+    "min": 2,
+    "max": 5
+   },
+   {
+    "item": "iron_ingot",
+    "chance": 0.6,
+    "min": 2,
+    "max": 5
+   },
+   {
+    "item": "coal",
+    "chance": 0.6,
+    "min": 3,
+    "max": 8
+   },
+   {
+    "item": "repair_kit",
+    "chance": 1,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "timber",
+    "chance": 0.8,
+    "min": 2,
+    "max": 6
+   },
+   {
+    "item": "steel_ingot",
+    "chance": 0.4,
+    "min": 1,
+    "max": 3
+   },
+   {
+    "item": "cloth",
+    "chance": 0.5,
+    "min": 2,
+    "max": 5
+   },
+   {
+    "item": "red_steel_ingot",
+    "chance": 0.2,
+    "min": 1,
+    "max": 1,
+    "cond": "!questdone:sq_red_vein"
+   },
+   {
+    "item": "red_steel_ingot",
+    "chance": 0.4,
+    "min": 1,
+    "max": 2,
+    "cond": "questdone:sq_red_vein"
+   },
+   {
+    "item": "red_steel_helm",
+    "chance": 0.15,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "buysTypes": [
+   "weapon",
+   "armor",
+   "shield",
+   "material",
+   "ammo",
+   "tool"
+  ],
+  "priceMod": 1.0,
+  "buyMod": 0.4,
+  "restockDays": 5,
+  "gold": 700
+ },
+ {
   "id": "general",
   "name": "Kupiec",
   "stock": [

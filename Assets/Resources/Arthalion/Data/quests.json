@@ -1700,6 +1700,64 @@
   ]
  },
  {
+  "id": "sq_red_vein",
+  "name": "Krwawa żyła",
+  "desc": "Bram Miedzionity, płatnerz zbrojowni Durvanu, od miesiąca nie dostał rudy z Kazallachu. Górnicy sztygara Odruna zeszli za czarnymi czerwcami i ślad po nich zaginął.",
+  "resolution": "Bryła z krwawej żyły trafiła do zbrojowni Durvanu. Bram Miedzionity pokazał ci wzory hełmów, nogawic, tarcz, sztyletów i toporów z Czerwonej Stali.",
+  "resolutionVariants": [
+   {
+    "cond": "killed:morgras_chieftain",
+    "text": "Wódz Morgrasów zginął, a górnicy Odruna wracają do Kazallachu. Bram dostał bryłę z krwawej żyły i pokazał ci wzory zbrojowni Durvanu: hełmy, nogawice, tarcze, sztylety i topory z Czerwonej Stali."
+   }
+  ],
+  "stages": [
+   {
+    "id": "log",
+    "text": "Zejdź do Wnętrza Żelaznego Wulkanu w Kazallachu, na północ od Durvanu, i dowiedz się, co się stało z górnikami sztygara Odruna.",
+    "objectives": [
+     {
+      "type": "flag",
+      "target": "flag:red_vein_log",
+      "count": 1,
+      "text": "Odszukaj ślad górników Odruna"
+     }
+    ],
+    "next": "vein",
+    "marker": "kazallach"
+   },
+   {
+    "id": "vein",
+    "text": "Na dnie Wnętrza Żelaznego Wulkanu odszukaj krwawą żyłę i wykuj z niej bryłę rudy. Potrzebny kilof. Żyły pilnuje wódz Morgrasów.",
+    "objectives": [
+     {
+      "type": "collect",
+      "target": "red_vein_ore",
+      "count": 1,
+      "text": "Bryła z krwawej żyły"
+     }
+    ],
+    "next": "report",
+    "marker": "kazallach"
+   },
+   {
+    "id": "report",
+    "text": "Zanieś bryłę Bramowi Miedzionitemu do Durvanu.",
+    "objectives": [],
+    "marker": "durvan"
+   }
+  ],
+  "xp": 700,
+  "gold": 150,
+  "rewards": [],
+  "main": false,
+  "onComplete": "recipe:f_red_dagger;recipe:f_red_helm;recipe:f_red_shield;recipe:f_red_axe;recipe:f_red_greaves;rep:galithia:8",
+  "level": 10,
+  "region": "galithia",
+  "npcs": [
+   "durvan_smith_bram"
+  ]
+ },
+ {
   "id": "sq_great_vulture",
   "name": "Gniazdo Wielkiego Sępa",
   "desc": "Na szczycie najwyższej wieży Bastionu Sępów gnieździ się Wielki Sęp – olbrzymi rogodziób, któremu gobliny z Krwawych Piór znoszą suszone mięso i wszystko, co błyszczy. Jego gniazdo podobno pęka od skarbów.",

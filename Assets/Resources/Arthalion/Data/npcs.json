@@ -171,9 +171,9 @@
     "title": "Kowal z Durvanu",
     "race": "dwarf",
     "role": "smith",
-    "desc": "Prowadzi próbę kowalską podczas Święta Młota.",
+    "desc": "Płatnerz zbrojowni Durvanu – kuje z Czerwonej Stali hełmy, nogawice i tarcze dla straży murów. Podczas Święta Młota prowadzi próbę kowalską.",
     "dialogue": "role_smith",
-    "shop": "smith",
+    "shop": "smith_durvan",
     "gender": "m",
     "teaches": [],
     "location": "durvan"

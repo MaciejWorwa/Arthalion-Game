@@ -55,6 +55,42 @@ namespace Arthalion
             return (int)(h % (uint)n);
         }
 
+        /// <summary>Źródła receptur kuźni, o których kowal mówi w rozmowie „Gdzie nauczę się kuć coś lepszego?” (warunek „forgehint:id”), i ich miejsca.</summary>
+        public static readonly (string id, string[] locs)[] ForgeHintSources =
+        {
+            ("born", new[] { "kazalfell" }), ("sun", new[] { "ashdath" }), ("runes", new[] { "kazalfell", "elonhall" }),
+            ("durvan", new[] { "durvan" }), ("silver", new[] { "jondur" }), ("zmij", new[] { "granndil" }),
+        };
+        /// <summary>Waga źródła maleje z odległością: e^(−km/ForgeHintRangeKm) – przy 150 km bliższe o 150 km jest ~2,7× częstsze.</summary>
+        public const float ForgeHintRangeKm = 150f;
+
+        /// <summary>Jedno źródło receptur, o którym mówi bieżący kowal (zawsze to samo): losowane wagami – najczęściej to, co blisko osady.
+        /// W Jondurze kowal sam uczy srebra, więc o nim nie opowiada.</summary>
+        public string ForgeHintSource()
+        {
+            var here = db.Location(state.location);
+            var ws = new List<(string id, double w)>();
+            double sum = 0;
+            foreach (var (id, locs) in ForgeHintSources)
+            {
+                if (id == "silver" && state.location == "jondur") continue;
+                double km = double.MaxValue;
+                foreach (var l in locs)
+                {
+                    var d = db.Location(l);
+                    if (d == null) continue;
+                    km = here == null ? 300 : Math.Min(km, Math.Sqrt((d.x - here.x) * (double)(d.x - here.x) + (d.y - here.y) * (double)(d.y - here.y)) * db.config.kmPerPixel);
+                }
+                if (km == double.MaxValue) continue;
+                double w = Math.Exp(-km / ForgeHintRangeKm);
+                ws.Add((id, w)); sum += w;
+            }
+            if (ws.Count == 0) return null;
+            double u = NpcPick(1000003) / 1000003.0 * sum;
+            foreach (var (id, w) in ws) { if (u < w) return id; u -= w; }
+            return ws[ws.Count - 1].id;
+        }
+
         /// <summary>Czy pokazać podpis na mapie: zawsze, chyba że ma warunek – wtedy po jego spełnieniu albo gdy postać zobaczyła obiekt.</summary>
         public bool LabelShown(MapLabel lb) => lb.cond == null || (lb.seen != null && Var(lb.seen) > 0) || CheckCond(lb.cond);
 
@@ -168,6 +204,7 @@ namespace Arthalion
                 case "marks": { if (SplitOp("m" + arg, out var l, out var op, out var r)) return Compare(pc.kainerMarks, op, r); return pc.kainerMarks > 0; }
                 case "contract": return HasCompletableContract(arg);
                 case "nolicence": return pc.licences.Count == 0;
+                case "forgehint": return ForgeHintSource() == arg;   // forgehint:źródło – ten kowal mówi o tym źródle receptur (najczęściej bliskim)
                 case "npcpick":   // npcpick:N:k – ten rozmówca (zawsze ten sam) należy do k-tej z N grup, np. który kowal zna które źródło receptur
                     { var pp = arg.Split(':'); return pp.Length == 2 && int.TryParse(pp[0], out int pn) && int.TryParse(pp[1], out int pk) && pn > 0 && NpcPick(pn) == pk; }
                 case "npclicence": { var g = db.God(currentNpc?.god); return g != null && pc.licences.Contains(g.element); }
@@ -271,7 +308,8 @@ namespace Arthalion
                         OnFlagHook();
                         break;
                     }
-                case "give": AddItem(args[0], args.Length > 1 ? ParseInt(args[1], 1) : 1, true); break;
+                // give:przedmiot[:ile[:jakość]] – jakość ★ (np. nagroda wykuta przez mistrza: give:red_steel_helm:1:2)
+                case "give": AddItem(args[0], args.Length > 1 ? ParseInt(args[1], 1) : 1, true, args.Length > 2 ? ParseInt(args[2]) : 0); break;
                 case "take": case "removeitem":
                     {
                         int n = args.Length > 1 ? ParseInt(args[1], 1) : 1;
@@ -652,16 +690,17 @@ namespace Arthalion
             foreach (var r in q.rewards) AddItem(r.item, Math.Max(1, r.min), true);
             if (!string.IsNullOrEmpty(q.onComplete)) RunScript(q.onComplete, null);
             qs.resolution = ResolveQuestEnding(q);
-            Journal("Ukończono: " + q.name + ".");
+            Journal("Ukończono: " + q.name + ".", false);   // komunikat „Zadanie ukończone” już był – tu tylko wpis w dzienniku
             CheckAchievement(QuestsAchievement);
         }
 
-        void FailQuest(string id, string reason = null)
+        /// <param name="detail">Krótki powód dopisywany do komunikatu („Zadanie nieudane: X – Y nie żyje”); pełny opis idzie do <c>reason</c>.</param>
+        void FailQuest(string id, string reason = null, string detail = null)
         {
             if (!state.quests.TryGetValue(id, out var qs) || qs.done || qs.failed) return;
             qs.failed = true;
             qs.resolution = Substitute(reason);
-            Msg("Zadanie nieudane: " + db.Quest(id)?.name, MsgType.Bad);
+            Msg("Zadanie nieudane: " + db.Quest(id)?.name + (string.IsNullOrEmpty(detail) ? "" : " – " + detail), MsgType.Bad);
         }
 
         public string ObjectiveText(QuestState qs, QuestObjective o, int idx)

@@ -2351,6 +2351,142 @@
   "learnCond": "flag:forgehint_born"
  },
  {
+  "id": "f_red_dagger",
+  "name": "Sztylet z Czerwonej Stali",
+  "product": "red_steel_dagger",
+  "ingredients": [
+   [
+    "red_steel_ingot"
+   ],
+   [
+    "leather_scraps"
+   ]
+  ],
+  "skill": 40,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 21,
+  "forbidden": false,
+  "minutes": 120,
+  "learn": "Wzory zbrojowni Durvanu. Bram Miedzionity, kowal z Durvanu, pokaże je temu, kto pomoże mu sprowadzić rudę z Kazallachu.",
+  "learnCond": "flag:forgehint_durvan|queststarted:sq_red_vein"
+ },
+ {
+  "id": "f_red_helm",
+  "name": "Hełm z Czerwonej Stali",
+  "product": "red_steel_helm",
+  "ingredients": [
+   [
+    "red_steel_ingot"
+   ],
+   [
+    "red_steel_ingot"
+   ],
+   [
+    "leather"
+   ]
+  ],
+  "skill": 45,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 23,
+  "forbidden": false,
+  "minutes": 210,
+  "learn": "Wzory zbrojowni Durvanu. Bram Miedzionity, kowal z Durvanu, pokaże je temu, kto pomoże mu sprowadzić rudę z Kazallachu.",
+  "learnCond": "flag:forgehint_durvan|queststarted:sq_red_vein"
+ },
+ {
+  "id": "f_red_shield",
+  "name": "Tarcza z Czerwonej Stali",
+  "product": "red_steel_shield",
+  "ingredients": [
+   [
+    "red_steel_ingot"
+   ],
+   [
+    "red_steel_ingot"
+   ],
+   [
+    "timber"
+   ],
+   [
+    "leather"
+   ]
+  ],
+  "skill": 45,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 23,
+  "forbidden": false,
+  "minutes": 240,
+  "learn": "Wzory zbrojowni Durvanu. Bram Miedzionity, kowal z Durvanu, pokaże je temu, kto pomoże mu sprowadzić rudę z Kazallachu.",
+  "learnCond": "flag:forgehint_durvan|queststarted:sq_red_vein"
+ },
+ {
+  "id": "f_red_axe",
+  "name": "Topór z Czerwonej Stali",
+  "product": "red_steel_axe",
+  "ingredients": [
+   [
+    "red_steel_ingot"
+   ],
+   [
+    "red_steel_ingot"
+   ],
+   [
+    "timber"
+   ],
+   [
+    "leather_scraps"
+   ]
+  ],
+  "skill": 50,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 24,
+  "forbidden": false,
+  "minutes": 240,
+  "learn": "Wzory zbrojowni Durvanu. Bram Miedzionity, kowal z Durvanu, pokaże je temu, kto pomoże mu sprowadzić rudę z Kazallachu.",
+  "learnCond": "flag:forgehint_durvan|queststarted:sq_red_vein"
+ },
+ {
+  "id": "f_red_greaves",
+  "name": "Nogawice z Czerwonej Stali",
+  "product": "red_steel_greaves",
+  "ingredients": [
+   [
+    "red_steel_ingot"
+   ],
+   [
+    "red_steel_ingot"
+   ],
+   [
+    "red_steel_ingot"
+   ],
+   [
+    "leather"
+   ]
+  ],
+  "skill": 50,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 24,
+  "forbidden": false,
+  "minutes": 300,
+  "learn": "Wzory zbrojowni Durvanu. Bram Miedzionity, kowal z Durvanu, pokaże je temu, kto pomoże mu sprowadzić rudę z Kazallachu.",
+  "learnCond": "flag:forgehint_durvan|queststarted:sq_red_vein"
+ },
+ {
   "id": "f_sun_shield",
   "name": "Słoneczna Tarcza",
   "product": "sun_shield",
@@ -2496,7 +2632,7 @@
   "forbidden": false,
   "minutes": 240,
   "learn": "Sołtys Tamir z Granndilu wie, jak utwardzać płatki żmijorośli. Powie ci, gdy pomożesz wsi oczyścić ścieżki.",
-  "learnCond": "queststarted:sq_zmijorosl"
+  "learnCond": "queststarted:sq_zmijorosl|flag:forgehint_zmij"
  },
  {
   "id": "f_leather",
@@ -3233,7 +3369,7 @@
   "forbidden": false,
   "minutes": 120,
   "learn": "Pokaż rudę srebra w kuźni w Jondurze. Bywa w żyłach żelaza.",
-  "learnCond": "loc:jondur|item:silver_ore"
+  "learnCond": "loc:jondur|item:silver_ore|flag:forgehint_silver"
  },
  {
   "id": "f_silver_sword",
@@ -3265,7 +3401,7 @@
   "forbidden": false,
   "minutes": 120,
   "learn": "Pokaż rudę srebra w kuźni w Jondurze. Bywa w żyłach żelaza.",
-  "learnCond": "loc:jondur|item:silver_ore"
+  "learnCond": "loc:jondur|item:silver_ore|flag:forgehint_silver"
  },
  {
   "id": "f_troll_hide_jacket",

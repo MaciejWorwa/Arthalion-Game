@@ -661,7 +661,7 @@ namespace Arthalion
             {
                 foreach (var dd in def.deathDrops)
                     if (db.Item(dd.item) != null && CheckCond(dd.cond)) DropItem(n.x, n.y, new ItemStack(dd.item, 1));
-                if (!string.IsNullOrEmpty(def.deathJournal)) { Journal(def.deathJournal); Msg(def.deathJournal, MsgType.Quest); }
+                if (!string.IsNullOrEmpty(def.deathJournal)) Journal(def.deathJournal);
                 if (!string.IsNullOrEmpty(def.deathScript)) RunScript(def.deathScript, null);
             }
             FailQuestsLinkedTo(n.npcId, n.name);
@@ -673,9 +673,8 @@ namespace Arthalion
             {
                 if (q.npcs == null || !q.npcs.Contains(id)) continue;
                 if (!state.quests.TryGetValue(q.id, out var qs) || qs.done || qs.failed) continue;
-                FailQuest(q.id, "Śmierć postaci „" + name + "” uniemożliwiła dokończenie zadania.");
-                Msg("Zadanie przepadło – " + name + " nie żyje.", MsgType.Bad);
-                Journal("„" + q.name + "”: " + name + " nie żyje, więc zadanie przepadło.");
+                FailQuest(q.id, "Śmierć postaci „" + name + "” uniemożliwiła dokończenie zadania.", name + " nie żyje");
+                Journal("„" + q.name + "”: " + name + " nie żyje, więc zadanie przepadło.", false);
             }
         }
 
@@ -736,7 +735,9 @@ namespace Arthalion
                             home = new P2(shore.x, shore.y);
                             pos = home;
                         }
-                        var n = CreateNpc(sa.npc, sa.role, sa.race, pos.x, pos.y, sa.shop, sa.dialogue, sa.god, sa.name, sa.generic, sa.outfit, sa.gender);
+                        // postać nazwana handluje tym, co ma w definicji (dawne zapisy: Bram z Durvanu miał zwykłą kuźnię, teraz własną)
+                        string shop = !sa.generic && db.Npc(sa.npc)?.shop is string defShop ? defShop : sa.shop;
+                        var n = CreateNpc(sa.npc, sa.role, sa.race, pos.x, pos.y, shop, sa.dialogue, sa.god, sa.name, sa.generic, sa.outfit, sa.gender);
                         if (n == null) continue;
                         n.hostile = sa.hostile; n.home = home;
                         if (sa.uid != 0) restored[sa.uid] = n;

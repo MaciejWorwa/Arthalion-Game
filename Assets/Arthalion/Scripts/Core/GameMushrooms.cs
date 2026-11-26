@@ -9,6 +9,8 @@ namespace Arthalion
     public partial class Game
     {
         public const string GiantMushroom = "mushroom_giant";
+        /// <summary>Ułamek olbrzymich grzybów, który zostaje po wygenerowaniu mapy (przerzedzanie jak u roślin – MapGen.ThinIngredientPlants).</summary>
+        public const float GiantMushroomKeep = 0.62f;
         public const string MushroomGlowItem = "mushroom_glow";
         public const int MushroomRegrowDays = 4;
         public const int MushroomScrapeCost = 150;

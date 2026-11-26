@@ -41,23 +41,32 @@ namespace Arthalion
             if (rng.Chance(Math.Min(1, ch))) WearSlot("weapon", 1);
         }
 
+        // Zużycie pancerza – stałe do strojenia (wyrównane do tempa zużycia broni: broń traci 1 pkt z szansą 50% za trafienie, łuk 30%).
+        /// <summary>Szansa, że trafienie w dany element pancerza go zużywa (wcześniej 85%).</summary>
+        const float ArmorWearChance = 0.7f;
+        /// <summary>Szansa, że zablokowany cios zużywa tarczę (wcześniej 90%).</summary>
+        const float ShieldWearChance = 0.7f;
+        /// <summary>Od tylu obrażeń przed pancerzem cios zużywa element o 1 pkt więcej (wcześniej 12 – od 4. poziomu prawie każdy cios).</summary>
+        const float HeavyHitDamage = 18f;
+        /// <summary>Miejsca trafienia: korpus dwa razy częściej niż nogi, głowa i płaszcz (losowane spośród założonych elementów).</summary>
+        static readonly string[] ArmorHitLocations = { "body", "body", "legs", "head", "cloak" };
+
         /// <summary>Gracz oberwał fizycznie – zużywa się tarcza (przy bloku) albo jedna część pancerza.</summary>
         void WearArmorOnHit(float rawDmg, string type, bool blocked)
         {
             var c = state.pc;
-            int amount = 1 + (rawDmg >= 12 ? 1 : 0) + (type == "acid" ? 1 : 0);
+            int amount = 1 + (rawDmg >= HeavyHitDamage ? 1 : 0) + (type == "acid" ? 1 : 0);
             if (blocked && c.equip.ContainsKey("offhand"))
             {
-                if (rng.Chance(Math.Min(1, 0.9f * WearChance("offhand")))) WearSlot("offhand", amount);
+                if (rng.Chance(Math.Min(1, ShieldWearChance * WearChance("offhand")))) WearSlot("offhand", amount);
                 return;
             }
-            // trafienie w jedną z części pancerza – tylko części, które w ogóle się zużywają
-            string[] slots = { "body", "body", "legs", "head", "cloak" };
+            // trafienie w jedną z założonych części pancerza – tylko części, które w ogóle się zużywają
             var cand = new List<string>();
-            foreach (var sl in slots) if (c.equip.TryGetValue(sl, out var st) && st != null && Gear.MaxDur(db, st) > 0) cand.Add(sl);
+            foreach (var sl in ArmorHitLocations) if (c.equip.TryGetValue(sl, out var st) && st != null && Gear.MaxDur(db, st) > 0) cand.Add(sl);
             if (cand.Count == 0) return;
             string pick = rng.Pick(cand);
-            if (rng.Chance(Math.Min(1, 0.85f * WearChance(pick)))) WearSlot(pick, amount);
+            if (rng.Chance(Math.Min(1, ArmorWearChance * WearChance(pick)))) WearSlot(pick, amount);
         }
 
         // ================================================================= praca przez czas (naprawa, ulepszenie, runy)

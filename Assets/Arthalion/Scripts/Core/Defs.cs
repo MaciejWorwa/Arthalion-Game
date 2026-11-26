@@ -320,6 +320,7 @@ namespace Arthalion
         public List<int> seasonMonths = new List<int>();       // puste = cały rok
         public List<LootEntry> yields = new List<LootEntry>();
         public float rarity = 1f;          // waga przy losowaniu
+        public float spawnKeep = 1f;       // ułamek sztuk, który zostaje po przerzedzeniu mapy (1 = bez zmian; rzadsze i cenniejsze – mniej)
         public int skill = 0;              // wymagane zielarstwo
         public int regrowDays = 7;
         public string dangerStatus;        // np. trujący dotyk

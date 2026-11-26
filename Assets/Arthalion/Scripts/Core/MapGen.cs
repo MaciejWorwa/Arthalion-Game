@@ -42,6 +42,7 @@ namespace Arthalion
         List<Building> buildings = new List<Building>();
         List<RectI> walledAreas = new List<RectI>();   // obwody murów i palisad bieżącej mapy (dom na sprzedaż wybiera dom w murach)
         long genSeed;
+        readonly HashSet<int> questPlantIds = new HashSet<int>();   // rośliny wymagane przez zadania – nie podlegają przerzedzaniu
 
         public MapGenerator(GameDB db) { this.db = db; }
 
@@ -51,6 +52,7 @@ namespace Arthalion
         {
             rng = new Rng(seed);
             genSeed = seed;
+            questPlantIds.Clear();
             lv = new Level();
             m = new MapGrid(db, w, h);
             lv.map = m;
@@ -146,8 +148,27 @@ namespace Arthalion
             // Przerzedź daktylowce po generacji, aby zachować identyfikatory obiektów w zapisach.
             long palmSeed = seed ^ Rng.Hash("date_palm");
             res.objects.RemoveAll(o => o.kind == "plant" && o.data == "date_palm" && U.Noise(palmSeed, o.x, o.y) < 0.2f);
+            ThinIngredientPlants(res, seed);
             ClearCrossingVegetation();
             return res;
+        }
+
+        /// <summary>
+        /// Przerzedza rośliny (zioła, grzyby, daktylowce) i olbrzymie grzyby – składniki alchemiczne – po wygenerowaniu mapy, więc losowania,
+        /// identyfikatory obiektów i dawne zapisy zostają bez zmian. Z każdego gatunku zostaje <c>PlantDef.spawnKeep</c> sztuk
+        /// (pospolite ~70%, rzadkie i cenne ~60%), z olbrzymich grzybów – <c>Game.GiantMushroomKeep</c>. Rośliny zadaniowe zostają.
+        /// </summary>
+        void ThinIngredientPlants(Level res, long seed)
+        {
+            long plantSeed = seed ^ Rng.Hash("plant_thin");
+            res.objects.RemoveAll(o => o.kind == "plant" && !questPlantIds.Contains(o.id)
+                && db.plants.TryGetValue(o.data ?? "", out var pd) && pd.spawnKeep < 1f && U.Noise(plantSeed, o.x, o.y) >= pd.spawnKeep);
+            long mushroomSeed = seed ^ Rng.Hash("mushroom_thin");
+            var map = res.map;
+            for (int y = 0; y < map.h; y++)
+                for (int x = 0; x < map.w; x++)
+                    if (map.HasF(x, y) && map.FId(x, y) == Game.GiantMushroom && U.Noise(mushroomSeed, x, y) >= Game.GiantMushroomKeep)
+                        map.SetF(x, y, null);
         }
 
         static bool CrossingGround(string tile) => tile is "bridge" or "bridge_east" or "bridge_south" or "bridge_stone"
@@ -530,6 +551,8 @@ namespace Arthalion
                     int farLair = Math.Max(setback, Math.Max(m.w, m.h) / 4);
                     point = null;
                     var near = lair ? lairs : new List<P2> { target };
+                    // obiekt na pośrednim piętrze lochu leży głęboko w korytarzach, a nie tuż przy zejściu – trzeba poeksplorować
+                    if (depth > 0 && !last) point = DeepStorySpot(anchor);
                     for (int relaxed = 0; relaxed < (lair && !lv.settlement ? 2 : 1) && !point.HasValue; relaxed++)
                         foreach (var t in near)
                         {
@@ -1036,6 +1059,37 @@ namespace Arthalion
                 return true;
             }
             return false;
+        }
+
+        // Wolne pole w dalszej części poziomu: wybór spośród ~30% najdalszych (drogą) od wejścia osiągalnych pól,
+        // nie przy zejściu na niższe piętro i nie przy wejściu.
+        P2? DeepStorySpot(P2 anchor)
+        {
+            var dist = new Dictionary<P2, int> { [anchor] = 0 };
+            var queue = new Queue<P2>(); queue.Enqueue(anchor);
+            var order = new List<P2>();
+            while (queue.Count > 0)
+            {
+                var c = queue.Dequeue(); order.Add(c);
+                foreach (var d in new[] { new P2(0, 1), new P2(0, -1), new P2(1, 0), new P2(-1, 0) })
+                {
+                    var n = new P2(c.x + d.x, c.y + d.y);
+                    if (!m.In(n) || dist.ContainsKey(n) || lv.Blocked(n.x, n.y) || m.G(n.x, n.y).water) continue;
+                    dist[n] = dist[c] + 1; queue.Enqueue(n);
+                }
+            }
+            var pool = new List<P2>();
+            int max = order.Count > 0 ? dist[order[order.Count - 1]] : 0;
+            for (int i = order.Count - 1; i >= 0 && pool.Count < 400; i--)
+            {
+                var p = order[i];
+                if (dist[p] < max * 0.55f) break;
+                if (lv.ObjectAt(p.x, p.y) != null || lv.entries.ContainsValue(p)
+                    || lv.pendingNpcs.Exists(n => n.x == p.x && n.y == p.y) || lv.spawns.Exists(s => s.x == p.x && s.y == p.y)) continue;
+                if (lv.entries.TryGetValue("stairs_down", out var sd) && P2.Cheb(p, sd) < 5) continue;
+                pool.Add(p);
+            }
+            return pool.Count > 0 ? pool[rng.Next(pool.Count)] : (P2?)null;
         }
 
         P2? StoryObjectSpot(P2 anchor, Predicate<P2> fits = null)

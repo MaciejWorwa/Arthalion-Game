@@ -372,7 +372,9 @@ namespace Arthalion.UnityGame
                 var d = db.Item(st.id);
                 if (d?.armor == null || d.armor.armor <= 0) continue;
                 float f = Stats.ArmorFactor(d.armor, t);
-                sb.Append("• ").Append(d.name).Append(": ").Append(d.armor.armor).Append(" pkt × ").Append(Mathf.RoundToInt(f * 100)).Append("%\n");
+                // faktyczne punkty egzemplarza: baza + jakość (★) + ulepszenie, przy uszkodzeniu osłabione (jak w Stats.Recalc)
+                float pts = (d.armor.armor + st.q + st.up) * Gear.ArmorEff(Gear.Cond(db, st));
+                sb.Append("• ").Append(d.name).Append(": ").Append(Num(pts)).Append(" pkt × ").Append(Mathf.RoundToInt(f * 100)).Append("%\n");
                 any = true;
             }
             if (!any) sb.Append(UIStyle.Col("Nie nosisz pancerza.\n", UIStyle.dim));

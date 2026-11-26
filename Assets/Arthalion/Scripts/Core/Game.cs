@@ -65,11 +65,12 @@ namespace Arthalion
             fx.Enqueue(new VisualEvent { kind = kind, from = from, to = to, text = text, color = color, radius = radius, sprite = sprite, actorUid = actorUid });
             while (fx.Count > 200) fx.Dequeue();
         }
-        public void Journal(string text)
+        /// <summary>Wpis do dziennika. Domyślnie dodatkowo pokazuje go w komunikatach; <c>announce: false</c> – tylko wpis (gdy gracz dostał już komunikat o tym samym).</summary>
+        public void Journal(string text, bool announce = true)
         {
             if (text != null && text.Contains("{g:") && state?.pc != null) text = GenderForms(text, state.pc.gender == "f", "{g:");
             state.journal.Add(Calendar.DateString(state.time) + ": " + text);
-            Msg(text, MsgType.Quest);
+            if (announce) Msg(text, MsgType.Quest);
         }
 
         public int NewUid() => uidCounter++;

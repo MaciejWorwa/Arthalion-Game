@@ -24,7 +24,8 @@
   "regrowDays": 7,
   "seasonMonths": [],
   "locations": [],
-  "underground": false
+  "underground": false,
+  "spawnKeep": 0.7
  },
  {
   "id": "zimnica",
@@ -57,7 +58,8 @@
   "regrowDays": 7,
   "seasonMonths": [],
   "locations": [],
-  "underground": false
+  "underground": false,
+  "spawnKeep": 0.7
  },
  {
   "id": "szarzyca",
@@ -97,7 +99,8 @@
   "seasonMonths": [],
   "locations": [],
   "underground": false,
-  "wiki": "Szarzyca"
+  "wiki": "Szarzyca",
+  "spawnKeep": 0.7
  },
  {
   "id": "wilczy_kwiat",
@@ -135,7 +138,8 @@
   "seasonMonths": [],
   "locations": [],
   "dangerStatus": "poison",
-  "underground": false
+  "underground": false,
+  "spawnKeep": 0.66
  },
  {
   "id": "gadzi_jezyk",
@@ -173,7 +177,8 @@
   "regrowDays": 7,
   "seasonMonths": [],
   "locations": [],
-  "underground": false
+  "underground": false,
+  "spawnKeep": 0.68
  },
  {
   "id": "modrzenica",
@@ -206,7 +211,8 @@
   ],
   "locations": [],
   "underground": false,
-  "wiki": "Modrzenica ligortańska"
+  "wiki": "Modrzenica ligortańska",
+  "spawnKeep": 0.7
  },
  {
   "id": "zastojnica",
@@ -237,7 +243,8 @@
   "locations": [],
   "dangerStatus": "slow",
   "underground": false,
-  "wiki": "Zastojnica"
+  "wiki": "Zastojnica",
+  "spawnKeep": 0.64
  },
  {
   "id": "zastojnica_cave",
@@ -268,7 +275,8 @@
   "seasonMonths": [],
   "locations": [],
   "dangerStatus": "slow",
-  "underground": true
+  "underground": true,
+  "spawnKeep": 0.62
  },
  {
   "id": "czarna_szelma",
@@ -301,7 +309,8 @@
   ],
   "dangerStatus": "hallucination",
   "underground": false,
-  "wiki": "Czarna Szelma"
+  "wiki": "Czarna Szelma",
+  "spawnKeep": 0.64
  },
  {
   "id": "zlamaniec",
@@ -334,7 +343,8 @@
   "locations": [],
   "dangerStatus": "bleed",
   "underground": false,
-  "wiki": "Złamaniec"
+  "wiki": "Złamaniec",
+  "spawnKeep": 0.65
  },
  {
   "id": "rdzawnik",
@@ -370,7 +380,8 @@
   "seasonMonths": [],
   "locations": [],
   "underground": true,
-  "wiki": "Rdzawnik"
+  "wiki": "Rdzawnik",
+  "spawnKeep": 0.61
  },
  {
   "id": "rdzawnik_surface",
@@ -400,7 +411,8 @@
   "regrowDays": 7,
   "seasonMonths": [],
   "locations": [],
-  "underground": false
+  "underground": false,
+  "spawnKeep": 0.64
  },
  {
   "id": "zludokwiat",
@@ -438,7 +450,8 @@
   "locations": [],
   "dangerStatus": "hallucination",
   "underground": false,
-  "wiki": "Złudokwiat"
+  "wiki": "Złudokwiat",
+  "spawnKeep": 0.6
  },
  {
   "id": "skalokorzen",
@@ -470,7 +483,8 @@
   "seasonMonths": [],
   "locations": [],
   "underground": true,
-  "wiki": "Skałokorzeń"
+  "wiki": "Skałokorzeń",
+  "spawnKeep": 0.68
  },
  {
   "id": "skalokorzen_surface",
@@ -500,7 +514,8 @@
   "regrowDays": 7,
   "seasonMonths": [],
   "locations": [],
-  "underground": false
+  "underground": false,
+  "spawnKeep": 0.66
  },
  {
   "id": "noctus",
@@ -532,7 +547,8 @@
   "seasonMonths": [],
   "locations": [],
   "underground": false,
-  "wiki": "Noctus"
+  "wiki": "Noctus",
+  "spawnKeep": 0.6
  },
  {
   "id": "sulfur_vent",
@@ -556,7 +572,8 @@
   "regrowDays": 7,
   "seasonMonths": [],
   "locations": [],
-  "underground": false
+  "underground": false,
+  "spawnKeep": 0.7
  },
  {
   "id": "sulfur_vent_cave",
@@ -579,7 +596,8 @@
   "regrowDays": 7,
   "seasonMonths": [],
   "locations": [],
-  "underground": true
+  "underground": true,
+  "spawnKeep": 0.7
  },
  {
   "id": "wild_hive",
@@ -661,7 +679,8 @@
   "regrowDays": 7,
   "seasonMonths": [],
   "locations": [],
-  "underground": false
+  "underground": false,
+  "spawnKeep": 0.7
  },
  {
   "id": "berries",
@@ -715,6 +734,7 @@
   "regrowDays": 7,
   "seasonMonths": [],
   "locations": [],
-  "underground": false
+  "underground": false,
+  "spawnKeep": 0.65
  }
 ]

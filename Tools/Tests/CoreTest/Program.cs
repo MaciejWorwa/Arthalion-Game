@@ -2454,6 +2454,7 @@ class Program {
     if (args.Contains("--actor-occupancy")) return fails == 0 ? 0 : 1;
     if (args.Contains("--companions")) { CompanionChecks(db); Console.WriteLine(fails == 0 ? "OK" : "BŁĘDY: " + fails); return fails == 0 ? 0 : 1; }
     if (args.Contains("--goblins")) { GoblinMushroomChecks(db); Console.WriteLine(fails == 0 ? "OK" : "BŁĘDY: " + fails); return fails == 0 ? 0 : 1; }
+    if (args.Contains("--red-steel")) { RedSteelChecks(db); Console.WriteLine(fails == 0 ? "OK" : "BŁĘDY: " + fails); return fails == 0 ? 0 : 1; }
     EssenceAndFairChecks(db);
     if (args.Contains("--essences-and-fair")) return fails == 0 ? 0 : 1;
     FlavorChecks(db);
@@ -4325,7 +4326,7 @@ class Program {
       g.EndDialogue();
 
       // słownik DSL: każdy warunek i akcja w dialogach, plotkach i zdarzeniach są znane silnikowi
-      var condKeys = new HashSet<string> { "flag","var","quest","questdone","lesson","lessondone","queststarted","item","has","near","race","prof","god","nogod","licence","home","rep","season","night","day","fullmoon","chance","loc","kingdom","shopstock","ability","recipe","horse","hardcore","marks","contract","nolicence","npclicence","wanted","killed","dead","since","status","wield","wieldmat","feature","npcpick","house","housefurn","festival","fair","npcmark","npcgod","npcblessing" };
+      var condKeys = new HashSet<string> { "forgehint", "flag","var","quest","questdone","lesson","lessondone","queststarted","item","has","near","race","prof","god","nogod","licence","home","rep","season","night","day","fullmoon","chance","loc","kingdom","shopstock","ability","recipe","horse","hardcore","marks","contract","nolicence","npclicence","wanted","killed","dead","since","status","wield","wieldmat","feature","npcpick","house","housefurn","festival","fair","npcmark","npcgod","npcblessing" };
       var cmpKeys = new HashSet<string> { "gold","level","faith","heresy","day","marks" };
       var actKeys = new HashSet<string> { "flag","unflag","var","give","take","removeitem","gold","xp","quest","stage","complete","fail","rep","faith","heresy","shop","inn","train","alchemy","contracts","initiate","setgod","licence","heal","cure","teach","recipe","msg","lore","journal","payfine","despawn","provoke","dialogue","spawn","discover","horse","bless","teleport","end","endgame","duel","clear_trail","glow_trail","release_birds","take_tiara","leave_tiara","seal_grove","sethome","kill_npc","hostile","leave","strain","attr","skill","lesson","time","stamp","dungeon","screen","buy_house","buy_furn","home_sleep","scenario","contest","npcmark","lich_orders","spawnclose" };
       condKeys.Add("bribe");
@@ -5097,23 +5098,37 @@ class Program {
       }
       Check(db.recipes["f_crossbow"].known && g.KnownRecipes("forge").Any(r => r.id == "f_crossbow"), "kusza – receptura znana od początku");
       Check(g.UnknownRecipes("forge").Count == 0 && g.UnknownRecipes("alchemy").Count == 0, "przed rozmową z kowalem nie ma nieznanych receptur");
-      // każdy kowal (zawsze ten sam) zna jedno źródło: płyty i Czerwona Stal (Born) / słoneczny komplet (Ishara) / runy (księga)
+      // każdy kowal (zawsze ten sam) zna jedno źródło – najczęściej bliskie osadzie: Born (płyty, Czerwona Stal), Ishara (słoneczny komplet),
+      // runy (księga), Bram (zbrojownia Durvanu), srebro (Jondur), żmijorośl (Granndil)
       var smd = db.dialogues["role_smith"];
       var mnode = smd.nodes.First(n => n.id == "masters");
-      var picks = new int[3];
-      for (int i = 0; i < 60; i++) {
-        g.currentNpc = new NpcActor { name = "Kowal " + i, role = "smith" };
-        int k = g.NpcPick(3); picks[k]++;
-        Check(k == g.NpcPick(3), "kowal zawsze mówi o tym samym");
-        Check(mnode.options.Count(o => o.text == "Zapamiętam." && g.CheckCond(o.cond)) == 1, "kowal mówi tylko o jednym źródle");
+      var seen = new HashSet<string>();
+      string home0 = g.state.location;
+      Dictionary<string, int> Sources(string loc) {
+        var res = new Dictionary<string, int>(); g.state.location = loc;
+        for (int i = 0; i < 80; i++) {
+          g.currentNpc = new NpcActor { name = "Kowal " + i, role = "smith" };
+          string s = g.ForgeHintSource(); seen.Add(s); res[s] = res.TryGetValue(s, out var c0) ? c0 + 1 : 1;
+          Check(s == g.ForgeHintSource(), "kowal zawsze mówi o tym samym");
+          Check(mnode.options.Count(o => o.text == "Zapamiętam." && g.CheckCond(o.cond)) == 1, "kowal mówi tylko o jednym źródle (" + loc + ")");
+        }
+        return res;
       }
-      Check(picks.All(x => x >= 8), "kowale znają różne źródła (" + string.Join("/", picks) + ")");
+      int Of(Dictionary<string, int> d, string k) => d.TryGetValue(k, out var v) ? v : 0;
+      var fort = Sources("zelazny_fort"); var kentrahs = Sources("kentrahs"); var veymark = Sources("veymark"); var grass = Sources("grassdren"); var jond = Sources("jondur");
+      foreach (var l in db.locations.Values.Where(l => l.features.Contains("smith"))) Sources(l.id);
+      Check(Of(fort, "durvan") > 40 && Of(kentrahs, "zmij") > 40 && Of(kentrahs, "durvan") < 10 && Of(veymark, "durvan") == 0 && Of(grass, "silver") > 40 && Of(jond, "silver") == 0,
+        $"kowale mówią najczęściej o bliskich źródłach (Fort: Bram {Of(fort, "durvan")}/80, Kentrahs: Tamir {Of(kentrahs, "zmij")}, Bram {Of(kentrahs, "durvan")}; Veymark: Bram {Of(veymark, "durvan")}; Grassdren: srebro {Of(grass, "silver")})");
+      Check(Game.ForgeHintSources.All(s => seen.Contains(s.id)), "każde źródło receptur zna któryś kowal (" + string.Join(",", seen) + ")");
+      g.state.location = home0;
       g.currentNpc = new NpcActor { name = "Kowal 1", role = "smith" };
       var said = mnode.options.First(o => o.text == "Zapamiętam." && g.CheckCond(o.cond));
       g.RunScript(said.act, g.currentNpc); g.currentNpc = null;
       var unk = g.UnknownRecipes("forge");
-      string topic = said.act.Split(';')[0].Substring(5);
-      Check(unk.Count > 0 && unk.All(r => r.learnCond == "flag:" + topic) && !unk.Any(r => r.id == "f_steel_sword" || r.id == "f_warhammer"), "po rozmowie z kowalem tylko jego źródło (" + topic + ": " + unk.Count + ")");
+      var topics = said.act.Split(';').Where(a => a.StartsWith("flag:")).Select(a => a.Substring(5)).ToList();
+      Check(topics.Count == 1, "kowal ustawia wskazówkę tylko jednego źródła");
+      string topic = string.Join("+", topics);
+      Check(unk.Count > 0 && unk.All(r => topics.Any(t => r.learnCond.Split('|').Contains("flag:" + t)) || r.learnCond.Split('|').Any(c => g.CheckCond(c) && !c.StartsWith("flag:"))) && !unk.Any(r => r.id == "f_steel_sword" || r.id == "f_warhammer"), "po rozmowie z kowalem tylko jego źródło (" + topic + ": " + unk.Count + ")");
       for (int i = 1; i < unk.Count; i++) Check(unk[i - 1].skill <= unk[i].skill, "nieznane receptury od najłatwiejszej");
       Check(!g.state.journal.Any(j => (j ?? "").Contains("Kowal radzi")), "rada kowala nie trafia do dziennika");
       g.RunScript("quest:sq_zmijorosl", null);
@@ -6185,7 +6200,9 @@ class Program {
       var gq = G9("galithia", 64);
       gq.StartQuest("sq_flour");
       gq.ApplyDamage(Npc9(gq, "kucharka_bryn"), 9999, "cut", gq.player);
-      Check(gq.state.quests["sq_flour"].failed && gq.log.Any(m => m.text.StartsWith("Zadanie przepadło")), "śmierć zleceniodawcy kończy zadanie porażką");
+      Check(gq.state.quests["sq_flour"].failed && gq.log.Any(m => m.text.StartsWith("Zadanie nieudane") && m.text.Contains("nie żyje")), "śmierć zleceniodawcy kończy zadanie porażką");
+      Check(gq.log.Count(m => m.text.StartsWith("Zadanie nieudane") || m.text.StartsWith("Zadanie przepadło")) == 1 && gq.state.journal.Any(j => j.Contains("nie żyje, więc zadanie przepadło")),
+        "śmierć zleceniodawcy: jeden komunikat w dzienniku wiadomości, wpis w dzienniku zostaje");
       var independentQuests = new HashSet<string> { "sq_lost_wagon", "sq_last_powdermaster", "sq_great_vulture" };
       Check(db.quests.Values.Where(q => !q.main && !independentQuests.Contains(q.id)).All(q => q.npcs != null && q.npcs.Count > 0 &&
         q.npcs.All(id => db.npcs.ContainsKey(id) || !string.IsNullOrEmpty(db.Monster(id)?.dialogue))),
@@ -7298,6 +7315,7 @@ class Program {
     } catch (Exception e) { Check(false, "źródła wyposażenia: " + e); }
     CompanionChecks(db);
     GoblinMushroomChecks(db);
+    RedSteelChecks(db);
     // 10. odmiana imion bogów: „Ołtarz Pansusa”, nie „Ołtarz Pansus”
     foreach (var g in db.gods.Values) Check(db.GodGen(g.id) != g.name || g.id == "none", "brak dopełniacza dla boga " + g.id);
     Console.WriteLine(fails == 0 ? "WSZYSTKIE TESTY OK" : ("BŁĘDY: " + fails));
@@ -7978,12 +7996,14 @@ class Program {
       int sneakChance = sg.VultureNoticeChance();
       Check(sneakChance < 100 && sneakChance >= 10, "Sęp: skradanie zmniejsza ryzyko (" + sneakChance + "%)");
       sg.AddStatus(sv, "sleep", 20);
-      Check(sg.VultureNoticeChance() == 0, "Sęp: śpiący nic nie zauważy");
+      Check(sg.VultureNoticeChance() == Game.VultureMinNoticeChance, "Sęp: śpiący – zostaje najmniejsze ryzyko (" + sg.VultureNoticeChance() + "%), nie 0");
       StandNear(sg, snest.Pos());
       sg.Interact(snest);
       Check(snest.items.Count == 0 && !sg.IsHostileToPlayer(sv), "Sęp: niezauważona kradzież – Sęp dalej neutralny");
       Check(sg.state.quests[Game.VultureQuest].done && sg.QuestResolution(sg.state.quests[Game.VultureQuest]).Contains("niczego nie zauważył"),
         "zadanie Sępa: niezauważona kradzież kończy zadanie");
+      Check(sg.log.Count(m => m.text.StartsWith("Zadanie ukończone")) == 1 && !sg.log.Any(m => m.text.StartsWith("Ukończono:")) && sg.state.journal.Any(j => j.EndsWith("Ukończono: Gniazdo Wielkiego Sępa.")),
+        "ukończenie zadania: jeden komunikat (bez drugiego „Ukończono”), wpis w dzienniku zostaje");
       var lg = Roof(64);
       lg.SetVar(Game.VultureLootedVar, 1);
       lg.RunScript("vulture_quest", null);
@@ -8004,5 +8024,172 @@ class Program {
       Check(sg.IsHostileToPlayer(sv) && sg.VultureOfferingBlocker() != null, "Sęp: zaatakowany znowu atakuje i nie przyjmie kolejnego daru");
       Console.WriteLine("  część 59: OK (grzyby " + mushLoc + ", Gnyk, dar dla Sępa)");
     } catch (Exception e) { Check(false, "część 59: " + e); }
+  }
+
+  // ---------------------------------------------------------------- część 64: Czerwona Stal u Brama, podgląd jakości, wóz w scenach
+  static void RedSteelChecks(GameDB db) {
+    try {
+      Game NG(long seed = 64) {
+        var g0 = new Game(db);
+        g0.NewGame(new Game.NewGameOptions { name = "Płatnerz", race = "dwarf", profession = "blacksmith", homeland = "ligort", seed = seed });
+        return g0;
+      }
+      void Select(Game g0, string next, string act = null) {
+        int i = g0.dialogue.options.FindIndex(o => o.next == next && (act == null || (o.act ?? "").Contains(act)));
+        if (i < 0) throw new InvalidOperationException("brak opcji " + next + " w " + g0.dialogue?.def.id + "/" + g0.dialogue?.node.id);
+        g0.ChooseOption(i);
+      }
+      void Go(Game g0, string loc) { g0.EnterLocation(loc, "gate"); foreach (var a in g0.level.actors) if (a is MonsterActor) a.dead = true; }
+      NpcActor Bram(Game g0) => g0.level.actors.OfType<NpcActor>().First(a => a.npcId == "durvan_smith_bram");
+
+      // ---- dane: pięć wzorów zbrojowni, każdy wyrób z Czerwonej Stali da się wykuć, zadanie, sklep, obiekty w Kazallachu
+      string[] bramRecipes = { "f_red_dagger", "f_red_helm", "f_red_shield", "f_red_axe", "f_red_greaves" };
+      foreach (var id in bramRecipes) {
+        Check(db.recipes.TryGetValue(id, out var r) && r.station == "forge" && !r.known && r.minutes > 0 && r.ingredients.Any(gr => gr.Contains("red_steel_ingot"))
+          && r.learn.Contains("Bram") && r.learnCond.Contains("flag:forgehint_durvan"), "Czerwona Stal: receptura " + id);
+        var pd = db.Item(db.recipes[id].product);
+        int cost = db.recipes[id].ingredients.Sum(gr => gr.Min(x => db.Item(x).value));
+        Check(pd != null && pd.value > cost, "Czerwona Stal: " + id + " wart więcej niż składniki (" + pd?.value + " > " + cost + ")");
+      }
+      foreach (var it in db.items.Values.Where(i => i.id.StartsWith("red_steel_") && (i.weapon != null || i.armor != null)))
+        Check(db.recipes.Values.Any(r => r.product == it.id), "Czerwona Stal: każdy wyrób da się wykuć – " + it.id);
+      var rq = db.Quest("sq_red_vein");
+      Check(rq != null && rq.stages.Count == 3 && rq.stages[0].marker == "kazallach" && rq.stages[2].marker == "durvan" && rq.npcs.Contains("durvan_smith_bram")
+        && bramRecipes.All(id => rq.onComplete.Contains("recipe:" + id)), "Krwawa żyła: trzy etapy, uczy pięciu wzorów zbrojowni");
+      Check(db.Npc("durvan_smith_bram").shop == "smith_durvan" && db.shops["smith_durvan"].stock.Count(e => e.item == "red_steel_ingot") == 2
+        && db.shops["smith_durvan"].stock.All(e => e.cond == null || e.cond.Contains("sq_red_vein")), "Bram: własna kuźnia ze sztabami Czerwonej Stali");
+      var kaz = db.locations["kazallach"];
+      Check(kaz.storyObjects.Any(s => s.dialogue == "dlg_red_vein_log" && s.depth == 1 && s.late) && kaz.storyObjects.Any(s => s.dialogue == "dlg_red_vein" && s.depth == -1 && s.late)
+        && SpriteExists("objects", "blood_vein") && SpriteExists("items", "red_vein_ore"), "Kazallach: księga sztygara i krwawa żyła (z grafikami) dokładane na końcu");
+
+      // ---- mapy Kazallachu: nowe obiekty na swoich poziomach, osiągalne; dawne obiekty (żyły, pułapki) na swoich miejscach
+      var gen = new MapGenerator(db);
+      for (int s = 1; s <= 4; s++)
+        for (int depth = 1; depth <= kaz.dungeon.levels; depth++) {
+          long seed = s * 7919L + depth * 104729;
+          var lv = gen.Generate(kaz, depth, seed, false);
+          var saved = kaz.storyObjects; kaz.storyObjects = new List<StoryObjectDef>();
+          var bare = gen.Generate(kaz, depth, seed, false);
+          kaz.storyObjects = saved;
+          var extra = lv.objects.Where(o => (o.script ?? "").StartsWith("dialogue:dlg_red_vein")).ToList();
+          Check(bare.objects.All(o => lv.objects.Any(n => n.id == o.id && n.x == o.x && n.y == o.y && n.kind == o.kind)), $"Kazallach {depth} ({s}): dawne obiekty bez zmian");
+          string want = depth == 1 ? "dialogue:dlg_red_vein_log" : depth == kaz.dungeon.levels ? "dialogue:dlg_red_vein" : null;
+          P2 from = lv.entries.TryGetValue("start", out var st0) ? st0 : lv.entries.Values.First();
+          Check(want == null ? extra.Count == 0 : extra.Count == 1 && extra[0].script == want && Reachable(lv, from, extra[0].Pos()),
+            $"Kazallach {depth} ({s}): {want ?? "bez obiektów zadania"} osiągalny");
+          if (depth == 1 && extra.Count == 1) { int cd = P2.Cheb(from, extra[0].Pos()); Console.WriteLine($"  [księga sztygara] seed {s}: odległość od wejścia {cd}"); Check(cd >= 14, $"Kazallach 1 ({s}): księga sztygara daleko od wejścia"); }
+        }
+
+      // ---- rozmowa z Bramem: nie odsyła do siebie, mówi o Bornie i o sobie, zleca zadanie
+      var g = NG();
+      Go(g, "durvan");
+      Check(Bram(g).shop == "smith_durvan", "Bram handluje z własnej kuźni");
+      g.StartDialogue(Bram(g));
+      Check(!g.dialogue.options.Any(o => o.next == "masters") && g.dialogue.options.Any(o => o.next == "bram_masters"), "Bram nie odsyła do samego siebie");
+      Select(g, "bram_masters"); Select(g, "start", "forgehint_durvan");
+      var unknown = g.UnknownRecipes("forge");
+      Check(bramRecipes.All(id => unknown.Any(r => r.id == id)) && unknown.Any(r => r.id == "f_red_steel"), "Bram mówi o Bornie i o sobie – wzory widać w kuźni");
+      Select(g, "bram_red"); Select(g, "end", "quest:sq_red_vein");
+      var qs = g.state.quests["sq_red_vein"];
+      Check(qs.stage == "log" && g.Loc("kazallach").discovered, "Krwawa żyła: zadanie rusza, Kazallach na mapie");
+      g.StartDialogue(Bram(g));
+      Check(!g.dialogue.options.Any(o => o.next == "bram_red") && g.dialogue.options.Any(o => o.next == "bram_wait") && !g.dialogue.options.Any(o => o.next == "bram_vein"),
+        "Bram: w trakcie zadania pyta o rudę");
+      g.EndDialogue();
+      // ---- księga sztygara, żyła (kilof), bryła
+      g.RunScript("dialogue:dlg_red_vein_log", null);
+      Select(g, "end", "flag:red_vein_log");
+      Check(qs.stage == "vein" && g.state.journal.Any(j => (j ?? "").Contains("Odrun")), "Krwawa żyła: po księdze sztygara – żyła na dnie");
+      while (g.CountItem("pickaxe") > 0) g.RemoveItem("pickaxe", 1);
+      g.RunScript("dialogue:dlg_red_vein", null);
+      Check(!g.dialogue.options.Any(o => o.next == "taken") && g.dialogue.options.Any(o => o.next == "nopick"), "żyła: bez kilofa nie wykujesz bryły");
+      g.EndDialogue();
+      g.AddItem("pickaxe", 1, false);
+      g.RunScript("dialogue:dlg_red_vein", null);
+      Select(g, "taken"); Select(g, "end");
+      Check(g.CountItem("red_vein_ore") == 1 && qs.stage == "report", "żyła: bryła w plecaku, zostaje raport u Brama");
+      g.RunScript("dialogue:dlg_red_vein", null);
+      Check(!g.dialogue.options.Any(o => o.next == "taken" || o.next == "nopick"), "żyła: drugiej bryły nie wykujesz, gdy jedną masz");
+      g.EndDialogue();
+      // ---- nagroda: przedmiot ★★ do wyboru i pięć wzorów
+      g.StartDialogue(Bram(g));
+      Select(g, "bram_vein"); Select(g, "bram_done", "red_steel_helm");
+      var helm = g.state.pc.inventory.FirstOrDefault(s0 => s0.id == "red_steel_helm");
+      Check(helm != null && helm.q == 0 && qs.done && g.CountItem("red_vein_ore") == 0 && bramRecipes.All(g.state.pc.recipes.Contains),
+        "Bram: zwykły hełm i pięć wzorów zbrojowni");
+      Check(!g.UnknownRecipes("forge").Any(r => bramRecipes.Contains(r.id)), "poznane wzory znikają z listy nieznanych");
+      g.EndDialogue();
+      // ---- Born i inni kowale wspominają Brama
+      var born = db.dialogues["dlg_born"];
+      Check(born.nodes.First(n => n.id == "start").options.Any(o => o.next == "bram") && born.nodes.First(n => n.id == "bram").options.Any(o => (o.act ?? "").Contains("forgehint_durvan")),
+        "Born odsyła po hełmy i tarcze do Brama");
+      var masters = db.dialogues["role_smith"].nodes.First(n => n.id == "masters");
+      Check(!masters.text.Contains("Bram") && masters.alts.Any(a => a.cond == "forgehint:durvan" && a.text.Contains("Bram") && !a.text.Contains("Born")),
+        "kowale: o Bornie i o Bramie osobno – każdy kowal o jednym");
+
+      // ---- sklep Brama: sztaba czasem, po zadaniu częściej i ruda; warunek nie zmienia reszty towaru
+      int Stocked(Game g0, string item) { int n = 0; for (int d = 0; d < 400; d += 5) { g0.state.time.day = d; if (g0.ShopStock("smith_durvan").Any(x => x.id == item)) n++; } return n; }
+      var g2 = NG(65); Go(g2, "durvan");
+      int ingotBefore = Stocked(g2, "red_steel_ingot"), oreBefore = Stocked(g2, "red_ore");
+      g2.state.time.day = 1000; g2.Loc("durvan").shopStock.Remove("smith_durvan");
+      var stockBefore = g2.ShopStock("smith_durvan").Where(x => !x.id.StartsWith("red_")).Select(x => x.id + ":" + x.count).ToList();
+      g2.RunScript("quest:sq_red_vein;complete:sq_red_vein", null);
+      g2.Loc("durvan").shopStock.Remove("smith_durvan");
+      var stockAfter = g2.ShopStock("smith_durvan").Where(x => !x.id.StartsWith("red_")).Select(x => x.id + ":" + x.count).ToList();
+      g2.Loc("durvan").shopStock.Remove("smith_durvan");
+      int ingotAfter = Stocked(g2, "red_steel_ingot"), oreAfter = Stocked(g2, "red_ore");
+      Check(ingotBefore >= 6 && ingotBefore <= 28 && oreBefore == 0 && ingotAfter > ingotBefore && ingotAfter >= 22 && ingotAfter <= 48 && oreAfter == 0,
+        $"sklep Brama: sztaba {ingotBefore}/80 → {ingotAfter}/80, ruda {oreBefore} → {oreAfter}");
+      Check(stockBefore.SequenceEqual(stockAfter), "sklep Brama: warunek nie zmienia reszty towaru");
+
+      // ---- podgląd jakości: ta sama reguła co przy kuciu
+      var gq = NG(66); Go(gq, "durvan");
+      gq.state.pc.skills["smithing"] = 72; gq.stats.Recalc();
+      Check(gq.ExpectedCraftQuality(db.recipes["f_red_helm"]) == 2 && gq.ExpectedCraftQuality(db.recipes["f_red_steel"]) == 0 && gq.ExpectedCraftQuality(db.recipes["c_meat"]) == 0,
+        "podgląd: hełm ★★ przy Kowalstwie 72, sztaba i pieczeń zwykłe");
+      gq.state.pc.skills["smithing"] = 50; gq.stats.Recalc();
+      Check(gq.ExpectedCraftQuality(db.recipes["f_red_helm"]) == 1, "podgląd: ★ przy Kowalstwie 50");
+      var anvil = gq.level.objects.FirstOrDefault(o => o.kind == "station" && o.data == "forge");
+      Check(anvil != null, "kuźnia w Durvanie");
+      if (anvil != null) {
+        var spot = gq.FreeSpotNear(new P2(anvil.x, anvil.y)); gq.player.x = spot.x; gq.player.y = spot.y;
+        gq.state.pc.recipes.Add("f_red_helm"); gq.AddItem("red_steel_ingot", 2, false); gq.AddItem("leather", 1, false);
+        int expect = gq.ExpectedCraftQuality(db.recipes["f_red_helm"]);
+        Check(gq.Craft("f_red_helm") && gq.state.pc.inventory.Any(x => x.id == "red_steel_helm" && x.q == expect), "kucie: jakość taka jak w podglądzie (" + expect + ")");
+      }
+      var alch = db.recipes.Values.FirstOrDefault(r => (r.station ?? "alchemy") == "alchemy" && r.optional.Count > 0);
+      if (alch != null) {
+        gq.state.pc.skills["alchemy"] = 50; gq.stats.Recalc();
+        int q0 = gq.ExpectedCraftQuality(alch);
+        gq.AddItem(alch.optional[0], 1, false);
+        Check(gq.ExpectedCraftQuality(alch) == q0 + 1 && gq.CraftOptional(alch) == alch.optional[0], "podgląd: dodatek alchemiczny podnosi jakość");
+      }
+
+      // ---- wóz w scenach: gracz nie zamieni się z nim miejscami, a zepchnięty z drogi wraca na trasę
+      var gw = NG(67);
+      gw.EnterLocation("hondfell", "gate");
+      gw.RunScript("quest:sq_front_convoy;stage:sq_front_convoy:escort;scenario:convoy", null);
+      var wagon = gw.level.actors.OfType<MonsterActor>().Single(m => !m.dead && m.role == "escort");
+      gw.player.x = wagon.x; gw.player.y = wagon.y + 1;
+      var wagonAt = wagon.Pos; var playerAt = gw.player.Pos;
+      gw.TryMove(0, -1);
+      Check(wagon.Pos == wagonAt && gw.player.Pos == playerAt && gw.level.route.Contains(wagon.Pos), "wóz: nie zamienisz się z nim miejscami");
+      gw.player.x = wagon.x + 3; gw.player.y = wagon.y + 1;
+      var off = P2.Dirs8.Select(d => new P2(wagon.x + d.x, wagon.y + d.y)).First(p => !gw.level.route.Contains(p) && !gw.level.Blocked(p.x, p.y) && gw.level.ActorAt(p.x, p.y) == null);
+      wagon.x = off.x; wagon.y = off.y;
+      gw.ActorTakeTurnPublic(wagon);
+      Check(gw.level.route.Contains(wagon.Pos), "wóz: zepchnięty z drogi wraca na trasę");
+
+      Console.WriteLine($"  część 64: OK (wzory zbrojowni Brama, „Krwawa żyła”, sklep {ingotBefore}→{ingotAfter}/80, podgląd jakości, wóz w scenach)");
+    } catch (Exception e) { Check(false, "część 64: " + e); }
+  }
+
+  static bool SpriteExists(string cat, string name) {
+    for (var d = new DirectoryInfo(AppContext.BaseDirectory); d != null; d = d.Parent) {
+      var p = Path.Combine(d.FullName, "Assets", "Resources", "Arthalion", "Sprites", cat, name + ".png");
+      if (File.Exists(p)) return true;
+      if (Directory.Exists(Path.Combine(d.FullName, "Assets", "Resources", "Arthalion", "Data"))) return Directory.Exists(Path.Combine(d.FullName, "Assets", "Resources", "Arthalion", "Sprites")) ? false : true;
+    }
+    return true;
   }
 }

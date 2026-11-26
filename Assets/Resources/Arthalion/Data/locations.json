@@ -1971,7 +1971,23 @@
   "bosses": [],
   "rareMonsters": {
    "red_dragon": 0.12
-  }
+  },
+  "storyObjects": [
+   {
+    "depth": 1,
+    "name": "Księga zmian sztygara",
+    "dialogue": "dlg_red_vein_log",
+    "sprite": "crew_manifest",
+    "late": true
+   },
+   {
+    "depth": -1,
+    "name": "Krwawa żyła",
+    "dialogue": "dlg_red_vein",
+    "sprite": "blood_vein",
+    "late": true
+   }
+  ]
  },
  {
   "id": "grody_drimharow",

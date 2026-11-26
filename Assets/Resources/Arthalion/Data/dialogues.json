@@ -723,12 +723,37 @@
           {
             "text": "Gdzie nauczę się kuć coś lepszego?",
             "next": "masters",
+            "cond": "!npc:durvan_smith_bram",
+            "once": false
+          },
+          {
+            "text": "Gdzie nauczę się kuć coś lepszego?",
+            "next": "bram_masters",
+            "cond": "npc:durvan_smith_bram",
             "once": false
           },
           {
             "text": "Pokażesz mi, jak pokrywać ostrza srebrem?",
             "next": "silver",
             "cond": "loc:jondur;!recipe:f_silver_sword|!recipe:f_silver_dagger",
+            "once": false
+          },
+          {
+            "text": "Kujesz z Czerwonej Stali?",
+            "next": "bram_red",
+            "cond": "npc:durvan_smith_bram;!queststarted:sq_red_vein",
+            "once": false
+          },
+          {
+            "text": "[Krwawa żyła] Mam bryłę z krwawej żyły.",
+            "next": "bram_vein",
+            "cond": "npc:durvan_smith_bram;quest:sq_red_vein;item:red_vein_ore",
+            "once": false
+          },
+          {
+            "text": "Co z rudą z Kazallachu?",
+            "next": "bram_wait",
+            "cond": "npc:durvan_smith_bram;quest:sq_red_vein;!item:red_vein_ore",
             "once": false
           },
           {
@@ -781,6 +806,10 @@
           {
             "cond": "night",
             "text": "{n:Kowal|Kowalka} gasi palenisko. „Na dziś koniec. Ale mów, skoro już jesteś.”"
+          },
+          {
+            "cond": "npc:durvan_smith_bram;questdone:sq_red_vein",
+            "text": "Bram unosi młot na powitanie. „Wozy z Kazallachu znów zjeżdżają do Durvanu. Zbrojownia pracuje, a ja mam czym handlować. Czego ci trzeba?”"
           }
         ]
       },
@@ -855,51 +884,243 @@
           {
             "text": "Zapamiętam.",
             "next": "start",
-            "cond": "npcpick:3:0;!flag:forgehint_born",
+            "cond": "forgehint:born;!flag:forgehint_born",
             "act": "flag:forgehint_born;msg:Nowe receptury do poznania widać w oknie kuźni (Rzemiosło → Kowalstwo).",
             "once": false
           },
           {
             "text": "Zapamiętam.",
             "next": "start",
-            "cond": "npcpick:3:1;!flag:forgehint_sun",
+            "cond": "forgehint:sun;!flag:forgehint_sun",
             "act": "flag:forgehint_sun;msg:Nowe receptury do poznania widać w oknie kuźni (Rzemiosło → Kowalstwo).",
             "once": false
           },
           {
             "text": "Zapamiętam.",
             "next": "start",
-            "cond": "npcpick:3:2;!flag:forgehint_runes",
+            "cond": "forgehint:runes;!flag:forgehint_runes",
             "act": "flag:forgehint_runes;msg:Nowe receptury do poznania widać w oknie kuźni (Rzemiosło → Kowalstwo).",
             "once": false
           },
           {
-            "text": "Dzięki.",
+            "text": "Zapamiętam.",
             "next": "start",
-            "cond": "npcpick:3:0;flag:forgehint_born",
+            "cond": "forgehint:durvan;!flag:forgehint_durvan",
+            "act": "flag:forgehint_durvan;msg:Nowe receptury do poznania widać w oknie kuźni (Rzemiosło → Kowalstwo).",
+            "once": false
+          },
+          {
+            "text": "Zapamiętam.",
+            "next": "start",
+            "cond": "forgehint:silver;!flag:forgehint_silver",
+            "act": "flag:forgehint_silver;msg:Nowe receptury do poznania widać w oknie kuźni (Rzemiosło → Kowalstwo).",
+            "once": false
+          },
+          {
+            "text": "Zapamiętam.",
+            "next": "start",
+            "cond": "forgehint:zmij;!flag:forgehint_zmij",
+            "act": "flag:forgehint_zmij;msg:Nowe receptury do poznania widać w oknie kuźni (Rzemiosło → Kowalstwo).",
             "once": false
           },
           {
             "text": "Dzięki.",
             "next": "start",
-            "cond": "npcpick:3:1;flag:forgehint_sun",
+            "cond": "forgehint:born;flag:forgehint_born",
             "once": false
           },
           {
             "text": "Dzięki.",
             "next": "start",
-            "cond": "npcpick:3:2;flag:forgehint_runes",
+            "cond": "forgehint:sun;flag:forgehint_sun",
+            "once": false
+          },
+          {
+            "text": "Dzięki.",
+            "next": "start",
+            "cond": "forgehint:runes;flag:forgehint_runes",
+            "once": false
+          },
+          {
+            "text": "Dzięki.",
+            "next": "start",
+            "cond": "forgehint:durvan;flag:forgehint_durvan",
+            "once": false
+          },
+          {
+            "text": "Dzięki.",
+            "next": "start",
+            "cond": "forgehint:silver;flag:forgehint_silver",
+            "once": false
+          },
+          {
+            "text": "Dzięki.",
+            "next": "start",
+            "cond": "forgehint:zmij;flag:forgehint_zmij",
             "once": false
           }
         ],
         "alts": [
           {
-            "cond": "npcpick:3:1",
+            "cond": "forgehint:sun",
             "text": "{n:Kowal|Kowalka} odkłada szczypce. „Słoneczne tarcze i pancerze robią Strażnicy Wydm w Ashdath, z płyt tarczogrzbietów. Starsza Ishara pokaże ci, gdzie je wiercić, jeśli przyniesiesz jej płytę. Tarczogrzbiety żyją na Pustyni Barin-Amal i na Wyspie Thadwen.”"
           },
           {
-            "cond": "npcpick:3:2",
+            "cond": "forgehint:runes",
             "text": "{n:Kowal|Kowalka} odkłada szczypce. „Runy? Ich znaki spisano w lanarskiej księdze. Szukaj jej u Borna Żelazobrodego w Kazalfell albo w bibliotece Wysokiej Akademii w Elonhall.”"
+          },
+          {
+            "cond": "forgehint:durvan",
+            "text": "{n:Kowal|Kowalka} odkłada szczypce. „Czerwoną Stal kują w Durvanie. Bram Miedzionity ze zbrojowni robi z niej hełmy, nogawice, tarcze, sztylety i topory dla straży murów. Obcym wzorów nie pokazuje, ale słyszałem, że brakuje mu rudy z Kazallachu.”"
+          },
+          {
+            "cond": "forgehint:silver",
+            "text": "{n:Kowal|Kowalka} odkłada szczypce. „W sztolniach Jonduru obok złota trafia się srebro. Tamtejszy kowal pokaże ci, jak pokryć nim stal, jeśli przyniesiesz mu rudę. Przydaje się na to, co wychodzi z kurhanów.”"
+          },
+          {
+            "cond": "forgehint:zmij",
+            "text": "{n:Kowal|Kowalka} odkłada szczypce. „Pancerze z płatków żmijorośli robią w Granndilu. Sołtys Tamir wie, jak je utwardzać, ale powie tylko temu, kto pomoże wsi oczyścić ścieżki z tego zielska.”"
+          }
+        ]
+      },
+      {
+        "id": "bram_masters",
+        "text": "Bram odkłada szczypce. „Wytopu Czerwonej Stali uczy dziś Born Żelazobrody w Kazalfell. Durvan długo pilnował tej tajemnicy, ale Żelazobrodzi znają ją od pokoleń, a Born lubi pieniądze. Leje sztaby i kuje z nich miecze i zbroje. My w zbrojowni kujemy resztę: hełmy, nogawice, tarcze, sztylety i topory dla straży murów. Reszty dowiesz się od innych kowali.”",
+        "options": [
+          {
+            "text": "Zapamiętam.",
+            "next": "start",
+            "cond": "!flag:forgehint_born|!flag:forgehint_durvan",
+            "act": "flag:forgehint_born;flag:forgehint_durvan;msg:Nowe receptury do poznania widać w oknie kuźni (Rzemiosło → Kowalstwo).",
+            "once": false
+          },
+          {
+            "text": "A mnie pokażesz wzory zbrojowni?",
+            "next": "bram_red",
+            "cond": "!queststarted:sq_red_vein",
+            "once": false
+          },
+          {
+            "text": "Dzięki.",
+            "next": "start",
+            "cond": "flag:forgehint_born;flag:forgehint_durvan",
+            "once": false
+          }
+        ]
+      },
+      {
+        "id": "bram_red",
+        "text": "Bram stuka szczypcami w hełm na kowadle. Blacha ma barwę zaschniętej krwi. „Wzorów zbrojowni nie pokazuje się obcym. Ale mam kłopot, a kłopot nie wybiera. Od miesiąca z Kazallachu nie przyszedł ani jeden wóz rudy. Sztygar Odrun napisał, że czerwce przy zachodnim szybie poczerniały i że schodzą za nimi niżej. Potem już nic.”\n\n„Zejdź do Wnętrza Żelaznego Wulkanu. Dowiedz się, co się stało z Odrunem, i przynieś mi bryłę z żyły, którą znaleźli. Weź kilof. Jak się sprawisz, pokażę ci wzory i wykuję ci coś z tej rudy.”",
+        "options": [
+          {
+            "text": "Zejdę do Kazallachu.",
+            "next": "end",
+            "act": "quest:sq_red_vein;flag:forgehint_durvan;discover:kazallach;msg:Nowe receptury do poznania widać w oknie kuźni (Rzemiosło → Kowalstwo).",
+            "once": false
+          },
+          {
+            "text": "Czerwce poczerniały? Co to znaczy?",
+            "next": "bram_czerwce",
+            "once": false
+          },
+          {
+            "text": "Nie teraz.",
+            "next": "start",
+            "once": false
+          }
+        ],
+        "alts": [
+          {
+            "cond": "questdone:sq_ancestors_hammer",
+            "text": "Bram stuka szczypcami w hełm na kowadle. Blacha ma barwę zaschniętej krwi. „Pamiętam twoją klamrę. Wzorów zbrojowni nie pokazuje się obcym, ale ty już nie jesteś {g:obcy|obca}. Mam kłopot. Od miesiąca z Kazallachu nie przyszedł ani jeden wóz rudy. Sztygar Odrun napisał, że czerwce przy zachodnim szybie poczerniały i że schodzą za nimi niżej. Potem już nic.”\n\n„Zejdź do Wnętrza Żelaznego Wulkanu. Dowiedz się, co się stało z Odrunem, i przynieś mi bryłę z żyły, którą znaleźli. Weź kilof. Jak się sprawisz, pokażę ci wzory i wykuję ci coś z tej rudy.”"
+          }
+        ]
+      },
+      {
+        "id": "bram_czerwce",
+        "text": "„Czerwce jedzą rdzawniki, a rdzawniki rosną tam, gdzie z żyły sączy się żelazo. Im bogatsza żyła, tym ciemniejszy pancerz. Czarne czerwce znaczą krwawą żyłę. Taka trafia się raz na pokolenie.”",
+        "options": [
+          {
+            "text": "Rozumiem.",
+            "next": "bram_red",
+            "once": false
+          }
+        ]
+      },
+      {
+        "id": "bram_wait",
+        "text": "„Bez bryły nie mam z czego lać. Wnętrze Żelaznego Wulkanu jest na północ stąd. Wracaj, kiedy wykujesz bryłę.”",
+        "options": [
+          {
+            "text": "Wrócę z bryłą.",
+            "next": "start",
+            "once": false
+          }
+        ],
+        "alts": [
+          {
+            "cond": "quest:sq_red_vein=log",
+            "text": "„Wnętrze Żelaznego Wulkanu jest na północ stąd. Odrun pisze wszystko w księdze zmian i nie rusza się bez niej. Jeśli coś po nim zostało, to właśnie ta księga.”"
+          },
+          {
+            "cond": "quest:sq_red_vein=vein",
+            "text": "„Odrun wyprowadził ludzi, a wódz Morgrasów siedzi przy żyle?” Bram spluwa w palenisko. „Krew góry, też coś. To ruda. Zejdź na samo dno, weź kilof i przynieś mi bryłę.”"
+          }
+        ]
+      },
+      {
+        "id": "bram_vein",
+        "text": "Bram obraca bryłę w dłoniach i długo milczy. Czerwce w szczelinach ruszają się leniwie. „Krwawa żyła… Dziadek mówił, że raz taką widział. Z tego wyjdą dwie sztaby. Jedna pójdzie do zbrojowni, na hełmy dla straży murów. Z drugiej zrobię coś dla ciebie. Co ci wykuć?”",
+        "options": [
+          {
+            "text": "Hełm.",
+            "next": "bram_done",
+            "cond": "item:red_vein_ore",
+            "act": "take:red_vein_ore:1;give:red_steel_helm:1;complete:sq_red_vein",
+            "once": false
+          },
+          {
+            "text": "Tarczę.",
+            "next": "bram_done",
+            "cond": "item:red_vein_ore",
+            "act": "take:red_vein_ore:1;give:red_steel_shield:1;complete:sq_red_vein",
+            "once": false
+          },
+          {
+            "text": "Sztylet.",
+            "next": "bram_done",
+            "cond": "item:red_vein_ore",
+            "act": "take:red_vein_ore:1;give:red_steel_dagger:1;complete:sq_red_vein",
+            "once": false
+          },
+          {
+            "text": "Wolę same sztaby. Wykuję coś sam.",
+            "next": "bram_done",
+            "cond": "item:red_vein_ore",
+            "act": "take:red_vein_ore:1;give:red_steel_ingot:2;complete:sq_red_vein",
+            "once": false
+          },
+          {
+            "text": "Jeszcze się zastanowię.",
+            "next": "start",
+            "once": false
+          }
+        ],
+        "alts": [
+          {
+            "cond": "killed:morgras_chieftain",
+            "text": "Bram obraca bryłę w dłoniach. Czerwce w szczelinach ruszają się leniwie. „Krwawa żyła… a wódz Morgrasów leży w ziemi? To Odrun wróci z ludźmi jeszcze przed zimą. Z tego wyjdą dwie sztaby. Jedna pójdzie do zbrojowni, na hełmy dla straży murów. Z drugiej zrobię coś dla ciebie. Co ci wykuć?”"
+          }
+        ]
+      },
+      {
+        "id": "bram_done",
+        "text": "Do wieczora Bram nie odchodzi od kowadła. W końcu kładzie przed tobą gotową robotę i rozwija na stole skórę z wykrojami. „Wzory zbrojowni: hełm, nogawice, tarcza, sztylet i topór. Sztab za darmo ode mnie nie dostaniesz, ale kiedy wozy wrócą, będę ich miał więcej na sprzedaż.”",
+        "options": [
+          {
+            "text": "Dziękuję, mistrzu.",
+            "next": "start",
+            "once": false
           }
         ]
       },
@@ -6158,6 +6379,11 @@
             "once": false
           },
           {
+            "text": "Kto kuje hełmy i tarcze z Czerwonej Stali?",
+            "next": "bram",
+            "once": false
+          },
+          {
             "text": "Co ostatnio mówią ludzie?",
             "next": "rumor",
             "once": false
@@ -6265,6 +6491,25 @@
           {
             "text": "Rozumiem.",
             "next": "start",
+            "once": false
+          }
+        ]
+      },
+      {
+        "id": "bram",
+        "text": "Born parska. „Bram Miedzionity z Durvanu. Ja leję sztaby i kuję to, co ma ciąć albo wytrzymać szarżę: miecze i zbroje. Bram dopasowuje blachę do głowy i kolana. Hełmy, nogawice i tarcze dla straży murów to jego robota. Dobry płatnerz, choć skąpi rudy jak każdy w Durvanie.”",
+        "options": [
+          {
+            "text": "Zapamiętam.",
+            "next": "start",
+            "cond": "!flag:forgehint_durvan",
+            "act": "flag:forgehint_durvan;msg:Nowe receptury do poznania widać w oknie kuźni (Rzemiosło → Kowalstwo).",
+            "once": false
+          },
+          {
+            "text": "Rozumiem.",
+            "next": "start",
+            "cond": "flag:forgehint_durvan",
             "once": false
           }
         ]
@@ -12059,6 +12304,88 @@
      {
       "cond": "flag:morgras_camp_betrayed",
       "text": "„Wódz cofnął swoje słowo. Jeśli wrócisz na dół, wartownicy przywitają cię bronią.”"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_red_vein_log",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Na przewróconej ławie leży księga zmian przyciśnięta kilofem. Ostatnie wpisy są coraz bardziej krzywe.\n\n„Dzień 9. Czerwce przy zachodnim szybie poczerniały. Schodzimy za nimi.\nDzień 14. Na samym dnie żyła ciemna jak zaschnięta krew. Ludzie nie chcą jej dotykać, mówią, że krwawi.\nDzień 15. Z dołu przyszli Morgrasi. Ich wódz stanął przy żyle i warczał, że to krew góry. Straciliśmy trzech.\nDzień 16. Zamykam chodnik. Wyprowadzam ludzi starym szybem na północ, wóz zostaje. Bramie, wybacz. – Odrun”",
+    "options": [
+     {
+      "text": "[Zapisz w dzienniku]",
+      "next": "end",
+      "cond": "!flag:red_vein_log",
+      "act": "flag:red_vein_log;journal:Sztygar Odrun wyprowadził górników z Kazallachu starym szybem. Na dnie Wnętrza Żelaznego Wulkanu jest krwawa żyła, a pilnuje jej wódz Morgrasów.",
+      "once": false
+     },
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_red_vein",
+  "start": "start",
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Bazaltowa ściana pęka tu wzdłuż żyły ciemnej jak zaschnięta krew. W szczelinach roi się od czerwców o czarnych pancerzach. Pod ścianą leżą porzucone kilofy i kosz na urobek.",
+    "options": [
+     {
+      "text": "[Wykuj bryłę z żyły]",
+      "next": "taken",
+      "cond": "quest:sq_red_vein;!item:red_vein_ore;item:pickaxe",
+      "act": "give:red_vein_ore:1;flag:red_vein_log;flag:red_vein_taken",
+      "once": false
+     },
+     {
+      "text": "[Wykuj bryłę z żyły] – potrzebny kilof",
+      "next": "nopick",
+      "cond": "quest:sq_red_vein;!item:red_vein_ore;!item:pickaxe",
+      "once": false
+     },
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "flag:red_vein_taken",
+      "text": "Krwawa żyła wciąż lśni ciemną czerwienią. W miejscu, z którego wykuto bryłę, ziejąca jama. Czerwce o czarnych pancerzach już ją zasiedlają."
+     }
+    ]
+   },
+   {
+    "id": "taken",
+    "text": "Kilof odbija się od bazaltu, aż drętwieją ci ręce. W końcu bryła odpada. Jest ciężka i ciepła, a czerwce nie chcą jej puścić.",
+    "options": [
+     {
+      "text": "[Schowaj bryłę]",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "nopick",
+    "text": "Bazalt jest twardy jak żelazo. Bez kilofa nie odkujesz ani okruchu.",
+    "options": [
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
      }
     ]
    }

@@ -90,7 +90,7 @@ namespace Arthalion
                 foreach (int x in new[] { 8, 11, 18, 21 })
                 {
                     if (sandstone) m.SetF(x, 5, floor == 1 ? "crate" : "weapon_rack");
-                    else lv.AddObject("decoration", x, 5, "tower_books", true);
+                    else lv.AddObject("decoration", x, 5, "tower_books", true).name = "Regał z księgami";
                     m.SetF(x, 19, sandstone ? (floor == 1 ? "bench" : "banner") : "coffin");
                 }
             }

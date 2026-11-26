@@ -27,6 +27,10 @@ plant("salt_crust","Solna skorupa","",["desert","coast","bone_valley"],[("salt",
 plant("berries","Krzew owocowy","Dzikie owoce.",["forest","plains","hills","golden_forest","jungle"],[("apple",1,1,3)],1.5,months=[3,4,5,6])
 plant("date_palm","Daktylowiec","",["desert","savanna"],[("dates",1,1,3)],0.8)
 plant("mushrooms","Grzyby jaskiniowe","",["dungeon_cave","dungeon_mine"],[("raw_meat",0) ,("bread",0)],0) if False else None
+# Przerzedzanie roślin po wygenerowaniu mapy (PlantDef.spawnKeep): pospolite ~70%, rzadkie i cenne ~60% sztuk. Siarka i sól – 70%; ul, żywica i krzew owocowy bez zmian.
+SPAWN_KEEP = {"mlecznik": 0.7, "zimnica": 0.7, "szarzyca": 0.7, "modrzenica": 0.7, "gadzi_jezyk": 0.68, "skalokorzen": 0.68, "skalokorzen_surface": 0.66, "wilczy_kwiat": 0.66, "czarna_szelma": 0.64, "zlamaniec": 0.65, "date_palm": 0.65, "zastojnica": 0.64, "rdzawnik_surface": 0.64, "zastojnica_cave": 0.62, "rdzawnik": 0.61, "noctus": 0.6, "zludokwiat": 0.6, "sulfur_vent": 0.7, "sulfur_vent_cave": 0.7, "salt_crust": 0.7}
+for p in P:
+    if p and p["id"] in SPAWN_KEEP: p["spawnKeep"] = SPAWN_KEEP[p["id"]]
 write("plants", [p for p in P])
 
 R = []
@@ -142,6 +146,12 @@ rec("f_plate_greaves","Nagolenniki płytowe","plate_greaves",["steel_ingot","ste
 rec("f_steel_breastplate","Stalowy napierśnik","steel_breastplate",["steel_ingot","steel_ingot","steel_ingot","leather"],40,False,"forge")
 rec("f_red_sword","Miecz z Czerwonej Stali","red_steel_sword",["red_steel_ingot","red_steel_ingot","leather"],45,False,"forge")
 rec("f_red_plate","Zbroja z Czerwonej Stali","red_steel_plate",["red_steel_ingot","red_steel_ingot","red_steel_ingot","red_steel_ingot","leather"],55,False,"forge")
+# wzory zbrojowni Durvanu (Bram Miedzionity, zadanie „Krwawa żyła”) – reszta rynsztunku z Czerwonej Stali
+rec("f_red_dagger","Sztylet z Czerwonej Stali","red_steel_dagger",["red_steel_ingot","leather_scraps"],40,False,"forge")
+rec("f_red_helm","Hełm z Czerwonej Stali","red_steel_helm",["red_steel_ingot","red_steel_ingot","leather"],45,False,"forge")
+rec("f_red_shield","Tarcza z Czerwonej Stali","red_steel_shield",["red_steel_ingot","red_steel_ingot","timber","leather"],45,False,"forge")
+rec("f_red_axe","Topór z Czerwonej Stali","red_steel_axe",["red_steel_ingot","red_steel_ingot","timber","leather_scraps"],50,False,"forge")
+rec("f_red_greaves","Nogawice z Czerwonej Stali","red_steel_greaves",["red_steel_ingot","red_steel_ingot","red_steel_ingot","leather"],50,False,"forge")
 rec("f_sun_shield","Słoneczna Tarcza","sun_shield",["tarczogrzbiet_plate","tarczogrzbiet_plate","tarczogrzbiet_plate","leather"],35,False,"forge")
 rec("f_sun_armor","Słoneczny Pancerz","sun_armor",["tarczogrzbiet_plate","tarczogrzbiet_plate","tarczogrzbiet_plate","tarczogrzbiet_plate","tarczogrzbiet_plate","leather"],45,False,"forge")
 rec("f_sun_helm","Słoneczny hełm","sun_helm",["tarczogrzbiet_plate","tarczogrzbiet_plate","leather"],35,False,"forge")
@@ -189,7 +199,8 @@ _items = {i["id"]: i for i in _json.load(open(os.path.join(OUT, "items.json"), e
 FORGE_MIN = {"f_iron_ingot": 60, "f_steel_ingot": 90, "f_red_steel": 180, "f_leather": 120, "f_arrows": 60, "f_bolts": 60, "f_repair_kit": 45,
              "f_steel_dagger": 90, "f_steel_sword": 180, "f_warhammer": 180, "f_sun_helm": 150, "f_sun_greaves": 180, "f_red_sword": 240, "f_morgras_sword": 180, "f_iron_shield": 150, "f_sun_shield": 180,
              "f_spear": 90, "f_iron_helm": 120, "f_gambeson": 120, "f_plate_greaves": 240, "f_steel_breastplate": 360, "f_lockpick": 45, "f_crossbow": 180,
-             "f_fur_cloak": 120, "f_chainmail": 360, "f_zmijorosl_armor": 240, "f_sun_armor": 300, "f_red_plate": 480}
+             "f_fur_cloak": 120, "f_chainmail": 360, "f_zmijorosl_armor": 240, "f_sun_armor": 300, "f_red_plate": 480,
+             "f_red_dagger": 120, "f_red_helm": 210, "f_red_shield": 240, "f_red_axe": 240, "f_red_greaves": 300}
 COOK_MIN = {"c_meat": 20, "c_fish": 35, "c_fish_soup": 35, "c_ration": 60, "c_date_sweets": 20, "c_apple_compote": 20,
             "c_lard_toast": 10, "c_dried_meat": 75, "c_broth": 60, "c_morgras_soup": 70}
 def _r5(v): return int(round(v / 5.0) * 5)
@@ -211,6 +222,7 @@ LEARN_BORN_STEEL = "Tajemnica Durvanu. Born Żelazobrody z Kazalfell zdradzi ją
 LEARN_JONDUR_SILVER = "Pokaż rudę srebra w kuźni w Jondurze. Bywa w żyłach żelaza."
 LEARN_SUN = "Ishara, starsza Strażników Wydm w Ashdath, pokaże, jak wiercić płyty tarczogrzbieta. Przynieś jej jedną płytę (tarczogrzbiety: Pustynia Barin-Amal, Wyspa Thadwen)."
 LEARN_RUNES = "„Księga run lanarskich” – kuźnia Borna Żelazobrodego w Kazalfell albo Biblioteka Wysokiej Akademii w Elonhall."
+LEARN_BRAM = "Wzory zbrojowni Durvanu. Bram Miedzionity, kowal z Durvanu, pokaże je temu, kto pomoże mu sprowadzić rudę z Kazallachu."
 LEARN = {"f_red_steel": LEARN_BORN_STEEL, "f_red_sword": LEARN_BORN_STEEL, "f_red_plate": LEARN_BORN_STEEL,
          "f_silver_sword": LEARN_JONDUR_SILVER, "f_silver_dagger": LEARN_JONDUR_SILVER,
          "r_rune_end": "Odczytaj znaki na filakterium licza w plecaku.",
@@ -218,15 +230,18 @@ LEARN = {"f_red_steel": LEARN_BORN_STEEL, "f_red_sword": LEARN_BORN_STEEL, "f_re
          "f_steel_breastplate": "Wykroje płatnerskie pokaże Born Żelazobrody w swojej kuźni w Kazalfell.",
          "f_sun_shield": LEARN_SUN, "f_sun_armor": LEARN_SUN, "f_sun_helm": LEARN_SUN, "f_sun_greaves": LEARN_SUN,
          "f_zmijorosl_armor": "Sołtys Tamir z Granndilu wie, jak utwardzać płatki żmijorośli. Powie ci, gdy pomożesz wsi oczyścić ścieżki.",
-         "f_morgras_sword": "Born Żelazobrody z Kazalfell pokaże, jak osadzić obsydian w drenirze. Przynieś mu odłamek obsydianu (zostawiają go Morgrasi)."}
+         "f_morgras_sword": "Born Żelazobrody z Kazalfell pokaże, jak osadzić obsydian w drenirze. Przynieś mu odłamek obsydianu (zostawiają go Morgrasi).",
+         "f_red_dagger": LEARN_BRAM, "f_red_helm": LEARN_BRAM, "f_red_shield": LEARN_BRAM, "f_red_axe": LEARN_BRAM, "f_red_greaves": LEARN_BRAM}
 # kiedy receptura pojawia się na liście nieznanych: po rozmowie z kowalem, który zna dane źródło (każdy kowal zna jedno),
 # pancerz ze żmijorośli – gdy Tamir z Granndilu da zadanie
 LEARN_COND = {"f_red_steel": "flag:forgehint_born", "f_red_sword": "flag:forgehint_born", "f_red_plate": "flag:forgehint_born",
-              "f_silver_sword": "loc:jondur|item:silver_ore", "f_silver_dagger": "loc:jondur|item:silver_ore",
+              "f_silver_sword": "loc:jondur|item:silver_ore|flag:forgehint_silver", "f_silver_dagger": "loc:jondur|item:silver_ore|flag:forgehint_silver",
               "r_rune_end": "item:lich_phylactery",
               "f_plate_greaves": "flag:forgehint_born", "f_steel_breastplate": "flag:forgehint_born", "f_morgras_sword": "flag:forgehint_born",
               "f_sun_shield": "flag:forgehint_sun", "f_sun_armor": "flag:forgehint_sun", "f_sun_helm": "flag:forgehint_sun", "f_sun_greaves": "flag:forgehint_sun",
-              "f_zmijorosl_armor": "queststarted:sq_zmijorosl"}
+              "f_zmijorosl_armor": "queststarted:sq_zmijorosl|flag:forgehint_zmij",
+              # wzory zbrojowni Durvanu – po wzmiance kowala, Borna albo od Brama
+              **{rid: "flag:forgehint_durvan|queststarted:sq_red_vein" for rid in ("f_red_dagger", "f_red_helm", "f_red_shield", "f_red_axe", "f_red_greaves")}}
 for r in R:
     if r.get("station") == "forge" and not r.get("known"):
         rune = r["id"].startswith("r_rune")

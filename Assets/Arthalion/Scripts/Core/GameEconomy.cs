@@ -27,7 +27,8 @@ namespace Arthalion
                 foreach (var e in sd.stock)
                 {
                     if (!InRegion(e) || !db.items.ContainsKey(e.item)) continue;
-                    if (r.Chance(e.chance)) stock.Add(new ItemStack(e.item, r.Range(e.min, Math.Max(e.min, e.max))));
+                    // warunek (np. „questdone:…”) sprawdzany po losowaniu – reszta towaru losuje się tak samo jak bez niego
+                    if (r.Chance(e.chance)) { int n = r.Range(e.min, Math.Max(e.min, e.max)); if (LootAllowed(e)) stock.Add(new ItemStack(e.item, n)); }
                 }
                 // Drimhar: kupiec ma też pancerze na olbrzyma odpowiadające zwykłym z listy (osobne losowanie – reszta towaru bez zmian)
                 if (state.pc.race == "drimhar")
@@ -459,6 +460,22 @@ namespace Arthalion
         public const int CraftQualityOne = 45, CraftQualityTwo = 70;
         static int CraftQuality(float skill) => skill >= CraftQualityTwo ? 2 : skill >= CraftQualityOne ? 1 : 0;
 
+        /// <summary>Jakość wyrobu, który wyjdzie teraz z tej receptury (★ = 1, ★★ = 2…): kuźnia – broń i pancerze od Kowalstwa,
+        /// alchemia – od Alchemii i +1 za dodatek z listy „optional” w plecaku (zużywa się pierwszy dostępny); kuchnia i surowce – zwykłe.
+        /// Ta sama reguła co w CraftRecipe – okno Rzemiosło pokazuje z nią podgląd wyrobu.</summary>
+        public int ExpectedCraftQuality(RecipeDef r)
+        {
+            if (r == null) return 0;
+            string st = r.station ?? "alchemy";
+            if (st == "alchemy") return CraftQuality(CraftSkill("alchemy")) + (CraftOptional(r) != null ? 1 : 0);
+            if (st != "forge") return 0;
+            var pd = db.Item(r.product);
+            return pd != null && (pd.weapon != null || pd.armor != null) ? CraftQuality(stats.Skill("smithing")) : 0;
+        }
+
+        /// <summary>Dodatek alchemiczny, który zużyje warzenie (pierwszy z listy „optional”, który masz) – albo null.</summary>
+        public string CraftOptional(RecipeDef r) => r?.optional.Find(o => CountItem(o) > 0);
+
         /// <summary>Ile minut gry trwa praca nad recepturą (norma z danych; w kuźni skraca ją talent „Sprawne ręce”).
         /// Domyślnie: kuchnia 30 min, alchemia 40 min, kuźnia 2 h.</summary>
         public int CraftMinutes(RecipeDef r)
@@ -536,7 +553,8 @@ namespace Arthalion
             if (station == "alchemy")
             {
                 q = CraftQuality(skill);
-                foreach (var opt in r.optional) if (CountItem(opt) > 0) { RemoveItem(opt, 1); q++; break; }
+                string opt = CraftOptional(r);
+                if (opt != null) { RemoveItem(opt, 1); q++; }
                 if (rng.Chance(1f - successChance))
                 {
                     TrainSkill("alchemy", 0.4f, r.skill + 15);
@@ -546,9 +564,7 @@ namespace Arthalion
             if (station == "forge")
             {
                 // jakość wyrobów kowalskich zależy od samego Kowalstwa (broń i zbroje; surowce zawsze zwykłe)
-                var pd = db.Item(r.product);
-                float sm = stats.Skill("smithing");
-                if (pd != null && (pd.weapon != null || pd.armor != null)) q = CraftQuality(sm);
+                q = ExpectedCraftQuality(r);
                 if (q > 0) Msg(q == 2 ? "Mistrzowska robota! Wyrób wychodzi spod młota bez skazy." : "Dobra robota – wyrób jest lepszej jakości.", MsgType.Good);
             }
             int vials = VialsNeeded(r);

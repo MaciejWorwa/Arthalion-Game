@@ -9640,6 +9640,20 @@
   "light": 0
  },
  {
+  "id": "red_vein_ore",
+  "name": "Bryła z krwawej żyły",
+  "desc": "Bryła rudy ciemnej jak zaschnięta krew, wykuta z najbogatszej żyły pod Kazallachem. W szczelinach wciąż siedzą czerwce o czarnych pancerzach. Bram Miedzionity w Durvanie czeka na nią w zbrojowni.",
+  "type": "quest",
+  "value": 0,
+  "weight": 1.5,
+  "stack": 1,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
   "id": "repair_kit",
   "name": "Zestaw naprawczy",
   "desc": "Młotek, nity, igła z dratwą, smar i osełka. Naprawa w polu (bez kowadła): przywraca ok. 35% wytrzymałości, ale tylko do pewnej granicy zależnej od Kowalstwa. Trwa pół godziny.",

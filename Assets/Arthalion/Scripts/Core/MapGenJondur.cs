@@ -39,7 +39,9 @@ namespace Arthalion
                 for (int i = 0; i < 2; i++)
                 {
                     if (!(StoryObjectSpot(cook) is P2 root)) break;
-                    lv.AddObject("plant", root.x, root.y, db.plants["skalokorzen"].sprite, false, false).data = "skalokorzen";
+                    var rootPlant = lv.AddObject("plant", root.x, root.y, db.plants["skalokorzen"].sprite, false, false);
+                    rootPlant.data = "skalokorzen";
+                    questPlantIds.Add(rootPlant.id);   // korzenie dla kucharza morgrasów – zadanie, bez przerzedzania
                 }
             }
         }

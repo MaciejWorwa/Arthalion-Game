@@ -71,7 +71,7 @@ namespace Arthalion.UnityGame
                 Color c = MapStyle.RouteColor(r.type);
                 lr.startColor = lr.endColor = c;
                 // szerokość w pikselach ekranu; mnożnik (jednostki na piksel) ustawia Refresh
-                lr.startWidth = lr.endWidth = r.type == "road" ? 4f : r.type == "sea" ? 2.5f : 3f;
+                lr.startWidth = lr.endWidth = r.type == "road" ? 3f : r.type == "sea" ? 2f : 2.5f;
                 lr.sortingOrder = r.type == "river" ? -49 : -50;
                 lr.numCapVertices = 2;
                 lines.Add(lr);
@@ -100,7 +100,7 @@ namespace Arthalion.UnityGame
             planLine = pl.AddComponent<LineRenderer>();
             if (SpriteLib.SpriteMaterial != null) planLine.sharedMaterial = SpriteLib.SpriteMaterial;
             planLine.startColor = planLine.endColor = MapStyle.PlanOutline;
-            planLine.startWidth = planLine.endWidth = 6f;
+            planLine.startWidth = planLine.endWidth = 5f;
             planLine.sortingOrder = -41;
             planLine.positionCount = 0;
         }
@@ -131,8 +131,8 @@ namespace Arthalion.UnityGame
                 var l = game.db.locations[kv.Key];
                 bool show = ls.discovered || !l.hidden;
                 kv.Value.enabled = show;
-                float s = l.type == "capital" ? 1.45f : l.type == "city" ? 1.2f : 1f;
-                s *= root.mapIconScale;   // ikona ok. 26 px na ekranie niezależnie od przybliżenia
+                float s = l.type == "capital" ? 1.25f : l.type == "city" ? 1.12f : 1f;   // jak na mapie pod M
+                s *= root.mapIconScale;   // ikona ok. 22 px interfejsu (z guiScale), rośnie lekko przy przybliżeniu
                 kv.Value.transform.localScale = new Vector3(s, s, 1);
                 kv.Value.color = ls.visited ? Color.white : ls.discovered ? new Color(0.95f, 0.9f, 0.8f) : new Color(0.8f, 0.8f, 0.8f, 0.75f);
             }
@@ -148,7 +148,7 @@ namespace Arthalion.UnityGame
             // portret postaci (jak na mapie pod M); stopy stoją w punkcie na trasie
             var portrait = root.PlayerSprite();
             if (portrait != null && marker.sprite != portrait) marker.sprite = portrait;
-            float markerScale = root.mapIconScale * 1.1f;
+            float markerScale = root.mapIconScale * 24f / 22f;
             var pb = marker.sprite != null ? marker.sprite.bounds : new Bounds();
             marker.transform.position = W(px, py) + new Vector3(0, (pb.extents.y - pb.center.y) * markerScale, -1);
             marker.transform.localScale = Vector3.one * markerScale;
@@ -196,7 +196,7 @@ namespace Arthalion.UnityGame
                 lr.positionCount = legPts.Count;
                 lr.SetPositions(legPts.ToArray());
                 lr.startColor = lr.endColor = MapStyle.PlanColor(leg.mode);
-                lr.startWidth = lr.endWidth = 3f;
+                lr.startWidth = lr.endWidth = 2.5f;
                 lr.sortingOrder = -40;
                 lr.numCapVertices = 2;
                 planLegLines.Add(lr);

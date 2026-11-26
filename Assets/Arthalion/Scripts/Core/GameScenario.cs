@@ -246,7 +246,21 @@ namespace Arthalion
                             }
                         scen.wagonStuck = false;
                         int i = level.route.IndexOf(m.Pos);
-                        if (i < 0 || i + 1 >= level.route.Count) return 100;
+                        if (i < 0)
+                        {
+                            // wóz zszedł z trasy (np. odrzut) – wraca na najbliższe wolne pole drogi i jedzie dalej
+                            int bi = -1, bd = int.MaxValue;
+                            for (int k = 0; k < level.route.Count; k++)
+                            {
+                                var rp = level.route[k];
+                                if (level.ActorAt(rp.x, rp.y) != null || level.Blocked(rp.x, rp.y)) continue;
+                                int dd = P2.Cheb(rp, m.Pos);
+                                if (dd <= bd) { bd = dd; bi = k; }
+                            }
+                            if (bi >= 0) StepActor(m, level.route[bi]);
+                            return 100;
+                        }
+                        if (i + 1 >= level.route.Count) return 100;
                         var next = level.route[i + 1];
                         // ciężki wóz z wołami: pole na ~1,8 tury, w wodzie brodu wolniej (koszt terenu) – gracz zdąży go dogonić i osłonić
                         if (level.ActorAt(next.x, next.y) == null && !level.Blocked(next.x, next.y)) { StepActor(m, next); return WagonStepCost(next); }

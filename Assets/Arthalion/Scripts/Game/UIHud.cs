@@ -446,7 +446,7 @@ namespace Arthalion.UnityGame
             {
                 if (a is MonsterActor m)
                 {
-                    sb.Append("<b>").Append(m.def.name).Append("</b> (poz. ").Append(m.def.level).Append(")  ").Append(m.hp).Append("/").Append(m.maxHp).Append(" PZ\n");
+                    sb.Append("<b>").Append(m.def.name).Append("</b> (poz. ").Append(m.Level).Append(")  ").Append(m.hp).Append("/").Append(m.maxHp).Append(" PZ\n");
                     if (!string.IsNullOrEmpty(m.def.desc)) sb.Append(UIStyle.Col(m.def.desc, UIStyle.dim)).Append("\n");
                     if (m.def.tags.Contains("sacred")) sb.Append(UIStyle.Col("Święte stworzenie Pansusa – nie zabijaj!\n", UIStyle.gold));
                     var res = new List<string>();
@@ -508,6 +508,7 @@ namespace Arthalion.UnityGame
                 case "well": return "Studnia";
                 case "campfire": return "Ognisko";
                 case "mine": return o.used ? "Wyczerpana żyła" : "Żyła rudy";
+                case "decoration": return o.sprite == "tower_books" ? "Regał z księgami" : "Wystrój";   // starsze zapisy: obiekt bez nazwy
                 case "lever": return "Dźwignia";
                 case "portal": return "Światło";
                 case "trap": { var td = Game.TrapOf(o); return (td?.name ?? "Pułapka") + (o.used ? (o.data2 == "disarmed" ? " (rozbrojona)" : " (uruchomiona)") : ""); }
@@ -920,20 +921,28 @@ namespace Arthalion.UnityGame
             }
             if (full && !string.IsNullOrEmpty(d.desc)) sb.Append("\n").Append(d.desc);
             if (d.type == "book" && d.use != null && game?.state?.pc != null) AppendRecipeBookTip(sb, d.use);
-            if (full) GearTip(sb, d, inst, true);
+            if (full) GearTip(sb, d, inst, true, q);
             if (d.weapon != null)
             {
                 var w = d.weapon;
-                sb.Append("\nObrażenia: <b>").Append(w.min).Append("–").Append(w.max).Append(" ").Append(GameDB.DamageTypeName(w.type)).Append("</b>");
+                // jakość (★ +6%) i ulepszenie (+7%/poziom) działają jak premia do obrażeń broni w ręce (Stats.Recalc) – liczby już z nimi
+                int up = inst?.up ?? 0;
+                float own = d.slot == "weapon" ? 0.06f * q + 0.07f * up : 0f;
+                int bmn = Mathf.RoundToInt(w.min * (1 + own)), bmx = Mathf.RoundToInt(w.max * (1 + own));
+                sb.Append("\nObrażenia: <b>").Append(bmn).Append("–").Append(bmx).Append(" ").Append(GameDB.DamageTypeName(w.type)).Append("</b>");
+                string yours = null;
                 if (d.slot == "weapon" && game?.stats != null)
                 {
-                    float m = w.range > 1 ? game.stats.RangedMult : game.stats.MeleeMult;
+                    float m = WeaponMultFor(d, q, inst);
                     int mn = Mathf.RoundToInt(w.min * m), mx = Mathf.RoundToInt(w.max * m);
-                    if (mn != w.min || mx != w.max) sb.Append(UIStyle.Col("  (u ciebie " + mn + "–" + mx + ")", UIStyle.dim));   // tylko gdy różni się od bazowych
+                    if (mn != bmn || mx != bmx) yours = "  (u ciebie " + mn + "–" + mx + ")";   // tylko gdy różni się od podanych
                 }
+                if (yours != null) sb.Append(UIStyle.Col(yours, UIStyle.dim));
+                else if (bmn != w.min || bmx != w.max) sb.Append(UIStyle.Col("  (bazowo " + w.min + "–" + w.max + ")", UIStyle.dim));
                 sb.Append("\n").Append(Game.WeaponClassName(w.cls)).Append(w.twoHanded ? ", dwuręczna" : ", jednoręczna");
                 if (w.range > 1) sb.Append(", zasięg ").Append(w.range).Append(" pól");
-                if (w.acc != 0) sb.Append("\nCelność: ").Append(Signed(w.acc, 0)).Append("%");
+                int acc = w.acc + (d.slot == "weapon" ? 2 * q + up : 0);
+                if (acc != 0) sb.Append("\nCelność: ").Append(Signed(acc, 0)).Append("%");
                 if (w.crit != 0) sb.Append("\nTrafienia krytyczne: ").Append(Signed(w.crit, 0)).Append("%");
                 if (w.armorPen > 0) sb.Append("\nPrzebicie pancerza: ignoruje ").Append((int)Math.Round(w.armorPen * 100)).Append("% pancerza celu");
                 if (!string.IsNullOrEmpty(w.ammo)) sb.Append("\nAmunicja: ").Append(db.ItemName(w.ammo));
@@ -954,19 +963,21 @@ namespace Arthalion.UnityGame
                 }
                 else if (a.armor > 0)
                 {
-                    sb.Append("\nPancerz: <b>").Append(a.armor).Append(" pkt</b> – na trafienie zatrzymuje:");
+                    // z jakością i ulepszeniem (jak w Stats.Recalc); stan egzemplarza opisuje wiersz wytrzymałości
+                    int tot = a.armor + q + (inst?.up ?? 0);
+                    sb.Append("\nPancerz: <b>").Append(tot).Append(" pkt</b>").Append(tot != a.armor ? UIStyle.Col(" (bazowo " + a.armor + ")", UIStyle.dim) : "").Append(" – na trafienie zatrzymuje:");
                     foreach (var t in Stats.PhysicalTypes)
                     {
                         float f = Stats.ArmorFactor(a, t);
-                        sb.Append("\n   ").Append(GameDB.DamageTypeName(t)).Append(": −").Append(Num(a.armor * f * Stats.ArmorPerPoint)).Append(UIStyle.Col(" (skuteczność " + Mathf.RoundToInt(f * 100) + "%)", f >= 1.05f ? UIStyle.good : f <= 0.75f ? UIStyle.bad : UIStyle.dim));
+                        sb.Append("\n   ").Append(GameDB.DamageTypeName(t)).Append(": −").Append(Num(tot * f * Stats.ArmorPerPoint)).Append(UIStyle.Col(" (skuteczność " + Mathf.RoundToInt(f * 100) + "%)", f >= 1.05f ? UIStyle.good : f <= 0.75f ? UIStyle.bad : UIStyle.dim));
                     }
                 }
-                if (a.block > 0) sb.Append("\nBlok: ").Append(full ? a.block : Mathf.RoundToInt((a.block + 3 * (inst?.up ?? 0)) * (inst != null ? Gear.ArmorEff(Gear.Cond(db, inst)) : 1f))).Append(full ? "% szansy (zablokowany cios: 30% obrażeń)" : "%");
+                if (a.block > 0) sb.Append("\nBlok: ").Append(full ? a.block + 3 * (inst?.up ?? 0) : Mathf.RoundToInt((a.block + 3 * (inst?.up ?? 0)) * (inst != null ? Gear.ArmorEff(Gear.Cond(db, inst)) : 1f))).Append(full ? "% szansy (zablokowany cios: 30% obrażeń)" : "%");
                 if (a.evasionPenalty > 0) sb.Append("\nUnik: −").Append(a.evasionPenalty).Append("%");
                 foreach (var kv in a.resist) sb.Append("\nOdporność (").Append(GameDB.DamageTypeName(kv.Key)).Append("): ").Append(Pct(kv.Value));
             }
             foreach (var kv in d.mods) sb.Append("\n").Append(ModValue(kv.Key, kv.Value));
-            if (!full) GearTip(sb, d, inst, false);   // w porównaniu: stan i runy pod obrażeniami/ochroną i premiami
+            if (!full) GearTip(sb, d, inst, false, q);   // w porównaniu: stan i runy pod obrażeniami/ochroną i premiami
             if (d.use != null)
             {
                 if (d.use.heal > 0) sb.Append("\nLeczy: ").Append(game.UseHealing(d, q));
@@ -1078,7 +1089,27 @@ namespace Arthalion.UnityGame
         }
 
         /// <summary>Wytrzymałość, runy i paliwo w dymku przedmiotu.</summary>
-        void GearTip(System.Text.StringBuilder sb, ItemDef d, ItemStack inst, bool full = true)
+        /// <summary>Mnożnik obrażeń postaci z tą bronią w ręce: bieżący mnożnik bez wkładu broni trzymanej teraz
+        /// (jakość, ulepszenie, stan, premie przedmiotu i run – Stats.Recalc) plus wkład tego egzemplarza.</summary>
+        float WeaponMultFor(ItemDef d, int q, ItemStack inst)
+        {
+            bool ranged = d.weapon.range > 1;
+            float m = ranged ? game.stats.RangedMult : game.stats.MeleeMult;
+            if (game.state.pc.equip.TryGetValue("weapon", out var cur) && cur != null && db.Item(cur.id) is ItemDef cd && cd.weapon != null)
+                m -= WeaponOwnDmg(cd, cur.q, cur, ranged);
+            return Mathf.Max(0.3f, m + WeaponOwnDmg(d, q, inst, ranged));
+        }
+
+        float WeaponOwnDmg(ItemDef d, int q, ItemStack inst, bool ranged)
+        {
+            float v = 0.06f * q + U.GetOr(d.mods, "dmg") + (ranged ? U.GetOr(d.mods, "dmg_ranged") : 0f);
+            if (inst == null) return v;
+            v += 0.07f * inst.up + Gear.WeaponPenalty(Gear.Cond(db, inst));
+            foreach (var rn in Gear.Runes(db, inst)) v += U.GetOr(rn.mods, "dmg") + (ranged ? U.GetOr(rn.mods, "dmg_ranged") : 0f);
+            return v;
+        }
+
+        void GearTip(System.Text.StringBuilder sb, ItemDef d, ItemStack inst, bool full = true, int q = 0)
         {
             if (d.durability > 0)
             {
@@ -1090,7 +1121,7 @@ namespace Arthalion.UnityGame
                     if (c <= 0) sb.Append("\n").Append(UIStyle.Col(d.weapon != null ? "Zniszczona: −50% obrażeń, −10 celności." : "Zniszczony: nie daje ochrony.", UIStyle.bad));
                     else if (c <= 0.25f) sb.Append("\n").Append(UIStyle.Col(d.weapon != null ? "Uszkodzona: −15% obrażeń." : "Uszkodzony: −25% ochrony.", new Color(1f, 0.55f, 0.3f)));
                 }
-                else sb.Append("\nWytrzymałość: ").Append(d.durability);
+                else sb.Append("\nWytrzymałość: ").Append(q > 0 ? Mathf.RoundToInt(d.durability * (1 + 0.2f * q)) : d.durability);   // jakość ★: +20% (Gear.MaxDur)
                 int slots = inst != null ? Gear.RuneSlots(db, inst) : 1;
                 int used = inst?.runes?.Count ?? 0;
                 if (inst != null && inst.runes != null)
@@ -1540,7 +1571,7 @@ namespace Arthalion.UnityGame
                 var sp = cam.WorldToScreenPoint(mapView.W(l.x, l.y));
                 float x = sp.x / guiScale, y = (UnityEngine.Screen.height - sp.y) / guiScale;
                 if (x < -100 || x > VW + 100 || y < -50 || y > VH + 50) continue;
-                var r = new Rect(x - 80, y + 10, 160, 20);
+                var r = new Rect(x - 80, y + 12, 160, 20);
                 Color col = l.id == selectedNode ? UIStyle.gold : ls.visited ? Color.white : new Color(0.9f, 0.85f, 0.75f);
                 GUI.Label(new Rect(r.x + 1, r.y + 1, r.width, r.height), l.name, sh);
                 st.normal.textColor = col;
