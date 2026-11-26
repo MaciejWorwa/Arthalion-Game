@@ -689,8 +689,7 @@ namespace Arthalion.UnityGame
                 var pd = db.Item(rc.product);
                 var row = new Rect(0, i * rowH, lw - 32, rowH - 4);
                 if (pd != null) UIStyle.Icon(new Rect(row.x + 2, row.y + 6, 36, 36), SpriteLib.Get("items", pd.icon));
-                var parts = new List<string>();
-                foreach (var grp in rc.ingredients) parts.Add(string.Join(" / ", grp.ConvertAll(db.ItemName)));
+                var parts = IngredientParts(rc);
                 int vialsNeed = game.VialsNeeded(rc);
                 if (vialsNeed > 0) parts.Add(db.ItemName(Game.EmptyVial) + (vialsNeed > 1 ? " ×" + vialsNeed : ""));
                 int cq = game.ExpectedCraftQuality(rc);   // jakość, z jaką wyrób wyjdzie teraz spod twoich rąk
@@ -734,8 +733,7 @@ namespace Arthalion.UnityGame
                     if (pd != null && new Rect(row.x, row.y, 40, 48).Contains(Event.current.mousePosition)) tooltipText = ItemTip(pd, game.ExpectedCraftQuality(rc));
                     else if (row.Contains(Event.current.mousePosition))
                     {
-                        var parts = new List<string>();
-                        foreach (var grp in rc.ingredients) parts.Add(string.Join(" / ", grp.ConvertAll(db.ItemName)));
+                        var parts = IngredientParts(rc);
                         tooltipText = "<b>" + rc.name + "</b> – receptura nieznana\n" + rc.learn + "\n" + UIStyle.Col("Składniki: " + string.Join(" + ", parts) + " · " + Game.Dur(game.CraftMinutes(rc)), UIStyle.dim);
                     }
                 }
@@ -805,6 +803,18 @@ namespace Arthalion.UnityGame
                 if (row.Contains(Event.current.mousePosition)) ItemHover(d, 0);
             }
             GUI.EndScrollView();
+        }
+
+        /// <summary>Składniki receptury do wyświetlenia; takie same grupy zwijane do „5× nazwa”.</summary>
+        List<string> IngredientParts(RecipeDef rc)
+        {
+            var names = new List<string>(); var counts = new Dictionary<string, int>();
+            foreach (var grp in rc.ingredients)
+            {
+                string n = string.Join(" / ", grp.ConvertAll(db.ItemName));
+                if (counts.TryGetValue(n, out int c)) counts[n] = c + 1; else { counts[n] = 1; names.Add(n); }
+            }
+            return names.ConvertAll(n => counts[n] > 1 ? counts[n] + "× " + n : n);
         }
 
         List<(ItemDef item, int available)> ExperimentIngredients()
