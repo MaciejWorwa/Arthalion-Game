@@ -55,8 +55,8 @@
   "port": false,
   "bosses": [],
   "house": {
-   "name": "Kamienica przy rynku",
-   "desc": "Wąska, piętrowa kamienica tuż przy rynku stolicy Ligortu. Od świtu słychać stragany, ale świątynie, kuźnia i alchemik są za rogiem.",
+   "name": "Kamienica przy Placu Pamięci",
+   "desc": "Wąska, piętrowa kamienica w obrębie murów, kilka kroków od Placu Pamięci. Od świtu słychać stragany, a do kuźni i świątyń nie jest daleko.",
    "tier": "capital",
    "price": 6000,
    "rep": 25,
@@ -68,7 +68,8 @@
     "anvil": 750
    },
    "note": "W stolicy rzemieślnicy liczą sobie więcej – wyposażenie jest o jedną czwartą droższe.",
-   "ownedDesc": "Wąska kamienica przy rynku – teraz twoja. Na parapecie suszą się zioła, a gwar straganów przestał przeszkadzać."
+   "ownedDesc": "Wąska kamienica przy Placu Pamięci – teraz twoja. Na parapecie suszą się zioła, a gwar straganów przestał przeszkadzać.",
+   "place": "near:plaza"
   }
  },
  {
@@ -115,8 +116,8 @@
   "port": false,
   "bosses": [],
   "house": {
-   "name": "Chata pod lasem",
-   "desc": "Drewniana chata na skraju Przylesia, z oknem na las. Wystarczy przepędzić myszy i załatać strzechę.",
+   "name": "Chata na skraju wsi",
+   "desc": "Chata na samym skraju Przylesia, z oknem na las. Wystarczy przepędzić myszy i połatać dach.",
    "tier": "village",
    "price": 1800,
    "rep": 10,
@@ -128,7 +129,8 @@
     "anvil": 540
    },
    "note": "Cieśle z Przylesia zbiją skrzynie i obmurują kominek taniej niż gdziekolwiek.",
-   "ownedDesc": "Chata pod lasem ma załataną strzechę i nowy skobel w drzwiach. Myszy wyprowadziły się do sąsiadów."
+   "ownedDesc": "Chata na skraju wsi ma załatany dach i nowy skobel w drzwiach. Myszy wyprowadziły się do sąsiadów.",
+   "place": "edge"
   }
  },
  {
@@ -903,8 +905,8 @@
   "port": true,
   "bosses": [],
   "house": {
-   "name": "Dom kupca przy przystani",
-   "desc": "Murowany dom po kupcu zbożowym, dwa kroki od nabrzeża. Barki z Kaldornu przypływają pod same okna.",
+   "name": "Dom kupca blisko przystani",
+   "desc": "Murowany dom po kupcu zbożowym w dolnej części miasta. Od bramy do nabrzeża, gdzie cumują barki z Kaldornu, jest kilka kroków.",
    "tier": "city",
    "price": 3600,
    "rep": 15,
@@ -915,7 +917,8 @@
     "alchemy": 450,
     "anvil": 600
    },
-   "ownedDesc": "Dom po kupcu zbożowym pachnie już tobą, nie zbożem. Barki z Kaldornu wciąż przypływają pod same okna."
+   "ownedDesc": "Dom po kupcu zbożowym pachnie już tobą, nie zbożem. Do przystani wciąż masz kilka kroków.",
+   "place": "near:dock"
   }
  },
  {
@@ -1230,8 +1233,8 @@
   "port": true,
   "bosses": [],
   "house": {
-   "name": "Dom w skale pod murami",
-   "desc": "Krasnoludzki dom wykuty w skale u stóp murów Durvanu. Grube ściany, chłód i cisza – nawet gdy pod bramą walczą z umarłymi.",
+   "name": "Dom pod murami",
+   "desc": "Krasnoludzki dom wciśnięty pod mury Durvanu. Chłód i cisza – nawet gdy pod bramą walczą z umarłymi.",
    "tier": "capital",
    "price": 4500,
    "rep": 25,
@@ -1243,7 +1246,8 @@
     "anvil": 450
    },
    "note": "Krasnoludzcy kowale Durvanu sprzedają kowadła o 40% taniej.",
-   "ownedDesc": "Twój dom w skale pod murami. Grube ściany trzymają chłód i ciszę, nawet gdy pod bramą trwa walka."
+   "ownedDesc": "Twój dom pod murami. Mury miasta osłaniają go od wiatru, a w środku jest chłód i cisza, nawet gdy pod bramą trwa walka.",
+   "place": "near:wall"
   }
  },
  {
@@ -1327,8 +1331,8 @@
    }
   ],
   "house": {
-   "name": "Opuszczony dom przy nabrzeżu",
-   "desc": "Rodzina odpłynęła na zachód i zostawiła dom z zabitymi okiennicami. Kasztelan sprzeda go tanio – byle ktoś w nim mieszkał.",
+   "name": "Opuszczony dom nad wodą",
+   "desc": "Rodzina odpłynęła na zachód i zostawiła dom z zabitymi okiennicami – od przystani dzieli go kilka kroków. Kasztelan sprzeda go tanio, byle ktoś w nim mieszkał.",
    "tier": "town",
    "price": 2100,
    "rep": 15,
@@ -1339,7 +1343,8 @@
     "alchemy": 450,
     "anvil": 600
    },
-   "ownedDesc": "Okiennice zdjęte, w oknach znowu jest światło. Sąsiedzi z nabrzeża przestali mówić o tym domu „opuszczony”."
+   "ownedDesc": "Okiennice zdjęte, w oknach znowu jest światło. Sąsiedzi znad wody przestali mówić o tym domu „opuszczony”.",
+   "place": "near:dock"
   }
  },
  {
@@ -1545,7 +1550,7 @@
    }
   ],
   "house": {
-   "name": "Zagroda za palisadą",
+   "name": "Zagroda przy palisadzie",
    "desc": "Chałupa przy samej palisadzie, najbliżej Rubieży, jak się da. Tania, bo mało kto chce mieszkać tak blisko umarłych.",
    "tier": "village",
    "price": 1350,
@@ -1557,7 +1562,8 @@
     "alchemy": 405,
     "anvil": 540
    },
-   "ownedDesc": "Zagroda za palisadą ma nowy rygiel i pełną beczkę wody. Strażnicy machają ci z palisady, kiedy przechodzą."
+   "ownedDesc": "Zagroda przy palisadzie ma nowy rygiel i pełną beczkę wody. Strażnicy machają ci z palisady, kiedy przechodzą.",
+   "place": "near:wall"
   }
  },
  {
@@ -2156,7 +2162,8 @@
     "anvil": 750
    },
    "note": "Pracownie Akademii odsprzedają stoły alchemiczne taniej.",
-   "ownedDesc": "Własny dach nad głową w stolicy Ant-Ryianu. Po długiej wyprawie masz gdzie odpocząć."
+   "ownedDesc": "Własny dach nad głową w stolicy Ant-Ryianu. Po długiej wyprawie masz gdzie odpocząć.",
+   "place": "inside"
   }
  },
  {
@@ -2291,7 +2298,7 @@
   ],
   "house": {
    "name": "Dom pod klasztorem",
-   "desc": "Dom przy drodze do klasztoru Milczącego Gromu. Mnisi nie hałasują, karawany przechodzą rzadko.",
+   "desc": "Dom w osadzie u stóp klasztoru Milczącego Gromu. Mnisi nie hałasują, karawany przechodzą rzadko.",
    "tier": "town",
    "price": 3100,
    "rep": 15,
@@ -2302,7 +2309,8 @@
     "alchemy": 450,
     "anvil": 600
    },
-   "ownedDesc": "Dom przy drodze do klasztoru. Wieczorem słychać stąd wiatr w szczelinach na górze."
+   "ownedDesc": "Dom u stóp klasztoru. Wieczorem słychać stąd wiatr w szczelinach na górze.",
+   "place": "inside"
   }
  },
  {
@@ -2383,8 +2391,8 @@
   "kingdom": "antryian",
   "biome": "savanna",
   "warmClimate": true,
-  "x": 1208,
-  "y": 2184,
+  "x": 1241,
+  "y": 2177,
   "size": 1,
   "danger": 3,
   "features": [],
@@ -2780,7 +2788,7 @@
   "bosses": [],
   "house": {
    "name": "Gnomia kamienica",
-   "desc": "Niskie stropy, okrągłe drzwi i komin, który dymi wszystkimi kolorami. Gildia Alchemików ma warsztat po sąsiedzku.",
+   "desc": "Niskie stropy i komin, który po gnomim poprzedniku dymi wszystkimi kolorami. Do Gildii Alchemików stąd kilka przecznic.",
    "tier": "city",
    "price": 3950,
    "rep": 15,
@@ -2792,7 +2800,8 @@
     "anvil": 600
    },
    "note": "Gildia Alchemików sprzedaje stoły alchemiczne o 40% taniej.",
-   "ownedDesc": "Gnomia kamienica z okrągłymi drzwiami – komin dymi już twoim dymem, choć kolory wciąż zmienia sam."
+   "ownedDesc": "Gnomia kamienica, kilka przecznic od Gildii Alchemików – komin dymi już twoim dymem, choć kolory wciąż zmienia sam.",
+   "place": "near:guild"
   }
  },
  {
@@ -2908,6 +2917,7 @@
   "races": [],
   "hidden": true,
   "reqFlag": "powder_workshop_found",
+  "worldParent": "trzy_gardla",
   "plants": [],
   "port": false,
   "onEnter": "quest:sq_last_powdermaster",
@@ -3536,8 +3546,8 @@
   "port": true,
   "bosses": [],
   "house": {
-   "name": "Elfi dom na skarpie",
-   "desc": "Jasny dom z tarasem nad portem stolicy Mardanii. Elfy płacą za widok – ty też zapłacisz.",
+   "name": "Elfi dom przy przystani",
+   "desc": "Jasny dom w dolnej części stolicy Mardanii, kilka kroków od bramy na przystań. Elfy płacą za bliskość morza – ty też zapłacisz.",
    "tier": "capital",
    "price": 6000,
    "rep": 25,
@@ -3549,7 +3559,8 @@
     "anvil": 750
    },
    "note": "W stolicy rzemieślnicy liczą sobie więcej – wyposażenie jest o jedną czwartą droższe.",
-   "ownedDesc": "Jasny dom z tarasem nad portem. Widok, za który elfy płacą fortunę, należy teraz do ciebie."
+   "ownedDesc": "Jasny dom niedaleko przystani. Morskie powietrze, za które elfy płacą fortunę, należy teraz do ciebie.",
+   "place": "near:dock"
   }
  },
  {
@@ -3595,7 +3606,7 @@
   "bosses": [],
   "house": {
    "name": "Chata drwala",
-   "desc": "Chata z bali na skraju Smoczych Lasów. Drewno na zimę leży już pod ścianą.",
+   "desc": "Chata na skraju Granndilu, przy samym lesie. Drewno na zimę leży już pod ścianą.",
    "tier": "village",
    "price": 1800,
    "rep": 10,
@@ -3607,7 +3618,8 @@
     "anvil": 540
    },
    "note": "Drwale z Granndilu robią mocne skrzynie za pół ceny miasta.",
-   "ownedDesc": "Chata z bali na skraju Smoczych Lasów. Drewno na zimę wciąż leży pod ścianą – tym razem twoje."
+   "ownedDesc": "Chata na skraju Granndilu, przy samym lesie. Drewno na zimę leży pod ścianą – tym razem twoje.",
+   "place": "edge"
   }
  },
  {
@@ -3775,8 +3787,8 @@
   "port": true,
   "bosses": [],
   "house": {
-   "name": "Dom z widokiem na zatokę",
-   "desc": "Dom po gnomim kupcu nad Błękitną Zatoką. Z okien widać statki na Wyspę Thadwen.",
+   "name": "Dom nad zatoką",
+   "desc": "Dom po gnomim kupcu, najbliżej brzegu Błękitnej Zatoki. Z przystani odpływają statki na Wyspę Thadwen.",
    "tier": "city",
    "price": 3600,
    "rep": 15,
@@ -3788,7 +3800,8 @@
     "anvil": 600
    },
    "note": "Alchemik z portu sprzedaje stoły alchemiczne taniej.",
-   "ownedDesc": "Dom nad Błękitną Zatoką. Z okien liczysz statki płynące na Thadwen."
+   "ownedDesc": "Dom nad Błękitną Zatoką. Z okien liczysz statki płynące na Thadwen.",
+   "place": "near:dock"
   }
  },
  {

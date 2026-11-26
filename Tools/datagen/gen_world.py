@@ -1,11 +1,13 @@
 from common import write, clean
 from coords import COORDS
 L = []
-def loc(id, name, type, kingdom, biome, size=1, danger=0, features=None, npcs=None, monsters=None, dungeon=None, desc="", wiki=None, races=None, god=None, hidden=False, reqFlag=None, plants=None, port=False, onEnter=None, ground=None, bosses=None, rare=None, tower=None, warmClimate=None):
+def loc(id, name, type, kingdom, biome, size=1, danger=0, features=None, npcs=None, monsters=None, dungeon=None, desc="", wiki=None, races=None, god=None, hidden=False, reqFlag=None, plants=None, port=False, onEnter=None, ground=None, bosses=None, rare=None, tower=None, warmClimate=None, worldParent=None):
     x, y = COORDS[id]
     L.append(clean({"id":id,"name":name,"type":type,"kingdom":kingdom,"biome":biome,"x":x,"y":y,"size":size,"danger":danger,"features":features or [],"npcs":npcs or [],"monsters":monsters or {},"dungeon":dungeon,"tower":tower,"desc":desc,"wiki":wiki or name,"races":races or [],"god":god,"hidden":hidden,"reqFlag":reqFlag,"plants":plants or [],"port":port,"onEnter":onEnter,"ground":ground,"bosses":bosses or [],"rareMonsters":rare}))
     if warmClimate is not None:
         L[-1]["warmClimate"] = warmClimate
+    if worldParent is not None:
+        L[-1]["worldParent"] = worldParent
 def N(npc=None, role=None, building=None, count=1, race=None, shop=None, dialogue=None, god=None): return clean({"npc":npc,"role":role,"building":building,"count":count,"race":race,"shop":shop,"dialogue":dialogue,"god":god})
 def D(id, name, theme, levels, monsters, boss=None, danger=2, treasure=None, reqFlag=None, bossScript=None, entrance=None, floorNames=None, openRoof=None, statue=None): return clean({"id":id,"name":name,"theme":theme,"levels":levels,"monsters":monsters,"boss":boss,"danger":danger,"treasure":treasure or [],"reqFlag":reqFlag,"bossScript":bossScript,"entrance":entrance,"floorNames":floorNames,"openRoof":openRoof,"statue":statue})
 def T(item, ch=1.0, mn=1, mx=1): return {"item":item,"chance":ch,"min":mn,"max":mx}
@@ -119,7 +121,7 @@ loc("trzy_gardla","Trzy Gardła","wild","antryian","volcanic",2,4,[],monsters={"
     desc="Okresowo aktywny wulkan z trzema kraterami. W głębi – tunele Morgrasów.",warmClimate=True)
 loc("warsztat_prochmistrza","Warsztat pod Trzema Gardłami","wild","antryian","volcanic",1,0,
     desc="Między kamiennymi przegrodami pachnie siarką i olejem do broni. Wzdłuż ściany biegną przewody odciągające opary ze stołów.",
-    hidden=True,reqFlag="powder_workshop_found",onEnter="quest:sq_last_powdermaster",warmClimate=True)
+    hidden=True,reqFlag="powder_workshop_found",onEnter="quest:sq_last_powdermaster",warmClimate=True,worldParent="trzy_gardla")
 loc("bastion_sepow","Bastion Sępów","camp","antryian","desert",2,4,[],monsters={"goblin":3,"goblin_archer":2,"krwawe_piora_rider":1,"goblin_shaman":1},
     dungeon=D("bastion_dungeon","Lochy Bastionu","ruins",1,{"goblin":3,"goblin_archer":1,"goblin_shaman":0.7},boss="goblin_warlord",danger=3,treasure=[T("born_stone",1),T("gold",1,60,140)]),
     tower=D("bastion_tower","Wieża Wielkiego Sępa","ruins",3,{"goblin":3,"goblin_archer":2,"goblin_shaman":0.7},boss="great_vulture",danger=3,floorNames=["Dawne koszary", "Posterunek", "Gniazdo Wielkiego Sępa"],openRoof=True),
@@ -268,32 +270,40 @@ HOUSE_TIER = {"village": (1800, 10, 0.9), "town": (2800, 15, 1.0), "city": (3600
 HOUSE_KINGDOM = {"ligort": 1.0, "galithia": 0.75, "antryian": 1.1, "mardania": 1.0}
 FURNITURE = {"chest": 120, "chest2": 240, "fireplace": 300, "alchemy": 450, "anvil": 600}
 HOUSE_OWNED = {   # opis na tabliczce po kupnie
-    "kaldorn": "Wąska kamienica przy rynku – teraz twoja. Na parapecie suszą się zioła, a gwar straganów przestał przeszkadzać.",
-    "walendorn": "Dom po kupcu zbożowym pachnie już tobą, nie zbożem. Barki z Kaldornu wciąż przypływają pod same okna.",
-    "przylesie": "Chata pod lasem ma załataną strzechę i nowy skobel w drzwiach. Myszy wyprowadziły się do sąsiadów.",
-    "durvan": "Twój dom w skale pod murami. Grube ściany trzymają chłód i ciszę, nawet gdy pod bramą trwa walka.",
-    "walenhall": "Okiennice zdjęte, w oknach znowu jest światło. Sąsiedzi z nabrzeża przestali mówić o tym domu „opuszczony”.",
-    "lipowy_gaj": "Zagroda za palisadą ma nowy rygiel i pełną beczkę wody. Strażnicy machają ci z palisady, kiedy przechodzą.",
+    "kaldorn": "Wąska kamienica przy Placu Pamięci – teraz twoja. Na parapecie suszą się zioła, a gwar straganów przestał przeszkadzać.",
+    "walendorn": "Dom po kupcu zbożowym pachnie już tobą, nie zbożem. Do przystani wciąż masz kilka kroków.",
+    "przylesie": "Chata na skraju wsi ma załatany dach i nowy skobel w drzwiach. Myszy wyprowadziły się do sąsiadów.",
+    "durvan": "Twój dom pod murami. Mury miasta osłaniają go od wiatru, a w środku jest chłód i cisza, nawet gdy pod bramą trwa walka.",
+    "walenhall": "Okiennice zdjęte, w oknach znowu jest światło. Sąsiedzi znad wody przestali mówić o tym domu „opuszczony”.",
+    "lipowy_gaj": "Zagroda przy palisadzie ma nowy rygiel i pełną beczkę wody. Strażnicy machają ci z palisady, kiedy przechodzą.",
     "elonhall": "Własny dach nad głową w stolicy Ant-Ryianu. Po długiej wyprawie masz gdzie odpocząć.",
-    "kazalfell": "Gnomia kamienica z okrągłymi drzwiami – komin dymi już twoim dymem, choć kolory wciąż zmienia sam.",
-    "cienista_skala": "Dom przy drodze do klasztoru. Wieczorem słychać stąd wiatr w szczelinach na górze.",
-    "kentrahs": "Jasny dom z tarasem nad portem. Widok, za który elfy płacą fortunę, należy teraz do ciebie.",
+    "kazalfell": "Gnomia kamienica, kilka przecznic od Gildii Alchemików – komin dymi już twoim dymem, choć kolory wciąż zmienia sam.",
+    "cienista_skala": "Dom u stóp klasztoru. Wieczorem słychać stąd wiatr w szczelinach na górze.",
+    "kentrahs": "Jasny dom niedaleko przystani. Morskie powietrze, za które elfy płacą fortunę, należy teraz do ciebie.",
     "xulvan": "Dom nad Błękitną Zatoką. Z okien liczysz statki płynące na Thadwen.",
-    "granndil": "Chata z bali na skraju Smoczych Lasów. Drewno na zimę wciąż leży pod ścianą – tym razem twoje.",
+    "granndil": "Chata na skraju Granndilu, przy samym lesie. Drewno na zimę leży pod ścianą – tym razem twoje.",
+}
+# Gdzie w osadzie stoi dom (MapGen.PlaceHouseForSale wybiera taki dom; w osadzie z murami – zawsze w ich obrębie).
+# near:plaza – najbliżej rynku, near:dock – najbliżej przystani (bez niej: wody), near:wall – przy murze lub palisadzie od środka,
+# near:<rodzaj budynku> – najbliżej np. gildii, edge – najdalej od środka osady, inside (domyślnie) – dowolny dom w murach.
+HOUSE_PLACE = {
+    "kaldorn": "near:plaza", "walendorn": "near:dock", "przylesie": "edge", "durvan": "near:wall", "walenhall": "near:dock",
+    "lipowy_gaj": "near:wall", "elonhall": "inside", "kazalfell": "near:guild", "cienista_skala": "inside", "kentrahs": "near:dock",
+    "xulvan": "near:dock", "granndil": "edge",
 }
 HOUSES = {
-    "kaldorn": ("capital", "Kamienica przy rynku", "Wąska, piętrowa kamienica tuż przy rynku stolicy Ligortu. Od świtu słychać stragany, ale świątynie, kuźnia i alchemik są za rogiem.", {}, None),
-    "walendorn": ("city", "Dom kupca przy przystani", "Murowany dom po kupcu zbożowym, dwa kroki od nabrzeża. Barki z Kaldornu przypływają pod same okna.", {}, None),
-    "przylesie": ("village", "Chata pod lasem", "Drewniana chata na skraju Przylesia, z oknem na las. Wystarczy przepędzić myszy i załatać strzechę.", {"chest": 0.7, "chest2": 0.7, "fireplace": 0.8}, "Cieśle z Przylesia zbiją skrzynie i obmurują kominek taniej niż gdziekolwiek."),
-    "durvan": ("capital", "Dom w skale pod murami", "Krasnoludzki dom wykuty w skale u stóp murów Durvanu. Grube ściany, chłód i cisza – nawet gdy pod bramą walczą z umarłymi.", {"anvil": 0.6}, "Krasnoludzcy kowale Durvanu sprzedają kowadła o 40% taniej."),
-    "walenhall": ("town", "Opuszczony dom przy nabrzeżu", "Rodzina odpłynęła na zachód i zostawiła dom z zabitymi okiennicami. Kasztelan sprzeda go tanio – byle ktoś w nim mieszkał.", {}, None),
-    "lipowy_gaj": ("village", "Zagroda za palisadą", "Chałupa przy samej palisadzie, najbliżej Rubieży, jak się da. Tania, bo mało kto chce mieszkać tak blisko umarłych.", {}, None),
+    "kaldorn": ("capital", "Kamienica przy Placu Pamięci", "Wąska, piętrowa kamienica w obrębie murów, kilka kroków od Placu Pamięci. Od świtu słychać stragany, a do kuźni i świątyń nie jest daleko.", {}, None),
+    "walendorn": ("city", "Dom kupca blisko przystani", "Murowany dom po kupcu zbożowym w dolnej części miasta. Od bramy do nabrzeża, gdzie cumują barki z Kaldornu, jest kilka kroków.", {}, None),
+    "przylesie": ("village", "Chata na skraju wsi", "Chata na samym skraju Przylesia, z oknem na las. Wystarczy przepędzić myszy i połatać dach.", {"chest": 0.7, "chest2": 0.7, "fireplace": 0.8}, "Cieśle z Przylesia zbiją skrzynie i obmurują kominek taniej niż gdziekolwiek."),
+    "durvan": ("capital", "Dom pod murami", "Krasnoludzki dom wciśnięty pod mury Durvanu. Chłód i cisza – nawet gdy pod bramą walczą z umarłymi.", {"anvil": 0.6}, "Krasnoludzcy kowale Durvanu sprzedają kowadła o 40% taniej."),
+    "walenhall": ("town", "Opuszczony dom nad wodą", "Rodzina odpłynęła na zachód i zostawiła dom z zabitymi okiennicami – od przystani dzieli go kilka kroków. Kasztelan sprzeda go tanio, byle ktoś w nim mieszkał.", {}, None),
+    "lipowy_gaj": ("village", "Zagroda przy palisadzie", "Chałupa przy samej palisadzie, najbliżej Rubieży, jak się da. Tania, bo mało kto chce mieszkać tak blisko umarłych.", {}, None),
     "elonhall": ("capital", "Dom w Elonhall", "Dom w murach stolicy Ant-Ryianu, z łóżkiem i miejscem na własne wyposażenie.", {"alchemy": 0.8}, "Pracownie Akademii odsprzedają stoły alchemiczne taniej."),
-    "kazalfell": ("city", "Gnomia kamienica", "Niskie stropy, okrągłe drzwi i komin, który dymi wszystkimi kolorami. Gildia Alchemików ma warsztat po sąsiedzku.", {"alchemy": 0.6}, "Gildia Alchemików sprzedaje stoły alchemiczne o 40% taniej."),
-    "cienista_skala": ("town", "Dom pod klasztorem", "Dom przy drodze do klasztoru Milczącego Gromu. Mnisi nie hałasują, karawany przechodzą rzadko.", {}, None),
-    "kentrahs": ("capital", "Elfi dom na skarpie", "Jasny dom z tarasem nad portem stolicy Mardanii. Elfy płacą za widok – ty też zapłacisz.", {}, None),
-    "xulvan": ("city", "Dom z widokiem na zatokę", "Dom po gnomim kupcu nad Błękitną Zatoką. Z okien widać statki na Wyspę Thadwen.", {"alchemy": 0.8}, "Alchemik z portu sprzedaje stoły alchemiczne taniej."),
-    "granndil": ("village", "Chata drwala", "Chata z bali na skraju Smoczych Lasów. Drewno na zimę leży już pod ścianą.", {"chest": 0.7, "chest2": 0.7}, "Drwale z Granndilu robią mocne skrzynie za pół ceny miasta."),
+    "kazalfell": ("city", "Gnomia kamienica", "Niskie stropy i komin, który po gnomim poprzedniku dymi wszystkimi kolorami. Do Gildii Alchemików stąd kilka przecznic.", {"alchemy": 0.6}, "Gildia Alchemików sprzedaje stoły alchemiczne o 40% taniej."),
+    "cienista_skala": ("town", "Dom pod klasztorem", "Dom w osadzie u stóp klasztoru Milczącego Gromu. Mnisi nie hałasują, karawany przechodzą rzadko.", {}, None),
+    "kentrahs": ("capital", "Elfi dom przy przystani", "Jasny dom w dolnej części stolicy Mardanii, kilka kroków od bramy na przystań. Elfy płacą za bliskość morza – ty też zapłacisz.", {}, None),
+    "xulvan": ("city", "Dom nad zatoką", "Dom po gnomim kupcu, najbliżej brzegu Błękitnej Zatoki. Z przystani odpływają statki na Wyspę Thadwen.", {"alchemy": 0.8}, "Alchemik z portu sprzedaje stoły alchemiczne taniej."),
+    "granndil": ("village", "Chata drwala", "Chata na skraju Granndilu, przy samym lesie. Drewno na zimę leży już pod ścianą.", {"chest": 0.7, "chest2": 0.7}, "Drwale z Granndilu robią mocne skrzynie za pół ceny miasta."),
 }
 for location in L:
     h = HOUSES.get(location["id"])
@@ -303,13 +313,56 @@ for location in L:
     price = int(round(base * HOUSE_KINGDOM[location["kingdom"]] / 50.0) * 50)
     furniture = {k: int(round(v * fmul * local.get(k, 1.0) / 5.0) * 5) for k, v in FURNITURE.items()}
     if tier == "capital" and not note: note = "W stolicy rzemieślnicy liczą sobie więcej – wyposażenie jest o jedną czwartą droższe."
-    location["house"] = clean({"name": name, "desc": desc, "tier": tier, "price": price, "rep": rep, "furniture": furniture, "note": note, "ownedDesc": HOUSE_OWNED.get(location["id"])})
+    location["house"] = clean({"name": name, "desc": desc, "tier": tier, "price": price, "rep": rep, "furniture": furniture, "note": note, "ownedDesc": HOUSE_OWNED.get(location["id"]), "place": HOUSE_PLACE.get(location["id"])})
 
 write("locations", L)
 
 # ============================ TRASY
+ELONHALL_DOCK = [(1609, 1977), (1607, 1988), (1609, 1999)]
+GRASSDREN_DOCK = [(391, 809), (381, 810)]
+LIPOWY_GAJ_DOCK = [(2387, 1144), (2388, 1137)]
+SLONOGROD_ROAD = [(1879, 845), (1810, 847), (1760, 832)]
+NORTH_PASS_ROAD = [(1461, 870), (1462, 887)]
+BRAMA_ROAD = [(1178, 2236), (1170, 2248)]
+CIENISTA_SOUTH_ROAD = [(1356, 2073), (1353, 2105)]
+KAZALFELL_NORTH_ROAD = [(975, 2418), (1015, 2405)]
+KALDORN_ISHANA = [(1248, 1532), (1258, 1535), (1266, 1543), (1269, 1558)]
+VEYMARK_WINNA_BANK = [(1070, 2376), (1069, 2390), (1066, 2400)]
+ZIELONA_GRAN_ROAD = [(933, 1661), (933, 1635), (941, 1612)]
+DURVAN_EAST_ROAD = [(1733, 1120), (1761, 1080), (1787, 1073)]
+VANZIR_NORTH_ROAD = [(2148, 1138), (2148, 1110), (2149, 1080)]
+
 # Szlaki rzeczne: dojścia od osad i zakola koryt odczytane z WorldMap.jpg.
 RIVER_PATHS = {
+    ("jondur", "grassdren"): [
+        (454, 640), (464, 649), (483, 663), (484, 711), (471, 729), (456, 725),
+        (448, 731), (433, 730), (422, 735), (406, 736), (397, 743), (386, 756),
+        (379, 790), *reversed(GRASSDREN_DOCK),
+    ],
+    ("grassdren", "kamienne_ostepy"): [
+        *GRASSDREN_DOCK, (385, 821), (388, 832), (400, 843), (414, 863), (407, 875), (406, 885),
+        (399, 895), (397, 911), (391, 925), (379, 929), (368, 942), (357, 954),
+    ],
+    ("kamienne_ostepy", "szepczace_rozlewisko"): [
+        (350, 966), (352, 985), (363, 997), (369, 1010), (380, 1027), (383, 1043),
+        (371, 1054), (351, 1069), (342, 1085), (335, 1096), (332, 1112), (326, 1128),
+        (324, 1143), (345, 1144), (365, 1143), (376, 1145),
+    ],
+    ("szepczace_rozlewisko", "zlota_przystan"): [
+        (374, 1156), (359, 1160), (344, 1162), (327, 1173), (309, 1181),
+        (289, 1193), (282, 1192), (271, 1206),
+    ],
+    ("czarne_lustro", "ankandil"): [
+        (798, 774), (786, 777), (772, 794), (771, 812), (757, 828), (747, 848),
+        (729, 859), (712, 862), (699, 877), (672, 878), (652, 884), (637, 879),
+        (609, 880), (615, 862), (607, 845), (606, 829), (610, 815),
+    ],
+    ("ankandil", "szepczace_rozlewisko"): [
+        (610, 815), (606, 829), (607, 845), (615, 862), (606, 875), (584, 886),
+        (578, 902), (563, 908), (550, 926), (541, 942), (529, 946), (520, 961),
+        (508, 964), (497, 977), (473, 994), (464, 1007), (461, 1023), (446, 1039),
+        (442, 1063), (430, 1078), (424, 1094), (416, 1103), (411, 1118), (402, 1129),
+    ],
     ("marwen", "kaldorn"): [
         (1179, 1306), (1172, 1318), (1171, 1327), (1161, 1340), (1161, 1345), (1166, 1356),
         (1167, 1369), (1172, 1377), (1172, 1397), (1192, 1432), (1193, 1440), (1190, 1450),
@@ -317,21 +370,54 @@ RIVER_PATHS = {
         (1248, 1532),
     ],
     ("kaldorn", "walendorn"): [
-        (1248, 1532), (1258, 1535), (1266, 1543), (1269, 1558), (1256, 1563), (1255, 1575),
+        *KALDORN_ISHANA, (1256, 1563), (1255, 1575),
         (1247, 1585), (1241, 1599), (1230, 1605), (1221, 1614), (1202, 1647), (1198, 1651),
         (1181, 1658), (1166, 1674), (1153, 1681),
+    ],
+    ("kaldorn", "arkwell"): [
+        *KALDORN_ISHANA, (1284, 1556), (1298, 1549), (1326, 1545), (1344, 1549),
+        (1375, 1539), (1396, 1543), (1417, 1550), (1424, 1557), (1438, 1575),
+        (1445, 1582), (1459, 1606), (1466, 1613), (1481, 1616), (1494, 1614),
+    ],
+    ("kazallach", "slonogrod"): [
+        (1708, 1014), (1713, 1000), (1719, 983), (1729, 973), (1746, 969), (1758, 970),
+        (1775, 961), (1797, 953), (1808, 937), (1815, 929), (1820, 913), (1822, 895),
+        (1831, 883), (1844, 877), (1861, 885), (1878, 894), (1908, 897), (1928, 900),
+        (1941, 892), (1944, 881), (1953, 870), (1964, 853), (1963, 832),
+    ],
+    ("wzgorza_sierot", "lipowy_gaj"): [
+        (2592, 1131), (2579, 1139), (2564, 1143), (2552, 1139), (2535, 1131),
+        (2515, 1125), (2494, 1128), (2480, 1123), (2466, 1134), (2452, 1142),
+        (2431, 1127), (2417, 1132), (2403, 1137), *reversed(LIPOWY_GAJ_DOCK),
+    ],
+    ("lipowy_gaj", "vanzir"): [
+        *LIPOWY_GAJ_DOCK, (2368, 1138), (2354, 1129), (2347, 1131), (2333, 1123),
+        (2322, 1119), (2312, 1109), (2298, 1109), (2284, 1105), (2270, 1100),
+        (2259, 1101), (2249, 1111), (2240, 1112), (2228, 1129), (2221, 1131),
+        (2207, 1145), (2195, 1149), (2186, 1165), (2165, 1173), (2154, 1179),
     ],
     ("graven", "elonhall"): [
         (1260, 1946), (1294, 1968), (1294, 1983), (1298, 1989), (1321, 1997), (1357, 1997),
         (1383, 1994), (1392, 2000), (1398, 2000), (1410, 1991), (1425, 1995), (1438, 1985),
         (1456, 1982), (1463, 1985), (1473, 1995), (1482, 1996), (1511, 1982), (1520, 1990),
-        (1526, 1992), (1589, 1985), (1604, 1998), (1609, 1999),
+        (1526, 1992), (1589, 1985), *reversed(ELONHALL_DOCK),
     ],
     ("elonhall", "czarny_brod"): [
-        (1609, 1999), (1631, 1995), (1639, 1991), (1657, 2003), (1677, 1998), (1677, 2001),
+        *ELONHALL_DOCK, (1631, 1995), (1639, 1991), (1657, 2003), (1677, 1998), (1677, 2001),
         (1694, 2017), (1697, 2030), (1701, 2036), (1702, 2047), (1707, 2051), (1720, 2052),
-        (1731, 2056), (1744, 2051), (1751, 2051), (1759, 2059), (1780, 2062), (1792, 2068),
+        (1731, 2056), (1744, 2051), (1751, 2051), (1759, 2059), (1780, 2062), (1790, 2067),
     ],
+    ("czarny_brod", "aethren"): [
+        (1790, 2067), (1800, 2076), (1817, 2082), (1829, 2089), (1832, 2100),
+        (1843, 2112), (1848, 2122), (1848, 2130), (1842, 2145), (1847, 2165),
+        (1835, 2183), (1835, 2197), (1841, 2209), (1845, 2222), (1848, 2231),
+    ],
+    ("wzgorza_kurhanow", "veymark"): [
+        (1058, 2173), (1063, 2182), (1073, 2192), (1068, 2204), (1080, 2212),
+        (1085, 2232), (1082, 2240), (1089, 2256), (1090, 2277), (1095, 2289),
+        (1100, 2298), (1086, 2310), (1094, 2329), (1087, 2348), (1073, 2359), (1070, 2367),
+    ],
+    ("veymark", "winna_przystan"): VEYMARK_WINNA_BANK,
     ("tharwern", "kentrahs"): [
         (2081, 1994), (2093, 1995), (2096, 1998), (2108, 2001), (2113, 2006), (2113, 2010),
         (2120, 2016), (2137, 2014), (2177, 2024), (2216, 2023), (2223, 2021), (2235, 2033),
@@ -350,23 +436,63 @@ RIVER_PATHS = {
 
 # Dodatkowe punkty dla tras, które mijają zatoki, półwyspy i przesmyki.
 LAND_PATHS = {
-    ("grassdren", "zlota_przystan"): [(370, 868), (318, 939), (308, 1034), (296, 1101), (291, 1150), (296, 1186)],
+    ("grassdren", "kamienne_ostepy"): [*GRASSDREN_DOCK, (369, 849), (351, 891), (338, 924)],
     ("marwen", "kaldorn"): [(1203, 1326), (1223, 1367), (1231, 1422), (1246, 1470)],
     ("kaldorn", "walendorn"): [(1296, 1545), (1297, 1604), (1267, 1656), (1221, 1687)],
     ("evankan", "atelborn"): [(1445, 1424), (1510, 1375), (1562, 1349)],
     ("kaldorn", "arkwell"): [(1336, 1514), (1424, 1522), (1474, 1549)],
+    ("kaldorn", "jesionowy_dwor"): [(1297, 1513), (1323, 1544), (1338, 1577), (1364, 1613)],
+    ("jesionowy_dwor", "argent"): [(1380, 1691), (1378, 1724), (1399, 1749), (1435, 1759)],
     ("arkwell", "atelborn"): [(1526, 1494), (1538, 1430), (1559, 1380)],
-    ("durvan", "vanzir"): [(1733, 1120), (1761, 1080), (1823, 1059), (1935, 1080), (2020, 1054),
-                           (2090, 1053), (2150, 1091)],
+    ("durvan", "vanzir"): [*DURVAN_EAST_ROAD, (1823, 1059), (1935, 1080), (2020, 1054),
+                           (2090, 1053), *reversed(VANZIR_NORTH_ROAD)],
+    ("durvan", "slonogrod"): [*DURVAN_EAST_ROAD, (1785, 1035), (1788, 996), (1798, 963),
+                             (1827, 929), (1842, 901), (1880, 877), (1913, 847)],
+    ("vanzir", "gravefell"): [*VANZIR_NORTH_ROAD, (2173, 1046), (2200, 1012), (2228, 977)],
     ("slonogrod", "gravefell"): [(1998, 884), (2071, 930), (2155, 948), (2220, 940)],
-    ("lipowy_gaj", "wzgorza_sierot"): [(2438, 1135), (2483, 1103), (2548, 1097)],
-    ("zielona_gran", "walendorn"): [(923, 1652), (956, 1601), (1001, 1605), (1051, 1654), (1125, 1674)],
+    ("slonogrod", "tessedorn"): [*SLONOGROD_ROAD, (1680, 792), (1622, 751),
+                                (1560, 721), (1508, 694), (1460, 665), (1410, 646), (1391, 623)],
+    ("slonogrod", "mglista_przelecz"): [*SLONOGROD_ROAD, (1704, 844), (1635, 853), (1550, 874),
+                                      (1495, 871), *NORTH_PASS_ROAD],
+    ("tessedorn", "mglista_przelecz"): [(1391, 623), (1401, 668), (1401, 733), (1415, 799),
+                                       (1433, 841), *NORTH_PASS_ROAD],
+    ("cienista_skala", "brama_wisielcow"): [*CIENISTA_SOUTH_ROAD, (1337, 2136), (1320, 2189),
+                                           (1287, 2219), (1224, 2235), *BRAMA_ROAD],
+    ("cienista_skala", "martwe_kotliny"): [*CIENISTA_SOUTH_ROAD, (1364, 2144), (1383, 2174)],
+    ("krwawe_piora", "brama_wisielcow"): [(1217, 2211), *BRAMA_ROAD],
+    ("orle_gory", "korytarz_bogow"): [(1781, 1765), (1804, 1807), (1826, 1839), (1878, 1858),
+                                    (1919, 1875), (1961, 1899)],
+    ("veymark", "winna_przystan"): VEYMARK_WINNA_BANK,
+    ("veymark", "kazalfell"): [(1050, 2376), (1030, 2388), *reversed(KAZALFELL_NORTH_ROAD)],
+    ("winna_przystan", "kazalfell"): [(1045, 2401), *reversed(KAZALFELL_NORTH_ROAD)],
+    ("dolina_kosci", "wieze_pansusa"): [(876, 2302), (844, 2333), (818, 2363)],
+    ("przylesie", "wilcze_bory"): [(975, 1063), (987, 1014), (1008, 971), (1010, 925)],
+    ("hebanowe_moczary", "szepczace_rozlewisko"): [(774, 1172), (704, 1150), (624, 1155),
+                                                  (533, 1167), (450, 1168), (416, 1155)],
+    ("zielona_gran", "walendorn"): [*ZIELONA_GRAN_ROAD, (956, 1599), (981, 1598), (1007, 1615),
+                                   (1051, 1654), (1125, 1674)],
+    ("bezkresna_puszcza", "zielona_gran"): [(890, 1509), (911, 1545), (928, 1581), *reversed(ZIELONA_GRAN_ROAD)],
     ("vindil", "niltharen"): [(872, 1809), (899, 1837), (955, 1854), (994, 1864)],
     ("kentrahs", "wzgorza_uciekinierow"): [(2538, 2054), (2599, 2060), (2634, 2052)],
     ("wzgorza_uciekinierow", "xulvan"): [(2689, 1988), (2750, 1994), (2797, 2014), (2845, 2049)],
     ("amalren", "wietrzne_pustkowia"): [(2552, 1892), (2630, 1893)],
+    ("kentrahs", "wietrzne_pustkowia"): [(2520, 2012), (2545, 1975), (2594, 1944), (2659, 1913)],
     ("wietrzne_pustkowia", "gory_wschodnie"): [(2796, 1855), (2916, 1828), (3032, 1820)],
 }
+# Drogi brzegiem mają wspólną linię z rzeką w skali mapy świata.
+# Dystans podany wprost uwzględnia skróty lądowe między zakolami.
+BANK_ROADS = {
+    ("kamienne_ostepy", "szepczace_rozlewisko"): ("trail", 0.35, 0),
+    ("ankandil", "szepczace_rozlewisko"): ("trail", 0.25, 0),
+    ("kazallach", "slonogrod"): ("trail", 0.4, 205),
+    ("wzgorza_sierot", "lipowy_gaj"): ("trail", 0.45, 0),
+    ("graven", "elonhall"): ("road", 0.2, 180),
+    ("wzgorza_kurhanow", "veymark"): ("trail", 0.3, 0),
+    ("kentrahs", "xulvan"): ("road", 0.15, 194),
+    ("tharwern", "kentrahs"): ("road", 0.2, 209),
+}
+LAND_PATHS.update({pair: RIVER_PATHS[pair] for pair in BANK_ROADS})
+
 SEA_PATHS = {
     ("atelborn", "durvan"): [(1653, 1393), (1692, 1361), (1702, 1260), (1749, 1197)],
     ("atelborn", "walenhall"): [(1653, 1393), (1725, 1386), (1985, 1390), (2079, 1407)],
@@ -413,15 +539,26 @@ SEA_PATHS = {
 }
 
 R = []
-def r(a,b,type="road",danger=0.1,winter=False,km=0,safeFlag=None,safeDanger=None,path=None,reqFlag=None,retired=None):
+# Końce wspólnych odcinków, przy których dalszy przebieg trasy nie wpływa na ich krzywiznę.
+MAP_JUNCTIONS = {ELONHALL_DOCK[-1], GRASSDREN_DOCK[-1], LIPOWY_GAJ_DOCK[-1],
+                 ZIELONA_GRAN_ROAD[-1], DURVAN_EAST_ROAD[-1], VANZIR_NORTH_ROAD[-1],
+                 SLONOGROD_ROAD[-1], NORTH_PASS_ROAD[0], BRAMA_ROAD[0], KALDORN_ISHANA[0], KALDORN_ISHANA[-1],
+                 CIENISTA_SOUTH_ROAD[-1], KAZALFELL_NORTH_ROAD[-1], (1391, 623),
+                 (1790, 2067), (610, 815), (615, 862),
+                 (1653, 1393), (1725, 1402), (1749, 1197), (1179, 1725), (1041, 1863),
+                 (1227, 1905), (2079, 1407), (2493, 1863), (2889, 2085), (2933, 2163), (1065, 2427)}
+
+def r(a,b,type="road",danger=0.1,winter=False,km=0,safeFlag=None,safeDanger=None,path=None,reqFlag=None,retired=None,fare=None):
     # safeFlag – flaga, po której odcinek staje się bezpieczniejszy (safeDanger zamiast danger)
     paths = RIVER_PATHS if type == "river" else SEA_PATHS if type == "sea" else LAND_PATHS
     map_path = paths.get((a, b))
-    R.append(clean({"a":a,"b":b,"type":type,"danger":danger,"winterClosed":winter,"km":km,"safeFlag":safeFlag,"safeDanger":safeDanger,"reqFlag":reqFlag,"retired":retired,
+    junctions = [p for p in (map_path or []) if p in MAP_JUNCTIONS]
+    R.append(clean({"a":a,"b":b,"type":type,"danger":danger,"winterClosed":winter,"km":km,"fare":fare,"safeFlag":safeFlag,"safeDanger":safeDanger,"reqFlag":reqFlag,"retired":retired,
                     "path":[{"x":x,"y":y} for x,y in path] if path else None,
-                    "mapPath":[{"x":x,"y":y} for x,y in map_path] if map_path else None}))
+                    "mapPath":[{"x":x,"y":y} for x,y in map_path] if map_path else None,
+                    "mapJunctions":[{"x":x,"y":y} for x,y in junctions] if junctions else None}))
 # Ligort
-r("jondur","grassdren","road",0.15); r("grassdren","ankandil","road",0.12); r("grassdren","kamienne_ostepy","trail",0.35); r("grassdren","zlota_przystan","road",0.15)
+r("jondur","grassdren","road",0.15); r("grassdren","ankandil","road",0.12); r("grassdren","kamienne_ostepy","trail",0.35)
 r("ankandil","modre_wzgorza","trail",0.12); r("ankandil","przylesie","road",0.15); r("ankandil","czarne_lustro","trail",0.25)
 r("czarne_lustro","wilcze_bory","wild",0.4); r("wilcze_bory","blizniacze_skaly","trail",0.3); r("blizniacze_skaly","hondfell","trail",0.25); r("wilcze_bory","hondfell","trail",0.35)
 r("hondfell","marwen","road",0.15); r("hondfell","mglista_przelecz","pass",0.25,True); r("mglista_przelecz","zelazny_fort","pass",0.2,True); r("zelazny_fort","durvan","road",0.15)
@@ -429,17 +566,23 @@ r("przylesie","hebanowe_moczary","trail",0.3); r("przylesie","marwen","road",0.1
 r("kaldorn","walendorn","road",0.08); r("kaldorn","walendorn","river",0.05); r("kaldorn","bezkresna_puszcza","trail",0.3); r("hebanowe_moczary","bezkresna_puszcza","wild",0.4)
 r("bezkresna_puszcza","zielona_gran","trail",0.3); r("zielona_gran","vindil","road",0.12); r("vindil","niltharen","road",0.12); r("zielona_gran","walendorn","trail",0.2)
 r("kaldorn","evankan","road",0.08); r("evankan","atelborn","road",0.1); r("kaldorn","arkwell","road",0.1); r("arkwell","jesionowy_dwor","road",0.15)
-r("jesionowy_dwor","zlota_knieja","trail",0.25); r("jesionowy_dwor","argent","road",0.15); r("argent","elonhall","road",0.15); r("zlota_knieja","elonhall","trail",0.25)
-r("kamienne_ostepy","szepczace_rozlewisko","wild",0.35); r("szepczace_rozlewisko","zlota_przystan","trail",0.2); r("bezkresna_puszcza","wrzosowe_wzgorza","wild",0.35); r("wrzosowe_wzgorza","vindil","trail",0.25)
+r("jesionowy_dwor","argent","road",0.15); r("zlota_knieja","elonhall","road",0.12); r("kaldorn","jesionowy_dwor","road",0.15)
+r("szepczace_rozlewisko","zlota_przystan","trail",0.2); r("bezkresna_puszcza","wrzosowe_wzgorza","wild",0.35); r("wrzosowe_wzgorza","vindil","trail",0.25)
 r("arkwell","atelborn","road",0.12)
+r("kaldorn","arkwell","river",0.06)
+r("przylesie","wilcze_bory","trail",0.3); r("hebanowe_moczary","szepczace_rozlewisko","trail",0.3)
+r("jondur","grassdren","river",0.06); r("grassdren","kamienne_ostepy","river",0.12)
+r("kamienne_ostepy","szepczace_rozlewisko","river",0.16); r("szepczace_rozlewisko","zlota_przystan","river",0.08)
+r("czarne_lustro","ankandil","river",0.08); r("ankandil","szepczace_rozlewisko","river",0.12)
 # Galithia
 r("durvan","kazallach","trail",0.3); r("durvan","slonogrod","road",0.45); r("slonogrod","gravefell","wild",0.5); r("durvan","vanzir","road",0.25)
 r("vanzir","gravefell","road",0.45); r("vanzir","lipowy_gaj","road",0.3); r("vanzir","las_ostatniej_piesni","trail",0.35); r("las_ostatniej_piesni","walenhall","trail",0.3,safeFlag="arenda_trail_open",safeDanger=0.15)
-r("walenhall","wiedzmie_torfowiska","trail",0.25); r("lipowy_gaj","wzgorza_sierot","trail",0.45); r("wzgorza_sierot","rubieze_umarlych","wild",0.55); r("gravefell","rubieze_umarlych","wild",0.55)
+r("walenhall","wiedzmie_torfowiska","trail",0.25); r("wzgorza_sierot","rubieze_umarlych","wild",0.55); r("gravefell","rubieze_umarlych","wild",0.55)
 r("rubieze_umarlych","wrota_wymiarow","wild",0.65); r("lipowy_gaj","las_ostatniej_piesni","trail",0.35); r("wiedzmie_torfowiska","las_ostatniej_piesni","wild",0.35)
-r("zelazny_fort","grody_drimharow","wild",0.5,True); r("hondfell","grody_drimharow","wild",0.5,True)
-r("tessedorn","zelazny_fort","road",0.38,path=[(1391,623),(1401,653),(1391,731),(1404,802),(1392,826)])
+r("tessedorn","mglista_przelecz","pass",0.38,True); r("slonogrod","mglista_przelecz","road",0.22,True)
 r("tessedorn","grody_drimharow","wild",0.55,True)
+r("kazallach","slonogrod","river",0.2); r("slonogrod","tessedorn","road",0.4)
+r("wzgorza_sierot","lipowy_gaj","river",0.2); r("lipowy_gaj","vanzir","river",0.12)
 # Ant-Ryian
 r("graven","cienista_skala","road",0.15); r("cienista_skala","elonhall","road",0.12); r("elonhall","czarny_brod","road",0.15); r("czarny_brod","tharwern","road",0.2)
 r("czarny_brod","aethren","road",0.25); r("graven","elonhall","river",0.06); r("elonhall","czarny_brod","river",0.06)
@@ -451,19 +594,25 @@ r("ashdath","aethren","trail",0.35); r("ashdath","cienista_skala","trail",0.35);
 r("aethren","wichrowe_grzbiety","wild",0.55); r("wichrowe_grzbiety","smocze_lasy","wild",0.5)
 r("elonhall","plemiona_murahinow","wild",0.5); r("plemiona_murahinow","korytarz_bogow","wild",0.45); r("tharwern","korytarz_bogow","trail",0.35)
 r("korytarz_bogow","skrzydlata_twierdza","wild",0.55,True); r("korytarz_bogow","plaskowyz_cieni","trail",0.35); r("elonhall","orle_gory","trail",0.4); r("orle_gory","korytarz_bogow","wild",0.45)
-r("argent","zlota_knieja","trail",0.2)
+r("argent","zlota_knieja","road",0.1)
+r("wzgorza_kurhanow","veymark","river",0.14); r("krwawe_piora","brama_wisielcow","trail",0.45)
+r("czarny_brod","aethren","river",0.1)
+r("veymark","winna_przystan","river",0.06); r("dolina_kosci","wieze_pansusa","trail",0.35)
 # Mardania
 r("tharwern","smocze_lasy","trail",0.35); r("smocze_lasy","granndil","trail",0.3); r("tharwern","granndil","road",0.25); r("granndil","kentrahs","road",0.1)
 r("kentrahs","amalren","road",0.1); r("kentrahs","wzgorza_uciekinierow","road",0.12); r("wzgorza_uciekinierow","xulvan","road",0.15); r("xulvan","pola_popielne","trail",0.3)
 r("pola_popielne","placzacy_las","trail",0.3); r("amalren","wietrzne_pustkowia","trail",0.3); r("wietrzne_pustkowia","gory_wschodnie","wild",0.4); r("placzacy_las","gory_wschodnie","wild",0.35)
+r("kentrahs","wietrzne_pustkowia","trail",0.3)
 r("kentrahs","xulvan","river",0.05); r("tharwern","kentrahs","river",0.06)
+for (a, b), (kind, danger, km) in BANK_ROADS.items():
+    r(a,b,kind,danger,km=km)
 # Morze
 retired_routes = {("atelborn","graven"), ("amalren","xulvan"), ("winna_przystan","szary_jezyk")}
 for a,b in [("atelborn","durvan"),("atelborn","walenhall"),("atelborn","amalren"),("walendorn","niltharen"),("walendorn","graven"),("niltharen","graven"),("durvan","walenhall"),("durvan","vanzir"),("walenhall","amalren"),("amalren","xulvan"),("xulvan","wyspa_thadwen"),("graven","winna_przystan"),("zlota_przystan","graven"),("vindil","niltharen"),("winna_przystan","szary_jezyk"),("atelborn","graven")]:
-    r(a,b,"sea",0.12,retired=True if (a,b) in retired_routes else None)
+    r(a,b,"sea",0.12,retired=True if (a,b) in retired_routes else None,
+      fare=42 if (a,b) == ("xulvan","wyspa_thadwen") else None)
 r("szary_jezyk","wyspy_przekletych","sea",0.3)
 r("amalren","wyspa_thadwen","sea",0.12)
 r("xulvan","wyspy_przekletych","sea",0.24)
 r("winna_przystan","wyspy_przekletych","sea",0.24)
-r("trzy_gardla","warsztat_prochmistrza","trail",0,km=4,reqFlag="powder_workshop_found")
 write("routes", R)

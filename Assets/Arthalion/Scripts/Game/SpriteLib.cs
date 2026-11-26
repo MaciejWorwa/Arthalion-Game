@@ -221,6 +221,28 @@ namespace Arthalion.UnityGame
             }
         }
 
+        static Texture2D selRing;
+        /// <summary>Pierścień zaznaczenia z miękką poświatą (mapa świata): jasna obręcz + wewnętrzna i zewnętrzna mgiełka, biały – barwi się przez GUI.color.</summary>
+        public static Texture2D SelectRing
+        {
+            get
+            {
+                if (selRing == null)
+                {
+                    selRing = MakeTex(128, 128, FilterMode.Bilinear, (u, v) =>
+                    {
+                        float d = Mathf.Sqrt(u * u + v * v);          // 0 środek, 1 brzeg tekstury
+                        float ring = Mathf.Clamp01(1f - Mathf.Abs(d - 0.62f) / 0.07f);     // wąska obręcz
+                        float outer = d > 0.62f ? Mathf.Clamp01(1f - (d - 0.62f) / 0.38f) : 0f; outer = outer * outer * 0.35f;   // poświata na zewnątrz
+                        float inner = d <= 0.62f ? Mathf.Clamp01(d / 0.62f) : 0f; inner = inner * inner * inner * 0.22f;       // lekkie wypełnienie przy brzegu
+                        float a = Mathf.Clamp01(Mathf.Max(ring, outer + inner));
+                        return new Color32(255, 255, 255, (byte)(a * 255));
+                    });
+                }
+                return selRing;
+            }
+        }
+
         /// <summary>Kropka 3x3 piksele z miękkim brzegiem (świetliki, iskry).</summary>
         public static Sprite SoftDot
         {

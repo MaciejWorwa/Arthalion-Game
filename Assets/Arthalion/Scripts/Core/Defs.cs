@@ -437,6 +437,7 @@ namespace Arthalion
         public int LevelCount => UndergroundLevels + (tower?.levels ?? 0);
         public int TowerFloor(int depth) => depth > UndergroundLevels && depth <= LevelCount ? depth - UndergroundLevels : 0;
         public bool hidden;                // nieznana dopóki nie odkryta
+        public string worldParent;         // lokacja powierzchniowa dla wnętrza bez własnego węzła
         public string reqFlag;             // dostępna dopiero po fladze
         public string ground;              // nadpisanie podłoża
         public List<string> races = new List<string>();        // rasy mieszkańców (losowanie NPC)
@@ -467,6 +468,7 @@ namespace Arthalion
         public Dictionary<string, int> furniture = new Dictionary<string, int>();   // id wyposażenia → cena bazowa
         public string note;                // czym ta osada wyróżnia się przy urządzaniu domu
         public string ownedDesc;           // opis na tabliczce po kupnie
+        public string place;               // gdzie w osadzie stoi: near:plaza, near:dock, near:wall, near:<rodzaj budynku>, edge, inside (domyślnie)
     }
 
     [Serializable]
@@ -485,9 +487,11 @@ namespace Arthalion
         public string a, b;
         public string type = "road";       // road, trail, wild, river, sea, pass
         public float km;                   // 0 = liczone z mapy
+        public int fare;                   // cena bazowa za płatny przewóz; 0 = stawka za km
         public float danger = 0.1f;
         public List<P2> path = new List<P2>();   // opcjonalne punkty pośrednie
         public List<P2> mapPath = new List<P2>(); // przebieg rysowany na mapie, w kolejności od a do b
+        public List<P2> mapJunctions = new List<P2>(); // punkty rozgałęzienia wspólnych odcinków
         public bool retired;               // odcinek zachowany dla podróży rozpoczętych w starszych zapisach
         public bool winterClosed;
         public string reqFlag;
@@ -505,6 +509,7 @@ namespace Arthalion
         public bool needsMount;
         public bool needsSettlements;      // tylko między osadami (wóz, statek)
         public bool rationsIncluded;
+        public bool protectsFromWeather;   // ochrona przed nocnym mrozem i pustynnym upałem
         public float feedPerDay;           // obrok dla konia
     }
 

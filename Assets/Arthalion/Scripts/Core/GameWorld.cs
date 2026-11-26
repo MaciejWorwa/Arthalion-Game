@@ -50,7 +50,7 @@ namespace Arthalion
             bool back = edgeReturning; edgeReturning = false; edgeReturn = null;
             state.mode = "local";
             state.location = locId;
-            state.worldNode = locId;
+            state.worldNode = ld.worldParent ?? locId;
             state.depth = 0;
             var ls = Loc(locId);
             bool first = !ls.visited;
@@ -1021,6 +1021,11 @@ namespace Arthalion
         public void LeaveToWorld()
         {
             if (level != null && level.isDeathRealm) return;
+            if (db.Location(state.location)?.worldParent != null)
+            {
+                Msg("Najpierw wróć na powierzchnię wskazanym wyjściem.", MsgType.Bad);
+                return;
+            }
             if (LeaveScenario()) return;
             OnLeaveJailLocation();
             bool wasEncounter = level != null && level.isEncounter;

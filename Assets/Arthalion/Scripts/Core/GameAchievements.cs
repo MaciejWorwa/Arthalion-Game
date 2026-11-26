@@ -35,8 +35,8 @@ namespace Arthalion
         static readonly Achievement ContractsAchievement = new Achievement("contracts", "Łowca Nagród",
             "Rozlicz łącznie 100 kontraktów.", g => (g.state.completedContracts, 100));
         static readonly Achievement ExplorationAchievement = new Achievement("exploration", "Odkrywca",
-            "Odkryj wszystkie miejsca na mapie świata.", g => Measure(g.db.locations.Keys,
-                id => g.state.locations.TryGetValue(id, out var location) && location.discovered));
+            "Odkryj wszystkie miejsca na mapie świata.", g => Measure(g.db.locations.Values.Where(l => l.worldParent == null),
+                l => g.state.locations.TryGetValue(l.id, out var location) && location.discovered));
         static readonly Achievement HousesAchievement = new Achievement("houses", "Magnat",
             "Kup wszystkie domy dostępne na sprzedaż.", g => Measure(g.db.locations.Values.Where(l => l.house != null),
                 l => g.HouseOwned(l.id)));

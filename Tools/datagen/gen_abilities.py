@@ -59,7 +59,7 @@ ab("haggler","Targowanie","Kupcy wiedzą, że z tobą nie pójdzie im łatwo.",k
 # ===== ogólne
 ab("tough","Twardziel","Wytrzymasz więcej niż inni.",kind="passive",passive={"hp":12})
 ab("quick_learner","Pojętny","Szybko chwytasz nowe rzeczy.",kind="passive",passive={"learn":0.20})
-ab("survivalist","Obieżyświat","Szybciej poruszasz się w drodze i zyskujesz 10 punktów procentowych do próby ominięcia walki.",kind="passive",passive={"travel_speed":0.1,"ambush_avoid":0.1,"skill_survival":10})
+ab("survivalist","Obieżyświat","Masz wprawę w długich wędrówkach i omijaniu niebezpieczeństw.",kind="passive",passive={"travel_speed":0.1,"ambush_avoid":0.1,"skill_survival":10})
 # identyfikatory talentów zostają (zapisy): herbal_lore = Znachor, mountain_born = Zahartowany (część 27)
 ab("herbal_lore","Znachor","Wiesz, jak opatrzyć ranę i wyciągnąć z niej jad – czysty opatrunek i stara maść robią w twoich rękach więcej.",kind="passive",passive={"dressing_heal":0.5,"dot_short":0.3},reqLevel=3)
 ab("iron_will","Żelazna wola","Niełatwo cię złamać – ani żywiołom, ani ciosom.",kind="passive",passive={"strain_resist":0.1,"stun_resist":0.2},reqLevel=3)

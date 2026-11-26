@@ -1308,7 +1308,7 @@
  {
   "id": "survivalist",
   "name": "Obieżyświat",
-  "desc": "Szybciej poruszasz się w drodze i zyskujesz 10 punktów procentowych do próby ominięcia walki.",
+  "desc": "Masz wprawę w długich wędrówkach i omijaniu niebezpieczeństw.",
   "kind": "passive",
   "target": "enemy",
   "range": 1,

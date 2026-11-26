@@ -411,10 +411,11 @@ class Program
             game.state.completedContracts = 100;
             game.state.unlockedAchievements.Add("contracts");
             Frame(tag + "Postać/Osiągnięcia", () => Set("showAchievements", true));
+            var achievements = game.Achievements().ToArray();
             if (!GUI.Records.Any(rec => rec.kind == "button" && rec.text == "‹ Postać") ||
-                !GUI.Records.Any(rec => rec.text.Contains("Odblokowane osiągnięcia 1 / 8")) ||
+                !GUI.Records.Any(rec => rec.text == "Odblokowane osiągnięcia 1 / " + achievements.Length) ||
                 !GUI.Records.Any(rec => rec.text.Contains("Odblokowane · 100 / 100")) ||
-                game.Achievements().Any(a => !GUI.Records.Any(rec => rec.text == a.name)))
+                achievements.Any(a => !GUI.Records.Any(rec => rec.text == a.name)))
             { Console.WriteLine($"[{tag}Osiągnięcia] brakuje powrotu, wpisu lub postępu"); exceptions++; }
             game.state.completedContracts = 0;
             game.state.unlockedAchievements.Remove("contracts");
@@ -441,6 +442,61 @@ class Program
             if (MapBadges() != 0)
             { Console.WriteLine($"[{tag}Mapa świata] znacznik ukończonego zadania pozostał na mapie"); exceptions++; }
             game.state.quests.Remove(markedQuest);
+            var marsh = db.Location("hebanowe_moczary");
+            string oldMarshName = marsh.name, oldWorldNode = game.state.worldNode;
+            marsh.name = "Hebanowe Moczary i Zarośnięte Starorzecze";
+            game.state.worldNode = "przylesie";
+            Frame(tag + "Mapa świata/długa nazwa sąsiada", () => { root.panel = Panel.Map; Set("mapTab", 1); root.selectedNode = null; });
+            var neighbourButton = GUI.Records.FirstOrDefault(r => r.kind == "button" && r.text == marsh.name);
+            if (neighbourButton == null || !neighbourButton.style.wordWrap || neighbourButton.rect.height <= 27
+                || neighbourButton.style.CalcHeight(new GUIContent(marsh.name), neighbourButton.rect.width) > neighbourButton.rect.height)
+            { Console.WriteLine($"[{tag}Mapa świata] długa nazwa nie mieści się na przycisku sąsiada"); exceptions++; }
+            marsh.name = oldMarshName;
+            Frame(tag + "Mapa świata/wariant tylko lądem", () =>
+            {
+                game.state.worldNode = "grassdren";
+                root.panel = Panel.Map;
+                Set("mapTab", 1);
+                Set("routeVariant", "land");
+                root.selectedNode = "zlota_przystan";
+                root.RecalcPlan();
+            });
+            var landButton = GUI.Records.FirstOrDefault(r => r.kind == "button" && r.text.StartsWith("Tylko lądem\n"));
+            if (landButton == null || landButton.style.CalcHeight(new GUIContent(landButton.text), landButton.rect.width) > landButton.rect.height
+                || root.plan == null || root.plan.variant != "land" || root.plan.legs.Count != 3 || root.plan.legs.Any(l => l.mode != "foot"))
+            { Console.WriteLine($"[{tag}Mapa świata] brak czytelnego wyboru trasy tylko lądem"); exceptions++; }
+            var provision = GUI.Records.FirstOrDefault(r => r.kind == "label" && r.text.Contains("Prowiant w racjach:"));
+            if (provision != null)
+            {
+                Frame(tag + "Mapa świata/wyżywienie w cenie", () => Event.current.mousePosition = provision.rect.center - provision.content.position);
+                Event.current.mousePosition = new Vector2(-5000, -5000);
+            }
+            if (provision == null || !GUI.Records.Any(r => r.kind == "box" && r.text.Contains("Wyżywienie jest w cenie rejsu statkiem")
+                && r.text.Contains("przejazdu wozem i rejsu łodzią") && r.text.Contains("własny prowiant zostaje w ekwipunku")))
+            { Console.WriteLine($"[{tag}Mapa świata] brak informacji o wyżywieniu w cenie przejazdu"); exceptions++; }
+
+            Frame(tag + "Mapa świata/identyczna trasa lądowa", () =>
+            {
+                game.state.worldNode = "grody_drimharow";
+                root.selectedNode = "mglista_przelecz";
+                root.RecalcPlan();
+            });
+            bool ShowsLandButton() => GUI.Records.Any(r => r.kind == "button" && r.text.Contains("Tylko lądem"));
+            if (ShowsLandButton() || root.plan?.error != null || root.plan?.variant != "fast")
+            { Console.WriteLine($"[{tag}Mapa świata] zbędny wariant lądowy przy identycznej trasie"); exceptions++; }
+
+            Frame(tag + "Mapa świata/wyspa bez połączenia lądowego", () =>
+            {
+                game.state.worldNode = "grassdren";
+                Set("routeVariant", "land");
+                root.selectedNode = "wyspa_thadwen";
+                root.RecalcPlan();
+            });
+            if (ShowsLandButton() || root.plan?.variant != "fast" || root.plan.error != null)
+            { Console.WriteLine($"[{tag}Mapa świata] niedostępny wariant lądowy na trasie do wyspy"); exceptions++; }
+            root.selectedNode = null;
+            Set("routeVariant", "fast");
+            game.state.worldNode = oldWorldNode;
             game.state.treasureVision = new TreasureVision { location = game.level.locationId, depth = game.level.depth, x = 12, y = 12 };
             Frame(tag + "Proroczy Sen", () => root.panel = Panel.Prophecy);
             if (!GUI.Records.Any(rec => rec.text == "Pokaż na mapie")
@@ -545,6 +601,9 @@ class Program
                 for (int ei = 0; ei < game.level.map.explored.Length; ei++) game.level.map.explored[ei] = true;
                 { int li = game.level.labels.FindIndex(l => l.text.StartsWith("Karczma")); if (li >= 0) { var lb = game.level.labels[li]; lb.text = "Karczma „Pod Wesołym Niedźwiedziem”"; game.level.labels[li] = lb; } }
                 Frame(tag + locId + "/Mapa lokacji (odkryta)", () => { root.panel = Panel.Map; Set("mapTab", 0); });
+                if (locId == "graven" && new[] { "Karczma „Pod Wesołym Niedźwiedziem”", "Kramy kupca" }
+                    .Any(name => !GUI.Records.Any(r => r.kind == "label" && r.text == name)))
+                { Console.WriteLine($"[{tag}Mapa Graven] brakuje podpisu karczmy lub kramów na mapie"); exceptions++; }
                 // menu pod PPM: studnia, cudzy schowek, budynek z długą nazwą
                 var openMenu = typeof(GameRoot).GetMethod("OpenTileMenu", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
                 if (openMenu != null)

@@ -40,6 +40,7 @@ namespace Arthalion
         bool winter;
         int spawnCounter;
         List<Building> buildings = new List<Building>();
+        List<RectI> walledAreas = new List<RectI>();   // obwody murów i palisad bieżącej mapy (dom na sprzedaż wybiera dom w murach)
         long genSeed;
 
         public MapGenerator(GameDB db) { this.db = db; }
@@ -58,6 +59,7 @@ namespace Arthalion
             lv.snowFree = (climateLocation ?? ld)?.SnowFree == true;
             spawnCounter = 0;
             buildings.Clear();
+            walledAreas.Clear();
             roofStyle = null;
             roadTile = null;
         }
@@ -335,6 +337,18 @@ namespace Arthalion
             var cands = new List<Building>();
             foreach (var b in buildings) if (b.type == "house" || b.type == null) cands.Add(b);
             for (int i = cands.Count - 1; i > 0; i--) { int j = hr.Next(i + 1); var t = cands[i]; cands[i] = cands[j]; cands[j] = t; }
+            // Opis domu mówi, gdzie stoi (przy rynku, przy przystani, pod murami, na skraju…) – kolejność kandydatów wg tego miejsca.
+            // W osadzie z murami dom zawsze stoi w ich obrębie (chyba że opis mówi o skraju osady).
+            string place = def.house.place ?? "inside";
+            bool edge = place == "edge";
+            var walled = walledAreas.Count > 0 && !edge;
+            var score = new Dictionary<Building, float>();
+            foreach (var b in cands) score[b] = HousePlaceScore(b, place) + (float)hr.NextDouble() * 2f;   // drobny rozrzut przy podobnych domach
+            cands.Sort((a, c) =>
+            {
+                int ia = walled && !InsideWalls(a.r) ? 1 : 0, ic = walled && !InsideWalls(c.r) ? 1 : 0;
+                return ia != ic ? ia.CompareTo(ic) : score[a].CompareTo(score[c]);
+            });
             foreach (var b in cands)
             {
                 var r = b.r;
@@ -395,6 +409,47 @@ namespace Arthalion
                 lv.houseSpots["door"] = inner;
                 return;
             }
+        }
+
+        bool InsideWalls(RectI r) => walledAreas.Exists(a => r.x > a.x && r.y > a.y && r.x + r.w < a.x + a.w && r.y + r.h < a.y + a.h);
+
+        /// <summary>Im mniej, tym lepiej dom pasuje do opisu: odległość (w polach) od rynku, przystani, murów albo budynku danego rodzaju;
+        /// „edge” – im dalej od środka osady, tym lepiej.</summary>
+        float HousePlaceScore(Building b, string place)
+        {
+            var r = b.r;
+            float Dist(P2 p)
+            {
+                float dx = Math.Max(0, Math.Max(r.x - p.x, p.x - (r.x + r.w - 1)));
+                float dy = Math.Max(0, Math.Max(r.y - p.y, p.y - (r.y + r.h - 1)));
+                return (float)Math.Sqrt(dx * dx + dy * dy);
+            }
+            P2 center = lv.entries.TryGetValue("plaza", out var pl) ? pl : new P2(m.w / 2, m.h / 2);
+            if (place == "edge") return -Dist(center);
+            if (place == "near:plaza") return Dist(center);
+            if (place == "near:dock")
+            {
+                if (lv.entries.TryGetValue("dock", out var dock)) return Dist(dock);
+                float best = 1e9f;   // bez przystani – najbliższa woda
+                for (int y = 0; y < m.h; y++) for (int x = 0; x < m.w; x++) if (m.G(x, y).water) best = Math.Min(best, Dist(new P2(x, y)));
+                return best;
+            }
+            if (place == "near:wall")
+            {
+                float best = 1e9f;
+                foreach (var a in walledAreas)
+                    if (r.x > a.x && r.y > a.y && r.x + r.w < a.x + a.w && r.y + r.h < a.y + a.h)
+                        best = Math.Min(best, Math.Min(Math.Min(r.x - a.x, a.x + a.w - (r.x + r.w)), Math.Min(r.y - a.y, a.y + a.h - (r.y + r.h))));
+                return best;
+            }
+            if (place.StartsWith("near:"))
+            {
+                string kind = place.Substring(5);
+                float best = 1e9f;
+                foreach (var o in buildings) if (o.type == kind) best = Math.Min(best, Dist(new P2(o.r.cx, o.r.cy)) - Math.Max(o.r.w, o.r.h) / 2f);
+                return best;
+            }
+            return 0f;
         }
 
         /// <summary>Czy po zajęciu pól 'taken' z pola przy drzwiach da się dojść do każdego wolnego pola i podejść do każdego zajętego.</summary>
@@ -2420,6 +2475,7 @@ namespace Arthalion
 
         void Palisade(RectI r, string wall)
         {
+            walledAreas.Add(r);
             for (int x = r.x; x < r.x + r.w; x++) { Wall(x, r.y, wall); Wall(x, r.y + r.h - 1, wall); }
             for (int y = r.y; y < r.y + r.h; y++) { Wall(r.x, y, wall); Wall(r.x + r.w - 1, y, wall); }
             // bramy na drogach

@@ -16,7 +16,7 @@ ITEMS = [
 ]
 
 ITEM_PATCH = {
-    "goblin_trinket": {"desc": "Mosiężny guzik, okruch szkła, wygięta blaszka – wszystko, co lśni. Dla goblinów to waluta: płacą nimi między sobą i niosą je w darze Wielkiemu Sępowi."},
+    "goblin_trinket": {"desc": "Mosiężny guzik, okruch szkła, wygięta blaszka – wszystko, co lśni. Dla goblinów to waluta: płacą nimi między sobą."},
 }
 
 MONSTERS = [

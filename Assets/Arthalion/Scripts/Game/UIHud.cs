@@ -1,6 +1,7 @@
 // Arthalion RPG - HUD: paski zdrowia/energii/Piętna, czas i pora roku, dziennik zdarzeń, pasek zdolności, podpowiedzi, mapa świata.
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace Arthalion.UnityGame
@@ -1245,7 +1246,8 @@ namespace Arthalion.UnityGame
             if (fairInfo != null) desc += "\n" + UIStyle.Col(fairInfo, game.FairActive(l.id) ? UIStyle.gold : UIStyle.dim);
             float dh = UIStyle.wrapSmall.CalcHeight(new GUIContent(desc), 376);
             List<string> nbrs = here ? Neighbours(node) : null;
-            float extra = here ? 150 + (nbrs.Count > 0 ? 26 + ((nbrs.Count + 1) / 2) * 30 : 0) : 0;
+            float[] neighbourHeights = here ? NeighbourRowHeights(nbrs, 376) : null;
+            float extra = here ? 150 + (nbrs.Count > 0 ? 26 + neighbourHeights.Sum() : 0) : 0;
             pr.height = here ? 60 + dh + extra : Mathf.Min(VH - 20, Mathf.Max(200, worldPanelH));
             UIRect(pr); worldPanelBottom = pr.yMax;
             GUI.Box(pr, "", UIStyle.panel);
@@ -1274,12 +1276,7 @@ namespace Arthalion.UnityGame
                 if (nbrs.Count > 0)
                 {
                     GUI.Label(new Rect(pr.x + 12, y, 376, 22), "Dokąd stąd prowadzą drogi:", UIStyle.labelBold); y += 24;
-                    for (int i = 0; i < nbrs.Count; i++)
-                    {
-                        var br = new Rect(pr.x + 12 + (i % 2) * 192, y + (i / 2) * 30, 184, 27);
-                        if (GUI.Button(br, game.LocName(nbrs[i]), UIStyle.buttonSmall)) { selectedNode = nbrs[i]; RecalcPlan(); FocusMapOn(nbrs[i]); }
-                    }
-                    y += ((nbrs.Count + 1) / 2) * 30 + 4;
+                    y = DrawNeighbourButtons(nbrs, neighbourHeights, pr.x + 12, y, 376, focusMap: true);
                 }
                 GUI.Label(new Rect(pr.x + 12, y, 376, 40), UIStyle.Col("Albo kliknij dowolne miejsce na mapie, aby zaplanować podróż. Przeciągaj mapę myszą, kółko – przybliżenie.", UIStyle.dim), UIStyle.wrapSmall);
                 return;
@@ -1327,29 +1324,42 @@ namespace Arthalion.UnityGame
             foreach (var v in Game.RouteVariants)
             {
                 if (!planVariants.TryGetValue(v, out var pv) || pv.error != null) continue;
-                int gi = sigs.IndexOf(pv.Signature());
-                if (gi < 0) { sigs.Add(pv.Signature()); groups.Add(new List<string>()); gi = groups.Count - 1; }
+                string signature = pv.Signature();
+                int gi = sigs.IndexOf(signature);
+                if (gi < 0) { sigs.Add(signature); groups.Add(new List<string>()); gi = groups.Count - 1; }
                 groups[gi].Add(v);
             }
-            if (variantStyle == null) { variantStyle = new GUIStyle(UIStyle.buttonSmall) { richText = true, wordWrap = false, fontSize = 12 }; variantSel = UIStyle.Sel(variantStyle); }
-            int columns = Mathf.Max(1, groups.Count);
+            if (variantStyle == null) { variantStyle = new GUIStyle(UIStyle.buttonWrap) { richText = true, fontSize = 12 }; variantSel = UIStyle.Sel(variantStyle); }
+            int columns = Mathf.Clamp(groups.Count, 1, 2);
             float vw = (w - (columns - 1) * 6) / columns;
+            var buttons = groups.ConvertAll(grp =>
+            {
+                var pv = planVariants[grp[0]];
+                string summary = U.F(pv.days, 1) + " d · " + pv.cost + " " + db.config.currencyShort;
+                string names = string.Join(" · ", grp.ConvertAll(Game.VariantShort));
+                return (label: names + "\n" + UIStyle.Col(summary, grp.Contains(routeVariant) ? Color.white : UIStyle.dim), summary);
+            });
+            var rowHeights = new float[(groups.Count + columns - 1) / columns];
+            for (int i = 0; i < buttons.Count; i++)
+            {
+                int row = i / columns;
+                float height = variantStyle.CalcHeight(new GUIContent(buttons[i].label), vw);
+                rowHeights[row] = Mathf.Max(rowHeights[row], Mathf.Max(42, Mathf.Ceil(height)));
+            }
             for (int i = 0; i < groups.Count; i++)
             {
                 var grp = groups[i]; var pv = planVariants[grp[0]];
                 bool sel = grp.Contains(routeVariant);
-                var br = new Rect(x + i * (vw + 6), y, vw, 42);
-                string timeAndFare = U.F(pv.days, 1) + " d · " + pv.cost + " " + db.config.currencyShort;
-                string names = string.Join(" · ", grp.ConvertAll(Game.VariantShort));
-                string lbl = names + "\n" + UIStyle.Col(timeAndFare, sel ? Color.white : UIStyle.dim);
-                if (GUI.Button(br, lbl, sel ? variantSel : variantStyle)) { routeVariant = grp[0]; plan = pv; mapView.ShowPlan(plan); }
+                float rowHeight = rowHeights[i / columns];
+                var br = new Rect(x + (i % columns) * (vw + 6), y, vw, rowHeight);
+                if (GUI.Button(br, buttons[i].label, sel ? variantSel : variantStyle)) { routeVariant = grp[0]; plan = pv; mapView.ShowPlan(plan); }
                 if (br.Contains(mouse))
                 {
                     string desc = string.Join("\n", grp.ConvertAll(v => "<b>" + Game.VariantName(v) + "</b> – " + Game.VariantDesc(v)));
-                    tooltipText = desc + "\n" + timeAndFare + " opłat · " + pv.km.ToString("0") + " km";
+                    tooltipText = desc + "\n" + buttons[i].summary + " opłat · " + pv.km.ToString("0") + " km";
                 }
+                if (i % columns == columns - 1 || i == groups.Count - 1) y += rowHeight + 6;
             }
-            y += 48;
             if (plan.error == null)
             {
                 // odcinki trasy
@@ -1373,10 +1383,17 @@ namespace Arthalion.UnityGame
                 float ph = UIStyle.wrapSmall.CalcHeight(new GUIContent(provTxt), w);
                 var provR = new Rect(x, y, w, ph);
                 GUI.Label(provR, UIStyle.Col(provTxt, prov + 0.01f >= plan.rations ? UIStyle.parchment : UIStyle.bad), UIStyle.wrapSmall); y += ph + 4;
-                if (provR.Contains(mouse)) tooltipText = "<b>Prowiant</b>\nDzień drogi zużywa " + Game.DailyRation + " pkt sytości z prowiantu." + (plan.legs.Exists(lg => lg.mode == "ship") ? "\nNa statku wyżywienie jest w cenie rejsu." : "");
+                if (provR.Contains(mouse)) tooltipText = "<b>Prowiant</b>\nWyżywienie jest w cenie rejsu statkiem. Podczas takiego rejsu własny prowiant zostaje w ekwipunku.\n"
+                    + "Podczas marszu, jazdy wierzchem, przejazdu wozem i rejsu łodzią zużywasz " + Game.DailyRation + " pkt sytości z prowiantu na dobę.";
+                if (!string.IsNullOrEmpty(plan.provisionWarning))
+                {
+                    float height = UIStyle.wrapSmall.CalcHeight(new GUIContent(plan.provisionWarning), w);
+                    GUI.Label(new Rect(x, y, w, height), UIStyle.Col(plan.provisionWarning, UIStyle.bad), UIStyle.wrapSmall);
+                    y += height + 4;
+                }
                 if (plan.warnings.Count > 0)
                 {
-                    string warn = string.Join(" ", plan.warnings);
+                    string warn = string.Join("\n", plan.warnings);
                     float wh = UIStyle.wrapSmall.CalcHeight(new GUIContent(warn), w);
                     GUI.Label(new Rect(x, y, w, wh), UIStyle.Col(warn, UIStyle.bad), UIStyle.wrapSmall); y += wh + 4;
                 }
@@ -1420,7 +1437,7 @@ namespace Arthalion.UnityGame
             if (lv.scenario == "crypt" && game.scen?.resolved == true) return "Wróć na powierzchnię schodami w południowym przedsionku.";
             if (lv.isEncounter) return game.state.encounter?.sea == true ? "Wróć do rejsu przez luk na rufie." : "Najpierw zakończ trwające starcie.";
             if (lv.floor > 0) return "Najpierw zejdź z wieży.";
-            if (lv.depth > 0) return "Najpierw wyjdź na powierzchnię.";
+            if (lv.depth > 0 || db.Location(game.state.location)?.worldParent != null) return "Najpierw wyjdź na powierzchnię.";
             if (game.InCombat) return "Nie wyruszysz w trakcie walki – wrogowie są zbyt blisko.";
             return null;
         }
@@ -1445,16 +1462,48 @@ namespace Arthalion.UnityGame
         List<string> Neighbours(string node)
         {
             var res = new List<string>();
-            foreach (var r in db.routes)
+            foreach (var r in game.RoutesFrom(node))
             {
-                string other = r.a == node ? r.b : r.b == node ? r.a : null;
-                if (other == null || res.Contains(other)) continue;
+                string other = Game.Other(r, node);
+                if (res.Contains(other)) continue;
                 var l = db.Location(other);
-                if (l == null || (l.hidden && !game.Loc(other).discovered)) continue;
+                if (l == null || l.worldParent != null || (l.hidden && !game.Loc(other).discovered)) continue;
                 res.Add(other);
                 if (res.Count >= 8) break;
             }
             return res;
+        }
+
+        const float NeighbourGap = 6;
+
+        float[] NeighbourRowHeights(List<string> neighbours, float width)
+        {
+            float buttonWidth = (width - NeighbourGap) / 2;
+            var heights = new float[(neighbours.Count + 1) / 2];
+            for (int i = 0; i < neighbours.Count; i++)
+            {
+                float height = UIStyle.buttonWrap.CalcHeight(new GUIContent(game.LocName(neighbours[i])), buttonWidth);
+                heights[i / 2] = Mathf.Max(heights[i / 2], Mathf.Max(27, Mathf.Ceil(height)) + NeighbourGap);
+            }
+            return heights;
+        }
+
+        float DrawNeighbourButtons(List<string> neighbours, float[] rowHeights, float x, float y, float width, bool focusMap)
+        {
+            float buttonWidth = (width - NeighbourGap) / 2;
+            for (int i = 0; i < neighbours.Count; i++)
+            {
+                float rowHeight = rowHeights[i / 2];
+                var rect = new Rect(x + (i % 2) * (buttonWidth + NeighbourGap), y, buttonWidth, rowHeight - NeighbourGap);
+                if (GUI.Button(rect, game.LocName(neighbours[i]), UIStyle.buttonWrap))
+                {
+                    selectedNode = neighbours[i];
+                    RecalcPlan();
+                    if (focusMap) FocusMapOn(selectedNode);
+                }
+                if (i % 2 == 1 || i == neighbours.Count - 1) y += rowHeight;
+            }
+            return y;
         }
 
         public static string KindName(LocationDef l)
@@ -1483,6 +1532,7 @@ namespace Arthalion.UnityGame
             bool zoomed = cam.orthographicSize < 520;
             foreach (var l in db.locations.Values)
             {
+                if (l.worldParent != null) continue;
                 var ls = game.Loc(l.id);
                 if (l.hidden && !ls.discovered) continue;
                 bool important = l.type == "capital" || l.type == "city";
@@ -1503,8 +1553,7 @@ namespace Arthalion.UnityGame
                 foreach (var qs in game.state.quests.Values)
                 {
                     if (qs.done || qs.failed) continue;
-                    var stg = game.CurrentStage(qs);
-                    if (stg != null && stg.marker == l.id) { GUI.Label(new Rect(x - 8, y - 34, 16, 20), UIStyle.Col("!", db.Quest(qs.id).main ? UIStyle.gold : new Color(0.5f, 0.85f, 1f)), new GUIStyle(UIStyle.header) { alignment = TextAnchor.MiddleCenter }); break; }
+                    if (game.QuestMapLocation(qs)?.id == l.id) { GUI.Label(new Rect(x - 8, y - 34, 16, 20), UIStyle.Col("!", db.Quest(qs.id).main ? UIStyle.gold : new Color(0.5f, 0.85f, 1f)), new GUIStyle(UIStyle.header) { alignment = TextAnchor.MiddleCenter }); break; }
                 }
             }
         }

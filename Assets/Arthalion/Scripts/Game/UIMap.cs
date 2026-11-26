@@ -147,7 +147,7 @@ namespace Arthalion.UnityGame
             if (ev.type == EventType.MouseDown && ev.button == 1 && r.Contains(ev.mousePosition)) { panel = Panel.None; ev.Use(); }
         }
 
-        struct MapMark { public Vector2 pos; public string tip; public P2 target; public bool hasTarget; }
+        struct MapMark { public Vector2 pos; public Rect label; public string tip; public P2 target; public bool hasTarget; }
 
         static void DrawTreasureArea(Rect area)
         {
@@ -212,6 +212,7 @@ namespace Arthalion.UnityGame
             }
             // podpisy miejsc
             var placeList = new List<MapLabel>();
+            var labelRects = new List<Rect>();
             foreach (var lb in lv.labels)
             {
                 if (!lb.showUnexplored && !Explored(lb.x, lb.y) && !Explored(lb.tx, lb.ty)) continue;
@@ -219,8 +220,21 @@ namespace Arthalion.UnityGame
                 placeList.Add(lb);
                 var c = S(lb.x, lb.y);
                 Color col = lb.kind == "plaza" || lb.kind == "gate" ? new Color(0.95f, 0.95f, 0.9f) : lb.kind == "dungeon" ? new Color(1f, 0.6f, 0.5f) : lb.kind == "dock" ? new Color(0.6f, 0.85f, 1f) : lb.kind == "landmark" ? new Color(0.85f, 0.8f, 1f) : UIStyle.gold;
-                MapText(c, lb.text, col);
-                marks.Add(new MapMark { pos = c, tip = lb.text, target = new P2(lb.tx, lb.ty), hasTarget = true });
+                var mark = new MapMark { pos = c, tip = lb.text, target = new P2(lb.tx, lb.ty), hasTarget = true };
+                if (TryPlaceMapText(MapTextRect(c, lb.text, mr), mr, labelRects, out var label))
+                {
+                    float endY = Mathf.Clamp(c.y, label.yMin, label.yMax);
+                    if (endY != c.y && c.x >= label.xMin && c.x <= label.xMax)
+                    {
+                        GUI.color = col;
+                        GUI.DrawTexture(new Rect(c.x - 0.5f, Mathf.Min(endY, c.y), 1, Mathf.Abs(endY - c.y)), SpriteLib.White);
+                        GUI.color = Color.white;
+                    }
+                    DrawMapText(label, lb.text, col);
+                    labelRects.Add(label);
+                    mark.label = label;
+                }
+                marks.Add(mark);
             }
             // postacie z usługami (karczmarz, kowal, kupiec…) i widoczni wrogowie
             foreach (var a in lv.actors)
@@ -266,7 +280,12 @@ namespace Arthalion.UnityGame
             }
             // podpowiedź i klik
             MapMark? best = null; float bd = 14f * 14f;
-            foreach (var mk in marks) { float dd = (mk.pos - mouse).sqrMagnitude; if (dd < bd) { bd = dd; best = mk; } }
+            foreach (var mk in marks)
+            {
+                if (mk.label.Contains(mouse)) { best = mk; break; }
+                float dd = (mk.pos - mouse).sqrMagnitude;
+                if (dd < bd) { bd = dd; best = mk; }
+            }
             if (mr.Contains(mouse))
             {
                 var t = new P2(Mathf.FloorToInt((mouse.x - mr.x) / sc), Mathf.FloorToInt((mouse.y - mr.y) / sc));
@@ -300,17 +319,16 @@ namespace Arthalion.UnityGame
             float listH = sr.height - 250;
             var lr = new Rect(sr.x + 6, y, side - 12, listH);
             // długie nazwy (karczma „Pod Wesołym Niedźwiedziem”) zawijają się w dwa wiersze zamiast wychodzić poza przycisk
-            if (placeBtnBase != UIStyle.buttonSmall) { placeBtnBase = UIStyle.buttonSmall; placeBtn = new GUIStyle(UIStyle.buttonSmall) { wordWrap = true }; }
             float bw = side - 32, total = 0;
             var rowHs = new float[placeList.Count];
-            for (int i = 0; i < placeList.Count; i++) { rowHs[i] = Mathf.Max(24, Mathf.Ceil(placeBtn.CalcHeight(new GUIContent(placeList[i].text), bw)) + 2); total += rowHs[i]; }
+            for (int i = 0; i < placeList.Count; i++) { rowHs[i] = Mathf.Max(24, Mathf.Ceil(UIStyle.buttonWrap.CalcHeight(new GUIContent(placeList[i].text), bw)) + 2); total += rowHs[i]; }
             total = Mathf.Max(listH, total);
             mapPlacesScroll = GUI.BeginScrollView(lr, mapPlacesScroll, new Rect(0, 0, side - 30, total));
             float ry = 0;
             for (int i = 0; i < placeList.Count; i++)
             {
                 var lb = placeList[i];
-                if (GUI.Button(new Rect(0, ry, bw, rowHs[i] - 2), lb.text, placeBtn)) { GoTo(new P2(lb.tx, lb.ty)); }
+                if (GUI.Button(new Rect(0, ry, bw, rowHs[i] - 2), lb.text, UIStyle.buttonWrap)) { GoTo(new P2(lb.tx, lb.ty)); }
                 ry += rowHs[i];
             }
             if (placeList.Count == 0) GUI.Label(new Rect(4, 0, side - 36, 60), UIStyle.Col(game.Substitute("Nic tu jeszcze nie {g:odkryłeś|odkryłaś}."), UIStyle.dim), UIStyle.wrapSmall);
@@ -325,7 +343,6 @@ namespace Arthalion.UnityGame
             GUI.Label(new Rect(sr.x + 10, y + 2, side - 20, 40), UIStyle.Col("Dachy chowają się, gdy wejdziesz do budynku.", UIStyle.dim), UIStyle.wrapSmall);
         }
         Vector2 mapPlacesScroll;
-        static GUIStyle placeBtn, placeBtnBase;
 
         void LegendRow(float x, ref float y, Sprite s, Color? c, string text)
         {
@@ -337,6 +354,13 @@ namespace Arthalion.UnityGame
 
         static GUIStyle mapTextStyle, mapTextShadow;
         Rect MapText(Vector2 c, string text, Color col, Rect bounds = default)
+        {
+            var rect = MapTextRect(c, text, bounds);
+            DrawMapText(rect, text, col);
+            return rect;
+        }
+
+        static Rect MapTextRect(Vector2 c, string text, Rect bounds)
         {
             if (mapTextStyle == null)
             {
@@ -350,11 +374,40 @@ namespace Arthalion.UnityGame
                 rr.x = Mathf.Clamp(rr.x, bounds.x + 4, Mathf.Max(bounds.x + 4, bounds.xMax - rr.width - 4));
                 rr.y = Mathf.Clamp(rr.y, bounds.y + 2, Mathf.Max(bounds.y + 2, bounds.yMax - rr.height - 2));
             }
+            return rr;
+        }
+
+        static bool TryPlaceMapText(Rect preferred, Rect bounds, List<Rect> occupied, out Rect rect)
+        {
+            const float verticalGap = 4, horizontalGap = 7;
+            rect = preferred;
+            if (preferred.width + 8 > bounds.width) return false;
+            bool Find(bool above, out Rect candidate)
+            {
+                candidate = preferred;
+                while (candidate.yMin >= bounds.yMin + 2 && candidate.yMax <= bounds.yMax - 2)
+                {
+                    var spaced = new Rect(candidate.x - horizontalGap, candidate.y - verticalGap,
+                        candidate.width + 2 * horizontalGap, candidate.height + 2 * verticalGap);
+                    int collision = occupied.FindIndex(other => spaced.Overlaps(other));
+                    if (collision < 0) return true;
+                    var other = occupied[collision];
+                    candidate.y = above ? other.yMin - candidate.height - verticalGap - 1 : other.yMax + verticalGap + 1;
+                }
+                return false;
+            }
+            bool roomAbove = Find(true, out var top);
+            bool roomBelow = Find(false, out var bottom);
+            rect = roomAbove && (!roomBelow || preferred.y - top.y <= bottom.y - preferred.y) ? top : bottom;
+            return roomAbove || roomBelow;
+        }
+
+        static void DrawMapText(Rect rr, string text, Color col)
+        {
             GUI.color = new Color(0, 0, 0, 0.45f); GUI.DrawTexture(new Rect(rr.x - 3, rr.y + 1, rr.width + 6, rr.height - 2), SpriteLib.White); GUI.color = Color.white;
             foreach (var o in new[] { new Vector2(1, 1), new Vector2(-1, 1), new Vector2(1, -1), new Vector2(-1, -1) }) GUI.Label(new Rect(rr.x + o.x, rr.y + o.y, rr.width, rr.height), text, mapTextShadow);
             mapTextStyle.normal.textColor = col;
             GUI.Label(rr, text, mapTextStyle);
-            return rr;
         }
 
         static P2 DoorFront(RoofDef rd)
@@ -569,7 +622,7 @@ namespace Arthalion.UnityGame
             }
             var clipOff = inner.position;
             var localView = new Rect(0, 0, inner.width, inner.height);
-            string hereId = game.state.mode == "world" ? game.state.worldNode : game.state.location;
+            string hereId = game.state.worldNode;
             if (selectedNode == hereId) selectedNode = null;
             // sieć dróg, ścieżek i szlaków wodnych (jak na mapie podróży) – widoczna przy każdym przybliżeniu
             if (ev.type == EventType.Repaint)
@@ -630,6 +683,7 @@ namespace Arthalion.UnityGame
             bool allNames = worldZoom >= 2.4f;
             foreach (var l in db.locations.Values)
             {
+                if (l.worldParent != null) continue;
                 var ls = game.Loc(l.id);
                 bool questTarget = questsByLocation.TryGetValue(l.id, out var quests);
                 if (l.hidden && !ls.discovered && !questTarget) continue;
@@ -640,8 +694,16 @@ namespace Arthalion.UnityGame
                 bool big = l.type == "capital" || l.type == "city";
                 // te same ikony miejsc co na mapie podróży (WorldMapView)
                 float d = 22f * (l.type == "capital" ? 1.25f : l.type == "city" ? 1.12f : 1f) * Mathf.Lerp(1f, 1.3f, Mathf.Clamp01((worldZoom - 1) / 4));
-                bool selHere = l.id == selectedNode;
-                if (selHere) { GUI.color = new Color(1f, 0.85f, 0.3f, 0.9f); GUI.DrawTexture(new Rect(c.x - d / 2 - 3, c.y - d / 2 - 3, d + 6, d + 6), SpriteLib.White); GUI.color = Color.white; }
+                bool selHere = l.id == selectedNode || (shownPlan != null && l.id == shownPlan.legs[shownPlan.legs.Count - 1].to);   // wybrany albo cel trwającej podróży
+                if (selHere)
+                {
+                    // pierścień z miękką poświatą, lekko „oddychający” (zamiast pełnego żółtego kwadratu)
+                    float rs = d * 2.1f + 1.5f * Mathf.Sin(Time.unscaledTime * 3f);
+                    float al = 0.8f + 0.2f * Mathf.Sin(Time.unscaledTime * 3f);
+                    GUI.color = new Color(1f, 0.82f, 0.35f, al);
+                    GUI.DrawTexture(new Rect(c.x - rs / 2, c.y - rs / 2, rs, rs), SpriteLib.SelectRing);
+                    GUI.color = Color.white;
+                }
                 var nodeIcon = SpriteLib.Get("world", "node_" + WorldMapView.NodeKind(l));
                 if (nodeIcon != null) UIStyle.Icon(new Rect(c.x - d / 2, c.y - d / 2, d, d), nodeIcon, ls.visited ? Color.white : ls.discovered ? new Color(0.95f, 0.9f, 0.8f) : new Color(0.8f, 0.8f, 0.8f, 0.75f));
                 else { GUI.color = Color.black; GUI.DrawTexture(new Rect(c.x - 4, c.y - 4, 8, 8), SpriteLib.White); GUI.color = Color.white; }
@@ -680,11 +742,6 @@ namespace Arthalion.UnityGame
                 float pulse = 14f + 4f * Mathf.Sin(Time.unscaledTime * 5f);
                 GUI.color = new Color(1f, 0.92f, 0.4f, 0.5f); GUI.DrawTexture(new Rect(c.x - pulse / 2, c.y - pulse / 2, pulse, pulse), SpriteLib.White); GUI.color = Color.white;
                 UIStyle.Icon(new Rect(c.x - 12, c.y - 22, 24, 24), PlayerSprite());   // portret postaci tam, gdzie jesteś
-            }
-            if (shownPlan != null && db.Location(shownPlan.legs[shownPlan.legs.Count - 1].to) is LocationDef planDest)
-            {
-                var dm = SpriteLib.Get("world", "marker_dest");
-                if (dm != null) UIStyle.Icon(new Rect(mr.x + planDest.x * sc - 15, mr.y + planDest.y * sc - 15, 30, 30), dm);
             }
             foreach (var badge in questBadges) DrawQuestMapBadge(badge);
             if (badgeHoverId != null) { hoverId = badgeHoverId; hoverTip = badgeTip; }
@@ -772,15 +829,7 @@ namespace Arthalion.UnityGame
                 if (nbrs.Count > 0)
                 {
                     GUI.Label(new Rect(x, y, iw, 22), "Drogi stąd prowadzą do:", UIStyle.labelBold); y += 24;
-                    float bw = (iw - 6) / 2;
-                    for (int i = 0; i < nbrs.Count; i++)
-                    {
-                        var br = new Rect(x + (i % 2) * (bw + 6), y + (i / 2) * 30, bw, 27);
-                        string nm = game.LocName(nbrs[i]);
-                        if (GUI.Button(br, nm, UIStyle.buttonSmall)) { selectedNode = nbrs[i]; RecalcPlan(); }
-                        if (br.Contains(Event.current.mousePosition) && UIStyle.buttonSmall.CalcSize(new GUIContent(nm)).x > bw) tooltipText = nm;
-                    }
-                    y += ((nbrs.Count + 1) / 2) * 30 + 6;
+                    y = DrawNeighbourButtons(nbrs, NeighbourRowHeights(nbrs, iw), x, y, iw, focusMap: false);
                 }
             }
             // legenda
@@ -801,7 +850,7 @@ namespace Arthalion.UnityGame
             y += (legendKinds.Length / 2) * 28 + 4;
             UIStyle.Icon(new Rect(x, y - 2, 24, 24), PlayerSprite());
             GUI.Label(new Rect(x + 28, y, colW - 28, 20), "ty", UIStyle.labelSmall);
-            UIStyle.Icon(new Rect(x + colW, y - 2, 24, 24), SpriteLib.Get("world", "marker_dest"));
+            GUI.color = new Color(1f, 0.82f, 0.35f, 1f); GUI.DrawTexture(new Rect(x + colW - 2, y - 4, 28, 28), SpriteLib.SelectRing); GUI.color = Color.white;
             GUI.Label(new Rect(x + colW + 28, y, colW - 28, 20), "cel podróży", UIStyle.labelSmall);
             y += 30;
             LegendRow(x, ref y, null, MapStyle.PlanColor("foot"), "trasa pieszo i konno");

@@ -255,6 +255,7 @@ namespace Arthalion
         public float travelFoodAcc;
         public List<string> travelPath = new List<string>();
         public List<string> travelLegModes = new List<string>();   // środek transportu na każdym odcinku (wybrany w planie)
+        public List<string> travelLegTypes = new List<string>();   // rodzaj drogi na każdym odcinku, także przy równoległych trasach
         public string pendingTravelRoute;
         public int playTimeSeconds;
         public JailState jail;             // wyrok w areszcie (null = wolność)

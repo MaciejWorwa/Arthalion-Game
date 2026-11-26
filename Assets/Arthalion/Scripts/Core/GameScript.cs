@@ -609,7 +609,8 @@ namespace Arthalion
         public LocationDef QuestMapLocation(QuestState qs)
         {
             if (qs == null || qs.done || qs.failed) return null;
-            return db.Location(CurrentStage(qs)?.marker);
+            var location = db.Location(CurrentStage(qs)?.marker);
+            return location?.worldParent != null ? db.Location(location.worldParent) : location;
         }
 
         void SetQuestStage(string id, string stage)

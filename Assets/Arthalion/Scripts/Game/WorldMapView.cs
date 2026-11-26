@@ -72,7 +72,7 @@ namespace Arthalion.UnityGame
                 lr.startColor = lr.endColor = c;
                 // szerokość w pikselach ekranu; mnożnik (jednostki na piksel) ustawia Refresh
                 lr.startWidth = lr.endWidth = r.type == "road" ? 4f : r.type == "sea" ? 2.5f : 3f;
-                lr.sortingOrder = -50;
+                lr.sortingOrder = r.type == "river" ? -49 : -50;
                 lr.numCapVertices = 2;
                 lines.Add(lr);
                 lg.name = r.a + "|" + r.b;
@@ -80,6 +80,7 @@ namespace Arthalion.UnityGame
             // węzły
             foreach (var l in game.db.locations.Values)
             {
+                if (l.worldParent != null) continue;
                 var ng = new GameObject("node_" + l.id);
                 ng.transform.SetParent(go.transform, false);
                 ng.transform.position = W(l.x, l.y);
@@ -214,6 +215,7 @@ namespace Arthalion.UnityGame
             string best = null; float bd = radius * radius;
             foreach (var l in game.db.locations.Values)
             {
+                if (l.worldParent != null) continue;
                 if (l.hidden && !game.Loc(l.id).discovered) continue;
                 var p = W(l.x, l.y);
                 float d = (p - world).sqrMagnitude;

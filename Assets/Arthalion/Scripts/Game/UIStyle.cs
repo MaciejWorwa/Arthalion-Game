@@ -7,6 +7,7 @@ namespace Arthalion.UnityGame
     public static class UIStyle
     {
         public static GUIStyle panel, panelDark, button, buttonSmall, buttonSel, label, labelSmall, labelBold, title, header, wrap, wrapSmall, wrapBold, slot, tooltip, center, centerBig, textField, log, toggle;
+        public static GUIStyle buttonWrap;
         public static Color gold = new Color(0.95f, 0.82f, 0.45f);
         public static Color parchment = new Color(0.93f, 0.88f, 0.76f);
         public static Color dim = new Color(0.65f, 0.62f, 0.56f);
@@ -47,6 +48,7 @@ namespace Arthalion.UnityGame
             button.active.background = T("button_active", new Color(0.22f, 0.17f, 0.1f, 1)); button.active.textColor = gold;
             button.focused.background = button.normal.background; button.focused.textColor = parchment;
             buttonSmall = new GUIStyle(button) { fontSize = 13, padding = new RectOffset(4, 4, 2, 2) };
+            buttonWrap = new GUIStyle(buttonSmall) { wordWrap = true, fixedHeight = 0 };
             // zaznaczony przycisk: ta sama czcionka co zwykły mały (bez „powiększania” napisu) – inny kolor tła i ramka
             selCache.Clear();
             buttonSel = Sel(buttonSmall);

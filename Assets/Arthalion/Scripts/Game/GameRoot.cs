@@ -859,8 +859,24 @@ namespace Arthalion.UnityGame
             if (selectedNode == null || selectedNode == game.state.worldNode) { plan = null; mapView.ShowPlan(null); return; }
             game.travelPreference = travelPref;
             foreach (var v in Game.RouteVariants) planVariants[v] = game.PlanTravel(selectedNode, travelPref, v);
+            var land = planVariants["land"];
+            if (land.error != null) planVariants.Remove("land");
+            else
+            {
+                string signature = land.Signature();
+                foreach (var v in Game.RouteVariants)
+                {
+                    var candidate = planVariants[v];
+                    if (v == "land" || candidate.error != null || candidate.Signature() != signature) continue;
+                    if (routeVariant == "land") routeVariant = v;
+                    planVariants.Remove("land");
+                    break;
+                }
+            }
             if (!planVariants.TryGetValue(routeVariant, out plan) || plan.error != null)
-                foreach (var v in Game.RouteVariants) if (planVariants[v].error == null) { routeVariant = v; plan = planVariants[v]; break; }
+                foreach (var v in Game.RouteVariants)
+                    if (planVariants.TryGetValue(v, out var candidate) && candidate.error == null)
+                    { routeVariant = v; plan = candidate; break; }
             if (plan == null) plan = planVariants["fast"];
             mapView.ShowPlan(plan.error == null ? plan : null);
         }

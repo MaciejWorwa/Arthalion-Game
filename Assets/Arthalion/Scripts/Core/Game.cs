@@ -518,6 +518,14 @@ namespace Arthalion
         public void LoadFromJson(string json)
         {
             state = JsonMapper.FromJson<GameState>(json);
+            var locationParent = db.Location(state.location)?.worldParent;
+            var nodeParent = db.Location(state.worldNode)?.worldParent;
+            if (state.mode == "world")
+            {
+                state.worldNode = nodeParent ?? state.worldNode;
+                state.location = locationParent ?? state.location;
+            }
+            else if (locationParent != null) state.worldNode = locationParent;
             state.pc.NormalizeHotbars();
             MigrateRemovedItems();
             var pc = state.pc;

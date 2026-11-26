@@ -637,6 +637,9 @@ namespace Arthalion
             SettlementBridge(new P2(15, 43), new P2(36, 43), 5);
             SettlementBridge(new P2(56, 60), new P2(56, 77), 5);
             SettlementBridge(new P2(97, 60), new P2(97, 78), 5);
+            // wschodni most: brukowany dojazd od ulicy pod karczmą do muru (tu brama) i dalej na most; po drugiej stronie do drogi przy stajni
+            SettlementPave(95, 56, 5, 6);
+            SettlementPave(95, 79, 5, 1, "dirt_road");
             RiverPier(new P2(73, 60), 7, new P2(0, 1), "Przystań rzeczna", arrival: true);
             SettlementSquare(new P2(65, 44), "Plac Pamięci");
             lv.AddObject("special", 65, 42, "statue", true).name = db.Text("statue_kaldorn", "Pomnik Erwina Żelaznorękiego.");

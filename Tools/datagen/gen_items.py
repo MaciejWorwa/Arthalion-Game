@@ -375,7 +375,7 @@ for oid,nm,v in [("iron_ore","Ruda żelaza",6),("red_ore","Ruda z Kazallachu",40
         "elemental_core": "Rzuć rdzeniem, by rozbić go o podłoże. Eksplozja razi wszystkich w promieniu jednego pola jednym z pięciu losowych żywiołów.",
     }.get(oid, "Materiał – do sprzedaży lub rzemiosła.")
     use = {"elemental_core":{"throwAbility":"throw_elemental_core"}, "lich_phylactery":{"consumed":False,"script":"recipe:r_rune_end"}}.get(oid)
-    weight = 0.05 if oid == "kurhaniec_feathers" else (1.0 if v > 20 else 0.5)
+    weight = {"kurhaniec_feathers": 0.05, "goblin_trinket": 0.2, "silk": 0.1}.get(oid, 1.0 if v > 20 else 0.5)
     item(oid,nm,desc,"material",v,weight,50,use=use)
 # księgi i fragmenty
 item("lanar_fragment","Fragment lanarskiego grimuaru","Ocalałe notatki Lanarów zawierają pełne objaśnienia formuł. Pozwalają wybrać jedną z trzech pierwszych formuł wybranego żywiołu. Nauka wymaga daru magii i odpowiedniego poziomu, a fragment rozpada się po odczytaniu.","book",300,0.2,5,rarity="rare",use={"script":"screen:learn_fragment"},wiki="Lanarowie")

@@ -137,7 +137,8 @@ class Program {
     foreach (var variant in Game.RouteVariants)
     {
       var fromWilds = game.PlanTravel(destination, "foot", variant);
-      Check(fromWilds.error == null && fromWilds.legs[0].mode != "wagon", "z Wzgórz Kurhanów trasa mieszana nie zaczyna się wozem · " + variant);
+      Check(variant == "land" ? fromWilds.error != null : fromWilds.error == null && fromWilds.legs[0].mode != "wagon",
+        "wszystkie warianty rejsu na Thadwen uwzględniają brak lądowego połączenia · " + variant);
     }
     Check(game.PlanTravel(destination, "wagon", "fast").legs.All(l => l.mode != "wagon" || l.route.type == "road"), "stary wybór „wóz” nie psuje planowania");
 
@@ -154,10 +155,10 @@ class Program {
     Check(fast.legs.Where(l => l.mode == "wagon").All(l => l.route.type == "road"), "wóz jeździ tylko traktami");
 
     var shortTrip = game.PlanTravel("winna_przystan", "foot");
-    var horseTrip = game.PlanTravel("winna_przystan", "horse");
-    var footTrip = game.PlanTravel("winna_przystan", "foot", "cheap");
-    Check(shortTrip.legs.Count == 1 && shortTrip.legs[0].mode == "wagon"
-      && horseTrip.legs.Count == 1 && horseTrip.legs[0].mode == "horse" && horseTrip.days < shortTrip.days
+    var horseTrip = game.PlanTravel("winna_przystan", "horse", "land");
+    var footTrip = game.PlanTravel("winna_przystan", "foot", "land");
+    Check(shortTrip.legs.Count == 1 && shortTrip.legs[0].mode == "boat"
+      && horseTrip.legs.Count == 1 && horseTrip.legs[0].mode == "horse" && horseTrip.days < footTrip.days
       && footTrip.legs.Count == 1 && footTrip.legs[0].mode == "foot", "każdy wybór ma własny czas i środek transportu");
     Check(shortTrip.rations == 0 && footTrip.rations <= 1, "krótki odcinek przed porą posiłku nie zużywa całej racji");
     // zatrzymanie na najbliższym przystanku: trasa skraca się do następnego węzła, bez cofania
@@ -166,11 +167,14 @@ class Program {
     if (stopPlan.legs.Count >= 2 && game.StartTravel(stopPlan)) {
       string firstStop = stopPlan.legs[0].to;
       Check(game.CanStopAtNextStop && game.StopAtNextStop() && game.state.travelPath.Count == 1 && game.state.travelPath[0] == firstStop
-        && game.state.travelDest == firstStop && game.state.travelLegModes.Count == 1 && !game.CanStopAtNextStop, "zatrzymanie skraca trasę do najbliższego przystanku");
+        && game.state.travelDest == firstStop && game.state.travelLegModes.Count == 1
+        && game.state.travelLegTypes.SequenceEqual(new[] { stopPlan.legs[0].route.type }) && !game.CanStopAtNextStop,
+        "zatrzymanie skraca trasę do najbliższego przystanku");
       game.CancelTravel();
     }
     game.state.travelFoodAcc = 0.99f;
-    Check(game.PlanTravel("winna_przystan", "foot", "cheap").rations == 1 && game.PlanTravel("winna_przystan", "foot").rations == 0, "plan prowiantu uwzględnia czas od poprzedniego posiłku, a wóz ma wyżywienie w cenie");
+    Check(game.PlanTravel("winna_przystan", "foot", "land").rations == 1 && game.PlanTravel("winna_przystan", "foot").rations == 1,
+      "plan prowiantu uwzględnia czas od poprzedniego posiłku zarówno w marszu, jak i na łodzi");
     game.state.worldNode = "xulvan";
     Check(game.PlanTravel(destination, "foot").rations == 0, "sam rejs nie zużywa własnego prowiantu");
     game.EnterLocation("veymark", "edge");
@@ -179,6 +183,143 @@ class Program {
     shortTrip = game.PlanTravel("winna_przystan", "foot");
     Check(game.StartTravel(shortTrip) && game.TravelStep() == TravelStatus.Stopped && game.state.worldNode == "veymark",
       "brak opłaty zatrzymuje przejazd zamiast zmieniać wybrany środek transportu");
+  }
+
+  static void TravelBalanceChecks(GameDB db) {
+    var game = new Game(db);
+    game.NewGame(new Game.NewGameOptions { profession = "mercenary", homeland = "ligort", seed = 1234 });
+    game.state.time.dayOfYearStart = 85;
+    game.AddItem("ration", 10, false);
+    foreach (var (from, to, mode, fare) in new[] {
+      ("kaldorn", "evankan", "wagon", 8),
+      ("veymark", "winna_przystan", "boat", 2),
+      ("xulvan", "wyspa_thadwen", "ship", 42),
+      ("wyspa_thadwen", "xulvan", "ship", 42)
+    }) {
+      game.EnterLocation(from, "edge");
+      game.LeaveToWorld();
+      game.state.travelFoodAcc = 0.99f;
+      game.state.pc.gold = 100;
+      int rations = game.CountItem("ration");
+      var plan = game.PlanTravel(to, "foot");
+      bool ownRations = mode != "ship";
+      Check(plan.legs.Count == 1 && plan.legs[0].mode == mode && plan.cost == fare
+        && plan.rations == (ownRations ? (int)(0.99f + plan.days) : 0), $"taryfa i prowiant w planerze: {from} → {to}");
+      bool started = game.StartTravel(plan);
+      Check(started, $"można rozpocząć przewóz: {from} → {to}");
+      if (started)
+      {
+        game.TravelStep();
+        Check(game.state.pc.gold == 100 - fare && game.CountItem("ration") == rations - (ownRations ? 1 : 0),
+          $"pierwsza doba rozlicza opłatę i posiłek: {from} → {to}");
+        game.CancelTravel();
+      }
+    }
+    Check(new[] { "wagon", "boat", "ship" }.All(id => db.travelModes[id].protectsFromWeather),
+      "płatne przewozy chronią przed mrozem i upałem niezależnie od posiłku");
+
+    game.EnterLocation("ankandil", "edge");
+    game.LeaveToWorld();
+    game.state.time.dayOfYearStart = 300;
+    game.state.time.day = 0;
+    game.state.pc.horse = true;
+    game.AddItem("horse_feed", 10, false);
+    const string destination = "szepczace_rozlewisko";
+    var cheap = game.PlanTravel(destination, "horse", "cheap");
+    Check(cheap.legs.Count == 1 && cheap.legs[0].mode == "boat" && cheap.feed == 0,
+      "najtańsza zimą uwzględnia obrok i wybiera łódź zamiast zwykłego konia");
+    game.state.pc.horseTraits = HorseTraits.Enduring;
+    var enduring = game.PlanTravel(destination, "horse", "cheap");
+    Check(enduring.legs.Count == 1 && enduring.legs[0].mode == "horse" && enduring.feed > 0,
+      "wytrzymały koń zużywa mniej obroku i odzyskuje przewagę cenową zimą");
+
+    game.EnterLocation("czarny_brod", "edge");
+    game.LeaveToWorld();
+    game.state.travelFoodAcc = 0.99f;
+    var boat = game.PlanTravel("aethren", "foot");
+    var shore = game.PlanTravel("aethren", "foot", "land");
+    bool WarnsOfFrost(TravelPlan trip) => trip.warnings.Any(w => w.StartsWith("Mróz na szlaku"));
+    Check(boat.legs.Count == 1 && boat.legs[0].mode == "boat" && boat.rations > 0
+      && !WarnsOfFrost(boat) && WarnsOfFrost(shore),
+      "zimą łódź do Aethren wymaga prowiantu i daje osłonę, a droga brzegiem wystawia na mróz");
+  }
+
+  static void ParallelRouteSaveCheck(GameDB db) {
+    var game = new Game(db);
+    game.NewGame(new Game.NewGameOptions { name="Próba", race="human", profession="mercenary", homeland="ligort", seed=13 });
+    game.EnterLocation("kaldorn", "edge");
+    game.LeaveToWorld();
+    var route = db.routes.Single(r => r.a == "kaldorn" && r.b == "arkwell" && r.type == "river");
+    var leg = new TravelLeg { from = route.a, to = route.b, mode = "foot", route = route, km = game.RouteKm(route) };
+    var plan = new TravelPlan { legs = { leg } };
+    if (!game.StartTravel(plan)) { Check(false, "można wyruszyć brzegiem Ishany"); return; }
+    game.state.travelKmLeft = leg.km / 2;
+    var resumed = new Game(db);
+    resumed.LoadFromJson(game.SaveToJson());
+    resumed.TravelPosition(out float x, out float y);
+    var boat = new Game(db) { state = new GameState { worldNode = leg.from, travelKmLeft = leg.km / 2 } };
+    boat.state.travelPath.Add(leg.to);
+    boat.state.travelLegModes.Add("boat");
+    boat.TravelPosition(out float boatX, out float boatY);
+    Check(resumed.Traveling && MathF.Abs(x - boatX) < 0.01f && MathF.Abs(y - boatY) < 0.01f,
+      "po wczytaniu pieszy znacznik nadal podąża wybraną trasą rzeczną");
+  }
+
+  static void WorldConnectionsCheck(GameDB db) {
+    var game = new Game(db);
+    game.NewGame(new Game.NewGameOptions { name="Próba", race="human", profession="mercenary", homeland="ligort", seed=13 });
+    game.state.time = new TimeState { dayOfYearStart = 112 };
+    string[] Stops(string from, string to, string variant)
+    {
+      game.state.worldNode = from;
+      return game.PlanTravel(to, "foot", variant).legs.Select(l => l.to).ToArray();
+    }
+    var fort = "zelazny_fort";
+    var pass = "mglista_przelecz";
+    Check(game.RoutesFrom(fort).Select(r => Game.Other(r, fort)).ToHashSet().SetEquals(new[] { pass, "durvan" }),
+      "Żelazny Fort ma dojścia tylko z przełęczy i Durvanu");
+    foreach (var from in new[] { "tessedorn", "slonogrod" })
+      Check(Stops(from, pass, "fast").SequenceEqual(new[] { pass }), "bezpośrednie dojście do Mglistej Przełęczy: " + from);
+    foreach (var variant in Game.RouteVariants)
+      Check(Stops("jesionowy_dwor", "elonhall", variant).SequenceEqual(new[] { "argent", "zlota_knieja", "elonhall" }),
+        "Jesionowy Dwór → Elonhall prowadzi przez Argent i Złotą Knieję: " + variant);
+    foreach (var variant in new[] { "fast", "land" })
+      Check(Stops("grassdren", "zlota_przystan", variant).SequenceEqual(new[] { "kamienne_ostepy", "szepczace_rozlewisko", "zlota_przystan" }),
+        "Grassdren → Złota Przystań przez Kamienne Ostępy i Rozlewisko: " + variant);
+
+    var grassdrenStops = new[] { "kamienne_ostepy", "szepczace_rozlewisko", "zlota_przystan" };
+    game.state.worldNode = "grassdren";
+    for (int i = 0; i < grassdrenStops.Length; i++)
+    {
+      var plan = game.PlanTravel(grassdrenStops[i], "foot", "land");
+      Check(plan.error == null && plan.legs.Select(l => l.to).SequenceEqual(grassdrenStops.Take(i + 1))
+        && plan.legs.All(l => l.mode == "foot" && l.route.type == "trail"),
+        "z Grassdren można dojść ścieżkami do " + game.LocName(grassdrenStops[i]));
+    }
+    foreach (var r in db.routes.Where(r => r.type == "river" && !r.retired))
+      Check(game.RoutesFrom(r.a).Any(road => Game.Other(road, r.a) == r.b && road.type is "road" or "trail" or "wild" or "pass"),
+        $"odcinek rzeczny {r.a}–{r.b} ma osobne połączenie lądowe");
+
+    foreach (var (from, a, b, kind, junction) in new[]
+    {
+      ("elonhall", "graven", "czarny_brod", "river", (1609f, 1999f)),
+      ("zielona_gran", "walendorn", "bezkresna_puszcza", "trail", (941f, 1612f)),
+      ("durvan", "vanzir", "slonogrod", "road", (1787f, 1073f)),
+      ("vanzir", "durvan", "gravefell", "road", (2149f, 1080f)),
+    })
+    {
+      IEnumerable<(float x, float y)> From(string to)
+      {
+        var route = game.RoutesFrom(from).Single(r => Game.Other(r, from) == to && r.type == kind);
+        var points = game.RouteMapPath(route);
+        return route.a == from ? points : points.Reverse();
+      }
+      var left = From(a).ToArray();
+      var right = From(b).ToArray();
+      Check(left.Contains(junction) && right.Contains(junction)
+        && left.TakeWhile(p => p != junction).SequenceEqual(right.TakeWhile(p => p != junction)),
+        $"trasy z {from} do {a} oraz {b} pokrywają się do rozwidlenia");
+    }
   }
 
   // Posągi lanarskie tylko w ruinach Lanarów (Martwe Kotliny, Drakdorn, kanały pod Cienistą Skałą); w kanałach Veymarku
@@ -423,6 +564,20 @@ class Program {
       game.Interact(door);
       Choose(game, "end", "teleport:");
       Check(game.state.location == workshop && game.Loc(workshop).discovered && game.state.quests[quest].stage == "meet", "odkrycie warsztatu rozpoczyna zadanie");
+      Check(game.state.worldNode == "trzy_gardla" && game.QuestMapLocation(game.state.quests[quest])?.id == "trzy_gardla"
+        && game.PlanTravel(workshop, "foot").error != null, "na mapie świata warsztat wskazuje Trzy Gardła i nie jest celem podróży");
+      game.state.worldNode = workshop; // starszy zapis przechowywał osobny węzeł warsztatu
+      game.LoadFromJson(game.SaveToJson());
+      game.LeaveToWorld();
+      Check(game.state.location == workshop && game.state.worldNode == "trzy_gardla" && game.state.mode == "local",
+        "stary zapis warsztatu wczytuje wnętrze, z którego wychodzi się przez drzwi");
+      var onRoad = JsonMapper.FromJson<GameState>(game.SaveToJson());
+      onRoad.mode = "world";
+      onRoad.worldNode = "kazalfell";
+      var resumed = new Game(db);
+      resumed.LoadFromJson(JsonMapper.ToJson(onRoad));
+      Check(resumed.state.location == "trzy_gardla" && resumed.state.worldNode == "kazalfell",
+        "stary zapis z ostatnią wizytą w warsztacie zachowuje bieżący węzeł podróży");
       return game;
     }
 
@@ -528,6 +683,8 @@ class Program {
       StoryScatterChecks(db, gen);
       RuinStatueChecks(db, gen);
       TravelVariantChecks(db);
+      ParallelRouteSaveCheck(db);
+      WorldConnectionsCheck(db);
       BountyChecks(db, gen);
       PowdermasterChecks(db, gen);
       foreach (var location in db.locations.Values.Where(l => l.storyObjects.Count > 0))
@@ -1499,8 +1656,9 @@ class Program {
     Check(Progress("quests").unlocked && Progress("quests").target == db.quests.Count - 1,
       "ukończenie zadania ścieżką z pozostawieniem tiary nie wymaga wykonania niedostępnej pieczęci");
 
-    foreach (var location in db.locations.Values) g.RunScript("discover:" + location.id, null);
-    Check(Progress("exploration") == (db.locations.Count, db.locations.Count, true), "pełna mapa uwzględnia ukryte miejsca");
+    var mapLocations = db.locations.Values.Where(l => l.worldParent == null).ToArray();
+    foreach (var location in mapLocations) g.RunScript("discover:" + location.id, null);
+    Check(Progress("exploration") == (mapLocations.Length, mapLocations.Length, true), "pełna mapa uwzględnia ukryte miejsca na powierzchni");
     var houses = db.locations.Values.Where(l => l.house != null).ToArray();
     var purchase = houses.First(l => string.IsNullOrEmpty(l.reqFlag));
     foreach (var house in houses.Where(l => l != purchase)) g.SetVar("house_" + house.id, 1);
@@ -2284,6 +2442,12 @@ class Program {
   static int Main(string[] args) {
     var db = LoadDB();
     Console.WriteLine("validate: " + db.Validate().Count);
+    TravelBalanceChecks(db);
+    if (args.Contains("--travel-balance")) {
+      TravelVariantChecks(db);
+      Console.WriteLine(fails == 0 ? "OK" : "BŁĘDY: " + fails);
+      return fails == 0 ? 0 : 1;
+    }
     AlchemyBalanceChecks(db);
     if (args.Contains("--alchemy-balance")) return fails == 0 ? 0 : 1;
     ActorOccupancyChecks(db);
@@ -5114,11 +5278,23 @@ class Program {
           if (!spots) continue;
           Check(lv.objects.Count(o => o.script == "dialogue:dlg_house") == 1 && lv.objects.Any(o => o.kind == "bed" && o.data2 == "house"), $"{l.id}/{seed}: tabliczka i łóżko");
           Check(!lv.pendingNpcs.Any(n => lv.houseRect.Contains(n.x, n.y)) && !lv.objects.Any(o => lv.houseRect.Contains(o.x, o.y) && o.kind == "chest"), $"{l.id}/{seed}: dom pusty – bez lokatorów i cudzych schowków");
+          // dom stoi tam, gdzie mówi opis (place): przy rynku, przy przystani, na skraju
+          var hr = lv.houseRect;
+          int DistTo(P2 p) => Math.Max(Math.Max(hr.x - p.x, p.x - (hr.x + hr.w - 1)), Math.Max(hr.y - p.y, p.y - (hr.y + hr.h - 1)));
+          if (l.house.place == "near:plaza") Check(DistTo(lv.entries["plaza"]) <= 18, $"{l.id}/{seed}: dom „{l.house.name}” stoi blisko rynku (odl. {DistTo(lv.entries["plaza"])})");
+          if (l.house.place == "near:dock" && lv.entries.ContainsKey("dock")) Check(DistTo(lv.entries["dock"]) <= 20 && Math.Abs(hr.cy - lv.entries["dock"].y) < Math.Abs(hr.cy - (lv.entries.TryGetValue("plaza", out var pz) ? pz.y : hr.cy)) + 1, $"{l.id}/{seed}: dom „{l.house.name}” stoi blisko przystani, po jej stronie rynku (odl. {DistTo(lv.entries["dock"])})");
+          if (l.id == "kaldorn") Check(hr.y + hr.h <= 60 && hr.x > 32, $"{l.id}/{seed}: kamienica stoi w murach miasta, nie za rzeką");
           foreach (var k in new[] { "fireplace", "chest", "anvil", "alchemy" }) lv.AddObject("station", lv.houseSpots[k].x, lv.houseSpots[k].y, "anvil", true, false);
           var start = lv.entries.TryGetValue("start", out var st0) ? st0 : lv.entries.Values.First();
           foreach (var k in new[] { "bed", "fireplace", "chest", "anvil", "alchemy" })
             Check(Reachable(lv, start, lv.houseSpots[k]), $"{l.id}/{seed}: do miejsca {k} da się podejść przy pełnym wyposażeniu");
         }
+      }
+      {   // Kaldorn: wschodni most prowadzi do bramy w murze, nie w ścianę
+        var kl = gen.Generate(db.locations["kaldorn"], 0, 5, false);
+        Check(kl.map.TileWalkable(97, 60) && kl.map.TileWalkable(97, 57), "kaldorn: wschodni most ma bramę w murze i dojazd do ulicy");
+        var ks = kl.entries["start"];
+        Check(Reachable(kl, ks, new P2(97, 66)) && Reachable(kl, new P2(97, 58), new P2(97, 66)), "kaldorn: z miasta przez bramę na wschodni most");
       }
       var g = new Game(db);
       g.NewGame(new Game.NewGameOptions { name="Gospodarz", race="human", profession="mercenary", homeland="ligort", seed=17 });

@@ -152,7 +152,7 @@ enc("mountain_troll","Troll górski","Głaz nad szlakiem porusza się. Gdy osypu
 enc("hasai_attack","Hasai","Śnieg eksploduje – dwugłowy biały wąż rzuca się na ciebie!","ambush",["eagle_mountains"],["wild","pass","trail"],monsters={"hasai":1},mn=1,mx=1,weight=1,minDanger=3)
 enc("drimhar_hunters","Łowcy Drimharów","Olbrzymi w mamucich futrach wracają z polowania. Patrzą, czy jesteś zdobyczą, czy gościem.","event",["tundra","mountains"],LAND,monsters={"drimhar_warrior":1},mn=1,mx=2,weight=1,options=[O("Pozdrów ich jak wojownik (Siła)","check:sila:80:xp:30,rep:galithia:1,msg:Olbrzym klepie cię w ramię tak mocno, że ledwo stoisz.|fight"),O("Ustąp im z drogi","msg:Olbrzymi przechodzą obok, śmiejąc się z twojej ostrożności.")])
 enc("tessedorn_raiders","Najeźdźcy spod Tessedornu","Obok rozbitego wozu Drimharowie rozcinają worki z zapasami. Jeden z olbrzymów porzuca łup, podnosi okutą maczugę i zastępuje ci drogę.",
-    "fight",links=["tessedorn|zelazny_fort","tessedorn|grody_drimharow"],
+    "fight",links=["tessedorn|mglista_przelecz","tessedorn|grody_drimharow"],
     monsters={"drimhar_warrior":1},mn=1,mx=2,weight=4)
 enc("merchant","Wędrowny kupiec","Na poboczu stoi wóz kupiecki. Kupiec podnosi płachtę. „Szukasz racji albo opatrunku? Podejdź i zobacz, co wiozę.”","merchant",[],["road","trail"],weight=3)
 enc("pilgrims","Pielgrzymi","Grupa pielgrzymów zmierza do świątyni. Dzielą się z tobą chlebem i nowinami.","rumor",[],["road"],weight=2,loot=[("bread",1,1,2)],script="lore:{rumor};faith:1")
