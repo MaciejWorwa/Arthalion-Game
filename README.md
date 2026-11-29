@@ -42,4 +42,6 @@ Poruszasz się klawiszami **WASD** lub strzałkami. **H** otwiera pomoc, **M** m
 
 Dodaj folder repozytorium w Unity Hub, otwórz go w **Unity 6000.4.4f1**, wczytaj scenę [MainScene](Assets/MainScene.unity) i kliknij **Play**. [Notatki projektowe](docs/NOTATKI_PROJEKTOWE.md) opisują mechaniki, dane i strukturę kodu.
 
-GitHub Actions buduje wszystkie trzy paczki po wysłaniu tagu wersji, np. `v1.0.0`. Gdy kompilacje i pakowanie się powiodą, workflow publikuje pliki razem w **Releases**. Przy pierwszej konfiguracji dodaj w **Settings → Secrets and variables → Actions** sekrety wymagane do aktywacji Unity. Dla Unity Personal są to `UNITY_LICENSE`, `UNITY_EMAIL` i `UNITY_PASSWORD`. Dla licencji z numerem seryjnym użyj `UNITY_SERIAL` wraz z `UNITY_EMAIL` i `UNITY_PASSWORD`. Po dodaniu sekretów możesz ponowić uruchomienie dla tego samego tagu. [Instrukcja aktywacji GameCI](https://game.ci/docs/github/activation/)
+GitHub Actions buduje wszystkie trzy paczki po wysłaniu tagu wersji, np. `v1.0.0`. Gdy kompilacje i pakowanie się powiodą, workflow publikuje pliki razem w **Releases**. Istniejący tag możesz też wskazać w **Actions → Desktop release → Run workflow**.
+
+Przy pierwszej konfiguracji dodaj w **Settings → Secrets and variables → Actions** sekrety wymagane do aktywacji Unity. Dla Unity Personal są to `UNITY_LICENSE`, `UNITY_EMAIL` i `UNITY_PASSWORD`. Dla licencji z numerem seryjnym użyj `UNITY_SERIAL` wraz z `UNITY_EMAIL` i `UNITY_PASSWORD`. [Instrukcja aktywacji GameCI](https://game.ci/docs/github/activation/)
