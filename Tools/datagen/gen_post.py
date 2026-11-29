@@ -49,4 +49,12 @@ save("shops",shops)
 # Gnyk Błyskotnik (handel za świecidełka), Pierścień z kurhanu, świecący nalot z olbrzymich grzybów – dane w goblins_data.py
 import goblins_data
 goblins_data.apply(load, save)
+
+# Napady na osady (część 66) – dane w raids_data.py
+import raids_data
+raids_data.apply(load, save)
+
+# Zadanie „Pokuta korzenia”: Spętany Pokutnik, Radomił, Gaj Druidów (część 71) – dane w pokutnik_data.py
+import pokutnik_data
+pokutnik_data.apply(load, save)
 print("post ok", len(items), len(ab))

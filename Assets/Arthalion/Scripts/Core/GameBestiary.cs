@@ -9,7 +9,43 @@ namespace Arthalion
         /// <summary>Łupy (co zostawia istota) poznajesz dopiero po kilku pokonanych egzemplarzach.</summary>
         public const int BestiaryLootKills = 3;
 
+        /// <summary>Ilu pokonanych trzeba, by poznać łupy: bossowie, unikaty i istoty jednorazowe (śmierć ustawia flagę) – 1, bo drugiego nie będzie; reszta – 3.</summary>
+        public static int LootKillsNeeded(MonsterDef m)
+            => m.tags.Contains("boss") || m.tags.Contains("unique") || (m.deathScript ?? "").StartsWith("flag:") ? 1 : BestiaryLootKills;
+
         public int Kills(string monsterId) => U.GetOr(state.pc.killsByType, monsterId);
+
+        /// <summary>Ścigający (łowca, paladyn, inkwizytor) trafia do bestiariusza po WALCE – pierwszej wymianie ciosów (zmienna fought_&lt;id&gt;), nie dopiero po zabiciu.</summary>
+        void NoteFought(Actor a, Actor b)
+        {
+            if (a == null || b == null) return;
+            Actor o = a == player ? b : b == player ? a : null;
+            string id = o is MonsterActor m && IsPursuer(m.def) ? m.def.id : o is NpcActor n && n.paladin ? "paladin" : null;   // paladyn przy tronie to NPC
+            if (id != null && Var("fought_" + id) == 0) SetVar("fought_" + id, 1);
+        }
+
+        /// <summary>Czy istota ma wpis w bestiariuszu: pokonana (zwykłe istoty) albo – dla ścigających – choć raz stoczyłeś z nią walkę.</summary>
+        public bool BestiaryKnown(MonsterDef m) => Kills(m.id) > 0 || (IsPursuer(m) && Var("fought_" + m.id) > 0);
+
+        /// <summary>Zdanie „gdzie i kiedy się pojawia” dla ścigających (zastępuje listę miejsc w bestiariuszu); null dla innych istot.</summary>
+        public static string PursuerHabitat(MonsterDef m)
+        {
+            switch (m.id)
+            {
+                case "bounty_hunter": case "hunter_archer": return "Pojawia się w drodze, gdy ścigasz go listem gończym (od 100 pkt w którymkolwiek królestwie).";
+                case "paladin": return "Stoi przy tronach czterech królów, a po królobójstwie ściga winnego na traktach królestwa.";
+                case "inquisitor": return "Wyjeżdża na trakty, gdy podejrzewają cię o herezję (od 40 pkt).";
+            }
+            return null;
+        }
+
+        /// <summary>Dopisek przy poziomie: „rośnie z twoim (poz. min–max)”; null dla istot o stałych statystykach.</summary>
+        public string PursuerLevelNote(MonsterDef m)
+        {
+            if (!IsPursuer(m)) return null;
+            var (lo, hi) = PursuerLevelRange(m);
+            return "rośnie z twoim (poz. " + lo + "–" + hi + ")";
+        }
 
         public static readonly string[] BestiarySorts = { "Nazwa", "Poziom", "Pokonane", "Rodzaj" };
 
@@ -32,7 +68,7 @@ namespace Arthalion
             var list = new List<MonsterDef>();
             foreach (var m in db.monsters.Values)
             {
-                if (Kills(m.id) <= 0) continue;
+                if (!BestiaryKnown(m)) continue;
                 if (!string.IsNullOrEmpty(search) && (m.name ?? m.id).IndexOf(search, StringComparison.CurrentCultureIgnoreCase) < 0) continue;
                 list.Add(m);
             }
@@ -41,7 +77,7 @@ namespace Arthalion
             Comparison<MonsterDef> cmp;
             switch (sort)
             {
-                case 1: cmp = (a, b) => a.level != b.level ? a.level.CompareTo(b.level) : ByName(a, b); break;
+                case 1: cmp = (a, b) => { int la = ScaledDef(a).level, lb = ScaledDef(b).level; return la != lb ? la.CompareTo(lb) : ByName(a, b); }; break;
                 case 2: cmp = (a, b) => Kills(a.id) != Kills(b.id) ? Kills(a.id).CompareTo(Kills(b.id)) : ByName(a, b); break;
                 case 3: cmp = (a, b) => { int c = string.CompareOrdinal(MonsterKind(a), MonsterKind(b)); return c != 0 ? pl.Compare(MonsterKind(a), MonsterKind(b)) : ByName(a, b); }; break;
                 default: cmp = ByName; break;
@@ -121,6 +157,12 @@ namespace Arthalion
             roads = false;
             foreach (var e in db.encounters.Values) if (e.monsters.ContainsKey(id) && !(e.routeTypes.Count == 1 && e.routeTypes[0] == "sea")) { roads = true; break; }
             foreach (var e in db.encounters.Values) if (e.monsters.ContainsKey(id) && e.routeTypes.Count == 1 && e.routeTypes[0] == "sea") { places.Add("na pełnym morzu" + (e.seasonMonths.Count > 0 ? ", w Czasie Burz" : "")); break; }
+            // napady na osady (część 66)
+            var raided = new List<string>();
+            foreach (var r in db.raids.Values)
+                if (r.monsters.ContainsKey(id))
+                    foreach (var loc in r.locations) { var ln = db.Location(loc)?.name; if (ln != null && !raided.Contains(ln)) raided.Add(ln); }
+            if (raided.Count > 0) places.Add("napada na osady: " + string.Join(", ", raided));
         }
 
         /// <summary>Jedna lista do testów i podpowiedzi: miejsca, krainy, „napaść w drodze”.</summary>

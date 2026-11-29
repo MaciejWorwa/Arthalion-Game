@@ -1794,5 +1794,102 @@
   "level": 11,
   "region": "antryian",
   "npcs": []
+ },
+ {
+  "id": "sq_pokutnik",
+  "name": "Pokuta korzenia",
+  "desc": "Radomił z Grassdren chce śmierci Pokutnika, który stoi w łańcuchach w głębi Kamiennych Ostępów. Obwinia go o śmierć ojca i drwala Mirka.",
+  "resolution": "Spętany Pokutnik z Kamiennych Ostępów nie żyje. Radomił z Grassdren zapłacił za jego głowę i mówi, że ojciec może wreszcie spać spokojnie.",
+  "resolutionVariants": [
+   {
+    "cond": "flag:pokutnik_freed;flag:radomil_told",
+    "text": "Krąg zdjął wyrok z Wiedosława, a Radomił wie już, kto naprawdę rozłupał północny menhir. Strażnik menhirów znów obchodzi linię – powoli, ale o własnych siłach."
+   },
+   {
+    "cond": "flag:pokutnik_freed",
+    "text": "Krąg druidów zdjął wyrok z Wiedosława. Dawny Pokutnik znów obchodzi linię menhirów, a w Grassdren nikt jeszcze nie wie, kto naprawdę rozłupał północny kamień."
+   },
+   {
+    "cond": "flag:pokutnik_dead;flag:pokutnik_story",
+    "text": "{g:Poznałeś|Poznałaś} historię Wiedosława, a mimo to Pokutnik zginął z twojej ręki. Radomił zapłacił za jego głowę i mówi, że ojciec może wreszcie spać spokojnie."
+   }
+  ],
+  "stages": [
+   {
+    "id": "find",
+    "text": "Radomił z Grassdren płaci za śmierć Pokutnika z Kamiennych Ostępów. Pokutnik stoi w łańcuchach gdzieś w głębi lasu, z dala od traktu.",
+    "objectives": [
+     {
+      "type": "flag",
+      "target": "flag:pokutnik_met",
+      "count": 1,
+      "text": "Odszukaj Pokutnika w Kamiennych Ostępach"
+     }
+    ],
+    "next": "decide",
+    "marker": "kamienne_ostepy"
+   },
+   {
+    "id": "decide",
+    "text": "Pokutnik nazywa się Wiedosław i twierdzi, że krąg druidów skazał go niesłusznie: linia menhirów pękła, bo ktoś rozłupywał północny menhir. Sprawdź kamień od strony lasu – albo zrób to, za co płaci Radomił.",
+    "objectives": [
+     {
+      "type": "collect",
+      "target": "grassdren_wedge",
+      "count": 1,
+      "text": "Zbadaj wyszczerbiony menhir na północy Ostępów"
+     }
+    ],
+    "next": "grove",
+    "marker": "kamienne_ostepy"
+   },
+   {
+    "id": "grove",
+    "text": "W pęknięciu menhiru tkwią kliny z kuźni w Grassdren. Zanieś jeden Starszej Kręgu w Gaju Druidów. Ścieżka do gaju zaczyna się przy słupie z liściem dębu na skraju Kamiennych Ostępów.",
+    "objectives": [
+     {
+      "type": "flag",
+      "target": "flag:circle_convinced",
+      "count": 1,
+      "text": "Przekonaj krąg druidów"
+     }
+    ],
+    "next": "ritual",
+    "marker": "kamienne_ostepy"
+   },
+   {
+    "id": "ritual",
+    "text": "Krąg zgodził się zdjąć wyrok – przy Pokutniku, nie w gaju. Bądź przy rytuale.",
+    "objectives": [
+     {
+      "type": "flag",
+      "target": "flag:pokutnik_freed",
+      "count": 1,
+      "text": "Porozmawiaj z Pokutnikiem przy kręgu druidów"
+     }
+    ],
+    "next": "thanks",
+    "marker": "kamienne_ostepy"
+   },
+   {
+    "id": "thanks",
+    "text": "Wiedosław jest wolny. Czeka na ciebie w Gaju Druidów.",
+    "objectives": [],
+    "marker": "kamienne_ostepy"
+   },
+   {
+    "id": "report_kill",
+    "text": "Pokutnik nie żyje. Wróć do Radomiła w Grassdren po zapłatę.",
+    "objectives": [],
+    "marker": "grassdren"
+   }
+  ],
+  "xp": 300,
+  "gold": 0,
+  "rewards": [],
+  "main": false,
+  "level": 9,
+  "region": "ligort",
+  "npcs": []
  }
 ]

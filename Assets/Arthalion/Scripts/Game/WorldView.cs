@@ -769,14 +769,14 @@ namespace Arthalion.UnityGame
                 var c = game.state.pc;
                 return "pc_" + c.race + "_" + c.profession + "_" + c.gender;
             }
-            if (a is NpcActor n) return LookSprites.NpcKey(n, game.db);
+            if (a is NpcActor n) return n.paladin ? "paladin" : LookSprites.NpcKey(n, game.db);   // paladyn przy tronie ma własną grafikę
             return a.Sprite;
         }
 
         Sprite ActorSpriteObj(Actor a, string spr)
         {
             if (a == game.player) return root.PlayerSprite();
-            if (a is NpcActor n) return LookSprites.ForNpc(n, game.db);
+            if (a is NpcActor n) return n.paladin ? SpriteLib.Get("actors", "paladin") : LookSprites.ForNpc(n, game.db);
             if (a is MonsterActor md && md.def.density > 1) return SpriteLib.GetDense("actors", spr, md.def.density);
             return SpriteLib.Get("actors", spr);
         }

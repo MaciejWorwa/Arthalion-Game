@@ -35,7 +35,7 @@ namespace Arthalion.UnityGame
                         int chance = game.TameChance(mo, id);
                         sm.items.Add(new CtxItem
                         {
-                            label = db.ItemName(id) + (id == td.Favorite ? " ★" : "") + UIStyle.Col("  ×" + game.CountItem(id), UIStyle.dim) + " – " + chance + "%",
+                            label = db.ItemName(id) + (id == td.Favorite ? " ★" : "") + UIStyle.Col("  ×" + game.CountItem(id), UIStyle.dim) + " (" + chance + "%)",
                             tip = game.TameChanceTip(mo, id),
                             act = () =>
                             {

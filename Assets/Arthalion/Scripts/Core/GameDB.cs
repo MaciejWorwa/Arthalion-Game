@@ -33,6 +33,7 @@ namespace Arthalion
         public Dictionary<string, ContractTemplate> contracts = new Dictionary<string, ContractTemplate>();
         public Dictionary<string, BookDef> books = new Dictionary<string, BookDef>();
         public List<FestivalDef> festivals = new List<FestivalDef>();
+        public Dictionary<string, RaidDef> raids = new Dictionary<string, RaidDef>();
         public Dictionary<string, string> texts = new Dictionary<string, string>();
 
         // indeksy kafelków
@@ -152,6 +153,7 @@ namespace Arthalion
                 case "quests": Add(quests, json, d => d.id); break;
                 case "contracts": Add(contracts, json, d => d.id); break;
                 case "books": Add(books, json, d => d.id); break;
+                case "raids": Add(raids, json, d => d.id); break;
                 case "festivals": festivals.AddRange(JsonMapper.FromJson<List<FestivalDef>>(json)); break;
                 case "texts":
                     var t = JsonMapper.FromJson<Dictionary<string, string>>(json);
@@ -259,6 +261,11 @@ namespace Arthalion
                 foreach (var k in b.nightMonsters.Keys) CheckMon("biom " + b.id, k);
                 foreach (var k in b.ground.Keys) if (!tiles.ContainsKey(k)) w.Add("biom " + b.id + ": brak kafla " + k);
                 foreach (var k in b.features.Keys) if (!tiles.ContainsKey(k)) w.Add("biom " + b.id + ": brak kafla " + k);
+            }
+            foreach (var r in raids.Values)
+            {
+                foreach (var k in r.monsters.Keys) CheckMon("napad " + r.id, k);
+                foreach (var k in r.locations) if (!locations.ContainsKey(k)) w.Add("napad " + r.id + ": brak lokacji " + k);
             }
             foreach (var l in locations.Values)
             {

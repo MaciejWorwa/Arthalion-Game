@@ -510,6 +510,70 @@ def trail_props():
     return len(props)
 
 
+def penitent_stones():
+    """Kamienie pokutne wokół Spętanego Pokutnika: krąg płaskich, omszałych płyt, największa z wyrytym wyrokiem,
+    i koniec zardzewiałego łańcucha wbity w ziemię."""
+    c = Canvas(32, 32)
+    stone = ramp(hx('#8a8a80'), 5, 0.42)
+    moss = hx('#5f8a46')
+    c.shadow(16, 24, 14, 4, 70)
+    for x, y, rx, ry in ((5, 22, 3, 2), (11, 27, 3, 2), (21, 27, 3, 2), (27, 22, 3, 2), (8, 15, 2.5, 2)):
+        c.ellipse(x, y, rx, ry, stone[1]); c.ellipse(x, y - 1, rx - 0.5, ry - 0.5, stone[3])
+        c.px(int(x - 1), int(y - 1), moss)
+    c.poly([(16, 8), (23, 9), (25, 20), (21, 23), (14, 22), (13, 12)], stone[2])
+    c.poly([(16, 9), (22, 10), (23, 19), (16, 21), (14, 13)], stone[3])
+    for y in (12, 15, 18):
+        c.hline(16, 21, y, stone[0])
+    c.line(15, 9, 13, 20, stone[4])
+    c.px(22, 11, moss); c.px(23, 12, moss); c.px(14, 21, moss)
+    rust = ramp(hx('#8a4a2a'), 4, 0.4)
+    for k, (x, y) in enumerate(((27, 14), (28, 16), (27, 18), (28, 20))):
+        c.ellipse(x, y, 1.3, 1, rust[1 + k % 2])
+    c.vline(28, 21, 24, rust[0])
+    c.outline(k=0.38)
+    return c
+
+
+def menhir_chipped():
+    """Wyszczerbiony menhir zewnętrznej linii: przechylony, z pęknięciem przez całą wysokość i rzędem zardzewiałych klinów,
+    u podnóża zbutwiałe sanie do wożenia kamienia."""
+    c = Canvas(32, 44)
+    stone = ramp(hx('#7c8478'), 5, 0.44)
+    moss = ramp(hx('#557a3e'), 3, 0.4)
+    c.shadow(16, 40, 11, 3, 80)
+    c.poly([(9, 40), (8, 18), (11, 7), (16, 3), (21, 6), (24, 17), (23, 40)], stone[1])
+    c.poly([(10, 39), (10, 18), (12, 8), (16, 5), (19, 8), (20, 39)], stone[3])
+    c.line(16, 5, 13, 38, stone[4])
+    crack = [(18, 6), (17, 12), (19, 17), (17, 23), (19, 29), (18, 36)]
+    for a, b in zip(crack, crack[1:]):
+        c.line(a[0], a[1], b[0], b[1], stone[0])
+    rust = ramp(hx('#94502a'), 4, 0.42)
+    for x, y in ((17, 12), (19, 17), (17, 23), (19, 29)):
+        c.rect(x, y - 1, x + 2, y, rust[1]); c.px(x + 2, y - 1, rust[3])
+    for x, y in ((9, 21), (10, 22), (22, 12), (23, 14), (11, 31), (21, 34), (22, 33)):
+        c.px(x, y, moss[1])
+    wood = wood_pal('#5e4a36')
+    c.line(2, 41, 12, 41, wood[1]); c.line(3, 39, 12, 39, wood[2]); c.vline(4, 39, 41, wood[0]); c.vline(10, 39, 41, wood[0])
+    c.outline(k=0.36)
+    return c
+
+
+def grove_signpost():
+    """Omszały słup z wyciętym liściem dębu – znak ścieżki do Gaju Druidów."""
+    c = Canvas(32, 40)
+    wood = wood_pal('#6e5440')
+    leaf = ramp(hx('#6f9a46'), 4, 0.4)
+    c.shadow(16, 37, 7, 2, 80)
+    c.rect(14, 8, 18, 37, wood[2]); c.vline(14, 8, 37, wood[3]); c.vline(18, 8, 37, wood[0])
+    c.poly([(13, 8), (16, 5), (19, 8)], wood[1])
+    c.poly([(16, 11), (19, 14), (18, 16), (20, 18), (17, 22), (16, 25), (15, 22), (12, 18), (14, 16), (13, 14)], leaf[1])
+    c.line(16, 12, 16, 24, leaf[3])
+    for x, y in ((14, 30), (15, 31), (18, 28), (17, 33), (14, 35)):
+        c.px(x, y, hx('#5a7e40'))
+    c.outline(k=0.36)
+    return c
+
+
 def quest_props():
     return {
         'forge_mug': forge_mug(), 'forge_mug_inverted': forge_mug(True), 'notched_axe_handle': notched_axe_handle(),
@@ -531,6 +595,7 @@ def build():
         'shield_cairn': shield_cairn(), 'cliff_hook': cliff_hook(), 'memory_nest': memory_nest(),
         'powder_workshop_door': powder_workshop_door(), 'powder_exhaust_valve': powder_exhaust_valve(),
         'blood_vein': blood_vein(),
+        'penitent_stones': penitent_stones(), 'menhir_chipped': menhir_chipped(), 'grove_signpost': grove_signpost(),
     }
     for name, canvas in props.items():
         canvas.save('objects', name)

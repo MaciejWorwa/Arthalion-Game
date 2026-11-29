@@ -647,6 +647,8 @@ def build(db_monsters):
     M['torfun'] = lambda: torfun('torfun')
     M['drenir'] = lambda: tree_being('drenir', '#6a4a30', '#4a7a3a')
     M['pokutnik'] = lambda: tree_being('pokutnik', '#4a3a2e', '#3a5a2e', chains=True, eyes=(240, 120, 60, 255))
+    # Spętany Pokutnik z zadania „Pokuta korzenia” (Wiedosław): jaśniejsza kora, mech, bursztynowe, ludzkie oczy
+    M['pokutnik_wiedoslaw'] = lambda: mossify(tree_being('pokutnik_wiedoslaw', '#5e4a3a', '#46683a', chains=True, eyes=(255, 196, 84, 255)), 'pokutnik_wiedoslaw')
     M['corrupted_drenir'] = lambda: tree_being('corrupted_drenir', '#3a2a36', '#4a2a5a', corrupted=True, eyes=(200, 120, 255, 255))
     M['skamielec'] = lambda: tree_being('skamielec', '#7a746a', '#5a7a4a', stone=True)
     M['skamienialy_drwal'] = lambda: stone_humanoid('skamienialy_drwal', '#8a847a', axe=True)
@@ -685,6 +687,10 @@ def build(db_monsters):
     M['kainer_cultist'] = lambda: hm('kainer_cultist', 'human', '#d9a37c', '#1a1410', dict(ROLE_CULT))
     M['cult_leader'] = lambda: hm('cult_leader', 'human', '#f1c7a5', '#cccccc', dict(ROLE_CULT, shirt='#1e1424', trim='#9a5cff', weapon='staff_dark', cloak='#2a1a30'))
     M['inquisitor'] = lambda: hm('inquisitor', 'human', '#f1c7a5', '#2a1d14', dict(shirt='#2a2a30', style='coat', trim='#c0c0c8', pants='#1e1e24', boots='#141418', hat='tricorn', hat_col='#1a1a1e', weapon='crossbow', cloak='#3a1a1a'))
+    # ścigający (część 70): łowca nagród – skórznia, kaptur, kusza, sieć u pasa; paladyn – płyta, tabard korony, buzdygan i tarcza
+    M['bounty_hunter'] = lambda: hm('bounty_hunter', 'human', '#c99673', '#2a1d14', dict(shirt='#5a4a36', style='leather', sleeve='#4a3c2c', trim='#8a6a3a', pants='#3a3026', boots='#2a2018', hat='hood', hat_col='#3a3228', weapon='crossbow', back='quiver', belt='#9a8a5a', cloak='#2e2820'), beard='short')
+    M['hunter_archer'] = lambda: hm('hunter_archer', 'human', '#d9a37c', '#3a2a1a', dict(shirt='#4a4a38', style='leather', pants='#3a3026', boots='#2a2018', hat='hood', hat_col='#3a3228', weapon='bow', back='quiver', belt='#9a8a5a'))
+    M['paladin'] = lambda: hm('paladin', 'human', '#f1c7a5', '#c8b070', dict(shirt='#b8bcc6', style='plate', sleeve='#a4a8b2', trim='#e0c060', pants='#8a8e98', boots='#5a5a64', hat='helm', hat_col='#c4c8d2', weapon='mace', weapon_col='#d8c060', offhand='shield_kite', offhand_col='#f0ece0', cape='#f0ece0', cape_trim='#c0902a', belt='#c8a040'))
     M['mykari_host'] = lambda: fungal(hm('mykari_host', 'human', '#b8b0a0', '#5a5040', dict(shirt='#6a6258', style='rags', pants='#4a4440', boots='#3a3028', bare_arms=True)), 'mykari_host')
     M['bies'] = lambda: hm('bies', 'troll', '#7a6a6a', '#2a1a1a', dict(shirt='#5a4a4a', style='rags', bare_arms=True, pants='#4a3a3a', boots='#7a6a6a', weapon='claws'), hs='bald')
     M['ghoul'] = lambda: hm('ghoul', 'human', '#8a9a7a', '#3a3a2a', dict(shirt='#4a4a3a', style='rags', bare_arms=True, pants='#3a3a2a', boots='#8a9a7a', weapon='claws'), hs='bald')

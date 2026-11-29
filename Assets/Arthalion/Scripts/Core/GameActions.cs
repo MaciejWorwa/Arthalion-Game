@@ -60,6 +60,7 @@ namespace Arthalion
                     if (o.locked)
                     {
                         if (CountItem("lockpick") > 0 && TryLockpick(o)) { }
+                        else if (o.data2 == "cell" && InJailNow) { ForceCellDoor(o); return false; }   // bez wytrycha: wyważenie kraty (Siła)
                         else { Msg("Drzwi są zamknięte na klucz.", MsgType.Info); return false; }
                     }
                     o.open = true; Msg("Otwierasz drzwi.", MsgType.Info);
@@ -388,6 +389,7 @@ namespace Arthalion
                     else if (o.used) Msg(o.data2 == "disarmed" ? "Rozbrojona pułapka – już nikomu nie zaszkodzi." : "Pułapka już zadziałała.", MsgType.Info);
                     return;
                 case "door":
+                    if (o.locked && o.data2 == "cell" && InJailNow && CountItem("lockpick") <= 0) { ForceCellDoor(o); return; }   // wyważenie kraty (Siła)
                     if (o.locked && !TryLockpick(o)) { Msg("Zamknięte.", MsgType.Info); return; }
                     o.open = !o.open;
                     if (!o.open && level.ActorAt(o.x, o.y) != null) { o.open = true; return; }
@@ -496,7 +498,7 @@ namespace Arthalion
         }
 
         /// <summary>Szansa otwarcia zamka wytrychem (%): Zręczność, Skradanie, trudność zamka.</summary>
-        public int LockpickChance(MapObject o) => Math.Max(5, Math.Min(95, 30 + stats.Attr("zrecznosc") * 4 + (int)stats.Skill("stealth") / 2 - o.lockLevel * 10));
+        public int LockpickChance(MapObject o) => Math.Max(5, Math.Min(95, 20 + stats.Attr("zrecznosc") * 4 + (int)stats.Skill("stealth") / 2 - o.lockLevel * 10));
 
         public const int LockpickBreakPercent = 40; // po nieudanej próbie
         /// <summary>Szansa pęknięcia wytrycha po nieudanej próbie (Lepkie palce: o połowę mniej).</summary>
@@ -562,14 +564,18 @@ namespace Arthalion
                 Msg(pd.name + " okazuje się zdradliwa!", MsgType.Bad);
             }
             int got = 0;
+            var main = HarvestMainYield(pd);
             foreach (var y in pd.yields)
             {
-                float ch = y.chance + stats.Skill("herbalism") / 300f;
-                if (rng.Chance(ch))
+                if (rng.Chance(HarvestChance(y, y == main)))
                 {
                     int n = rng.Range(y.min, y.max);
-                    if (stats.Skill("herbalism") > 40 && rng.Chance(0.3)) n++;
-                    if (rng.Chance(stats.Mod("extra_harvest"))) n++;   // Zielarski węch (Alchemik)
+                    if (y == main)
+                    {
+                        // dodatkowa porcja tylko z głównej części rośliny (liść, płatki, zarodniki…)
+                        if (rng.Chance(stats.Skill("herbalism") / 200f)) n++;
+                        if (rng.Chance(stats.Mod("extra_harvest"))) n++;   // Zielarski węch (Alchemik)
+                    }
                     AddItem(y.item, n, true); got++;
                 }
             }
@@ -581,6 +587,25 @@ namespace Arthalion
             SaveObjectState(o);
             OnCollectHook();
             EndPlayerAction(150);
+        }
+
+        /// <summary>Główna część rośliny – ta z najwyższą szansą (pierwsza przy remisie).</summary>
+        internal static LootEntry HarvestMainYield(PlantDef pd)
+        {
+            LootEntry main = null;
+            foreach (var y in pd.yields) if (main == null || y.chance > main.chance) main = y;
+            return main;
+        }
+
+        /// <summary>Szansa zebrania części rośliny. Główna: bazowa + Zielarstwo/300. Pozostałe (korzeń, sok, pyłek, ekstrakt):
+        /// bazowa × (1 + Zielarstwo/150), najwyżej dwukrotność bazowej i nie ponad 85% (część 67 – wcześniej +Zielarstwo/300 do każdej części
+        /// i dodatkowe porcje każdej, więc przy wysokim Zielarstwie wypadało prawie wszystko, po kilka sztuk).</summary>
+        internal float HarvestChance(LootEntry y, bool main)
+        {
+            float skill = stats.Skill("herbalism");
+            if (main) return Math.Min(1f, y.chance + skill / 300f);
+            float cap = Math.Max(y.chance, Math.Min(0.85f, y.chance * 2f));
+            return Math.Min(y.chance * (1f + skill / 150f), cap);
         }
 
         void MineOre(MapObject o)
@@ -1290,6 +1315,7 @@ namespace Arthalion
             int turns = minutes * 60 / db.config.secondsPerTurn;
             var c = state.pc;
             var rest = new RestProgress(c, sleep, qualityMult);
+            bool raidBefore = state.raid != null;
             int done = 0;
             for (int i = 0; i < turns; i++)
             {
@@ -1299,6 +1325,7 @@ namespace Arthalion
                 done++;
                 if (player.dead || gameOver) return;
                 if (sleep && c.food > 0 && i % 4 == 0) Heal(player, qualityMult, false);
+                if (!raidBefore && state.raid != null) { Msg(sleep ? "Budzą cię rogi alarmowe!" : "Słychać rogi alarmowe!", MsgType.Bad); break; }   // napad przerywa sen i czekanie
                 if (RestInterrupted()) { Msg("Odpoczynek przerwany – zbliża się wróg!", MsgType.Bad); break; }
             }
             int elapsedMinutes = done * db.config.secondsPerTurn / 60;
@@ -1306,10 +1333,10 @@ namespace Arthalion
             {
                 int hours = elapsedMinutes / 60;
                 foreach (var el in GameDB.Elements) c.strain[el] = Math.Max(0, U.GetOr(c.strain, el) - hours * 1.5f * qualityMult);
-                Msg("Śpisz " + Dur(elapsedMinutes) + "." + (qualityMult > 1 ? " Wygodne łóżko dobrze ci robi." : ""), MsgType.Info);
+                Msg("Śpisz " + DurEnd(elapsedMinutes) + (qualityMult > 1 ? " Wygodne łóżko dobrze ci robi." : ""), MsgType.Info);
                 if (c.food <= 0) Msg("Budzisz się z pustym żołądkiem. Głód zacznie odbierać ci zdrowie.", MsgType.Bad);
             }
-            else Msg("Czekasz " + Dur(elapsedMinutes) + ".", MsgType.Info);
+            else Msg("Czekasz " + DurEnd(elapsedMinutes), MsgType.Info);
             stats.Recalc();
         }
 

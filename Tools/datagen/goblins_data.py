@@ -6,7 +6,7 @@ SPEAKER = "Gnyk Błyskotnik"
 
 ITEMS = [
     {"id": "mushroom_glow", "name": "Świecący nalot",
-     "desc": "Fioletowo świecący nalot zeskrobany spod kapelusza olbrzymiego grzyba. Składnik świecących farb i atramentów – zastąpi płatki modrzenicy w Świetlistej Farbie albo organ migotnika w Atramencie Świetlnym.",
+     "desc": "Fioletowy nalot zeskrobany spod kapelusza olbrzymiego grzyba. W ciemności jarzy się zimnym blaskiem.",
      "type": "ingredient", "value": 8, "weight": 0.05, "stack": 50, "rarity": "common", "mods": {}, "categories": ["Światło"], "tags": [], "light": 0, "wiki": "Alchemia"},
     {"id": "barrow_ring", "name": "Pierścień z kurhanu",
      "desc": "Valorański pierścień grobowy z poczerniałego srebra, wykopany przez gobliny z samego środka kurhanu. Zimny nawet w słońcu. Kto go nosi, lepiej znosi dotyk śmierci i widzi w mroku jak ci, którzy leżą pod ziemią.",

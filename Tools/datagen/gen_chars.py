@@ -168,6 +168,8 @@ R = [
 for r in R: r.setdefault("playable", True); r["sprite"] = "body_" + r["id"]
 # NPC-owe rasy (do imion)
 R.append({"id":"goblin","name":"Goblin","plural":"Gobliny","playable":False,"desc":"","attrs":{},"traits":[],"maleNames":["Ghar","Krunn","Skar","Varruk","Zarik"],"femaleNames":["Kraga","Morga","Tazra","Zarra"],"legacyFemaleNames":["Griz"],"surnames":[]})
+import names_data  # rozszerzone pule imion i nazwisk losowych mieszkańców (część 69)
+names_data.extend(R)
 write("races", R)
 
 # ---------------- bogowie ----------------

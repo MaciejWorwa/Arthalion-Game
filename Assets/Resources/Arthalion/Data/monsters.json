@@ -116,7 +116,7 @@
   "loot": [
    {
     "item": "raw_meat",
-    "chance": 1,
+    "chance": 0.7,
     "min": 1,
     "max": 2
    },
@@ -167,7 +167,7 @@
   "loot": [
    {
     "item": "raw_meat",
-    "chance": 1,
+    "chance": 0.7,
     "min": 1,
     "max": 2
    },
@@ -222,7 +222,7 @@
    },
    {
     "item": "raw_meat",
-    "chance": 1,
+    "chance": 0.7,
     "min": 2,
     "max": 3
    }
@@ -488,13 +488,13 @@
       },
       {
         "item": "raw_meat",
-        "chance": 1,
+        "chance": 0.7,
         "min": 2,
         "max": 4
       },
       {
         "item": "leather",
-        "chance": 1,
+        "chance": 0.7,
         "min": 1,
         "max": 2
       }
@@ -539,7 +539,7 @@
   "loot": [
    {
     "item": "mammoth_fur",
-    "chance": 1,
+    "chance": 0.7,
     "min": 1,
     "max": 1
    },
@@ -551,7 +551,7 @@
    },
    {
     "item": "raw_meat",
-    "chance": 1,
+    "chance": 0.7,
     "min": 3,
     "max": 5
    }
@@ -604,7 +604,7 @@
    },
    {
     "item": "raw_meat",
-    "chance": 1,
+    "chance": 0.7,
     "min": 2,
     "max": 3
    }
@@ -774,7 +774,7 @@
  {
   "id": "peszak",
   "name": "Peszak",
-  "desc": "Rudy, puszysty nocny ssak o wielkich bursztynowych oczach. Jego spojrzenie wykrzywia los.",
+  "desc": "Rudy, puszysty ssak o wielkich bursztynowych oczach. Za dnia drzemie w koronach drzew, nocą schodzi niżej. Jego spojrzenie wykrzywia los.",
   "level": 1,
   "hp": 8,
   "attack": {
@@ -805,7 +805,7 @@
   "abilityChance": 0.25,
   "onHit": [],
   "gold": 0,
-  "nightOnly": true,
+  "nightOnly": false,
   "fullMoonOnly": false,
   "camouflage": false,
   "ranged": 0,
@@ -839,7 +839,7 @@
   "loot": [
    {
     "item": "lisciopior_feather",
-    "chance": 1,
+    "chance": 0.7,
     "min": 1,
     "max": 2
    }
@@ -1130,7 +1130,7 @@
    },
    {
     "item": "raw_meat",
-    "chance": 1,
+    "chance": 0.7,
     "min": 2,
     "max": 3
    }
@@ -1229,7 +1229,7 @@
     "loot": [
       {
         "item": "snail_slime",
-        "chance": 0.9,
+        "chance": 0.75,
         "min": 1,
         "max": 2
       }
@@ -1603,51 +1603,6 @@
   "wiki": "Troll"
  },
  {
-  "id": "cave_troll",
-  "name": "Troll jaskiniowy",
-  "desc": "Ślepawy troll z podziemi – silny jak głaz, powolny i nieustępliwy.",
-  "level": 8,
-  "hp": 104,
-  "attack": {
-   "min": 12,
-   "max": 23,
-   "type": "blunt"
-  },
-  "acc": 75,
-  "evasion": 3,
-  "armor": 3,
-  "speed": 95,
-  "sight": 6,
-  "ai": "aggressive",
-  "tags": [
-   "monster",
-   "darkvision"
-  ],
-  "loot": [
-   {
-    "item": "troll_hide",
-    "chance": 0.7,
-    "min": 1,
-    "max": 1
-   }
-  ],
-  "xp": 125,
-  "resist": {},
-  "abilities": [
-   "m_regrow"
-  ],
-  "abilityChance": 0.2,
-  "onHit": [],
-  "gold": 0,
-  "nightOnly": false,
-  "fullMoonOnly": false,
-  "camouflage": false,
-  "ranged": 0,
-  "summons": [],
-  "scale": 1.0,
-  "light": 0
- },
- {
   "id": "plague_troll",
   "name": "Plugawy troll",
   "desc": "Troll zmutowany mocą Kainera na Rubieżach Umarłych.",
@@ -1738,7 +1693,7 @@
    },
    {
     "item": "resin",
-    "chance": 1,
+    "chance": 0.7,
     "min": 1,
     "max": 2
    },
@@ -2025,7 +1980,7 @@
       },
       {
         "item": "raw_meat",
-        "chance": 1,
+        "chance": 0.7,
         "min": 2,
         "max": 3
       }
@@ -2081,7 +2036,7 @@
    },
    {
     "item": "raw_meat",
-    "chance": 1,
+    "chance": 0.7,
     "min": 2,
     "max": 3
    }
@@ -3521,6 +3476,85 @@
   "dialogue": "dlg_morgras_cook"
  },
  {
+  "id": "mammoth_rider",
+  "name": "Mamuci Jeździec",
+  "desc": "Drimhar na bojowym mamucie. Szarża tej pary rozbija palisady jak chrust, a z siodła olbrzym dobija maczugą wszystko, co zostało na nogach.",
+  "level": 13,
+  "hp": 247,
+  "attack": {
+   "min": 22,
+   "max": 37,
+   "type": "blunt"
+  },
+  "acc": 79,
+  "evasion": 2,
+  "armor": 4,
+  "speed": 100,
+  "sight": 8,
+  "ai": "aggressive",
+  "tags": [
+   "humanoid",
+   "giant"
+  ],
+  "loot": [
+   {
+    "item": "mammoth_fur",
+    "chance": 0.7,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "mammoth_tusk",
+    "chance": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "raw_meat",
+    "chance": 0.7,
+    "min": 2,
+    "max": 4
+   },
+   {
+    "item": "giant_club",
+    "chance": 0.12,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "drimhar_furs",
+    "chance": 0.12,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "narwhal_lance",
+    "chance": 0.04,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "xp": 317,
+  "resist": {
+   "ice": 0.5
+  },
+  "abilities": [
+   "m_charge",
+   "m_stomp"
+  ],
+  "abilityChance": 0.3,
+  "onHit": [],
+  "gold": 45,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": false,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.15,
+  "light": 0,
+  "wiki": "Drimharowie"
+ },
+ {
   "id": "drimhar_warrior",
   "name": "Wojownik Drimharów",
   "desc": "Olbrzym w mamucich futrach. Śmierć w bitwie to dla niego zaszczyt.",
@@ -3721,7 +3755,8 @@
   "sight": 9,
   "ai": "aggressive",
   "tags": [
-   "humanoid"
+   "humanoid",
+   "pursuer"
   ],
   "loot": [
    {
@@ -5274,7 +5309,7 @@
   "loot": [
    {
     "item": "bone_shards",
-    "chance": 1,
+    "chance": 0.7,
     "min": 1,
     "max": 3
    },
@@ -6107,5 +6142,247 @@
   "light": 0,
   "wiki": "Krwawe Pióra",
   "dialogue": "dlg_goblin_trader"
- }
+ },
+  {
+    "id": "bounty_hunter",
+    "name": "Łowca nagród",
+    "desc": "Płatny tropiciel w skórzni i kapturze, z kuszą na plecach i siecią u pasa. Nie pyta, czy list jest sprawiedliwy – liczy się nagroda.",
+    "level": 10,
+    "hp": 150,
+    "attack": {
+      "min": 14,
+      "max": 24,
+      "type": "pierce"
+    },
+    "acc": 86,
+    "evasion": 12,
+    "armor": 4,
+    "speed": 100,
+    "sight": 8,
+    "ai": "aggressive",
+    "tags": [
+      "humanoid",
+      "pursuer"
+    ],
+    "loot": [
+      {
+        "item": "bolts",
+        "chance": 0.6,
+        "min": 3,
+        "max": 8
+      },
+      {
+        "item": "arrows",
+        "chance": 0.4,
+        "min": 3,
+        "max": 8
+      },
+      {
+        "item": "bandage",
+        "chance": 0.5,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "item": "healing_potion",
+        "chance": 0.3,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "steel_sword",
+        "chance": 0.05,
+        "min": 1,
+        "max": 1,
+        "quality": 1
+      }
+    ],
+    "xp": 220,
+    "resist": {
+      "fire": 0.1,
+      "ice": 0.1,
+      "water": 0.1,
+      "earth": 0.1,
+      "air": 0.1
+    },
+    "abilities": [
+      "m_web",
+      "power_strike",
+      "charge"
+    ],
+    "abilityChance": 0.35,
+    "onHit": [],
+    "gold": 60,
+    "nightOnly": false,
+    "fullMoonOnly": false,
+    "camouflage": false,
+    "ranged": 0,
+    "summons": [],
+    "scale": 1.0,
+    "light": 0
+  },
+  {
+    "id": "hunter_archer",
+    "name": "Zbój łowcy z łukiem",
+    "desc": "Najemny łucznik, który ściga list gończy razem z łowcą nagród.",
+    "level": 7,
+    "hp": 100,
+    "attack": {
+      "min": 9,
+      "max": 16,
+      "type": "pierce"
+    },
+    "acc": 82,
+    "evasion": 10,
+    "armor": 2,
+    "speed": 100,
+    "sight": 9,
+    "ai": "aggressive",
+    "tags": [
+      "humanoid",
+      "pursuer"
+    ],
+    "loot": [
+      {
+        "item": "arrows",
+        "chance": 0.6,
+        "min": 4,
+        "max": 10
+      },
+      {
+        "item": "bandage",
+        "chance": 0.3,
+        "min": 1,
+        "max": 1
+      }
+    ],
+    "xp": 110,
+    "resist": {},
+    "abilities": [],
+    "abilityChance": 0.25,
+    "onHit": [],
+    "gold": 30,
+    "nightOnly": false,
+    "fullMoonOnly": false,
+    "camouflage": false,
+    "ranged": 7,
+    "projectile": "arrow",
+    "summons": [],
+    "scale": 1.0,
+    "light": 0
+  },
+  {
+    "id": "paladin",
+    "name": "Paladyn",
+    "desc": "Zaprzysiężony obrońca korony i świątyni pięciu bogów. W płycie i tabardzie, z buzdyganem i tarczą – nie ugnie się, nie da się przekupić.",
+    "level": 14,
+    "hp": 230,
+    "attack": {
+      "min": 16,
+      "max": 27,
+      "type": "blunt"
+    },
+    "acc": 86,
+    "evasion": 4,
+    "armor": 8,
+    "speed": 100,
+    "sight": 8,
+    "ai": "aggressive",
+    "tags": [
+      "humanoid",
+      "pursuer"
+    ],
+    "loot": [
+      {
+        "item": "dawn_mace",
+        "chance": 0.03,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "healing_potion",
+        "chance": 0.3,
+        "min": 1,
+        "max": 1
+      }
+    ],
+    "xp": 420,
+    "resist": {
+      "fire": 0.25,
+      "ice": 0.25,
+      "water": 0.25,
+      "earth": 0.25,
+      "air": 0.25,
+      "death": 0.5
+    },
+    "abilities": [
+      "power_strike",
+      "shield_bash",
+      "divine_light",
+      "prayer_heal"
+    ],
+    "abilityChance": 0.4,
+    "onHit": [],
+    "gold": 50,
+    "nightOnly": false,
+    "fullMoonOnly": false,
+    "camouflage": false,
+    "ranged": 0,
+    "summons": [],
+    "scale": 1.0,
+    "light": 0
+  },
+  {
+   "id": "pokutnik_wiedoslaw",
+   "name": "Spętany Pokutnik",
+   "desc": "Drzewo, które było człowiekiem: palce wrosły w korzenie, z ramion wyrastają gałęzie oplecione zardzewiałym łańcuchem. Nie rusza się z miejsca, ale patrzy – bursztynowymi, całkiem ludzkimi oczami.",
+   "level": 10,
+   "hp": 165,
+   "attack": {
+    "min": 12,
+    "max": 22,
+    "type": "blunt"
+   },
+   "acc": 78,
+   "evasion": 0,
+   "armor": 5,
+   "speed": 85,
+   "sight": 8,
+   "ai": "neutral",
+   "tags": [
+    "plant",
+    "static",
+    "unique"
+   ],
+   "loot": [
+    {
+     "item": "pokutnik_resin",
+     "chance": 1,
+     "min": 2,
+     "max": 3
+    }
+   ],
+   "xp": 230,
+   "resist": {
+    "fire": -0.4,
+    "earth": 0.6,
+    "pierce": 0.4
+   },
+   "abilities": [
+    "m_root_grasp"
+   ],
+   "abilityChance": 0.45,
+   "onHit": [],
+   "gold": 0,
+   "nightOnly": false,
+   "fullMoonOnly": false,
+   "camouflage": false,
+   "ranged": 0,
+   "summons": [],
+   "scale": 1.15,
+   "deathScript": "flag:pokutnik_dead;stageif:sq_pokutnik:report_kill",
+   "light": 0,
+   "wiki": "Pokutnik",
+   "dialogue": "dlg_pokutnik_wiedoslaw"
+  }
 ]

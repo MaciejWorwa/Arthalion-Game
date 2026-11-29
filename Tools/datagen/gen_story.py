@@ -15,7 +15,7 @@ def dlg(id, *nodes, start="start", profiles=None):
 RUM = o("Co ostatnio mówią ludzie?","rumor")
 RUMN = n("rumor","„{rumor}”",[o("A coś jeszcze?","rumor2"),o("Wróćmy do rozmowy.","start"),o("Dzięki za wieści.","end")])
 RUMN2 = n("rumor2","„{rumor}”",[o("Wróćmy do rozmowy.","start"),o("Bywaj.","end")])
-FINE = o("[Grzywna] Chcę zapłacić grzywnę ({fine}) i oczyścić swoje imię.","fine_paid","wanted","payfine")
+FINE = o("[Grzywna] Chcę zapłacić grzywnę ({fine}) i oczyścić swoje imię.","fine_paid","wanted;crimetier<2","payfine")
 FINE_PAID = n("fine_paid","{n:Strażnik|Strażniczka} chowa monety i coś skrobie w zeszycie. „Dobra. Czysto. Ale następnym razem nie skończy się na pieniądzach.”",[o("Rozumiem.","start")],
               alts=[("wanted","{n:Strażnik|Strażniczka} kręci głową. „Za mało. Wróć z pełną kwotą, to porozmawiamy.”")])
 NIGHT_TIRED = ("night", "Ziewa szeroko. „O tej porze? Mów, tylko szybko – jutro wstaję przed świtem.”||„Ciemno już. Lepiej nie łaź po nocy, {g:wędrowcze|wędrowczyni} – noc należy do umarłych.”||Ktoś zerka na ciebie spod kaptura. „Nie śpisz? Ja też nie mogę. Za dużo myśli.”")

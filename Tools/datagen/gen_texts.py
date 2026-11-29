@@ -267,6 +267,7 @@ BARK = {
  "heretic":["To {g:ten|ta}, o {g:którym|której} mówią w świątyni…","Nie patrz na mnie, {g:heretyku|heretyczko}.","Ktoś powinien zawołać inkwizytora…","Odsuń się od {g:niego|niej}, dziecko."],
  "wanted":["To {g:ten poszukiwany|ta poszukiwana}! Straż!","Lepiej się nie zbliżać. Za tę głowę dają nagrodę.","Ta twarz wisi na liście gończym!"],
  "hurt":["Krwawisz! Idź do kapłana, zanim padniesz.","Wyglądasz jak śmierć na chorągwi.","Ktoś ci nieźle przyłożył, co?"],
+ "regicide":["To {g:ten|ta}, co {g:zabił|zabiła} króla! Straż!","Królobójca! Bogowie, w naszym mieście!","Krew króla na jego rękach… Uciekajcie!","Paladyni już na ciebie czekają, {g:królobójco|królobójczyni}."],
  "famous":["To {g:ten|ta}, o {g:którym|której} śpiewają w karczmach!","Patrz, to {g:ten bohater|ta bohaterka}!","Podobno {g:sam|sama} {g:pokonał|pokonała} całe stado nieumarłych."],
  "kainer":["Zimno od {g:niego|niej} bije, czujesz?","Ktoś jeszcze poczuł ten chłód?"],
  "race_dwarf":["Krasnolud! Pewnie {g:przyszedł|przyszła} po nasze piwo.","Ciekawe, czy krasnoludy golą brody na pogrzeb."],
@@ -289,6 +290,9 @@ BARK = {
  "story1":["Podobno jakiś posłaniec przyniósł królowi zakrwawiony list…","Mówią, że licze szukają czegoś na zachodzie. Czegoś starego."],
  "story2":["Słyszeliście? Ktoś widział smoka nad Wichrowymi Grzbietami!","Smok odleciał w burzę. Pierwszy raz od trzech er…"],
 }
+# kwestie ścigających przed walką (część 70): Game.PursuitLine
+for i, l in enumerate(["Kapturnik unosi kuszę. „Za twoją głowę dają {bounty}. Dobry dzień na robotę.”", "„List gończy nie kłamie. Pójdziesz po dobroci czy po złości?”", "„Nic osobistego. Taka praca.”"]): T["pursuit_hunter_%d"%(i+1)] = l
+for i, l in enumerate(["„Zaprzysięgliśmy bronić korony. Ty ją {g:zhańbiłeś|zhańbiłaś}.”", "„Bogowie widzieli, co {g:zrobiłeś|zrobiłaś}. Teraz zobaczy to nasz buzdygan.”", "„Stój w imię króla, którego nie zdołałeś już obronić!”"]): T["pursuit_paladin_%d"%(i+1)] = l
 for k, lines in BARK.items():
     for i,l in enumerate(lines): T["bark_%s_%d"%(k,i+1)] = l
 

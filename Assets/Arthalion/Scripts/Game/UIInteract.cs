@@ -192,7 +192,7 @@ namespace Arthalion.UnityGame
             else
             {
                 string deal = shopId == Game.GoblinTraderShop ? "    Targowanie: " + game.GoblinDealText() : "";
-                GUI.Label(new Rect(r.x + 16, r.y + 40, r.width - 32, 22), "Masz: " + UIStyle.Col(game.PriceText(shopId, funds), UIStyle.gold) + "    Płacisz tylko tym – talary się tu nie liczą." + deal, UIStyle.labelSmall);
+                GUI.Label(new Rect(r.x + 16, r.y + 40, r.width - 32, 22), "Masz: " + UIStyle.Col(game.PriceText(shopId, funds), UIStyle.gold) + "    Płacisz tylko tym – talory się tu nie liczą." + deal, UIStyle.labelSmall);
             }
             bool smithShop = shopId.StartsWith("smith") || shopNpc?.role == "smith";
             if (smithShop && !modal)
@@ -695,19 +695,23 @@ namespace Arthalion.UnityGame
                 int cq = game.ExpectedCraftQuality(rc);   // jakość, z jaką wyrób wyjdzie teraz spod twoich rąk
                 string title = "<b>" + rc.name + "</b>" + (rc.count > 1 ? " ×" + rc.count : "") + (cq > 0 ? UIStyle.Col(" " + new string('★', cq), UIStyle.gold) : "");
                 string duration = Game.Dur(game.CraftMinutes(rc));
+                // alchemia może się nie udać – szansa w nawiasie na przycisku (jak w całej grze), szerszy przycisk
+                bool brew = craftStation == "alchemy";
+                string craftLabel = brew ? "Wytwórz (" + Mathf.RoundToInt(game.BrewSuccessChance(rc) * 100f) + "%)" : "Wytwórz";
+                float bw = brew ? 124 : 92;
                 if (filters != null)
                 {
                     GUI.Label(new Rect(row.x + 44, row.y + 2, row.width - 48, 20), title, UIStyle.label);
-                    GUI.Label(new Rect(row.x + 44, row.y + 20, row.width - 150, 18), UIStyle.Col("Trudność " + rc.skill + " · " + duration, UIStyle.dim), UIStyle.labelSmall);
+                    GUI.Label(new Rect(row.x + 44, row.y + 20, row.width - 58 - bw, 18), UIStyle.Col("Trudność " + rc.skill + " · " + duration, UIStyle.dim), UIStyle.labelSmall);
                 }
                 else
-                    GUI.Label(new Rect(row.x + 44, row.y + 2, row.width - 150, 20), title + UIStyle.Col("  (" + (rc.skill > 0 ? "trudność " + rc.skill + " · " : "") + duration + ")", UIStyle.dim), UIStyle.label);
+                    GUI.Label(new Rect(row.x + 44, row.y + 2, row.width - 58 - bw, 20), title + UIStyle.Col("  (" + (rc.skill > 0 ? "trudność " + rc.skill + " · " : "") + duration + ")", UIStyle.dim), UIStyle.label);
                 if (ingStyle == null) ingStyle = new GUIStyle(UIStyle.wrapSmall) { padding = new RectOffset(2, 2, 0, 0) };
-                GUI.Label(new Rect(row.x + 44, row.y + (filters != null ? 38 : 19), row.width - 150, 31), UIStyle.Col(UIStyle.Fit(ingStyle, string.Join(" + ", parts), row.width - 150, 31), miss.Count == 0 ? UIStyle.good : UIStyle.dim), ingStyle);
+                GUI.Label(new Rect(row.x + 44, row.y + (filters != null ? 38 : 19), row.width - 58 - bw, 31), UIStyle.Col(UIStyle.Fit(ingStyle, string.Join(" + ", parts), row.width - 58 - bw, 31), miss.Count == 0 ? UIStyle.good : UIStyle.dim), ingStyle);
                 bool skillOk = power >= rc.skill;
-                var cb = new Rect(row.xMax - 96, row.y + (filters != null ? 28 : 10), 92, 30);
+                var cb = new Rect(row.xMax - bw - 4, row.y + (filters != null ? 28 : 10), bw, 30);
                 GUI.enabled = canWork && miss.Count == 0 && skillOk;
-                if (GUI.Button(cb, "Wytwórz", UIStyle.buttonSmall)) { if (game.Craft(rc.id)) audioManager?.Play(craftStation == "alchemy" ? "brew" : "craft", 0.8f); AfterPlayerAction(); }
+                if (GUI.Button(cb, craftLabel, UIStyle.buttonSmall)) { if (game.Craft(rc.id)) audioManager?.Play(craftStation == "alchemy" ? "brew" : "craft", 0.8f); AfterPlayerAction(); }
                 GUI.enabled = true;
                 if (cb.Contains(Event.current.mousePosition)) tooltipText = CraftButtonTip(rc, near, miss, power, interruption);
                 if (pd != null && new Rect(row.x, row.y, 40, 48).Contains(Event.current.mousePosition)) tooltipText = ItemTip(pd, cq);
@@ -1118,6 +1122,14 @@ namespace Arthalion.UnityGame
             if (CloseButton(r)) return;
             var list = game.BoardContracts(game.state.location);
             var cr = new Rect(r.x + 16, r.y + 50, r.width - 32, r.height - 66);
+            string poster = game.WantedPosterText();   // list gończy za graczem – w osadach królestwa z ≥ 100 pkt (część 70)
+            if (poster != null)
+            {
+                var pr = new Rect(cr.x, cr.y, cr.width, 96);
+                GUI.Box(pr, "", UIStyle.slot);
+                GUI.Label(new Rect(pr.x + 12, pr.y + 6, pr.width - 24, pr.height - 12), UIStyle.Col(poster, UIStyle.bad), UIStyle.wrapSmall);
+                cr.y += 102; cr.height -= 102;
+            }
             GUI.Box(cr, "", UIStyle.panelDark);
             float rowH = 110;
             contractScroll = GUI.BeginScrollView(new Rect(cr.x + 4, cr.y + 4, cr.width - 8, cr.height - 8), contractScroll, new Rect(0, 0, cr.width - 30, Mathf.Max(cr.height - 10, list.Count * rowH)));
@@ -1282,8 +1294,7 @@ namespace Arthalion.UnityGame
             {
                 var br = new Rect(r.x + 30, y, w - 60, 34);
                 if (br.Contains(Event.current.mousePosition)) { var eff = game.DescribeEffects(ev.options[i].act); if (eff != null) tooltipText = "Skutki: " + eff + "."; }
-                string choice = game.Substitute(ev.options[i].text);
-                if (ev.options[i].act == "evade") choice += " (" + game.TravelEvadeChance(ev) + "%)";
+                string choice = game.TravelOptionLabel(ev, ev.options[i]);
                 if (GUI.Button(br, (i + 1) + ". " + choice, UIStyle.buttonSmall))
                 {
                     game.ResolveTravelEvent(i);

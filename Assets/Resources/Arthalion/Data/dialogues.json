@@ -1805,7 +1805,7 @@
           {
             "text": "[Grzywna] Chcę zapłacić grzywnę ({fine}) i oczyścić swoje imię.",
             "next": "fine_paid",
-            "cond": "wanted",
+            "cond": "wanted;crimetier<2",
             "act": "payfine",
             "once": false
           },
@@ -5396,6 +5396,12 @@
             "once": false
           },
           {
+            "text": "[Pokutnik] Znałeś Wiedosława?",
+            "next": "wiedoslaw_penitent",
+            "cond": "flag:pokutnik_name;!flag:pokutnik_dead;!flag:pokutnik_freed",
+            "once": false
+          },
+          {
             "text": "Co ostatnio mówią ludzie?",
             "next": "rumor",
             "once": false
@@ -5489,7 +5495,7 @@
       },
       {
         "id": "penitent",
-        "text": "„Sprzedał przysięgę kręgu za glejt z Kaldornu. Krąg wydał wyrok, a ziemia go wykonała – palce wrosły mu w korzenie, zanim zdążył uciec. Glejt znaleźliśmy pod głazem. Ręka wystawała jeszcze przez tydzień.” Fenwick wskazuje na pochylony głaz przy ścieżce. „Kłaniaj mu się, przechodząc. Na wszelki wypadek.”",
+        "text": "„Sprzedał przysięgę kręgu za glejt z Kaldornu. Krąg wydał wyrok, a ziemia go wykonała – palce wrosły mu w korzenie, zanim zdążył uciec. Glejt znaleźliśmy pod głazem. Ręka wystawała jeszcze przez tydzień.” Fenwick wskazuje na pochylony głaz przy ścieżce. „Kłaniaj mu się, przechodząc. Na wszelki wypadek.” Od tamtej pory krąg skazał tak jeszcze kilku. Ostatniego – dwanaście zim temu, za drwali spod północnego menhiru.",
         "options": [
           {
             "text": "Rozumiem.",
@@ -5497,6 +5503,18 @@
             "once": false
           }
         ]
+      },
+      {
+        "id": "wiedoslaw_penitent",
+        "text": "Fenwick przestaje skubać mech z kostura. „Nosiłem za nim kosz z ziołami, kiedy budził menhiry. Trzydzieści jesieni i ani razu nie zaspał.” Patrzy gdzieś ponad twoim ramieniem. „Dobromira wydała wyrok, krąg go przyjął, a ja byłem wtedy za młody, żeby krzyczeć. Jeśli chcesz z nią mówić, szukaj na skraju Ostępów słupa z dębowym liściem. Z dala od traktu.”",
+        "options": [
+          {
+            "text": "Wróćmy do rozmowy.",
+            "next": "start",
+            "once": false
+          }
+        ],
+        "act": "flag:grove_path_known;journal:Do Gaju Druidów prowadzi ścieżka ze skraju Kamiennych Ostępów, oznaczona liściem dębu wyciętym w słupie. Nie przy trakcie."
       },
       {
         "id": "rumor",
@@ -7985,7 +8003,7 @@
           {
             "text": "[Grzywna] Chcę zapłacić grzywnę ({fine}) i oczyścić swoje imię.",
             "next": "fine_paid",
-            "cond": "wanted",
+            "cond": "wanted;crimetier<2",
             "act": "payfine",
             "once": false
           },
@@ -8876,7 +8894,7 @@
           {
             "text": "[Grzywna] Chcę zapłacić grzywnę ({fine}) i oczyścić swoje imię.",
             "next": "fine_paid",
-            "cond": "wanted",
+            "cond": "wanted;crimetier<2",
             "act": "payfine",
             "once": false
           },
@@ -12631,6 +12649,805 @@
      }
     ],
     "speaker": "Gnyk Błyskotnik"
+   }
+  ]
+ },
+ {
+  "id": "dlg_pokutnik_wiedoslaw",
+  "start": "start",
+  "profiles": [],
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Drzewo, które było człowiekiem. Palce wrosły w korzenie, z ramion wyrastają gałęzie oplecione zardzewiałym łańcuchem. Gdy podchodzisz, kora na twarzy pęka i otwierają się oczy – bursztynowe, całkiem ludzkie. „Możesz podejść z mieczem, możesz bez. I tak nie ucieknę.”",
+    "options": [
+     {
+      "text": "Kim jesteś?",
+      "next": "who",
+      "once": false
+     },
+     {
+      "text": "Za co cię tu przykuto?",
+      "next": "crime",
+      "cond": "flag:pokutnik_name",
+      "once": false
+     },
+     {
+      "text": "[Pokutnik] W Grassdren mówią, że zabijasz ludzi. Ostatnio Mirka.",
+      "next": "mirek",
+      "cond": "queststarted:sq_pokutnik",
+      "once": false
+     },
+     {
+      "text": "Gdzie znajdę krąg, który cię skazał?",
+      "next": "grove",
+      "cond": "flag:pokutnik_story;!flag:druid_grove_found",
+      "once": false
+     },
+     {
+      "text": "[Rytuał] Krąg przyszedł zdjąć z ciebie wyrok.",
+      "next": "ritual",
+      "cond": "flag:circle_convinced;!flag:pokutnik_dead;!flag:pokutnik_freed",
+      "once": false
+     },
+     {
+      "text": "[Dobądź broni] Radomił płaci za twoją głowę.",
+      "next": "attack",
+      "cond": "queststarted:sq_pokutnik",
+      "once": false
+     },
+     {
+      "text": "[Dobądź broni]",
+      "next": "attack",
+      "cond": "!queststarted:sq_pokutnik",
+      "once": false
+     },
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "act": "flag:pokutnik_met",
+    "speaker": "Spętany Pokutnik",
+    "returnText": "Pokutnik czeka. Gdzieś w jego gałęziach skrzypi łańcuch.",
+    "alts": [
+     {
+      "cond": "flag:circle_convinced",
+      "text": "Wokół drzewa w łańcuchach stoją druidzi z gaju. Dobromira kładzie dłoń na korze i czeka. Bursztynowe oczy Pokutnika przenoszą się z niej na ciebie. „{g:Przyprowadziłeś|Przyprowadziłaś} ich. Nie myślałem, że jeszcze kiedyś zobaczę krąg z tej strony wyroku.”"
+     },
+     {
+      "cond": "flag:pokutnik_name",
+      "text": "Kora na twarzy Pokutnika pęka z suchym trzaskiem. Bursztynowe oczy odnajdują cię od razu. „{g:Wróciłeś|Wróciłaś}. Łańcuch też jeszcze jest, gdybyś się {g:zastanawiał|zastanawiała}.”"
+     }
+    ]
+   },
+   {
+    "id": "who",
+    "text": "„Wiedosław. Byłem strażnikiem menhirów, zanim zostałem tym.” Gałąź unosi się na tyle, na ile pozwala łańcuch. „Co jesień budziłem kamienie zewnętrznej linii. Dopóki stoją i śpiewają, magia ziemi trzyma się z dala od ludzi. Dwanaście zim temu krąg uznał, że tamtej jesieni zaspałem.”",
+    "options": [
+     {
+      "text": "Za co dokładnie cię skazano?",
+      "next": "crime",
+      "once": false
+     },
+     {
+      "text": "Wróćmy do początku.",
+      "next": "start",
+      "once": false
+     }
+    ],
+    "act": "flag:pokutnik_name",
+    "speaker": "Spętany Pokutnik"
+   },
+   {
+    "id": "crime",
+    "text": "„Pięciu drwali z Grassdren rozbiło obóz pod północnym menhirem. Rano stało tam pięć skamielców. Przodownik Bogdan jeszcze z siekierą w ręku.” Oczy Pokutnika gasną na chwilę. „Krąg orzekł, że linia nie trzymała, bo jej nie obudziłem. Dobromira wydała wyrok, a ziemia go wykonała. Palce wrosły mi w korzenie, zanim krąg skończył śpiewać.”",
+    "options": [
+     {
+      "text": "A obudziłeś je?",
+      "next": "truth",
+      "once": false
+     },
+     {
+      "text": "Wróćmy do początku.",
+      "next": "start",
+      "once": false
+     }
+    ],
+    "act": "flag:pokutnik_story",
+    "speaker": "Spętany Pokutnik"
+   },
+   {
+    "id": "truth",
+    "text": "„Obudziłem. Wszystkie dziewięć, jak co roku.” Łańcuch dzwoni. „Linia pękła, bo pękł kamień. Ktoś rozłupywał północny menhir – słyszałem to przez sen ziemi przez całą tamtą noc. Krąg oglądał kamień od strony kręgu. Nikt nie obszedł go od strony lasu, pod mchem. Mnie już nie pozwolono.” Pokutnik długo milczy. „Idź na północny skraj Ostępów. Jeśli zobaczysz to, co ja słyszałem, zanieś to Dobromirze.”",
+    "options": [
+     {
+      "text": "Sprawdzę ten menhir.",
+      "next": "end",
+      "cond": "!queststarted:sq_pokutnik",
+      "act": "quest:sq_pokutnik;flag:pokutnik_menhir_hint;journal:Wiedosław mówi, że linia menhirów pękła na północnym skraju Kamiennych Ostępów. Menhir, któremu ktoś rozłupywał bok, stoi tam do dziś – od strony lasu, pod mchem.",
+      "once": false
+     },
+     {
+      "text": "Sprawdzę ten menhir.",
+      "next": "end",
+      "cond": "queststarted:sq_pokutnik",
+      "act": "flag:pokutnik_menhir_hint;journal:Wiedosław mówi, że linia menhirów pękła na północnym skraju Kamiennych Ostępów. Menhir, któremu ktoś rozłupywał bok, stoi tam do dziś – od strony lasu, pod mchem.",
+      "once": false
+     },
+     {
+      "text": "Wróćmy do początku.",
+      "next": "start",
+      "act": "flag:pokutnik_menhir_hint;journal:Wiedosław mówi, że linia menhirów pękła na północnym skraju Kamiennych Ostępów. Menhir, któremu ktoś rozłupywał bok, stoi tam do dziś – od strony lasu, pod mchem.",
+      "once": false
+     }
+    ],
+    "speaker": "Spętany Pokutnik"
+   },
+   {
+    "id": "mirek",
+    "text": "Długa cisza. „Chłopak z siekierą. Przyczołgał się do mnie nocą z rozszarpanym udem – wilki szły za nim od wyrębu.” Korzenie przy twoich stopach drgają. „Owinąłem go, na ile mogłem. Wilki nie dosięgły. Krew tak. Rano już nie oddychał, a w południe przyszli z Grassdren i znaleźli go w moich korzeniach.”",
+    "options": [
+     {
+      "text": "Wróćmy do początku.",
+      "next": "start",
+      "once": false
+     }
+    ],
+    "act": "flag:pokutnik_mirek",
+    "speaker": "Spętany Pokutnik"
+   },
+   {
+    "id": "grove",
+    "text": "„Na skraju Ostępów, z dala od traktu, stoi słup z liściem dębu wyciętym w drewnie. Ścieżka za nim prowadzi do gaju.” Pokutnik mruga powoli, jakby powieki ważyły tyle co kora. „Krąg nie lubi gości. Ale ciebie wysłucha – ty możesz odejść, kiedy zechcesz.”",
+    "options": [
+     {
+      "text": "Wróćmy do początku.",
+      "next": "start",
+      "once": false
+     }
+    ],
+    "act": "flag:grove_path_known;journal:Do Gaju Druidów prowadzi ścieżka ze skraju Kamiennych Ostępów, oznaczona liściem dębu wyciętym w słupie. Nie przy trakcie.",
+    "speaker": "Spętany Pokutnik"
+   },
+   {
+    "id": "ritual",
+    "text": "Dobromira wbija kostur w ziemię u stóp Pokutnika. Druidzi zaczynają śpiewać – nisko, prawie bez słów – a menhiry gdzieś w głębi Ostępów odpowiadają im brzęczeniem, które czujesz w zębach. Łańcuch rdzewieje na twoich oczach, kruszy się i spada w mech. Korzenie puszczają palce jeden po drugim.",
+    "options": [
+     {
+      "text": "[Pomóż mu wstać]",
+      "next": "freed",
+      "act": "flag:pokutnik_freed;despawn:pokutnik_wiedoslaw;time:60;xp:200;faith:2",
+      "once": false
+     }
+    ],
+    "speaker": "Dobromira"
+   },
+   {
+    "id": "freed",
+    "text": "Na mchu klęczy wychudzony mężczyzna o skórze szarej jak kora. Wstaje, chwiejąc się, i dotyka własnej twarzy, jakby sprawdzał, czy wciąż jest jego. „Ziemia mi wybaczyła. Albo wy.” Opiera się na twoim ramieniu. „Odprowadzą mnie do gaju. Przyjdź tam, kiedy zechcesz – mam dla ciebie coś, co dwanaście zim rosło razem ze mną.”",
+    "options": [
+     {
+      "text": "Do zobaczenia w gaju.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "speaker": "Wiedosław"
+   },
+   {
+    "id": "attack",
+    "text": "Bursztynowe oczy zwężają się. „Więc tak.” Korzenie wokół ciebie unoszą się z mchu jak węże. „Nie będę cię winił. Mnie też kiedyś nikt nie wysłuchał do końca.”",
+    "options": [
+     {
+      "text": "[Walcz]",
+      "next": "end",
+      "act": "provoke:pokutnik_wiedoslaw;msg:Spętany Pokutnik wyrywa korzenie z ziemi!",
+      "once": false
+     }
+    ],
+    "speaker": "Spętany Pokutnik"
+   }
+  ]
+ },
+ {
+  "id": "dlg_penitent_stones",
+  "start": "start",
+  "profiles": [],
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Krąg płaskich kamieni wokół drzewa w łańcuchach. Na największym wyryto runy druidów, a niżej, dla tych, którzy ich nie znają, zwykłe litery: „WIEDOSŁAW, STRAŻNIK MENHIRÓW. ZA SEN, KTÓRY KOSZTOWAŁ PIĘCIU LUDZI. NIECH ZIEMIA GO TRZYMA, DOPÓKI MU NIE WYBACZY”.",
+    "options": [
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "act": "flag:pokutnik_name",
+    "alts": [
+     {
+      "cond": "flag:pokutnik_freed",
+      "text": "Kamienie pokutne stoją wokół pustego dołu po korzeniach. Zardzewiały łańcuch leży w mchu. Ktoś zatarł na największym kamieniu ostatnie słowa wyroku i wyrył obok świeży liść dębu."
+     },
+     {
+      "cond": "flag:pokutnik_dead",
+      "text": "Kamienie pokutne otaczają martwy pień w łańcuchach. Na największym wciąż widać wyrok: „WIEDOSŁAW, STRAŻNIK MENHIRÓW. NIECH ZIEMIA GO TRZYMA, DOPÓKI MU NIE WYBACZY”. Ziemia nie zdążyła."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_chipped_menhir",
+  "start": "start",
+  "profiles": [],
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Samotny menhir zewnętrznej linii, przechylony i porośnięty mchem. Od strony kręgu wygląda na cały. Od strony lasu mech zwisa płatami – pod nim biegnie pęknięcie przez całą wysokość kamienia, a w pęknięciu tkwi rząd zardzewiałych żelaznych klinów. U podnóża, w paprociach, leżą zbutwiałe sanie do wożenia kamienia.",
+    "options": [
+     {
+      "text": "[Wyciągnij jeden klin]",
+      "next": "wedge",
+      "cond": "!item:grassdren_wedge",
+      "act": "give:grassdren_wedge;flag:wedge_taken",
+      "once": false
+     },
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "act": "flag:chipped_menhir_seen",
+    "alts": [
+     {
+      "cond": "flag:wedge_taken",
+      "text": "Menhir stoi przechylony nad paprociami. W pęknięciu od strony lasu brakuje jednego klina – reszta wciąż tkwi w kamieniu, rdzawa jak zaschnięta krew."
+     }
+    ]
+   },
+   {
+    "id": "wedge",
+    "text": "Klin wychodzi z kamienia z jękiem, który czujesz bardziej w kościach niż w uszach. Na łbie, pod rdzą, widać wybity znak: młot w kole. Ktoś chciał rozłupać menhir na kamień młyński – i prawie mu się udało.",
+    "options": [
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_grove_signpost",
+  "start": "start",
+  "profiles": [],
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Omszały słup z wyciętym w drewnie liściem dębu. Za nim między głazami biegnie wąska ścieżka – nikt jej nie wydeptał butami, raczej bosymi stopami i racicami saren.",
+    "options": [
+     {
+      "text": "[Idź ścieżką do Gaju Druidów]",
+      "next": "end",
+      "act": "flag:druid_grove_found;discover:gaj_druidow;teleport:gaj_druidow:start",
+      "once": false
+     },
+     {
+      "text": "Odejdź.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "flag:druid_grove_found",
+      "text": "Słup z liściem dębu. Ścieżka do Gaju Druidów biegnie dalej między omszałymi głazami."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_drwal_radomil",
+  "start": "start",
+  "profiles": [],
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Barczysty drwal ostrzy siekierę na osełce. Nie podnosi wzroku. „Jak po drewno, to źle {g:trafiłeś|trafiłaś}. Nikt teraz nie chodzi na wyręb.”",
+    "options": [
+     {
+      "text": "Dlaczego nikt nie chodzi na wyręb?",
+      "next": "q",
+      "cond": "!queststarted:sq_pokutnik;!flag:pokutnik_dead",
+      "once": false
+     },
+     {
+      "text": "[Pokutnik] Gdzie go szukać?",
+      "next": "where",
+      "cond": "quest:sq_pokutnik=find",
+      "once": false
+     },
+     {
+      "text": "[Pokutnik] Pokutnik nie żyje.",
+      "next": "paid",
+      "cond": "quest:sq_pokutnik=report_kill",
+      "once": false
+     },
+     {
+      "text": "[Pokutnik] Pokutnik z Ostępów nie żyje.",
+      "next": "paid_unasked",
+      "cond": "flag:pokutnik_dead;!queststarted:sq_pokutnik",
+      "once": false
+     },
+     {
+      "text": "[Klin] Pokutnik nikogo nie zabił. Twój ojciec rozłupywał menhir.",
+      "next": "truth",
+      "cond": "item:grassdren_wedge;!flag:radomil_told;!flag:pokutnik_dead",
+      "once": false
+     },
+     {
+      "text": "Co ostatnio mówią ludzie?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "returnText": "Radomił wraca do ostrzenia. „Coś jeszcze?”",
+    "alts": [
+     {
+      "cond": "flag:radomil_told;flag:pokutnik_freed",
+      "text": "Radomił odkłada siekierę. „Byłem w gaju. Stałem pod drzewami pół dnia i nie wiedziałem, co mu powiedzieć. On też nie wiedział.” Wzrusza ramionami. „Może następnym razem.”"
+     },
+     {
+      "cond": "flag:radomil_told",
+      "text": "Radomił obraca w palcach zardzewiały gwóźdź. „Myślę o tym kamieniu. O ojcu. Nie wiem, co gorsze.”"
+     },
+     {
+      "cond": "questdone:sq_pokutnik;flag:pokutnik_dead",
+      "text": "Radomił kiwa ci głową znad osełki. „Chłopaki wróciły na wyręb. Ojciec może wreszcie spać.”"
+     }
+    ]
+   },
+   {
+    "id": "q",
+    "text": "„Przez Pokutnika.” Siekiera zgrzyta o osełkę. „Dwanaście zim temu druidzi zaspali i nie obudzili swoich kamieni. Mój ojciec, Bogdan, i czterech jego ludzi skamienieli w jedną noc. Druida, przez którego to się stało, krąg zamienił w drzewo – mówią, że to kara. Kara!” Spluwa. „Stoi tam do dziś i patrzy. Dwa tygodnie temu znaleźliśmy pod nim Mirka. Owiniętego korzeniami, jak muchę w pajęczynie.” Wreszcie podnosi wzrok. „Zetnij to drzewo. Druidzi nie kiwną palcem, to ich człowiek. Dam sto osiemdziesiąt talorów.”",
+    "options": [
+     {
+      "text": "Zajmę się tym.",
+      "next": "end",
+      "act": "quest:sq_pokutnik;journal:Radomił, drwal z Grassdren, płaci 180 talorów za śmierć Pokutnika z Kamiennych Ostępów. Obwinia go o śmierć ojca i drwala Mirka.",
+      "once": false
+     },
+     {
+      "text": "Skąd pewność, że to on zabił Mirka?",
+      "next": "sure",
+      "once": false
+     },
+     {
+      "text": "Nie teraz.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "sure",
+    "text": "„A kto? Mirek leżał w jego korzeniach. Oplątany od stóp do szyi.” Radomił zaciska szczękę. „Ludzie mówią, że Pokutnik nie rusza się z miejsca. To czemu Mirek do niego poszedł, co? Sam?”",
+    "options": [
+     {
+      "text": "Zajmę się tym.",
+      "next": "end",
+      "act": "quest:sq_pokutnik;journal:Radomił, drwal z Grassdren, płaci 180 talorów za śmierć Pokutnika z Kamiennych Ostępów. Obwinia go o śmierć ojca i drwala Mirka.",
+      "once": false
+     },
+     {
+      "text": "Nie teraz.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "where",
+    "text": "„W głębi Ostępów, daleko od traktu. Nie szukaj przy menhirach z kręgu – tam druidzi by go widzieli codziennie, a oni woleliby zapomnieć.” Radomił stuka palcem w ostrze. „Drzewo w łańcuchach i kamienie wokół. Jak raz zobaczysz, nie pomylisz.”",
+    "options": [
+     {
+      "text": "Wróćmy do rozmowy.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "paid",
+    "text": "Radomił długo milczy. Potem wstaje, wyciąga spod ławy sakiewkę i wysypuje ci ją na dłoń. „Sto osiemdziesiąt. Liczyłem co do talora przez dwa lata.” Patrzy w stronę lasu. „Ojciec może wreszcie spać.”",
+    "options": [
+     {
+      "text": "Bywaj, Radomile.",
+      "next": "end",
+      "act": "gold:180;rep:ligort:3;complete:sq_pokutnik",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "flag:pokutnik_mirek",
+      "text": "Radomił długo milczy. Potem wyciąga spod ławy sakiewkę i wysypuje ci ją na dłoń. „Sto osiemdziesiąt. Liczyłem co do talora przez dwa lata.” Kiedy wspominasz o wilkach i o tym, co Pokutnik mówił o Mirku, tylko wzrusza ramionami. „Drzewo powie wszystko, żeby żyć. Ojciec może wreszcie spać.”"
+     }
+    ]
+   },
+   {
+    "id": "paid_unasked",
+    "text": "Radomił odkłada siekierę i patrzy na ciebie, jakby zobaczył ducha. „Drzewo w łańcuchach? Nie żyje?” Siada ciężko. „Zbierałem na to od dwóch lat. Nikt nie chciał iść.” Podaje ci sakiewkę. „Nie wszystko. Ale weź.”",
+    "options": [
+     {
+      "text": "Bywaj, Radomile.",
+      "next": "end",
+      "act": "quest:sq_pokutnik;gold:100;rep:ligort:3;complete:sq_pokutnik",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "truth",
+    "text": "Radomił bierze klin, obraca go w palcach i zamiera, gdy kciuk trafia na znak. „Młot w kole. Kuźnia Lubosza.” Mówi bardzo cicho. „Ojciec zamówił u niego dwadzieścia takich tamtej jesieni. Mówił, że z jednego kamienia będzie żarno dla całej wsi i nikt już nie będzie woził mąki z Jonduru.” Oddaje ci klin, jakby parzył. „Z menhiru. Rozłupywał menhir.”",
+    "options": [
+     {
+      "text": "A Mirka zabiły wilki. Pokutnik go osłaniał.",
+      "next": "truth_mirek",
+      "cond": "flag:pokutnik_mirek",
+      "once": false
+     },
+     {
+      "text": "Druid zapłacił za cudzy błąd dwanaście zim.",
+      "next": "truth_end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "truth_mirek",
+    "text": "Radomił zaciska powieki. „Rozszarpane udo. Myśleliśmy, że to korzenie…” Długo milczy. „Wilki szły za nim od wyrębu. Tak?”",
+    "options": [
+     {
+      "text": "Tak.",
+      "next": "truth_end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "truth_end",
+    "text": "„Nie dam ci za to ani talora. Nie za to, że mi {g:odebrałeś|odebrałaś} ojca drugi raz.” Radomił wstaje i wbija siekierę w pieniek. „Ale nikt w Grassdren już nie pójdzie z ogniem do tego drzewa. Dopilnuję.”",
+    "options": [
+     {
+      "text": "To wystarczy.",
+      "next": "end",
+      "act": "flag:radomil_told;rep:ligort:2;xp:120",
+      "once": false
+     }
+    ],
+    "alts": [
+     {
+      "cond": "flag:pokutnik_freed",
+      "text": "„Nie dam ci za to ani talora. Nie za to, że mi {g:odebrałeś|odebrałaś} ojca drugi raz.” Radomił wstaje i wbija siekierę w pieniek. „Ten druid… chodzi już? Pójdę do niego. Kiedyś. Jak będę umiał coś powiedzieć.”"
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "„{rumor}”",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor2",
+      "once": false
+     },
+     {
+      "text": "Wróćmy do rozmowy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki za wieści.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor2",
+    "text": "„{rumor}”",
+    "options": [
+     {
+      "text": "Wróćmy do rozmowy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_druid_dobromira",
+  "start": "start",
+  "profiles": [],
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Siwa kobieta w płaszczu z mchu siedzi na kamieniu pośrodku kręgu. Nie wstaje. „Ścieżkę z liściem znajdują tylko ci, których las przepuści. Mów, po co {g:przyszedłeś|przyszłaś}, i nie depcz paproci.”",
+    "options": [
+     {
+      "text": "Kim jesteście?",
+      "next": "circle",
+      "once": false
+     },
+     {
+      "text": "[Pokutnik] Chcę mówić o Wiedosławie.",
+      "next": "case",
+      "cond": "flag:pokutnik_met;!flag:circle_convinced;!flag:pokutnik_dead;!flag:pokutnik_freed",
+      "once": false
+     },
+     {
+      "text": "[Rytuał] Krąg jest gotowy?",
+      "next": "go",
+      "cond": "flag:circle_convinced;!flag:pokutnik_dead;!flag:pokutnik_freed",
+      "once": false
+     },
+     {
+      "text": "Co ostatnio mówią ludzie?",
+      "next": "rumor",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "returnText": "Dobromira czeka, z rękami na kosturze.",
+    "alts": [
+     {
+      "cond": "flag:pokutnik_freed",
+      "text": "Dobromira podnosi wzrok znad ognia. „Wiedosław co rano obchodzi linię. Jeszcze się potyka. Ja też, kiedy na niego patrzę.” Kiwa ci głową. „Krąg pamięta, co {g:zrobiłeś|zrobiłaś}.”"
+     },
+     {
+      "cond": "flag:pokutnik_dead;flag:pokutnik_name",
+      "text": "Dobromira nie podnosi wzroku. „Słyszeliśmy, jak umilkł. Ziemia też słyszała.” Długa cisza. „Mów, po co {g:przyszedłeś|przyszłaś}.”"
+     }
+    ]
+   },
+   {
+    "id": "circle",
+    "text": "„Krąg Kamiennych Ostępów. Pilnujemy, żeby magia ziemi została za menhirami, a ludzie przed nimi.” Wskazuje dłonią dęby wokół polany. „Czcimy Pansusa tak, jak on chce – nie w świątyniach. Kto przysięga ziemi, a potem ją zdradzi, oddaje jej to, co obiecał. Czasem wszystko.”",
+    "options": [
+     {
+      "text": "Wróćmy do początku.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "case",
+    "text": "Dobromira przez chwilę nic nie mówi. „Wyrok zapadł dwanaście zim temu. Linia pękła tej jesieni, kiedy Wiedosław miał ją obudzić. Pięciu ludzi z Grassdren stoi dziś w lesie jako kamień. Ktoś musiał za to odpowiedzieć przed ziemią.” Jej palce zaciskają się na kosturze. „Ja też go słuchałam. Mówił, że obudził wszystkie. Każdy skazany tak mówi.”",
+    "options": [
+     {
+      "text": "[Klin] Linia pękła, bo ktoś rozłupywał menhir. To tkwiło w kamieniu.",
+      "next": "evidence",
+      "cond": "item:grassdren_wedge",
+      "once": false
+     },
+     {
+      "text": "Wierzę mu.",
+      "next": "no_proof",
+      "cond": "!item:grassdren_wedge",
+      "once": false
+     },
+     {
+      "text": "Wróćmy do początku.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "no_proof",
+    "text": "„Wiara to dobra rzecz przy ogniu. Przy wyroku – za mało.” Dobromira wraca wzrokiem do ognia. „Przynieś mi coś, co ziemia może potwierdzić. Wtedy porozmawiamy.”",
+    "options": [
+     {
+      "text": "Wróćmy do początku.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "evidence",
+    "text": "Dobromira obraca klin w dłoniach. Zdrapuje paznokciem rdzę z łba i widzi młot w kole. „Kuźnia z Grassdren.” Wstaje – pierwszy raz, odkąd tu jesteś. „Od strony lasu. Pod mchem.” Mówi to tak, jakby powtarzała cudze słowa. „Oglądaliśmy kamień od strony kręgu. Był cały. Nie obeszliśmy go. Pięciu zabitych, płacz w Grassdren, a ja chciałam mieć winnego przed zimą.”",
+    "options": [
+     {
+      "text": "[Menhir] Tak samo było z Wojsławem. Zabrał odłamek i magia rozlała się dalej.",
+      "next": "wojslaw",
+      "cond": "questdone:sq_menhir",
+      "once": false
+     },
+     {
+      "text": "Zdejmijcie z niego wyrok.",
+      "next": "agree",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "wojslaw",
+    "text": "„Fenwick mi mówił.” Dobromira kiwa głową. „Kamień rozbity, odłamek zabrany – i linia puszcza. Wiedzieliśmy o tym od dawna. Nie chcieliśmy wiedzieć, że ktoś mógł zrobić to przed nami.”",
+    "options": [
+     {
+      "text": "Zdejmijcie z niego wyrok.",
+      "next": "agree",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "agree",
+    "text": "Dobromira uderza kosturem o kamień. Z cienia pod dębami wychodzą druidzi – nikt ich nie wołał. „Wyrok wydał krąg. Krąg go zdejmie. Przy nim, nie tutaj – ziemia musi widzieć, kto przyszedł.” Oddaje ci klin. „Zachowaj go. Ktoś w Grassdren też powinien to zobaczyć.” Patrzy na ciebie wyczekująco. „Prowadź.”",
+    "options": [
+     {
+      "text": "[Zaprowadź krąg do Pokutnika]",
+      "next": "end",
+      "act": "quest:sq_pokutnik;flag:circle_convinced;time:90;teleport:kamienne_ostepy:pokutnik_site;msg:Druidzi z gaju stają kręgiem wokół drzewa w łańcuchach. Dobromira czeka, aż porozmawiasz z Pokutnikiem.",
+      "once": false
+     }
+    ],
+    "act": "flag:circle_convinced"
+   },
+   {
+    "id": "go",
+    "text": "„Krąg czeka na ciebie przy nim. My chodzimy ścieżkami, których ty nie widzisz.” Dobromira wstaje. „Prowadź.”",
+    "options": [
+     {
+      "text": "[Zaprowadź krąg do Pokutnika]",
+      "next": "end",
+      "act": "time:90;teleport:kamienne_ostepy:pokutnik_site",
+      "once": false
+     },
+     {
+      "text": "Jeszcze chwila.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor",
+    "text": "„{rumor}”",
+    "options": [
+     {
+      "text": "A coś jeszcze?",
+      "next": "rumor2",
+      "once": false
+     },
+     {
+      "text": "Wróćmy do rozmowy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Dzięki za wieści.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "rumor2",
+    "text": "„{rumor}”",
+    "options": [
+     {
+      "text": "Wróćmy do rozmowy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_druid_wiedoslaw",
+  "start": "start",
+  "profiles": [],
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Mężczyzna o skórze szarej jak kora chodzi ostrożnie, jakby każdy krok był nowy. Na nadgarstkach wciąż widać ślady łańcucha. „To ty. Ziemia mi o tobie szeptała, kiedy jeszcze nie miałem uszu.”",
+    "options": [
+     {
+      "text": "[Pokutnik] Jak się czujesz?",
+      "next": "reward",
+      "cond": "flag:pokutnik_freed;!questdone:sq_pokutnik",
+      "once": false
+     },
+     {
+      "text": "Co teraz zrobisz?",
+      "next": "future",
+      "once": false
+     },
+     {
+      "text": "[Radomił] Syn Bogdana wie, co się stało.",
+      "next": "radomil",
+      "cond": "flag:radomil_told",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "returnText": "Wiedosław przygląda się własnym dłoniom. „Mów.”",
+    "alts": [
+     {
+      "cond": "questdone:sq_pokutnik",
+      "text": "Wiedosław opiera się o dąb i patrzy, jak druidzi rozpalają ogień. „Dobrze się trzyma? Kostur. Pod korą dalej coś płynie – czuję to, kiedy przechodzisz obok.”"
+     }
+    ]
+   },
+   {
+    "id": "reward",
+    "text": "„Jakbym był za lekki.” Wiedosław śmieje się cicho, ochryple. Podnosi z mchu kostur – sękaty, ciemny, z żywicą, która wciąż spływa po korze. „Z mojego ramienia wyrosła gałąź pierwszej wiosny. Rosła ze mną dwanaście zim, karmiła się tym samym gniewem i tą samą cierpliwością. Kiedy krąg śpiewał, odpadła razem z łańcuchem.” Kładzie ci kostur w dłonie. „Weź go. Słucha każdej magii i każdej modlitwy – ja w środku słuchałem wszystkiego.”",
+    "options": [
+     {
+      "text": "Dziękuję, Wiedosławie.",
+      "next": "end",
+      "act": "quest:sq_pokutnik;give:wiedoslaw_staff;xp:450;rep:ligort:5;complete:sq_pokutnik",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "future",
+    "text": "„Obejdę linię. Każdy kamień, od strony kręgu i od strony lasu.” Uśmiecha się krzywo. „Potem wyciągnę z północnego menhiru resztę klinów i poproszę go o wybaczenie. Kamienie są cierpliwe. Dłużej niż ludzie.”",
+    "options": [
+     {
+      "text": "Wróćmy do rozmowy.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "radomil",
+    "text": "Wiedosław długo milczy. „Bogdan był dobrym drwalem. Uparty jak dąb.” Wzdycha. „Jeśli jego syn przyjdzie, zaprowadzę go pod ten kamień. Niech zobaczy, że ojciec chciał chleba dla wsi, nie krzywdy. Ziemia nie pyta o powody. My możemy.”",
+    "options": [
+     {
+      "text": "Wróćmy do rozmowy.",
+      "next": "start",
+      "once": false
+     }
+    ]
    }
   ]
  }

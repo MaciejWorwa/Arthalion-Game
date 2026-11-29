@@ -17,6 +17,7 @@ namespace Arthalion
     {
         public List<TravelLeg> legs = new List<TravelLeg>();
         public float days, km, risk;
+        public int pursuitPct;   // największa szansa pościgu na dzień drogi na odcinkach trasy (%)
         public int cost, rations, feed;
         public string error, variant, provisionWarning;
         public List<string> warnings = new List<string>();
@@ -381,6 +382,7 @@ namespace Arthalion
                 if (mode == "ship" && passes > 0 && leg.cost > 0) { leg.cost = 0; passes--; }
                 plan.legs.Add(leg);
                 plan.days += leg.days; plan.km += km; plan.cost += leg.cost; plan.risk += LegRisk(r, mode, km);
+                plan.pursuitPct = Math.Max(plan.pursuitPct, PursuitDailyPercent(r, mode, from, n));
                 int completedDays = AdvanceTravelDays(ref dayProgress, leg.days);
                 if (!IncludesRations(mode)) plan.rations += completedDays;
                 feedUsed += leg.days * MountFeedPerDay(mode, n);
@@ -585,6 +587,7 @@ namespace Arthalion
             state.travelDest = null;
             state.travelMode = null;
             state.travelKmLeft = -1;
+            state.travelCalmDays = 0;
             state.pendingTravelRoute = null;
             if (pendingEvent != null)
             {
@@ -718,7 +721,11 @@ namespace Arthalion
             if (player.dead || gameOver) return TravelStatus.Stopped;
             // zdarzenia
             float standardDays = todayKm / standardKmPerDay;
-            if (RollEncounter(r, mode, next, EncounterChanceOverDistance(routeRisk, standardDays))) return TravelStatus.Event;
+            if (RollPursuit(r, mode, next, standardDays)) return TravelStatus.Event;   // pościg (łowcy, paladyni, inkwizytorzy) zastępuje zwykłe spotkanie tego dnia
+            // po zdarzeniu jest przerwa: przez następny dzień drogi nie wypada żadne losowe spotkanie
+            bool calm = state.travelCalmDays > 0;
+            if (calm) state.travelCalmDays = Math.Max(0, state.travelCalmDays - standardDays);
+            if (!calm && RollEncounter(r, mode, next, EncounterChanceOverDistance(routeRisk, standardDays))) return TravelStatus.Event;
             if (player.dead || gameOver || level?.isDeathRealm == true) return TravelStatus.Stopped;
             DiscoverNearby(r);
             if (state.travelKmLeft <= 0.01f)
@@ -854,11 +861,10 @@ namespace Arthalion
         public float RouteDanger(RouteDef r) => !string.IsNullOrEmpty(r.safeFlag) && Var(r.safeFlag) > 0 ? r.safeDanger : r.danger;
         const float InquisitionHeresy = 40f;
 
-        float RouteEncounterChance(RouteDef r, string mode)
+        internal float RouteEncounterChance(RouteDef r, string mode)
         {
             float chance = RouteDanger(r) * EncMult(mode);
             if (Calendar.IsWinter(state.time)) chance *= 0.8f;
-            if (state.pc.heresy >= InquisitionHeresy) chance += 0.1f;
             return U.Clamp(chance, 0, 1);
         }
 
@@ -890,14 +896,19 @@ namespace Arthalion
                 if (e.seasonMonths.Count > 0 && !e.seasonMonths.Contains(Calendar.Month(state.time))) continue;
                 if (e.minDanger > (int)(RouteDanger(r) * 10)) continue;
                 if (!string.IsNullOrEmpty(e.reqFlag) && !CheckCond(e.reqFlag)) continue;
-                float w = e.weight;
-                if (e.id == "inquisitors") w = state.pc.heresy >= InquisitionHeresy ? 6 : 0;
-                if (w > 0) weights[e.id] = w;
+                if (e.weight > 0) weights[e.id] = e.weight;   // ścigający (waga 0) przychodzą z RollPursuit
             }
             string id = rng.Weighted(weights);
             if (id == null) return false;
-            var enc = db.encounters[id];
+            return StartTravelEvent(db.encounters[id], r, mode, biome);
+        }
+
+        /// <summary>Okno zdarzenia w drodze dla wylosowanego spotkania (zwykłego albo pościgu): tekst, opcje, pogoda i natychmiastowe skutki.</summary>
+        bool StartTravelEvent(EncounterDef enc, RouteDef r, string mode, string biome)
+        {
+            state.travelCalmDays = db.config.travelCalmDays;
             pendingEvent = new TravelEventInfo { title = enc.name, text = Substitute(enc.text), enc = enc, biome = biome, sea = EffType(r, mode) == "sea", mounted = mode == "horse" };
+            if (PursuitLine(enc.id) is string line) pendingEvent.text += "\n\n" + line;
             if (enc.options.Count > 0) pendingEvent.options.AddRange(enc.options.FindAll(o => CheckCond(o.cond)));
             else
             {
@@ -982,17 +993,47 @@ namespace Arthalion
             return string.Join(", ", effects);
         }
 
+        // ---- próby w zdarzeniach drogi (check:atrybut:próg:…): wartość = atrybut × 10 albo umiejętność, rzut ±15
+        int CheckValue(string what) => Array.IndexOf(GameDB.Attributes, what) >= 0 ? stats.Attr(what) * 10 : (int)stats.Skill(what);
+        int CheckNeed(string need) => need == "hunter" ? HunterCheckThreshold() : int.Parse(need);   // „hunter” – próg z listu gończego (160 + pkt/5)
+        static string CheckName(string what) => Array.IndexOf(GameDB.Attributes, what) >= 0 ? GameDB.AttrName(what) : GameDB.SkillName(what);
+
+        /// <summary>Szansa próby: wartość + rzut −15…15 ≥ próg (31 równych wyników).</summary>
+        public static int CheckPercent(int value, int need) => (int)Math.Round(Math.Max(0, Math.Min(31, value + 16 - need)) * 100.0 / 31);
+
+        /// <summary>Napis opcji zdarzenia w drodze. Zasada w całej grze: szansa powodzenia w nawiasie na przycisku – „Uciekaj (40%)”,
+        /// „To pomyłka (Ogłada, 25%)”; dymek opisuje skutki.</summary>
+        public string TravelOptionLabel(TravelEventInfo ev, DialogueOption o)
+        {
+            string text = Substitute(o.text);
+            string act = o.act ?? "";
+            if (act == "evade") return text + " (" + TravelEvadeChance(ev) + "%)";
+            foreach (var part in act.Split(';'))
+            {
+                string a = part.Trim();
+                if (!a.StartsWith("check:")) continue;
+                var p = a.Split(new[] { ':' }, 4);
+                if (p.Length < 3) break;
+                string name = CheckName(p[1]);
+                if (text.EndsWith(" (" + name + ")")) text = text.Substring(0, text.Length - name.Length - 3);
+                return text + " (" + name + ", " + CheckPercent(CheckValue(p[1]), CheckNeed(p[2])) + "%)";
+            }
+            return text;
+        }
+
         public int TravelEvadeChance(TravelEventInfo ev)
         {
-            float chance = 30 + stats.Skill("survival") * 0.6f + stats.Attr("percepcja") * 2
-                + stats.Skill("stealth") * 0.25f + stats.Mod("ambush_avoid") * 100;
+            float chance = 20 + stats.Skill("survival") * 0.5f + stats.Attr("percepcja") * 1.5f
+                + stats.Skill("stealth") * 0.2f + stats.Mod("ambush_avoid") * 100;
             if (ev.enc.type == "ambush")
             {
                 chance -= 25;
                 if (ev.mounted && (state.pc.horseTraits & HorseTraits.Skittish) != 0) chance -= 15;
             }
             if (ev.sea) chance -= 10;
-            return U.Clamp((int)Math.Round(chance), 5, 95);
+            // ścigający szukają właśnie ciebie: łowcy znają okolicę i tropią, inkwizytorzy i paladyni jadą konno traktem
+            if (PursuitEvadeLimit(ev.enc.id, out int penalty, out int cap)) return U.Clamp((int)Math.Round(chance - penalty), 5, cap);
+            return U.Clamp((int)Math.Round(chance), 5, 85);
         }
 
         /// <summary>Czytelny opis mechanicznych skutków skryptu zdarzenia (np. „tracisz 5 h drogi, −5 PZ”).</summary>
@@ -1023,7 +1064,16 @@ namespace Arthalion
                     case "skill": if (args.Length > 1) res.Add("trening: " + GameDB.SkillName(args[0])); break;
                     case "fight": res.Add("walka"); break;
                     case "evade": res.Add("Przetrwanie, Percepcja i Skradanie pomagają ominąć walkę. Porażka alarmuje wrogów"); break;
-                    case "check": if (args.Length > 1) res.Add("próba: " + (Array.IndexOf(GameDB.Attributes, args[0]) >= 0 ? GameDB.AttrName(args[0]) : GameDB.SkillName(args[0])) + " (trudność " + args[1] + ")"); break;
+                    case "check":
+                        if (args.Length > 1)
+                        {
+                            // check:atrybut:próg:sukces|porażka – szansa jest w nawiasie na przycisku, tu skutki obu wyników
+                            var outcomes = args.Length > 2 ? string.Join(":", args, 2, args.Length - 2).Split('|') : new string[0];
+                            string Outcome(int i, string none) => i >= outcomes.Length || outcomes[i].Length == 0 ? none
+                                : outcomes[i] == "fight" ? "walka" : DescribeEffects(outcomes[i].Replace(',', ';')) ?? none;
+                            res.Add("próba: " + CheckName(args[0]) + " – powodzenie: " + Outcome(0, "bez walki") + "; porażka: " + Outcome(1, "nic"));
+                        }
+                        break;
                     case "shop": res.Add("otwiera handel"); break;
                     case "spawn": res.Add("pojawiają się wrogowie"); break;
                     case "status": res.Add("stan: " + (db.Status(args[0])?.name ?? args[0])); break;
@@ -1057,8 +1107,9 @@ namespace Arthalion
             void Fight(bool alerted)
             {
                 int count = rng.Range(ev.enc.minCount, ev.enc.maxCount);
-                if (ev.enc.id == "inquisitors") count += Math.Min(state.pc.level / 8, 3);
-                StartEncounterBattle(ev.biome, ev.enc.monsters, count, ev.enc.name, null, ev.enc.must, ev.sea, alerted);
+                var must = ev.enc.must;
+                PursuitSquad(ev.enc.id, ref count, ref must);   // ścigający: skład wg listu gończego, poziomu postaci i herezji
+                StartEncounterBattle(ev.biome, ev.enc.monsters, count, ev.enc.name, null, must, ev.sea, alerted);
             }
 
             string act = o.act ?? "continue";
@@ -1087,6 +1138,7 @@ namespace Arthalion
                         return;
                     }
                     Msg(ev.sea ? "Załoga zwiększa dystans. Udaje się odpłynąć." : "Udaje ci się ominąć zagrożenie bocznymi ścieżkami.", MsgType.Good);
+                    PursuitEvaded(ev.enc.id);   // ścigający nie rezygnują – wrócą szybciej
                     continue;
                 }
                 if (a == "continue" || a.Length == 0) continue;
@@ -1110,8 +1162,8 @@ namespace Arthalion
                 {
                     // check:atrybut:próg:akcjaSukces|akcjaPorażka
                     var p = a.Split(new[] { ':' }, 4);
-                    int val = Array.IndexOf(GameDB.Attributes, p[1]) >= 0 ? stats.Attr(p[1]) * 10 : (int)stats.Skill(p[1]);
-                    int need = int.Parse(p[2]);
+                    int val = CheckValue(p[1]);
+                    int need = CheckNeed(p[2]);
                     var outcomes = p.Length > 3 ? p[3].Split('|') : new[] { "", "" };
                     bool ok = val + rng.Range(-15, 15) >= need;
                     Msg(ok ? "Udało się!" : "Nie udało się.", ok ? MsgType.Good : MsgType.Bad);

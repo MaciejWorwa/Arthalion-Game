@@ -690,5 +690,43 @@
       }
     ],
     "deathScript": "stage:sq_head_price:recover;journal:Rolan zginął na Wyspach Przeklętych. Edren zapłaci za jego głowę."
+  },
+  {
+    "id": "drwal_radomil",
+    "name": "Radomił",
+    "title": "Drwal z Grassdren",
+    "race": "human",
+    "role": "villager",
+    "desc": "Syn Bogdana, przodownika drwali, który dwanaście zim temu skamieniał za linią menhirów.",
+    "dialogue": "dlg_drwal_radomil",
+    "gender": "m",
+    "teaches": [],
+    "location": "grassdren"
+  },
+  {
+    "id": "druid_dobromira",
+    "name": "Dobromira",
+    "title": "Starsza Kręgu",
+    "race": "human",
+    "role": "druid",
+    "desc": "Najstarsza z druidów Kamiennych Ostępów. To ona wydała wyrok na strażnika menhirów.",
+    "dialogue": "dlg_druid_dobromira",
+    "gender": "f",
+    "teaches": [],
+    "location": "gaj_druidow",
+    "wiki": "Druidzi"
+  },
+  {
+    "id": "druid_wiedoslaw",
+    "name": "Wiedosław",
+    "title": "Strażnik menhirów",
+    "race": "human",
+    "role": "druid",
+    "desc": "Dawny Pokutnik. Po dwunastu zimach w korzeniach znów chodzi – powoli, jakby każdy krok był nowy.",
+    "dialogue": "dlg_druid_wiedoslaw",
+    "gender": "m",
+    "teaches": [],
+    "location": "gaj_druidow",
+    "wiki": "Pokutnik"
   }
 ]

@@ -279,6 +279,7 @@ namespace Arthalion
             if (U.GetOr(c.strain, "fire") >= 70 && rng.Chance(0.05)) { DamagePlayerRaw(1, "wewnętrzny żar"); Msg("Żar Tigarusa pali cię od środka.", MsgType.Bad); }
             if (U.GetOr(c.strain, "air") >= 70 && rng.Chance(0.03)) { Msg("Kręci ci się w głowie – brakuje tchu.", MsgType.Bad); }
             CompanionTick();
+            TickRaid();
             stats.Recalc();
             if (c.hp > stats.MaxHp) c.hp = stats.MaxHp;
             if (c.energy > stats.MaxEnergy) c.energy = stats.MaxEnergy;
@@ -311,6 +312,7 @@ namespace Arthalion
         {
             // noc – pojawiają się nocne stworzenia
             if (level != null && !level.isEncounter && !level.isDeathRealm) UpdateTimedMonsters();
+            if (state.mode == "local") TryStartRaid(arrival: false);   // napady na osady – rzadkie losowanie co godzinę pobytu
         }
 
         void AdvanceTimeMinutes(int minutes)
@@ -321,12 +323,20 @@ namespace Arthalion
             if (state.time.day > previousDay) CheckContractsDeadline();
         }
 
-        void OnNewDay()
+        internal void OnNewDay()
         {
             var c = state.pc;
             c.heresy = Math.Max(0, c.heresy - 2f);
             foreach (var k in new List<string>(state.vars.Keys))
-                if (k.StartsWith("wanted_")) { state.vars[k] = Math.Max(0, state.vars[k] - 20); }
+                if (k.StartsWith("wanted_pass_")) state.vars[k] = Math.Max(0, state.vars[k] - 20);   // „wykręcił się” – do następnej wizyty
+            foreach (var k in KingdomIds)
+            {
+                // list gończy wygasa o 5 pkt na dzień; królobójstwo – nigdy; przy 0 pkt znika też znacznik zabójstwa
+                if (Regicide(k) || WantedPoints(k) <= 0) continue;
+                SetVar("wanted_" + k, Math.Max(0, WantedPoints(k) - 5));
+                if (WantedPoints(k) == 0) SetVar("murder_" + k, 0);
+            }
+            CheckKingsDead();
             CheckFestival();
             FaithUpkeep();
             if (state.mode == "local") ExpireGroundItems();
@@ -529,6 +539,7 @@ namespace Arthalion
             else if (locationParent != null) state.worldNode = locationParent;
             state.pc.NormalizeHotbars();
             MigrateRemovedItems();
+            ClampReputation();
             var pc = state.pc;
             // Tropiciel szlaków zastąpiony talentem Przyjaciel zwierząt
             if (pc.profession == "hunter" && pc.abilities.Remove("trailblazer") && !pc.abilities.Contains("beast_friend")) pc.abilities.Add("beast_friend");

@@ -68,6 +68,7 @@ namespace Arthalion.UnityGame
         /// <summary>Wygląd mieszkańca (złożony); gdyby zabrakło warstw – szary zastępnik z SpriteLib.</summary>
         public static Sprite ForNpc(NpcActor n, GameDB db)
         {
+            if (n.paladin) return SpriteLib.Get("actors", "paladin");   // paladyn przy tronie (część 70)
             db.races.TryGetValue(n.race ?? "human", out var rd);
             var lk = Looks.ForNpc(n.npcId, n.name, n.race, n.role, n.gender, rd);
             return Get(lk, db) ?? Get(Looks.ForNpc(n.npcId, n.name, "human", "villager", n.gender, db.races.TryGetValue("human", out var hr) ? hr : null), db) ?? SpriteLib.Get("actors", "npc_" + lk.race + "_villager");

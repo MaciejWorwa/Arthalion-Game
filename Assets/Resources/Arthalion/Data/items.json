@@ -10787,7 +10787,7 @@
  {
   "id": "mushroom_glow",
   "name": "Świecący nalot",
-  "desc": "Fioletowo świecący nalot zeskrobany spod kapelusza olbrzymiego grzyba. Składnik świecących farb i atramentów – zastąpi płatki modrzenicy w Świetlistej Farbie albo organ migotnika w Atramencie Świetlnym.",
+  "desc": "Fioletowy nalot zeskrobany spod kapelusza olbrzymiego grzyba. W ciemności jarzy się zimnym blaskiem.",
   "type": "ingredient",
   "value": 8,
   "weight": 0.05,
@@ -10826,5 +10826,65 @@
   "tags": [],
   "light": 0,
   "wiki": "Wzgórza Kurhanów"
+ },
+ {
+  "id": "grassdren_wedge",
+  "name": "Zardzewiały klin",
+  "desc": "Żelazny klin kamieniarski, przeżarty rdzą i oblepiony mchem. Na łbie wybito znak – młot w kole. Takim znakiem kuźnia z Grassdren znaczy swoje wyroby.",
+  "type": "quest",
+  "value": 0,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "uncommon",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "wiedoslaw_staff",
+  "name": "Korzeń Odkupienia",
+  "desc": "Kostur z gałęzi, która przez dwanaście zim wyrastała z ramienia Pokutnika. Pod korą wciąż krąży żywica, a sęki same układają się pod dłoń. Wzmacnia zaklęcia każdego żywiołu i modlitwy, przyspiesza gojenie ran, a trafiony nim wróg czasem grzęźnie w korzeniach.",
+  "type": "weapon",
+  "value": 1600,
+  "weight": 1.7,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "legendary",
+  "weapon": {
+   "min": 5,
+   "max": 10,
+   "type": "blunt",
+   "cls": "staff",
+   "range": 1,
+   "twoHanded": true,
+   "acc": 4,
+   "crit": 0,
+   "armorPen": 0
+  },
+  "use": {
+   "statuses": [
+    {
+     "status": "root",
+     "duration": 2,
+     "chance": 0.15,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {
+   "spell": 0.2,
+   "prayer": 0.1,
+   "energy": 10,
+   "regen_pct": 0.3,
+   "wola": 1,
+   "strain_resist": 0.1
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "wiki": "Pokutnik",
+  "material": "wood",
+  "durability": 135
  }
 ]

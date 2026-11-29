@@ -121,6 +121,9 @@ namespace Arthalion
         public bool generic;
         public string outfit;
         public bool tameTried, tameBlocked;   // oswajanie: była już próba / zwierzę zaatakowane
+        public bool raidAttacker;   // napastnik z trwającego napadu na osadę
+        public int crimeCharged;    // pkt listu gończego naliczone za tę ofiarę (część 70)
+        public bool paladin;        // paladyn przy tronie (część 70)
     }
 
     [Serializable]
@@ -251,6 +254,7 @@ namespace Arthalion
         public string travelDest;
         public string travelMode;
         public float travelKmLeft;
+        public float travelCalmDays;       // ile standardowych dni drogi zostało do końca przerwy po zdarzeniu w podróży
         public float travelWeatherFatigue; // część zmęczenia, którą noclegi w drodze odrabiają stopniowo
         public float travelFoodAcc;
         public List<string> travelPath = new List<string>();
@@ -267,6 +271,20 @@ namespace Arthalion
         public TrailAttempt trailAttempt;
         public TreasureVision treasureVision;
         public CompanionState companion;   // oswojone zwierzę (null = brak)
+        public RaidState raid;             // trwający napad na osadę (null = brak)
+        public int lastRaidDay = -1000;    // dzień ostatniego napadu (dowolnej osady)
+        public Dictionary<string, int> raidDays = new Dictionary<string, int>();   // osada → dzień ostatniego napadu
+    }
+
+    /// <summary>Trwający napad na osadę, w której jest gracz (Core/GameRaids.cs).</summary>
+    [Serializable]
+    public class RaidState
+    {
+        public string id, location;
+        public int startMinute;            // minuta gry (dzień × 1440 + minuta doby) rozpoczęcia
+        public int raiders, killedByPlayer, residentsLost, guardsLost;
+        public int xp;                     // premia PD za obronę (¼ PD napastników)
+        public float scale = 1f;
     }
 
     /// <summary>Oswojone zwierzę: gatunek, imię, więź, tryb i miejsce, gdy nie idzie z graczem.</summary>
@@ -319,6 +337,7 @@ namespace Arthalion
         public int releaseAt;              // minuta gry (dzień × 1440 + minuta), kiedy kończy się wyrok
         public int hours;
         public bool served, escaped, wantedSet;
+        public int tier;                   // stopień przestępstwa, za które wyrok (1–2; 0 w dawnych zapisach = 1) – ucieczka zachowuje go na liście gończym
         public int cellX0, cellY0, cellX1, cellY1;   // granice celi
         public List<ItemStack> deposit = new List<ItemStack>();
         public Dictionary<string, ItemStack> depositEquip = new Dictionary<string, ItemStack>();

@@ -66,9 +66,16 @@ namespace Arthalion
                 if (!string.IsNullOrEmpty(ld.desc)) Msg(ld.desc, MsgType.Lore);
             }
             Msg(back ? "Zawracasz – " + ld.name + "." : "Przybywasz: " + ld.name + ".", MsgType.System);
-            if (ld.kingdom != null && Var("wanted_" + ld.kingdom) > 0 && level.settlement)
-                Msg("Jesteś tu {g:poszukiwany|poszukiwana}! Strażnik, który cię zobaczy, każe ci się zatrzymać – grzywna, areszt albo walka.", MsgType.Bad);
+            if (ld.kingdom != null && level.settlement && level.depth == 0)
+            {
+                int tier = CrimeTier(ld.kingdom);
+                if (tier >= 3 && Regicide(ld.kingdom)) AnnounceRegicide(ld.kingdom);
+                else if (tier >= 3) Msg("Jesteś tu {g:poszukiwany|poszukiwana} jako wróg korony! Straż rzuci się na ciebie bez pytań.", MsgType.Bad);
+                else if (tier == 2) Msg("Jesteś tu {g:poszukiwany|poszukiwana} za zabójstwo! Strażnik, który cię zobaczy, zatrzyma cię – poddanie się, łaska albo walka.", MsgType.Bad);
+                else if (tier == 1) Msg("Jesteś tu {g:poszukiwany|poszukiwana}! Strażnik, który cię zobaczy, każe ci się zatrzymać – grzywna, areszt albo walka.", MsgType.Bad);
+            }
             OnReachHook(locId);
+            if (!back) TryStartRaid(arrival: true);
             OnLevelChanged?.Invoke();
             return true;
         }
@@ -99,6 +106,7 @@ namespace Arthalion
             if (newDepth > 0 && !string.IsNullOrEmpty(structure?.reqFlag) && Var(structure.reqFlag) == 0)
             { Msg(db.Text("locked_dungeon_" + ld.id, "Przejście jest zablokowane."), MsgType.Bad); return; }
             int previousFloor = level.floor;
+            AbandonRaidIfLeaving(state.location, newDepth);
             SaveLevelState();
             state.depth = newDepth;
             LoadLevel(state.location, newDepth, entry);
@@ -116,6 +124,7 @@ namespace Arthalion
 
         void LoadLevel(string locId, int depth, string entry, out bool layoutChanged)
         {
+            AbandonRaidIfLeaving(locId, depth);
             if (entry != null) state.trailAttempt = null;
             var ld = db.Location(locId);
             tempLevelState = null;
@@ -513,12 +522,12 @@ namespace Arthalion
                 if (a is MonsterActor m)
                 {
                     if (m.summoned) continue;
-                    ls.actors.Add(new SavedActor { kind = "monster", def = m.def.id, uid = m.uid, summonerUid = m.summoner?.uid ?? 0, x = m.x, y = m.y, hp = m.hp, spawn = m.spawnId, homeX = m.home.x, homeY = m.home.y, provoked = m.provoked, duelChampion = m.duelChampion, tameTried = m.tameTried, tameBlocked = m.tameBlocked,
+                    ls.actors.Add(new SavedActor { kind = "monster", def = m.def.id, uid = m.uid, summonerUid = m.summoner?.uid ?? 0, x = m.x, y = m.y, hp = m.hp, spawn = m.spawnId, homeX = m.home.x, homeY = m.home.y, provoked = m.provoked, duelChampion = m.duelChampion, tameTried = m.tameTried, tameBlocked = m.tameBlocked, raidAttacker = m.raidAttacker,
                         sleepTurns = m.def.id == "last_powdermaster" ? (m.GetStatus("sleep")?.turns ?? 0) : 0 });
                 }
                 else if (a is NpcActor n)
                 {
-                    ls.actors.Add(new SavedActor { kind = "npc", def = n.npcId, uid = n.uid, x = n.x, y = n.y, hp = n.hp, maxHp = n.maxHp, hostile = n.hostile, role = n.role, npc = n.npcId, name = n.name, shop = n.shop, dialogue = n.dialogue, dialogueProfile = n.dialogueProfile, god = n.god, race = n.race, gender = n.gender, homeX = n.home.x, homeY = n.home.y, generic = n.generic, outfit = n.outfit });
+                    ls.actors.Add(new SavedActor { kind = "npc", def = n.npcId, uid = n.uid, x = n.x, y = n.y, hp = n.hp, maxHp = n.maxHp, hostile = n.hostile, role = n.role, npc = n.npcId, name = n.name, shop = n.shop, dialogue = n.dialogue, dialogueProfile = n.dialogueProfile, god = n.god, race = n.race, gender = n.gender, homeX = n.home.x, homeY = n.home.y, generic = n.generic, outfit = n.outfit, crimeCharged = n.crimeCharged, paladin = n.paladin });
                 }
             }
             ls.actorsSaved = true;
@@ -703,6 +712,7 @@ namespace Arthalion
                     {
                         var def = db.Monster(sa.def);
                         if (def == null) continue;
+                        if (sa.raidAttacker && !(state.raid != null && state.raid.location == ld.id && level.depth == 0)) continue;   // napad się skończył
                         Actor summoner = null;
                         if (sa.summonerUid != 0 && !restored.TryGetValue(sa.summonerUid, out summoner)) continue;
                         SpawnPoint sp = null;
@@ -714,7 +724,7 @@ namespace Arthalion
                             pos = home = new P2(sp.x, sp.y);
                         var m = SpawnMonster(sa.def, pos.x, pos.y, false, seekWater: false);
                         if (m == null) continue;
-                        m.hp = Math.Max(1, sa.hp); m.spawnId = sa.spawn;
+                        m.hp = Math.Min(m.maxHp, Math.Max(1, sa.hp)); m.spawnId = sa.spawn;
                         m.summoner = summoner;
                         if (sa.uid != 0) restored[sa.uid] = m;
                         if (!Swimmer(m.def) || SwimTile(m.def, home.x, home.y)) m.home = home;
@@ -722,6 +732,11 @@ namespace Arthalion
                         m.tameTried = sa.tameTried; m.tameBlocked = sa.tameBlocked;
                         if (reloading && sa.sleepTurns > 0) AddStatus(m, "sleep", sa.sleepTurns);
                         if (m.duelChampion) m.name = "Harek, czempion Skadry";
+                        if (sa.raidAttacker)
+                        {
+                            m.raidAttacker = true; m.aware = true; m.provoked = true; m.lastSeen = m.home;
+                            if (m.faction == Faction.Beast || m.faction == Faction.Neutral || m.faction == Faction.Critter) m.faction = Faction.Monster;
+                        }
                     }
                     else if (sa.kind == "npc")
                     {
@@ -739,7 +754,8 @@ namespace Arthalion
                         string shop = !sa.generic && db.Npc(sa.npc)?.shop is string defShop ? defShop : sa.shop;
                         var n = CreateNpc(sa.npc, sa.role, sa.race, pos.x, pos.y, shop, sa.dialogue, sa.god, sa.name, sa.generic, sa.outfit, sa.gender);
                         if (n == null) continue;
-                        n.hostile = sa.hostile; n.home = home;
+                        if (sa.paladin) MakePaladin(n);
+                        n.hostile = sa.hostile; n.home = home; n.crimeCharged = sa.crimeCharged;
                         if (sa.uid != 0) restored[sa.uid] = n;
                         RestoreNpcHp(n, sa);
                         n.dialogueProfile = sa.dialogueProfile;
@@ -774,16 +790,54 @@ namespace Arthalion
                 if (!string.IsNullOrEmpty(np.reqVar) && Var(np.reqVar) == 0) continue;
                 CreateNpc(np.npc, np.role, np.race, np.x, np.y, np.shop, np.dialogue, np.god, np.name, string.IsNullOrEmpty(np.npc), np.outfit);
             }
+            SpawnThronePaladins();
             SpawnMapMonsters(ls);
+        }
+
+        static readonly string[] ThroneKings = { "ladrigal", "falham", "eldric", "keldaros" };
+
+        /// <summary>Dwóch paladynów korony przy każdym tronie (stolice). Stoją na posterunku przy królu – strażnicy w rozumieniu prawa
+        /// (reagują na przestępstwa, atakują królobójcę), ale z mocniejszymi statystykami i własną grafiką. Pojawiają się przy świeżym
+        /// zaludnianiu osady (po zabiciu króla też, bo to oni strzegą tronu).</summary>
+        void SpawnThronePaladins()
+        {
+            if (level == null || !level.settlement || level.depth != 0 || level.isEncounter) return;
+            foreach (var np in level.pendingNpcs)
+            {
+                if (Array.IndexOf(ThroneKings, np.npc) < 0) continue;
+                for (int i = 0; i < 2; i++)
+                {
+                    var n = CreateNpc(null, "guard", "human", np.x, np.y, null, null, null, null, true, null);
+                    if (n == null) continue;
+                    MakePaladin(n);
+                    n.home = n.Pos;
+                }
+            }
+        }
+
+        /// <summary>Zamienia strażnika w paladyna: statystyki z ScaledDef(paladin), rola „guard” zostaje (cała logika straży działa), stoi przy swoim posterunku.</summary>
+        void MakePaladin(NpcActor n)
+        {
+            var def = db.Monster("paladin");
+            if (def == null) return;
+            n.paladin = true; n.role = "guard"; n.generic = true; n.race = "human"; n.dialogue = null; n.outfit = null;
+            n.combat = ScaledDef(def);
+            n.level = n.combat.level; n.maxHp = n.combat.hp; n.hp = n.maxHp;
+            n.wanderRadius = 1;
         }
 
         bool SpawnWindowOpen(SpawnPoint sp, MonsterDef def)
         {
             // Po odejściu z leża ten sam niebieski smok może wrócić wyłącznie na powierzchni.
             if (def.id == "blue_dragon" && (Var("dragon_peace") > 0 || DragonDefeated("wild_blue_dragon"))) return false;
+            // „Pokuta korzenia”: uwolniony Wiedosław nie stoi już w łańcuchach w Kamiennych Ostępach.
+            if (def.id == "pokutnik_wiedoslaw" && Var("pokutnik_freed") > 0) return false;
             bool night = Calendar.IsNight(state.time);
             if ((sp.night || (def.nightOnly && !(def.id == "bies" && level.depth > 0))) && !night) return false;
             if (def.dayOnly && night || def.fullMoonOnly && !(night && Calendar.FullMoon(state.time))) return false;
+            // Zadanie „Śmiech nad rozlewiskiem”: dopóki trwa polowanie, topielica wychodzi z wody co noc, a nie tylko w jedną na cztery.
+            if (sp.monster == "topielica" && level.locationId == "wiedzmie_torfowiska"
+                && state.quests.TryGetValue("sq_topielica", out var huntQuest) && !huntQuest.done && !huntQuest.failed && huntQuest.stage == "hunt") return true;
             if (sp.chance == null) return true;
 
             // Ta sama noc ma jeden wynik, także po północy i przy kolejnym wejściu na mapę.
@@ -965,7 +1019,7 @@ namespace Arthalion
 
         public MonsterActor SpawnMonster(string id, int x, int y, bool findFree, bool seekWater = true)
         {
-            var md = db.Monster(id);
+            var md = ScaledDef(db.Monster(id));   // ścigający (łowca, paladyn, inkwizytor) rosną z poziomem postaci
             if (md == null || level == null) return null;
             var p = new P2(x, y);
             if (Swimmer(md))
@@ -1029,6 +1083,7 @@ namespace Arthalion
             }
             if (LeaveScenario()) return;
             OnLeaveJailLocation();
+            AbandonRaidIfLeaving(null, -1);
             bool wasEncounter = level != null && level.isEncounter;
             bool wasSeaEncounter = wasEncounter && state.encounter?.sea == true;
             state.encounter = null;

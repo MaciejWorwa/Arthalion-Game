@@ -38,8 +38,11 @@ namespace Arthalion
             bool bTown = b.faction == Faction.Town || (b is MonsterActor bm && bm.summoned);
             if (a is NpcActor na && na.hostile) aTown = false;
             if (b is NpcActor nb && nb.hostile) bTown = false;
-            bool aEvil = a.faction == Faction.Monster || a.faction == Faction.Undead || a.faction == Faction.Bandit || (a is NpcActor n1 && n1.hostile);
-            bool bEvil = b.faction == Faction.Monster || b.faction == Faction.Undead || b.faction == Faction.Bandit || (b is NpcActor n2 && n2.hostile);
+            // mieszkaniec wrogi tylko graczowi (straż po przestępstwie – frakcja Town) nie jest wrogiem innych mieszkańców (król nie bije swoich paladynów);
+            // przywołańce gracza walczą z nim nadal
+            bool aSummon = a is MonsterActor sa && sa.summoned, bSummon = b is MonsterActor sb && sb.summoned;
+            bool aEvil = a.faction == Faction.Monster || a.faction == Faction.Undead || a.faction == Faction.Bandit || (a is NpcActor n1 && n1.hostile && (n1.faction != Faction.Town || bSummon));
+            bool bEvil = b.faction == Faction.Monster || b.faction == Faction.Undead || b.faction == Faction.Bandit || (b is NpcActor n2 && n2.hostile && (n2.faction != Faction.Town || aSummon));
             if (aTown && bEvil) return true;
             if (bTown && aEvil) return true;
             return false;
@@ -51,6 +54,7 @@ namespace Arthalion
             int v;
             if (a == player) v = stats.Accuracy(ranged);
             else if (a is MonsterActor m) v = m.def.acc + m.accBonus;
+            else if (a is NpcActor pn && pn.combat != null) v = pn.combat.acc;
             else v = 70 + a.Level * 2;
             if (a != player) v += (int)StatusMod(a, "acc");   // u gracza stany są już w stats.Accuracy (wcześniej np. Dezorientacja liczyła się dwa razy)
             return v;
@@ -60,6 +64,7 @@ namespace Arthalion
             int v;
             if (a == player) v = stats.Evasion;
             else if (a is MonsterActor m) v = m.def.evasion + m.evaBonus;
+            else if (a is NpcActor pn && pn.combat != null) v = pn.combat.evasion;
             else v = 8 + a.Level;
             if (a != player) v += (int)StatusMod(a, "evasion");
             return Math.Max(0, v);
@@ -70,7 +75,8 @@ namespace Arthalion
             int v = a is MonsterActor m ? m.def.armor : 1;
             if (a is NpcActor n)
             {
-                if (n.def?.combatArmor >= 0) v = n.def.combatArmor;
+                if (n.combat != null) v = n.combat.armor;
+                else if (n.def?.combatArmor >= 0) v = n.def.combatArmor;
                 else if (n.role == "guard") v = 3 + n.Level / 2;
             }
             return Math.Max(0, v + (int)StatusMod(a, "armor"));
@@ -81,7 +87,7 @@ namespace Arthalion
             if (a == player) r = stats.Resist(type);
             else
             {
-                r = a is MonsterActor m ? U.GetOr(m.def.resist, type) : 0;
+                r = a is MonsterActor m ? U.GetOr(m.def.resist, type) : a is NpcActor cn && cn.combat != null ? U.GetOr(cn.combat.resist, type) : 0;
                 if (a is NpcActor n && n.race == "drimhar" && type == "ice" && db.traits.TryGetValue("drimhar_frost", out var frost))
                     r = U.GetOr(frost.mods, "resist_ice");
                 r += StatusMod(a, "resist_" + type);
@@ -155,6 +161,7 @@ namespace Arthalion
             var res = new AttackResult();
             if (def == null || def.dead) return res;
             if (def == player && att != null) TrailSpotted(att);
+            NoteFought(att, def);
             if (def is MonsterActor tameTarget && (att == player || att is MonsterActor ally0 && ally0.companion)) tameTarget.tameBlocked = true;   // zaatakowanego zwierzęcia nie oswoisz
             if (att != null && def.x != att.x) att.flipX = def.x < att.x;
             if (att != null && (!ranged || (ab == null && att is MonsterActor dragon && dragon.def.tags.Contains("dragon"))))
@@ -183,6 +190,7 @@ namespace Arthalion
                 TrainSkill(ranged ? "ranged" : "melee", 0.12f, FoeDifficulty(def));   // słabi przeciwnicy uczą coraz mniej
             }
             else if (att is MonsterActor m) { dmin = (int)Math.Round(m.def.attack.min * m.dmgMult); dmax = Math.Max(dmin, (int)Math.Round(m.def.attack.max * m.dmgMult)); dtype = m.def.attack.type; }
+            else if (att is NpcActor pal && pal.combat != null) { dmin = pal.combat.attack.min; dmax = Math.Max(dmin, pal.combat.attack.max); dtype = pal.combat.attack.type; }
             else
             {
                 int strengthBonus = att is NpcActor n && n.race == "drimhar" ? 3 : 0;
@@ -290,6 +298,8 @@ namespace Arthalion
         int ApplyDamage(Actor def, float dmg, string type, Actor src, float armorPen, bool shieldBlock)
         {
             if (def.dead || def is NpcActor { npcId: IslandFugitive } && UnseenIslandAmbush) return 0;
+            NoteFought(src, def);
+            if (state.raid != null && !RaidFightAllowed(src, def)) return 0;   // napad: żadnych strat z dala od gracza
             if (def is MonsterActor hurt && (src == player || src is MonsterActor ally1 && ally1.companion)) hurt.tameBlocked = true;
             bool incomingDamage = dmg > 0;
             float resist = ActorResist(def, type);
@@ -312,6 +322,12 @@ namespace Arthalion
                 return 0;
             }
             int final = Math.Max(1, (int)Math.Round(dmg));
+            // napad: ważni mieszkańcy (postacie nazwane, handlarze, usługi) nie giną od ciosów istot – ani napastników, ani tych, które przy okazji zaatakują
+            if (def is NpcActor sheltered && src is MonsterActor raider && !raider.summoned && (raider.raidAttacker || RaidActiveHere) && RaidProtected(sheltered))
+            {
+                final = Math.Min(final, sheltered.hp - 1);
+                if (final <= 0) return 0;
+            }
             string col = type == "fire" ? "#ff8a3d" : type == "ice" ? "#9fe8ff" : type == "poison" ? "#8bd450" : type == "air" ? "#fff36b" : type == "water" ? "#4aa3ff" : type == "earth" ? "#c49a5a" : type == "death" ? "#b07cff" : "#ff5050";
             Fx("dmg", def.Pos, def.Pos, final.ToString(), col);
             if (def == player)
@@ -418,19 +434,7 @@ namespace Arthalion
         }
 
         // -------------------------------------------------- przestępstwa i herezja
-        public void Crime(NpcActor victim, string what)
-        {
-            var loc = db.Location(level.locationId);
-            string kingdom = loc?.kingdom ?? "";
-            Msg("Popełniasz przestępstwo (" + what + ")! Straż " + LocName(level.locationId) + " rusza na ciebie.", MsgType.Bad);
-            foreach (var a in level.actors)
-                if (a is NpcActor n && !n.dead && (n.role == "guard" || n == victim)) n.hostile = true;
-            if (!string.IsNullOrEmpty(kingdom))
-            {
-                U.Add(state.reputation, kingdom, -10);
-                SetVar("wanted_" + kingdom, Var("wanted_" + kingdom) + 60);
-            }
-        }
+        // Crime(...) – punkty listu gończego, stopnie i reakcja straży: Core/GameCrime.cs, Core/GameWanted.cs
 
         /// <summary>Rzucanie zaklęć bez Znamienia przy świadkach budzi podejrzenie herezji.</summary>
         /// <summary>O ile wzrośnie herezja, jeśli rzucisz teraz to zaklęcie (0 – bez skutków), i ilu świadków to widzi.
@@ -467,7 +471,7 @@ namespace Arthalion
                 Msg("Wołają straż świątynną – jesteś {g:oskarżony|oskarżona} o herezję!", MsgType.Bad);
                 foreach (var a in level.actors) if (a is NpcActor n && (n.role == "guard" || n.role == "priest")) n.hostile = true;
                 var loc = db.Location(level.locationId);
-                if (loc != null && !string.IsNullOrEmpty(loc.kingdom)) SetVar("wanted_" + loc.kingdom, Var("wanted_" + loc.kingdom) + 40);
+                if (loc != null && !string.IsNullOrEmpty(loc.kingdom)) AddWanted(loc.kingdom, 40);
             }
         }
 
@@ -625,6 +629,7 @@ namespace Arthalion
             if (a.dead) return;
             if (a is MonsterActor pet && pet.companion) { CompanionDowned(pet); return; }
             MarkDead(a);
+            OnRaidActorKilled(a, killer);
             if (a is MonsterActor m)
             {
                 if (CanSee(a) || killer == player) Msg(m.def.name + " ginie.", MsgType.Combat);
@@ -640,7 +645,7 @@ namespace Arthalion
                     {
                         Msg("{g:Zabiłeś|Zabiłaś} święte stworzenie! Wyznawcy Pansusa nie wybaczają takich czynów.", MsgType.Bad);
                         if (state.pc.god == "pansus") ChangeFaith(-20);
-                        U.Add(state.reputation, "ligort", -5);
+                        AddRep("ligort", -5);
                     }
                 }
                 if (m.summoner != null) return;
@@ -659,7 +664,7 @@ namespace Arthalion
                     if (rng.Chance(ch))
                     {
                         if (l.once) SetVar(OnceLootKey(l.item), 1);
-                        var drop = new ItemStack(l.item, rng.Range(l.min, Math.Max(l.min, l.max)));
+                        var drop = new ItemStack(l.item, rng.Range(l.min, Math.Max(l.min, l.max)), l.quality);
                         if ((db.Item(l.item)?.durability ?? 0) > 0) Gear.SetCond(db, drop, 0.2f + rng.Next(50) / 100f);   // broń i pancerz po walce są poobijane
                         DropItem(lootPosition.x, lootPosition.y, drop);
                     }
@@ -691,8 +696,8 @@ namespace Arthalion
                 if (killer == player)
                 {
                     if (n.faction == Faction.Town && !string.IsNullOrEmpty(state.pc.god)) ChangeFaith(-5);   // zabicie mieszkańca to grzech
-                    if (n.faction == Faction.Town && !n.hostile) Crime(n, "morderstwo");
-                    else if (n.faction == Faction.Town) { var loc = db.Location(level.locationId); if (loc != null && loc.kingdom != null) U.Add(state.reputation, loc.kingdom, -5); }
+                    // zabójstwo: niewrogi, wrogi przez czyn gracza (napaść – crimeCharged) albo strażnik/kapłan (opór, list gończy, herezja); inni wrogowie (Mykari, obóz, pojedynek, napad) bez kary
+                    if (n.faction == Faction.Town && (!n.hostile || n.crimeCharged > 0 || n.role == "guard" || n.role == "priest")) MurderCrime(n);
                 }
                 if (n.role == "guard") DropItem(a.x, a.y, new ItemStack("gold", rng.Range(3, 12)));
                 if (n.faction == Faction.Bandit) { DropItem(a.x, a.y, new ItemStack("gold", rng.Range(5, 25))); if (rng.Chance(0.4)) DropItem(a.x, a.y, new ItemStack(rng.Pick(new[] { "ration", "bandage", "iron_dagger", "arrows" }), 1)); }

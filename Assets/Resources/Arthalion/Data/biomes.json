@@ -15,14 +15,15 @@
   },
   "featureDensity": 0.05,
   "monsters": {
-   "wolf": 2,
-   "boar": 2,
-   "deer": 2,
-   "bandit": 1,
-   "orox": 0.3
+   "wolf": 1,
+   "boar": 2.3,
+   "deer": 2.3,
+   "bandit": 0.7,
+   "bandit_archer": 0.3,
+   "orox": 0.4
   },
   "nightMonsters": {
-   "wolf": 0.6
+   "wolf": 0.3
   },
   "water": "water_shallow",
   "deepWater": "water_deep",
@@ -52,10 +53,10 @@
   },
   "featureDensity": 0.32,
   "monsters": {
-   "wolf": 3,
-   "boar": 2,
-   "deer": 2,
-   "bear": 1,
+   "wolf": 1.5,
+   "boar": 2.5,
+   "deer": 2.5,
+   "bear": 1.2,
    "forest_troll": 0.4,
    "lisciopior": 0.3,
    "giant_spider": 0.6
@@ -91,15 +92,16 @@
   },
   "featureDensity": 0.42,
   "monsters": {
-   "wolf": 2,
-   "bear": 1.5,
+   "wolf": 1.2,
+   "bear": 1.6,
    "forest_troll": 1,
-   "giant_spider": 1.5,
+   "giant_spider": 1.6,
    "lisciopior": 0.5,
-   "drenir": 0.6
+   "drenir": 0.7,
+   "boar": 0.6
   },
   "nightMonsters": {
-   "wolf": 0.8,
+   "wolf": 0.4,
    "bies": 0.3
   },
   "water": "water_shallow",
@@ -129,13 +131,14 @@
   },
   "featureDensity": 0.36,
   "monsters": {
-   "wolf": 4,
-   "bear": 1.5,
-   "boar": 1,
-   "forest_troll": 0.5
+   "wolf": 2.5,
+   "bear": 1.6,
+   "boar": 1.4,
+   "forest_troll": 0.5,
+   "deer": 0.5
   },
   "nightMonsters": {
-   "wolf": 1.0,
+   "wolf": 0.5,
    "bies": 0.2
   },
   "water": "water_shallow",
@@ -167,8 +170,8 @@
   "monsters": {
    "skamielec": 3,
    "drenir": 1,
-   "wolf": 1,
-   "bear": 0.5
+   "wolf": 0.5,
+   "bear": 0.8
   },
   "nightMonsters": {
    "skamielec": 0.6
@@ -198,14 +201,15 @@
   },
   "featureDensity": 0.34,
   "monsters": {
-   "deer": 2,
-   "boar": 2,
-   "wolf": 1.5,
+   "deer": 2.2,
+   "boar": 2.2,
+   "wolf": 0.8,
    "lisciopior": 0.6,
-   "bandit": 0.8
+   "bandit": 0.55,
+   "bandit_archer": 0.25
   },
   "nightMonsters": {
-   "wolf": 0.5
+   "wolf": 0.25
   },
   "water": "water_shallow",
   "deepWater": "water_deep",
@@ -341,13 +345,14 @@
   },
   "featureDensity": 0.12,
   "monsters": {
-   "wolf": 2,
-   "boar": 1,
-   "deer": 1,
-   "bandit": 1
+   "wolf": 1,
+   "boar": 1.4,
+   "deer": 1.4,
+   "bandit": 0.7,
+   "bandit_archer": 0.3
   },
   "nightMonsters": {
-   "wolf": 0.6
+   "wolf": 0.3
   },
   "water": "water_shallow",
   "deepWater": "water_deep",
@@ -376,11 +381,11 @@
   "featureDensity": 0.18,
   "monsters": {
    "deer": 2,
-   "wolf": 1,
-   "boar": 1
+   "wolf": 0.6,
+   "boar": 1.3
   },
   "nightMonsters": {
-   "wolf": 0.4
+   "wolf": 0.2
   },
   "water": "water_shallow",
   "deepWater": "water_deep",
@@ -409,13 +414,13 @@
   "featureDensity": 0.12,
   "monsters": {
    "mountain_troll": 0.8,
-   "wolf": 2,
-   "rogodziob": 0.4,
-   "rock_snail": 0.6,
-   "bear": 0.8
+   "wolf": 1.2,
+   "rogodziob": 0.5,
+   "rock_snail": 0.7,
+   "bear": 1
   },
   "nightMonsters": {
-   "wolf": 0.8
+   "wolf": 0.4
   },
   "water": "water_shallow",
   "deepWater": "water_deep",
@@ -445,8 +450,8 @@
   "monsters": {
    "hasai": 2,
    "mountain_troll": 1,
-   "rogodziob": 0.8,
-   "wolf": 1
+   "rogodziob": 1,
+   "wolf": 0.6
   },
   "nightMonsters": {
    "hasai": 0.5
@@ -477,13 +482,13 @@
   },
   "featureDensity": 0.08,
   "monsters": {
-   "mammoth": 1,
-   "woolly_rhino": 1,
-   "wolf": 2,
+   "mammoth": 1.3,
+   "woolly_rhino": 1.3,
+   "wolf": 1,
    "drimhar_warrior": 1
   },
   "nightMonsters": {
-   "wolf": 0.8
+   "wolf": 0.4
   },
   "water": "water_shallow",
   "deepWater": "water_deep",
@@ -516,7 +521,8 @@
    "kurhaniec": 1,
    "murahin": 1,
    "giant_scorpion": 0.5,
-   "bandit": 1
+   "bandit": 0.7,
+   "bandit_archer": 0.3
   },
   "nightMonsters": {
    "goblin": 0.6
@@ -619,13 +625,15 @@
   "monsters": {
    "zmijorosl": 1,
    "giant_spider": 1.5,
-   "peszak": 1,
+   "peszak": 0.4,
    "blyskolot": 1,
-   "bandit": 0.5,
+   "bandit": 0.35,
+   "bandit_archer": 0.15,
    "forest_troll": 0.5,
    "wywerna": 0.2
   },
   "nightMonsters": {
+   "peszak": 0.4,
    "blyskolot": 1,
    "giant_spider": 0.5
   },
@@ -655,12 +663,13 @@
   },
   "featureDensity": 0.4,
   "monsters": {
-   "peszak": 2,
-   "giant_spider": 1,
-   "zmijorosl": 1,
+   "peszak": 0.6,
+   "giant_spider": 1.3,
+   "zmijorosl": 1.3,
    "blyskolot": 1
   },
   "nightMonsters": {
+   "peszak": 0.5,
    "blyskolot": 1
   },
   "water": "water_shallow",
@@ -689,7 +698,8 @@
   "featureDensity": 0.06,
   "monsters": {
    "szronica": 1,
-   "bandit": 1,
+   "bandit": 0.7,
+   "bandit_archer": 0.3,
    "wild_dog": 1
   },
   "nightMonsters": {
@@ -754,7 +764,8 @@
   "featureDensity": 0.08,
   "monsters": {
    "wild_dog": 1,
-   "bandit": 1,
+   "bandit": 0.7,
+   "bandit_archer": 0.3,
    "bies": 0.6,
    "skeleton": 0.5
   },
@@ -860,13 +871,13 @@
   },
   "featureDensity": 0.08,
   "monsters": {
-   "wolf": 2,
-   "murahin": 1,
-   "rogodziob": 0.5,
-   "giant_spider": 0.6
+   "wolf": 1.2,
+   "murahin": 1.2,
+   "rogodziob": 0.6,
+   "giant_spider": 0.7
   },
   "nightMonsters": {
-   "wolf": 0.6
+   "wolf": 0.3
   },
   "water": "water_shallow",
   "deepWater": "water_deep",
@@ -894,9 +905,10 @@
   },
   "featureDensity": 0.1,
   "monsters": {
-   "wolf": 2,
+   "wolf": 1,
    "bies": 0.5,
-   "deer": 1
+   "deer": 1.6,
+   "boar": 0.6
   },
   "nightMonsters": {
    "bies": 0.6
@@ -924,7 +936,7 @@
    "cave_bat": 2,
    "rock_snail": 1.5,
    "giant_spider": 1.5,
-   "cave_troll": 0.5,
+   "mountain_troll": 0.5,
    "wargul": 0.5
   },
   "nightMonsters": {},
@@ -975,7 +987,8 @@
   "features": {},
   "featureDensity": 0,
   "monsters": {
-   "skeleton": 3,
+   "skeleton": 2.1,
+   "skeleton_archer": 0.9,
    "ghoul": 1.5,
    "wraith": 0.8,
    "bies": 0.5
@@ -1001,7 +1014,8 @@
   "features": {},
   "featureDensity": 0,
   "monsters": {
-   "skeleton": 1,
+   "skeleton": 0.7,
+   "skeleton_archer": 0.3,
    "piaskun": 1,
    "giant_scorpion": 1.5,
    "cave_bat": 1

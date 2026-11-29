@@ -211,6 +211,8 @@ namespace Arthalion
                 case "wanted": { var l = db.Location(state.location); return l != null && l.kingdom != null && Var("wanted_" + l.kingdom) > 0; }
                 case "killed": return U.GetOr(pc.killsByType, arg) > 0;
                 case "bribe": return pc.gold >= FineCost(ParseInt(arg));   // stać cię na łapówkę (po zniżce z Gładkiej mowy)
+                // hunter:can – łowcę da się przekupić / przekonać (brak przy królobójstwie); hunter:afford / hunter:poor – stać / nie stać na łapówkę {hunterbribe}
+                case "hunter": return arg == "can" ? HunterBribable : arg == "afford" ? HunterBribable && pc.gold >= HunterBribePrice() : arg == "poor" && HunterBribable && pc.gold < HunterBribePrice();
                 // Gnyk Błyskotnik: targowanie było już w tym tygodniu; stać cię na rzecz za N świecidełek (po targowaniu)
                 case "goblin_haggled": return GoblinHaggledNow;
                 case "goblin_afford": return CountItem(GoblinCurrency) >= GoblinPrice(ParseInt(arg));
@@ -244,6 +246,7 @@ namespace Arthalion
                     case "heresy": return Compare(pc.heresy, op2, right);
                     case "day": return Compare(state.time.day, op2, right);
                     case "marks": return Compare(pc.kainerMarks, op2, right);
+                    case "crimetier": return Compare(CrimeTier(db.Location(state.location)?.kingdom), op2, right);   // stopień przestępstwa w tym królestwie (0–3)
                     default:
                         if (Array.IndexOf(GameDB.Attributes, left) >= 0) return Compare(stats.Attr(left), op2, right);
                         if (Array.IndexOf(GameDB.Skills, left) >= 0) return Compare(stats.Skill(left), op2, right);
@@ -326,6 +329,8 @@ namespace Arthalion
                         pc.gold -= b; Msg("Wsuwasz " + Money(b) + ".", MsgType.Info);
                         break;
                     }
+                case "hunterbribe": HunterBribe(); break;   // łapówka dla łowcy nagród w drodze (cena {hunterbribe}), następny łowca najwcześniej za 10 dni
+                case "defer": SetVar(args[0], Math.Max(Var(args[0]), state.time.day + (args.Length > 1 ? ParseInt(args[1]) : 1))); break;   // defer:zmienna:dni – „nie przed dniem” (np. hunter_next_day)
                 case "gold":
                     {
                         int g = ParseInt(arg);
@@ -336,6 +341,10 @@ namespace Arthalion
                 case "xp": GainXp(ParseInt(arg), "zadanie"); break;
                 case "quest": StartQuest(arg, true); break;
                 case "stage": SetQuestStage(args[0], args.Length > 1 ? args[1] : null); break;
+                case "stageif":   // stageif:zadanie:etap – zmienia etap tylko trwającego zadania (np. z deathScript istoty), nie zaczyna nowego
+                    if (args.Length > 1 && state.quests.TryGetValue(args[0], out var stageIfQuest) && !stageIfQuest.done && !stageIfQuest.failed)
+                        SetQuestStage(args[0], args[1]);
+                    break;
                 case "complete": CompleteQuest(arg); break;
                 case "fail":
                     {
@@ -343,7 +352,7 @@ namespace Arthalion
                         FailQuest(parts[0], parts.Length > 1 ? parts[1] : null);
                         break;
                     }
-                case "rep": U.Add(state.reputation, args[0], RepGain(args.Length > 1 ? ParseInt(args[1]) : 1)); Msg("Reputacja (" + KingdomName(args[0]) + "): " + U.GetOr(state.reputation, args[0]), MsgType.Info); break;
+                case "rep": AddRep(args[0], RepGain(args.Length > 1 ? ParseInt(args[1]) : 1)); Msg("Reputacja (" + KingdomName(args[0]) + "): " + U.GetOr(state.reputation, args[0]), MsgType.Info); break;
                 case "faith": ChangeFaith(ParseFloat(arg)); break;
                 case "heresy": pc.heresy = U.Clamp(pc.heresy + ParseFloat(arg), 0, 100); break;
                 case "shop": if (ScentRefused(npc)) { EndDialogue(); break; } OnOpenShop?.Invoke(string.IsNullOrEmpty(arg) ? npc?.shop : arg, npc); EndDialogue(); break;
@@ -392,9 +401,10 @@ namespace Arthalion
                     {
                         var l = db.Location(state.location);
                         if (l == null || l.kingdom == null) break;
+                        if (CrimeTier(l.kingdom) >= 2) { Msg("Za zabójstwo nie wystarczy grzywna – musisz oddać się w ręce straży albo uciekać.", MsgType.Bad); break; }
                         int fine = WantedFine(l.kingdom);
                         if (pc.gold < fine) { Msg("Grzywna wynosi " + fine + " " + db.config.currencyShort + ". Nie masz tyle.", MsgType.Bad); break; }
-                        pc.gold -= fine; SetVar("wanted_" + l.kingdom, 0);
+                        pc.gold -= fine; ResetWanted(l.kingdom);
                         if (level != null) foreach (var a2 in level.actors) if (a2 is NpcActor n2 && n2.faction == Faction.Town) n2.hostile = false;
                         Msg("Płacisz grzywnę (" + fine + " " + db.config.currencyShort + "). Twoje imię jest czyste.", MsgType.Good);
                         break;
@@ -1196,6 +1206,8 @@ namespace Arthalion
             if (t.Contains("{greeting}")) t = t.Replace("{greeting}", Greeting());
             if (t.Contains("{currency}")) t = t.Replace("{currency}", db.config.currency);
             if (t.Contains("{bribe:")) t = System.Text.RegularExpressions.Regex.Replace(t, @"\{bribe:(\d+)\}", mm => Money(FineCost(int.Parse(mm.Groups[1].Value))));
+            if (t.Contains("{hunterbribe}")) t = t.Replace("{hunterbribe}", Money(HunterBribePrice()));
+            if (t.Contains("{bounty}")) t = t.Replace("{bounty}", Money(HunterBounty()));
             // Gnyk Błyskotnik: {goblin_haggle} – szansa targowania, {goblin_deal} – wynik, {goblin_price:N} – cena po targowaniu
             if (t.Contains("{goblin_haggle}")) t = t.Replace("{goblin_haggle}", GoblinHaggleChance() + "%");
             if (t.Contains("{goblin_deal}")) t = t.Replace("{goblin_deal}", GoblinDealText());
@@ -1379,7 +1391,7 @@ namespace Arthalion
             state.pc.gold += c.reward;
             GainXp(c.xp, "kontrakt");
             var ld = db.Location(c.giverLocation);
-            if (ld != null && ld.kingdom != null) U.Add(state.reputation, ld.kingdom, 1);
+            if (ld != null && ld.kingdom != null) AddRep(ld.kingdom, 1);
             Msg("Kontrakt rozliczony: " + c.title + " (+" + c.reward + " " + db.config.currencyShort + ").", MsgType.Quest);
         }
 

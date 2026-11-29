@@ -88,7 +88,7 @@ namespace Arthalion
 
         public (int current, int target) BestiaryAchievementProgress() => Measure(db.monsters.Values.Where(m =>
             // Niebieski smok ma dwie wersje spotkania. Cień należy do Ostatniej Podróży.
-            !m.tags.Contains("ally") && m.id != "blue_dragon" && m.id != "shade_of_kainer" &&
+            !m.tags.Contains("ally") && !m.tags.Contains("pursuer") && m.id != "blue_dragon" && m.id != "shade_of_kainer" &&
             (m.id != "awakened_sleeper" || Var("crypt_ritual_stopped") == 0)),
             m => Kills(m.id) > 0 || (m.id == "wild_blue_dragon" && Kills("blue_dragon") > 0));
 

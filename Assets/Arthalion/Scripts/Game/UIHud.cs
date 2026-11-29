@@ -1408,14 +1408,29 @@ namespace Arthalion.UnityGame
                 float th = UIStyle.wrapSmall.CalcHeight(new GUIContent(tot), w);
                 var riskR = new Rect(x, y, w, th);
                 GUI.Label(riskR, tot, UIStyle.wrapSmall); y += th + 2;
-                if (riskR.Contains(mouse)) tooltipText = "<b>Ryzyko spotkań</b>\nSzacunkowa liczba zdarzeń na tej trasie.";
+                if (plan.pursuitPct > 0)
+                {
+                    string pur = UIStyle.Col("Pościg: " + plan.pursuitPct + "% na dzień.", UIStyle.bad);   // osobno od zwykłych spotkań (część 70)
+                    float purH = UIStyle.wrapSmall.CalcHeight(new GUIContent(pur), w);
+                    var purR = new Rect(x, y, w, purH);
+                    GUI.Label(purR, pur, UIStyle.wrapSmall); y += purH + 2;
+                    if (purR.Contains(mouse)) tooltipText = "<b>Pościg</b>\nŁowcy nagród (list gończy), paladyni korony (królobójstwo) albo inkwizytorzy (herezja) – szansa na dzień drogi, osobno od zwykłych spotkań.";
+                }
+                if (riskR.Contains(mouse)) tooltipText = "<b>Ryzyko spotkań</b>\nSzacunkowa liczba zdarzeń na tej trasie." + (plan.pursuitPct > 0 ? "\n" + UIStyle.Col("Pościg: " + plan.pursuitPct + "% na dzień.", UIStyle.bad) + " Łowcy nagród, paladyni korony albo inkwizytorzy – osobno od zwykłych spotkań." : "");
                 float prov = game.ProvisionDays();
-                string provTxt = "Prowiant w racjach: masz ~" + U.F(prov, 1) + " · zużyjesz ~" + plan.rations + (plan.feed > 0 ? " · obrok: " + game.CountItem("horse_feed") + "/" + plan.feed : "");
-                float ph = UIStyle.wrapSmall.CalcHeight(new GUIContent(provTxt), w);
-                var provR = new Rect(x, y, w, ph);
-                GUI.Label(provR, UIStyle.Col(provTxt, prov + 0.01f >= plan.rations ? UIStyle.parchment : UIStyle.bad), UIStyle.wrapSmall); y += ph + 4;
-                if (provR.Contains(mouse)) tooltipText = "<b>Prowiant</b>\nWyżywienie jest w cenie rejsu statkiem. Podczas takiego rejsu własny prowiant zostaje w ekwipunku.\n"
-                    + "Podczas marszu, jazdy wierzchem, przejazdu wozem i rejsu łodzią zużywasz " + Game.DailyRation + " pkt sytości z prowiantu na dobę.";
+                // gdy prowiantu brakuje, ostrzeżenie poniżej mówi to samo – zostaje tylko obrok dla wierzchowca
+                bool provShort = !string.IsNullOrEmpty(plan.provisionWarning);
+                string provTxt = provShort
+                    ? (plan.feed > 0 ? "Obrok: " + game.CountItem("horse_feed") + "/" + plan.feed : null)
+                    : "Prowiant w racjach: masz ~" + U.F(prov, 1) + " · zużyjesz ~" + plan.rations + (plan.feed > 0 ? " · obrok: " + game.CountItem("horse_feed") + "/" + plan.feed : "");
+                if (provTxt != null)
+                {
+                    float ph = UIStyle.wrapSmall.CalcHeight(new GUIContent(provTxt), w);
+                    var provR = new Rect(x, y, w, ph);
+                    GUI.Label(provR, UIStyle.Col(provTxt, prov + 0.01f >= plan.rations && !provShort ? UIStyle.parchment : UIStyle.bad), UIStyle.wrapSmall); y += ph + 4;
+                    if (provR.Contains(mouse)) tooltipText = "<b>Prowiant</b>\nWyżywienie jest w cenie rejsu statkiem. Podczas takiego rejsu własny prowiant zostaje w ekwipunku.\n"
+                        + "Podczas marszu, jazdy wierzchem, przejazdu wozem i rejsu łodzią zużywasz " + Game.DailyRation + " pkt sytości z prowiantu na dobę.";
+                }
                 if (!string.IsNullOrEmpty(plan.provisionWarning))
                 {
                     float height = UIStyle.wrapSmall.CalcHeight(new GUIContent(plan.provisionWarning), w);

@@ -515,7 +515,13 @@
     "act": "msg:Olbrzymi przechodzą obok, śmiejąc się z twojej ostrożności."
    }
   ],
-  "seasonMonths": []
+  "seasonMonths": [],
+  "routeLinks": [
+   "tessedorn|mglista_przelecz",
+   "tessedorn|grody_drimharow",
+   "tessedorn|gory_polnocne",
+   "grody_drimharow|gory_polnocne"
+  ]
  },
  {
   "id": "tessedorn_raiders",
@@ -526,11 +532,14 @@
   "routeTypes": [],
   "routeLinks": [
    "tessedorn|mglista_przelecz",
-   "tessedorn|grody_drimharow"
+   "tessedorn|grody_drimharow",
+   "tessedorn|gory_polnocne",
+   "grody_drimharow|gory_polnocne"
   ],
   "kingdoms": [],
   "monsters": {
-   "drimhar_warrior": 1
+   "drimhar_warrior": 1,
+   "mammoth_rider": 0.3
   },
   "minCount": 1,
   "maxCount": 2,
@@ -1026,6 +1035,85 @@
    {
     "text": "Przekonaj ich o niewinności (Ogłada)",
     "act": "check:oglada:80:heresy:-15,msg:Inkwizytor odjeżdża, choć nie wygląda na przekonanego.|fight"
+   }
+  ],
+  "seasonMonths": []
+ },
+ {
+  "id": "bounty_hunters",
+  "name": "Łowcy nagród",
+  "text": "Na trakcie czeka ktoś w kapturze, z kuszą przewieszoną przez ramię. „Znam tę twarz z listu gończego. Mogę cię przyprowadzić żywego… albo wygodniej.”",
+  "type": "toll",
+  "biomes": [],
+  "routeTypes": [
+   "road",
+   "trail",
+   "wild",
+   "pass"
+  ],
+  "kingdoms": [],
+  "monsters": {
+   "bounty_hunter": 2
+  },
+  "minCount": 1,
+  "maxCount": 2,
+  "weight": 0,
+  "minDanger": 0,
+  "loot": [],
+  "options": [
+   {
+    "text": "Przekup łowcę ({hunterbribe})",
+    "act": "hunterbribe",
+    "cond": "hunter:afford"
+   },
+   {
+    "text": "Nie stać mnie na łapówkę ({hunterbribe}).",
+    "act": "reply:Łowca zerka na twoją sakiewkę i uśmiecha się krzywo. „Za mało. Wolę nagrodę.”",
+    "cond": "hunter:poor"
+   },
+   {
+    "text": "To pomyłka (Ogłada)",
+    "act": "check:oglada:hunter:msg:Łowca mruczy coś o pomyłce i odjeżdża.,defer:hunter_next_day:10|fight",
+    "cond": "hunter:can"
+   },
+   {
+    "text": "Walcz!",
+    "act": "fight"
+   },
+   {
+    "text": "Uciekaj",
+    "act": "evade"
+   }
+  ],
+  "seasonMonths": []
+ },
+ {
+  "id": "paladin_pursuit",
+  "name": "Paladyni korony",
+  "text": "Z przeciwka nadjeżdżają jeźdźcy w białych tabardach z koroną na piersi. „W imieniu korony – stój, {g:królobójco|królobójczyni}!”",
+  "type": "toll",
+  "biomes": [],
+  "routeTypes": [
+   "road",
+   "trail"
+  ],
+  "kingdoms": [],
+  "monsters": {
+   "paladin": 2
+  },
+  "minCount": 2,
+  "maxCount": 2,
+  "weight": 0,
+  "minDanger": 0,
+  "loot": [],
+  "options": [
+   {
+    "text": "Walcz!",
+    "act": "fight"
+   },
+   {
+    "text": "Uciekaj",
+    "act": "evade"
    }
   ],
   "seasonMonths": []

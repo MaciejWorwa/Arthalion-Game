@@ -52,6 +52,8 @@ namespace Arthalion
                 bool hostile = a is MonsterActor ma && ma.summoned ? (o is MonsterActor om && !om.summoned && IsHostileToPlayer(o)) || (o is NpcActor on && on.hostile)
                     : (o == player ? ((a is MonsterActor && !KainerSpares(a) && !VultureAppeased(a)) || (a is NpcActor na && na.hostile)) : AreHostile(a, o));
                 if (!hostile) continue;
+                if (a is MonsterActor raider && raider.raidAttacker && o is NpcActor sheltered && RaidProtected(sheltered)) continue;   // napastnicy omijają ważnych mieszkańców
+                if (state.raid != null && !RaidFightAllowed(a, o)) continue;   // napad: walka z mieszkańcami tylko przy graczu
                 int d = P2.Cheb(a.Pos, o.Pos);
                 // Chłód grobu: nieumarli zauważają cię z połowy odległości
                 int sg = o == player && player.Has("grave_chill") && a is MonsterActor um && IsUnholy(um) && um.def.tags.Contains("undead") ? Math.Max(1, sight / 2) : sight;
@@ -107,7 +109,7 @@ namespace Arthalion
                 if (rng.Chance(0.4)) RandomStep(m, 6);
                 return 100;
             }
-            bool reactive = def.ai == "neutral" || def.ai == "passive";
+            bool reactive = (def.ai == "neutral" || def.ai == "passive") && !m.raidAttacker;
             if (reactive && !m.provoked && !string.IsNullOrEmpty(def.dialogue)) return 100;
             if (def.ai == "ambush" && !m.aware && !m.roadPatrol.HasValue)
             {
@@ -234,6 +236,7 @@ namespace Arthalion
                 return 100;
             }
             // brak celu
+            if (m.raidAttacker && RaiderAdvance(m)) return 100;   // napad: idzie na mieszkańców
             if (m.aware)
             {
                 m.lostTurns++;
@@ -292,6 +295,7 @@ namespace Arthalion
                     if (dist <= 1) { n.flipX = t.x < n.x; Attack(n, t); return 100; }
                     MoveToward(n, t.Pos); return 100;
                 }
+                if (t == null && RaidActiveHere && NearestRaider(n.Pos, 40) is MonsterActor raider) { RaidStepToward(n, raider.Pos); return 100; }   // napad: straż biegnie na odsiecz
             }
             else
             {
@@ -299,7 +303,7 @@ namespace Arthalion
                 foreach (var o in level.actors)
                     if (!o.dead && o is MonsterActor mo && (mo.def.ai == "aggressive" || mo.aware) && !mo.summoned && P2.Cheb(o.Pos, n.Pos) <= 3) { StepAway(n, o.Pos); return 100; }
             }
-            if (n.role == "king" || n.role == "priest" || n.role == "innkeeper" || n.role == "smith" || n.role == "merchant" || n.role == "alchemist" || n.role == "captain" || n.role == "stablemaster")
+            if (n.role == "king" || n.paladin || n.role == "priest" || n.role == "innkeeper" || n.role == "smith" || n.role == "merchant" || n.role == "alchemist" || n.role == "captain" || n.role == "stablemaster")
             {
                 if (P2.Cheb(n.Pos, n.home) > 1) MoveToward(n, n.home);
                 return 100;

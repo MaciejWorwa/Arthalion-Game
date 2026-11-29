@@ -53,7 +53,8 @@ namespace Arthalion
             // reakcje na gracza – mają pierwszeństwo, bo mówią coś o nim
             if (pc.heresy >= 30) CollectTexts(react, "bark_heretic_");
             var loc = db.Location(state.location);
-            if (loc != null && loc.kingdom != null && Var("wanted_" + loc.kingdom) > 0) CollectTexts(react, "bark_wanted_");
+            if (loc != null && loc.kingdom != null && Regicide(loc.kingdom)) CollectTexts(react, "bark_regicide_");
+            else if (loc != null && loc.kingdom != null && Var("wanted_" + loc.kingdom) > 0) CollectTexts(react, "bark_wanted_");
             if (pc.hp < stats.MaxHp * 0.4f) CollectTexts(react, "bark_hurt_");
             if (pc.level >= 8) CollectTexts(react, "bark_famous_");
             if (pc.kainerMarks > 0) CollectTexts(react, "bark_kainer_");

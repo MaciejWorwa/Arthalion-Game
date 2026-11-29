@@ -279,8 +279,9 @@ namespace Arthalion.UnityGame
             for (int i = 0; i < ks.Length; i++)
             {
                 int rep = U.GetOr(game.state.reputation, ks[i]);
-                string wanted = game.Var("wanted_" + ks[i]) > 0 ? UIStyle.Col(" (list gończy!)", UIStyle.bad) : "";
-                var kr = new Rect(x3 + (i % 2) * (colW / 2), y3 + (i / 2) * 20, colW / 2, 20);
+                // list gończy jako krótki znacznik – szczegóły (punkty, nagroda, wygaśnięcie) w dymku; pełny napis nachodził na sąsiednią kolumnę
+                string wanted = game.CrimeTier(ks[i]) > 0 ? UIStyle.Col(" (list)", UIStyle.bad) : "";
+                var kr = new Rect(x3 + (i % 2) * (colW / 2), y3 + (i / 2) * 20, colW / 2 - 6, 20);
                 if (kr.Contains(Event.current.mousePosition)) { GUI.color = new Color(1f, 0.85f, 0.45f, 0.12f); GUI.DrawTexture(kr, SpriteLib.White); GUI.color = Color.white; tooltipText = RepTip(ks[i]); }
                 GUI.Label(kr, game.KingdomName(ks[i]) + ": " + UIStyle.Col(rep.ToString(), rep >= 0 ? UIStyle.good : UIStyle.bad) + wanted, UIStyle.labelSmall);
             }
@@ -449,7 +450,8 @@ namespace Arthalion.UnityGame
             string next = rep >= 40 ? null : rep >= 20 ? "Od 40: ceny −15%." : rep > -5 ? "Od 20: ceny −8%." : rep > -20 ? "Od −4: ceny bez zmian." : "Od −19: ceny +12%.";
             if (next != null) sb.Append("\n").Append(UIStyle.Col(next, UIStyle.dim));
             sb.Append("\n").Append(UIStyle.Col("Rośnie za kontrakty i zadania, spada za przestępstwa.", UIStyle.dim));
-            if (game.Var("wanted_" + k) > 0) sb.Append("\n").Append(UIStyle.Col("List gończy: straż w osadach tego królestwa cię rozpozna. Wygasa z czasem.", UIStyle.bad));
+            string wantedInfo = game.WantedInfoText(k);
+            if (wantedInfo != null) sb.Append("\n").Append(UIStyle.Col(wantedInfo + " Straż w osadach tego królestwa cię rozpozna" + (game.CrimeTier(k) >= 3 ? " i zaatakuje." : "."), UIStyle.bad));
             return sb.ToString();
         }
 

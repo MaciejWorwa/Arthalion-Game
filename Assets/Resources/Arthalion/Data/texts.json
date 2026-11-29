@@ -502,5 +502,15 @@
  "bark_local_keep_1": "Mówią, że Klucz jest po naszej stronie. A warta dalej podwójna.",
  "bark_local_dark_1": "Po zmroku trzymaj się palisady. Na zachodnią drogę dziś nie wychodź.",
  "bark_story_dragon_peace_1": "Widzieli błękit nad przełęczą. Bormfar od tej pory nie mówi, że mu się przyśniło.",
- "bark_story_dragon_slain_1": "Od kilku nocy cisza nad Grzbietami. Jeden łowca wrócił z łuską taką jak na starych szkicach."
+ "bark_story_dragon_slain_1": "Od kilku nocy cisza nad Grzbietami. Jeden łowca wrócił z łuską taką jak na starych szkicach.",
+ "pursuit_hunter_1": "Kapturnik unosi kuszę. „Za twoją głowę dają {bounty}. Dobry dzień na robotę.”",
+ "pursuit_hunter_2": "„List gończy nie kłamie. Pójdziesz po dobroci czy po złości?”",
+ "pursuit_hunter_3": "„Nic osobistego. Taka praca.”",
+ "pursuit_paladin_1": "„Zaprzysięgliśmy bronić korony. Ty ją {g:zhańbiłeś|zhańbiłaś}.”",
+ "pursuit_paladin_2": "„Bogowie widzieli, co {g:zrobiłeś|zrobiłaś}. Teraz zobaczy to nasz buzdygan.”",
+ "pursuit_paladin_3": "„Stój w imię króla, którego nie zdołałeś już obronić!”",
+ "bark_regicide_1": "To {g:ten|ta}, co {g:zabił|zabiła} króla! Straż!",
+ "bark_regicide_2": "Królobójca! Bogowie, w naszym mieście!",
+ "bark_regicide_3": "Krew króla na jego rękach… Uciekajcie!",
+ "bark_regicide_4": "Paladyni już na ciebie czekają, {g:królobójco|królobójczyni}."
 }

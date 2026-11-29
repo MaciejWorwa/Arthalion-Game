@@ -56,7 +56,7 @@ namespace Arthalion
 
         public int PickpocketChance(NpcActor n)
         {
-            float ch = 35 + (stats.Attr("zrecznosc") - 5) * 5 + stats.Skill("stealth") * 0.5f - RoleAlertness(n.role) + stats.Mod("pickpocket") * 100;   // Lepkie palce
+            float ch = 25 + (stats.Attr("zrecznosc") - 5) * 5 + stats.Skill("stealth") * 0.5f - RoleAlertness(n.role) + stats.Mod("pickpocket") * 100;   // Lepkie palce
             if (Calendar.IsNight(state.time) || level.dark) ch += 8;
             if (n.Has("sleep") || n.Has("stun") || n.Has("paralyze")) ch += 40;
             return Math.Max(5, U.Clamp((int)ch, 5, 95) - PickpocketExtraAlertness(n));
@@ -247,6 +247,8 @@ namespace Arthalion
             public List<ItemStack> stolenItems = new List<ItemStack>();
             public bool jailHere, talkTried;
             public bool wanted;            // zatrzymanie z listu gończego (nie przyłapanie na gorącym uczynku)
+            public int tier = 1;           // stopień przestępstwa (część 70): 1 – grzywna/odsiadka/wykręcenie się/walka, 2 – poddanie się/łaska/walka
+            public int points;             // punkty listu gończego w chwili zatrzymania
         }
         public ArrestInfo arrest;
 
@@ -265,8 +267,9 @@ namespace Arthalion
             if (items != null) ar.stolenItems.AddRange(items);
             ar.offences = Offences(ar.kingdom);
             int itemsValue = 0; foreach (var it in ar.stolenItems) itemsValue += db.Item(it.id)?.value ?? 0;
-            ar.fine = stolenGold + FineCost(30 + stolenGold + itemsValue + ar.offences * 25 + state.pc.level * 3);   // zwrot skradzionego + kara (tylko kara tańsze z talentem)
-            ar.hours = Math.Min(72, 12 + ar.offences * 12 + (stolenGold + itemsValue) / 20);
+            int loot = stolenGold + itemsValue;
+            ar.fine = stolenGold + FineCost(50 + 2 * loot + 40 * ar.offences + 8 * state.pc.level);   // zwrot łupu + kara (tylko kara tańsza z talentem)
+            ar.hours = Math.Min(72, 12 + 12 * ar.offences + loot / 15);
             ar.jailHere = officer != null && level.entries.ContainsKey("jail") && level.jailX0 >= 0;
             ar.talkChance = Math.Max(5, Math.Min(85, (int)(20 + (stats.Attr("oglada") - 5) * 7 + stats.Skill("trade") * 0.25f + stats.Mod("persuade") * 100 - ar.offences * 10 - (stolenGold + itemsValue > 50 ? 10 : 0))));
             // ofiara i straż zatrzymują się przy złodzieju
@@ -288,11 +291,8 @@ namespace Arthalion
         void AddOffence(string kingdom, int rep)
         {
             SetVar("offences_" + (kingdom ?? "none"), Offences(kingdom) + 1);
-            if (!string.IsNullOrEmpty(kingdom)) U.Add(state.reputation, kingdom, -rep);
+            if (!string.IsNullOrEmpty(kingdom)) AddRep(kingdom, -rep);
         }
-
-        /// <summary>Grzywna z listu gończego (ta sama co u strażnika w rozmowie).</summary>
-        public int WantedFine(string kingdom) => FineCost(Math.Max(20, Var("wanted_" + kingdom) * 2));
 
         /// <summary>Zysk reputacji z zadań i rozmów (Gładka mowa: +20%); straty bez zmian.</summary>
         public int RepGain(int amount) => amount > 0 ? (int)Math.Round(amount * (1 + Math.Max(0f, stats.Mod("rep_gain")))) : amount;
@@ -300,49 +300,139 @@ namespace Arthalion
         /// <summary>Grzywna albo łapówka po zniżce z talentów (Gładka mowa: −30%).</summary>
         public int FineCost(int amount) => Math.Max(1, (int)Math.Round(amount * (1 - U.Clamp(stats.Mod("fine_discount"), 0f, 0.9f))));
 
-        /// <summary>Strażnik, który zobaczy poszukiwanego, zatrzymuje go: grzywna, areszt, wykręcenie się albo walka.</summary>
+        /// <summary>Strażnik, który zobaczy poszukiwanego, zatrzymuje go (stopień 1–2: okno zatrzymania). Stopień 3 – bez okna: straż i paladyni od razu wrodzy.</summary>
         internal void CheckWantedGuards()
         {
             if (arrest != null || dialogue != null || level == null || !level.settlement || level.depth != 0 || player.dead) return;
             var loc = db.Location(level.locationId);
-            if (loc?.kingdom == null || Var("wanted_" + loc.kingdom) <= 0) return;
+            if (loc?.kingdom == null) return;
+            int tier = CrimeTier(loc.kingdom);
+            if (tier == 0) return;
             if (state.jail != null && !state.jail.served && !state.jail.escaped && state.jail.loc == level.locationId) return;
-            if (Var("wanted_pass_" + level.locationId) > 0) return;   // wykręcił się – do następnej wizyty
+            if (tier < 3 && Var("wanted_pass_" + level.locationId) > 0) return;   // wykręcił się – do następnej wizyty
+            if (GuardsFighting()) return;                                          // straż już walczy – nikt nie zatrzymuje
             int reach = player.Has("stealth") ? 2 : 5;
             foreach (var a in level.actors)
             {
                 if (!(a is NpcActor g) || g.dead || g.hostile || g.role != "guard" || g.Has("sleep") || g.Has("stun")) continue;
                 if (P2.Cheb(g.Pos, player.Pos) > reach || !Fov.LineOfSight(level, g.Pos, player.Pos)) continue;
-                WantedStop(g, loc.kingdom);
+                if (tier >= 3)
+                {
+                    BreakStealth(); autoPath = null;
+                    Msg(g.name + " (straż): „To " + (Regicide(loc.kingdom) ? "królobójca" : "wróg korony") + "! Brać " + (state.pc.gender == "f" ? "ją" : "go") + "!”", MsgType.Bad);
+                    HostileGuards();
+                    return;
+                }
+                WantedStop(g, loc.kingdom, "list gończy", null);
                 return;
             }
         }
 
-        void WantedStop(NpcActor guard, string kingdom)
+        /// <summary>Uzupełnia zatrzymanie (stopień, grzywna, odsiadka, szansa wykręcenia się) wg bieżących punktów listu gończego.</summary>
+        void FillWantedArrest(ArrestInfo ar)
+        {
+            int pts = WantedPoints(ar.kingdom);
+            ar.points = pts;
+            ar.tier = Math.Max(1, Math.Min(2, CrimeTier(ar.kingdom)));
+            ar.offences = Offences(ar.kingdom);
+            ar.jailHere = level.entries.ContainsKey("jail") && level.jailX0 >= 0;
+            if (ar.tier == 1)
+            {
+                ar.fine = FineCost(FineTier1(pts));
+                ar.hours = HoursTier1(pts, ar.offences);
+                ar.talkChance = Math.Max(5, Math.Min(60, (int)(10 + (stats.Attr("oglada") - 5) * 6 + stats.Skill("trade") * 0.2f + stats.Mod("persuade") * 100 - ar.offences * 10)));
+            }
+            else
+            {
+                ar.fine = FineCost(FineTier2(pts));
+                ar.hours = HoursTier2(pts);
+                ar.talkChance = PleaChance(ar.offences);
+            }
+        }
+
+        /// <summary>Szansa wymodlenia łaski przy stopniu 2: clamp(5 + (Ogłada − 5)×4 + handel×0,2 + perswazja×100 − wykroczenia×10, 5, 60).</summary>
+        int PleaChance(int offences)
+            => Math.Max(5, Math.Min(60, (int)(5 + (stats.Attr("oglada") - 5) * 4 + stats.Skill("trade") * 0.2f + stats.Mod("persuade") * 100 - offences * 10)));
+
+        void WantedStop(NpcActor guard, string kingdom, string crime, NpcActor victim)
         {
             BreakStealth();
             autoPath = null;
-            var ar = new ArrestInfo { victim = null, officer = guard, crime = "list gończy", kingdom = kingdom, wanted = true };
-            ar.offences = Offences(kingdom);
-            ar.fine = WantedFine(kingdom);
-            ar.hours = Math.Min(72, 12 + Var("wanted_" + kingdom) / 10 + ar.offences * 6);
-            ar.jailHere = level.entries.ContainsKey("jail") && level.jailX0 >= 0;
-            ar.talkChance = Math.Max(5, Math.Min(60, (int)(10 + (stats.Attr("oglada") - 5) * 6 + stats.Skill("trade") * 0.2f + stats.Mod("persuade") * 100 - ar.offences * 10)));
+            var ar = new ArrestInfo { victim = victim, officer = guard, crime = crime, kingdom = kingdom, wanted = true };
+            FillWantedArrest(ar);
             arrest = ar;
-            Msg(guard.name + " (straż): „Stój! Twoja twarz wisi na liście gończym.”", MsgType.Bad);
+            Msg(guard.name + (crime == "list gończy" ? " (straż): „Stój! Twoja twarz wisi na liście gończym.”" : " (straż): „Stój! W imieniu prawa!”"), MsgType.Bad);
             OnOpenScreen?.Invoke("arrest");
         }
 
         /// <summary>Po rozliczeniu listu gończego straż w osadzie znów jest spokojna.</summary>
         void ClearWanted(string kingdom)
         {
-            if (!string.IsNullOrEmpty(kingdom)) SetVar("wanted_" + kingdom, 0);
+            ResetWanted(kingdom);
             foreach (var a in level.actors) if (a is NpcActor n && n.role == "guard" && !n.dead) n.hostile = false;
+        }
+
+        // ================================================================= przestępstwa (część 70)
+        /// <summary>Przestępstwo gracza w osadzie: punkty i reputacja w królestwie, potem reakcja – straż, która widzi, zatrzymuje (stopień ≤ 2),
+        /// bez świadka ze straży ofiara się broni, a zatrzyma pierwszy strażnik, który zobaczy. Stopień 3 – straż od razu wroga.</summary>
+        public void Crime(NpcActor victim, string what, int points = 40, int rep = 5, bool murder = false)
+        {
+            var loc = db.Location(level.locationId);
+            string kingdom = loc?.kingdom ?? "";
+            if (!string.IsNullOrEmpty(kingdom))
+            {
+                AddWanted(kingdom, points);
+                if (rep > 0) AddRep(kingdom, -rep);
+                if (murder) SetVar("murder_" + kingdom, 1);
+            }
+            if (victim != null) victim.crimeCharged += points;
+            CrimeReaction(victim, what, kingdom);
+        }
+
+        void CrimeReaction(NpcActor victim, string what, string kingdom)
+        {
+            int tier = string.IsNullOrEmpty(kingdom) ? 3 : CrimeTier(kingdom);   // osada bez królestwa: dawne zasady – od razu walka
+            if (tier >= 3)
+            {
+                if (arrest != null) { arrest = null; OnOpenScreen?.Invoke("arrest_end"); }
+                Msg("Popełniasz przestępstwo (" + what + ")! Straż " + LocName(level.locationId) + " rusza na ciebie.", MsgType.Bad);
+                HostileGuards();
+                if (victim != null && !victim.dead) victim.hostile = true;
+                return;
+            }
+            if (arrest != null) { FillWantedArrest(arrest); return; }   // okno już otwarte (np. cios zabija ofiarę w tej samej akcji)
+            var witness = GuardsFighting() ? null : GuardWitness();
+            if (witness != null)
+            {
+                Msg("Popełniasz przestępstwo (" + what + ")! " + witness.name + " to widzi.", MsgType.Bad);
+                WantedStop(witness, kingdom, what, victim);
+                return;
+            }
+            Msg("Popełniasz przestępstwo (" + what + ")!" + (GuardsFighting() ? "" : " Nikt ze straży tego nie widział – ale list gończy rośnie, a pierwszy strażnik, który cię zobaczy, zatrzyma cię."), MsgType.Bad);
+            if (victim != null && !victim.dead) victim.hostile = true;
+        }
+
+        /// <summary>Zabójstwo mieszkańca przez gracza: stawka wg ofiary (mieszkaniec 100 pkt/−15, strażnik 120/−15, nazwany, szlachcic lub kapłan 200/−25,
+        /// król – królobójstwo). Naliczone już za tę ofiarę punkty (napaść) są odejmowane, żeby suma wyszła równa stawce.</summary>
+        void MurderCrime(NpcActor n)
+        {
+            string kingdom = db.Location(level.locationId)?.kingdom ?? "";
+            if (n.role == "king")
+            {
+                if (arrest != null) { arrest = null; OnOpenScreen?.Invoke("arrest_end"); }
+                RegicideDeed(n, kingdom);
+                return;
+            }
+            int pts = 100, rep = 15; string what = "morderstwo";
+            if (n.role == "guard") { pts = 120; what = "zabójstwo strażnika"; }
+            else if ((!n.generic && n.npcId != null) || n.role == "noble" || n.role == "priest") { pts = 200; rep = 25; what = "zabójstwo"; }
+            int already = n.crimeCharged;
+            Crime(n, what, Math.Max(0, pts - already), Math.Max(0, rep - (already > 0 ? 5 : 0)), murder: true);
         }
 
         public bool ArrestPay()
         {
-            var ar = arrest; if (ar == null) return false;
+            var ar = arrest; if (ar == null || ar.tier >= 2) return false;
             if (ar.wanted)
             {
                 if (state.pc.gold < ar.fine) { Msg("Nie masz tylu pieniędzy.", MsgType.Bad); return false; }
@@ -365,10 +455,26 @@ namespace Arthalion
             return true;
         }
 
+        /// <summary>Stopień 1: wykręcenie się (porażka – grzywna ×1,5, +12 h). Stopień 2: prośba o łaskę (jedna próba – sukces: odsiadka ×0,5, porażka: +12 h, maks. 120).</summary>
         public void ArrestTalk()
         {
             var ar = arrest; if (ar == null || ar.talkTried) return;
             ar.talkTried = true;
+            if (ar.tier >= 2)
+            {
+                if (rng.Next(100) < ar.talkChance)
+                {
+                    ar.hours = Math.Max(1, (int)Math.Round(ar.hours * 0.5));
+                    Msg((ar.officer?.name ?? "Strażnik") + " długo milczy. „Dobra. Powiem w sądzie, że {g:okazałeś|okazałaś} skruchę.” Odsiadka skrócona do " + ar.hours + " godz.", MsgType.Good);
+                    TrainSkill("trade", 0.8f, 50);
+                }
+                else
+                {
+                    ar.hours = Math.Min(120, ar.hours + 12);
+                    Msg((ar.officer?.name ?? "Strażnik") + ": „Łaski? Za krew się płaci.” Wyrok rośnie do " + ar.hours + " godz.", MsgType.Bad);
+                }
+                return;
+            }
             if (ar.wanted && rng.Next(100) < ar.talkChance)
             {
                 Msg((ar.officer?.name ?? "Strażnik") + " jeszcze raz patrzy na list i na ciebie. „Rysownik się postarał… Idź. Ale przy bramie spytają cię znowu.”", MsgType.Good);
@@ -393,25 +499,27 @@ namespace Arthalion
             Msg((ar.officer?.name ?? "Strażnik") + ": „Za głupca mnie masz? Kara rośnie.”", MsgType.Bad);
         }
 
+        /// <summary>Opór przy zatrzymaniu: +40 pkt, reputacja −5, straż (i poszkodowany) rzuca się na gracza.</summary>
         public void ArrestFight()
         {
             var ar = arrest; if (ar == null) return;
             arrest = null;
             OnOpenScreen?.Invoke("arrest_end");
-            if (ar.wanted)
+            if (!string.IsNullOrEmpty(ar.kingdom))
             {
-                Msg("Stawiasz opór. Straż " + LocName(level.locationId) + " rusza na ciebie.", MsgType.Bad);
-                foreach (var a in level.actors) if (a is NpcActor n && !n.dead && n.role == "guard") n.hostile = true;
-                return;
+                AddWanted(ar.kingdom, 40);
+                AddRep(ar.kingdom, -5);
             }
-            Crime(ar.victim, ar.crime);
-            if (ar.victim != null) ar.victim.hostile = true;
-            if (ar.officer != null) ar.officer.hostile = true;
+            Msg("Stawiasz opór. Straż " + LocName(level.locationId) + " rusza na ciebie.", MsgType.Bad);
+            HostileGuards();
+            if (ar.victim != null && !ar.victim.dead) ar.victim.hostile = true;
+            if (ar.officer != null && !ar.officer.dead) ar.officer.hostile = true;
         }
 
+        /// <summary>Stopień 1: odsiadka (areszt w osadzie albo dyby, połowa czasu).</summary>
         public void ArrestJail()
         {
-            var ar = arrest; if (ar == null) return;
+            var ar = arrest; if (ar == null || ar.tier >= 2) return;
             arrest = null;
             OnOpenScreen?.Invoke("arrest_end");
             ReturnStolen(ar);
@@ -420,13 +528,29 @@ namespace Arthalion
             Imprison(ar);
         }
 
-        /// <summary>Bez aresztu w osadzie – dyby na placu (czas mija, wstyd, bez konfiskaty).</summary>
+        /// <summary>Stopień 2: „Poddaj się” – grzywna i odsiadka razem; gdy brak talorów, zabierają wszystkie.</summary>
+        public void ArrestSurrender()
+        {
+            var ar = arrest; if (ar == null || ar.tier < 2) return;
+            arrest = null;
+            OnOpenScreen?.Invoke("arrest_end");
+            var c = state.pc;
+            int pay = Math.Min(c.gold, ar.fine);
+            c.gold -= pay;
+            Msg(pay >= ar.fine ? "Płacisz grzywnę (" + Money(pay) + ") i oddajesz się w ręce straży."
+                : "Za mało na grzywnę (" + Money(ar.fine) + ") – strażnicy zabierają wszystko, co masz: " + Money(pay) + ".", MsgType.Bad);
+            AddOffence(ar.kingdom, 3);
+            if (!ar.jailHere) { Stocks(ar); ClearWanted(ar.kingdom); return; }
+            Imprison(ar);
+        }
+
+        /// <summary>Bez aresztu w osadzie – dyby na placu (czas mija, wstyd, bez konfiskaty): stopień 1 połowa wyroku, stopień 2 pełny.</summary>
         void Stocks(ArrestInfo ar)
         {
-            int h = Math.Max(4, ar.hours / 2);
+            int h = ar.tier >= 2 ? ar.hours : Math.Max(4, ar.hours / 2);
             Msg("Zakuwają cię w dyby na placu na " + h + " godz. Dzieci rzucają w ciebie zgniłymi jabłkami.", MsgType.Bad);
             WorkFor(h * 60);
-            Msg("Sołtys każe cię wypuścić. Wolny – ale ludzie długo będą pamiętać.", MsgType.Info);
+            Msg("Sołtys każe cię wypuścić. {g:Wolny|Wolna} – ale ludzie długo będą pamiętać.", MsgType.Info);
         }
 
         public int NowMinutes => state.time.day * 1440 + state.time.minute;
@@ -452,7 +576,7 @@ namespace Arthalion
             var c = state.pc;
             var j = new JailState
             {
-                loc = level.locationId, kingdom = ar.kingdom, hours = ar.hours, releaseAt = NowMinutes + ar.hours * 60,
+                loc = level.locationId, kingdom = ar.kingdom, hours = ar.hours, releaseAt = NowMinutes + ar.hours * 60, tier = Math.Max(1, ar.tier),
                 cellX0 = level.jailX0, cellY0 = level.jailY0, cellX1 = level.jailX1, cellY1 = level.jailY1
             };
             if (!(FindFreeSpotNear(level.entries["jail"], p => j.InCell(p.x, p.y)) is P2 cell))
@@ -476,17 +600,62 @@ namespace Arthalion
             state.jail = j;
             BreakStealth();
             foreach (var a in level.actors) if (a is NpcActor n && (n.role == "guard" || n == ar.victim)) n.hostile = false;
-            if (!string.IsNullOrEmpty(ar.kingdom)) SetVar("wanted_" + ar.kingdom, 0);
+            ResetWanted(ar.kingdom);
             player.x = cell.x; player.y = cell.y;
             CompanionOnImprison();
             ApplyJailToLevel();
             stats.Recalc();
             UpdateVisibility();
             Msg("Strażnicy odbierają ci sakiewkę, broń i plecak (trafią do depozytu) i zatrzaskują kratę celi. Wyrok: " + ar.hours + " godz.", MsgType.Bad);
-            Msg("Możesz odsiedzieć wyrok (R – odpoczynek/sen) albo spróbować ucieczki" + (hidLockpick ? " – strażnicy przeoczyli wytrych w cholewie twojego buta…" : ".") , MsgType.Info);
-            Journal("Trafiłem do aresztu w " + LocName(j.loc) + " (" + ar.crime + ").");
+            Msg("Możesz odsiedzieć wyrok (R – odpoczynek/sen) albo spróbować ucieczki" + (hidLockpick ? " – strażnicy przeoczyli wytrych w cholewie twojego buta…" : "."), MsgType.Info);
+            Journal("{g:Trafiłem|Trafiłam} do aresztu w " + LocName(j.loc) + " (" + ar.crime + ").");
             OnLevelChanged?.Invoke();
         }
+
+        /// <summary>Gracz siedzi teraz w celi (wyrok trwa, jest na tym poziomie).</summary>
+        internal bool InJailNow => state.jail is JailState j && !j.served && !j.escaped && level != null && level.locationId == j.loc && level.depth == 0 && j.InCell(player.x, player.y);
+
+        /// <summary>Szansa wyważenia kraty bez wytrycha: (Siła − 15) × 1,5%, najwyżej 15% – ostateczność dla bardzo silnych.</summary>
+        public int ForceCellChance => U.Clamp((int)((stats.Attr("sila") - 15) * 1.5f), 0, 15);
+        public const int ForceCellCooldownMinutes = 120, ForceCellPenaltyHours = 12;
+
+        /// <summary>Wyważenie kraty celi (bez wytrycha): Siła, raz na 2 godz. Porażka hałasuje – strażnik w pobliżu słyszy (50%) i dokłada 12 godz. wyroku.</summary>
+        internal void ForceCellDoor(MapObject o)
+        {
+            var j = state.jail;
+            if (j == null) return;
+            if (NowMinutes < Var("jail_force_at")) { Msg("Ręce jeszcze drżą po ostatniej próbie. Krata poczeka – spróbuj za jakiś czas.", MsgType.Info); return; }
+            SetVar("jail_force_at", NowMinutes + ForceCellCooldownMinutes);
+            if (rng.Next(100) < ForceCellChance)
+            {
+                o.locked = false; o.open = true;
+                Msg("Zapierasz się o pręty. Zawias kraty puszcza z jękiem – droga wolna. Teraz po cichu…", MsgType.Good);
+                SaveObjectState(o);
+            }
+            else
+            {
+                bool heard = false;
+                foreach (var a in level.actors)
+                    if (a is NpcActor g && g.role == "guard" && !g.dead && !g.hostile && !g.Has("sleep") && P2.Cheb(g.Pos, player.Pos) <= 12) { heard = rng.Chance(0.5); break; }
+                if (heard)
+                {
+                    j.hours += ForceCellPenaltyHours; j.releaseAt += ForceCellPenaltyHours * 60;
+                    Msg("Klucznik wali pałką w kratę: „Jeszcze raz, a posiedzisz dłużej!” Wyrok +" + ForceCellPenaltyHours + " godz.", MsgType.Bad);
+                }
+                else Msg("Krata trzeszczy, ale trzyma.", MsgType.Info);
+            }
+            EndPlayerAction(100);
+        }
+
+        /// <summary>Koszt odsiadki (po pełnym wyroku): Osłabienie na połowę czasu wyroku (co najmniej 6 godz.). Nie mija w podróży – trzeba je przeczekać.</summary>
+        void JailToll(JailState j)
+        {
+            int hours = JailWeaknessHours(j.hours);
+            AddStatus(player, "weakened", hours * 3600 / Math.Max(1, db.config.secondsPerTurn));
+            Msg("Dni w celi zrobiły swoje – przez " + hours + " godz. jesteś {g:osłabiony|osłabiona}.", MsgType.Bad);
+        }
+
+        public static int JailWeaknessHours(int sentenceHours) => Math.Max(6, (sentenceHours + 1) / 2);
 
         /// <summary>Stan kraty celi i skrzyni z depozytem wg wyroku (po wczytaniu poziomu albo zmianie stanu).</summary>
         public void ApplyJailToLevel()
@@ -560,9 +729,10 @@ namespace Arthalion
                 {
                     j.served = true;
                     ApplyJailToLevel();
-                    if (!string.IsNullOrEmpty(j.kingdom)) SetVar("wanted_" + j.kingdom, 0);
+                    ResetWanted(j.kingdom);
                     Msg("Zgrzyt klucza w zamku. Klucznik: „{g:Odsiedziałeś|Odsiedziałaś} swoje. Rzeczy odbierz z depozytu – skrzynia przy kracie.”", MsgType.Good);
-                    Journal("Odsiedziałem wyrok w " + LocName(j.loc) + ".");
+                    JailToll(j);
+                    Journal("{g:Odsiedziałem|Odsiedziałam} wyrok w " + LocName(j.loc) + ".");
                     return;
                 }
                 if (state.pc.food < 35) state.pc.food = 35;   // miska kaszy i woda od klucznika
@@ -592,8 +762,13 @@ namespace Arthalion
             if (j.wantedSet) return;
             j.wantedSet = true;
             if (level != null && level.locationId == j.loc) foreach (var a in level.actors) if (a is NpcActor n && n.role == "guard") n.hostile = true;
-            if (!string.IsNullOrEmpty(j.kingdom)) { SetVar("wanted_" + j.kingdom, Var("wanted_" + j.kingdom) + 80); U.Add(state.reputation, j.kingdom, -5); }
-            Journal("Uciekłem z aresztu w " + LocName(j.loc) + " – wystawiono list gończy.");
+            if (!string.IsNullOrEmpty(j.kingdom))
+            {
+                AddWanted(j.kingdom, 80);
+                AddRep(j.kingdom, -5);
+                if (j.tier >= 2) SetVar("murder_" + j.kingdom, 1);   // ucieczka zachowuje stopień wyroku
+            }
+            Journal("{g:Uciekłem|Uciekłam} z aresztu w " + LocName(j.loc) + " – wystawiono list gończy.");
         }
 
         /// <summary>Opuszczenie lokacji z aresztem przed końcem wyroku = ucieczka.</summary>

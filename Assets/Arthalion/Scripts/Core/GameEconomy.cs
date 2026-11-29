@@ -575,7 +575,7 @@ namespace Arthalion
             TrainSkill(craftSkill, station == "alchemy" ? 0.6f : station == "forge" ? 1.0f : 0.3f, r.skill + 15);
             int cxp = CraftXp(r, stats.Skill(craftSkill));
             if (cxp > 0) GainXp(cxp);
-            Msg("Praca zajęła " + Dur(minutes) + ".", MsgType.Info);
+            Msg("Praca zajęła " + DurEnd(minutes), MsgType.Info);
             return null;
         }
 

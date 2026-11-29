@@ -137,6 +137,7 @@ namespace Arthalion
         public int pendingTurns;   // ile tur jeszcze zbiera moc
         public string role;        // rola w starciu z celem: runner, escort, guide, ritualist, raider, hunter
         public bool companion;     // oswojone zwierzę gracza (stan w GameState.companion)
+        public bool raidAttacker;  // napastnik z napadu na osadę (Core/GameRaids.cs)
         public bool tameTried;     // była już próba oswojenia
         public bool tameBlocked;   // zaatakowane / zranione przez gracza lub towarzysza – nie da się oswoić
         public int levelOverride;  // towarzysz: poziom rośnie z postacią
@@ -164,10 +165,13 @@ namespace Arthalion
         public string outfit;
         public string gender = "m";
         public int level = 3;
+        public int crimeCharged;      // pkt listu gończego już naliczone za tę ofiarę (napaść przed zabójstwem – różnicę dolicza Kill)
+        public bool paladin;          // paladyn przy tronie: strażnik (role == guard) z silniejszymi statystykami i własną grafiką
+        public MonsterDef combat;     // statystyki bojowe paladyna (ScaledDef); u zwykłych mieszkańców null
         /// <summary>Ciało do złożenia wyglądu (warstwy body_npc_*); sam wygląd – Looks.ForNpc.</summary>
-        public override string Sprite => "npc_" + (race ?? "human") + "_" + (Looks.NpcBodies.Contains(role ?? "") ? role : "villager") + "_" + gender;
+        public override string Sprite => paladin ? "paladin" : "npc_" + (race ?? "human") + "_" + (Looks.NpcBodies.Contains(role ?? "") ? role : "villager") + "_" + gender;
         public override int Level => level;
-        public string Title => def != null ? def.title : RoleName(role, gender);
+        public string Title => def != null ? def.title : paladin ? (gender == "f" ? "Paladynka" : "Paladyn") : RoleName(role, gender);
         public static string RoleName(string role, string gender = "m")
         {
             if (gender == "f")

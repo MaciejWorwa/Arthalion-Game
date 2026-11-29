@@ -12,7 +12,7 @@ P = {
  "zielona_gran":("nw",850,1520),"walendorn":("nw",1060,1530),"vindil":("s",233,348),"niltharen":("s",330,405),
  "evankan":("ne",140,1325),"arkwell":("ne",215,1420),"jesionowy_dwor":("ne",130,1490),"argent":("s",583,352),"atelborn":("ne",335,1225),
  # Galithia / północ
- "grody_drimharow":("ne",150,430),"tessedorn":("ne",111,542),"mglista_przelecz":("ne",175,820),"zelazny_fort":("ne",210,875),"kazallach":("ne",440,955),"durvan":("ne",420,1055),
+ "grody_drimharow":("ne",150,430),"gory_polnocne":("nw",1095,410),"tessedorn":("ne",111,542),"mglista_przelecz":("ne",175,820),"zelazny_fort":("ne",210,875),"kazallach":("ne",440,955),"durvan":("ne",420,1055),
  "slonogrod":("ne",617,748),"gravefell":("ne",900,860),"rubieze_umarlych":("ne",1050,905),"wrota_wymiarow":("ne",1200,690),
  "vanzir":("ne",810,1048),"lipowy_gaj":("ne",1025,1043),"wzgorza_sierot":("ne",1240,1000),"las_ostatniej_piesni":("ne",960,1130),
  "walenhall":("ne",775,1262),"wiedzmie_torfowiska":("ne",900,1262),

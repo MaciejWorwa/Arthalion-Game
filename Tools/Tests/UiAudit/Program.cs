@@ -406,6 +406,10 @@ class Program
                 });
             Event.current.mousePosition = new Vector2(-5000, -5000); Set("dragActive", false); Set("dragStack", null);
             Frame(tag + "Postać", () => root.panel = Panel.Character);
+            // reputacja z listem gończym we wszystkich królestwach (część 70b – napis nachodził na sąsiednią kolumnę)
+            foreach (var kw in new[] { "ligort", "galithia", "antryian", "mardania" }) { game.state.reputation[kw] = -100; game.SetVar("wanted_" + kw, 999); }
+            Frame(tag + "Postać/list gończy", () => root.panel = Panel.Character);
+            foreach (var kw in new[] { "ligort", "galithia", "antryian", "mardania" }) { game.state.reputation[kw] = 0; game.SetVar("wanted_" + kw, 0); }
             if (!GUI.Records.Any(rec => rec.kind == "button" && rec.text == "Osiągnięcia ›"))
             { Console.WriteLine($"[{tag}Postać] brak wejścia do osiągnięć"); exceptions++; }
             game.state.completedContracts = 100;

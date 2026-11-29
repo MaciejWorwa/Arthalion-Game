@@ -11,6 +11,7 @@ namespace Arthalion
         public string item; public float chance = 1f; public int min = 1; public int max = 1;
         public bool once;      // wypada najwyżej raz w całej grze (np. notatka goblina o Wielkim Sępie)
         public string cond;    // warunek DSL, np. „!killed:great_vulture”
+        public int quality;    // jakość ★ upuszczanego przedmiotu (np. broń łowcy nagród +1)
     }
     [Serializable] public class DamageDef { public int min = 1; public int max = 2; public string type = "cut"; }
     [Serializable] public class EffectRef { public string status; public int duration = 3; public float chance = 1f; public int power = 1; }
@@ -27,6 +28,7 @@ namespace Arthalion
         public int minutesPerTurn = 1;            // ile minut gry trwa jedna tura w lokacji (ułamki przez secondsPerTurn)
         public int secondsPerTurn = 30;
         public int maxLevel = 30;
+        public float travelCalmDays = 1f;         // po zdarzeniu w drodze tyle standardowych dni bez losowych spotkań
         public int startAttributePoints = 8;
         public int maxStartAttribute = 10;
         public string worldMapTexture = "WorldMap";
@@ -309,6 +311,8 @@ namespace Arthalion
         public List<string> summons = new List<string>();
         public string deathScript;         // akcje DSL po śmierci
         public string onDeathSpawn;
+        /// <summary>Płytka kopia do skalowania statystyk (atak jest kopiowany głęboko; listy i słowniki współdzielone, bo nie są zmieniane).</summary>
+        public MonsterDef Clone() { var c = (MonsterDef)MemberwiseClone(); c.attack = new DamageDef { min = attack.min, max = attack.max, type = attack.type }; return c; }
     }
 
     [Serializable]
@@ -480,6 +484,8 @@ namespace Arthalion
         public string labelIf;   // podpis na mapie dopiero, gdy warunek spełniony (albo gdy postać zobaczy obiekt)
         public bool entrance;    // obiekt jest wejściem do podziemi lokacji (zamiast osobnego wejścia na mapie)
         public bool late;        // po stałych obiektach i pułapkach, dla zgodności starszych zapisów
+        public string spawn;     // istota fabularna stojąca tuż przy obiekcie (np. Spętany Pokutnik przy kamieniach pokutnych)
+        public string entry;     // punkt wejścia na mapie w miejscu obiektu (teleport:lokacja:punkt, wyjście z ukrytej lokacji)
     }
 
     [Serializable]
@@ -512,6 +518,22 @@ namespace Arthalion
         public bool rationsIncluded;
         public bool protectsFromWeather;   // ochrona przed nocnym mrozem i pustynnym upałem
         public float feedPerDay;           // obrok dla konia
+    }
+
+    /// <summary>Napad na osadę (część 66, raids.json). Liczebność rośnie z poziomem postaci powyżej <c>minLevel</c>.</summary>
+    [Serializable]
+    public class RaidDef
+    {
+        public string id, name;
+        public List<string> locations = new List<string>();
+        public Dictionary<string, int> monsters = new Dictionary<string, int>();   // skład przy minLevel
+        public int minLevel = 1;
+        public float weight = 1f;
+        public bool night;                   // tylko nocą
+        public List<int> months = new List<int>();   // puste = cały rok
+        public string origin = "edge";       // edge – krawędź mapy, dock – nabrzeże, residents – zarażeni mieszkańcy
+        public string announce, victory, retreat;
+        public int gold, rep;
     }
 
     [Serializable]

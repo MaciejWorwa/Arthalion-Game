@@ -241,7 +241,7 @@ namespace Arthalion.UnityGame
             Line(x, ref y, w, info);
             if (!smithService && new Rect(x, infoY, w, y - infoY).Contains(Event.current.mousePosition))
                 tooltipText = "Kowalstwo i Siła Woli zwiększają szansę. Przy porażce pęka runa.";
-            ActionButton(new Rect(x, dr.yMax - 50, w, 36), smithService ? "Zleć wyrycie (" + p.price + " " + db.config.currencyShort + ")" : "Wyryj runę", p.can, p.why, () => { if (game.InscribeRune(gearSel, runeSel, smithService)) audioManager?.Play("craft", 0.8f); });
+            ActionButton(new Rect(x, dr.yMax - 50, w, 36), smithService ? "Zleć wyrycie (" + p.price + " " + db.config.currencyShort + ")" : "Wyryj runę (" + p.chance + "%)", p.can, p.why, () => { if (game.InscribeRune(gearSel, runeSel, smithService)) audioManager?.Play("craft", 0.8f); });
         }
     }
 }

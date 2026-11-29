@@ -1291,6 +1291,78 @@ def mammoth():
     return b.finish()
 
 
+def mammoth_rider():
+    """Mamuci Jeździec – Drimhar w siodle bojowego mamuta (widok z boku, przodem w prawo).
+    Mamut ten sam co dziki (ta sama skala 1,15 w grze). Olbrzym narysowany ręcznie, płaskimi kolorami
+    w 1/1,15 rozmiaru, więc w grze jest wielkości Wojownika Drimharów (od siodła do czubka rogów ok. 28 px)."""
+    W, H = 48, 56
+    mount = Canvas(W, H)
+    mount.paste(mammoth(), 1, 14)
+    skin = ramp(hx('#a8c0d8'), 5, 0.36)
+    coat = ramp(hx('#9c7650'), 5, 0.4)
+    sleeve = ramp(hx('#6a4c32'), 5, 0.4)
+    fur = ramp(hx('#e2d8c4'), 5, 0.3)
+    iron = ramp(hx('#9a9aa4'), 5, 0.42)
+    bone = ramp(hx('#ece2cc'), 4, 0.3)
+    beard = ramp(hx('#dccfa8'), 4, 0.32)
+    red = ramp(hx('#a23c26'), 5, 0.4)
+    leather = ramp(hx('#5a3c24'), 5, 0.4)
+    wood = ramp(hx('#8c6038'), 4, 0.35)
+    gold = (214, 178, 86, 255)
+    # derka i siodło (pod jeźdźcem, na grzbiecie mamuta)
+    tack = Canvas(W, H)
+    tack.poly([(11, 25), (29, 24), (30, 29), (27, 33), (14, 33), (11, 30)], red[2])
+    tack.line(12, 26, 28, 25, red[4]); tack.line(14, 32, 27, 32, red[1])
+    for x in range(14, 28, 2): tack.px(x, 33, gold)
+    tack.vline(21, 34, 41, leather[1])                      # popręg
+    tack.poly([(12, 21), (15, 20), (16, 25), (13, 26)], leather[2])   # tylny łęk siodła
+    tack.line(13, 21, 15, 21, leather[4])
+    tack.outline(k=0.33)
+    mount.paste(tack, 0, 0)
+    r = Canvas(W, H)
+    # dalsza ręka trzyma wodze
+    r.poly([(25, 18), (28, 20), (31, 22), (30, 24), (26, 22)], sleeve[1])
+    r.rect(30, 22, 31, 23, skin[1])
+    # noga wzdłuż boku mamuta, but
+    r.poly([(17, 26), (22, 25), (25, 28), (25, 34), (22, 34), (22, 29), (17, 29)], sleeve[2])
+    r.line(22, 26, 24, 28, sleeve[4])
+    r.poly([(21, 34), (25, 34), (28, 36), (28, 37), (21, 37)], leather[0])
+    r.line(22, 35, 26, 35, leather[2])
+    # tułów: kaftan Drimhara z rzędem guzów, pas ze sprzączką
+    r.poly([(15, 17), (26, 16), (28, 21), (27, 27), (15, 27), (14, 21)], coat[2])
+    r.poly([(15, 17), (19, 17), (18, 26), (15, 26)], coat[1])        # cień na plecach
+    r.line(26, 17, 27, 22, coat[4])
+    for y in (19, 21, 23): r.px(25, y, leather[0])
+    r.hline(15, 27, 25, leather[1]); r.px(24, 25, gold)
+    # jasny kołnierz z mamuciego futra
+    r.poly([(13, 16), (16, 14), (26, 14), (28, 16), (26, 18), (15, 18)], fur[2])
+    r.hline(16, 25, 14, fur[4]); r.px(18, 17, fur[0]); r.px(22, 17, fur[0]); r.px(25, 17, fur[1])
+    # głowa w profilu: niebieskoszara twarz, nos, oko, krótka broda zaplatana w warkocz
+    r.rect(19, 8, 25, 14, skin[2])
+    r.vline(19, 9, 14, skin[1]); r.hline(20, 25, 9, skin[3])
+    r.rect(26, 11, 26, 12, skin[2]); r.px(26, 13, skin[1])            # nos
+    r.px(24, 11, (20, 22, 36, 255)); r.px(23, 11, (60, 70, 96, 255)); r.hline(22, 25, 10, (70, 84, 110, 255))    # oko, brew
+    r.rect(21, 13, 25, 15, beard[2]); r.hline(21, 25, 13, beard[3])
+    r.rect(22, 16, 24, 18, beard[1]); r.rect(23, 19, 23, 20, beard[1]); r.px(23, 18, (120, 88, 48, 255))
+    r.px(20, 12, skin[1])                                             # ucho
+    # hełm z rogami
+    r.poly([(18, 9), (19, 6), (22, 5), (25, 6), (26, 9)], iron[2])
+    r.hline(19, 25, 6, iron[4]); r.hline(18, 26, 9, iron[0]); r.px(23, 7, iron[4])
+    r.line(18, 8, 16, 6, bone[2]); r.line(16, 6, 15, 3, bone[2]); r.px(15, 2, bone[3]); r.px(17, 7, bone[1])
+    r.line(25, 7, 27, 5, bone[2]); r.line(27, 5, 27, 2, bone[2]); r.px(28, 1, bone[3]); r.px(26, 6, bone[1])
+    # topór oparty na barku: trzonek od dłoni ukośnie w tył, ostrze za plecami
+    r.line(22, 21, 11, 11, wood[2]); r.line(22, 20, 12, 10, wood[1])
+    r.poly([(9, 7), (13, 9), (12, 13), (8, 14), (7, 10)], iron[2])
+    r.line(8, 9, 8, 13, iron[4]); r.px(12, 10, iron[1])
+    # bliższa ręka: bark, łokieć, dłoń na trzonku
+    r.poly([(15, 17), (19, 17), (19, 20), (21, 19), (22, 21), (18, 23), (15, 21)], sleeve[2])
+    r.line(16, 18, 16, 21, sleeve[4])
+    r.rect(21, 19, 23, 21, skin[2]); r.px(23, 19, skin[3])
+    r.outline(k=0.4)
+    mount.paste(r, 0, 0)
+    return mount
+
+
 # =========================================================================== rośliny i bagna
 def zmijorosl():
     """Żmijorośl – drapieżny pąk czerwono-biały na gnieździe kolczastych pnączy."""
@@ -1699,7 +1771,7 @@ OVERRIDES = {
     'forest_troll': forest_troll, 'mountain_troll': mountain_troll, 'cave_troll': cave_troll,
     'plague_troll': plague_troll, 'plague_troll_boss': plague_troll_boss,
     'bies': bies, 'blyskolot': blyskolot, 'czerwiec_swarm': czerwiec_swarm, 'thought_thief': thought_thief, 'peszak': peszak,
-    'rogodziob': rogodziob, 'great_vulture': great_vulture, 'lisciopior': lisciopior, 'wrzatnik': wrzatnik, 'tarczogrzbiet': tarczogrzbiet, 'mammoth': mammoth,
+    'rogodziob': rogodziob, 'great_vulture': great_vulture, 'lisciopior': lisciopior, 'wrzatnik': wrzatnik, 'tarczogrzbiet': tarczogrzbiet, 'mammoth': mammoth, 'mammoth_rider': mammoth_rider,
     'zmijorosl': zmijorosl, 'torfun': torfun, 'hasai': hasai,
     'wywerna': wywerna, 'pozeracz_dusz': pozeracz_dusz, 'nienazwany': nienazwany, 'pomiot_kainera': pomiot_kainera,
     'krwiopij': krwiopij, 'rat': rat, 'bloodhound': hound, 'magma_golem': magma_golem, 'zombie': zombie,

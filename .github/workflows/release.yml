@@ -1,0 +1,137 @@
+name: Desktop release
+
+on:
+  push:
+    tags: ['v[0-9]*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-release-${{ github.ref }}
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - name: Check version and Unity activation
+        id: release
+        env:
+          TAG: ${{ github.ref_name }}
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Use a tag such as v1.0.0."
+            exit 1
+          fi
+          if [[ -z "$UNITY_EMAIL" || -z "$UNITY_PASSWORD" || ( -z "$UNITY_LICENSE" && -z "$UNITY_SERIAL" ) ]]; then
+            echo "::error::Set UNITY_EMAIL, UNITY_PASSWORD and either UNITY_LICENSE or UNITY_SERIAL in the repository Actions secrets."
+            exit 1
+          fi
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: prepare
+    name: Build ${{ matrix.system }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - system: Windows
+            target: StandaloneWindows64
+            package: Arthalion-Windows-x64.zip
+          - system: macOS
+            target: StandaloneOSX
+            package: Arthalion-macOS-universal.zip
+          - system: Linux
+            target: StandaloneLinux64
+            package: Arthalion-Linux-x64.tar.gz
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build with Unity
+        uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00 # v4.8.2
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: ${{ matrix.target }}
+          buildName: Arthalion
+          buildsPath: Build
+          buildMethod: Arthalion.EditorTools.ArthalionReleaseBuild.Build
+          versioning: Custom
+          version: ${{ needs.prepare.outputs.version }}
+      - name: Package game
+        env:
+          BUILD_DIR: Build/${{ matrix.target }}
+          PACKAGE: ${{ matrix.package }}
+          SYSTEM: ${{ matrix.system }}
+        run: |
+          mkdir -p packages
+          archive="$PWD/packages/$PACKAGE"
+          cd "$BUILD_DIR"
+          case "$SYSTEM" in
+            Windows)
+              test -f Arthalion.exe && test -d Arthalion_Data || exit 1
+              zip -qr "$archive" . -x '*_BackUpThisFolder_ButDontShipItWithYourGame/*' '*_DoNotShip/*'
+              ;;
+            macOS)
+              test -x Arthalion.app/Contents/MacOS/Arthalion
+              zip -qry "$archive" Arthalion.app
+              ;;
+            Linux)
+              test -f Arthalion.x86_64 && test -d Arthalion_Data || exit 1
+              chmod +x Arthalion.x86_64
+              tar --exclude='*_BackUpThisFolder_ButDontShipItWithYourGame' --exclude='*_DoNotShip' -czf "$archive" .
+              ;;
+          esac
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.system }}
+          path: packages/${{ matrix.package }}
+          if-no-files-found: error
+          compression-level: 0
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: packages
+          merge-multiple: true
+      - name: Publish on GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          files=(packages/Arthalion-Windows-x64.zip packages/Arthalion-macOS-universal.zip packages/Arthalion-Linux-x64.tar.gz)
+          for file in "${files[@]}"; do
+            test -s "$file"
+          done
+
+          if ! gh release view "$TAG" --json isDraft,assets > release.json; then
+            gh release create "$TAG" "${files[@]}" --verify-tag --title "Arthalion $TAG" --generate-notes
+          elif jq -e '.isDraft' release.json >/dev/null; then
+            gh release upload "$TAG" "${files[@]}" --clobber
+            gh release edit "$TAG" --draft=false
+          else
+            for file in "${files[@]}"; do
+              if ! jq -e --arg name "${file##*/}" '.assets | any(.name == $name)' release.json >/dev/null; then
+                gh release upload "$TAG" "$file"
+              fi
+            done
+          fi

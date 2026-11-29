@@ -135,7 +135,7 @@ def diag_weapon(c, kind, col, iid):
             for k in range(0, 12, 2):
                 c.px(19 + k, 14 - k, (200, 190, 170, 255))
     elif kind == 'staff':
-        sc = {'oak_staff': (110, 76, 44, 255), 'ash_staff': (160, 130, 90, 255), 'temple_staff': (200, 180, 140, 255), 'lanar_staff': (90, 140, 170, 255), 'golden_willow_staff': (210, 170, 60, 255)}.get(iid, WOOD)
+        sc = {'oak_staff': (110, 76, 44, 255), 'ash_staff': (160, 130, 90, 255), 'temple_staff': (200, 180, 140, 255), 'lanar_staff': (90, 140, 170, 255), 'golden_willow_staff': (210, 170, 60, 255), 'wiedoslaw_staff': (104, 80, 54, 255)}.get(iid, WOOD)
         sp = ramp(sc, 4, 0.3)
         c.thick(6, 28, 23, 7, sp[2], 2); c.line(5, 28, 22, 7, sp[3])
         if iid == 'temple_staff':
@@ -145,6 +145,12 @@ def diag_weapon(c, kind, col, iid):
         elif iid == 'golden_willow_staff':
             for k in range(4):
                 c.line(22, 8, 22 + k * 2 - 3, 2 + k, (230, 200, 90, 255))
+        elif iid == 'wiedoslaw_staff':
+            for x, y in ((12, 21), (17, 14)):
+                c.px(x, y, sp[0]); c.px(x + 1, y - 1, sp[0])
+            c.poly([(23, 7), (27, 3), (28, 6), (25, 9)], (110, 160, 70, 255)); c.line(23, 7, 27, 4, (160, 200, 100, 255))
+            c.poly([(21, 6), (19, 2), (22, 3)], (90, 140, 60, 255))
+            c.ellipse(22, 9, 1.5, 1.5, (240, 170, 60, 255)); c.px(22, 8, (255, 230, 150, 255))
         else:
             c.blob(23, 7, 2.5, 2.5, sp)
     elif kind in ('bow', 'crossbow'):
@@ -887,6 +893,9 @@ def make(item):
              'blekitnik_cask': lambda: [c.blob(16, 17, 9, 10, ramp((120, 84, 50, 255), 5, 0.35)), c.hline(7, 25, 12, (70, 70, 74, 255)), c.hline(7, 25, 22, (70, 70, 74, 255)), c.ellipse(16, 17, 2, 2, (70, 110, 220, 255))],
              'arenda_seal_stones': lambda: seal_stones(c),
              'refugee_amulet': lambda: armor_icon(c, 'amulet', (200, 160, 80, 255), 'x'), 'menhir_shard': lambda: menhir_shard(c),
+             'grassdren_wedge': lambda: [c.shaded(c.mask_poly([(7, 24), (20, 8), (26, 13), (12, 27)]), ramp(hx('#8e5532'), 5, 0.42)),
+                                         c.line(20, 8, 26, 13, hx('#c58a5a')), c.ellipse(21, 13, 2.5, 2.5, hx('#5a321e')),
+                                         c.px(21, 13, hx('#d9a46e')), c.px(10, 23, hx('#5f8a46')), c.px(11, 24, hx('#5f8a46'))],
              'white_lady_silk': lambda: white_silk(c), 'valoran_skulls': lambda: bundled_skulls(c)}
         Q.update({
             'rolan_head': lambda: [c.shaded(c.mask_poly([(6, 20), (10, 10), (19, 9), (24, 13), (27, 25), (21, 28), (9, 27)]), ramp(hx('#aeaca1'), 5, 0.35)),

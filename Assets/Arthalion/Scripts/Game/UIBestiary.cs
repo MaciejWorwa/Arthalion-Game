@@ -67,12 +67,12 @@ namespace Arthalion.UnityGame
             var dr = new Rect(lr.xMax + 10, top, r.xMax - 16 - lr.xMax - 10, lr.height);
             GUI.Box(lr, "", UIStyle.panelDark);
             GUI.Box(dr, "", UIStyle.panelDark);
-            if (known == 0)
+            if (known == 0 && list.Count == 0 && string.IsNullOrEmpty(bestSearch))
             {
                 GUI.Label(new Rect(lr.x + 10, lr.y + 10, lw - 20, 60), game.Substitute("Jeszcze nikogo nie {g:pokonałeś|pokonałaś}. Każda pokonana istota trafi tutaj."), UIStyle.wrap);
                 return;
             }
-            if (bestSel == null || game.Kills(bestSel) <= 0 || (list.Count > 0 && !list.Exists(m => m.id == bestSel))) bestSel = list.Count > 0 ? list[0].id : null;
+            if (bestSel == null || !db.monsters.TryGetValue(bestSel, out var selDef) || !game.BestiaryKnown(selDef) || (list.Count > 0 && !list.Exists(m => m.id == bestSel))) bestSel = list.Count > 0 ? list[0].id : null;
 
             // ---- lista
             float rowH = 52;
@@ -88,7 +88,7 @@ namespace Arthalion.UnityGame
                 UIStyle.Icon(new Rect(row.x + 2, row.y + 5, 40, 40), SpriteLib.Get("actors", m.sprite));
                 float tx = row.x + 48, tw = row.width - 52;
                 GUI.Label(new Rect(tx, row.y + 3, tw, 24), UIStyle.Fit(bestNameStyle, m.name, tw - 8, 24), bestNameStyle);
-                GUI.Label(new Rect(tx, row.y + 27, tw, 22), UIStyle.Col(UIStyle.Fit(bestSubStyle, "poz. " + m.level + " · pokonane: " + game.Kills(m.id) + " · " + Game.MonsterKind(m), tw - 8, 22), UIStyle.dim), bestSubStyle);
+                GUI.Label(new Rect(tx, row.y + 27, tw, 22), UIStyle.Col(UIStyle.Fit(bestSubStyle, "poz. " + game.ScaledDef(m).level + " · pokonane: " + game.Kills(m.id) + " · " + Game.MonsterKind(m), tw - 8, 22), UIStyle.dim), bestSubStyle);
                 if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && row.Contains(Event.current.mousePosition)) { bestSel = m.id; bestDetScroll = Vector2.zero; Event.current.Use(); }
             }
             if (list.Count == 0) GUI.Label(new Rect(6, 6, lw - 40, 50), UIStyle.Col("Nic nie pasuje do wyszukiwania.", UIStyle.dim), UIStyle.wrapSmall);
@@ -109,6 +109,7 @@ namespace Arthalion.UnityGame
         /// <summary>Szczegóły istoty – ten sam układ liczy wysokość (draw = false) i rysuje.</summary>
         float BestiaryDetail(MonsterDef m, float w, bool draw)
         {
+            m = game.ScaledDef(m);   // ścigający rosną z poziomem postaci – bestiariusz pokazuje, jak wyglądają teraz
             float y = 8, x = 8;
             float iw = 96;
             if (draw) UIStyle.Icon(new Rect(x, y, iw, iw), SpriteLib.Get("actors", m.sprite));
@@ -116,7 +117,8 @@ namespace Arthalion.UnityGame
             float th = bestTitleStyle.CalcHeight(new GUIContent(m.name), tw);
             if (draw) GUI.Label(new Rect(tx, y, tw, th), m.name, bestTitleStyle);
             float ly = y + th + 2;
-            string sub = "Poziom " + m.level + " · " + Game.MonsterKind(m) + " · " + Game.MonsterBehavior(m);
+            string levelNote = game.PursuerLevelNote(m);
+            string sub = "Poziom " + m.level + (levelNote != null ? " (" + levelNote + ")" : "") + " · " + Game.MonsterKind(m) + " · " + Game.MonsterBehavior(m);
             var flags = new List<string>();
             if (m.nightOnly) flags.Add("tylko nocą"); if (m.fullMoonOnly) flags.Add("przy pełni"); if (m.camouflage) flags.Add("maskuje się");
             if (m.tags.Contains("flying")) flags.Add("lata"); if (m.tags.Contains("pack")) flags.Add("chodzi stadem"); if (m.tags.Contains("darkvision")) flags.Add("widzi w ciemności");
@@ -131,6 +133,7 @@ namespace Arthalion.UnityGame
 
             // walka
             y += Section("Walka", x, y, w, draw);
+            if (levelNote != null) y += Para("Siła zależy od twojego poziomu – tak wygląda teraz.", UIStyle.wrapSmall, UIStyle.dim, x, y, w - 16, draw);
             float colW = (w - 24) / 2;
             string atk = m.attack.min + "–" + m.attack.max + " " + GameDB.DamageTypeName(m.attack.type) + (m.ranged > 1 ? ", strzela do " + m.ranged + " pól" : "");
             var stats = new[]
@@ -198,7 +201,8 @@ namespace Arthalion.UnityGame
             // łupy – po kilku pokonanych
             y += Section("Łupy", x, y, w, draw);
             int kills = game.Kills(m.id);
-            if (kills >= Game.BestiaryLootKills)
+            int needKills = Game.LootKillsNeeded(m);
+            if (kills >= needKills)
             {
                 var loot = new List<string>();
                 foreach (var l in m.loot) if (!l.once) loot.Add(db.ItemName(l.item) + (l.max > 1 ? " ×" + Mathf.Max(1, l.min) + "–" + l.max : "") + " (" + Mathf.RoundToInt(l.chance * 100) + "%)");
@@ -207,7 +211,7 @@ namespace Arthalion.UnityGame
             }
             else
             {
-                int left = Game.BestiaryLootKills - kills;
+                int left = needKills - kills;
                 y += Para("Pokonaj jeszcze " + left + (left == 1 ? " osobnika" : " osobniki") + ", by wiedzieć, co zostawia.", UIStyle.wrapSmall, UIStyle.dim, x, y, w - 16, draw);
             }
             y += 6;
@@ -215,6 +219,8 @@ namespace Arthalion.UnityGame
             // gdzie występuje
             game.MonsterHabitats(m.id, out var places, out var lands, out bool roads);
             y += Section("Gdzie występuje", x, y, w, draw);
+            string pursuerHabitat = Game.PursuerHabitat(m);
+            if (pursuerHabitat != null) { y += Para(pursuerHabitat, UIStyle.wrapSmall, UIStyle.parchment, x, y, w - 16, draw); return y + 10; }
             if (places.Count > 0) y += Para("<b>Miejsca:</b> " + string.Join(", ", places), UIStyle.wrapSmall, UIStyle.parchment, x, y, w - 16, draw);
             if (lands.Count > 0) y += Para("<b>Krainy:</b> " + string.Join(", ", lands), UIStyle.wrapSmall, UIStyle.parchment, x, y, w - 16, draw);
             if (roads) y += Para("Napada też podróżnych na traktach.", UIStyle.wrapSmall, UIStyle.parchment, x, y, w - 16, draw);

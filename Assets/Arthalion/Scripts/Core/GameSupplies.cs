@@ -24,6 +24,9 @@ namespace Arthalion
             return h + " godz." + (m > 0 ? " " + m + " min" : "");
         }
 
+        /// <summary>Czas na końcu zdania – bez podwójnej kropki po „godz.”.</summary>
+        public static string DurEnd(int minutes) { var d = Dur(minutes); return d.EndsWith(".") ? d : d + "."; }
+
         int WaitLeft(string key) => state.waits.TryGetValue(key, out var at) ? Math.Max(0, at - NowMinutes) : 0;
         void SetWait(string key, int minutes) { state.waits[key] = NowMinutes + minutes; }
 
@@ -34,7 +37,7 @@ namespace Arthalion
         public string WellDrinkBlocker()
         {
             int left = WaitLeft("well_drink");
-            return left > 0 ? "Nie chce ci się jeszcze pić – spróbuj za " + Dur(left) + "." : null;
+            return left > 0 ? "Nie chce ci się jeszcze pić – spróbuj za " + DurEnd(left) : null;
         }
 
         /// <summary>Dlaczego nie można teraz nabrać wody z tej studni (null = można).</summary>
@@ -42,7 +45,7 @@ namespace Arthalion
         {
             if (CountItem(EmptyVial) <= 0) return "Potrzebujesz pustej fiolki (kupisz ją u alchemika lub kupca, zostaje też po wypitej miksturze).";
             int left = WaitLeft(WellKey(o));
-            return left > 0 ? "Wiadro dopiero co wróciło na górę – woda w studni musi się nazbierać. Spróbuj za " + Dur(left) + "." : null;
+            return left > 0 ? "Wiadro dopiero co wróciło na górę – woda w studni musi się nazbierać. Spróbuj za " + DurEnd(left) : null;
         }
 
         public void DrinkFromWell(MapObject o)

@@ -78,6 +78,7 @@ namespace Arthalion
             int floor = def.TowerFloor(depth);
             bool jondurCamp = def.id == "jondur" && depth == JondurCampDepth;
             if (def.id == "warsztat_prochmistrza") res = GeneratePowderWorkshop(seed);
+            else if (def.id == "gaj_druidow" && depth == 0) res = GenerateDruidGrove(seed);
             else if (jondurCamp) res = GenerateJondurCamp(seed);
             else if (floor > 0) res = GenerateTower(def, depth, floor, seed);
             else if (depth > 0 && def.dungeon != null) res = GenerateDungeon(def, depth, seed, out dungeonRooms);
@@ -264,7 +265,8 @@ namespace Arthalion
             switch (id)
             {
                 case "wolf":
-                    return location == "wilcze_bory" ? 18 : location == "plaskowyz_cieni" ? 14 : location == "mglista_przelecz" ? 10 : int.MaxValue;
+                    // część 66: mniej wilków – watahy liczniejsze tylko w Wilczych Borach
+                    return location == "wilcze_bory" ? 14 : location == "plaskowyz_cieni" ? 9 : location == "mglista_przelecz" ? 8 : 8;
                 case "hasai":
                     return depth > 0 ? 3 : location == "skrzydlata_twierdza" ? 8 : location == "korytarz_bogow" ? 4 : 6;
                 case "rogodziob":
@@ -278,7 +280,7 @@ namespace Arthalion
                 case "pozeracz_dusz": case "topielica":
                     return 0; // na powierzchni korzystają z lokalnej obsady zależnej od Księżyca
                 case "peszak":
-                    return 3;
+                    return 5;   // za dnia 1–3 w koronach drzew, nocą dochodzą kolejne
                 default:
                     return int.MaxValue;
             }
@@ -568,13 +570,15 @@ namespace Arthalion
                         : StoryObjectSpot(anchor);
                 }
                 if (!point.HasValue) continue;
-                if (story.landmark == "edge_trail" && edgeSide >= 0) LayEdgeTrail(point.Value, edgeSide);
+                if ((story.landmark == "edge_trail" || story.landmark == "edge_wild") && edgeSide >= 0) LayEdgeTrail(point.Value, edgeSide);
                 var o = lv.AddObject("special", point.Value.x, point.Value.y, story.sprite, blocks: watchtower, opaque: watchtower);
                 o.name = story.name;
                 o.script = "dialogue:" + story.dialogue;
                 lv.AddLabel(story.name, o.x, o.y, "landmark", o.x, o.y + (watchtower ? 1 : 0));
                 StoryLabelCond(story, o);
                 if (story.dialogue == "dlg_powder_workshop") lv.entries["powder_workshop"] = point.Value;
+                if (!string.IsNullOrEmpty(story.entry)) lv.entries[story.entry] = point.Value;
+                if (!string.IsNullOrEmpty(story.spawn)) PlaceStorySpawn(story.spawn, point.Value);
                 if (story.entrance)
                     foreach (var dd in P2.Dirs8) { var e = new P2(o.x + dd.x, o.y + dd.y); if (m.In(e) && !lv.Blocked(e.x, e.y) && lv.ObjectAt(e.x, e.y) == null) { lv.entries["stairs_down"] = e; break; } }
                 if (story.dialogue == "dlg_arenda_tiara")
@@ -643,9 +647,10 @@ namespace Arthalion
         /// <summary>Rodzaje miejsc rozrzucanych po mapie (ScatterStorySpot): „remote” – w dalszej połowie mapy, „reeds” – w trzcinach,
         /// „edge” – przy krawędzi innej niż ta, którą się wchodzi, „edge:e” – przy wskazanej krawędzi (n, e, s, w),
         /// „edge_trail” – jak „edge”, ale przy drodze wychodzącej z mapy (gdy żadna nie wychodzi tamtędy, wydeptuje się ścieżkę
-        /// do krawędzi), „cliff” – pod skalną ścianą, „quarter:nw” – w danej ćwiartce mapy (nw, ne, sw, se; np. gdy dialog
-        /// wskazuje kierunek).</summary>
-        static readonly HashSet<string> ScatterLandmarks = new HashSet<string> { "remote", "reeds", "edge", "edge_trail", "cliff" };
+        /// do krawędzi), „edge_wild” – przy krawędzi, którą nie wychodzi żadna droga, z dala od traktu i z własną wydeptaną ścieżką
+        /// (np. drogowskaz do Gaju Druidów – trzeba go poszukać), „cliff” – pod skalną ścianą, „quarter:nw” – w danej ćwiartce mapy
+        /// (nw, ne, sw, se; np. gdy dialog wskazuje kierunek).</summary>
+        static readonly HashSet<string> ScatterLandmarks = new HashSet<string> { "remote", "reeds", "edge", "edge_trail", "edge_wild", "cliff" };
 
         static bool IsScatterLandmark(string landmark) => landmark != null
             && (ScatterLandmarks.Contains(landmark) || landmark.StartsWith("edge:") || landmark.StartsWith("quarter:"));
@@ -727,7 +732,8 @@ namespace Arthalion
             edgeSide = -1;
             var r = new Rng(genSeed ^ Rng.Hash("story_spot:" + key));
             bool remote = landmark == "remote", cliff = landmark == "cliff";
-            bool edge = landmark == "edge" || landmark == "edge_trail" || (landmark?.StartsWith("edge:") ?? false);
+            bool wildEdge = landmark == "edge_wild";
+            bool edge = landmark == "edge" || landmark == "edge_trail" || wildEdge || (landmark?.StartsWith("edge:") ?? false);
             int fixedSide = landmark != null && landmark.StartsWith("edge:") ? SideFromLetter(landmark.Substring(5)) : -1;
             string feature = landmark == "reeds" ? "reeds" : null;
             if (landmark != null && landmark.StartsWith("quarter:") && landmark.Length == 10)
@@ -767,6 +773,7 @@ namespace Arthalion
                 var other = new List<int>();
                 for (int s = 0; s < 4; s++)
                     if (fixedSide >= 0 ? s == fixedSide : s != entrySide) (roads[s] ? byRoad : other).Add(s);
+                if (wildEdge) { r.Shuffle(byRoad); other.AddRange(byRoad); byRoad.Clear(); }   // najpierw krawędzie bez drogi, przy trakcie nigdy
                 r.Shuffle(byRoad); r.Shuffle(other);
                 foreach (int s in byRoad) sides.Add((s, true));
                 foreach (int s in byRoad) sides.Add((s, false));
@@ -799,6 +806,7 @@ namespace Arthalion
                             int along = side % 2 == 0 ? Math.Min(p.x, m.w - 1 - p.x) : Math.Min(p.y, m.h - 1 - p.y);
                             if (along < 6) continue;   // nie w samym narożniku
                             if (road && (IsRoadNear(p.x, p.y) || !RoadWithin(p, 2))) continue;
+                            if (wildEdge && RoadWithin(p, 4)) continue;
                         }
                         else
                         {
@@ -844,6 +852,86 @@ namespace Arthalion
             if (m.HasF(p.x, p.y) && IsBuildingTile(m.FId(p.x, p.y))) return;
             m.SetG(p.x, p.y, tile);
             m.SetF(p.x, p.y, null);
+        }
+
+        /// <summary>Istota fabularna tuż przy obiekcie (np. Spętany Pokutnik przy kamieniach pokutnych). Punkt z puli 8400+, więc
+        /// BalanceSpawns go nie rusza; restoreMissing – pojawia się też, gdy lokację odwiedzono niedawno w starszym zapisie.</summary>
+        void PlaceStorySpawn(string monster, P2 at)
+        {
+            var entries = new HashSet<P2>(lv.entries.Values);
+            foreach (var d in P2.Dirs8)
+            {
+                var p = at + d;
+                if (!m.In(p) || !m.TileWalkable(p.x, p.y) || lv.Blocked(p.x, p.y) || m.G(p.x, p.y).water || lv.ObjectAt(p.x, p.y) != null
+                    || entries.Contains(p) || lv.spawns.Exists(s => s.x == p.x && s.y == p.y)) continue;
+                int id = 8400;
+                while (lv.spawns.Exists(s => s.id == id)) id++;
+                lv.spawns.Add(new SpawnPoint { id = id, x = p.x, y = p.y, monster = monster, restoreMissing = true });
+                return;
+            }
+        }
+
+        /// <summary>Gaj Druidów (zadanie „Pokuta korzenia”): polana w starym lesie z kręgiem menhirów i ołtarzem Pansusa, obozowisko
+        /// kręgu. Wchodzi się ścieżką od zachodu – od drogowskazu na skraju Kamiennych Ostępów – i tamtędy się wychodzi.</summary>
+        Level GenerateDruidGrove(long seed)
+        {
+            const int width = 40, height = 30, entryY = 15;
+            Init(width, height, seed, "stone_forest");
+            FillGround();
+            var c = new P2(23, 14);
+            for (int y = 0; y < height; y++)
+                for (int x = 0; x < width; x++)
+                {
+                    double dx = (x - c.x) / 11.0, dy = (y - c.y) / 8.5;
+                    double d = Math.Sqrt(dx * dx + dy * dy) + (rng.Next(100) - 50) / 400.0;
+                    bool border = x < 2 || y < 2 || x >= width - 2 || y >= height - 2;
+                    if (border || d > 1.0)
+                    {
+                        if (border || rng.Chance(Math.Min(0.85, (d - 1.0) * 1.6 + 0.35)))
+                            m.SetF(x, y, rng.Chance(0.7) ? "tree_oak" : rng.Chance(0.5) ? "tree_pine" : "boulder");
+                        else if (rng.Chance(0.3)) m.SetF(x, y, "bush");
+                    }
+                    else if (d < 0.75) m.SetG(x, y, rng.Chance(0.75) ? "moss" : "grass_lush");
+                }
+            // ścieżka od zachodniej krawędzi do polany (szerokość 3 pól bez drzew)
+            foreach (var p in U.Line(new P2(0, entryY), new P2(c.x - 8, c.y + 1)))
+                for (int oy = -1; oy <= 1; oy++)
+                {
+                    var q = new P2(p.x, p.y + oy);
+                    if (!m.In(q) || (q.x == 0 && oy != 0)) continue;   // na samej krawędzi tylko wyjście
+                    m.SetF(q.x, q.y, null);
+                    if (oy == 0) m.SetG(q.x, q.y, "dirt");
+                }
+            m.SetF(0, entryY, null); m.SetG(0, entryY, "dirt");   // U.Line pomija punkt początkowy
+            // krąg menhirów z ołtarzem pośrodku
+            for (int i = 0; i < 8; i++)
+            {
+                double a = i / 8.0 * Math.PI * 2;
+                m.SetF(c.x + (int)Math.Round(Math.Cos(a) * 4), c.y + (int)Math.Round(Math.Sin(a) * 4), "menhir");
+            }
+            var altar = lv.AddObject("altar", c.x, c.y, "altar_pansus", true, false);
+            altar.data = "pansus"; altar.name = "Ołtarz kręgu";
+            lv.AddLabel("Krąg druidów", c.x, c.y - 5, "landmark");
+            // obozowisko kręgu
+            lv.AddObject("campfire", c.x - 8, c.y + 2, "campfire", true, false);
+            m.SetF(c.x - 9, c.y - 1, "tent");
+            m.SetF(c.x - 6, c.y - 2, "tent");
+            m.SetF(c.x + 9, c.y + 2, "herbs_hanging");
+
+            var exit = lv.AddObject("exit", 0, entryY, "grove_signpost");
+            exit.name = "Ścieżka do Kamiennych Ostępów";
+            exit.data = "kamienne_ostepy";
+            exit.data2 = "druid_grove";
+            lv.entries["start"] = new P2(2, entryY);
+            lv.entries["edge"] = lv.entries["start"];
+
+            AddNpc("druid", new P2(c.x, c.y + 2), "human", "druid_dobromira");
+            AddNpc("druid", new P2(c.x - 6, c.y + 3), "human", "druid_wiedoslaw", reqVar: "pokutnik_freed");
+            AddNpc("druid", new P2(c.x + 6, c.y - 3));
+            AddNpc("druid", new P2(c.x + 3, c.y + 6));
+            AddNpc("herbalist", new P2(c.x + 8, c.y + 3), shop: "herbalist");
+            Plants(0.6f, (x, y) => P2.Cheb(new P2(x, y), c) > 6 && Math.Abs(y - entryY) > 1);
+            return lv;
         }
 
         Level GeneratePowderWorkshop(long seed)
