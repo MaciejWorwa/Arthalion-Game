@@ -166,6 +166,7 @@ namespace Arthalion.UnityGame
         string UseLabel(ItemDef d)
         {
             if (!string.IsNullOrEmpty(d.slot)) return "Załóż";
+            if (d.type == "ammo") return game.CountAmmo(Game.AmmoFamily(d)) > game.CountItem(d.id) && game.AmmoInUse(Game.AmmoFamily(d)) != d.id ? "Strzelaj tą amunicją" : null;
             if (d.type == "book") return "Czytaj";
             if (d.id == "lich_phylactery") return game.CheckCond("recipe:r_rune_end") ? null : "Odczytaj znaki";
             if (d.tags.Contains("lamp_fuel")) return "Napełnij latarnię";

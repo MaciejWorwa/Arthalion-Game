@@ -258,7 +258,7 @@ namespace Arthalion
             }
         }
 
-        internal static bool UsesMoonSpawns(string id) => id == "topielica" || id == "bies" || id == "pozeracz_dusz";
+        internal static bool UsesMoonSpawns(string id) => id == "topielica" || id == "bies" || id == "pozeracz_dusz" || id == Game.ThoughtThiefId;
 
         internal static int SpawnLimit(string location, int depth, string id)
         {

@@ -67,7 +67,7 @@ namespace Arthalion
                 if (!LocationKnownForHints(l) || !km.TryGetValue(l.id, out var d)) continue;
                 var b = db.biomes.TryGetValue(l.biome ?? "plains", out var bb) ? bb : null;
                 var surface = l.monsters.Count > 0 ? l.monsters : b?.monsters;
-                if (l.moonSpawns.ContainsKey(monster))
+                if (l.moonSpawns.ContainsKey(monster) && (monster != ThoughtThiefId || ThoughtThiefHuntsUnlocked))
                     res.Add(new ContractSpot { loc = l.id, km = d, night = true });
                 else if (!MapGenerator.UsesMoonSpawns(monster) && l.type != "city" && l.type != "capital" && surface != null && surface.ContainsKey(monster))
                     res.Add(new ContractSpot { loc = l.id, km = d, night = db.Monster(monster)?.nightOnly == true });

@@ -25,9 +25,17 @@ namespace Arthalion
         public static bool IsWinter(TimeState t) => SeasonGodId(t) == "orillan";
 
         /// <summary>Faza księżyca 0..1 (0 = nów, 0.5 = pełnia).</summary>
-        public static float MoonPhase(TimeState t) => (AbsDay(t) % MoonCycle) / (float)MoonCycle;
-        public static bool NewMoon(TimeState t) { float p = MoonPhase(t); return p < 0.07f || p > 0.93f; }
-        public static bool FullMoon(TimeState t) { float p = MoonPhase(t); return p > 0.43f && p < 0.57f; }
+        public static float MoonPhase(TimeState t) => MoonPhaseAt(AbsDay(t));
+        public static bool NewMoon(TimeState t) => NewMoonAt(AbsDay(t));
+        public static bool FullMoon(TimeState t) => FullMoonAt(AbsDay(t));
+        /// <summary>Faza księżyca dla dowolnego dnia liczonego jak AbsDay (kalendarz pokazuje pełnie i nowie na przyszłe dni).</summary>
+        public static float MoonPhaseAt(int absDay) => (((absDay % MoonCycle) + MoonCycle) % MoonCycle) / (float)MoonCycle;
+        public static bool NewMoonAt(int absDay) { float p = MoonPhaseAt(absDay); return p < 0.07f || p > 0.93f; }
+        public static bool FullMoonAt(int absDay) { float p = MoonPhaseAt(absDay); return p > 0.43f && p < 0.57f; }
+        /// <summary>Opis miesiąca z wiki (Inne/Kalendarz): Roztopy – początek wiosny itd.</summary>
+        public static readonly string[] MonthNote = { "początek wiosny", "pełnia wiosny", "początek lata", "szczyt lata", "czas żniw", "koniec zbiorów", "burzliwa jesień", "późna jesień", "początek zimy", "głęboka zima" };
+        /// <summary>Dzień tygodnia dla dnia miesiąca: rok ma 50 pełnych tygodni, a miesiąc 5, więc każdy miesiąc zaczyna się Dniem Kirgona.</summary>
+        public static int WeekDayOfMonthDay(int dayOfMonth) => (dayOfMonth - 1) % 7;
         public static string MoonName(TimeState t)
         {
             float p = MoonPhase(t);

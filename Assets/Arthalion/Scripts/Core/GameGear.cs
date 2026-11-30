@@ -30,7 +30,7 @@ namespace Arthalion
         {
             var c = state.pc;
             if (!c.equip.TryGetValue(slot, out var s) || s == null) return 0;
-            return Math.Max(0, (1 + stats.Mod("wear")) * Gear.WearMult(db, s));
+            return Math.Max(0, (1 + stats.Mod("wear")) * Gear.WearMult(db, s, stats.runeBoost));
         }
 
         /// <summary>Gracz trafił bronią.</summary>
@@ -293,7 +293,7 @@ namespace Arthalion
         // ================================================================= runy
         public class RunePlan { public bool can; public string why; public int chance, minutes, price; }
 
-        public int RuneChance() => Math.Max(5, Math.Min(98, (int)(40 + stats.Skill("smithing") * 0.6f + (stats.Attr("wola") - 5) * 3 + stats.Mod("rune_luck") * 100)));
+        public int RuneChance() => Math.Max(5, Math.Min(MaxRollPercent, (int)(40 + stats.Skill("smithing") * 0.6f + (stats.Attr("wola") - 5) * 3 + stats.Mod("rune_luck") * 100)));
 
         public RunePlan PlanRune(ItemStack target, string runeId, bool npc)
         {
@@ -353,9 +353,10 @@ namespace Arthalion
             // kopia listy: zabójstwo runą (PD, awans) przelicza statystyki i podmienia listę run w trakcie pętli
             foreach (var r in stats.weaponRunes.ToArray())
             {
+                float boost = 1 + stats.RuneBoostFor(r);   // Nasycenie magią
                 if (r.dmg != null && !def.dead)
                 {
-                    int extra = ApplyDamage(def, rng.Range(r.dmg.min, r.dmg.max), r.dmg.type, player);
+                    int extra = ApplyDamage(def, rng.Range(Stats.RuneDamageBoosted(r.dmg.min, boost - 1f), Stats.RuneDamageBoosted(r.dmg.max, boost - 1f)), r.dmg.type, player);   // zakres po wzmocnieniu jest całkowity: Żar 2–5 → 3–6
                     if (extra > 0 && r.heresyOnHit > 0 && state.pc.heresy < 100f)
                     {
                         float before = state.pc.heresy;
@@ -364,10 +365,10 @@ namespace Arthalion
                             Msg("Ślad magii śmierci przyciąga uwagę inkwizytorów. Możesz ich teraz spotkać na szlaku.", MsgType.Bad);
                     }
                 }
-                if (!def.dead) foreach (var e in r.onHit) TryApply(def, e, player);
+                if (!def.dead) foreach (var e in r.onHit) TryApply(def, boost > 1f ? new EffectRef { status = e.status, duration = e.duration, power = e.power, chance = Math.Min(MaxRollChance, e.chance * boost) } : e, player);
                 if (r.lifesteal > 0 && dealt > 0)
                 {
-                    int h = Math.Max(1, (int)Math.Round(dealt * r.lifesteal));
+                    int h = Math.Max(1, (int)Math.Round(dealt * r.lifesteal * boost));
                     state.pc.hp = Math.Min(stats.MaxHp, state.pc.hp + h);
                     Fx("heal", player.Pos, player.Pos, "+" + h, "#7fe07f");
                 }

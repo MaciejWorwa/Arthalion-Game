@@ -424,6 +424,10 @@ GLYPH_RULES = [
     ('m_magma_burst', lambda c: (g_rock(c, (200, 80, 40, 255)), mini(g_flame)(c))),
     ('m_powder_charge', lambda c: (c.ellipse(14, 19, 8, 8, hx('#575159')), c.ellipse(12, 17, 4, 4, hx('#88808b')), c.line(18, 13, 22, 7, hx('#c6a575')), c.line(20, 7, 25, 7, hx('#eac05e')), c.line(23, 4, 23, 10, hx('#ffc873')))),
     ('m_arc_line', lambda c: (g_rune(c, (140, 200, 255, 255)), mini(g_bolt)(c))),
+    ('m_hurl_rock', lambda c: (g_rock(c, (165, 170, 120, 255)), mini(g_fist)(c), g_speedlines(c, (220, 220, 200, 255)))),
+    ('m_hurl_log', lambda c: (c.thick(7, 23, 24, 10, hx('#6b4f34'), 5), c.line(8, 21, 23, 9, hx('#8c6a46')), c.ellipse(25, 9, 2.5, 3, hx('#c9a36f')),
+                              c.line(7, 23, 4, 19, hx('#4a3626')), c.line(7, 23, 3, 26, hx('#4a3626')), c.line(8, 24, 6, 28, hx('#4a3626')),
+                              c.ellipse(15, 13, 2.5, 2, hx('#5f8a3a')), g_speedlines(c, (230, 220, 200, 255)))),
     # część 28: nowe zdolności profesji
     ('poison_cloud', lambda c: (g_spore(c, (130, 210, 90, 255)), mini(g_skull, 0, 0)(c))), ('acid_coating', lambda c: (g_sword(c, (200, 230, 80, 255)), mini(lambda t: g_drop(t, (200, 240, 60, 255)))(c))),
     ('master_distiller', lambda c: (g_flask(c, (240, 140, 200, 255)), mini(g_star)(c))),
@@ -433,6 +437,14 @@ GLYPH_RULES = [
     ('heated_iron', lambda c: (g_hammer(c, (255, 150, 90, 255)), mini(g_flame)(c))),
     ('relentless', lambda c: (g_heart(c, (200, 40, 40, 255)), mini(g_sword)(c))), ('heart_shot', lambda c: (g_arrow(c, 1, (255, 120, 120, 255)), mini(g_heart, 0, 0)(c))),
     ('veteran', lambda c: (g_shield(c, (190, 175, 150, 255)), mini(g_star)(c))),
+    # część 73: talenty z poziomów 13–16
+    ('counterattack', lambda c: (g_shield(c, (175, 180, 195, 255)), mini(g_sword, 14, 10)(c), mini(g_speedlines, 0, 12)(c))),
+    ('piercing_shot', lambda c: (g_arrow(c, 1, (235, 235, 245, 255)), mini(lambda t: g_ring(t, (255, 90, 80, 255)), 0, 0)(c), mini(lambda t: g_ring(t, (255, 90, 80, 255)), 14, 14)(c))),
+    ('divine_wrath', lambda c: (g_burst(c, (255, 225, 140, 255)), g_sun(c, (255, 245, 200, 255)), mini(g_skull, 0, 16)(c))),
+    ('cluster_bomb', lambda c: (g_burst(c, (255, 170, 70, 255)), c.ellipse(16, 17, 6, 6, hx('#575159')), c.ellipse(15, 15, 2, 2, hx('#88808b')), c.line(18, 12, 21, 7, hx('#c6a575')), c.px(22, 6, hx('#ffc873')),
+        c.ellipse(6, 8, 3, 3, hx('#575159')), c.ellipse(26, 9, 3, 3, hx('#575159')), c.ellipse(24, 26, 3, 3, hx('#575159')), c.ellipse(7, 25, 3, 3, hx('#575159')))),
+    ('rune_infusion', lambda c: (g_rune(c, (150, 190, 255, 255)), mini(g_star)(c), mini(g_hammer, 0, 16)(c))),
+    ('blade_dance', lambda c: (g_swirl(c, (200, 215, 255, 255)), g_dagger(c))),
     ('m_ember_feathers', lambda c: (g_feather(c, (255, 120, 60, 255)), mini(g_flame)(c))), ('m_flame_ring', lambda c: (g_ring(c, (255, 110, 40, 255)), mini(g_feather, 0, 0)(c))),
     ('m_tribal_brew', lambda c: (g_flask(c, (190, 60, 50, 255)), mini(g_plus)(c))), ('m_frost_claw', lambda c: (g_claws(c, (210, 245, 255, 255)), mini(g_flake)(c))),
     ('m_pheromone_brew', lambda c: (g_flask(c, (200, 160, 230, 255)), mini(g_web, 0, 0)(c))),
@@ -471,6 +483,16 @@ def fx_all():
         c.line(8, 8, 8, 12, hx('#a1b757'))
         c.line(11, 7, 12, 4, hx('#c1ca79'))
     mk('vine', vine)
+    def log(c):   # wyrwany pień z korzeniami (Rzut pniem prastarego trolla)
+        c.thick(3, 9, 12, 7, hx('#5f4630'), 4)
+        c.line(4, 8, 11, 6, hx('#7d6043'))
+        c.line(5, 10, 12, 8, hx('#3f2e20'))
+        c.ellipse(13, 7, 1.6, 2.2, hx('#b89466'))
+        c.px(13, 7, hx('#7d6043'))
+        for x0, y0, x1, y1 in ((3, 9, 1, 6), (3, 9, 0, 11), (4, 10, 2, 13)):
+            c.line(x0, y0, x1, y1, hx('#4a3626'))
+        c.ellipse(8, 5, 1.6, 1.2, hx('#5f7a38')); c.px(10, 5, hx('#7d9a48'))
+    mk('log', log)
     for nm, colr in (('orb', (255, 255, 255, 255)), ('fire', (255, 140, 40, 255)), ('ice', (200, 240, 255, 255)), ('water', (80, 160, 255, 255)), ('rock', (160, 130, 90, 255)),
                      ('air', (240, 240, 200, 255)), ('lightning', (255, 250, 160, 255)), ('death', (160, 80, 255, 255)), ('holy', (255, 240, 170, 255)), ('acid', (170, 240, 60, 255)),
                      ('foam', (240, 240, 230, 255)), ('web', (230, 230, 230, 255)), ('flask', (200, 120, 60, 255))):

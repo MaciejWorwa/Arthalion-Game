@@ -69,10 +69,10 @@ weapon("catch_pole","Łapacz","Drzewce z kolczastą pętlą – łowcy niewolnik
 weapon("storm_blade","Ostrze Burzy","Broń Pożeraczy Dusz, czcicieli Buaana. Po klindze pełzają błękitne wyładowania – najgroźniejsze dla tych, którzy noszą metal.",1600,1.3,W(8,14,"air","sword",acc=6,crit=6,pen=0.2),"legendary",mods={"spell_air":0.1},use=ST(("shocked",2,0.3,1)),wiki="Pożeracze Dusz")
 weapon("short_bow","Krótki łuk","Lekki łuk jeźdźców – Krwawe Pióra strzelają z niego w pełnym galopie.",35,0.8,W(2,6,"pierce","bow",rng=6,two=True,acc=4,crit=3,ammo="arrows"))
 weapon("longbow","Długi łuk","Łuk wysoki jak człowiek. Wymaga siły, ale strzała przebija kolczugę.",245,1.3,W(5,11,"pierce","bow",rng=9,two=True,acc=2,crit=4,ammo="arrows",pen=0.15),"uncommon")
-weapon("heavy_crossbow","Ciężka kusza","Naciągana korbą. Powolna, ale bełt przebija płytę.",350,4.5,W(9,16,"pierce","crossbow",rng=8,two=True,acc=2,crit=4,ammo="bolts",pen=0.4),"rare")
-weapon("arquebus","Arkebuz","Rura, proch i ołów z warsztatów Dzielnicy Prochowej w Kazalfell. Huk słychać w trzech wsiach.",525,4.0,W(11,20,"pierce","crossbow",rng=8,two=True,acc=-4,crit=6,ammo="powder_shot",pen=0.5),"rare")
-weapon("eye_of_kazalfell","Oko Kazalfell","Dwuręczna rusznica Ostatniego Prochmistrza. Na długiej lufie osadził mosiężny celownik w kształcie oka. Na kolbie wciąż widać spiłowany znak cechu.",2200,4.6,W(18,30,"pierce","crossbow",rng=10,two=True,acc=5,crit=10,ammo="powder_shot",pen=0.55),"legendary",tags=["unique"])
-weapon("pistol","Pistolet","Krótka broń prochowa – jeden strzał, potem długie ładowanie.",315,1.4,W(8,14,"pierce","crossbow",rng=5,acc=-2,crit=6,ammo="powder_shot",pen=0.4),"rare")
+weapon("heavy_crossbow","Ciężka kusza","Naciągana korbą. Powolna, ale bełt przebija płytę.",420,4.5,W(11,19,"pierce","crossbow",rng=8,two=True,acc=2,crit=4,ammo="bolts",pen=0.4),"rare")
+weapon("arquebus","Arkebuz","Rura, proch i ołów z warsztatów Dzielnicy Prochowej w Kazalfell. Huk słychać w trzech wsiach.",625,4.0,W(13,24,"pierce","crossbow",rng=8,two=True,acc=-4,crit=6,ammo="powder_shot",pen=0.5),"rare")
+weapon("eye_of_kazalfell","Oko Kazalfell","Dwuręczna rusznica Ostatniego Prochmistrza. Na długiej lufie osadził mosiężny celownik w kształcie oka. Na kolbie wciąż widać spiłowany znak cechu.",2400,4.6,W(20,33,"pierce","crossbow",rng=10,two=True,acc=5,crit=10,ammo="powder_shot",pen=0.55),"legendary",tags=["unique"])
+weapon("pistol","Pistolet","Krótka broń prochowa – jeden strzał, potem długie ładowanie.",360,1.4,W(9,16,"pierce","crossbow",rng=5,acc=-2,crit=6,ammo="powder_shot",pen=0.4),"rare")
 item("powder_shot","Pocisk i proch","Ołowiana kula z odmierzoną porcją prochu.","ammo",3,0.05,99)
 item("arrows","Strzały","Wiązka strzał.","ammo",1,0.02,99)
 item("bolts","Bełty","Bełty do kuszy.","ammo",2,0.04,99)
@@ -438,15 +438,49 @@ for suffix, name, desc, value, recipes in alchemy_books:
     item("book_alchemy_" + suffix, name, desc, "book", value, 0.3, 1, rarity="rare" if value >= 160 else "uncommon",
          use={"teachRecipes": recipes}, tags=["forbidden"] if suffix == "mykari" else None, icon="recipe_book")
 # fabularne
+item("ancient_troll_beard","Omszała broda prastarego trolla","Splątana broda z mchu i porostów, a w niej korzonki młodego świerka. Saelor z Zielonej Grani czeka na nią w Kaldornie – zawiśnie w Domu Łowców.","quest",0,3.0,1,rarity="rare")
 item("rolan_head","Głowa Rolana Mertha","Nad lewym uchem widać bliznę opisaną w liście gończym. Edren Vosk z Amalren wypłaci za nią nagrodę.","quest",0,2.0)
 item("venn_order","Rozkaz Silara Venna","Oryginał rozkazu z pieczęcią odprawy. Zarządca poleca wyciągnąć sworzeń steru z łodzi przewożącej królewskiego rewidenta i jego eskortę przed nocnym wyjściem na Zachodnią Mieliznę.","quest",0,0.1)
 for qid,nm,desc in [("courier_letter","List z pieczęcią Durvanu","Zakrwawiony list Hadrika z Durvanu. Na pieczęci archiwum odcisnęły się ślady palców."),("kaldorn_seal","Glejt do Wysokiej Akademii","Zapieczętowany dokument. Noszący go może prosić Magistrę Ilse Varn o wgląd w zbiory."),("lanar_star_map","Gwiezdna mapa Lanarów","Kamienna płyta z układem ciał niebieskich – Wymiarów. Jedno miejsce zaznaczono płonącym okiem."),("tigarus_key_shard","Odłamek Klucza Tigarusa","Rozgrzany do czerwoności fragment metalu, który nigdy nie stygnie."),("tigarus_key","Klucz Tigarusa","Piąty Klucz do Twierdzy Arthal – zaginiony wraz z Lanarami. Pulsuje żarem Słońca."),("lich_orders","Rozkazy licza","Pergamin z rozkazami dla armii Kainera. Pismo wije się jak robaki – to szyfr kapłanów Kainera. Archiwista Thoren w Durvanie umie go odczytać i zapłaci za każdy taki pergamin."),("born_stone","Kamień Przodków rodu Żelazobrodych","Kamień, w którym ukryto duszę przodka Borna."),("bormfar_journal","Dziennik Bormfara","Notatki Łowcy Smoków o leżu w Wichrowych Grzbietach."),("vexra_sample","Próbka dla Vexry","Szczelnie zamknięta fiolka."),("blekitnik_cask","Beczułka Błękitnika","Beczułka miodu dla karczmy."),("refugee_amulet","Amulet uchodźczyni","Mały symbol Vinriego na rzemyku."),("menhir_shard","Odłamek menhiru","Kamień z kręgu druidów, pulsujący magią ziemi."),("arenda_seal_stones","Kamienie pieczętne kręgu","Siedem płaskich kamieni z wyrytymi znakami kręgu Arendy, każdy owinięty łykiem lipowym. Ciężkie jak na swój rozmiar."),("white_lady_silk","Biały jedwab","Nić Białej Pani – zimna jak lód."),("wrota_seal","Pieczęć Wrót","Kamień, który – według Lanarów – może zamknąć przejście między wymiarami."),("valoran_skulls","Czaszki z kurhanów","Siedem valorańskich czaszek owiniętych w rzemień z czerwonymi piórami. Na każdej ktoś wymalował popiołem znak ognia."),("red_vein_ore","Bryła z krwawej żyły","Bryła rudy ciemnej jak zaschnięta krew, wykuta z najbogatszej żyły pod Kazallachem. W szczelinach wciąż siedzą czerwce o czarnych pancerzach. Bram Miedzionity w Durvanie czeka na nią w zbrojowni.")]:
     weight = {"lanar_star_map": 1, "valoran_skulls": 5, "red_vein_ore": 1.5}.get(qid, 0.2)
     item(qid,nm,desc,"quest",0,weight,1,rarity="rare")
+# ===================== CZĘŚĆ 76: SPRZĘT MAGA, LEKKIE I CIĘŻKIE PANCERZE, KOŚCIANY SPRZĘT DRIMHARÓW
+# mag – Akademia w Elonhall, świątynie, szamani i ruiny Lanarów (sklepy i łupy: gen_npcs.py, gen_monsters.py)
+arm("adept_robe","Szata adepta","Granatowa szata adeptów kapłańskich, z rękawami ściągniętymi rzemieniem, żeby nie zahaczały o płomień świecy. Szwy przeszyto srebrną nicią, która prowadzi moc tam, gdzie trzeba.","body",150,1.4,A(0),"uncommon",mods={"cast_cost":-0.15})
+arm("lanar_priest_trousers","Spodnie lanarskiego kapłana","Szerokie spodnie z błękitnej tkaniny, która nie płowieje od tysiącleci. Na mankietach wyszyto glify, które łagodzą Piętno.","legs",520,0.8,A(1),"rare",mods={"spell":0.05,"strain_resist":0.05})
+arm("pilgrim_hood","Kaptur pielgrzyma","Szary kaptur z grubej wełny, wytarty od drogi i od modlitwy. Pielgrzymi wiążą na nim supeł za każdą świątynię, do której doszli – ten ma ich kilkadziesiąt.","head",380,0.4,A(0),"rare",mods={"prayer":0.15,"wola":1},tags=["fits_all"])
+weapon("fire_staff","Kostur Żaru","Kostur z poczerniałego cisu z bryłką obsydianu w rozwidleniu. Drewno jest ciepłe w dotyku nawet w mróz.",260,1.5,W(3,7,"blunt","staff",two=True),"uncommon",mods={"spell":0.05,"spell_fire":0.15})
+weapon("ice_staff","Kostur Szronu","Biały jesion oszroniony od głowicy po okucie. Szron nie topnieje przy ognisku i nie zostawia mokrych śladów.",260,1.5,W(3,7,"blunt","staff",two=True),"uncommon",mods={"spell":0.05,"spell_ice":0.15})
+# lekkie pancerze
+arm("wyvern_scale_jacket","Kaftan z łusek wywerny","Kaftan z łusek wywerny naszytych na wyprawioną skórę jak dachówki. Lekki, nie krępuje ruchów, a łuski nie przepuszczają jadu.","body",480,3.2,A(4,0,0,{"poison":0.15}),"rare")
+DRAGON_ARMOR = [("red","czerwonego","fire","Łuski lśnią jak żar pod popiołem i są ciepłe w dotyku."),
+                ("green","zielonego","earth","Łuski mają barwę mchu na kamieniu i pachną wilgotną ziemią."),
+                ("blue","niebieskiego","air","Gdy nadciąga burza, po krawędziach łusek przebiegają drobne iskry."),
+                ("white","białego","ice","Łuski są chłodne nawet w środku lata i lekko szronieją o świcie."),
+                ("sea","morskiego","water","Łuski mienią się jak woda w płytkiej zatoce i nie nasiąkają wilgocią.")]
+for col, gen, el, look in DRAGON_ARMOR:
+    arm(col+"_dragon_armor","Zbroja z łusek "+gen+" smoka","Zbroja z łusek świeżo zabitego smoka, nitowanych na skórze tak, by pracowały jak żywe. Lekka jak kurtka, a twarda jak płyta. "+look,"body",3600,4.5,A(6,0,0,{el:0.25}),"legendary",tags=["dragon_armor"])
+# ciężki legendarny pancerz – łup z Kolosa Lanarów (gen_monsters.py), tylko dla Drimhara
+arm("colossus_armor","Pancerz Kolosa","Płyty piaskowca i błękitnego kryształu zdjęte z piersi Kolosa Lanarów i spięte drimharskimi rzemieniami. Na kimś mniejszym od olbrzyma wisiałyby jak drzwi od stodoły. Kryształ pije wyładowania i drży przy każdym trafieniu.","body",2800,22.0,A(9,0,5,{"air":0.25,"earth":0.15}),"legendary",mods={"hp":15},tags=["giant"])
+# kościany i rogowy sprzęt Drimharów – uczy kościarz z Grodów Drimharów (forge_data.py)
+weapon("bone_club","Maczuga z rogu oroxa","Dwa rogi oroxa spięte rzemieniem na dębowym trzonku. Prosta i ciężka – Drimharowie mówią, że uczy pokory każdego, kto jej nie miał.",130,2.4,W(5,10,"blunt","mace",crit=3),"uncommon",use=ST(("stun",1,0.12,1)))
+weapon("bone_dagger","Sztylet z kła mamuta","Wąskie ostrze wyszlifowane z cienkiego końca ciosu. Kość nie dzwoni o pochwę i nie błyszczy w świetle.",140,0.5,W(3,8,"pierce","dagger",acc=6,crit=12),"uncommon",mods={"skill_stealth":3},use=ST(("bleed",4,0.15,1)))
+weapon("bone_spear","Włócznia z kła mamuta","Grot z ciosu mamuta osadzony na jesionowym drzewcu. Lżejszy od żelaznego i ostrzejszy, niż się wydaje.",170,2.0,W(6,12,"pierce","spear",two=True,acc=6,pen=0.15),"uncommon")
+weapon("bone_axe","Topór z rogu nosorożca","Róg nosorożca włochatego rozpłatany i wyostrzony na kształt brody topora. Ciężki na końcu – cięcie idzie samo.",180,2.0,W(6,12,"cut","axe",crit=8),"uncommon")
+arm("horn_shield","Rogowa tarcza","Płyty rogu nosorożca i oroxa nabite na dębową tarczę. Strzały wbijają się w nią jak w pień.","offhand",160,3.5,A(1,24,1),"uncommon")
+arm("horned_helm","Hełm Rogatych Czaszek","Hełm klanu Rogatych Czaszek z rogowego grzebienia rogodzioba, wydrążonego i wyłożonego skórą, z dwoma rogami oroxa po bokach. Lekki, a cios, który rozbiłby żelazny hełm, ześlizguje się po nim. Drimharowie dają go tylko tym, którym ufają – rzemienie da się popuścić nawet na głowę olbrzyma.","head",300,1.5,A(2),"rare",mods={"stun_resist":0.2},tags=["fits_all"])
+arm("bone_armor","Zbroja z kłów mamuta","Płytki ciętego ciosu mamuta naszyte na kaftan z mamuciego futra. Ciepła i twarda; Drimharowie noszą ją na polowania w śniegu. Rzemienie da się popuścić na każdą miarę.","body",440,6.5,A(4,0,2,{"ice":0.15}),"uncommon",tags=["fits_all"])
+
 # --- skuteczność pancerzy wobec obrażeń cięte / kłute / obuchowe (1.0 = 100%; domyślnie 100% / 80% / 70%)
 #     Kolczuga świetnie zatrzymuje cięcia, ale grot i obuch przechodzą; przeszywanica i futra tłumią uderzenia;
 #     płyty chronią przed cięciem i pchnięciem, gorzej przed obuchem; skóra jest uniwersalna, ale słabo chroni przed grotem.
 ARMOR_VS = [
+    (("dragon_armor",), (1.1, 1.0, 0.85)),
+    (("colossus_armor",), (1.1, 1.1, 0.7)),
+    (("wyvern_scale",), (1.05, 0.9, 0.8)),
+    (("bone_armor", "horned_helm"), (1.0, 0.9, 0.8)),
+    (("horn_shield",), (1.0, 1.1, 0.8)),
+    (("lanar_priest",), (0.8, 0.6, 0.8)),
     (("chain", "giant_mail"), (1.25, 0.6, 0.6)),
     (("gambeson",), (0.8, 0.7, 1.2)),
     (("drimhar_furs", "giant_leggings", "fur_cloak"), (0.8, 0.6, 1.1)),
@@ -490,9 +524,39 @@ item("book_runes","Księga run lanarskich","Szkice znaków wyrytych na lanarskic
 weapon("smith_hammer","Młot kowalski","Ciężki młot z kuźni – narzędzie i broń. Uderzenie potrafi ogłuszyć.",25,1.6,W(3,7,"blunt","mace"),use=ST(("stun",1,0.1,1)))
 arm("smith_apron","Skórzany fartuch kowalski","Gruba, przypalona skóra – chroni przed iskrami i żarem.","body",30,2.5,A(2,0,0,{"fire":0.15}))
 
+# --- część 76: runy mistrzowskie – smocze serce + kamień runiczny + składnik żywiołu; nie uczy ich „Księga run lanarskich”,
+#     tylko Ithrael Łuskokuj z Tharwernu po zadaniu „Tablice Drakdornu” (forge_data.py)
+rune("rune_master_fire","Runa Smoczego Płomienia","Runa mistrzowska. W kamieniu bije żar rubinowego serca – ostrze z nią rozcina jak rozgrzane żelazo i podpala.",3200,"weapon","legendary",
+     dmg={"min":5,"max":11,"type":"fire"},onHit=[{"status":"burning","duration":3,"chance":0.25,"power":1}],mods={"spell_fire":0.1})
+rune("rune_master_ice","Runa Smoczego Szronu","Runa mistrzowska. Diamentowe serce zamknięte w kamieniu – ostrze z nią zostawia na ranach szron, a cięcie potrafi zamrozić na chwilę.",3200,"weapon","legendary",
+     dmg={"min":4,"max":9,"type":"ice"},onHit=[{"status":"chill","duration":3,"chance":0.35,"power":1},{"status":"frozen","duration":1,"chance":0.1,"power":1}],mods={"spell_ice":0.1})
+rune("rune_master_air","Runa Burzy Niebios","Runa mistrzowska. Szafirowe serce trzaska w kamieniu jak burza za górami – ostrze z nią rani błyskawicą.",3200,"weapon","legendary",
+     dmg={"min":3,"max":13,"type":"air"},onHit=[{"status":"shocked","duration":2,"chance":0.2,"power":1}],mods={"crit":4,"spell_air":0.1})
+rune("rune_master_water","Runa Źródła","Runa mistrzowska. Akwamarynowe serce w kamieniu pulsuje jak źródło – pancerz z nią goi rany noszącego i odbiera wodzie siłę.",3200,"armor","legendary",
+     mods={"hp":12,"regen_pct":0.25,"resist_water":0.2,"spell_water":0.1})
+rune("rune_master_earth","Runa Kamiennego Serca","Runa mistrzowska. Szmaragdowe serce wrosło w kamień jak korzeń – pancerz z nią twardnieje jak skała i nie poddaje się zużyciu.",3200,"armor","legendary",
+     mods={"armor":2,"resist_earth":0.2,"resist_poison":0.1,"spell_earth":0.1},durMult=1.3)
+# --- część 76: lepsza amunicja (Game.AmmoInUse – strzelec używa wybranej, inaczej zwykłej, a gdy jej brak – innej pasującej)
+def ammo(id,name,desc,value,family,dmg=0,acc=0,crit=0,pen=0.0,onHit=None,rarity="common"):
+    a={"family":family}
+    if dmg: a["dmg"]=dmg
+    if acc: a["acc"]=acc
+    if crit: a["crit"]=crit
+    if pen: a["pen"]=pen
+    if onHit: a["onHit"]=onHit
+    item(id,name,desc,"ammo",value,0.02 if family=="arrows" else 0.04,99,rarity=rarity)
+    I[-1]["ammoDef"]=a
+ammo("arrows_kurhaniec","Strzały z lotkami z kurhańca","Lotki z twardych piór kurhańca trzymają strzałę w locie jak po sznurku – nawet przy bocznym wietrze.",3,"arrows",acc=8,crit=2)
+ammo("arrows_obsidian","Strzały z obsydianowym grotem","Grot z odłupanego obsydianu – ostrzejszy od stali, ale kruchy. Łamie się w ranie i zostawia odłamki.",4,"arrows",dmg=2,crit=5,onHit=[{"status":"bleed","duration":5,"chance":0.15,"power":1}],rarity="uncommon")
+ammo("arrows_bodkin","Strzały przebijające","Wąski, czworograniasty grot ze stali – szuka szpar w kolczudze i przebija skórznię.",3,"arrows",dmg=1,pen=0.2)
+ammo("bolts_kurhaniec","Bełty z lotkami z kurhańca","Krótkie lotki z piór kurhańca. Bełt leci prosto nawet na dalekim strzale.",4,"bolts",acc=6,crit=2)
+ammo("bolts_obsidian","Bełty z obsydianowym grotem","Obsydianowy grot osadzony w żywicy. W ranie pęka na drzazgi.",5,"bolts",dmg=2,crit=5,onHit=[{"status":"bleed","duration":5,"chance":0.15,"power":1}],rarity="uncommon")
+ammo("bolts_steel","Bełty ze stalowym grotem","Hartowany grot z dobrej stali – przebija kolczugę i blachę.",4,"bolts",dmg=1,pen=0.2)
+
 # ===================== RZADKIE I LEGENDARNE ŁUPY (część 29) – luki: łuki, obuchy, włócznie dla nie-olbrzymów, tarcze, płaszcze, pierścienie
 #     Wypadają rzadko z określonych przeciwników (gen_monsters.py), częściej z bossów.
 weapon("steppe_bow","Rogowy łuk stepowy","Łuk refleksyjny z rogu, ścięgien i klonu – jeźdźcy stepów strzelają z niego w pełnym galopie. Krótki, a bije dalej niż niejeden długi łuk.",380,0.9,W(6,11,"pierce","bow",rng=8,two=True,acc=5,crit=6,ammo="arrows",pen=0.1),"rare")
+weapon("saelor_bow","Szept Jesionu","Łuk, który ojciec Saelora z Zielonej Grani wykonał na Festiwal Łowiecki i którego nikt nie dostał – aż do teraz. Jesionowe łęczysko suszyło się siedem lat, zanim łuczarz wziął je do ręki. Strzała leci z niego niemal bezgłośnie.",1600,1.0,W(7,13,"pierce","bow",rng=10,two=True,acc=8,crit=7,ammo="arrows",pen=0.15),"legendary",mods={"skill_ranged":8,"sight":1},tags=["unique"],wiki="Zielona Grań")
 weapon("drenir_bow","Cierń Puszczy","Łuk, który wyrósł sam – z gałęzi drenira, nie z ręki łuczarza. Cięciwą jest żywe pnącze, a trafiony czuje, jak ziemia chwyta go za nogi.",1700,1.0,W(8,14,"pierce","bow",rng=10,two=True,acc=6,crit=8,ammo="arrows",pen=0.2),"legendary",mods={"sight":1,"skill_stealth":5},use=ST(("root",1,0.15,1)))
 weapon("dawn_mace","Jutrzenka","Buzdygan inkwizytorów z Kaldornu. Głowica z białego mosiądzu jaśnieje jak niebo przed świtem, a nieumarli boją się jej bardziej niż ognia. Ten blask widać jednak nocą z daleka.",1800,2.0,W(7,13,"blunt","mace",acc=4,crit=4,pen=0.15),"legendary",mods={"dmg_unholy":0.4,"prayer":0.1,"resist_death":0.15},use=ST(("stun",1,0.12,1)))
 I[-1]["light"] = 3
@@ -507,10 +571,14 @@ MATERIAL = [
     (("sun_",), "plate"),
     (("morgras",), "obsidian"),
     (("lanar_staff","lanar_aegis","stone_tiara"), "stone"),
-    (("narwhal",), "bone"),
+    (("narwhal","bone_","horn_shield","horned_helm"), "bone"),
+    (("colossus_armor",), "stone"),
+    (("dragon_armor","wyvern_scale"), "leather"),
+    (("lanar_priest",), "cloth"),
     (("lodowy_kat","storm_blade","rowny_sword","last_witness"), "red_steel"),
     (("steel_","silver_sword","silver_dagger","rapier","greatsword","halberd","glaive","flail","plate_greaves","pistol","arquebus","eye_of_kazalfell","heavy_crossbow","warhammer","dawn_mace","ancestors_hammer","dune_guardian_spear"), "steel"),
     (("iron_","mace","battle_axe","saber","knuckles","knife","spear","chainmail","chain_","giant_mail","scale_armor","great_maul","war_pick","drimhar_helm","smith_hammer","buckler"), "iron"),
+    (("fire_staff","ice_staff"), "wood"),
     (("staff","cudgel","giant_club","bow","wooden_shield","pavise","spiked_club","catch_pole","crossbow"), "wood"),
     (("leather","studded","drimhar_furs","giant_leggings","zmijorosl","smith_apron"), "leather"),
     (("gambeson","robe"), "cloth"),
@@ -562,7 +630,7 @@ GIANT_FIT = {"gambeson":"giant_gambeson","leather_jacket":"giant_leather_jacket"
              "chainmail":"giant_mail","scale_armor":"giant_mail","leather_trousers":"giant_leggings","chain_leggings":"giant_leggings",
              "iron_helm":"drimhar_helm","chain_coif":"drimhar_helm"}
 # luźne szaty i fartuch wiąże się rzemieniem – pasują każdemu
-LOOSE_FIT = ("priest_robe","hooded_robe","smith_apron")
+LOOSE_FIT = ("priest_robe","hooded_robe","smith_apron","adept_robe")
 for it in I:
     if it["id"] in GIANT_FIT: it["giantFit"] = GIANT_FIT[it["id"]]
     if it["id"] in LOOSE_FIT and "fits_all" not in it["tags"]: it["tags"].append("fits_all")

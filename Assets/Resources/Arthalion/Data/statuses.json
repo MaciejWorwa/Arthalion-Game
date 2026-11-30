@@ -770,6 +770,21 @@
   "travel": "keep"
  },
  {
+  "id": "blade_dance",
+  "name": "Taniec ostrzy",
+  "desc": "Po uniku: następny atak sztyletem trafia na pewno i ma +50% szansy na trafienie krytyczne.",
+  "color": "#c9d6ff",
+  "good": true,
+  "dot": 0,
+  "hot": 0,
+  "stun": false,
+  "root": false,
+  "stealth": false,
+  "fear": false,
+  "mods": {},
+  "stack": false
+ },
+ {
   "id": "defensive",
   "name": "Postawa obronna",
   "desc": "Osłaniasz się przed ciosami.",

@@ -132,7 +132,7 @@ namespace Arthalion
         }
         public int CloseShotPenalty(Actor shooter) => AdjacentThreat(shooter) == null ? 0 : shooter == player ? CloseShotPenaltyFor(stats.Weapon) : 20;
 
-        public bool HasAmmo() { var ws = stats.WeaponStats; return string.IsNullOrEmpty(ws.ammo) || CountItem(ws.ammo) > 0; }
+        public bool HasAmmo() { var ws = stats.WeaponStats; return string.IsNullOrEmpty(ws.ammo) || CountAmmo(ws.ammo) > 0; }
 
         /// <summary>Wróg tuż obok, a w rękach broń dystansowa: strzał z bliska (zużywa amunicję, kara do celności),
         /// a bez amunicji – uderzenie kolbą lub łęczyskiem (słabe, obuchowe).</summary>
@@ -152,9 +152,12 @@ namespace Arthalion
             bool unaware = def is MonsterActor dm && !dm.aware;
             bool helpless = def.Has("stun") || def.Has("paralyze") || def.Has("sleep") || def.Has("root");
             if (unaware || helpless) hit += 30;
-            if (ranged) { hit -= Math.Max(0, P2.Cheb(player.Pos, def.Pos) - 4) * 3; hit -= CloseShotPenalty(player); }
-            return U.Clamp(hit, 5, 97);
+            if (ranged) { hit -= Math.Max(0, P2.Cheb(player.Pos, def.Pos) - 4) * 3; hit -= CloseShotPenalty(player); hit += db.Item(AmmoInUse(stats.WeaponStats.ammo))?.ammoDef?.acc ?? 0; }
+            return U.Clamp(hit, MinRollPercent, MaxRollPercent);
         }
+
+        /// <summary>Cel „bezradny” dla Ciosu w plecy: ogłuszony, sparaliżowany, uśpiony, unieruchomiony albo oślepiony.</summary>
+        public static bool IsDefenceless(Actor def) => def != null && (def.Has("stun") || def.Has("paralyze") || def.Has("sleep") || def.Has("root") || def.Has("blind"));
 
         public AttackResult Attack(Actor att, Actor def, AbilityDef ab = null, bool ranged = false, bool bash = false)
         {
@@ -173,6 +176,7 @@ namespace Arthalion
                 return res;
             }
             WeaponStats ws = null;
+            AmmoDef shot = null;   // odmiana amunicji tego strzału (część 76)
             float mult = 1f;
             int dmin, dmax; string dtype; float pen = 0;
             if (att == player && bash)
@@ -186,6 +190,7 @@ namespace Arthalion
             {
                 ws = stats.WeaponStats;
                 dmin = ws.min; dmax = ws.max; dtype = ws.type; pen = ws.armorPen + stats.runePen;
+                if (ranged) { shot = TakeShotAmmo(); if (shot != null) { dmin += shot.dmg; dmax += shot.dmg; pen += shot.pen; } }
                 mult = ranged ? stats.RangedMult : stats.MeleeMult;
                 TrainSkill(ranged ? "ranged" : "melee", 0.12f, FoeDifficulty(def));   // słabi przeciwnicy uczą coraz mniej
             }
@@ -213,20 +218,26 @@ namespace Arthalion
             if (ranged) hit -= Math.Max(0, P2.Cheb(att.Pos, def.Pos) - 4) * 3;
             int close = ranged && (ab == null || ab.kind == "ranged") ? CloseShotPenalty(att) : 0;   // strzał z wrogiem tuż obok
             hit -= close;
-            hit = U.Clamp(hit, 5, 97);
+            if (shot != null) hit += shot.acc;
+            hit = U.Clamp(hit, MinRollPercent, MaxRollPercent);
+            // Taniec ostrzy: po uniku następny atak sztyletem trafia na pewno i ma +50% szansy na krytyk
+            bool bladeDance = att == player && !ranged && !bash && player.Has("blade_dance") && stats.WeaponStats.cls == "dagger";
+            if (bladeDance) { hit = 100; RemoveStatus(player, "blade_dance"); }
             Wake(def, att);
             if (rng.Next(100) >= hit)
             {
                 Fx("miss", att.Pos, def.Pos, "pudło", "#bbbbbb");
                 if (att == player) Msg("Chybiasz: " + def.name + "." + (close > 0 ? " (Strzał w zwarciu: −" + close + "% celności.)" : ""), MsgType.Combat);
-                else if (def == player) Msg(att.name + " chybia.", MsgType.Combat);
+                else if (def == player) { Msg(att.name + " chybia.", MsgType.Combat); PlayerDodged(); }
                 return res;
             }
             res.hit = true;
             float dmg = rng.Range(dmin, dmax) * mult;
-            int critChance = att == player ? stats.Crit + CompanionFlankCrit(def) : 5;
+            int critChance = att == player ? stats.Crit + CompanionFlankCrit(def) + (bladeDance ? BladeDanceCrit : 0) + (shot?.crit ?? 0) : 5;
+            if (bladeDance) Msg("Taniec ostrzy!", MsgType.Good);
             if (att == player && unaware && player.Has("stealth")) TrainSkill("stealth", 0.8f, FoeDifficulty(def));
             if (att == player && unaware && (ab?.sneakBonus ?? false)) { dmg *= 2.5f; Msg("Cios z ukrycia!", MsgType.Good); }
+            else if (att == player && (ab?.sneakBonus ?? false) && IsDefenceless(def)) { dmg *= 2.5f; Msg("Cios w bezbronnego!", MsgType.Good); }   // ogłuszony, oślepiony, unieruchomiony…
             else if (att == player && unaware) dmg *= 1.4f;
             bool sureCrit = att == player && unaware && ab != null && U.GetOr(ab.passive, "crit_unaware") > 0;   // Strzał w serce
             if (sureCrit || rng.Next(100) < critChance) { dmg *= 1.75f; res.crit = true; }
@@ -249,6 +260,7 @@ namespace Arthalion
             {
                 var wpn = bash ? null : stats.Weapon;
                 if (wpn != null && wpn.use != null && wpn.type == "weapon") foreach (var e in wpn.use.statuses) TryApply(def, e, att);
+                if (shot != null && !def.dead) foreach (var e in shot.onHit) TryApply(def, e, att);   // obsydianowy grot: krwawienie
                 // nałożona trucizna/olej na broń
                 // statusy "coat_X" (trucizna/olej na broni) nakładają status X na trafionego
                 foreach (var s in player.statuses.ToArray())
@@ -279,7 +291,23 @@ namespace Arthalion
             else if (def == player && final == 0) Msg(att.name + " nie zadaje ci obrażeń.", MsgType.Combat);
             else if (def == player) Msg(att.name + " trafia cię za " + final + (res.blocked ? " (osłabiono tarczą)" : "") + "." + critTxt, MsgType.Damage);
             res.killed = def.dead;
+            // Kontratak: po zablokowanym ciosie w zwarciu darmowy cios w napastnika (bronią w ręku, bez kosztu akcji)
+            if (def == player && res.blocked && att != null && !att.dead && !ranged && state.pc.hp > 0 && stats.Mod("counter") > 0
+                && !stats.RangedWeapon && P2.Cheb(att.Pos, player.Pos) <= 1)
+            {
+                Msg("Kontratak!", MsgType.Good);
+                Attack(player, att);
+            }
             return res;
+        }
+
+        /// <summary>Taniec ostrzy (Przemytnik): każdy unik – przed ciosem, strzałem albo pociskiem czaru – daje na kilka tur gotowość do pewnego ciosu sztyletem.</summary>
+        public const int BladeDanceTurns = 4, BladeDanceCrit = 50;
+        void PlayerDodged()
+        {
+            if (stats.Mod("blade_dance") <= 0 || player.dead) return;
+            AddStatus(player, "blade_dance", BladeDanceTurns, 1, PlayerSource);
+            Msg("Taniec ostrzy: następny cios sztyletem trafi na pewno" + (stats.WeaponStats.cls == "dagger" ? "." : " (potrzebny sztylet w ręku)."), MsgType.Good);
         }
 
         /// <summary>Nieustępliwy działa poniżej 30% zdrowia.</summary>
@@ -312,7 +340,7 @@ namespace Arthalion
                 // pancerz gracza ma skuteczność zależną od materiału (kolczuga dobra na cięcia, przeszywanica na obuch itd.)
                 float arm = def == player ? stats.ArmorVs(type) : ActorArmor(def) * Stats.DefaultArmorFactor(type);
                 arm *= 1 - armorPen;
-                dmg -= arm * Stats.ArmorPerPoint;
+                dmg = Math.Max(dmg * (1 - Stats.ArmorMaxAbsorb), dmg - arm * Stats.ArmorPerPoint);   // pancerz zatrzymuje najwyżej 3/4 ciosu
             }
             if (def.Has("sleep")) RemoveStatus(def, "sleep");
             if (shieldBlock) Fx("block", def.Pos, def.Pos, "blok", "#9fc5ff");
@@ -321,7 +349,7 @@ namespace Arthalion
                 if (incomingDamage && !shieldBlock) Fx("text", def.Pos, def.Pos, "odporność", "#9fc5ff");
                 return 0;
             }
-            int final = Math.Max(1, (int)Math.Round(dmg));
+            int final = Math.Max(1, (int)Math.Round(dmg, MidpointRounding.AwayFromZero));   // zaokrąglenie raz, na końcu; połówki w górę (domyślne „do parzystej” zjadało np. 2,5 → 2)
             // napad: ważni mieszkańcy (postacie nazwane, handlarze, usługi) nie giną od ciosów istot – ani napastników, ani tych, które przy okazji zaatakują
             if (def is NpcActor sheltered && src is MonsterActor raider && !raider.summoned && (raider.raidAttacker || RaidActiveHere) && RaidProtected(sheltered))
             {
@@ -475,10 +503,17 @@ namespace Arthalion
             }
         }
 
+        internal float MonsterLootChance(MonsterDef monster, LootEntry loot, bool killedByPlayer)
+        {
+            if (loot.chance >= 1f) return 1f;
+            float chance = killedByPlayer && monster.tags.Contains("beast") && stats.Mod("skinning") > 0 ? loot.chance * 1.5f : loot.chance;
+            return Math.Min(MaxRollChance, chance);
+        }
+
         // -------------------------------------------------- statusy
         public static int QualityThrowDuration(EffectRef e, int q) => (int)Math.Round(e.duration * QualityMultiplier(q));
-        public static float QualityThrowChance(EffectRef e, int q) => Math.Min(1f, e.chance + 0.05f * Math.Max(0, q));
-        public static float CoatingChance(float strength) => Math.Min(1f, 0.7f + (strength - 1f) / 3f);
+        public static float QualityThrowChance(EffectRef e, int q) => e.chance >= 1f ? 1f : Math.Min(MaxRollChance, e.chance + 0.05f * Math.Max(0, q));
+        public static float CoatingChance(float strength) => Math.Min(MaxRollChance, 0.7f + (strength - 1f) / 3f);
         public static int StatusTickAmount(int amount, int power, float strength)
             => (int)Math.Round(amount * Math.Max(1, power) * strength);
 
@@ -659,9 +694,7 @@ namespace Arthalion
                 foreach (var l in m.def.loot)
                 {
                     if (!LootAllowed(l)) continue;
-                    float ch = l.chance;
-                    if (killer == player && stats.Mod("skinning") > 0 && m.def.tags.Contains("beast")) ch = Math.Min(1, ch * 1.5f);
-                    if (rng.Chance(ch))
+                    if (rng.Chance(MonsterLootChance(m.def, l, killer == player)))
                     {
                         if (l.once) SetVar(OnceLootKey(l.item), 1);
                         var drop = new ItemStack(l.item, rng.Range(l.min, Math.Max(l.min, l.max)), l.quality);
@@ -670,7 +703,10 @@ namespace Arthalion
                     }
                 }
                 if (m.def.gold > 0) { int g = rng.Range(m.def.gold / 2, m.def.gold); if (g > 0) DropItem(lootPosition.x, lootPosition.y, new ItemStack("gold", g)); }
-                if (m.spawnId >= 0)
+                bool roamingThief = m.def.id == ThoughtThiefId && ThoughtThiefHuntsUnlocked;
+                if (m.def.id == ThoughtThiefId && Calendar.IsNight(state.time)) SetVar(ThoughtThiefKillNight, NightStartDay);
+                if (roamingThief) state.roamingThoughtThiefLocation = null;
+                if (m.spawnId >= 0 && !roamingThief)
                 {
                     var ls = CurrentLevelState();
                     if (!ls.deadSpawns.Contains(m.spawnId)) ls.deadSpawns.Add(m.spawnId);
@@ -679,7 +715,7 @@ namespace Arthalion
                 }
                 if (!string.IsNullOrEmpty(m.def.dialogue)) FailQuestsLinkedTo(m.def.id, m.name);
                 if (m.duelChampion) RunScript("flag:duel_killed", null);
-                if (!string.IsNullOrEmpty(m.def.deathScript)) RunScript(m.def.deathScript, null);
+                if (!roamingThief && !string.IsNullOrEmpty(m.def.deathScript)) RunScript(m.def.deathScript, null);
                 if (m.def.tags.Contains("dragon")) CheckAchievement(DragonsAchievement);
                 if (!string.IsNullOrEmpty(m.def.onDeathSpawn)) SpawnMonster(m.def.onDeathSpawn, a.x, a.y, true);
             }
@@ -725,6 +761,7 @@ namespace Arthalion
             if (!c.abilities.Contains(abilityId)) return "Nie znasz tej zdolności.";
             if (c.cooldowns.ContainsKey(abilityId)) return "Zdolność odnawia się (" + c.cooldowns[abilityId] + " tur).";
             if (c.energy < SpellEnergy(ab)) return "Za mało energii.";
+            if (RequiresRangedWeapon(ab) && !stats.RangedWeapon) return "Wymaga broni dystansowej.";
             if (!string.IsNullOrEmpty(ab.reqWeapon))
             {
                 var ws = stats.WeaponStats;
@@ -734,14 +771,13 @@ namespace Arthalion
             if (ab.ammo > 0)
             {
                 var ws = stats.WeaponStats;
-                if (!string.IsNullOrEmpty(ws.ammo) && CountItem(ws.ammo) < ab.ammo) return "Za mało amunicji (" + db.ItemName(ws.ammo) + ": " + CountItem(ws.ammo) + "/" + ab.ammo + ").";
+                if (!string.IsNullOrEmpty(ws.ammo) && CountAmmo(ws.ammo) < ab.ammo) return "Za mało amunicji (" + db.ItemName(ws.ammo) + ": " + CountAmmo(ws.ammo) + "/" + ab.ammo + ").";
             }
             if (ab.noCombat && InCombatVisibleEnemy()) return "Nie teraz – wróg cię widzi. " + ab.name + " przygotowujesz przed walką.";
             if (ab.kind == "ranged")
             {
                 var ws = stats.WeaponStats;
-                if (ws.range <= 1) return "Potrzebujesz broni dystansowej.";
-                if (!string.IsNullOrEmpty(ws.ammo) && CountItem(ws.ammo) <= 0) return "Brak amunicji (" + db.ItemName(ws.ammo) + ").";
+                if (!string.IsNullOrEmpty(ws.ammo) && CountAmmo(ws.ammo) <= 0) return "Brak amunicji (" + db.ItemName(ws.ammo) + ").";
             }
             if (ab.target == "self") return null;
             int range = ab.kind == "ranged" ? Math.Max(ab.range, stats.WeaponStats.range) : ab.range;
@@ -783,6 +819,9 @@ namespace Arthalion
             }
             return best;
         }
+
+        public static bool RequiresRangedWeapon(AbilityDef ab) =>
+            ab.kind == "ranged" || ab.reqWeapon == "bow|crossbow";
 
         public static string WeaponClassName(string cls)
         {
@@ -863,6 +902,8 @@ namespace Arthalion
             decimal cost = ab.energy;
             if (state.pc.bonds?.Contains(ab.element) == true) cost *= 0.8m;
             if (stats.StrainChaos) cost *= (decimal)Stats.StrainChaosMult;
+            float castCost = stats.Mod("cast_cost");   // Szata adepta: −15% energii na zaklęcia
+            if (castCost != 0) cost *= (decimal)Math.Max(0.4f, 1 + castCost);
             return (int)Math.Ceiling(cost);
         }
 
@@ -912,6 +953,13 @@ namespace Arthalion
             else if (isPlayer && ab.holy) power = stats.PrayerPower;
             else if (!isPlayer) power = 1 + caster.Level * 0.05f;
             power *= QualityMultiplier(throwQuality);
+            if (isPlayer)
+            {
+                float alch = U.GetOr(ab.passive, "alchemy_scale");      // Fiolka kwasu, Bomba kasetowa: +0,5% obrażeń za punkt Alchemii
+                if (alch > 0) power *= 1 + stats.Skill("alchemy") * alch;
+                float str = U.GetOr(ab.passive, "strength_scale");      // broń rzucana: napędza ją ręka (Rzut nożem) – Siła powyżej 5
+                if (str > 0) power *= 1 + (stats.Attr("sila") - 5) * str;
+            }
             // magia śmierci to grzech wobec każdego boga (poza Kainerem)
             if (isPlayer && ab.element == "death" && !string.IsNullOrEmpty(state.pc.god) && state.pc.god != "kainer") ChangeFaith(-10);
             string damageType = ab.damageTypes.Count > 0 ? ab.damageTypes[rng.Next(ab.damageTypes.Count)] : ab.damage?.type;
@@ -1002,6 +1050,11 @@ namespace Arthalion
                             if (isPlayer && !ConsumeAmmo()) break;
                             Fx("projectile", caster.Pos, target, null, "#e8d8a0", 0, ab.projectile ?? "arrow");
                             Attack(caster, t, ab, true);
+                            if (U.GetOr(ab.passive, "pierce") > 0)   // Strzał przebijający: pocisk leci dalej i trafia drugi cel w linii
+                            {
+                                var behind = PierceTarget(caster, target);
+                                if (behind != null) { Fx("projectile", target, behind.Pos, null, "#e8d8a0", 0, ab.projectile ?? "arrow"); Attack(caster, behind, ab, true); }
+                            }
                         }
                         foreach (var e in ab.selfEffects) TryApply(caster, e, caster);
                         break;
@@ -1009,7 +1062,7 @@ namespace Arthalion
                 case "spell":
                 case "throw":
                     {
-                        if (isPlayer && ab.ammo > 0) { var ws0 = stats.WeaponStats; if (!string.IsNullOrEmpty(ws0.ammo)) RemoveItem(ws0.ammo, Math.Min(ab.ammo, CountItem(ws0.ammo))); }
+                        if (isPlayer && ab.ammo > 0) { var ws0 = stats.WeaponStats; if (!string.IsNullOrEmpty(ws0.ammo)) RemoveAmmo(ws0.ammo, ab.ammo); }
                         if (ab.target == "line")
                         {
                             var line = U.Line(caster.Pos, target);
@@ -1028,6 +1081,8 @@ namespace Arthalion
                             Fx("projectile", caster.Pos, target, null, col, 0, ab.projectile ?? "orb");
                             bool excludeCaster = caster is MonsterActor && ab.windup > 0;
                             AreaEffect(caster, ab, target, power, col, excludeCaster, damageType, throwQuality);
+                            int bomblets = (int)U.GetOr(ab.passive, "bomblets");
+                            if (bomblets > 0) ClusterBomblets(caster, ab, target, power, col, damageType, bomblets, throwQuality);
                         }
                         else
                         {
@@ -1062,6 +1117,53 @@ namespace Arthalion
             return AreHostile(caster, a) || a == player;
         }
 
+        /// <summary>Drugi cel w linii za trafionym: pierwszy wróg za celem na przedłużeniu toru strzału, w zasięgu broni (Strzał przebijający).</summary>
+        Actor PierceTarget(Actor caster, P2 target)
+        {
+            int range = caster == player ? Math.Max(2, stats.WeaponStats.range) : 8;
+            int dx = target.x - caster.x, dy = target.y - caster.y;
+            int steps = Math.Max(Math.Abs(dx), Math.Abs(dy));
+            if (steps == 0) return null;
+            var far = new P2(caster.x + (int)Math.Round((double)dx * range / steps), caster.y + (int)Math.Round((double)dy * range / steps));
+            int reach = P2.Cheb(caster.Pos, target);
+            foreach (var p in U.Line(caster.Pos, far))
+            {
+                if (level.Opaque(p.x, p.y)) break;
+                if (P2.Cheb(caster.Pos, p) <= reach) continue;
+                var a = level.ActorAt(p.x, p.y);
+                if (a != null && !a.dead && a != caster && AreHostileOrPlayerTarget(caster, a)) return a;
+            }
+            return null;
+        }
+
+        /// <summary>Bomba kasetowa: po głównym wybuchu rozpryskują się mniejsze ładunki – każdy w losowym polu do 2 od środka, z promieniem 1 i 40% mocy (bez statusów).</summary>
+        void ClusterBomblets(Actor caster, AbilityDef ab, P2 center, float power, string col, string damageType, int count, int throwQuality)
+        {
+            var spots = new List<P2>();
+            for (int dx = -2; dx <= 2; dx++)
+                for (int dy = -2; dy <= 2; dy++)
+                {
+                    if (dx == 0 && dy == 0) continue;
+                    var p = new P2(center.x + dx, center.y + dy);
+                    if (level.Blocked(p.x, p.y) || !Fov.LineOfSight(level, center, p)) continue;
+                    spots.Add(p);
+                }
+            if (spots.Count == 0) return;
+            for (int i = 0; i < count; i++)
+            {
+                var spot = spots[rng.Next(spots.Count)];
+                Fx("projectile", center, spot, null, col, 0, ab.projectile ?? "orb");
+                Fx("spell", spot, spot, null, col, 1);
+                foreach (var a in level.actors.ToArray())
+                {
+                    if (a.dead || P2.Cheb(a.Pos, spot) > 1 || !Fov.LineOfSight(level, spot, a.Pos) && a.Pos != spot) continue;
+                    if (!AreHostileOrPlayerTarget(caster, a)) continue;
+                    SpellHit(caster, a, ab, power * ClusterBombletPower, damageType, throwQuality, noEffects: true);
+                }
+            }
+        }
+        public const float ClusterBombletPower = 0.4f;
+
         void AreaEffect(Actor caster, AbilityDef ab, P2 center, float power, string col, bool excludeCaster, string damageType, int throwQuality = 0)
         {
             Fx("spell", center, center, null, col, Math.Max(1, ab.radius));
@@ -1076,7 +1178,32 @@ namespace Arthalion
             }
         }
 
-        void SpellHit(Actor caster, Actor a, AbilityDef ab, float power, string damageType, int throwQuality)
+        /// <summary>Uniki zaklęć: tylko pociski jednoosobowe (kind „spell”, cel „enemy”, promień 0). Gracz trafia z szansą 85 + Magia×0,15 − unik celu (30–95%),
+        /// istota 90 − unik celu×0,5 (30–95%). Zaklęcia obszarowe, linie i rzuty (fiolki, bomby) trafiają zawsze.</summary>
+        public float SpellHitChance(Actor caster, Actor a, AbilityDef ab)
+        {
+            if (ab.kind != "spell" || ab.radius != 0 || ab.target != "enemy" || ab.noDodge || a == caster) return 100f;
+            int eva = ActorEvasion(a);
+            float chance = caster == player ? 85 + stats.Skill("magic") * 0.15f - eva : 90 - eva * 0.5f;
+            return Math.Max(30f, Math.Min(MaxRollPercent, chance));
+        }
+
+        bool DodgesSpell(Actor caster, Actor a, AbilityDef ab)
+        {
+            float chance = SpellHitChance(caster, a, ab);
+            if (chance >= 100f) return false;
+            Wake(a, caster);
+            if (rng.Next(100) < chance) return false;
+            Fx("miss", caster.Pos, a.Pos, "unik", "#bbbbbb");
+            if (caster == player) Msg(a.name + " unika zaklęcia: " + ab.name + ".", MsgType.Combat);
+            else if (a == player) { Msg("Unikasz zaklęcia: " + ab.name + ".", MsgType.Good); PlayerDodged(); }
+            return true;
+        }
+
+        public float VolleyDamage(AbilityDef ab, int weaponDamage)
+            => weaponDamage * stats.RangedMult * ab.dmgMult;
+
+        void SpellHit(Actor caster, Actor a, AbilityDef ab, float power, string damageType, int throwQuality, bool noEffects = false)
         {
             if (ab.damage != null && ab.damage.max > 0 && ab.unholyOnly && !IsUnholy(a))
             {
@@ -1084,11 +1211,19 @@ namespace Arthalion
                 if (caster == player && a != player && CanSee(a)) Msg(ab.name.Replace("Rzut: ", "") + " nie szkodzi żywym (" + a.name + ").", MsgType.Info);
                 return;
             }
-            if (ab.damage != null && ab.damage.max > 0)
+            if (DodgesSpell(caster, a, ab)) return;   // uniki zaklęć – zręczni potrafią odskoczyć od pocisku jednoosobowego
+            bool volley = caster == player && ab.id == "volley";
+            if (volley || ab.damage != null && ab.damage.max > 0)
             {
-                // uniki zaklęć – zręczni potrafią odskoczyć od części czarów
                 Wake(a, caster);
-                float dmg = rng.Range(ab.damage.min, ab.damage.max) * power;
+                float dmg;
+                if (volley)
+                {
+                    var weapon = stats.WeaponStats;
+                    dmg = VolleyDamage(ab, rng.Range(weapon.min, weapon.max));
+                }
+                else dmg = rng.Range(ab.damage.min, ab.damage.max);
+                dmg *= power;
                 if (caster == player && rng.Next(100) < stats.Crit / 2) dmg *= 1.5f;
                 int d = ApplyDamage(a, dmg, damageType, caster);
                 if (caster == player) Msg(ab.name + (d > 0 ? " rani: " + a.name + " (" + d + ")." : " nie zadaje obrażeń (" + a.name + ")."), MsgType.Combat);
@@ -1097,7 +1232,7 @@ namespace Arthalion
                 else if (a == player && d > 0) Msg(ab.name + " rani cię za " + d + ".", MsgType.Damage);
                 else if (a == player && caster != player) Msg(ab.name + " nie zadaje ci obrażeń.", MsgType.Combat);
             }
-            if (a.dead) return;
+            if (a.dead || noEffects) return;
             foreach (var e in ab.effects) TryApply(a, e, caster, throwQuality);
             TryAbilityKnockback(caster, a, ab);
         }
@@ -1115,8 +1250,11 @@ namespace Arthalion
         bool ConsumeAmmo()
         {
             var ws = stats.WeaponStats;
+            shotAmmo = null;
             if (string.IsNullOrEmpty(ws.ammo)) return true;
-            if (!RemoveItem(ws.ammo, 1)) { Msg("Skończyła się amunicja.", MsgType.Bad); return false; }
+            var id = AmmoInUse(ws.ammo);
+            if (id == null || !RemoveItem(id, 1)) { Msg("Skończyła się amunicja.", MsgType.Bad); return false; }
+            shotAmmo = db.Item(id);
             return true;
         }
 

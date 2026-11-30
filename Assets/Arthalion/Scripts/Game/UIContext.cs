@@ -421,7 +421,7 @@ namespace Arthalion.UnityGame
             bool helpless = target.Has("stun") || target.Has("paralyze") || target.Has("sleep") || target.Has("root");
             if (unaware || helpless) sb.Append("\n").Append(UIStyle.Col((unaware ? "Cel cię nie widzi" : "Cel jest bezbronny") + " · +30% celności", UIStyle.good));
             var ws = game.stats.WeaponStats;
-            if (!string.IsNullOrEmpty(ws.ammo)) { int n = game.CountItem(ws.ammo); sb.Append("\n").Append(UIStyle.Col(db.ItemName(ws.ammo) + " ×" + n, n > 0 ? UIStyle.parchment : UIStyle.bad)); }
+            if (!string.IsNullOrEmpty(ws.ammo)) { int n = game.CountAmmo(ws.ammo); sb.Append("\n").Append(UIStyle.Col(db.ItemName(game.AmmoInUse(ws.ammo) ?? ws.ammo) + " ×" + n, n > 0 ? UIStyle.parchment : UIStyle.bad)); }
             return sb.ToString();
         }
 

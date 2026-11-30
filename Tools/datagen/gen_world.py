@@ -174,6 +174,9 @@ MOON_SPAWNS = {
 # Część 66: Pożeracz Dusz także w dzikich, pustych krainach – w zwykłą noc ok. 5%, w pełnię ok. 20%.
 for _loc, _chance in (("wichrowe_grzbiety", (0.05, 0.22)), ("smocze_lasy", (0.05, 0.22)), ("bezkresna_puszcza", (0.05, 0.20)), ("las_ostatniej_piesni", (0.06, 0.25))):
     MOON_SPAWNS.setdefault(_loc, {})["pozeracz_dusz"] = _chance
+# Złodziej Myśli: po pokonaniu osobnika z zadania jeden wspólny los na noc, bez premii za pełnię.
+for _loc, _chance in (("placzacy_las", 0.08), ("bezkresna_puszcza", 0.04), ("las_ostatniej_piesni", 0.04), ("wilcze_bory", 0.04)):
+    MOON_SPAWNS.setdefault(_loc, {})["thought_thief"] = (_chance, _chance)
 for location in L:
     if location["id"] in MOON_SPAWNS:
         location["moonSpawns"] = {

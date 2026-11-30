@@ -58,3 +58,7 @@ raids_data.apply(load, save)
 import pokutnik_data
 pokutnik_data.apply(load, save)
 print("post ok", len(items), len(ab))
+
+# Część 76: Ithrael Łuskokuj (Tharwern), Thrandur Kościarz (Grody Drimharów), zadania „Kły Prastarych” i „Tablice Drakdornu” – dane w forge_data.py
+import forge_data
+forge_data.apply(load, save)

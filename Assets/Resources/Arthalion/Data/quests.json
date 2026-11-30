@@ -1166,6 +1166,44 @@
   ]
  },
  {
+  "id": "sq_great_hunt",
+  "name": "Wielkie łowy",
+  "desc": "Saelor z Zielonej Grani szuka kogoś, kto podczas Festiwalu Łowieckiego zapoluje na prastarego trolla leśnego.",
+  "resolution": "Prastary troll leśny nie żyje, a jego omszała broda wisi w Domu Łowców w Zielonej Grani. Saelor oddał ci Szept Jesionu – łuk, który jego ojciec zrobił na Festiwal Łowiecki.",
+  "stages": [
+   {
+    "id": "hunt",
+    "text": "Wytrop prastarego trolla leśnego w Bezkresnej Puszczy – szukaj w głębi lasu, z dala od wejścia. Uważaj na rzucane głazy i pnie. Zdobądź jego brodę.",
+    "objectives": [
+     {
+      "type": "collect",
+      "target": "ancient_troll_beard",
+      "count": 1,
+      "text": "Omszała broda prastarego trolla"
+     }
+    ],
+    "next": "report",
+    "marker": "bezkresna_puszcza"
+   },
+   {
+    "id": "report",
+    "text": "Zanieś brodę Saelorowi do Kaldornu.",
+    "objectives": [],
+    "marker": "kaldorn"
+   }
+  ],
+  "xp": 900,
+  "gold": 0,
+  "rewards": [],
+  "main": false,
+  "onComplete": "rep:ligort:5",
+  "level": 11,
+  "region": "ligort",
+  "npcs": [
+   "hunter_saelor"
+  ]
+ },
+ {
   "id": "sq_last_powdermaster",
   "name": "Ostatni Prochmistrz",
   "desc": "Pod Trzema Gardłami kryje się warsztat wygnanego rusznikarza z Kazalfell.",
@@ -1891,5 +1929,85 @@
   "level": 9,
   "region": "ligort",
   "npcs": []
+ },
+ {
+  "id": "sq_bone_carver",
+  "name": "Kły Prastarych",
+  "desc": "Thrandur Kościarz z Grodów Drimharów nauczy cię obrabiać róg i kość, jeśli przyniesiesz mu prastary cios z Cmentarzyska mamutów w Górach Północnych.",
+  "resolution": "Thrandur Kościarz dostał prastary cios i nauczył cię rzeźbić w rogu i kości: broń, tarcze, hełmy i zbroje Drimharów.",
+  "resolutionVariants": [
+   {
+    "cond": "flag:gnatozerca_dead",
+    "text": "Gnatożerca nie żyje, a Cmentarzysko mamutów znów należy do klanu. Thrandur Kościarz nauczył cię rzeźbić w rogu i kości – broń, tarcze, hełmy i zbroje Drimharów."
+   }
+  ],
+  "stages": [
+   {
+    "id": "graveyard",
+    "text": "W Górach Północnych, na zachód od Grodów Drimharów, z dala od ścieżek leży Cmentarzysko mamutów. Wyjmij z ziemi prastary cios. W kościach mieszka troll – Gnatożerca.",
+    "objectives": [
+     {
+      "type": "collect",
+      "target": "ancient_tusk",
+      "count": 1,
+      "text": "Prastary cios z Cmentarzyska mamutów"
+     }
+    ],
+    "next": "report",
+    "marker": "gory_polnocne"
+   },
+   {
+    "id": "report",
+    "text": "Zanieś prastary cios Thrandurowi Kościarzowi do Grodów Drimharów.",
+    "objectives": [],
+    "marker": "grody_drimharow"
+   }
+  ],
+  "xp": 700,
+  "gold": 0,
+  "rewards": [],
+  "main": false,
+  "level": 12,
+  "region": "galithia",
+  "npcs": [
+   "kosciarz_thrandur"
+  ]
+ },
+ {
+  "id": "sq_master_runes",
+  "name": "Tablice Drakdornu",
+  "desc": "Ithrael Łuskokuj, kowal z Tharwernu, nauczy cię run mistrzowskich, jeśli przyniesiesz mu tablice z kuźni Smoczych Jeźdźców z Ruin Drakdornu.",
+  "resolution": "Ithrael Łuskokuj odczytał Tablice Smoczych Jeźdźców i nauczył cię pięciu run mistrzowskich – każda wiąże w kamieniu serce smoka.",
+  "stages": [
+   {
+    "id": "tablets",
+    "text": "Zejdź na samo dno Ruin Drakdornu pod Doliną Kości i odszukaj niszę w ścianie z błękitnego kamienia. Kuźni Smoczych Jeźdźców może wciąż pilnować Kolos.",
+    "objectives": [
+     {
+      "type": "collect",
+      "target": "drakdorn_tablets",
+      "count": 1,
+      "text": "Tablice Smoczych Jeźdźców"
+     }
+    ],
+    "next": "report",
+    "marker": "dolina_kosci"
+   },
+   {
+    "id": "report",
+    "text": "Zanieś tablice Ithraelowi Łuskokujowi do Tharwernu.",
+    "objectives": [],
+    "marker": "tharwern"
+   }
+  ],
+  "xp": 1200,
+  "gold": 0,
+  "rewards": [],
+  "main": false,
+  "level": 18,
+  "region": "antryian",
+  "npcs": [
+   "smith_ithrael"
+  ]
  }
 ]

@@ -1,17 +1,24 @@
 [
  {
   "id": "przebudzenie",
+  "color": "#8fd3ff",
   "name": "Przebudzenie",
-  "desc": "Pierwszy dzień roku – świat ponownie otwiera oczy. Dzień zakazany dla przemocy i sądów.",
+  "desc": "Pierwszy tydzień roku i pory Vinriego – świat ponownie otwiera oczy. Czas zakazany dla przemocy i sądów.",
+  "lore": "Pierwszy dzień roku i zarazem pierwszy dzień pory Vinriego. Uznawany za chwilę, w której świat ponownie „otwiera oczy”. W wielu kulturach to czas zakazany dla przemocy i sądów.",
+  "place": "Cały Stary Kontynent",
   "month": 0,
   "dayFrom": 1,
-  "dayTo": 1,
+  "dayTo": 7,
   "priceMod": 0.9
  },
  {
   "id": "swieto_plonow",
+  "color": "#e8c15a",
   "name": "Święto Plonów",
   "desc": "Dożynki ku czci Pansusa – wielki jarmark w każdym mieście naraz, zawody z większymi nagrodami i tanie jadło.",
+  "lore": "Powszechne święto zbiorów i zakończenia prac polowych, ku czci Pansusa. W całym regionie odbywają się dożynki, jarmarki i festyny, gromadzące mieszkańców wsi i przybyłych z miast kupców. Urządza się uczty z tegorocznych zbiorów, targi zboża i bydła, zawody i konkursy, a także zawiera umowy, narzeczeństwa i długoterminowe kontrakty handlowe.",
+  "place": "Cały Stary Kontynent",
+  "note": "Jarmark w każdej osadzie z targiem naraz. Zawody mają większe nagrody, a zwycięzca dostaje dożynkowy wianuszek.",
   "month": 5,
   "dayFrom": 15,
   "dayTo": 21,
@@ -19,21 +26,45 @@
  },
  {
   "id": "swieto_mlota",
+  "color": "#e0773a",
   "name": "Święto Młota",
-  "desc": "Krasnoludy Galithii czczą Młot Ostilgara.",
+  "desc": "Krasnoludy Galithii czczą Młot Ostilgara – kuźnie Durvanu są otwarte dla wszystkich.",
+  "lore": "Coroczna uroczystość cechów rzemieślniczych z Dzielnicy Dymnej w Durvanie, obchodzona od II Ery na pamiątkę miecza wykutego z rud wulkanu Kazallach. Procesja kowali niesie Młot Ostilgara przy akompaniamencie młotów uderzających o kowadła. Kuźnie otwierają bramy, mistrzowie pokazują swoje wyroby, a w Konkursie Siły śmiałkowie próbują unieść wielkie kowadło. Kapłani Tigarusa i Vinriego składają ofiary z popiołu i soli, a święto kończy uczta na placach Dzielnicy Dymnej.",
+  "place": "Durvan i cała Galithia",
+  "note": "W Durvanie płatnerz Bram Miedzionity zaprasza chętnych na próbę przy kowadle.",
+  "noteCond": "!queststarted:sq_ancestors_hammer",
   "month": 2,
   "dayFrom": 10,
-  "dayTo": 12,
+  "dayTo": 16,
   "kingdom": "galithia",
   "priceMod": 0.85
  },
  {
   "id": "festiwal_zielonej_krwi",
+  "color": "#5fcf6a",
   "name": "Festiwal Zielonej Krwi",
-  "desc": "Święto lasu i krwi.",
+  "desc": "Mardanie świętują swoją tożsamość – pieśni, bębny, taniec z ogniem i Chleb Przodków.",
+  "lore": "Święto mardańskiej tożsamości, pamięci i wspólnoty, obchodzone w Dolnej Tarczy, dzielnicy Kentrahs. „Zielona Krew” to symbol życia przelanego za wolność. Dzielnica śpiewa pieśni w dawnym języku Mardanów przy bębnach, młodzi tańczą z ogniem wokół płonącego wieńca, a rodziny dzielą się Chlebem Przodków. Zielone wstążki wiąże się na rękach i domach. Ofiary z krwi są zakazane, więc składa się chleb i zioła – „zieloną krew ziemi”. Straż obsadza granice dzielnicy, bo dawniej dochodziło do napięć z elficką społecznością.",
+  "place": "Kentrahs i cała Mardania",
   "month": 3,
   "dayFrom": 20,
-  "dayTo": 22,
+  "dayTo": 26,
+  "kingdom": "mardania",
   "priceMod": 0.9
+ },
+ {
+  "id": "festiwal_lowiecki",
+  "color": "#c08a52",
+  "name": "Festiwal Łowiecki",
+  "desc": "Ligort zaczyna jesień polowaniem i turniejem – rycerze ruszają w lasy, a Kaldorn szykuje ucztę.",
+  "lore": "Zaczyna się pierwszego dnia jesieni, w porze Buaana. To połączenie polowania i rycerskiego turnieju: rycerze i szlachta urządzają wielką pogoń w okolicznych lasach, a zdobycz staje się głównym daniem uczty. Towarzyszą temu pieśni, walki na arenie Amfiteatru w Kaldornie i występy bardów. Ostatniego dnia schwytane bestie – wilki, niedźwiedzie, a czasem nawet trolle leśne – wypuszcza się do walki z najdzielniejszymi rycerzami. Łucznicy z Zielonej Grani co roku przyjeżdżają na zawody strzeleckie i często je wygrywają.",
+  "place": "Kaldorn i cały Ligort",
+  "note": "W Kaldornie łowca z Zielonej Grani szuka kogoś, kto zapoluje na prastarego trolla w Bezkresnej Puszczy.",
+  "noteCond": "!queststarted:sq_great_hunt",
+  "month": 6,
+  "dayFrom": 1,
+  "dayTo": 7,
+  "kingdom": "ligort",
+  "priceMod": 0.85
  }
-]
+]

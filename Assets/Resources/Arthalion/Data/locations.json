@@ -570,6 +570,12 @@
   "bosses": [
    "rowny_ice"
   ],
+  "moonSpawns": {
+   "thought_thief": {
+    "chance": 0.04,
+    "fullMoonChance": 0.04
+   }
+  },
   "storyObjects": [
    {
     "depth": 0,
@@ -897,6 +903,10 @@
    "pozeracz_dusz": {
     "chance": 0.05,
     "fullMoonChance": 0.2
+   },
+   "thought_thief": {
+    "chance": 0.04,
+    "fullMoonChance": 0.04
    }
   },
   "storyObjects": [
@@ -1561,6 +1571,10 @@
    "pozeracz_dusz": {
     "chance": 0.06,
     "fullMoonChance": 0.25
+   },
+   "thought_thief": {
+    "chance": 0.04,
+    "fullMoonChance": 0.04
    }
   },
   "storyObjects": [
@@ -1964,7 +1978,19 @@
    "resin_pine"
   ],
   "port": false,
-  "bosses": []
+  "bosses": [],
+  "storyObjects": [
+   {
+    "depth": 0,
+    "name": "Cmentarzysko mamutów",
+    "dialogue": "dlg_mammoth_graveyard",
+    "landmark": "remote",
+    "sprite": "mammoth_graveyard",
+    "labelIf": "queststarted:sq_bone_carver",
+    "late": true,
+    "spawn": "gnatozerca"
+   }
+  ]
  },
  {
   "id": "mglista_przelecz",
@@ -2141,6 +2167,12 @@
    {
     "npc": "skadra",
     "role": "noble",
+    "count": 1,
+    "race": "drimhar"
+   },
+   {
+    "npc": "kosciarz_thrandur",
+    "role": "smith",
     "count": 1,
     "race": "drimhar"
    }
@@ -2798,7 +2830,17 @@
   "plants": [],
   "port": false,
   "bosses": [],
-  "warmClimate": true
+  "warmClimate": true,
+  "storyObjects": [
+   {
+    "depth": -1,
+    "name": "Tablice Smoczych Jeźdźców",
+    "dialogue": "dlg_drakdorn_tablets",
+    "sprite": "drakdorn_tablets",
+    "labelIf": "queststarted:sq_master_runes",
+    "late": true
+   }
+  ]
  },
  {
   "id": "veymark",
@@ -3371,7 +3413,13 @@
    "market",
    "notice"
   ],
-  "npcs": [],
+  "npcs": [
+   {
+    "npc": "smith_ithrael",
+    "building": "smith",
+    "count": 1
+   }
+  ],
   "monsters": {},
   "desc": "Elfickie miasto nad Kentrą, na styku Smoczych Lasów i Orlich Gór – żelazo i srebro.",
   "wiki": "Tharwern",
@@ -4068,6 +4116,12 @@
   "bosses": [
    "thought_thief"
   ],
+  "moonSpawns": {
+   "thought_thief": {
+    "chance": 0.08,
+    "fullMoonChance": 0.08
+   }
+  },
   "storyObjects": [
    {
     "depth": 0,

@@ -574,6 +574,45 @@ def grove_signpost():
     return c
 
 
+def mammoth_graveyard():
+    """Cmentarzysko mamutów: czaszka z dwoma zakrzywionymi ciosami, żebra jak łuki, rozłupane kości i kostny pył."""
+    c = Canvas(40, 36)
+    bone = ramp(hx('#ddd4bc'), 5, 0.38)
+    old = ramp(hx('#d7b56a'), 5, 0.4)
+    c.shadow(20, 31, 17, 4, 70)
+    for x0 in (4, 9, 14):   # żebra
+        c.line(x0, 31, x0 + 3, 19, bone[2]); c.line(x0 + 3, 19, x0 + 7, 17, bone[3]); c.line(x0 + 1, 31, x0 + 4, 20, bone[1])
+    c.blob(27, 23, 7, 6, bone)   # czaszka
+    c.ellipse(25, 22, 1.6, 1.4, hx('#4a3e30')); c.ellipse(30, 22, 1.4, 1.2, hx('#4a3e30'))
+    c.rect(24, 26, 31, 28, bone[1])
+    for k in range(9):   # dwa ciosy – żółte jak bursztyn
+        c.thick(24 - k, 27 + int(k * 0.35) - (k * k) // 12, 23 - k, 27 + int(k * 0.35) - (k * k) // 12, old[3 - (k > 5)], 2)
+        c.px(33 + k // 2, 27 - k // 2 - (k // 4), old[2]); c.px(34 + k // 2, 27 - k // 2 - (k // 4), old[3])
+    for x, y in ((8, 33), (12, 32), (34, 32), (36, 30), (18, 33)):   # odłamki i pył
+        c.px(x, y, bone[3]); c.px(x + 1, y, bone[1])
+    c.line(31, 31, 36, 33, bone[2])
+    c.outline(k=0.36)
+    return c
+
+
+def drakdorn_tablets():
+    """Nisza w błękitnym kamieniu z trzema płytami: kręgi glifów wokół wyrytego serca smoka."""
+    c = Canvas(32, 40)
+    stone = ramp(hx('#5c86a8'), 5, 0.42)
+    glow = (150, 225, 255, 255)
+    c.shadow(16, 37, 13, 3, 80)
+    c.rect(3, 6, 28, 37, stone[1]); c.rect(4, 7, 27, 36, stone[2])
+    c.poly([(3, 6), (16, 1), (28, 6)], stone[3])
+    c.rect(6, 10, 25, 34, stone[0])
+    for i, x in enumerate((7, 13, 19)):   # trzy płyty
+        c.rect(x, 12, x + 5, 32, stone[3]); c.vline(x, 12, 32, stone[4])
+        c.ellipse(x + 2.5, 19, 1.6, 1.6, (230, 90, 80, 255) if i == 1 else glow)
+        for y in (24, 27, 30):
+            c.hline(x + 1, x + 4, y, glow)
+    c.outline(k=0.36)
+    return c
+
+
 def quest_props():
     return {
         'forge_mug': forge_mug(), 'forge_mug_inverted': forge_mug(True), 'notched_axe_handle': notched_axe_handle(),
@@ -596,6 +635,7 @@ def build():
         'powder_workshop_door': powder_workshop_door(), 'powder_exhaust_valve': powder_exhaust_valve(),
         'blood_vein': blood_vein(),
         'penitent_stones': penitent_stones(), 'menhir_chipped': menhir_chipped(), 'grove_signpost': grove_signpost(),
+        'mammoth_graveyard': mammoth_graveyard(), 'drakdorn_tablets': drakdorn_tablets(),
     }
     for name, canvas in props.items():
         canvas.save('objects', name)

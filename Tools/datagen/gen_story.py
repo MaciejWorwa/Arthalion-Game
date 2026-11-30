@@ -1391,6 +1391,37 @@ dlg("dlg_fair_merchant",
     n("start","Kupiec jarmarczny zachwala towar z czterech królestw: miody z Ankandilu, futra z północy, kamienie runiczne z gnomich warsztatów. „Tylko na jarmarku, tylko w tym tygodniu!”",[LEAVE]))
 dlg("dlg_fair_tobiasz",
     n("start","Tobiasz rozkłada towar na kramie. „{name}! Bez ciebie leżałbym na dnie brodu razem z beczkami. Dla ciebie wszystko taniej – i zawsze coś ekstra.”",[LEAVE]))
+# Festiwal Łowiecki (Kaldorn, 1–7 Wichrznia): Saelor z Zielonej Grani i zadanie „Wielkie łowy” (Game.ApplyFestival, ApplyGreatHunt)
+dlg("dlg_hunter_saelor",
+    n("start","Wysoki elf w zielonym płaszczu napina i luzuje cięciwę, nie spuszczając oczu z tarcz ustawianych na placu. „{hello}. Saelor, z Zielonej Grani. Przyjeżdżam na każdy Festiwal Łowiecki. Rycerze polują z psami i nagonką, my – z łukiem.”",[
+        o("Co to za festiwal?","fest"),
+        o("Szukasz kogoś na łowy?","offer","festival:festiwal_lowiecki;loc:kaldorn;!queststarted:sq_great_hunt"),
+        o("[Wielkie łowy] Mam brodę prastarego trolla.","report","quest:sq_great_hunt;item:ancient_troll_beard"),
+        o("Gdzie mam szukać trolla?","where","quest:sq_great_hunt;!item:ancient_troll_beard"),
+        o("Kiedy znów będzie Festiwal Łowiecki?","when","!festival:festiwal_lowiecki"),
+        LEAVE],
+      alts=[("questdone:sq_great_hunt;loc:zielona_gran","Saelor wygładza lotki przy Długim Placu. „{name}! Broda wisi w Domu Łowców, nad samymi drzwiami. Dzieci przychodzą ją oglądać, a starzy łowcy udają, że wcale ich to nie obchodzi.”"),
+            ("questdone:sq_great_hunt","Saelor unosi łuk na powitanie. „{name}! W Kaldornie wciąż mówią o twoim trollu. Rycerze z Akademii udają, że to nic takiego, ale każdy chciał dotknąć tej brody.”"),
+            ("quest:sq_great_hunt;item:ancient_troll_beard","Saelor zrywa się z ławy, zanim zdążysz coś powiedzieć. „Czuć od ciebie żywicę i mech. Mów – {g:znalazłeś|znalazłaś} go?”"),
+            ("quest:sq_great_hunt","Saelor siedzi na ławie pod karczmą i struga drzewca strzał. „Jeszcze tu jestem. Bez tej brody nie wracam do Grani.”"),
+            ("loc:zielona_gran","Saelor wygładza lotki przy Długim Placu. „{hello}. Jeśli lubisz łowy, przyjedź do Kaldornu na Festiwal Łowiecki. Zaczyna się pierwszego dnia Wichrznia, z pierwszym dniem jesieni – tam wszyscy się spotykamy.”")],
+      returnText="Saelor sprawdza palcem cięciwę. „Coś jeszcze?”"),
+    n("fest","„Rycerze i szlachta przez tydzień polują w lasach wokół Kaldornu, a zdobycz idzie na ucztę. Wieczorami pieśni, bardowie i walki na Amfiteatrze. Ostatniego dnia wypuszczają na arenę to, co złapali żywcem: wilki, niedźwiedzie, czasem trolla.” Uśmiecha się krzywo. „A zawody strzeleckie zwykle wygrywa ktoś z Zielonej Grani.”",[
+        o("Rozumiem.","start")]),
+    n("when","„Pierwszego dnia Wichrznia, kiedy zaczyna się pora Buaana. Trwa tydzień. Zajrzyj do kalendarza – nie pomylisz się.”",[o("Zapamiętam.","start")]),
+    n("offer","Saelor odkłada łuk na kolana. „Rycerze łapią na arenę wilki i niedźwiedzie. Ale nasi tropiciele widzieli w Bezkresnej Puszczy coś większego. Prastarego trolla leśnego – wyższego niż dwóch ludzi, ze świerczkami na grzbiecie. Takiego nikt nie zaciągnie na arenę. Takiego trzeba ubić w lesie.”\n\n„Rzuca głazami, a jak się rozzłości, wyrywa drzewa i ciska pniami. Nie stój w miejscu, gdy bierze zamach. Ogień go parzy. Przynieś mi jego brodę – zawiśnie w Domu Łowców w Zielonej Grani. W zamian dostaniesz łuk, który mój ojciec zrobił na turniej. Nikomu dotąd nie umiałem go oddać.”",[
+        o("Zapoluję na niego.","end",None,"quest:sq_great_hunt;discover:bezkresna_puszcza;journal:Saelor z Zielonej Grani czeka w Kaldornie na brodę prastarego trolla leśnego z Bezkresnej Puszczy. Troll rzuca głazami i pniami, a ogień go parzy."),
+        o("Prastary? To znaczy jak stary?","age"),
+        o("Nie teraz.","start")]),
+    n("age","„Trolle rosną przez całe życie. Zwykły ma trzy metry, ten – ponad pięć. Świerk na jego grzbiecie ma pień grubości mojego przedramienia, a takie drzewo rośnie dziesiątki lat. Może być starszy niż mury Kaldornu.”",[
+        o("Zapoluję na niego.","end",None,"quest:sq_great_hunt;discover:bezkresna_puszcza;journal:Saelor z Zielonej Grani czeka w Kaldornie na brodę prastarego trolla leśnego z Bezkresnej Puszczy. Troll rzuca głazami i pniami, a ogień go parzy."),
+        o("Nie teraz.","start")]),
+    n("where","„Bezkresna Puszcza, na zachód stąd. Szukaj w głębi lasu, z dala od miejsca, gdzie wchodzisz między drzewa. Stoi bez ruchu jak zarośnięty pień i zobaczysz go dopiero z bliska. Kiedy usłyszysz trzask łamanego drzewa – uskakuj.”",[o("Dzięki.","start")]),
+    n("report","Saelor bierze omszałą brodę w obie dłonie. Między porostami tkwią korzonki młodego świerka. Długo milczy, potem odwija z płótna łuk z jasnego jesionu.",[
+        o("[Przyjmij łuk]","end","festival:festiwal_lowiecki;item:ancient_troll_beard","take:ancient_troll_beard:1;give:saelor_bow:1;gold:150;rep:ligort:3;complete:sq_great_hunt;msg:Saelor unosi brodę nad głowę. Plac milknie, a potem wybucha wiwatami. Łowczy królewski wręcza ci sakiewkę – nagrodę za najlepsze trofeum festiwalu."),
+        o("[Przyjmij łuk]","end","!festival:festiwal_lowiecki;item:ancient_troll_beard","take:ancient_troll_beard:1;give:saelor_bow:1;complete:sq_great_hunt")],
+      alts=[("festival:festiwal_lowiecki","Saelor bierze omszałą brodę w obie dłonie. Wokół zbiera się tłum – giermkowie, rycerze, łucznicy z Grani. „Tego festiwal jeszcze nie widział.” Odwija z płótna łuk z jasnego jesionu. „Szept Jesionu. Ojciec mówił, że kiedyś trafi do kogoś, kto na niego zasłuży.”"),
+            ("!festival:festiwal_lowiecki","Saelor bierze omszałą brodę w obie dłonie. „Festiwal się skończył, ale w Grani i tak będą o tym śpiewać.” Odwija z płótna łuk z jasnego jesionu. „Szept Jesionu. Ojciec mówił, że kiedyś trafi do kogoś, kto na niego zasłuży.”")]))
 dlg("dlg_galithia_followup",
     n("start","Na desce wiszą stare ogłoszenia. Papier zdążył zżółknąć.",[
         o("Przeczytaj meldunek spod palisady.","gates","flag:ending_chosen;var:story_ending>0"),
@@ -1815,7 +1846,9 @@ QUEST_NPCS["sq_head_price"] = ["bounty_hunter_edren"]
 QUEST_NPCS["sq_ancestors_hammer"] = ["durvan_smith_bram"]
 QUEST_NPCS["sq_morgras_cook"] = ["morgras_cook"]
 QUEST_NPCS["sq_red_vein"] = ["durvan_smith_bram"]
+QUEST_NPCS["sq_great_hunt"] = ["hunter_saelor"]
 QUEST_RESOLUTIONS = {
+    "sq_great_hunt": "Prastary troll leśny nie żyje, a jego omszała broda wisi w Domu Łowców w Zielonej Grani. Saelor oddał ci Szept Jesionu – łuk, który jego ojciec zrobił na Festiwal Łowiecki.",
     "sq_red_vein": "Bryła z krwawej żyły trafiła do zbrojowni Durvanu. Bram Miedzionity pokazał ci wzory hełmów, nogawic, tarcz, sztyletów i toporów z Czerwonej Stali.",
     "sq_morgras_cook": "Krag dostał składniki na posiłek dla wodza. W zamian zdradził przepis na zupę morgrasów i uzyskał zgodę na wejście do obozu w sztolniach Jonduru.",
     "main": "Morvath został pokonany, a los Klucza Tigarusa rozstrzygnął się przy Wrotach Śmierci.",
@@ -1995,6 +2028,9 @@ quest("sq_dune_caravan","Woda dla Barin-Amal","Ishara potrzebuje pomocy przy os�
 quest("sq_ancestors_hammer","Próba przy kowadle","Bram Miedzionity zaprasza na próbę podczas Święta Młota.",[
   stage("work","Zanieś sztabę stali i węgiel Bramowi Miedzionitemu w Durvanie. Wykonaj i zahartuj klamrę do wozu.",[ob("flag","flag:ancestors_clasp_forged",text="Wykuj i zahartuj klamrę")],"report",marker="durvan"),
   stage("report","Pokaż Bramowi gotową klamrę.",[],None,marker="durvan")],xp=120,level=2,region="galithia")
+quest("sq_great_hunt","Wielkie łowy","Saelor z Zielonej Grani szuka kogoś, kto podczas Festiwalu Łowieckiego zapoluje na prastarego trolla leśnego.",[
+  stage("hunt","Wytrop prastarego trolla leśnego w Bezkresnej Puszczy – szukaj w głębi lasu, z dala od wejścia. Uważaj na rzucane głazy i pnie. Zdobądź jego brodę.",[ob("collect","ancient_troll_beard",1,"Omszała broda prastarego trolla")],"report",marker="bezkresna_puszcza"),
+  stage("report","Zanieś brodę Saelorowi do Kaldornu.",[],None,marker="kaldorn")],xp=900,onComplete="rep:ligort:5",level=11,region="ligort")
 quest("sq_last_powdermaster","Ostatni Prochmistrz","Pod Trzema Gardłami kryje się warsztat wygnanego rusznikarza z Kazalfell.",[
   stage("meet","Odszukaj rusznikarza w warsztacie. Uważaj na rusznicę i ładunki prochowe.",[ob("flag","flag:powdermaster_dead",text="Pokonaj Ostatniego Prochmistrza")],"recover",marker="warsztat_prochmistrza"),
   stage("recover","Podnieś rusznicę pozostawioną przez Prochmistrza.",[ob("collect","eye_of_kazalfell",1,"Zdobądź Oko Kazalfell")],None,marker="warsztat_prochmistrza")],xp=950,level=15,region="antryian")

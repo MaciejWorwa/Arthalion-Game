@@ -23,6 +23,11 @@ namespace Arthalion
 
     public partial class Game
     {
+        public const int MaxRollPercent = 95;
+        /// <summary>Najniższa szansa trafienia ciosem lub strzałem (gracza i istot): nawet najzwinniejszy cel nie jest nietykalny.</summary>
+        public const int MinRollPercent = 20;
+        internal const float MaxRollChance = MaxRollPercent / 100f;
+
         public GameDB db;
         public GameState state;
         public Level level;
@@ -121,7 +126,7 @@ namespace Arthalion
                 var g = db.God(c.god);
                 if (g != null)
                 {
-                    c.licences.Add(g.element);
+                    TryGrantPriestMark(g.element);
                     c.faith = 50;
                     // kapłan zna pierwsze zaklęcie swojego boga
                     if (g.spells.Count > 0) LearnAbility(g.spells[0], false);
@@ -344,9 +349,11 @@ namespace Arthalion
 
         void CheckFestival()
         {
+            var here = db.Location(state.location)?.kingdom;
             foreach (var f in db.festivals)
             {
                 if (f.month >= 0 && Calendar.Month(state.time) != f.month) continue;
+                if (f.kingdom != null && here != f.kingdom) continue;   // święto jednego królestwa – ogłaszane tylko tam
                 int d = Calendar.DayOfMonth(state.time);
                 if (d == f.dayFrom) Msg("Rozpoczyna się " + f.name + ". " + f.desc, MsgType.Lore);
             }
@@ -431,6 +438,7 @@ namespace Arthalion
             {
                 c.xp -= XpForLevel(c.level);
                 c.level++;
+                if (CompanionActor is MonsterActor companion) ApplyCompanionStats(companion, true);
                 c.attrPoints += 1;
                 // punkt talentu tylko wtedy, gdy jest jeszcze na co go wydać (talenty, które postać kiedyś może poznać)
                 bool talent = TalentsLeftToLearn() > c.talentPoints;
@@ -541,6 +549,16 @@ namespace Arthalion
             MigrateRemovedItems();
             ClampReputation();
             var pc = state.pc;
+            pc.licences ??= new List<string>();
+            if (pc.licences.Count > 1)
+            {
+                string patronElement = db.God(pc.god)?.element;
+                string mark = !string.IsNullOrEmpty(patronElement) && pc.licences.Contains(patronElement)
+                    ? patronElement : pc.licences.Find(element => !string.IsNullOrEmpty(element));
+                pc.licences.Clear();
+                if (!string.IsNullOrEmpty(mark)) pc.licences.Add(mark);
+            }
+            if (pc.licences.Count > 0 && Var("mark_lost") > 0) SetVar("mark_lost", 0);
             // Tropiciel szlaków zastąpiony talentem Przyjaciel zwierząt
             if (pc.profession == "hunter" && pc.abilities.Remove("trailblazer") && !pc.abilities.Contains("beast_friend")) pc.abilities.Add("beast_friend");
             if (pc.equip.TryGetValue("amulet", out var wreath) && wreath?.id == "harvest_wreath")

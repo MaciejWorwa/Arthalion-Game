@@ -72,10 +72,10 @@ namespace Arthalion
         public static float WeaponPenalty(float c) => c <= 0 ? -0.5f : c <= 0.25f ? -0.15f : 0f;
 
         /// <summary>Mnożnik zużycia egzemplarza (runy trwałości).</summary>
-        public static float WearMult(GameDB db, ItemStack s)
+        public static float WearMult(GameDB db, ItemStack s, float runeBoost = 0f)
         {
             float m = 1f;
-            foreach (var r in Runes(db, s)) m *= r.wear;
+            foreach (var r in Runes(db, s)) m *= Stats.RuneWearBoosted(r.wear, runeBoost);
             return m;
         }
 

@@ -848,7 +848,9 @@ namespace Arthalion
                 if (l.worldParent != null || !l.hidden || Loc(l.id).discovered) continue;
                 if (!string.IsNullOrEmpty(l.reqFlag) && Var(l.reqFlag) == 0) continue;
                 float d = Dist(sx, sy, l.x, l.y);
-                if (d < 90 && rng.Chance(0.15 + stats.Skill("survival") / 300f + stats.Attr("percepcja") / 60f))
+                if (d >= 90) continue;
+                float chance = 0.15f + stats.Skill("survival") / 300f + stats.Attr("percepcja") / 60f;
+                if (rng.Chance(Math.Min(MaxRollChance, chance)))
                 {
                     DiscoverLocation(l.id);
                     Msg("Zbaczając ze szlaku, dostrzegasz: " + l.name + ". Miejsce trafia na twoją mapę.", MsgType.Quest);
@@ -998,8 +1000,10 @@ namespace Arthalion
         int CheckNeed(string need) => need == "hunter" ? HunterCheckThreshold() : int.Parse(need);   // „hunter” – próg z listu gończego (160 + pkt/5)
         static string CheckName(string what) => Array.IndexOf(GameDB.Attributes, what) >= 0 ? GameDB.AttrName(what) : GameDB.SkillName(what);
 
-        /// <summary>Szansa próby: wartość + rzut −15…15 ≥ próg (31 równych wyników).</summary>
-        public static int CheckPercent(int value, int need) => (int)Math.Round(Math.Max(0, Math.Min(31, value + 16 - need)) * 100.0 / 31);
+        // 31 równych wyników rzutu −15…15, z limitem dla najbardziej sprzyjających prób.
+        static double CheckChance(int value, int need) => Math.Min(MaxRollPercent / 100.0, U.Clamp(value + 16 - need, 0, 31) / 31.0);
+
+        public static int CheckPercent(int value, int need) => (int)Math.Round(CheckChance(value, need) * 100);
 
         /// <summary>Napis opcji zdarzenia w drodze. Zasada w całej grze: szansa powodzenia w nawiasie na przycisku – „Uciekaj (40%)”,
         /// „To pomyłka (Ogłada, 25%)”; dymek opisuje skutki.</summary>
@@ -1165,7 +1169,7 @@ namespace Arthalion
                     int val = CheckValue(p[1]);
                     int need = CheckNeed(p[2]);
                     var outcomes = p.Length > 3 ? p[3].Split('|') : new[] { "", "" };
-                    bool ok = val + rng.Range(-15, 15) >= need;
+                    bool ok = rng.Chance(CheckChance(val, need));
                     Msg(ok ? "Udało się!" : "Nie udało się.", ok ? MsgType.Good : MsgType.Bad);
                     string res = ok ? outcomes[0] : (outcomes.Length > 1 ? outcomes[1] : "");
                     if (res == "fight") { Fight(alerted: true); return; }

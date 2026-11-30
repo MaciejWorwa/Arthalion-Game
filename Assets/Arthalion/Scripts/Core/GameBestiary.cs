@@ -9,7 +9,7 @@ namespace Arthalion
         /// <summary>Łupy (co zostawia istota) poznajesz dopiero po kilku pokonanych egzemplarzach.</summary>
         public const int BestiaryLootKills = 3;
 
-        /// <summary>Ilu pokonanych trzeba, by poznać łupy: bossowie, unikaty i istoty jednorazowe (śmierć ustawia flagę) – 1, bo drugiego nie będzie; reszta – 3.</summary>
+        /// <summary>Ilu pokonanych trzeba, by poznać łupy: bossowie, unikaty i istoty fabularne (śmierć ustawia flagę) – 1, reszta – 3.</summary>
         public static int LootKillsNeeded(MonsterDef m)
             => m.tags.Contains("boss") || m.tags.Contains("unique") || (m.deathScript ?? "").StartsWith("flag:") ? 1 : BestiaryLootKills;
 
@@ -35,6 +35,7 @@ namespace Arthalion
                 case "bounty_hunter": case "hunter_archer": return "Pojawia się w drodze, gdy ścigasz go listem gończym (od 100 pkt w którymkolwiek królestwie).";
                 case "paladin": return "Stoi przy tronach czterech królów, a po królobójstwie ściga winnego na traktach królestwa.";
                 case "inquisitor": return "Wyjeżdża na trakty, gdy podejrzewają cię o herezję (od 40 pkt).";
+                case RisenColossusId: return "Budzi się w ruinach Lanarów po upadku pierwszego Kolosa – czasem staje tam, gdzie zwykle krążą lanarscy strażnicy.";
             }
             return null;
         }
@@ -131,7 +132,8 @@ namespace Arthalion
             foreach (var l in db.locations.Values)
             {
                 if (l.hidden && (!state.locations.TryGetValue(l.id, out var known) || !known.discovered)) continue;
-                if (l.moonSpawns.ContainsKey(id) && seen.Add(l.name)) places.Add(l.name + " (nocą, częściej przy pełni)");
+                if (l.moonSpawns.ContainsKey(id) && (id != ThoughtThiefId || ThoughtThiefHuntsUnlocked) && seen.Add(l.name))
+                    places.Add(l.name + (id == ThoughtThiefId ? " (rzadko, nocą)" : " (nocą, częściej przy pełni)"));
                 if ((l.bosses.Contains(id) || (!MapGenerator.UsesMoonSpawns(id) && l.monsters.ContainsKey(id))) && seen.Add(l.name))
                     places.Add(l.name + (db.Monster(id)?.nightOnly == true ? " (nocą)" : ""));
                 if (l.rareMonsters != null && l.rareMonsters.ContainsKey(id) && seen.Add(l.name))
@@ -154,6 +156,7 @@ namespace Arthalion
                 string n = b.name ?? b.id;
                 if (seen.Add(n)) lands.Add(n + (!day || db.Monster(id)?.nightOnly == true ? " (nocą)" : ""));
             }
+            if (id == GreatHuntTroll) places.Add(db.Location(GreatHuntForest)?.name + " (tylko podczas zadania z Festiwalu Łowieckiego)");
             roads = false;
             foreach (var e in db.encounters.Values) if (e.monsters.ContainsKey(id) && !(e.routeTypes.Count == 1 && e.routeTypes[0] == "sea")) { roads = true; break; }
             foreach (var e in db.encounters.Values) if (e.monsters.ContainsKey(id) && e.routeTypes.Count == 1 && e.routeTypes[0] == "sea") { places.Add("na pełnym morzu" + (e.seasonMonths.Count > 0 ? ", w Czasie Burz" : "")); break; }

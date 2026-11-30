@@ -92,11 +92,11 @@ namespace Arthalion
             return tier;
         }
 
-        /// <summary>„ceny −30% do końca tygodnia”, „ceny bez zmian”…</summary>
+        /// <summary>Wpływ targowania na ceny zakupu do końca tygodnia.</summary>
         public string GoblinDealText()
         {
-            int pct = (int)Math.Round((GoblinHaggleFactor - 1f) * 100f);
-            return pct == 0 ? "ceny bez zmian" : "ceny " + (pct < 0 ? "−" : "+") + Math.Abs(pct) + "% do końca tygodnia";
+            float factor = GoblinHaggleFactor;
+            return factor == 1f ? "ceny bez zmian" : "kupujesz " + BuyPriceChangeText(factor) + " do końca tygodnia";
         }
 
         public int GoblinPrice(int basePrice) => Math.Max(1, (int)Math.Round(basePrice * GoblinHaggleFactor));

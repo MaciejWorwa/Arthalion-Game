@@ -149,6 +149,7 @@ namespace Arthalion
         public bool reqShield;             // wymaga tarczy w drugiej ręce (Uderzenie tarczą)
         public int ammo;                   // ile amunicji broni zużywa (Grad strzał)
         public bool noCombat;              // tylko gdy żaden wróg cię nie widzi (Kamuflaż – przed walką)
+        public bool noDodge;               // pojedynczy czar, od którego nie ma uniku (Znak łowcy) – patrz Game.DodgesSpell
         public bool breakPursuit;          // zrywa pościg: wrogowie tracą twój ślad (Zniknięcie)
         public float execMult, execBelow;  // dobicie: mnożnik execMult zamiast dmgMult, gdy cel ma mniej niż execBelow zdrowia (Cios kata)
         public int windup;                 // istoty: tyle tur zbiera moc przed uderzeniem (pola trafienia są widoczne – można zejść)
@@ -260,6 +261,19 @@ namespace Arthalion
         public int burn;                   // źródło światła: ile tur się pali (0 = nie gaśnie)
         public string fuelItem;            // czym się je uzupełnia (latarnia – olej)
         public RuneDef rune;               // przedmiot jest runą do wyrycia na broni/pancerzu
+        public AmmoDef ammoDef;            // lepsza amunicja: rodzina (arrows, bolts) i premie do strzału
+    }
+
+    /// <summary>Odmiana amunicji (część 76): pasuje do broni, której WeaponStats.ammo = family; premie dodawane do strzału.</summary>
+    [Serializable]
+    public class AmmoDef
+    {
+        public string family;              // id zwykłej amunicji tej rodziny (arrows, bolts)
+        public int dmg;                    // + obrażenia (min i max)
+        public int acc;                    // + celność (pkt proc.)
+        public int crit;                   // + szansa na krytyk (pkt proc.)
+        public float pen;                  // + przebicie pancerza
+        public List<EffectRef> onHit = new List<EffectRef>();
     }
 
     /// <summary>Runa wyryta na broni lub pancerzu: stałe modyfikatory i/lub efekty przy trafieniu.</summary>
@@ -720,10 +734,13 @@ namespace Arthalion
     [Serializable]
     public class FestivalDef
     {
-        public string id, name, desc;
+        public string id, name, desc;      // desc – krótki komunikat na początku święta
+        public string lore, place;         // opis i miejsce obchodów (okno kalendarza)
+        public string note, noteCond;      // co czeka na postać (zadanie, jarmark) – pokazywane, gdy warunek DSL spełniony
+        public string color;               // barwa święta w kalendarzu
         public int month = -1;             // -1 = dowolny
         public int dayFrom = 1, dayTo = 1; // dni miesiąca 1-35
-        public string kingdom;
+        public string kingdom;             // null = cały Stary Kontynent
         public float priceMod = 1f;
         public string script;
     }

@@ -1,0 +1,13 @@
+5899e4364526 Assets/Arthalion/Scripts/Core/GameCrime.cs
+c10f4e5d92c2 Assets/Resources/Arthalion/Data/dialogues.json
+be94adbc9d13 Assets/Resources/Arthalion/Data/items.json
+78444228cab3 Assets/Resources/Arthalion/Data/monsters.json
+2a7e5d5dc849 Assets/Resources/Arthalion/Data/recipes.json
+c0a1ae559e52 Assets/Resources/Arthalion/Data/shops.json
+b3faeb5e2343 Tools/Tests/CoreTest/Program.cs
+5f6eb73d4f51 Tools/datagen/forge_data.py
+5c3fe37580cf Tools/datagen/gen_crafting.py
+c6470be4cbe9 Tools/datagen/gen_items.py
+3eb881666c2a Tools/datagen/gen_monsters.py
+ab181c7a71b9 Tools/datagen/gen_npcs.py
+94cd1cbb6d35 docs/NOTATKI_PROJEKTOWE.md

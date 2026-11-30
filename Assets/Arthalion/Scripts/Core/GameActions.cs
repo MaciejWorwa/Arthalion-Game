@@ -597,15 +597,16 @@ namespace Arthalion
             return main;
         }
 
-        /// <summary>Szansa zebrania części rośliny. Główna: bazowa + Zielarstwo/300. Pozostałe (korzeń, sok, pyłek, ekstrakt):
+        /// <summary>Szansa zebrania części rośliny. Gwarantowane części wypadają zawsze. Główna losowa: bazowa + Zielarstwo/300, do 95%. Pozostałe (korzeń, sok, pyłek, ekstrakt):
         /// bazowa × (1 + Zielarstwo/150), najwyżej dwukrotność bazowej i nie ponad 85% (część 67 – wcześniej +Zielarstwo/300 do każdej części
         /// i dodatkowe porcje każdej, więc przy wysokim Zielarstwie wypadało prawie wszystko, po kilka sztuk).</summary>
         internal float HarvestChance(LootEntry y, bool main)
         {
             float skill = stats.Skill("herbalism");
-            if (main) return Math.Min(1f, y.chance + skill / 300f);
+            if (y.chance >= 1f) return 1f;
+            if (main) return Math.Min(MaxRollChance, y.chance + skill / 300f);
             float cap = Math.Max(y.chance, Math.Min(0.85f, y.chance * 2f));
-            return Math.Min(y.chance * (1f + skill / 150f), cap);
+            return Math.Min(y.chance * (1f + skill / 150f), Math.Min(cap, MaxRollChance));
         }
 
         void MineOre(MapObject o)
@@ -929,6 +930,7 @@ namespace Arthalion
             var d = db.Item(s.id);
             if (d == null) return;
             if (!string.IsNullOrEmpty(d.slot)) { Equip(index); return; }
+            if (d.type == "ammo") { ChooseAmmo(d.id); return; }   // wybór odmiany amunicji – bez straty tury
             if (state.mode == "local" && WashGraveScent(s)) return;
             if (d.type == "book" && d.use != null)
             {

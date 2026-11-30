@@ -1632,6 +1632,19 @@ class Program {
       game.ChooseOption(game.dialogue.options.Select((option, index) => (option, index)).Single(p => match(p.option)).index);
     }
 
+    var wildMage = NewStudent(profession: "wildmage");
+    var buaan = db.God("buaan");
+    var orillan = db.God("orillan");
+    Check(wildMage.PC.licences.Count == 0 && wildMage.CanLearnElement(buaan.element) && wildMage.CanLearnElement(orillan.element),
+      "guślarz zaczyna bez Znamienia i może uczyć się kilku żywiołów");
+    wildMage.RunScript("initiate:buaan", null);
+    wildMage.RunScript("initiate:orillan;licence:" + orillan.element, null);
+    Check(wildMage.PC.licences.SequenceEqual(new[] { buaan.element }) && wildMage.CanLearnElement(orillan.element),
+      "guślarz może przyjąć jedno Znamię i zachowuje możliwość nauki kilku żywiołów");
+    wildMage.PC.licences.Insert(0, orillan.element);
+    wildMage.LoadFromJson(wildMage.SaveToJson());
+    Check(wildMage.PC.licences.SequenceEqual(new[] { buaan.element }), "ze starego zapisu zostaje Znamię obecnego patrona");
+
     foreach (var (loc, npcId, godId) in new[] { ("cienista_skala", "abbot_milczacy", "buaan"), ("elonhall", "priest_uspienie", "orillan") }) {
       var game = NewStudent();
       game.EnterLocation(loc, "start");
@@ -2425,9 +2438,16 @@ class Program {
     game.NewGame(new Game.NewGameOptions { race = "human", profession = "wildmage", homeland = "ligort", seed = 37 });
     var pc = game.state.pc;
     int will = pc.attrs["wola"];
+    float magic = pc.skills["magic"];
+    float spellPower = game.stats.SpellPower("water");
+    pc.skills["magic"] += 20;
+    Check(Math.Abs(game.stats.SpellPower("water") - spellPower - 0.06f) < 0.001f,
+      "20 punktów Magii daje +6% mocy zaklęć");
+    pc.skills["magic"] = magic;
     var essences = new[] { ("essence_fire", "fire"), ("essence_earth", "earth"), ("essence_storm", "air"),
       ("essence_frost", "ice"), ("essence_water", "water") };
     foreach (var (id, element) in essences) {
+      Check(db.recipes[id].skill == 70, id + ": trudność Alchemii 70");
       var spell = new AbilityDef { kind = "spell", element = element, energy = 15 };
       Check(game.SpellEnergy(spell) == 15, id + ": żywioł bez więzi kosztuje tyle co wcześniej");
       game.RemoveStatus(game.player, "focused");
@@ -2524,6 +2544,20 @@ class Program {
     }
 
     var g = Make();
+    var practice = db.recipes["healing_potion"];
+    float startingAlchemy = 25;
+    g.state.pc.skills["alchemy"] = startingAlchemy;
+    g.RunScript("recipe:" + practice.id, null);
+    g.AddItem("alchemy_kit", 1, false);
+    g.AddItem(Game.EmptyVial, 1, false);
+    foreach (var group in practice.ingredients) g.AddItem(group[0], 1, false);
+    bool success = g.Craft(practice.id);
+    float expectedGain = (success ? 0.75f : 0.5f) * Game.LearnCurve(startingAlchemy)
+      * Game.Challenge(practice.skill + 15, startingAlchemy) * (1 + g.stats.Mod("learn"));
+    Check(Math.Abs(g.state.pc.skills["alchemy"] - startingAlchemy - expectedGain) < 0.001f,
+      "warzenie daje przyrost Alchemii zwiększony o 25%");
+
+    g = Make();
     g.state.pc.skills["alchemy"] = 100;
     g.stats.Recalc();
     g.RunScript("recipe:hibernation_elixir", null);
@@ -2658,6 +2692,9 @@ class Program {
     if (args.Contains("--companions")) { CompanionChecks(db); Console.WriteLine(fails == 0 ? "OK" : "BŁĘDY: " + fails); return fails == 0 ? 0 : 1; }
     if (args.Contains("--goblins")) { GoblinMushroomChecks(db); Console.WriteLine(fails == 0 ? "OK" : "BŁĘDY: " + fails); return fails == 0 ? 0 : 1; }
     if (args.Contains("--red-steel")) { RedSteelChecks(db); Console.WriteLine(fails == 0 ? "OK" : "BŁĘDY: " + fails); return fails == 0 ? 0 : 1; }
+    if (args.Contains("--festivals")) { FestivalChecks(db); Console.WriteLine(fails == 0 ? "OK" : "BŁĘDY: " + fails); return fails == 0 ? 0 : 1; }
+    if (args.Contains("--part76")) { Part76Checks(db); Console.WriteLine(fails == 0 ? "OK" : "BŁĘDY: " + fails); return fails == 0 ? 0 : 1; }
+    if (args.Contains("--part74")) { Part74Checks(db); Console.WriteLine(fails == 0 ? "OK" : "BŁĘDY: " + fails); return fails == 0 ? 0 : 1; }
     if (args.Contains("--part70")) { Part70Checks(db); Console.WriteLine(fails == 0 ? "OK" : "BŁĘDY: " + fails); return fails == 0 ? 0 : 1; }
     if (args.Contains("--raids")) { RaidChecks(db); Console.WriteLine(fails == 0 ? "OK" : "BŁĘDY: " + fails); return fails == 0 ? 0 : 1; }
     EssenceAndFairChecks(db);
@@ -4124,7 +4161,7 @@ class Program {
       }
       // Grad strzał zużywa amunicję
       {
-        var g = NewG("hunter", 96); var c = g.state.pc; c.level = 10; g.LearnAbility("volley", false);
+        var g = NewG("hunter", 96); var c = g.state.pc; c.level = 13; g.LearnAbility("volley", false);
         var m = Foe(g, 4); string ammo = g.stats.WeaponStats.ammo;
         c.inventory.RemoveAll(s => s.id == ammo); g.AddItem(ammo, 5, false);
         c.cooldowns.Clear(); c.energy = g.stats.MaxEnergy;
@@ -4830,12 +4867,14 @@ class Program {
       g.EndPlayerAction(Game.TurnTicks);
       Check(g.CanUseAbility(whip.id, whipped.Pos, out _) == null, "Bicz wodny jest gotowy po upływie dwóch tur");
       int pushes = 0;
+      whip.noDodge = true;   // ten test sprawdza odrzut – uniki pocisków jednoosobowych mają osobny test (część 74)
       for (int cast = 0; cast < 100; cast++) {
         whipped.x = 4; whipped.hp = whipped.maxHp = 500;
         g.ExecuteAbility(g.player, whip, whipped.Pos);
         if (whipped.x == 6) pushes++;
         Check(whipped.hp < 500, "Bicz wodny rani niezależnie od wyniku odrzutu");
       }
+      whip.noDodge = false;
       Check(pushes > 40 && pushes < 85, "Bicz wodny czasem odrzuca o dwa pola (" + pushes + "/100)");
       whipped.x = 4;
       g.ExecuteAbility(g.player, db.Ability("gust"), whipped.Pos);
@@ -5195,8 +5234,8 @@ class Program {
         return null;
       }
       var P = db.professions;
-      Check(P["alchemist"].talents.Count == 8 && P["smuggler"].talents.Count == 8 && P["priest"].talents.Count == 6 && P["blacksmith"].talents.Count == 9
-            && P["mercenary"].talents.Count == 10 && P["hunter"].talents.Count == 10 && P["general"].talents.Count == 10 && P["wildmage"].talents.Count == 6, "liczby talentów profesji");
+      Check(P["alchemist"].talents.Count == 9 && P["smuggler"].talents.Count == 9 && P["priest"].talents.Count == 7 && P["blacksmith"].talents.Count == 10
+            && P["mercenary"].talents.Count == 11 && P["hunter"].talents.Count == 11 && P["general"].talents.Count == 10 && P["wildmage"].talents.Count == 6, "liczby talentów profesji");
       foreach (var t in new[] { "poison_cloud","acid_coating","master_distiller","hamstring","smoke_screen","sticky_fingers","ward_circle","heated_iron","relentless","heart_shot","veteran" })
         Check(db.abilities.ContainsKey(t), "brak zdolności " + t);
       // lista talentów: grupy i kolejność wg poziomu
@@ -6266,11 +6305,73 @@ class Program {
       // droga walki: śmierć Pamięciożercy uwalnia wspomnienia
       var gn2 = G46("mardania", 53);
       gn2.StartQuest("sq_names"); gn2.AddItem("mardan_tag", 1, false); gn2.AddItem("elven_ribbon", 1, false);
+      List<MonsterActor> Thieves(Game g) => g.level.actors.OfType<MonsterActor>()
+        .Where(m => !m.dead && m.def.id == Game.ThoughtThiefId).ToList();
+      void SetThiefTime(int day, int minute) {
+        gn2.state.time.day = day - gn2.state.time.dayOfYearStart;
+        gn2.state.time.minute = minute;
+      }
+      var thiefForests = new Dictionary<string, float> {
+        ["placzacy_las"] = 0.08f, ["bezkresna_puszcza"] = 0.04f,
+        ["las_ostatniej_piesni"] = 0.04f, ["wilcze_bory"] = 0.04f
+      };
+      var nightHabitats = db.locations.Values.Where(l => l.moonSpawns.ContainsKey(Game.ThoughtThiefId)).ToList();
+      Check(nightHabitats.Count == thiefForests.Count && nightHabitats.All(l =>
+        thiefForests.TryGetValue(l.id, out float chance) && l.moonSpawns[Game.ThoughtThiefId].chance == chance
+          && l.moonSpawns[Game.ThoughtThiefId].fullMoonChance == chance), "Pamięciożerca: cztery nocne siedliska, dwa razy większa szansa w Płaczącym Lesie");
+
+      int storyNight = Calendar.AbsDay(gn2.state.time);
+      SetThiefTime(storyNight, 22 * 60);
+      foreach (string forest in thiefForests.Keys.Where(id => id != "placzacy_las")) {
+        gn2.EnterLocation(forest, "edge");
+        Check(Thieves(gn2).Count == 0, "przed pierwszym spotkaniem Pamięciożerca nie występuje w " + forest);
+      }
       gn2.EnterLocation("placzacy_las", "edge");
-      var thief = gn2.level.actors.OfType<MonsterActor>().FirstOrDefault(m => !m.dead && m.def.id == "thought_thief") ?? gn2.SpawnMonster("thought_thief", gn2.player.x + 2, gn2.player.y, false);
-      Check(thief != null, "Pamięciożerca w Płaczącym Lesie");
+      var thief = Thieves(gn2).SingleOrDefault();
+      Check(thief != null && thief.spawnId == gn2.level.spawns.Single(sp => sp.monster == Game.ThoughtThiefId && !sp.night).id,
+        "pierwszy Pamięciożerca jest sam w fabularnym legowisku");
       if (thief != null) gn2.ApplyDamage(thief, 9999, "cut", gn2.player);
       Check(gn2.Var("thought_thief_slain") > 0 && gn2.state.quests["sq_names"].stage == "report", "zabity Pamięciożerca oddaje wspomnienia (połamane)");
+      Check(gn2.ThoughtThiefForestForNight(storyNight) == null, "po pierwszym zabiciu tej samej nocy nie pojawia się drugi osobnik");
+      var thiefDef = db.Monster(Game.ThoughtThiefId);
+      Check(new[] { ("thief_brain", 0.6f), ("thief_wing", 0.8f), ("thief_ring", 0.12f) }.All(entry =>
+        gn2.MonsterLootChance(thiefDef, thiefDef.loot.Single(l => l.item == entry.Item1), killedByPlayer: true) == entry.Item2),
+        "Pamięciożerca: 60% na mózg, 80% na skrzydło, 12% na pierścień");
+      Check(Enumerable.Range(storyNight, 200).All(night => gn.ThoughtThiefForestForNight(night) == null),
+        "pokojowe rozwiązanie nie odblokowuje nocnych spotkań");
+
+      int firstNight = Enumerable.Range(storyNight + 1, 300).First(night => gn2.ThoughtThiefForestForNight(night) != null);
+      string firstForest = gn2.ThoughtThiefForestForNight(firstNight);
+      int otherNight = Enumerable.Range(firstNight + 1, 300).First(night =>
+        gn2.ThoughtThiefForestForNight(night) is string forest && forest != firstForest);
+      string otherForest = gn2.ThoughtThiefForestForNight(otherNight);
+      SetThiefTime(firstNight, 20 * 60 + 59);
+      gn2.EnterLocation(firstForest, "edge");
+      Check(Thieves(gn2).Count == 0, "nocny Pamięciożerca nie wychodzi przed zmrokiem");
+      gn2.level.actors.RemoveAll(a => a != gn2.player);
+      for (int wait = 0; wait < 4 && !Calendar.IsNight(gn2.state.time); wait++) gn2.Wait();
+      thief = Thieves(gn2).SingleOrDefault();
+      Check(thief != null && gn2.state.roamingThoughtThiefLocation == firstForest, "Pamięciożerca pojawia się po zmroku także podczas pobytu w lesie");
+      if (thief != null) thief.hp -= 4;
+      int thiefHp = thief?.hp ?? -1;
+      SetThiefTime(firstNight + 1, 2 * 60);
+      gn2.LoadFromJson(gn2.SaveToJson());
+      Check(Thieves(gn2).SingleOrDefault()?.hp == thiefHp, "wczytanie po północy zachowuje tego samego osobnika");
+      SetThiefTime(otherNight, 22 * 60);
+      gn2.EnterLocation(otherForest, "edge");
+      Check(Thieves(gn2).Count == 0 && gn2.ThoughtThiefForestForNight(otherNight) == firstForest,
+        "żywy Pamięciożerca blokuje drugiego osobnika w innym lesie");
+      gn2.EnterLocation(firstForest, "edge");
+      thief = Thieves(gn2).SingleOrDefault();
+      Check(thief != null, "żywy Pamięciożerca wraca do tego samego lasu kolejnej nocy");
+      if (thief != null) gn2.ApplyDamage(thief, 9999, "cut", gn2.player);
+      gn2.EnterLocation(firstForest, "edge");
+      Check(Thieves(gn2).Count == 0 && gn2.state.roamingThoughtThiefLocation == null
+        && gn2.ThoughtThiefForestForNight(otherNight) == null, "nocą po zabiciu nie ma natychmiastowego odrodzenia");
+      int laterNight = Enumerable.Range(otherNight + 1, 300).First(night => gn2.ThoughtThiefForestForNight(night) != null);
+      SetThiefTime(laterNight, 22 * 60);
+      gn2.EnterLocation(gn2.ThoughtThiefForestForNight(laterNight), "edge");
+      Check(Thieves(gn2).Count == 1, "po pokonaniu nocnego osobnika można spotkać następnego");
 
       // --- Mglista Przełęcz i Żelazny Fort: kod lamp
       var gd = G46("galithia", 54);
@@ -6897,6 +6998,7 @@ class Program {
 
         g.player.y = 2;
         fish.hp = fish.maxHp = 500;
+        db.abilities["gust"].noDodge = true;   // test odrzutu, nie uników czarów
         g.ExecuteAbility(g.player, db.abilities["gust"], fish.Pos);
         Check(fish.Pos == new P2(5, 2), "odrzut przesuwa szronicę w obrębie płycizny");
         g.ExecuteAbility(g.player, db.abilities["gust"], fish.Pos);
@@ -6904,6 +7006,7 @@ class Program {
         map.SetG(4, 2, "sand");
         g.ExecuteAbility(g.player, db.abilities["gust"], fish.Pos);
         Check(fish.Pos == new P2(5, 2), "odrzut zatrzymuje szronicę przed brzegiem");
+        db.abilities["gust"].noDodge = false;
       }
 
       bool Shallows(MapGrid grid, P2 p) {
@@ -7456,8 +7559,12 @@ class Program {
       Console.WriteLine("  odnawianie skrzyń: OK");
     } catch (Exception e) { Check(false, "odnawianie skrzyń: " + e); }
     try {
-      var dragonItems = db.monsters.Values.Where(m => m.tags.Contains("dragon"))
-        .SelectMany(m => m.loot).Select(l => l.item).ToHashSet();
+      var dragons = db.monsters.Values.Where(m => m.tags.Contains("dragon")).ToArray();
+      var lootGame = new Game(db);
+      foreach (var dragon in dragons)
+        Check(dragon.loot.Count > 0 && dragon.loot.All(l => lootGame.MonsterLootChance(dragon, l, killedByPlayer: true) == 1f),
+          dragon.name + ": gwarantowany łup");
+      var dragonItems = dragons.SelectMany(m => m.loot).Select(l => l.item).ToHashSet();
       var greenFinds = new[] { "green_dragon_scale", "green_dragon_blood" };
       var scales = dragonItems.Where(id => id.EndsWith("_dragon_scale", StringComparison.Ordinal)).ToArray();
       foreach (var (region, allowed) in new[] { ("smocze_lasy", greenFinds), ("dolina_kosci", scales) }) {
@@ -7552,6 +7659,9 @@ class Program {
     RedSteelChecks(db);
     RaidChecks(db);
     Part70Checks(db);
+    Part74Checks(db);
+    FestivalChecks(db);
+    Part76Checks(db);
     // 10. odmiana imion bogów: „Ołtarz Pansusa”, nie „Ołtarz Pansus”
     foreach (var g in db.gods.Values) Check(db.GodGen(g.id) != g.name || g.id == "none", "brak dopełniacza dla boga " + g.id);
     Console.WriteLine(fails == 0 ? "WSZYSTKIE TESTY OK" : ("BŁĘDY: " + fails));
@@ -7717,7 +7827,7 @@ class Program {
     Check(swarm.loot.Any(l => l.item == "czerwiec_powder" && Math.Abs(l.chance - 0.4f) < 0.001f) && swarm.loot.Any(l => l.item == "dried_czerwiec" && Math.Abs(l.chance - 0.3f) < 0.001f),
       "rój czerwców: 40% pancerz, 30% suszone czerwce");
     Check(!db.shops.Values.Any(s => s.stock.Any(st => st.item == "dried_czerwiec")), "suszonych czerwców nie da się kupić");
-    Check(db.professions["hunter"].talents.Contains("beast_friend") && !db.professions["hunter"].talents.Contains("trailblazer") && db.professions["hunter"].talents.Count == 10,
+    Check(db.professions["hunter"].talents.Contains("beast_friend") && !db.professions["hunter"].talents.Contains("trailblazer") && db.professions["hunter"].talents.Count == 11,
       "Tropiciel: Przyjaciel zwierząt zamiast Tropiciela szlaków");
     var bf = db.Ability("beast_friend");
     Check(bf != null && bf.kind == "passive" && Math.Abs(U.GetOr(bf.passive, "tame") - 0.1f) < 0.001f && Math.Abs(U.GetOr(bf.passive, "bond_gain") - 0.25f) < 0.001f && bf.passive.Count == 2,
@@ -7796,6 +7906,7 @@ class Program {
         g.state.pc.hp = 9999;
       }
       Check(tamed != null, "w końcu wilk daje się oswoić");
+      Check(tamed.Level == g.state.pc.level, "oswojony towarzysz ma poziom gracza");
       var c = g.Companion;
       Check(c.species == "wolf" && Math.Abs(c.bond - 20) < 0.01f && c.lastTreatDay == g.state.time.day && tamed.companion && tamed.faction == Faction.Player && !g.IsHostileToPlayer(tamed),
         "oswojony wilk: więź 20, sprzymierzony");
@@ -7811,7 +7922,7 @@ class Program {
       Check(g.state.pc.horseName == "Siwek", "imię konia bez stajni");
       // zapis
       g.LoadFromJson(g.SaveToJson());
-      Check(g.Companion?.name == "Kieł" && g.CompanionActor != null && P2.Cheb(g.CompanionActor.Pos, g.player.Pos) <= 3, "towarzysz przechodzi przez zapis i stoi przy graczu");
+      Check(g.Companion?.name == "Kieł" && g.CompanionActor != null && g.CompanionActor.Level == g.state.pc.level && P2.Cheb(g.CompanionActor.Pos, g.player.Pos) <= 3, "towarzysz zachowuje poziom gracza po wczytaniu i stoi przy nim");
       // podążanie przez lokacje
       g.EnterLocation("walendorn", "gate");
       Check(g.CompanionActor != null && P2.Cheb(g.CompanionActor.Pos, g.player.Pos) <= 2 && !g.Companion.away, "towarzysz idzie z graczem do innej lokacji");
@@ -7849,10 +7960,11 @@ class Program {
       { var fp = g.FreeSpotNear(g.player.Pos); g.CompanionActor.x = fp.x; g.CompanionActor.y = fp.y; }
       Check(g.FeedCompanion("dried_meat") && Math.Abs(g.Companion.bond - 25) < 0.01f, "zwykły przysmak: więź +2");
       // poziomy więzi i siła
-      g.state.pc.level = 10; g.Wait();
-      Check(g.CompanionActor.maxHp == (int)Math.Round(21 * 1.7), "siła rośnie z poziomem postaci");
+      g.state.pc.level = 9; g.Wait();
+      g.GainXp(g.XpForLevel(9));
+      Check(g.state.pc.level == 10 && g.CompanionActor.Level == 10 && g.CompanionActor.maxHp == (int)Math.Round(21 * 1.8), "towarzysz awansuje razem z graczem");
       g.Companion.bond = 75; g.Wait();
-      Check(g.CompanionActor.maxHp == (int)Math.Round(21 * 1.7 * 1.1) && Companions.Tier(75) == 2, "wierny: +10% zdrowia");
+      Check(g.CompanionActor.maxHp == (int)Math.Round(21 * 1.8 * 1.1) && Companions.Tier(75) == 2, "wierny: +10% zdrowia");
       // śmierć – legowisko bez domu: świątynia
       g.Companion.bond = 25;
       g.ApplyDamage(g.CompanionActor, 10000, "cut", null, 1f);
@@ -8620,7 +8732,37 @@ class Program {
         Check(db.Status("weakened").travel != "elapse" && g.player.GetStatus("weakened")?.elapseOnTravel == false, "Osłabienie po odsiadce nie mija w podróży");
       } else Check(false, "Kaldorn: brak aresztu do testu");
       // ---- część 70c: szanse w nawiasach, łowca podaje prawdziwą nagrodę, łupy bossów po jednym zwycięstwie
-      Check(Game.CheckPercent(100, 100) == 52 && Game.CheckPercent(100, 116) == 0 && Game.CheckPercent(100, 84) == 100 && Game.CheckPercent(100, 115) == 3, "szansa próby ±15");
+      Check(Game.CheckPercent(100, 100) == 52 && Game.CheckPercent(100, 116) == 0 && Game.CheckPercent(100, 87) == 94
+        && Game.CheckPercent(100, 86) == 95 && Game.CheckPercent(100, 84) == 95 && Game.CheckPercent(100, 115) == 3, "szansa próby ±15 i ograniczenie do 95%");
+      foreach (bool success in new[] { true, false }) {
+        long seed = Enumerable.Range(1, 500).First(s => {
+          double roll = new Rng(s).NextDouble();
+          return success ? roll >= 0.94 && roll < 0.95 : roll >= 0.95 && roll < 0.96;
+        });
+        var bandits = NG(175);
+        bandits.state.pc.attrs["sila"] = 10;
+        bandits.stats.Recalc();
+        var encounter = new TravelEventInfo { enc = db.encounters["bandits"], biome = "plains" };
+        encounter.options.Add(encounter.enc.options.Single(o => o.act.StartsWith("check:")));
+        bandits.pendingEvent = encounter;
+        Check(bandits.TravelOptionLabel(encounter, encounter.options[0]) == "Zastrasz ich (Siła, 95%)", "zbóje: napis próby Siły przy limicie");
+        bandits.rng = new Rng(seed);
+        bandits.ResolveTravelEvent(0);
+        Check(bandits.log.Any(m => m.text == (success ? "Udało się!" : "Nie udało się."))
+          && (bandits.state.encounter == null) == success, "zbóje: rzut przy 95% wybiera właściwy wynik próby");
+      }
+      g = NG(176);
+      g.state.pc.attrs["percepcja"] = 30;
+      g.state.pc.attrs["wola"] = 30;
+      g.state.pc.skills["alchemy"] = 100;
+      g.state.pc.skills["smithing"] = 100;
+      g.state.pc.skills["herbalism"] = 100;
+      g.stats.Recalc();
+      Check(g.BrewSuccessChance(db.recipes["healing_potion"]) == 0.95f && g.RuneChance() == 95, "warzenie i samodzielne rycie runy: limit 95%");
+      Check(g.HarvestChance(new LootEntry { chance = 0.8f }, true) == 0.95f
+        && g.HarvestChance(new LootEntry { chance = 1f }, true) == 1f, "Zielarstwo: limit tylko przy losowym zbiorze");
+      Check(Game.QualityThrowChance(new EffectRef { chance = 0.9f }, 2) == 0.95f
+        && Game.QualityThrowChance(new EffectRef { chance = 1f }, 2) == 1f, "preparaty rzucane: limit tylko przy losowym efekcie");
       g = NG(174); g.SetVar("wanted_ligort", 120); g.state.pc.attrs["oglada"] = 18; g.stats.Recalc();
       var huntEnc = db.encounters["bounty_hunters"];
       var hev = new TravelEventInfo { enc = huntEnc, biome = "plains" };
@@ -8640,6 +8782,616 @@ class Program {
       Console.WriteLine("  część 70c: OK (szanse w nawiasach, nagroda łowcy, łupy bossów)");
       Console.WriteLine("  część 70b: OK (reputacja −100…100, król i paladyni, omijanie ścigających, wyważenie kraty, koszt odsiadki)");
     } catch (Exception e) { Check(false, "część 70: " + e); }
+  }
+
+  // ---------------------------------------------------------------- część 74: balans walki (trafienie ≥20%, pancerz ≤3/4, Siła/Zręczność, uniki czarów) i nowe talenty
+  // ---- święta tygodniowe, kalendarz, Festiwal Łowiecki: Saelor, prastary troll leśny i Szept Jesionu
+  static void FestivalChecks(GameDB db) {
+    int fails0 = fails;
+    try {
+      Game NG(long seed = 75) {
+        var g0 = new Game(db);
+        g0.NewGame(new Game.NewGameOptions { name = "Łowca", race = "elf", profession = "hunter", homeland = "ligort", seed = seed });
+        return g0;
+      }
+      void At(Game g0, int month, int day) { g0.state.time.dayOfYearStart = month * Calendar.DaysPerMonth + day - 1 - g0.state.time.day; }
+      void Go(Game g0, string loc) { g0.EnterLocation(loc, "gate"); }
+      NpcActor Saelor(Game g0) => g0.level.actors.OfType<NpcActor>().FirstOrDefault(a => a.npcId == "hunter_saelor" && !a.dead);
+      void Select(Game g0, string next, string cond = null) {
+        int i = g0.dialogue.options.FindIndex(o => o.next == next && (cond == null || (o.cond ?? "").Contains(cond)));
+        if (i < 0) throw new InvalidOperationException("brak opcji " + next + " w " + g0.dialogue?.def.id + "/" + g0.dialogue?.node.id);
+        g0.ChooseOption(i);
+      }
+
+      // ---- dane: pięć świąt po 7 dni, święta jednego królestwa, bez nakładania się w tym samym miejscu
+      var F = db.festivals.ToDictionary(f => f.id);
+      Check(F.Count == 5 && F.Values.All(f => f.dayTo - f.dayFrom == 6 && f.month >= 0 && !string.IsNullOrEmpty(f.lore) && !string.IsNullOrEmpty(f.place) && !string.IsNullOrEmpty(f.color)),
+        "święta: pięć, każde trwa tydzień i ma opis, miejsce i barwę");
+      Check(F["przebudzenie"].month == 0 && F["przebudzenie"].dayFrom == 1 && F["przebudzenie"].kingdom == null, "Przebudzenie: pierwszy tydzień roku, wszędzie");
+      Check(F["swieto_plonow"].month == 5 && F["swieto_plonow"].kingdom == null, "Święto Plonów w Darzynie, wszędzie");
+      Check(F["swieto_mlota"].month == 2 && F["swieto_mlota"].dayFrom == 10 && F["swieto_mlota"].kingdom == "galithia", "Święto Młota: Widnik 10–16, tylko Galithia");
+      Check(F["festiwal_zielonej_krwi"].kingdom == "mardania", "Festiwal Zielonej Krwi tylko w Mardanii");
+      Check(F["festiwal_lowiecki"].month == 6 && F["festiwal_lowiecki"].dayFrom == 1 && F["festiwal_lowiecki"].kingdom == "ligort", "Festiwal Łowiecki: 1–7 Wichrznia, Ligort");
+      foreach (var a in F.Values) foreach (var b in F.Values)
+        if (string.CompareOrdinal(a.id, b.id) < 0 && a.month == b.month && a.dayFrom <= b.dayTo && b.dayFrom <= a.dayTo)
+          Check(a.kingdom != null && b.kingdom != null && a.kingdom != b.kingdom, "święta " + a.id + " i " + b.id + " nie nakładają się w jednym królestwie");
+      Check(db.texts.ContainsKey("bark_festival_festiwal_lowiecki_1") && db.texts.ContainsKey("bark_festival_swieto_mlota_1"), "kwestie w przelocie dla świąt");
+
+      // ---- kalendarz: tydzień i miesiąc, księżyc, święta na dzień, odliczanie
+      var g = NG();
+      bool weekOk = true, moonOk = true;
+      for (int d = 0; d < Calendar.DaysPerYear * 2; d++) {
+        g.state.time.dayOfYearStart = d - g.state.time.day;
+        if (Calendar.WeekDays[Calendar.WeekDayOfMonthDay(Calendar.DayOfMonth(g.state.time))] != Calendar.WeekDay(g.state.time)) weekOk = false;
+        int abs = Calendar.AbsDay(g.state.time);
+        if (Calendar.FullMoonAt(abs) != Calendar.FullMoon(g.state.time) || Calendar.NewMoonAt(abs) != Calendar.NewMoon(g.state.time)) moonOk = false;
+      }
+      Check(weekOk, "kalendarz: każdy miesiąc zaczyna się Dniem Kirgona, dzień tygodnia zgodny z grą");
+      Check(moonOk, "kalendarz: pełnie i nowie liczone tak jak w grze");
+      Check(g.FestivalsOn(6, 1).Any(f => f.id == "festiwal_lowiecki") && g.FestivalsOn(6, 8).Count == 0 && g.FestivalsOn(2, 16).Any(f => f.id == "swieto_mlota"), "święta na dzień miesiąca");
+      At(g, 6, 3);
+      Check(g.DaysToFestival(F["festiwal_lowiecki"], out int left) == 0 && left == 5, "trwające święto: jeszcze 5 dni (3–7 Wichrznia)");
+      Check(g.DaysToFestival(F["przebudzenie"], out _) == 350 - (6 * 35 + 2), "do Przebudzenia: do końca roku");
+      Check(Game.FestivalDates(F["festiwal_lowiecki"]) == "1–7 Wichrznia" && g.FestivalPlace(F["swieto_mlota"]).Contains("Durvan"), "opis terminu i miejsca");
+      Check(g.FestivalNote(F["festiwal_lowiecki"]) != null, "wskazówka o zadaniu przed jego rozpoczęciem");
+
+      // ---- święto tylko w swoim królestwie: obowiązuje i jest ogłaszane tylko tam
+      At(g, 3, 21); Go(g, "kentrahs");
+      Check(g.CurrentFestival()?.id == "festiwal_zielonej_krwi", "Kentrahs świętuje Festiwal Zielonej Krwi");
+      Go(g, "kaldorn");
+      Check(g.CurrentFestival() == null && g.FestivalOngoing("festiwal_zielonej_krwi"), "Kaldorn nie świętuje mardańskiego festiwalu, ale kalendarz wie, że trwa");
+      At(g, 2, 12);
+      Check(g.CurrentFestival() == null, "Święto Młota nie obowiązuje w Ligorcie");
+      int before = g.log.Count;
+      At(g, 6, 1); g.OnNewDay();
+      Check(g.log.Skip(before).Any(m => m.text.StartsWith("Rozpoczyna się Festiwal Łowiecki")), "w Kaldornie ogłoszono Festiwal Łowiecki");
+      var gd = NG(); At(gd, 6, 1); Go(gd, "durvan"); before = gd.log.Count; gd.OnNewDay();
+      Check(!gd.log.Skip(before).Any(m => m.text.Contains("Festiwal Łowiecki")), "w Durvanie nikt nie ogłasza ligortańskiego festiwalu");
+
+      // ---- Saelor: na festiwalu w Kaldornie, poza nim w Zielonej Grani
+      var h = NG();
+      At(h, 5, 30); Go(h, "kaldorn");
+      Check(Saelor(h) == null, "przed festiwalem Saelora nie ma w Kaldornie");
+      Go(h, "zielona_gran");
+      Check(Saelor(h) != null, "przed festiwalem Saelor jest w Zielonej Grani");
+      h.StartDialogue(Saelor(h));
+      Check(!h.dialogue.options.Any(o => o.next == "offer") && h.dialogue.options.Any(o => o.next == "when"), "w Zielonej Grani zaprasza na festiwal, zadania nie daje");
+      h.EndDialogue();
+      At(h, 6, 2); Go(h, "kaldorn");
+      Check(Saelor(h) != null, "na Festiwalu Łowieckim Saelor jest w Kaldornie");
+      Go(h, "bezkresna_puszcza");
+      Check(!h.level.actors.OfType<MonsterActor>().Any(m => m.def.id == "ancient_forest_troll"), "bez zadania prastarego trolla w puszczy nie ma");
+      Go(h, "kaldorn");
+      h.StartDialogue(Saelor(h));
+      Select(h, "offer"); Select(h, "end");
+      Check(h.state.quests.TryGetValue("sq_great_hunt", out var q) && q.stage == "hunt" && h.state.locations["bezkresna_puszcza"].discovered, "zadanie przyjęte, puszcza na mapie");
+      Check(h.FestivalNote(F["festiwal_lowiecki"]) == null, "po przyjęciu zadania kalendarz nie powtarza wskazówki");
+      At(h, 6, 20); Go(h, "zielona_gran");
+      Check(Saelor(h) == null, "z zadaniem w toku Saelor nie wraca do Grani");
+      Go(h, "kaldorn");
+      Check(Saelor(h) != null, "po festiwalu Saelor czeka w Kaldornie, aż zadanie się skończy");
+
+      // ---- prastary troll leśny: tylko z zadaniem, jeden, daleko od wejścia, wraca po wczytaniu
+      Go(h, "bezkresna_puszcza");
+      var trolls = h.level.actors.OfType<MonsterActor>().Where(m => m.def.id == "ancient_forest_troll" && !m.dead).ToList();
+      Check(trolls.Count == 1, "z zadaniem w puszczy jest jeden prastary troll (" + trolls.Count + ")");
+      if (trolls.Count == 1) {
+        var t0 = trolls[0];
+        int far = h.level.entries.Values.Min(e => P2.Cheb(e, t0.Pos));
+        Check(far >= 15, "troll stoi daleko od wejść (" + far + " pól)");
+        var md = db.Monster("ancient_forest_troll");
+        Check(md.tags.Contains("boss") && md.tags.Contains("unique") && md.abilities.Contains("m_hurl_rock") && md.abilities.Contains("m_hurl_log") && md.loot.Any(l => l.item == "ancient_troll_beard" && l.chance >= 1f),
+          "troll: boss z rzutem głazem i pniem, zawsze zostawia brodę");
+        Check(md.level > db.Monster("forest_troll").level && md.hp > db.Monster("forest_troll").hp * 2, "prastary troll jest silniejszy od leśnego");
+        var rock = db.Ability("m_hurl_rock"); var log = db.Ability("m_hurl_log");
+        Check(rock.kind == "spell" && rock.target == "enemy" && rock.radius == 0 && rock.projectile == "rock" && !rock.hostileMagic, "Rzut głazem: pojedynczy pocisk (można uskoczyć), bez herezji");
+        Check(log.target == "tile" && log.radius == 1 && log.windup == 1 && log.projectile == "log" && !log.hostileMagic, "Rzut pniem: pole 3×3 zapowiadane turę wcześniej");
+        h.player.x = t0.x - 5; h.player.y = t0.y;
+        Check(h.MonsterCanUse(t0, rock, h.player, 5) || !Fov.LineOfSight(h.level, t0.Pos, h.player.Pos), "troll rzuca głazem z 5 pól");
+        Check(h.MonsterHabitats("ancient_forest_troll").Any(x => x.Contains("Bezkresna Puszcza")), "bestiariusz: gdzie występuje prastary troll");
+        Go(h, "kaldorn"); Go(h, "bezkresna_puszcza");
+        Check(h.level.actors.OfType<MonsterActor>().Count(m => m.def.id == "ancient_forest_troll" && !m.dead) == 1, "po powrocie do puszczy nadal jeden troll");
+        h.LoadFromJson(h.SaveToJson());
+        var t1 = h.level.actors.OfType<MonsterActor>().Single(m => m.def.id == "ancient_forest_troll" && !m.dead);
+        h.ApplyDamage(t1, 99999, "fire", h.player);
+        Check(t1.dead && h.Var("great_hunt_troll_dead") > 0, "troll ubity");
+        var beard = h.level.items.FirstOrDefault(i => i.stack.id == "ancient_troll_beard");
+        Check(beard != null, "broda leży przy trollu");
+        if (beard != null) { h.player.x = beard.x; h.player.y = beard.y; h.PickUp(); }
+        q = h.state.quests["sq_great_hunt"];   // po wczytaniu stan zadania to nowy obiekt
+        Check(q.stage == "report" && h.CountItem("ancient_troll_beard") == 1, "z brodą – wracaj do Saelora");
+        Go(h, "kaldorn"); Go(h, "bezkresna_puszcza");
+        Check(!h.level.actors.OfType<MonsterActor>().Any(m => m.def.id == "ancient_forest_troll" && !m.dead), "ubity troll nie wraca");
+        // rozliczenie po festiwalu: łuk bez nagrody festiwalowej
+        Go(h, "kaldorn");
+        int gold0 = h.state.pc.gold;
+        h.StartDialogue(Saelor(h)); Select(h, "report"); Select(h, "end", "!festival");
+        Check(q.done && h.CountItem("saelor_bow") == 1 && h.CountItem("ancient_troll_beard") == 0 && h.state.pc.gold == gold0, "po festiwalu: Szept Jesionu bez sakiewki");
+        Go(h, "zielona_gran");
+        Check(Saelor(h) != null, "po zadaniu Saelor wraca do Zielonej Grani");
+        // łuk: legendarny, jedyny, wzmacnia Strzelectwo
+        var bow = db.Item("saelor_bow");
+        Check(bow.rarity == "legendary" && bow.weapon.cls == "bow" && bow.weapon.ammo == "arrows" && bow.tags.Contains("unique") && bow.weapon.max > db.Item("elven_longbow").weapon.max, "Szept Jesionu: legendarny łuk elfów");
+        float r0 = h.stats.Skill("ranged");
+        h.Equip(h.state.pc.inventory.FindIndex(s => s.id == "saelor_bow"));
+        Check(h.stats.Skill("ranged") == r0 + 8, "Szept Jesionu: +8 Strzelectwa");
+      }
+      // rozliczenie w czasie festiwalu: łuk + nagroda za najlepsze trofeum
+      var k = NG(76); At(k, 6, 1); Go(k, "kaldorn");
+      k.StartDialogue(Saelor(k)); Select(k, "offer"); Select(k, "end");
+      k.AddItem("ancient_troll_beard"); k.OnCollectHook();
+      Check(k.state.quests["sq_great_hunt"].stage == "report", "broda kończy etap polowania");
+      int g1 = k.state.pc.gold;
+      k.StartDialogue(Saelor(k)); Select(k, "report"); Select(k, "end", "festival:festiwal_lowiecki");
+      Check(k.state.quests["sq_great_hunt"].done && k.CountItem("saelor_bow") == 1 && k.state.pc.gold == g1 + 150, "w czasie festiwalu: łuk i sakiewka za najlepsze trofeum");
+      Console.WriteLine("  święta i Festiwal Łowiecki: " + (fails == fails0 ? "OK" : "błędy: " + (fails - fails0)));
+    } catch (Exception e) { Check(false, "święta: wyjątek " + e); }
+  }
+
+  // ---------------------------------------------------------------- część 76: sprzęt maga, pancerze, kość i róg, amunicja, runy mistrzowskie
+  static void Part76Checks(GameDB db) {
+    try {
+      int seed = 750;
+      Game NG(string prof = "hunter", string race = "human") {
+        var g0 = new Game(db);
+        g0.NewGame(new Game.NewGameOptions { name = "Mistrz", race = race, profession = prof, homeland = "ligort", seed = seed++ });
+        return g0;
+      }
+      void Select(Game g0, string next, string act = null) {
+        int i = g0.dialogue.options.FindIndex(o => o.next == next && (act == null || (o.act ?? "").Contains(act)));
+        if (i < 0) throw new InvalidOperationException("brak opcji " + next + (act != null ? " (" + act + ")" : "") + " w " + g0.dialogue?.def.id + "/" + g0.dialogue?.node.id);
+        g0.ChooseOption(i);
+      }
+      bool Has(Game g0, string next) => g0.dialogue.options.Any(o => o.next == next);
+      void Go(Game g0, string loc) { g0.EnterLocation(loc, "gate"); foreach (var a in g0.level.actors) if (a is MonsterActor) a.dead = true; }
+      NpcActor Npc(Game g0, string id) => g0.level.actors.OfType<NpcActor>().First(a => a.npcId == id);
+
+      // ---- dane: przedmioty, receptury, źródła nauki
+      string[] newItems = { "adept_robe", "lanar_priest_trousers", "pilgrim_hood", "fire_staff", "ice_staff", "wyvern_scale_jacket",
+        "red_dragon_armor", "green_dragon_armor", "blue_dragon_armor", "white_dragon_armor", "sea_dragon_armor", "colossus_armor",
+        "bone_club", "bone_dagger", "bone_spear", "bone_axe", "horn_shield", "horned_helm", "bone_armor",
+        "arrows_kurhaniec", "arrows_obsidian", "arrows_bodkin", "bolts_kurhaniec", "bolts_obsidian", "bolts_steel",
+        "rune_master_fire", "rune_master_ice", "rune_master_air", "rune_master_water", "rune_master_earth", "ancient_tusk", "drakdorn_tablets" };
+      foreach (var id in newItems) Check(db.Item(id) != null && SpriteExists("items", db.Item(id).icon ?? id), "część 76: przedmiot i ikona " + id);
+      Check(Math.Abs(db.Item("adept_robe").mods["cast_cost"] + 0.15f) < 0.001f && db.Item("adept_robe").rarity == "uncommon", "Szata adepta: −15% kosztu zaklęć");
+      Check(db.Item("lanar_priest_trousers").rarity == "rare" && Math.Abs(db.Item("lanar_priest_trousers").mods["spell"] - 0.05f) < 0.001f && Math.Abs(db.Item("lanar_priest_trousers").mods["strain_resist"] - 0.05f) < 0.001f, "Spodnie lanarskiego kapłana: +5% zaklęć, −5% Piętna");
+      Check(db.Item("pilgrim_hood").mods.ContainsKey("prayer") && db.Item("fire_staff").mods.ContainsKey("spell_fire") && db.Item("ice_staff").mods.ContainsKey("spell_ice"), "kaptur – modlitwy, kostury żywiołów");
+      var wj = db.Item("wyvern_scale_jacket");
+      Check(wj.armor.armor == 4 && wj.armor.evasionPenalty == 0 && wj.rarity == "rare" && wj.durability > 0, "Kaftan z łusek wywerny: pancerz 4, bez kary do uniku");
+      foreach (var (c, el) in new[] { ("red", "fire"), ("green", "earth"), ("blue", "air"), ("white", "ice"), ("sea", "water") }) {
+        var da = db.Item(c + "_dragon_armor");
+        Check(da.rarity == "legendary" && da.armor.armor == 6 && da.armor.evasionPenalty == 0 && Math.Abs(da.armor.resist[el] - 0.25f) < 0.001f, "zbroja smocza " + c + ": pancerz 6, bez kary, +25% " + el);
+        var r = db.recipes["f_" + c + "_dragon_armor"];
+        Check(r.skill == 80 && !r.known && r.ingredients.Count(g => g.Contains(c + "_dragon_scale")) == 3 && r.learn.Contains("Bormfar") && r.learnCond.Contains("forgehint_dragon"), "receptura zbroi smoczej " + c);
+      }
+      var ca = db.Item("colossus_armor");
+      Check(ca.tags.Contains("giant") && ca.rarity == "legendary" && db.Monster("lanar_colossus").loot.Any(l => l.item == "colossus_armor") && db.Monster("lanar_colossus_risen").loot.Any(l => l.item == "colossus_armor"), "Pancerz Kolosa: tylko dla Drimhara, łup z Kolosa");
+      Check(!db.Monster("lanar_colossus_risen").tags.Contains("boss") && string.IsNullOrEmpty(db.Monster("lanar_colossus_risen").deathScript), "Przebudzony Kolos nie jest bossem i nie ustawia flagi zadania");
+      foreach (var id in new[] { "horned_helm", "bone_armor" }) Check(db.Item(id).tags.Contains("fits_all"), "kościany pancerz pasuje też na Drimhara – " + id);
+      foreach (var r in db.recipes.Values.Where(r => r.id.StartsWith("r_rune_master_"))) {
+        Check(r.skill == 70 && r.ingredients.Any(g => g.Any(x => x.EndsWith("_heart") && db.Item(x).rarity == "legendary")) && r.learnCond.Contains("master_runes"), "runa mistrzowska " + r.id + ": smocze serce, trudność 70");
+        Check(!(db.Item("book_runes").use.script ?? "").Contains(r.id), "Księga run lanarskich nie uczy " + r.id);
+      }
+      foreach (var r in db.recipes.Values.Where(r => r.station == "forge" && !r.known))
+        Check(!string.IsNullOrEmpty(r.learn) && !string.IsNullOrEmpty(r.learnCond), "nieznana receptura kuźni ma źródło: " + r.id);
+      foreach (var r in db.recipes.Values) foreach (var gr in r.ingredients) foreach (var x in gr) Check(db.Item(x) != null, "składnik istnieje: " + r.id + "/" + x);
+      Check(db.recipes["f_scraps_pelt"].known && db.recipes["f_scraps_hide"].ingredients[0].Contains("troll_hide") && db.recipes["f_throwing_knives"].product == "throwing_knives", "skrawki skóry z futer i noże do rzucania w kuźni");
+      Check(db.Monster("deer").loot.Any(l => l.item == "leather_scraps") && !db.Monster("deer").loot.Any(l => l.item == "leather")
+        && db.Monster("orox").loot.Any(l => l.item == "leather_scraps") && !db.Monster("orox").loot.Any(l => l.item == "leather"), "jeleń i orox zostawiają skrawki skóry, nie wyprawioną skórę");
+      // część 77: jeden hełm z rogu (dawny „Hełm z rogu rogodzioba” połączony z rogatym hełmem), kostury tylko z łupów, rzadsze spodnie kapłana
+      var hhd = db.Item("horned_helm");
+      Check(db.Item("rogodziob_helm") == null && !db.recipes.ContainsKey("f_rogodziob_helm") && hhd.name == "Hełm Rogatych Czaszek" && hhd.rarity == "rare" && hhd.mods.ContainsKey("stun_resist")
+        && db.recipes["f_horned_helm"].ingredients.Any(gr => gr.Contains("rogodziob_horn")), "Hełm Rogatych Czaszek: jeden rzadki hełm z rogu rogodzioba i oroxa");
+      Check(!db.Monster("rogodziob").loot.Any(l => l.item == "horned_helm") && db.Monster("great_vulture").loot.Any(l => l.item == "horned_helm"), "Hełm Rogatych Czaszek wypada z Wielkiego Sępa, nie ze zwykłego rogodzioba");
+      Check(db.shops["smith"].stock.Any(e => e.item == "throwing_knives") && db.shops["temple"].stock.Any(e => e.item == "adept_robe" && e.chance < 0.5f) && db.shops["temple"].stock.Any(e => e.item == "pilgrim_hood"), "sklepy: noże, szata adepta czasem w świątyni, kaptur pielgrzyma");
+      Check(db.shops.Values.All(s => s.stock.All(e => e.item != "fire_staff" && e.item != "ice_staff")) && !db.shops["academy"].stock.Any(e => e.item == "adept_robe"), "kosturów żywiołów nie ma w sklepach – tylko łup");
+      Check(db.Monster("lich").loot.Any(l => l.item == "fire_staff" && l.chance <= 0.1f) && db.Monster("lich").loot.Any(l => l.item == "ice_staff" && l.chance <= 0.1f), "licz: rzadko Kostur Żaru albo Kostur Szronu");
+      Check(db.monsters.Values.All(m => m.loot.All(l => l.item != "lanar_priest_trousers" || l.chance <= 0.15f)), "Spodnie lanarskiego kapłana wypadają rzadko");
+
+      // ---- amunicja: wybór odmiany, premie, powrót do zwykłej
+      var g = NG("hunter");
+      g.level = new Level { locationId = "przylesie", map = new MapGrid(db, 16, 7) };
+      for (int y = 0; y < 7; y++) for (int x = 0; x < 16; x++) g.level.map.SetG(x, y, "grass");
+      g.player.x = 2; g.player.y = 3; g.level.actors.Add(g.player); g.state.time.minute = 12 * 60;
+      var pc = g.state.pc;
+      pc.equip["weapon"] = new ItemStack("hunting_bow"); g.stats.Recalc();
+      while (g.CountItem("arrows") > 0) g.RemoveItem("arrows", 1);
+      g.AddItem("arrows", 3, false); g.AddItem("arrows_obsidian", 2, false);
+      Check(g.CountAmmo("arrows") == 5 && g.AmmoInUse("arrows") == "arrows", "amunicja: domyślnie zwykłe strzały, licznik obejmuje wszystkie odmiany");
+      g.UseInventoryItem(pc.inventory.FindIndex(s => s.id == "arrows_obsidian"));
+      Check(g.AmmoInUse("arrows") == "arrows_obsidian" && g.AmmoChosen("arrows_obsidian"), "amunicja: wybór odmiany w ekwipunku");
+      var foe = g.SpawnMonster("wolf", 6, 3, false); foe.hp = foe.maxHp = 100000; foe.aware = true; foe.nextTime = g.now + 100000;
+      int hc0 = g.HitChance(foe, true);
+      g.ShootAt(foe.Pos);
+      Check(g.CountItem("arrows_obsidian") == 1 && g.CountItem("arrows") == 3, "strzał zużywa wybraną odmianę");
+      g.ShootAt(foe.Pos); g.ShootAt(foe.Pos);
+      Check(g.CountItem("arrows_obsidian") == 0 && g.CountItem("arrows") == 2 && g.HasAmmo(), "po wybranej odmianie strzelasz zwykłą");
+      g.AddItem("arrows_kurhaniec", 5, false); g.ChooseAmmo("arrows_kurhaniec");
+      Check(g.HitChance(foe, true) == Math.Min(95, hc0 + 8) || hc0 >= 95, "lotki z kurhańca podnoszą szansę trafienia (" + hc0 + " → " + g.HitChance(foe, true) + ")");
+      // premie obsydianu do obrażeń: średnia z wielu strzałów
+      float Avg(string ammo) { long sum = 0; int n = 0; for (int i = 0; i < 600; i++) { g.AddItem(ammo, 1, false); g.ChooseAmmo(ammo); g.state.pc.energy = 999; g.player.nextTime = g.now; g.state.pc.hp = g.stats.MaxHp; foe.nextTime = g.now + 100000; foe.x = 6; foe.y = 3; int hp0 = foe.hp; foe.evaBonus = -500; g.ShootAt(foe.Pos); sum += hp0 - foe.hp; n++; } return sum / (float)n; }
+      float plain = Avg("arrows"), obs = Avg("arrows_obsidian");
+      Check(obs > plain + 1.2f, "obsydianowy grot zadaje więcej obrażeń (" + plain.ToString("0.0") + " → " + obs.ToString("0.0") + ")");
+
+      // ---- Szata adepta: koszt energii zaklęć
+      var gm = NG("wildmage");
+      var spell = db.abilities.Values.First(a => a.kind == "spell" && a.energy >= 10 && a.element == "fire");
+      int e0 = gm.SpellEnergy(spell);
+      gm.state.pc.equip["body"] = new ItemStack("adept_robe"); gm.stats.Recalc();
+      Check(gm.SpellEnergy(spell) == (int)Math.Ceiling(e0 * 0.85m), "Szata adepta: koszt " + spell.id + " " + e0 + " → " + gm.SpellEnergy(spell));
+
+      // ---- Przebudzony Kolos: dopiero po śmierci pierwszego Kolosa, najwyżej jeden na poziom
+      var gc = NG("mercenary");
+      gc.LoadLevel("martwe_kotliny", 1, "start");
+      var guards = gc.level.spawns.Where(sp => sp.monster == "lanar_guardian").ToList();
+      int before = 0, after = 0, windows = 0;
+      for (int w = 0; w < 60; w++) { gc.state.time.day = w * Game.RisenColossusWindowDays; before += guards.Count(sp => gc.RisenColossusAt(sp)); }
+      gc.SetVar("colossus_dead", 1);
+      for (int w = 0; w < 60; w++) { gc.state.time.day = w * Game.RisenColossusWindowDays; int k = guards.Count(sp => gc.RisenColossusAt(sp)); after += k; if (k > 0) windows++; }
+      Check(guards.Count > 0 && before == 0 && after > 0, "Przebudzony Kolos: przed śmiercią Kolosa nigdy, potem czasem (" + guards.Count + " strażników, " + after + " losowań w " + windows + "/60 oknach)");
+      gc.state.time.day = 0;
+      for (int w = 0; w < 40; w++) {
+        gc.state.time.day = w * Game.RisenColossusWindowDays;
+        gc.LoadLevel("martwe_kotliny", 1, "start");
+        Check(gc.level.actors.OfType<MonsterActor>().Count(m => m.def.id == Game.RisenColossusId) <= 1, "Przebudzony Kolos: najwyżej jeden na poziom");
+      }
+
+      // ---- Thrandur Kościarz: odmowa bez szacunku Skadry, zadanie po nim, cios z Cmentarzyska, receptury
+      var gd = NG("mercenary", "drimhar");
+      Go(gd, "grody_drimharow");
+      gd.StartDialogue(Npc(gd, "kosciarz_thrandur"));
+      Check(Has(gd, "refuse") && !Has(gd, "offer"), "Thrandur: bez zadania Skadry odmawia");
+      gd.EndDialogue();
+      gd.RunScript("quest:sq_skadra;complete:sq_skadra", null);
+      gd.StartDialogue(Npc(gd, "kosciarz_thrandur"));
+      Select(gd, "offer"); Select(gd, "end", "quest:sq_bone_carver");
+      Check(gd.state.quests["sq_bone_carver"].stage == "graveyard" && gd.Loc("gory_polnocne").discovered, "Kły Prastarych: zadanie rusza, Góry Północne na mapie");
+      Check(gd.UnknownRecipes("forge").Any(r => r.id == "f_bone_armor"), "kościane receptury widać w kuźni");
+      var gp = db.locations["gory_polnocne"];
+      Check(gp.storyObjects.Any(s => s.dialogue == "dlg_mammoth_graveyard" && s.spawn == "gnatozerca" && s.late) && SpriteExists("objects", "mammoth_graveyard"), "Cmentarzysko mamutów z Gnatożercą w Górach Północnych");
+      var lv = new MapGenerator(db).Generate(gp, 0, 1234, false);
+      var grave = lv.objects.FirstOrDefault(o => (o.script ?? "").Contains("dlg_mammoth_graveyard"));
+      Check(grave != null && lv.spawns.Any(sp => sp.monster == "gnatozerca"), "Cmentarzysko stoi na mapie, obok Gnatożerca");
+      gd.RunScript("dialogue:dlg_mammoth_graveyard", null);
+      Select(gd, "take"); Select(gd, "end", "give:ancient_tusk");
+      Check(gd.CountItem("ancient_tusk") == 1 && gd.state.quests["sq_bone_carver"].stage == "report", "cios w plecaku – powrót do Thrandura");
+      gd.RunScript("flag:gnatozerca_dead", null);
+      gd.StartDialogue(Npc(gd, "kosciarz_thrandur"));
+      Select(gd, "reward"); Select(gd, "reward_troll"); Select(gd, "reward_done", "give:horned_helm");
+      Check(gd.state.quests["sq_bone_carver"].done && gd.CountItem("horned_helm") == 1 && gd.state.pc.recipes.Contains("f_bone_armor") && gd.state.pc.recipes.Contains("f_horned_helm"), "Kły Prastarych: hełm i 7 receptur");
+      int hi = gd.state.pc.inventory.FindIndex(s => s.id == "horned_helm"); gd.UseInventoryItem(hi);
+      Check(gd.state.pc.equip.TryGetValue("head", out var hh) && hh?.id == "horned_helm", "Drimhar zakłada Hełm Rogatych Czaszek");
+
+      // ---- Bormfar → Ithrael: łuska wywerny, smocze zbroje, runy mistrzowskie
+      var gi = NG("blacksmith", "dwarf");
+      Go(gi, "aethren");
+      gi.StartDialogue(Npc(gi, "bormfar"));
+      Select(gi, "scales");
+      Check(gi.Var("forgehint_dragon") > 0 && gi.Loc("tharwern").discovered && gi.UnknownRecipes("forge").Any(r => r.id == "f_red_dragon_armor"), "Bormfar wskazuje Ithraela – smocze zbroje widać w kuźni");
+      gi.EndDialogue();
+      Go(gi, "tharwern");
+      var ith = Npc(gi, "smith_ithrael");
+      Check(ith.shop == "smith_tharwern", "Ithrael handluje z własnej kuźni");
+      gi.StartDialogue(ith);
+      Select(gi, "ith_wyvern");
+      Check(!Has(gi, "start") || !gi.dialogue.options.Any(o => (o.act ?? "").Contains("recipe:f_wyvern_jacket")), "bez łuski wywerny nie ma wzoru");
+      gi.EndDialogue(); gi.AddItem("wyvern_scale", 1, false);
+      gi.StartDialogue(ith); Select(gi, "ith_wyvern"); Select(gi, "start", "recipe:f_wyvern_jacket");
+      Check(gi.state.pc.recipes.Contains("f_wyvern_jacket"), "Ithrael: wzór kaftana z łusek wywerny");
+      gi.state.pc.gold = 1000;
+      Select(gi, "ith_dragon"); Select(gi, "ith_dragon_done", "gold:-600");
+      Check(gi.state.pc.gold == 400 && new[] { "red", "green", "blue", "white", "sea" }.All(c => gi.state.pc.recipes.Contains("f_" + c + "_dragon_armor")), "Ithrael: pięć wzorów zbroi smoczej za 600 talorów");
+      // część 77: Ithrael mówi, gdzie i kiedy szukać smoków
+      Select(gi, "ith_where");
+      Check(gi.dialogue.text.Contains("budzą się wszystkie"), "Ithrael: smoki śpią, dopóki nie obudzi się jeden");
+      Select(gi, "ith_where_list", "journal:");
+      string tl = gi.dialogue.text;
+      Check(tl.Contains("Kazallach") && tl.Contains("Czasie Słońca") && tl.Contains("Smoczych Lasach") && tl.Contains("nów") && tl.Contains("Orlich Gór") && tl.Contains("Czasie Mrozu")
+        && tl.Contains("Wichrowych Grzbietach") && tl.Contains("pełny") && tl.Contains("pokój") && tl.Contains("Czasie Burz") && tl.Contains("Atelbornu"), "Ithrael: miejsca i pory wszystkich smoków");
+      Check(gi.state.journal.Any(j => j.Contains("Ithrael Łuskokuj o smokach") && j.Contains("Orle Góry")), "wpis w dzienniku o smokach");
+      Select(gi, "ith_where_rare");
+      Check(gi.dialogue.text.Contains("ostatni ze swojego rodu"), "Ithrael: spotkanie ze smokiem to rzadkość");
+      Select(gi, "start");
+      gi.RunScript("flag:dragon_peace", null);
+      Select(gi, "ith_where");
+      Check(gi.dialogue.text.Contains("błękitny cień") && Has(gi, "ith_where_list") && gi.dialogue.options.Any(o => o.next == "ith_where_list" && o.act == null), "po przebudzeniu smoków Ithrael mówi inaczej i nie dopisuje drugi raz dziennika");
+      Select(gi, "start");
+      gi.state.pc.level = 10;
+      Check(Has(gi, "ith_runes_young") && !Has(gi, "ith_runes"), "runy mistrzowskie: na niskim poziomie odprawa");
+      gi.EndDialogue(); gi.state.pc.level = 18;
+      gi.StartDialogue(ith); Select(gi, "ith_runes"); Select(gi, "start", "quest:sq_master_runes");
+      Check(gi.state.quests["sq_master_runes"].stage == "tablets" && gi.Loc("dolina_kosci").discovered, "Tablice Drakdornu: zadanie rusza");
+      Check(db.locations["dolina_kosci"].storyObjects.Any(s => s.dialogue == "dlg_drakdorn_tablets" && s.depth == -1) && SpriteExists("objects", "drakdorn_tablets"), "tablice na dnie Ruin Drakdornu");
+      var dk = db.locations["dolina_kosci"];
+      var bottom = new MapGenerator(db).Generate(dk, dk.dungeon.levels, 4321, false);
+      var tab = bottom.objects.FirstOrDefault(o => (o.script ?? "").Contains("dlg_drakdorn_tablets"));
+      P2 from = bottom.entries.TryGetValue("start", out var st0) ? st0 : bottom.entries.Values.First();
+      Check(tab != null && Reachable(bottom, from, tab.Pos()), "tablice osiągalne na dnie Drakdornu");
+      gi.EndDialogue();
+      gi.RunScript("dialogue:dlg_drakdorn_tablets", null);
+      Select(gi, "take"); Select(gi, "end", "give:drakdorn_tablets");
+      gi.StartDialogue(ith); Select(gi, "ith_runes_done"); Select(gi, "start", "complete:sq_master_runes");
+      Check(gi.state.quests["sq_master_runes"].done && gi.CountItem("drakdorn_tablets") == 0 && new[] { "fire", "ice", "air", "water", "earth" }.All(e => gi.state.pc.recipes.Contains("r_rune_master_" + e)), "Tablice Drakdornu: pięć run mistrzowskich");
+
+      Console.WriteLine("  część 76/77: OK (sprzęt maga, wywerna, smocze zbroje, smoki u Ithraela, Pancerz Kolosa, kość i róg, amunicja, runy mistrzowskie, Przebudzony Kolos)");
+    } catch (Exception e) { Check(false, "część 76: " + e); }
+  }
+  static void Part74Checks(GameDB db) {
+    try {
+      int seed = 730;
+      Game NG(string prof, string god = "") {
+        var g0 = new Game(db);
+        g0.NewGame(new Game.NewGameOptions { name = "Bilans", race = "human", profession = prof, homeland = "ligort", god = god, seed = seed++ });
+        g0.level = new Level { locationId = "przylesie", map = new MapGrid(db, 16, 7) };
+        for (int y = 0; y < 7; y++)
+          for (int x = 0; x < 16; x++) g0.level.map.SetG(x, y, "grass");
+        g0.player.x = 2; g0.player.y = 3;
+        g0.level.actors.Add(g0.player);
+        g0.state.time.minute = 12 * 60;
+        g0.state.pc.hp = g0.stats.MaxHp;
+        return g0;
+      }
+      MonsterActor Foe(Game g0, int x, int y, string id = "wolf") {
+        var m = g0.SpawnMonster(id, x, y, false);
+        m.hp = m.maxHp = 100000; m.nextTime = g0.now + 100000; m.aware = true;
+        return m;
+      }
+      bool Near(float a, float b, float eps = 0.001f) => Math.Abs(a - b) < eps;
+
+      // ---- dane: poziomy, pule talentów, skalowanie z Alchemią
+      Check(db.Ability("counterattack").reqLevel == 13 && db.Ability("piercing_shot").reqLevel == 5 && db.Ability("volley").reqLevel == 13 && db.Ability("cluster_bomb").reqLevel == 13
+        && db.Ability("divine_wrath").reqLevel == 16 && db.Ability("rune_infusion").reqLevel == 16 && db.Ability("blade_dance").reqLevel == 16, "nowe talenty: poziomy 13 i 16");
+      Check(db.professions["mercenary"].talents.Contains("counterattack") && db.professions["hunter"].talents.Contains("piercing_shot") && db.professions["priest"].talents.Contains("divine_wrath")
+        && db.professions["alchemist"].talents.Contains("cluster_bomb") && db.professions["blacksmith"].talents.Contains("rune_infusion") && db.professions["smuggler"].talents.Contains("blade_dance"), "nowe talenty w pulach profesji");
+      Check(Near(U.GetOr(db.Ability("acid_flask").passive, "alchemy_scale"), 0.005f) && Near(U.GetOr(db.Ability("cluster_bomb").passive, "alchemy_scale"), 0.005f), "Fiolka kwasu i Bomba kasetowa skalują się z Alchemią (+0,5% za punkt)");
+      Check(db.Ability("hunters_mark").noDodge && !db.Ability("fire_bolt").noDodge && db.Status("blade_dance") != null, "dane: Znak łowcy bez uniku, status Taniec ostrzy");
+      Check(Game.MinRollPercent == 20 && Stats.ArmorMaxAbsorb == 0.75f, "stałe: trafienie min. 20%, pancerz maks. 3/4");
+
+      // ---- najniższa szansa trafienia 20% (w obie strony) i pancerz do 3/4 ciosu
+      var g = NG("mercenary");
+      var foe = Foe(g, 4, 3);
+      foe.evaBonus = 1000;
+      Check(g.HitChance(foe, false) == 20, "szansa trafienia nie spada poniżej 20% (" + g.HitChance(foe, false) + ")");
+      int hits = 0;
+      for (int i = 0; i < 400; i++) { g.state.pc.hp = g.stats.MaxHp; foe.hp = foe.maxHp; if (g.Attack(g.player, foe).hit) hits++; }
+      Check(hits > 50 && hits < 110, "przy ogromnym uniku celu trafiasz w ok. 20% prób (" + hits + "/400)");
+      g.stats.Recalc();
+      g.state.pc.hp = g.stats.MaxHp;
+      float arm = g.stats.ArmorVs("cut");
+      int small = g.ApplyDamage(g.player, 10, "cut", null);
+      Check(small == Math.Max(1, (int)Math.Round(Math.Max(2.5f, 10 - arm))), "mały pancerz odejmuje punkty (" + small + ")");
+      g.state.pc.hp = g.stats.MaxHp;
+      g.stats.mods["armor"] = 500;
+      int hpBefore = g.state.pc.hp;
+      int capped = g.ApplyDamage(g.player, 100, "cut", null);
+      Check(capped == 25 && g.state.pc.hp == hpBefore - 25, "ogromny pancerz zatrzymuje najwyżej 3/4 ciosu – przechodzi 25 z 100 (" + capped + ")");
+      g.state.pc.hp = g.stats.MaxHp;
+      Check(g.ApplyDamage(g.player, 100, "cut", null, 1f) == 100, "przebicie pancerza 100% ignoruje pancerz (i limit nie zadaje mniej niż pełny cios)");
+
+      // ---- Siła i Zręczność: łuk z Siłą, kusza bez atrybutu, Zręczność tylko celność i unik
+      var gh = NG("hunter");
+      var c = gh.state.pc;
+      c.equip["weapon"] = new ItemStack("hunting_bow"); gh.stats.Recalc();
+      float bow0 = gh.stats.RangedMult; int acc0 = gh.stats.Accuracy(true), eva0 = gh.stats.Evasion;
+      c.attrs["sila"] += 4; gh.stats.Recalc(); float bowS = gh.stats.RangedMult;
+      c.attrs["sila"] -= 4; c.attrs["zrecznosc"] += 4; gh.stats.Recalc(); float bowZ = gh.stats.RangedMult;
+      Check(Near(bowS - bow0, 0.2f) && Near(bowZ, bow0), "łuk: +5% obrażeń za punkt Siły, Zręczność ich nie zmienia (" + bow0 + "/" + bowS + "/" + bowZ + ")");
+      Check(gh.stats.Accuracy(true) - acc0 == 12 && gh.stats.Evasion - eva0 == 8, "Zręczność nadal daje celność (+3) i unik (+2) za punkt");
+      c.attrs["zrecznosc"] -= 4;
+      foreach (var wid in new[] { "crossbow", "pistol", "arquebus" }) {
+        c.equip["weapon"] = new ItemStack(wid); gh.stats.Recalc();
+        float x0 = gh.stats.RangedMult;
+        c.attrs["sila"] += 4; c.attrs["zrecznosc"] += 4; gh.stats.Recalc(); float x1 = gh.stats.RangedMult;
+        c.attrs["sila"] -= 4; c.attrs["zrecznosc"] -= 4; gh.stats.Recalc();
+        Check(Near(x0, x1) && Stats.MechanicalRanged(db.Item(wid).weapon.cls), wid + ": obrażenia bez premii z atrybutu");
+      }
+      Check(Near(gh.stats.RangedMultFor("bow") - gh.stats.RangedMultFor("crossbow"), (gh.stats.Attr("sila") - 5) * Stats.RangedStrengthPerPoint), "RangedMultFor: łuk ≠ kusza tylko o wkład Siły");
+
+      // ---- uniki zaklęć: tylko pociski jednoosobowe
+      var gm = NG("mercenary");
+      var target = Foe(gm, 4, 3);
+      target.evaBonus = 40 - target.def.evasion;
+      float magic = gm.stats.Skill("magic");
+      Check(Near(gm.SpellHitChance(gm.player, target, db.Ability("fire_bolt")), 85 + magic * 0.15f - 40, 0.01f), "szansa trafienia pociskiem gracza: 85 + 0,15×Magia − unik");
+      target.evaBonus = 100 - target.def.evasion;
+      Check(gm.SpellHitChance(gm.player, target, db.Ability("fire_bolt")) == 30f, "dolna granica szansy czaru gracza to 30%");
+      target.evaBonus = -target.def.evasion;
+      Check(gm.SpellHitChance(gm.player, target, db.Ability("fire_bolt")) <= 95f, "górna granica szansy czaru to 95%");
+      foreach (var sid in new[] { "fire_ring", "conflagration", "sun_wrath", "throw_acid", "throw_fire", "hunters_mark", "acid_flask" }) {
+        var ab = db.Ability(sid);
+        Check(gm.SpellHitChance(gm.player, target, ab) == 100f, "zawsze trafia (obszar, linia, rzut albo Znak łowcy): " + sid);
+      }
+      float evaP = gm.ActorEvasion(gm.player);
+      Check(Near(gm.SpellHitChance(target, gm.player, db.Ability("m_death_bolt")), Math.Max(30f, Math.Min(95f, 90 - evaP * 0.5f)), 0.01f), "szansa trafienia pociskiem istoty: 90 − unik×0,5 (30–95%)");
+      target.evaBonus = 40 - target.def.evasion;
+      int bolt = 0;
+      for (int i = 0; i < 400; i++) { target.hp = target.maxHp; gm.ExecuteAbility(gm.player, db.Ability("water_whip"), target.Pos); if (target.hp < target.maxHp) bolt++; }
+      float expect = gm.SpellHitChance(gm.player, target, db.Ability("water_whip")) * 4;
+      Check(Math.Abs(bolt - expect) < 55, "pociski gracza chybiają zgodnie ze wzorem (" + bolt + " z 400, oczekiwane ≈" + (int)expect + ")");
+      bool dodgeMsg = false;
+      for (int i = 0; i < 60 && !dodgeMsg; i++) { gm.log.Clear(); gm.ExecuteAbility(gm.player, db.Ability("water_whip"), target.Pos); dodgeMsg = gm.log.Any(m => m.text.Contains("unika zaklęcia")); }
+      Check(dodgeMsg, "uniknięty czar daje komunikat");
+
+      // ---- Cios w plecy ×2,5 także przeciw bezradnym
+      var gs = NG("smuggler");
+      gs.state.pc.equip["weapon"] = new ItemStack("iron_dagger"); gs.stats.Recalc();
+      var bs = db.Ability("backstab");
+      var victim = Foe(gs, 3, 3);
+      int defless = 0;
+      for (int i = 0; i < 30; i++) { gs.log.Clear(); victim.hp = victim.maxHp; gs.ExecuteAbility(gs.player, bs, victim.Pos); if (gs.log.Any(m => m.text.StartsWith("Cios w bezbronnego"))) defless++; }
+      Check(defless == 0, "świadomy, zdrowy cel nie jest bezbronny");
+      foreach (var st in new[] { "stun", "blind", "root", "sleep", "paralyze" }) {
+        defless = 0;
+        for (int i = 0; i < 30; i++) { victim.statuses.Clear(); gs.AddStatus(victim, st, 500); gs.log.Clear(); victim.hp = victim.maxHp; gs.ExecuteAbility(gs.player, bs, victim.Pos); if (gs.log.Any(m => m.text.StartsWith("Cios w bezbronnego"))) defless++; }
+        Check(defless > 12, "Cios w plecy ×2,5 przeciw celowi: " + st + " (" + defless + "/30)");
+      }
+      Check(Game.IsDefenceless(victim) && !Game.IsDefenceless(null), "IsDefenceless");
+
+      // ---- Taniec ostrzy: po uniku następny cios sztyletem trafia na pewno, +50% na krytyk
+      var gb = NG("smuggler");
+      gb.LearnAbility("blade_dance", false);
+      gb.state.pc.equip["weapon"] = new ItemStack("iron_dagger"); gb.stats.Recalc();
+      var assailant = Foe(gb, 3, 3);
+      var dummy = Foe(gb, 3, 4);
+      dummy.evaBonus = 1000;
+      void GetDodge() { for (int i = 0; i < 200 && !gb.player.Has("blade_dance"); i++) { gb.state.pc.hp = gb.stats.MaxHp; gb.Attack(assailant, gb.player); } }
+      int sure = 0, crits = 0, rounds = 150;
+      for (int r = 0; r < rounds; r++) {
+        GetDodge();
+        if (!gb.player.Has("blade_dance")) break;
+        dummy.hp = dummy.maxHp;
+        var res = gb.Attack(gb.player, dummy);
+        if (res.hit && !gb.player.Has("blade_dance")) sure++;
+        if (res.crit) crits++;
+      }
+      Check(sure == rounds, "Taniec ostrzy: każdy atak po uniku trafia mimo unikającego celu (" + sure + "/" + rounds + ")");
+      Check(crits > rounds * 0.4f && crits < rounds * 0.8f, "Taniec ostrzy: ok. +50% szansy na krytyk (" + crits + "/" + rounds + ")");
+      gb.state.pc.equip["weapon"] = new ItemStack("iron_sword"); gb.stats.Recalc();
+      GetDodge();
+      gb.Attack(gb.player, dummy);
+      Check(gb.player.Has("blade_dance"), "Taniec ostrzy czeka na sztylet – atak mieczem go nie zużywa");
+      var gn = NG("smuggler");
+      var assailant2 = Foe(gn, 3, 3);
+      for (int i = 0; i < 100; i++) { gn.state.pc.hp = gn.stats.MaxHp; gn.Attack(assailant2, gn.player); }
+      Check(!gn.player.Has("blade_dance"), "bez talentu unik nie daje Tańca ostrzy");
+      var gd = NG("smuggler"); gd.LearnAbility("blade_dance", false);
+      var caster = Foe(gd, 3, 3);
+      for (int i = 0; i < 200 && !gd.player.Has("blade_dance"); i++) { gd.state.pc.hp = gd.stats.MaxHp; gd.ExecuteAbility(caster, db.Ability("m_death_bolt"), gd.player.Pos); }
+      Check(gd.player.Has("blade_dance"), "unik przed pociskiem czaru też uruchamia Taniec ostrzy");
+
+      // ---- Kontratak: po zablokowaniu ciosu darmowy cios
+      var gc = NG("mercenary");
+      gc.LearnAbility("counterattack", false);
+      var brute = Foe(gc, 3, 3);
+      int counters = 0, counterHits = 0;
+      for (int i = 0; i < 400; i++) {
+        gc.state.pc.hp = gc.stats.MaxHp; brute.hp = brute.maxHp; gc.log.Clear();
+        gc.Attack(brute, gc.player);
+        if (gc.log.Any(m => m.text == "Kontratak!")) { counters++; if (brute.hp < brute.maxHp) counterHits++; }
+      }
+      Check(gc.stats.Block > 0 && counters > 5 && counterHits > 0, "Kontratak po zablokowanym ciosie (" + counters + " kontrataków, " + counterHits + " trafień)");
+      var gc2 = NG("mercenary"); var brute2 = Foe(gc2, 3, 3); int none = 0;
+      for (int i = 0; i < 400; i++) { gc2.state.pc.hp = gc2.stats.MaxHp; gc2.log.Clear(); gc2.Attack(brute2, gc2.player); if (gc2.log.Any(m => m.text == "Kontratak!")) none++; }
+      Check(none == 0, "bez talentu nie ma kontrataku");
+
+      // ---- Strzał przebijający: drugi cel w linii
+      var gp = NG("hunter");
+      gp.AddItem("arrows", 500, false);
+      var t1 = Foe(gp, 5, 3); var t2 = Foe(gp, 8, 3); var side = Foe(gp, 6, 5);
+      int bothHit = 0, controlBoth = 0, sideHit = 0;
+      for (int i = 0; i < 80; i++) {
+        foreach (var m in new[] { t1, t2, side }) m.hp = m.maxHp;
+        gp.ExecuteAbility(gp.player, db.Ability("piercing_shot"), t1.Pos);
+        if (t1.hp < t1.maxHp && t2.hp < t2.maxHp) bothHit++;
+        if (side.hp < side.maxHp) sideHit++;
+        foreach (var m in new[] { t1, t2, side }) m.hp = m.maxHp;
+        gp.ExecuteAbility(gp.player, db.Ability("aimed_shot"), t1.Pos);
+        if (t2.hp < t2.maxHp) controlBoth++;
+      }
+      Check(bothHit > 10 && controlBoth == 0 && sideHit == 0, "Strzał przebijający trafia dwa cele w linii, Strzał mierzony jeden (" + bothHit + ", kontrola " + controlBoth + ", obok " + sideHit + ")");
+
+      var gv = NG("hunter");
+      var volley = db.Ability("volley");
+      gv.LearnAbility(volley.id, false);
+      var center = Foe(gv, 5, 3);
+      var nearby = Foe(gv, 5, 4);
+      gv.level.map.visible[gv.level.map.I(center.x, center.y)] = true;
+      gv.state.pc.equip["weapon"] = new ItemStack("hunting_bow");
+      gv.stats.Recalc();
+      float bowDamage = gv.VolleyDamage(volley, gv.stats.WeaponStats.max);
+      gv.state.pc.equip["weapon"] = new ItemStack("eye_of_kazalfell");
+      gv.stats.Recalc();
+      Check(bowDamage < gv.VolleyDamage(volley, gv.stats.WeaponStats.max)
+        && Near(gv.VolleyDamage(volley, gv.stats.WeaponStats.max), 0.7f * gv.stats.WeaponStats.max * gv.stats.RangedMult)
+        && gv.VolleyDamage(volley, gv.stats.WeaponStats.max) > 18f, "Grad strzał zadaje 70% obrażeń broni");
+      gv.AddItem("powder_shot", 3, false);
+      gv.state.pc.energy = gv.stats.MaxEnergy;
+      Check(gv.UseAbility(volley.id, center.Pos) && gv.CountItem("powder_shot") == 0
+        && center.maxHp - center.hp > 10 && nearby.maxHp - nearby.hp > 10, "Grad strzał z broni palnej zużywa 3 pociski i skaluje obrażenia na obu celach");
+      gv.LearnAbility("piercing_shot", false);
+      gv.AddItem("powder_shot", 1, false);
+      gv.state.pc.energy = gv.stats.MaxEnergy;
+      Check(gv.UseAbility("piercing_shot", center.Pos) && gv.CountItem("powder_shot") == 0, "Strzał przebijający działa z bronią palną");
+      gv.state.pc.equip["weapon"] = new ItemStack("iron_sword");
+      gv.stats.Recalc();
+      gv.state.pc.cooldowns.Clear();
+      gv.state.pc.energy = gv.stats.MaxEnergy;
+      foreach (var shot in new[] { volley.id, "piercing_shot", "aimed_shot", "double_shot", "pinning_shot", "poison_arrow", "heart_shot" }) {
+        gv.LearnAbility(shot, false);
+        Check(gv.CanUseAbility(shot, center.Pos, out _) == "Wymaga broni dystansowej.", shot + ": wspólny wymóg broni dystansowej");
+      }
+
+      // ---- Bomba kasetowa i skalowanie z Alchemią
+      var ga = NG("alchemist");
+      var bomb = db.Ability("cluster_bomb");
+      var mainT = Foe(ga, 6, 3); var ring2 = Foe(ga, 8, 3); var far4 = Foe(ga, 10, 3);
+      int mainHit = 0, ring2Hit = 0, far4Hit = 0; long dmg25 = 0, dmg100 = 0;
+      for (int i = 0; i < 150; i++) {
+        foreach (var m in new[] { mainT, ring2, far4 }) m.hp = m.maxHp;
+        ga.ExecuteAbility(ga.player, bomb, mainT.Pos);
+        if (mainT.hp < mainT.maxHp) mainHit++;
+        if (ring2.hp < ring2.maxHp) ring2Hit++;
+        if (far4.hp < far4.maxHp) far4Hit++;
+      }
+      Check(mainHit == 150 && ring2Hit > 0 && ring2Hit < 150 && far4Hit == 0, "Bomba kasetowa: pewne trafienie w środku, ładunki sięgają dalej, ale nie poza pole 3 (" + mainHit + "/" + ring2Hit + "/" + far4Hit + ")");
+      foreach (int skill in new[] { 25, 100 }) {
+        ga.state.pc.skills["alchemy"] = skill; ga.stats.Recalc();
+        long sum = 0;
+        for (int i = 0; i < 300; i++) { mainT.hp = mainT.maxHp; ga.ExecuteAbility(ga.player, db.Ability("acid_flask"), mainT.Pos); sum += mainT.maxHp - mainT.hp; mainT.statuses.Clear(); }
+        if (skill == 25) dmg25 = sum; else dmg100 = sum;
+      }
+      Check(dmg100 > dmg25 * 1.2, "Fiolka kwasu rośnie z Alchemią: 100 punktów daje ok. +33% względem 25 (" + dmg25 + " → " + dmg100 + ")");
+
+      // ---- Nasycenie magią
+      var gr = NG("blacksmith");
+      var ember = db.Item("rune_ember").rune; var endr = db.Item("rune_end").rune; var edge = db.Item("rune_edge").rune;
+      Check(Near(gr.stats.RuneBoostFor(ember), 0f) && Near(gr.stats.RuneBoostFor(edge), 0f), "bez talentu runy bez zmian");
+      gr.state.pc.equip["body"] = new ItemStack("gambeson") { runes = new List<string> { "rune_guard" } };
+      gr.state.pc.equip["weapon"] = new ItemStack("iron_sword") { runes = new List<string> { "rune_edge" } };
+      gr.stats.Recalc();
+      float armor0 = gr.stats.Mod("armor"), crit0 = gr.stats.Mod("crit"), pen0 = gr.stats.runePen;
+      gr.LearnAbility("rune_infusion", false);
+      Check(Near(gr.stats.Mod("armor") - armor0, 0.5f) && Near(gr.stats.Mod("crit") - crit0, 1.5f) && Near(gr.stats.runePen - pen0, 0.025f),
+        "Nasycenie magią: Runa Tarczy +1 → +1,5 pancerza (zaokrąglenie do połówki), krytyk +25%, przebicie +25%");
+      Check(Near(gr.stats.RuneBoostFor(ember), 0.25f) && Near(gr.stats.RuneBoostFor(endr), 0.25f) && Near(gr.stats.RuneBoostFor(edge), 0.25f), "Nasycenie magią: wszystkie runy o tyle samo (+25%), także Runa Kresu");
+      Check(Near(Stats.RuneModBoosted("hp", 8f, 0.25f), 10f) && Near(Stats.RuneModBoosted("resist_fire", 0.12f, 0.25f), 0.15f) && Near(Stats.RuneModBoosted("armor", 1f, 0.25f), 1.5f) && Near(Stats.RuneModBoosted("armor", 1f, 0f), 1f),
+        "Nasycenie magią: zdrowie +8 → +10, odporność 12% → 15%, pancerz +1 → +1,5; bez talentu bez zmian");
+      Check(Near(Stats.RuneWearBoosted(0.4f, 0.25f), 0.25f) && Near(Stats.RuneWearBoosted(0.4f, 0f), 0.4f) && Near(Stats.RuneWearBoosted(1f, 0.25f), 1f) && db.Item("rune_endurance").rune.durMult == 1.5f,
+        "Nasycenie magią: Runa Trwałości zmniejsza zużycie o 75% zamiast 60%, maks. wytrzymałość bez zmian");
+      gr.state.pc.equip["legs"] = new ItemStack("leather_trousers") { runes = new List<string> { "rune_endurance" } };
+      float wearBoost = Gear.WearMult(db, gr.state.pc.equip["legs"], gr.stats.runeBoost), wearBase = Gear.WearMult(db, gr.state.pc.equip["legs"]);
+      Check(Near(wearBase, 0.4f) && Near(wearBoost, 0.25f), "WearMult uwzględnia Nasycenie magią (" + wearBase + " → " + wearBoost + ")");
+
+      Check(Stats.RuneDamageBoosted(2, 0.25f) == 3 && Stats.RuneDamageBoosted(5, 0.25f) == 6 && Stats.RuneDamageBoosted(1, 0.25f) == 1 && Stats.RuneDamageBoosted(3, 0.25f) == 4
+        && Stats.RuneDamageBoosted(9, 0.25f) == 11 && Stats.RuneDamageBoosted(15, 0.25f) == 19 && Stats.RuneDamageBoosted(4, 0f) == 4,
+        "obrażenia run po Nasyceniu magią są całkowite: Żar 2–5 → 3–6, Szron 1–3 → 1–4, Kres 9–15 → 11–19");
+      // ---- zaokrąglanie obrażeń: raz, na końcu, połówki w górę
+      var gz = NG("mercenary");
+      var rdummy = Foe(gz, 7, 3, db.monsters.Values.First(m => m.hp > 60 && m.armor == 0).id);
+      rdummy.hp = rdummy.maxHp = 500;
+      int hz = rdummy.hp; int dz = gz.ApplyDamage(rdummy, 2.5f, "fire", gz.player); 
+      Check(dz == 3 && rdummy.hp == hz - 3, "obrażenia 2,5 zaokrąglane w górę do 3 (" + dz + ")");
+      Check(gz.ApplyDamage(rdummy, 11.25f, "fire", gz.player) == 11 && gz.ApplyDamage(rdummy, 11.75f, "fire", gz.player) == 12, "obrażenia 11,25 → 11, 11,75 → 12");
+      Check(gz.ApplyDamage(rdummy, 0.3f, "fire", gz.player) == 1, "każde trafienie zadaje co najmniej 1");
+
+      // ---- Unik nie zależy od Percepcji
+      var gev = NG("hunter");
+      gev.stats.Recalc(); int ev0 = gev.stats.Evasion;
+      gev.state.pc.attrs["percepcja"] += 5; gev.stats.Recalc();
+      Check(gev.stats.Evasion == ev0, "Percepcja nie zmienia uniku (" + ev0 + " → " + gev.stats.Evasion + ")");
+      gev.state.pc.attrs["zrecznosc"] += 2; gev.stats.Recalc();
+      Check(gev.stats.Evasion == ev0 + 4, "Zręczność nadal daje +2% uniku za punkt");
+
+      // ---- Gniew boży: święty obszar
+      var gw = NG("priest", "pansus");
+      var wrath = db.Ability("divine_wrath");
+      Check(wrath.kind == "spell" && wrath.radius == 2 && wrath.holy && wrath.damage.type == "holy" && wrath.reqLevel == 16, "Gniew boży: święty czar obszarowy, poziom 16");
+      string undeadId = db.monsters.Values.First(m => m.tags.Contains("undead") && m.hp < 200).id;
+      var u1 = Foe(gw, 7, 3, undeadId); var u2 = Foe(gw, 8, 4, undeadId); var u3 = Foe(gw, 11, 3, undeadId);
+      gw.ExecuteAbility(gw.player, wrath, u1.Pos);
+      Check(u1.hp < u1.maxHp && u2.hp < u2.maxHp && u3.hp == u3.maxHp, "Gniew boży rani nieumarłych w promieniu 2, nie dalej");
+      Console.WriteLine("  część 74: OK (trafienie ≥20%, pancerz ≤3/4, Siła/Zręczność, uniki czarów, 6 nowych talentów, Cios w plecy na bezradnych)");
+    } catch (Exception e) { Check(false, "część 74: " + e); }
   }
 
   static void RedSteelChecks(GameDB db) {

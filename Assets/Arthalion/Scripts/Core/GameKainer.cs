@@ -211,10 +211,8 @@ namespace Arthalion
             if (c.faith < 50) ChangeFaith(50 - c.faith);
             SetVar("kainer_debt", Math.Max(0, KainerDebt - 2));
             var g = db.God(c.god);
-            if (Var("mark_lost") > 0 && g != null && !string.IsNullOrEmpty(g.element))
+            if (Var("mark_lost") > 0 && TryGrantPriestMark(g?.element))
             {
-                if (!c.licences.Contains(g.element)) c.licences.Add(g.element);
-                SetVar("mark_lost", 0);
                 Msg("Kapłan kreśli na twoim czole znak " + db.GodGen(g.id) + ". Odzyskujesz Znamię kapłańskie.", MsgType.Good);
             }
             Msg(g != null ? g.name + " przyjmuje skruchę. Czujesz się lżej." : "Czujesz się lżej.", MsgType.Good);

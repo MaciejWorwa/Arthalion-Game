@@ -49,6 +49,7 @@ st("battle_fury","Zapał bojowy","Krew wrze przed walką.","#ff6040",good=True,m
 st("camouflaged","Kamuflaż","Liście, błoto i bezruch – skradając się, jesteś niemal niewidoczny.","#5a7a3a",good=True)
 st("vanished","Zniknięcie","Wrogowie zgubili twój ślad – widzą cię tylko tuż obok.","#404060",good=True)
 st("sundered","Strzaskany pancerz","Pogięte blachy i rozerwane ogniwa przepuszczają ciosy.","#a08060",mods={"armor":-3},travel="keep")
+st("blade_dance","Taniec ostrzy","Po uniku: następny atak sztyletem trafia na pewno i ma +50% szansy na trafienie krytyczne.","#c9d6ff",good=True)
 st("defensive","Postawa obronna","Osłaniasz się przed ciosami.","#9fc5ff",good=True,mods={"block":25,"evasion":6,"armor":1,"speed":-15})
 st("coat_burning","Płonąca broń","Ostrze trawi ogień Tigarusa.","#ff7a20",good=True)
 st("coat_poison","Zatruta broń","Na ostrzu lśni trucizna.","#7ac040",good=True)

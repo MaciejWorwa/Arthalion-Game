@@ -894,6 +894,78 @@ def troll(name):
     return b.finish()
 
 
+def ancient_forest_troll():
+    """Prastary troll leśny (boss Festiwalu Łowieckiego): ta sama sylwetka co troll leśny, ale ok. 1,35× większa,
+    z grzywą mchu, kilkoma świerczkami i suchym konarem na grzbiecie oraz długą, omszałą brodą (wg „stary troll leśny” z wiki)."""
+    S = 1.35
+    W, H = 54, 64
+    b = Beast(W, H, 'ancient_forest_troll')
+    ox, oy = 1.0, H - 44 * S
+    X = lambda x: ox + x * S
+    Y = lambda y: oy + y * S
+    r = lambda v: v * S
+    sk = P('#56604c', 6, 0.42)
+    tex = tex_warts(0.04, 5)
+    mp = P('#76863a', 5, 0.45)
+    # dalsza noga + ręka
+    b.part(b.C([(X(13), Y(30)), (X(10), Y(36)), (X(12), Y(42))], [r(3.2), r(2.6), r(2.4)]), sk[:4], R=2.5)
+    b.part(b.C([(X(12), Y(42)), (X(16), Y(42.5))], r(1.4)), sk[:3], R=1.2)
+    b.part(b.C([(X(17), Y(15)), (X(22), Y(23)), (X(26), Y(29)), (X(28), Y(34))], [r(3.8), r(3.0), r(2.0), r(2.2)]), sk[:4], R=3)
+    # tułów – mocno zgarbiony
+    b.part(b.E(X(15), Y(20), r(9.4), r(11.8), 32), sk, R=7.5, tex=tex, vgrad=0.1)
+    # suchy konar i świerczki wyrastające z grzbietu (rysowane przed grzywą, żeby mech zakrył ich nasady)
+    bark = P('#6a5a46', 4, 0.38)
+    b.part(b.C([(X(17), Y(10)), (X(19.5), Y(5)), (X(22), Y(1.5))], [r(0.9), r(0.7), r(0.4)]), bark, R=1)
+    b.line(X(19.5), Y(5), X(21.5), Y(4.6), bark[2])
+    b.line(X(20.6), Y(3.2), X(19.4), Y(1.0), bark[2])
+    tp = P('#36602c', 5, 0.42)
+    for bx, by, hgt, wd in ((6.5, 13, 7.5, 2.6), (10.5, 10.5, 11, 3.2), (14.5, 10, 6.5, 2.3)):
+        b.part(b.C([(X(bx), Y(by)), (X(bx), Y(by - hgt))], [r(0.6), r(0.35)]), P('#584938', 4, 0.38), R=1)
+        for k in range(3):   # trzy piętra gałęzi, od dołu
+            cy = by - hgt * (0.3 + 0.27 * k)
+            rx = wd * (1 - 0.28 * k)
+            b.part(b.P([(X(bx - rx), Y(cy + 1.4)), (X(bx), Y(cy - 2.4)), (X(bx + rx), Y(cy + 1.4))]), tp, R=1.6)
+        b.px(X(bx), Y(by - hgt) - 1, tp[4])
+    # grzywa z mchu na karku, barkach i grzbiecie
+    mane = b.E(X(12), Y(14), r(7), r(5), 20) | b.E(X(8), Y(20), r(3.6), r(6.5)) | b.E(X(17.5), Y(12.5), r(4.2), r(3)) | b.E(X(21), Y(15), r(2.6), r(2.4))
+    b.part(mane & (b.E(X(15), Y(21), r(10.4), r(12.8), 28) | b.E(X(21), Y(14), r(3), r(3))), mp, R=3.5, tex=tex_fur(0.35, 7))
+    for k in range(9):   # zwisające pasma mchu i pnącza
+        sx = X(5.5 + k * 1.6); sy = Y(18 + (k % 3) * 2.2)
+        b.line(sx, sy, sx - 0.5, sy + 4 + (k % 3), mp[1 + k % 2])
+    fungi = P('#b89a6a', 4, 0.35)
+    for fx_, fy_ in ((9, 16), (11, 18.5)):   # huby na boku
+        b.part(b.E(X(fx_), Y(fy_), r(1.5), r(0.7)), fungi, R=1)
+    # bliższa noga – krótka, ugięta
+    b.part(b.C([(X(16), Y(31)), (X(20), Y(36)), (X(18), Y(42))], [r(3.6), r(2.8), r(2.6)]), sk, R=2.8, tex=tex)
+    b.part(b.C([(X(17), Y(42.5)), (X(23), Y(42.5))], r(1.5)), sk[:4], R=1.2)
+    b.line(X(17), Y(37), X(16.5), Y(40), mp[1])
+    # głowa – nisko, wysunięta do przodu
+    hx_, hy = X(25), Y(12)
+    b.part(b.E(hx_, hy, r(5.0), r(4.0), 10), sk, R=3.6)
+    b.part(b.P([(hx_ - r(2), hy - r(1)), (hx_ - r(6.5), hy - r(4.5)), (hx_ - r(2.5), hy + r(1.5))]), sk[1:], R=1.2)
+    b.part(b.C([(hx_ + r(2), hy - r(0.6)), (hx_ + r(5.2), hy + r(1.4)), (hx_ + r(4.2), hy + r(2.6))], [r(1.5), r(1.5), r(1.2)]), sk[1:], R=1.6)
+    b.line(hx_, hy - r(1.6), hx_ + r(3), hy - r(1.1), sk[0])
+    b.px(hx_ + r(2), hy - r(0.5), (232, 214, 120, 255))
+    b.line(hx_ + r(1), hy + r(2.6), hx_ + r(3.5), hy + r(2.4), (40, 20, 20, 255))
+    hp = P('#4a4a30', 4, 0.35)
+    b.part(b.C([(hx_ - r(2), hy - r(3.2)), (hx_ - r(5.5), hy - r(1)), (hx_ - r(6.5), hy + r(3.5))], [r(1.6), r(1.3), r(0.9)]), hp, R=1.2)
+    # długa broda z mchu – do połowy piersi
+    b.part(b.C([(hx_ + r(1.5), hy + r(2.8)), (hx_ + r(0.8), hy + r(7)), (hx_ + r(0.2), hy + r(12))], [r(2.3), r(1.8), r(0.8)]), mp, R=1.4, tex=tex_fur(0.35, 3))
+    for k in range(4):
+        bx0 = hx_ - r(1) + k * 1.4
+        b.line(bx0, hy + r(6), bx0 - 0.6, hy + r(10.5) + (k % 2) * 2, mp[1 + k % 3])
+    # bliższa ręka – długa, do ziemi, wielka dłoń z pazurami, oplątana mchem
+    fist_x = 27
+    b.part(b.C([(X(13), Y(15)), (X(10), Y(23)), (X(fist_x - 4), Y(32)), (X(fist_x), Y(39))], [r(4.4), r(3.2), r(2.4), r(2.9)]), sk, R=3.6, tex=tex)
+    b.part(b.E(X(fist_x), Y(40), r(3.3), r(2.4)), sk[1:], R=2.4)
+    for k in range(3):
+        b.line(X(fist_x - 2 + k * 1.5), Y(41), X(fist_x - 1 + k * 1.5), Y(42.6), (220, 212, 190, 255))
+    b.part(b.E(X(11.5), Y(21), r(2.6), r(1.6), 60), mp, R=1.4, tex=tex_fur(0.3, 11))
+    for k in range(3):
+        b.line(X(12 + k), Y(22), X(11.6 + k), Y(26 + k), mp[2])
+    return b.finish()
+
+
 def forest_troll(): return troll('forest_troll')
 def mountain_troll(): return troll('mountain_troll')
 def cave_troll(): return troll('cave_troll')
@@ -1769,7 +1841,7 @@ OVERRIDES = {
     'giant_spider': giant_spider, 'biala_pani': biala_pani, 'spider_rider': spider_rider,
     'giant_scorpion': giant_scorpion, 'scorpion_rider': scorpion_rider,
     'forest_troll': forest_troll, 'mountain_troll': mountain_troll, 'cave_troll': cave_troll,
-    'plague_troll': plague_troll, 'plague_troll_boss': plague_troll_boss,
+    'plague_troll': plague_troll, 'plague_troll_boss': plague_troll_boss, 'ancient_forest_troll': ancient_forest_troll,
     'bies': bies, 'blyskolot': blyskolot, 'czerwiec_swarm': czerwiec_swarm, 'thought_thief': thought_thief, 'peszak': peszak,
     'rogodziob': rogodziob, 'great_vulture': great_vulture, 'lisciopior': lisciopior, 'wrzatnik': wrzatnik, 'tarczogrzbiet': tarczogrzbiet, 'mammoth': mammoth, 'mammoth_rider': mammoth_rider,
     'zmijorosl': zmijorosl, 'torfun': torfun, 'hasai': hasai,

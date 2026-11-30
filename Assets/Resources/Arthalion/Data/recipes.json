@@ -1857,7 +1857,7 @@
     "alcohol"
    ]
   ],
-  "skill": 80,
+  "skill": 70,
   "known": false,
   "station": "alchemy",
   "count": 1,
@@ -1881,7 +1881,7 @@
     "water"
    ]
   ],
-  "skill": 80,
+  "skill": 70,
   "known": false,
   "station": "alchemy",
   "count": 1,
@@ -1908,7 +1908,7 @@
     "alcohol"
    ]
   ],
-  "skill": 80,
+  "skill": 70,
   "known": false,
   "station": "alchemy",
   "count": 1,
@@ -1935,7 +1935,7 @@
     "water"
    ]
   ],
-  "skill": 80,
+  "skill": 70,
   "known": false,
   "station": "alchemy",
   "count": 1,
@@ -1962,7 +1962,7 @@
     "water"
    ]
   ],
-  "skill": 80,
+  "skill": 70,
   "known": false,
   "station": "alchemy",
   "count": 1,
@@ -2699,7 +2699,6 @@
    ],
    [
     "iron_ingot",
-    "obsidian_shard",
     "bone_shards"
    ]
   ],
@@ -2721,8 +2720,7 @@
     "resin"
    ],
    [
-    "iron_ingot",
-    "obsidian_shard"
+    "iron_ingot"
    ]
   ],
   "skill": 5,
@@ -3452,5 +3450,752 @@
   "minutes": 90,
   "learn": "Odczytaj znaki na filakterium licza w plecaku.",
   "learnCond": "item:lich_phylactery"
+ },
+ {
+  "id": "f_arrows_kurhaniec",
+  "name": "Strzały z lotkami z kurhańca (15)",
+  "product": "arrows_kurhaniec",
+  "ingredients": [
+   [
+    "kurhaniec_feathers"
+   ],
+   [
+    "timber"
+   ],
+   [
+    "iron_ingot"
+   ]
+  ],
+  "skill": 15,
+  "known": true,
+  "station": "forge",
+  "count": 15,
+  "optional": [],
+  "xp": 13,
+  "forbidden": false,
+  "minutes": 60
+ },
+ {
+  "id": "f_arrows_bodkin",
+  "name": "Strzały przebijające (15)",
+  "product": "arrows_bodkin",
+  "ingredients": [
+   [
+    "steel_ingot"
+   ],
+   [
+    "resin"
+   ],
+   [
+    "leather_scraps"
+   ]
+  ],
+  "skill": 20,
+  "known": true,
+  "station": "forge",
+  "count": 15,
+  "optional": [],
+  "xp": 14,
+  "forbidden": false,
+  "minutes": 60
+ },
+ {
+  "id": "f_arrows_obsidian",
+  "name": "Strzały z obsydianowym grotem (15)",
+  "product": "arrows_obsidian",
+  "ingredients": [
+   [
+    "obsidian_shard"
+   ],
+   [
+    "resin"
+   ],
+   [
+    "kurhaniec_feathers",
+    "leather_scraps"
+   ]
+  ],
+  "skill": 25,
+  "known": true,
+  "station": "forge",
+  "count": 15,
+  "optional": [],
+  "xp": 16,
+  "forbidden": false,
+  "minutes": 75
+ },
+ {
+  "id": "f_bolts_kurhaniec",
+  "name": "Bełty z lotkami z kurhańca (12)",
+  "product": "bolts_kurhaniec",
+  "ingredients": [
+   [
+    "kurhaniec_feathers"
+   ],
+   [
+    "timber"
+   ],
+   [
+    "iron_ingot"
+   ]
+  ],
+  "skill": 15,
+  "known": true,
+  "station": "forge",
+  "count": 12,
+  "optional": [],
+  "xp": 13,
+  "forbidden": false,
+  "minutes": 60
+ },
+ {
+  "id": "f_bolts_steel",
+  "name": "Bełty ze stalowym grotem (12)",
+  "product": "bolts_steel",
+  "ingredients": [
+   [
+    "steel_ingot"
+   ],
+   [
+    "resin"
+   ]
+  ],
+  "skill": 20,
+  "known": true,
+  "station": "forge",
+  "count": 12,
+  "optional": [],
+  "xp": 14,
+  "forbidden": false,
+  "minutes": 60
+ },
+ {
+  "id": "f_bolts_obsidian",
+  "name": "Bełty z obsydianowym grotem (12)",
+  "product": "bolts_obsidian",
+  "ingredients": [
+   [
+    "obsidian_shard"
+   ],
+   [
+    "resin"
+   ],
+   [
+    "kurhaniec_feathers",
+    "timber"
+   ]
+  ],
+  "skill": 25,
+  "known": true,
+  "station": "forge",
+  "count": 12,
+  "optional": [],
+  "xp": 16,
+  "forbidden": false,
+  "minutes": 75
+ },
+ {
+  "id": "f_throwing_knives",
+  "name": "Noże do rzucania (5)",
+  "product": "throwing_knives",
+  "ingredients": [
+   [
+    "iron_ingot"
+   ],
+   [
+    "leather_scraps"
+   ]
+  ],
+  "skill": 5,
+  "known": true,
+  "station": "forge",
+  "count": 5,
+  "optional": [],
+  "xp": 9,
+  "forbidden": false,
+  "minutes": 60
+ },
+ {
+  "id": "f_scraps_pelt",
+  "name": "Skrawki skóry z wilczej skóry (2)",
+  "product": "leather_scraps",
+  "ingredients": [
+   [
+    "wolf_pelt"
+   ]
+  ],
+  "skill": 0,
+  "known": true,
+  "station": "forge",
+  "count": 2,
+  "optional": [],
+  "xp": 8,
+  "forbidden": false,
+  "desc": "Futro trzeba oskrobać i pociąć – z wilczej skóry wychodzą dwa użyteczne kawałki.",
+  "minutes": 30
+ },
+ {
+  "id": "f_scraps_hide",
+  "name": "Skrawki skóry z dużej skóry (4)",
+  "product": "leather_scraps",
+  "ingredients": [
+   [
+    "bear_pelt",
+    "troll_hide",
+    "mammoth_fur"
+   ]
+  ],
+  "skill": 0,
+  "known": true,
+  "station": "forge",
+  "count": 4,
+  "optional": [],
+  "xp": 8,
+  "forbidden": false,
+  "desc": "Niedźwiedzia skóra, skóra trolla albo mamucie futro – oskrobane i pocięte dają cztery kawałki.",
+  "minutes": 45
+ },
+ {
+  "id": "f_wyvern_jacket",
+  "name": "Kaftan z łusek wywerny",
+  "product": "wyvern_scale_jacket",
+  "ingredients": [
+   [
+    "wyvern_scale"
+   ],
+   [
+    "wyvern_scale"
+   ],
+   [
+    "wyvern_scale"
+   ],
+   [
+    "wyvern_scale"
+   ],
+   [
+    "leather"
+   ],
+   [
+    "leather"
+   ],
+   [
+    "leather_scraps"
+   ]
+  ],
+  "skill": 45,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 23,
+  "forbidden": false,
+  "minutes": 300,
+  "learn": "Ithrael Łuskokuj, kowal z Tharwernu, pokaże wzór temu, kto przyniesie mu łuskę wywerny (wywerny: Smocze Lasy, Wichrowe Grzbiety).",
+  "learnCond": "loc:tharwern|item:wyvern_scale|flag:forgehint_dragon"
+ },
+ {
+  "id": "f_red_dragon_armor",
+  "name": "Zbroja z łusek czerwonego smoka",
+  "product": "red_dragon_armor",
+  "ingredients": [
+   [
+    "red_dragon_scale"
+   ],
+   [
+    "red_dragon_scale"
+   ],
+   [
+    "red_dragon_scale"
+   ],
+   [
+    "red_dragon_blood"
+   ],
+   [
+    "leather"
+   ],
+   [
+    "leather"
+   ]
+  ],
+  "skill": 80,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 34,
+  "forbidden": false,
+  "minutes": 600,
+  "learn": "Bormfar Szalony z Aethren zna jedynego płatnerza, który umie kuć świeżą smoczą łuskę – Ithraela Łuskokuja z Tharwernu. Wzór kosztuje, a łuski musisz zdobyć sam.",
+  "learnCond": "flag:forgehint_dragon|item:red_dragon_scale"
+ },
+ {
+  "id": "f_green_dragon_armor",
+  "name": "Zbroja z łusek zielonego smoka",
+  "product": "green_dragon_armor",
+  "ingredients": [
+   [
+    "green_dragon_scale"
+   ],
+   [
+    "green_dragon_scale"
+   ],
+   [
+    "green_dragon_scale"
+   ],
+   [
+    "green_dragon_blood"
+   ],
+   [
+    "leather"
+   ],
+   [
+    "leather"
+   ]
+  ],
+  "skill": 80,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 34,
+  "forbidden": false,
+  "minutes": 600,
+  "learn": "Bormfar Szalony z Aethren zna jedynego płatnerza, który umie kuć świeżą smoczą łuskę – Ithraela Łuskokuja z Tharwernu. Wzór kosztuje, a łuski musisz zdobyć sam.",
+  "learnCond": "flag:forgehint_dragon|item:green_dragon_scale"
+ },
+ {
+  "id": "f_blue_dragon_armor",
+  "name": "Zbroja z łusek niebieskiego smoka",
+  "product": "blue_dragon_armor",
+  "ingredients": [
+   [
+    "blue_dragon_scale"
+   ],
+   [
+    "blue_dragon_scale"
+   ],
+   [
+    "blue_dragon_scale"
+   ],
+   [
+    "blue_dragon_blood"
+   ],
+   [
+    "leather"
+   ],
+   [
+    "leather"
+   ]
+  ],
+  "skill": 80,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 34,
+  "forbidden": false,
+  "minutes": 600,
+  "learn": "Bormfar Szalony z Aethren zna jedynego płatnerza, który umie kuć świeżą smoczą łuskę – Ithraela Łuskokuja z Tharwernu. Wzór kosztuje, a łuski musisz zdobyć sam.",
+  "learnCond": "flag:forgehint_dragon|item:blue_dragon_scale"
+ },
+ {
+  "id": "f_white_dragon_armor",
+  "name": "Zbroja z łusek białego smoka",
+  "product": "white_dragon_armor",
+  "ingredients": [
+   [
+    "white_dragon_scale"
+   ],
+   [
+    "white_dragon_scale"
+   ],
+   [
+    "white_dragon_scale"
+   ],
+   [
+    "white_dragon_blood"
+   ],
+   [
+    "leather"
+   ],
+   [
+    "leather"
+   ]
+  ],
+  "skill": 80,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 34,
+  "forbidden": false,
+  "minutes": 600,
+  "learn": "Bormfar Szalony z Aethren zna jedynego płatnerza, który umie kuć świeżą smoczą łuskę – Ithraela Łuskokuja z Tharwernu. Wzór kosztuje, a łuski musisz zdobyć sam.",
+  "learnCond": "flag:forgehint_dragon|item:white_dragon_scale"
+ },
+ {
+  "id": "f_sea_dragon_armor",
+  "name": "Zbroja z łusek morskiego smoka",
+  "product": "sea_dragon_armor",
+  "ingredients": [
+   [
+    "sea_dragon_scale"
+   ],
+   [
+    "sea_dragon_scale"
+   ],
+   [
+    "sea_dragon_scale"
+   ],
+   [
+    "sea_dragon_blood"
+   ],
+   [
+    "leather"
+   ],
+   [
+    "leather"
+   ]
+  ],
+  "skill": 80,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 34,
+  "forbidden": false,
+  "minutes": 600,
+  "learn": "Bormfar Szalony z Aethren zna jedynego płatnerza, który umie kuć świeżą smoczą łuskę – Ithraela Łuskokuja z Tharwernu. Wzór kosztuje, a łuski musisz zdobyć sam.",
+  "learnCond": "flag:forgehint_dragon|item:sea_dragon_scale"
+ },
+ {
+  "id": "f_bone_club",
+  "name": "Maczuga z rogu oroxa",
+  "product": "bone_club",
+  "ingredients": [
+   [
+    "orox_horn"
+   ],
+   [
+    "orox_horn"
+   ],
+   [
+    "timber"
+   ],
+   [
+    "leather_scraps"
+   ]
+  ],
+  "skill": 20,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 14,
+  "forbidden": false,
+  "minutes": 150,
+  "learn": "Thrandur Kościarz z Grodów Drimharów uczy obróbki rogu i kości tylko przyjaciół klanu – najpierw zdobądź szacunek Skadry.",
+  "learnCond": "questdone:sq_skadra|loc:grody_drimharow|flag:forgehint_bones"
+ },
+ {
+  "id": "f_bone_dagger",
+  "name": "Sztylet z kła mamuta",
+  "product": "bone_dagger",
+  "ingredients": [
+   [
+    "mammoth_tusk"
+   ],
+   [
+    "leather_scraps"
+   ]
+  ],
+  "skill": 25,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 16,
+  "forbidden": false,
+  "minutes": 120,
+  "learn": "Thrandur Kościarz z Grodów Drimharów uczy obróbki rogu i kości tylko przyjaciół klanu – najpierw zdobądź szacunek Skadry.",
+  "learnCond": "questdone:sq_skadra|loc:grody_drimharow|flag:forgehint_bones"
+ },
+ {
+  "id": "f_bone_spear",
+  "name": "Włócznia z kła mamuta",
+  "product": "bone_spear",
+  "ingredients": [
+   [
+    "mammoth_tusk"
+   ],
+   [
+    "timber"
+   ],
+   [
+    "timber"
+   ],
+   [
+    "leather_scraps"
+   ]
+  ],
+  "skill": 30,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 18,
+  "forbidden": false,
+  "minutes": 150,
+  "learn": "Thrandur Kościarz z Grodów Drimharów uczy obróbki rogu i kości tylko przyjaciół klanu – najpierw zdobądź szacunek Skadry.",
+  "learnCond": "questdone:sq_skadra|loc:grody_drimharow|flag:forgehint_bones"
+ },
+ {
+  "id": "f_bone_axe",
+  "name": "Topór z rogu nosorożca",
+  "product": "bone_axe",
+  "ingredients": [
+   [
+    "rhino_horn"
+   ],
+   [
+    "rhino_horn"
+   ],
+   [
+    "timber"
+   ],
+   [
+    "leather_scraps"
+   ]
+  ],
+  "skill": 30,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 18,
+  "forbidden": false,
+  "minutes": 180,
+  "learn": "Thrandur Kościarz z Grodów Drimharów uczy obróbki rogu i kości tylko przyjaciół klanu – najpierw zdobądź szacunek Skadry.",
+  "learnCond": "questdone:sq_skadra|loc:grody_drimharow|flag:forgehint_bones"
+ },
+ {
+  "id": "f_horn_shield",
+  "name": "Rogowa tarcza",
+  "product": "horn_shield",
+  "ingredients": [
+   [
+    "rhino_horn"
+   ],
+   [
+    "orox_horn"
+   ],
+   [
+    "timber"
+   ],
+   [
+    "leather"
+   ]
+  ],
+  "skill": 30,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 18,
+  "forbidden": false,
+  "minutes": 180,
+  "learn": "Thrandur Kościarz z Grodów Drimharów uczy obróbki rogu i kości tylko przyjaciół klanu – najpierw zdobądź szacunek Skadry.",
+  "learnCond": "questdone:sq_skadra|loc:grody_drimharow|flag:forgehint_bones"
+ },
+ {
+  "id": "f_horned_helm",
+  "name": "Hełm Rogatych Czaszek",
+  "product": "horned_helm",
+  "ingredients": [
+   [
+    "rogodziob_horn"
+   ],
+   [
+    "orox_horn"
+   ],
+   [
+    "orox_horn"
+   ],
+   [
+    "leather"
+   ]
+  ],
+  "skill": 35,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 19,
+  "forbidden": false,
+  "minutes": 180,
+  "learn": "Thrandur Kościarz z Grodów Drimharów uczy obróbki rogu i kości tylko przyjaciół klanu – najpierw zdobądź szacunek Skadry.",
+  "learnCond": "questdone:sq_skadra|loc:grody_drimharow|flag:forgehint_bones"
+ },
+ {
+  "id": "f_bone_armor",
+  "name": "Zbroja z kłów mamuta",
+  "product": "bone_armor",
+  "ingredients": [
+   [
+    "mammoth_tusk"
+   ],
+   [
+    "mammoth_tusk"
+   ],
+   [
+    "mammoth_fur"
+   ],
+   [
+    "leather"
+   ],
+   [
+    "leather"
+   ]
+  ],
+  "skill": 40,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 21,
+  "forbidden": false,
+  "minutes": 300,
+  "learn": "Thrandur Kościarz z Grodów Drimharów uczy obróbki rogu i kości tylko przyjaciół klanu – najpierw zdobądź szacunek Skadry.",
+  "learnCond": "questdone:sq_skadra|loc:grody_drimharow|flag:forgehint_bones"
+ },
+ {
+  "id": "r_rune_master_fire",
+  "name": "Runa Smoczego Płomienia",
+  "product": "rune_master_fire",
+  "ingredients": [
+   [
+    "rune_stone"
+   ],
+   [
+    "ruby_heart"
+   ],
+   [
+    "obsidian_shard"
+   ]
+  ],
+  "skill": 70,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 31,
+  "forbidden": false,
+  "minutes": 240,
+  "learn": "Runy mistrzowskie wiążą w kamieniu smocze serce. Ich znaki spisali Lanarowie na tablicach w Drakdornie – Ithrael Łuskokuj z Tharwernu umie je odczytać.",
+  "learnCond": "flag:forgehint_master_runes|queststarted:sq_master_runes"
+ },
+ {
+  "id": "r_rune_master_ice",
+  "name": "Runa Smoczego Szronu",
+  "product": "rune_master_ice",
+  "ingredients": [
+   [
+    "rune_stone"
+   ],
+   [
+    "diamond_heart"
+   ],
+   [
+    "szronica_heart"
+   ]
+  ],
+  "skill": 70,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 31,
+  "forbidden": false,
+  "minutes": 240,
+  "learn": "Runy mistrzowskie wiążą w kamieniu smocze serce. Ich znaki spisali Lanarowie na tablicach w Drakdornie – Ithrael Łuskokuj z Tharwernu umie je odczytać.",
+  "learnCond": "flag:forgehint_master_runes|queststarted:sq_master_runes"
+ },
+ {
+  "id": "r_rune_master_air",
+  "name": "Runa Burzy Niebios",
+  "product": "rune_master_air",
+  "ingredients": [
+   [
+    "rune_stone"
+   ],
+   [
+    "sapphire_heart"
+   ],
+   [
+    "silk"
+   ]
+  ],
+  "skill": 70,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 31,
+  "forbidden": false,
+  "minutes": 240,
+  "learn": "Runy mistrzowskie wiążą w kamieniu smocze serce. Ich znaki spisali Lanarowie na tablicach w Drakdornie – Ithrael Łuskokuj z Tharwernu umie je odczytać.",
+  "learnCond": "flag:forgehint_master_runes|queststarted:sq_master_runes"
+ },
+ {
+  "id": "r_rune_master_water",
+  "name": "Runa Źródła",
+  "product": "rune_master_water",
+  "ingredients": [
+   [
+    "rune_stone"
+   ],
+   [
+    "aquamarine_heart"
+   ],
+   [
+    "holy_water"
+   ]
+  ],
+  "skill": 70,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 31,
+  "forbidden": false,
+  "minutes": 240,
+  "learn": "Runy mistrzowskie wiążą w kamieniu smocze serce. Ich znaki spisali Lanarowie na tablicach w Drakdornie – Ithrael Łuskokuj z Tharwernu umie je odczytać.",
+  "learnCond": "flag:forgehint_master_runes|queststarted:sq_master_runes"
+ },
+ {
+  "id": "r_rune_master_earth",
+  "name": "Runa Kamiennego Serca",
+  "product": "rune_master_earth",
+  "ingredients": [
+   [
+    "rune_stone"
+   ],
+   [
+    "emerald_heart"
+   ],
+   [
+    "drenir_heartwood"
+   ]
+  ],
+  "skill": 70,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 31,
+  "forbidden": false,
+  "minutes": 240,
+  "learn": "Runy mistrzowskie wiążą w kamieniu smocze serce. Ich znaki spisali Lanarowie na tablicach w Drakdornie – Ithrael Łuskokuj z Tharwernu umie je odczytać.",
+  "learnCond": "flag:forgehint_master_runes|queststarted:sq_master_runes"
  }
 ]

@@ -87,7 +87,7 @@ namespace Arthalion
                 if (loc != null) { if (local.Count == 0) CollectTexts(local, "bark_loc_" + loc.id + "_"); if (loc.kingdom != null) CollectTexts(lines, "bark_kingdom_" + loc.kingdom + "_"); }
                 if (Calendar.FullMoon(state.time)) CollectTexts(lines, "bark_fullmoon_");
                 var fest = CurrentFestival();
-                if (fest != null) CollectTexts(lines, "bark_festival_");
+                if (fest != null) { CollectTexts(lines, "bark_festival_"); CollectTexts(lines, "bark_festival_" + fest.id + "_"); }
                 if (FairHere) CollectTexts(local, "bark_fair_");
                 if (Var("capital_done") > 0) CollectTexts(lines, "bark_story1_");
                 if (loc?.id == "aethren")

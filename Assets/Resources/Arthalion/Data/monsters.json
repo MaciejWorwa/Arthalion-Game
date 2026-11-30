@@ -172,10 +172,10 @@
     "max": 2
    },
    {
-    "item": "leather",
+    "item": "leather_scraps",
     "chance": 0.7,
     "min": 1,
-    "max": 1
+    "max": 2
    }
   ],
   "xp": 6,
@@ -493,10 +493,10 @@
         "max": 4
       },
       {
-        "item": "leather",
+        "item": "leather_scraps",
         "chance": 0.7,
-        "min": 1,
-        "max": 2
+        "min": 2,
+        "max": 3
       }
     ],
     "xp": 78,
@@ -2039,6 +2039,12 @@
     "chance": 0.7,
     "min": 2,
     "max": 3
+   },
+   {
+    "item": "horned_helm",
+    "chance": 0.25,
+    "min": 1,
+    "max": 1
    }
   ],
   "xp": 300,
@@ -2840,6 +2846,12 @@
     "chance": 0.4,
     "min": 1,
     "max": 1
+   },
+   {
+    "item": "fire_staff",
+    "chance": 0.04,
+    "min": 1,
+    "max": 1
    }
   ],
   "xp": 36,
@@ -2909,6 +2921,12 @@
    {
     "item": "ash_feather",
     "chance": 1,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "fire_staff",
+    "chance": 0.3,
     "min": 1,
     "max": 1
    }
@@ -3025,6 +3043,12 @@
     "chance": 0.6,
     "min": 3,
     "max": 8
+   },
+   {
+    "item": "arrows_kurhaniec",
+    "chance": 0.2,
+    "min": 2,
+    "max": 6
    },
    {
     "item": "steppe_bow",
@@ -3147,6 +3171,12 @@
    {
     "item": "rune_stone",
     "chance": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "ice_staff",
+    "chance": 0.04,
     "min": 1,
     "max": 1
    }
@@ -4181,6 +4211,18 @@
     "chance": 0.2,
     "min": 1,
     "max": 1
+   },
+   {
+    "item": "fire_staff",
+    "chance": 0.06,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "ice_staff",
+    "chance": 0.06,
+    "min": 1,
+    "max": 1
    }
   ],
   "xp": 346,
@@ -4330,6 +4372,72 @@
   "light": 0
  },
  {
+  "id": "ancient_forest_troll",
+  "name": "Prastary troll leśny",
+  "desc": "Troll, który przeżył kilka ludzkich pokoleń: ma ponad pięć metrów wzrostu, z grzbietu wyrastają mu świerczki, a broda z mchu sięga piersi. Rzuca głazami i wyrwanymi pniami. W Bezkresnej Puszczy wychodzi z gęstwiny tylko wtedy, gdy ktoś na niego zapoluje.",
+  "level": 12,
+  "hp": 260,
+  "attack": {
+   "min": 15,
+   "max": 25,
+   "type": "blunt"
+  },
+  "acc": 76,
+  "evasion": 2,
+  "armor": 3,
+  "speed": 90,
+  "sight": 9,
+  "ai": "aggressive",
+  "tags": [
+   "monster",
+   "boss",
+   "unique",
+   "solitary"
+  ],
+  "loot": [
+   {
+    "item": "ancient_troll_beard",
+    "chance": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "troll_hide",
+    "chance": 1,
+    "min": 2,
+    "max": 3
+   },
+   {
+    "item": "resin",
+    "chance": 0.8,
+    "min": 1,
+    "max": 3
+   }
+  ],
+  "xp": 279,
+  "resist": {
+   "fire": -0.35
+  },
+  "abilities": [
+   "m_hurl_rock",
+   "m_hurl_log",
+   "m_stomp",
+   "m_regrow"
+  ],
+  "abilityChance": 0.4,
+  "onHit": [],
+  "gold": 0,
+  "nightOnly": false,
+  "fullMoonOnly": false,
+  "camouflage": true,
+  "ranged": 0,
+  "summons": [],
+  "scale": 1.0,
+  "deathScript": "flag:great_hunt_troll_dead",
+  "light": 0,
+  "wiki": "Troll"
+ },
+ {
   "id": "shade_of_kainer",
   "name": "Cień Kainera",
   "desc": "Sługa Boga Śmierci na granicy Wymiaru Umarłych. Nie da się go zranić – można tylko uciec.",
@@ -4417,6 +4525,12 @@
     "chance": 0.01,
     "min": 1,
     "max": 1
+   },
+   {
+    "item": "lanar_priest_trousers",
+    "chance": 0.015,
+    "min": 1,
+    "max": 1
    }
   ],
   "xp": 153,
@@ -4479,6 +4593,18 @@
    {
     "item": "lanar_aegis",
     "chance": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "lanar_priest_trousers",
+    "chance": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "item": "colossus_armor",
+    "chance": 0.15,
     "min": 1,
     "max": 1
    }
@@ -6384,5 +6510,148 @@
    "light": 0,
    "wiki": "Pokutnik",
    "dialogue": "dlg_pokutnik_wiedoslaw"
+  },
+  {
+   "id": "lanar_colossus_risen",
+   "name": "Przebudzony Kolos",
+   "desc": "Drugi strażnik skarbca, którego magia ruin obudziła po upadku pierwszego Kolosa. Kamień jeszcze sypie się z jego barków, ale kryształ w piersi świeci tak samo.",
+   "level": 13,
+   "hp": 220,
+   "attack": {
+    "min": 15,
+    "max": 25,
+    "type": "blunt"
+   },
+   "acc": 78,
+   "evasion": 4,
+   "armor": 5,
+   "speed": 90,
+   "sight": 9,
+   "ai": "aggressive",
+   "tags": [
+    "construct",
+    "solitary",
+    "darkvision"
+   ],
+   "loot": [
+    {
+     "item": "elemental_core",
+     "chance": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item": "lanar_fragment",
+     "chance": 0.25,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item": "lanar_aegis",
+     "chance": 0.05,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item": "lanar_priest_trousers",
+     "chance": 0.06,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "item": "colossus_armor",
+     "chance": 0.06,
+     "min": 1,
+     "max": 1
+    }
+   ],
+   "xp": 313,
+   "resist": {
+    "poison": 1.0,
+    "pierce": 0.5,
+    "cut": 0.3,
+    "fire": 0.4
+   },
+   "abilities": [
+    "m_stomp",
+    "m_earth_burst"
+   ],
+   "abilityChance": 0.4,
+   "onHit": [],
+   "gold": 0,
+   "nightOnly": false,
+   "fullMoonOnly": false,
+   "camouflage": false,
+   "ranged": 0,
+   "summons": [],
+   "scale": 1.5,
+   "light": 0,
+   "sprite": "lanar_colossus"
+  },
+  {
+   "id": "gnatozerca",
+   "name": "Gnatożerca",
+   "desc": "Stary troll górski, szary jak lodowiec i porośnięty porostem. Rozłupuje mamucie kości dla szpiku, a jego legowisko pachnie zgnilizną i kredą.",
+   "level": 14,
+   "hp": 290,
+   "attack": {
+    "min": 17,
+    "max": 29,
+    "type": "blunt"
+   },
+   "acc": 80,
+   "evasion": 3,
+   "armor": 6,
+   "speed": 95,
+   "sight": 8,
+   "ai": "aggressive",
+   "tags": [
+    "monster",
+    "boss",
+    "unique"
+   ],
+   "loot": [
+    {
+     "item": "troll_hide",
+     "chance": 1,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "item": "mammoth_tusk",
+     "chance": 1,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "item": "bone_shards",
+     "chance": 1,
+     "min": 3,
+     "max": 6
+    }
+   ],
+   "xp": 650,
+   "resist": {
+    "ice": 0.4,
+    "blunt": 0.1
+   },
+   "abilities": [
+    "m_regrow",
+    "m_stomp"
+   ],
+   "abilityChance": 0.35,
+   "onHit": [],
+   "gold": 0,
+   "nightOnly": false,
+   "fullMoonOnly": false,
+   "camouflage": false,
+   "ranged": 0,
+   "summons": [],
+   "scale": 1.3,
+   "color": "#d8d0c0",
+   "sprite": "mountain_troll",
+   "deathScript": "flag:gnatozerca_dead",
+   "light": 0,
+   "wiki": "Troll"
   }
 ]

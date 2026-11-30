@@ -124,16 +124,10 @@ namespace Arthalion.UnityGame
                 "<b>Blok</b>\nSzansa, że tarcza przyjmie cios w walce wręcz – zablokowany cios zadaje tylko 30% obrażeń. Strzały i zaklęcia nie są blokowane.\nDaje go tarcza i Postawa obronna (maks. 75%).", stt.Block > 0 ? (Color?)null : UIStyle.dim);
             StatLine(x, ref y, colW, "Trafienie krytyczne", stt.Crit + "%",
                 "<b>Trafienie krytyczne</b>\nSzansa, że cios zada ×1,75 obrażeń (zaklęcia: połowa tej szansy, ×1,5).\nPodstawa 3% · Percepcja " + Signed((per - 5) * 1.5f) + "% · broń " + Signed(ws.crit, 0) + "% · inne " + Signed(stt.Mod("crit"), 0) + "%.");
-            float mm = stt.MeleeMult, rm = stt.RangedMult;
-            StatLine(x, ref y, colW, "Modyfikator obrażeń w zwarciu", Pct(mm - 1), "<b>Modyfikator obrażeń w zwarciu</b>\nMnoży obrażenia broni do walki wręcz (×" + Num(mm, 2) + ").\nSiła " + Pct((stt.Attr("sila") - 5) * 0.06f) + " · Walka wręcz " + Pct(stt.Skill("melee") * 0.003f) + " · błogosławieństwa, stany i talenty " + Pct(stt.Mod("dmg")) + ".", ValCol(mm - 1));
-            StatLine(x, ref y, colW, "Modyfikator obrażeń dystansowych", Pct(rm - 1), "<b>Modyfikator obrażeń dystansowych</b>\nMnoży obrażenia łuków, kusz i broni prochowej (×" + Num(rm, 2) + ").\nZręczność " + Pct((zr - 5) * 0.05f) + " · Strzelectwo " + Pct(stt.Skill("ranged") * 0.003f) + " · inne " + Pct(stt.Mod("dmg") + stt.Mod("dmg_ranged")) + ".", ValCol(rm - 1));
-            float wm = stt.RangedWeapon ? rm : mm;
-            string wname = wpn != null ? wpn.name : "Pięści";
-            StatLine(x, ref y, colW, "Obrażenia broni", Mathf.RoundToInt(ws.min * wm) + "–" + Mathf.RoundToInt(ws.max * wm) + " " + GameDB.DamageTypeName(ws.type),
-                "<b>" + wname + "</b>: " + ws.min + "–" + ws.max + " " + GameDB.DamageTypeName(ws.type) + " × " + Num(wm, 2) + " = " + Mathf.RoundToInt(ws.min * wm) + "–" + Mathf.RoundToInt(ws.max * wm) + " przed pancerzem i odpornościami celu." +
-                (ws.armorPen > 0 ? "\nIgnoruje " + Mathf.RoundToInt(ws.armorPen * 100) + "% pancerza celu." : "") + (DamageTypeHint(ws.type) != null ? "\n" + UIStyle.Col(DamageTypeHint(ws.type), UIStyle.dim) : ""));
+            float wm = stt.RangedWeapon ? stt.RangedMult : stt.MeleeMult;
+            StatLine(x, ref y, colW, "Obrażenia broni", Mathf.RoundToInt(ws.min * wm) + "–" + Mathf.RoundToInt(ws.max * wm) + " " + GameDB.DamageTypeName(ws.type), WeaponDamageTip(wm));
             float sp = stt.SpellPowerBase;
-            StatLine(x, ref y, colW, "Moc zaklęć", Pct(sp - 1), "<b>Moc zaklęć</b>\nMnoży obrażenia i leczenie zaklęć (×" + Num(sp, 2) + ").\nSiła Woli " + Pct((stt.Attr("wola") - 5) * 0.07f) + " · Magia " + Pct(stt.Skill("magic") * 0.004f) + " · inne " + Pct(stt.Mod("spell")) + ".\nDodatkowo +25% dla żywiołu boga, którego pora trwa, i +15% dla powietrza przy pełni. Niektóre przedmioty wzmacniają tylko jeden żywioł.", ValCol(sp - 1));
+            StatLine(x, ref y, colW, "Moc zaklęć", Pct(sp - 1), "<b>Moc zaklęć</b>\nMnoży obrażenia i leczenie zaklęć (×" + Num(sp, 2) + ").\nSiła Woli " + Pct((stt.Attr("wola") - 5) * 0.07f) + " · Magia " + Pct(stt.Skill("magic") * Stats.MagicPowerPerPoint) + " · inne " + Pct(stt.Mod("spell")) + ".\nDodatkowo +25% dla żywiołu boga, którego pora trwa, i +15% dla powietrza przy pełni. Niektóre przedmioty wzmacniają tylko jeden żywioł.", ValCol(sp - 1));
             if (c.abilities.Exists(a => db.Ability(a)?.holy == true))
             {
                 float pp = stt.PrayerPower;
@@ -235,7 +229,8 @@ namespace Arthalion.UnityGame
             StatLine(x3, ref y3, colW, "Doświadczenie", c.xp + " / " + game.XpForLevel(c.level), "<b>Doświadczenie</b>\nZa pokonanych wrogów, zadania i odkrycia. Każdy awans daje punkt atrybutu (atrybut do " + Game.AttrMaxBase + ") i punkt talentu – dopóki są talenty do wybrania.\nZabite istoty: " + c.kills + ".");
             StatLine(x3, ref y3, colW, "Udźwig", stt.CarryWeight().ToString("0") + " / " + stt.CarryCapacity().ToString("0") + " kg", "<b>Udźwig</b>\n30 kg + 4 kg za punkt Siły + premie. Założony ekwipunek waży połowę.\nPo przekroczeniu: Przeciążenie (−35 szybkości, −10% uniku). Najwięcej uniesiesz " + game.CarryLimit.ToString("0") + " kg (125%) – ponad to nic nie podniesiesz i nie ruszysz się z miejsca.", stt.CarryWeight() > stt.CarryCapacity() ? UIStyle.bad : (Color?)null);
             StatLine(x3, ref y3, colW, "Pole widzenia", stt.Sight(1, false) + " pól", "<b>Pole widzenia</b> za dnia: 8 + połowa Percepcji powyżej 5 + premie. Nocą i w podziemiach widzisz tylko tyle, ile oświetla pochodnia lub latarnia" + (stt.Mod("darkvision") > 0 ? ", a twoje widzenie w ciemności dodaje " + Num(stt.Mod("darkvision"), 0) + " pola" : "") + ".");
-            StatLine(x3, ref y3, colW, "Ceny u kupców", "×" + Num(stt.PriceFactor(), 2), "<b>Ceny u kupców</b>\nMnożnik cen przy kupowaniu (sprzedajesz proporcjonalnie drożej). Obniża go Ogłada (−3% za punkt powyżej 5) i Handel (−0,3% za punkt). Kupcy dyktują też ceny wg reputacji i pory roku.");
+            StatLine(x3, ref y3, colW, "Zakupy u kupców", Game.BuyPriceChangeText(stt.PriceFactor()),
+                "<b>Zakupy u kupców</b>\nPorównanie z ceną bazową. Przed uwzględnieniem rasy każdy punkt Ogłady powyżej 5 obniża modyfikator ceny zakupu o 3 pkt proc., a każdy punkt Handlu o 0,3 pkt proc. Obie cechy poprawiają też stawki skupu. Ostateczna cena zakupu zależy również od kupca, reputacji i pory roku.");
             y3 += 6;
             var god = db.God(c.god);
             Section(x3, ref y3, colW, "Wiara");
@@ -350,12 +345,68 @@ namespace Arthalion.UnityGame
             return sb.ToString();
         }
 
+        /// <summary>Tooltip wiersza „Obrażenia broni”: obrażenia bazowe, wszystkie modyfikatory działające na aktualnie trzymaną broń
+        /// (Siła tylko tam, gdzie ma znaczenie), suma, a dalej dodatkowe obrażenia i efekty run oraz przebicie pancerza.</summary>
+        string WeaponDamageTip(float wm)
+        {
+            var stt = game.stats; var ws = stt.WeaponStats; var wpn = stt.Weapon;
+            bool ranged = stt.RangedWeapon, mech = Stats.MechanicalRanged(ws.cls);
+            game.state.pc.equip.TryGetValue("weapon", out var stack);
+            float strPts = stt.Attr("sila") - 5;
+            // wkład samej broni: jakość, ulepszenie, stan i premie przedmiotu (reszta z Mod("dmg") to stany, talenty i błogosławieństwa)
+            float own = 0f;
+            if (wpn != null && stack != null) own = 0.06f * stack.q + 0.07f * stack.up + Gear.WeaponPenalty(Gear.Cond(db, stack)) + U.GetOr(wpn.mods, "dmg") + (ranged ? U.GetOr(wpn.mods, "dmg_ranged") : 0f);
+            float other = stt.Mod("dmg") + (ranged ? stt.Mod("dmg_ranged") : 0f) - own;
+            var lines = new List<string>();
+            if (ranged)
+            {
+                if (!mech) lines.Add("Siła (naciąg cięciwy) " + Pct(strPts * Stats.RangedStrengthPerPoint));
+                lines.Add("Strzelectwo " + Pct(stt.Skill("ranged") * 0.003f));
+            }
+            else
+            {
+                lines.Add("Siła " + Pct(strPts * 0.06f));
+                lines.Add("Walka wręcz " + Pct(stt.Skill("melee") * 0.003f));
+            }
+            if (Mathf.Abs(own) > 0.0005f) lines.Add("ta broń (jakość, ulepszenie, stan) " + Pct(own));
+            if (Mathf.Abs(other) > 0.0005f) lines.Add("błogosławieństwa, stany, talenty i sprzęt " + Pct(other));
+            var sb = new StringBuilder();
+            string wname = wpn != null ? wpn.name : "Pięści";
+            sb.Append("<b>").Append(wname).Append("</b>\nObrażenia bazowe: ").Append(ws.min).Append("–").Append(ws.max).Append(" ").Append(GameDB.DamageTypeName(ws.type)).Append(".");
+            sb.Append("\n<b>Modyfikatory tej broni</b> (łącznie ×").Append(Num(wm, 2)).Append("):");
+            foreach (var l in lines) sb.Append("\n · ").Append(Cap(l));
+            if (mech) sb.Append("\n").Append(UIStyle.Col("Kusze i broń palna strzelają mechanizmem – Siła ani Zręczność nie zmieniają ich obrażeń.", UIStyle.dim));
+            else if (ranged) sb.Append("\n").Append(UIStyle.Col("Zręczność nie zwiększa obrażeń – daje celność i unik.", UIStyle.dim));
+            else sb.Append("\n").Append(UIStyle.Col("Łuki i broń rzucana (np. noże) rosną z Siłą słabiej: +5% za punkt zamiast +6%.", UIStyle.dim));
+            sb.Append("\nPo modyfikatorach: <b>").Append(Mathf.RoundToInt(ws.min * wm)).Append("–").Append(Mathf.RoundToInt(ws.max * wm)).Append(" ").Append(GameDB.DamageTypeName(ws.type)).Append("</b> przed pancerzem i odpornościami celu.");
+            // dodatkowe typy obrażeń i efekty z run – liczone osobno, bez powyższych modyfikatorów
+            if (stack?.runes != null)
+            {
+                var extra = new List<string>();
+                foreach (var rid in stack.runes)
+                {
+                    var rd = db.Item(rid);
+                    if (rd?.rune == null || (rd.rune.dmg == null && rd.rune.onHit.Count == 0 && rd.rune.lifesteal <= 0)) continue;
+                    extra.Add("◆ " + rd.name + ": " + RuneEffect(rd.rune));
+                }
+                if (extra.Count > 0)
+                {
+                    sb.Append("\n<b>Dodatkowe obrażenia i efekty run</b> (zadawane przy każdym trafieniu, osobno od obrażeń broni i bez jej modyfikatorów):");
+                    foreach (var l in extra) sb.Append("\n").Append(l);
+                }
+            }
+            float pen = ws.armorPen + stt.runePen;
+            if (pen > 0) sb.Append("\nIgnoruje ").Append(Mathf.RoundToInt(pen * 100)).Append("% pancerza celu").Append(stt.runePen > 0.0005f ? " (broń " + Mathf.RoundToInt(ws.armorPen * 100) + "%, runy " + Num(stt.runePen * 100, 0) + "%)" : "").Append(".");
+            if (wpn != null && wpn.tags.Contains("silvered")) sb.Append("\nNieumarli otrzymują o 25% więcej obrażeń w walce wręcz.");
+            if (DamageTypeHint(ws.type) != null) sb.Append("\n").Append(UIStyle.Col(DamageTypeHint(ws.type), UIStyle.dim));
+            return sb.ToString();
+        }
+
         string EvasionTip()
         {
             var stt = game.stats;
             var parts = new List<string> { "podstawa 5%" };
             Part(parts, "Zręczność", (stt.Attr("zrecznosc") - 5) * 2);
-            Part(parts, "Percepcja", stt.Attr("percepcja") - 5);
             Part(parts, "Skradanie", stt.Skill("stealth") * 0.05f, 1);
             Part(parts, "sprzęt, cechy i stany", stt.Mod("evasion"));
             return "<b>Unik " + stt.Evasion + "%</b>\nOdejmowany od celności atakującego – o tyle rzadziej cię trafia.\n" + UIStyle.Col(Cap(string.Join(" · ", parts)) + ".", UIStyle.dim);
@@ -365,7 +416,7 @@ namespace Arthalion.UnityGame
         {
             var stt = game.stats; var c = game.state.pc;
             var sb = new StringBuilder();
-            sb.Append("<b>Pancerz – obrażenia ").Append(PhysName(t).ToLower()).Append("</b>\nKażde trafienie tego typu jest zmniejszane o ").Append(Num(stt.ArmorReduction(t))).Append(" (punkty pancerza × skuteczność materiału wobec tego typu). Broń przebijająca ignoruje część pancerza.\n");
+            sb.Append("<b>Pancerz – obrażenia ").Append(PhysName(t).ToLower()).Append("</b>\nKażde trafienie tego typu jest zmniejszane o ").Append(Num(stt.ArmorReduction(t))).Append(" (punkty pancerza × skuteczność materiału wobec tego typu), ale nigdy o więcej niż " + Mathf.RoundToInt(Stats.ArmorMaxAbsorb * 100) + "% ciosu – ćwierć obrażeń zawsze przechodzi. Broń przebijająca ignoruje część pancerza.\n");
             bool any = false;
             foreach (var slot in Game.EquipSlots)
             {
@@ -440,15 +491,18 @@ namespace Arthalion.UnityGame
             return sb.ToString();
         }
 
-        /// <summary>Reputacja w królestwie: na co wpływa (ceny u kupców), bieżący mnożnik i najbliższy próg.</summary>
+        /// <summary>Wpływ reputacji w królestwie na ceny zakupu obecnie i po osiągnięciu kolejnego progu.</summary>
         string RepTip(string k)
         {
             int rep = U.GetOr(game.state.reputation, k);
             float f = Game.RepPriceFactor(rep);
             var sb = new StringBuilder("<b>Reputacja: " + game.KingdomName(k) + " " + Num(rep, 0) + "</b>\n");
-            sb.Append("Opinia o tobie w tym królestwie. Od niej zależą ceny u tamtejszych kupców – teraz ").Append(Mathf.Abs(f - 1) < 0.001f ? "bez zmian" : Pct(f - 1)).Append(".");
-            string next = rep >= 40 ? null : rep >= 20 ? "Od 40: ceny −15%." : rep > -5 ? "Od 20: ceny −8%." : rep > -20 ? "Od −4: ceny bez zmian." : "Od −19: ceny +12%.";
-            if (next != null) sb.Append("\n").Append(UIStyle.Col(next, UIStyle.dim));
+            sb.Append("Wpływ reputacji na ceny zakupu w tym królestwie – ").Append(Game.BuyPriceChangeText(f)).Append(".");
+            if (rep < 40)
+            {
+                int next = rep >= 20 ? 40 : rep > -5 ? 20 : rep > -20 ? -4 : -19;
+                sb.Append("\n").Append(UIStyle.Col("Od " + Num(next, 0) + " pkt reputacji – " + Game.BuyPriceChangeText(Game.RepPriceFactor(next)) + ".", UIStyle.dim));
+            }
             sb.Append("\n").Append(UIStyle.Col("Rośnie za kontrakty i zadania, spada za przestępstwa.", UIStyle.dim));
             string wantedInfo = game.WantedInfoText(k);
             if (wantedInfo != null) sb.Append("\n").Append(UIStyle.Col(wantedInfo + " Straż w osadach tego królestwa cię rozpozna" + (game.CrimeTier(k) >= 3 ? " i zaatakuje." : "."), UIStyle.bad));
@@ -566,6 +620,13 @@ namespace Arthalion.UnityGame
 
         public static string ModValue(string k, float v)
         {
+            if (k == "trade")
+            {
+                if (v == 0f) return "Warunki handlu bez zmian";
+                string amount = Num(Math.Abs(v) * 100f);
+                return v > 0f ? "Kupujesz taniej (premia handlowa " + amount + "%)"
+                    : "Kupujesz drożej (kara handlowa " + amount + "%)";
+            }
             string name = ModName(k);
             // wartości, które same w sobie nie są „punktami” – opis zgodny z tym, jak działają w grze
             if (k == "skinning") return "+50% " + name;                                        // ×1,5 szansy na łup ze zwierzyny
@@ -578,15 +639,21 @@ namespace Arthalion.UnityGame
             if (k == "bond_gain") return Pct(v) + " " + name;
             if (k == "lockpick_break") return Pct(v) + " " + name;
             if (k == "relentless") return Pct(v) + " " + name + " i odporność na strach";
-            if (k == "fine_discount" || k == "dot_short") return Pct(-v) + " " + name;          // 0,3 = o 30% mniej / krócej
+            if (k == "counter") return "po bloku w zwarciu odpowiadasz sąsiedniemu napastnikowi ciosem bez zużywania akcji.";
+            if (k == "rune_boost") return Signed(v * 100, 0) + "% mocy run na sprzęcie";
+            if (k == "blade_dance") return "po uniku przed ciosem, strzałem lub pociskiem czaru masz "
+                + Tury(Game.BladeDanceTurns) + " na atak sztyletem. Pierwszy taki atak trafia na pewno i ma +"
+                + Game.BladeDanceCrit + " pkt proc. do szansy na trafienie krytyczne.";
+            if (k == "fine_discount") return "Grzywny i łapówki niższe o " + Num(U.Clamp(v, 0f, 0.9f) * 100f) + "%";
+            if (k == "dot_short") return Pct(-v) + " " + name;                                 // 0,3 = o 30% krócej
             if (k == "hunger_saving") return Pct(-v) + " tempo utraty sytości";
-            bool frac = k.StartsWith("resist_") || k.StartsWith("spell") || k == "dmg" || k == "dmg_ranged" || k == "xp" || k == "trade" || k == "regen" || k == "energy_regen" || k.EndsWith("_pct")
-                        || k == "prayer" || k == "extra_harvest" || k == "strain_resist" || k == "stun_resist" || k == "mind_resist" || k == "travel_speed" || k == "ambush_avoid" || k == "learn" || k == "alchemy_luck" || k == "wear" || k == "rep_gain" || k == "dressing_heal" || k == "brew_power" || k == "dmg_unholy";
+            bool frac = k.StartsWith("resist_") || k.StartsWith("spell") || k == "dmg" || k == "dmg_ranged" || k == "xp" || k == "regen" || k == "energy_regen" || k.EndsWith("_pct")
+                        || k == "prayer" || k == "extra_harvest" || k == "strain_resist" || k == "stun_resist" || k == "mind_resist" || k == "travel_speed" || k == "ambush_avoid" || k == "learn" || k == "alchemy_luck" || k == "wear" || k == "rep_gain" || k == "dressing_heal" || k == "brew_power" || k == "dmg_unholy" || k == "cast_cost";
             bool pctPts = k == "acc" || k == "evasion" || k == "crit" || k == "block";
             if (frac) return Pct(v) + " " + name;
             if (pctPts) return Signed(v, 0) + "% " + name;
             if (k == "carry") return Signed(v, 0) + " kg " + name;
-            return Signed(v, 0) + " " + name;
+            return Signed(v, Mathf.Abs(v - Mathf.Round(v)) > 0.01f ? 1 : 0) + " " + name;   // pancerz z Runy Tarczy po Nasyceniu magią: +1,5
         }
     }
 }

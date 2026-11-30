@@ -17,6 +17,7 @@ namespace Arthalion
         float itemArmor;                                                                       // suma „gołego” pancerza z ekwipunku
         public readonly List<RuneDef> weaponRunes = new List<RuneDef>();                      // runy na trzymanej broni (efekty przy trafieniu)
         public float runePen;                                                                  // przebicie pancerza z run
+        public float runeBoost;                                                                // talent Nasycenie magią: o tyle rosną efekty run (0,25 = +25%)
         public string companionSpecies;    // towarzysz blisko i zdrowy (ustawia Game co turę) – premie wg gatunku i więzi
         public int companionTier;
         public int companionLight;         // światło błyskolota (po zmroku i w podziemiach)
@@ -42,7 +43,12 @@ namespace Arthalion
             if (race != null) foreach (var t in race.traits) AddTrait(t);
             foreach (var s in c.scars) AddTrait(s);
             if (c.bonds != null) foreach (var b in c.bonds) AddTrait("bond_" + b);
-            weaponRunes.Clear(); runePen = 0;
+            weaponRunes.Clear(); runePen = 0; runeBoost = 0;
+            foreach (var a in c.abilities)   // przed pętlą po ekwipunku – talenty liczą się dopiero niżej
+            {
+                var ad0 = db.Ability(a);
+                if (ad0 != null && ad0.kind == "passive") runeBoost += U.GetOr(ad0.passive, "rune_boost");
+            }
             foreach (var kv in c.equip)
             {
                 var st = kv.Value;
@@ -70,8 +76,9 @@ namespace Arthalion
                 }
                 foreach (var rn in Gear.Runes(db, st))
                 {
-                    foreach (var m in rn.mods) U.Add(mods, m.Key, m.Value);
-                    if (kv.Key == "weapon") { weaponRunes.Add(rn); runePen += rn.pen; }
+                    float rb = RuneBoostFor(rn);
+                    foreach (var m in rn.mods) U.Add(mods, m.Key, RuneModBoosted(m.Key, m.Value, rb));
+                    if (kv.Key == "weapon") { weaponRunes.Add(rn); runePen += rn.pen * (1 + rb); }
                 }
                 if (it.light > 0 && Gear.Lit(db, st)) mods["light"] = Math.Max(U.GetOr(mods, "light"), it.light);
             }
@@ -104,6 +111,28 @@ namespace Arthalion
             if (c.kainerMarks > 0) for (int i = 0; i < c.kainerMarks; i++) AddTrait("kainer_mark");
             if (c.kainerGifts != null) { if (c.kainerGifts.Contains("breath")) AddTrait("kainer_breath"); if (c.kainerGifts.Contains("shadow")) AddTrait("kainer_shadow"); }
         }
+
+        /// <summary>O ile talent Nasycenie magią wzmacnia każdą runę: wszystkie o tyle samo (domyślnie +25%) – premie do statystyk, obrażenia,
+        /// szanse na stany, przebicie pancerza, kradzież życia i zmniejszenie zużycia. Herezja za trafienie runą Kresu nie rośnie (to koszt, nie moc).
+        /// Nie zmienia się tylko maksymalna wytrzymałość z Runy Trwałości: zależałaby od tego, kto przedmiot nosi, a liczy się też poza ekwipunkiem.</summary>
+        public float RuneBoostFor(RuneDef r) => r == null ? 0f : Math.Max(0f, runeBoost);
+
+        /// <summary>Premia z runy po wzmocnieniu. Stałe małe wartości (pancerz +1) zaokrąglane w górę do połówki punktu, żeby +25% było
+        /// zauważalne (+1 → +1,5), a nie ginęło w zaokrągleniach; reszta rośnie proporcjonalnie (ogień/lód 12% → 15%, zdrowie +8 → +10).</summary>
+        public static float RuneModBoosted(string key, float v, float boost)
+        {
+            if (boost <= 0) return v;
+            float r = v * (1 + boost);
+            return key == "armor" && v > 0 ? (float)Math.Ceiling(r * 2f - 1e-4f) / 2f : r;
+        }
+
+        /// <summary>Granica zakresu obrażeń runy po wzmocnieniu, zaokrąglona do całości (połówki w górę): Żar 2–5 → 3–6, Szron 1–3 → 1–4, Kres 9–15 → 11–19.
+        /// Obrażenia są całkowite, więc nic nie ginie przy zaokrąglaniu pojedynczych trafień.</summary>
+        public static int RuneDamageBoosted(int v, float boost) => boost <= 0 ? v : (int)Math.Round(v * (1 + boost), MidpointRounding.AwayFromZero);
+
+        /// <summary>Zużycie przedmiotu z Runą Trwałości po wzmocnieniu: redukcja rośnie o ten sam ułamek (−60% → −75%), zużycie nie spada poniżej 10%.</summary>
+        public static float RuneWearBoosted(float wear, float boost)
+            => wear >= 1f || boost <= 0 ? wear : Math.Max(0.1f, 1f - (1f - wear) * (1 + boost));
 
         void Cond(string traitId) { activeConditions.Add(traitId); AddTrait(traitId, false); }
 
@@ -141,6 +170,12 @@ namespace Arthalion
         public static float ArmorFactor(ArmorStats a, string type) => a != null && a.vs != null && a.vs.TryGetValue(type, out var f) ? f : DefaultArmorFactor(type);
         /// <summary>Ile obrażeń odejmuje 1 punkt pancerza od każdego trafienia (×skuteczność wobec typu).</summary>
         public const float ArmorPerPoint = 1f;
+        /// <summary>Pancerz zatrzymuje najwyżej 3/4 fizycznego ciosu – co najmniej ćwierć obrażeń zawsze przechodzi.</summary>
+        public const float ArmorMaxAbsorb = 0.75f;
+        /// <summary>Obrażenia łuku i broni rzucanej za punkt Siły powyżej 5 (naciąg cięciwy, siła rzutu).</summary>
+        public const float RangedStrengthPerPoint = 0.05f;
+        /// <summary>Kusza, arkebuz i pistolet (klasa „crossbow”) strzelają mechanizmem – obrażenia bierze sama broń, bez premii z atrybutu.</summary>
+        public static bool MechanicalRanged(string cls) => cls == "crossbow";
 
         /// <summary>Pancerz przeciw danemu typowi obrażeń: ekwipunek wg skuteczności materiału + pozostałe źródła (talenty, zaklęcia) wg wartości domyślnej.</summary>
         public float ArmorVs(string type)
@@ -163,12 +198,17 @@ namespace Arthalion
             float a = 68 + (Attr("zrecznosc") - 5) * 3 + Skill(ranged ? "ranged" : "melee") * 0.25f + WeaponStats.acc + Mod("acc");
             return (int)a;
         }
-        public int Evasion => Math.Max(0, (int)(5 + (Attr("zrecznosc") - 5) * 2 + (Attr("percepcja") - 5) + Mod("evasion") + Skill("stealth") * 0.05f));
+        public int Evasion => Math.Max(0, (int)(5 + (Attr("zrecznosc") - 5) * 2 + Mod("evasion") + Skill("stealth") * 0.05f));
         public int Crit => U.Clamp((int)(3 + (Attr("percepcja") - 5) * 1.5f + WeaponStats.crit + Mod("crit")), 0, 60);
         public float MeleeMult => Math.Max(0.3f, 1 + (Attr("sila") - 5) * 0.06f + Skill("melee") * 0.003f + Mod("dmg"));
-        public float RangedMult => Math.Max(0.3f, 1 + (Attr("zrecznosc") - 5) * 0.05f + Skill("ranged") * 0.003f + Mod("dmg") + Mod("dmg_ranged"));
+        /// <summary>Mnożnik obrażeń dystansowych bronią w ręku: łuk – Siła (napędza go ręka), kusza/arkebuz/pistolet – bez atrybutu.</summary>
+        public float RangedMult => RangedMultFor(WeaponStats.cls);
+        /// <summary>To samo dla broni danej klasy (porównania w dymkach przedmiotów).</summary>
+        public float RangedMultFor(string cls) => Math.Max(0.3f, 1 + (MechanicalRanged(cls) ? 0f : (Attr("sila") - 5) * RangedStrengthPerPoint) + Skill("ranged") * 0.003f + Mod("dmg") + Mod("dmg_ranged"));
+        public const float MagicPowerPerPoint = 0.003f;
+        float SpellPowerBeforeElement => 1 + (Attr("wola") - 5) * 0.07f + Skill("magic") * MagicPowerPerPoint + Mod("spell");
         /// <summary>Moc zaklęć bez premii żywiołu i pory roku (do wyświetlania).</summary>
-        public float SpellPowerBase => Math.Max(0.2f, 1 + (Attr("wola") - 5) * 0.07f + Skill("magic") * 0.004f + Mod("spell"));
+        public float SpellPowerBase => Math.Max(0.2f, SpellPowerBeforeElement);
         /// <summary>Wpływ wiary na modlitwy: (wiara − 50) / 200 – od −25% przy wierze 0 do +25% przy 100; kapłan zaczyna z 50 (bez zmian).</summary>
         public float FaithPowerBonus => (c.faith - 50f) / 200f;
         /// <summary>Moc modlitw kapłana (Modlitwa o zdrowie, Egzorcyzm…): przede wszystkim wiara (±25%), w małym stopniu Siła Woli
@@ -177,7 +217,7 @@ namespace Arthalion
         public float PrayerPower => Math.Max(0.3f, 1 + FaithPowerBonus + (Attr("wola") - 5) * PrayerWillPerPoint + Mod("prayer"));
         public float SpellPower(string element)
         {
-            float p = 1 + (Attr("wola") - 5) * 0.07f + Skill("magic") * 0.004f + Mod("spell") + Mod("spell_" + element);
+            float p = SpellPowerBeforeElement + Mod("spell_" + element);
             if (Calendar.SeasonGodId(gs.time) == GodOfElement(element)) p += 0.25f;
             if (element == "air" && Calendar.FullMoon(gs.time)) p += 0.15f;   // Księżyc to Wymiar Powietrza
             return Math.Max(0.2f, p);

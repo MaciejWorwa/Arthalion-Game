@@ -1416,14 +1416,14 @@
   "name": "Ciężka kusza",
   "desc": "Naciągana korbą. Powolna, ale bełt przebija płytę.",
   "type": "weapon",
-  "value": 350,
+  "value": 420,
   "weight": 4.5,
   "stack": 1,
   "slot": "weapon",
   "rarity": "rare",
   "weapon": {
-   "min": 9,
-   "max": 16,
+   "min": 11,
+   "max": 19,
    "type": "pierce",
    "cls": "crossbow",
    "range": 8,
@@ -1445,14 +1445,14 @@
   "name": "Arkebuz",
   "desc": "Rura, proch i ołów z warsztatów Dzielnicy Prochowej w Kazalfell. Huk słychać w trzech wsiach.",
   "type": "weapon",
-  "value": 525,
+  "value": 625,
   "weight": 4.0,
   "stack": 1,
   "slot": "weapon",
   "rarity": "rare",
   "weapon": {
-   "min": 11,
-   "max": 20,
+   "min": 13,
+   "max": 24,
    "type": "pierce",
    "cls": "crossbow",
    "range": 8,
@@ -1474,14 +1474,14 @@
   "name": "Oko Kazalfell",
   "desc": "Dwuręczna rusznica Ostatniego Prochmistrza. Na długiej lufie osadził mosiężny celownik w kształcie oka. Na kolbie wciąż widać spiłowany znak cechu.",
   "type": "weapon",
-  "value": 2200,
+  "value": 2400,
   "weight": 4.6,
   "stack": 1,
   "slot": "weapon",
   "rarity": "legendary",
   "weapon": {
-   "min": 18,
-   "max": 30,
+   "min": 20,
+   "max": 33,
    "type": "pierce",
    "cls": "crossbow",
    "range": 10,
@@ -1505,14 +1505,14 @@
   "name": "Pistolet",
   "desc": "Krótka broń prochowa – jeden strzał, potem długie ładowanie.",
   "type": "weapon",
-  "value": 315,
+  "value": 360,
   "weight": 1.4,
   "stack": 1,
   "slot": "weapon",
   "rarity": "rare",
   "weapon": {
-   "min": 8,
-   "max": 14,
+   "min": 9,
+   "max": 16,
    "type": "pierce",
    "cls": "crossbow",
    "range": 5,
@@ -9388,6 +9388,20 @@
   "icon": "recipe_book"
  },
  {
+  "id": "ancient_troll_beard",
+  "name": "Omszała broda prastarego trolla",
+  "desc": "Splątana broda z mchu i porostów, a w niej korzonki młodego świerka. Saelor z Zielonej Grani czeka na nią w Kaldornie – zawiśnie w Domu Łowców.",
+  "type": "quest",
+  "value": 0,
+  "weight": 3.0,
+  "stack": 1,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
   "id": "rolan_head",
   "name": "Głowa Rolana Mertha",
   "desc": "Nad lewym uchem widać bliznę opisaną w liście gończym. Edren Vosk z Amalren wypłaci za nią nagrodę.",
@@ -10067,6 +10081,41 @@
   "light": 0,
   "material": "wood",
   "durability": 70
+ },
+ {
+  "id": "saelor_bow",
+  "name": "Szept Jesionu",
+  "desc": "Łuk, który ojciec Saelora z Zielonej Grani wykonał na Festiwal Łowiecki i którego nikt nie dostał – aż do teraz. Jesionowe łęczysko suszyło się siedem lat, zanim łuczarz wziął je do ręki. Strzała leci z niego niemal bezgłośnie.",
+  "type": "weapon",
+  "value": 1600,
+  "weight": 1.0,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "legendary",
+  "weapon": {
+   "min": 7,
+   "max": 13,
+   "type": "pierce",
+   "cls": "bow",
+   "range": 10,
+   "twoHanded": true,
+   "acc": 8,
+   "crit": 7,
+   "ammo": "arrows",
+   "armorPen": 0.15
+  },
+  "mods": {
+   "skill_ranged": 8,
+   "sight": 1
+  },
+  "categories": [],
+  "tags": [
+   "unique"
+  ],
+  "light": 0,
+  "wiki": "Zielona Grań",
+  "material": "wood",
+  "durability": 120
  },
  {
   "id": "drenir_bow",
@@ -10886,5 +10935,926 @@
   "wiki": "Pokutnik",
   "material": "wood",
   "durability": 135
+ },
+ {
+  "id": "adept_robe",
+  "name": "Szata adepta",
+  "desc": "Granatowa szata adeptów kapłańskich, z rękawami ściągniętymi rzemieniem, żeby nie zahaczały o płomień świecy. Szwy przeszyto srebrną nicią, która prowadzi moc tam, gdzie trzeba.",
+  "type": "armor",
+  "value": 150,
+  "weight": 1.4,
+  "stack": 1,
+  "slot": "body",
+  "rarity": "uncommon",
+  "armor": {
+   "armor": 0,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {
+   "cast_cost": -0.15
+  },
+  "categories": [],
+  "tags": [
+   "fits_all"
+  ],
+  "light": 0
+ },
+ {
+  "id": "lanar_priest_trousers",
+  "name": "Spodnie lanarskiego kapłana",
+  "desc": "Szerokie spodnie z błękitnej tkaniny, która nie płowieje od tysiącleci. Na mankietach wyszyto glify, które łagodzą Piętno.",
+  "type": "armor",
+  "value": 520,
+  "weight": 0.8,
+  "stack": 1,
+  "slot": "legs",
+  "rarity": "rare",
+  "armor": {
+   "armor": 1,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {},
+   "vs": {
+    "cut": 0.8,
+    "pierce": 0.6,
+    "blunt": 0.8
+   }
+  },
+  "mods": {
+   "spell": 0.05,
+   "strain_resist": 0.05
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "material": "cloth",
+  "durability": 105
+ },
+ {
+  "id": "pilgrim_hood",
+  "name": "Kaptur pielgrzyma",
+  "desc": "Szary kaptur z grubej wełny, wytarty od drogi i od modlitwy. Pielgrzymi wiążą na nim supeł za każdą świątynię, do której doszli – ten ma ich kilkadziesiąt.",
+  "type": "armor",
+  "value": 380,
+  "weight": 0.4,
+  "stack": 1,
+  "slot": "head",
+  "rarity": "rare",
+  "armor": {
+   "armor": 0,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {
+   "prayer": 0.15,
+   "wola": 1
+  },
+  "categories": [],
+  "tags": [
+   "fits_all"
+  ],
+  "light": 0
+ },
+ {
+  "id": "fire_staff",
+  "name": "Kostur Żaru",
+  "desc": "Kostur z poczerniałego cisu z bryłką obsydianu w rozwidleniu. Drewno jest ciepłe w dotyku nawet w mróz.",
+  "type": "weapon",
+  "value": 260,
+  "weight": 1.5,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "uncommon",
+  "weapon": {
+   "min": 3,
+   "max": 7,
+   "type": "blunt",
+   "cls": "staff",
+   "range": 1,
+   "twoHanded": true,
+   "acc": 0,
+   "crit": 0,
+   "armorPen": 0
+  },
+  "mods": {
+   "spell": 0.05,
+   "spell_fire": 0.15
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "material": "wood",
+  "durability": 70
+ },
+ {
+  "id": "ice_staff",
+  "name": "Kostur Szronu",
+  "desc": "Biały jesion oszroniony od głowicy po okucie. Szron nie topnieje przy ognisku i nie zostawia mokrych śladów.",
+  "type": "weapon",
+  "value": 260,
+  "weight": 1.5,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "uncommon",
+  "weapon": {
+   "min": 3,
+   "max": 7,
+   "type": "blunt",
+   "cls": "staff",
+   "range": 1,
+   "twoHanded": true,
+   "acc": 0,
+   "crit": 0,
+   "armorPen": 0
+  },
+  "mods": {
+   "spell": 0.05,
+   "spell_ice": 0.15
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "material": "wood",
+  "durability": 70
+ },
+ {
+  "id": "wyvern_scale_jacket",
+  "name": "Kaftan z łusek wywerny",
+  "desc": "Kaftan z łusek wywerny naszytych na wyprawioną skórę jak dachówki. Lekki, nie krępuje ruchów, a łuski nie przepuszczają jadu.",
+  "type": "armor",
+  "value": 480,
+  "weight": 3.2,
+  "stack": 1,
+  "slot": "body",
+  "rarity": "rare",
+  "armor": {
+   "armor": 4,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {
+    "poison": 0.15
+   },
+   "vs": {
+    "cut": 1.05,
+    "pierce": 0.9,
+    "blunt": 0.8
+   }
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "material": "leather",
+  "durability": 155
+ },
+ {
+  "id": "red_dragon_armor",
+  "name": "Zbroja z łusek czerwonego smoka",
+  "desc": "Zbroja z łusek świeżo zabitego smoka, nitowanych na skórze tak, by pracowały jak żywe. Lekka jak kurtka, a twarda jak płyta. Łuski lśnią jak żar pod popiołem i są ciepłe w dotyku.",
+  "type": "armor",
+  "value": 3600,
+  "weight": 4.5,
+  "stack": 1,
+  "slot": "body",
+  "rarity": "legendary",
+  "armor": {
+   "armor": 6,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {
+    "fire": 0.25
+   },
+   "vs": {
+    "cut": 1.1,
+    "pierce": 1.0,
+    "blunt": 0.85
+   }
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "dragon_armor"
+  ],
+  "light": 0,
+  "material": "leather",
+  "durability": 270
+ },
+ {
+  "id": "green_dragon_armor",
+  "name": "Zbroja z łusek zielonego smoka",
+  "desc": "Zbroja z łusek świeżo zabitego smoka, nitowanych na skórze tak, by pracowały jak żywe. Lekka jak kurtka, a twarda jak płyta. Łuski mają barwę mchu na kamieniu i pachną wilgotną ziemią.",
+  "type": "armor",
+  "value": 3600,
+  "weight": 4.5,
+  "stack": 1,
+  "slot": "body",
+  "rarity": "legendary",
+  "armor": {
+   "armor": 6,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {
+    "earth": 0.25
+   },
+   "vs": {
+    "cut": 1.1,
+    "pierce": 1.0,
+    "blunt": 0.85
+   }
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "dragon_armor"
+  ],
+  "light": 0,
+  "material": "leather",
+  "durability": 270
+ },
+ {
+  "id": "blue_dragon_armor",
+  "name": "Zbroja z łusek niebieskiego smoka",
+  "desc": "Zbroja z łusek świeżo zabitego smoka, nitowanych na skórze tak, by pracowały jak żywe. Lekka jak kurtka, a twarda jak płyta. Gdy nadciąga burza, po krawędziach łusek przebiegają drobne iskry.",
+  "type": "armor",
+  "value": 3600,
+  "weight": 4.5,
+  "stack": 1,
+  "slot": "body",
+  "rarity": "legendary",
+  "armor": {
+   "armor": 6,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {
+    "air": 0.25
+   },
+   "vs": {
+    "cut": 1.1,
+    "pierce": 1.0,
+    "blunt": 0.85
+   }
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "dragon_armor"
+  ],
+  "light": 0,
+  "material": "leather",
+  "durability": 270
+ },
+ {
+  "id": "white_dragon_armor",
+  "name": "Zbroja z łusek białego smoka",
+  "desc": "Zbroja z łusek świeżo zabitego smoka, nitowanych na skórze tak, by pracowały jak żywe. Lekka jak kurtka, a twarda jak płyta. Łuski są chłodne nawet w środku lata i lekko szronieją o świcie.",
+  "type": "armor",
+  "value": 3600,
+  "weight": 4.5,
+  "stack": 1,
+  "slot": "body",
+  "rarity": "legendary",
+  "armor": {
+   "armor": 6,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {
+    "ice": 0.25
+   },
+   "vs": {
+    "cut": 1.1,
+    "pierce": 1.0,
+    "blunt": 0.85
+   }
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "dragon_armor"
+  ],
+  "light": 0,
+  "material": "leather",
+  "durability": 270
+ },
+ {
+  "id": "sea_dragon_armor",
+  "name": "Zbroja z łusek morskiego smoka",
+  "desc": "Zbroja z łusek świeżo zabitego smoka, nitowanych na skórze tak, by pracowały jak żywe. Lekka jak kurtka, a twarda jak płyta. Łuski mienią się jak woda w płytkiej zatoce i nie nasiąkają wilgocią.",
+  "type": "armor",
+  "value": 3600,
+  "weight": 4.5,
+  "stack": 1,
+  "slot": "body",
+  "rarity": "legendary",
+  "armor": {
+   "armor": 6,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {
+    "water": 0.25
+   },
+   "vs": {
+    "cut": 1.1,
+    "pierce": 1.0,
+    "blunt": 0.85
+   }
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "dragon_armor"
+  ],
+  "light": 0,
+  "material": "leather",
+  "durability": 270
+ },
+ {
+  "id": "colossus_armor",
+  "name": "Pancerz Kolosa",
+  "desc": "Płyty piaskowca i błękitnego kryształu zdjęte z piersi Kolosa Lanarów i spięte drimharskimi rzemieniami. Na kimś mniejszym od olbrzyma wisiałyby jak drzwi od stodoły. Kryształ pije wyładowania i drży przy każdym trafieniu.",
+  "type": "armor",
+  "value": 2800,
+  "weight": 22.0,
+  "stack": 1,
+  "slot": "body",
+  "rarity": "legendary",
+  "armor": {
+   "armor": 9,
+   "block": 0,
+   "evasionPenalty": 5,
+   "resist": {
+    "air": 0.25,
+    "earth": 0.15
+   },
+   "vs": {
+    "cut": 1.1,
+    "pierce": 1.1,
+    "blunt": 0.7
+   }
+  },
+  "mods": {
+   "hp": 15
+  },
+  "categories": [],
+  "tags": [
+   "giant"
+  ],
+  "light": 0,
+  "material": "stone",
+  "durability": 255
+ },
+ {
+  "id": "bone_club",
+  "name": "Maczuga z rogu oroxa",
+  "desc": "Dwa rogi oroxa spięte rzemieniem na dębowym trzonku. Prosta i ciężka – Drimharowie mówią, że uczy pokory każdego, kto jej nie miał.",
+  "type": "weapon",
+  "value": 130,
+  "weight": 2.4,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "uncommon",
+  "weapon": {
+   "min": 5,
+   "max": 10,
+   "type": "blunt",
+   "cls": "mace",
+   "range": 1,
+   "twoHanded": false,
+   "acc": 0,
+   "crit": 3,
+   "armorPen": 0
+  },
+  "use": {
+   "statuses": [
+    {
+     "status": "stun",
+     "duration": 1,
+     "chance": 0.12,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "material": "bone",
+  "durability": 135
+ },
+ {
+  "id": "bone_dagger",
+  "name": "Sztylet z kła mamuta",
+  "desc": "Wąskie ostrze wyszlifowane z cienkiego końca ciosu. Kość nie dzwoni o pochwę i nie błyszczy w świetle.",
+  "type": "weapon",
+  "value": 140,
+  "weight": 0.5,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "uncommon",
+  "weapon": {
+   "min": 3,
+   "max": 8,
+   "type": "pierce",
+   "cls": "dagger",
+   "range": 1,
+   "twoHanded": false,
+   "acc": 6,
+   "crit": 12,
+   "armorPen": 0
+  },
+  "use": {
+   "statuses": [
+    {
+     "status": "bleed",
+     "duration": 4,
+     "chance": 0.15,
+     "power": 1
+    }
+   ]
+  },
+  "mods": {
+   "skill_stealth": 3
+  },
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "material": "bone",
+  "durability": 80
+ },
+ {
+  "id": "bone_spear",
+  "name": "Włócznia z kła mamuta",
+  "desc": "Grot z ciosu mamuta osadzony na jesionowym drzewcu. Lżejszy od żelaznego i ostrzejszy, niż się wydaje.",
+  "type": "weapon",
+  "value": 170,
+  "weight": 2.0,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "uncommon",
+  "weapon": {
+   "min": 6,
+   "max": 12,
+   "type": "pierce",
+   "cls": "spear",
+   "range": 1,
+   "twoHanded": true,
+   "acc": 6,
+   "crit": 0,
+   "armorPen": 0.15
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "material": "bone",
+  "durability": 90
+ },
+ {
+  "id": "bone_axe",
+  "name": "Topór z rogu nosorożca",
+  "desc": "Róg nosorożca włochatego rozpłatany i wyostrzony na kształt brody topora. Ciężki na końcu – cięcie idzie samo.",
+  "type": "weapon",
+  "value": 180,
+  "weight": 2.0,
+  "stack": 1,
+  "slot": "weapon",
+  "rarity": "uncommon",
+  "weapon": {
+   "min": 6,
+   "max": 12,
+   "type": "cut",
+   "cls": "axe",
+   "range": 1,
+   "twoHanded": false,
+   "acc": 0,
+   "crit": 8,
+   "armorPen": 0
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "material": "bone",
+  "durability": 100
+ },
+ {
+  "id": "horn_shield",
+  "name": "Rogowa tarcza",
+  "desc": "Płyty rogu nosorożca i oroxa nabite na dębową tarczę. Strzały wbijają się w nią jak w pień.",
+  "type": "shield",
+  "value": 160,
+  "weight": 3.5,
+  "stack": 1,
+  "slot": "offhand",
+  "rarity": "uncommon",
+  "armor": {
+   "armor": 1,
+   "block": 24,
+   "evasionPenalty": 1,
+   "resist": {},
+   "vs": {
+    "cut": 1.0,
+    "pierce": 1.1,
+    "blunt": 0.8
+   }
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "material": "bone",
+  "durability": 125
+ },
+ {
+  "id": "horned_helm",
+  "name": "Hełm Rogatych Czaszek",
+  "desc": "Hełm klanu Rogatych Czaszek z rogowego grzebienia rogodzioba, wydrążonego i wyłożonego skórą, z dwoma rogami oroxa po bokach. Lekki, a cios, który rozbiłby żelazny hełm, ześlizguje się po nim. Drimharowie dają go tylko tym, którym ufają – rzemienie da się popuścić nawet na głowę olbrzyma.",
+  "type": "armor",
+  "value": 300,
+  "weight": 1.5,
+  "stack": 1,
+  "slot": "head",
+  "rarity": "rare",
+  "armor": {
+   "armor": 2,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {},
+   "vs": {
+    "cut": 1.0,
+    "pierce": 0.9,
+    "blunt": 0.8
+   }
+  },
+  "mods": {
+   "stun_resist": 0.2
+  },
+  "categories": [],
+  "tags": [
+   "fits_all"
+  ],
+  "light": 0,
+  "material": "bone",
+  "durability": 115
+ },
+ {
+  "id": "bone_armor",
+  "name": "Zbroja z kłów mamuta",
+  "desc": "Płytki ciętego ciosu mamuta naszyte na kaftan z mamuciego futra. Ciepła i twarda; Drimharowie noszą ją na polowania w śniegu. Rzemienie da się popuścić na każdą miarę.",
+  "type": "armor",
+  "value": 440,
+  "weight": 6.5,
+  "stack": 1,
+  "slot": "body",
+  "rarity": "uncommon",
+  "armor": {
+   "armor": 4,
+   "block": 0,
+   "evasionPenalty": 2,
+   "resist": {
+    "ice": 0.15
+   },
+   "vs": {
+    "cut": 1.0,
+    "pierce": 0.9,
+    "blunt": 0.8
+   }
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "fits_all"
+  ],
+  "light": 0,
+  "material": "bone",
+  "durability": 145
+ },
+ {
+  "id": "rune_master_fire",
+  "name": "Runa Smoczego Płomienia",
+  "desc": "Runa mistrzowska. W kamieniu bije żar rubinowego serca – ostrze z nią rozcina jak rozgrzane żelazo i podpala.",
+  "type": "rune",
+  "value": 3200,
+  "weight": 0.1,
+  "stack": 5,
+  "rarity": "legendary",
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "rune"
+  ],
+  "light": 0,
+  "rune": {
+   "target": "weapon",
+   "dmg": {
+    "min": 5,
+    "max": 11,
+    "type": "fire"
+   },
+   "onHit": [
+    {
+     "status": "burning",
+     "duration": 3,
+     "chance": 0.25,
+     "power": 1
+    }
+   ],
+   "mods": {
+    "spell_fire": 0.1
+   }
+  },
+  "icon": "rune_master_fire"
+ },
+ {
+  "id": "rune_master_ice",
+  "name": "Runa Smoczego Szronu",
+  "desc": "Runa mistrzowska. Diamentowe serce zamknięte w kamieniu – ostrze z nią zostawia na ranach szron, a cięcie potrafi zamrozić na chwilę.",
+  "type": "rune",
+  "value": 3200,
+  "weight": 0.1,
+  "stack": 5,
+  "rarity": "legendary",
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "rune"
+  ],
+  "light": 0,
+  "rune": {
+   "target": "weapon",
+   "dmg": {
+    "min": 4,
+    "max": 9,
+    "type": "ice"
+   },
+   "onHit": [
+    {
+     "status": "chill",
+     "duration": 3,
+     "chance": 0.35,
+     "power": 1
+    },
+    {
+     "status": "frozen",
+     "duration": 1,
+     "chance": 0.1,
+     "power": 1
+    }
+   ],
+   "mods": {
+    "spell_ice": 0.1
+   }
+  },
+  "icon": "rune_master_ice"
+ },
+ {
+  "id": "rune_master_air",
+  "name": "Runa Burzy Niebios",
+  "desc": "Runa mistrzowska. Szafirowe serce trzaska w kamieniu jak burza za górami – ostrze z nią rani błyskawicą.",
+  "type": "rune",
+  "value": 3200,
+  "weight": 0.1,
+  "stack": 5,
+  "rarity": "legendary",
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "rune"
+  ],
+  "light": 0,
+  "rune": {
+   "target": "weapon",
+   "dmg": {
+    "min": 3,
+    "max": 13,
+    "type": "air"
+   },
+   "onHit": [
+    {
+     "status": "shocked",
+     "duration": 2,
+     "chance": 0.2,
+     "power": 1
+    }
+   ],
+   "mods": {
+    "crit": 4,
+    "spell_air": 0.1
+   }
+  },
+  "icon": "rune_master_air"
+ },
+ {
+  "id": "rune_master_water",
+  "name": "Runa Źródła",
+  "desc": "Runa mistrzowska. Akwamarynowe serce w kamieniu pulsuje jak źródło – pancerz z nią goi rany noszącego i odbiera wodzie siłę.",
+  "type": "rune",
+  "value": 3200,
+  "weight": 0.1,
+  "stack": 5,
+  "rarity": "legendary",
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "rune"
+  ],
+  "light": 0,
+  "rune": {
+   "target": "armor",
+   "mods": {
+    "hp": 12,
+    "regen_pct": 0.25,
+    "resist_water": 0.2,
+    "spell_water": 0.1
+   }
+  },
+  "icon": "rune_master_water"
+ },
+ {
+  "id": "rune_master_earth",
+  "name": "Runa Kamiennego Serca",
+  "desc": "Runa mistrzowska. Szmaragdowe serce wrosło w kamień jak korzeń – pancerz z nią twardnieje jak skała i nie poddaje się zużyciu.",
+  "type": "rune",
+  "value": 3200,
+  "weight": 0.1,
+  "stack": 5,
+  "rarity": "legendary",
+  "mods": {},
+  "categories": [],
+  "tags": [
+   "rune"
+  ],
+  "light": 0,
+  "rune": {
+   "target": "armor",
+   "mods": {
+    "armor": 2,
+    "resist_earth": 0.2,
+    "resist_poison": 0.1,
+    "spell_earth": 0.1
+   },
+   "durMult": 1.3
+  },
+  "icon": "rune_master_earth"
+ },
+ {
+  "id": "arrows_kurhaniec",
+  "name": "Strzały z lotkami z kurhańca",
+  "desc": "Lotki z twardych piór kurhańca trzymają strzałę w locie jak po sznurku – nawet przy bocznym wietrze.",
+  "type": "ammo",
+  "value": 3,
+  "weight": 0.02,
+  "stack": 99,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "ammoDef": {
+   "family": "arrows",
+   "acc": 8,
+   "crit": 2
+  }
+ },
+ {
+  "id": "arrows_obsidian",
+  "name": "Strzały z obsydianowym grotem",
+  "desc": "Grot z odłupanego obsydianu – ostrzejszy od stali, ale kruchy. Łamie się w ranie i zostawia odłamki.",
+  "type": "ammo",
+  "value": 4,
+  "weight": 0.02,
+  "stack": 99,
+  "rarity": "uncommon",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "ammoDef": {
+   "family": "arrows",
+   "dmg": 2,
+   "crit": 5,
+   "onHit": [
+    {
+     "status": "bleed",
+     "duration": 5,
+     "chance": 0.15,
+     "power": 1
+    }
+   ]
+  }
+ },
+ {
+  "id": "arrows_bodkin",
+  "name": "Strzały przebijające",
+  "desc": "Wąski, czworograniasty grot ze stali – szuka szpar w kolczudze i przebija skórznię.",
+  "type": "ammo",
+  "value": 3,
+  "weight": 0.02,
+  "stack": 99,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "ammoDef": {
+   "family": "arrows",
+   "dmg": 1,
+   "pen": 0.2
+  }
+ },
+ {
+  "id": "bolts_kurhaniec",
+  "name": "Bełty z lotkami z kurhańca",
+  "desc": "Krótkie lotki z piór kurhańca. Bełt leci prosto nawet na dalekim strzale.",
+  "type": "ammo",
+  "value": 4,
+  "weight": 0.04,
+  "stack": 99,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "ammoDef": {
+   "family": "bolts",
+   "acc": 6,
+   "crit": 2
+  }
+ },
+ {
+  "id": "bolts_obsidian",
+  "name": "Bełty z obsydianowym grotem",
+  "desc": "Obsydianowy grot osadzony w żywicy. W ranie pęka na drzazgi.",
+  "type": "ammo",
+  "value": 5,
+  "weight": 0.04,
+  "stack": 99,
+  "rarity": "uncommon",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "ammoDef": {
+   "family": "bolts",
+   "dmg": 2,
+   "crit": 5,
+   "onHit": [
+    {
+     "status": "bleed",
+     "duration": 5,
+     "chance": 0.15,
+     "power": 1
+    }
+   ]
+  }
+ },
+ {
+  "id": "bolts_steel",
+  "name": "Bełty ze stalowym grotem",
+  "desc": "Hartowany grot z dobrej stali – przebija kolczugę i blachę.",
+  "type": "ammo",
+  "value": 4,
+  "weight": 0.04,
+  "stack": 99,
+  "rarity": "common",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0,
+  "ammoDef": {
+   "family": "bolts",
+   "dmg": 1,
+   "pen": 0.2
+  }
+ },
+ {
+  "id": "ancient_tusk",
+  "name": "Prastary cios",
+  "desc": "Cios mamuta tak stary, że kość pożółkła jak bursztyn i dzwoni pod palcem. Drimharowie biorą takie tylko z Cmentarzyska – od mamutów, które umarły same.",
+  "type": "quest",
+  "value": 0,
+  "weight": 6.0,
+  "stack": 1,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
+  "id": "drakdorn_tablets",
+  "name": "Tablice Smoczych Jeźdźców",
+  "desc": "Trzy płyty z błękitnego kamienia, ciężkie jak kowadło. Glify układają się w kręgi wokół wyrytego serca smoka – Lanarowie zapisali tu, jak zamknąć w kamieniu moc smoczego serca.",
+  "type": "quest",
+  "value": 0,
+  "weight": 8.0,
+  "stack": 1,
+  "rarity": "rare",
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
  }
 ]

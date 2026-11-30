@@ -18,13 +18,13 @@ UNDEAD = {"poison":1.0,"holy":-0.5,"fire":-0.25,"death":0.8,"pierce":0.3}
 mon("wolf","Wilk","Watahy wilków przemierzają bory Ligortu i Gór Północnych.",2,16,(2,5,"cut"),72,12,0,125,8,tags=["beast","pack"],loot=[L("wolf_pelt",0.6),L("raw_meat",0.7)],abilities=["m_howl"],abch=0.1)
 mon("wild_dog","Zdziczały pies","",1,11,(2,4,"cut"),68,10,0,120,7,tags=["beast","pack"],loot=[L("raw_meat",0.4)])
 mon("boar","Dzik","",2,20,(3,6,"pierce"),68,6,1,110,6,tags=["beast"],loot=[L("raw_meat",0.7,1,2),L("leather_scraps",0.5)],abilities=["m_charge"],abch=0.15)
-mon("deer","Jeleń","",1,12,(1,3,"blunt"),60,15,0,140,9,ai="critter",tags=["beast","critter"],loot=[L("raw_meat",0.7,1,2),L("leather",0.7)],xp=6)
+mon("deer","Jeleń","",1,12,(1,3,"blunt"),60,15,0,140,9,ai="critter",tags=["beast","critter"],loot=[L("raw_meat",0.7,1,2),L("leather_scraps",0.7,1,2)],xp=6)
 mon("bear","Niedźwiedź","",5,48,(5,11,"cut"),72,4,2,105,7,tags=["beast","solitary"],loot=[L("bear_pelt",0.8),L("raw_meat",0.7,2,3)],abilities=["m_bleed_claws"],abch=0.2)
 mon("cave_bat","Nietoperz jaskiniowy","",1,7,(1,3,"pierce"),70,22,0,150,6,tags=["beast","flying","darkvision","pack"],loot=[L("bat_eye",0.6)])
 mon("giant_spider","Olbrzymi pająk","Czai się w pajęczynach – jego jad jest cennym składnikiem alchemicznym.",3,20,(3,6,"pierce"),72,10,1,115,7,tags=["beast","darkvision"],loot=[L("spider_venom_gland",0.6),L("spider_silk_gland",0.5),L("spider_hemolymph",0.4),L("silk",0.4)],abilities=["m_web"],abch=0.25,onHit=[H("poison",4,0.4)],scale=1.12)
 mon("giant_scorpion","Olbrzymi skorpion","Jego jad to jedna z najsilniejszych znanych trucizn.",5,34,(4,9,"pierce"),72,6,4,100,6,tags=["beast"],loot=[L("scorpion_gland",0.7)],onHit=[H("poison",4,0.35,2)],resist={"fire":0.2},scale=1.12)
 mon("bog_leech","Pijawka bagienna","",1,12,(1,3,"pierce"),70,4,0,80,5,tags=["beast","aquatic"],onHit=[H("bleed",3,0.5)],loot=[L("blood_vial",0.4)])
-mon("orox","Orox","Potężny roślinożerca o zawiniętych rogach – mieszanka bizona i tura. Groźny, gdy się go sprowokuje.",6,70,(7,13,"pierce"),70,4,4,110,7,ai="passive",tags=["beast"],loot=[L("orox_horn",0.8),L("raw_meat",0.7,2,4),L("leather",0.7,1,2)],abilities=["m_charge"],abch=0.3,scale=1.15,wiki="Orox")
+mon("orox","Orox","Potężny roślinożerca o zawiniętych rogach – mieszanka bizona i tura. Groźny, gdy się go sprowokuje.",6,70,(7,13,"pierce"),70,4,4,110,7,ai="passive",tags=["beast"],loot=[L("orox_horn",0.8),L("raw_meat",0.7,2,4),L("leather_scraps",0.7,2,3)],abilities=["m_charge"],abch=0.3,scale=1.15,wiki="Orox")
 mon("mammoth","Mamut","",10,140,(12,22,"blunt"),70,2,6,95,7,ai="passive",tags=["beast"],loot=[L("mammoth_fur",0.7),L("mammoth_tusk",0.6),L("raw_meat",0.7,3,5)],abilities=["m_stomp"],abch=0.3,scale=1.15,resist={"ice":0.5},wiki="Mamut")
 mon("woolly_rhino","Nosorożec włochaty","",8,95,(9,16,"pierce"),70,3,7,105,6,ai="passive",tags=["beast"],loot=[L("rhino_horn",0.7),L("raw_meat",0.7,2,3)],abilities=["m_charge"],abch=0.35,scale=1.3,resist={"ice":0.4},wiki="Nosorożec Włochaty")
 # --- bestie z wiki
@@ -122,6 +122,7 @@ mon("ice_wraith","Lodowy upiór","Duch Lanara zamarznięty w chwili katastrofy."
 mon("lich","Licz","Czarnoksiężnik, który oddał duszę Kainerowi. Prowadzi armie umarłych przez Galithię.",14,160,(8,14,"death"),82,10,5,100,9,tags=["undead","boss","darkvision"],resist={"poison":1.0,"death":0.9,"ice":0.4,"holy":-0.5,"fire":-0.3},abilities=["m_death_bolt","m_drain_life","frost_nova"],abch=0.5,summons=["skeleton","skeleton_archer"],gold=200,loot=[L("lich_phylactery",1),L("tome_blizzard",0.5),L("lich_orders",1)],wiki="Licz")
 mon("lich_lord","Morvath, Licz-Wódz","Pierwszy z liczów, którzy przeszli przez Wrota. Strzeże przejścia, przez które wpływ Kainera wraca na świat.",20,420,(12,22,"death"),86,12,8,100,10,tags=["undead","boss","unique","darkvision"],resist={"poison":1.0,"death":0.95,"ice":0.4,"holy":-0.4,"fire":-0.2},abilities=["m_death_bolt","m_drain_life","blizzard","m_frost_breath"],abch=0.55,summons=["skeleton","wraith","ghoul"],gold=600,loot=[L("lich_phylactery",1),L("lanar_staff",0.5)],scale=1.3,death="flag:lich_lord_dead")
 mon("plague_troll_boss","Utopiec z doków","Ogromny plugawy troll, który zagnieździł się w zatopionych dokach Słonogrodu.",12,190,(11,19,"blunt"),74,3,6,100,7,tags=["monster","boss","unique"],abilities=["m_regrow","m_stomp"],abch=0.3,onHit=[H("poison",5,0.6,2)],resist={"poison":0.8,"holy":-0.3},gold=150,scale=1.2,death="flag:slonogrod_cleared")
+mon("ancient_forest_troll","Prastary troll leśny","Troll, który przeżył kilka ludzkich pokoleń: ma ponad pięć metrów wzrostu, z grzbietu wyrastają mu świerczki, a broda z mchu sięga piersi. Rzuca głazami i wyrwanymi pniami. W Bezkresnej Puszczy wychodzi z gęstwiny tylko wtedy, gdy ktoś na niego zapoluje.",12,260,(12,20,"blunt"),76,2,6,90,9,tags=["monster","boss","unique","solitary"],loot=[L("ancient_troll_beard"),L("troll_hide",1,2,3),L("resin",0.8,1,3)],abilities=["m_hurl_rock","m_hurl_log","m_stomp","m_regrow"],abch=0.4,camo=True,resist={"fire":-0.35},death="flag:great_hunt_troll_dead",wiki="Troll")
 mon("shade_of_kainer","Cień Kainera","Sługa Boga Śmierci na granicy Wymiaru Umarłych. Nie da się go zranić – można tylko uciec.",1,999,(1,1,"death"),100,0,99,72,6,tags=["undead","darkvision"],resist={"cut":1,"pierce":1,"blunt":1,"fire":1,"ice":1,"water":1,"earth":1,"air":1,"poison":1,"death":1,"holy":1,"acid":1},xp=0)
 # --- konstrukty i bossy
 mon("last_powdermaster","Ostatni Prochmistrz","Wygnany rusznikarz z Kazalfell. Przez lata dopracowywał broń opartą na skradzionych projektach. Dziś rozmawia z mosiężnym okiem na lufie.",15,240,(12,18,"pierce"),82,12,8,100,17,ai="neutral",tags=["humanoid","boss","unique"],ranged=10,proj="bullet",abilities=["m_powder_charge"],abch=0.7,resist={"fire":0.3},loot=[L("eye_of_kazalfell"),L("powder_shot",1,10,16)],death="flag:powdermaster_dead",dialogue="dlg_powdermaster")
@@ -154,17 +155,23 @@ EXTRA_LOOT = {"goblin_archer":[L("short_bow",0.1)], "krwawe_piora_rider":[L("sho
 RARE_LOOT = {"krwawe_piora_rider":[L("steppe_bow",0.03)], "mammoth_rider":[L("narwhal_lance",0.04)], "spider_rider":[L("steppe_bow",0.03)], "goblin_warlord":[L("steppe_bow",0.3)],
              "scorpion_rider":[L("steppe_bow",0.03),L("scorpion_spear",0.04)], "murahin":[L("scorpion_spear",0.015)],
              "drenir":[L("drenir_bow",0.015)], "corrupted_drenir":[L("drenir_bow",0.4)],
-             "inquisitor":[L("dawn_mace",0.02)], "lich":[L("dawn_mace",0.2)],
+             "inquisitor":[L("dawn_mace",0.02)], "lich":[L("dawn_mace",0.2),L("fire_staff",0.06),L("ice_staff",0.06)],
              "lanar_guardian":[L("lanar_aegis",0.01)], "lanar_colossus":[L("lanar_aegis",0.3)],
              "wraith":[L("wraith_shroud",0.02)], "ice_wraith":[L("wraith_shroud",0.03)], "nienazwany":[L("wraith_shroud",0.03)],
-             "thought_thief":[L("thief_ring",0.12)]}
+             "thought_thief":[L("thief_ring",0.12)],
+             # część 76: sprzęt maga, Pancerz Kolosa, Hełm Rogatych Czaszek, lepsze strzały (część 77: kostury też z licza, rzadsze spodnie kapłana)
+             "goblin_shaman":[L("fire_staff",0.04)], "kurrak":[L("fire_staff",0.3)], "murahin_shaman":[L("ice_staff",0.04)],
+             "great_vulture":[L("horned_helm",0.25)]}
+RARE_LOOT["lanar_guardian"] = RARE_LOOT["lanar_guardian"] + [L("lanar_priest_trousers",0.015)]
+RARE_LOOT["lanar_colossus"] = RARE_LOOT["lanar_colossus"] + [L("lanar_priest_trousers",0.15),L("colossus_armor",0.15)]
+EXTRA_LOOT["krwawe_piora_rider"] = EXTRA_LOOT["krwawe_piora_rider"] + [L("arrows_kurhaniec",0.2,2,6)]
 for k, v in RARE_LOOT.items(): EXTRA_LOOT[k] = EXTRA_LOOT.get(k, []) + v
 # Kartka goblina o Wielkim Sępie – jedna na grę, póki Sęp żyje; pisze ją zwykły goblin, więc nie wypada z szamanów ani wodzów.
 for k, ch in {"goblin": 0.02, "goblin_archer": 0.02, "krwawe_piora_rider": 0.05}.items():
     EXTRA_LOOT[k] = EXTRA_LOOT.get(k, []) + [LO("vulture_note", ch, "!killed:great_vulture;!flag:vulture_nest_looted")]
 for m in M:
-    if m["id"] in EXTRA_LOOT:
-        m.setdefault("loot", []).extend(EXTRA_LOOT[m["id"]])
+    if m["id"] in EXTRA_LOOT:   # nowa lista – Wielki Sęp dzieli listę łupów z rogodziobem (dict(M[-1], …))
+        m["loot"] = list(m.get("loot", [])) + EXTRA_LOOT[m["id"]]
 # opisy do bestiariusza dla istot, które ich nie miały
 DESC = {
  "wild_dog": "Zdziczały pies z porzuconych zagród. Poluje w sforze i rzuca się na słabszych.",
@@ -201,6 +208,14 @@ M[-1]["sprite"] = "kainer_cultist"
 mon("awakened_sleeper","Przebudzony Uśpiony","Jeden z Uśpionych, wyrwany ze snu rytuałem. Lód jeszcze trzeszczy mu w stawach, a oczy ma otwarte i puste.",9,100,(6,11,"blunt"),76,4,4,85,8,tags=["undead","darkvision","unique"],resist={"poison":1.0,"holy":-0.5,"fire":-0.25,"death":0.8,"ice":0.6},loot=[L("tome_frost_armor",0.35),L("bone_dust",1,1,3)],scale=1.25,color="#a8c8e0")
 M[-1]["sprite"] = "zombie"
 
+# część 76: Przebudzony Kolos – po śmierci pierwszego Kolosa Lanarów czasem staje w miejscu lanarskiego strażnika (Game.RisenColossusFor).
+#   Te same statystyki co Kolos, ale bez znacznika bossa: odradza się jak zwykła istota i nie ustawia flagi zadania.
+_col = next(m for m in M if m["id"] == "lanar_colossus")
+M.append(dict(_col, id="lanar_colossus_risen", name="Przebudzony Kolos", sprite="lanar_colossus",
+              desc="Drugi strażnik skarbca, którego magia ruin obudziła po upadku pierwszego Kolosa. Kamień jeszcze sypie się z jego barków, ale kryształ w piersi świeci tak samo.",
+              tags=["construct","solitary","darkvision"], deathScript=None,
+              loot=[L("elemental_core",1,1,1),L("lanar_fragment",0.25),L("lanar_aegis",0.05),L("lanar_priest_trousers",0.06),L("colossus_armor",0.06)]))
+M[-1] = {k: v for k, v in M[-1].items() if v is not None}
 for species in ("skeleton", "ghoul"):
     base = next(m for m in M if m["id"] == species)
     attacker = "island_" + species

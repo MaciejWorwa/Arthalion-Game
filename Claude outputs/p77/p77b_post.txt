@@ -1,0 +1,3 @@
+8983590a3982 Tools/datagen/gen_items.py
+7197391ac660 Assets/Resources/Arthalion/Data/items.json
+73c6a5b079b0 docs/NOTATKI_PROJEKTOWE.md

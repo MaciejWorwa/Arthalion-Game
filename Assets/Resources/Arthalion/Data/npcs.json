@@ -530,6 +530,17 @@
     "gender": "m",
     "teaches": []
   },
+ {
+  "id": "hunter_saelor",
+  "name": "Saelor",
+  "title": "Łowca z Zielonej Grani",
+  "race": "elf",
+  "role": "hunter",
+  "desc": "Łucznik z Zielonej Grani, kilkakrotny zwycięzca zawodów strzeleckich Festiwalu Łowieckiego w Kaldornie.",
+  "dialogue": "dlg_hunter_saelor",
+  "gender": "m",
+  "teaches": []
+ },
   {
     "id": "kucharka_bryn",
     "name": "Bryn",
@@ -728,5 +739,31 @@
     "teaches": [],
     "location": "gaj_druidow",
     "wiki": "Pokutnik"
+  },
+  {
+    "id": "smith_ithrael",
+    "name": "Ithrael Łuskokuj",
+    "title": "Kowal z Tharwernu",
+    "race": "elf",
+    "role": "smith",
+    "desc": "Elficki płatnerz z Tharwernu. Od trzydziestu lat kupuje od Łowców Smoków łuski i od trzydziestu lat mówi im, że to szkło.",
+    "dialogue": "role_smith",
+    "shop": "smith_tharwern",
+    "gender": "m",
+    "teaches": [],
+    "location": "tharwern"
+  },
+  {
+    "id": "kosciarz_thrandur",
+    "name": "Thrandur Kościarz",
+    "title": "Rzeźbiarz kości klanu Rogatych Czaszek",
+    "race": "drimhar",
+    "role": "smith",
+    "desc": "Drimhar o dłoniach białych od kostnego pyłu. Rzeźbi w rogu i kości broń, tarcze i zbroje klanu – i uczy tego tylko swoich.",
+    "dialogue": "dlg_kosciarz_thrandur",
+    "shop": "smith_drimhar",
+    "gender": "m",
+    "teaches": [],
+    "location": "grody_drimharow"
   }
 ]

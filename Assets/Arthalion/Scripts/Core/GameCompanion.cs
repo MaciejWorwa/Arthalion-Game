@@ -641,13 +641,13 @@ namespace Arthalion
             c.stay = true; c.postX = m.x; c.postY = m.y; companionGoto = null;
         }
 
-        /// <summary>Siła rośnie z postacią: poziom = max(poziom gatunku, poziom postaci − 1); za poziom +10% zdrowia, +5% obrażeń, +1 celności, +1 uniku co 2 poziomy; wierny ×1,1.</summary>
+        /// <summary>Towarzysz ma poziom postaci. Za każdy poziom powyżej bazowego poziomu gatunku: +10% zdrowia, +5% obrażeń, +1 celności, +1 uniku co 2 poziomy; wierny ×1,1.</summary>
         void ApplyCompanionStats(MonsterActor m, bool keepRatio)
         {
             var c = state.companion;
             var d = m.def;
-            int lvl = Math.Max(d.level, state.pc.level - 1);
-            int dl = lvl - d.level;
+            int lvl = state.pc.level;
+            int dl = Math.Max(0, lvl - d.level);
             float tierMult = c != null && Companions.Tier(c.bond) == 2 ? 1.1f : 1f;
             m.levelOverride = lvl;
             int maxHp = Math.Max(1, (int)Math.Round(d.hp * (1 + 0.10f * dl) * tierMult));

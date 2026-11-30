@@ -148,7 +148,7 @@ namespace Arthalion.UnityGame
                 float h2 = Para("<b>" + stats[i + 1].Item1 + ":</b> " + stats[i + 1].Item2, UIStyle.wrapSmall, UIStyle.parchment, x + colW + 8, y, colW, draw);
                 y += Mathf.Max(h1, h2);
             }
-            int hit = Mathf.Clamp(game.stats.Accuracy(game.stats.RangedWeapon) - m.evasion, 5, 97);
+            int hit = Mathf.Clamp(game.stats.Accuracy(game.stats.RangedWeapon) - m.evasion, Game.MinRollPercent, Game.MaxRollPercent);
             y += Para("Twoja szansa trafienia bronią w rękach: ok. " + hit + "%.", UIStyle.wrapSmall, UIStyle.dim, x, y, w - 16, draw) + 6;
 
             // odporności i podatności
@@ -205,7 +205,7 @@ namespace Arthalion.UnityGame
             if (kills >= needKills)
             {
                 var loot = new List<string>();
-                foreach (var l in m.loot) if (!l.once) loot.Add(db.ItemName(l.item) + (l.max > 1 ? " ×" + Mathf.Max(1, l.min) + "–" + l.max : "") + " (" + Mathf.RoundToInt(l.chance * 100) + "%)");
+                foreach (var l in m.loot) if (!l.once) loot.Add(db.ItemName(l.item) + (l.max > 1 ? " ×" + Mathf.Max(1, l.min) + "–" + l.max : "") + " (" + Mathf.RoundToInt(game.MonsterLootChance(m, l, killedByPlayer: true) * 100) + "%)");
                 if (m.gold > 0) loot.Add("talory (do " + m.gold + ")");
                 y += Para(loot.Count > 0 ? string.Join(", ", loot) : "Nic cennego.", UIStyle.wrapSmall, UIStyle.parchment, x, y, w - 16, draw);
             }
@@ -259,11 +259,12 @@ namespace Arthalion.UnityGame
         {
             var sb = new System.Text.StringBuilder("<b>" + ab.name + "</b>");
             if (!string.IsNullOrEmpty(ab.element)) sb.Append(" ").Append(UIStyle.Col("[" + GameDB.ElementName(ab.element) + "]", SpriteLib.Hex(Game.ElementColor(ab.element))));
-            string kind = ab.kind == "melee" ? "atak w zwarciu" : ab.kind == "ranged" ? "strzał" : ab.kind == "throw" ? "rzut" : ab.target == "self" && ab.radius == 0 ? "działanie na siebie" : !string.IsNullOrEmpty(ab.element) ? "zaklęcie" : "zdolność";
-            sb.Append("\n").Append(UIStyle.Col(kind, UIStyle.dim));
+            string kind = ab.kind == "melee" ? "atak w zwarciu" : ab.kind == "ranged" ? "strzał" : ab.kind == "throw" ? "rzut" : ab.target == "self" && ab.radius == 0 ? null : !string.IsNullOrEmpty(ab.element) ? "zaklęcie" : "zdolność";
+            if (kind != null) sb.Append("\n").Append(UIStyle.Col(kind, UIStyle.dim));
             if (!string.IsNullOrEmpty(ab.desc)) sb.Append("\n").Append(ab.desc);
             string target;
             if (ab.target == "self") target = ab.radius > 0 ? "wszyscy wokół w promieniu " + ab.radius + " pól" : "on sam";
+            else if (ab.target == "ally") target = "sojusznik do " + ab.range + " pól";
             else if (ab.target == "line") target = "wszystko na linii do " + ab.range + " pól";
             else if (ab.target == "tile" || ab.radius > 0 && ab.kind != "melee") target = "obszar o promieniu " + ab.radius + " pól, do " + ab.range + " pól od niego";
             else if (ab.kind == "melee") target = ab.radius > 0 ? "wszyscy wokół niego" : ab.moveTo > 0 ? "cel do " + ab.moveTo + " pól – doskakuje do niego" : "sąsiedni cel";
@@ -275,7 +276,7 @@ namespace Arthalion.UnityGame
             else if (ab.kind == "melee" || ab.kind == "ranged")
                 sb.Append("\nObrażenia: ").Append(Mathf.RoundToInt(ab.dmgMult * 100)).Append("% zwykłego ataku (")
                   .Append(Mathf.RoundToInt(m.attack.min * ab.dmgMult)).Append("–").Append(Mathf.RoundToInt(m.attack.max * ab.dmgMult)).Append(" ").Append(GameDB.DamageTypeName(m.attack.type)).Append(")");
-            if (ab.heal > 0) sb.Append("\nLeczy się o ").Append(Mathf.RoundToInt(ab.heal * power)).Append(" PZ");
+            if (ab.heal > 0) sb.Append(ab.target == "self" ? "\nLeczy się o " : "\nPrzywraca celowi ").Append(Mathf.RoundToInt(ab.heal * power)).Append(" PZ");
             AppendKnockback(sb, ab);
             if (ab.windup > 0) sb.Append("\n").Append(UIStyle.Col("Zapowiada atak: przez " + Tury(ab.windup) + " zbiera moc, a pola trafienia świecą na czerwono – zdążysz zejść. Ogłuszenie przerywa.", UIStyle.gold));
             foreach (var e in ab.effects)

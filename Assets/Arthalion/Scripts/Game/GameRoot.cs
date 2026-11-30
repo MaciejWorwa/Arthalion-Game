@@ -20,7 +20,7 @@ namespace Arthalion.UnityGame
     }
 
     public enum Screen2 { Menu, Create, Game, GameOver }
-    public enum Panel { None, Inventory, Character, Abilities, Journal, Dialogue, Shop, Craft, Rest, Altar, KainerAltar, Contracts, Book, Train, LearnFragment, TravelEvent, Death, Victory, Pause, SaveLoad, Options, Help, Prophecy, Bestiary, Map, Arrest, Storage }
+    public enum Panel { None, Inventory, Character, Abilities, Journal, Dialogue, Shop, Craft, Rest, Altar, KainerAltar, Contracts, Book, Train, LearnFragment, TravelEvent, Death, Victory, Pause, SaveLoad, Options, Help, Prophecy, Bestiary, Map, Arrest, Storage, Calendar }
 
     public partial class GameRoot : MonoBehaviour
     {

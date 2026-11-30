@@ -200,6 +200,7 @@ namespace Arthalion
             foreach (var g in db.gods.Values)
                 if (!g.forbidden && !string.IsNullOrEmpty(g.blessing)) Src(g.blessing, GOther, "modlitwa przy ołtarzu " + db.GodGen(g.id) + " i błogosławieństwo jego kapłana");
             Src("stealth", GOther, "klawisz X (poza walką)");
+            Src("blade_dance", GOther, "talent Taniec ostrzy (po uniku ciosu, strzału albo pocisku czaru)");
             Src("weakened", GOther, "powrót z Ostatniej Podróży");
             Src("confused", GOther, "picie alkoholu po pijanemu");
             Src("pack_call", GOther, "wierny wilk-towarzysz (Zew stada)");

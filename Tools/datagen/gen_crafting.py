@@ -122,11 +122,11 @@ rec("desert_whisper","Szept Pustyni","desert_whisper",["piaskun_sand","noctus_ne
 rec("earth_weight","Ciężar Ziemi","earth_weight",[["skamielec_crystal","willow_bark"],"skalokorzen_powder","honey","water"],35)
 rec("stoneskin_salve","Maść Kamiennej Skóry","stoneskin_salve",["skamielec_crystal","skalokorzen_powder","animal_fat","wax"],30)
 rec("luck_elixir","Eliksir Szczęścia","luck_elixir",["peszak_whisker","willow_leaf","noctus_nectar","honey"],50)
-rec("essence_fire","Esencja Ognia","essence_fire",["ruby_heart","red_dragon_blood","noctus_flower","alcohol"],80,xp=38)
-rec("essence_earth","Esencja Ziemi","essence_earth",["emerald_heart","green_dragon_blood","water"],80,xp=38)
-rec("essence_storm","Esencja Burzy","essence_storm",["sapphire_heart","blue_dragon_blood","noctus_nectar","alcohol"],80,xp=38)
-rec("essence_frost","Esencja Mrozu","essence_frost",["diamond_heart","white_dragon_blood","salt","water"],80,xp=38)
-rec("essence_water","Esencja Wody","essence_water",["aquamarine_heart","sea_dragon_blood","salt","water"],80,xp=38)
+rec("essence_fire","Esencja Ognia","essence_fire",["ruby_heart","red_dragon_blood","noctus_flower","alcohol"],70,xp=38)
+rec("essence_earth","Esencja Ziemi","essence_earth",["emerald_heart","green_dragon_blood","water"],70,xp=38)
+rec("essence_storm","Esencja Burzy","essence_storm",["sapphire_heart","blue_dragon_blood","noctus_nectar","alcohol"],70,xp=38)
+rec("essence_frost","Esencja Mrozu","essence_frost",["diamond_heart","white_dragon_blood","salt","water"],70,xp=38)
+rec("essence_water","Esencja Wody","essence_water",["aquamarine_heart","sea_dragon_blood","salt","water"],70,xp=38)
 # ---- kuźnia
 rec("f_iron_ingot","Wytop żelaza","iron_ingot",["iron_ore","coal"],0,True,"forge")
 rec("f_steel_ingot","Wytop stali","steel_ingot",["iron_ingot","iron_ingot","coal"],10,True,"forge")
@@ -159,12 +159,38 @@ rec("f_sun_greaves","Słoneczne nagolenniki","sun_greaves",["tarczogrzbiet_plate
 rec("f_zmijorosl_armor","Pancerz ze żmijorośli","zmijorosl_armor",["zmijorosl_petal","zmijorosl_petal","zmijorosl_petal","leather_jacket","resin"],35,False,"forge")
 rec("f_leather","Wyprawianie skóry","leather",["leather_scraps","leather_scraps","salt"],0,True,"forge")
 rec("f_fur_cloak","Futrzany płaszcz","fur_cloak",[["wolf_pelt","bear_pelt","mammoth_fur"],["wolf_pelt","bear_pelt","mammoth_fur"],"leather"],5,True,"forge")
-rec("f_arrows","Strzały (20)","arrows",["resin","leather_scraps",["iron_ingot","obsidian_shard","bone_shards"]],0,True,"forge",count=20)
-rec("f_bolts","Bełty (15)","bolts",["resin",["iron_ingot","obsidian_shard"]],5,True,"forge",count=15)
+rec("f_arrows","Strzały (20)","arrows",["resin","leather_scraps",["iron_ingot","bone_shards"]],0,True,"forge",count=20)
+rec("f_bolts","Bełty (15)","bolts",["resin","iron_ingot"],5,True,"forge",count=15)
 rec("f_morgras_sword","Morgraski miecz","morgras_sword",["obsidian_shard","obsidian_shard","obsidian_shard","drenir_heartwood"],30,False,"forge")
 rec("f_lockpick","Wytrychy (3)","lockpick",["iron_ingot"],5,True,"forge",count=3)
 rec("f_crossbow","Kusza","crossbow",["timber","steel_ingot","leather"],30,True,"forge")
 rec("f_repair_kit","Zestaw naprawczy","repair_kit",["iron_ingot",["leather_scraps","cloth"],["resin","animal_fat","wax"]],10,True,"forge",desc="Nity, dratwa i smar do naprawy sprzętu w drodze.")
+# ---- część 76: lepsza amunicja, noże do rzucania, skrawki skóry z futer (znane od początku – ogranicza je tylko Kowalstwo)
+rec("f_arrows_kurhaniec","Strzały z lotkami z kurhańca (15)","arrows_kurhaniec",["kurhaniec_feathers","timber","iron_ingot"],15,True,"forge",count=15)
+rec("f_arrows_bodkin","Strzały przebijające (15)","arrows_bodkin",["steel_ingot","resin","leather_scraps"],20,True,"forge",count=15)
+rec("f_arrows_obsidian","Strzały z obsydianowym grotem (15)","arrows_obsidian",["obsidian_shard","resin",["kurhaniec_feathers","leather_scraps"]],25,True,"forge",count=15)
+rec("f_bolts_kurhaniec","Bełty z lotkami z kurhańca (12)","bolts_kurhaniec",["kurhaniec_feathers","timber","iron_ingot"],15,True,"forge",count=12)
+rec("f_bolts_steel","Bełty ze stalowym grotem (12)","bolts_steel",["steel_ingot","resin"],20,True,"forge",count=12)
+rec("f_bolts_obsidian","Bełty z obsydianowym grotem (12)","bolts_obsidian",["obsidian_shard","resin",["kurhaniec_feathers","timber"]],25,True,"forge",count=12)
+rec("f_throwing_knives","Noże do rzucania (5)","throwing_knives",["iron_ingot","leather_scraps"],5,True,"forge",count=5)
+rec("f_scraps_pelt","Skrawki skóry z wilczej skóry (2)","leather_scraps",["wolf_pelt"],0,True,"forge",count=2,desc="Futro trzeba oskrobać i pociąć – z wilczej skóry wychodzą dwa użyteczne kawałki.")
+rec("f_scraps_hide","Skrawki skóry z dużej skóry (4)","leather_scraps",[["bear_pelt","troll_hide","mammoth_fur"]],0,True,"forge",count=4,desc="Niedźwiedzia skóra, skóra trolla albo mamucie futro – oskrobane i pocięte dają cztery kawałki.")
+# ---- część 76: kaftan z łusek wywerny (Ithrael Łuskokuj, Tharwern), zbroje ze smoczych łusek, kościany sprzęt Drimharów, runy mistrzowskie
+rec("f_wyvern_jacket","Kaftan z łusek wywerny","wyvern_scale_jacket",["wyvern_scale","wyvern_scale","wyvern_scale","wyvern_scale","leather","leather","leather_scraps"],45,False,"forge")
+for _c, _n in (("red","czerwonego"),("green","zielonego"),("blue","niebieskiego"),("white","białego"),("sea","morskiego")):
+    rec("f_"+_c+"_dragon_armor","Zbroja z łusek "+_n+" smoka",_c+"_dragon_armor",[_c+"_dragon_scale",_c+"_dragon_scale",_c+"_dragon_scale",_c+"_dragon_blood","leather","leather"],80,False,"forge")
+rec("f_bone_club","Maczuga z rogu oroxa","bone_club",["orox_horn","orox_horn","timber","leather_scraps"],20,False,"forge")
+rec("f_bone_dagger","Sztylet z kła mamuta","bone_dagger",["mammoth_tusk","leather_scraps"],25,False,"forge")
+rec("f_bone_spear","Włócznia z kła mamuta","bone_spear",["mammoth_tusk","timber","timber","leather_scraps"],30,False,"forge")
+rec("f_bone_axe","Topór z rogu nosorożca","bone_axe",["rhino_horn","rhino_horn","timber","leather_scraps"],30,False,"forge")
+rec("f_horn_shield","Rogowa tarcza","horn_shield",["rhino_horn","orox_horn","timber","leather"],30,False,"forge")
+rec("f_horned_helm","Hełm Rogatych Czaszek","horned_helm",["rogodziob_horn","orox_horn","orox_horn","leather"],35,False,"forge")
+rec("f_bone_armor","Zbroja z kłów mamuta","bone_armor",["mammoth_tusk","mammoth_tusk","mammoth_fur","leather","leather"],40,False,"forge")
+rec("r_rune_master_fire","Runa Smoczego Płomienia","rune_master_fire",["rune_stone","ruby_heart","obsidian_shard"],70,False,"forge")
+rec("r_rune_master_ice","Runa Smoczego Szronu","rune_master_ice",["rune_stone","diamond_heart","szronica_heart"],70,False,"forge")
+rec("r_rune_master_air","Runa Burzy Niebios","rune_master_air",["rune_stone","sapphire_heart","silk"],70,False,"forge")
+rec("r_rune_master_water","Runa Źródła","rune_master_water",["rune_stone","aquamarine_heart","holy_water"],70,False,"forge")
+rec("r_rune_master_earth","Runa Kamiennego Serca","rune_master_earth",["rune_stone","emerald_heart","drenir_heartwood"],70,False,"forge")
 # runy – wymagają kamienia runicznego i składnika żywiołu; poznaje się je z „Księgi run lanarskich” (Kowal zna trzy od początku)
 rec("r_rune_ember","Runa Żaru","rune_ember",["rune_stone",["wrzatnik_glands","migotnik_bladder","red_dragon_scale"],"sulfur"],30,False,"forge")
 rec("r_rune_frost","Runa Szronu","rune_frost",["rune_stone",["szronica_scale","szronica_heart","white_dragon_scale"],"salt"],30,False,"forge")
@@ -200,7 +226,12 @@ FORGE_MIN = {"f_iron_ingot": 60, "f_steel_ingot": 90, "f_red_steel": 180, "f_lea
              "f_steel_dagger": 90, "f_steel_sword": 180, "f_warhammer": 180, "f_sun_helm": 150, "f_sun_greaves": 180, "f_red_sword": 240, "f_morgras_sword": 180, "f_iron_shield": 150, "f_sun_shield": 180,
              "f_spear": 90, "f_iron_helm": 120, "f_gambeson": 120, "f_plate_greaves": 240, "f_steel_breastplate": 360, "f_lockpick": 45, "f_crossbow": 180,
              "f_fur_cloak": 120, "f_chainmail": 360, "f_zmijorosl_armor": 240, "f_sun_armor": 300, "f_red_plate": 480,
-             "f_red_dagger": 120, "f_red_helm": 210, "f_red_shield": 240, "f_red_axe": 240, "f_red_greaves": 300}
+             "f_red_dagger": 120, "f_red_helm": 210, "f_red_shield": 240, "f_red_axe": 240, "f_red_greaves": 300,
+             "f_arrows_kurhaniec": 60, "f_arrows_bodkin": 60, "f_arrows_obsidian": 75, "f_bolts_kurhaniec": 60, "f_bolts_steel": 60, "f_bolts_obsidian": 75,
+             "f_throwing_knives": 60, "f_scraps_pelt": 30, "f_scraps_hide": 45, "f_wyvern_jacket": 300,
+             "f_red_dragon_armor": 600, "f_green_dragon_armor": 600, "f_blue_dragon_armor": 600, "f_white_dragon_armor": 600, "f_sea_dragon_armor": 600,
+             "f_bone_club": 150, "f_bone_dagger": 120, "f_bone_spear": 150, "f_bone_axe": 180, "f_horn_shield": 180, "f_horned_helm": 180, "f_bone_armor": 300,
+             "r_rune_master_fire": 240, "r_rune_master_ice": 240, "r_rune_master_air": 240, "r_rune_master_water": 240, "r_rune_master_earth": 240}
 COOK_MIN = {"c_meat": 20, "c_fish": 35, "c_fish_soup": 35, "c_ration": 60, "c_date_sweets": 20, "c_apple_compote": 20,
             "c_lard_toast": 10, "c_dried_meat": 75, "c_broth": 60, "c_morgras_soup": 70}
 def _r5(v): return int(round(v / 5.0) * 5)
@@ -242,6 +273,17 @@ LEARN_COND = {"f_red_steel": "flag:forgehint_born", "f_red_sword": "flag:forgehi
               "f_zmijorosl_armor": "queststarted:sq_zmijorosl|flag:forgehint_zmij",
               # wzory zbrojowni Durvanu – po wzmiance kowala, Borna albo od Brama
               **{rid: "flag:forgehint_durvan|queststarted:sq_red_vein" for rid in ("f_red_dagger", "f_red_helm", "f_red_shield", "f_red_axe", "f_red_greaves")}}
+LEARN_WYVERN = "Ithrael Łuskokuj, kowal z Tharwernu, pokaże wzór temu, kto przyniesie mu łuskę wywerny (wywerny: Smocze Lasy, Wichrowe Grzbiety)."
+LEARN_DRAGON = "Bormfar Szalony z Aethren zna jedynego płatnerza, który umie kuć świeżą smoczą łuskę – Ithraela Łuskokuja z Tharwernu. Wzór kosztuje, a łuski musisz zdobyć sam."
+LEARN_BONES = "Thrandur Kościarz z Grodów Drimharów uczy obróbki rogu i kości tylko przyjaciół klanu – najpierw zdobądź szacunek Skadry."
+LEARN_MASTER = "Runy mistrzowskie wiążą w kamieniu smocze serce. Ich znaki spisali Lanarowie na tablicach w Drakdornie – Ithrael Łuskokuj z Tharwernu umie je odczytać."
+LEARN.update({"f_wyvern_jacket": LEARN_WYVERN, **{"f_"+c+"_dragon_armor": LEARN_DRAGON for c in ("red","green","blue","white","sea")},
+              **{r: LEARN_BONES for r in ("f_bone_club","f_bone_dagger","f_bone_spear","f_bone_axe","f_horn_shield","f_horned_helm","f_bone_armor")},
+              **{"r_rune_master_"+e: LEARN_MASTER for e in ("fire","ice","air","water","earth")}})
+LEARN_COND.update({"f_wyvern_jacket": "loc:tharwern|item:wyvern_scale|flag:forgehint_dragon",
+                   **{"f_"+c+"_dragon_armor": "flag:forgehint_dragon|item:"+c+"_dragon_scale" for c in ("red","green","blue","white","sea")},
+                   **{r: "questdone:sq_skadra|loc:grody_drimharow|flag:forgehint_bones" for r in ("f_bone_club","f_bone_dagger","f_bone_spear","f_bone_axe","f_horn_shield","f_horned_helm","f_bone_armor")},
+                   **{"r_rune_master_"+e: "flag:forgehint_master_runes|queststarted:sq_master_runes" for e in ("fire","ice","air","water","earth")}})
 for r in R:
     if r.get("station") == "forge" and not r.get("known"):
         rune = r["id"].startswith("r_rune")

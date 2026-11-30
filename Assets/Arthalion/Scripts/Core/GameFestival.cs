@@ -9,7 +9,7 @@ namespace Arthalion
     public partial class Game
     {
         public const string HarvestFestival = "swieto_plonow";
-        static readonly string[] FairNpcs = { "fair_contest", "fair_wilhelm", "fair_merchant", "fair_tobiasz" };
+        static readonly string[] FairNpcs = { "fair_contest", "fair_wilhelm", "fair_merchant", "fair_tobiasz", SaelorId };
         public const int ContestFee = 10;
         public const int FairLength = 10;                 // dni jarmarku – czas, by przyjąć zadanie, wykonać je i wrócić
         public const int FairCycle = 70;                  // co 2 miesiące w każdej osadzie z targiem
@@ -95,12 +95,13 @@ namespace Arthalion
             var want = new HashSet<string>();
             if (fair) { want.Add("fair_contest"); want.Add(merchant); }
             if (wilhelm) want.Add("fair_wilhelm");
+            if (ld?.id == SaelorLocation) want.Add(SaelorId);
             foreach (var a in level.actors)
                 if (a is NpcActor n && !n.dead && Array.IndexOf(FairNpcs, n.npcId) >= 0 && !want.Contains(n.npcId)) n.dead = true;
             level.actors.RemoveAll(a => a.dead && a != player);
             if (want.Count == 0) return;
             var plaza = level.entries.TryGetValue("plaza", out var pl) ? pl : (level.entries.TryGetValue("start", out var st) ? st : new P2(level.map.w / 2, level.map.h / 2));
-            var offs = new Dictionary<string, P2> { { "fair_contest", new P2(-3, 2) }, { "fair_wilhelm", new P2(3, 2) }, { "fair_merchant", new P2(0, 3) }, { "fair_tobiasz", new P2(0, 3) } };
+            var offs = new Dictionary<string, P2> { { "fair_contest", new P2(-3, 2) }, { "fair_wilhelm", new P2(3, 2) }, { "fair_merchant", new P2(0, 3) }, { "fair_tobiasz", new P2(0, 3) }, { SaelorId, new P2(4, -2) } };
             foreach (var id in want)
             {
                 if (level.actors.Exists(a => a is NpcActor n && !n.dead && n.npcId == id)) continue;
@@ -171,6 +172,62 @@ namespace Arthalion
             }
             AdvanceTimeMinutes(60);
             return true;
+        }
+
+        // ------------------------------------------------------------------ kalendarz świąt
+        /// <summary>Czy święto trwa dziś (niezależnie od tego, gdzie jest postać – dla kalendarza i postaci, które przyjeżdżają na święto).</summary>
+        public bool FestivalOngoing(FestivalDef f) => f != null && (f.month < 0 || Calendar.Month(state.time) == f.month)
+            && Calendar.DayOfMonth(state.time) >= f.dayFrom && Calendar.DayOfMonth(state.time) <= f.dayTo;
+
+        public bool FestivalOngoing(string id) => FestivalOngoing(db.festivals.Find(f => f.id == id));
+
+        /// <summary>Święta przypadające na dany dzień miesiąca (dzień 1–35).</summary>
+        public List<FestivalDef> FestivalsOn(int month, int day)
+        {
+            var res = new List<FestivalDef>();
+            foreach (var f in db.festivals) if ((f.month < 0 || f.month == month) && day >= f.dayFrom && day <= f.dayTo) res.Add(f);
+            return res;
+        }
+
+        /// <summary>Za ile dni zacznie się święto (0 = trwa) i ile dni jeszcze potrwa (z dzisiejszym).</summary>
+        public int DaysToFestival(FestivalDef f, out int daysLeft)
+        {
+            daysLeft = 0;
+            if (FestivalOngoing(f)) { daysLeft = f.dayTo - Calendar.DayOfMonth(state.time) + 1; return 0; }
+            int today = Calendar.DayOfYear(state.time);
+            int start = Math.Max(0, f.month) * Calendar.DaysPerMonth + f.dayFrom - 1;
+            return ((start - today) % Calendar.DaysPerYear + Calendar.DaysPerYear) % Calendar.DaysPerYear;
+        }
+
+        public static string FestivalDates(FestivalDef f)
+        {
+            string m = f.month >= 0 ? " " + Calendar.MonthsGen[f.month] : "";
+            return (f.dayFrom == f.dayTo ? f.dayFrom.ToString() : f.dayFrom + "–" + f.dayTo) + m;
+        }
+
+        public string FestivalPlace(FestivalDef f) => !string.IsNullOrEmpty(f.place) ? f.place : f.kingdom != null ? KingdomName(f.kingdom) : "Cały Stary Kontynent";
+
+        /// <summary>Wskazówka dla postaci (zadanie, jarmark) – gdy jej warunek jest spełniony.</summary>
+        public string FestivalNote(FestivalDef f) => string.IsNullOrEmpty(f.note) || (!string.IsNullOrEmpty(f.noteCond) && !CheckCond(f.noteCond)) ? null : f.note;
+
+        // ------------------------------------------------------------------ Festiwal Łowiecki: Saelor i prastary troll leśny
+        public const string GreatHuntFestival = "festiwal_lowiecki", GreatHuntQuest = "sq_great_hunt", GreatHuntTroll = "ancient_forest_troll",
+            GreatHuntForest = "bezkresna_puszcza", GreatHuntTrophy = "ancient_troll_beard", SaelorId = "hunter_saelor";
+
+        bool GreatHuntInProgress => state.quests.TryGetValue(GreatHuntQuest, out var q) && !q.done && !q.failed;
+
+        /// <summary>Saelor przyjeżdża do Kaldornu na Festiwal Łowiecki i czeka tam, aż zadanie się skończy; poza tym jest w Zielonej Grani.</summary>
+        public string SaelorLocation => FestivalOngoing(GreatHuntFestival) || GreatHuntInProgress ? "kaldorn" : "zielona_gran";
+
+        /// <summary>Prastary troll leśny wychodzi z gęstwiny Bezkresnej Puszczy tylko wtedy, gdy ktoś na niego poluje (etap „hunt”),
+        /// daleko od wejść na mapę. Ubity nie wraca; broda (przedmiot fabularny) nie znika z ziemi.</summary>
+        void ApplyGreatHunt(LocationDef ld)
+        {
+            if (ld?.id != GreatHuntForest || level == null || level.depth != 0 || level.isEncounter) return;
+            if (!state.quests.TryGetValue(GreatHuntQuest, out var q) || q.done || q.failed || q.stage != "hunt") return;
+            if (Var("great_hunt_troll_dead") > 0 || CountItem(GreatHuntTrophy) > 0) return;
+            foreach (var a in level.actors) if (a is MonsterActor m && m.def.id == GreatHuntTroll && !m.dead) return;
+            SpawnRareMonster(GreatHuntTroll, new Rng(state.seed + Rng.Hash("great_hunt")));
         }
 
         // ------------------------------------------------------------------ wieści-tropy

@@ -48,7 +48,8 @@
    "executioner",
    "iron_skin",
    "weapon_master",
-   "relentless"
+   "relentless",
+   "counterattack"
   ],
   "startGold": 35,
   "outfitColor": "#7a3a2a",
@@ -111,7 +112,8 @@
    "beast_friend",
    "skinner",
    "eagle_eye",
-   "heart_shot"
+   "heart_shot",
+   "piercing_shot"
   ],
   "startGold": 25,
   "outfitColor": "#3a5a2a",
@@ -163,7 +165,8 @@
    "divine_light",
    "devotion",
    "iron_will",
-   "ward_circle"
+   "ward_circle",
+   "divine_wrath"
   ],
   "startGold": 30,
   "outfitColor": "#c0b080",
@@ -304,7 +307,8 @@
    "herb_sense",
    "poison_cloud",
    "acid_coating",
-   "master_distiller"
+   "master_distiller",
+   "cluster_bomb"
   ],
   "startGold": 40,
   "outfitColor": "#5a6a3a",
@@ -387,7 +391,8 @@
    "haggler",
    "hamstring",
    "smoke_screen",
-   "sticky_fingers"
+   "sticky_fingers",
+   "blade_dance"
   ],
   "startGold": 60,
   "outfitColor": "#2a2a3a",
@@ -460,7 +465,8 @@
    "forge_born",
    "field_smith",
    "iron_skin",
-   "heated_iron"
+   "heated_iron",
+   "rune_infusion"
   ],
   "startGold": 30,
   "outfitColor": "#6a4a30",

@@ -63,6 +63,7 @@ namespace Arthalion
         public List<string> licences = new List<string>();      // żywioły, na które gracz ma Znamię
         public float faith = 10;
         public List<ItemStack> inventory = new List<ItemStack>();
+        public Dictionary<string, string> ammoPref = new Dictionary<string, string>();   // rodzina amunicji → wybrana odmiana (część 76)
         public Dictionary<string, ItemStack> equip = new Dictionary<string, ItemStack>();
         public Dictionary<string, ItemStack> altEquip = new Dictionary<string, ItemStack>();   // drugi zestaw broni (weapon, offhand) – zamiana klawiszem T
         public int weaponSet;                                                                   // który zestaw jest w rękach: 0 = I, 1 = II
@@ -245,6 +246,7 @@ namespace Arthalion
         public List<string> legendaryFound = new List<string>();   // legendarne przedmioty zdobyte choć raz (Kolekcjoner)
         public Dictionary<string, int> vars = new Dictionary<string, int>();      // flagi i zmienne fabularne
         public Dictionary<string, int> reputation = new Dictionary<string, int>();
+        public string roamingThoughtThiefLocation;   // las zamieszkany przez nocnego Złodzieja Myśli do jego śmierci
         public string lastShrine;          // miejsce wskrzeszenia
         public bool hardcore;
         public int deaths;

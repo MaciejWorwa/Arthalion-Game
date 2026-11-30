@@ -487,6 +487,7 @@ namespace Arthalion.UnityGame
                 KeyRow(x1, ref y1, colW, "Shift + LPM", "atak na kogokolwiek");
                 KeyRow(x1, ref y1, colW, "Dwuklik", "w ekwipunku: użyj / załóż / zdejmij");
                 KeyRow(x1, ref y1, colW, "I / II nad paskiem", "wybierz pasek szybkiego dostępu");
+                KeyRow(x1, ref y1, colW, "LPM na dacie", "kalendarz: pory roku, pełnie, święta");
                 HelpSection(x2, ref y2, colW, "Prawy przycisk (PPM)");
                 KeyRow(x2, ref y2, colW, "PPM na postaci", "menu: rozmawiaj, handluj, obejrzyj, atakuj, zdolności");
                 KeyRow(x2, ref y2, colW, "PPM na obiekcie", "menu: działania i „Obejrzyj”");

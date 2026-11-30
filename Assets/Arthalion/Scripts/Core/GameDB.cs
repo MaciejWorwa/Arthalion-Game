@@ -44,18 +44,18 @@ namespace Arthalion
         public static readonly string[] Attributes = { "sila", "zrecznosc", "kondycja", "percepcja", "wola", "oglada" };
         public static readonly string[] AttributeNames = { "Siła", "Zręczność", "Kondycja", "Percepcja", "Siła Woli", "Ogłada" };
         public static readonly string[] AttributeDesc = {
-            "Obrażenia w zwarciu, udźwig, kowalstwo.",
-            "Celność, unik, obrażenia dystansowe, zamki.",
+            "Obrażenia w zwarciu, łukach i broni rzucanej, udźwig, kowalstwo.",
+            "Celność, unik, zamki, pułapki, kradzież.",
             "Zdrowie, regeneracja, odporność na Piętno.",
             "Pole widzenia, trafienia krytyczne, zielarstwo.",
             "Energia, moc zaklęć, odporność umysłu.",
             "Ceny u kupców, perswazja w rozmowach." };
         /// <summary>Pełne opisy atrybutów (dymki) – co dokładnie daje każdy punkt powyżej/poniżej 5.</summary>
         public static readonly string[] AttributeTips = {
-            "<b>Siła</b>\nKażdy punkt powyżej 5: +6% obrażeń w zwarciu.\nUdźwig: 30 kg + 4 kg za punkt.\nW kuźni każdy punkt liczy się podwójnie obok Kowalstwa; przydaje się też w próbach siły w rozmowach.",
-            "<b>Zręczność</b>\nKażdy punkt powyżej 5: +3% celności (wręcz i dystans), +2% uniku, +5% obrażeń dystansowych.\nUłatwia otwieranie zamków wytrychem.",
+            "<b>Siła</b>\nKażdy punkt powyżej 5: +6% obrażeń w zwarciu oraz +5% obrażeń łuków i broni rzucanej (np. noży do rzucania). Kusze i broń palna nie zależą od Siły.\nUdźwig: 30 kg + 4 kg za punkt.\nW kuźni każdy punkt liczy się podwójnie obok Kowalstwa; przydaje się też w próbach siły w rozmowach.",
+            "<b>Zręczność</b>\nKażdy punkt powyżej 5: +3% celności (wręcz i dystans) i +2% uniku. Nie zwiększa obrażeń żadnej broni.\nUłatwia otwieranie zamków, rozbrajanie pułapek i kradzież kieszonkową.",
             "<b>Kondycja</b>\nZdrowie: +5 za punkt. Szybsza regeneracja zdrowia, +1 energii za punkt.\nKażdy punkt powyżej 5 zmniejsza narastanie Piętna żywiołów o 3%.",
-            "<b>Percepcja</b>\nPole widzenia: +1 za każde 2 punkty powyżej 5. Trafienia krytyczne: +1,5% za punkt, unik: +1% za punkt.\nPomaga rozpoznawać rośliny (liczy się podwójnie przy zbieraniu) i dostrzegać rzeczy w podróży.",
+            "<b>Percepcja</b>\nPole widzenia: +1 za każde 2 punkty powyżej 5. Trafienia krytyczne: +1,5% za punkt.\nPomaga rozpoznawać rośliny (liczy się podwójnie przy zbieraniu) i dostrzegać rzeczy w podróży.",
             "<b>Siła Woli</b>\nEnergia: +3 za punkt, szybsza regeneracja energii.\nKażdy punkt powyżej 5: +7% mocy zaklęć, 3% mniej Piętna żywiołów i 5% szansy na oparcie się strachowi, dezorientacji, halucynacjom i uśpieniu (maks. 40%).",
             "<b>Ogłada</b>\nKażdy punkt powyżej 5: ceny u kupców korzystniejsze o 3%.\nOtwiera opcje perswazji w rozmowach (np. przekonanie rozmówcy albo zbójów na trakcie)." };
         public static readonly string[] Skills = { "melee", "ranged", "magic", "herbalism", "alchemy", "smithing", "survival", "trade", "stealth" };
@@ -63,8 +63,8 @@ namespace Arthalion
         /// <summary>Opisy umiejętności (dymki): na co wpływają i jak rosną.</summary>
         public static readonly string[] SkillTips = {
             "<b>Walka wręcz</b> (0–100)\nKażdy punkt: +0,25% celności w zwarciu i +0,3% obrażeń w zwarciu.\nRośnie, gdy walczysz w zwarciu.",
-            "<b>Strzelectwo</b> (0–100)\nKażdy punkt: +0,25% celności i +0,3% obrażeń broni dystansowej (łuki, kusze, broń prochowa).\nRośnie, gdy strzelasz do wrogów.",
-            "<b>Magia</b> (0–100)\nKażdy punkt: +0,4% mocy zaklęć – większe obrażenia i silniejsze leczenie.\nRośnie, gdy rzucasz zaklęcia w walce. Kapłan włada tylko żywiołem swojego boga, guślarz – wieloma, ale bez Znamienia.",
+            "<b>Strzelectwo</b> (0–100)\nKażdy punkt: +0,25% celności i +0,3% obrażeń broni dystansowej (łuki, kusze i broń palna).\nRośnie, gdy strzelasz do wrogów.",
+            "<b>Magia</b> (0–100)\nKażdy punkt daje +0,3% mocy zaklęć, wzmacniając ich obrażenia i leczenie.\nRośnie, gdy rzucasz zaklęcia w walce. Kapłan włada tylko żywiołem swojego boga. Guślarz może władać wieloma żywiołami i zaczyna bez Znamienia. Może przyjąć w świątyni jedno Znamię, które legalizuje czary jego żywiołu.",
             "<b>Zielarstwo</b> (0–100)\nRośliny można zebrać, gdy Zielarstwo + 2 × Percepcja ≥ trudność rośliny.\nWiększa szansa na dodatkowe porcje i rzadsze zatrucia przy zbieraniu.\nRośnie przy zbieraniu roślin.",
             "<b>Alchemia</b> (0–100)\nWyższa umiejętność zwiększa szansę warzenia. Jakość wyrobów rośnie od " + Game.CraftQualityOne + " (★) i " + Game.CraftQualityTwo + " (★★). Gwiazdki wzmacniają m.in. leczenie, obrażenia rzutów i efekty.\nRośnie przy warzeniu mikstur i odkrywaniu nowych receptur.",
             "<b>Kowalstwo</b> (0–100)\nWytapianie, kucie broni i zbroi, wyprawianie skór przy kowadle i palenisku. Receptura się uda, gdy Kowalstwo + 2 × (Siła − 5) ≥ jej trudność.\nOd " + Game.CraftQualityOne + " punktów wyroby są dobrej jakości (★), od " + Game.CraftQualityTwo + " – mistrzowskiej (★★): broń +6% obrażeń i +2% celności, zbroja +1 pancerza za każdą gwiazdkę.\nRośnie przy kuciu, naprawach, ulepszaniu i ryciu run.",

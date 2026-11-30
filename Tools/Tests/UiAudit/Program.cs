@@ -518,6 +518,11 @@ class Program
             foreach (var mid in c.killsByType.Keys.ToList()) { var m0 = mid; Frame(tag + "Bestiariusz/" + mid, () => { root.panel = Panel.Bestiary; Set("bestSel", m0); }); }
             Frame(tag + "Bestiariusz/szukaj", () => { root.panel = Panel.Bestiary; Set("bestSearch", "zzz"); });
             Set("bestSearch", ""); Set("bestSort", 0);
+            // kalendarz: każdy miesiąc i każde święto (najdłuższe nazwy i opisy), także przyszły rok
+            Frame(tag + "Kalendarz", () => { root.panel = Panel.Calendar; Set("calMonth", -1); Set("calYearOffset", 0); Set("calSel", null); });
+            for (int mo = 0; mo < Calendar.Months.Length; mo++) { int m0 = mo; Frame(tag + "Kalendarz/miesiąc " + mo, () => { root.panel = Panel.Calendar; Set("calMonth", m0); Set("calYearOffset", 1); }); }
+            foreach (var fe in db.festivals) { var f0 = fe; Frame(tag + "Kalendarz/" + f0.id, () => { root.panel = Panel.Calendar; Set("calSel", f0.id); Set("calMonth", System.Math.Max(0, f0.month)); Set("calYearOffset", 0); }); }
+            Set("calMonth", -1);
             foreach (var st in new[] { "alchemy", "forge", "cooking" }) Frame(tag + "Rzemiosło/" + st, () => { root.panel = Panel.Craft; root.craftStation = st; });
             // nieznane receptury kuźni z podpowiedzią „Gdzie poznać” (na końcu listy)
             Frame(tag + "Rzemiosło/forge – nieznane receptury", () => { root.panel = Panel.Craft; root.craftStation = "forge"; Set("forgeTab", 0); Set("smithService", false); Set("craftScroll", new Vector2(0, 5000)); foreach (var fh in new[] { "forgehint_born", "forgehint_sun", "forgehint_runes" }) game.state.vars[fh] = 1; });

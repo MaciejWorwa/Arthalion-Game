@@ -197,6 +197,7 @@ namespace Arthalion
             UpdateGoblinTrader(ld);
             BindDeliveryRecipients();
             ApplyFestival();
+            ApplyGreatHunt(ld);
             ApplyArendaGrove();
             UpdateStoryObjectVisuals();
             ApplyThadwenFields();
@@ -826,6 +827,27 @@ namespace Arthalion
             n.wanderRadius = 1;
         }
 
+        internal const string ThoughtThiefId = "thought_thief";
+        const string ThoughtThiefKillNight = "thought_thief_last_kill_night";
+        bool ThoughtThiefHuntsUnlocked => Var("thought_thief_slain") > 0;
+        int NightStartDay => Calendar.AbsDay(state.time) - (Calendar.Hour(state.time) < 5 ? 1 : 0);
+
+        // Przedziały odpowiadają szansom lasów w jednym wspólnym rzucie. Wynik nie zmienia się po wejściu ani wczytaniu gry.
+        internal string ThoughtThiefForestForNight(int nightStart)
+        {
+            if (!ThoughtThiefHuntsUnlocked || (state.vars.TryGetValue(ThoughtThiefKillNight, out int killed) && killed == nightStart))
+                return null;
+            if (state.roamingThoughtThiefLocation != null) return state.roamingThoughtThiefLocation;
+
+            double roll = new Rng(state.seed + Rng.Hash(ThoughtThiefId) + nightStart * 7919L).NextDouble();
+            foreach (var forest in db.locations.Values.Where(l => l.moonSpawns.ContainsKey(ThoughtThiefId)).OrderBy(l => l.id, StringComparer.Ordinal))
+            {
+                roll -= forest.moonSpawns[ThoughtThiefId].chance;
+                if (roll < 0) return forest.id;
+            }
+            return null;
+        }
+
         bool SpawnWindowOpen(SpawnPoint sp, MonsterDef def)
         {
             // Po odejściu z leża ten sam niebieski smok może wrócić wyłącznie na powierzchni.
@@ -833,6 +855,9 @@ namespace Arthalion
             // „Pokuta korzenia”: uwolniony Wiedosław nie stoi już w łańcuchach w Kamiennych Ostępach.
             if (def.id == "pokutnik_wiedoslaw" && Var("pokutnik_freed") > 0) return false;
             bool night = Calendar.IsNight(state.time);
+            if (def.id == ThoughtThiefId)
+                return sp.night ? night && ThoughtThiefForestForNight(NightStartDay) == level.locationId
+                    : !ThoughtThiefHuntsUnlocked && Var("names_memory") == 0;
             if ((sp.night || (def.nightOnly && !(def.id == "bies" && level.depth > 0))) && !night) return false;
             if (def.dayOnly && night || def.fullMoonOnly && !(night && Calendar.FullMoon(state.time))) return false;
             // Zadanie „Śmiech nad rozlewiskiem”: dopóki trwa polowanie, topielica wychodzi z wody co noc, a nie tylko w jedną na cztery.
@@ -841,15 +866,33 @@ namespace Arthalion
             if (sp.chance == null) return true;
 
             // Ta sama noc ma jeden wynik, także po północy i przy kolejnym wejściu na mapę.
-            int nightStart = Calendar.AbsDay(state.time) - (Calendar.Hour(state.time) < 5 ? 1 : 0);
+            int nightStart = NightStartDay;
             var moonTime = new TimeState { dayOfYearStart = nightStart };
             float chance = Calendar.FullMoon(moonTime) ? sp.chance.fullMoonChance : sp.chance.chance;
             var roll = new Rng(state.seed + Rng.Hash(level.locationId + "|" + sp.monster) + nightStart * 7919L);
             return roll.Chance(chance);
         }
 
+        public const string RisenColossusId = "lanar_colossus_risen";
+        public const float RisenColossusChance = 0.07f;   // na każdy punkt lanarskiego strażnika, raz na 10 dni
+        public const int RisenColossusWindowDays = 10;
+
+        /// <summary>Po śmierci pierwszego Kolosa Lanarów (flaga colossus_dead) magia ruin czasem budzi następnego:
+        /// w miejscu lanarskiego strażnika staje Przebudzony Kolos – najwyżej jeden na poziom. Losowanie jest stałe
+        /// w obrębie 10-dniowego okna, więc wychodzenie i wracanie niczego nie zmienia.</summary>
+        public bool RisenColossusAt(SpawnPoint sp)
+        {
+            if (sp == null || sp.monster != "lanar_guardian" || Var("colossus_dead") == 0 || level == null) return false;
+            int window = Calendar.AbsDay(state.time) / RisenColossusWindowDays;
+            var r = new Rng(state.seed + Rng.Hash(level.locationId + "|" + level.depth + "|colossus|" + sp.id) + window * 7919L);
+            return r.Chance(RisenColossusChance);
+        }
+
         void SpawnMapMonsters(LevelState ls, bool missingOnly = false, bool hourly = false)
         {
+            bool risenHere = false;
+            foreach (var actor in level.actors)
+                if (actor is MonsterActor rc && !rc.dead && rc.def.id == RisenColossusId) { risenHere = true; break; }
             var living = new HashSet<int>();
             if (missingOnly)
                 foreach (var actor in level.actors)
@@ -866,8 +909,16 @@ namespace Arthalion
                     if (ls.respawnDay.TryGetValue(sp.id, out var rd) && state.time.day >= rd) { ls.deadSpawns.Remove(sp.id); ls.respawnDay.Remove(sp.id); }
                     else continue;
                 }
-                var m = SpawnMonster(sp.monster, sp.x, sp.y, false);
-                if (m != null) m.spawnId = sp.id;
+                string monsterId = sp.monster;
+                if (!risenHere && RisenColossusAt(sp)) { monsterId = RisenColossusId; risenHere = true; }
+                var m = SpawnMonster(monsterId, sp.x, sp.y, false);
+                if (m == null) continue;
+                m.spawnId = sp.id;
+                if (sp.monster == ThoughtThiefId && sp.night && state.roamingThoughtThiefLocation == null)
+                {
+                    state.roamingThoughtThiefLocation = level.locationId;
+                    Msg("Między drzewami miga purpurowy cień. Gdzieś w lesie jest Złodziej Myśli.", MsgType.Info);
+                }
             }
         }
 

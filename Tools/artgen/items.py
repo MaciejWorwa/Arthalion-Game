@@ -9,6 +9,8 @@ WOOD = (120, 84, 50, 255)
 
 
 def metal_of(iid):
+    if iid.startswith('bone_'):
+        return hx('#e6dcc0')
     if iid in ('silver_dagger', 'silver_sword'):
         return hx('#d9e4ee')
     for k in ('red_steel', 'steel', 'iron', 'morgras', 'lanar', 'gold'):
@@ -119,7 +121,7 @@ def diag_weapon(c, kind, col, iid):
             m = c.mask_poly([(16, 6), (26, 14), (22, 18), (12, 10)])
             c.shaded(m, p)
         elif 'club' in iid:
-            c.thick(7, 27, 22, 9, (110, 80, 50, 255), 4); c.blob(22, 9, 5, 5, ramp((120, 86, 54, 255), 4, 0.3))
+            c.thick(7, 27, 22, 9, (110, 80, 50, 255), 4); c.blob(22, 9, 5, 5, ramp((120, 86, 54, 255) if 'bone' not in iid else (214, 196, 160, 255), 4, 0.3))
             for k in range(4):
                 c.px(19 + k * 2, 6 + (k % 2) * 5, (200, 200, 200, 255))
         else:
@@ -135,13 +137,19 @@ def diag_weapon(c, kind, col, iid):
             for k in range(0, 12, 2):
                 c.px(19 + k, 14 - k, (200, 190, 170, 255))
     elif kind == 'staff':
-        sc = {'oak_staff': (110, 76, 44, 255), 'ash_staff': (160, 130, 90, 255), 'temple_staff': (200, 180, 140, 255), 'lanar_staff': (90, 140, 170, 255), 'golden_willow_staff': (210, 170, 60, 255), 'wiedoslaw_staff': (104, 80, 54, 255)}.get(iid, WOOD)
+        sc = {'fire_staff': (60, 44, 36, 255), 'ice_staff': (226, 236, 240, 255), 'oak_staff': (110, 76, 44, 255), 'ash_staff': (160, 130, 90, 255), 'temple_staff': (200, 180, 140, 255), 'lanar_staff': (90, 140, 170, 255), 'golden_willow_staff': (210, 170, 60, 255), 'wiedoslaw_staff': (104, 80, 54, 255)}.get(iid, WOOD)
         sp = ramp(sc, 4, 0.3)
         c.thick(6, 28, 23, 7, sp[2], 2); c.line(5, 28, 22, 7, sp[3])
         if iid == 'temple_staff':
             c.ellipse(24, 6, 3, 3, (255, 220, 120, 255)); c.px(23, 5, (255, 255, 230, 255))
         elif iid == 'lanar_staff':
             c.ellipse(24, 6, 3, 3, (120, 220, 255, 255)); c.px(23, 5, (230, 250, 255, 255))
+        elif iid == 'fire_staff':
+            c.blob(24, 6, 3, 3, ramp((40, 36, 40, 255), 4, 0.3)); c.px(25, 4, (255, 120, 40, 255)); c.px(24, 3, (255, 200, 90, 255)); c.px(23, 5, (255, 150, 60, 255))
+        elif iid == 'ice_staff':
+            c.ellipse(24, 6, 3, 3, (190, 240, 255, 255)); c.px(23, 5, (255, 255, 255, 255))
+            for x, y in ((10, 23), (14, 18), (19, 12)):
+                c.px(x, y, (200, 240, 255, 255))
         elif iid == 'golden_willow_staff':
             for k in range(4):
                 c.line(22, 8, 22 + k * 2 - 3, 2 + k, (230, 200, 90, 255))
@@ -346,9 +354,15 @@ def armor_icon(c, slot, col, iid):
             for y, x in zip(ys, xs):
                 if (x + y) % 2 == 0:
                     c.px(x, y, mul(c.get(x, y), 0.8))
-        if 'plate' in iid or 'breastplate' in iid or 'sun' in iid:
+        if 'plate' in iid or 'breastplate' in iid or 'sun' in iid or 'colossus' in iid:
             c.line(16, 10, 16, 26, p[4]); c.hline(10, 22, 15, p[1])
-        if 'scale' in iid:
+        if 'colossus' in iid:   # błękitny kryształ w piersi
+            c.blob(16, 14, 3, 3, ramp((110, 200, 240, 255), 4, 0.3)); c.px(15, 13, (230, 250, 255, 255))
+        if 'bone_armor' in iid:   # płytki z ciosu na futrze
+            for y in range(11, 25, 4):
+                for x in range(11, 22, 4):
+                    c.rect(x, y, x + 2, y + 2, (240, 232, 210, 255)); c.px(x + 2, y + 2, (170, 160, 140, 255))
+        if 'scale' in iid or 'dragon' in iid:
             for y in range(10, 27, 3):
                 for x in range(10 + (y % 2) * 2, 23, 4):
                     c.px(x, y, p[1]); c.px(x + 1, y + 1, p[3])
@@ -368,13 +382,23 @@ def armor_icon(c, slot, col, iid):
             c.blob(16, 13, 2.5, 2.5, ramp((120, 200, 255, 255) if 'circlet' in iid else (140, 220, 240, 255), 4, 0.3))
         elif 'cap' in iid:
             c.shaded(c.ellipse_mask(16, 18, 10, 9) & ~c.ellipse_mask(16, 28, 14, 6), p, 16, 16, 10, 9)
+        elif 'hood' in iid:   # kaptur z supłami
+            m = c.mask_poly([(16, 3), (25, 10), (27, 27), (21, 27), (16, 14), (11, 27), (5, 27), (7, 10)])
+            c.shaded(m, p)
+            c.poly([(16, 9), (20, 15), (16, 22), (12, 15)], (30, 26, 24, 255))
+            for k in range(5):
+                c.px(9 + k, 22 + (k % 2), mul(col, 0.6)); c.px(19 + k, 23 - (k % 2), mul(col, 0.6))
         else:
             m = c.ellipse_mask(16, 17, 10, 10)
             m[22:, :] = False
             c.shaded(m, p, 16, 15, 10, 10)
             c.rect(6, 22, 26, 24, p[2]); c.vline(16, 15, 26, p[1])
-            if 'drimhar' in iid:
+            if 'drimhar' in iid or 'horned' in iid:
                 c.line(6, 14, 2, 6, (230, 220, 200, 255)); c.line(26, 14, 30, 6, (200, 190, 170, 255))
+                if 'horned' in iid:
+                    c.line(7, 14, 3, 7, (200, 190, 170, 255)); c.line(25, 14, 29, 7, (230, 220, 200, 255)); c.hline(6, 26, 20, (150, 154, 162, 255))
+            if 'rogodziob' in iid:   # rogowy grzebień
+                c.poly([(12, 9), (16, 2), (20, 9)], (60, 52, 46, 255)); c.line(16, 3, 16, 9, (120, 110, 100, 255))
     elif slot == 'legs':
         m = c.mask_poly([(9, 5), (23, 5), (24, 28), (18, 28), (16, 12), (14, 28), (8, 28)])
         c.shaded(m, p)
@@ -634,9 +658,11 @@ def special_weapon(c, iid):
         c.px(29, 6, (130, 230, 70, 255)); c.px(29, 7, (90, 190, 50, 255))
         for k in range(3):
             c.px(21 + k * 2, 10 - k * 2, sp[0])
-    elif iid in ('steppe_bow', 'drenir_bow'):
+    elif iid in ('steppe_bow', 'drenir_bow', 'saelor_bow'):
         if iid == 'steppe_bow':   # łuk refleksyjny: rogowe ramiona z odgiętymi końcami, ciemny majdan
             lim = ramp((200, 170, 120, 255), 4, 0.3); grip = (70, 40, 30, 255); strg = (235, 235, 225, 255)
+        elif iid == 'saelor_bow':  # Szept Jesionu: jasny jesion, zielony oplot majdanu, srebrzysta cięciwa
+            lim = ramp((228, 210, 168, 255), 4, 0.3); grip = (58, 104, 64, 255); strg = (225, 235, 240, 255)
         else:                      # Cierń Puszczy: żywe drewno, liście i pnącze zamiast cięciwy
             lim = ramp((96, 80, 48, 255), 4, 0.3); grip = (70, 110, 50, 255); strg = (120, 200, 90, 255)
         if iid == 'steppe_bow':   # ramiona cofają się ku cięciwie, końce odginają się do przodu
@@ -649,7 +675,12 @@ def special_weapon(c, iid):
         st_top = (14, 5) if iid == 'steppe_bow' else half[-1]
         c.vline(st_top[0], st_top[1], 32 - st_top[1], strg)
         c.rect(20, 14, 22, 18, grip)
-        if iid == 'drenir_bow':
+        if iid == 'saelor_bow':   # wąskie żłobienia z liśćmi jesionu i pióro przy majdanie
+            for (x, y) in ((18, 8), (19, 24)):
+                c.px(x, y, (120, 170, 90, 255)); c.px(x + 1, y + 1, (90, 140, 70, 255))
+            c.line(23, 16, 26, 19, (235, 235, 240, 255)); c.px(26, 20, (120, 160, 120, 255))
+            c.px(pts[0][0], pts[0][1], (90, 140, 70, 255)); c.px(pts[-1][0], pts[-1][1], (90, 140, 70, 255))
+        elif iid == 'drenir_bow':
             for (x, y) in ((17, 7), (20, 10), (17, 25), (20, 22), (22, 15)):
                 c.px(x, y, (90, 170, 60, 255)); c.px(x + 1, y - 1, (140, 210, 90, 255))
             c.px(13, 4, (200, 60, 50, 255)); c.px(13, 28, (200, 60, 50, 255))
@@ -708,7 +739,7 @@ def make(item):
             diag_weapon(c, cls, metal_of(iid), iid)
     elif t == 'shield':
         colr = {'wooden_shield': (130, 90, 50, 255), 'iron_shield': (150, 154, 162, 255), 'red_steel_shield': (180, 70, 50, 255), 'sun_shield': (230, 190, 80, 255),
-                'buckler': (160, 164, 172, 255), 'pavise': (120, 40, 36, 255)}.get(iid, (140, 110, 70, 255))
+                'buckler': (160, 164, 172, 255), 'pavise': (120, 40, 36, 255), 'horn_shield': (196, 178, 140, 255)}.get(iid, (140, 110, 70, 255))
         if iid == 'lanar_aegis':   # błękitny kamień, pierścień glifów, kryształ w środku
             c.blob(16, 16, 11, 12, ramp((80, 130, 170, 255), 5, 0.4))
             for a in range(32):
@@ -746,7 +777,10 @@ def make(item):
                 'drimhar': '#8a6a48', 'giant': '#9a9ca4', 'iron': '#a0a4ac', 'stone': '#9a9a90', 'travel': '#6a5a40', 'fur': '#8a6a48', 'dark': '#2e2a2a',
                 'elven': '#4a7a4a', 'desert': '#d0b080', 'amber': '#e09030', 'symbol_vinri': ELEM['water'], 'symbol_tigarus': ELEM['fire'], 'symbol_pansus': ELEM['earth'],
                 'symbol_buaan': ELEM['air'], 'symbol_orillan': ELEM['ice'], 'lanar_eye': '#80d8ff', 'ancestor': '#8a8478', 'silver': '#d0d4dc', 'vigor': '#c04030',
-                'focus': '#4060c0', 'shadow': '#3a3040', 'golden': '#e0b84a', 'plate': '#c0c4cc', 'smith_apron': '#6a4a30', 'wraith': '#7c8494', 'thief': '#9a6ad8'}
+                'focus': '#4060c0', 'shadow': '#3a3040', 'golden': '#e0b84a', 'plate': '#c0c4cc', 'smith_apron': '#6a4a30', 'wraith': '#7c8494', 'thief': '#9a6ad8',
+                'adept': '#34407a', 'lanar_priest': '#5a8ab0', 'pilgrim': '#7a766c', 'wyvern': '#5a8a6a', 'rogodziob': '#5a524a', 'red_dragon': '#b03a2a',
+                'green_dragon': '#4a8a3a', 'blue_dragon': '#3a6ac0', 'white_dragon': '#dfe8ee', 'sea_dragon': '#2a9aa0', 'colossus': '#c9b27e',
+                'bone_armor': '#e0d6bc', 'horned': '#8a5a34'}
         col = None
         for k, v in sorted(cmap.items(), key=lambda kv: -len(kv[0])):   # najdłuższe dopasowanie (red_steel przed steel)
             if k in iid:
@@ -863,10 +897,18 @@ def make(item):
             c.blob(x, y, 2.4, 2.4, ramp((120, 124, 132, 255), 4, 0.35))
         c.px(12, 20, (40, 36, 34, 255)); c.px(11, 21, (40, 36, 34, 255))
     elif t == 'ammo':
+        head = (40, 34, 44, 255) if 'obsidian' in iid else (225, 230, 240, 255) if ('steel' in iid or 'bodkin' in iid) else (190, 195, 205, 255)
+        arrow = iid.startswith('arrows')
         for k in range(3):
             c.line(6 + k * 4, 27, 20 + k * 4, 6, (140, 100, 60, 255))
-            c.poly([(20 + k * 4, 6), (23 + k * 4, 3), (21 + k * 4, 8)], (190, 195, 205, 255))
-            c.line(6 + k * 4, 27, 4 + k * 4, 24, (230, 230, 220, 255)) if iid == 'arrows' else c.px(6 + k * 4, 27, (90, 90, 90, 255))
+            c.poly([(20 + k * 4, 6), (23 + k * 4, 3), (21 + k * 4, 8)], head)
+            if 'obsidian' in iid: c.px(22 + k * 4, 5, (150, 140, 170, 255))
+            if 'kurhaniec' in iid:   # czerwono-szare lotki z kurhańca
+                c.line(6 + k * 4, 27, 3 + k * 4, 23, (190, 60, 50, 255)); c.line(7 + k * 4, 27, 6 + k * 4, 23, (200, 196, 186, 255))
+            elif arrow:
+                c.line(6 + k * 4, 27, 4 + k * 4, 24, (230, 230, 220, 255))
+            else:
+                c.px(6 + k * 4, 27, (90, 90, 90, 255))
     elif t == 'mount':
         return horse_icon('bay')
     elif t == 'misc':
@@ -896,7 +938,11 @@ def make(item):
              'grassdren_wedge': lambda: [c.shaded(c.mask_poly([(7, 24), (20, 8), (26, 13), (12, 27)]), ramp(hx('#8e5532'), 5, 0.42)),
                                          c.line(20, 8, 26, 13, hx('#c58a5a')), c.ellipse(21, 13, 2.5, 2.5, hx('#5a321e')),
                                          c.px(21, 13, hx('#d9a46e')), c.px(10, 23, hx('#5f8a46')), c.px(11, 24, hx('#5f8a46'))],
-             'white_lady_silk': lambda: white_silk(c), 'valoran_skulls': lambda: bundled_skulls(c)}
+             'white_lady_silk': lambda: white_silk(c), 'valoran_skulls': lambda: bundled_skulls(c),
+             'ancient_tusk': lambda: [c.thick(5 + k, 26 - k + (k * k) // 18, 6 + k, 26 - k + (k * k) // 18, ramp((215, 180, 100, 255), 5, 0.35)[2 + (k % 2)], 3) for k in range(22)],
+             'drakdorn_tablets': lambda: [[c.rect(5 + i * 8, 8 + i, 11 + i * 8, 27 + i, (92, 134, 168, 255)), c.vline(5 + i * 8, 8 + i, 27 + i, (140, 180, 210, 255)),
+                                           c.ellipse(8 + i * 8, 13 + i, 1.5, 1.5, (230, 90, 80, 255) if i == 1 else (150, 225, 255, 255)),
+                                           [c.hline(6 + i * 8, 10 + i * 8, y + i, (150, 225, 255, 255)) for y in (18, 21, 24)]] for i in range(3)]}
         Q.update({
             'rolan_head': lambda: [c.shaded(c.mask_poly([(6, 20), (10, 10), (19, 9), (24, 13), (27, 25), (21, 28), (9, 27)]), ramp(hx('#aeaca1'), 5, 0.35)),
                                     c.poly([(12, 15), (14, 8), (20, 7), (23, 10), (21, 16), (17, 18)], hx('#b48b74')),
@@ -904,6 +950,7 @@ def make(item):
                                     c.line(7, 21, 19, 25, hx('#8b5450')), c.line(10, 20, 22, 24, hx('#dad1bf'))],
             'venn_order': lambda: letter(c, hx('#456d78')),
             'red_vein_ore': lambda: red_vein_ore(c, rng),
+            'ancient_troll_beard': lambda: troll_beard(c),
             'flour_sack': lambda: [c.shaded(c.mask_poly([(8, 9), (24, 9), (27, 27), (5, 27)]), ramp((222, 212, 190, 255), 4, 0.3)),
                                    c.hline(9, 23, 9, (150, 120, 80, 255)), c.thick(13, 7, 19, 7, (150, 120, 80, 255), 1),
                                    c.blob(16, 19, 3, 3, ramp((180, 60, 50, 255), 3, 0.3))],
@@ -1206,18 +1253,29 @@ def ing_icon(c, iid, name, rng):
 
 
 RUNE_COL = {'rune_ember': (255, 120, 40), 'rune_frost': (150, 220, 255), 'rune_storm': (255, 240, 110), 'rune_edge': (220, 225, 235), 'rune_blood': (220, 40, 50), 'rune_end': (190, 111, 237),
-            'rune_guard': (230, 190, 90), 'rune_hearth': (255, 170, 80), 'rune_life': (120, 230, 120), 'rune_endurance': (150, 170, 210)}
+            'rune_guard': (230, 190, 90), 'rune_hearth': (255, 170, 80), 'rune_life': (120, 230, 120), 'rune_endurance': (150, 170, 210),
+            'rune_master_fire': (255, 90, 50), 'rune_master_ice': (200, 245, 255), 'rune_master_air': (120, 170, 255), 'rune_master_water': (60, 220, 200), 'rune_master_earth': (90, 210, 110)}
 RUNE_GLYPH = {'rune_ember': [(16, 8, 16, 24), (16, 8, 21, 13), (16, 14, 21, 19)], 'rune_frost': [(16, 8, 16, 24), (10, 12, 22, 20), (22, 12, 10, 20)],
               'rune_storm': [(19, 7, 12, 16), (12, 16, 20, 16), (20, 16, 13, 25)], 'rune_edge': [(11, 24, 21, 8), (21, 8, 21, 16)],
               'rune_blood': [(11, 8, 11, 24), (21, 8, 21, 24), (11, 16, 21, 12)], 'rune_guard': [(16, 8, 16, 24), (10, 12, 16, 8), (22, 12, 16, 8)],
               'rune_hearth': [(10, 24, 16, 9), (16, 9, 22, 24), (12, 18, 20, 18)], 'rune_life': [(16, 8, 16, 24), (16, 13, 11, 8), (16, 13, 21, 8)],
               'rune_endurance': [(11, 9, 11, 24), (21, 9, 21, 24), (11, 9, 21, 9), (11, 24, 21, 24)],
-              'rune_end': [(10, 8, 22, 8), (10, 8, 16, 16), (22, 8, 16, 16), (16, 16, 10, 24), (16, 16, 22, 24), (10, 24, 22, 24)]}
+              'rune_end': [(10, 8, 22, 8), (10, 8, 16, 16), (22, 8, 16, 16), (16, 16, 10, 24), (16, 16, 22, 24), (10, 24, 22, 24)],
+              # runy mistrzowskie: romb smoczego serca + znak żywiołu
+              'rune_master_fire': [(16, 7, 21, 16), (21, 16, 16, 25), (16, 25, 11, 16), (11, 16, 16, 7), (16, 11, 16, 21)],
+              'rune_master_ice': [(16, 7, 21, 16), (21, 16, 16, 25), (16, 25, 11, 16), (11, 16, 16, 7), (12, 16, 20, 16), (16, 12, 16, 20)],
+              'rune_master_air': [(16, 7, 21, 16), (21, 16, 16, 25), (16, 25, 11, 16), (11, 16, 16, 7), (18, 11, 14, 16), (14, 16, 18, 21)],
+              'rune_master_water': [(16, 7, 21, 16), (21, 16, 16, 25), (16, 25, 11, 16), (11, 16, 16, 7), (13, 14, 19, 14), (13, 18, 19, 18)],
+              'rune_master_earth': [(16, 7, 21, 16), (21, 16, 16, 25), (16, 25, 11, 16), (11, 16, 16, 7), (13, 19, 19, 19), (16, 13, 16, 19)]}
 
 
 def rune_icon(c, iid):
     """Płaski kamień z wyrytym, świecącym znakiem w kolorze żywiołu."""
     c.blob(16, 16, 11, 12, ramp((96, 98, 108, 255), 5, 0.42))
+    if iid.startswith('rune_master_'):   # złota obwódka run mistrzowskich
+        for a in range(40):
+            ang = a / 40 * math.tau
+            c.px(16 + math.cos(ang) * 10.5, 16 + math.sin(ang) * 11.5, (225, 185, 80, 255))
     col = RUNE_COL.get(iid, (200, 200, 255))
     glow = (col[0], col[1], col[2], 90)
     for (x0, y0, x1, y1) in RUNE_GLYPH.get(iid, [(16, 8, 16, 24)]):
@@ -1295,6 +1353,21 @@ def saddlebags_icon(c):
         c.vline(x + 5, y + 2, y + 9, leather[0])
         c.rect(x + 4, y + 6, x + 6, y + 8, hx('#c4a267'))
         c.px(x + 5, y + 7, leather[0])
+
+
+def troll_beard(c):
+    """Omszała broda prastarego trolla: kępa mchu z pasmami porostów i korzonkami młodego świerka."""
+    moss = ramp(hx('#62722f'), 5, 0.5)
+    c.shaded(c.mask_poly([(7, 8), (25, 8), (27, 13), (23, 22), (19, 28), (16, 30), (13, 27), (9, 21), (5, 13)]), moss)
+    for x0, y0, x1, y1 in ((9, 14, 8, 22), (12, 17, 12, 27), (16, 18, 16, 29), (20, 17, 21, 26), (23, 14, 24, 20)):
+        c.line(x0, y0, x1, y1, moss[1])
+    for x, y in ((11, 11), (18, 12), (22, 10), (14, 21)):
+        c.px(x, y, moss[4])
+    c.hline(8, 24, 8, hx('#4a4a30'))
+    tree = ramp(hx('#36602c'), 4, 0.4)   # świerczek wplątany w brodę
+    c.vline(20, 2, 9, hx('#584938'))
+    for k, (cy, rx) in enumerate(((7, 3), (5, 2.2), (3, 1.4))):
+        c.poly([(20 - rx, cy + 1), (20, cy - 2), (20 + rx, cy + 1)], tree[1 + k])
 
 
 def red_vein_ore(c, rng):

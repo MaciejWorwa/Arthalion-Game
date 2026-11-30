@@ -367,7 +367,7 @@ namespace Arthalion
                         if (string.IsNullOrEmpty(g)) break;
                         pc.god = g; Msg("Twoim patronem zostaje " + (db.God(g)?.name ?? g) + ".", MsgType.Good); break;
                     }
-                case "licence": if (!pc.licences.Contains(arg)) pc.licences.Add(arg); break;
+                case "licence": TryGrantPriestMark(arg); break;
                 case "heal":
                     if (ScentRefused(npc)) { EndDialogue(); break; }
                     if (string.IsNullOrEmpty(arg)) { pc.hp = stats.MaxHp; Msg("Twoje rany zostają opatrzone.", MsgType.Good); }
@@ -502,6 +502,15 @@ namespace Arthalion
         }
 
         // ================================================================= religia: inicjacja kapłańska
+        bool TryGrantPriestMark(string element)
+        {
+            var licences = state.pc.licences;
+            if (licences.Count != 0 || string.IsNullOrEmpty(element)) return false;
+            licences.Add(element);
+            if (Var("mark_lost") > 0) SetVar("mark_lost", 0);
+            return true;
+        }
+
         void Initiate(string god)
         {
             var pc = state.pc;
@@ -509,7 +518,7 @@ namespace Arthalion
             if (g == null) return;
             if (pc.licences.Count > 0 && !pc.licences.Contains(g.element)) { Msg("Masz już Znamię innego boga. Żaden kult nie przyjmie sługi dwóch panów.", MsgType.Bad); return; }
             if (pc.licences.Contains(g.element)) { Msg("Już nosisz Znamię " + db.GodGen(g.id) + ".", MsgType.Info); return; }
-            pc.licences.Add(g.element);
+            if (!TryGrantPriestMark(g.element)) return;
             pc.god = god;
             pc.faith = Math.Max(pc.faith, 45);
             pc.heresy = Math.Max(0, pc.heresy - 30);

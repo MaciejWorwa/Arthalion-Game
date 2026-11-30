@@ -83,6 +83,14 @@ namespace Arthalion
             return 1f;
         }
 
+        public static string BuyPriceChangeText(float factor)
+        {
+            double percent = Math.Round((factor - 1f) * 100f, 1);
+            if (percent == 0) return "bez zmian";
+            string amount = Math.Abs(percent).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',');
+            return "o " + amount + (percent < 0 ? "% taniej" : "% drożej");
+        }
+
         public int BuyPrice(string shopId, string itemId)
         {
             var d = db.Item(itemId);
@@ -454,7 +462,7 @@ namespace Arthalion
             float skill = CraftSkill("alchemy");
             if (skill < r.skill) return 0;
             float chance = 0.5f + (skill - r.skill) * 0.015f + (stats.Attr("percepcja") - 5) * 0.03f + stats.Mod("alchemy_luck");
-            return U.Clamp(chance, 0f, 1f);
+            return U.Clamp(chance, 0f, MaxRollChance);
         }
 
         public const int CraftQualityOne = 45, CraftQualityTwo = 70;
@@ -557,7 +565,7 @@ namespace Arthalion
                 if (opt != null) { RemoveItem(opt, 1); q++; }
                 if (rng.Chance(1f - successChance))
                 {
-                    TrainSkill("alchemy", 0.4f, r.skill + 15);
+                    TrainSkill("alchemy", 0.5f, r.skill + 15);
                     return "Mikstura mętnieje i syczy – coś poszło nie tak. Składniki zmarnowane.";
                 }
             }
@@ -572,7 +580,7 @@ namespace Arthalion
             AddItem(r.product, r.count, true, q);
             // przyrost zależy od trudności receptury względem umiejętności – proste wyroby przestają uczyć
             string craftSkill = station == "alchemy" ? "alchemy" : station == "cooking" ? "survival" : "smithing";
-            TrainSkill(craftSkill, station == "alchemy" ? 0.6f : station == "forge" ? 1.0f : 0.3f, r.skill + 15);
+            TrainSkill(craftSkill, station == "alchemy" ? 0.75f : station == "forge" ? 1.0f : 0.3f, r.skill + 15);
             int cxp = CraftXp(r, stats.Skill(craftSkill));
             if (cxp > 0) GainXp(cxp);
             Msg("Praca zajęła " + DurEnd(minutes), MsgType.Info);

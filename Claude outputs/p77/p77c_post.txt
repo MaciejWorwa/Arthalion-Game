@@ -1,0 +1,4 @@
+150f3cf9ffc6 Assets/Resources/Arthalion/Data/monsters.json
+78d1b11db7be Tools/Tests/CoreTest/Program.cs
+1f6a20475edd Tools/datagen/gen_monsters.py
+a24e07ea7d17 docs/NOTATKI_PROJEKTOWE.md

@@ -579,7 +579,9 @@ namespace Arthalion
                 loc = level.locationId, kingdom = ar.kingdom, hours = ar.hours, releaseAt = NowMinutes + ar.hours * 60, tier = Math.Max(1, ar.tier),
                 cellX0 = level.jailX0, cellY0 = level.jailY0, cellX1 = level.jailX1, cellY1 = level.jailY1
             };
-            if (!(FindFreeSpotNear(level.entries["jail"], p => j.InCell(p.x, p.y)) is P2 cell))
+            // areszt mógł zostać na mapie bez celi (np. zmiana lokacji przy otwartym oknie aresztu) – wtedy dyby
+            if (!level.entries.TryGetValue("jail", out var jailEntry) || level.jailX0 < 0
+                || !(FindFreeSpotNear(jailEntry, p => j.InCell(p.x, p.y)) is P2 cell))
             {
                 Stocks(ar);
                 if (ar.wanted) ClearWanted(ar.kingdom);
