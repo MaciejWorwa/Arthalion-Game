@@ -202,7 +202,6 @@ namespace Arthalion
             var cands = ContractCandidates(ld, ContractRadiusKm, state.pc.level + 2, LandPlan);
             if (cands.Count(cd => cd.t.type != "deliver") < n + 2) cands = ContractCandidates(ld, ContractRadiusKm * 2, state.pc.level + 4, LandPlan);
 
-            bool hunted = false;
             // od 10. poziomu jedno z nowych ogłoszeń jest trudne – o ile w okolicy są odpowiednio silni przeciwnicy
             // (osobne losowanie, więc reszta tablicy dobiera się jak dotąd)
             if (n > 0 && state.pc.level >= HardContractMinLevel)
@@ -214,15 +213,12 @@ namespace Arthalion
                     foreach (var k in ContractKeys(hard)) usedKeys.Add(k);
                     state.contracts.Add(hard);
                     n--;
-                    hunted = true;
                 }
             }
 
             for (int i = 0; i < n; i++)
             {
                 var pool = cands.Where(cd => !usedKeys.Contains(cd.t.type + ":" + (cd.target ?? "")) && (cd.t.id == LocalHuntTemplate || !usedTemplates.Contains(cd.t.id))).ToList();
-                // ostatnie miejsce w tygodniu, a jeszcze bez polowania – polowanie, o ile w okolicy jest na co
-                if (i == n - 1 && !hunted && pool.Any(cd => cd.t.type == "hunt")) pool = pool.Where(cd => cd.t.type == "hunt").ToList();
                 if (pool.Count == 0) break;
                 float total = pool.Sum(cd => cd.w), roll = r.Float() * total;
                 var pick = pool[pool.Count - 1];
@@ -231,7 +227,6 @@ namespace Arthalion
                 if (c == null) { cands.Remove(pick); i--; continue; }
                 usedKeys.Add(ContractKey(c));
                 if (pick.t.id != LocalHuntTemplate) usedTemplates.Add(pick.t.id);
-                if (c.type == "hunt") hunted = true;
                 state.contracts.Add(c);
             }
         }

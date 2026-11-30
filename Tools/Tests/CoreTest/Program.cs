@@ -8969,15 +8969,17 @@ class Program {
         var g = NG(level, 40 + level);
         int lvBoards = 0, lvHard = 0;
         foreach (var l in boardsLocs)
+        {
+          bool anyHunt = false;
           for (int w = 0; w < 3; w++)
           {
             var fresh = Week(g, l.id, w);
+            if (fresh.Any(c => c.type == "hunt")) anyHunt = true;
             boardsWeeks++; lvBoards++;
             if (fresh.Count > 3) overThree++;
             var hc = fresh.Where(c => c.hard).ToList();
             if (hc.Count > 1) tooMany++;
             if (hc.Count == 1) { withHard++; lvHard++; }
-            if (level >= 20) { highBoards++; if (!g.BoardContracts(l.id).Any(c => c.type == "hunt")) { highNoHunt++; if (Environment.GetEnvironmentVariable("HARD_DUMP") != null) Console.WriteLine("    bez polowania: " + level + " " + l.id + " (cap " + g.BoardHuntCap(l.id) + "): " + string.Join(" | ", g.BoardContracts(l.id).Select(c => c.title))); } }
             foreach (var c in fresh.Where(c => c.type == "hunt"))
               foreach (var goal in g.HuntGoals(c)) {
                 var md = db.Monster(goal.target);
@@ -8997,6 +8999,9 @@ class Program {
             }
             foreach (var c in fresh) c.deadlineDay = -1;
           }
+          // polowań nie wymuszamy co tydzień (liczy się różnorodność), ale w ciągu 3 tygodni wysoki poziom wciąż je dostaje
+          if (level >= 20) { highBoards++; if (!anyHunt) { highNoHunt++; if (Environment.GetEnvironmentVariable("HARD_DUMP") != null) Console.WriteLine("    bez polowania w 3 tygodnie: " + level + " " + l.id + " (cap " + g.BoardHuntCap(l.id) + ")"); } }
+        }
         perLevel.Add("poz. " + level + ": " + lvHard + "/" + lvBoards);
       }
       Console.WriteLine($"  trudne kontrakty: {withHard}/{boardsWeeks} tablic ({string.Join(", ", perLevel)}), jeden rodzaj {single}, kilka {multi}, różnych tytułów {hardTitles.Count}");
@@ -9006,8 +9011,8 @@ class Program {
       Check(notHard == 0, "trudny kontrakt ma co najmniej 2,5× siłę typowej istoty poziomu odniesienia (" + notHard + ")");
       Check(unreachable == 0, "cele kontraktów są w świecie (" + unreachable + ")");
       Check(withHard * 10 >= boardsWeeks * 6, "większość tablic od 10. poziomu ma trudny kontrakt (" + withHard + "/" + boardsWeeks + ")");
-      Check(highNoHunt * 20 <= highBoards, "od 20. poziomu tablice nadal mają polowania – na najsilniejsze istoty świata albo okolicy (bez polowań: " + highNoHunt + "/" + highBoards + ")");
-      Console.WriteLine("    najsilniejsze odradzające się istoty: poziom " + NG(1, 1).HuntLevelCap + "; od 20. poziomu tablic bez polowania: " + highNoHunt + "/" + highBoards);
+      Check(highNoHunt * 20 <= highBoards, "od 20. poziomu tablice nadal mają polowania – na najsilniejsze istoty świata albo okolicy (bez polowań w 3 tygodnie: " + highNoHunt + "/" + highBoards + ")");
+      Console.WriteLine("    najsilniejsze odradzające się istoty: poziom " + NG(1, 1).HuntLevelCap + "; od 20. poziomu tablic bez polowania w 3 tygodnie: " + highNoHunt + "/" + highBoards);
       Check(multi > 0 && single > 0, "trudne kontrakty: jeden rodzaj i kilka rodzajów");
       Check(bosses == 0, "kontrakty nie powielają bossów z zadań – tylko istoty, które się odradzają (" + bosses + ")");
       Check(cheaper * 10 <= cmp, "trudny kontrakt płaci i daje PD więcej niż zwykłe polowanie z tej samej tablicy (" + cheaper + "/" + cmp + ")");
