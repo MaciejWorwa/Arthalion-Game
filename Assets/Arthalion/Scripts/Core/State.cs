@@ -212,8 +212,20 @@ namespace Arthalion
         public string recipientName, recipientTitle, recipientRole, recipientRace, recipientGender, recipientNpc;
         public bool accepted, done, abandoned;
         public ContractOutcome outcome;
+        // kilka rodzajów celów w jednym kontrakcie (trudne kontrakty); puste – jeden cel: target/count/progress.
+        // Przy kilku celach target to pierwszy z nich, a count/progress to sumy (postęp każdego celu najwyżej do jego liczby).
+        public List<ContractGoal> goals = new List<ContractGoal>();
+        public bool hard;   // trudny kontrakt od 10. poziomu – tylko do doboru tablicy, interfejs go nie wyróżnia
 
         public bool IsInHistory(int day) => done && endDay >= 0 && endDay >= day - Calendar.DaysPerYear;
+    }
+
+    /// <summary>Jeden z celów kontraktu wielocelowego: istota, ile sztuk i ile już ubito.</summary>
+    [Serializable]
+    public class ContractGoal
+    {
+        public string target;
+        public int count, progress;
     }
 
     [Serializable]

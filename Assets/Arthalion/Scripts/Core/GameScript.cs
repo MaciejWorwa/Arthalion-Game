@@ -791,7 +791,8 @@ namespace Arthalion
                 CheckQuestProgress(qs);
             });
             foreach (var c in state.contracts)
-                if (c.accepted && !c.done && c.type == "hunt" && c.target == md.id) { c.progress++; if (c.progress >= c.count) Msg("Kontrakt wypełniony: " + c.title + ". Wróć po zapłatę do " + LocName(c.giverLocation) + ".", MsgType.Quest); }
+                if (c.accepted && !c.done && c.type == "hunt" && CountContractKill(c, md.id) && c.progress >= c.count)
+                    Msg("Kontrakt wypełniony: " + c.title + ". Wróć po zapłatę do " + LocName(c.giverLocation) + ".", MsgType.Quest);
         }
 
         void OnTalkHook(string npcId)
@@ -1340,12 +1341,19 @@ namespace Arthalion
                 SetVar(key, 1);
                 GenerateContracts(locId, 3);
             }
-            foreach (var c in state.contracts) if (c.giverLocation == locId && !c.done && (c.accepted || c.deadlineDay >= state.time.day)) res.Add(c);
+            foreach (var c in state.contracts)
+            {
+                if (c.giverLocation != locId || c.done || !(c.accepted || c.deadlineDay >= state.time.day)) continue;
+                // nieprzyjęte ogłoszenie na istotę, która już zginęła i nie wróci – zdjęte z tablicy
+                if (!c.accepted && !ContractStillPossible(c)) { c.deadlineDay = state.time.day - 1; continue; }
+                res.Add(c);
+            }
             return res;
         }
 
         string TargetName(ContractState c)
         {
+            if (c.type == "hunt" && c.goals != null && c.goals.Count > 1) return string.Join(", ", c.goals.Select(g => db.Monster(g.target)?.name ?? g.target));
             if (c.type == "hunt") return db.Monster(c.target)?.name ?? c.target;
             if (c.type == "gather") return db.ItemName(c.target);
             return LocName(c.destLocation);

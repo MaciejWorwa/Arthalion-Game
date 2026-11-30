@@ -217,6 +217,10 @@ C = [
  {"id":"gather_meat","type":"gather","title":"Mięso na zimę","text":"Karczma potrzebuje surowego mięsa na zimę. Sztuk: {count}. Zapłata: {reward}.","targets":["raw_meat"],"minCount":4,"maxCount":8,"rewardPer":5,"xp":20},
  # polowania na istoty z okolicy tablicy – cel, liczba, nagroda i tekst dobierane w grze (Game.GenerateContracts)
  {"id":"hunt_local","type":"hunt","title":"","text":"","targets":[],"minCount":1,"maxCount":1,"rewardPer":0,"xp":0},
+ # trudne polowania od 10. poziomu postaci (silniejsze istoty, więcej sztuk, kilka rodzajów) – wszystko dobierane w grze (Game.MakeHardContract)
+ {"id":"hunt_hard","type":"hunt","title":"","text":"","targets":[],"minCount":1,"maxCount":1,"rewardPer":0,"xp":0},
+ # nazwani przeciwnicy, za których tablica może wyznaczyć nagrodę w trudnym kontrakcie – tylko póki żyją w swoim stałym miejscu (Game.NamedSpots)
+ {"id":"hunt_named","type":"hunt","title":"","text":"","targets":["bandit_leader","goblin_warlord","kurrak","skamienialy_drwal","cult_leader","corrupted_drenir","plague_troll_boss","great_vulture","morgras_chieftain","lanar_colossus","lich"],"minCount":1,"maxCount":1,"rewardPer":0,"xp":0},
  {"id":"deliver","type":"deliver","title":"Przesyłka – {dest}","text":"Zapieczętowana paczka do rąk własnych. Adresat: {recipient} ({dest}). Zapłata przy odbiorze: {reward}.","rewardPer":15,"xp":40}
 ]
 write("contracts", C)

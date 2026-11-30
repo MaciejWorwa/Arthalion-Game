@@ -1141,7 +1141,7 @@ namespace Arthalion.UnityGame
                 GUI.Label(new Rect(row.x + 10, row.y + 4, row.width - 180, 22), "<b>" + c.title + "</b>" + (c.accepted ? UIStyle.Col("  (przyjęty)", UIStyle.good) : ""), UIStyle.label);
                 GUI.Label(new Rect(row.x + 10, row.y + 26, row.width - 180, 40), c.text, UIStyle.wrapSmall);
                 ContractHintLine(c, new Rect(row.x + 10, row.y + 66, row.width - 180, 18));
-                string prog = c.type == "hunt" ? "Postęp: " + c.progress + "/" + c.count : c.type == "gather" ? "Masz: " + game.CountItem(c.target) + "/" + c.count : "Dostarcz do: " + game.LocName(c.destLocation);
+                string prog = c.type == "deliver" ? "Dostarcz do: " + game.LocName(c.destLocation) : game.ContractProgressText(c);
                 int days = c.accepted ? c.deadlineDay - game.state.time.day : Math.Max(7, Math.Max(c.completionDays, c.deadlineDay - game.state.time.day));
                 GUI.Label(new Rect(row.x + 10, row.y + 84, row.width - 180, 18), UIStyle.Col(prog + " · nagroda " + c.reward + " " + db.config.currencyShort + " · termin: " + Math.Max(0, days) + " dni", UIStyle.dim), UIStyle.labelSmall);
                 if (!c.accepted) { if (GUI.Button(new Rect(row.xMax - 160, row.y + 26, 150, 32), "Przyjmij", UIStyle.buttonSmall)) game.AcceptContract(c); }

@@ -892,7 +892,7 @@ namespace Arthalion.UnityGame
                     if (!c.done) ContractHintLine(c, new Rect(row.x + 10, row.y + 64, row.width - 180, 18));
                     if (!c.done)
                     {
-                        string prog = c.type == "hunt" ? "Postęp: " + c.progress + "/" + c.count : c.type == "gather" ? "Masz: " + game.CountItem(c.target) + "/" + c.count : "Cel: " + game.LocName(c.destLocation);
+                        string prog = c.type == "deliver" ? "Cel: " + game.LocName(c.destLocation) : game.ContractProgressText(c);
                         int left = c.deadlineDay - game.state.time.day;
                         GUI.Label(new Rect(row.x + 10, row.y + 84, row.width - 180, 18), UIStyle.Col(prog + " · zlecający: " + game.LocName(c.giverLocation) + " · nagroda " + c.reward + " " + db.config.currencyShort + " · " + (left >= 0 ? "zostało " + left + " dni" : "po terminie"), left < 2 ? UIStyle.bad : UIStyle.dim), UIStyle.labelSmall);
                         var br = new Rect(row.xMax - 160, row.y + 28, 150, 28);

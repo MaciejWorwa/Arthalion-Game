@@ -2693,6 +2693,7 @@ class Program {
     if (args.Contains("--goblins")) { GoblinMushroomChecks(db); Console.WriteLine(fails == 0 ? "OK" : "BŁĘDY: " + fails); return fails == 0 ? 0 : 1; }
     if (args.Contains("--red-steel")) { RedSteelChecks(db); Console.WriteLine(fails == 0 ? "OK" : "BŁĘDY: " + fails); return fails == 0 ? 0 : 1; }
     if (args.Contains("--festivals")) { FestivalChecks(db); Console.WriteLine(fails == 0 ? "OK" : "BŁĘDY: " + fails); return fails == 0 ? 0 : 1; }
+    if (args.Contains("--contracts-level")) { ContractLevelChecks(db); Console.WriteLine(fails == 0 ? "OK" : "BŁĘDY: " + fails); return fails == 0 ? 0 : 1; }
     if (args.Contains("--part76")) { Part76Checks(db); Console.WriteLine(fails == 0 ? "OK" : "BŁĘDY: " + fails); return fails == 0 ? 0 : 1; }
     if (args.Contains("--part74")) { Part74Checks(db); Console.WriteLine(fails == 0 ? "OK" : "BŁĘDY: " + fails); return fails == 0 ? 0 : 1; }
     if (args.Contains("--part70")) { Part70Checks(db); Console.WriteLine(fails == 0 ? "OK" : "BŁĘDY: " + fails); return fails == 0 ? 0 : 1; }
@@ -7662,6 +7663,7 @@ class Program {
     Part74Checks(db);
     FestivalChecks(db);
     Part76Checks(db);
+    ContractLevelChecks(db);
     // 10. odmiana imion bogów: „Ołtarz Pansusa”, nie „Ołtarz Pansus”
     foreach (var g in db.gods.Values) Check(db.GodGen(g.id) != g.name || g.id == "none", "brak dopełniacza dla boga " + g.id);
     Console.WriteLine(fails == 0 ? "WSZYSTKIE TESTY OK" : ("BŁĘDY: " + fails));
@@ -8929,6 +8931,136 @@ class Program {
   }
 
   // ---------------------------------------------------------------- część 76: sprzęt maga, pancerze, kość i róg, amunicja, runy mistrzowskie
+  // ---------------------------------------------------------------- kontrakty dopasowane do postaci
+  static void ContractLevelChecks(GameDB db) {
+    try {
+      var boardsLocs = db.locations.Values.Where(x => x.features.Contains("notice")).ToList();
+      Game NG(int level, int seed) {
+        var g0 = new Game(db);
+        g0.NewGame(new Game.NewGameOptions { name = "Najemnik", race = "human", profession = "mercenary", homeland = "ligort", seed = seed });
+        g0.state.pc.level = level;
+        foreach (var l in db.locations.Values) if (l.hidden && string.IsNullOrEmpty(l.reqFlag)) g0.Loc(l.id).discovered = true;
+        return g0;
+      }
+      List<ContractState> Week(Game g0, string loc, int week) {
+        g0.state.time.day = week * 7;
+        var before = new HashSet<string>(g0.state.contracts.Select(c => c.id));
+        g0.BoardContracts(loc);
+        return g0.state.contracts.Where(c => !before.Contains(c.id)).ToList();
+      }
+      // 1) poziom 9: bez trudnych; zapłata za sztukę rośnie z poziomem i siłą
+      {
+        var g = NG(9, 31);
+        int hard = 0;
+        foreach (var l in boardsLocs) for (int w = 0; w < 2; w++) hard += Week(g, l.id, w).Count(c => c.hard);
+        Check(hard == 0, "przed 10. poziomem nie ma trudnych kontraktów (" + hard + ")");
+        Check(Game.KillBounty(db.Monster("wolf")) < Game.KillBounty(db.Monster("bear")) && Game.KillBounty(db.Monster("bear")) < Game.KillBounty(db.Monster("mountain_troll"))
+          && Game.KillBounty(db.Monster("mountain_troll")) < Game.KillBounty(db.Monster("mammoth_rider")), "zapłata za sztukę rośnie z poziomem i siłą istoty");
+        Check(Game.KillBounty(db.Monster("hunter_archer")) > Game.KillBounty(db.Monster("forest_troll")) && Game.KillBounty(db.Monster("thought_thief")) < Game.KillBounty(db.Monster("morgras")),
+          "przy tym samym poziomie silniejsza istota jest warta więcej");
+      }
+      // 2) poziomy 10–20: jedno trudne z każdych trzech nowych (o ile są cele), nic na istoty ≥10 poziomów słabsze, cele żywe i osiągalne
+      int boardsWeeks = 0, withHard = 0, single = 0, multi = 0, named = 0, weak = 0, notHard = 0, unreachable = 0, tooMany = 0, cheaper = 0, cmp = 0, overThree = 0;
+      var hardTitles = new HashSet<string>(); string sampleMulti = null, sampleNamed = null;
+      var perLevel = new List<string>();
+      foreach (int level in new[] { 10, 12, 15, 20 })
+      {
+        var g = NG(level, 40 + level);
+        int lvBoards = 0, lvHard = 0;
+        foreach (var l in boardsLocs)
+          for (int w = 0; w < 3; w++)
+          {
+            var fresh = Week(g, l.id, w);
+            boardsWeeks++; lvBoards++;
+            if (fresh.Count > 3) overThree++;
+            var hc = fresh.Where(c => c.hard).ToList();
+            if (hc.Count > 1) tooMany++;
+            if (hc.Count == 1) { withHard++; lvHard++; }
+            foreach (var c in fresh.Where(c => c.type == "hunt"))
+              foreach (var goal in g.HuntGoals(c)) {
+                var md = db.Monster(goal.target);
+                if (md == null || level - md.level >= Game.WeakTargetLevelGap) { weak++; Console.WriteLine("    za słaby cel: " + l.id + " poz. " + level + " " + c.title); }
+                bool alive = g.IsNamedTarget(goal.target) ? g.NamedSpots(goal.target, l.id).Count > 0 : g.MonsterSpots(goal.target, l.id).Count > 0;
+                if (!alive) { unreachable++; Console.WriteLine("    cel nie do znalezienia: " + l.id + " " + goal.target); }
+              }
+            foreach (var c in hc) {
+              hardTitles.Add(c.title);
+              if (!g.IsHardFor(g.HuntGoals(c), level)) { notHard++; Console.WriteLine("    za łatwy: " + l.id + " " + c.title + " " + c.text); }
+              if (c.goals.Count > 1) { multi++; if (sampleMulti == null && !g.IsNamedTarget(c.target)) sampleMulti = c.title + " – " + c.text + " " + c.hint + " (" + c.completionDays + " dni, " + c.xp + " PD)"; }
+              else single++;
+              if (g.IsNamedTarget(c.target)) { named++; if (sampleNamed == null) sampleNamed = c.title + " – " + c.text + " " + c.hint + " (" + c.completionDays + " dni, " + c.xp + " PD)"; }
+              foreach (var o in fresh.Where(o => !o.hard && o.type == "hunt")) { cmp++; if (o.reward >= c.reward || o.xp >= c.xp) cheaper++; }
+              if (c.hint == null || c.hintLocs.Count == 0 || c.completionDays < 14) Console.WriteLine("    trudny bez wskazówki/terminu: " + c.title);
+              if (Environment.GetEnvironmentVariable("HARD_DUMP") != null) Console.WriteLine("    [" + level + " " + l.id + "] " + c.title + " – " + c.text + " " + c.hint + " (" + c.completionDays + " dni, " + c.xp + " PD)");
+            }
+            foreach (var c in fresh) c.deadlineDay = -1;
+          }
+        perLevel.Add("poz. " + level + ": " + lvHard + "/" + lvBoards);
+      }
+      Console.WriteLine($"  trudne kontrakty: {withHard}/{boardsWeeks} tablic ({string.Join(", ", perLevel)}), jeden rodzaj {single}, kilka {multi}, nazwani {named}, różnych tytułów {hardTitles.Count}");
+      if (sampleMulti != null) Console.WriteLine("    np. " + sampleMulti);
+      if (sampleNamed != null) Console.WriteLine("    np. " + sampleNamed);
+      Check(weak == 0, "brak nowych kontraktów na istoty o 10+ poziomów słabsze (" + weak + ")");
+      Check(tooMany == 0 && overThree == 0, "najwyżej jeden trudny kontrakt i trzy nowe ogłoszenia na tydzień");
+      Check(notHard == 0, "trudny kontrakt ma co najmniej 2,5× siłę typowej istoty poziomu postaci (" + notHard + ")");
+      Check(unreachable == 0, "cele kontraktów są w świecie (" + unreachable + ")");
+      Check(withHard * 2 >= boardsWeeks, "większość tablic od 10. poziomu ma trudny kontrakt (" + withHard + "/" + boardsWeeks + ")");
+      Check(multi > 0 && named > 0 && single > 0, "trudne kontrakty: jeden rodzaj, kilka rodzajów i nazwani przeciwnicy");
+      Check(cheaper * 10 <= cmp, "trudny kontrakt płaci i daje PD więcej niż zwykłe polowanie z tej samej tablicy (" + cheaper + "/" + cmp + ")");
+
+      // 3) nazwany przeciwnik: tylko póki żyje; ogłoszenie znika, gdy zginie przed przyjęciem
+      {
+        var g = NG(11, 77);
+        Check(g.NamedSpots("plague_troll_boss", "slonogrod").Count == 1, "Utopiec z doków czeka w podziemiach Słonogrodu");
+        var c = new ContractState { id = "named_test", template = Game.HardHuntTemplate, type = "hunt", target = "plague_troll_boss", count = 1, giverLocation = "slonogrod", deadlineDay = 30, hard = true };
+        g.state.contracts.Add(c);
+        g.state.time.day = 0;
+        Check(g.BoardContracts("slonogrod").Contains(c), "ogłoszenie o żywym nazwanym przeciwniku wisi na tablicy");
+        var depth = db.Location("slonogrod").dungeon.levels;
+        var ls = new LevelState { depth = depth };
+        ls.deadSpawns.Add(9000 + depth); ls.respawnDay[9000 + depth] = int.MaxValue;
+        g.Loc("slonogrod").levels[depth.ToString()] = ls;
+        Check(g.NamedSpots("plague_troll_boss", "slonogrod").Count == 0, "pokonany na stałe nazwany przeciwnik nie ma już miejsca");
+        Check(!g.BoardContracts("slonogrod").Contains(c), "nieprzyjęte ogłoszenie o pokonanym przeciwniku znika z tablicy");
+        int again = 0;
+        foreach (var l in boardsLocs) for (int w = 0; w < 4; w++) again += Week(g, l.id, w).Count(x => g.HuntGoals(x).Any(y => y.target == "plague_troll_boss"));
+        Check(again == 0, "nie ma nowych kontraktów na pokonanego nazwanego przeciwnika");
+        // przeciwnik z jednym miejscem w świecie, już zabity – też nie
+        var g2 = NG(12, 78);
+        Check(g2.NamedSpots("great_vulture", "veymark").Count > 0, "Wielki Sęp na Bastionie Sępów");
+        g2.state.pc.killsByType["great_vulture"] = 1;
+        Check(g2.NamedSpots("great_vulture", "veymark").Count == 0, "zabity Wielki Sęp nie wraca na tablice");
+      }
+
+      // 4) kilka rodzajów: postęp każdego celu osobno, rozliczenie po wszystkich, zapis
+      {
+        var g = NG(12, 90);
+        var c = new ContractState { id = "multi_test", template = Game.HardHuntTemplate, type = "hunt", target = "ghoul", count = 3, giverLocation = "walenhall", accepted = true, deadlineDay = 50, hard = true,
+          goals = new List<ContractGoal> { new ContractGoal { target = "ghoul", count = 2 }, new ContractGoal { target = "wraith", count = 1 } } };
+        g.state.contracts.Add(c);
+        var hook = typeof(Game).GetMethod("OnKillHook", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        foreach (var id in new[] { "ghoul", "ghoul", "ghoul" }) hook.Invoke(g, new object[] { db.Monster(id) });
+        Check(c.progress == 2 && !g.CanTurnIn(c) && g.ContractProgressText(c) == "Postęp: Ghul 2/2, Upiór 0/1", "nadmiarowe sztuki jednego celu nie liczą się za inny (" + g.ContractProgressText(c) + ")");
+        g.LoadFromJson(g.SaveToJson());
+        c = g.state.contracts.Single(x => x.id == "multi_test");
+        Check(c.goals.Count == 2 && c.goals[0].progress == 2 && c.hard, "cele i postęp przetrwały zapis");
+        int before = g.log.Count(m => m.text.StartsWith("Kontrakt wypełniony"));
+        hook.Invoke(g, new object[] { db.Monster("wraith") });
+        hook.Invoke(g, new object[] { db.Monster("wraith") });
+        Check(c.progress == 3 && g.CanTurnIn(c) && g.log.Count(m => m.text.StartsWith("Kontrakt wypełniony")) == before + 1, "kontrakt wypełniony po ostatnim celu, komunikat raz");
+        int gold = g.state.pc.gold; g.TurnInContract(c);
+        Check(c.done && g.state.pc.gold == gold + c.reward, "rozliczenie kontraktu wielocelowego");
+        // nagroda: więcej sztuk i silniejsze cele – więcej talorów i PD
+        var a = new ContractState { type = "hunt", target = "ghoul", count = 2 };
+        var b = new ContractState { type = "hunt", target = "ghoul", count = 4 };
+        var t = new ContractState { type = "hunt", target = "mountain_troll", count = 2 };
+        var scale = typeof(Game).GetMethod("ScaleHuntReward", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        foreach (var x in new[] { a, b, t }) scale.Invoke(g, new object[] { x });
+        Check(b.reward > a.reward && b.xp > a.xp && t.reward > a.reward && t.xp > a.xp, "nagroda i PD rosną z liczbą i siłą celów");
+      }
+      Console.WriteLine("  kontrakty dopasowane do postaci: OK (poziom celów, trudne kontrakty, nazwani, kilka rodzajów, nagrody)");
+    } catch (Exception e) { Check(false, "kontrakty dopasowane do postaci: " + e); }
+  }
   static void Part76Checks(GameDB db) {
     try {
       int seed = 750;
