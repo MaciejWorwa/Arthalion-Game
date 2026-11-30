@@ -2293,6 +2293,10 @@ class Program {
       Check(workshop != null && workshop.Covers(carver.x, carver.y)
         && Reachable(map, map.entries["gate"], new P2(carver.x, carver.y)),
         "Thrandur stoi pod dostępnym zadaszeniem dla ziarna " + seed);
+      var anvil = map.objects.SingleOrDefault(o => o.kind == "station" && o.data == "forge");
+      Check(anvil != null && workshop != null && workshop.Covers(anvil.x, anvil.y)
+        && Reachable(map, map.entries["gate"], anvil.Pos()),
+        "pracownia Thrandura ma dostępne kowadło dla ziarna " + seed);
     }
     var game = new Game(db);
     game.NewGame(new Game.NewGameOptions { race = "drimhar", profession = "mercenary", homeland = "ligort", seed = 31 });
@@ -9166,6 +9170,26 @@ class Program {
       float plain = Avg("arrows"), obs = Avg("arrows_obsidian");
       Check(obs > plain + 1.2f, "obsydianowy grot zadaje więcej obrażeń (" + plain.ToString("0.0") + " → " + obs.ToString("0.0") + ")");
 
+      var obsidianSmith = NG("blacksmith", "dwarf");
+      var obsidianRecipes = new[] { "f_morgras_sword", "f_arrows_obsidian", "f_bolts_obsidian" };
+      Check(!obsidianSmith.KnownRecipes("forge").Any(r => obsidianRecipes.Contains(r.id)), "receptury obsydianowe są nieznane na początku");
+      obsidianSmith.SetVar("forgehint_born", 1);
+      Check(obsidianRecipes.All(id => obsidianSmith.UnknownRecipes("forge").Any(r => r.id == id)), "wskazówka o Bornie odsłania trzy receptury obsydianowe");
+      Go(obsidianSmith, "kazalfell");
+      obsidianSmith.StartDialogue(Npc(obsidianSmith, "born"));
+      Select(obsidianSmith, "morgras");
+      Check(!obsidianSmith.dialogue.options.Any(o => (o.act ?? "").Contains("recipe:")), "Born wymaga okazania odłamka obsydianu");
+      Select(obsidianSmith, "start");
+      obsidianSmith.AddItem("obsidian_shard", 1, false);
+      Select(obsidianSmith, "morgras");
+      Select(obsidianSmith, "start", "recipe:f_morgras_sword");
+      Check(obsidianRecipes.All(id => obsidianSmith.CheckCond("recipe:" + id)) && obsidianSmith.CountItem("obsidian_shard") == 1 && !Has(obsidianSmith, "morgras"),
+        "jedno okazanie odłamka uczy miecza, strzał i bełtów z obsydianem");
+      obsidianSmith.state.pc.recipes.RemoveAll(id => id == "f_arrows_obsidian" || id == "f_bolts_obsidian");
+      var savedSmith = new Game(db);
+      savedSmith.LoadFromJson(obsidianSmith.SaveToJson());
+      Check(obsidianRecipes.All(id => savedSmith.CheckCond("recipe:" + id)), "dawny zapis ze znaną recepturą miecza dostaje obie receptury amunicji");
+
       // ---- Szata adepta: koszt energii zaklęć
       var gm = NG("wildmage");
       var spell = db.abilities.Values.First(a => a.kind == "spell" && a.energy >= 10 && a.element == "fire");
@@ -9201,6 +9225,7 @@ class Program {
       carver.hp -= 7;
       int savedHp = carver.hp;
       var playerSpot = gd.player.Pos;
+      gd.level.objects.RemoveAll(o => o.kind == "station" && o.data == "forge");
       gd.level.items.Add(new GroundItem { x = oldSpot.x, y = oldSpot.y, stack = new ItemStack("mammoth_tusk", 1) });
       gd.LoadFromJson(gd.SaveToJson());
       carver = Npc(gd, MapGenerator.ThrandurId);
@@ -9230,6 +9255,20 @@ class Program {
       Check(gd.state.quests["sq_bone_carver"].done && gd.CountItem("horned_helm") == 1 && gd.state.pc.recipes.Contains("f_bone_armor") && gd.state.pc.recipes.Contains("f_horned_helm"), "Kły Prastarych: hełm i 7 receptur");
       int hi = gd.state.pc.inventory.FindIndex(s => s.id == "horned_helm"); gd.UseInventoryItem(hi);
       Check(gd.state.pc.equip.TryGetValue("head", out var hh) && hh?.id == "horned_helm", "Drimhar zakłada Hełm Rogatych Czaszek");
+      var workshop = gd.level.RoofAt(carver.x, carver.y);
+      gd.player.x = workshop.doorX; gd.player.y = workshop.doorY;
+      Check(gd.CanTalkTo(carver) && gd.NearStation("forge"), "po wczytaniu zapisu można rozmawiać z Thrandurem przy działającym kowadle");
+      string openedScreen = null;
+      gd.OnOpenScreen += screen => openedScreen = screen;
+      gd.StartDialogue(carver);
+      Select(gd, "forge");
+      Select(gd, "end", "screen:forge");
+      gd.PC.skills["smithing"] = 35; gd.stats.Recalc();
+      gd.AddItem("orox_horn", 2, false);
+      gd.AddItem("timber", 1, false);
+      gd.AddItem("leather_scraps", 1, false);
+      Check(openedScreen == "forge" && gd.Craft("f_bone_club") && gd.CountItem("bone_club") == 1,
+        "opcja dialogowa Thrandura otwiera działającą kuźnię i pozwala zrobić maczugę z rogu");
 
       // ---- Bormfar → Ithrael: łuska wywerny, smocze zbroje, runy mistrzowskie
       var gi = NG("blacksmith", "dwarf");
@@ -9240,12 +9279,21 @@ class Program {
       gi.EndDialogue();
       Go(gi, "tharwern");
       var ith = Npc(gi, "smith_ithrael");
-      Check(ith.shop == "smith_tharwern", "Ithrael handluje z własnej kuźni");
+      Check(ith.name == "Ithrael Vaelir" && ith.shop == "smith_tharwern" && db.shops[ith.shop].name == "Kuźnia Ithraela Vaelira", "Ithrael Vaelir handluje z własnej kuźni");
+      gi.state.pc.gold = gi.LessonPrice("smithing", 50);
       gi.StartDialogue(ith);
+      Check(gi.dialogue.options.Select(o => o.act == "shop" ? "shop" : o.next).SequenceEqual(new[] { "shop", "forge", "ith_specialty", "ith_training", "ith_talk", "end" }), "Ithrael: handel, kuźnia, trzy tematy i pożegnanie w menu głównym");
+      Select(gi, "ith_training");
+      Check(Has(gi, "teach") && Has(gi, "masters"), "Ithrael: lekcje i mistrzowie pod nauką kowalstwa");
+      Select(gi, "start");
+      Select(gi, "ith_talk");
+      Check(Has(gi, "work") && Has(gi, "weapon") && Has(gi, "rumor"), "Ithrael: zwykłe tematy pod rozmową");
+      Select(gi, "start");
+      Select(gi, "ith_specialty");
       Select(gi, "ith_wyvern");
-      Check(!Has(gi, "start") || !gi.dialogue.options.Any(o => (o.act ?? "").Contains("recipe:f_wyvern_jacket")), "bez łuski wywerny nie ma wzoru");
+      Check(!gi.dialogue.options.Any(o => (o.act ?? "").Contains("recipe:f_wyvern_jacket")), "bez łuski wywerny nie ma wzoru");
       gi.EndDialogue(); gi.AddItem("wyvern_scale", 1, false);
-      gi.StartDialogue(ith); Select(gi, "ith_wyvern"); Select(gi, "start", "recipe:f_wyvern_jacket");
+      gi.StartDialogue(ith); Select(gi, "ith_specialty"); Select(gi, "ith_wyvern"); Select(gi, "ith_specialty", "recipe:f_wyvern_jacket");
       Check(gi.state.pc.recipes.Contains("f_wyvern_jacket"), "Ithrael: wzór kaftana z łusek wywerny");
       gi.state.pc.gold = 1000;
       Select(gi, "ith_dragon"); Select(gi, "ith_dragon_done", "gold:-600");
@@ -9257,18 +9305,19 @@ class Program {
       string tl = gi.dialogue.text;
       Check(tl.Contains("Kazallach") && tl.Contains("Czasie Słońca") && tl.Contains("Smoczych Lasach") && tl.Contains("nów") && tl.Contains("Orlich Gór") && tl.Contains("Czasie Mrozu")
         && tl.Contains("Wichrowych Grzbietach") && tl.Contains("pełny") && tl.Contains("pokój") && tl.Contains("Czasie Burz") && tl.Contains("Atelbornu"), "Ithrael: miejsca i pory wszystkich smoków");
-      Check(gi.state.journal.Any(j => j.Contains("Ithrael Łuskokuj o smokach") && j.Contains("Orle Góry")), "wpis w dzienniku o smokach");
+      Check(gi.state.journal.Any(j => j.Contains("Ithrael Vaelir o smokach") && j.Contains("Orle Góry")), "wpis w dzienniku o smokach");
       Select(gi, "ith_where_rare");
       Check(gi.dialogue.text.Contains("ostatni ze swojego rodu"), "Ithrael: spotkanie ze smokiem to rzadkość");
-      Select(gi, "start");
+      Select(gi, "ith_specialty");
       gi.RunScript("flag:dragon_peace", null);
       Select(gi, "ith_where");
       Check(gi.dialogue.text.Contains("błękitny cień") && Has(gi, "ith_where_list") && gi.dialogue.options.Any(o => o.next == "ith_where_list" && o.act == null), "po przebudzeniu smoków Ithrael mówi inaczej i nie dopisuje drugi raz dziennika");
-      Select(gi, "start");
+      Select(gi, "ith_specialty");
       gi.state.pc.level = 10;
       Check(Has(gi, "ith_runes_young") && !Has(gi, "ith_runes"), "runy mistrzowskie: na niskim poziomie odprawa");
       gi.EndDialogue(); gi.state.pc.level = 18;
-      gi.StartDialogue(ith); Select(gi, "ith_runes"); Select(gi, "start", "quest:sq_master_runes");
+      gi.StartDialogue(ith); Select(gi, "ith_specialty"); Select(gi, "ith_runes"); Select(gi, "ith_specialty", "quest:sq_master_runes");
+      Check(Has(gi, "ith_runes_wait") && !Has(gi, "ith_runes_done"), "Ithrael przypomina o tablicach w menu specjalizacji");
       Check(gi.state.quests["sq_master_runes"].stage == "tablets" && gi.Loc("dolina_kosci").discovered, "Tablice Drakdornu: zadanie rusza");
       Check(db.locations["dolina_kosci"].storyObjects.Any(s => s.dialogue == "dlg_drakdorn_tablets" && s.depth == -1) && SpriteExists("objects", "drakdorn_tablets"), "tablice na dnie Ruin Drakdornu");
       var dk = db.locations["dolina_kosci"];
@@ -9279,8 +9328,64 @@ class Program {
       gi.EndDialogue();
       gi.RunScript("dialogue:dlg_drakdorn_tablets", null);
       Select(gi, "take"); Select(gi, "end", "give:drakdorn_tablets");
-      gi.StartDialogue(ith); Select(gi, "ith_runes_done"); Select(gi, "start", "complete:sq_master_runes");
+      gi.StartDialogue(ith); Select(gi, "ith_specialty"); Select(gi, "ith_runes_done"); Select(gi, "ith_specialty", "complete:sq_master_runes");
       Check(gi.state.quests["sq_master_runes"].done && gi.CountItem("drakdorn_tablets") == 0 && new[] { "fire", "ice", "air", "water", "earth" }.All(e => gi.state.pc.recipes.Contains("r_rune_master_" + e)), "Tablice Drakdornu: pięć run mistrzowskich");
+      Check(!Has(gi, "ith_runes_wait") && !Has(gi, "ith_runes_done") && !Has(gi, "ith_runes"), "Ithrael ukrywa ukończone tematy run i receptur");
+
+      var gf = NG();
+      Go(gf, "tharwern");
+      gf.state.pc.gold = 0;
+      gf.AddItem("blue_dragon_scale", 1, false);
+      gf.StartDialogue(Npc(gf, "smith_ithrael"));
+      Select(gf, "ith_specialty"); Select(gf, "ith_dragon"); Select(gf, "ith_dragon_scale"); Select(gf, "ith_dragon_done");
+      Check(gf.state.pc.recipes.Contains("f_blue_dragon_armor") && gf.CountItem("blue_dragon_scale") == 1, "Ithrael: świeża smocza łuska odblokowuje darmową naukę");
+      gi.EndDialogue();
+      ith.name = "Ithrael Łuskokuj";
+      var restoredSmith = new Game(db);
+      restoredSmith.LoadFromJson(gi.SaveToJson());
+      Check(Npc(restoredSmith, "smith_ithrael").name == "Ithrael Vaelir" && restoredSmith.state.quests["sq_master_runes"].done,
+        "Ithrael: dawne zapisy pokazują nowe nazwisko i zachowują ukończone zadanie");
+
+      var battle = NG("mercenary");
+      battle.level = new Level { locationId = battle.state.location, map = new MapGrid(db, 12, 5) };
+      for (int y = 0; y < battle.level.map.h; y++)
+        for (int x = 0; x < battle.level.map.w; x++) battle.level.map.SetG(x, y, "grass");
+      battle.state.time.minute = 12 * 60;
+      battle.player.x = 8; battle.player.y = 2;
+      battle.level.actors.Add(battle.player);
+      battle.UpdateVisibility();
+      var boneEater = battle.SpawnMonster("gnatozerca", 2, 2, false);
+      boneEater.def = boneEater.def.Clone();
+      boneEater.def.abilityChance = 1;
+      battle.MonsterTurn(boneEater);
+      Check(boneEater.x == 2 && battle.fx.Any(fx => fx.kind == "projectile" && fx.sprite == "rock" && fx.to == battle.player.Pos), "Gnatożerca rzuca głazem do gracza z dystansu");
+      battle.level.actors.Remove(boneEater);
+      var soulEater = battle.SpawnMonster("pozeracz_dusz", 3, 2, false);
+      var lunge = db.Ability("m_thunder_lunge");
+      Check(soulEater.Level == 16 && soulEater.def.abilities.Contains(lunge.id) && SpriteExists("icons", "ab_m_thunder_lunge"), "Pożeracz Dusz: wyższy poziom, doskok i ikona");
+      battle.AddStatus(soulEater, "root", 2);
+      Check(!battle.MonsterCanUse(soulEater, lunge, battle.player, 5), "unieruchomiony Pożeracz Dusz nie doskoczy");
+      battle.RemoveStatus(soulEater, "root");
+      soulEater.def = soulEater.def.Clone();
+      soulEater.def.abilityChance = 1;
+      battle.MonsterTurn(soulEater);
+      Check(soulEater.Pos == new P2(7, 2) && soulEater.abilityCd == lunge.cooldown, "Pożeracz Dusz używa doskoku z pięciu pól");
+      var cutImmune = battle.SpawnMonster("skeleton", 7, 3, false);
+      cutImmune.def = cutImmune.def.Clone();
+      cutImmune.def.resist = new Dictionary<string, float> { ["cut"] = 1f };
+      cutImmune.hp = cutImmune.maxHp = 100;
+      var strike = battle.Attack(soulEater, cutImmune, lunge);
+      for (int i = 0; i < 10 && !strike.hit; i++) strike = battle.Attack(soulEater, cutImmune, lunge);
+      Check(strike.dmg > 0, "Gromowy doskok rani cel niewrażliwy na zwykłe cięcia Pożeracza");
+      cutImmune.def.resist["air"] = 1f;
+      strike = battle.Attack(soulEater, cutImmune, lunge);
+      for (int i = 0; i < 10 && !strike.hit; i++) strike = battle.Attack(soulEater, cutImmune, lunge);
+      Check(strike.hit && strike.dmg == 0, "odporność na elektryczność zatrzymuje obrażenia Gromowego doskoku");
+      soulEater.hp = soulEater.maxHp - 100;
+      battle.ExecuteAbility(soulEater, db.Ability("m_soul_devour"), cutImmune.Pos);
+      var regeneration = soulEater.GetStatus("regeneration");
+      Check(regeneration?.turns == 6 && Game.StatusTickAmount(db.Status("regeneration").hot, regeneration.power, regeneration.strength) == 8,
+        "Pożarcie duszy przywraca 8 PZ na turę przez 6 tur");
 
       Console.WriteLine("  część 76/77: OK (sprzęt maga, wywerna, smocze zbroje, smoki u Ithraela, Pancerz Kolosa, kość i róg, amunicja, runy mistrzowskie, Przebudzony Kolos)");
     } catch (Exception e) { Check(false, "część 76: " + e); }

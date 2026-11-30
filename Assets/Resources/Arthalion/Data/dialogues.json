@@ -711,19 +711,19 @@
           {
             "text": "Nauczysz mnie fachu? ({lessonprice:smithing:50}, {lessongain:smithing:4}, jedna lekcja dziennie)",
             "next": "teach",
-            "cond": "lesson:smithing:50",
+            "cond": "lesson:smithing:50;!npc:smith_ithrael",
             "once": false
           },
           {
             "text": "Nauczysz mnie fachu? (dziś już była lekcja)",
             "next": "tomorrow",
-            "cond": "lessondone:smithing",
+            "cond": "lessondone:smithing;!npc:smith_ithrael",
             "once": false
           },
           {
             "text": "Gdzie nauczę się kuć coś lepszego?",
             "next": "masters",
-            "cond": "!npc:durvan_smith_bram",
+            "cond": "!npc:durvan_smith_bram;!npc:smith_ithrael",
             "once": false
           },
           {
@@ -781,66 +781,39 @@
             "once": false
           },
           {
-            "text": "Obrabiasz łuskę wywerny?",
-            "next": "ith_wyvern",
-            "cond": "npc:smith_ithrael;!recipe:f_wyvern_jacket",
-            "once": false
-          },
-          {
-            "text": "Bormfar mówi, że umiesz kuć smoczą łuskę.",
-            "next": "ith_dragon",
-            "cond": "npc:smith_ithrael;flag:forgehint_dragon;!recipe:f_red_dragon_armor",
-            "once": false
-          },
-          {
-            "text": "Kułeś kiedyś smoczą łuskę?",
-            "next": "ith_dragon",
-            "cond": "npc:smith_ithrael;!flag:forgehint_dragon;!recipe:f_red_dragon_armor",
-            "once": false
-          },
-          {
-            "text": "Czy da się wyryć runę mocniejszą od lanarskich?",
-            "next": "ith_runes",
-            "cond": "npc:smith_ithrael;!queststarted:sq_master_runes;level>=16",
-            "once": false
-          },
-          {
-            "text": "Czy da się wyryć runę mocniejszą od lanarskich?",
-            "next": "ith_runes_young",
-            "cond": "npc:smith_ithrael;!queststarted:sq_master_runes;!level>=16",
-            "once": false
-          },
-          {
-            "text": "[Tablice Drakdornu] Przyniosłem tablice.",
-            "next": "ith_runes_done",
-            "cond": "npc:smith_ithrael;quest:sq_master_runes;item:drakdorn_tablets",
-            "once": false
-          },
-          {
-            "text": "Co z tablicami z Drakdornu?",
-            "next": "ith_runes_wait",
-            "cond": "npc:smith_ithrael;quest:sq_master_runes;!item:drakdorn_tablets",
-            "once": false
-          },
-          {
-            "text": "Gdzie szukać żywego smoka?",
-            "next": "ith_where",
-            "cond": "npc:smith_ithrael;flag:forgehint_dragon",
-            "once": false
-          },
-          {
             "text": "Jak idzie robota?",
             "next": "work",
-            "once": false
+            "once": false,
+            "cond": "!npc:smith_ithrael"
           },
           {
             "text": "Co powiesz o mojej broni?",
             "next": "weapon",
-            "once": false
+            "once": false,
+            "cond": "!npc:smith_ithrael"
           },
           {
             "text": "Co ostatnio mówią ludzie?",
             "next": "rumor",
+            "once": false,
+            "cond": "!npc:smith_ithrael"
+          },
+          {
+            "text": "Smocze łuski i runy",
+            "next": "ith_specialty",
+            "cond": "npc:smith_ithrael",
+            "once": false
+          },
+          {
+            "text": "Nauka kowalstwa",
+            "next": "ith_training",
+            "cond": "npc:smith_ithrael",
+            "once": false
+          },
+          {
+            "text": "Porozmawiajmy",
+            "next": "ith_talk",
+            "cond": "npc:smith_ithrael",
             "once": false
           },
           {
@@ -1397,14 +1370,14 @@
         "options": [
           {
             "text": "Mam łuskę. Pokaż mi wzór.",
-            "next": "start",
+            "next": "ith_specialty",
             "cond": "item:wyvern_scale",
             "act": "recipe:f_wyvern_jacket;msg:Nowe receptury do poznania widać w oknie kuźni (Rzemiosło → Kowalstwo).",
             "once": false
           },
           {
             "text": "Poszukam łusek.",
-            "next": "start",
+            "next": "ith_specialty",
             "once": false
           }
         ]
@@ -1427,8 +1400,8 @@
             "once": false
           },
           {
-            "text": "Wrócę, kiedy będzie mnie stać.",
-            "next": "start",
+            "text": "Jeszcze się zastanowię.",
+            "next": "ith_specialty",
             "once": false
           }
         ],
@@ -1462,7 +1435,7 @@
           },
           {
             "text": "Dziękuję, mistrzu.",
-            "next": "start",
+            "next": "ith_specialty",
             "once": false
           }
         ]
@@ -1473,7 +1446,7 @@
         "options": [
           {
             "text": "Wrócę.",
-            "next": "start",
+            "next": "ith_specialty",
             "once": false
           }
         ]
@@ -1484,13 +1457,13 @@
         "options": [
           {
             "text": "Przyniosę tablice.",
-            "next": "start",
-            "act": "quest:sq_master_runes;flag:forgehint_master_runes;discover:dolina_kosci;journal:Ithrael Łuskokuj z Tharwernu nauczy mnie run mistrzowskich, jeśli przyniosę mu tablice z kuźni Smoczych Jeźdźców – z samego dna Ruin Drakdornu pod Doliną Kości.",
+            "next": "ith_specialty",
+            "act": "quest:sq_master_runes;flag:forgehint_master_runes;discover:dolina_kosci;journal:Ithrael Vaelir z Tharwernu nauczy mnie run mistrzowskich, jeśli przyniosę mu tablice z kuźni Smoczych Jeźdźców – z samego dna Ruin Drakdornu pod Doliną Kości.",
             "once": false
           },
           {
             "text": "Nie teraz.",
-            "next": "start",
+            "next": "ith_specialty",
             "once": false
           }
         ]
@@ -1501,7 +1474,7 @@
         "options": [
           {
             "text": "Rozumiem.",
-            "next": "start",
+            "next": "ith_specialty",
             "once": false
           }
         ]
@@ -1512,7 +1485,7 @@
         "options": [
           {
             "text": "Dziękuję, mistrzu.",
-            "next": "start",
+            "next": "ith_specialty",
             "act": "take:drakdorn_tablets;recipe:r_rune_master_fire;recipe:r_rune_master_ice;recipe:r_rune_master_air;recipe:r_rune_master_water;recipe:r_rune_master_earth;time:2880;complete:sq_master_runes;msg:Nowe receptury do poznania widać w oknie kuźni (Rzemiosło → Kowalstwo).",
             "once": false
           }
@@ -1526,7 +1499,7 @@
             "text": "Gdzie?",
             "next": "ith_where_list",
             "cond": "!flag:ith_dragons_told",
-            "act": "flag:ith_dragons_told;journal:Ithrael Łuskokuj o smokach (z lanarskich zapisów): czerwony – Kazallach, w Czasie Słońca. Zielony – Smocze Lasy, w nów. Biały – Orle Góry, w Czasie Mrozu. Błękitny – Wichrowe Grzbiety, w pełnię, i tylko dla tych, z którymi zawarł pokój. Morski – na morzu w Czasie Burz, na szlakach Atelborn–Amalren i Szary Język–Wyspy Przeklęte. Smoki śpią, dopóki nie obudzi się jeden z nich. Nawet o właściwej porze trzeba mieć szczęście, a każdy jest ostatni ze swojego rodu.",
+            "act": "flag:ith_dragons_told;journal:Ithrael Vaelir o smokach (z lanarskich zapisów): czerwony – Kazallach, w Czasie Słońca. Zielony – Smocze Lasy, w nów. Biały – Orle Góry, w Czasie Mrozu. Błękitny – Wichrowe Grzbiety, w pełnię, i tylko dla tych, z którymi zawarł pokój. Morski – na morzu w Czasie Burz, na szlakach Atelborn–Amalren i Szary Język–Wyspy Przeklęte. Smoki śpią, dopóki nie obudzi się jeden z nich. Nawet o właściwej porze trzeba mieć szczęście, a każdy jest ostatni ze swojego rodu.",
             "once": false
           },
           {
@@ -1537,7 +1510,7 @@
           },
           {
             "text": "Innym razem.",
-            "next": "start",
+            "next": "ith_specialty",
             "once": false
           }
         ],
@@ -1565,6 +1538,120 @@
         "options": [
           {
             "text": "Zapamiętam.",
+            "next": "ith_specialty",
+            "once": false
+          }
+        ]
+      },
+      {
+        "id": "ith_training",
+        "text": "„Czego chcesz się nauczyć?”",
+        "options": [
+          {
+            "text": "Nauczysz mnie fachu? ({lessonprice:smithing:50}, {lessongain:smithing:4}, jedna lekcja dziennie)",
+            "next": "teach",
+            "cond": "lesson:smithing:50",
+            "once": false
+          },
+          {
+            "text": "Nauczysz mnie fachu? (dziś już była lekcja)",
+            "next": "tomorrow",
+            "cond": "lessondone:smithing",
+            "once": false
+          },
+          {
+            "text": "Gdzie nauczę się kuć coś lepszego?",
+            "next": "masters",
+            "cond": "!npc:durvan_smith_bram",
+            "once": false
+          },
+          {
+            "text": "Wróćmy do rozmowy.",
+            "next": "start",
+            "once": false
+          }
+        ]
+      },
+      {
+        "id": "ith_talk",
+        "text": "Ithrael odstawia młot. „Słucham.”",
+        "options": [
+          {
+            "text": "Jak idzie robota?",
+            "next": "work",
+            "once": false
+          },
+          {
+            "text": "Co powiesz o mojej broni?",
+            "next": "weapon",
+            "once": false
+          },
+          {
+            "text": "Co ostatnio mówią ludzie?",
+            "next": "rumor",
+            "once": false
+          },
+          {
+            "text": "Wróćmy do rozmowy.",
+            "next": "start",
+            "once": false
+          }
+        ]
+      },
+      {
+        "id": "ith_specialty",
+        "text": "Ithrael zdejmuje z haka rzemienny fartuch. „O co chcesz zapytać?”",
+        "options": [
+          {
+            "text": "Obrabiasz łuskę wywerny?",
+            "next": "ith_wyvern",
+            "cond": "!recipe:f_wyvern_jacket",
+            "once": false
+          },
+          {
+            "text": "Bormfar mówi, że umiesz kuć smoczą łuskę.",
+            "next": "ith_dragon",
+            "cond": "flag:forgehint_dragon;!recipe:f_red_dragon_armor",
+            "once": false
+          },
+          {
+            "text": "Kułeś kiedyś smoczą łuskę?",
+            "next": "ith_dragon",
+            "cond": "!flag:forgehint_dragon;!recipe:f_red_dragon_armor",
+            "once": false
+          },
+          {
+            "text": "Gdzie szukać żywego smoka?",
+            "next": "ith_where",
+            "cond": "flag:forgehint_dragon",
+            "once": false
+          },
+          {
+            "text": "Czy da się wyryć runę mocniejszą od lanarskich?",
+            "next": "ith_runes",
+            "cond": "!queststarted:sq_master_runes;level>=16",
+            "once": false
+          },
+          {
+            "text": "Czy da się wyryć runę mocniejszą od lanarskich?",
+            "next": "ith_runes_young",
+            "cond": "!queststarted:sq_master_runes;!level>=16",
+            "once": false
+          },
+          {
+            "text": "[Tablice Drakdornu] Mam tablice.",
+            "next": "ith_runes_done",
+            "cond": "quest:sq_master_runes;item:drakdorn_tablets",
+            "once": false
+          },
+          {
+            "text": "Co z tablicami z Drakdornu?",
+            "next": "ith_runes_wait",
+            "cond": "quest:sq_master_runes;!item:drakdorn_tablets",
+            "once": false
+          },
+          {
+            "text": "Wróćmy do rozmowy.",
             "next": "start",
             "once": false
           }
@@ -4660,7 +4747,7 @@
       },
       {
         "id": "scales",
-        "text": "Bormfar śmieje się krótko. „Wszyscy, którym sprzedajesz łuskę, mówią, że umieją. Ale jeden naprawdę wie, o czym mówi: Ithrael Łuskokuj, elf z Tharwernu. Od trzydziestu lat kupuje ode mnie łuski i od trzydziestu lat mówi, że to szkło.” Pociera bliznę. „Twierdzi, że stara łuska jest martwa. Że potrzeba świeżej – ze smoka, który jeszcze oddychał. Jak taką zdobędziesz, idź do niego. Ja już nie mam siły.”",
+        "text": "Bormfar śmieje się krótko. „Wszyscy, którym sprzedajesz łuskę, mówią, że umieją. Ale jeden naprawdę wie, o czym mówi: Ithrael Vaelir, elf z Tharwernu. Od trzydziestu lat kupuje ode mnie łuski i od trzydziestu lat mówi, że to szkło.” Pociera bliznę. „Twierdzi, że stara łuska jest martwa. Że potrzeba świeżej – ze smoka, który jeszcze oddychał. Jak taką zdobędziesz, idź do niego. Ja już nie mam siły.”",
         "options": [
           {
             "text": "Dziękuję.",
@@ -6801,13 +6888,13 @@
       },
       {
         "id": "morgras",
-        "text": "„Przynieś odłamek obsydianu, pokażę ci, jak go zaklinować w drenirie.” Born stuka w szczelinę na starym ostrzu. „Dociśniesz za mocno i kamień pęknie.”",
+        "text": "„Przynieś odłamek obsydianu, pokażę ci, jak go zaklinować w drenirie.” Born stuka w szczelinę na starym ostrzu. „Na miecz idą płytki, na strzały i bełty odłupiesz groty. Dociśniesz za mocno i kamień pęknie.”",
         "options": [
           {
             "text": "Pokaż mi na tym odłamku.",
             "next": "start",
             "cond": "item:obsidian_shard",
-            "act": "recipe:f_morgras_sword",
+            "act": "recipe:f_morgras_sword;recipe:f_arrows_obsidian;recipe:f_bolts_obsidian",
             "once": false
           },
           {
@@ -14205,7 +14292,7 @@
      {
       "text": "[Zabierz tablice]",
       "next": "end",
-      "act": "give:drakdorn_tablets;flag:drakdorn_tablets_taken;time:20;journal:Mam Tablice Smoczych Jeźdźców z Ruin Drakdornu. Ithrael Łuskokuj w Tharwernie umie je odczytać.",
+      "act": "give:drakdorn_tablets;flag:drakdorn_tablets_taken;time:20;journal:Mam Tablice Smoczych Jeźdźców z Ruin Drakdornu. Ithrael Vaelir w Tharwernie umie je odczytać.",
       "once": false
      }
     ]

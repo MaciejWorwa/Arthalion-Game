@@ -385,7 +385,7 @@ namespace Arthalion
         // ================================================================= kontrakty dopasowane do postaci
         /// <summary>Istota nie jest za słaba na nowe ogłoszenie: mniej niż <see cref="WeakTargetLevelGap"/> poziomów poniżej postaci.</summary>
         /// <summary>Istota nadaje się na nowe ogłoszenie: mniej niż <see cref="WeakTargetLevelGap"/> poziomów poniżej postaci
-        /// albo z najsilniejszej warstwy istot, które w świecie się odradzają (poziom ≥ <see cref="HuntLevelCap"/> − <see cref="TopTierSpan"/>).
+        /// albo z najsilniejszej warstwy regularnie odradzających się istot (poziom ≥ <see cref="HuntLevelCap"/> − <see cref="TopTierSpan"/>).
         /// Dzięki temu po przekroczeniu poziomu najsilniejszych istot tablice wciąż mają polowania – na najgroźniejsze, jakie są.</summary>
         public bool ContractTargetLevelOk(MonsterDef m) => m != null && (state.pc.level - m.level < WeakTargetLevelGap || m.level >= HuntLevelCap - TopTierSpan
             || (boardHuntCap > 0 && m.level >= boardHuntCap - LocalTopTierSpan));
@@ -412,8 +412,8 @@ namespace Arthalion
         public const int TopTierSpan = 4;
         int huntLevelCap = -1;
 
-        /// <summary>Poziom najsilniejszej istoty, która może być celem kontraktu i odradza się w świecie
-        /// (lokacje, biomy – także nocą, podziemia, obsada księżycowa; bez bossów, istot unikalnych i ścigających).</summary>
+        /// <summary>Poziom najsilniejszej istoty z regularnej obsady, która może być celem kontraktu.
+        /// Rzadkie istoty księżycowe mogą być celami lokalnych polowań, ale nie podnoszą progu dla całego świata.</summary>
         public int HuntLevelCap
         {
             get
@@ -423,11 +423,16 @@ namespace Arthalion
                 foreach (var b in db.biomes.Values) { ids.UnionWith(b.monsters.Keys); ids.UnionWith(b.nightMonsters.Keys); }
                 foreach (var l in db.locations.Values)
                 {
-                    ids.UnionWith(l.monsters.Keys); ids.UnionWith(l.moonSpawns.Keys);
+                    ids.UnionWith(l.monsters.Keys);
                     if (l.dungeon != null) ids.UnionWith(l.dungeon.monsters.Keys);
                 }
                 int cap = 1;
-                foreach (var id in ids) { var m = db.Monster(id); if (HuntableForContract(m, 99)) cap = Math.Max(cap, m.level); }
+                foreach (var id in ids)
+                {
+                    if (MapGenerator.UsesMoonSpawns(id)) continue;
+                    var m = db.Monster(id);
+                    if (HuntableForContract(m, 99)) cap = Math.Max(cap, m.level);
+                }
                 return huntLevelCap = cap;
             }
         }

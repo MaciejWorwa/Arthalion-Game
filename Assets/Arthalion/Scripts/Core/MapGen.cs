@@ -2518,6 +2518,8 @@ namespace Arthalion
             m.SetF(site.x, site.y, "bones");
             m.SetF(site.x + site.w - 1, site.y, "bones");
             m.SetF(site.cx, site.cy - 1, "bench");
+            m.SetF(site.cx + 1, site.cy - 1, "forge");
+            lv.AddObject("station", site.cx + 1, site.cy, "anvil", true).data = "forge";
             lv.roofs.Add(new RoofDef
             {
                 x = site.x, y = site.y, w = site.w, h = site.h, name = name,

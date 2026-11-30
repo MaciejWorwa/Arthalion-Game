@@ -126,7 +126,7 @@ namespace Arthalion
         public int reqLevel = 1;
         public string reqWeapon;           // np. "bow", "dagger"
         public float dmgMult = 1f;         // mnożnik obrażeń broni (dla umiejętności bojowych)
-        public DamageDef damage;           // stałe obrażenia (zaklęcia)
+        public DamageDef damage;           // obrażenia określone przez zdolność (np. zaklęcie lub specjalny cios potwora)
         public List<string> damageTypes = new List<string>(); // losowany raz na użycie typ obrażeń
         public string scale = "wola";      // atrybut skalujący
         public int heal;

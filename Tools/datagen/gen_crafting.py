@@ -168,13 +168,13 @@ rec("f_repair_kit","Zestaw naprawczy","repair_kit",["iron_ingot",["leather_scrap
 # ---- część 76: lepsza amunicja, noże do rzucania, skrawki skóry z futer (znane od początku – ogranicza je tylko Kowalstwo)
 rec("f_arrows_kurhaniec","Strzały z lotkami z kurhańca (15)","arrows_kurhaniec",["kurhaniec_feathers","timber","iron_ingot"],15,True,"forge",count=15)
 rec("f_arrows_bodkin","Strzały przebijające (15)","arrows_bodkin",["steel_ingot","resin","leather_scraps"],20,True,"forge",count=15)
-rec("f_arrows_obsidian","Strzały z obsydianowym grotem (15)","arrows_obsidian",["obsidian_shard","resin",["kurhaniec_feathers","leather_scraps"]],25,True,"forge",count=15)
+rec("f_arrows_obsidian","Strzały z obsydianowym grotem (15)","arrows_obsidian",["obsidian_shard","resin",["kurhaniec_feathers","leather_scraps"]],25,False,"forge",count=15)
 rec("f_bolts_kurhaniec","Bełty z lotkami z kurhańca (12)","bolts_kurhaniec",["kurhaniec_feathers","timber","iron_ingot"],15,True,"forge",count=12)
 rec("f_bolts_steel","Bełty ze stalowym grotem (12)","bolts_steel",["steel_ingot","resin"],20,True,"forge",count=12)
-rec("f_bolts_obsidian","Bełty z obsydianowym grotem (12)","bolts_obsidian",["obsidian_shard","resin",["kurhaniec_feathers","timber"]],25,True,"forge",count=12)
+rec("f_bolts_obsidian","Bełty z obsydianowym grotem (12)","bolts_obsidian",["obsidian_shard","resin",["kurhaniec_feathers","timber"]],25,False,"forge",count=12)
 rec("f_throwing_knives","Noże do rzucania (5)","throwing_knives",["iron_ingot","leather_scraps"],5,True,"forge",count=5)
 rec("f_scraps_pelt","Skrawki skóry","leather_scraps",[["wolf_pelt","bear_pelt","troll_hide","mammoth_fur"]],0,True,"forge",count=3,desc="Z jednej oskrobanej i pociętej skóry lub futra powstają trzy skrawki.")
-# ---- część 76: kaftan z łusek wywerny (Ithrael Łuskokuj, Tharwern), zbroje ze smoczych łusek, kościany sprzęt Drimharów, runy mistrzowskie
+# ---- część 76: kaftan z łusek wywerny (Ithrael Vaelir, Tharwern), zbroje ze smoczych łusek, kościany sprzęt Drimharów, runy mistrzowskie
 rec("f_wyvern_jacket","Kaftan z łusek wywerny","wyvern_scale_jacket",["wyvern_scale","wyvern_scale","wyvern_scale","wyvern_scale","leather","leather","leather_scraps"],45,False,"forge")
 for _c, _n in (("red","czerwonego"),("green","zielonego"),("blue","niebieskiego"),("white","białego"),("sea","morskiego")):
     rec("f_"+_c+"_dragon_armor","Zbroja z łusek "+_n+" smoka",_c+"_dragon_armor",[_c+"_dragon_scale",_c+"_dragon_scale",_c+"_dragon_scale",_c+"_dragon_blood","leather","leather"],80,False,"forge")
@@ -249,6 +249,8 @@ for r in R:
     r["minutes"] = max(15, _r5(m))
 # ---- gdzie poznać nieznane receptury kuźni (okno Rzemiosło → Kowalstwo pokazuje je wyszarzone z tą wskazówką)
 LEARN_BORN_STEEL = "Tajemnica Durvanu. Born Żelazobrody z Kazalfell zdradzi ją tylko przyjacielowi rodu – pomóż mu odzyskać Kamień Przodków."
+LEARN_BORN_OBSIDIAN = "Pokaż odłamek obsydianu Bornowi Żelazobrodemu w Kazalfell. Nauczy cię robić morgraski miecz, strzały i bełty z obsydianowym grotem. Odłamki zostawiają Morgrasi."
+OBSIDIAN_RECIPES = ("f_morgras_sword", "f_arrows_obsidian", "f_bolts_obsidian")
 LEARN_JONDUR_SILVER = "Pokaż rudę srebra w kuźni w Jondurze. Bywa w żyłach żelaza."
 LEARN_SUN = "Ishara, starsza Strażników Wydm w Ashdath, pokaże, jak wiercić płyty tarczogrzbieta. Przynieś jej jedną płytę (tarczogrzbiety: Pustynia Barin-Amal, Wyspa Thadwen)."
 LEARN_RUNES = "„Księga run lanarskich” – kuźnia Borna Żelazobrodego w Kazalfell albo Biblioteka Wysokiej Akademii w Elonhall."
@@ -260,22 +262,23 @@ LEARN = {"f_red_steel": LEARN_BORN_STEEL, "f_red_sword": LEARN_BORN_STEEL, "f_re
          "f_steel_breastplate": "Wykroje płatnerskie pokaże Born Żelazobrody w swojej kuźni w Kazalfell.",
          "f_sun_shield": LEARN_SUN, "f_sun_armor": LEARN_SUN, "f_sun_helm": LEARN_SUN, "f_sun_greaves": LEARN_SUN,
          "f_zmijorosl_armor": "Sołtys Tamir z Granndilu wie, jak utwardzać płatki żmijorośli. Powie ci, gdy pomożesz wsi oczyścić ścieżki.",
-         "f_morgras_sword": "Born Żelazobrody z Kazalfell pokaże, jak osadzić obsydian w drenirze. Przynieś mu odłamek obsydianu (zostawiają go Morgrasi).",
+         **{rid: LEARN_BORN_OBSIDIAN for rid in OBSIDIAN_RECIPES},
          "f_red_dagger": LEARN_BRAM, "f_red_helm": LEARN_BRAM, "f_red_shield": LEARN_BRAM, "f_red_axe": LEARN_BRAM, "f_red_greaves": LEARN_BRAM}
 # kiedy receptura pojawia się na liście nieznanych: po rozmowie z kowalem, który zna dane źródło (każdy kowal zna jedno),
 # pancerz ze żmijorośli – gdy Tamir z Granndilu da zadanie
 LEARN_COND = {"f_red_steel": "flag:forgehint_born", "f_red_sword": "flag:forgehint_born", "f_red_plate": "flag:forgehint_born",
               "f_silver_sword": "loc:jondur|item:silver_ore|flag:forgehint_silver", "f_silver_dagger": "loc:jondur|item:silver_ore|flag:forgehint_silver",
               "r_rune_end": "item:lich_phylactery",
-              "f_plate_greaves": "flag:forgehint_born", "f_steel_breastplate": "flag:forgehint_born", "f_morgras_sword": "flag:forgehint_born",
+              "f_plate_greaves": "flag:forgehint_born", "f_steel_breastplate": "flag:forgehint_born",
+              **{rid: "flag:forgehint_born" for rid in OBSIDIAN_RECIPES},
               "f_sun_shield": "flag:forgehint_sun", "f_sun_armor": "flag:forgehint_sun", "f_sun_helm": "flag:forgehint_sun", "f_sun_greaves": "flag:forgehint_sun",
               "f_zmijorosl_armor": "queststarted:sq_zmijorosl|flag:forgehint_zmij",
               # wzory zbrojowni Durvanu – po wzmiance kowala, Borna albo od Brama
               **{rid: "flag:forgehint_durvan|queststarted:sq_red_vein" for rid in ("f_red_dagger", "f_red_helm", "f_red_shield", "f_red_axe", "f_red_greaves")}}
-LEARN_WYVERN = "Ithrael Łuskokuj, kowal z Tharwernu, pokaże wzór temu, kto przyniesie mu łuskę wywerny (wywerny: Smocze Lasy, Wichrowe Grzbiety)."
-LEARN_DRAGON = "Bormfar Szalony z Aethren zna jedynego płatnerza, który umie kuć świeżą smoczą łuskę – Ithraela Łuskokuja z Tharwernu. Wzór kosztuje, a łuski musisz zdobyć sam."
+LEARN_WYVERN = "Ithrael Vaelir, kowal z Tharwernu, pokaże wzór temu, kto przyniesie mu łuskę wywerny (wywerny: Smocze Lasy, Wichrowe Grzbiety)."
+LEARN_DRAGON = "Bormfar Szalony z Aethren zna jedynego płatnerza, który umie kuć świeżą smoczą łuskę – Ithraela Vaelira z Tharwernu. Wzór kosztuje, a łuski musisz zdobyć sam."
 LEARN_BONES = "Thrandur Kościarz z Grodów Drimharów uczy obróbki rogu i kości tylko przyjaciół klanu – najpierw zdobądź szacunek Skadry."
-LEARN_MASTER = "Runy mistrzowskie wiążą w kamieniu smocze serce. Ich znaki spisali Lanarowie na tablicach w Drakdornie – Ithrael Łuskokuj z Tharwernu umie je odczytać."
+LEARN_MASTER = "Runy mistrzowskie wiążą w kamieniu smocze serce. Ich znaki spisali Lanarowie na tablicach w Drakdornie – Ithrael Vaelir z Tharwernu umie je odczytać."
 LEARN.update({"f_wyvern_jacket": LEARN_WYVERN, **{"f_"+c+"_dragon_armor": LEARN_DRAGON for c in ("red","green","blue","white","sea")},
               **{r: LEARN_BONES for r in ("f_bone_club","f_bone_dagger","f_bone_spear","f_bone_axe","f_horn_shield","f_horned_helm","f_bone_armor")},
               **{"r_rune_master_"+e: LEARN_MASTER for e in ("fire","ice","air","water","earth")}})

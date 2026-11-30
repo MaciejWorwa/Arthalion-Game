@@ -2758,7 +2758,7 @@
   "xp": 18,
   "forbidden": false,
   "minutes": 180,
-  "learn": "Born Żelazobrody z Kazalfell pokaże, jak osadzić obsydian w drenirze. Przynieś mu odłamek obsydianu (zostawiają go Morgrasi).",
+  "learn": "Pokaż odłamek obsydianu Bornowi Żelazobrodemu w Kazalfell. Nauczy cię robić morgraski miecz, strzały i bełty z obsydianowym grotem. Odłamki zostawiają Morgrasi.",
   "learnCond": "flag:forgehint_born"
  },
  {
@@ -3516,13 +3516,15 @@
    ]
   ],
   "skill": 25,
-  "known": true,
+  "known": false,
   "station": "forge",
   "count": 15,
   "optional": [],
   "xp": 16,
   "forbidden": false,
-  "minutes": 75
+  "minutes": 75,
+  "learn": "Pokaż odłamek obsydianu Bornowi Żelazobrodemu w Kazalfell. Nauczy cię robić morgraski miecz, strzały i bełty z obsydianowym grotem. Odłamki zostawiają Morgrasi.",
+  "learnCond": "flag:forgehint_born"
  },
  {
   "id": "f_bolts_kurhaniec",
@@ -3586,13 +3588,15 @@
    ]
   ],
   "skill": 25,
-  "known": true,
+  "known": false,
   "station": "forge",
   "count": 12,
   "optional": [],
   "xp": 16,
   "forbidden": false,
-  "minutes": 75
+  "minutes": 75,
+  "learn": "Pokaż odłamek obsydianu Bornowi Żelazobrodemu w Kazalfell. Nauczy cię robić morgraski miecz, strzały i bełty z obsydianowym grotem. Odłamki zostawiają Morgrasi.",
+  "learnCond": "flag:forgehint_born"
  },
  {
   "id": "f_throwing_knives",
@@ -3672,7 +3676,7 @@
   "xp": 23,
   "forbidden": false,
   "minutes": 300,
-  "learn": "Ithrael Łuskokuj, kowal z Tharwernu, pokaże wzór temu, kto przyniesie mu łuskę wywerny (wywerny: Smocze Lasy, Wichrowe Grzbiety).",
+  "learn": "Ithrael Vaelir, kowal z Tharwernu, pokaże wzór temu, kto przyniesie mu łuskę wywerny (wywerny: Smocze Lasy, Wichrowe Grzbiety).",
   "learnCond": "loc:tharwern|item:wyvern_scale|flag:forgehint_dragon"
  },
  {
@@ -3707,7 +3711,7 @@
   "xp": 34,
   "forbidden": false,
   "minutes": 600,
-  "learn": "Bormfar Szalony z Aethren zna jedynego płatnerza, który umie kuć świeżą smoczą łuskę – Ithraela Łuskokuja z Tharwernu. Wzór kosztuje, a łuski musisz zdobyć sam.",
+  "learn": "Bormfar Szalony z Aethren zna jedynego płatnerza, który umie kuć świeżą smoczą łuskę – Ithraela Vaelira z Tharwernu. Wzór kosztuje, a łuski musisz zdobyć sam.",
   "learnCond": "flag:forgehint_dragon|item:red_dragon_scale"
  },
  {
@@ -3742,7 +3746,7 @@
   "xp": 34,
   "forbidden": false,
   "minutes": 600,
-  "learn": "Bormfar Szalony z Aethren zna jedynego płatnerza, który umie kuć świeżą smoczą łuskę – Ithraela Łuskokuja z Tharwernu. Wzór kosztuje, a łuski musisz zdobyć sam.",
+  "learn": "Bormfar Szalony z Aethren zna jedynego płatnerza, który umie kuć świeżą smoczą łuskę – Ithraela Vaelira z Tharwernu. Wzór kosztuje, a łuski musisz zdobyć sam.",
   "learnCond": "flag:forgehint_dragon|item:green_dragon_scale"
  },
  {
@@ -3777,7 +3781,7 @@
   "xp": 34,
   "forbidden": false,
   "minutes": 600,
-  "learn": "Bormfar Szalony z Aethren zna jedynego płatnerza, który umie kuć świeżą smoczą łuskę – Ithraela Łuskokuja z Tharwernu. Wzór kosztuje, a łuski musisz zdobyć sam.",
+  "learn": "Bormfar Szalony z Aethren zna jedynego płatnerza, który umie kuć świeżą smoczą łuskę – Ithraela Vaelira z Tharwernu. Wzór kosztuje, a łuski musisz zdobyć sam.",
   "learnCond": "flag:forgehint_dragon|item:blue_dragon_scale"
  },
  {
@@ -3812,7 +3816,7 @@
   "xp": 34,
   "forbidden": false,
   "minutes": 600,
-  "learn": "Bormfar Szalony z Aethren zna jedynego płatnerza, który umie kuć świeżą smoczą łuskę – Ithraela Łuskokuja z Tharwernu. Wzór kosztuje, a łuski musisz zdobyć sam.",
+  "learn": "Bormfar Szalony z Aethren zna jedynego płatnerza, który umie kuć świeżą smoczą łuskę – Ithraela Vaelira z Tharwernu. Wzór kosztuje, a łuski musisz zdobyć sam.",
   "learnCond": "flag:forgehint_dragon|item:white_dragon_scale"
  },
  {
@@ -3847,7 +3851,7 @@
   "xp": 34,
   "forbidden": false,
   "minutes": 600,
-  "learn": "Bormfar Szalony z Aethren zna jedynego płatnerza, który umie kuć świeżą smoczą łuskę – Ithraela Łuskokuja z Tharwernu. Wzór kosztuje, a łuski musisz zdobyć sam.",
+  "learn": "Bormfar Szalony z Aethren zna jedynego płatnerza, który umie kuć świeżą smoczą łuskę – Ithraela Vaelira z Tharwernu. Wzór kosztuje, a łuski musisz zdobyć sam.",
   "learnCond": "flag:forgehint_dragon|item:sea_dragon_scale"
  },
  {
@@ -4073,7 +4077,7 @@
   "xp": 31,
   "forbidden": false,
   "minutes": 240,
-  "learn": "Runy mistrzowskie wiążą w kamieniu smocze serce. Ich znaki spisali Lanarowie na tablicach w Drakdornie – Ithrael Łuskokuj z Tharwernu umie je odczytać.",
+  "learn": "Runy mistrzowskie wiążą w kamieniu smocze serce. Ich znaki spisali Lanarowie na tablicach w Drakdornie – Ithrael Vaelir z Tharwernu umie je odczytać.",
   "learnCond": "flag:forgehint_master_runes|queststarted:sq_master_runes"
  },
  {
@@ -4099,7 +4103,7 @@
   "xp": 31,
   "forbidden": false,
   "minutes": 240,
-  "learn": "Runy mistrzowskie wiążą w kamieniu smocze serce. Ich znaki spisali Lanarowie na tablicach w Drakdornie – Ithrael Łuskokuj z Tharwernu umie je odczytać.",
+  "learn": "Runy mistrzowskie wiążą w kamieniu smocze serce. Ich znaki spisali Lanarowie na tablicach w Drakdornie – Ithrael Vaelir z Tharwernu umie je odczytać.",
   "learnCond": "flag:forgehint_master_runes|queststarted:sq_master_runes"
  },
  {
@@ -4125,7 +4129,7 @@
   "xp": 31,
   "forbidden": false,
   "minutes": 240,
-  "learn": "Runy mistrzowskie wiążą w kamieniu smocze serce. Ich znaki spisali Lanarowie na tablicach w Drakdornie – Ithrael Łuskokuj z Tharwernu umie je odczytać.",
+  "learn": "Runy mistrzowskie wiążą w kamieniu smocze serce. Ich znaki spisali Lanarowie na tablicach w Drakdornie – Ithrael Vaelir z Tharwernu umie je odczytać.",
   "learnCond": "flag:forgehint_master_runes|queststarted:sq_master_runes"
  },
  {
@@ -4151,7 +4155,7 @@
   "xp": 31,
   "forbidden": false,
   "minutes": 240,
-  "learn": "Runy mistrzowskie wiążą w kamieniu smocze serce. Ich znaki spisali Lanarowie na tablicach w Drakdornie – Ithrael Łuskokuj z Tharwernu umie je odczytać.",
+  "learn": "Runy mistrzowskie wiążą w kamieniu smocze serce. Ich znaki spisali Lanarowie na tablicach w Drakdornie – Ithrael Vaelir z Tharwernu umie je odczytać.",
   "learnCond": "flag:forgehint_master_runes|queststarted:sq_master_runes"
  },
  {
@@ -4177,7 +4181,7 @@
   "xp": 31,
   "forbidden": false,
   "minutes": 240,
-  "learn": "Runy mistrzowskie wiążą w kamieniu smocze serce. Ich znaki spisali Lanarowie na tablicach w Drakdornie – Ithrael Łuskokuj z Tharwernu umie je odczytać.",
+  "learn": "Runy mistrzowskie wiążą w kamieniu smocze serce. Ich znaki spisali Lanarowie na tablicach w Drakdornie – Ithrael Vaelir z Tharwernu umie je odczytać.",
   "learnCond": "flag:forgehint_master_runes|queststarted:sq_master_runes"
  }
 ]

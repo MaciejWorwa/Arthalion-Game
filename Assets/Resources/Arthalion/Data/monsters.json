@@ -5288,17 +5288,17 @@
  {
   "id": "pozeracz_dusz",
   "name": "Pożeracz Dusz",
-  "desc": "Ostatni z pradawnej rasy, której Kainer zamiast starości dał głód. Nadludzko szybki; pożera dusze, by na chwilę uciszyć cierpienie.",
-  "level": 12,
-  "hp": 130,
+  "desc": "Ostatni z pradawnej rasy, której Kainer zamiast starości dał głód. Dopada ofiarę w błysku wyładowania. Każda pożarta dusza zasklepia jego rany.",
+  "level": 16,
+  "hp": 208,
   "attack": {
-   "min": 14,
-   "max": 25,
+   "min": 17,
+   "max": 29,
    "type": "cut"
   },
-  "acc": 91,
+  "acc": 93,
   "evasion": 20,
-  "armor": 2,
+  "armor": 3,
   "speed": 140,
   "sight": 10,
   "ai": "aggressive",
@@ -5327,7 +5327,7 @@
     "max": 1
    }
   ],
-  "xp": 258,
+  "xp": 450,
   "resist": {
    "death": 0.8,
    "air": 0.5,
@@ -5336,9 +5336,10 @@
   },
   "abilities": [
    "m_soul_devour",
-   "m_storm_blade"
+   "m_storm_blade",
+   "m_thunder_lunge"
   ],
-  "abilityChance": 0.35,
+  "abilityChance": 0.5,
   "onHit": [],
   "gold": 60,
   "nightOnly": false,
@@ -6591,7 +6592,7 @@
   {
    "id": "gnatozerca",
    "name": "Gnatożerca",
-   "desc": "Stary troll górski, szary jak lodowiec i porośnięty porostem. Rozłupuje mamucie kości dla szpiku, a jego legowisko pachnie zgnilizną i kredą.",
+   "desc": "Stary troll górski, szary jak lodowiec i porośnięty porostem. Rozłupuje mamucie kości dla szpiku. W intruzów, którzy trzymają się z daleka, ciska głazami spomiędzy szkieletów.",
    "level": 14,
    "hp": 290,
    "attack": {
@@ -6637,7 +6638,8 @@
    },
    "abilities": [
     "m_regrow",
-    "m_stomp"
+    "m_stomp",
+    "m_hurl_rock"
    ],
    "abilityChance": 0.35,
    "onHit": [],

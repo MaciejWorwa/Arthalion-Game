@@ -1976,8 +1976,8 @@
  {
   "id": "sq_master_runes",
   "name": "Tablice Drakdornu",
-  "desc": "Ithrael Łuskokuj, kowal z Tharwernu, nauczy cię run mistrzowskich, jeśli przyniesiesz mu tablice z kuźni Smoczych Jeźdźców z Ruin Drakdornu.",
-  "resolution": "Ithrael Łuskokuj odczytał Tablice Smoczych Jeźdźców i nauczył cię pięciu run mistrzowskich – każda wiąże w kamieniu serce smoka.",
+  "desc": "Ithrael Vaelir, kowal z Tharwernu, nauczy cię run mistrzowskich, jeśli przyniesiesz mu tablice z kuźni Smoczych Jeźdźców z Ruin Drakdornu.",
+  "resolution": "Ithrael Vaelir odczytał Tablice Smoczych Jeźdźców i nauczył cię pięciu run mistrzowskich – każda wiąże w kamieniu serce smoka.",
   "stages": [
    {
     "id": "tablets",
@@ -1995,7 +1995,7 @@
    },
    {
     "id": "report",
-    "text": "Zanieś tablice Ithraelowi Łuskokujowi do Tharwernu.",
+    "text": "Zanieś tablice Ithraelowi Vaelirowi do Tharwernu.",
     "objectives": [],
     "marker": "tharwern"
    }

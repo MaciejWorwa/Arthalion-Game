@@ -425,6 +425,23 @@ class Program
             game.state.unlockedAchievements.Remove("contracts");
             Frame(tag + "Zdolności", () => root.panel = Panel.Abilities);
             Frame(tag + "Zdolności/talenty do nauki", () => { root.panel = Panel.Abilities; c.talentPoints = 3; c.level = 6; });
+            var previousAbilities = c.abilities;
+            var knownSpells = db.abilities.Values.Where(a => a.kind == "spell").Take(24).ToList();
+            c.abilities = knownSpells.Select(a => a.id).ToList();
+            Frame(tag + "Zdolności/długa lista znanych", () => root.panel = Panel.Abilities);
+            string lastSpell = knownSpells.Last().name;
+            var lastRow = GUI.Records.FirstOrDefault(rec => rec.kind == "label" && rec.text == lastSpell);
+            if (lastRow == null || !lastRow.inScroll || lastRow.content.height <= lastRow.clip.height || lastRow.clip.Overlaps(lastRow.rect))
+            { Console.WriteLine($"[{tag}Znane zdolności] dolny wiersz nie znajduje się w przewijanej części listy"); exceptions++; }
+            else
+            {
+                Set("knownAbilitiesScroll", new Vector2(0, lastRow.content.height - lastRow.clip.height));
+                Frame(tag + "Zdolności/koniec znanych", null);
+                if (!GUI.Records.Any(rec => rec.text == lastSpell && rec.inScroll && rec.rect.y >= rec.clip.y && rec.rect.yMax <= rec.clip.yMax))
+                { Console.WriteLine($"[{tag}Znane zdolności] nie można przewinąć do ostatniego zaklęcia"); exceptions++; }
+            }
+            c.abilities = previousAbilities;
+            Set("knownAbilitiesScroll", Vector2.zero);
             for (int t = 0; t < 5; t++) { int tt = t; Frame(tag + "Dziennik/" + t, () => { root.panel = Panel.Journal; Set("journalTab", tt); }); }
             var honey = db.Quest("sq_honey");
             game.state.quests[honey.id] = new QuestState { id = honey.id, done = true };

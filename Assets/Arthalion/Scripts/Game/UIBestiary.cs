@@ -267,12 +267,13 @@ namespace Arthalion.UnityGame
             else if (ab.target == "ally") target = "sojusznik do " + ab.range + " pól";
             else if (ab.target == "line") target = "wszystko na linii do " + ab.range + " pól";
             else if (ab.target == "tile" || ab.radius > 0 && ab.kind != "melee") target = "obszar o promieniu " + ab.radius + " pól, do " + ab.range + " pól od niego";
-            else if (ab.kind == "melee") target = ab.radius > 0 ? "wszyscy wokół niego" : ab.moveTo > 0 ? "cel do " + ab.moveTo + " pól – doskakuje do niego" : "sąsiedni cel";
+            else if (ab.kind == "melee") target = ab.radius > 0 ? "wszyscy wokół niego" : ab.moveTo > 0 ? "cel do " + Mathf.Min(ab.range, ab.moveTo + 1) + " pól – doskakuje do niego" : "sąsiedni cel";
             else target = "cel do " + Mathf.Max(ab.range, m.ranged) + " pól";
             sb.Append("\nCel: ").Append(target);
             float power = 1 + m.level * 0.05f;
+            float damagePower = ab.kind == "melee" || ab.kind == "ranged" ? ab.dmgMult : power;
             if (ab.damage != null && ab.damage.max > 0)
-                sb.Append("\nObrażenia: <b>").Append(Mathf.RoundToInt(ab.damage.min * power)).Append("–").Append(Mathf.RoundToInt(ab.damage.max * power)).Append(" ").Append(AbilityDamageTypeText(ab)).Append("</b>");
+                sb.Append("\nObrażenia: <b>").Append(Mathf.RoundToInt(ab.damage.min * damagePower)).Append("–").Append(Mathf.RoundToInt(ab.damage.max * damagePower)).Append(" ").Append(AbilityDamageTypeText(ab)).Append("</b>");
             else if (ab.kind == "melee" || ab.kind == "ranged")
                 sb.Append("\nObrażenia: ").Append(Mathf.RoundToInt(ab.dmgMult * 100)).Append("% zwykłego ataku (")
                   .Append(Mathf.RoundToInt(m.attack.min * ab.dmgMult)).Append("–").Append(Mathf.RoundToInt(m.attack.max * ab.dmgMult)).Append(" ").Append(GameDB.DamageTypeName(m.attack.type)).Append(")");

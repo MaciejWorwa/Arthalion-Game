@@ -4952,7 +4952,7 @@
  {
   "id": "m_soul_devour",
   "name": "Pożarcie duszy",
-  "desc": "Pożeracz wyrywa z ofiary strzęp duszy, by na chwilę uciszyć swój głód.",
+  "desc": "Pożeracz wyrywa z ofiary strzęp duszy, a jego rany zaczynają się zasklepiać.",
   "kind": "melee",
   "target": "enemy",
   "range": 1,
@@ -4974,9 +4974,9 @@
   "selfEffects": [
    {
     "status": "regeneration",
-    "duration": 5,
+    "duration": 6,
     "chance": 1,
-    "power": 2
+    "power": 4
    }
   ],
   "passive": {},
@@ -5012,6 +5012,42 @@
   "passive": {},
   "knockback": 0,
   "moveTo": 0,
+  "sneakBonus": false,
+  "price": 0,
+  "hostileMagic": true
+ },
+ {
+  "id": "m_thunder_lunge",
+  "name": "Gromowy doskok",
+  "desc": "Pożeracz rzuca się na cel, rażąc go łukiem elektrycznym.",
+  "kind": "melee",
+  "element": "air",
+  "target": "enemy",
+  "range": 5,
+  "radius": 0,
+  "energy": 0,
+  "strain": 0,
+  "cooldown": 5,
+  "reqLevel": 1,
+  "dmgMult": 1.0,
+  "damage": {
+   "min": 15,
+   "max": 24,
+   "type": "air"
+  },
+  "heal": 0,
+  "effects": [
+   {
+    "status": "shocked",
+    "duration": 2,
+    "chance": 0.6,
+    "power": 1
+   }
+  ],
+  "selfEffects": [],
+  "passive": {},
+  "knockback": 0,
+  "moveTo": 4,
   "sneakBonus": false,
   "price": 0,
   "hostileMagic": true

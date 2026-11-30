@@ -7,7 +7,7 @@ namespace Arthalion.UnityGame
 {
     public partial class GameRoot
     {
-        Vector2 invScroll, charScroll, abScroll, journalScroll, bestScroll;
+        Vector2 invScroll, charScroll, knownAbilitiesScroll, abScroll, journalScroll, bestScroll;
         int journalTab;
         bool showDoneContracts;
 
@@ -773,20 +773,32 @@ namespace Arthalion.UnityGame
             var lr = new Rect(r.x + 16, r.y + 50, half, r.height - 66);
             GUI.Box(lr, "", UIStyle.panelDark);
             GUI.Label(new Rect(lr.x + 8, lr.y + 6, 300, 22), "Znane", UIStyle.labelBold);
-            float y = lr.y + 32;
+            const float rowHeight = 42;
+            var knownView = new Rect(lr.x + 4, lr.y + 30, half - 8, lr.height - 36);
+            float knownHeight = 0;
+            foreach (var id in c.abilities)
+                if (db.Ability(id) != null) knownHeight += rowHeight;
+            bool needsScroll = knownHeight > knownView.height;
+            float knownWidth = knownView.width - (needsScroll ? 22 : 0);
+            bool mouseInKnownList = new Rect(knownView.x, knownView.y, knownWidth, knownView.height).Contains(Event.current.mousePosition);
+            knownAbilitiesScroll.y = Mathf.Clamp(knownAbilitiesScroll.y, 0, Mathf.Max(0, knownHeight - knownView.height));
+            knownAbilitiesScroll = GUI.BeginScrollView(knownView, knownAbilitiesScroll, new Rect(0, 0, knownWidth, knownHeight), false, needsScroll);
+            float y = 0;
             foreach (var id in c.abilities)
             {
                 var ab = db.Ability(id);
                 if (ab == null) continue;
-                var row = new Rect(lr.x + 6, y, half - 12, 40);
+                var row = new Rect(2, y, knownWidth - 4, 40);
+                bool passive = ab.kind == "passive";
+                float textWidth = row.width - (passive ? 46 : 148);
                 UIStyle.Icon(new Rect(row.x, row.y + 2, 36, 36), SpriteLib.Get("icons", ab.icon));
-                GUI.Label(new Rect(row.x + 42, row.y + 2, half - 160, 20), ab.name + (ab.kind == "passive" ? UIStyle.Col(" (pasywna)", UIStyle.dim) : ""), UIStyle.label);
-                GUI.Label(new Rect(row.x + 42, row.y + 20, half - 160, 18), UIStyle.Col(ab.kind == "passive" ? "" : (ab.energy > 0 ? "Energia " + game.SpellEnergy(ab) : "") + (ab.strain > 0 ? " · Piętno " + ab.strain : ""), UIStyle.dim), UIStyle.labelSmall);
-                if (ab.kind != "passive" && GUI.Button(new Rect(row.xMax - 96, row.y + 6, 92, 26), "Na pasek " + HotbarPageLabel, UIStyle.buttonSmall)) AssignHotbar("a:" + id);
-                if (row.Contains(Event.current.mousePosition)) tooltipText = AbilityTip(ab);
-                y += 42;
-                if (y > lr.yMax - 40) break;
+                GUI.Label(new Rect(row.x + 42, row.y + 2, textWidth, 20), ab.name + (passive ? UIStyle.Col(" (pasywna)", UIStyle.dim) : ""), UIStyle.label);
+                GUI.Label(new Rect(row.x + 42, row.y + 20, textWidth, 18), UIStyle.Col(passive ? "" : (ab.energy > 0 ? "Energia " + game.SpellEnergy(ab) : "") + (ab.strain > 0 ? " · Piętno " + ab.strain : ""), UIStyle.dim), UIStyle.labelSmall);
+                if (!passive && GUI.Button(new Rect(row.xMax - 96, row.y + 6, 92, 26), "Na pasek " + HotbarPageLabel, UIStyle.buttonSmall)) AssignHotbar("a:" + id);
+                if (mouseInKnownList && row.Contains(Event.current.mousePosition)) tooltipText = AbilityTip(ab);
+                y += rowHeight;
             }
+            GUI.EndScrollView();
             // do nauki
             var rr = new Rect(lr.xMax + 16, r.y + 50, half, r.height - 66);
             GUI.Box(rr, "", UIStyle.panelDark);

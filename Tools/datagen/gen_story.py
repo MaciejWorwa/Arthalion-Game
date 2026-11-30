@@ -958,8 +958,8 @@ dlg("dlg_born",
         o("Rozumiem.","start","flag:forgehint_durvan")]),
     n("platework","Born rozwija na kowadle dwa arkusze. „Tu dopasujesz blachę do piersi, a tu odegniesz brzeg nad kolanem. Zostaw miejsce na skórę, inaczej pierwszy marsz obedrze ci nogi.”",[
         o("Przerysuję oba wykroje.","start",None,"recipe:f_plate_greaves;recipe:f_steel_breastplate;flag:born_platework")]),
-    n("morgras","„Przynieś odłamek obsydianu, pokażę ci, jak go zaklinować w drenirie.” Born stuka w szczelinę na starym ostrzu. „Dociśniesz za mocno i kamień pęknie.”",[
-        o("Pokaż mi na tym odłamku.","start","item:obsidian_shard","recipe:f_morgras_sword"),
+    n("morgras","„Przynieś odłamek obsydianu, pokażę ci, jak go zaklinować w drenirie.” Born stuka w szczelinę na starym ostrzu. „Na miecz idą płytki, na strzały i bełty odłupiesz groty. Dociśniesz za mocno i kamień pęknie.”",[
+        o("Pokaż mi na tym odłamku.","start","item:obsidian_shard","recipe:f_morgras_sword;recipe:f_arrows_obsidian;recipe:f_bolts_obsidian"),
         o("Wrócę z obsydianem.","start")]),
     RUMN, RUMN2)
 

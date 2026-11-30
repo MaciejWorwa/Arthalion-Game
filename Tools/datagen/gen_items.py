@@ -525,7 +525,7 @@ weapon("smith_hammer","Młot kowalski","Ciężki młot z kuźni – narzędzie i
 arm("smith_apron","Skórzany fartuch kowalski","Gruba, przypalona skóra – chroni przed iskrami i żarem.","body",30,2.5,A(2,0,0,{"fire":0.15}))
 
 # --- część 76: runy mistrzowskie – smocze serce + kamień runiczny + składnik żywiołu; nie uczy ich „Księga run lanarskich”,
-#     tylko Ithrael Łuskokuj z Tharwernu po zadaniu „Tablice Drakdornu” (forge_data.py)
+#     tylko Ithrael Vaelir z Tharwernu po zadaniu „Tablice Drakdornu” (forge_data.py)
 rune("rune_master_fire","Runa Smoczego Płomienia","Runa mistrzowska. W kamieniu bije żar rubinowego serca – ostrze z nią rozcina jak rozgrzane żelazo i podpala.",3200,"weapon","legendary",
      dmg={"min":5,"max":11,"type":"fire"},onHit=[{"status":"burning","duration":3,"chance":0.25,"power":1}],mods={"spell_fire":0.1})
 rune("rune_master_ice","Runa Smoczego Szronu","Runa mistrzowska. Diamentowe serce zamknięte w kamieniu – ostrze z nią zostawia na ranach szron, a cięcie potrafi zamrozić na chwilę.",3200,"weapon","legendary",

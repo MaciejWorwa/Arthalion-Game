@@ -420,6 +420,7 @@ GLYPH_RULES = [
     ('m_lightning', lambda c: (g_bolt(c), g_burst(c, (255, 250, 170, 255)))), ('m_water_burst', lambda c: (g_burst(c, (150, 200, 255, 255)), mini(g_drop)(c))),
     ('m_earth_burst', lambda c: (g_rock(c), g_speedlines(c))), ('m_poison_spit', lambda c: (g_drop(c, (120, 200, 80, 255)), mini(g_skull)(c))),
     ('m_soul_devour', lambda c: (g_skull(c, (200, 180, 240, 255)), g_swirl(c, (160, 120, 220, 255)))), ('m_storm_blade', lambda c: (g_sword(c, (200, 220, 255, 255)), mini(g_bolt)(c))),
+    ('m_thunder_lunge', lambda c: (g_speedlines(c, (85, 155, 225, 255)), g_bolt(c, (175, 230, 255, 255)), mini(g_claws, 13, 14)(c))),
     ('m_blood_suck', lambda c: (g_drop(c, (200, 40, 40, 255)), mini(g_heart)(c))), ('m_terror', lambda c: (g_mask(c, (130, 40, 40, 255)), g_burst(c, (255, 90, 90, 255)))),
     ('m_magma_burst', lambda c: (g_rock(c, (200, 80, 40, 255)), mini(g_flame)(c))),
     ('m_powder_charge', lambda c: (c.ellipse(14, 19, 8, 8, hx('#575159')), c.ellipse(12, 17, 4, 4, hx('#88808b')), c.line(18, 13, 22, 7, hx('#c6a575')), c.line(20, 7, 25, 7, hx('#eac05e')), c.line(23, 4, 23, 10, hx('#ffc873')))),

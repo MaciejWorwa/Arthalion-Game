@@ -758,7 +758,9 @@ namespace Arthalion
                         }
                         // postać nazwana handluje tym, co ma w definicji (dawne zapisy: Bram z Durvanu miał zwykłą kuźnię, teraz własną)
                         string shop = !sa.generic && db.Npc(sa.npc)?.shop is string defShop ? defShop : sa.shop;
-                        var n = CreateNpc(sa.npc, sa.role, sa.race, pos.x, pos.y, shop, sa.dialogue, sa.god, sa.name, sa.generic, sa.outfit, sa.gender);
+                        // Ithrael ma nowe nazwisko również po wczytaniu dawnego zapisu.
+                        string name = sa.npc == "smith_ithrael" ? db.Npc(sa.npc)?.name ?? sa.name : sa.name;
+                        var n = CreateNpc(sa.npc, sa.role, sa.race, pos.x, pos.y, shop, sa.dialogue, sa.god, name, sa.generic, sa.outfit, sa.gender);
                         if (n == null) continue;
                         if (sa.paladin) MakePaladin(n);
                         n.hostile = sa.hostile; n.home = home; n.crimeCharged = sa.crimeCharged;

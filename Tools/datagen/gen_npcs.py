@@ -95,8 +95,8 @@ shop("smith","Kuźnia",SMITH_STOCK,["weapon","armor","shield","material","ammo",
 # Bram Miedzionity (Durvan): zwykła kuźnia, a czasem sztaba Czerwonej Stali – po zadaniu „Krwawa żyła” częściej (rudy nie sprzedaje – tę wydobywa się w Kazallachu)
 shop("smith_durvan","Kuźnia Brama Miedzionitego",SMITH_STOCK+[("red_steel_ingot",0.2,1,1,None,"!questdone:sq_red_vein"),("red_steel_ingot",0.4,1,2,None,"questdone:sq_red_vein"),
      ("red_steel_helm",0.15,1,1)],["weapon","armor","shield","material","ammo","tool"],gold=700)
-# część 76: Ithrael Łuskokuj (Tharwern) – zwykła kuźnia, łuska wywerny, kamień runiczny, czasem gotowy kaftan z łusek wywerny
-shop("smith_tharwern","Kuźnia Ithraela Łuskokuja",SMITH_STOCK+[("wyvern_scale",0.4,1,2),("rune_stone",0.4,1,2),("wyvern_scale_jacket",0.1,1,1),("arrows_kurhaniec",0.4,10,20)],
+# część 76: Ithrael Vaelir (Tharwern) – zwykła kuźnia, łuska wywerny, kamień runiczny, czasem gotowy kaftan z łusek wywerny
+shop("smith_tharwern","Kuźnia Ithraela Vaelira",SMITH_STOCK+[("wyvern_scale",0.4,1,2),("rune_stone",0.4,1,2),("wyvern_scale_jacket",0.1,1,1),("arrows_kurhaniec",0.4,10,20)],
      ["weapon","armor","shield","material","ammo","tool","ingredient"],priceMod=1.05,gold=900)
 # część 76: Thrandur Kościarz (Grody Drimharów) – rogi, kły i futra; wyroby z kości dopiero dla przyjaciół klanu
 shop("smith_drimhar","Pracownia Thrandura Kościarza",[("orox_horn",0.6,1,2),("rhino_horn",0.4,1,1),("mammoth_tusk",0.3,1,1),("mammoth_fur",0.7,1,2),("leather_scraps",1,3,8),("leather",0.8,1,3),

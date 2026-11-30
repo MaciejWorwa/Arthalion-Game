@@ -194,7 +194,13 @@ namespace Arthalion
                 mult = ranged ? stats.RangedMult : stats.MeleeMult;
                 TrainSkill(ranged ? "ranged" : "melee", 0.12f, FoeDifficulty(def));   // słabi przeciwnicy uczą coraz mniej
             }
-            else if (att is MonsterActor m) { dmin = (int)Math.Round(m.def.attack.min * m.dmgMult); dmax = Math.Max(dmin, (int)Math.Round(m.def.attack.max * m.dmgMult)); dtype = m.def.attack.type; }
+            else if (att is MonsterActor m)
+            {
+                var damage = ab?.damage ?? m.def.attack;
+                dmin = (int)Math.Round(damage.min * m.dmgMult);
+                dmax = Math.Max(dmin, (int)Math.Round(damage.max * m.dmgMult));
+                dtype = damage.type;
+            }
             else if (att is NpcActor pal && pal.combat != null) { dmin = pal.combat.attack.min; dmax = Math.Max(dmin, pal.combat.attack.max); dtype = pal.combat.attack.type; }
             else
             {
@@ -247,6 +253,8 @@ namespace Arthalion
                 dmg *= 0.3f; res.blocked = true;
             }
             int final = ApplyDamage(def, dmg, dtype, att, pen, res.blocked);
+            if (att is MonsterActor && ab?.damage != null && !string.IsNullOrEmpty(ab.element))
+                Fx("spell", att.Pos, def.Pos, null, ElementColor(ab.element));
             res.dmg = final;
             if (att == player && final > 0 && player.Has("kainer_grace")) Heal(player, Math.Max(1, (int)Math.Round(final * KainerLifesteal)), false);
             // zużycie sprzętu i runy na broni

@@ -549,6 +549,12 @@ namespace Arthalion
             MigrateRemovedItems();
             ClampReputation();
             var pc = state.pc;
+            // Dawniej obsydianowa amunicja była znana z definicji, więc nie trafiała do zapisu.
+            if (pc.recipes.Contains("f_morgras_sword"))
+            {
+                foreach (var recipe in new[] { "f_arrows_obsidian", "f_bolts_obsidian" })
+                    if (!pc.recipes.Contains(recipe)) pc.recipes.Add(recipe);
+            }
             pc.licences ??= new List<string>();
             if (pc.licences.Count > 1)
             {
