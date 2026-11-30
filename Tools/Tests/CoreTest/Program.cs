@@ -4063,9 +4063,9 @@ class Program {
       Check(gq.Lesson("smithing", 4, 50) && qc.skills["smithing"] <= Game.LessonCap + 0.001f, "lekcja nie podnosi ponad 50: " + qc.skills["smithing"]);
       gq.state.time.day += 1;
       Check(!gq.CheckCond("lesson:smithing:50") && !gq.Lesson("smithing", 4, 50), "przy 50 nauczyciel już nie uczy");
-      // kuźnia: Kowalstwo + 2 × (Siła − 5), bez Percepcji
-      qc.skills["smithing"] = 20; qc.attrs["percepcja"] = 10; gq.stats.Recalc();
-      Check(Math.Abs(gq.CraftPower("forge") - (20 + (gq.stats.Attr("sila") - 5) * 2)) < 0.01f, "trudność w kuźni: Kowalstwo + 2×(Siła−5) = " + gq.CraftPower("forge"));
+      // kuźnia: Kowalstwo + (Siła − 5), bez Percepcji
+      qc.skills["smithing"] = 20; qc.attrs["sila"] = 11; qc.attrs["percepcja"] = 10; gq.stats.Recalc();
+      Check(Math.Abs(gq.CraftPower("forge") - (20 + (gq.stats.Attr("sila") - 5))) < 0.01f, "trudność w kuźni: Kowalstwo + (Siła−5) = " + gq.CraftPower("forge"));
       Check(gq.CraftPower("forge") < db.recipes.Values.Where(r => r.station == "forge").Max(r => r.skill), "przy Kowalstwie 20 nie wykujesz wszystkiego");
       // pełna nazwa Równych Żywiołom
       var shortNames = db.items.Values.Select(i => i.name).Concat(db.monsters.Values.Select(m => m.name)).Concat(db.locations.Values.Select(l => l.name))

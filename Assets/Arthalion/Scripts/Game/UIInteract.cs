@@ -467,7 +467,7 @@ namespace Arthalion.UnityGame
 
         string CraftButtonTip(RecipeDef rc, bool near, List<string> miss, float power, string interruption)
         {
-            string formula = craftStation == "alchemy" ? "Alchemia" : craftStation == "forge" ? "Kowalstwo + 2×(Siła − 5)" : "Przetrwanie";
+            string formula = craftStation == "alchemy" ? "Alchemia" : craftStation == "forge" ? "Kowalstwo + (Siła − 5)" : "Przetrwanie";
             var sb = new System.Text.StringBuilder("<b>" + rc.name + "</b>\n");
             bool ok = near && interruption == null && miss.Count == 0 && power >= rc.skill;
             if (!ok) sb.Append(UIStyle.Col("Nie możesz teraz tego wytworzyć:", UIStyle.bad)).Append("\n");

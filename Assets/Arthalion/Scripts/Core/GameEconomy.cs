@@ -453,7 +453,7 @@ namespace Arthalion
         public float CraftPower(string station)
         {
             float skill = CraftSkill(station);
-            if (station == "forge") return skill + (stats.Attr("sila") - 5) * 2;
+            if (station == "forge") return skill + (stats.Attr("sila") - 5);
             return skill;
         }
 
