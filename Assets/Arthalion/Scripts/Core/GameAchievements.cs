@@ -10,22 +10,25 @@ namespace Arthalion
         {
             public readonly string id, name, description;
             public readonly Func<Game, (int current, int target)> measure;
+            public readonly bool requiresCurrentCompletion;
 
-            public Achievement(string id, string name, string description, Func<Game, (int current, int target)> measure)
+            public Achievement(string id, string name, string description, Func<Game, (int current, int target)> measure,
+                bool requiresCurrentCompletion = false)
             {
                 this.id = id;
                 this.name = name;
                 this.description = description;
                 this.measure = measure;
+                this.requiresCurrentCompletion = requiresCurrentCompletion;
             }
         }
 
         static readonly Achievement BestiaryAchievement = new Achievement("bestiary", "Bestiolog",
             "Odkryj wpisy o wszystkich dostępnych przeciwnikach w bestiariuszu.", g => g.BestiaryAchievementProgress());
         static readonly Achievement AlchemyAchievement = new Achievement("alchemy", "Mistrz Alchemii",
-            "Poznaj wszystkie receptury alchemiczne.", g => g.RecipeAchievementProgress("alchemy"));
+            "Poznaj wszystkie receptury alchemiczne.", g => g.RecipeAchievementProgress("alchemy"), requiresCurrentCompletion: true);
         static readonly Achievement ForgeAchievement = new Achievement("forge", "Mistrz Kuźni",
-            "Poznaj wszystkie receptury kowalskie.", g => g.RecipeAchievementProgress("forge"));
+            "Poznaj wszystkie receptury kowalskie.", g => g.RecipeAchievementProgress("forge"), requiresCurrentCompletion: true);
         static readonly Achievement DragonsAchievement = new Achievement("dragons", "Łowca Smoków",
             "Pokonaj wszystkie smoki Arthalionu.", g => Measure(g.db.monsters.Values
                 .Where(m => m.tags.Contains("dragon") && m.id != "blue_dragon"), m => g.DragonDefeated(m.id)));
@@ -68,9 +71,15 @@ namespace Arthalion
 
         void CheckAchievement(Achievement achievement, bool notify = true)
         {
-            if (state.unlockedAchievements.Contains(achievement.id)) return;
+            bool unlocked = state.unlockedAchievements.Contains(achievement.id);
+            if (unlocked && !achievement.requiresCurrentCompletion) return;
             var (current, target) = achievement.measure(this);
-            if (target <= 0 || current < target) return;
+            if (target <= 0 || current < target)
+            {
+                if (unlocked) state.unlockedAchievements.Remove(achievement.id);
+                return;
+            }
+            if (unlocked) return;
             state.unlockedAchievements.Add(achievement.id);
             if (notify) Msg("Osiągnięcie odblokowane: " + achievement.name + ".", MsgType.Good);
         }

@@ -173,8 +173,7 @@ rec("f_bolts_kurhaniec","Bełty z lotkami z kurhańca (12)","bolts_kurhaniec",["
 rec("f_bolts_steel","Bełty ze stalowym grotem (12)","bolts_steel",["steel_ingot","resin"],20,True,"forge",count=12)
 rec("f_bolts_obsidian","Bełty z obsydianowym grotem (12)","bolts_obsidian",["obsidian_shard","resin",["kurhaniec_feathers","timber"]],25,True,"forge",count=12)
 rec("f_throwing_knives","Noże do rzucania (5)","throwing_knives",["iron_ingot","leather_scraps"],5,True,"forge",count=5)
-rec("f_scraps_pelt","Skrawki skóry z wilczej skóry (2)","leather_scraps",["wolf_pelt"],0,True,"forge",count=2,desc="Futro trzeba oskrobać i pociąć – z wilczej skóry wychodzą dwa użyteczne kawałki.")
-rec("f_scraps_hide","Skrawki skóry z dużej skóry (4)","leather_scraps",[["bear_pelt","troll_hide","mammoth_fur"]],0,True,"forge",count=4,desc="Niedźwiedzia skóra, skóra trolla albo mamucie futro – oskrobane i pocięte dają cztery kawałki.")
+rec("f_scraps_pelt","Skrawki skóry","leather_scraps",[["wolf_pelt","bear_pelt","troll_hide","mammoth_fur"]],0,True,"forge",count=3,desc="Z jednej oskrobanej i pociętej skóry lub futra powstają trzy skrawki.")
 # ---- część 76: kaftan z łusek wywerny (Ithrael Łuskokuj, Tharwern), zbroje ze smoczych łusek, kościany sprzęt Drimharów, runy mistrzowskie
 rec("f_wyvern_jacket","Kaftan z łusek wywerny","wyvern_scale_jacket",["wyvern_scale","wyvern_scale","wyvern_scale","wyvern_scale","leather","leather","leather_scraps"],45,False,"forge")
 for _c, _n in (("red","czerwonego"),("green","zielonego"),("blue","niebieskiego"),("white","białego"),("sea","morskiego")):
@@ -228,7 +227,7 @@ FORGE_MIN = {"f_iron_ingot": 60, "f_steel_ingot": 90, "f_red_steel": 180, "f_lea
              "f_fur_cloak": 120, "f_chainmail": 360, "f_zmijorosl_armor": 240, "f_sun_armor": 300, "f_red_plate": 480,
              "f_red_dagger": 120, "f_red_helm": 210, "f_red_shield": 240, "f_red_axe": 240, "f_red_greaves": 300,
              "f_arrows_kurhaniec": 60, "f_arrows_bodkin": 60, "f_arrows_obsidian": 75, "f_bolts_kurhaniec": 60, "f_bolts_steel": 60, "f_bolts_obsidian": 75,
-             "f_throwing_knives": 60, "f_scraps_pelt": 30, "f_scraps_hide": 45, "f_wyvern_jacket": 300,
+             "f_throwing_knives": 60, "f_scraps_pelt": 30, "f_wyvern_jacket": 300,
              "f_red_dragon_armor": 600, "f_green_dragon_armor": 600, "f_blue_dragon_armor": 600, "f_white_dragon_armor": 600, "f_sea_dragon_armor": 600,
              "f_bone_club": 150, "f_bone_dagger": 120, "f_bone_spear": 150, "f_bone_axe": 180, "f_horn_shield": 180, "f_horned_helm": 180, "f_bone_armor": 300,
              "r_rune_master_fire": 240, "r_rune_master_ice": 240, "r_rune_master_air": 240, "r_rune_master_water": 240, "r_rune_master_earth": 240}

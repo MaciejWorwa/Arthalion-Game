@@ -36,6 +36,7 @@ namespace Arthalion.UnityGame
                 case "slate": return new Color32(93, 101, 115, 255);
                 case "clay": return new Color32(169, 80, 47, 255);
                 case "copper": return new Color32(95, 154, 134, 255);
+                case RoofDef.BoneCanopy: return new Color32(128, 96, 75, 255);
                 default: return new Color32(200, 168, 120, 255);
             }
         }

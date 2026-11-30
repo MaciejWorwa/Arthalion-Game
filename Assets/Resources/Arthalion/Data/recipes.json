@@ -3617,29 +3617,11 @@
  },
  {
   "id": "f_scraps_pelt",
-  "name": "Skrawki skóry z wilczej skóry (2)",
+  "name": "Skrawki skóry",
   "product": "leather_scraps",
   "ingredients": [
    [
-    "wolf_pelt"
-   ]
-  ],
-  "skill": 0,
-  "known": true,
-  "station": "forge",
-  "count": 2,
-  "optional": [],
-  "xp": 8,
-  "forbidden": false,
-  "desc": "Futro trzeba oskrobać i pociąć – z wilczej skóry wychodzą dwa użyteczne kawałki.",
-  "minutes": 30
- },
- {
-  "id": "f_scraps_hide",
-  "name": "Skrawki skóry z dużej skóry (4)",
-  "product": "leather_scraps",
-  "ingredients": [
-   [
+    "wolf_pelt",
     "bear_pelt",
     "troll_hide",
     "mammoth_fur"
@@ -3648,12 +3630,12 @@
   "skill": 0,
   "known": true,
   "station": "forge",
-  "count": 4,
+  "count": 3,
   "optional": [],
   "xp": 8,
   "forbidden": false,
-  "desc": "Niedźwiedzia skóra, skóra trolla albo mamucie futro – oskrobane i pocięte dają cztery kawałki.",
-  "minutes": 45
+  "desc": "Z jednej oskrobanej i pociętej skóry lub futra powstają trzy skrawki.",
+  "minutes": 30
  },
  {
   "id": "f_wyvern_jacket",

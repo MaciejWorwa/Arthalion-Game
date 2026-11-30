@@ -31,6 +31,8 @@ namespace Arthalion
 
     public partial class MapGenerator
     {
+        internal const string ThrandurId = "kosciarz_thrandur";
+
         readonly GameDB db;
         Rng rng;
         Level lv;
@@ -2472,21 +2474,60 @@ namespace Arthalion
             lv.entries["start"] = new P2(center.x + 1, center.y + 2);
             if (!lv.entries.ContainsKey("temple")) lv.entries["temple"] = new P2(center.x, center.y + 1);
             FinalizeSettlement(lv.entries["start"]);
-            if (d.id == "grody_drimharow" && d.features.Contains("stable"))
+            if (d.id == "grody_drimharow")
             {
-                // Dopisz stajnię po dotychczasowych obiektach i NPC, aby zachować identyfikatory ze starych zapisów.
+                // Rozbuduj Grody po wygenerowaniu osady, aby zachować identyfikatory ze starych zapisów.
                 foreach (var o in lv.objects) taken.Add(new RectI(o.x, o.y, 1, 1));
                 foreach (var n in lv.pendingNpcs) taken.Add(new RectI(n.x, n.y, 1, 1));
                 foreach (var s in lv.spawns) taken.Add(new RectI(s.x, s.y, 1, 1));
-                var stable = PlaceMammothStable(center, wall, floor, taken);
-                if (stable != null)
+                if (d.features.Contains("stable") && PlaceMammothStable(center, wall, floor, taken) is Building stable)
                 {
                     FixUnreachableDoors(lv.entries["start"], stable);
                     FixBlockedInteriors(stable);
                     AddNpc("stablemaster", stable.npcSpots[0], "drimhar", "grody_stablemaster", "stable");
+                    taken.Add(stable.r);
                 }
+                PlaceThrandurWorkshop(center, taken);
             }
             return lv;
+        }
+
+        void PlaceThrandurWorkshop(P2 center, List<RectI> taken)
+        {
+            var npc = lv.pendingNpcs.Find(n => n.npc == ThrandurId);
+            if (npc == null) return;
+            const int width = 5, height = 4;
+            var reachable = ReachableFrom(lv, lv.entries["gate"], respectCorners: true);
+            RectI site = null;
+            int best = int.MinValue;
+            for (int y = 3; y <= m.h - height - 3; y++)
+                for (int x = 3; x <= m.w - width - 3; x++)
+                {
+                    var plot = new RectI(x, y, width, height);
+                    if (!reachable[m.I(plot.cx, y + height)] || !reachable[m.I(plot.cx, plot.cy)]
+                        || !BuildingSiteFree(plot, taken, 1)) continue;
+                    int score = RoadScore(plot, 2) * 4 - P2.Cheb(center, new P2(plot.cx, plot.cy));
+                    if (score <= best) continue;
+                    site = plot;
+                    best = score;
+                }
+            if (site == null) return;
+
+            const string name = "Pracownia Thrandura Kościarza";
+            SettlementPave(site.x, site.y, site.w, site.h, "wood_floor");
+            m.SetF(site.x, site.y, "bones");
+            m.SetF(site.x + site.w - 1, site.y, "bones");
+            m.SetF(site.cx, site.cy - 1, "bench");
+            lv.roofs.Add(new RoofDef
+            {
+                x = site.x, y = site.y, w = site.w, h = site.h, name = name,
+                mat = RoofDef.BoneCanopy, snow = !lv.snowFree, seed = genSeed,
+                doorX = site.cx, doorY = site.y + site.h - 1
+            });
+            npc.x = site.cx;
+            npc.y = site.cy;
+            lv.entries["npc:" + ThrandurId] = new P2(npc.x, npc.y);
+            lv.AddLabel(name, site.cx, site.y, "landmark", site.cx, site.y + site.h - 1);
         }
 
         Building PlaceMammothStable(P2 center, string wall, string floor, List<RectI> taken)

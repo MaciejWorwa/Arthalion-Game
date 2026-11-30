@@ -337,7 +337,7 @@ namespace Arthalion.UnityGame
                 int dist = d.Dist(p.x, p.y);
                 // w środku – dach znika; tuż przy bocznej lub tylnej ścianie – blednie (widać mury i drzwi), jak w grach z widokiem 3/4;
                 // przed frontem (od południa) dach zostaje, bo fasadę i drzwi widać i tak
-                bool atFront = p.y >= d.y + d.h - 1;
+                bool atFront = d.mat != RoofDef.BoneCanopy && p.y >= d.y + d.h - 1;
                 bool behindFacade = !rv.painted && p.y < d.y && p.x >= d.x && p.x < d.x + d.w
                     && (d.y + d.h - 1 - p.y) * SpriteLib.PPU < rv.sr.sprite.texture.height;
                 rv.target = dist == 0 ? 0f : (behindFacade || dist <= 2 && !atFront) ? 0.3f : 1f;

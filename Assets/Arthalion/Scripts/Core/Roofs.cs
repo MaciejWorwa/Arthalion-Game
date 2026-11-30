@@ -8,8 +8,10 @@ namespace Arthalion
 {
     public class RoofDef
     {
+        public const string BoneCanopy = "bone_canopy";
+
         public int x, y, w, h;          // prostokąt budynku (ze ścianami)
-        public string mat;              // thatch, shingle, slate, clay, copper, flat
+        public string mat;              // thatch, shingle, slate, clay, copper, flat, bone_canopy
         public string facade;           // opcjonalna grafika całej bryły, kotwiczona przy przedniej ścianie
         public bool snow;
         public int chimney = -1;        // kolumna komina (względem x) albo -1
@@ -98,6 +100,11 @@ namespace Arthalion
                 px[i] = (byte)c.r; px[i + 1] = (byte)c.g; px[i + 2] = (byte)c.b; px[i + 3] = (byte)a;
             }
 
+            if (r.mat == RoofDef.BoneCanopy)
+            {
+                PaintBoneCanopy(r, W, H, Set);
+                return px;
+            }
             if (flat) PaintFlat(r, W, H, baseC, Set);
             else
             {
@@ -214,6 +221,38 @@ namespace Arthalion
                 chimX = cx + cw / 2; chimY = top;
             }
             return px;
+        }
+
+        static void PaintBoneCanopy(RoofDef r, int width, int height, Action<int, int, C, int> set)
+        {
+            var hide = Hex("#80604b");
+            var ivory = Hex("#dfcdae");
+            var snow = Hex("#d9e2e7");
+            for (int y = 0; y < height; y++)
+            {
+                float slope = y / (float)(height - 1);
+                float arch = 4 * slope * (1 - slope);
+                int inset = 2 + (int)(5 * arch);
+                int bow = (int)(4 * arch);
+                for (int x = inset; x < width - inset; x++)
+                {
+                    int rib = (x - 18 - bow + 32) % 32;
+                    int distance = Math.Min(rib, 32 - rib);
+                    bool exposedBone = distance <= 2;
+                    int top = 3 + (int)(3 * H01(r.seed, x / 8, 0));
+                    int hem = height - 6 + (int)(3 * H01(r.seed, x / 7, 1));
+                    if ((y < top || y > hem) && !exposedBone) continue;
+
+                    float grain = H01(r.seed, x, y) * 0.14f;
+                    C color = exposedBone
+                        ? Mul(ivory, (distance == 2 ? 0.69f : 0.89f) + grain)
+                        : Mul(hide, 0.70f + 0.24f * arch + grain - (distance == 3 ? 0.17f : 0f));
+                    if (!exposedBone && r.snow && slope < 0.35f && y <= top + 12 + H01(r.seed, x / 9, 2) * 12)
+                        color = Mix(color, snow, 0.65f + grain);
+                    if (!exposedBone && (y == top || y == hem)) color = Mul(color, 0.74f);
+                    set(x, y, color, 255);
+                }
+            }
         }
 
         static void PaintFlat(RoofDef r, int W, int H, C baseC, Action<int, int, C, int> set)

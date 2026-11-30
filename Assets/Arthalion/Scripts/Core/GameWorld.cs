@@ -744,7 +744,12 @@ namespace Arthalion
                         if (!sa.generic && !CanPlaceNamedNpc(sa.npc, ld)) continue;
                         var pos = new P2(sa.x, sa.y);
                         var home = new P2(sa.homeX, sa.homeY);
-                        if (!sa.generic && sa.npc != null && level.entries.TryGetValue("dock", out var dock)
+                        if (!sa.generic && sa.npc == MapGenerator.ThrandurId
+                            && level.entries.TryGetValue("npc:" + sa.npc, out var workshop) && home != workshop)
+                        {
+                            pos = home = workshop;
+                        }
+                        else if (!sa.generic && sa.npc != null && level.entries.TryGetValue("dock", out var dock)
                             && P2.Cheb(home, dock) < 6
                             && level.pendingNpcs.Find(p => p.npc == sa.npc) is PendingNpc shore && P2.Cheb(new P2(shore.x, shore.y), dock) >= 6)
                         {

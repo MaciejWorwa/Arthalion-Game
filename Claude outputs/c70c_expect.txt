@@ -1,0 +1,15 @@
+0fd3b700d5574414be2217f08de0f000  Assets/Arthalion/Scripts/Core/GameTravel.cs
+f5b0316b55a1fdfaee8b6903ee5027c2  Assets/Arthalion/Scripts/Core/GameCrime.cs
+ec662f5651e71f0ff58e20ce3c231fad  Tools/Tests/CoreTest/Program.cs
+4c1686352f79906d6d98ef2b7636e8f6  README.md
+74065819d6e1d52a5ff2854a7ea7b4ab  docs/NOTATKI_PROJEKTOWE.md
+a9f9319962bbe4fb040f7643f3532259  Assets/Arthalion/Scripts/Core/GameBestiary.cs
+cb47c709ddd958d4eae187011a3bc5bd  Assets/Arthalion/Scripts/Game/UIBestiary.cs
+25ae31a2689e84a57f5ee9ff58f10093  Assets/Arthalion/Scripts/Game/UICompanion.cs
+0c34b1a442359b91f24cfe8c02d68325  Assets/Arthalion/Scripts/Game/UICrime.cs
+7253ced3dd79d3faa4b4d1f3b04a1f43  Assets/Arthalion/Scripts/Game/UIForge.cs
+57e82c7e0d59c746774362b5047170d9  Assets/Arthalion/Scripts/Game/UIInteract.cs
+f18abd8a152bdd3a9bdc9a48ea30d619  Assets/Resources/Arthalion/Data/encounters.json
+137d85a144789a82f847f662b03404d9  Assets/Resources/Arthalion/Data/texts.json
+727ee68940d3ec505f61b5da2ad0a557  Tools/datagen/gen_npcs.py
+139c39692d35783d4f7526eefc6ce7e8  Tools/datagen/gen_texts.py

@@ -1828,6 +1828,33 @@ class Program {
       g.RunScript("recipe:" + recipe.id, null);
     Check(Progress("alchemy").unlocked && Progress("forge").unlocked, "nauka ostatnich receptur odblokowuje osiągnięcia");
 
+    var beforeExpansion = g.SaveToJson();
+    var newRecipes = new[] {
+      new RecipeDef { id = "test_achievement_forge_recipe", station = "forge" },
+      new RecipeDef { id = "test_achievement_alchemy_recipe", station = "alchemy" }
+    };
+    foreach (var recipe in newRecipes) db.recipes.Add(recipe.id, recipe);
+    try {
+      var updated = new Game(db);
+      updated.LoadFromJson(beforeExpansion);
+      foreach (var recipe in newRecipes) {
+        var incomplete = updated.Achievements().Single(a => a.id == recipe.station);
+        Check(!incomplete.unlocked && incomplete.current == incomplete.target - 1
+          && !updated.state.unlockedAchievements.Contains(recipe.station),
+          "nowa receptura blokuje osiągnięcie w istniejącym zapisie: " + recipe.station);
+        updated.RunScript("recipe:" + recipe.id, null);
+        var complete = updated.Achievements().Single(a => a.id == recipe.station);
+        Check(complete.unlocked && complete.current == complete.target
+          && updated.log.Count(m => m.text == "Osiągnięcie odblokowane: " + complete.name + ".") == 1,
+          "uzupełnienie receptur ponownie odblokowuje osiągnięcie: " + recipe.station);
+      }
+      updated.LoadFromJson(updated.SaveToJson());
+      Check(updated.Achievements().Where(a => a.id is "forge" or "alchemy").All(a => a.unlocked),
+        "odblokowane osiągnięcia za aktualny komplet receptur przechodzą przez zapis");
+    } finally {
+      foreach (var recipe in newRecipes) db.recipes.Remove(recipe.id);
+    }
+
     g.state.completedContracts = 98;
     var first = new ContractState { id = "achievement_contract_1", title = "Polowanie I", type = "hunt", accepted = true, count = 1, progress = 1 };
     var last = new ContractState { id = "achievement_contract_2", title = "Polowanie II", type = "hunt", accepted = true, count = 1, progress = 1 };
@@ -2261,6 +2288,11 @@ class Program {
     for (int seed = 1; seed <= 12; seed++) {
       var map = generator.Generate(location, 0, seed, seed % 2 == 0);
       Check(map.pendingNpcs.Any(n => n.npc == "grody_stablemaster" && n.shop == "stable"), "Grody mają stajnię mamutów dla ziarna " + seed);
+      var carver = map.pendingNpcs.Single(n => n.npc == MapGenerator.ThrandurId);
+      var workshop = map.roofs.SingleOrDefault(r => r.mat == RoofDef.BoneCanopy);
+      Check(workshop != null && workshop.Covers(carver.x, carver.y)
+        && Reachable(map, map.entries["gate"], new P2(carver.x, carver.y)),
+        "Thrandur stoi pod dostępnym zadaszeniem dla ziarna " + seed);
     }
     var game = new Game(db);
     game.NewGame(new Game.NewGameOptions { race = "drimhar", profession = "mercenary", homeland = "ligort", seed = 31 });
@@ -9092,7 +9124,11 @@ class Program {
       foreach (var r in db.recipes.Values.Where(r => r.station == "forge" && !r.known))
         Check(!string.IsNullOrEmpty(r.learn) && !string.IsNullOrEmpty(r.learnCond), "nieznana receptura kuźni ma źródło: " + r.id);
       foreach (var r in db.recipes.Values) foreach (var gr in r.ingredients) foreach (var x in gr) Check(db.Item(x) != null, "składnik istnieje: " + r.id + "/" + x);
-      Check(db.recipes["f_scraps_pelt"].known && db.recipes["f_scraps_hide"].ingredients[0].Contains("troll_hide") && db.recipes["f_throwing_knives"].product == "throwing_knives", "skrawki skóry z futer i noże do rzucania w kuźni");
+      var scraps = db.recipes.Values.Single(r => r.station == "forge" && r.product == "leather_scraps");
+      string[] hides = { "wolf_pelt", "bear_pelt", "troll_hide", "mammoth_fur" };
+      Check(scraps.known && scraps.count == 3 && scraps.ingredients.Count == 1 && scraps.ingredients[0].ToHashSet().SetEquals(hides),
+        "jedna receptura kuźni daje trzy skrawki z dowolnej z czterech skór");
+      Check(db.recipes["f_throwing_knives"].product == "throwing_knives", "noże do rzucania w kuźni");
       Check(db.Monster("deer").loot.Any(l => l.item == "leather_scraps") && !db.Monster("deer").loot.Any(l => l.item == "leather")
         && db.Monster("orox").loot.Any(l => l.item == "leather_scraps") && !db.Monster("orox").loot.Any(l => l.item == "leather"), "jeleń i orox zostawiają skrawki skóry, nie wyprawioną skórę");
       // część 77: jeden hełm z rogu (dawny „Hełm z rogu rogodzioba” połączony z rogatym hełmem), kostury tylko z łupów, rzadsze spodnie kapłana
@@ -9156,6 +9192,22 @@ class Program {
       // ---- Thrandur Kościarz: odmowa bez szacunku Skadry, zadanie po nim, cios z Cmentarzyska, receptury
       var gd = NG("mercenary", "drimhar");
       Go(gd, "grody_drimharow");
+      var carver = Npc(gd, MapGenerator.ThrandurId);
+      var workSpot = carver.home;
+      var well = gd.level.objects.Single(o => o.kind == "well");
+      var oldSpot = gd.FreeSpotNear(well.Pos());
+      carver.home = oldSpot;
+      carver.x = oldSpot.x; carver.y = oldSpot.y;
+      carver.hp -= 7;
+      int savedHp = carver.hp;
+      var playerSpot = gd.player.Pos;
+      gd.level.items.Add(new GroundItem { x = oldSpot.x, y = oldSpot.y, stack = new ItemStack("mammoth_tusk", 1) });
+      gd.LoadFromJson(gd.SaveToJson());
+      carver = Npc(gd, MapGenerator.ThrandurId);
+      Check(carver.Pos == workSpot && carver.home == workSpot && carver.hp == savedHp
+        && gd.player.Pos == playerSpot
+        && gd.level.items.Any(i => i.x == oldSpot.x && i.y == oldSpot.y && i.stack.id == "mammoth_tusk"),
+        "stary zapis przenosi Thrandura spod studni pod zadaszenie i zachowuje stan lokacji");
       gd.StartDialogue(Npc(gd, "kosciarz_thrandur"));
       Check(Has(gd, "refuse") && !Has(gd, "offer"), "Thrandur: bez zadania Skadry odmawia");
       gd.EndDialogue();
