@@ -52,8 +52,8 @@ namespace Arthalion
             "Ceny u kupców, perswazja w rozmowach." };
         /// <summary>Pełne opisy atrybutów (dymki) – co dokładnie daje każdy punkt powyżej/poniżej 5.</summary>
         public static readonly string[] AttributeTips = {
-            "<b>Siła</b>\nKażdy punkt powyżej 5: +6% obrażeń w zwarciu oraz +5% obrażeń łuków i broni rzucanej (np. noży do rzucania). Kusze i broń palna nie zależą od Siły.\nUdźwig: 30 kg + 4 kg za punkt.\nW kuźni każdy punkt liczy się podwójnie obok Kowalstwa; przydaje się też w próbach siły w rozmowach.",
-            "<b>Zręczność</b>\nKażdy punkt powyżej 5: +3% celności (wręcz i dystans) i +2% uniku. Nie zwiększa obrażeń żadnej broni.\nUłatwia otwieranie zamków, rozbrajanie pułapek i kradzież kieszonkową.",
+            "<b>Siła</b>\nKażdy punkt powyżej 5: +6% obrażeń w zwarciu oraz +5% obrażeń łuków i broni rzucanej (np. noży do rzucania). Kusze i broń palna nie zależą od Siły.\nUdźwig: 30 kg + 4 kg za punkt.\nW kuźni liczy się Kowalstwo + (Siła − 5). Siła przydaje się też w próbach w rozmowach.",
+            "<b>Zręczność</b>\nKażdy punkt powyżej 5: +3% celności (wręcz i dystans) i +2% uniku.\nUłatwia otwieranie zamków, rozbrajanie pułapek i kradzież kieszonkową.",
             "<b>Kondycja</b>\nZdrowie: +5 za punkt. Szybsza regeneracja zdrowia, +1 energii za punkt.\nKażdy punkt powyżej 5 zmniejsza narastanie Piętna żywiołów o 3%.",
             "<b>Percepcja</b>\nPole widzenia: +1 za każde 2 punkty powyżej 5. Trafienia krytyczne: +1,5% za punkt.\nPomaga rozpoznawać rośliny (liczy się podwójnie przy zbieraniu) i dostrzegać rzeczy w podróży.",
             "<b>Siła Woli</b>\nEnergia: +3 za punkt, szybsza regeneracja energii.\nKażdy punkt powyżej 5: +7% mocy zaklęć, 3% mniej Piętna żywiołów i 5% szansy na oparcie się strachowi, dezorientacji, halucynacjom i uśpieniu (maks. 40%).",
