@@ -329,9 +329,18 @@ dlg("role_alchemist",
         o(f"Zaczynajmy. ({lesson_preview('alchemy')}, 2 godziny)","start","lesson:alchemy:50","lesson:alchemy:4:50"),
         o("Innym razem.","start")]),
     n("tomorrow","„Na dziś wystarczy. Wróć jutro, zaczniemy od tego samego wywaru.”",[o("Dobrze.","start")]),
-    n("ingredients","„Zioła rosną w dziczy – mlecznik i zimnica prawie wszędzie, szarzyca w chłodnych dolinach, a złamaniec tylko tam, gdzie ziemia napiła się krwi. Części zwierząt bierz z upolowanych bestii. A jeśli połączysz składniki, których receptury nie znasz…” Uśmiecha się krzywo. „Cóż, czasem coś z tego wychodzi. Czasem wychodzą brwi.”",[o("Dzięki.","start")]),
-    n("strain","„Jeden od lodu wkładał dłonie do wrzątku i nic nie czuł. Kapłan mu w końcu pomógł. Wcześniej kazał odłożyć czary i porządnie się przespać. Jak już zostanie blizna, zostanie na dobre.”",[o("Będę uważać.","start")]),
-    n("project","„Płyn, który świeci w ciemności i nie truje. Na razie świeci i truje.”||„Maść na oparzenia ze śluzu wrzątnika. Działa. Śmierdzi jak zdechły pies, ale działa.”||„Próbuję odtworzyć Kwas Wszechtrawiący gnomów z Kazalfell. Na razie przeżarł mi stół.”||„Suszę mlecznik na trzy sposoby. Chcę sprawdzić, czemu wywar z jednego pęku działa, a z drugiego smakuje tylko jak wilgotne siano.”||„Szukam dobrego sposobu na zatkanie fiolek. Najlepsza mikstura niewiele pomoże, jeśli po pierwszym upadku rozlejesz ją po plecaku.”",[o("Powodzenia.","start")]),
+    n("ingredients","„Zioła rosną w dziczy. Mlecznik i zimnicę znajdziesz prawie wszędzie, szarzycę w chłodnych dolinach, a złamaniec tam, gdzie ziemia napiła się krwi.”||„O części bestii pytaj myśliwych. Za zwykłe zioła szkoda mi talorów, skoro mlecznik rośnie tuż za ostatnią zagrodą.”||„Po rzadkie zioła idź do zielarza. Powie ci, gdzie rosną, a przy okazji pokaże, jak je odróżnić od tego, co rosło obok.”",[o("Dzięki.","start")]),
+    n("strain","„Jeden od lodu wkładał dłonie do wrzątku i nic nie czuł. Kapłan mu w końcu pomógł. Wcześniej kazał odłożyć czary i porządnie się przespać. Jak już zostanie blizna, zostanie na dobre.”||„Daj sobie kilka dni spokoju od czarów. Jeśli odpoczynek nie wystarcza, zapytaj w świątyni. O stare blizny pytaj, zanim uwierzysz komuś, kto chce ci sprzedać cudowną maść.”",[o("Będę uważać.","start")]),
+    n("project","„Płyn, który świeci w ciemności. Chcę, żeby znaki na mapie dało się odczytać przy zgaszonej lampie.”||„Maść na oparzenia ze śluzu wrzątnika. Działa. Śmierdzi jak zdechły pies, ale działa.”||„Suszę mlecznik na trzy sposoby. Chcę wiedzieć, czemu wywar z jednego pęku działa, a z drugiego smakuje jak wilgotne siano.”",[o("Powodzenia.","start")],
+      alts=[("npc:vexra","„Udoskonalam proch. Chcę, żeby rusznica odpalała za pierwszym razem, nawet po całym dniu w deszczu. Na razie więcej moknę, niż strzelam.”"),
+            ("loc:kaldorn","„Próbuję zrobić opatrunek, który schodzi z rany w jednym kawałku. Straż przynosi mi dość przykładów, jak łatwo zrobić to źle.”"),
+            ("loc:durvan","„Robię farbę do znakowania chodników. Ma być widoczna w świetle lampy, nawet kiedy ściany ociekają wodą.”"),
+            ("loc:elonhall","„Pracuję nad atramentem do ksiąg. Na razie po latach zostaje po nim plama w kształcie słowa. To jeszcze nie to, czego chce bibliotekarz.”"),
+            ("loc:kazalfell","„Szukam fiolek, które przeżyją drogę na wozie. Zeszłej jesieni partia mikstur skończyła się na pierwszym wyboju.”"),
+            ("loc:argent","„Sprawdzam, która maść zostaje miękka na mrozie. Trzy słoiki stoją od nocy na parapecie. Jeden już trzeba wydłubywać nożem.”"),
+            ("loc:kentrahs","„Próbuję zrobić napar na drogę, który po tygodniu w bukłaku wciąż smakuje jak napar. Przewoźnicy mówią, że dużo wymagam.”"),
+            ("loc:xulvan","„Szukam barwnika do boi. Słona woda zmywa mój błękit w trzy dni, a sternicy chcieliby widzieć, gdzie kończy się tor wodny.”"),
+            ("loc:wyspa_thadwen","„Pracuję nad olejem do lamp na przystani. Po sztormie trudno odróżnić światła nabrzeża od lamp łodzi, które kołyszą się na fali.”")]),
     RUMN, RUMN2)
 
 dlg("role_herbalist",
@@ -870,7 +879,7 @@ dlg("dlg_vexra",
         o("Co się stało z twoją dłonią?","hand"),
         o("Co sądzisz o Thorgarze?","council"),
         o("Co tak huczy pod Trzema Gardłami?","powdermaster_rumor","!flag:powder_workshop_found;!flag:powder_workshop_hint"),
-        RUM, o("Bywaj.","end")],
+        o("Bywaj.","end")],
       alts=[("prof:alchemist","Vexra mruży oczy na widok twoich poplamionych palców. „Alchemik! Wreszcie ktoś, kto nie pyta, czemu wszystko tu dymi. Mów.”")], returnText="Vexra przytrzymuje butelkę mosiężną dłonią. „Jeszcze jedna rzecz?”"),
     n("q","„Owszem. Pracuję nad kapsułką, która wybucha z opóźnieniem. Potrzebuję trzech gruczołów szyjnych wrzątnika i trzech pęcherzy gazowych migotnika. Bagna Ligortu albo Galithii – tam ich pełno.”",[o("Przyniosę.","end",None,"quest:sq_vexra"),o("Nie teraz.","start")]),
     n("hand","Vexra unosi protezę, a mosiężne palce zginają się z brzękiem. „Eksperyment. Udany, tylko trochę za wcześnie.” Uśmiecha się szeroko. „Ta jest lepsza. Nie poci się i nie boi ognia.”",[o("Rozumiem.","start")]),
@@ -882,8 +891,7 @@ dlg("dlg_vexra",
         o("Wcześniej porozmawiam z Thorgarem i Filipusem.","end")]),
     n("after","Po próbie Vexra kładzie na stole pękniętą kapsułkę. „Zadziałała. Thorgar poczuł drganie pod nogami. Chce przejść z lampą wzdłuż stropu.”",[o("Bywaj, Vexro.","end")],
       alts=[("flag:vexra_supervised","Po próbie Vexra kładzie na stole pękniętą kapsułkę. „Dziewięć uderzeń serca. Thorgar policzył osiem, Filipus pogubił się po trzech. Plac nadal w jednym kawałku.”")]),
-    n("council","„Thorgar? Stary kret. Blokuje każdy nowy wykop, bo boi się, że coś wybuchnie.” Wzrusza ramionami. „A wybuchnie! Ale taki jest postęp.”",[o("Rozumiem.","start")]),
-    RUMN, RUMN2)
+    n("council","„Thorgar? Stary kret. Blokuje każdy nowy wykop, bo boi się, że coś wybuchnie.” Wzrusza ramionami. „A wybuchnie! Ale taki jest postęp.”",[o("Rozumiem.","start")]))
 
 dlg("dlg_powder_workshop",
     n("start","W bazalcie wycięto wnękę na okute drzwi. Nad nimi drży osmolona rura, a w pyle leżą ołowiane kule i świeże opiłki mosiądzu.",[
@@ -936,11 +944,12 @@ dlg("dlg_born",
         o("{g:Słyszałem|Słyszałam}, że masz kłopot.","q","!queststarted:sq_born"),
         o("[Kamień Przodków] {g:Odzyskałem|Odzyskałam} go.","done","quest:sq_born;item:born_stone"),
         o("Mam wieści o karawanie twojego brata.","brother","flag:born_manifest;!flag:born_brother_told"),
-        o("Jak się robi Czerwoną Stal?","steel"),
+        o("Jak się robi Czerwoną Stal?","steel","!recipe:f_red_steel"),
+        o("Przypomnisz mi, jak wytapiać Czerwoną Stal?","steel","recipe:f_red_steel"),
         o("Pokażesz mi szkice stalowego pancerza?","platework","!flag:born_platework"),
         o("Jak Morgrasi osadzają obsydian na drzewcu?","morgras","!recipe:f_morgras_sword"),
         o("Kto kuje hełmy i tarcze z Czerwonej Stali?","bram"),
-        RUM, o("Bywaj.","end")],
+        o("Bywaj.","end")],
       alts=[("questdone:sq_born","Born uderza pięścią w pierś na powitanie. „{g:Przyjaciel|Przyjaciółka} rodu Żelazobrodych! Kuźnia jest twoja, jeśli zechcesz.”")], returnText="Born ociera dłonie o fartuch. „Powiedz, co ci jeszcze trzeba.”"),
     n("q","Born pochmurnieje. „Gobliny z Bastionu Sępów napadły na karawanę mojego brata. Zabrały Kamień Przodków naszego rodu.” Zaciska szczęki. „Wiesz, co to znaczy? Podobno trzymają go w skrzyni, bo ciężki. Jeśli się przemkniesz bokiem, możesz go zabrać bez rozgłosu. Byle go nie rozbili.”",[o("Odzyskam go.","end",None,"quest:sq_born"),o("Nie teraz.","start")]),
     n("done","Krasnolud wyciąga obie dłonie i przez chwilę patrzy na kamień. „Mam dług wobec ciebie. Nauczę cię wytopu Czerwonej Stali – a to jest tajemnica Durvanu, więc gęba na kłódkę. I weź ten miecz.”",[
@@ -952,7 +961,8 @@ dlg("dlg_born",
         o("Zatrzymam kamień.","end","quest:sq_born;item:born_stone","take:born_stone:1;fail:sq_born:Kamień Przodków pozostał przy tobie jako amulet. Born odmówił zapłaty i nauki wytopu Czerwonej Stali.;give:ancestor_stone;journal:Zatrzymuję Kamień Przodków rodu Żelazobrodych i noszę go jako amulet. Born nie zapłaci ani nie nauczy mnie wytopu Czerwonej Stali."),
         o("Jednak oddam ci kamień.","done")]),
     n("brother","Born rozpoznaje rękę magazyniera. „Ostatni wóz zdążył zawrócić. Mój brat zawsze jeździł na ostatnim.” Wsuwa zapis pod kowadło, żeby nie porwał go przeciąg.",[o("Oby wrócił.","end",None,"flag:born_brother_told")]),
-    n("steel","„Ruda z Kazallachu, węgiel i… sproszkowany pancerz czerwca. Czerwce jedzą rdzawniki na najbogatszych żyłach.” Mruga. „Ale reszty ci nie powiem.”",[o("Rozumiem.","start")]),
+    n("steel","„Ruda z Kazallachu, węgiel i… sproszkowany pancerz czerwca. Czerwce jedzą rdzawniki na najbogatszych żyłach.” Mruga. „Ale reszty ci nie powiem.”",[o("Rozumiem.","start")],
+      alts=[("recipe:f_red_steel","„Ruda z Kazallachu, węgiel i sproszkowany pancerz czerwca. Zajrzyj do wzoru, który ci dałem, zanim rozgrzejesz piec.”")]),
     n("bram","Born parska. „Bram Miedzionity z Durvanu. Ja leję sztaby i kuję to, co ma ciąć albo wytrzymać szarżę: miecze i zbroje. Bram dopasowuje blachę do głowy i kolana. Hełmy, nogawice i tarcze dla straży murów to jego robota. Dobry płatnerz, choć skąpi rudy jak każdy w Durvanie.”",[
         o("Zapamiętam.","start","!flag:forgehint_durvan","flag:forgehint_durvan;msg:"+FORGE_HINT_MSG),
         o("Rozumiem.","start","flag:forgehint_durvan")]),
@@ -960,8 +970,7 @@ dlg("dlg_born",
         o("Przerysuję oba wykroje.","start",None,"recipe:f_plate_greaves;recipe:f_steel_breastplate;flag:born_platework")]),
     n("morgras","„Przynieś odłamek obsydianu, pokażę ci, jak go zaklinować w drenirie.” Born stuka w szczelinę na starym ostrzu. „Na miecz idą płytki, na strzały i bełty odłupiesz groty. Dociśniesz za mocno i kamień pęknie.”",[
         o("Pokaż mi na tym odłamku.","start","item:obsidian_shard","recipe:f_morgras_sword;recipe:f_arrows_obsidian;recipe:f_bolts_obsidian"),
-        o("Wrócę z obsydianem.","start")]),
-    RUMN, RUMN2)
+        o("Wrócę z obsydianem.","start")]))
 
 dlg("dlg_filipus",
     n("start","Gnom w jedwabiach, pachnący perfumami tak mocno, że zagłusza siarkę. „Wino z Winnych Stopni rozwiąże każdy spór – sprawdzałem. Osobiście. Wielokrotnie.”",[
@@ -1028,7 +1037,7 @@ dlg("dlg_priest_uspienie",
         o("Wróciliśmy ze starszej krypty.","ritual_done","quest:sq_ritual=report"),
         o("Opowiedz o Kulcie Wstrzymanego Oddechu.","cult"),
         o("Czy Uśpieni naprawdę się obudzą?","wake"),
-        RUM, o("Bywaj.","end")],
+        o("Bywaj.","end")],
       alts=[("questdone:sq_uspieni","Hostomił kłania się nisko. „Uśpieni śpią spokojnie, a my razem z nimi. Orillan pamięta twoje imię.”")]),
     n("ritual_q","Hostomił blednie. „Radosz zszedł niżej, niż wolno – do starszej krypty, zamurowanej jeszcze za mojego mistrza. Ktoś ją otworzył. Są tam czarne świece i śpiew.” Zniża głos. „Kultyści wrócili i tym razem chcą przebudzić Uśpionego. Radosz zna drogę, ale walczyć nie umie. Musisz wybrać, czego pilnujesz – jego czy kręgu.”",[
         o("Zejdę z nim.","end",None,"quest:sq_ritual"),o("Nie teraz.","start")]),
@@ -1057,8 +1066,7 @@ dlg("dlg_priest_uspienie",
             ("flag:uspieni_examined","„Zeszliśmy we dwóch. Rysa nadal jest, ale tej nocy lód milczał.” Hostomił odkłada lampę. „Radosz chce schodzić co tydzień. Nie zabraniam mu.”"),
             ("flag:uspieni_closed","„Przy wejściu czuwa brat Radosz. O zmierzchu zmienia go drugi. Nikt nie schodzi bez mojej wiedzy – a od tamtej pory nikt nie próbował.”")]),
     n("cult","„Wierzymy, że śmierć nie zawsze jest końcem. Ciało można zachować, aż nadejdzie czas przebudzenia. Kainer twierdzi, że śmierć należy do niego – my twierdzimy, że lód ją wstrzymuje.”",[o("Rozumiem.","start")]),
-    n("wake","Hostomił długo milczy. „Wierzę, że tak. Gdy świat będzie ich potrzebował.” Spogląda w dół, ku kryptom. „Czasem w nocy słyszę, jak lód trzeszczy. Mówię sobie, że to tylko mróz.”",[o("Rozumiem.","start")]),
-    RUMN, RUMN2)
+    n("wake","Hostomił długo milczy. „Wierzę, że tak. Gdy świat będzie ich potrzebował.” Spogląda w dół, ku kryptom. „Czasem w nocy słyszę, jak lód trzeszczy. Mówię sobie, że to tylko mróz.”",[o("Rozumiem.","start")]))
 
 dlg("dlg_abbot_milczacy",
     n("start","Elf w lekkich szatach, którymi szarpie wiatr. Mówi tylko wtedy, gdy wiatr na chwilę cichnie. „Klasztor Milczącego Gromu słucha Buaana w ciszy między uderzeniami pioruna.”",[
@@ -1108,7 +1116,7 @@ dlg("dlg_kasztelan_walenhall",
         o("Co z pieczęcią druidów w lesie?","late_seal","flag:arenda_tiara_left;questdone:sq_tiara;!flag:arenda_trail_open"),
         o("Co się stało z Arendą?","arenda"),
         o("Jak radzicie sobie z uchodźcami?","refugees"),
-        RUM, o("Bywaj.","end")],
+        o("Bywaj.","end")],
       alts=[("questdone:sq_tiara;flag:arenda_trail_open","Hrodvar salutuje ci po żołniersku. „Wozy znowu jeżdżą traktem przez las. Walenhall ma u ciebie dług.”"),
             ("questdone:sq_tiara_seal","Hrodvar salutuje ci po żołniersku. „Krąg mówi, że kamień w Sercu Lasu stanął. Drzewa milczą, ludzie śpią.”"),
             ("questdone:sq_tiara","Hrodvar salutuje ci po żołniersku. „Drzewa milczą, ludzie śpią. Walenhall ma u ciebie dług.”")]),
@@ -1129,8 +1137,7 @@ dlg("dlg_kasztelan_walenhall",
     n("sealed","Hrodvar słucha i kiwa głową. „Druidzi wyczuli to wczoraj w nocy – kamień w Sercu Lasu stanął. Trakt dalej będzie zły, bo bez tiary las nie ma gdzie oddać nadmiaru mocy. Ale przynajmniej kamień nie przyjdzie do nas.” Kładzie przed tobą sakiewkę.",[
         o("Dziękuję.","end",None,"complete:sq_tiara_seal")]),
     n("late_seal","„Krąg Arendy oparł już pieczęć na tiarze.” Hrodvar sięga do skrzyni pod blankami i kładzie ci na dłoni amulet z kory zalanej srebrem. „Zostawili to u mnie dla ciebie. Trakt przez las jest otwarty – każę to ogłosić w porcie.”",[
-        o("Dziękuję.","end",None,"give:arenda_amulet;flag:arenda_trail_open;journal:Hrodvar przekazał amulet kręgu Arendy. Trakt z Walenhall przez Las Ostatniej Pieśni znów jest otwarty.")]),
-    RUMN, RUMN2)
+        o("Dziękuję.","end",None,"give:arenda_amulet;flag:arenda_trail_open;journal:Hrodvar przekazał amulet kręgu Arendy. Trakt z Walenhall przez Las Ostatniej Pieśni znów jest otwarty.")]))
 
 dlg("dlg_watch_captain_dagna",
     n("start","Dagna unosi rękę na powitanie. „Jeśli od północy słychać róg, idź prosto do miasta. Dwa krótkie sygnały oznaczają najazd.”",[
@@ -1186,7 +1193,7 @@ dlg("dlg_ashdath_elder",
         o("Jestem {g:gotów|gotowa} osłonić karawanę.","caravan_depart","quest:sq_dune_caravan=prepare|quest:sq_dune_caravan=escort"),
         o("Wóz ocalał. Nahir poległ.","caravan_report","quest:sq_dune_caravan=report"),
         o("Pokażesz mi, jak robicie tarcze i pancerze z płyt tarczogrzbietów?","sun_gear","!recipe:f_sun_helm"),
-        RUM, o("Bywaj.","end")]),
+        o("Bywaj.","end")]),
     n("desert","„W porze Tigarusa piasek zabija szybciej niż skorpion. Woda, chusta, maść na słońce. Na piaskuny – woda.” Zniża głos. „A w Martwych Kotlinach… tam nawet my nie chodzimy.”",[o("Dzięki.","start")]),
     n("guardians","„Potomkowie tych, którzy zostali, gdy Lanarowie odeszli. Pilnujemy studni i grobów. Studnie dają życie, groby – pamięć. Jedno bez drugiego nic nie znaczy.”",[o("Rozumiem.","start")]),
     n("caravan_offer","„Na skraju Barin-Amal czekają ludzie, którym kończy się woda. Poślę wóz z beczkami. Nahir zna drogę, ale skorpionich jeźdźców widziano po obu stronach szlaku. Przyda się druga osoba przy wozie.”",[
@@ -1197,8 +1204,7 @@ dlg("dlg_ashdath_elder",
         o("[Przyjmij włócznię Nahira]","end","quest:sq_dune_caravan=report","give:dune_guardian_spear:1;complete:sq_dune_caravan")]),
     n("sun_gear","„Pokaż mi płytę tarczogrzbieta.” Ishara wskazuje klamry pod brzegiem tarczy. „Wierć przy krawędzi, tam skorupa jest cieńsza. W pancerzu zostaw luz między płytami, inaczej w upale będą się o siebie opierać. Na hełm i nagolenniki płytę wyginasz nad żarem, póki jest miękka.”",[
         o("Mam płytę. Zapiszę, gdzie wiercić.","start","item:tarczogrzbiet_plate","recipe:f_sun_shield;recipe:f_sun_armor;recipe:f_sun_helm;recipe:f_sun_greaves;flag:ashdath_sun_gear"),
-        o("Przyniosę płytę.","start")]),
-    RUMN, RUMN2)
+        o("Przyniosę płytę.","start")]))
 
 dlg("dlg_smuggler_ren",
     n("start","Półelf o miłym uśmiechu i czujnych oczach. Zanim się odezwie, sprawdza, kto stoi za tobą. „Szukasz czegoś, czego nie sprzedają świątynie? Dobrze {g:trafiłeś|trafiłaś}.”",[
@@ -1218,26 +1224,24 @@ dlg("dlg_high_priest_pansus",
         o("Czy to prawda, że Pansus bywał zdrajcą?","traitor"),
         o("Opowiedz o Złotej Wierzbie.","willow"),
         o("[Korzeń Złotej Wierzby] Podobno świątynia przechowuje kostur.","willow_staff","questdone:sq_rowni;!flag:willow_staff_given"),
-        RUM, o("Bywaj.","end")]),
+        o("Bywaj.","end")]),
     n("traitor","„Pansus zrobił to, co musiał, by ziemia przetrwała. Czasem przetrwanie wygląda jak zdrada.” Uśmiecha się łagodnie. „Zapytaj rolnika, co myśli o ziarnie, które zakopuje w ziemi. Zdradza je czy ratuje?”",[o("Rozumiem.","start")]),
     n("willow","„Rosła tu, gdzie dziś stoi Kaldorn. Jej korzenie sięgały do serca ziemi, a liście były ze złota.” Spuszcza wzrok. „Najpierw zbierali liście z ziemi. Potem zabrakło im cierpliwości. Jej złoto wciąż krąży w monetach. I podobno wciąż pamięta.”",[o("Rozumiem.","start")]),
     n("willow_staff","Dobromir rozwija płótno, spod którego przebija ciepły blask bursztynu. „Poprzedni właściciel oddał go świątyni po tym, jak stracił majątek. Ty {g:stawiłeś|stawiłaś} czoło Równym Żywiołom. Jeśli zechcesz wziąć kostur, pamiętaj o jego cenie. Wzmacnia magię ziemi, ale przy targowaniu szczęście odwraca się od tego, kto go nosi.”",[
         o("[Weź kostur]","end","questdone:sq_rowni;!flag:willow_staff_given","flag:willow_staff_given;give:golden_willow_staff"),
-        o("Zostawmy go w świątyni.","start")]),
-    RUMN, RUMN2)
+        o("Zostawmy go w świątyni.","start")]))
 
 dlg("dlg_high_priest_tigarus",
     n("start","Arcykapłanka Iriel, elfka o włosach w kolorze żaru, stoi przy wiecznym ogniu. „Płomień oczyszcza, {g:wędrowcze|wędrowczyni}. Tigarus opiekował się Lanarami i smokami. I wciąż patrzy na Mardanię.”",[
         o("[Kapłan] Chcę rozmawiać o wierze.","@role_priest"),
         o("Co łączyło Tigarusa ze smokami?","dragons"),
         o("Dlaczego ten ogień nigdy nie gaśnie?","fire"),
-        RUM, o("Bywaj.","end")],
+        o("Bywaj.","end")],
       alts=[("item:tigarus_key","Iriel zamiera w pół gestu. Ogień za jej plecami unosi się wyżej, choć nikt go nie podsycił. „Ty… niesiesz coś, co płonie jak On. Bądź {g:ostrożny|ostrożna}, {g:wędrowcze|wędrowczyni}. Bardzo {g:ostrożny|ostrożna}.”")]),
     n("dragons","„Ogniste smoki były jego dziećmi, Lanarowie – jego uczniami. Gdy Wojna Smoków niemal zgładziła jednych i drugich, Tigarus zapłakał ogniem.” Patrzy w płomienie. „Mówią, że ostatni z Burzowych wciąż śpi gdzieś w burzy. Chciałabym w to wierzyć.”",[o("Może to prawda.","start")],
       alts=[("flag:dragon_slain|flag:dragon_defeated_wild_blue_dragon","„Ogniste smoki były jego dziećmi, Lanarowie – jego uczniami. Gdy Wojna Smoków niemal zgładziła jednych i drugich, Tigarus zapłakał ogniem.” Długo patrzy w płomienie. „Smok z Wichrowych Grzbietów nie żyje. Dziś o zmierzchu dołożę do ognia dwa polana zamiast jednego.”"),
             ("flag:dragon_peace","„Ogniste smoki były jego dziećmi, Lanarowie – jego uczniami. Gdy Wojna Smoków niemal zgładziła jednych i drugich, Tigarus zapłakał ogniem.” Patrzy w płomienie. „Nad Wichrowymi Grzbietami znów widziano błękit w burzy. Smok wrócił. Tego wieczoru płomień palił się wyżej.”")]),
-    n("fire","„Bo pilnujemy go od trzech er. Każda kapłanka dokłada jedno polano o świcie i jedno o zmierzchu. Gdyby zgasł…” Uśmiecha się. „Nie zgaśnie.”",[o("Rozumiem.","start")]),
-    RUMN, RUMN2)
+    n("fire","„Bo pilnujemy go od trzech er. Każda kapłanka dokłada jedno polano o świcie i jedno o zmierzchu. Gdyby zgasł…” Uśmiecha się. „Nie zgaśnie.”",[o("Rozumiem.","start")]))
 
 dlg("dlg_inquisitor_marek",
     n("start","Mężczyzna w szarym płaszczu z symbolami pięciu żywiołów. Ma oczy człowieka, który dawno przestał się dziwić. „Pokaż przedramię.” Patrzy długo. „…Idź.”",[
@@ -1409,14 +1413,14 @@ dlg("dlg_hunter_saelor",
     n("fest","„Rycerze i szlachta przez tydzień polują w lasach wokół Kaldornu, a zdobycz idzie na ucztę. Wieczorami pieśni, bardowie i walki na Amfiteatrze. Ostatniego dnia wypuszczają na arenę to, co złapali żywcem: wilki, niedźwiedzie, czasem trolla.” Uśmiecha się krzywo. „A zawody strzeleckie zwykle wygrywa ktoś z Zielonej Grani.”",[
         o("Rozumiem.","start")]),
     n("when","„Pierwszego dnia Wichrznia, kiedy zaczyna się pora Buaana. Trwa tydzień. Zajrzyj do kalendarza – nie pomylisz się.”",[o("Zapamiętam.","start")]),
-    n("offer","Saelor odkłada łuk na kolana. „Rycerze łapią na arenę wilki i niedźwiedzie. Ale nasi tropiciele widzieli w Bezkresnej Puszczy coś większego. Prastarego trolla leśnego – wyższego niż dwóch ludzi, ze świerczkami na grzbiecie. Takiego nikt nie zaciągnie na arenę. Takiego trzeba ubić w lesie.”\n\n„Rzuca głazami, a jak się rozzłości, wyrywa drzewa i ciska pniami. Nie stój w miejscu, gdy bierze zamach. Ogień go parzy. Przynieś mi jego brodę – zawiśnie w Domu Łowców w Zielonej Grani. W zamian dostaniesz łuk, który mój ojciec zrobił na turniej. Nikomu dotąd nie umiałem go oddać.”",[
-        o("Zapoluję na niego.","end",None,"quest:sq_great_hunt;discover:bezkresna_puszcza;journal:Saelor z Zielonej Grani czeka w Kaldornie na brodę prastarego trolla leśnego z Bezkresnej Puszczy. Troll rzuca głazami i pniami, a ogień go parzy."),
+    n("offer","Saelor odkłada łuk na kolana. „Rycerze łapią na arenę wilki i niedźwiedzie. Ale nasi tropiciele widzieli w Bezkresnej Puszczy coś większego. Prastarego trolla leśnego – wyższego niż dwóch ludzi, ze świerczkami na grzbiecie. Takiego nikt nie zaciągnie na arenę. Takiego trzeba ubić w lesie.”\n\n„Przynieś mi jego brodę – zawiśnie w Domu Łowców w Zielonej Grani. W zamian dostaniesz łuk, który mój ojciec zrobił na turniej. Nikomu dotąd nie umiałem go oddać.”",[
+        o("Zapoluję na niego.","end",None,"quest:sq_great_hunt;discover:bezkresna_puszcza;journal:Saelor z Zielonej Grani czeka w Kaldornie na brodę prastarego trolla leśnego z Bezkresnej Puszczy."),
         o("Prastary? To znaczy jak stary?","age"),
         o("Nie teraz.","start")]),
     n("age","„Trolle rosną przez całe życie. Zwykły ma trzy metry, ten – ponad pięć. Świerk na jego grzbiecie ma pień grubości mojego przedramienia, a takie drzewo rośnie dziesiątki lat. Może być starszy niż mury Kaldornu.”",[
-        o("Zapoluję na niego.","end",None,"quest:sq_great_hunt;discover:bezkresna_puszcza;journal:Saelor z Zielonej Grani czeka w Kaldornie na brodę prastarego trolla leśnego z Bezkresnej Puszczy. Troll rzuca głazami i pniami, a ogień go parzy."),
+        o("Zapoluję na niego.","end",None,"quest:sq_great_hunt;discover:bezkresna_puszcza;journal:Saelor z Zielonej Grani czeka w Kaldornie na brodę prastarego trolla leśnego z Bezkresnej Puszczy."),
         o("Nie teraz.","start")]),
-    n("where","„Bezkresna Puszcza, na zachód stąd. Szukaj w głębi lasu, z dala od miejsca, gdzie wchodzisz między drzewa. Stoi bez ruchu jak zarośnięty pień i zobaczysz go dopiero z bliska. Kiedy usłyszysz trzask łamanego drzewa – uskakuj.”",[o("Dzięki.","start")]),
+    n("where","„Bezkresna Puszcza, na zachód stąd. Szukaj w głębi lasu, z dala od miejsca, gdzie wchodzisz między drzewa. Stoi bez ruchu jak zarośnięty pień i zobaczysz go dopiero z bliska.”",[o("Dzięki.","start")]),
     n("report","Saelor bierze omszałą brodę w obie dłonie. Między porostami tkwią korzonki młodego świerka. Długo milczy, potem odwija z płótna łuk z jasnego jesionu.",[
         o("[Przyjmij łuk]","end","festival:festiwal_lowiecki;item:ancient_troll_beard","take:ancient_troll_beard:1;give:saelor_bow:1;gold:150;rep:ligort:3;complete:sq_great_hunt;msg:Saelor unosi brodę nad głowę. Plac milknie, a potem wybucha wiwatami. Łowczy królewski wręcza ci sakiewkę – nagrodę za najlepsze trofeum festiwalu."),
         o("[Przyjmij łuk]","end","!festival:festiwal_lowiecki;item:ancient_troll_beard","take:ancient_troll_beard:1;give:saelor_bow:1;complete:sq_great_hunt")],
@@ -2029,7 +2033,7 @@ quest("sq_ancestors_hammer","Próba przy kowadle","Bram Miedzionity zaprasza na 
   stage("work","Zanieś sztabę stali i węgiel Bramowi Miedzionitemu w Durvanie. Wykonaj i zahartuj klamrę do wozu.",[ob("flag","flag:ancestors_clasp_forged",text="Wykuj i zahartuj klamrę")],"report",marker="durvan"),
   stage("report","Pokaż Bramowi gotową klamrę.",[],None,marker="durvan")],xp=120,level=2,region="galithia")
 quest("sq_great_hunt","Wielkie łowy","Saelor z Zielonej Grani szuka kogoś, kto podczas Festiwalu Łowieckiego zapoluje na prastarego trolla leśnego.",[
-  stage("hunt","Wytrop prastarego trolla leśnego w Bezkresnej Puszczy – szukaj w głębi lasu, z dala od wejścia. Uważaj na rzucane głazy i pnie. Zdobądź jego brodę.",[ob("collect","ancient_troll_beard",1,"Omszała broda prastarego trolla")],"report",marker="bezkresna_puszcza"),
+  stage("hunt","Wytrop prastarego trolla leśnego w Bezkresnej Puszczy – szukaj w głębi lasu, z dala od wejścia. Zdobądź jego brodę.",[ob("collect","ancient_troll_beard",1,"Omszała broda prastarego trolla")],"report",marker="bezkresna_puszcza"),
   stage("report","Zanieś brodę Saelorowi do Kaldornu.",[],None,marker="kaldorn")],xp=900,onComplete="rep:ligort:5",level=11,region="ligort")
 quest("sq_last_powdermaster","Ostatni Prochmistrz","Pod Trzema Gardłami kryje się warsztat wygnanego rusznikarza z Kazalfell.",[
   stage("meet","Odszukaj rusznikarza w warsztacie. Uważaj na rusznicę i ładunki prochowe.",[ob("flag","flag:powdermaster_dead",text="Pokonaj Ostatniego Prochmistrza")],"recover",marker="warsztat_prochmistrza"),

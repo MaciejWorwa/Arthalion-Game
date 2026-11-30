@@ -711,19 +711,19 @@
           {
             "text": "Nauczysz mnie fachu? ({lessonprice:smithing:50}, {lessongain:smithing:4}, jedna lekcja dziennie)",
             "next": "teach",
-            "cond": "lesson:smithing:50;!npc:smith_ithrael",
+            "cond": "lesson:smithing:50",
             "once": false
           },
           {
             "text": "Nauczysz mnie fachu? (dziś już była lekcja)",
             "next": "tomorrow",
-            "cond": "lessondone:smithing;!npc:smith_ithrael",
+            "cond": "lessondone:smithing",
             "once": false
           },
           {
             "text": "Gdzie nauczę się kuć coś lepszego?",
             "next": "masters",
-            "cond": "!npc:durvan_smith_bram;!npc:smith_ithrael",
+            "cond": "!npc:durvan_smith_bram",
             "once": false
           },
           {
@@ -781,40 +781,70 @@
             "once": false
           },
           {
+            "text": "Obrabiasz łuskę wywerny?",
+            "next": "ith_wyvern",
+            "cond": "npc:smith_ithrael;!recipe:f_wyvern_jacket",
+            "once": false
+          },
+          {
+            "text": "Bormfar mówi, że umiesz kuć smoczą łuskę.",
+            "next": "ith_dragon",
+            "cond": "npc:smith_ithrael;flag:forgehint_dragon;!recipe:f_red_dragon_armor",
+            "once": false
+          },
+          {
+            "text": "Kułeś kiedyś smoczą łuskę?",
+            "next": "ith_dragon",
+            "cond": "npc:smith_ithrael;!flag:forgehint_dragon;!recipe:f_red_dragon_armor",
+            "once": false
+          },
+          {
+            "text": "Czy da się wyryć runę mocniejszą od lanarskich?",
+            "next": "ith_runes",
+            "cond": "npc:smith_ithrael;!queststarted:sq_master_runes;level>=16",
+            "once": false
+          },
+          {
+            "text": "Czy da się wyryć runę mocniejszą od lanarskich?",
+            "next": "ith_runes_young",
+            "cond": "npc:smith_ithrael;!queststarted:sq_master_runes;!level>=16",
+            "once": false
+          },
+          {
+            "text": "[Tablice Drakdornu] Przyniosłem tablice.",
+            "next": "ith_runes_done",
+            "cond": "npc:smith_ithrael;quest:sq_master_runes;item:drakdorn_tablets",
+            "once": false
+          },
+          {
+            "text": "Co z tablicami z Drakdornu?",
+            "next": "ith_runes_wait",
+            "cond": "npc:smith_ithrael;quest:sq_master_runes;!item:drakdorn_tablets",
+            "once": false
+          },
+          {
+            "text": "Gdzie szukać żywego smoka?",
+            "next": "ith_where",
+            "cond": "npc:smith_ithrael;flag:forgehint_dragon",
+            "once": false
+          },
+          {
             "text": "Jak idzie robota?",
             "next": "work",
             "once": false,
-            "cond": "!npc:smith_ithrael"
+            "cond": "!npc:smith_ithrael;!npc:durvan_smith_bram"
           },
           {
             "text": "Co powiesz o mojej broni?",
             "next": "weapon",
             "once": false,
-            "cond": "!npc:smith_ithrael"
+            "cond": "!npc:smith_ithrael;!npc:durvan_smith_bram"
           },
           {
             "text": "Co ostatnio mówią ludzie?",
             "next": "rumor",
             "once": false,
-            "cond": "!npc:smith_ithrael"
-          },
-          {
-            "text": "Smocze łuski i runy",
-            "next": "ith_specialty",
-            "cond": "npc:smith_ithrael",
-            "once": false
-          },
-          {
-            "text": "Nauka kowalstwa",
-            "next": "ith_training",
-            "cond": "npc:smith_ithrael",
-            "once": false
-          },
-          {
-            "text": "Porozmawiajmy",
-            "next": "ith_talk",
-            "cond": "npc:smith_ithrael",
-            "once": false
+            "cond": "!npc:smith_ithrael;!npc:durvan_smith_bram"
           },
           {
             "text": "Bywaj.",
@@ -1370,14 +1400,14 @@
         "options": [
           {
             "text": "Mam łuskę. Pokaż mi wzór.",
-            "next": "ith_specialty",
+            "next": "start",
             "cond": "item:wyvern_scale",
             "act": "recipe:f_wyvern_jacket;msg:Nowe receptury do poznania widać w oknie kuźni (Rzemiosło → Kowalstwo).",
             "once": false
           },
           {
             "text": "Poszukam łusek.",
-            "next": "ith_specialty",
+            "next": "start",
             "once": false
           }
         ]
@@ -1400,8 +1430,8 @@
             "once": false
           },
           {
-            "text": "Jeszcze się zastanowię.",
-            "next": "ith_specialty",
+            "text": "Wrócę, kiedy będzie mnie stać.",
+            "next": "start",
             "once": false
           }
         ],
@@ -1435,7 +1465,7 @@
           },
           {
             "text": "Dziękuję, mistrzu.",
-            "next": "ith_specialty",
+            "next": "start",
             "once": false
           }
         ]
@@ -1446,7 +1476,7 @@
         "options": [
           {
             "text": "Wrócę.",
-            "next": "ith_specialty",
+            "next": "start",
             "once": false
           }
         ]
@@ -1457,13 +1487,13 @@
         "options": [
           {
             "text": "Przyniosę tablice.",
-            "next": "ith_specialty",
+            "next": "start",
             "act": "quest:sq_master_runes;flag:forgehint_master_runes;discover:dolina_kosci;journal:Ithrael Vaelir z Tharwernu nauczy mnie run mistrzowskich, jeśli przyniosę mu tablice z kuźni Smoczych Jeźdźców – z samego dna Ruin Drakdornu pod Doliną Kości.",
             "once": false
           },
           {
             "text": "Nie teraz.",
-            "next": "ith_specialty",
+            "next": "start",
             "once": false
           }
         ]
@@ -1474,7 +1504,7 @@
         "options": [
           {
             "text": "Rozumiem.",
-            "next": "ith_specialty",
+            "next": "start",
             "once": false
           }
         ]
@@ -1485,7 +1515,7 @@
         "options": [
           {
             "text": "Dziękuję, mistrzu.",
-            "next": "ith_specialty",
+            "next": "start",
             "act": "take:drakdorn_tablets;recipe:r_rune_master_fire;recipe:r_rune_master_ice;recipe:r_rune_master_air;recipe:r_rune_master_water;recipe:r_rune_master_earth;time:2880;complete:sq_master_runes;msg:Nowe receptury do poznania widać w oknie kuźni (Rzemiosło → Kowalstwo).",
             "once": false
           }
@@ -1510,7 +1540,7 @@
           },
           {
             "text": "Innym razem.",
-            "next": "ith_specialty",
+            "next": "start",
             "once": false
           }
         ],
@@ -1538,120 +1568,6 @@
         "options": [
           {
             "text": "Zapamiętam.",
-            "next": "ith_specialty",
-            "once": false
-          }
-        ]
-      },
-      {
-        "id": "ith_training",
-        "text": "„Czego chcesz się nauczyć?”",
-        "options": [
-          {
-            "text": "Nauczysz mnie fachu? ({lessonprice:smithing:50}, {lessongain:smithing:4}, jedna lekcja dziennie)",
-            "next": "teach",
-            "cond": "lesson:smithing:50",
-            "once": false
-          },
-          {
-            "text": "Nauczysz mnie fachu? (dziś już była lekcja)",
-            "next": "tomorrow",
-            "cond": "lessondone:smithing",
-            "once": false
-          },
-          {
-            "text": "Gdzie nauczę się kuć coś lepszego?",
-            "next": "masters",
-            "cond": "!npc:durvan_smith_bram",
-            "once": false
-          },
-          {
-            "text": "Wróćmy do rozmowy.",
-            "next": "start",
-            "once": false
-          }
-        ]
-      },
-      {
-        "id": "ith_talk",
-        "text": "Ithrael odstawia młot. „Słucham.”",
-        "options": [
-          {
-            "text": "Jak idzie robota?",
-            "next": "work",
-            "once": false
-          },
-          {
-            "text": "Co powiesz o mojej broni?",
-            "next": "weapon",
-            "once": false
-          },
-          {
-            "text": "Co ostatnio mówią ludzie?",
-            "next": "rumor",
-            "once": false
-          },
-          {
-            "text": "Wróćmy do rozmowy.",
-            "next": "start",
-            "once": false
-          }
-        ]
-      },
-      {
-        "id": "ith_specialty",
-        "text": "Ithrael zdejmuje z haka rzemienny fartuch. „O co chcesz zapytać?”",
-        "options": [
-          {
-            "text": "Obrabiasz łuskę wywerny?",
-            "next": "ith_wyvern",
-            "cond": "!recipe:f_wyvern_jacket",
-            "once": false
-          },
-          {
-            "text": "Bormfar mówi, że umiesz kuć smoczą łuskę.",
-            "next": "ith_dragon",
-            "cond": "flag:forgehint_dragon;!recipe:f_red_dragon_armor",
-            "once": false
-          },
-          {
-            "text": "Kułeś kiedyś smoczą łuskę?",
-            "next": "ith_dragon",
-            "cond": "!flag:forgehint_dragon;!recipe:f_red_dragon_armor",
-            "once": false
-          },
-          {
-            "text": "Gdzie szukać żywego smoka?",
-            "next": "ith_where",
-            "cond": "flag:forgehint_dragon",
-            "once": false
-          },
-          {
-            "text": "Czy da się wyryć runę mocniejszą od lanarskich?",
-            "next": "ith_runes",
-            "cond": "!queststarted:sq_master_runes;level>=16",
-            "once": false
-          },
-          {
-            "text": "Czy da się wyryć runę mocniejszą od lanarskich?",
-            "next": "ith_runes_young",
-            "cond": "!queststarted:sq_master_runes;!level>=16",
-            "once": false
-          },
-          {
-            "text": "[Tablice Drakdornu] Mam tablice.",
-            "next": "ith_runes_done",
-            "cond": "quest:sq_master_runes;item:drakdorn_tablets",
-            "once": false
-          },
-          {
-            "text": "Co z tablicami z Drakdornu?",
-            "next": "ith_runes_wait",
-            "cond": "quest:sq_master_runes;!item:drakdorn_tablets",
-            "once": false
-          },
-          {
-            "text": "Wróćmy do rozmowy.",
             "next": "start",
             "once": false
           }
@@ -1934,7 +1850,7 @@
       },
       {
         "id": "ingredients",
-        "text": "„Zioła rosną w dziczy – mlecznik i zimnica prawie wszędzie, szarzyca w chłodnych dolinach, a złamaniec tylko tam, gdzie ziemia napiła się krwi. Części zwierząt bierz z upolowanych bestii. A jeśli połączysz składniki, których receptury nie znasz…” Uśmiecha się krzywo. „Cóż, czasem powstaje mikstura. A czasem tracisz brwi.”",
+        "text": "„Zioła rosną w dziczy. Mlecznik i zimnicę znajdziesz prawie wszędzie, szarzycę w chłodnych dolinach, a złamaniec tam, gdzie ziemia napiła się krwi.”||„O części bestii pytaj myśliwych. Za zwykłe zioła szkoda mi talorów, skoro mlecznik rośnie tuż za ostatnią zagrodą.”||„Po rzadkie zioła idź do zielarza. Powie ci, gdzie rosną, a przy okazji pokaże, jak je odróżnić od tego, co rosło obok.”",
         "options": [
           {
             "text": "Dzięki.",
@@ -1945,7 +1861,7 @@
       },
       {
         "id": "strain",
-        "text": "„Jeden od lodu wkładał dłonie do wrzątku i nic nie czuł. Kapłan mu w końcu pomógł. Wcześniej kazał odłożyć czary i porządnie się przespać. Jak już zostanie blizna, zostanie na dobre.”",
+        "text": "„Jeden od lodu wkładał dłonie do wrzątku i nic nie czuł. Kapłan mu w końcu pomógł. Wcześniej kazał odłożyć czary i porządnie się przespać. Jak już zostanie blizna, zostanie na dobre.”||„Daj sobie kilka dni spokoju od czarów. Jeśli odpoczynek nie wystarcza, zapytaj w świątyni. O stare blizny pytaj, zanim uwierzysz komuś, kto chce ci sprzedać cudowną maść.”",
         "options": [
           {
             "text": "Będę uważać.",
@@ -1956,12 +1872,50 @@
       },
       {
         "id": "project",
-        "text": "„Płyn, który świeci w ciemności i nie truje. Na razie świeci i truje.”||„Maść na oparzenia ze śluzu wrzątnika. Działa. Śmierdzi jak zdechły pies, ale działa.”||„Próbuję odtworzyć Kwas Wszechtrawiący gnomów z Kazalfell. Na razie przeżarł mi stół.”||„Suszę mlecznik na trzy sposoby. Chcę sprawdzić, czemu wywar z jednego pęku działa, a z drugiego smakuje tylko jak wilgotne siano.”||„Szukam dobrego sposobu na zatkanie fiolek. Najlepsza mikstura niewiele pomoże, jeśli po pierwszym upadku rozlejesz ją po plecaku.”",
+        "text": "„Płyn, który świeci w ciemności. Chcę, żeby znaki na mapie dało się odczytać przy zgaszonej lampie.”||„Maść na oparzenia ze śluzu wrzątnika. Działa. Śmierdzi jak zdechły pies, ale działa.”||„Suszę mlecznik na trzy sposoby. Chcę wiedzieć, czemu wywar z jednego pęku działa, a z drugiego smakuje jak wilgotne siano.”",
         "options": [
           {
             "text": "Powodzenia.",
             "next": "start",
             "once": false
+          }
+        ],
+        "alts": [
+          {
+            "cond": "npc:vexra",
+            "text": "„Udoskonalam proch. Chcę, żeby rusznica odpalała za pierwszym razem, nawet po całym dniu w deszczu. Na razie więcej moknę, niż strzelam.”"
+          },
+          {
+            "cond": "loc:kaldorn",
+            "text": "„Próbuję zrobić opatrunek, który schodzi z rany w jednym kawałku. Straż przynosi mi dość przykładów, jak łatwo zrobić to źle.”"
+          },
+          {
+            "cond": "loc:durvan",
+            "text": "„Robię farbę do znakowania chodników. Ma być widoczna w świetle lampy, nawet kiedy ściany ociekają wodą.”"
+          },
+          {
+            "cond": "loc:elonhall",
+            "text": "„Pracuję nad atramentem do ksiąg. Na razie po latach zostaje po nim plama w kształcie słowa. To jeszcze nie to, czego chce bibliotekarz.”"
+          },
+          {
+            "cond": "loc:kazalfell",
+            "text": "„Szukam fiolek, które przeżyją drogę na wozie. Zeszłej jesieni partia mikstur skończyła się na pierwszym wyboju.”"
+          },
+          {
+            "cond": "loc:argent",
+            "text": "„Sprawdzam, która maść zostaje miękka na mrozie. Trzy słoiki stoją od nocy na parapecie. Jeden już trzeba wydłubywać nożem.”"
+          },
+          {
+            "cond": "loc:kentrahs",
+            "text": "„Próbuję zrobić napar na drogę, który po tygodniu w bukłaku wciąż smakuje jak napar. Przewoźnicy mówią, że dużo wymagam.”"
+          },
+          {
+            "cond": "loc:xulvan",
+            "text": "„Szukam barwnika do boi. Słona woda zmywa mój błękit w trzy dni, a sternicy chcieliby widzieć, gdzie kończy się tor wodny.”"
+          },
+          {
+            "cond": "loc:wyspa_thadwen",
+            "text": "„Pracuję nad olejem do lamp na przystani. Po sztormie trudno odróżnić światła nabrzeża od lamp łodzi, które kołyszą się na fali.”"
           }
         ]
       },
@@ -6243,11 +6197,6 @@
             "once": false
           },
           {
-            "text": "Co ostatnio mówią ludzie?",
-            "next": "rumor",
-            "once": false
-          },
-          {
             "text": "Bywaj.",
             "next": "end",
             "once": false
@@ -6350,43 +6299,6 @@
           {
             "text": "Rozumiem.",
             "next": "start",
-            "once": false
-          }
-        ]
-      },
-      {
-        "id": "rumor",
-        "text": "„{rumor}”",
-        "options": [
-          {
-            "text": "A coś jeszcze?",
-            "next": "rumor2",
-            "once": false
-          },
-          {
-            "text": "Wróćmy do rozmowy.",
-            "next": "start",
-            "once": false
-          },
-          {
-            "text": "Dzięki za wieści.",
-            "next": "end",
-            "once": false
-          }
-        ]
-      },
-      {
-        "id": "rumor2",
-        "text": "„{rumor}”",
-        "options": [
-          {
-            "text": "Wróćmy do rozmowy.",
-            "next": "start",
-            "once": false
-          },
-          {
-            "text": "Bywaj.",
-            "next": "end",
             "once": false
           }
         ]
@@ -6724,6 +6636,13 @@
           {
             "text": "Jak się robi Czerwoną Stal?",
             "next": "steel",
+            "cond": "!recipe:f_red_steel",
+            "once": false
+          },
+          {
+            "text": "Przypomnisz mi, jak wytapiać Czerwoną Stal?",
+            "next": "steel",
+            "cond": "recipe:f_red_steel",
             "once": false
           },
           {
@@ -6741,11 +6660,6 @@
           {
             "text": "Kto kuje hełmy i tarcze z Czerwonej Stali?",
             "next": "bram",
-            "once": false
-          },
-          {
-            "text": "Co ostatnio mówią ludzie?",
-            "next": "rumor",
             "once": false
           },
           {
@@ -6853,6 +6767,12 @@
             "next": "start",
             "once": false
           }
+        ],
+        "alts": [
+          {
+            "cond": "recipe:f_red_steel",
+            "text": "„Ruda z Kazallachu, węgiel i sproszkowany pancerz czerwca. Zajrzyj do wzoru, który ci dałem, zanim rozgrzejesz piec.”"
+          }
         ]
       },
       {
@@ -6900,43 +6820,6 @@
           {
             "text": "Wrócę z obsydianem.",
             "next": "start",
-            "once": false
-          }
-        ]
-      },
-      {
-        "id": "rumor",
-        "text": "„{rumor}”",
-        "options": [
-          {
-            "text": "A coś jeszcze?",
-            "next": "rumor2",
-            "once": false
-          },
-          {
-            "text": "Wróćmy do rozmowy.",
-            "next": "start",
-            "once": false
-          },
-          {
-            "text": "Dzięki za wieści.",
-            "next": "end",
-            "once": false
-          }
-        ]
-      },
-      {
-        "id": "rumor2",
-        "text": "„{rumor}”",
-        "options": [
-          {
-            "text": "Wróćmy do rozmowy.",
-            "next": "start",
-            "once": false
-          },
-          {
-            "text": "Bywaj.",
-            "next": "end",
             "once": false
           }
         ]
@@ -7514,11 +7397,6 @@
             "once": false
           },
           {
-            "text": "Co ostatnio mówią ludzie?",
-            "next": "rumor",
-            "once": false
-          },
-          {
             "text": "Bywaj.",
             "next": "end",
             "once": false
@@ -7735,43 +7613,6 @@
           {
             "text": "Rozumiem.",
             "next": "start",
-            "once": false
-          }
-        ]
-      },
-      {
-        "id": "rumor",
-        "text": "„{rumor}”",
-        "options": [
-          {
-            "text": "A coś jeszcze?",
-            "next": "rumor2",
-            "once": false
-          },
-          {
-            "text": "Wróćmy do rozmowy.",
-            "next": "start",
-            "once": false
-          },
-          {
-            "text": "Dzięki za wieści.",
-            "next": "end",
-            "once": false
-          }
-        ]
-      },
-      {
-        "id": "rumor2",
-        "text": "„{rumor}”",
-        "options": [
-          {
-            "text": "Wróćmy do rozmowy.",
-            "next": "start",
-            "once": false
-          },
-          {
-            "text": "Bywaj.",
-            "next": "end",
             "once": false
           }
         ]
@@ -8129,11 +7970,6 @@
             "once": false
           },
           {
-            "text": "Co ostatnio mówią ludzie?",
-            "next": "rumor",
-            "once": false
-          },
-          {
             "text": "Bywaj.",
             "next": "end",
             "once": false
@@ -8291,43 +8127,6 @@
             "text": "Dziękuję.",
             "next": "end",
             "act": "give:arenda_amulet;flag:arenda_trail_open;journal:Hrodvar przekazał amulet kręgu Arendy. Trakt z Walenhall przez Las Ostatniej Pieśni znów jest otwarty.",
-            "once": false
-          }
-        ]
-      },
-      {
-        "id": "rumor",
-        "text": "„{rumor}”",
-        "options": [
-          {
-            "text": "A coś jeszcze?",
-            "next": "rumor2",
-            "once": false
-          },
-          {
-            "text": "Wróćmy do rozmowy.",
-            "next": "start",
-            "once": false
-          },
-          {
-            "text": "Dzięki za wieści.",
-            "next": "end",
-            "once": false
-          }
-        ]
-      },
-      {
-        "id": "rumor2",
-        "text": "„{rumor}”",
-        "options": [
-          {
-            "text": "Wróćmy do rozmowy.",
-            "next": "start",
-            "once": false
-          },
-          {
-            "text": "Bywaj.",
-            "next": "end",
             "once": false
           }
         ]
@@ -8733,11 +8532,6 @@
             "once": false
           },
           {
-            "text": "Co ostatnio mówią ludzie?",
-            "next": "rumor",
-            "once": false
-          },
-          {
             "text": "Bywaj.",
             "next": "end",
             "once": false
@@ -8828,43 +8622,6 @@
           {
             "text": "Przyniosę płytę.",
             "next": "start",
-            "once": false
-          }
-        ]
-      },
-      {
-        "id": "rumor",
-        "text": "„{rumor}”",
-        "options": [
-          {
-            "text": "A coś jeszcze?",
-            "next": "rumor2",
-            "once": false
-          },
-          {
-            "text": "Wróćmy do rozmowy.",
-            "next": "start",
-            "once": false
-          },
-          {
-            "text": "Dzięki za wieści.",
-            "next": "end",
-            "once": false
-          }
-        ]
-      },
-      {
-        "id": "rumor2",
-        "text": "„{rumor}”",
-        "options": [
-          {
-            "text": "Wróćmy do rozmowy.",
-            "next": "start",
-            "once": false
-          },
-          {
-            "text": "Bywaj.",
-            "next": "end",
             "once": false
           }
         ]
@@ -9010,11 +8767,6 @@
             "once": false
           },
           {
-            "text": "Co ostatnio mówią ludzie?",
-            "next": "rumor",
-            "once": false
-          },
-          {
             "text": "Bywaj.",
             "next": "end",
             "once": false
@@ -9060,43 +8812,6 @@
             "once": false
           }
         ]
-      },
-      {
-        "id": "rumor",
-        "text": "„{rumor}”",
-        "options": [
-          {
-            "text": "A coś jeszcze?",
-            "next": "rumor2",
-            "once": false
-          },
-          {
-            "text": "Wróćmy do rozmowy.",
-            "next": "start",
-            "once": false
-          },
-          {
-            "text": "Dzięki za wieści.",
-            "next": "end",
-            "once": false
-          }
-        ]
-      },
-      {
-        "id": "rumor2",
-        "text": "„{rumor}”",
-        "options": [
-          {
-            "text": "Wróćmy do rozmowy.",
-            "next": "start",
-            "once": false
-          },
-          {
-            "text": "Bywaj.",
-            "next": "end",
-            "once": false
-          }
-        ]
       }
     ]
   },
@@ -9121,11 +8836,6 @@
           {
             "text": "Dlaczego ten ogień nigdy nie gaśnie?",
             "next": "fire",
-            "once": false
-          },
-          {
-            "text": "Co ostatnio mówią ludzie?",
-            "next": "rumor",
             "once": false
           },
           {
@@ -9182,43 +8892,6 @@
           {
             "text": "Rozumiem.",
             "next": "start",
-            "once": false
-          }
-        ]
-      },
-      {
-        "id": "rumor",
-        "text": "„{rumor}”",
-        "options": [
-          {
-            "text": "A coś jeszcze?",
-            "next": "rumor2",
-            "once": false
-          },
-          {
-            "text": "Wróćmy do rozmowy.",
-            "next": "start",
-            "once": false
-          },
-          {
-            "text": "Dzięki za wieści.",
-            "next": "end",
-            "once": false
-          }
-        ]
-      },
-      {
-        "id": "rumor2",
-        "text": "„{rumor}”",
-        "options": [
-          {
-            "text": "Wróćmy do rozmowy.",
-            "next": "start",
-            "once": false
-          },
-          {
-            "text": "Bywaj.",
-            "next": "end",
             "once": false
           }
         ]
@@ -10292,12 +9965,12 @@
    },
    {
     "id": "offer",
-    "text": "Saelor odkłada łuk na kolana. „Rycerze łapią na arenę wilki i niedźwiedzie. Ale nasi tropiciele widzieli w Bezkresnej Puszczy coś większego. Prastarego trolla leśnego – wyższego niż dwóch ludzi, ze świerczkami na grzbiecie. Takiego nikt nie zaciągnie na arenę. Takiego trzeba ubić w lesie.”\n\n„Rzuca głazami, a jak się rozzłości, wyrywa drzewa i ciska pniami. Nie stój w miejscu, gdy bierze zamach. Ogień go parzy. Przynieś mi jego brodę – zawiśnie w Domu Łowców w Zielonej Grani. W zamian dostaniesz łuk, który mój ojciec zrobił na turniej. Nikomu dotąd nie umiałem go oddać.”",
+    "text": "Saelor odkłada łuk na kolana. „Rycerze łapią na arenę wilki i niedźwiedzie. Ale nasi tropiciele widzieli w Bezkresnej Puszczy coś większego. Prastarego trolla leśnego – wyższego niż dwóch ludzi, ze świerczkami na grzbiecie. Takiego nikt nie zaciągnie na arenę. Takiego trzeba ubić w lesie.”\n\n„Przynieś mi jego brodę – zawiśnie w Domu Łowców w Zielonej Grani. W zamian dostaniesz łuk, który mój ojciec zrobił na turniej. Nikomu dotąd nie umiałem go oddać.”",
     "options": [
      {
       "text": "Zapoluję na niego.",
       "next": "end",
-      "act": "quest:sq_great_hunt;discover:bezkresna_puszcza;journal:Saelor z Zielonej Grani czeka w Kaldornie na brodę prastarego trolla leśnego z Bezkresnej Puszczy. Troll rzuca głazami i pniami, a ogień go parzy.",
+      "act": "quest:sq_great_hunt;discover:bezkresna_puszcza;journal:Saelor z Zielonej Grani czeka w Kaldornie na brodę prastarego trolla leśnego z Bezkresnej Puszczy.",
       "once": false
      },
      {
@@ -10319,7 +9992,7 @@
      {
       "text": "Zapoluję na niego.",
       "next": "end",
-      "act": "quest:sq_great_hunt;discover:bezkresna_puszcza;journal:Saelor z Zielonej Grani czeka w Kaldornie na brodę prastarego trolla leśnego z Bezkresnej Puszczy. Troll rzuca głazami i pniami, a ogień go parzy.",
+      "act": "quest:sq_great_hunt;discover:bezkresna_puszcza;journal:Saelor z Zielonej Grani czeka w Kaldornie na brodę prastarego trolla leśnego z Bezkresnej Puszczy.",
       "once": false
      },
      {
@@ -10331,7 +10004,7 @@
    },
    {
     "id": "where",
-    "text": "„Bezkresna Puszcza, na zachód stąd. Szukaj w głębi lasu, z dala od miejsca, gdzie wchodzisz między drzewa. Stoi bez ruchu jak zarośnięty pień i zobaczysz go dopiero z bliska. Kiedy usłyszysz trzask łamanego drzewa – uskakuj.”",
+    "text": "„Bezkresna Puszcza, na zachód stąd. Szukaj w głębi lasu, z dala od miejsca, gdzie wchodzisz między drzewa. Stoi bez ruchu jak zarośnięty pień i zobaczysz go dopiero z bliska.”",
     "options": [
      {
       "text": "Dzięki.",

@@ -1173,7 +1173,7 @@
   "stages": [
    {
     "id": "hunt",
-    "text": "Wytrop prastarego trolla leśnego w Bezkresnej Puszczy – szukaj w głębi lasu, z dala od wejścia. Uważaj na rzucane głazy i pnie. Zdobądź jego brodę.",
+    "text": "Wytrop prastarego trolla leśnego w Bezkresnej Puszczy – szukaj w głębi lasu, z dala od wejścia. Zdobądź jego brodę.",
     "objectives": [
      {
       "type": "collect",

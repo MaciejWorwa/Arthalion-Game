@@ -9177,6 +9177,8 @@ class Program {
       Check(obsidianRecipes.All(id => obsidianSmith.UnknownRecipes("forge").Any(r => r.id == id)), "wskazówka o Bornie odsłania trzy receptury obsydianowe");
       Go(obsidianSmith, "kazalfell");
       obsidianSmith.StartDialogue(Npc(obsidianSmith, "born"));
+      Check(!Has(obsidianSmith, "rumor") && obsidianSmith.dialogue.options.Single(o => o.next == "steel").text.StartsWith("Jak się robi"),
+        "Born: pytanie o wytop przed nauką");
       Select(obsidianSmith, "morgras");
       Check(!obsidianSmith.dialogue.options.Any(o => (o.act ?? "").Contains("recipe:")), "Born wymaga okazania odłamka obsydianu");
       Select(obsidianSmith, "start");
@@ -9189,6 +9191,27 @@ class Program {
       var savedSmith = new Game(db);
       savedSmith.LoadFromJson(obsidianSmith.SaveToJson());
       Check(obsidianRecipes.All(id => savedSmith.CheckCond("recipe:" + id)), "dawny zapis ze znaną recepturą miecza dostaje obie receptury amunicji");
+      obsidianSmith.EndDialogue();
+      obsidianSmith.RunScript("recipe:f_red_steel", null);
+      obsidianSmith.StartDialogue(Npc(obsidianSmith, "born"));
+      Check(obsidianSmith.dialogue.options.Single(o => o.next == "steel").text.StartsWith("Przypomnisz"), "Born: po nauce dostępne jest przypomnienie o wytopie");
+      Select(obsidianSmith, "steel");
+      Check(obsidianSmith.dialogue.text.Contains("wzoru, który ci dałem"), "Born: przypomnienie odsyła do poznanego wzoru");
+      obsidianSmith.EndDialogue();
+      obsidianSmith.StartDialogue(Npc(obsidianSmith, "vexra"));
+      Check(!Has(obsidianSmith, "rumor") && Has(obsidianSmith, "powdermaster_rumor"), "Vexra: trop Prochmistrza jest dostępny na pierwszym ekranie");
+      Select(obsidianSmith, "@role_alchemist");
+      Check(Has(obsidianSmith, "rumor"), "Vexra: wieści są dostępne w rozmowie o alchemii");
+      Select(obsidianSmith, "project");
+      Check(obsidianSmith.dialogue.text.Contains("Udoskonalam proch"), "Vexra opowiada o swoim projekcie ulepszenia prochu");
+      obsidianSmith.EndDialogue();
+      foreach (var (takeLocation, project) in new[] { ("kaldorn", "opatrunek"), ("durvan", "farbę do znakowania chodników") }) {
+        Go(obsidianSmith, takeLocation);
+        obsidianSmith.StartDialogue(obsidianSmith.level.actors.OfType<NpcActor>().First(n => n.role == "alchemist"));
+        Select(obsidianSmith, "project");
+        Check(obsidianSmith.dialogue.text.Contains(project), "alchemik z " + takeLocation + " opowiada o miejscowym projekcie");
+        obsidianSmith.EndDialogue();
+      }
 
       // ---- Szata adepta: koszt energii zaklęć
       var gm = NG("wildmage");
@@ -9282,18 +9305,13 @@ class Program {
       Check(ith.name == "Ithrael Vaelir" && ith.shop == "smith_tharwern" && db.shops[ith.shop].name == "Kuźnia Ithraela Vaelira", "Ithrael Vaelir handluje z własnej kuźni");
       gi.state.pc.gold = gi.LessonPrice("smithing", 50);
       gi.StartDialogue(ith);
-      Check(gi.dialogue.options.Select(o => o.act == "shop" ? "shop" : o.next).SequenceEqual(new[] { "shop", "forge", "ith_specialty", "ith_training", "ith_talk", "end" }), "Ithrael: handel, kuźnia, trzy tematy i pożegnanie w menu głównym");
-      Select(gi, "ith_training");
-      Check(Has(gi, "teach") && Has(gi, "masters"), "Ithrael: lekcje i mistrzowie pod nauką kowalstwa");
-      Select(gi, "start");
-      Select(gi, "ith_talk");
-      Check(Has(gi, "work") && Has(gi, "weapon") && Has(gi, "rumor"), "Ithrael: zwykłe tematy pod rozmową");
-      Select(gi, "start");
-      Select(gi, "ith_specialty");
+      var casualSmithTopics = new[] { "work", "weapon", "rumor" };
+      Check(gi.dialogue.options.Select(o => o.act == "shop" ? "shop" : o.next).SequenceEqual(
+        new[] { "shop", "forge", "teach", "masters", "ith_wyvern", "ith_dragon", "ith_runes_young", "ith_where", "end" }), "Ithrael: specjalistyczne pytania i usługi od razu, bez trzech pogawędek");
       Select(gi, "ith_wyvern");
       Check(!gi.dialogue.options.Any(o => (o.act ?? "").Contains("recipe:f_wyvern_jacket")), "bez łuski wywerny nie ma wzoru");
       gi.EndDialogue(); gi.AddItem("wyvern_scale", 1, false);
-      gi.StartDialogue(ith); Select(gi, "ith_specialty"); Select(gi, "ith_wyvern"); Select(gi, "ith_specialty", "recipe:f_wyvern_jacket");
+      gi.StartDialogue(ith); Select(gi, "ith_wyvern"); Select(gi, "start", "recipe:f_wyvern_jacket");
       Check(gi.state.pc.recipes.Contains("f_wyvern_jacket"), "Ithrael: wzór kaftana z łusek wywerny");
       gi.state.pc.gold = 1000;
       Select(gi, "ith_dragon"); Select(gi, "ith_dragon_done", "gold:-600");
@@ -9308,16 +9326,16 @@ class Program {
       Check(gi.state.journal.Any(j => j.Contains("Ithrael Vaelir o smokach") && j.Contains("Orle Góry")), "wpis w dzienniku o smokach");
       Select(gi, "ith_where_rare");
       Check(gi.dialogue.text.Contains("ostatni ze swojego rodu"), "Ithrael: spotkanie ze smokiem to rzadkość");
-      Select(gi, "ith_specialty");
+      Select(gi, "start");
       gi.RunScript("flag:dragon_peace", null);
       Select(gi, "ith_where");
       Check(gi.dialogue.text.Contains("błękitny cień") && Has(gi, "ith_where_list") && gi.dialogue.options.Any(o => o.next == "ith_where_list" && o.act == null), "po przebudzeniu smoków Ithrael mówi inaczej i nie dopisuje drugi raz dziennika");
-      Select(gi, "ith_specialty");
+      Select(gi, "start");
       gi.state.pc.level = 10;
       Check(Has(gi, "ith_runes_young") && !Has(gi, "ith_runes"), "runy mistrzowskie: na niskim poziomie odprawa");
       gi.EndDialogue(); gi.state.pc.level = 18;
-      gi.StartDialogue(ith); Select(gi, "ith_specialty"); Select(gi, "ith_runes"); Select(gi, "ith_specialty", "quest:sq_master_runes");
-      Check(Has(gi, "ith_runes_wait") && !Has(gi, "ith_runes_done"), "Ithrael przypomina o tablicach w menu specjalizacji");
+      gi.StartDialogue(ith); Select(gi, "ith_runes"); Select(gi, "start", "quest:sq_master_runes");
+      Check(Has(gi, "ith_runes_wait") && !Has(gi, "ith_runes_done"), "Ithrael przypomina o tablicach w rozmowie");
       Check(gi.state.quests["sq_master_runes"].stage == "tablets" && gi.Loc("dolina_kosci").discovered, "Tablice Drakdornu: zadanie rusza");
       Check(db.locations["dolina_kosci"].storyObjects.Any(s => s.dialogue == "dlg_drakdorn_tablets" && s.depth == -1) && SpriteExists("objects", "drakdorn_tablets"), "tablice na dnie Ruin Drakdornu");
       var dk = db.locations["dolina_kosci"];
@@ -9328,7 +9346,7 @@ class Program {
       gi.EndDialogue();
       gi.RunScript("dialogue:dlg_drakdorn_tablets", null);
       Select(gi, "take"); Select(gi, "end", "give:drakdorn_tablets");
-      gi.StartDialogue(ith); Select(gi, "ith_specialty"); Select(gi, "ith_runes_done"); Select(gi, "ith_specialty", "complete:sq_master_runes");
+      gi.StartDialogue(ith); Select(gi, "ith_runes_done"); Select(gi, "start", "complete:sq_master_runes");
       Check(gi.state.quests["sq_master_runes"].done && gi.CountItem("drakdorn_tablets") == 0 && new[] { "fire", "ice", "air", "water", "earth" }.All(e => gi.state.pc.recipes.Contains("r_rune_master_" + e)), "Tablice Drakdornu: pięć run mistrzowskich");
       Check(!Has(gi, "ith_runes_wait") && !Has(gi, "ith_runes_done") && !Has(gi, "ith_runes"), "Ithrael ukrywa ukończone tematy run i receptur");
 
@@ -9337,7 +9355,7 @@ class Program {
       gf.state.pc.gold = 0;
       gf.AddItem("blue_dragon_scale", 1, false);
       gf.StartDialogue(Npc(gf, "smith_ithrael"));
-      Select(gf, "ith_specialty"); Select(gf, "ith_dragon"); Select(gf, "ith_dragon_scale"); Select(gf, "ith_dragon_done");
+      Select(gf, "ith_dragon"); Select(gf, "ith_dragon_scale"); Select(gf, "ith_dragon_done");
       Check(gf.state.pc.recipes.Contains("f_blue_dragon_armor") && gf.CountItem("blue_dragon_scale") == 1, "Ithrael: świeża smocza łuska odblokowuje darmową naukę");
       gi.EndDialogue();
       ith.name = "Ithrael Łuskokuj";
@@ -9345,6 +9363,9 @@ class Program {
       restoredSmith.LoadFromJson(gi.SaveToJson());
       Check(Npc(restoredSmith, "smith_ithrael").name == "Ithrael Vaelir" && restoredSmith.state.quests["sq_master_runes"].done,
         "Ithrael: dawne zapisy pokazują nowe nazwisko i zachowują ukończone zadanie");
+      Go(restoredSmith, "kaldorn");
+      restoredSmith.StartDialogue(restoredSmith.level.actors.OfType<NpcActor>().First(n => n.generic && n.role == "smith"));
+      Check(casualSmithTopics.All(next => Has(restoredSmith, next)), "inni kowale nadal mają trzy zwykłe pogawędki");
 
       var battle = NG("mercenary");
       battle.level = new Level { locationId = battle.state.location, map = new MapGrid(db, 12, 5) };
@@ -9727,6 +9748,8 @@ class Program {
       Check(Bram(g).shop == "smith_durvan", "Bram handluje z własnej kuźni");
       g.StartDialogue(Bram(g));
       Check(!g.dialogue.options.Any(o => o.next == "masters") && g.dialogue.options.Any(o => o.next == "bram_masters"), "Bram nie odsyła do samego siebie");
+      Check(!g.dialogue.options.Any(o => o.next == "work" || o.next == "weapon" || o.next == "rumor") && g.dialogue.options.Any(o => o.next == "forge"),
+        "Bram: kuźnia dostępna bez ogólnych pogawędek");
       Select(g, "bram_masters"); Select(g, "start", "forgehint_durvan");
       var unknown = g.UnknownRecipes("forge");
       Check(bramRecipes.All(id => unknown.Any(r => r.id == id)) && unknown.Any(r => r.id == "f_red_steel"), "Bram mówi o Bornie i o sobie – wzory widać w kuźni");
