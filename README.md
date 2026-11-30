@@ -1,8 +1,10 @@
 # Arthalion RPG
 
-Umarli pustoszą pogranicze od czasu otwarcia Wrót Wymiarów. W przydrożnej karczmie ranny kurier z Galithii prosi cię o dostarczenie listu do jednego z władców Starego Kontynentu. Ta przesyłka prowadzi na trop Piątego Klucza i zaginionych Lanarów.
+**Niektóre legendy zaczynają się od kogoś, kto znalazł się w niewłaściwym miejscu o niewłaściwej porze.**
 
-**Arthalion** to turowe RPG dla jednego gracza. Autorski świat fantasy oglądasz z góry, w oprawie pixel art. Możesz ruszyć śladem kuriera, przyjmować zlecenia w mijanych osadach albo zboczyć ze szlaku i sprawdzić, co kryją ruiny.
+Od czasu otwarcia Wrót Wymiarów umarli pustoszą pogranicze, a pradawne istoty budzą się do życia. W przydrożnej karczmie spotykasz rannego kuriera z Galithii, który powierza ci list do jednego z władców Starego Kontynentu. Z pozoru proste zlecenie prowadzi na trop Piątego Klucza i zaginionych Lanarów.
+
+**Arthalion** to niezależne, jednoosobowe RPG po polsku, osadzone w autorskim świecie dark fantasy. Łączy taktyczną walkę turową, rozwój postaci przez praktykę i swobodną eksplorację z elementami przetrwania. Świat oglądasz z góry, w oprawie pixel art.
 
 **[Pobierz najnowszą wersję na Windowsa, macOS lub Linuksa](https://github.com/MaciejWorwa/Arthalion-Game/releases/latest)**
 
@@ -10,15 +12,41 @@ Umarli pustoszą pogranicze od czasu otwarcia Wrót Wymiarów. W przydrożnej ka
 
 *Przylesie w podglądzie wygenerowanym z aktualnych zasobów gry.*
 
-## Życie na Starym Kontynencie
+## Stwórz własną postać
 
-- **Stwórz własną postać.** Wybierz rasę, pochodzenie, profesję i wygląd. Możesz też obrać boskiego patrona. Strzelanie, skradanie i alchemię rozwijasz przez praktykę.
-- **Walcz turowo.** Ustaw się tak, by mieć czystą linię strzału, wykorzystaj teren i przygotuj zasadzkę. Naprawiaj zużyty ekwipunek, warz mikstury i wzmacniaj sprzęt runami.
-- **Zdecyduj, kiedy sięgnąć po magię.** Nadużywanie żywiołów zostawia Piętno. Publiczne rzucenie czaru bez odpowiedniego Znamienia kapłańskiego może sprowadzić na ciebie inkwizycję.
-- **Zaplanuj wyprawę.** Rusz pieszo, konno, wozem lub statkiem. Spakuj prowiant, uważaj na zasadzki i sprawdź, czy przełęcz jest przejezdna zimą. Możesz przygarnąć psa, który wyczuwa pułapki, albo oswoić błyskolota, który rozświetli ci drogę.
-- **Rozwiązuj zadania po swojemu.** Na Hebanowych Moczarach możesz zapolować na torfuny albo poszukać drogi omijającej ich żerowisko. Historia Piątego Klucza ma trzy zakończenia.
+Wybierz rasę, profesję, pochodzenie i wygląd. Możesz też obrać boskiego patrona. Zacznij jako najemnik, tropiciel, kapłan, guślarz, alchemik, przemytnik lub kowal. Strzelanie, skradanie i alchemię rozwijasz przez praktykę, a w trakcie podróży uczysz się nowych zdolności.
 
-Po śmierci czeka cię **Ostatnia Podróż**. Jeśli wymkniesz się cieniom Kainera w Wymiarze Umarłych, masz szansę wrócić do żywych. W trybie hardcore śmierć jest ostateczna.
+## Odkryj Stary Kontynent
+
+Wędruj przez Ligort, Galithię, Antryian i Mardanię. Odwiedzaj miasta i wioski, szukaj przejść przez niebezpieczne mokradła lub zejdź do ruin dawnych cywilizacji. Historię świata poznasz z ksiąg, opowieści mieszkańców i śladów pozostawionych przez tych, którzy byli tu przed tobą.
+
+Wybieraj własną drogę przez zadania. Na Hebanowych Moczarach możesz zapolować na torfuny albo znaleźć ścieżkę omijającą ich żerowisko. Główny wątek Piątego Klucza ma trzy zakończenia.
+
+## Wykorzystaj teren w walce
+
+Walcz turowo na siatce. Skradaj się, zastawiaj pułapki, szukaj czystej linii strzału i dobieraj uzbrojenie do przeciwnika. Poluj na niebezpieczne bestie, staw czoła nieumarłym albo omiń starcie, jeśli wolisz zachować siły na dalszą drogę. Napotkane stworzenia poznasz bliżej w bestiariuszu.
+
+## Magia ma swoją cenę
+
+Korzystanie z żywiołów zostawia Piętno. Publiczne rzucenie czaru bez odpowiedniego Znamienia kapłańskiego może sprowadzić na ciebie inkwizycję. Składaj bogom ofiary, zyskuj błogosławieństwa lub sięgnij po zakazane moce.
+
+## Przygotuj się do wyprawy
+
+Zabierz prowiant, odpocznij i napraw ekwipunek. Rusz pieszo, konno, wozem lub statkiem. Pogoda i pory roku wpływają na podróż, a w kalendarzu sprawdzisz, kiedy zaczyna się zima i zamykają się górskie przełęcze. W kuźni wykujesz broń i wzmocnisz wyposażenie runami. Możesz też warzyć mikstury, gotować i odkrywać nowe receptury.
+
+Oswajaj dzikie zwierzęta, wykonuj kontrakty, handluj lub kup własny dom. Pies wyczuje pułapki, a błyskolot rozświetli drogę. Za przestępstwa możesz zapłacić grzywnę, trafić do aresztu albo skończyć na liście gończym.
+
+## Ostatnia Podróż
+
+Po śmierci trafisz do Wymiaru Umarłych. Jeśli wymkniesz się cieniom Kainera, masz szansę wrócić do świata żywych. W trybie hardcore śmierć jest ostateczna.
+
+## Arthalion w liczbach
+
+- **4 królestwa** i **ponad 80 lokacji** do odkrycia.
+- **6 grywalnych ras** i **7 profesji**.
+- **Ponad 100 typów stworzeń**, w tym nieumarli, smoki i rzadkie bestie.
+- **Ponad 500 przedmiotów** i **ponad 150 receptur**.
+- **Kilkadziesiąt zadań** i dodatkowe kontrakty.
 
 ## Jak zagrać
 
