@@ -1341,13 +1341,7 @@ namespace Arthalion
                 SetVar(key, 1);
                 GenerateContracts(locId, 3);
             }
-            foreach (var c in state.contracts)
-            {
-                if (c.giverLocation != locId || c.done || !(c.accepted || c.deadlineDay >= state.time.day)) continue;
-                // nieprzyjęte ogłoszenie na istotę, która już zginęła i nie wróci – zdjęte z tablicy
-                if (!c.accepted && !ContractStillPossible(c)) { c.deadlineDay = state.time.day - 1; continue; }
-                res.Add(c);
-            }
+            foreach (var c in state.contracts) if (c.giverLocation == locId && !c.done && (c.accepted || c.deadlineDay >= state.time.day)) res.Add(c);
             return res;
         }
 

@@ -210,29 +210,6 @@
   "xp": 0
  },
  {
-  "id": "hunt_named",
-  "type": "hunt",
-  "title": "",
-  "text": "",
-  "targets": [
-   "bandit_leader",
-   "goblin_warlord",
-   "kurrak",
-   "skamienialy_drwal",
-   "cult_leader",
-   "corrupted_drenir",
-   "plague_troll_boss",
-   "great_vulture",
-   "morgras_chieftain",
-   "lanar_colossus",
-   "lich"
-  ],
-  "minCount": 1,
-  "maxCount": 1,
-  "rewardPer": 0,
-  "xp": 0
- },
- {
   "id": "deliver",
   "type": "deliver",
   "title": "Przesyłka – {dest}",
