@@ -915,31 +915,33 @@ namespace Arthalion
             return (int)Math.Ceiling(cost);
         }
 
+        public const int StrainOverflowThreshold = 100, StrainOverflowDamage = 10;
+
         public void AddStrain(string element, float amount)
         {
             if (string.IsNullOrEmpty(element) || element == "death" || amount <= 0) return;
             var c = state.pc;
             bool chaosBefore = stats.StrainChaos;
-            float v = U.GetOr(c.strain, element) + amount * stats.StrainMult(element);
             float before = U.GetOr(c.strain, element);
+            float v = before + amount * stats.StrainMult(element);
             if (before < 40 && v >= 40) Msg(StrainText(element, 1), MsgType.Magic);
             if (before < 70 && v >= 70) Msg(StrainText(element, 2), MsgType.Bad);
-            if (v >= 100)
+            if (v >= StrainOverflowThreshold)
             {
                 string scar = "scar_" + element;
                 if (!c.scars.Contains(scar))
                 {
                     c.scars.Add(scar);
                     var t = db.traits.TryGetValue(scar, out var td) ? td : null;
-                    Msg("Twoje ciało upodabnia się do żywiołu! Trwała przemiana: " + (t?.name ?? scar) + ". " + (t?.desc ?? ""), MsgType.Bad);
-                    Journal("Nadużycie magii żywiołu (" + GameDB.ElementName(element) + ") naznaczyło moje ciało na zawsze.");
+                    Msg($"Otrzymujesz trwałą bliznę „{t?.name ?? scar}”. {t?.desc}".TrimEnd(), MsgType.Bad);
+                    Journal("Nadużycie magii żywiołu (" + GameDB.ElementName(element) + ") naznaczyło moje ciało na zawsze.", announce: false);
                 }
                 else
                 {
-                    DamagePlayerRaw(10, "przeciążenie magią");
-                    Msg("Żywioł rozrywa twoje ciało – płacisz krwią za nadużycie mocy.", MsgType.Bad);
+                    DamagePlayerRaw(StrainOverflowDamage, "przeciążenie magią");
+                    Msg($"Przeciążenie magią odbiera ci {StrainOverflowDamage} PZ.", MsgType.Bad);
                 }
-                v = 60;
+                v = StrainOverflowThreshold;
             }
             c.strain[element] = v;
             stats.Recalc();

@@ -487,7 +487,9 @@ namespace Arthalion.UnityGame
             else if (v >= 40) sb.Append("\n").Append(UIStyle.Col(CondLine("strain_" + el + "_1"), UIStyle.bad));
             if (v < 40) sb.Append("\n").Append(UIStyle.Col("Od 40: " + CondLine("strain_" + el + "_1"), UIStyle.dim));
             else if (v < 70) sb.Append("\n").Append(UIStyle.Col("Od 70: " + CondLine("strain_" + el + "_2"), UIStyle.dim));
-            else sb.Append("\n").Append(UIStyle.Col(c.scars.Contains("scar_" + el) ? "Przy 100 żywioł cię zrani (−10 PZ)." : "Przy 100: trwała blizna – " + TraitName("scar_" + el) + ".", UIStyle.bad));
+            string scar = "scar_" + el;
+            string consequence = c.scars.Contains(scar) ? $"tracisz {Game.StrainOverflowDamage} PZ" : "otrzymujesz trwałą bliznę („" + TraitName(scar) + "”)";
+            sb.Append("\n").Append(UIStyle.Col($"Przy {Game.StrainOverflowThreshold} {consequence}.", v >= 70 ? UIStyle.bad : UIStyle.dim));
             return sb.ToString();
         }
 

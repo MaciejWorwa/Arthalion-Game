@@ -232,10 +232,9 @@
  {
   "id": "scar_fire",
   "name": "Blizny Tigarusa",
-  "desc": "Ciało trwale naznaczone ogniem: odporność na żar i silniejsza magia ognia, ale budzisz odrazę.",
+  "desc": "Ciało jest trwale naznaczone ogniem. Lepiej znosisz żar, ale masz mniej zdrowia i budzisz odrazę.",
   "mods": {
    "resist_fire": 0.25,
-   "spell_fire": 0.1,
    "oglada": -1,
    "hp": -5
   }
@@ -243,10 +242,9 @@
  {
   "id": "scar_ice",
   "name": "Lodowa krew",
-  "desc": "Trwale wychłodzone ciało: odporność na mróz, silniejsza magia lodu, wolniejsze ruchy.",
+  "desc": "Ciało jest trwale wychłodzone. Lepiej znosisz mróz i poruszasz się wolniej.",
   "mods": {
    "resist_ice": 0.3,
-   "spell_ice": 0.1,
    "speed": -5
   }
  },
@@ -256,7 +254,6 @@
   "desc": "Fragmenty skóry zamieniły się w kamień.",
   "mods": {
    "armor": 1,
-   "spell_earth": 0.1,
    "speed": -8,
    "zrecznosc": -1
   }
@@ -267,7 +264,6 @@
   "desc": "Oddychasz jakby przez wodę.",
   "mods": {
    "resist_water": 0.3,
-   "spell_water": 0.1,
    "kondycja": -1
   }
  },
@@ -277,7 +273,6 @@
   "desc": "Ciało jest nienaturalnie lekkie, umysł rozwiany.",
   "mods": {
    "evasion": 4,
-   "spell_air": 0.1,
    "wola": -1
   }
  },

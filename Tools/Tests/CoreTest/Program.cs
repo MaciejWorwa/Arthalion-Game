@@ -5996,6 +5996,24 @@ class Program {
       gm.state.pc.strain["ice"] = 70; gm.state.pc.strain["air"] = 70; gm.stats.Recalc();
       Check(!gm.stats.StrainChaos && gm.SpellEnergy(bolt) == bolt.energy, "Rozchwianie dotyczy tylko guślarza");
       Check(db.traits.ContainsKey("strain_chaos"), "stan Rozchwianie w danych");
+
+      var gs = NewP("priest", "vinri");
+      var pc = gs.state.pc;
+      pc.strain["water"] = 99;
+      pc.hp = gs.stats.MaxHp - 10;
+      gs.stats.Recalc();
+      int hp = pc.hp;
+      gs.AddStrain("water", 2 / gs.stats.StrainMult("water"));
+      Check(pc.strain["water"] == 100 && pc.scars.SequenceEqual(new[] { "scar_water" }) && pc.hp == hp
+        && gs.stats.activeConditions.Contains("strain_water_2") && !gs.stats.activeConditions.Contains("strain_water_1"),
+        "pierwsze przeciążenie: blizna, limit 100 i ciężki etap bez utraty bieżącego zdrowia");
+      Check(gs.log.Last().text.Contains("Topielcze płuca"), "komunikat podaje nazwę blizny");
+      gs.AddStrain("water", 2 / gs.stats.StrainMult("water"));
+      Check(pc.strain["water"] == 100 && pc.scars.Count == 1 && pc.hp == hp - 10 && gs.log.Last().text.Contains("10 PZ"),
+        "kolejne przeciążenie przy pełnym Piętnie: 10 PZ obrażeń i nadal 100 Piętna");
+      foreach (var el in GameDB.Elements)
+        Check(db.traits.TryGetValue("scar_" + el, out var scar) && !scar.mods.Keys.Any(k => k.StartsWith("spell")),
+          $"blizna {el} bez premii do zaklęć");
       Console.WriteLine($"  część 37: OK (Piętno ×{bp:F2}/×{bw:F2}/×{bm:F2}, minimum ×{Stats.StrainMultMin}, Rozchwianie: Płomienny pocisk {gw.SpellEnergy(bolt)} en.)");
     } catch (Exception e) { Check(false, "część 37: " + e); }
     // 18r. część 40: bez nabijania – uchodźca raz, wiara z kadzideł raz na dobę, PD z prostych wyrobów, odkup u kupca
