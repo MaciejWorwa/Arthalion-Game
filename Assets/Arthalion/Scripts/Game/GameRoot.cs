@@ -297,7 +297,7 @@ namespace Arthalion.UnityGame
             {
                 float tiles = Mathf.Min(UnityEngine.Screen.width, UnityEngine.Screen.height) / (18f * SpriteLib.PPU);
                 z = Mathf.Min(z, Mathf.Max(1f, Mathf.Floor(tiles)));
-                target = WorldView.W(game.ArenaStation(0)) + Vector3.up * 3f;
+                target = WorldView.W(game.ArenaContestCenter) + Vector3.up * 3f;
             }
             cam.orthographicSize = UnityEngine.Screen.height / (2f * SpriteLib.PPU * z);
             if (!camInit || (camFollow - target).sqrMagnitude > 36f) { camFollow = target; camInit = true; }

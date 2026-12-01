@@ -90,6 +90,7 @@ namespace Arthalion.UnityGame
 
         // ------------------------------------------------------------------ pływające liczby i dymki NPC
         GUIStyle floatStyle, floatShadow, bubbleStyle;
+        readonly List<Rect> arenaFloatBounds = new List<Rect>();
         void DrawFloats()
         {
             if (game.state.mode != "local" || view == null) return;
@@ -99,15 +100,26 @@ namespace Arthalion.UnityGame
                 floatShadow = new GUIStyle(floatStyle) { normal = { textColor = Color.black } };
                 bubbleStyle = new GUIStyle(UIStyle.labelSmall) { alignment = TextAnchor.MiddleCenter, wordWrap = true, fontSize = 13, normal = { textColor = new Color(0.12f, 0.1f, 0.08f) } };
             }
+            bool arrangeArenaFloats = game.ArenaStationsVisible || view.floats.Exists(f => f.scoreTargetUid != 0);
+            arenaFloatBounds.Clear();
             foreach (var f in view.floats)
             {
                 var sp = cam.WorldToScreenPoint(f.pos);
                 float x = sp.x / guiScale, y = (UnityEngine.Screen.height - sp.y) / guiScale;
                 // „wyskok”: liczba zaczyna duża i szybko wraca do zwykłego rozmiaru
                 float pop = 1f + 0.7f * (1f - Mathf.Clamp01(f.t / 0.14f));
-                int fs = Mathf.RoundToInt((f.big ? 18 : 14) * pop);
+                int fs = f.scoreTargetUid != 0 ? 14 : Mathf.RoundToInt((f.big ? 18 : 14) * pop);
                 floatStyle.fontSize = floatShadow.fontSize = fs;
                 var r = new Rect(x - 80, y - 20, 160, 40);
+                if (arrangeArenaFloats)
+                {
+                    var size = floatStyle.CalcSize(new GUIContent(f.text));
+                    r = new Rect(x - size.x / 2 - 3, y - size.y / 2 - 2, size.x + 6, size.y + 4);
+                    int collision;
+                    while ((collision = arenaFloatBounds.FindIndex(placed => placed.Overlaps(r))) >= 0)
+                        r.y = arenaFloatBounds[collision].yMin - r.height - 2;
+                    arenaFloatBounds.Add(r);
+                }
                 float a = 1f - Mathf.Clamp01((f.t - f.life * 0.6f) / (f.life * 0.4f));
                 GUI.color = new Color(0, 0, 0, a * 0.85f);
                 GUI.Label(new Rect(r.x + 1, r.y + 1, r.width, r.height), f.text, floatShadow);

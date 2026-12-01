@@ -9031,7 +9031,7 @@ class Program {
       }
       void WalkTo(Game g0, P2 to, int max = 80) { for (int i = 0; i < max && g0.player.Pos != to; i++) if (!StepToward(g0, to)) break; }
       void WalkIn(Game g0) {
-        var sandMark = g0.level.marks["arena_player"];
+        var sandMark = g0.ArenaBoutNow?.kind == "magic" ? g0.ArenaStation(0) : g0.level.marks["arena_player"];
         for (int i = 0; i < 60 && g0.ArenaBoutNow != null && !g0.ArenaBoutNow.started; i++) if (!StepToward(g0, sandMark)) break;
       }
       bool Start(Game g0, int n) { if (!g0.ArenaStartTier(n)) return false; WalkIn(g0); return g0.ArenaBoutNow?.started == true; }
@@ -9071,7 +9071,7 @@ class Program {
       Check(Enumerable.Range(1, Game.ArenaTourneyRounds).Select(gl.TourneyFoeLevel).SequenceEqual(new[] { 8, 9, 10 }), "turniej rycerski zachowuje poziomy bazowe rycerzy");
       gl.state.pc.level = 25; gl.stats.Recalc();
       Check(gl.ArenaTierLevel(1) == 22 && gl.ArenaTierLevel(10) == 27, "poziom 25: pierwsza walka na 22. poziomie, Mistrz na 27. (" + gl.ArenaTierLevel(1) + ", " + gl.ArenaTierLevel(10) + ")");
-      Check(gl.ArenaStake(10) > baseStake && gl.ArenaXp(10) > baseXp && gl.TourneyFoeLevel(1) == 23
+      Check(gl.ArenaStake(10) > baseStake && gl.ArenaXp(10) > baseXp && gl.TourneyFoeLevel(1) == 23 && gl.TourneyFoeLevel(3) == 27
         && gl.ArenaContestFee(archery) > baseFee && gl.ArenaContestGold(archery, 1) > basePrize, "poziom podnosi trudność, wpisowe i wygraną");
       gl.state.pc.level = 1;
       Check(gl.ArenaTierLevel(1) == 2 && gl.ArenaTierLevel(10) == 13, "poziom 1: poziomy bazowe");
@@ -9308,27 +9308,32 @@ class Program {
       Check(ga.ArenaContestBlocker("archery") != null, "poza festiwalem zawodów nie ma");
       At(ga, 6, 2);
       Check(ga.ArenaContestBlocker("archery") == null, "na festiwalu zawody łucznicze otwarte (łuk tropiciela)");
-      Check(ga.ArenaStartContest("archery") && ga.ArenaStationsVisible && ga.ArenaStatus().Contains("złote stanowisko"), "stanowiska widoczne od zapisu");
+      Check(ga.ArenaStartContest("archery") && ga.ArenaArcheryLineVisible && ga.ArenaStatus().Contains("linii strzeleckiej"), "linia widoczna od zapisu");
       WalkIn(ga);
       var standings = ga.ArenaRivalStandings().ToList();
       Check(ga.ArenaBoutNow.started && standings.Count == 3 && standings[0].name == "Saelor"
         && standings.Select((r, i) => r.actor.Pos == ga.ArenaStation(i + 1) && r.score == 0).All(x => x)
         && ga.player.y > ga.ArenaContestLine, "trzech rywali na stanowiskach, punktacja startuje od zera");
-      var targets = ga.level.actors.OfType<MonsterActor>().Where(m => m.arena && !m.dead && m.arenaLane == 0 && (m.arenaRole == "target" || m.arenaRole == "boar")).ToList();
-      Check(targets.Count(t => t.arenaRole == "target") == 5 && targets.Count(t => t.arenaRole == "boar") == 1, "pięć tarcz i dzik");
-      Check(targets.Where(t => t.arenaRole == "target").All(t => t.arenaPoints >= 4 && t.arenaPoints <= 11 && Fov.LineOfSight(ga.level, ga.player.Pos, t.Pos)), "tarcze w polu strzału, punkty = odległość");
+      var targets = ga.level.actors.OfType<MonsterActor>().Where(m => m.ArenaScoringTarget && !m.dead).ToList();
+      Check(targets.Count(t => t.arenaRole == "target" && t.x < ga.ArenaContestCenter.x) == 4
+        && targets.Count(t => t.arenaRole == "target" && t.x > ga.ArenaContestCenter.x) == 4, "cztery wspólne tarcze po każdej stronie");
       var tg = targets.First(t => t.arenaRole == "target");
+      var merit = ga.ArenaBoutNow;
+      ga.ApplyDamage(tg, 1, "pierce", standings[0].actor);
       int sc0 = ga.ArenaBoutNow.score;
       ga.ApplyDamage(tg, tg.hp + 50, "pierce", ga.player);
-      Check(tg.dead && ga.ArenaBoutNow.score == sc0 + 1 + tg.arenaPoints, "strącona tarcza: trafienie + punkty za odległość");
-      var rivalTarget = ga.level.actors.OfType<MonsterActor>().First(m => m.arenaRole == "target" && m.arenaLane == 1);
-      int rivalHp = rivalTarget.hp;
-      Check(!ga.ShootAt(rivalTarget.Pos) && ga.ApplyDamage(rivalTarget, 100, "pierce", ga.player) == 0 && rivalTarget.hp == rivalHp
-        && ga.ApplyDamage(targets.Last(), 100, "pierce", standings[0].actor) == 0, "punkty na każdym torze zdobywa jego zawodnik");
+      Check(tg.dead && merit.score == sc0 + 3 && merit.rivalScores[0] == 1, "trafienie rywala i premia za dobicie tarczy dla gracza");
+      Check(ga.fx.Where(e => e.kind == "arena_hit" && e.actorUid == tg.uid)
+        .Select(e => (e.scoreLane, e.scoreDelta)).SequenceEqual(new[] { (1, 1), (0, 3) }),
+        "punkty nad tą samą tarczą zachowują tożsamość obu zawodników");
+      var boar = targets.Single(t => t.arenaRole == "boar");
+      boar.hp = boar.maxHp = 100000;
+      Check(ga.ApplyDamage(standings[0].actor, 100, "pierce", ga.player) == 0, "nie można zranić zawodnika");
       var mageAb = db.abilities.Values.First(a => a.kind == "spell" && a.damage != null && a.element == "fire");
       Check(ga.ArenaForbids("melee") != null && ga.ArenaForbids("spell", mageAb) != null && ga.ArenaForbids("ranged") == null, "w zawodach łuczniczych tylko łuk");
-      Check(ga.ArenaMoveBlocked(new P2(ga.player.x, ga.ArenaContestLine)), "złota linia wyznacza granicę stanowiska");
-      for (int i = 0; i < 10; i++) ga.Wait();
+      Check(ga.ArenaMoveBlocked(new P2(ga.player.x, ga.ArenaContestLine)) && !ga.ArenaMoveBlocked(new P2(ga.player.x + 5, ga.player.y)), "łucznik może iść wzdłuż wspólnej linii");
+      var boarXs = new HashSet<int> { boar.x };
+      for (int i = 0; i < 10; i++) { ga.Wait(); boarXs.Add(boar.x); }
       var archeryBout = ga.ArenaBoutNow;
       Check(archeryBout.rivalScores.Any(s => s > 0) && ga.fx.Any(e => e.kind == "projectile" && e.from == ga.ArenaStation(1)), "rywale strzelają i zdobywają punkty z faktycznych trafień");
       string TargetState(Game game) => string.Join("/", game.level.actors.OfType<MonsterActor>()
@@ -9340,13 +9345,71 @@ class Program {
       Check(TargetState(ag) == targetsBeforeSave && ag.ArenaBoutNow.rounds == archeryBout.rounds
         && ag.ArenaBoutNow.rivalScores.SequenceEqual(archeryBout.rivalScores) && ag.ArenaRivalStandings().Count() == 3,
         "wczytanie zachowuje rundę, punkty i stan wszystkich celów");
-      for (int i = 0; i < Game.ArenaArcheryRounds && ga.ArenaBoutNow != null && archeryBout.rounds < 35; i++) ga.Wait();
+      for (int i = 0; i < Game.ArenaArcheryRounds && ga.ArenaBoutNow != null && archeryBout.rounds < 35; i++) { ga.Wait(); boarXs.Add(boar.x); }
+      Check(Enumerable.Range(ga.ArenaContestCenter.x - Game.ArenaArcheryHalfWidth, Game.ArenaArcheryHalfWidth * 2 + 1).All(boarXs.Contains),
+        "dzik jedzie w obie strony i przejeżdża przez całą szerokość linii strzeleckiej");
+      int archerScore = archeryBout.rivalScores[1];
+      int playerScore = archeryBout.score;
+      ga.ApplyDamage(boar, 1, "pierce", ga.player);
+      ga.ApplyDamage(boar, boar.hp, "pierce", standings[1].actor);
+      Check(boar.dead && ga.ArenaBoutNow.score == playerScore + 1 && archeryBout.rivalScores[1] == archerScore + 1 + Game.ArenaBoarBonus,
+        "premia za dzika przypada wyłącznie temu, kto zadał ostatnie trafienie");
       Check(ga.ArenaBoutNow == archeryBout && archeryBout.roundsMax == 36, "łucznicy grają pełne 36 rund");
       ga.Wait();
       int expectedPlace = 1 + archeryBout.rivalScores.Count(s => s >= archeryBout.score);
       Check(ga.ArenaBoutNow == null && ga.ArenaContestDoneThisYear("archery") && !ga.ArenaStationsVisible && archeryBout.rivalScores.All(s => s > 0)
         && ga.state.arena.festivalPlaces.ContainsKey("archery_" + expectedPlace), "po 36 rundach miejsce wynika z punktów z torów");
       Check(ga.ArenaContestBlocker("archery") != null, "drugi start w tym samym roku odmówiony");
+
+      var gs = NG("hunter", 89, "elf");
+      gs.state.pc.level = 15;
+      gs.state.pc.gold = 500;
+      gs.state.pc.skills["ranged"] = 100;
+      gs.state.pc.attrs["percepcja"] = 30;
+      gs.stats.Recalc();
+      gs.state.pc.hp = gs.stats.MaxHp;
+      gs.state.pc.energy = gs.stats.MaxEnergy;
+      gs.LearnAbility("volley", false);
+      gs.LearnAbility("piercing_shot", false);
+      gs.AddItem("arrows", 30, false);
+      gs.EnterLocation(Game.ArenaLocation, "start");
+      At(gs, 6, 2);
+      Check(StartC(gs, "archery"), "start do sprawdzenia zdolności łuczniczych");
+      gs.player.y = gs.ArenaContestLine + 1;
+      var near = new P2(gs.player.x, gs.player.y - 4);
+      var adjacent = new P2(near.x + 1, near.y);
+      var far = new P2(near.x, gs.player.y - 7);
+      var practice = gs.level.actors.OfType<MonsterActor>().Where(m => !m.dead && m.arenaRole == "target").ToList();
+      var sideTarget = gs.level.ActorAt(adjacent.x, adjacent.y) as MonsterActor;
+      var frontTarget = practice.First(m => m != sideTarget);
+      var rearTarget = practice.First(m => m != sideTarget && m != frontTarget);
+      sideTarget ??= practice.First(m => m != frontTarget && m != rearTarget);
+      void SetArcheryTarget(MonsterActor m, P2 pos) { m.x = pos.x; m.y = pos.y; m.hp = m.maxHp = 10000; }
+      SetArcheryTarget(frontTarget, near);
+      SetArcheryTarget(sideTarget, adjacent);
+      SetArcheryTarget(rearTarget, far);
+      gs.level.actors.OfType<MonsterActor>().Single(m => m.arenaRole == "boar").x = gs.ArenaContestCenter.x + Game.ArenaArcheryHalfWidth;
+      gs.UpdateVisibility();
+      int arrows = gs.CountAmmo("arrows");
+      gs.fx.Clear();
+      bool EarnedFrom(MonsterActor m) => gs.fx.Any(e => e.kind == "arena_hit" && e.scoreLane == 0 && e.actorUid == m.uid && e.scoreDelta == 1);
+      Check(gs.UseAbility("volley", near) && gs.CountAmmo("arrows") == arrows - 3 && EarnedFrom(frontTarget) && EarnedFrom(sideTarget),
+        "Grad strzał w zawodach zużywa trzy strzały i przyznaje punkty za kilka celów");
+      bool pierced = false;
+      for (int attempt = 0; attempt < 8 && !pierced; attempt++)
+      {
+        gs.state.pc.cooldowns.Remove("piercing_shot");
+        gs.state.pc.energy = gs.stats.MaxEnergy;
+        arrows = gs.CountAmmo("arrows");
+        gs.fx.Clear();
+        pierced = gs.UseAbility("piercing_shot", near) && gs.CountAmmo("arrows") == arrows - 1
+          && EarnedFrom(frontTarget) && EarnedFrom(rearTarget) && !EarnedFrom(sideTarget);
+      }
+      Check(pierced, "Strzał przebijający punktuje dwa cele w linii i zużywa jedną strzałę");
+      gs.state.pc.equip["weapon"] = new ItemStack("crossbow");
+      gs.stats.Recalc();
+      Check(gs.ArenaForbids("throw", db.Ability("volley")) != null && gs.ArenaForbids("ranged", db.Ability("piercing_shot")) != null,
+        "zdolności łucznicze w zawodach wymagają łuku");
 
       // ---- Próba Żywiołów: tylko zaklęcia, chochoły nadjeżdżają
       var gq = NG("priest", 86);
@@ -9356,13 +9419,41 @@ class Program {
       Check(gq.ArenaContestBlocker("magic") == null, "kapłan może stanąć do Próby Żywiołów");
       Check(StartC(gq, "magic"), "start Próby Żywiołów");
       var choch = gq.level.actors.OfType<MonsterActor>().Where(m => m.arena && !m.dead && m.arenaRole == "chochol").ToList();
-      Check(choch.Count == 6 && gq.ArenaRivalStandings().Count() == 3, "pierwsza fala chochołów na wszystkich torach");
+      Check(choch.Count == 4 && choch.Select(m => m.arenaLane).Distinct().Count() == 4
+        && choch.Select(m => m.def.id).Distinct().Count() == 1, "po jednym takim samym celu na każdym torze w pierwszej fali");
+      var magicBout = gq.ArenaBoutNow;
+      var farPuppet = choch.Single(m => m.arenaLane == 3);
+      gq.ApplyDamage(farPuppet, 1, "fire", gq.player);
+      farPuppet.y = gq.ArenaContestLine - 1;
+      farPuppet.hp = 10000;
+      var otherPuppet = choch.Single(m => m.arenaLane == 1);
+      otherPuppet.y = gq.ArenaContestLine - 3;
+      gq.UpdateVisibility();
+      Check(gq.CanUseAbility("fire_bolt", otherPuppet.Pos, out _) == null, "zaklęcie można skierować na obcy tor");
+      gq.Wait();
+      Check(farPuppet.dead && magicBout.score == 1 && magicBout.rivalScores[2] == -1, "trafienie na obcym torze punktuje rzucającemu, przepuszczenie obciąża właściciela toru");
+      Check(gq.ArenaChocholHp(25) > gq.ArenaChocholHp(15)
+        && ga.ArenaTargetHp(25) > ga.ArenaTargetHp(15), "wytrzymałość wspólnych celów rośnie z poziomem");
       int y0 = choch[0].y;
       gq.Wait(); gq.Wait();
       Check(choch[0].dead || choch[0].y > y0, "chochoły jadą w stronę linii");
       Check(gq.ArenaForbids("melee") != null && gq.ArenaForbids("ranged") != null, "na Próbie tylko zaklęcia");
-      var magicBout = gq.ArenaBoutNow;
-      for (int i = 0; i < 23; i++) gq.Wait();
+      var puppetPaths = new HashSet<(int lane, int x)>();
+      bool stayOnTracks = true, areaOpportunity = false;
+      for (int i = 0; i < 23; i++)
+      {
+        var puppets = gq.level.actors.OfType<MonsterActor>().Where(m => !m.dead && m.arenaRole == "chochol").ToList();
+        foreach (var m in puppets)
+        {
+          stayOnTracks &= Math.Abs(m.x - gq.ArenaStation(m.arenaLane).x) <= Game.ArenaStationHalfWidth;
+          puppetPaths.Add((m.arenaLane, m.x));
+          areaOpportunity |= puppets.Any(n => m.arenaLane != n.arenaLane && P2.Cheb(m.Pos, n.Pos) < 4);
+        }
+        gq.Wait();
+      }
+      Check(stayOnTracks && Enumerable.Range(0, Game.ArenaRivalCount + 1).All(l => puppetPaths.Count(p => p.lane == l) > 1),
+        "kukły jadą z różnymi przesunięciami na torze, omijając luki między stanowiskami");
+      Check(areaOpportunity, "kukły z dwóch torów zbliżają się na odległość pozwalającą trafić obie zaklęciem obszarowym");
       Check(gq.ArenaBoutNow == magicBout && magicBout.roundsMax == 36 && magicBout.wave >= 8 && magicBout.score < 0
         && magicBout.rivalScores.Any(s => s > 0) && gq.fx.Any(e => e.kind == "projectile" && e.sprite == "orb" && e.from == gq.ArenaStation(1)),
         "po 18 rundzie nadal nadchodzą fale, a czarownicy zdobywają i tracą punkty");

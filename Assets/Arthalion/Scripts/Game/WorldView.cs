@@ -10,7 +10,15 @@ using UnityEngine.Tilemaps;
 
 namespace Arthalion.UnityGame
 {
-    public class FloatingText { public Vector3 pos; public Vector3 vel; public string text; public Color color; public float t, life = 1.1f; public bool big; }
+    public class FloatingText
+    {
+        public Vector3 pos, vel;
+        public string text;
+        public Color color;
+        public float t, life = 1.1f;
+        public bool big;
+        public int scoreTargetUid, scoreLane, score;
+    }
     public class SpeechBubble { public int uid; public Vector3 pos; public string text; public float t, life = 4.5f; }
 
     public class WorldView
@@ -988,23 +996,34 @@ namespace Arthalion.UnityGame
 
         // ================================================================== klatka
         Transform arenaMarkings;
+        bool archeryMarkings;
 
         void DrawArenaMarkings()
         {
             bool show = game.ArenaStationsVisible;
             if (arenaMarkings != null)
             {
-                if (arenaMarkings.gameObject.activeSelf != show) arenaMarkings.gameObject.SetActive(show);
-                return;
+                if (!show || archeryMarkings == game.ArenaArcheryLineVisible)
+                {
+                    if (arenaMarkings.gameObject.activeSelf != show) arenaMarkings.gameObject.SetActive(show);
+                    return;
+                }
+                Object.Destroy(arenaMarkings.gameObject);
             }
             if (!show) return;
-            arenaMarkings = Child("Stanowiska zawodników");
+            archeryMarkings = game.ArenaArcheryLineVisible;
+            arenaMarkings = Child(archeryMarkings ? "Linia strzelecka" : "Stanowiska zawodników");
+            float front = game.ArenaContestLine + 0.5f;
+            if (archeryMarkings)
+            {
+                Mark(game.ArenaContestCenter.x, front, Game.ArenaArcheryHalfWidth * 2 + 0.9f, 0.09f, new Color(0.56f, 0.40f, 0.26f));
+                return;
+            }
             for (int lane = 0; lane <= Game.ArenaRivalCount; lane++)
             {
                 var p = game.ArenaStation(lane);
-                float w = Game.ArenaStationHalfWidth(lane) * 2 + 0.9f;
-                float back = p.y + (lane == 0 ? 1.43f : 0.43f);
-                float front = game.ArenaContestLine;
+                float w = Game.ArenaStationHalfWidth * 2 + 0.9f;
+                float back = p.y + 0.44f;
                 Color chalk = lane == 0 ? new Color(1f, 0.79f, 0.35f) : new Color(0.71f, 0.85f, 0.89f);
                 Color edge = new Color(chalk.r, chalk.g, chalk.b, 0.66f);
                 float depth = back - front;
@@ -1013,8 +1032,7 @@ namespace Arthalion.UnityGame
                 Mark(p.x - w / 2, middle, 0.09f, depth, edge);
                 Mark(p.x + w / 2, middle, 0.09f, depth, edge);
                 Mark(p.x, back, w, 0.09f, edge);
-                Mark(p.x, front, w + 0.1f, 0.23f, new Color(0.24f, 0.16f, 0.08f, 0.78f));
-                Mark(p.x, front, w, 0.13f, chalk);
+                Mark(p.x, front, w, 0.09f, edge);
             }
 
             void Mark(float x, float y, float w, float h, Color color)
@@ -1306,6 +1324,22 @@ namespace Arthalion.UnityGame
             return best;
         }
 
+        void AddArenaScoreFloat(VisualEvent e)
+        {
+            var f = floats.Find(label => label.scoreTargetUid == e.actorUid && label.scoreLane == e.scoreLane);
+            if (f == null)
+            {
+                f = new FloatingText { scoreTargetUid = e.actorUid, scoreLane = e.scoreLane, vel = Vector3.up * 1.6f, life = 1.3f };
+                floats.Add(f);
+            }
+            f.score += e.scoreDelta;
+            f.pos = W(e.to) + Vector3.up * 0.8f;
+            f.t = 0;
+            string sign = f.score > 0 ? "+" : f.score < 0 ? "−" : "";
+            f.text = sign + Mathf.Abs(f.score) + " pkt";
+            f.color = SpriteLib.Hex(f.score < 0 ? "#ff7070" : f.scoreLane == 0 ? "#ffd700" : "#b1d5e5");
+        }
+
         void ConsumeFx()
         {
             int n = 0;
@@ -1351,7 +1385,6 @@ namespace Arthalion.UnityGame
                     case "miss":
                     case "text":
                     case "block":
-                    case "arena_hit":
                         if (seen)
                             floats.Add(new FloatingText { pos = W(e.to) + new Vector3(Random.Range(-0.15f, 0.15f), 0.45f, 0), vel = new Vector3(Random.Range(-0.4f, 0.4f), e.kind == "dmg" ? 2.6f : 1.6f, 0), text = e.text, color = col, big = e.kind == "dmg", life = e.kind == "dmg" ? 1.0f : 1.3f });
                         if (e.kind == "dmg" && seen && game.IsDummyAt(e.to))   // manekin: zamiast krwi – sypiąca się słoma
@@ -1368,7 +1401,13 @@ namespace Arthalion.UnityGame
                         }
                         else if (e.kind == "heal" && seen) Rise(W(e.to), new Color(0.5f, 1f, 0.5f, 1f), 10);
                         else if (e.kind == "block" && seen) Burst(W(e.to) + new Vector3(0, 0.15f, 0), new Color(0.75f, 0.85f, 1f, 1f), 7, 2.4f, 0.25f, 0f, true);
-                        else if (e.kind == "arena_hit" && seen) Burst(W(e.to) + new Vector3(0, 0.2f, 0), new Color(0.86f, 0.74f, 0.42f, 1f), 5, 1.8f, 0.5f, 6f);
+                        break;
+                    case "arena_hit":
+                    case "arena_penalty":
+                        if (!seen) break;
+                        AddArenaScoreFloat(e);
+                        if (e.kind == "arena_hit")
+                            Burst(W(e.to) + new Vector3(0, 0.2f, 0), new Color(0.86f, 0.74f, 0.42f, 1f), 5, 1.8f, 0.5f, 6f);
                         break;
                     case "attack":
                         foreach (var a in game.level.actors)

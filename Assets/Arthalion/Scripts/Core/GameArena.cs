@@ -91,13 +91,13 @@ namespace Arthalion
         {
             new ArenaContest { id = "archery", name = "Zawody łucznicze", fee = 20, prize1 = 150, prize2 = 60, trophy = "festival_golden_arrow", rep = 2,
                 blurb = "Strzelanie do słomianych tarcz i drewnianego dzika, ciągniętego na linie przez piasek.",
-                rules = "Tylko łuk. Przez " + ArenaArcheryRounds + " rund strzelasz ze złotego stanowiska do celów na swoim torze. Każde trafienie to punkt, strącona tarcza daje dodatkowo tyle punktów, ile pól dzieli ją od stanowiska, a dzik – 12. Zabierz zapas strzał." },
+                rules = "Tylko łuk. Przez " + ArenaArcheryRounds + " rund wszyscy strzelają z jednej linii do wspólnych celów. Trafienie daje 1 pkt. Za ostatnie trafienie do tarczy dostajesz dodatkowe 2 pkt, a do drewnianego dzika – " + ArenaBoarBonus + " pkt. Zabierz zapas strzał." },
             new ArenaContest { id = "tourney", name = "Turniej rycerski", fee = 40, prize1 = 250, prize2 = 100, trophy = "festival_tourney_ring", rep = 3,
                 blurb = "Pieszy turniej na tępą broń: trzy walki z rycerzami Ligortu, jedna po drugiej.",
                 rules = "Bez czarów, łuków, kusz i rzucania – tylko broń do walki wręcz. Rycerz, któremu zostanie mniej niż 30% zdrowia, poddaje się. Między walkami cyrulik opatruje rany (co najmniej do 75% zdrowia). Kto przegra, odpada." },
             new ArenaContest { id = "magic", name = "Próba Żywiołów", fee = 30, prize1 = 200, prize2 = 80, trophy = "festival_flame_crystal", rep = 2,
                 blurb = "Pachołkowie ciągną przez piasek słomiane chochoły – trzeba je zniszczyć czarami, zanim dojadą.",
-                rules = "Tylko zaklęcia. Przez " + ArenaMagicRounds + " rund nadjeżdżają chochoły na twoim torze. Trafienie daje 1 pkt, zniszczenie dodatkowo 1 za słomiany, 2 za nasączony, 3 za okuty. Nasączone opierają się ogniowi, a okute są wrażliwe na pioruny. Gdy chochoł dotrze do złotej linii, tracisz 1 pkt. Czary bez Znamienia na oczach trybun to herezja." },
+                rules = "Tylko zaklęcia. Przez " + ArenaMagicRounds + " rund możesz razić chochoły na każdym torze. Trafienie daje 1 pkt, zniszczenie dodatkowo 1 za słomiany, 2 za nasączony, 3 za okuty. Nasączone opierają się ogniowi, a okute są wrażliwe na pioruny. Gdy chochoł dojedzie do stanowiska, jego zawodnik traci 1 pkt. Czary bez Znamienia na oczach trybun to herezja." },
         };
 
         public static ArenaTier ArenaTierDef(int n) => n >= 1 && n <= ArenaTiers.Length ? ArenaTiers[n - 1] : null;
@@ -267,6 +267,7 @@ namespace Arthalion
                     bool archery = b.kind == "archery";
                     if (archery && stats.WeaponStats.cls != "bow") SwapWeaponSets();
                     b.roundsMax = archery ? ArenaArcheryRounds : ArenaMagicRounds;
+                    b.sharedTargets = true;
                     SpawnArenaRivals(b);
                     if (archery) RestockArcheryTargets(b, true);
                     else MagicWave(b);
@@ -398,17 +399,17 @@ namespace Arthalion
             if (target is not MonsterActor { arena: true } m) return false;
             if (m.arenaRole == "rival") return true;
             if (!m.ArenaScoringTarget) return false;
-            return m.arenaLane == 0 ? src != player
-                : src is not MonsterActor { arenaRole: "rival" } rival || rival.arenaLane != m.arenaLane;
+            return src != player && src is not MonsterActor { arena: true, arenaRole: "rival" };
         }
 
         /// <summary>Obrażenia istoty areny: punkty w zawodach, poddanie się ludzi, fazy walki. true – ApplyDamage ma zwrócić wynik bez odejmowania zdrowia.</summary>
-        bool ArenaDamageHook(MonsterActor m, ref int final)
+        bool ArenaDamageHook(MonsterActor m, ref int final, Actor src)
         {
             var b = ArenaBoutNow;
             if (b == null || b.result != null) { final = 0; return true; }
             if (m.ArenaScoringTarget)
             {
+                int shooter = src is MonsterActor rival ? rival.arenaLane : 0;
                 int points = 1;
                 if (m.hp - final <= 0)
                 {
@@ -416,9 +417,11 @@ namespace Arthalion
                     m.hp = 0;
                     MarkDead(m, "#d8c080");
                 }
-                AddArenaPoints(b, m.arenaLane, points);
-                Fx("arena_hit", m.Pos, m.Pos, "+" + points + " pkt", m.arenaLane == 0 ? "#ffd700" : "#b1d5e5");
-                if (m.dead && m.arenaLane == 0) Msg(m.def.name + " pada! +" + points + " pkt (razem " + b.score + ").", MsgType.Good);
+                AddArenaPoints(b, shooter, points);
+                Fx("arena_hit", m.Pos, m.Pos, actorUid: m.uid, scoreLane: shooter, scoreDelta: points);
+                if (m.dead && shooter == 0) Msg(m.def.name + " pada! +" + points + " pkt (razem " + b.score + ").", MsgType.Good);
+                if (m.dead && shooter != 0 && m.arenaRole == "boar")
+                    Msg(src.name + " strąca drewnianego dzika! +" + points + " pkt.", MsgType.Info);
                 return m.dead;
             }
             if (m.arenaRole != "fighter") return false;
@@ -681,7 +684,7 @@ namespace Arthalion
             switch (b.kind)
             {
                 case "archery":
-                    if (kind == "ranged") return bow ? null : "Sędzia: w zawodach łuczniczych strzela się tylko z łuku.";
+                    if (kind == "ranged" || ab?.id == "volley") return bow ? null : "Sędzia: w zawodach łuczniczych strzela się tylko z łuku.";
                     if (ab != null && ab.target == "self" && ab.damage == null && !magic) return null;
                     return "Sędzia: w zawodach łuczniczych liczy się tylko łuk.";
                 case "magic":
@@ -700,7 +703,7 @@ namespace Arthalion
         {
             var b = ArenaBoutNow;
             if (!ArenaStationsVisible || !b.started || AtArenaPlayerStation(to)) return false;
-            Msg("Sędzia: zostań na złotym stanowisku.", MsgType.Info);
+            Msg(ArenaArcheryLineVisible ? "Sędzia: zostań za linią strzelecką." : "Sędzia: zostań na złotym stanowisku.", MsgType.Info);
             return true;
         }
 
@@ -723,11 +726,17 @@ namespace Arthalion
 
         static bool IsScoredContest(ArenaBout b) => b?.kind == "archery" || b?.kind == "magic";
         public bool ArenaStationsVisible => InArenaLevel && IsScoredContest(ArenaBoutNow);
-        public P2 ArenaStation(int lane) => ArenaMark(lane == 0 ? "arena_player" : "arena_rival_" + lane, ArenaCenter);
-        public static int ArenaStationHalfWidth(int lane) => lane == 0 ? 2 : 1;
+        public bool ArenaArcheryLineVisible => InArenaLevel && ArenaBoutNow?.kind == "archery";
+        public const int ArenaArcheryHalfWidth = 9, ArenaStationHalfWidth = 1, ArenaBoarBonus = 8;
+        public P2 ArenaContestCenter => ArenaMark("arena_player", ArenaCenter);
+        public P2 ArenaStation(int lane) => ArenaMark(lane == 0 ? "arena_contest_player" : "arena_rival_" + lane, ArenaContestCenter);
         public int ArenaContestLine => ArenaStation(0).y - 2;
-        bool AtArenaPlayerStation(P2 p) => Math.Abs(p.x - ArenaStation(0).x) <= ArenaStationHalfWidth(0)
-            && p.y > ArenaContestLine && p.y <= ArenaStation(0).y + 1;
+        bool AtArenaPlayerStation(P2 p)
+        {
+            bool archery = ArenaArcheryLineVisible;
+            return p.y > ArenaContestLine && p.y <= ArenaStation(0).y + (archery ? 1 : 0)
+                && Math.Abs(p.x - (archery ? ArenaContestCenter.x : ArenaStation(0).x)) <= (archery ? ArenaArcheryHalfWidth : ArenaStationHalfWidth);
+        }
 
         public IEnumerable<string> ArenaRivalNames(string contest)
         {
@@ -769,29 +778,57 @@ namespace Arthalion
         void ArenaRivalsShoot(ArenaBout b)
         {
             bool archery = b.kind == "archery";
-            foreach (var rival in ArenaActors("rival"))
+            var rivals = new List<MonsterActor>(ArenaActors("rival"));
+            int training = Math.Max(0, b.level - 1);
+            for (int i = 0; i < rivals.Count; i++)
             {
+                var rival = rivals[(i + b.rounds) % rivals.Count];
                 int lane = rival.arenaLane;
-                if (b.rounds % (lane + 1) != 0) continue;
+                int interval = archery ? 7 - lane : 5 - (lane == 3 ? 1 : 0) + training / 10;
+                if ((b.rounds + lane) % interval == 0) continue;
+                var shot = new Rng(state.seed + Rng.Hash(b.kind) + b.startDay * 1009L + b.rounds * 7919L + lane);
+                string type = archery ? "pierce" : MagicRivals[lane - 1].element;
+                float trainingPower = archery ? Math.Min(0.12f, training * 0.005f) : Math.Min(0.27f, training * 0.011f);
+                float power = shot.Range(0.39f, 0.62f) + (3 - lane) * 0.045f + trainingPower;
+                float damage = (archery ? ArenaTargetHp(b.level) : ArenaChocholHp(b.level)) * power;
+                int range = (archery ? 7 : 8) + (training >= 14 ? 1 : 0);
+                bool areaSpell = !archery && training >= 10 && (b.rounds + lane) % (training >= 20 ? 4 : 6) == 1;
                 MonsterActor target = null;
-                foreach (var m in ArenaActors(archery ? "target" : "chochol"))
+                float best = float.NegativeInfinity;
+                foreach (var m in ArenaActors())
                 {
-                    if (m.arenaLane != lane || P2.Cheb(rival.Pos, m.Pos) > 7 || !Fov.LineOfSight(level, rival.Pos, m.Pos)) continue;
-                    if (target == null || m.y > target.y) target = m;
+                    if (!m.ArenaScoringTarget) continue;
+                    int distance = P2.Cheb(rival.Pos, m.Pos);
+                    if (distance > range || !Fov.LineOfSight(level, rival.Pos, m.Pos)) continue;
+                    int expectedDamage = Math.Max(1, R(damage * (1f - ActorResist(m, type))));
+                    bool finish = expectedDamage >= m.hp;
+                    if (!archery && m.arenaLane != lane && !finish) continue;
+                    float priority = finish ? 2f + m.arenaPoints * 0.35f : expectedDamage / (float)m.hp;
+                    if (m.arenaRole == "boar") priority += 0.65f;
+                    if (!archery && m.arenaLane == lane)
+                        priority += m.y >= ArenaContestLine - 2 ? 3f : 1f;
+                    priority -= distance * 0.035f;
+                    if (priority <= best) continue;
+                    target = m;
+                    best = priority;
                 }
                 if (target == null) continue;
-                string type = archery ? "pierce" : MagicRivals[lane - 1].element;
                 string color = archery ? "#e8d8a0" : ElementColor(type);
                 rival.flipX = target.x < rival.x;
                 Fx("projectile", rival.Pos, target.Pos, null, color, 0, archery ? "arrow" : "orb");
-                var shot = new Rng(state.seed + Rng.Hash(b.kind) + b.startDay * 1009L + b.rounds * 7919L + lane);
-                if (!shot.Chance(1.0 - lane * 0.1))
+                if (!areaSpell && !shot.Chance(Math.Min(0.95f, 0.93f - lane * 0.04f + training * 0.004f)))
                 {
                     Fx("miss", rival.Pos, target.Pos, "pudło", "#bbbbbb");
                     continue;
                 }
-                float damage = archery ? ArenaTargetHp(b.level) * shot.Range(0.45f, 0.8f) : ArenaChocholHp(b.level) * shot.Range(0.7f, 1.25f);
-                ApplyDamage(target, damage, type, rival);
+                if (areaSpell)
+                {
+                    Fx("spell", target.Pos, target.Pos, null, color, 2);
+                    foreach (var m in ArenaActors("chochol"))
+                        if (P2.Cheb(target.Pos, m.Pos) <= 2 && Fov.LineOfSight(level, target.Pos, m.Pos))
+                            ApplyDamage(m, m == target ? damage : damage * 0.65f, type, rival);
+                }
+                else ApplyDamage(target, damage, type, rival);
             }
         }
 
@@ -808,9 +845,16 @@ namespace Arthalion
 
         void RestoreScoredContest(ArenaBout b)
         {
-            SpawnArenaRivals(b);
-            if (b.targets == null)  // starsze zapisy nie zawierają stanu celów
+            if (!AtArenaPlayerStation(player.Pos))
             {
+                var spot = ArenaArcheryLineVisible ? ArenaContestCenter : ArenaStation(0);
+                player.x = spot.x; player.y = spot.y;
+            }
+            SpawnArenaRivals(b);
+            if (!b.sharedTargets || b.targets == null)
+            {
+                b.sharedTargets = true;
+                b.targets = null;
                 if (b.kind == "archery") RestockArcheryTargets(b, true);
                 else MagicWave(b);
                 return;
@@ -887,22 +931,21 @@ namespace Arthalion
 
         // ------------------------------------------------------------------ zawody łucznicze
         /// <summary>Zdrowie tarczy rośnie z poziomem postaci (żeby strzelanie było podobnie trudne na każdym etapie gry).</summary>
-        public int ArenaTargetHp(int level) => R(5 + 2.2 * Math.Max(1, level));
+        public int ArenaTargetHp(int level) => R(10 + 2.45 * level + 0.02 * level * level);
 
-        void SpawnArcheryTarget(ArenaBout b, int lane, bool preferNear = false)
+        void SpawnArcheryTarget(ArenaBout b, int side, bool preferNear)
         {
-            var station = ArenaStation(lane);
-            int width = lane == 0 ? ArenaStationHalfWidth(lane) : 0;
+            var center = ArenaContestCenter;
             int boarY = ArenaMark("boar_row", ArenaCenter).y;
             var spots = new List<P2>();
             var near = new List<P2>();
-            for (int y = station.y - (lane == 0 ? 9 : 7); y <= station.y - 5; y++)
-                for (int x = station.x - width; x <= station.x + width; x++)
+            for (int y = center.y - 8; y <= center.y - 5; y++)
+                for (int offset = 1; offset <= ArenaArcheryHalfWidth; offset++)
                 {
-                    var p = new P2(x, y);
-                    if (y == boarY || !ArenaTargetSpotFree(p) || !Fov.LineOfSight(level, station, p)) continue;
+                    var p = new P2(center.x + side * offset, y);
+                    if (y == boarY || !ArenaTargetSpotFree(p)) continue;
                     spots.Add(p);
-                    if (P2.Cheb(station, p) <= 6) near.Add(p);
+                    if (offset <= 5 && center.y - y <= 6) near.Add(p);
                 }
             if (spots.Count == 0) return;
             var rng0 = new Rng(state.seed + Rng.Hash("arena_t") + b.spawnSeq++ * 7919);
@@ -910,8 +953,7 @@ namespace Arthalion
             var m = ArenaSpawn("arena_target", p0, 1, 0, "target");
             if (m == null) return;
             m.hp = m.maxHp = ArenaTargetHp(b.level);
-            m.arenaLane = lane;
-            m.arenaPoints = P2.Cheb(p0, station);
+            m.arenaPoints = 2;
         }
 
         bool ArenaTargetSpotFree(P2 p) => level.map.GId(p.x, p.y) == "sand" && !level.Blocked(p.x, p.y) && level.ActorAt(p.x, p.y) == null;
@@ -919,25 +961,30 @@ namespace Arthalion
         void SpawnArcheryBoar(ArenaBout b)
         {
             var row = ArenaMark("boar_row", ArenaCenter);
+            int direction = b.rounds / 4 % 2 == 0 ? 1 : -1;
+            if (b.rounds > 0) row.x -= direction * (ArenaArcheryHalfWidth + 1);
+            if (!ArenaTargetSpotFree(row)) return;
             var m = ArenaSpawn("arena_target_boar", row, 1, 0, "boar");
             if (m == null) return;
-            m.hp = m.maxHp = ArenaTargetHp(b.level) * 3 / 2;
-            m.arenaPoints = 12;
-            m.arenaDx = 1;
+            m.hp = m.maxHp = ArenaTargetHp(b.level) * 2;
+            m.arenaPoints = ArenaBoarBonus;
+            m.arenaDx = direction;
+            m.flipX = direction < 0;
         }
 
         void RestockArcheryTargets(ArenaBout b, bool restockBoar)
         {
-            int[] targets = new int[ArenaRivalCount + 1];
-            int near = 0;
+            var center = ArenaContestCenter;
+            int left = 0, right = 0;
+            bool nearLeft = false, nearRight = false;
             foreach (var m in ArenaActors("target"))
             {
-                targets[m.arenaLane]++;
-                if (m.arenaLane == 0 && m.arenaPoints <= 6) near++;
+                bool near = Math.Abs(m.x - center.x) <= 5 && center.y - m.y <= 6;
+                if (m.x < center.x) { left++; nearLeft |= near; }
+                else { right++; nearRight |= near; }
             }
-            for (int i = targets[0]; i < 5; i++) SpawnArcheryTarget(b, 0, near++ < 2);
-            for (int lane = 1; lane <= ArenaRivalCount; lane++)
-                if (targets[lane] == 0) SpawnArcheryTarget(b, lane);
+            for (int i = left; i < 4; i++) SpawnArcheryTarget(b, -1, i == left && !nearLeft);
+            for (int i = right; i < 4; i++) SpawnArcheryTarget(b, 1, i == right && !nearRight);
             if (restockBoar)
             {
                 foreach (var m in ArenaActors("boar")) return;
@@ -948,11 +995,11 @@ namespace Arthalion
         void ArcheryTick(ArenaBout b)
         {
             // dzik na linie: krok w bok co rundę, na końcu piasku zawraca
-            int center = ArenaStation(0).x;
+            int center = ArenaContestCenter.x;
             foreach (var m in ArenaActors("boar"))
             {
                 var next = new P2(m.x + m.arenaDx, m.y);
-                if (Math.Abs(next.x - center) > ArenaStationHalfWidth(0) || !ArenaTargetSpotFree(next))
+                if (Math.Abs(next.x - center) > ArenaArcheryHalfWidth + 1 || !ArenaTargetSpotFree(next))
                 {
                     m.arenaDx = -m.arenaDx;
                     next = new P2(m.x + m.arenaDx, m.y);
@@ -963,38 +1010,37 @@ namespace Arthalion
         }
 
         // ------------------------------------------------------------------ Próba Żywiołów
-        public int ArenaChocholHp(int level) => R(8 + 1.8 * Math.Max(1, level));
+        public int ArenaChocholHp(int level) => R(11 + 2.2 * level + 0.025 * level * level);
 
-        static readonly string[][] MagicWaves =
+        static readonly string[] MagicWaves =
         {
-            new[] { "arena_chochol", "arena_chochol", "arena_chochol" },
-            new[] { "arena_chochol", "arena_chochol_wet", "arena_chochol", "arena_chochol" },
-            new[] { "arena_chochol_wet", "arena_chochol_iron", "arena_chochol_wet" },
-            new[] { "arena_chochol", "arena_chochol_iron", "arena_chochol", "arena_chochol_wet" },
-            new[] { "arena_chochol_iron", "arena_chochol_wet", "arena_chochol_iron", "arena_chochol" },
+            "arena_chochol", "arena_chochol", "arena_chochol_wet", "arena_chochol", "arena_chochol_iron",
+            "arena_chochol_wet", "arena_chochol_iron", "arena_chochol_wet", "arena_chochol", "arena_chochol_wet"
         };
         public const int MagicWaveEvery = 3;
-        static readonly P2[] MagicWaveOffsets = { new P2(0, 1), new P2(1, 0), new P2(-1, 0), new P2(2, 1) };
 
         void MagicWave(ArenaBout b)
         {
             int wave = b.wave++;
-            var s = ArenaStation(0);
-            var row = ArenaMark("magic_row", new P2(s.x, Math.Max(1, s.y - 12)));
-            var ids = MagicWaves[wave % MagicWaves.Length];
-            for (int i = 0; i < ids.Length; i++)
+            int row = ArenaMark("magic_row", ArenaContestCenter).y;
+            var waveRng = new Rng(state.seed + Rng.Hash("arena_magic_wave") + b.startDay * 1009L + wave * 104729L);
+            string id = b.level >= 15 && wave == 5 ? "arena_chochol_iron" : MagicWaves[wave % MagicWaves.Length];
+            for (int lane = 0; lane <= ArenaRivalCount; lane++)
             {
-                var off = MagicWaveOffsets[i];
-                int x = wave % 2 == 0 ? off.x : -off.x;
-                SpawnChochol(b, ids[i], new P2(row.x + x, row.y + off.y), 0);
+                int center = ArenaStation(lane).x;
+                var spots = new List<P2>();
+                for (int x = center - ArenaStationHalfWidth; x <= center + ArenaStationHalfWidth; x++)
+                    for (int y = row - 1; y <= row + 1; y++)
+                    {
+                        var spot = new P2(x, y);
+                        if (ArenaTargetSpotFree(spot)) spots.Add(spot);
+                    }
+                if (spots.Count > 0) SpawnChochol(b, id, waveRng.Pick(spots), lane);
             }
-            for (int lane = 1; lane <= ArenaRivalCount; lane++)
-                SpawnChochol(b, ids[wave % ids.Length], new P2(ArenaStation(lane).x, row.y + 1), lane);
         }
 
         void SpawnChochol(ArenaBout b, string id, P2 p, int lane)
         {
-            if (!ArenaTargetSpotFree(p)) return;
             var m = ArenaSpawn(id, p, 1, 0, "chochol");
             if (m == null) return;
             int hp = ArenaChocholHp(b.level);
@@ -1013,19 +1059,12 @@ namespace Arthalion
             {
                 if (b.rounds % 2 == 1 && m.def.id == "arena_chochol_iron") continue;   // okuty jest ciężki – jedzie co drugą rundę
                 var next = new P2(m.x, m.y + 1);
-                if (!ArenaTargetSpotFree(next))
-                {
-                    if (m.arenaLane != 0) continue;
-                    var s = ArenaStation(0);
-                    var diag = new P2(m.x + (m.x < s.x ? 1 : -1), m.y + 1);
-                    if (!ArenaTargetSpotFree(diag)) continue;
-                    next = diag;
-                }
+                if (!ArenaTargetSpotFree(next)) continue;
                 m.x = next.x; m.y = next.y;
                 if (m.y >= line)
                 {
                     AddArenaPoints(b, m.arenaLane, -1);
-                    Fx("text", m.Pos, m.Pos, "−1", "#ff7070");
+                    Fx("arena_penalty", m.Pos, m.Pos, actorUid: m.uid, scoreLane: m.arenaLane, scoreDelta: -1);
                     if (m.arenaLane == 0) Msg(m.def.name + " dojeżdża do linii – tracisz punkt (razem " + b.score + ").", MsgType.Bad);
                     MarkDead(m, null);
                 }
@@ -1038,7 +1077,8 @@ namespace Arthalion
         public int TourneyFoeLevel(int round)
         {
             int r = U.Clamp(round, 1, ArenaTourneyRounds);
-            return Math.Max(db.Monster(TourneyFoes[r - 1]).level, state.pc.level - ArenaTourneyRounds + r);
+            int lateRoundBonus = (r - 1) * Math.Max(0, (state.pc.level - 8) / 7) / 2;
+            return Math.Max(db.Monster(TourneyFoes[r - 1]).level, state.pc.level - ArenaTourneyRounds + r + lateRoundBonus);
         }
         public string TourneyFoeName(int round) => db.Monster(TourneyFoes[U.Clamp(round, 1, 3) - 1])?.name ?? "rycerz";
 
@@ -1142,7 +1182,7 @@ namespace Arthalion
         {
             var b = ArenaBoutNow;
             if (b == null || !InArenaLevel) return null;
-            if (!b.started) return IsScoredContest(b) ? ArenaContestDef(b.kind).name + "\nWejdź na złote stanowisko"
+            if (!b.started) return IsScoredContest(b) ? ArenaContestDef(b.kind).name + (b.kind == "archery" ? "\nPodejdź do linii strzeleckiej" : "\nWejdź na złote stanowisko")
                 : "Zapisan" + (state.pc.gender == "f" ? "a" : "y") + " na walkę – krata stoi otwarta, wejdź na piasek";
             switch (b.kind)
             {

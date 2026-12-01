@@ -19,6 +19,7 @@ namespace Arthalion
         public int radius;
         public string sprite;
         public int actorUid;
+        public int scoreLane, scoreDelta;
     }
 
     public partial class Game
@@ -65,9 +66,11 @@ namespace Arthalion
             if (log.Count > 400) log.RemoveRange(0, 100);
             OnMessage?.Invoke(m);
         }
-        public void Fx(string kind, P2 from, P2 to, string text = null, string color = "#ffffff", int radius = 0, string sprite = null, int actorUid = 0)
+        public void Fx(string kind, P2 from, P2 to, string text = null, string color = "#ffffff", int radius = 0, string sprite = null,
+            int actorUid = 0, int scoreLane = 0, int scoreDelta = 0)
         {
-            fx.Enqueue(new VisualEvent { kind = kind, from = from, to = to, text = text, color = color, radius = radius, sprite = sprite, actorUid = actorUid });
+            fx.Enqueue(new VisualEvent { kind = kind, from = from, to = to, text = text, color = color, radius = radius, sprite = sprite,
+                actorUid = actorUid, scoreLane = scoreLane, scoreDelta = scoreDelta });
             while (fx.Count > 200) fx.Dequeue();
         }
         /// <summary>Wpis do dziennika. Domyślnie dodatkowo pokazuje go w komunikatach; <c>announce: false</c> – tylko wpis (gdy gracz dostał już komunikat o tym samym).</summary>
@@ -605,7 +608,8 @@ namespace Arthalion
             {
                 int px = state.px, py = state.py;
                 LoadLevel(state.location, state.depth, null, out bool layoutChanged);
-                if (!layoutChanged && level.map.In(px, py) && !level.Blocked(px, py))
+                if (!layoutChanged && level.map.In(px, py) && !level.Blocked(px, py)
+                    && (!ArenaStationsVisible || !ArenaBoutNow.started || AtArenaPlayerStation(new P2(px, py))))
                 {
                     var savedPosition = new P2(px, py);
                     var occupant = level.ActorAt(px, py);

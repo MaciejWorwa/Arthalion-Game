@@ -324,6 +324,7 @@ namespace Arthalion
         public int score, rounds, roundsMax, round, wave, spawnSeq;
         public int[] rivalScores;
         public List<ArenaSavedTarget> targets;
+        public bool sharedTargets;
         public bool heresyNoted;           // trybuny już widziały czary bez Znamienia w tej walce
     }
 

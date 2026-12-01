@@ -377,7 +377,7 @@ namespace Arthalion
             }
             else
             {
-                if (def is MonsterActor arenaFoe && arenaFoe.arena && ArenaDamageHook(arenaFoe, ref final)) return final;   // arena: punkty, poddanie się, fazy
+                if (def is MonsterActor arenaFoe && arenaFoe.arena && ArenaDamageHook(arenaFoe, ref final, src)) return final;   // arena: punkty, poddanie się, fazy
                 if (def is MonsterActor champion && champion.duelChampion && HandleDuelDamage(champion, final, src)) return final;
                 if (def is MonsterActor campMember && IsJondurCampMember(campMember)
                     && (src == player || src is MonsterActor ally && ally.summoned && ally.faction == Faction.Player))
@@ -411,8 +411,7 @@ namespace Arthalion
             for (int i = 0; i < dist; i++)
             {
                 int nx = def.x + dx, ny = def.y + dy;
-                if (def is MonsterActor { arena: true, arenaRole: "chochol" } puppet
-                    && Math.Abs(nx - ArenaStation(puppet.arenaLane).x) > ArenaStationHalfWidth(puppet.arenaLane)) break;
+                if (def is MonsterActor { arena: true, arenaRole: "chochol" }) nx = def.x;
                 // Odrzut poza wodę odpowiednią dla pływaka kończy się zderzeniem.
                 if (def is MonsterActor swimmer && Swimmer(swimmer.def))
                 {
@@ -826,7 +825,7 @@ namespace Arthalion
             {
                 var a = level.ActorAt(target.x, target.y);
                 if (a == null || a == player) return "Wskaż istotę.";
-                if (ArenaAttackBlocked(player, a)) return "Sędzia: celuj na swoim torze.";
+                if (ArenaAttackBlocked(player, a)) return "Sędzia: celuj w rekwizyty.";
             }
             return null;
         }
@@ -1297,7 +1296,7 @@ namespace Arthalion
             if (ws.range <= 1) return false;
             var t = level.ActorAt(target.x, target.y);
             if (t == null || t == player) return false;
-            if (ArenaAttackBlocked(player, t)) { Msg("Sędzia: celuj na swoim torze.", MsgType.Info); return false; }
+            if (ArenaAttackBlocked(player, t)) { Msg("Sędzia: celuj w rekwizyty.", MsgType.Info); return false; }
             if (ArenaForbids("ranged") is string arenaRule) { Msg(arenaRule, MsgType.Bad); return false; }
             if (P2.Cheb(player.Pos, target) > ws.range) { Msg("Cel poza zasięgiem.", MsgType.Bad); return false; }
             if (!Fov.LineOfSight(level, player.Pos, target)) { Msg("Brak linii strzału.", MsgType.Bad); return false; }
