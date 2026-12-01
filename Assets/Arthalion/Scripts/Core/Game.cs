@@ -229,6 +229,9 @@ namespace Arthalion
             if (state.arena?.bout?.result != null) ArenaResolvePending();   // arena: wynik walki, gdy przyszła kolej gracza
             level?.actors.RemoveAll(a => a.dead && a != player);
             UpdateVisibility();
+            if (state.pc.lastOffensiveSpellElement != null && !EnemyInView
+                && !(InArenaLevel && ArenaBoutNow is { started: true, result: null }))
+                state.pc.lastOffensiveSpellElement = null;
         }
 
         void AdvanceTo(long t, RestProgress rest)
@@ -431,12 +434,17 @@ namespace Arthalion
         // -------------------------------------------------- doświadczenie
         public int XpForLevel(int lvl) => (int)(80 * Math.Pow(lvl, 1.55));
 
+        int XpWithBonuses(int amount) => (int)Math.Round(amount * (1 + stats.Mod("xp")));
+
         public void GainXp(int amount, string reason = null)
         {
             if (amount <= 0) return;
+            AwardXp(XpWithBonuses(amount), reason);
+        }
+
+        void AwardXp(int amount, string reason)
+        {
             var c = state.pc;
-            float mult = 1 + stats.Mod("xp");
-            amount = (int)Math.Round(amount * mult);
             c.xp += amount;
             if (reason != null) Msg("+" + amount + " PD (" + reason + ")", MsgType.Good);
             while (c.level < db.config.maxLevel && c.xp >= XpForLevel(c.level))
@@ -542,6 +550,12 @@ namespace Arthalion
         public void LoadFromJson(string json)
         {
             state = JsonMapper.FromJson<GameState>(json);
+            // Starsze zapisy mogły pobrać wpisowe przy zapisie na pokaz.
+            if (state.arena?.bout is { rematch: true, stake: > 0 } exhibition)
+            {
+                state.pc.gold += exhibition.stake;
+                exhibition.stake = 0;
+            }
             var locationParent = db.Location(state.location)?.worldParent;
             var nodeParent = db.Location(state.worldNode)?.worldParent;
             if (state.mode == "world")

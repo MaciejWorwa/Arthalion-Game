@@ -1192,7 +1192,7 @@ namespace Arthalion.UnityGame
         float WeaponMultFor(ItemDef d, int q, ItemStack inst)
         {
             bool ranged = d.weapon.range > 1;
-            float m = ranged ? game.stats.RangedMultFor(d.weapon.cls) : game.stats.MeleeMult;
+            float m = ranged ? game.stats.RangedMultFor(d.weapon.cls) : game.stats.MeleeMultFor(armed: true);
             if (game.state.pc.equip.TryGetValue("weapon", out var cur) && cur != null && db.Item(cur.id) is ItemDef cd && cd.weapon != null)
                 m -= WeaponOwnDmg(cd, cur.q, cur, ranged);
             return Mathf.Max(0.3f, m + WeaponOwnDmg(d, q, inst, ranged));
@@ -1283,6 +1283,10 @@ namespace Arthalion.UnityGame
             {
                 case "hp": return "Zdrowie"; case "energy": return "Energia"; case "armor": return "Pancerz"; case "acc": return "Celność"; case "evasion": return "Unik";
                 case "crit": return "Trafienia krytyczne"; case "dmg": return "Obrażenia"; case "dmg_ranged": return "Obrażenia dystansowe"; case "spell": return "Moc zaklęć"; case "prayer": return "Moc modlitw"; case "sight": return "Pole widzenia";
+                case "dmg_melee": return "Obrażenia bronią białą";
+                case "acc_ranged": return "Celność dystansowa";
+                case "dmg_ranged_distant": return "Obrażenia dystansowe od " + Game.LongShotMinDistance + " pól";
+                case "dmg_element_switch": return "Obrażenia czaru po zmianie żywiołu w walce";
                 case "extra_harvest": return "Szansa na dodatkową porcję przy zbiorze"; case "witness_range": return "Zasięg, z którego świadkowie widzą czar";
                 case "darkvision": return "Widzenie w ciemności"; case "speed": case "speed_pct": return "Szybkość"; case "carry": return "Udźwig"; case "trade": return "Warunki handlu";
                 case "regen": case "regen_pct": return "Regeneracja zdrowia"; case "energy_regen": case "energy_regen_pct": return "Regeneracja energii"; case "energy_pct": return "Energia maks."; case "strain_resist": return "Odporność na Piętno"; case "cast_cost": return "Koszt energii zaklęć";

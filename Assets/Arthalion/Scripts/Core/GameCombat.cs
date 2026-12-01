@@ -135,6 +135,11 @@ namespace Arthalion
 
         public bool HasAmmo() { var ws = stats.WeaponStats; return string.IsNullOrEmpty(ws.ammo) || CountAmmo(ws.ammo) > 0; }
 
+        public const int LongShotMinDistance = 7;
+
+        float LongShotDamageMultiplier(Actor target) => P2.Cheb(player.Pos, target.Pos) >= LongShotMinDistance
+            ? 1f + stats.Mod("dmg_ranged_distant") : 1f;
+
         /// <summary>Wróg tuż obok, a w rękach broń dystansowa: strzał z bliska (zużywa amunicję, kara do celności),
         /// a bez amunicji – uderzenie kolbą lub łęczyskiem (słabe, obuchowe).</summary>
         void RangedCloseAttack(Actor t)
@@ -193,7 +198,7 @@ namespace Arthalion
                 ws = stats.WeaponStats;
                 dmin = ws.min; dmax = ws.max; dtype = ws.type; pen = ws.armorPen + stats.runePen;
                 if (ranged) { shot = TakeShotAmmo(); if (shot != null) { dmin += shot.dmg; dmax += shot.dmg; pen += shot.pen; } }
-                mult = ranged ? stats.RangedMult : stats.MeleeMult;
+                mult = ranged ? stats.RangedMult * LongShotDamageMultiplier(def) : stats.MeleeMult;
                 TrainSkill(ranged ? "ranged" : "melee", 0.12f, FoeDifficulty(def));   // słabi przeciwnicy uczą coraz mniej
             }
             else if (att is MonsterActor m)
@@ -974,6 +979,15 @@ namespace Arthalion
             return "Piętno żywiołu narasta.";
         }
 
+        float ElementSwitchDamageMultiplier(AbilityDef ab)
+        {
+            if (ab.kind != "spell" || ab.holy || string.IsNullOrEmpty(ab.element)
+                || !(ab.damage?.max > 0 || ab.target == "enemy")) return 1f;
+            string previous = state.pc.lastOffensiveSpellElement;
+            state.pc.lastOffensiveSpellElement = ab.element;
+            return previous != null && previous != ab.element ? 1f + stats.Mod("dmg_element_switch") : 1f;
+        }
+
         public void ExecuteAbility(Actor caster, AbilityDef ab, P2 target, int throwQuality = 0)
         {
             bool isPlayer = caster == player;
@@ -989,6 +1003,7 @@ namespace Arthalion
                 float str = U.GetOr(ab.passive, "strength_scale");      // broń rzucana: napędza ją ręka (Rzut nożem) – Siła powyżej 5
                 if (str > 0) power *= 1 + (stats.Attr("sila") - 5) * str;
             }
+            float damagePower = isPlayer ? power * ElementSwitchDamageMultiplier(ab) : power;
             // magia śmierci to grzech wobec każdego boga (poza Kainerem)
             if (isPlayer && ab.element == "death" && !string.IsNullOrEmpty(state.pc.god) && state.pc.god != "kainer") ChangeFaith(-10);
             string damageType = ab.damageTypes.Count > 0 ? ab.damageTypes[rng.Next(ab.damageTypes.Count)] : ab.damage?.type;
@@ -1015,7 +1030,7 @@ namespace Arthalion
                 foreach (var e in ab.selfEffects) TryApply(caster, e, caster);
                 // „effects” zdolności obszarowej (strach, oślepienie, zamrożenie) trafiają wrogów wokół – nie rzucającego
                 if (ab.radius == 0) foreach (var e in ab.effects) TryApply(caster, e, caster);
-                if (ab.radius > 0) AreaEffect(caster, ab, caster.Pos, power, col, true, damageType);
+                if (ab.radius > 0) AreaEffect(caster, ab, caster.Pos, damagePower, col, true, damageType);
                 if (ab.breakPursuit) BreakPursuit();
                 CreateWard(caster, ab);
                 Fx("spell", caster.Pos, caster.Pos, null, col, Math.Max(1, ab.radius));
@@ -1101,7 +1116,7 @@ namespace Arthalion
                                 if (++n > ab.range) break;
                                 if (level.Opaque(p.x, p.y)) break;
                                 var a = level.ActorAt(p.x, p.y);
-                                if (a != null && a != caster) SpellHit(caster, a, ab, power, damageType, throwQuality);
+                                if (a != null && a != caster) SpellHit(caster, a, ab, damagePower, damageType, throwQuality);
                                 Fx("spell", p, p, null, col, 0);
                             }
                         }
@@ -1109,7 +1124,7 @@ namespace Arthalion
                         {
                             Fx("projectile", caster.Pos, target, null, col, 0, ab.projectile ?? "orb");
                             bool excludeCaster = caster is MonsterActor && ab.windup > 0;
-                            AreaEffect(caster, ab, target, power, col, excludeCaster, damageType, throwQuality);
+                            AreaEffect(caster, ab, target, damagePower, col, excludeCaster, damageType, throwQuality);
                             int bomblets = (int)U.GetOr(ab.passive, "bomblets");
                             if (bomblets > 0) ClusterBomblets(caster, ab, target, power, col, damageType, bomblets, throwQuality);
                         }
@@ -1117,7 +1132,7 @@ namespace Arthalion
                         {
                             var a = level.ActorAt(target.x, target.y);
                             Fx("projectile", caster.Pos, target, null, col, 0, ab.projectile ?? "orb");
-                            if (a != null) SpellHit(caster, a, ab, power, damageType, throwQuality);
+                            if (a != null) SpellHit(caster, a, ab, damagePower, damageType, throwQuality);
                         }
                         if (ab.heal > 0 && ab.target != "self")
                         {
@@ -1250,7 +1265,7 @@ namespace Arthalion
                 if (volley)
                 {
                     var weapon = stats.WeaponStats;
-                    dmg = VolleyDamage(ab, rng.Range(weapon.min, weapon.max));
+                    dmg = VolleyDamage(ab, rng.Range(weapon.min, weapon.max)) * LongShotDamageMultiplier(a);
                 }
                 else dmg = rng.Range(ab.damage.min, ab.damage.max);
                 dmg *= power;

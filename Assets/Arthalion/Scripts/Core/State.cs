@@ -69,6 +69,7 @@ namespace Arthalion
         public int weaponSet;                                                                   // który zestaw jest w rękach: 0 = I, 1 = II
         public List<StatusInstance> statuses = new List<StatusInstance>();
         public Dictionary<string, int> cooldowns = new Dictionary<string, int>();
+        public string lastOffensiveSpellElement;   // poprzedni żywioł w trwającym starciu, również po wczytaniu
         public int gold;
         public bool horse;
         public string horseName = "";

@@ -119,16 +119,16 @@ def _trinket(iid, name, desc, slot, mods, value):
 ITEMS = [
     _trinket("arena_champion_medal", "Medalion Mistrza Areny",
              "Złoty medalion z krukiem w wieńcu z dębowych liści – od stu lat zawiesza go na szyi ten, kto pokona Mistrza Areny w Kaldornie. Trybuny poznają go z daleka.",
-             "amulet", {"hp": 15, "dmg": 0.05, "stun_resist": 0.2}, 1200),
+             "amulet", {"hp": 15, "dmg_melee": 0.08, "stun_resist": 0.25}, 1200),
     _trinket("festival_golden_arrow", "Złota Strzała Festiwalu",
              "Grot ze złota na łańcuszku – nagroda zwycięzcy zawodów łuczniczych Festiwalu Łowieckiego. Elfy z Zielonej Grani mają ich całe pęki.",
-             "amulet", {"skill_ranged": 6, "crit": 3}, 450),
+             "amulet", {"crit": 3, "acc_ranged": 3, "dmg_ranged_distant": 0.15}, 450),
     _trinket("festival_tourney_ring", "Sygnet Turnieju Kaldornu",
              "Ciężki srebrny sygnet ze skrzyżowanymi mieczami – król wręcza go zwycięzcy pieszego turnieju na Festiwalu Łowieckim.",
-             "ring", {"skill_melee": 6, "hp": 8}, 450),
+             "ring", {"hp": 12, "skill_melee": 10, "dmg_melee": 0.05}, 450),
     _trinket("festival_flame_crystal", "Kryształ Próby Żywiołów",
              "Kryształ, w którym tli się iskra – nagroda kapłanów dla zwycięzcy Próby Żywiołów. Ciepły w dłoni, chłodny w myślach.",
-             "ring", {"spell": 0.08, "energy": 6}, 450),
+             "ring", {"spell": 0.08, "energy": 10, "dmg_element_switch": 0.15}, 450),
 ]
 
 NPCS = [
@@ -182,7 +182,7 @@ DIALOGUES = [
                  ("arena_reward", "Gotfryd już odlicza monety. „No proszę. Trybuny jeszcze krzyczą twoje imię. Wygrana czeka.”")],
            returnText="Gotfryd macza pióro w kałamarzu. „Coś jeszcze?”"),
         _n("rules",
-           "„Proste. Płacisz wpisowe, a ja każę podnieść kratę Bramy Żywota – tunelem wychodzisz sam na piasek. Wygrasz – oddaję ci podwójnie, a do tego to, co należy się za odwagę. Walczy się po kolei: dziesięć walk, każda trudniejsza od poprzedniej. Kto przegra, może wrócić, kiedy rany się zagoją, i spróbować jeszcze raz – wpisowe płaci się od nowa.”\n\n„Ludzi tu nie zabijamy: kto ma dość, rzuca broń i tyle. Bestie walczą do końca – one nie umieją się poddać. Ty też nie zginiesz. Kiedy opadniesz z sił, pachołkowie z oszczepami wchodzą na piasek, a Halszka cię zszywa. Tylko że wtedy {g:przegrałeś|przegrałaś}. Krata unosi się po walce – wygranej czy przegranej – i wracasz do przedsionka o własnych siłach.”\n\n„Co z bestii zostanie, idzie do rzeźni – na ucztę, nie do twojego worka. I jeszcze jedno: czary bez Znamienia przed całymi trybunami to proszenie się o kłopoty. Inkwizytor Marek lubi turnieje.”",
+           "„Proste. Płacisz wpisowe, a ja każę podnieść kratę Bramy Żywota – tunelem wychodzisz sam na piasek. Wygrasz – oddaję ci podwójnie, a do tego to, co należy się za odwagę. Walczy się po kolei: dziesięć walk, każda trudniejsza od poprzedniej. Kto przegra, może wrócić, kiedy rany się zagoją, i spróbować jeszcze raz – wpisowe płaci się od nowa. Kiedy zdobędziesz tytuł, możesz wrócić na piasek na darmowy pokaz bez nagród.”\n\n„Ludzi tu nie zabijamy: kto ma dość, rzuca broń i tyle. Bestie walczą do końca – one nie umieją się poddać. Ty też nie zginiesz. Kiedy opadniesz z sił, pachołkowie z oszczepami wchodzą na piasek, a Halszka cię zszywa. Tylko że wtedy {g:przegrałeś|przegrałaś}. Krata unosi się po walce – wygranej czy przegranej – i wracasz do przedsionka o własnych siłach.”\n\n„Co z bestii zostanie, idzie do rzeźni – na ucztę, nie do twojego worka. I jeszcze jedno: czary bez Znamienia przed całymi trybunami to proszenie się o kłopoty. Inkwizytor Marek lubi turnieje.”",
            [_o("A zawody na Festiwalu?", "festival"), _o("Wróćmy do rozmowy.", "start")]),
         _n("festival",
            "„Raz w roku, w pierwszym tygodniu Wichrznia, Festiwal Łowiecki. Wtedy na piasku są trzy zawody, każde raz na festiwal. Strzelanie do tarcz – tylko z łuku, elfy z Zielonej Grani wygrywają je od lat. Pieszy turniej rycerski na tępą broń – trzy walki pod rząd, bez czarów i bez strzał. I Próba Żywiołów dla tych, którzy noszą Znamię: kukły ciągnięte przez piasek, a ty masz je spalić, zamrozić albo roznieść, zanim dojadą.”\n\n„Wygrani dostają sakiewkę i trofeum, które da się nosić z dumą. I sławę – w Ligorcie pamięta się zwycięzców.”",

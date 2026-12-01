@@ -8988,6 +8988,94 @@ class Program {
     } catch (Exception e) { Check(false, "święta: wyjątek " + e); }
   }
 
+  static void ArenaTrophyChecks(GameDB db) {
+    var game = new Game(db);
+    game.NewGame(new Game.NewGameOptions { race = "human", profession = "mercenary", homeland = "ligort", seed = 79 });
+    game.level = new Level { locationId = game.state.location, map = new MapGrid(db, 12, 8) };
+    for (int y = 0; y < game.level.map.h; y++)
+      for (int x = 0; x < game.level.map.w; x++) game.level.map.SetG(x, y, "grass");
+    game.player.x = 2; game.player.y = 3;
+    game.level.actors.Add(game.player);
+    var target = new MonsterActor { x = 7, y = 3, name = "cel", hp = 10000, maxHp = 10000,
+      aware = true, def = new MonsterDef { id = "wolf", ai = "aggressive" }, nextTime = long.MaxValue };
+    game.level.actors.Add(target);
+    game.UpdateVisibility();
+    var pc = game.state.pc;
+    var stats = game.stats;
+    void Equip(string slot, string item) {
+      if (item == null) pc.equip.Remove(slot);
+      else pc.equip[slot] = new ItemStack(item);
+      stats.Recalc();
+    }
+
+    int seed = Enumerable.Range(1, 100).First(s => {
+      var roll = new Rng(s);
+      int hit = roll.Next(100);
+      roll.Next(100); // losowanie obrażeń
+      return hit < 30 && roll.Next(100) >= 60;
+    });
+    int Shot(int distance) {
+      game.rng = new Rng(seed);
+      target.x = game.player.x + distance;
+      return game.Attack(game.player, target, ranged: true).dmg;
+    }
+    foreach (string weapon in new[] { "saelor_bow", "crossbow", "arquebus", "pistol" }) {
+      Equip("weapon", weapon);
+      Equip("amulet", null);
+      target.x = game.player.x + 5;
+      int accuracy = game.HitChance(target, true), crit = stats.Crit;
+      int normal = Shot(Math.Min(7, stats.WeaponStats.range));
+
+      Equip("amulet", "festival_golden_arrow");
+      target.x = game.player.x + 5;
+      Check(game.HitChance(target, true) == accuracy + 3 && stats.Crit == crit + 3,
+        "Złota Strzała dodaje 3 pkt proc. celności dystansowej i krytyka: " + weapon);
+      int near = Shot(Math.Min(6, stats.WeaponStats.range));
+      Check(near > 0 && near == normal, "Złota Strzała bez premii do obrażeń do sześciu pól włącznie: " + weapon);
+      if (stats.WeaponStats.range >= 7) {
+        int far = Shot(7);
+        Check(far > near && Math.Abs(far - normal * 1.15f) <= 1.1f,
+          "Złota Strzała dodaje 15% obrażeń od siedmiu pól: " + weapon);
+      }
+    }
+
+    Equip("weapon", "iron_sword");
+    int meleeCritWithArrow = stats.Crit, meleeAccWithArrow = stats.Accuracy(false);
+    Equip("amulet", null);
+    Check(meleeCritWithArrow == stats.Crit + 3 && meleeAccWithArrow == stats.Accuracy(false),
+      "Złota Strzała dodaje 3 pkt proc. do krytyka w walce wręcz");
+    float melee = stats.MeleeMult;
+    int hp = stats.MaxHp;
+    Equip("ring", "festival_tourney_ring");
+    Equip("amulet", "arena_champion_medal");
+    Check(stats.MaxHp == hp + 27 && Math.Abs(stats.MeleeMult - melee - 0.16f) < 0.0001f
+      && stats.Mod("stun_resist") == 0.25f, "Sygnet i Medalion dodają zdrowie, obrażenia białej broni i odporność na ogłuszenie");
+    Equip("weapon", null);
+    Check(Math.Abs(stats.MeleeMult - melee - 0.03f) < 0.0001f, "pięści korzystają z umiejętności Sygnetu, bez premii do obrażeń bronią");
+
+    Equip("ring", null);
+    int energy = stats.MaxEnergy;
+    float spellPower = stats.SpellPowerBase;
+    Equip("ring", "festival_flame_crystal");
+    Check(stats.MaxEnergy == energy + 10 && Math.Abs(stats.SpellPowerBase - spellPower - 0.08f) < 0.0001f, "Kryształ zwiększa energię i moc zaklęć");
+    int Cast(string element) {
+      game.rng = new Rng(seed);
+      int before = target.hp;
+      game.ExecuteAbility(game.player, new AbilityDef { kind = "spell", element = element, noDodge = true,
+        damage = new DamageDef { min = 100, max = 100, type = element } }, target.Pos);
+      return before - target.hp;
+    }
+    int firstIce = Cast("ice");
+    Cast("fire");
+    game.ExecuteAbility(game.player, db.Ability("stone_skin"), game.player.Pos);
+    Check(pc.lastOffensiveSpellElement == "fire" && JsonMapper.FromJson<GameState>(game.SaveToJson()).pc.lastOffensiveSpellElement == "fire",
+      "zaklęcie ochronne nie zmienia poprzedniego ofensywnego żywiołu, a zapis gry go zachowuje");
+    Check(Cast("ice") > firstIce && Cast("ice") == firstIce, "Kryształ wzmacnia obrażenia po zmianie żywiołu jeden raz na zaklęcie");
+    game.level.actors.Remove(target);
+    game.Wait();
+    Check(pc.lastOffensiveSpellElement == null, "po walce pierwsze zaklęcie zaczyna nową sekwencję żywiołów");
+  }
+
   // ---------------------------------------------------------------- część 79: Amfiteatr w Kaldornie
   static void ArenaChecks(GameDB db) {
     int fails0 = fails;
@@ -9062,6 +9150,7 @@ class Program {
       Check(loc != null && loc.hidden && loc.worldParent == "kaldorn", "Amfiteatr: ukryta lokacja w Kaldornie (bez węzła na mapie świata)");
       Check(db.Npc(Game.ArenaMasterId) != null && db.Npc(Game.ArenaMedicId) != null && db.dialogues.ContainsKey("dlg_arena_master"), "Mistrz Igrzysk i cyrulik");
       foreach (var c in Game.ArenaContests) Check(db.Item(c.trophy) != null, "trofeum zawodów " + c.id);
+      ArenaTrophyChecks(db);
 
       // ---- skalowanie: zawsze wymagające
       var gl = NG();
@@ -9083,6 +9172,28 @@ class Program {
       var up = Game.ArenaScaled(bd, 20);
       Check(up.hp > bd.hp * 2 && up.attack.max > bd.attack.max * 2 && up.acc > bd.acc && up.level == 20 && up.abilities != bd.abilities, "na wyższym poziomie zdrowie i obrażenia rosną (" + up.hp + ", " + up.attack.min + "–" + up.attack.max + ")");
       Check(gl.ArenaStake(10) > gl.ArenaStake(9) && gl.ArenaXp(10) > gl.ArenaXp(1), "wpisowe i PD rosną z walką");
+
+      gl.state.pc.level = 29;
+      gl.stats.Recalc();
+      Check(gl.ArenaTierLevel(10) == 31 && gl.ArenaXp(10) == 972, "Ulryk na poziomie 31 daje 972 PD z ludzką premią");
+      gl.state.pc.abilities.Add("veteran");
+      gl.stats.Recalc();
+      Check(gl.ArenaXp(10) == 1000, "limit 1000 PD działa po uwzględnieniu Weterana i premii rasowej");
+      for (int level = 1; level <= db.config.maxLevel; level++) {
+        gl.state.pc.level = level;
+        var awards = Game.ArenaTiers.Select(t => gl.ArenaXp(t.n)).ToArray();
+        Check(awards[0] > 0 && awards.Last() <= 1000 && awards.Skip(1).Zip(awards).All(pair => pair.First > pair.Second),
+          "PD rosną w drabince i mieszczą się w limicie na poziomie " + level);
+      }
+
+      gl.state.pc.level = 29;
+      gl.state.arena = new ArenaState { beaten = 10, pendingTier = 10, pendingGold = 1750, pendingXp = 8439 };
+      var legacy = new Game(db);
+      legacy.LoadFromJson(gl.SaveToJson());
+      int xpBeforeClaim = legacy.state.pc.xp;
+      Check(legacy.ArenaPendingXp == 1000, "starszy zapis pokazuje ograniczoną wypłatę za finał");
+      legacy.ArenaClaimReward();
+      Check(legacy.state.pc.xp - xpBeforeClaim == 1000 && !legacy.ArenaRewardPending, "starszy zapis wypłaca najwyżej 1000 PD także po premiach");
 
       // ---- Kaldorn: brama i przejście
       var g = NG();
@@ -9121,7 +9232,7 @@ class Program {
       g.state.pc.hp = g.stats.MaxHp / 3;
       Check(g.ArenaTierBlocker(1) != null, "z jedną trzecią zdrowia cyrulik nie wypuszcza na piasek");
       g.state.pc.hp = g.stats.MaxHp;
-      int stake1 = g.ArenaStake(1);
+      int stake1 = g.ArenaStake(1), xp1 = g.ArenaXp(1);
       Check(g.ArenaStartTier(1), "zapis na walkę 1");
       Check(g.state.pc.gold == 1000 - stake1 && g.ArenaBoutNow?.kind == "tier", "wpisowe pobrane (" + stake1 + ")");
       Check(!g.ArenaBoutNow.started && Gate(g).open && !Gate(g).blocks && g.player.y >= 33 && Foes(g).Count == 0, "po zapisie gracz zostaje w przedsionku, krata się otwiera, przeciwników jeszcze nie ma");
@@ -9145,11 +9256,12 @@ class Program {
       Check(g.state.pc.xp == xp0 && g.state.pc.kills == kills0 && g.Kills("arena_brawler") == 0 && !g.BestiaryEntries(0, false, null).Any(m => m.id.StartsWith("arena_")), "bez PD i bez bestiariusza za walkę");
       Check(!g.level.items.Any(), "przeciwnik nic nie zostawia");
       Check(g.ArenaRewardPending && g.state.arena.pendingGold == stake1 * 2 && g.state.arena.beaten == 1, "wygrana czeka u Mistrza Igrzysk: podwójne wpisowe");
+      Check(g.ArenaPendingXp == xp1, "wypłata PD zapowiedziana przed walką jest zgodna z wygraną do odebrania");
       Check(g.ArenaTierBlocker(2) != null, "najpierw odbierz wygraną");
       int gold1 = g.state.pc.gold;
       g.StartDialogue(Npc(g, Game.ArenaMasterId));
       Select(g, "paid");
-      Check(g.state.pc.gold == gold1 + stake1 * 2 && g.state.pc.xp > xp0 && !g.ArenaRewardPending, "Mistrz Igrzysk wypłaca wygraną i PD");
+      Check(g.state.pc.gold == gold1 + stake1 * 2 && g.state.pc.xp == xp0 + xp1 && !g.ArenaRewardPending, "Mistrz Igrzysk wypłaca zapowiedzianą kwotę i PD");
       g.EndDialogue();
       Check(g.ArenaTierStatus(1) == 2 && g.ArenaTierStatus(2) == 1 && g.ArenaTierStatus(3) == 0, "następna jest walka 2");
       Check(g.ArenaTierBlocker(1) != null, "wygranej walki nie powtarza się przed tytułem");
@@ -9229,7 +9341,7 @@ class Program {
       if (!foe1.dead) gm.UseAbility(spell.id, foe1.Pos);
       Check(her1 == her0 + Game.ArenaHeresy && gm.state.pc.heresy == her1, "herezja za czary na arenie – raz na walkę (+" + (her1 - her0) + ")");
 
-      // ---- tytuł Mistrza: fazy, drugi oddech, medalion; potem powtórki bez PD
+      // ---- tytuł Mistrza: fazy, drugi oddech, medalion; potem darmowe pokazy
       var gc = NG("mercenary", 82);
       gc.EnterLocation(Game.ArenaLocation, "start");
       gc.state.pc.gold = 9000; gc.state.pc.level = 12; gc.stats.Recalc(); gc.state.pc.hp = gc.stats.MaxHp;
@@ -9251,10 +9363,23 @@ class Program {
       gc.ArenaClaimReward();
       Check(gc.CountItem(Game.ArenaChampionMedal) == 1 && gc.state.reputation["ligort"] > rep0 && gc.state.journal.Any(j => j.Contains("Mistrz")), "medalion, reputacja i wpis w dzienniku");
       int xpC = gc.state.pc.xp, lvlC = gc.state.pc.level;
-      Check(gc.ArenaTierBlocker(1) != null && ReturnToHall(gc) && gc.ArenaTierBlocker(1) == null && Start(gc, 1) && gc.ArenaBoutNow.rematch, "po tytule walki można powtarzać");
+      int repC = gc.state.reputation["ligort"];
+      gc.state.pc.gold = 0;
+      Check(gc.ArenaTierBlocker(1) != null && ReturnToHall(gc) && gc.ArenaStake(1) == 0 && Start(gc, 1)
+        && gc.ArenaBoutNow is { rematch: true, stake: 0 } && gc.state.pc.gold == 0, "po tytule można walczyć pokazowo bez monet");
       Beat(gc);
+      Check(!gc.ArenaRewardPending, "po wygranym pokazie nie ma wypłaty do odebrania");
       gc.ArenaClaimReward();
-      Check(gc.state.pc.xp == xpC && gc.state.pc.level == lvlC && gc.CountItem(Game.ArenaChampionMedal) == 1, "powtórka bez PD i bez drugiego medalionu");
+      Check(gc.state.pc.gold == 0 && gc.state.pc.xp == xpC && gc.state.pc.level == lvlC
+        && gc.state.reputation["ligort"] == repC && gc.CountItem(Game.ArenaChampionMedal) == 1, "pokaz nie przyznaje pieniędzy, PD, reputacji ani trofeum");
+      Check(ReturnToHall(gc) && gc.ArenaStartTier(1), "kolejny pokaz można zarezerwować od razu");
+      gc.ArenaBoutNow.stake = 20;   // zapis sprzed zniesienia opłaty
+      var restoredShow = new Game(db);
+      restoredShow.LoadFromJson(gc.SaveToJson());
+      Check(restoredShow.state.pc.gold == 20 && restoredShow.ArenaBoutNow is { rematch: true, stake: 0 }, "starszy zapis zwraca wcześniej pobrane wpisowe za pokaz");
+      restoredShow.LoadFromJson(restoredShow.SaveToJson());
+      restoredShow.EnterLocation("kaldorn", "start");
+      Check(restoredShow.state.pc.gold == 20 && restoredShow.ArenaBoutNow == null, "wczytanie i rezygnacja z pokazu nie powielają zwrotu");
 
       // ---- troll: płonący nie zarasta ran; pająk: młode też są „z areny”
       var gt = NG("mercenary", 83);

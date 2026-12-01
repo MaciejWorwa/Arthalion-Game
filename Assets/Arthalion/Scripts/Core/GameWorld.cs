@@ -373,6 +373,7 @@ namespace Arthalion
 
         void PlacePlayer(string entry)
         {
+            if (entry != null) state.pc.lastOffensiveSpellElement = null;
             P2 p;
             if (placeOverride != null && level.map.In(placeOverride.Value)) { p = placeOverride.Value; placeOverride = null; }
             else if (entry == null || !level.entries.TryGetValue(entry, out p))
@@ -1150,6 +1151,7 @@ namespace Arthalion
             bool wasSeaEncounter = wasEncounter && state.encounter?.sea == true;
             state.encounter = null;
             state.trailAttempt = null;
+            state.pc.lastOffensiveSpellElement = null;
             SaveLevelState();
             state.mode = "world";
             level = null;

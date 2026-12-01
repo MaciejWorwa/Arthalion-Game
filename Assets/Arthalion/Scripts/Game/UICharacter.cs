@@ -337,6 +337,7 @@ namespace Arthalion.UnityGame
             Part(parts, ranged ? "Strzelectwo" : "Walka wręcz", stt.Skill(ranged ? "ranged" : "melee") * 0.25f, 1);
             Part(parts, "broń", ws.acc);
             Part(parts, "cechy, sprzęt i stany", stt.Mod("acc"));
+            if (ranged) Part(parts, "premia dystansowa", stt.Mod("acc_ranged"));
             var sb = new StringBuilder();
             sb.Append("<b>Celność ").Append(ranged ? "dystansowa " : "w zwarciu ").Append(stt.Accuracy(ranged)).Append("%</b>\nSzansa trafienia = celność − unik celu.");
             if (ranged && stt.RangedWeapon) sb.Append("\nCel dalej niż 4 pola: −3% za każde pole. Wróg tuż obok: −").Append(Game.CloseShotPenaltyFor(stt.Weapon)).Append("%.");
@@ -356,7 +357,7 @@ namespace Arthalion.UnityGame
             // wkład samej broni: jakość, ulepszenie, stan i premie przedmiotu (reszta z Mod("dmg") to stany, talenty i błogosławieństwa)
             float own = 0f;
             if (wpn != null && stack != null) own = 0.06f * stack.q + 0.07f * stack.up + Gear.WeaponPenalty(Gear.Cond(db, stack)) + U.GetOr(wpn.mods, "dmg") + (ranged ? U.GetOr(wpn.mods, "dmg_ranged") : 0f);
-            float other = stt.Mod("dmg") + (ranged ? stt.Mod("dmg_ranged") : 0f) - own;
+            float other = stt.Mod("dmg") + (ranged ? stt.Mod("dmg_ranged") : wpn != null ? stt.Mod("dmg_melee") : 0f) - own;
             var lines = new List<string>();
             if (ranged)
             {
@@ -649,9 +650,9 @@ namespace Arthalion.UnityGame
             if (k == "fine_discount") return "Grzywny i łapówki niższe o " + Num(U.Clamp(v, 0f, 0.9f) * 100f) + "%";
             if (k == "dot_short") return Pct(-v) + " " + name;                                 // 0,3 = o 30% krócej
             if (k == "hunger_saving") return Pct(-v) + " tempo utraty sytości";
-            bool frac = k.StartsWith("resist_") || k.StartsWith("spell") || k == "dmg" || k == "dmg_ranged" || k == "xp" || k == "regen" || k == "energy_regen" || k.EndsWith("_pct")
-                        || k == "prayer" || k == "extra_harvest" || k == "strain_resist" || k == "stun_resist" || k == "mind_resist" || k == "travel_speed" || k == "ambush_avoid" || k == "learn" || k == "alchemy_luck" || k == "wear" || k == "rep_gain" || k == "dressing_heal" || k == "brew_power" || k == "dmg_unholy" || k == "cast_cost";
-            bool pctPts = k == "acc" || k == "evasion" || k == "crit" || k == "block";
+            bool frac = k.StartsWith("resist_") || k.StartsWith("spell") || k == "dmg" || k == "dmg_ranged" || k == "dmg_melee" || k == "dmg_ranged_distant" || k == "dmg_element_switch"
+                        || k == "xp" || k == "regen" || k == "energy_regen" || k.EndsWith("_pct") || k == "prayer" || k == "extra_harvest" || k == "strain_resist" || k == "stun_resist" || k == "mind_resist" || k == "travel_speed" || k == "ambush_avoid" || k == "learn" || k == "alchemy_luck" || k == "wear" || k == "rep_gain" || k == "dressing_heal" || k == "brew_power" || k == "dmg_unholy" || k == "cast_cost";
+            bool pctPts = k == "acc" || k == "acc_ranged" || k == "evasion" || k == "crit" || k == "block";
             if (frac) return Pct(v) + " " + name;
             if (pctPts) return Signed(v, 0) + "% " + name;
             if (k == "carry") return Signed(v, 0) + " kg " + name;

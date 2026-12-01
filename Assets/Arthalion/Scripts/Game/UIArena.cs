@@ -44,7 +44,8 @@ namespace Arthalion.UnityGame
                 var pr = new Rect(r.x + 16, top, r.width - 32, 32);
                 GUI.Box(pr, "", UIStyle.panelDark);
                 var a = game.state.arena;
-                string what = (a.pendingGold > 0 ? Game.Money(a.pendingGold) : "") + (a.pendingXp > 0 ? (a.pendingGold > 0 ? " i " : "") + a.pendingXp + " PD" : "")
+                int xp = game.ArenaPendingXp;
+                string what = (a.pendingGold > 0 ? Game.Money(a.pendingGold) : "") + (xp > 0 ? (a.pendingGold > 0 ? " i " : "") + xp + " PD" : "")
                     + (!string.IsNullOrEmpty(a.pendingPrize) ? " oraz trofeum: " + (db.Item(a.pendingPrize)?.name ?? a.pendingPrize) : "");
                 GUI.Label(new Rect(pr.x + 10, pr.y + 6, pr.width - 200, 22), UIStyle.Col(UIStyle.Fit(UIStyle.label, "Wygrana czeka: " + what, pr.width - 200, 22), UIStyle.gold), UIStyle.label);
                 if (GUI.Button(new Rect(pr.xMax - 180, pr.y + 3, 172, 26), "Odbierz wygraną", UIStyle.buttonSmall)) game.ArenaClaimReward();
@@ -83,7 +84,8 @@ namespace Arthalion.UnityGame
                 GUI.BeginGroup(new Rect(nx, row.y, nw, rowH));
                 GUI.Label(new Rect(0, 2, nw, 22), UIStyle.Col(UIStyle.Fit(UIStyle.labelBold, name, nw, 22), st == 0 ? UIStyle.dim : UIStyle.parchment), UIStyle.labelBold);
                 string sub = st == 2 ? UIStyle.Col("wygrana", UIStyle.good) : st == 1 ? UIStyle.Col("następna", UIStyle.gold) : UIStyle.Col("zamknięta", UIStyle.dim);
-                sub += UIStyle.Col(" · wpisowe " + Game.Money(game.ArenaStake(t.n)) + " · poz. " + game.ArenaTierLevel(t.n), UIStyle.dim);
+                string entry = st == 2 && game.ArenaChampion ? " · darmowy pokaz" : " · wpisowe " + Game.Money(game.ArenaStake(t.n));
+                sub += UIStyle.Col(entry + " · poz. " + game.ArenaTierLevel(t.n), UIStyle.dim);
                 if (row.height >= 36) GUI.Label(new Rect(0, 20, nw, rowH - 20), sub, UIStyle.labelSmall);
                 GUI.EndGroup();
                 if (GUI.Button(row, GUIContent.none, GUIStyle.none)) { arenaSel = t.n; arenaScroll = Vector2.zero; }
@@ -125,7 +127,7 @@ namespace Arthalion.UnityGame
             // przycisk zapisu
             string why = game.ArenaTierBlocker(t.n);
             bool rematch = st == 2 && game.ArenaChampion;
-            string label = (rematch ? "Walka pokazowa" : "Wyjdź na piasek") + " (wpisowe " + Game.Money(game.ArenaStake(t.n)) + ")";
+            string label = rematch ? "Rozpocznij walkę pokazową" : "Wyjdź na piasek (wpisowe " + Game.Money(game.ArenaStake(t.n)) + ")";
             var br = new Rect(rr.xMax - 12 - 330, btnTop, 330, btnH);
             GUI.enabled = why == null;
             if (GUI.Button(br, label, UIStyle.button))
@@ -146,12 +148,15 @@ namespace Arthalion.UnityGame
         {
             var sb = new System.Text.StringBuilder();
             sb.Append(t.blurb).Append("\n\n");
-            int stake = game.ArenaStake(t.n);
-            bool rematch = st == 2 && game.ArenaChampion;
-            sb.Append(UIStyle.Col("Wpisowe: ", UIStyle.gold)).Append(Game.Money(stake)).Append(UIStyle.Col("  ·  Wygrana: ", UIStyle.gold)).Append(Game.Money(stake * 2));
-            if (st != 2) sb.Append(UIStyle.Col("  ·  PD: ", UIStyle.gold)).Append(game.ArenaXp(t.n));
-            sb.Append("\n");
-            if (rematch) sb.Append(UIStyle.Col("Walka pokazowa: wygrana podwaja wpisowe, ale PD już nie daje.", UIStyle.dim)).Append("\n");
+            if (st == 2 && game.ArenaChampion)
+                sb.Append(UIStyle.Col("Darmowa walka pokazowa bez nagród.", UIStyle.dim)).Append("\n");
+            else
+            {
+                int stake = game.ArenaStake(t.n);
+                sb.Append(UIStyle.Col("Wpisowe: ", UIStyle.gold)).Append(Game.Money(stake)).Append(UIStyle.Col("  ·  Wygrana: ", UIStyle.gold)).Append(Game.Money(stake * 2));
+                if (st != 2) sb.Append(UIStyle.Col("  ·  PD: ", UIStyle.gold)).Append(game.ArenaXp(t.n));
+                sb.Append("\n");
+            }
             sb.Append(t.yieldPct > 0 ? "Ludzie się poddają, gdy zostanie im " + t.yieldPct + "% zdrowia." : "Bestie walczą do końca.");
             sb.Append(" Walki nie są śmiertelne – przegrywasz, gdy opadniesz z sił (nikt nie zabija pokonanego).\n");
             if (t.rep > 0 && st != 2) sb.Append(UIStyle.Col("Za pierwszą wygraną: reputacja w Ligorcie +" + t.rep + (t.n == Game.ArenaTiers.Length ? " i Medalion Mistrza Areny" : "") + ".", UIStyle.dim)).Append("\n");

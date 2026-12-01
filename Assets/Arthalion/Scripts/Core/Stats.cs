@@ -196,11 +196,13 @@ namespace Arthalion
         public int Accuracy(bool ranged)
         {
             float a = 68 + (Attr("zrecznosc") - 5) * 3 + Skill(ranged ? "ranged" : "melee") * 0.25f + WeaponStats.acc + Mod("acc");
+            if (ranged) a += Mod("acc_ranged");
             return (int)a;
         }
         public int Evasion => Math.Max(0, (int)(5 + (Attr("zrecznosc") - 5) * 2 + Mod("evasion") + Skill("stealth") * 0.05f));
         public int Crit => U.Clamp((int)(3 + (Attr("percepcja") - 5) * 1.5f + WeaponStats.crit + Mod("crit")), 0, 60);
-        public float MeleeMult => Math.Max(0.3f, 1 + (Attr("sila") - 5) * 0.06f + Skill("melee") * 0.003f + Mod("dmg"));
+        public float MeleeMult => MeleeMultFor(Weapon?.weapon != null && !RangedWeapon);
+        public float MeleeMultFor(bool armed) => Math.Max(0.3f, 1 + (Attr("sila") - 5) * 0.06f + Skill("melee") * 0.003f + Mod("dmg") + (armed ? Mod("dmg_melee") : 0f));
         /// <summary>Mnożnik obrażeń dystansowych bronią w ręku: łuk – Siła (napędza go ręka), kusza/arkebuz/pistolet – bez atrybutu.</summary>
         public float RangedMult => RangedMultFor(WeaponStats.cls);
         /// <summary>To samo dla broni danej klasy (porównania w dymkach przedmiotów).</summary>

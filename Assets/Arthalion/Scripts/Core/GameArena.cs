@@ -18,7 +18,7 @@ namespace Arthalion
         public int baseLevel;        // najniższy poziom przeciwników
         public int offset;           // poziom = max(bazowy, poziom postaci + przesunięcie)
         public int stake;            // wpisowe przy poziomie bazowym
-        public float xpMult;         // PD = mnożnik × PD typowej istoty poziomu walki
+        public int baseXp;           // PD za pierwszą wygraną przy poziomie bazowym
         public int yieldPct;         // ludzie poddają się przy tylu % zdrowia (0 – walka do końca)
         public int rep;              // reputacja Ligortu za pierwszą wygraną
         public string intro;         // zapowiedź herolda
@@ -42,46 +42,47 @@ namespace Arthalion
         /// <summary>Herezja za czary bez Znamienia na oczach trybun: raz na walkę (przy Próbie Żywiołów więcej).</summary>
         public const int ArenaHeresy = 15, ArenaMagicHeresy = 25;
         public const int ArenaArcheryRounds = 36, ArenaMagicRounds = 36, ArenaTourneyRounds = 3;
+        const int ArenaXpCap = 1000;
 
         public static readonly ArenaTier[] ArenaTiers =
         {
-            new ArenaTier { n = 1, name = "Bójka z Podgrodzia", foes = new[] { "arena_brawler" }, baseLevel = 2, offset = -3, stake = 20, xpMult = 2.0f, yieldPct = 30,
+            new ArenaTier { n = 1, name = "Bójka z Podgrodzia", foes = new[] { "arena_brawler" }, baseLevel = 2, offset = -3, stake = 20, baseXp = 20, yieldPct = 30,
                 intro = "Z Podgrodzia, postrach trzech karczm – Bartold Kij!",
                 blurb = "Na rozgrzewkę: rębajło z karczm Podgrodzia. Wali pałką na odlew – rzadko trafia, ale mocno.",
                 hint = "Bartold bierze szeroki zamach i bije z całej siły. Nie daj się trafić, kiedy się zamierza. Gdy osłabnie, sam rzuci pałkę." },
-            new ArenaTier { n = 2, name = "Wataha z Wilczych Borów", foes = new[] { "arena_wolf_alpha", "arena_wolf", "arena_wolf" }, baseLevel = 3, offset = -5, stake = 35, xpMult = 2.2f,
+            new ArenaTier { n = 2, name = "Wataha z Wilczych Borów", foes = new[] { "arena_wolf_alpha", "arena_wolf", "arena_wolf" }, baseLevel = 3, offset = -5, stake = 35, baseXp = 45,
                 intro = "Prosto z Wilczych Borów – wataha z siwym basiorem!",
                 blurb = "Trzy wilki złapane na Festiwal: dwa młode i siwy basior. Wataha otacza i gryzie z boków.",
                 hint = "Wilki atakują stadem. Nie daj się otoczyć: stań plecami do szranków albo za kamiennym słupem. Basior prowadzi watahę – kiedy padnie, reszcie odechciewa się walki." },
-            new ArenaTier { n = 3, name = "Sieć i tarcza", foes = new[] { "arena_retiarius", "arena_murmillo" }, baseLevel = 5, offset = -1, stake = 55, xpMult = 2.4f, yieldPct = 30,
+            new ArenaTier { n = 3, name = "Sieć i tarcza", foes = new[] { "arena_retiarius", "arena_murmillo" }, baseLevel = 5, offset = -1, stake = 55, baseXp = 75, yieldPct = 30,
                 intro = "Bracia Wręgowie! Jarost Sieciarz i Dobran Tarczownik!",
                 blurb = "Para zawodowych gladiatorów: Jarost z siecią i trójzębem, Dobran z ciężką tarczą.",
                 hint = "Jarost zarzuca sieć, a Dobran wtedy podchodzi i bije tarczą. Jarost jest szybki, ale łatwo go zranić – zajmij się nim pierwszy. Zza słupa siecią cię nie trafi." },
-            new ArenaTier { n = 4, name = "Stary Grzmot", foes = new[] { "arena_bear" }, baseLevel = 6, offset = -2, stake = 80, xpMult = 2.6f,
+            new ArenaTier { n = 4, name = "Stary Grzmot", foes = new[] { "arena_bear" }, baseLevel = 6, offset = -2, stake = 80, baseXp = 115,
                 intro = "Postrach Bezkresnej Puszczy, pogromca śmiałków – Stary Grzmot!",
                 blurb = "Niedźwiedź, ulubieniec trybun. Szarpie pazurami do krwi, a jego ryk odbiera odwagę.",
                 hint = "Z Grzmotem nie wymienia się ciosów – jest silniejszy od ciebie. Uderz i odskocz, spowolnij go albo unieruchom. Kiedy zostanie mu niewiele sił, wpada w szał: wtedy trzymaj go na dystans." },
-            new ArenaTier { n = 5, name = "Strzała z Zielonej Grani", foes = new[] { "arena_archer" }, baseLevel = 7, offset = 0, stake = 110, xpMult = 2.8f, yieldPct = 30, rep = 1,
+            new ArenaTier { n = 5, name = "Strzała z Zielonej Grani", foes = new[] { "arena_archer" }, baseLevel = 7, offset = 0, stake = 110, baseXp = 155, yieldPct = 30, rep = 1,
                 intro = "Z Zielonej Grani, szybsza od wiatru – Faelith Wiatrogon!",
                 blurb = "Elfka z łukiem. Nie pozwala się dogonić: strzela, odskakuje i znów strzela.",
                 hint = "Na otwartym piasku Faelith cię wystrzela. Idź od słupa do słupa, żeby nie miała czystego strzału. Gdy już jesteś przy niej, nie odpuszczaj – łuk albo czar też się przydadzą." },
-            new ArenaTier { n = 6, name = "Królowa Kokonów", foes = new[] { "arena_spider_queen" }, baseLevel = 8, offset = -2, stake = 150, xpMult = 3.0f,
+            new ArenaTier { n = 6, name = "Królowa Kokonów", foes = new[] { "arena_spider_queen" }, baseLevel = 8, offset = -2, stake = 150, baseXp = 210,
                 intro = "Z jaskiń pod Wilczymi Borami – Królowa Kokonów!",
                 blurb = "Olbrzymia pajęczyca, większa niż koń. Pluje jadem, oplata siecią i wypuszcza swoje młode.",
                 hint = "Weź odtrutkę – jej jad zbiera się w ranach. Młode padają od jednego, dwóch ciosów, a ciosy obszarowe kładą je gromadą. W sieci nie da się chodzić, ale da się walczyć." },
-            new ArenaTier { n = 7, name = "Mchobrody", foes = new[] { "arena_troll" }, baseLevel = 9, offset = -1, stake = 200, xpMult = 3.2f,
+            new ArenaTier { n = 7, name = "Mchobrody", foes = new[] { "arena_troll" }, baseLevel = 9, offset = -1, stake = 200, baseXp = 270,
                 intro = "Złowiony przez nagonkę Festiwalu – troll leśny Mchobrody!",
                 blurb = "Troll leśny. Ciska kamieniami i tupie, a rany zarastają mu w oczach.",
                 hint = "Troll leczy się bez przerwy – chyba że płonie. Olej ognisty na broń, płomienny czar, ognista bomba: póki ogień go trawi, rany się nie zamkną." },
-            new ArenaTier { n = 8, name = "Rycerz z Akademii", foes = new[] { "arena_knight" }, baseLevel = 11, offset = 1, stake = 260, xpMult = 3.4f, yieldPct = 20, rep = 1,
+            new ArenaTier { n = 8, name = "Rycerz z Akademii", foes = new[] { "arena_knight" }, baseLevel = 11, offset = 1, stake = 260, baseXp = 340, yieldPct = 20, rep = 1,
                 intro = "Mistrz szermierki Akademii Rycerskiej – Ser Otmar!",
                 blurb = "Nauczyciel szermierki w pełnej płycie, z tarczą i szarżą, która zwala z nóg.",
                 hint = "Ostrza ześlizgują się po płycie – obuch, przebicie pancerza albo czary gryzą go dużo lepiej. Szarżuje z kilku kroków: nie stój z nim w jednej linii na otwartym piasku." },
-            new ArenaTier { n = 9, name = "Płomień Tigarusa", foes = new[] { "arena_fire_priest" }, baseLevel = 12, offset = 1, stake = 330, xpMult = 3.6f, yieldPct = 25,
+            new ArenaTier { n = 9, name = "Płomień Tigarusa", foes = new[] { "arena_fire_priest" }, baseLevel = 12, offset = 1, stake = 330, baseXp = 425, yieldPct = 25,
                 intro = "Kapłan Tigarusa, który ogniem sprawdza wiarę – Brat Żarogniew!",
                 blurb = "Kapłan Tigarusa. Ciska ogniem, a płomienie spadają tam, gdzie przed chwilą stałeś.",
                 hint = "Gdy Żarogniew zbiera moc, pola pod twoimi nogami się żarzą – zejdź z nich od razu. Ogłuszenie przerywa mu modlitwę. Ogień słabo go rani, mróz i woda – dużo lepiej. Odporność na ogień się przyda." },
-            new ArenaTier { n = 10, name = "Mistrz Areny", foes = new[] { "arena_champion" }, baseLevel = 13, offset = 2, stake = 420, xpMult = 5.0f, yieldPct = 15, rep = 5,
+            new ArenaTier { n = 10, name = "Mistrz Areny", foes = new[] { "arena_champion" }, baseLevel = 13, offset = 2, stake = 420, baseXp = 650, yieldPct = 15, rep = 5,
                 intro = "Siedem lat bez porażki! Mistrz Areny – Ulryk Kruk!",
                 blurb = "Mistrz Areny od siedmiu lat. Zaczyna jak mur za tarczą; ranny odrzuca tarczę i staje się burzą stali.",
                 hint = "Póki Ulryk trzyma tarczę, jest cierpliwy i trudno go zranić – oszczędzaj siły. Gdy ją odrzuci, robi się szybki i groźny: przed Wirem stali obraca biodra – wtedy odejdź. I pamiętaj: raz się podniesie." },
@@ -152,22 +153,37 @@ namespace Arthalion
         static int RoundTo5(double v) => Math.Max(5, (int)Math.Round(v / 5.0) * 5);
         static double ArenaPriceScale(int levelsAboveBase) => 1 + 0.06 * Math.Max(0, levelsAboveBase);
 
-        /// <summary>Wpisowe: bazowe przy poziomie bazowym, +6% za każdy poziom ponad bazę.</summary>
+        /// <summary>Wpisowe: +6% za każdy poziom ponad bazę. Walki pokazowe są darmowe.</summary>
         public int ArenaStake(int n)
         {
             var t = ArenaTierDef(n);
-            if (t == null) return 0;
+            if (t == null || ArenaChampion) return 0;
             return RoundTo5(t.stake * ArenaPriceScale(ArenaTierLevel(n) - t.baseLevel));
         }
 
-        /// <summary>PD za pierwszą wygraną w walce n (u Mistrza Igrzysk).</summary>
+        /// <summary>PD za pierwszą wygraną w walce n po uwzględnieniu premii postaci.</summary>
         public int ArenaXp(int n)
         {
             var t = ArenaTierDef(n);
-            return t == null ? 0 : ArenaTierXp(t, ArenaTierLevel(n));
+            return t == null ? 0 : ArenaXpWithBonuses(ArenaBaseXp(t, ArenaTierLevel(n)));
         }
 
-        static int ArenaTierXp(ArenaTier tier, int level) => R(tier.xpMult * TypicalKillXp(level));
+        static int ArenaBaseXp(ArenaTier tier, int level) => R(tier.baseXp * (1 + 0.02 * Math.Max(0, level - tier.baseLevel)));
+
+        int ArenaXpWithBonuses(int amount) => U.Clamp(XpWithBonuses(amount), 0, ArenaXpCap);
+
+        public int ArenaPendingXp
+        {
+            get
+            {
+                var a = state.arena;
+                if (a == null || a.pendingXp <= 0) return 0;
+                var tier = ArenaTierDef(a.pendingTier);
+                // Dawne zapisy mogą mieć nagrodę obliczoną według poziomu do kwadratu.
+                int amount = tier == null ? a.pendingXp : Math.Min(a.pendingXp, ArenaBaseXp(tier, ArenaTierLevel(a.pendingTier)));
+                return ArenaXpWithBonuses(amount);
+            }
+        }
 
         /// <summary>0 – zamknięta, 1 – następna do stoczenia, 2 – wygrana.</summary>
         public int ArenaTierStatus(int n) => n <= Arena.beaten ? 2 : n == Arena.beaten + 1 ? 1 : 0;
@@ -227,12 +243,12 @@ namespace Arthalion
             if (st == 2 && !ArenaChampion) return "Tę walkę już {g:wygrałeś|wygrałaś}.";
             var b = ArenaStartBlocker();
             if (b != null) return b;
-            if (state.pc.gold < ArenaStake(n)) return "Wpisowe wynosi " + Money(ArenaStake(n)) + ".";
+            int stake = ArenaStake(n);
+            if (stake > 0 && state.pc.gold < stake) return "Wpisowe wynosi " + Money(stake) + ".";
             return null;
         }
 
-        /// <summary>Wychodzi na piasek do walki n (po zapłaceniu wpisowego). Po zdobyciu tytułu Mistrza każdą walkę można powtórzyć –
-        /// za wygraną podwójne wpisowe, bez PD.</summary>
+        /// <summary>Zapis do walki n. Po zdobyciu tytułu Mistrza można wrócić na piasek w darmowej walce pokazowej.</summary>
         public bool ArenaStartTier(int n)
         {
             string why = ArenaTierBlocker(n);
@@ -241,7 +257,8 @@ namespace Arthalion
             state.pc.gold -= stake;
             var bout = new ArenaBout { kind = "tier", tier = n, level = lvl, stake = stake, rematch = ArenaTierStatus(n) == 2, startDay = state.time.day };
             BeginArenaBout(bout);
-            Msg("Płacisz wpisowe: " + Money(stake) + ". Krata Bramy Żywota podnosi się z jękiem łańcuchów – tunel prowadzi na piasek.", MsgType.Info);
+            string entry = bout.rematch ? "Zapisujesz się na darmową walkę pokazową." : "Płacisz wpisowe: " + Money(stake) + ".";
+            Msg(entry + " Krata Bramy Żywota podnosi się z jękiem łańcuchów – tunel prowadzi na piasek.", MsgType.Info);
             return true;
         }
 
@@ -249,6 +266,7 @@ namespace Arthalion
         void ArenaLaunch(ArenaBout b)
         {
             b.started = true;
+            state.pc.lastOffensiveSpellElement = null;
             BreakStealth();
             ApplyArenaGate();
             switch (b.kind)
@@ -569,20 +587,22 @@ namespace Arthalion
             {
                 a.defeats++;
                 U.Add(a.losses, b.tier.ToString(), 1);
-                Msg("Przegrana. Krata się unosi – Halszka czeka w przedsionku, a Gotfryd wpisuje wynik do księgi. Wpisowe przepadło, ale możesz spróbować jeszcze raz.", MsgType.Bad);
+                string retry = b.rematch ? " Możesz zapisać się na kolejny pokaz." : " Wpisowe przepadło, ale możesz spróbować jeszcze raz.";
+                Msg("Przegrana. Krata się unosi – Halszka czeka w przedsionku, a Gotfryd wpisuje wynik do księgi." + retry, MsgType.Bad);
                 if (ArenaLosses(b.tier) == 1) Msg("Mistrz Igrzysk ma dla ciebie radę – zajrzyj do zapisów (okno Amfiteatru).", MsgType.Info);
                 return;
             }
             a.wins++;
-            a.pendingGold += b.stake * 2;
             bool first = !b.rematch && b.tier > a.beaten;
             if (first)
             {
-                a.pendingXp += ArenaTierXp(t, Math.Max(b.level, t.baseLevel));
+                a.pendingGold += b.stake * 2;
+                a.pendingXp += ArenaBaseXp(t, b.level);
                 a.pendingTier = b.tier;
                 a.beaten = b.tier;
             }
-            Msg("Zwycięstwo! Herold wykrzykuje twoje imię, a trybuny wstają z ław. Krata się unosi – wygraną odbierzesz u Mistrza Igrzysk w przedsionku.", MsgType.Good);
+            string reward = first ? " Wygraną odbierzesz u Mistrza Igrzysk w przedsionku." : "";
+            Msg("Zwycięstwo! Herold wykrzykuje twoje imię, a trybuny wstają z ław. Krata się unosi." + reward, MsgType.Good);
             if (first && b.tier == ArenaTiers.Length) Msg("Pokonujesz Ulryka Kruka. Jesteś Mistrzem Areny!", MsgType.Quest);
         }
 
@@ -594,7 +614,8 @@ namespace Arthalion
             if (a.pendingGold > 0) { state.pc.gold += a.pendingGold; Msg("Gotfryd odlicza ci " + Money(a.pendingGold) + ".", MsgType.Good); }
             int tier = a.pendingTier;
             var t = ArenaTierDef(tier);
-            if (a.pendingXp > 0) GainXp(a.pendingXp, t != null ? "Amfiteatr: " + t.name : "Amfiteatr");
+            int xp = ArenaPendingXp;
+            if (xp > 0) AwardXp(xp, t != null ? "Amfiteatr: " + t.name : "Amfiteatr");
             if (t != null && t.rep > 0) AddRep("ligort", RepGain(t.rep));
             if (tier == ArenaTiers.Length && a.championDay < 0)
             {
@@ -624,11 +645,12 @@ namespace Arthalion
             if (!b.started)
             {
                 state.pc.gold += b.stake;   // nie wyszedł na piasek – wpisowe wraca
-                Msg("Wychodzisz z Amfiteatru, zanim zaczęła się walka – Gotfryd zwraca wpisowe (" + Money(b.stake) + ").", MsgType.Info);
+                string refund = b.stake > 0 ? " Gotfryd zwraca wpisowe (" + Money(b.stake) + ")." : "";
+                Msg("Wychodzisz z Amfiteatru, zanim zaczęła się walka." + refund, MsgType.Info);
                 return;
             }
             if (b.kind == "tier") { Arena.defeats++; U.Add(Arena.losses, b.tier.ToString(), 1); }
-            Msg("Walka w Amfiteatrze przepada – wpisowe nie wraca.", MsgType.Bad);
+            Msg(b.stake > 0 ? "Walka w Amfiteatrze przepada – wpisowe nie wraca." : "Walka pokazowa przepada.", MsgType.Bad);
         }
 
         /// <summary>Przy wejściu do innej lokacji niż Amfiteatr trwająca walka przepada.</summary>
