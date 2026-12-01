@@ -765,5 +765,30 @@
     "gender": "m",
     "teaches": [],
     "location": "grody_drimharow"
+  },
+  {
+    "id": "arena_master",
+    "name": "Gotfryd Zaręba",
+    "title": "Mistrz Igrzysk",
+    "race": "human",
+    "role": "trainer",
+    "desc": "Dawny Mistrz Areny, dziś zarządca Amfiteatru. Zapisuje śmiałków na walki, przyjmuje wpisowe i wypłaca wygrane – ma pamięć do twarzy i do długów.",
+    "dialogue": "dlg_arena_master",
+    "gender": "m",
+    "teaches": [],
+    "location": "amfiteatr_kaldorn"
+  },
+  {
+    "id": "arena_medic",
+    "name": "Halszka Sowa",
+    "title": "Cyrulik Amfiteatru",
+    "race": "human",
+    "role": "herbalist",
+    "desc": "Zszywa śmiałków po walkach od dwudziestu lat. Nie pyta, jak to się stało – widziała z trybun.",
+    "dialogue": "dlg_arena_medic",
+    "shop": "herbalist",
+    "gender": "f",
+    "teaches": [],
+    "location": "amfiteatr_kaldorn"
   }
 ]

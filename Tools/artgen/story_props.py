@@ -627,6 +627,30 @@ def quest_props():
     }
 
 
+def arena_gate():
+    """Brama Amfiteatru Kaldornu: łuk z jasnego kamienia z płaskorzeźbami, w środku podniesiona do połowy krata, za nią ciemny tunel."""
+    c = Canvas(32, 48)
+    stone = ramp(hx('#d6cbb4'), 5, 0.3)
+    iron = ramp(hx('#4c4c52'), 4, 0.35)
+    c.rect(1, 4, 30, 47, stone[2])
+    c.rect(1, 2, 30, 6, stone[3]); c.hline(1, 30, 2, stone[4])
+    c.rect(7, 12, 24, 47, (26, 20, 18, 255))
+    c.ellipse(15.5, 12, 8.5, 6, (26, 20, 18, 255))
+    c.ellipse(15.5, 12, 9.5, 7, stone[1]); c.ellipse(15.5, 12, 8.5, 6, (26, 20, 18, 255))
+    for x in range(8, 24, 3):
+        c.vline(x, 8, 30, iron[2]); c.vline(x + 1, 8, 30, iron[1])
+    for y in (14, 20, 26):
+        c.hline(7, 24, y, iron[2])
+    for x in range(8, 24, 3):
+        c.px(x, 31, iron[3]); c.px(x, 32, iron[0])
+    # płaskorzeźby: walczący po obu stronach łuku
+    for ox in (3, 26):
+        c.vline(ox, 18, 24, stone[0]); c.px(ox, 17, stone[0]); c.line(ox, 20, ox + 2, 18, stone[0]); c.line(ox, 24, ox - 1, 27, stone[0]); c.line(ox, 24, ox + 1, 27, stone[0])
+    c.hline(5, 26, 6, stone[1]); c.px(15, 4, hx('#c8a040')); c.px(16, 4, hx('#c8a040'))
+    c.outline(k=0.35)
+    return c
+
+
 def build():
     props = quest_props() | {
         'cliff_eagle': cliff_eagle(), 'banner_scorched': scorched_banner(), 'banner_scorched_bare': scorched_banner(False),
@@ -636,6 +660,7 @@ def build():
         'blood_vein': blood_vein(),
         'penitent_stones': penitent_stones(), 'menhir_chipped': menhir_chipped(), 'grove_signpost': grove_signpost(),
         'mammoth_graveyard': mammoth_graveyard(), 'drakdorn_tablets': drakdorn_tablets(),
+        'arena_gate': arena_gate(),
     }
     for name, canvas in props.items():
         canvas.save('objects', name)

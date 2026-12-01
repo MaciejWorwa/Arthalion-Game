@@ -684,6 +684,7 @@ namespace Arthalion
             HouseRow(51, 87, 3, 9, wall: "wall_wood", side: 0);
             SettlementWalls(new RectI(32, 7, 81, 54), "wall_stone");
             ScatterFeatures(0.18f, (x, y) => m.zone[m.I(x, y)] == 0 && FreeOutside(x, y));
+            BuildKaldornAmphitheater();   // część 79: po rozrzuceniu drzew – zastępuje tylko teren w obrysie (losowania bez zmian)
             lv.entries["temple"] = new P2(90, 22);
             SettlementEntries(new P2(65, 45), new P2(2, 43), "Gościniec Ligortu");
         }

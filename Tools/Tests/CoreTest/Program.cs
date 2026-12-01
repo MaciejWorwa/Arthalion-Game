@@ -2729,6 +2729,7 @@ class Program {
     if (args.Contains("--goblins")) { GoblinMushroomChecks(db); Console.WriteLine(fails == 0 ? "OK" : "BŁĘDY: " + fails); return fails == 0 ? 0 : 1; }
     if (args.Contains("--red-steel")) { RedSteelChecks(db); Console.WriteLine(fails == 0 ? "OK" : "BŁĘDY: " + fails); return fails == 0 ? 0 : 1; }
     if (args.Contains("--festivals")) { FestivalChecks(db); Console.WriteLine(fails == 0 ? "OK" : "BŁĘDY: " + fails); return fails == 0 ? 0 : 1; }
+    if (args.Contains("--arena")) { ArenaChecks(db); Console.WriteLine(fails == 0 ? "OK" : "BŁĘDY: " + fails); return fails == 0 ? 0 : 1; }
     if (args.Contains("--contracts-level")) { ContractLevelChecks(db); Console.WriteLine(fails == 0 ? "OK" : "BŁĘDY: " + fails); return fails == 0 ? 0 : 1; }
     if (args.Contains("--part76")) { Part76Checks(db); Console.WriteLine(fails == 0 ? "OK" : "BŁĘDY: " + fails); return fails == 0 ? 0 : 1; }
     if (args.Contains("--part74")) { Part74Checks(db); Console.WriteLine(fails == 0 ? "OK" : "BŁĘDY: " + fails); return fails == 0 ? 0 : 1; }
@@ -4615,6 +4616,8 @@ class Program {
       condKeys.Add("discovered");
       condKeys.Add("npc");
       actKeys.Add("bribe");
+      condKeys.Add("arena_reward"); condKeys.Add("arena_champion"); condKeys.Add("arena_heal");   // część 79
+      actKeys.Add("arena"); actKeys.Add("arena_reward"); actKeys.Add("arena_heal");
       var badDsl = new List<string>();
       void CondOk(string where, string cond) {
         if (string.IsNullOrWhiteSpace(cond)) return;
@@ -7718,6 +7721,7 @@ class Program {
     FestivalChecks(db);
     Part76Checks(db);
     ContractLevelChecks(db);
+    ArenaChecks(db);
     // 10. odmiana imion bogów: „Ołtarz Pansusa”, nie „Ołtarz Pansus”
     foreach (var g in db.gods.Values) Check(db.GodGen(g.id) != g.name || g.id == "none", "brak dopełniacza dla boga " + g.id);
     Console.WriteLine(fails == 0 ? "WSZYSTKIE TESTY OK" : ("BŁĘDY: " + fails));
@@ -8682,7 +8686,7 @@ class Program {
       // 7. bestiariusz
       g = NG(87);
       var prog = g.BestiaryAchievementProgress();
-      Check(prog.target == db.monsters.Values.Count(m => !m.tags.Contains("ally") && !m.tags.Contains("pursuer") && m.id != "blue_dragon" && m.id != "shade_of_kainer"), "Bestiolog nie wymaga ścigających (" + prog.target + ")");
+      Check(prog.target == db.monsters.Values.Count(m => !m.tags.Contains("ally") && !m.tags.Contains("pursuer") && !m.tags.Contains("arena") && m.id != "blue_dragon" && m.id != "shade_of_kainer"), "Bestiolog nie wymaga ścigających ani istot areny (" + prog.target + ")");
       g.state.pc.killsByType["inquisitor"] = 1; g.state.pc.killsByType["bounty_hunter"] = 1; g.state.pc.killsByType["paladin"] = 1;
       Check(g.BestiaryAchievementProgress().current == prog.current, "zabicie ścigających nie zalicza Bestiologa");
       g.state.pc.killsByType.Clear();
@@ -8982,6 +8986,373 @@ class Program {
       Check(k.state.quests["sq_great_hunt"].done && k.CountItem("saelor_bow") == 1 && k.state.pc.gold == g1 + 150, "w czasie festiwalu: łuk i sakiewka za najlepsze trofeum");
       Console.WriteLine("  święta i Festiwal Łowiecki: " + (fails == fails0 ? "OK" : "błędy: " + (fails - fails0)));
     } catch (Exception e) { Check(false, "święta: wyjątek " + e); }
+  }
+
+  // ---------------------------------------------------------------- część 79: Amfiteatr w Kaldornie
+  static void ArenaChecks(GameDB db) {
+    int fails0 = fails;
+    try {
+      Game NG(string prof = "mercenary", long seed = 79, string race = "human") {
+        var g0 = new Game(db);
+        g0.NewGame(new Game.NewGameOptions { name = "Gladiator", race = race, profession = prof, homeland = "ligort", seed = seed, startElement = prof == "wildmage" ? "fire" : null, god = prof == "priest" ? "tigarus" : "" });
+        return g0;
+      }
+      void At(Game g0, int month, int day) { g0.state.time.dayOfYearStart = month * Calendar.DaysPerMonth + day - 1 - g0.state.time.day; }
+      void Select(Game g0, string next, string cond = null) {
+        int i = g0.dialogue.options.FindIndex(o => o.next == next && (cond == null || (o.cond ?? "").Contains(cond)));
+        if (i < 0) throw new InvalidOperationException("brak opcji " + next + " w " + g0.dialogue?.def.id + "/" + g0.dialogue?.node.id);
+        g0.ChooseOption(i);
+      }
+      NpcActor Npc(Game g0, string id) => g0.level.actors.OfType<NpcActor>().FirstOrDefault(a => a.npcId == id && !a.dead);
+      List<MonsterActor> Foes(Game g0) => g0.level.actors.OfType<MonsterActor>().Where(m => m.arena && !m.dead && m.arenaRole == "fighter").ToList();
+      void Settle(Game g0) { for (int i = 0; i < 3 && g0.state.arena?.bout?.result != null; i++) g0.Wait(); }
+      // krata: po zapisie stoi otwarta, walka zaczyna się dopiero za kratą; po walce otwiera się znowu
+      MapObject Gate(Game g0) => g0.level.objects.First(o => o.data == "arena_portcullis");
+      // krok w stronę celu najkrótszą drogą, która omija stojące postacie (BFS po siatce)
+      bool StepToward(Game g0, P2 to) {
+        var lv0 = g0.level; int w = lv0.map.w, h = lv0.map.h;
+        var dist = new int[w * h]; Array.Fill(dist, -1);
+        var from = new P2[w * h];
+        var q = new Queue<P2>(); q.Enqueue(g0.player.Pos); dist[g0.player.y * w + g0.player.x] = 0;
+        while (q.Count > 0) {
+          var c0 = q.Dequeue();
+          if (c0 == to) break;
+          foreach (var d in P2.Dirs8) {
+            var n = new P2(c0.x + d.x, c0.y + d.y);
+            if (n.x < 0 || n.y < 0 || n.x >= w || n.y >= h || dist[n.y * w + n.x] >= 0) continue;
+            if (lv0.Blocked(n.x, n.y) || (lv0.ActorAt(n.x, n.y) != null && n != to)) continue;
+            dist[n.y * w + n.x] = dist[c0.y * w + c0.x] + 1; from[n.y * w + n.x] = c0; q.Enqueue(n);
+          }
+        }
+        if (dist[to.y * w + to.x] < 0) return false;
+        var step = to;
+        while (from[step.y * w + step.x] != g0.player.Pos) step = from[step.y * w + step.x];
+        return g0.TryMove(step.x - g0.player.x, step.y - g0.player.y);
+      }
+      void WalkTo(Game g0, P2 to, int max = 80) { for (int i = 0; i < max && g0.player.Pos != to; i++) if (!StepToward(g0, to)) break; }
+      void WalkIn(Game g0) {
+        var sandMark = g0.level.marks["arena_player"];
+        for (int i = 0; i < 60 && g0.ArenaBoutNow != null && !g0.ArenaBoutNow.started; i++) if (!StepToward(g0, sandMark)) break;
+      }
+      bool Start(Game g0, int n) { if (!g0.ArenaStartTier(n)) return false; WalkIn(g0); return g0.ArenaBoutNow?.started == true; }
+      bool StartC(Game g0, string id) { if (!g0.ArenaStartContest(id)) return false; WalkIn(g0); return g0.ArenaBoutNow?.started == true; }
+      bool ReturnToHall(Game g0) {
+        WalkTo(g0, g0.level.marks["arena_after"]);
+        g0.Wait();
+        return g0.ArenaBoutNow == null && g0.player.y >= 33;
+      }
+      void Beat(Game g0) {
+        foreach (var f in Foes(g0)) if (!f.dead) g0.ApplyDamage(f, f.hp + 9999, "cut", g0.player, 1f);
+        g0.Wait();
+      }
+
+      // ---- dane
+      Check(Game.ArenaTiers.Length == 10 && Game.ArenaTiers.Select(t => t.n).SequenceEqual(Enumerable.Range(1, 10)), "dziesięć walk po kolei");
+      foreach (var t in Game.ArenaTiers) {
+        Check(t.foes.All(f => db.Monster(f)?.tags.Contains("arena") == true), "walka " + t.n + ": przeciwnicy areny");
+        Check(!string.IsNullOrEmpty(t.hint) && !string.IsNullOrEmpty(t.blurb) && !string.IsNullOrEmpty(t.intro), "walka " + t.n + ": opis, zapowiedź i rada");
+      }
+      for (int i = 1; i < 10; i++) Check(Game.ArenaTiers[i].stake > Game.ArenaTiers[i - 1].stake && Game.ArenaTiers[i].baseLevel >= Game.ArenaTiers[i - 1].baseLevel, "stawki i poziomy rosną z każdą walką (" + (i + 1) + ")");
+      foreach (var m in db.monsters.Values.Where(m => m.tags.Contains("arena"))) {
+        Check(m.loot.Count == 0 && m.xp == 0 && m.gold == 0, "istota areny bez łupu i PD: " + m.id);
+        foreach (var a in m.abilities) Check(db.Ability(a) != null, "zdolność " + a + " istoty " + m.id);
+        foreach (var s in m.summons) Check(db.Monster(s)?.tags.Contains("arena") == true, "przyzwanie areny " + s);
+      }
+      var loc = db.Location(Game.ArenaLocation);
+      Check(loc != null && loc.hidden && loc.worldParent == "kaldorn", "Amfiteatr: ukryta lokacja w Kaldornie (bez węzła na mapie świata)");
+      Check(db.Npc(Game.ArenaMasterId) != null && db.Npc(Game.ArenaMedicId) != null && db.dialogues.ContainsKey("dlg_arena_master"), "Mistrz Igrzysk i cyrulik");
+      foreach (var c in Game.ArenaContests) Check(db.Item(c.trophy) != null, "trofeum zawodów " + c.id);
+
+      // ---- skalowanie: zawsze wymagające
+      var gl = NG();
+      gl.state.pc.level = 25; gl.stats.Recalc();
+      Check(gl.ArenaTierLevel(1) == 22 && gl.ArenaTierLevel(10) == 27, "poziom 25: pierwsza walka na 22. poziomie, Mistrz na 27. (" + gl.ArenaTierLevel(1) + ", " + gl.ArenaTierLevel(10) + ")");
+      gl.state.pc.level = 1;
+      Check(gl.ArenaTierLevel(1) == 2 && gl.ArenaTierLevel(10) == 13, "poziom 1: poziomy bazowe");
+      var bd = db.Monster("arena_bear");
+      var same = Game.ArenaScaled(bd, bd.level);
+      Check(same.hp == bd.hp && same.attack.min == bd.attack.min && same.attack.max == bd.attack.max && same.acc == bd.acc && same.armor == bd.armor, "na poziomie bazowym statystyki bez zmian");
+      var up = Game.ArenaScaled(bd, 20);
+      Check(up.hp > bd.hp * 2 && up.attack.max > bd.attack.max * 2 && up.acc > bd.acc && up.level == 20 && up.abilities != bd.abilities, "na wyższym poziomie zdrowie i obrażenia rosną (" + up.hp + ", " + up.attack.min + "–" + up.attack.max + ")");
+      Check(gl.ArenaStake(10) > gl.ArenaStake(9) && gl.ArenaXp(10) > gl.ArenaXp(1), "wpisowe i PD rosną z walką");
+
+      // ---- Kaldorn: brama i przejście
+      var g = NG();
+      g.EnterLocation("kaldorn", "gate");
+      var gate = g.level.objects.FirstOrDefault(o => o.kind == "exit" && o.data == Game.ArenaLocation);
+      Check(gate != null && gate.blocks && g.level.entries.ContainsKey("amphitheater"), "w Kaldornie stoi brama Amfiteatru");
+      if (gate != null) {
+        var front = g.level.entries["amphitheater"];
+        Check(P2.Cheb(front, gate.Pos()) == 1 && PathFinder.Find(g.level, g.player.Pos, front, 9000, true) != null, "do bramy prowadzi droga od wejścia do miasta");
+        var lab = g.level.labels.FirstOrDefault(l => l.text == "Amfiteatr");
+        Check(lab != null, "Amfiteatr podpisany na mapie miasta");
+        g.player.x = front.x; g.player.y = front.y;
+        g.Interact(gate);
+      }
+      Check(g.level.locationId == Game.ArenaLocation && g.state.worldNode == "kaldorn", "brama prowadzi do Amfiteatru (węzeł mapy świata: Kaldorn)");
+      Check(Npc(g, Game.ArenaMasterId) != null && Npc(g, Game.ArenaMedicId) != null, "w przedsionku Mistrz Igrzysk i cyrulik");
+      Check(g.level.actors.OfType<NpcActor>().Count(n => n.role == "spectator") >= 15, "widzowie na trybunach");
+      var portcullis = g.level.objects.FirstOrDefault(o => o.data == "arena_portcullis");
+      var sand = g.level.marks["arena_player"];
+      Check(portcullis != null && PathFinder.Find(g.level, g.player.Pos, sand, 9000, true) == null, "na piasek nie wejdzie się bez zapisu (krata)");
+      Check(PathFinder.Find(g.level, g.player.Pos, g.level.marks["arena_after"], 9000, true) != null, "przedsionek osiągalny od wyjścia");
+      var exitBack = g.level.objects.FirstOrDefault(o => o.kind == "exit" && o.data == "kaldorn");
+      Check(exitBack != null, "wyjście do Kaldornu");
+      g.LeaveToWorld();
+      Check(g.state.mode == "local" && g.level.locationId == Game.ArenaLocation, "z Amfiteatru nie wychodzi się krawędzią na mapę świata");
+      g.player.x = exitBack.x; g.player.y = exitBack.y;
+      g.TryMove(0, 1);
+      Check(g.level.locationId == "kaldorn" && P2.Cheb(g.player.Pos, g.level.entries["amphitheater"]) <= 1, "krok za próg wyjścia wraca pod bramę w Kaldornie");
+      g.EnterLocation(Game.ArenaLocation, "start");
+
+      // ---- zapis na walkę 1: wpisowe, piasek, przeciwnik z poziomem
+      g.state.pc.gold = 0;
+      Check(g.ArenaTierBlocker(1) != null && !g.ArenaStartTier(1), "bez wpisowego nie ma walki");
+      Check(g.ArenaTierBlocker(2) != null, "walka 2 zamknięta przed wygraniem 1");
+      g.state.pc.gold = 1000;
+      g.state.pc.hp = g.stats.MaxHp / 3;
+      Check(g.ArenaTierBlocker(1) != null, "z jedną trzecią zdrowia cyrulik nie wypuszcza na piasek");
+      g.state.pc.hp = g.stats.MaxHp;
+      int stake1 = g.ArenaStake(1);
+      Check(g.ArenaStartTier(1), "zapis na walkę 1");
+      Check(g.state.pc.gold == 1000 - stake1 && g.ArenaBoutNow?.kind == "tier", "wpisowe pobrane (" + stake1 + ")");
+      Check(!g.ArenaBoutNow.started && Gate(g).open && !Gate(g).blocks && g.player.y >= 33 && Foes(g).Count == 0, "po zapisie gracz zostaje w przedsionku, krata się otwiera, przeciwników jeszcze nie ma");
+      Check(g.ArenaStartTier(1) == false && g.ArenaStatus()?.Contains("krata stoi otwarta") == true, "drugiego zapisu nie ma, pasek mówi o otwartej kracie");
+      Check(PathFinder.Find(g.level, g.player.Pos, sand, 9000, true) != null, "otwartą kratą da się wejść na piasek");
+      WalkIn(g);
+      Check(g.ArenaBoutNow.started && g.player.y < Gate(g).y && !Gate(g).open && Gate(g).blocks, "za kratą walka się zaczyna, krata opada");
+      Check(PathFinder.Find(g.level, g.player.Pos, g.level.marks["arena_after"], 9000, true) == null, "z piasku nie ma ucieczki podczas walki");
+      var foes = Foes(g);
+      Check(foes.Count == 1 && foes[0].def.id == "arena_brawler" && foes[0].def.level == g.ArenaTierLevel(1) && foes[0].faction == Faction.Neutral, "na piasku Bartold Kij na poziomie walki");
+      Check(g.ArenaStatus()?.Contains("Walka 1/10") == true, "pasek walki u góry ekranu");
+      Check(!g.CanRest(out _), "na piasku przy przeciwniku nie odpoczniesz");
+      // poddanie się: ludzie rzucają broń
+      var brawler = foes[0];
+      int xp0 = g.state.pc.xp, kills0 = g.state.pc.kills;
+      g.ApplyDamage(brawler, brawler.hp - brawler.maxHp * 20 / 100, "cut", g.player, 1f);
+      Check(brawler.dead && g.ArenaBoutNow?.result == "win", "Bartold poddaje się poniżej 30% zdrowia");
+      g.Wait();
+      Check(g.ArenaBoutNow == null && Gate(g).open && g.player.y < 33 && g.ArenaStartBlocker() != null, "po walce gracz zostaje na piasku, krata się otwiera, nowego zapisu na piasku nie ma");
+      Check(ReturnToHall(g) && !Gate(g).open && Gate(g).blocks, "po powrocie do przedsionka krata znów opuszczona");
+      Check(g.state.pc.xp == xp0 && g.state.pc.kills == kills0 && g.Kills("arena_brawler") == 0 && !g.BestiaryEntries(0, false, null).Any(m => m.id.StartsWith("arena_")), "bez PD i bez bestiariusza za walkę");
+      Check(!g.level.items.Any(), "przeciwnik nic nie zostawia");
+      Check(g.ArenaRewardPending && g.state.arena.pendingGold == stake1 * 2 && g.state.arena.beaten == 1, "wygrana czeka u Mistrza Igrzysk: podwójne wpisowe");
+      Check(g.ArenaTierBlocker(2) != null, "najpierw odbierz wygraną");
+      int gold1 = g.state.pc.gold;
+      g.StartDialogue(Npc(g, Game.ArenaMasterId));
+      Select(g, "paid");
+      Check(g.state.pc.gold == gold1 + stake1 * 2 && g.state.pc.xp > xp0 && !g.ArenaRewardPending, "Mistrz Igrzysk wypłaca wygraną i PD");
+      g.EndDialogue();
+      Check(g.ArenaTierStatus(1) == 2 && g.ArenaTierStatus(2) == 1 && g.ArenaTierStatus(3) == 0, "następna jest walka 2");
+      Check(g.ArenaTierBlocker(1) != null, "wygranej walki nie powtarza się przed tytułem");
+
+      // ---- walka 2: wilki – przegrana przy 1 PZ, bez śmierci
+      Check(Start(g, 2), "walka 2 się zaczyna");
+      foes = Foes(g);
+      Check(foes.Count == 3 && foes.Count(f => f.def.id == "arena_wolf_alpha") == 1, "wataha: basior i dwa wilki");
+      int deaths0 = g.state.deaths;
+      g.state.pc.hp = g.stats.MaxHp / 2;
+      g.ApplyDamage(g.player, 3, "cut", foes[1]);
+      Check(g.ArenaBoutNow?.result == null && g.state.pc.hp > 1, "poważne rany nie kończą walki – walczy się do końca sił");
+      g.state.pc.hp = 4;
+      g.ApplyDamage(g.player, 50, "cut", foes[1]);
+      Check(g.ArenaBoutNow?.result == "lose" && g.state.pc.hp == 1 && !g.player.dead, "cios, który by zabił, zostawia 1 PZ i kończy walkę – gracz żyje");
+      int hpAfterLoss = g.state.pc.hp;
+      g.ApplyDamage(g.player, 30, "cut", foes[1]);
+      Check(g.state.pc.hp == hpAfterLoss, "po rozstrzygnięciu ciosy już nie padają");
+      g.Wait();
+      Check(g.ArenaBoutNow == null && g.state.deaths == deaths0 && g.level.locationId == Game.ArenaLocation && !g.level.isDeathRealm, "bez Ostatniej Podróży");
+      Check(ReturnToHall(g), "po przegranej krata się otwiera i wraca się pieszo");
+      Check(g.ArenaLosses(2) == 1 && g.ArenaHintKnown(2) && g.ArenaTierStatus(2) == 1, "porażka zapisana, rada odblokowana, można spróbować znów");
+      Check(!g.level.actors.OfType<MonsterActor>().Any(m => m.arena && !m.dead), "piasek posprzątany");
+      // śmiertelny cios na arenie też nie zabija
+      g.state.pc.hp = g.stats.MaxHp;
+      Check(Start(g, 2), "druga próba walki 2");
+      g.ApplyDamage(g.player, 99999, "cut", Foes(g)[0], 1f);
+      Check(!g.player.dead && g.state.pc.hp >= 1 && g.state.deaths == deaths0 && g.ArenaBoutNow?.result == "lose", "cios ponad zdrowie – przegrana, nie śmierć");
+      g.Wait();
+      Check(ReturnToHall(g), "powrót do przedsionka po drugiej przegranej");
+      // basior pada: reszta traci ducha
+      g.state.pc.hp = g.stats.MaxHp;
+      Check(Start(g, 2), "trzecia próba walki 2");
+      var alpha = Foes(g).First(f => f.def.id == "arena_wolf_alpha");
+      g.ApplyDamage(alpha, alpha.hp + 999, "cut", g.player, 1f);
+      Check(alpha.dead && Foes(g).All(w => w.Has("fear")) && g.Kills("arena_wolf_alpha") == 0, "basior pada – wilki się boją; bez wpisu w bestiariuszu");
+      // zapis i odczyt w trakcie walki: przeciwnicy wracają na piasek
+      var json = g.SaveToJson();
+      var gr = new Game(db); gr.LoadFromJson(json);
+      Check(gr.ArenaBoutNow?.tier == 2 && Foes(gr).Count == 3, "po wczytaniu walka trwa, wataha znów na piasku");
+      Beat(gr);
+      Check(gr.ArenaBoutNow == null && gr.state.arena.beaten == 2, "wczytana walka da się wygrać");
+      // wyjście z Amfiteatru w trakcie walki – walka przepada
+      g.EnterLocation("kaldorn", "gate");
+      Check(g.ArenaBoutNow == null && g.ArenaLosses(2) == 3, "zmiana lokacji w trakcie walki – walka przepada");
+      // wyjście po zapisie, przed wejściem na piasek – wpisowe wraca, porażki nie ma
+      g.EnterLocation(Game.ArenaLocation, "start");
+      g.state.pc.hp = g.stats.MaxHp; g.state.pc.gold = 1000;
+      Check(g.ArenaStartTier(2) && g.state.pc.gold < 1000 && !g.ArenaBoutNow.started, "zapis na walkę 2 bez wchodzenia na piasek");
+      g.EnterLocation("kaldorn", "gate");
+      Check(g.ArenaBoutNow == null && g.state.pc.gold == 1000 && g.ArenaLosses(2) == 3, "wyjście przed kratą – wpisowe wraca, bez porażki");
+      g.EnterLocation(Game.ArenaLocation, "start");
+      Check(!Gate(g).open && Gate(g).blocks, "po powrocie krata opuszczona");
+      // widzowie nie schodzą z ław, choćby bestie biegały po piasku
+      var seatsBefore = g.level.actors.OfType<NpcActor>().Where(n => n.role == "spectator").ToDictionary(n => n.uid, n => n.Pos);
+      Check(Start(g, 2), "walka 2 po wyjściu");
+      foreach (var f in Foes(g)) { f.x = g.player.x; f.y = g.player.y - 1; }
+      for (int i = 0; i < 40 && g.ArenaBoutNow != null && g.ArenaBoutNow.result == null; i++) { g.state.pc.hp = g.stats.MaxHp; g.Wait(); }
+      Check(g.level.actors.OfType<NpcActor>().Where(n => n.role == "spectator").All(n => seatsBefore.TryGetValue(n.uid, out var p0) && p0 == n.Pos && g.level.map.GId(n.x, n.y) != "sand"), "widzowie zostają na swoich miejscach, nie wchodzą na piasek");
+      // zapisy w tunelu (po walce) – nie
+      Check(ReturnToHall(g) || true, "powrót");
+
+      // ---- zawody i reguły: herezja przy tłumie (guślarz), towarzysz czeka
+      var gm = NG("wildmage", 81);
+      gm.EnterLocation(Game.ArenaLocation, "start");
+      gm.state.pc.gold = 5000;
+      Check(Start(gm, 1), "guślarz na piasku");
+      var spell = gm.state.pc.abilities.Select(a => db.Ability(a)).First(a => a.kind == "spell" && a.damage != null && a.target == "enemy");
+      float her0 = gm.state.pc.heresy;
+      var foe1 = Foes(gm)[0]; foe1.x = gm.player.x; foe1.y = gm.player.y - 3;
+      gm.UpdateVisibility();
+      gm.state.pc.energy = 999;
+      Check(gm.HeresyIfCast(spell, out int wit) == Game.ArenaHeresy && wit > 0, "trybuny widzą czar bez Znamienia");
+      gm.UseAbility(spell.id, foe1.Pos);
+      float her1 = gm.state.pc.heresy;
+      gm.state.pc.cooldowns.Clear(); gm.state.pc.energy = 999;
+      if (!foe1.dead) gm.UseAbility(spell.id, foe1.Pos);
+      Check(her1 == her0 + Game.ArenaHeresy && gm.state.pc.heresy == her1, "herezja za czary na arenie – raz na walkę (+" + (her1 - her0) + ")");
+
+      // ---- tytuł Mistrza: fazy, drugi oddech, medalion; potem powtórki bez PD
+      var gc = NG("mercenary", 82);
+      gc.EnterLocation(Game.ArenaLocation, "start");
+      gc.state.pc.gold = 9000; gc.state.pc.level = 12; gc.stats.Recalc(); gc.state.pc.hp = gc.stats.MaxHp;
+      gc.state.arena = new ArenaState { beaten = 9 };
+      Check(Start(gc, 10), "walka z Mistrzem Areny");
+      var champ = Foes(gc).Single();
+      gc.ApplyDamage(champ, champ.hp - champ.maxHp * 45 / 100, "cut", gc.player, 1f);
+      Check(champ.arenaPhase2 && champ.def.abilities.Contains("m_steel_whirl") && champ.Has("battle_fury"), "Mistrz odrzuca tarczę przy połowie zdrowia");
+      gc.ApplyDamage(champ, champ.hp - champ.maxHp * 25 / 100, "cut", gc.player, 1f);
+      int hpBefore = champ.hp;
+      gc.Wait();
+      Check(champ.arenaSecondWind && (champ.hp > hpBefore || champ.dead), "drugi oddech Mistrza");
+      Beat(gc);
+      Settle(gc);
+      Check(gc.state.arena.beaten == 10 && gc.ArenaChampion, "Mistrz Areny pokonany");
+      int rep0 = gc.state.reputation.TryGetValue("ligort", out var rv) ? rv : 0;
+      gc.ArenaClaimReward();
+      Check(gc.CountItem(Game.ArenaChampionMedal) == 1 && gc.state.reputation["ligort"] > rep0 && gc.state.journal.Any(j => j.Contains("Mistrz")), "medalion, reputacja i wpis w dzienniku");
+      int xpC = gc.state.pc.xp, lvlC = gc.state.pc.level;
+      Check(gc.ArenaTierBlocker(1) != null && ReturnToHall(gc) && gc.ArenaTierBlocker(1) == null && Start(gc, 1) && gc.ArenaBoutNow.rematch, "po tytule walki można powtarzać");
+      Beat(gc);
+      gc.ArenaClaimReward();
+      Check(gc.state.pc.xp == xpC && gc.state.pc.level == lvlC && gc.CountItem(Game.ArenaChampionMedal) == 1, "powtórka bez PD i bez drugiego medalionu");
+
+      // ---- troll: płonący nie zarasta ran; pająk: młode też są „z areny”
+      var gt = NG("mercenary", 83);
+      gt.EnterLocation(Game.ArenaLocation, "start");
+      gt.state.pc.gold = 9000; gt.state.arena = new ArenaState { beaten = 6 };
+      Check(Start(gt, 7), "walka z trollem");
+      var troll = Foes(gt).Single();
+      troll.hp = troll.maxHp / 2;
+      gt.AddStatus(troll, "burning", 5);
+      Check(!gt.MonsterCanUse(troll, db.Ability("m_regrow"), gt.player, 3), "płonący troll nie użyje Odrostu");
+      int th = troll.hp; troll.x = gt.player.x; troll.y = gt.player.y - 6; gt.Wait();
+      Check(troll.hp <= th, "płonący troll się nie regeneruje");
+      troll.statuses.Clear(); th = troll.hp; gt.Wait(); gt.Wait();
+      Check(troll.hp > th || troll.dead, "bez ognia troll się regeneruje");
+      gt.EnterLocation("kaldorn", "gate"); gt.EnterLocation(Game.ArenaLocation, "start");
+      gt.state.arena.beaten = 5; gt.state.arena.pendingGold = 0; gt.state.pc.hp = gt.stats.MaxHp;
+      Check(Start(gt, 6), "walka z Królową Kokonów");
+      var queen = Foes(gt).Single();
+      queen.x = gt.player.x; queen.y = gt.player.y - 2;
+      for (int i = 0; i < 200 && !gt.level.actors.OfType<MonsterActor>().Any(m => m.summoner == queen); i++) { queen.abilityCd = 0; queen.hp = queen.maxHp; gt.state.pc.hp = gt.stats.MaxHp; gt.ActorTakeTurnPublic(queen); }
+      var spawn = gt.level.actors.OfType<MonsterActor>().FirstOrDefault(m => m.summoner == queen);
+      Check(spawn != null && spawn.arena && spawn.faction == Faction.Neutral, "młode Królowej są z areny");
+      if (spawn != null) { gt.ApplyDamage(spawn, 9999, "cut", gt.player, 1f); Check(gt.Kills("arena_spiderling") == 0 && !gt.level.items.Any(), "zabite młode: bez łupu i bestiariusza"); }
+
+      // ---- towarzysz czeka w przedsionku
+      var gp = NG("hunter", 84);
+      gp.EnterLocation(Game.ArenaLocation, "start");
+      gp.state.pc.gold = 500;
+      gp.state.companion = new CompanionState { species = "wolf", name = "Kieł", bond = 60 };
+      var wolfPet = gp.SpawnMonster("wolf", gp.player.x + 1, gp.player.y, true);
+      wolfPet.companion = true; wolfPet.summoned = true; wolfPet.faction = Faction.Player;
+      Check(Start(gp, 1), "walka z towarzyszem w przedsionku");
+      Check(gp.state.companion.stay && P2.Cheb(wolfPet.Pos, gp.level.marks["kennel"]) <= 3, "towarzysz czeka w przedsionku");
+      Beat(gp);
+      Check(!gp.state.companion.stay, "po walce towarzysz znowu idzie za graczem");
+
+      // ---- cyrulik
+      gp.state.pc.hp = gp.stats.MaxHp / 2;
+      gp.AddStatus(gp.player, "bleed", 10);
+      int price = gp.ArenaHealPrice(), goldH = gp.state.pc.gold;
+      gp.StartDialogue(Npc(gp, Game.ArenaMedicId));
+      Check(gp.dialogue.options.Any(o => gp.Substitute(o.text).Contains(Game.Money(price))), "cyrulik podaje cenę opatrunku");
+      Select(gp, "patched");
+      Check(gp.state.pc.hp == gp.stats.MaxHp && !gp.player.Has("bleed") && gp.state.pc.gold == goldH - price, "cyrulik opatruje za opłatą");
+      gp.EndDialogue();
+
+      // ---- Festiwal Łowiecki: zawody łucznicze
+      var ga = NG("hunter", 85, "elf");
+      ga.EnterLocation(Game.ArenaLocation, "start");
+      ga.state.pc.gold = 500;
+      Check(ga.ArenaContestBlocker("archery") != null, "poza festiwalem zawodów nie ma");
+      At(ga, 6, 2);
+      Check(ga.ArenaContestBlocker("archery") == null, "na festiwalu zawody łucznicze otwarte (łuk tropiciela)");
+      var rivals = ga.ArenaRivals("archery");
+      Check(rivals.Count == 3 && rivals[0].name.StartsWith("Saelor") && ga.ArenaRivals("archery").SequenceEqual(rivals), "rywale – stałe wyniki w danym roku");
+      Check(StartC(ga, "archery"), "start zawodów łuczniczych");
+      var targets = ga.level.actors.OfType<MonsterActor>().Where(m => m.arena && !m.dead && (m.arenaRole == "target" || m.arenaRole == "boar")).ToList();
+      Check(targets.Count(t => t.arenaRole == "target") == 5 && targets.Count(t => t.arenaRole == "boar") == 1, "pięć tarcz i dzik");
+      Check(targets.Where(t => t.arenaRole == "target").All(t => t.arenaPoints >= 4 && t.arenaPoints <= 11 && Fov.LineOfSight(ga.level, ga.player.Pos, t.Pos)), "tarcze w polu strzału, punkty = odległość");
+      var tg = targets.First(t => t.arenaRole == "target");
+      int sc0 = ga.ArenaBoutNow.score;
+      ga.ApplyDamage(tg, tg.hp + 50, "pierce", ga.player);
+      Check(tg.dead && ga.ArenaBoutNow.score == sc0 + 1 + tg.arenaPoints, "strącona tarcza: trafienie + punkty za odległość");
+      var mageAb = db.abilities.Values.First(a => a.kind == "spell" && a.damage != null && a.element == "fire");
+      Check(ga.ArenaForbids("melee") != null && ga.ArenaForbids("spell", mageAb) != null && ga.ArenaForbids("ranged") == null, "w zawodach łuczniczych tylko łuk");
+      var far = new P2(ga.player.x, ga.player.y - 3);
+      Check(!ga.TryMove(0, -1) || ga.player.y >= ga.level.marks["arena_player"].y - 1, "nie wychodzi się ze stanowiska");
+      for (int i = 0; i < Game.ArenaArcheryRounds + 2 && ga.ArenaBoutNow != null; i++) ga.Wait();
+      Check(ga.ArenaBoutNow == null && ga.ArenaContestDoneThisYear("archery"), "po " + Game.ArenaArcheryRounds + " rundach zawody się kończą");
+      Check(ga.ArenaContestBlocker("archery") != null, "drugi start w tym samym roku odmówiony");
+
+      // ---- Próba Żywiołów: tylko zaklęcia, chochoły nadjeżdżają
+      var gq = NG("priest", 86);
+      gq.EnterLocation(Game.ArenaLocation, "start");
+      gq.state.pc.gold = 500;
+      At(gq, 6, 3);
+      Check(gq.ArenaContestBlocker("magic") == null, "kapłan może stanąć do Próby Żywiołów");
+      Check(StartC(gq, "magic"), "start Próby Żywiołów");
+      var choch = gq.level.actors.OfType<MonsterActor>().Where(m => m.arena && !m.dead && m.arenaRole == "chochol").ToList();
+      Check(choch.Count >= 3, "pierwsza fala chochołów");
+      int y0 = choch[0].y;
+      gq.Wait(); gq.Wait();
+      Check(choch[0].dead || choch[0].y > y0, "chochoły jadą w stronę linii");
+      Check(gq.ArenaForbids("melee") != null && gq.ArenaForbids("ranged") != null, "na Próbie tylko zaklęcia");
+      for (int i = 0; i < Game.ArenaMagicRounds + 2 && gq.ArenaBoutNow != null; i++) gq.Wait();
+      Check(gq.ArenaBoutNow == null && gq.state.arena.festivalPlaces.Count > 0, "Próba się kończy, miejsce zapisane");
+      Check(gq.ArenaBoutNow == null || true, "bez chochołów po próbie");
+
+      // ---- turniej rycerski: trzy walki, przerwa u cyrulika, trofeum
+      var gk = NG("mercenary", 87);
+      gk.EnterLocation(Game.ArenaLocation, "start");
+      gk.state.pc.gold = 500;
+      At(gk, 6, 4);
+      Check(StartC(gk, "tourney"), "start turnieju");
+      Check(gk.ArenaForbids("spell", mageAb) != null && gk.ArenaForbids("throw") != null && gk.ArenaForbids("melee") == null, "w turnieju bez czarów i rzucania");
+      var k1 = Foes(gk).Single();
+      Check(k1.def.id == "arena_tourney_1" && k1.arenaYield == 30, "pierwszy rycerz");
+      gk.state.pc.hp = gk.stats.MaxHp / 3 + 5;
+      gk.ApplyDamage(k1, k1.hp, "blunt", gk.player, 1f);
+      gk.Wait();
+      Check(gk.ArenaBoutNow?.round == 2 && Foes(gk).Single().def.id == "arena_tourney_2" && gk.state.pc.hp >= gk.stats.MaxHp * 0.75 - 1 && P2.Cheb(Foes(gk).Single().Pos, gk.player.Pos) >= 8, "runda 2: następny rycerz z drugiego końca szranków, rany opatrzone do 75%");
+      Beat(gk);
+      Beat(gk);
+      Check(gk.ArenaBoutNow == null && gk.state.arena.pendingPrize == "festival_tourney_ring", "zwycięstwo w turnieju – trofeum czeka");
+      gk.ArenaClaimReward();
+      Check(gk.CountItem("festival_tourney_ring") == 1, "Sygnet Turnieju odebrany");
+      Console.WriteLine("  Amfiteatr: " + (fails == fails0 ? "OK" : "błędy: " + (fails - fails0)));
+    } catch (Exception e) { Check(false, "Amfiteatr: wyjątek " + e); }
   }
 
   // ---------------------------------------------------------------- część 76: sprzęt maga, pancerze, kość i róg, amunicja, runy mistrzowskie

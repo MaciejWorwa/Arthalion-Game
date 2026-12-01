@@ -138,6 +138,7 @@ namespace Arthalion
         /// a bez amunicji – uderzenie kolbą lub łęczyskiem (słabe, obuchowe).</summary>
         void RangedCloseAttack(Actor t)
         {
+            if (ArenaForbids("ranged") is string arenaRule) { Msg(arenaRule, MsgType.Bad); return; }
             if (HasAmmo()) { ShootAt(t.Pos); return; }
             Attack(player, t, null, false, true);
             BreakStealth();
@@ -368,11 +369,14 @@ namespace Arthalion
             Fx("dmg", def.Pos, def.Pos, final.ToString(), col);
             if (def == player)
             {
+                if (ArenaResolved && InArenaLevel) return 0;   // walka na arenie rozstrzygnięta – ciosy już nie padają
                 state.pc.hp -= final;
+                if (ArenaCheckPlayerHp()) return final;        // arena: przy 1 PZ przegrana zamiast śmierci
                 if (state.pc.hp <= 0 && !KainerWard()) { state.pc.hp = 0; KillPlayer(src); }
             }
             else
             {
+                if (def is MonsterActor arenaFoe && arenaFoe.arena && ArenaDamageHook(arenaFoe, ref final, src)) return final;   // arena: punkty, poddanie się, fazy
                 if (def is MonsterActor champion && champion.duelChampion && HandleDuelDamage(champion, final, src)) return final;
                 if (def is MonsterActor campMember && IsJondurCampMember(campMember)
                     && (src == player || src is MonsterActor ally && ally.summoned && ally.faction == Faction.Player))
@@ -388,6 +392,7 @@ namespace Arthalion
             if (dmg <= 0) return;
             state.pc.hp -= dmg;
             Fx("dmg", player.Pos, player.Pos, dmg.ToString(), "#ff5050");
+            if (ArenaCheckPlayerHp()) return;
             if (state.pc.hp <= 0) { state.pc.hp = 0; deathCause = cause; KillPlayer(null); }
         }
         string deathCause;
@@ -481,6 +486,13 @@ namespace Arthalion
             if (ab == null || ab.kind != "spell" || !ab.hostileMagic || string.IsNullOrEmpty(ab.element)) return 0;
             var c = state.pc;
             if (c.licences.Contains(ab.element) && ab.element != "death") return 0;
+            // Amfiteatr: na oczach trybun czar bez Znamienia widzą wszyscy – herezja raz na walkę
+            if (ArenaCrowdWatching)
+            {
+                if (ArenaBoutNow.heresyNoted && ab.element != "death") return 0;
+                witnesses = 99;
+                return ab.element == "death" ? 40 : ArenaBoutNow.kind == "magic" ? ArenaMagicHeresy : ArenaHeresy;
+            }
             if (level == null || !level.settlement) return ab.element == "death" ? 5 : 0;
             int wr = Math.Max(2, 9 + (int)stats.Mod("witness_range"));   // Ukryty czarownik: czar widać tylko z bliska
             foreach (var a in level.actors)
@@ -501,7 +513,8 @@ namespace Arthalion
             if (witnesses == 0) { c.heresy = Math.Min(100, c.heresy + add); return; }   // magia śmierci poza osadą
             if (Var("fake_mark") > 0 && ab.element != "death" && rng.Chance(0.05)) { AddStatus(player, "cursed", 200); Msg("Fałszywe Znamię piecze jak żywy ogień. Może kapłani mieli rację co do klątwy…", MsgType.Bad); }
             c.heresy = Math.Min(100, c.heresy + add);
-            Msg(witnesses == 1 ? "Ktoś widział, jak czarujesz bez Znamienia kapłańskiego!" : "Świadkowie widzieli, jak czarujesz bez Znamienia kapłańskiego!", MsgType.Bad);
+            if (ArenaCrowdWatching) { ArenaBoutNow.heresyNoted = true; Msg("Trybuny widzą, jak czarujesz bez Znamienia kapłańskiego! W loży ktoś wstaje.", MsgType.Bad); }
+            else Msg(witnesses == 1 ? "Ktoś widział, jak czarujesz bez Znamienia kapłańskiego!" : "Świadkowie widzieli, jak czarujesz bez Znamienia kapłańskiego!", MsgType.Bad);
             if (c.heresy >= HeresyAccuseAt)
             {
                 Msg("Wołają straż świątynną – jesteś {g:oskarżony|oskarżona} o herezję!", MsgType.Bad);
@@ -671,6 +684,7 @@ namespace Arthalion
         {
             if (a.dead) return;
             if (a is MonsterActor pet && pet.companion) { CompanionDowned(pet); return; }
+            if (a is MonsterActor arenaFoe && arenaFoe.arena) { ArenaFighterDown(arenaFoe, killer); return; }   // arena: bez PD, łupów i bestiariusza
             MarkDead(a);
             OnRaidActorKilled(a, killer);
             if (a is MonsterActor m)
@@ -751,6 +765,7 @@ namespace Arthalion
         void KillPlayer(Actor killer)
         {
             if (player.dead) return;
+            if (ArenaSavesPlayer()) return;   // na arenie nikt nie ginie
             player.dead = true;
             ClearTravelRoute();
             string cause = killer != null ? killer.name : (deathCause ?? "rany");
@@ -769,6 +784,7 @@ namespace Arthalion
             if (!c.abilities.Contains(abilityId)) return "Nie znasz tej zdolności.";
             if (c.cooldowns.ContainsKey(abilityId)) return "Zdolność odnawia się (" + c.cooldowns[abilityId] + " tur).";
             if (c.energy < SpellEnergy(ab)) return "Za mało energii.";
+            if (ArenaForbids(ab.kind, ab) is string arenaRule) return arenaRule;   // zasady zawodów w Amfiteatrze
             if (RequiresRangedWeapon(ab) && !stats.RangedWeapon) return "Wymaga broni dystansowej.";
             if (!string.IsNullOrEmpty(ab.reqWeapon))
             {
@@ -961,7 +977,7 @@ namespace Arthalion
             float power = 1f;
             if (isPlayer && !string.IsNullOrEmpty(ab.element)) power = stats.SpellPower(ab.element);
             else if (isPlayer && ab.holy) power = stats.PrayerPower;
-            else if (!isPlayer) power = 1 + caster.Level * 0.05f;
+            else if (!isPlayer) power = (1 + caster.Level * 0.05f) * (caster is MonsterActor am ? am.abilityMult : 1f);
             power *= QualityMultiplier(throwQuality);
             if (isPlayer)
             {
@@ -1276,6 +1292,7 @@ namespace Arthalion
             if (ws.range <= 1) return false;
             var t = level.ActorAt(target.x, target.y);
             if (t == null || t == player) return false;
+            if (ArenaForbids("ranged") is string arenaRule) { Msg(arenaRule, MsgType.Bad); return false; }
             if (P2.Cheb(player.Pos, target) > ws.range) { Msg("Cel poza zasięgiem.", MsgType.Bad); return false; }
             if (!Fov.LineOfSight(level, player.Pos, target)) { Msg("Brak linii strzału.", MsgType.Bad); return false; }
             if (!ConsumeAmmo()) return false;

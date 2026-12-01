@@ -143,6 +143,13 @@ namespace Arthalion
         public int levelOverride;  // towarzysz: poziom rośnie z postacią
         public int accBonus, evaBonus;
         public float dmgMult = 1f;
+        // Amfiteatr (Core/GameArena.cs): istoty areny nie dają PD, łupów ani wpisu w bestiariuszu i nie są zapisywane
+        public bool arena;
+        public int arenaYield;              // człowiek poddaje się przy tylu % zdrowia (0 – walczy do końca)
+        public string arenaRole;            // fighter, target, boar, chochol
+        public int arenaPoints, arenaDx;    // zawody: punkty za strącenie, kierunek ruchu dzika
+        public bool arenaPhase2, arenaSecondWind, arenaNoted;
+        public float abilityMult = 1f;      // wyrównanie mocy zdolności do skalowanego ataku
         public override string Sprite => def.sprite;
         public override int Speed => def.speed;
         public override int Level => levelOverride > 0 ? levelOverride : def.level;
@@ -194,6 +201,7 @@ namespace Arthalion
                     case "druid": return "Druidka";
                     case "miner": return "Górniczka";
                     case "fisher": return "Rybaczka";
+                    case "spectator": return "Widzka";
                     default: return "Mieszkanka";
                 }
             switch (role)
@@ -215,6 +223,7 @@ namespace Arthalion
                 case "druid": return "Druid";
                 case "miner": return "Górnik";
                 case "fisher": return "Rybak";
+                case "spectator": return "Widz";
                 default: return "Mieszkaniec";
             }
         }

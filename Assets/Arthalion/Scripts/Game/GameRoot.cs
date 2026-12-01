@@ -20,7 +20,7 @@ namespace Arthalion.UnityGame
     }
 
     public enum Screen2 { Menu, Create, Game, GameOver }
-    public enum Panel { None, Inventory, Character, Abilities, Journal, Dialogue, Shop, Craft, Rest, Altar, KainerAltar, Contracts, Book, Train, LearnFragment, TravelEvent, Death, Victory, Pause, SaveLoad, Options, Help, Prophecy, Bestiary, Map, Arrest, Storage, Calendar }
+    public enum Panel { None, Inventory, Character, Abilities, Journal, Dialogue, Shop, Craft, Rest, Altar, KainerAltar, Contracts, Book, Train, LearnFragment, TravelEvent, Death, Victory, Pause, SaveLoad, Options, Help, Prophecy, Bestiary, Map, Arrest, Storage, Calendar, Arena }
 
     public partial class GameRoot : MonoBehaviour
     {
@@ -168,13 +168,15 @@ namespace Arthalion.UnityGame
                 case "target": targeting = "throw:" + game.pendingThrow; if (panel == Panel.Inventory) panel = Panel.None; break;
                 case "inn": break;
                 case "storage": panel = Panel.Storage; storageScrollA = storageScrollB = Vector2.zero; stQtyStack = null; break;
+                case "arena": OpenArena(false); break;
+                case "arena_festival": OpenArena(true); break;
             }
         }
         public float levelUpFlash;
 
         void CloseTransient()
         {
-            if (panel == Panel.Shop || panel == Panel.Craft || panel == Panel.Rest || panel == Panel.Altar || panel == Panel.Contracts || panel == Panel.Dialogue || panel == Panel.KainerAltar || panel == Panel.Storage) panel = Panel.None;
+            if (panel == Panel.Shop || panel == Panel.Craft || panel == Panel.Rest || panel == Panel.Altar || panel == Panel.Contracts || panel == Panel.Dialogue || panel == Panel.KainerAltar || panel == Panel.Storage || panel == Panel.Arena) panel = Panel.None;
             targeting = null;
             game.CancelItemThrow();
             pendingInteract = null;

@@ -125,6 +125,7 @@ namespace Arthalion
         void LoadLevel(string locId, int depth, string entry, out bool layoutChanged)
         {
             AbandonRaidIfLeaving(locId, depth);
+            AbandonArenaIfLeaving(locId);
             if (entry != null) state.trailAttempt = null;
             var ld = db.Location(locId);
             tempLevelState = null;
@@ -198,6 +199,7 @@ namespace Arthalion
             BindDeliveryRecipients();
             ApplyFestival();
             ApplyGreatHunt(ld);
+            ApplyArena();
             ApplyArendaGrove();
             UpdateStoryObjectVisuals();
             ApplyThadwenFields();
@@ -522,7 +524,7 @@ namespace Arthalion
                 if (a == player || a.dead) continue;
                 if (a is MonsterActor m)
                 {
-                    if (m.summoned) continue;
+                    if (m.summoned || m.arena) continue;   // istoty areny wracają na piasek po wczytaniu (ApplyArena)
                     ls.actors.Add(new SavedActor { kind = "monster", def = m.def.id, uid = m.uid, summonerUid = m.summoner?.uid ?? 0, x = m.x, y = m.y, hp = m.hp, spawn = m.spawnId, homeX = m.home.x, homeY = m.home.y, provoked = m.provoked, duelChampion = m.duelChampion, tameTried = m.tameTried, tameBlocked = m.tameBlocked, raidAttacker = m.raidAttacker,
                         sleepTurns = m.def.id == "last_powdermaster" ? (m.GetStatus("sleep")?.turns ?? 0) : 0 });
                 }
@@ -1109,6 +1111,7 @@ namespace Arthalion
             var m = SpawnMonster(id, at.x, at.y, true);
             if (m == null) return null;
             m.summoner = summoner;
+            if (summoner is MonsterActor arenaFoe && arenaFoe.arena) ArenaAdoptSummon(arenaFoe, m);
             if (summoner == player)
             {
                 m.summoned = true;

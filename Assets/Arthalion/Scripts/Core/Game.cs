@@ -223,6 +223,7 @@ namespace Arthalion
                 int cost = ActorTakeTurn(next);
                 next.nextTime = now + Math.Max(10, cost * 100 / Math.Max(20, ActorSpeed(next)));
             }
+            if (state.arena?.bout?.result != null) ArenaResolvePending();   // arena: wynik walki, gdy przyszła kolej gracza
             level?.actors.RemoveAll(a => a.dead && a != player);
             UpdateVisibility();
         }
@@ -248,6 +249,7 @@ namespace Arthalion
             Calendar.AddSeconds(state.time, db.config.secondsPerTurn);
             if (state.time.day > prevDay) CheckContractsDeadline();
             if (scen != null) ScenarioTick();
+            if (state.arena != null && (state.arena.bout != null || state.arena.gateOpen)) ArenaTick();
             var c = state.pc;
             // statusy wszystkich istot
             foreach (var a in level.actors.ToArray())

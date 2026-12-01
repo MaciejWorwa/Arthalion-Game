@@ -158,10 +158,141 @@ class Program
         foreach (var kv in byLevel) Console.WriteLine($"  istoty poz. {kv.Key,2}: {kv.Value.n,4} szt., {kv.Value.xp,6} PD");
         foreach (var r in rows.OrderByDescending(x => x.Item4).Take(15)) Console.WriteLine($"  {r.Item1,-28} danger {r.Item2} n={r.Item3} xp={r.Item4}");
     }
+    // ---------------- Amfiteatr (część 79): walki drabinki i zawody Festiwalu Łowieckiego
+    class ArenaRes { public int wins, n, timeouts; public double hpSum, turnsSum, scoreSum; public int firstPlaces; }
+
+    static ArenaRes ArenaRun(Build b, int tier, string contest, int trials)
+    {
+        var r = new ArenaRes();
+        for (int t = 0; t < trials; t++)
+        {
+            var g = Setup(b, 2000 + t * 7919);
+            var c = g.state.pc;
+            c.gold = 1000000;
+            if (ArenaPotions > 0) g.AddItem("healing_potion", ArenaPotions, false);
+            g.state.time.dayOfYearStart = 6 * Calendar.DaysPerMonth + 2 - g.state.time.day;   // Festiwal Łowiecki (zawody)
+            g.EnterLocation(Game.ArenaLocation, "start");
+            g.state.arena = new ArenaState { beaten = Math.Max(0, tier - 1) };
+            c.hp = g.stats.MaxHp; c.energy = g.stats.MaxEnergy;
+            g.player.x = 24; g.player.y = 34;   // przedsionek – tam przyjmuje zapisy Mistrz Igrzysk
+            bool ok = contest == null ? g.ArenaStartTier(tier) : g.ArenaStartContest(contest);
+            if (!ok) { r.n++; continue; }
+            g.player.x = 24; g.player.y = 24; g.Wait();   // przejście przez kratę – walka się zaczyna
+            var bout = g.state.arena.bout;
+            int turns = 0;
+            while (g.state.arena.bout != null && turns < 600 && !g.gameOver)
+            {
+                var foes = g.level.actors.OfType<MonsterActor>().Where(m => m.arena && !m.dead && m.arenaRole != "spectator").ToList();
+                if (foes.Count == 0) { g.Wait(); turns++; continue; }
+                var tgt = foes.OrderBy(a => P2.Cheb(a.Pos, g.player.Pos)).First();
+                if (contest == "archery" && SmartContest)   // najwięcej punktów: dzik, potem najdalsze tarcze w zasięgu
+                    tgt = foes.Where(a => Fov.LineOfSight(g.level, g.player.Pos, a.Pos) && P2.Cheb(a.Pos, g.player.Pos) <= g.stats.WeaponStats.range)
+                              .OrderByDescending(a => (a.arenaPoints + 1.0) / Math.Max(1, (a.hp + 9) / 10)).FirstOrDefault() ?? tgt;
+                if (contest == "magic" && SmartContest)     // najbliżej linii
+                    tgt = foes.OrderByDescending(a => a.y).First();
+                int dist = P2.Cheb(tgt.Pos, g.player.Pos);
+                bool acted = false;
+                if (ArenaPotions > 0 && c.hp < g.stats.MaxHp * 0.45 && g.CountItem("healing_potion") > 0)
+                {
+                    int before = g.CountItem("healing_potion");
+                    g.UseInventoryItem(c.inventory.FindIndex(s => s.id == "healing_potion"));
+                    acted = g.CountItem("healing_potion") < before;
+                }
+                if (!acted)
+                foreach (var ab in b.abilities)
+                {
+                    var ad = db.Ability(ab);
+                    if (ad == null) continue;
+                    P2 target = ad.target == "self" ? g.player.Pos : tgt.Pos;
+                    // obszarowe: w środek największej grupy w zasięgu
+                    if (ad.radius > 0 && ad.target != "self")
+                    {
+                        var best = foes.Where(f => P2.Cheb(f.Pos, g.player.Pos) <= Math.Max(1, ad.range) && Fov.LineOfSight(g.level, g.player.Pos, f.Pos))
+                                       .OrderByDescending(f => foes.Count(o => P2.Cheb(o.Pos, f.Pos) <= ad.radius)).FirstOrDefault();
+                        if (best != null) target = best.Pos;
+                        if (P2.Cheb(target, g.player.Pos) <= ad.radius) continue;   // nie w siebie
+                    }
+                    if (ad.target == "self" && dist > 2 && ad.heal <= 0) continue;
+                    if (ad.heal > 0 && c.hp > g.stats.MaxHp * 0.6) continue;
+                    if (g.CanUseAbility(ab, target, out _) != null) continue;
+                    if (ad.kind == "melee" && dist > Math.Max(1, ad.range) && ad.moveTo <= 0) continue;
+                    if (g.UseAbility(ab, target)) { acted = true; break; }
+                }
+                if (!acted)
+                {
+                    var ws = g.stats.WeaponStats;
+                    if (ws.range > 1 && dist > 1 && dist <= ws.range && g.HasAmmo() && Fov.LineOfSight(g.level, g.player.Pos, tgt.Pos)) acted = g.ShootAt(tgt.Pos);
+                    else if (dist <= 1 && g.ArenaForbids("melee") == null) { g.AttackDirection(tgt.x - g.player.x, tgt.y - g.player.y); acted = true; }
+                    else if (contest == null || contest == "tourney")
+                    {
+                        var path = PathFinder.Find(g.level, g.player.Pos, tgt.Pos, 4000);
+                        if (path != null && path.Count > 0) acted = g.TryMove(path[0].x - g.player.x, path[0].y - g.player.y);
+                    }
+                    if (!acted) g.Wait();
+                }
+                turns++;
+            }
+            r.n++;
+            if (Environment.GetEnvironmentVariable("ARENA_TRACE") == "1" && t == 0) foreach (var mm in g.log.Skip(Math.Max(0, g.log.Count - 40))) Console.WriteLine("   | " + mm.text);
+            if (g.state.arena.bout != null) { r.timeouts++; continue; }
+            r.turnsSum += turns;
+            if (contest == null || contest == "tourney")
+            {
+                bool won = contest == null ? g.state.arena.beaten >= tier : bout.result == "win" && bout.round >= Game.ArenaTourneyRounds;
+                if (won) { r.wins++; r.hpSum += c.hp / (double)g.stats.MaxHp; }
+            }
+            else
+            {
+                r.scoreSum += bout.score;
+                var rivals = g.ArenaRivals(contest);
+                if (rivals.All(x => x.score < bout.score)) r.firstPlaces++;
+            }
+        }
+        return r;
+    }
+
+    static int ArenaPotions = int.TryParse(Environment.GetEnvironmentVariable("ARENA_POTIONS"), out var ap) ? ap : 0;
+    static bool SmartContest = Environment.GetEnvironmentVariable("ARENA_SMART") == "1";
+    static void ArenaMain(string[] args)
+    {
+        int trials = args.Length > 2 ? int.Parse(args[2]) : 20;
+        var levels = args.Length > 3 ? args[3].Split(',').Select(int.Parse).ToArray() : new[] { 5, 10, 18, 25 };
+        string only = args.Length > 4 ? args[4] : null;
+        foreach (var lvl in levels)
+        {
+            Console.WriteLine($"\n=== AMFITEATR, postacie poz. {lvl} === (komórka: % wygranych / % zdrowia po wygranej)");
+            Console.Write("build".PadRight(30));
+            for (int i = 1; i <= Game.ArenaTiers.Length; i++) Console.Write(("W" + i).PadRight(10));
+            Console.WriteLine("turniej   łuk(pkt/1.m.)  magia(pkt/1.m.)");
+            foreach (var b in Builds.All().Where(x => x.level == lvl && (only == null || x.name.Contains(only))))
+            {
+                Console.Write($"{b.name,-30}");
+                for (int i = 1; i <= Game.ArenaTiers.Length; i++)
+                {
+                    if (Environment.GetEnvironmentVariable("ARENA_ONLY_CONTEST") == "1") { Console.Write("".PadRight(10)); continue; }
+                    if (Environment.GetEnvironmentVariable("ARENA_TIER") is string tt && tt != i.ToString()) { Console.Write("".PadRight(10)); continue; }
+                    var res = ArenaRun(b, i, null, trials);
+                    double win = 100.0 * res.wins / Math.Max(1, res.n), hp = res.wins > 0 ? 100.0 * res.hpSum / res.wins : 0;
+                    Console.Write(($"{win,3:0}/{hp,2:0}" + (res.timeouts > 0 ? "T" : "")).PadRight(10));
+                }
+                var tr = Environment.GetEnvironmentVariable("ARENA_CT") is string ctt && ctt != "tourney" ? new ArenaRes() : ArenaRun(b, 0, "tourney", trials);
+                Console.Write($"{100.0 * tr.wins / Math.Max(1, tr.n),3:0}%      ");
+                foreach (var ct in new[] { "archery", "magic" })
+                {
+                    if (Environment.GetEnvironmentVariable("ARENA_CT") is string only1 && only1 != ct) { Console.Write("   .           "); continue; }
+                    var res = ArenaRun(b, 0, ct, Math.Max(4, trials / 2));
+                    Console.Write(res.n > 0 && res.scoreSum > 0 ? $"{res.scoreSum / res.n,5:0.0}/{100.0 * res.firstPlaces / res.n,3:0}%     " : "   -           ");
+                }
+                Console.WriteLine();
+            }
+        }
+    }
+
     static void Main(string[] args)
     {
         db = LoadDB(args[0]);
         if (args.Length > 1 && args[1] == "census") { Census(); return; }
+        if (args.Length > 1 && args[1] == "arena") { ArenaMain(args); return; }
         if (args.Length > 1 && args[1] == "attrs")
         {
             int tr = 60;

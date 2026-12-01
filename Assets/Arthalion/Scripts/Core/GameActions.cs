@@ -19,6 +19,7 @@ namespace Arthalion
             if (a == null && IsDummyAt(np)) return StrikeDummy(np);   // wejście w manekin = cios (jak we wroga)
             if (a != null && IsPotentiallyHostileToPlayer(a))
             {
+                if (ArenaForbids(stats.RangedWeapon ? "ranged" : "melee") is string arenaRule) { Msg(arenaRule, MsgType.Bad); return false; }
                 if (stats.RangedWeapon) { RangedCloseAttack(a); return true; }
                 Attack(player, a);
                 BreakStealth();
@@ -85,6 +86,7 @@ namespace Arthalion
                 return false;
             }
             if (level.BlocksDiagonalStep(player.x, player.y, np.x, np.y)) return false;
+            if (ArenaMoveBlocked(np)) return false;   // zawody: stanowisko strzeleckie, linia czarowników
             if (WarnKnownTrap(np)) return false;
             if (lava && WarnHazard(np)) return false;
             if (TooHeavyToMove()) return false;
@@ -130,6 +132,7 @@ namespace Arthalion
             if (!PlayerCanAct) return;
             var a = level.ActorAt(player.x + dx, player.y + dy);
             if (a == null) { StrikeDummy(new P2(player.x + dx, player.y + dy)); return; }
+            if (ArenaForbids(stats.RangedWeapon ? "ranged" : "melee") is string arenaRule) { Msg(arenaRule, MsgType.Bad); return; }
             if (stats.RangedWeapon) { RangedCloseAttack(a); return; }
             if (a is NpcActor n && !n.hostile)
             {
@@ -174,6 +177,12 @@ namespace Arthalion
                 return;
             }
             if (InCombat && !level.isEncounter) { Msg("Nie uciekniesz w trakcie walki – wrogowie są zbyt blisko.", MsgType.Bad); return; }
+            // wnętrze bez węzła na mapie świata (Amfiteatr, Gaj Druidów): krok za krawędź z pola wyjścia prowadzi tym wyjściem
+            if (db.Location(state.location)?.worldParent != null && level.ObjectAt(player.x, player.y) is MapObject way && way.kind == "exit" && !string.IsNullOrEmpty(way.data))
+            {
+                Interact(way);
+                return;
+            }
             var er = level.isEncounter ? null : new EdgeReturnInfo { loc = state.location, pos = player.Pos };
             LeaveToWorld();
             if (er != null && state.mode == "world") { edgeReturn = er; Msg("Esc – wracasz na skraj: " + LocName(er.loc) + ".", MsgType.Info); }
@@ -448,6 +457,7 @@ namespace Arthalion
                     EndPlayerAction(100); return;
                 case "special":
                     if (o.data == "powder_exhaust") { UsePowderExhaust(o); return; }
+                    if (o.data != null && o.data.StartsWith("arena_")) { ArenaObject(o); return; }   // krata Bramy Żywota, Brama Bestii, księga zwycięzców
                     if (!string.IsNullOrEmpty(o.script) && o.script.StartsWith("dialogue:")) { RunScript(o.script, null); return; }
                     if (!string.IsNullOrEmpty(o.script) && !o.used) { o.used = true; SaveObjectState(o); RunScript(o.script, null); EndPlayerAction(100); }
                     else if (!string.IsNullOrEmpty(o.name)) Msg(o.name, MsgType.Lore);
@@ -1018,6 +1028,7 @@ namespace Arthalion
             if (d == null || d.use == null || string.IsNullOrEmpty(d.use.throwAbility)) return false;
             var ab = db.Ability(d.use.throwAbility);
             if (ab == null) return false;
+            if (ArenaForbids("throw") is string arenaRule) { Msg(arenaRule, MsgType.Bad); return false; }
             int range = ab.range + (int)stats.Mod("throw_range");
             if (P2.Cheb(player.Pos, target) > range) { Msg("Za daleko (zasięg " + range + ").", MsgType.Bad); return false; }
             if (!Fov.LineOfSight(level, player.Pos, target)) { Msg("Brak linii rzutu.", MsgType.Bad); return false; }

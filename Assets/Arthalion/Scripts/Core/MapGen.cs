@@ -81,6 +81,7 @@ namespace Arthalion
             bool jondurCamp = def.id == "jondur" && depth == JondurCampDepth;
             if (def.id == "warsztat_prochmistrza") res = GeneratePowderWorkshop(seed);
             else if (def.id == "gaj_druidow" && depth == 0) res = GenerateDruidGrove(seed);
+            else if (def.id == ArenaLocationId && depth == 0) res = GenerateAmphitheater(seed);
             else if (jondurCamp) res = GenerateJondurCamp(seed);
             else if (floor > 0) res = GenerateTower(def, depth, floor, seed);
             else if (depth > 0 && def.dungeon != null) res = GenerateDungeon(def, depth, seed, out dungeonRooms);
@@ -141,6 +142,7 @@ namespace Arthalion
             if (depth == 0 && res.settlement && !legacySettlement && !legacyLandmarks) PaveSettlementApproaches();
             foreach (var chest in res.objects)
                 if (chest.kind == "chest") AddAlchemyBookToChest(db, chest, new Rng(seed * 997 + chest.id * 104729L + 53), def.id);
+            if (depth == 0 && def.id == "kaldorn") AddKaldornAmphitheaterGate();   // ostatni obiekt mapy – identyfikatory dawnych obiektów bez zmian
             res.locationId = def.id;
             res.depth = depth;
             res.floor = floor;

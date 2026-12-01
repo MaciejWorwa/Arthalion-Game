@@ -540,6 +540,50 @@ class Program
             for (int mo = 0; mo < Calendar.Months.Length; mo++) { int m0 = mo; Frame(tag + "Kalendarz/miesiąc " + mo, () => { root.panel = Panel.Calendar; Set("calMonth", m0); Set("calYearOffset", 1); }); }
             foreach (var fe in db.festivals) { var f0 = fe; Frame(tag + "Kalendarz/" + f0.id, () => { root.panel = Panel.Calendar; Set("calSel", f0.id); Set("calMonth", System.Math.Max(0, f0.month)); Set("calYearOffset", 0); }); }
             Set("calMonth", -1);
+            // Amfiteatr (część 79): okno zapisów – każda walka, rada po porażce, powtórki po tytule, wygrana do odebrania,
+            // zawody festiwalowe w festiwal i poza nim; pasek walki i zawodów u góry ekranu
+            {
+                string backLoc = game.state.location;
+                int backStart = game.state.time.dayOfYearStart;
+                game.EnterLocation(Game.ArenaLocation, "start");
+                game.state.arena = new ArenaState { beaten = 4, wins = 6, defeats = 3 };
+                game.state.arena.losses["5"] = 2; game.state.arena.losses["3"] = 1;
+                for (int n = 1; n <= Game.ArenaTiers.Length; n++) { int n0 = n; Frame(tag + "Amfiteatr/walka " + n, () => { root.panel = Panel.Arena; Set("arenaSel", n0); Set("arenaFestivalTab", false); }); }
+                game.state.arena.beaten = Game.ArenaTiers.Length; game.state.arena.championDay = 1; game.state.pc.gold = 3;
+                for (int n = 1; n <= Game.ArenaTiers.Length; n += 3) { int n0 = n; Frame(tag + "Amfiteatr/mistrz/walka " + n, () => { root.panel = Panel.Arena; Set("arenaSel", n0); }); }
+                game.state.arena.pendingGold = 16800; game.state.arena.pendingXp = 51200; game.state.arena.pendingPrize = "festival_flame_crystal";
+                Frame(tag + "Amfiteatr/wygrana do odebrania", () => { root.panel = Panel.Arena; Set("arenaSel", 10); });
+                Frame(tag + "Amfiteatr/zawody – wygrana do odebrania", () => { root.panel = Panel.Arena; Set("arenaFestivalTab", true); });
+                game.state.arena.pendingGold = 0; game.state.arena.pendingXp = 0; game.state.arena.pendingPrize = null;
+                Frame(tag + "Amfiteatr/zawody poza festiwalem", () => { root.panel = Panel.Arena; Set("arenaFestivalTab", true); });
+                game.state.time.dayOfYearStart = 6 * Calendar.DaysPerMonth + 2 - 1 - game.state.time.day;
+                game.state.pc.gold = 5000;
+                Frame(tag + "Amfiteatr/zawody na festiwalu", () => { root.panel = Panel.Arena; Set("arenaFestivalTab", true); });
+                game.state.arena.festivalYear["tourney"] = Calendar.Year(game.state.time);
+                Frame(tag + "Amfiteatr/zawody – po starcie", () => { root.panel = Panel.Arena; Set("arenaFestivalTab", true); });
+                game.state.arena.beaten = 9; game.state.arena.championDay = -1;
+                game.state.pc.hp = game.stats.MaxHp;
+                if (game.ArenaStartTier(10))
+                {
+                    Frame(tag + "Amfiteatr/walka – pasek", () => root.panel = Panel.None);
+                    if (!GUI.Records.Any(r => r.text != null && r.text.Contains("Walka 10/10"))) { Console.WriteLine($"[{tag}Amfiteatr] brak paska walki"); exceptions++; }
+                    foreach (var f in game.level.actors.OfType<MonsterActor>().Where(m => m.arena).ToList()) f.dead = true;
+                    game.state.arena.bout = null;
+                }
+                else { Console.WriteLine($"[{tag}Amfiteatr] walka się nie zaczęła"); exceptions++; }
+                game.state.pc.hp = game.stats.MaxHp;
+                if (game.ArenaStartContest("magic"))
+                {
+                    Frame(tag + "Amfiteatr/Próba Żywiołów – pasek", () => root.panel = Panel.None);
+                    foreach (var f in game.level.actors.OfType<MonsterActor>().Where(m => m.arena).ToList()) f.dead = true;
+                    game.state.arena.bout = null;
+                }
+                else { Console.WriteLine($"[{tag}Amfiteatr] Próba Żywiołów się nie zaczęła"); exceptions++; }
+                game.state.arena = null;
+                game.state.time.dayOfYearStart = backStart;
+                root.panel = Panel.None;
+                game.EnterLocation(backLoc, "edge");
+            }
             foreach (var st in new[] { "alchemy", "forge", "cooking" }) Frame(tag + "Rzemiosło/" + st, () => { root.panel = Panel.Craft; root.craftStation = st; });
             // nieznane receptury kuźni z podpowiedzią „Gdzie poznać” (na końcu listy)
             Frame(tag + "Rzemiosło/forge – nieznane receptury", () => { root.panel = Panel.Craft; root.craftStation = "forge"; Set("forgeTab", 0); Set("smithService", false); Set("craftScroll", new Vector2(0, 5000)); foreach (var fh in new[] { "forgehint_born", "forgehint_sun", "forgehint_runes" }) game.state.vars[fh] = 1; });

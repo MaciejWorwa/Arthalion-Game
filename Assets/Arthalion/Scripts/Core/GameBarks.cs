@@ -18,6 +18,7 @@ namespace Arthalion
         public void MaybeBark()
         {
             if (level == null || state == null || level.isEncounter || level.isDeathRealm || dialogue != null || player == null || player.dead) return;
+            if (ArenaCrowdBark()) return;   // arena: w czasie walki krzyczą trybuny
             long turn = now / 100;
             if (turn - lastBarkTurn < 7) return;
             if (!rng.Chance(0.16)) return;

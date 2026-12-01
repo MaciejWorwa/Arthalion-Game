@@ -553,12 +553,12 @@ namespace Arthalion.UnityGame
                 sr.enabled = explored && !hidden;
                 string spr = o.sprite;
                 if (o.kind == "door" && SideDoor(m, o.x, o.y) && SpriteLib.Has("objects", o.sprite + "_side")) spr += "_side";
-                if ((o.kind == "door" || o.kind == "chest") && o.open) spr += "_open";
+                if ((o.kind == "door" || o.kind == "chest" || o.data == "arena_portcullis") && o.open) spr += "_open";
                 if ((o.kind == "plant" || o.kind == "mine") && o.used) spr += "_used";
                 if (!SpriteLib.Has("objects", spr)) spr = o.sprite;
                 if (ov.spr != spr)
                 {
-                    bool wasDoor = ov.spr != null && o.kind == "door";
+                    bool wasDoor = ov.spr != null && (o.kind == "door" || o.data == "arena_portcullis");
                     bool hadSpr = ov.spr != null;
                     ov.spr = spr;
                     sr.sprite = SpriteLib.Get("objects", spr);

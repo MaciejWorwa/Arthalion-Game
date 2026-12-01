@@ -9912,6 +9912,12 @@
       "once": false
      },
      {
+      "text": "Startujesz w zawodach w Amfiteatrze?",
+      "next": "arena_contest",
+      "cond": "festival:festiwal_lowiecki;loc:kaldorn",
+      "once": false
+     },
+     {
       "text": "Odejdź.",
       "next": "end",
       "once": false
@@ -10040,6 +10046,17 @@
      {
       "cond": "!festival:festiwal_lowiecki",
       "text": "Saelor bierze omszałą brodę w obie dłonie. „Festiwal się skończył, ale w Grani i tak będą o tym śpiewać.” Odwija z płótna łuk z jasnego jesionu. „Szept Jesionu. Ojciec mówił, że kiedyś trafi do kogoś, kto na niego zasłuży.”"
+     }
+    ]
+   },
+   {
+    "id": "arena_contest",
+    "text": "Saelor uśmiecha się po raz pierwszy. „Jak co roku. Tarcze ustawiają na piasku Amfiteatru, a pachołkowie ciągną na linie drewnianego dzika. Strzela się tylko z łuku, na czas – kto więcej strąci, ten wygrywa. Kusze zostawia się w przedsionku.”\n\n„Gotfryd Zaręba zapisuje chętnych. Jeśli mnie pokonasz, postawię ci Błękitnik. Nie bój się – jeszcze nikomu nie stawiałem.”",
+    "options": [
+     {
+      "text": "Wróćmy do rozmowy.",
+      "next": "start",
+      "once": false
      }
     ]
    }
@@ -13966,6 +13983,224 @@
       "text": "[Zabierz tablice]",
       "next": "end",
       "act": "give:drakdorn_tablets;flag:drakdorn_tablets_taken;time:20;journal:Mam Tablice Smoczych Jeźdźców z Ruin Drakdornu. Ithrael Vaelir w Tharwernie umie je odczytać.",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_arena_master",
+  "start": "start",
+  "profiles": [],
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Przy stole pod sztandarami siedzi siwy mężczyzna z blizną przez całą brodę. Przed nim księga zapisów, sakwa i kałamarz. „{hello}. Gotfryd Zaręba, Mistrz Igrzysk. Chcesz popatrzeć z trybun czy stanąć na piasku?”",
+    "options": [
+     {
+      "text": "[Odbierz wygraną]",
+      "next": "paid",
+      "cond": "arena_reward",
+      "act": "arena_reward",
+      "once": false
+     },
+     {
+      "text": "Chcę stanąć na piasku. (zapisy na walki)",
+      "next": "end",
+      "cond": "!arena_reward",
+      "act": "arena",
+      "once": false
+     },
+     {
+      "text": "[Festiwal Łowiecki] Zapisz mnie na zawody.",
+      "next": "end",
+      "cond": "festival:festiwal_lowiecki;!arena_reward",
+      "act": "arena:festival",
+      "once": false
+     },
+     {
+      "text": "Jakie są zasady?",
+      "next": "rules",
+      "once": false
+     },
+     {
+      "text": "Kim jest Mistrz Areny?",
+      "next": "champion",
+      "cond": "!arena_champion",
+      "once": false
+     },
+     {
+      "text": "Opowiedz o Amfiteatrze.",
+      "next": "place",
+      "once": false
+     },
+     {
+      "text": "Do zobaczenia.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "returnText": "Gotfryd macza pióro w kałamarzu. „Coś jeszcze?”",
+    "alts": [
+     {
+      "cond": "arena_champion",
+      "text": "Gotfryd wstaje, kiedy podchodzisz – a on nie wstaje dla nikogo poza królem. „{g:Mistrzu|Mistrzyni} Areny. Ławy jeszcze pamiętają tamten dzień. Co cię sprowadza?”"
+     },
+     {
+      "cond": "arena_reward",
+      "text": "Gotfryd już odlicza monety. „No proszę. Trybuny jeszcze krzyczą twoje imię. Wygrana czeka.”"
+     }
+    ]
+   },
+   {
+    "id": "rules",
+    "text": "„Proste. Płacisz wpisowe, a ja każę podnieść kratę Bramy Żywota – tunelem wychodzisz sam na piasek. Wygrasz – oddaję ci podwójnie, a do tego to, co należy się za odwagę. Walczy się po kolei: dziesięć walk, każda trudniejsza od poprzedniej. Kto przegra, może wrócić, kiedy rany się zagoją, i spróbować jeszcze raz – wpisowe płaci się od nowa.”\n\n„Ludzi tu nie zabijamy: kto ma dość, rzuca broń i tyle. Bestie walczą do końca – one nie umieją się poddać. Ty też nie zginiesz. Kiedy opadniesz z sił, pachołkowie z oszczepami wchodzą na piasek, a Halszka cię zszywa. Tylko że wtedy {g:przegrałeś|przegrałaś}. Krata unosi się po walce – wygranej czy przegranej – i wracasz do przedsionka o własnych siłach.”\n\n„Co z bestii zostanie, idzie do rzeźni – na ucztę, nie do twojego worka. I jeszcze jedno: czary bez Znamienia przed całymi trybunami to proszenie się o kłopoty. Inkwizytor Marek lubi turnieje.”",
+    "options": [
+     {
+      "text": "A zawody na Festiwalu?",
+      "next": "festival",
+      "once": false
+     },
+     {
+      "text": "Wróćmy do rozmowy.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "festival",
+    "text": "„Raz w roku, w pierwszym tygodniu Wichrznia, Festiwal Łowiecki. Wtedy na piasku są trzy zawody, każde raz na festiwal. Strzelanie do tarcz – tylko z łuku, elfy z Zielonej Grani wygrywają je od lat. Pieszy turniej rycerski na tępą broń – trzy walki pod rząd, bez czarów i bez strzał. I Próba Żywiołów dla tych, którzy noszą Znamię: kukły ciągnięte przez piasek, a ty masz je spalić, zamrozić albo roznieść, zanim dojadą.”\n\n„Wygrani dostają sakiewkę i trofeum, które da się nosić z dumą. I sławę – w Ligorcie pamięta się zwycięzców.”",
+    "options": [
+     {
+      "text": "Wróćmy do rozmowy.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "champion",
+    "text": "„Ulryk Kruk. Siedem lat bez porażki.” Gotfryd przesuwa palcem po bliźnie. „To on mi to zrobił, kiedy byłem Mistrzem. Zaczyna jak mur – tarcza, cierpliwość, krótkie cięcia. Kiedy zrobi się gorąco, odrzuca tarczę i robi się z niego wiatr ze stali. Do niego się nie dochodzi od razu, tylko przez dziewięć walk przed nim.”",
+    "options": [
+     {
+      "text": "Wróćmy do rozmowy.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "place",
+    "text": "„Amfiteatr stoi od czasów pierwszych królów. Płaskorzeźby na murach to bitwy Ligortu – oblężenie Kaldornu, wojna z krasnoludami, łowy na trolle. Turnieje są przy każdym większym święcie, a po nich uczta w ogrodach, aż do rana.”\n\n„Na Festiwal Łowiecki rycerze łapią w lasach bestie – wilki, niedźwiedzie, czasem trolla – i wypuszczają je tu, na piasek. Młodzi wojownicy dzień wcześniej odprawiają płomienne obrzędy Tigarusowi. Żeby wrócić z piasku na własnych nogach.”",
+    "options": [
+     {
+      "text": "Wróćmy do rozmowy.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "paid",
+    "text": "Gotfryd wsuwa ci sakiewkę. „Uczciwie zarobione. Następna walka czeka – jak zechcesz.”",
+    "options": [
+     {
+      "text": "Zapisz mnie na następną.",
+      "next": "end",
+      "act": "arena",
+      "once": false
+     },
+     {
+      "text": "Wróćmy do rozmowy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Do zobaczenia.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dlg_arena_medic",
+  "start": "start",
+  "profiles": [],
+  "nodes": [
+   {
+    "id": "start",
+    "text": "Kobieta w zakrwawionym fartuchu płucze w misce igły i nici. „{hello}. Halszka. Jak coś krwawi, to do mnie. Jak coś odpadło – też do mnie, tylko szybciej.”",
+    "options": [
+     {
+      "text": "Opatrz mnie. ({arenaheal})",
+      "next": "patched",
+      "cond": "arena_heal",
+      "act": "arena_heal",
+      "once": false
+     },
+     {
+      "text": "Nic mi nie jest.",
+      "next": "fine",
+      "cond": "!arena_heal",
+      "once": false
+     },
+     {
+      "text": "Co masz na sprzedaż?",
+      "next": "end",
+      "act": "shop",
+      "once": false
+     },
+     {
+      "text": "Długo tu pracujesz?",
+      "next": "about",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ],
+    "returnText": "Halszka wyciera ręce w fartuch. „Coś jeszcze?”"
+   },
+   {
+    "id": "patched",
+    "text": "Halszka przemywa rany czymś, co szczypie jak osa, zszywa, co trzeba, i obwiązuje resztę. „Gotowe. Nie dziękuj – {g:zapłaciłeś|zapłaciłaś}.”",
+    "options": [
+     {
+      "text": "Wróćmy do rozmowy.",
+      "next": "start",
+      "once": false
+     },
+     {
+      "text": "Bywaj.",
+      "next": "end",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "fine",
+    "text": "Halszka mierzy cię wzrokiem od stóp do głów. „Faktycznie, {g:cały|cała}. Na razie.”",
+    "options": [
+     {
+      "text": "Wróćmy do rozmowy.",
+      "next": "start",
+      "once": false
+     }
+    ]
+   },
+   {
+    "id": "about",
+    "text": "„Dwadzieścia lat. Zszywałam samego Gotfryda, kiedy Ulryk rozpłatał mu brodę. Najgorsi są ci, którzy wracają tego samego dnia. Rana się nie zagoi, jak nie dasz jej czasu – albo mojej igły.”",
+    "options": [
+     {
+      "text": "Wróćmy do rozmowy.",
+      "next": "start",
       "once": false
      }
     ]

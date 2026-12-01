@@ -65,6 +65,7 @@ namespace Arthalion
         internal int MonsterTurn(MonsterActor m)
         {
             if (m.companion) return CompanionTurn(m);
+            if (m.arena && (ArenaResolved || m.arenaRole != "fighter")) return 100;   // arena: cele nie walczą, po rozstrzygnięciu nikt
             if (m.summoner != null && m.summoner != player && (m.summoner.dead || !level.actors.Contains(m.summoner)))
             {
                 MarkDead(m);
@@ -285,6 +286,7 @@ namespace Arthalion
                 if (rng.Chance(0.3)) RandomStep(n, n.wanderRadius);
                 return 100;
             }
+            if (n.role == "spectator") return 100;   // widzowie Amfiteatru siedzą na ławach, choćby na piasku ryczały bestie
             // strażnicy bronią osady przed potworami
             if (n.role == "guard" || n.role == "king")
             {
@@ -303,7 +305,8 @@ namespace Arthalion
                 foreach (var o in level.actors)
                     if (!o.dead && o is MonsterActor mo && (mo.def.ai == "aggressive" || mo.aware) && !mo.summoned && P2.Cheb(o.Pos, n.Pos) <= 3) { StepAway(n, o.Pos); return 100; }
             }
-            if (n.role == "king" || n.paladin || n.role == "priest" || n.role == "innkeeper" || n.role == "smith" || n.role == "merchant" || n.role == "alchemist" || n.role == "captain" || n.role == "stablemaster")
+            if (n.role == "king" || n.paladin || n.role == "priest" || n.role == "innkeeper" || n.role == "smith" || n.role == "merchant" || n.role == "alchemist" || n.role == "captain" || n.role == "stablemaster"
+                || n.npcId == ArenaMasterId || n.npcId == ArenaMedicId)
             {
                 if (P2.Cheb(n.Pos, n.home) > 1) MoveToward(n, n.home);
                 return 100;
@@ -334,6 +337,7 @@ namespace Arthalion
             if (ab.target == "self")
             {
                 if (ab.radius > 0) return dist <= ab.radius && (hasDamage || firstEffect == null || !target.Has(firstEffect));
+                if (ab.heal > 0 && m.arena && m.Has("burning")) return false;   // arena: płonący troll nie zarasta ran
                 if (ab.heal > 0) return m.hp < m.maxHp * 0.6f;
                 if (ab.selfEffects.Count > 0) return !ab.selfEffects.Exists(e => m.Has(e.status));
                 return false;

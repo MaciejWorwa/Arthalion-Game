@@ -24,7 +24,7 @@ Wybieraj własną drogę przez zadania. Na Hebanowych Moczarach możesz zapolowa
 
 ## Wykorzystaj teren w walce
 
-Walcz turowo na siatce. Skradaj się, zastawiaj pułapki, szukaj czystej linii strzału i dobieraj uzbrojenie do przeciwnika. Poluj na niebezpieczne bestie, staw czoła nieumarłym albo omiń starcie, jeśli wolisz zachować siły na dalszą drogę. Napotkane stworzenia poznasz bliżej w bestiariuszu.
+Walcz turowo na siatce. Skradaj się, zastawiaj pułapki, szukaj czystej linii strzału i dobieraj uzbrojenie do przeciwnika. Poluj na niebezpieczne bestie, staw czoła nieumarłym albo omiń starcie, jeśli wolisz zachować siły na dalszą drogę. Napotkane stworzenia poznasz bliżej w bestiariuszu. W Amfiteatrze Kaldornu zmierzysz się z dziesięcioma coraz groźniejszymi przeciwnikami – od karczemnego rębajły po Mistrza Areny – a w czasie Festiwalu Łowieckiego staniesz do zawodów łuczniczych, turnieju rycerskiego i Próby Żywiołów.
 
 ## Magia ma swoją cenę
 

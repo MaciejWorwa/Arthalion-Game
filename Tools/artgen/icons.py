@@ -449,6 +449,10 @@ GLYPH_RULES = [
     ('m_ember_feathers', lambda c: (g_feather(c, (255, 120, 60, 255)), mini(g_flame)(c))), ('m_flame_ring', lambda c: (g_ring(c, (255, 110, 40, 255)), mini(g_feather, 0, 0)(c))),
     ('m_tribal_brew', lambda c: (g_flask(c, (190, 60, 50, 255)), mini(g_plus)(c))), ('m_frost_claw', lambda c: (g_claws(c, (210, 245, 255, 255)), mini(g_flake)(c))),
     ('m_pheromone_brew', lambda c: (g_flask(c, (200, 160, 230, 255)), mini(g_web, 0, 0)(c))),
+    # część 79: przeciwnicy Amfiteatru
+    ('m_bear_roar', lambda c: (g_lips(c, (175, 105, 85, 255)), g_burst(c, (235, 190, 130, 255)), mini(g_claws, 0, 16)(c))),
+    ('m_steel_whirl', lambda c: (g_swirl(c, (215, 222, 235, 255)), mini(g_sword, 8, 8)(c), mini(g_drop, 0, 16)(c))),
+    ('m_crippling_shot', lambda c: (g_arrow(c, 1, (235, 225, 200, 255)), mini(g_boot, 0, 16)(c))),
 ]
 
 

@@ -11,7 +11,7 @@ class Program {
     for (var d = new DirectoryInfo(AppContext.BaseDirectory); d != null; d = d.Parent) { var c = Path.Combine(d.FullName, "Assets", "Resources", "Arthalion", "Data"); if (Directory.Exists(c)) { dir = c; break; } }
     var db = new GameDB(); db.Load(Directory.GetFiles(dir, "*.json").OrderBy(f => f).Select(f => new KeyValuePair<string,string>(Path.GetFileNameWithoutExtension(f), File.ReadAllText(f))));
     int seeds = args.Length > 0 ? int.Parse(args[0]) : 6, per = args.Length > 1 ? int.Parse(args[1]) : 250;
-    var errors = new Dictionary<string,int>(); int total = 0;
+    var errors = new Dictionary<string,int>(); int total = 0, arenaStarts = 0, arenaClaims = 0;
     var locs = db.locations.Values.Where(l => string.IsNullOrEmpty(l.reqFlag)).Select(l => l.id).ToList();
     var races = db.races.Values.Where(r => r.playable).Select(r => r.id).ToList();
     var profs = db.professions.Values.Where(p => p.id != "general").Select(p => p.id).ToList();
@@ -24,7 +24,9 @@ class Program {
       g.AddItem("ration", 30, false); g.state.pc.gold = 5000;
       var species = Companions.Table.Keys.ToList();
       g.state.companion = new CompanionState { species = species[s % species.Count], name = "Fuzz", bond = 40 };
-      foreach (var loc in locs.OrderBy(x => rnd.Next()).Take(18)) {
+      var order = locs.OrderBy(x => rnd.Next()).Take(18).ToList();
+      if (s % 2 == 0 && !order.Contains(Game.ArenaLocation)) order[0] = Game.ArenaLocation;   // część 79: Amfiteatr w co drugim przebiegu
+      foreach (var loc in order) {
         string lastWhat = null;
         void Try(string what, Action a) { lastWhat = what; try { a(); total++; } catch (Exception e) { var key = what + ": " + e.GetType().Name + " " + e.Message + "\n" + string.Join("\n", (e.StackTrace ?? "").Split('\n').Take(4)); errors[key] = errors.TryGetValue(key, out var c) ? c + 1 : 1; } }
         Try("enter " + loc, () => g.EnterLocation(loc, "edge"));
@@ -32,7 +34,7 @@ class Program {
           if (g.gameOver) break;
           if (g.state.mode != "local" || g.level == null) { Try("reenter", () => g.EnterLocation(loc, "edge")); continue; }
           g.state.pc.hp = Math.Max(g.state.pc.hp, 15);
-          int k = rnd.Next(33);
+          int k = rnd.Next(loc == Game.ArenaLocation ? 36 : 33);
           var lv = g.level; var p = g.player.Pos;
           P2 near = new P2(p.x + rnd.Next(7) - 3, p.y + rnd.Next(7) - 3);
           if (g.dialogue != null) { var dl = g.dialogue; Try("dialog " + dl.def.id + "/" + dl.node?.id, () => { if (dl.options.Count > 0) g.ChooseOption(rnd.Next(dl.options.Count)); else g.EndDialogue(); }); continue; }
@@ -89,6 +91,25 @@ class Program {
                        if (g.Companion != null && g.CompanionActor != null && g.Companion.wounded && g.CompanionActor.hp > g.CompanionActor.maxHp) throw new Exception("zdrowie towarzysza");
                      }); break;
             case 21: Try("save/load", () => { if (rnd.Next(10) == 0) { var js = g.SaveToJson(); var g2 = new Game(db); g2.LoadFromJson(js); } }); break;
+            case 33: case 34: case 35: Try("arena", () => {
+                       int o = rnd.Next(8);
+                       if (g.ArenaRewardPending && rnd.Next(2) == 0) { g.ArenaClaimReward(); arenaClaims++; return; }
+                       if (o == 0) g.state.time.dayOfYearStart = 6 * Calendar.DaysPerMonth + rnd.Next(7) - g.state.time.day;   // Festiwal Łowiecki
+                       if (g.ArenaBoutNow == null && g.player.y < 33 && rnd.Next(2) == 0) { g.player.x = 24; g.player.y = 34; }   // przedsionek – tam przyjmuje zapisy Mistrz Igrzysk
+                       else if (g.ArenaBoutNow != null && !g.ArenaBoutNow.started && rnd.Next(2) == 0) { g.player.x = 24; g.player.y = 24; g.Wait(); return; }   // przejście przez kratę
+                       if (g.ArenaBoutNow == null)
+                       {
+                         g.state.pc.hp = g.stats.MaxHp; g.state.pc.gold = Math.Max(g.state.pc.gold, 3000);
+                         arenaStarts++;
+                         if (o <= 1) g.ArenaStartContest(Game.ArenaContests[rnd.Next(Game.ArenaContests.Length)].id);
+                         else g.ArenaStartTier(Math.Min(Game.ArenaTiers.Length, 1 + rnd.Next(g.ArenaBeaten + 1)));
+                         if (o == 7 && g.state.arena != null) g.state.arena.beaten = Math.Min(10, g.state.arena.beaten + 3);
+                       }
+                       else if (o == 2) { foreach (var f in lv.actors.OfType<MonsterActor>().Where(m => m.arena && !m.dead).ToList()) g.ApplyDamage(f, rnd.Next(3) == 0 ? 9999 : 20, "fire", g.player); g.Wait(); }
+                       else if (o == 3) { g.ApplyDamage(g.player, rnd.Next(2) == 0 ? 9999 : 25, "cut", null); g.Wait(); }
+                       else if (o == 4) { var t = lv.actors.OfType<MonsterActor>().FirstOrDefault(m => m.arena && !m.dead); if (t != null) g.ShootAt(t.Pos); }
+                       else g.Wait();
+                     }); break;
           }
           // stosy w plecaku po każdej akcji: nie więcej niż limit (zwykłe egzemplarze)
           foreach (var st in g.state.pc.inventory)
@@ -99,7 +120,7 @@ class Program {
         if (g.dialogue != null) g.EndDialogue();
       }
     }
-    Console.WriteLine($"akcji: {total}, różnych błędów: {errors.Count}");
+    Console.WriteLine($"akcji: {total}, różnych błędów: {errors.Count}" + (arenaStarts > 0 ? $" (Amfiteatr: {arenaStarts} prób wejścia na piasek, {arenaClaims} odebranych nagród)" : ""));
     foreach (var kv in errors.OrderByDescending(x => x.Value)) Console.WriteLine($"[{kv.Value}x] {kv.Key}\n");
     return errors.Count == 0 ? 0 : 1;
   }

@@ -288,6 +288,41 @@ namespace Arthalion
         public RaidState raid;             // trwający napad na osadę (null = brak)
         public int lastRaidDay = -1000;    // dzień ostatniego napadu (dowolnej osady)
         public Dictionary<string, int> raidDays = new Dictionary<string, int>();   // osada → dzień ostatniego napadu
+        public ArenaState arena;           // Amfiteatr w Kaldornie (null = jeszcze nie walczył)
+    }
+
+    /// <summary>Amfiteatr w Kaldornie (Core/GameArena.cs): postęp w drabince walk, wygrane do odebrania, zawody festiwalowe.</summary>
+    [Serializable]
+    public class ArenaState
+    {
+        public int beaten;                 // ile kolejnych walk wygrano (0–10; 10 = Mistrz Areny)
+        public int wins, defeats;
+        public Dictionary<string, int> losses = new Dictionary<string, int>();   // walka (1–10) → porażki
+        public ArenaBout bout;             // trwająca walka albo zawody (null = brak)
+        public bool gateOpen;              // po walce krata stoi otwarta, dopóki gracz nie wróci do przedsionka
+        public int pendingGold, pendingXp, pendingTier;   // wygrana do odebrania u Mistrza Igrzysk
+        public string pendingPrize;        // trofeum zawodów do odebrania
+        public int championDay = -1;       // dzień odebrania tytułu Mistrza Areny
+        public Dictionary<string, int> festivalYear = new Dictionary<string, int>();     // zawody → rok ostatniego startu
+        public Dictionary<string, int> festivalPlaces = new Dictionary<string, int>();   // "zawody_miejsce" → ile razy
+        public List<string> trophies = new List<string>();   // zawody, za które dostał już trofeum
+    }
+
+    /// <summary>Trwająca walka na piasku Amfiteatru (kind: tier, tourney, archery, magic).</summary>
+    [Serializable]
+    public class ArenaBout
+    {
+        public string kind;
+        public int tier;                   // walka 1–10
+        public int level;                  // poziom przeciwników (w zawodach – poziom postaci przy zapisie)
+        public int stake;
+        public bool rematch;               // powtórka po zdobyciu tytułu (bez PD)
+        public int startDay;
+        public bool started;               // false – zapisany, czeka na przejście kraty na piasek; true – walka trwa
+        public string result;              // null, "win", "lose", "done" – rozstrzygane, gdy przyjdzie kolej gracza
+        public int companionStay = -1;     // tryb towarzysza przed walką (−1 – bez towarzysza)
+        public int score, rounds, roundsMax, round, wave, spawnSeq, downThisRound;
+        public bool heresyNoted;           // trybuny już widziały czary bez Znamienia w tej walce
     }
 
     /// <summary>Trwający napad na osadę, w której jest gracz (Core/GameRaids.cs).</summary>

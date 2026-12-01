@@ -62,3 +62,7 @@ print("post ok", len(items), len(ab))
 # Część 76: Ithrael Vaelir (Tharwern), Thrandur Kościarz (Grody Drimharów), zadania „Kły Prastarych” i „Tablice Drakdornu” – dane w forge_data.py
 import forge_data
 forge_data.apply(load, save)
+
+# Część 79: Amfiteatr w Kaldornie – przeciwnicy areny, Mistrz Igrzysk i cyrulik, nagrody, kwestie widzów – dane w arena_data.py
+import arena_data
+arena_data.apply(load, save)

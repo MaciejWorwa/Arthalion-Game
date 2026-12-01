@@ -225,6 +225,9 @@ namespace Arthalion
                 case "house": return HouseOwned(string.IsNullOrEmpty(arg) ? state.location : arg);
                 case "festival": { var fe = CurrentFestival(); return fe != null && (string.IsNullOrEmpty(arg) || fe.id == arg); }
                 case "fair": return FairHere;
+                case "arena_reward": return ArenaRewardPending;   // Amfiteatr: wygrana do odebrania u Mistrza Igrzysk
+                case "arena_champion": return ArenaChampion;
+                case "arena_heal": return ArenaHealNeeded;
                 case "housefurn": return HasFurniture(state.location, arg);
                 case "wield":
                     {
@@ -461,6 +464,9 @@ namespace Arthalion
                 case "buy_house": BuyHouse(); break;
                 case "scenario": StartScenario(arg); break;
                 case "contest": FairContest(arg); break;
+                case "arena": OnOpenScreen?.Invoke(arg == "festival" ? "arena_festival" : "arena"); EndDialogue(); break;
+                case "arena_reward": ArenaClaimReward(); break;
+                case "arena_heal": ArenaMedic(); break;
                 case "buy_furn": BuyFurniture(arg); break;
                 case "home_sleep": EndDialogue(); SleepAtHome(); break;
                 case "seal_grove": SealArendaGrove(); break;
@@ -1222,6 +1228,7 @@ namespace Arthalion
             if (t.Contains("{goblin_haggle}")) t = t.Replace("{goblin_haggle}", GoblinHaggleChance() + "%");
             if (t.Contains("{goblin_deal}")) t = t.Replace("{goblin_deal}", GoblinDealText());
             if (t.Contains("{goblin_price:")) t = System.Text.RegularExpressions.Regex.Replace(t, @"\{goblin_price:(\d+)\}", mm => TrinketCount(GoblinPrice(int.Parse(mm.Groups[1].Value))));
+            if (t.Contains("{arenaheal}")) t = t.Replace("{arenaheal}", Money(ArenaHealPrice()));
             if (t.Contains("{fine}")) { var fl = db.Location(state.location); t = t.Replace("{fine}", fl?.kingdom != null ? Money(WantedFine(fl.kingdom)) : "grzywna"); }
             if (t.Contains("{house") || t.Contains("{furn")) t = SubstituteHouse(t);
             if (t.Contains("{fairnews}")) t = t.Replace("{fairnews}", FairNews());

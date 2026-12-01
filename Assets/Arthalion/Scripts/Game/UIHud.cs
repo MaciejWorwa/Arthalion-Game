@@ -75,6 +75,7 @@ namespace Arthalion.UnityGame
                 case Panel.Prophecy: DrawProphecy(); break;
                 case Panel.Arrest: DrawArrest(); break;
                 case Panel.Storage: DrawStorage(); break;
+                case Panel.Arena: DrawArena(); break;
             }
             if (renameModal) currentEvent.type = eventType;
             DrawRenamePopup();
@@ -260,7 +261,7 @@ namespace Arthalion.UnityGame
             var c = game.state.pc;
             var stt = game.stats;
             // starcie z celem: stan sceny u góry ekranu (wóz, posłaniec, rytuał i przewodnik)
-            string scenLine = game.ScenarioStatus();
+            string scenLine = game.ScenarioStatus() ?? game.ArenaStatus();   // starcie z celem albo walka na arenie
             if (scenLine != null)
             {
                 var sr = new Rect(VW / 2 - 300, 8, 600, 30);

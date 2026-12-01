@@ -711,6 +711,20 @@ def build(db_monsters):
     M['dune_guard_nahir'] = lambda: hm('dune_guard_nahir', 'elf', '#c88e62', '#382d29', dict(shirt='#b39867', style='leather', pants='#887453', boots='#614d35', hat='hood', hat_col='#e0c38f', weapon='spear', belt='#43748b'))
     M['last_powdermaster'] = lambda: hm('last_powdermaster', 'gnome', '#b49b7d', '#a8a195', dict(shirt='#665e48', style='apron', pants='#4e4d51', boots='#403430', hat='bandana', hat_col='#835245', weapon='arquebus', belt='#b27a46'), hs='bald', beard='short')
     M['merchant_wagon'] = lambda: wagon()
+    # --- Amfiteatr w Kaldornie (część 79): gladiatorzy, rycerze turnieju, cele zawodów
+    M['arena_brawler'] = lambda: hm('arena_brawler', 'human', '#d9a37c', '#5a3a22', dict(shirt='#8a6a44', style='rags', bare_arms=True, pants='#5a4632', boots='#3a2a1c', weapon='mace', weapon_col='#7a5a3a', belt='#3a2a18'), hs='bald', beard='full')
+    M['arena_retiarius'] = lambda: arena_net(hm('arena_retiarius', 'human', '#c99673', '#2a1d14', dict(shirt='#a08060', style='leather', bare_arms=True, pants='#6a4a30', boots='#4a3424', weapon='spear', weapon_col='#c0c4cc', belt='#8a6a3a'), beard='short'))
+    M['arena_murmillo'] = lambda: hm('arena_murmillo', 'human', '#d9a37c', '#3a2a1a', dict(shirt='#8a8e98', style='chain', bare_arms=True, pants='#6a4a30', boots='#4a3424', hat='helm', hat_col='#a0a4ae', weapon='sword', offhand='shield_round', offhand_col='#8a2a20', belt='#5a3a1e'))
+    M['arena_archer'] = lambda: hm('arena_archer', 'elf', '#f1d2b8', '#e0c070', dict(shirt='#4a6a3a', style='leather', sleeve='#3e5a30', pants='#5a4a30', boots='#3a2a1c', hat='feather_cap', hat_col='#3a5a2a', weapon='bow', back='quiver', belt='#6a4a2a'), hs='long', female=True)
+    M['arena_knight'] = lambda: hm('arena_knight', 'human', '#f1c7a5', '#6a4a2a', dict(shirt='#b8bcc6', style='plate', sleeve='#a4a8b2', trim='#d8b040', pants='#8a8e98', boots='#5a5a64', hat='helm', hat_col='#c4c8d2', weapon='sword', offhand='shield_kite', offhand_col='#2a5a2a', cape='#2a5a2a', cape_trim='#d8b040', belt='#c8a040'))
+    M['arena_fire_priest'] = lambda: hm('arena_fire_priest', 'human', '#c99673', '#1a1410', dict(shirt='#a0301a', style='robe', sleeve='#8a2a18', pants='#5a1a10', boots='#3a1a10', trim='#ffb040', weapon='staff_orb', weapon_col='#ff8a30', belt='#e0a040'), hs='bald', beard='short')
+    M['arena_champion'] = lambda: hm('arena_champion', 'human', '#d9a37c', '#1a1410', dict(shirt='#3a3a40', style='chain', sleeve='#4a4a50', trim='#c03030', pants='#2a2420', boots='#1e1814', hat='helm', hat_col='#2a2a30', weapon='sword', weapon_col='#d8dce4', offhand='shield_round', offhand_col='#1a1a1e', cape='#8a1a1a', cape_trim='#1a1a1e', belt='#c8a040'), beard='full')
+    M['arena_tourney_1'] = lambda: hm('arena_tourney_1', 'human', '#f1c7a5', '#c8b070', dict(shirt='#c4c8d2', style='plate', sleeve='#b0b4be', trim='#3a6ab0', pants='#9498a2', boots='#5a5a64', hat='helm', hat_col='#d0d4de', weapon='mace', weapon_col='#a0a4ae', offhand='shield_kite', offhand_col='#f0ece0', cape='#3a6ab0', cape_trim='#f0ece0', belt='#c8a040'))
+    M['arena_tourney_2'] = lambda: hm('arena_tourney_2', 'human', '#d9a37c', '#7a4a22', dict(shirt='#a8acb6', style='plate', sleeve='#9498a2', trim='#a02828', pants='#7a7e88', boots='#4a4a54', hat='helm', hat_col='#9ca0aa', weapon='greatsword', weapon_col='#b8bcc6', cape='#8a1e1e', cape_trim='#e0c060', belt='#6a4a2a'))
+    M['arena_tourney_3'] = lambda: hm('arena_tourney_3', 'human', '#f1c7a5', '#2a1d14', dict(shirt='#b8bcc6', style='plate', sleeve='#a4a8b2', trim='#e0c060', pants='#8a8e98', boots='#5a5a64', hat='helm', hat_col='#c4c8d2', weapon='spear', weapon_col='#d8c060', offhand='shield_kite', offhand_col='#d8b040', cape='#3a6a3a', cape_trim='#e0c060', belt='#c8a040'))
+    M['arena_target'] = arena_target
+    M['arena_target_boar'] = lambda: quad('arena_target_boar', '#a07a4a', None, leg=4, snout=4, ears='pointy', tail='thin', bulk=1.1, tusks='up', mane='#6a4a2a', eye=(40, 30, 20, 255))
+    M['arena_chochol'] = arena_chochol
     M.update(creatures.OVERRIDES)
     n = 0
     for m in db_monsters:
@@ -726,6 +740,55 @@ def build(db_monsters):
         c.save('actors', spr)
         n += 1
     return n
+
+
+def arena_net(c):
+    """Sieć retiariusa zwinięta w lewej dłoni (od strony widza – lewa krawędź postaci)."""
+    rope = (210, 196, 160, 255)
+    for k in range(5):
+        c.line(3 + k, 16, 1 + k * 2, 24, rope)
+    for y in (18, 21, 24):
+        c.hline(1, 10, y, (180, 166, 130, 255))
+    c.outline(k=0.28)
+    return c
+
+
+def arena_target():
+    """Słomiana tarcza na drewnianym stojaku, z czerwonym kołem (zawody łucznicze w Amfiteatrze)."""
+    c = Canvas(32, 32)
+    wood = ramp((118, 84, 50, 255), 4, 0.35)
+    straw = ramp((214, 184, 104, 255), 5, 0.32)
+    c.shadow(16, 29.5, 9, 2, 70)
+    c.thick(11, 29, 14, 12, wood[1], 2); c.thick(21, 29, 18, 12, wood[2], 2)
+    c.blob(16, 15, 9, 9, straw)
+    for r, col in ((7, (240, 232, 214, 255)), (5, (196, 40, 34, 255)), (3, (240, 232, 214, 255)), (1.5, (196, 40, 34, 255))):
+        c.ellipse(16, 15, r, r, col)
+    for k in range(6):
+        c.px(9 + k * 3, 7 + (k % 2), straw[4])
+    c.outline(k=0.35)
+    return c
+
+
+def arena_chochol():
+    """Słomiany chochoł na drewnianych saniach – cel Próby Żywiołów (warianty nasączony/okuty to odcień w danych)."""
+    c = Canvas(32, 32)
+    wood = ramp((112, 80, 48, 255), 4, 0.35)
+    straw = ramp((206, 176, 96, 255), 5, 0.34)
+    c.shadow(16, 29.5, 10, 2, 70)
+    c.rect(7, 27, 25, 28, wood[1]); c.line(6, 26, 8, 28, wood[2]); c.line(24, 28, 26, 26, wood[2])
+    c.vline(16, 10, 27, wood[2])
+    body = c.mask_poly([(11, 12), (21, 12), (24, 26), (8, 26)])
+    c.shaded(body, straw)
+    c.blob(16, 8, 4.5, 4.5, straw)
+    c.thick(8, 15, 24, 15, straw[1], 2)
+    for x in range(9, 24, 3):
+        c.line(x, 18, x + 1, 25, straw[0])
+    c.hline(12, 20, 13, (150, 110, 60, 255))
+    c.px(14, 8, (60, 40, 30, 255)); c.px(18, 8, (60, 40, 30, 255))
+    for k in range(5):
+        c.px(12 + k * 2, 3 + (k % 2), straw[4])
+    c.outline(k=0.35)
+    return c
 
 
 def wagon():

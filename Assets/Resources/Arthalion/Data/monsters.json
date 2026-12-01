@@ -6655,5 +6655,872 @@
    "deathScript": "flag:gnatozerca_dead",
    "light": 0,
    "wiki": "Troll"
+  },
+  {
+   "id": "arena_brawler",
+   "name": "Bartold Kij",
+   "desc": "Rębajło z karczm Podgrodzia. Wali pałką na odlew i rzadko trafia, ale jak trafi, to ziemia się chwieje.",
+   "level": 2,
+   "hp": 44,
+   "attack": {
+    "min": 3,
+    "max": 8,
+    "type": "blunt"
+   },
+   "acc": 70,
+   "evasion": 6,
+   "armor": 0,
+   "speed": 100,
+   "sight": 12,
+   "ai": "aggressive",
+   "tags": [
+    "humanoid",
+    "arena"
+   ],
+   "loot": [],
+   "xp": 0,
+   "resist": {},
+   "abilities": [
+    "power_strike"
+   ],
+   "abilityChance": 0.25,
+   "onHit": [],
+   "gold": 0,
+   "nightOnly": false,
+   "fullMoonOnly": false,
+   "camouflage": false,
+   "ranged": 0,
+   "summons": [],
+   "scale": 1.0,
+   "light": 0
+  },
+  {
+   "id": "arena_wolf",
+   "name": "Wilk z klatki",
+   "desc": "Wilk złapany w Wilczych Borach na Festiwal. Głodny i rozdrażniony klatką.",
+   "level": 3,
+   "hp": 24,
+   "attack": {
+    "min": 3,
+    "max": 7,
+    "type": "cut"
+   },
+   "acc": 77,
+   "evasion": 12,
+   "armor": 0,
+   "speed": 125,
+   "sight": 12,
+   "ai": "aggressive",
+   "tags": [
+    "beast",
+    "pack",
+    "arena"
+   ],
+   "loot": [],
+   "xp": 0,
+   "resist": {},
+   "abilities": [],
+   "abilityChance": 0.1,
+   "onHit": [],
+   "gold": 0,
+   "nightOnly": false,
+   "fullMoonOnly": false,
+   "camouflage": false,
+   "ranged": 0,
+   "summons": [],
+   "scale": 1.0,
+   "light": 0,
+   "sprite": "wolf"
+  },
+  {
+   "id": "arena_wolf_alpha",
+   "name": "Basior z Wilczych Borów",
+   "desc": "Przewodnik watahy, siwy na pysku. Gdy padnie, reszcie odechciewa się walki.",
+   "level": 4,
+   "hp": 36,
+   "attack": {
+    "min": 4,
+    "max": 9,
+    "type": "cut"
+   },
+   "acc": 79,
+   "evasion": 12,
+   "armor": 0,
+   "speed": 125,
+   "sight": 12,
+   "ai": "aggressive",
+   "tags": [
+    "beast",
+    "pack",
+    "arena"
+   ],
+   "loot": [],
+   "xp": 0,
+   "resist": {},
+   "abilities": [
+    "m_howl",
+    "m_bleed_claws"
+   ],
+   "abilityChance": 0.3,
+   "onHit": [],
+   "gold": 0,
+   "nightOnly": false,
+   "fullMoonOnly": false,
+   "camouflage": false,
+   "ranged": 0,
+   "summons": [],
+   "scale": 1.15,
+   "light": 0,
+   "color": "#c9c3bc",
+   "sprite": "wolf"
+  },
+  {
+   "id": "arena_retiarius",
+   "name": "Jarost Sieciarz",
+   "desc": "Zawodowy gladiator z siecią i trójzębem. Lekki, szybki, unika ciosów – i czeka, aż się zaplączesz.",
+   "level": 5,
+   "hp": 50,
+   "attack": {
+    "min": 5,
+    "max": 10,
+    "type": "pierce"
+   },
+   "acc": 80,
+   "evasion": 16,
+   "armor": 0,
+   "speed": 110,
+   "sight": 12,
+   "ai": "aggressive",
+   "tags": [
+    "humanoid",
+    "arena"
+   ],
+   "loot": [],
+   "xp": 0,
+   "resist": {},
+   "abilities": [
+    "m_web",
+    "hamstring"
+   ],
+   "abilityChance": 0.35,
+   "onHit": [],
+   "gold": 0,
+   "nightOnly": false,
+   "fullMoonOnly": false,
+   "camouflage": false,
+   "ranged": 0,
+   "summons": [],
+   "scale": 1.0,
+   "light": 0
+  },
+  {
+   "id": "arena_murmillo",
+   "name": "Dobran Tarczownik",
+   "desc": "Brat Jarosta. Ciężka tarcza, krótki miecz i cierpliwość muru – osłania brata, dopóki ten zarzuca sieć.",
+   "level": 5,
+   "hp": 70,
+   "attack": {
+    "min": 5,
+    "max": 10,
+    "type": "cut"
+   },
+   "acc": 76,
+   "evasion": 4,
+   "armor": 4,
+   "speed": 95,
+   "sight": 12,
+   "ai": "aggressive",
+   "tags": [
+    "humanoid",
+    "arena"
+   ],
+   "loot": [],
+   "xp": 0,
+   "resist": {},
+   "abilities": [
+    "shield_bash",
+    "defensive_stance"
+   ],
+   "abilityChance": 0.3,
+   "onHit": [],
+   "gold": 0,
+   "nightOnly": false,
+   "fullMoonOnly": false,
+   "camouflage": false,
+   "ranged": 0,
+   "summons": [],
+   "scale": 1.0,
+   "light": 0
+  },
+  {
+   "id": "arena_bear",
+   "name": "Stary Grzmot",
+   "desc": "Niedźwiedź z Bezkresnej Puszczy, ulubieniec trybun. Pół ucha stracił w walce z trollem, drugie pół – z poprzednim śmiałkiem.",
+   "level": 6,
+   "hp": 100,
+   "attack": {
+    "min": 9,
+    "max": 17,
+    "type": "cut"
+   },
+   "acc": 77,
+   "evasion": 3,
+   "armor": 2,
+   "speed": 100,
+   "sight": 12,
+   "ai": "aggressive",
+   "tags": [
+    "beast",
+    "solitary",
+    "arena"
+   ],
+   "loot": [],
+   "xp": 0,
+   "resist": {},
+   "abilities": [
+    "m_bleed_claws",
+    "m_bear_roar"
+   ],
+   "abilityChance": 0.3,
+   "onHit": [],
+   "gold": 0,
+   "nightOnly": false,
+   "fullMoonOnly": false,
+   "camouflage": false,
+   "ranged": 0,
+   "summons": [],
+   "scale": 1.25,
+   "light": 0,
+   "color": "#b49c88",
+   "sprite": "bear"
+  },
+  {
+   "id": "arena_archer",
+   "name": "Faelith Wiatrogon",
+   "desc": "Elfka z Zielonej Grani, która zamiast zawodów strzeleckich wybrała piasek. Nie da się do siebie podejść i nie pozwala złapać tchu.",
+   "level": 7,
+   "hp": 70,
+   "attack": {
+    "min": 7,
+    "max": 12,
+    "type": "pierce"
+   },
+   "acc": 84,
+   "evasion": 18,
+   "armor": 1,
+   "speed": 110,
+   "sight": 12,
+   "ai": "aggressive",
+   "tags": [
+    "humanoid",
+    "arena"
+   ],
+   "loot": [],
+   "xp": 0,
+   "resist": {},
+   "abilities": [
+    "m_crippling_shot",
+    "double_shot",
+    "aimed_shot"
+   ],
+   "abilityChance": 0.35,
+   "onHit": [],
+   "gold": 0,
+   "nightOnly": false,
+   "fullMoonOnly": false,
+   "camouflage": false,
+   "ranged": 7,
+   "summons": [],
+   "scale": 1.0,
+   "light": 0,
+   "projectile": "arrow"
+  },
+  {
+   "id": "arena_spider_queen",
+   "name": "Królowa Kokonów",
+   "desc": "Olbrzymia pajęczyca z jaskiń pod Wilczymi Borami, większa niż koń. Pod odwłokiem nosi młode i wypuszcza je, gdy robi się gorąco.",
+   "level": 8,
+   "hp": 120,
+   "attack": {
+    "min": 8,
+    "max": 15,
+    "type": "pierce"
+   },
+   "acc": 80,
+   "evasion": 8,
+   "armor": 2,
+   "speed": 105,
+   "sight": 12,
+   "ai": "aggressive",
+   "tags": [
+    "beast",
+    "darkvision",
+    "arena"
+   ],
+   "loot": [],
+   "xp": 0,
+   "resist": {
+    "poison": 0.5
+   },
+   "abilities": [
+    "m_web",
+    "m_poison_spit"
+   ],
+   "abilityChance": 0.3,
+   "onHit": [
+    {
+     "status": "poison",
+     "duration": 12,
+     "chance": 0.35,
+     "power": 1
+    }
+   ],
+   "gold": 0,
+   "nightOnly": false,
+   "fullMoonOnly": false,
+   "camouflage": false,
+   "ranged": 0,
+   "summons": [
+    "arena_spiderling"
+   ],
+   "scale": 1.5,
+   "light": 0,
+   "color": "#e6dccf",
+   "sprite": "giant_spider"
+  },
+  {
+   "id": "arena_spiderling",
+   "name": "Pajęczy pomiot",
+   "desc": "Młode Królowej Kokonów – wielkości psa i równie zajadłe.",
+   "level": 2,
+   "hp": 14,
+   "attack": {
+    "min": 3,
+    "max": 6,
+    "type": "pierce"
+   },
+   "acc": 76,
+   "evasion": 12,
+   "armor": 0,
+   "speed": 120,
+   "sight": 12,
+   "ai": "aggressive",
+   "tags": [
+    "beast",
+    "arena"
+   ],
+   "loot": [],
+   "xp": 0,
+   "resist": {},
+   "abilities": [],
+   "abilityChance": 0.0,
+   "onHit": [
+    {
+     "status": "poison",
+     "duration": 8,
+     "chance": 0.3,
+     "power": 1
+    }
+   ],
+   "gold": 0,
+   "nightOnly": false,
+   "fullMoonOnly": false,
+   "camouflage": false,
+   "ranged": 0,
+   "summons": [],
+   "scale": 0.7,
+   "light": 0,
+   "color": "#d8cfc2",
+   "sprite": "giant_spider"
+  },
+  {
+   "id": "arena_troll",
+   "name": "Mchobrody",
+   "desc": "Troll leśny złowiony w sieci przez nagonkę z Festiwalu. Rany zarastają mu w oczach – chyba że je przypalić.",
+   "level": 9,
+   "hp": 155,
+   "attack": {
+    "min": 13,
+    "max": 23,
+    "type": "blunt"
+   },
+   "acc": 76,
+   "evasion": 3,
+   "armor": 3,
+   "speed": 95,
+   "sight": 12,
+   "ai": "aggressive",
+   "tags": [
+    "monster",
+    "solitary",
+    "arena"
+   ],
+   "loot": [],
+   "xp": 0,
+   "resist": {
+    "fire": -0.4
+   },
+   "abilities": [
+    "m_regrow",
+    "m_hurl_rock",
+    "m_stomp"
+   ],
+   "abilityChance": 0.3,
+   "onHit": [],
+   "gold": 0,
+   "nightOnly": false,
+   "fullMoonOnly": false,
+   "camouflage": false,
+   "ranged": 0,
+   "summons": [],
+   "scale": 1.15,
+   "light": 0,
+   "color": "#c8d4b0",
+   "sprite": "forest_troll"
+  },
+  {
+   "id": "arena_knight",
+   "name": "Ser Otmar z Akademii Rycerskiej",
+   "desc": "Nauczyciel szermierki z Akademii Rycerskiej, w pełnej płycie. Na arenę wychodzi, żeby przypomnieć uczniom, czym jest pokora.",
+   "level": 11,
+   "hp": 200,
+   "attack": {
+    "min": 13,
+    "max": 22,
+    "type": "cut"
+   },
+   "acc": 84,
+   "evasion": 4,
+   "armor": 8,
+   "speed": 95,
+   "sight": 12,
+   "ai": "aggressive",
+   "tags": [
+    "humanoid",
+    "arena"
+   ],
+   "loot": [],
+   "xp": 0,
+   "resist": {},
+   "abilities": [
+    "charge",
+    "shield_bash",
+    "defensive_stance"
+   ],
+   "abilityChance": 0.3,
+   "onHit": [],
+   "gold": 0,
+   "nightOnly": false,
+   "fullMoonOnly": false,
+   "camouflage": false,
+   "ranged": 0,
+   "summons": [],
+   "scale": 1.0,
+   "light": 0
+  },
+  {
+   "id": "arena_fire_priest",
+   "name": "Brat Żarogniew",
+   "desc": "Kapłan Tigarusa, który przed każdym turniejem odprawia płomienne rytuały – i sam wychodzi na piasek, żeby sprawdzić, czy bóg go słucha.",
+   "level": 12,
+   "hp": 160,
+   "attack": {
+    "min": 10,
+    "max": 17,
+    "type": "fire"
+   },
+   "acc": 82,
+   "evasion": 8,
+   "armor": 2,
+   "speed": 100,
+   "sight": 12,
+   "ai": "aggressive",
+   "tags": [
+    "humanoid",
+    "caster",
+    "arena"
+   ],
+   "loot": [],
+   "xp": 0,
+   "resist": {
+    "fire": 0.4,
+    "ice": -0.25,
+    "water": -0.2
+   },
+   "abilities": [
+    "fire_bolt",
+    "m_ember_feathers",
+    "m_flame_ring"
+   ],
+   "abilityChance": 0.45,
+   "onHit": [],
+   "gold": 0,
+   "nightOnly": false,
+   "fullMoonOnly": false,
+   "camouflage": false,
+   "ranged": 0,
+   "summons": [],
+   "scale": 1.0,
+   "light": 0
+  },
+  {
+   "id": "arena_champion",
+   "name": "Ulryk Kruk, Mistrz Areny",
+   "desc": "Od siedmiu lat nikt go nie pokonał. Zaczyna jak mur za tarczą; gdy krew poleje się na dobre, odrzuca tarczę i staje się burzą.",
+   "level": 13,
+   "hp": 240,
+   "attack": {
+    "min": 14,
+    "max": 24,
+    "type": "cut"
+   },
+   "acc": 88,
+   "evasion": 10,
+   "armor": 6,
+   "speed": 100,
+   "sight": 12,
+   "ai": "aggressive",
+   "tags": [
+    "humanoid",
+    "arena"
+   ],
+   "loot": [],
+   "xp": 0,
+   "resist": {},
+   "abilities": [
+    "defensive_stance",
+    "shield_bash",
+    "power_strike"
+   ],
+   "abilityChance": 0.35,
+   "onHit": [],
+   "gold": 0,
+   "nightOnly": false,
+   "fullMoonOnly": false,
+   "camouflage": false,
+   "ranged": 0,
+   "summons": [],
+   "scale": 1.0,
+   "light": 0
+  },
+  {
+   "id": "arena_tourney_1",
+   "name": "Ser Dietmar od Jasnej Tarczy",
+   "desc": "Rycerz z Kaldornu, który wygrywa cierpliwością: zasłania się i czeka na błąd.",
+   "level": 8,
+   "hp": 120,
+   "attack": {
+    "min": 9,
+    "max": 15,
+    "type": "blunt"
+   },
+   "acc": 80,
+   "evasion": 4,
+   "armor": 7,
+   "speed": 100,
+   "sight": 12,
+   "ai": "aggressive",
+   "tags": [
+    "humanoid",
+    "arena"
+   ],
+   "loot": [],
+   "xp": 0,
+   "resist": {},
+   "abilities": [
+    "defensive_stance",
+    "shield_bash"
+   ],
+   "abilityChance": 0.3,
+   "onHit": [],
+   "gold": 0,
+   "nightOnly": false,
+   "fullMoonOnly": false,
+   "camouflage": false,
+   "ranged": 0,
+   "summons": [],
+   "scale": 1.0,
+   "light": 0
+  },
+  {
+   "id": "arena_tourney_2",
+   "name": "Ser Hartwin Głóg",
+   "desc": "Rycerz z dwuręcznym mieczem turniejowym. Wolny, ale jego zamach przewraca konia.",
+   "level": 9,
+   "hp": 140,
+   "attack": {
+    "min": 13,
+    "max": 22,
+    "type": "blunt"
+   },
+   "acc": 78,
+   "evasion": 3,
+   "armor": 5,
+   "speed": 90,
+   "sight": 12,
+   "ai": "aggressive",
+   "tags": [
+    "humanoid",
+    "arena"
+   ],
+   "loot": [],
+   "xp": 0,
+   "resist": {},
+   "abilities": [
+    "power_strike",
+    "m_steel_whirl"
+   ],
+   "abilityChance": 0.3,
+   "onHit": [],
+   "gold": 0,
+   "nightOnly": false,
+   "fullMoonOnly": false,
+   "camouflage": false,
+   "ranged": 0,
+   "summons": [],
+   "scale": 1.0,
+   "light": 0
+  },
+  {
+   "id": "arena_tourney_3",
+   "name": "Ser Lubomir Orlik",
+   "desc": "Ubiegłoroczny zwycięzca turnieju, wychowanek Akademii Rycerskiej. Szybki, szarżuje jak na koniu.",
+   "level": 10,
+   "hp": 150,
+   "attack": {
+    "min": 11,
+    "max": 19,
+    "type": "blunt"
+   },
+   "acc": 84,
+   "evasion": 6,
+   "armor": 6,
+   "speed": 100,
+   "sight": 12,
+   "ai": "aggressive",
+   "tags": [
+    "humanoid",
+    "arena"
+   ],
+   "loot": [],
+   "xp": 0,
+   "resist": {},
+   "abilities": [
+    "charge",
+    "power_strike",
+    "defensive_stance"
+   ],
+   "abilityChance": 0.3,
+   "onHit": [],
+   "gold": 0,
+   "nightOnly": false,
+   "fullMoonOnly": false,
+   "camouflage": false,
+   "ranged": 0,
+   "summons": [],
+   "scale": 1.0,
+   "light": 0
+  },
+  {
+   "id": "arena_target",
+   "name": "Słomiana tarcza",
+   "desc": "Tarcza z plecionej słomy na drewnianym stojaku, z czerwonym kołem pośrodku.",
+   "level": 1,
+   "hp": 20,
+   "attack": {
+    "min": 1,
+    "max": 1,
+    "type": "blunt"
+   },
+   "acc": 0,
+   "evasion": 0,
+   "armor": 0,
+   "speed": 100,
+   "sight": 12,
+   "ai": "aggressive",
+   "tags": [
+    "construct",
+    "static",
+    "arena"
+   ],
+   "loot": [],
+   "xp": 0,
+   "resist": {},
+   "abilities": [],
+   "abilityChance": 0.0,
+   "onHit": [],
+   "gold": 0,
+   "nightOnly": false,
+   "fullMoonOnly": false,
+   "camouflage": false,
+   "ranged": 0,
+   "summons": [],
+   "scale": 1.0,
+   "light": 0
+  },
+  {
+   "id": "arena_target_boar",
+   "name": "Drewniany dzik",
+   "desc": "Dzik zbity z desek, przeciągany na linie przez pachołków z jednej strony piasku na drugą.",
+   "level": 1,
+   "hp": 30,
+   "attack": {
+    "min": 1,
+    "max": 1,
+    "type": "blunt"
+   },
+   "acc": 0,
+   "evasion": 0,
+   "armor": 0,
+   "speed": 100,
+   "sight": 12,
+   "ai": "aggressive",
+   "tags": [
+    "construct",
+    "static",
+    "arena"
+   ],
+   "loot": [],
+   "xp": 0,
+   "resist": {},
+   "abilities": [],
+   "abilityChance": 0.0,
+   "onHit": [],
+   "gold": 0,
+   "nightOnly": false,
+   "fullMoonOnly": false,
+   "camouflage": false,
+   "ranged": 0,
+   "summons": [],
+   "scale": 1.0,
+   "light": 0
+  },
+  {
+   "id": "arena_chochol",
+   "name": "Słomiany chochoł",
+   "desc": "Kukła ze słomy na saniach, ciągnięta przez piasek na linie. Pali się jak smolna szczapa.",
+   "level": 1,
+   "hp": 20,
+   "attack": {
+    "min": 1,
+    "max": 1,
+    "type": "blunt"
+   },
+   "acc": 0,
+   "evasion": 0,
+   "armor": 0,
+   "speed": 100,
+   "sight": 12,
+   "ai": "aggressive",
+   "tags": [
+    "construct",
+    "static",
+    "arena"
+   ],
+   "loot": [],
+   "xp": 0,
+   "resist": {
+    "fire": -0.3
+   },
+   "abilities": [],
+   "abilityChance": 0.0,
+   "onHit": [],
+   "gold": 0,
+   "nightOnly": false,
+   "fullMoonOnly": false,
+   "camouflage": false,
+   "ranged": 0,
+   "summons": [],
+   "scale": 1.0,
+   "light": 0
+  },
+  {
+   "id": "arena_chochol_wet",
+   "name": "Nasączony chochoł",
+   "desc": "Chochoł wymoczony w rzece. Ogień ledwie go liże, za to mróz rozsadza go od środka.",
+   "level": 1,
+   "hp": 20,
+   "attack": {
+    "min": 1,
+    "max": 1,
+    "type": "blunt"
+   },
+   "acc": 0,
+   "evasion": 0,
+   "armor": 0,
+   "speed": 100,
+   "sight": 12,
+   "ai": "aggressive",
+   "tags": [
+    "construct",
+    "static",
+    "arena"
+   ],
+   "loot": [],
+   "xp": 0,
+   "resist": {
+    "fire": 0.6,
+    "ice": -0.3,
+    "water": 0.4
+   },
+   "abilities": [],
+   "abilityChance": 0.0,
+   "onHit": [],
+   "gold": 0,
+   "nightOnly": false,
+   "fullMoonOnly": false,
+   "camouflage": false,
+   "ranged": 0,
+   "summons": [],
+   "scale": 1.0,
+   "light": 0,
+   "color": "#9fb6d0",
+   "sprite": "arena_chochol"
+  },
+  {
+   "id": "arena_chochol_iron",
+   "name": "Okuty chochoł",
+   "desc": "Chochoł obity blachą. Ciosom się nie da, kamienie się od niego odbijają, ale błyskawica przechodzi przez żelazo jak przez wodę.",
+   "level": 1,
+   "hp": 32,
+   "attack": {
+    "min": 1,
+    "max": 1,
+    "type": "blunt"
+   },
+   "acc": 0,
+   "evasion": 0,
+   "armor": 0,
+   "speed": 100,
+   "sight": 12,
+   "ai": "aggressive",
+   "tags": [
+    "construct",
+    "static",
+    "arena"
+   ],
+   "loot": [],
+   "xp": 0,
+   "resist": {
+    "earth": 0.4,
+    "fire": 0.2,
+    "air": -0.4,
+    "cut": 0.6,
+    "pierce": 0.6,
+    "blunt": 0.4
+   },
+   "abilities": [],
+   "abilityChance": 0.0,
+   "onHit": [],
+   "gold": 0,
+   "nightOnly": false,
+   "fullMoonOnly": false,
+   "camouflage": false,
+   "ranged": 0,
+   "summons": [],
+   "scale": 1.0,
+   "light": 0,
+   "color": "#b4b8c2",
+   "sprite": "arena_chochol"
   }
 ]

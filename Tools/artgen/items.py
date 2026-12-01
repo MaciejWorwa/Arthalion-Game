@@ -449,6 +449,15 @@ def armor_icon(c, slot, col, iid):
             for (x, y) in ((10, 20), (11, 23), (13, 26), (16, 27), (19, 26), (21, 23), (22, 20)):
                 c.px(x, y, (96, 150, 70, 255))
             c.px(22, 19, (130, 190, 90, 255))
+        if iid == 'arena_champion_medal':   # złoty medalion z krukiem w dębowym wieńcu
+            c.line(9, 4, 14, 16, (200, 40, 40, 255)); c.line(23, 4, 18, 16, (170, 30, 30, 255))
+            c.blob(16, 21, 7, 7, ramp((228, 186, 70, 255), 4, 0.35))
+            for (x, y) in ((10, 20), (11, 24), (13, 27), (19, 27), (21, 24), (22, 20)):
+                c.px(x, y, (96, 130, 60, 255))
+            c.poly([(13, 22), (16, 18), (19, 20), (20, 23), (17, 22), (14, 24)], (30, 26, 34, 255)); c.px(18, 19, (230, 220, 200, 255))
+        if iid == 'festival_golden_arrow':   # złoty grot na łańcuszku
+            c.blob(16, 21, 6, 6, ramp((90, 70, 50, 255), 4, 0.35))
+            c.poly([(16, 14), (20, 21), (17, 20), (17, 27), (15, 27), (15, 20), (12, 21)], (238, 196, 74, 255)); c.vline(16, 15, 26, (255, 230, 140, 255))
         if iid == 'ash_feather':   # pióro kurhańca w popiele, czerwona końcówka
             c.blob(16, 21, 6, 6, ramp((96, 90, 86, 255), 4, 0.35))
             c.line(12, 26, 21, 15, (225, 215, 195, 255)); c.line(13, 26, 22, 16, (180, 170, 150, 255))
@@ -464,6 +473,12 @@ def armor_icon(c, slot, col, iid):
             c.a[c.ellipse_mask(16, 18, 4.5, 4.5)] = 0
             c.blob(16, 10, 4, 4, ramp(hx('#363553'), 5, 0.48))
             c.poly([(16, 7), (14, 9), (14, 11), (16, 13), (19, 11), (16, 11), (15, 9)], hx('#d1def2'))
+        if iid == 'festival_tourney_ring':   # srebrny sygnet ze skrzyżowanymi mieczami
+            c.ellipse(16, 18, 7, 7, (196, 200, 210, 255)); c.a[c.ellipse_mask(16, 18, 4.5, 4.5)] = 0
+            c.blob(16, 10, 4, 3.5, ramp((170, 176, 188, 255), 4, 0.3)); c.line(13, 8, 19, 12, (60, 60, 70, 255)); c.line(19, 8, 13, 12, (60, 60, 70, 255))
+        if iid == 'festival_flame_crystal':   # kryształ z iskrą w złotej oprawie
+            c.ellipse(16, 18, 7, 7, (220, 180, 70, 255)); c.a[c.ellipse_mask(16, 18, 4.5, 4.5)] = 0
+            c.poly([(16, 4), (20, 9), (16, 15), (12, 9)], (150, 210, 255, 255)); c.px(16, 9, (255, 170, 60, 255)); c.px(16, 8, (255, 230, 150, 255)); c.px(15, 10, (255, 120, 40, 255))
         if 'thief' in iid:   # złota obrączka, fioletowe oczko jak źrenica
             c.ellipse(16, 18, 7, 7, (220, 180, 70, 255)); c.a[c.ellipse_mask(16, 18, 4.5, 4.5)] = 0
             c.blob(16, 10, 3.5, 3, ramp((150, 100, 220, 255), 4, 0.3)); c.vline(16, 8, 12, (30, 20, 40, 255))

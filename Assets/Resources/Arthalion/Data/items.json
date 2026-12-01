@@ -11856,5 +11856,110 @@
   "categories": [],
   "tags": [],
   "light": 0
+ },
+ {
+  "id": "arena_champion_medal",
+  "name": "Medalion Mistrza Areny",
+  "desc": "Złoty medalion z krukiem w wieńcu z dębowych liści – od stu lat zawiesza go na szyi ten, kto pokona Mistrza Areny w Kaldornie. Trybuny poznają go z daleka.",
+  "type": "armor",
+  "value": 1200,
+  "weight": 0.1,
+  "stack": 1,
+  "slot": "amulet",
+  "rarity": "rare",
+  "armor": {
+   "armor": 0,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {
+   "hp": 15,
+   "dmg": 0.05,
+   "stun_resist": 0.2
+  },
+  "categories": [],
+  "tags": [
+   "unique"
+  ],
+  "light": 0
+ },
+ {
+  "id": "festival_golden_arrow",
+  "name": "Złota Strzała Festiwalu",
+  "desc": "Grot ze złota na łańcuszku – nagroda zwycięzcy zawodów łuczniczych Festiwalu Łowieckiego. Elfy z Zielonej Grani mają ich całe pęki.",
+  "type": "armor",
+  "value": 450,
+  "weight": 0.1,
+  "stack": 1,
+  "slot": "amulet",
+  "rarity": "rare",
+  "armor": {
+   "armor": 0,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {
+   "skill_ranged": 6,
+   "crit": 3
+  },
+  "categories": [],
+  "tags": [
+   "unique"
+  ],
+  "light": 0
+ },
+ {
+  "id": "festival_tourney_ring",
+  "name": "Sygnet Turnieju Kaldornu",
+  "desc": "Ciężki srebrny sygnet ze skrzyżowanymi mieczami – król wręcza go zwycięzcy pieszego turnieju na Festiwalu Łowieckim.",
+  "type": "armor",
+  "value": 450,
+  "weight": 0.1,
+  "stack": 1,
+  "slot": "ring",
+  "rarity": "rare",
+  "armor": {
+   "armor": 0,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {
+   "skill_melee": 6,
+   "hp": 8
+  },
+  "categories": [],
+  "tags": [
+   "unique"
+  ],
+  "light": 0
+ },
+ {
+  "id": "festival_flame_crystal",
+  "name": "Kryształ Próby Żywiołów",
+  "desc": "Kryształ, w którym tli się iskra – nagroda kapłanów dla zwycięzcy Próby Żywiołów. Ciepły w dłoni, chłodny w myślach.",
+  "type": "armor",
+  "value": 450,
+  "weight": 0.1,
+  "stack": 1,
+  "slot": "ring",
+  "rarity": "rare",
+  "armor": {
+   "armor": 0,
+   "block": 0,
+   "evasionPenalty": 0,
+   "resist": {}
+  },
+  "mods": {
+   "spell": 0.08,
+   "energy": 6
+  },
+  "categories": [],
+  "tags": [
+   "unique"
+  ],
+  "light": 0
  }
 ]

@@ -4233,5 +4233,33 @@
     "sprite": "sluice_jam"
    }
   ]
+ },
+ {
+  "id": "amfiteatr_kaldorn",
+  "name": "Amfiteatr Kaldornu",
+  "type": "wild",
+  "kingdom": "ligort",
+  "biome": "plains",
+  "x": 1265,
+  "y": 1498,
+  "size": 1,
+  "danger": 0,
+  "features": [],
+  "npcs": [],
+  "monsters": {},
+  "desc": "Wielki Amfiteatr z jasnego kamienia, zdobiony płaskorzeźbami bitew. Na trybunach mieszczą się tysiące widzów, a na piasku odbywają się turnieje i walki – z ludźmi i z bestiami.",
+  "wiki": "Kaldorn",
+  "races": [
+   "human",
+   "human",
+   "elf",
+   "gnome"
+  ],
+  "god": "orillan",
+  "hidden": true,
+  "plants": [],
+  "port": false,
+  "bosses": [],
+  "worldParent": "kaldorn"
  }
 ]
