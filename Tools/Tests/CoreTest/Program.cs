@@ -9065,13 +9065,21 @@ class Program {
 
       // ---- skalowanie: zawsze wymagające
       var gl = NG();
+      var archery = Game.ArenaContestDef("archery");
+      int baseStake = gl.ArenaStake(10), baseXp = gl.ArenaXp(10);
+      int baseFee = gl.ArenaContestFee(archery), basePrize = gl.ArenaContestGold(archery, 1);
+      Check(Enumerable.Range(1, Game.ArenaTourneyRounds).Select(gl.TourneyFoeLevel).SequenceEqual(new[] { 8, 9, 10 }), "turniej rycerski zachowuje poziomy bazowe rycerzy");
       gl.state.pc.level = 25; gl.stats.Recalc();
       Check(gl.ArenaTierLevel(1) == 22 && gl.ArenaTierLevel(10) == 27, "poziom 25: pierwsza walka na 22. poziomie, Mistrz na 27. (" + gl.ArenaTierLevel(1) + ", " + gl.ArenaTierLevel(10) + ")");
+      Check(gl.ArenaStake(10) > baseStake && gl.ArenaXp(10) > baseXp && gl.TourneyFoeLevel(1) == 23
+        && gl.ArenaContestFee(archery) > baseFee && gl.ArenaContestGold(archery, 1) > basePrize, "poziom podnosi trudność, wpisowe i wygraną");
       gl.state.pc.level = 1;
       Check(gl.ArenaTierLevel(1) == 2 && gl.ArenaTierLevel(10) == 13, "poziom 1: poziomy bazowe");
       var bd = db.Monster("arena_bear");
       var same = Game.ArenaScaled(bd, bd.level);
       Check(same.hp == bd.hp && same.attack.min == bd.attack.min && same.attack.max == bd.attack.max && same.acc == bd.acc && same.armor == bd.armor, "na poziomie bazowym statystyki bez zmian");
+      var below = Game.ArenaScaled(bd, 1);
+      Check(below.level == bd.level && below.hp == bd.hp && below.attack.max == bd.attack.max && below.evasion == bd.evasion, "skalowanie nie obniża statystyk przeciwnika");
       var up = Game.ArenaScaled(bd, 20);
       Check(up.hp > bd.hp * 2 && up.attack.max > bd.attack.max * 2 && up.acc > bd.acc && up.level == 20 && up.abilities != bd.abilities, "na wyższym poziomie zdrowie i obrażenia rosną (" + up.hp + ", " + up.attack.min + "–" + up.attack.max + ")");
       Check(gl.ArenaStake(10) > gl.ArenaStake(9) && gl.ArenaXp(10) > gl.ArenaXp(1), "wpisowe i PD rosną z walką");
@@ -9228,6 +9236,8 @@ class Program {
       gc.state.arena = new ArenaState { beaten = 9 };
       Check(Start(gc, 10), "walka z Mistrzem Areny");
       var champ = Foes(gc).Single();
+      var champScaled = Game.ArenaScaled(db.Monster(champ.def.id), gc.ArenaBoutNow.level);
+      Check(champ.maxHp > champScaled.hp && champ.def.attack.max > champScaled.attack.max, "Mistrz ma w walce więcej zdrowia i zadaje mocniejsze ciosy");
       gc.ApplyDamage(champ, champ.hp - champ.maxHp * 45 / 100, "cut", gc.player, 1f);
       Check(champ.arenaPhase2 && champ.def.abilities.Contains("m_steel_whirl") && champ.Has("battle_fury"), "Mistrz odrzuca tarczę przy połowie zdrowia");
       gc.ApplyDamage(champ, champ.hp - champ.maxHp * 25 / 100, "cut", gc.player, 1f);
@@ -9298,22 +9308,44 @@ class Program {
       Check(ga.ArenaContestBlocker("archery") != null, "poza festiwalem zawodów nie ma");
       At(ga, 6, 2);
       Check(ga.ArenaContestBlocker("archery") == null, "na festiwalu zawody łucznicze otwarte (łuk tropiciela)");
-      var rivals = ga.ArenaRivals("archery");
-      Check(rivals.Count == 3 && rivals[0].name.StartsWith("Saelor") && ga.ArenaRivals("archery").SequenceEqual(rivals), "rywale – stałe wyniki w danym roku");
-      Check(StartC(ga, "archery"), "start zawodów łuczniczych");
-      var targets = ga.level.actors.OfType<MonsterActor>().Where(m => m.arena && !m.dead && (m.arenaRole == "target" || m.arenaRole == "boar")).ToList();
+      Check(ga.ArenaStartContest("archery") && ga.ArenaStationsVisible && ga.ArenaStatus().Contains("złote stanowisko"), "stanowiska widoczne od zapisu");
+      WalkIn(ga);
+      var standings = ga.ArenaRivalStandings().ToList();
+      Check(ga.ArenaBoutNow.started && standings.Count == 3 && standings[0].name == "Saelor"
+        && standings.Select((r, i) => r.actor.Pos == ga.ArenaStation(i + 1) && r.score == 0).All(x => x)
+        && ga.player.y > ga.ArenaContestLine, "trzech rywali na stanowiskach, punktacja startuje od zera");
+      var targets = ga.level.actors.OfType<MonsterActor>().Where(m => m.arena && !m.dead && m.arenaLane == 0 && (m.arenaRole == "target" || m.arenaRole == "boar")).ToList();
       Check(targets.Count(t => t.arenaRole == "target") == 5 && targets.Count(t => t.arenaRole == "boar") == 1, "pięć tarcz i dzik");
       Check(targets.Where(t => t.arenaRole == "target").All(t => t.arenaPoints >= 4 && t.arenaPoints <= 11 && Fov.LineOfSight(ga.level, ga.player.Pos, t.Pos)), "tarcze w polu strzału, punkty = odległość");
       var tg = targets.First(t => t.arenaRole == "target");
       int sc0 = ga.ArenaBoutNow.score;
       ga.ApplyDamage(tg, tg.hp + 50, "pierce", ga.player);
       Check(tg.dead && ga.ArenaBoutNow.score == sc0 + 1 + tg.arenaPoints, "strącona tarcza: trafienie + punkty za odległość");
+      var rivalTarget = ga.level.actors.OfType<MonsterActor>().First(m => m.arenaRole == "target" && m.arenaLane == 1);
+      int rivalHp = rivalTarget.hp;
+      Check(!ga.ShootAt(rivalTarget.Pos) && ga.ApplyDamage(rivalTarget, 100, "pierce", ga.player) == 0 && rivalTarget.hp == rivalHp
+        && ga.ApplyDamage(targets.Last(), 100, "pierce", standings[0].actor) == 0, "punkty na każdym torze zdobywa jego zawodnik");
       var mageAb = db.abilities.Values.First(a => a.kind == "spell" && a.damage != null && a.element == "fire");
       Check(ga.ArenaForbids("melee") != null && ga.ArenaForbids("spell", mageAb) != null && ga.ArenaForbids("ranged") == null, "w zawodach łuczniczych tylko łuk");
-      var far = new P2(ga.player.x, ga.player.y - 3);
-      Check(!ga.TryMove(0, -1) || ga.player.y >= ga.level.marks["arena_player"].y - 1, "nie wychodzi się ze stanowiska");
-      for (int i = 0; i < Game.ArenaArcheryRounds + 2 && ga.ArenaBoutNow != null; i++) ga.Wait();
-      Check(ga.ArenaBoutNow == null && ga.ArenaContestDoneThisYear("archery"), "po " + Game.ArenaArcheryRounds + " rundach zawody się kończą");
+      Check(ga.ArenaMoveBlocked(new P2(ga.player.x, ga.ArenaContestLine)), "złota linia wyznacza granicę stanowiska");
+      for (int i = 0; i < 10; i++) ga.Wait();
+      var archeryBout = ga.ArenaBoutNow;
+      Check(archeryBout.rivalScores.Any(s => s > 0) && ga.fx.Any(e => e.kind == "projectile" && e.from == ga.ArenaStation(1)), "rywale strzelają i zdobywają punkty z faktycznych trafień");
+      string TargetState(Game game) => string.Join("/", game.level.actors.OfType<MonsterActor>()
+        .Where(m => m.arena && !m.dead && m.arenaRole != "rival")
+        .OrderBy(m => m.x).ThenBy(m => m.y).Select(m => (m.def.id, m.Pos, m.hp, m.arenaLane, m.arenaDx)));
+      string targetsBeforeSave = TargetState(ga);
+      var ag = new Game(db);
+      ag.LoadFromJson(ga.SaveToJson());
+      Check(TargetState(ag) == targetsBeforeSave && ag.ArenaBoutNow.rounds == archeryBout.rounds
+        && ag.ArenaBoutNow.rivalScores.SequenceEqual(archeryBout.rivalScores) && ag.ArenaRivalStandings().Count() == 3,
+        "wczytanie zachowuje rundę, punkty i stan wszystkich celów");
+      for (int i = 0; i < Game.ArenaArcheryRounds && ga.ArenaBoutNow != null && archeryBout.rounds < 35; i++) ga.Wait();
+      Check(ga.ArenaBoutNow == archeryBout && archeryBout.roundsMax == 36, "łucznicy grają pełne 36 rund");
+      ga.Wait();
+      int expectedPlace = 1 + archeryBout.rivalScores.Count(s => s >= archeryBout.score);
+      Check(ga.ArenaBoutNow == null && ga.ArenaContestDoneThisYear("archery") && !ga.ArenaStationsVisible && archeryBout.rivalScores.All(s => s > 0)
+        && ga.state.arena.festivalPlaces.ContainsKey("archery_" + expectedPlace), "po 36 rundach miejsce wynika z punktów z torów");
       Check(ga.ArenaContestBlocker("archery") != null, "drugi start w tym samym roku odmówiony");
 
       // ---- Próba Żywiołów: tylko zaklęcia, chochoły nadjeżdżają
@@ -9324,14 +9356,19 @@ class Program {
       Check(gq.ArenaContestBlocker("magic") == null, "kapłan może stanąć do Próby Żywiołów");
       Check(StartC(gq, "magic"), "start Próby Żywiołów");
       var choch = gq.level.actors.OfType<MonsterActor>().Where(m => m.arena && !m.dead && m.arenaRole == "chochol").ToList();
-      Check(choch.Count >= 3, "pierwsza fala chochołów");
+      Check(choch.Count == 6 && gq.ArenaRivalStandings().Count() == 3, "pierwsza fala chochołów na wszystkich torach");
       int y0 = choch[0].y;
       gq.Wait(); gq.Wait();
       Check(choch[0].dead || choch[0].y > y0, "chochoły jadą w stronę linii");
       Check(gq.ArenaForbids("melee") != null && gq.ArenaForbids("ranged") != null, "na Próbie tylko zaklęcia");
-      for (int i = 0; i < Game.ArenaMagicRounds + 2 && gq.ArenaBoutNow != null; i++) gq.Wait();
-      Check(gq.ArenaBoutNow == null && gq.state.arena.festivalPlaces.Count > 0, "Próba się kończy, miejsce zapisane");
-      Check(gq.ArenaBoutNow == null || true, "bez chochołów po próbie");
+      var magicBout = gq.ArenaBoutNow;
+      for (int i = 0; i < 23; i++) gq.Wait();
+      Check(gq.ArenaBoutNow == magicBout && magicBout.roundsMax == 36 && magicBout.wave >= 8 && magicBout.score < 0
+        && magicBout.rivalScores.Any(s => s > 0) && gq.fx.Any(e => e.kind == "projectile" && e.sprite == "orb" && e.from == gq.ArenaStation(1)),
+        "po 18 rundzie nadal nadchodzą fale, a czarownicy zdobywają i tracą punkty");
+      for (int i = 0; i < Game.ArenaMagicRounds && gq.ArenaBoutNow != null; i++) gq.Wait();
+      Check(gq.ArenaBoutNow == null && magicBout.rounds == 36 && gq.state.arena.festivalPlaces.Count == 1
+        && !gq.level.actors.OfType<MonsterActor>().Any(m => m.arena && !m.dead), "Próba kończy się po 36 rundach, wynik jest zapisany, cele znikają");
 
       // ---- turniej rycerski: trzy walki, przerwa u cyrulika, trofeum
       var gk = NG("mercenary", 87);
@@ -9341,7 +9378,7 @@ class Program {
       Check(StartC(gk, "tourney"), "start turnieju");
       Check(gk.ArenaForbids("spell", mageAb) != null && gk.ArenaForbids("throw") != null && gk.ArenaForbids("melee") == null, "w turnieju bez czarów i rzucania");
       var k1 = Foes(gk).Single();
-      Check(k1.def.id == "arena_tourney_1" && k1.arenaYield == 30, "pierwszy rycerz");
+      Check(k1.def.id == "arena_tourney_1" && k1.def.level == 8 && k1.arenaYield == 30, "pierwszy rycerz na swoim poziomie bazowym");
       gk.state.pc.hp = gk.stats.MaxHp / 3 + 5;
       gk.ApplyDamage(k1, k1.hp, "blunt", gk.player, 1f);
       gk.Wait();

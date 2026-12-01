@@ -11,7 +11,7 @@ namespace Arthalion.UnityGame
         bool arenaFestivalTab;
         Vector2 arenaScroll;
         readonly Vector2[] arenaFestScroll = new Vector2[3];
-        static GUIStyle arenaRowStyle, arenaRowSub, arenaHead, arenaSec;
+        static GUIStyle arenaHead, arenaSec;
 
         void OpenArena(bool festival)
         {
@@ -25,10 +25,8 @@ namespace Arthalion.UnityGame
         void DrawArena()
         {
             if (game.level == null || game.level.locationId != Game.ArenaLocation) { panel = Panel.None; return; }
-            if (arenaRowStyle == null)
+            if (arenaHead == null)
             {
-                arenaRowStyle = new GUIStyle(UIStyle.labelBold) { fontSize = 15, wordWrap = false, clipping = TextClipping.Clip };
-                arenaRowSub = new GUIStyle(UIStyle.labelSmall) { wordWrap = false, clipping = TextClipping.Clip };
                 arenaHead = new GUIStyle(UIStyle.header) { wordWrap = false };
                 arenaSec = new GUIStyle(UIStyle.labelBold) { fontSize = 14, normal = { textColor = UIStyle.gold } };
             }
@@ -82,10 +80,12 @@ namespace Arthalion.UnityGame
                 if (foe != null && rowH >= 40) UIStyle.Icon(new Rect(row.x + 8, row.y + (row.height - 32) / 2, 32, 32), SpriteLib.Get("actors", foe.sprite ?? foe.id), st == 0 ? new Color(0.45f, 0.45f, 0.45f) : Color.white);
                 float nx = row.x + (rowH >= 40 ? 46 : 10), nw = row.xMax - nx - 6;
                 string name = t.n + ". " + t.name;
-                GUI.Label(new Rect(nx, row.y + 2, nw, 20), UIStyle.Col(UIStyle.Fit(arenaRowStyle, name, nw, 20), st == 0 ? UIStyle.dim : UIStyle.parchment), arenaRowStyle);
+                GUI.BeginGroup(new Rect(nx, row.y, nw, rowH));
+                GUI.Label(new Rect(0, 2, nw, 22), UIStyle.Col(UIStyle.Fit(UIStyle.labelBold, name, nw, 22), st == 0 ? UIStyle.dim : UIStyle.parchment), UIStyle.labelBold);
                 string sub = st == 2 ? UIStyle.Col("wygrana", UIStyle.good) : st == 1 ? UIStyle.Col("następna", UIStyle.gold) : UIStyle.Col("zamknięta", UIStyle.dim);
                 sub += UIStyle.Col(" · wpisowe " + Game.Money(game.ArenaStake(t.n)) + " · poz. " + game.ArenaTierLevel(t.n), UIStyle.dim);
-                if (row.height >= 36) GUI.Label(new Rect(nx, row.y + 20, nw, 18), sub, arenaRowSub);
+                if (row.height >= 36) GUI.Label(new Rect(0, 20, nw, rowH - 20), sub, UIStyle.labelSmall);
+                GUI.EndGroup();
                 if (GUI.Button(row, GUIContent.none, GUIStyle.none)) { arenaSel = t.n; arenaScroll = Vector2.zero; }
             }
             DrawArenaTierDetails(rr);
@@ -189,7 +189,7 @@ namespace Arthalion.UnityGame
                 string why = game.ArenaContestBlocker(c.id);
                 var br = new Rect(cr.x + 8, btnTop + 4, cr.width - 16, 32);
                 GUI.enabled = why == null;
-                if (GUI.Button(br, game.ArenaContestDoneThisYear(c.id) ? "Startowano w tym roku" : "Zgłoś się (" + Game.Money(c.fee) + ")", UIStyle.buttonSmall))
+                if (GUI.Button(br, game.ArenaContestDoneThisYear(c.id) ? "Startowano w tym roku" : "Zgłoś się (" + Game.Money(game.ArenaContestFee(c)) + ")", UIStyle.buttonSmall))
                 {
                     GUI.enabled = true;
                     if (game.ArenaStartContest(c.id)) panel = Panel.None;
@@ -207,15 +207,14 @@ namespace Arthalion.UnityGame
             var trophy = db.Item(c.trophy);
             bool hasTrophy = game.state.arena != null && game.state.arena.trophies.Contains(c.id);
             sb.Append(UIStyle.Col("Nagrody", UIStyle.gold)).Append("\n");
-            sb.Append("1. miejsce: " + Game.Money(c.prize1) + (trophy != null && !hasTrophy ? " i " + trophy.name : "") + ", reputacja w Ligorcie +" + c.rep + "\n");
-            sb.Append("2. miejsce: " + Game.Money(c.prize2) + "\n3. miejsce: zwrot wpisowego\n");
-            var rivals = game.ArenaRivals(c.id);
-            if (rivals.Count > 0)
+            sb.Append("1. miejsce: " + Game.Money(game.ArenaContestGold(c, 1)) + (trophy != null && !hasTrophy ? " i " + trophy.name : "") + ", reputacja w Ligorcie +" + c.rep + "\n");
+            sb.Append("2. miejsce: " + Game.Money(game.ArenaContestGold(c, 2)) + "\n3. miejsce: zwrot wpisowego\n");
+            if (c.id != "tourney")
             {
-                sb.Append("\n").Append(UIStyle.Col(game.ArenaFestivalNow ? "Wyniki rywali w tym roku" : "Rywale (wyniki poznasz na festiwalu)", UIStyle.gold)).Append("\n");
-                foreach (var rv in rivals) sb.Append(rv.name + (game.ArenaFestivalNow ? " – " + rv.score + " pkt" : "") + "\n");
+                sb.Append("\n").Append(UIStyle.Col("Rywale", UIStyle.gold)).Append("\n");
+                foreach (var name in game.ArenaRivalNames(c.id)) sb.Append(name).Append("\n");
             }
-            if (c.id == "tourney")
+            else
             {
                 sb.Append("\n").Append(UIStyle.Col("Rycerze turnieju", UIStyle.gold)).Append("\n");
                 for (int k = 1; k <= Game.ArenaTourneyRounds; k++) sb.Append(k + ". " + game.TourneyFoeName(k) + " (poz. " + game.TourneyFoeLevel(k) + ")\n");

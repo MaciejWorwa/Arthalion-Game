@@ -292,8 +292,14 @@ namespace Arthalion.UnityGame
             view.Tick(dt);
             // kamera: całkowite przybliżenie (ostry pixel-art), płynne podążanie, wstrząs przy trafieniu, przyciąganie do pikseli ekranu
             float z = Mathf.Clamp(Mathf.Round(zoom), 1f, 4f);
-            cam.orthographicSize = UnityEngine.Screen.height / (2f * SpriteLib.PPU * z);
             var target = view.PlayerVisualPos();
+            if (game.ArenaStationsVisible && game.ArenaBoutNow.started)
+            {
+                float tiles = Mathf.Min(UnityEngine.Screen.width, UnityEngine.Screen.height) / (18f * SpriteLib.PPU);
+                z = Mathf.Min(z, Mathf.Max(1f, Mathf.Floor(tiles)));
+                target = WorldView.W(game.ArenaStation(0)) + Vector3.up * 3f;
+            }
+            cam.orthographicSize = UnityEngine.Screen.height / (2f * SpriteLib.PPU * z);
             if (!camInit || (camFollow - target).sqrMagnitude > 36f) { camFollow = target; camInit = true; }
             else camFollow = Vector3.Lerp(camFollow, target, 1f - Mathf.Exp(-dt * 12f));
             var p = camFollow + view.ShakeOffset;

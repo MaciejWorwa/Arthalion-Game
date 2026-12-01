@@ -25,6 +25,7 @@ namespace Arthalion.UnityGame
             bool world = game.state.mode == "world";
             if (Event.current.type == EventType.Repaint) altLabelHits.Clear();
             DrawFloats();
+            DrawArenaRivalScores();
             if (!world && panel == Panel.None && renameKind == null && view != null && view.go.activeSelf
                 && Event.current.type == EventType.Repaint && Application.isFocused
                 && (Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt)))
@@ -255,20 +256,56 @@ namespace Arthalion.UnityGame
         }
 
         // ------------------------------------------------------------------ HUD lokalny
-        GUIStyle condSmall;
+        GUIStyle condSmall, localEventStyle, arenaRivalStyle;
+
+        void DrawArenaRivalScores()
+        {
+            if (game.state.mode != "local" || !game.ArenaStationsVisible || panel != Panel.None) return;
+            arenaRivalStyle ??= new GUIStyle(UIStyle.labelBold) { alignment = TextAnchor.MiddleCenter, fontSize = 13 };
+            float tileWidth = VH / (2 * cam.orthographicSize);
+            foreach (var (actor, name, score) in game.ArenaRivalStandings())
+            {
+                if (!game.CanSee(actor)) continue;
+                var sp = cam.WorldToScreenPoint(WorldView.W(actor.Pos) + Vector3.up * 0.8f);
+                string points = score + " pkt";
+                string text = name + " · " + points;
+                float width = arenaRivalStyle.CalcSize(new GUIContent(text)).x + 14;
+                float height = 22;
+                if (width > 3 * tileWidth - 4)
+                {
+                    float nameWidth = arenaRivalStyle.CalcSize(new GUIContent(name)).x;
+                    float pointsWidth = arenaRivalStyle.CalcSize(new GUIContent(points)).x;
+                    width = Mathf.Max(nameWidth, pointsWidth) + 14;
+                    if (width <= 3 * tileWidth - 4) { text = name + "\n" + points; height = 36; }
+                    else { text = points; width = pointsWidth + 14; }
+                }
+                var r = new Rect(sp.x / guiScale - width / 2, VH - sp.y / guiScale - height, width, height);
+                if (r.xMax < 0 || r.xMin > VW || r.yMax < 0 || r.yMin > VH) continue;
+                GUI.Box(r, "", UIStyle.panelDark);
+                GUI.Label(r, text, arenaRivalStyle);
+            }
+        }
+
+        void DrawLocalEventBanner(string text, Rect left, Rect right, float leftBottom)
+        {
+            localEventStyle ??= new GUIStyle(UIStyle.wrapBold) { alignment = TextAnchor.MiddleCenter };
+            float start = left.xMax + 8, end = right.xMin - 8;
+            bool fits = end - start >= 210;
+            float width = Mathf.Min(600, fits ? end - start : VW - 16);
+            float x = fits ? (start + end - width) / 2 : (VW - width) / 2;
+            float y = fits ? 8 : Mathf.Max(leftBottom, right.yMax) + 8;
+            var content = new GUIContent(UIStyle.Col(text, UIStyle.gold));
+            float height = Mathf.Max(30, Mathf.Ceil(localEventStyle.CalcHeight(content, width - 16)) + 8);
+            var r = new Rect(x, y, width, height);
+            UIRect(r);
+            GUI.Box(r, "", UIStyle.panelDark);
+            GUI.Label(new Rect(x + 8, y + 4, width - 16, height - 8), content, localEventStyle);
+        }
+
         void DrawLocalHud()
         {
             var c = game.state.pc;
             var stt = game.stats;
-            // starcie z celem: stan sceny u góry ekranu (wóz, posłaniec, rytuał i przewodnik)
-            string scenLine = game.ScenarioStatus() ?? game.ArenaStatus();   // starcie z celem albo walka na arenie
-            if (scenLine != null)
-            {
-                var sr = new Rect(VW / 2 - 300, 8, 600, 30);
-                UIRect(sr);
-                GUI.Box(sr, "", UIStyle.panelDark);
-                GUI.Label(sr, UIStyle.Col(scenLine, UIStyle.gold), new GUIStyle(UIStyle.labelBold) { alignment = TextAnchor.MiddleCenter });
-            }
             // lewy górny: postać – zdrowie, energia, doświadczenie, sytość, zmęczenie, Piętno, stany
             var r = new Rect(8, 8, 300, 150);
             UIRect(r);
@@ -381,6 +418,13 @@ namespace Arthalion.UnityGame
                 GUI.Box(jr, "", UIStyle.panelDark);
                 GUI.Label(new Rect(jr.x + 8, jr.y + 2, jr.width - 16, 36), UIStyle.Col(jailTxt, game.state.jail.served ? UIStyle.gold : UIStyle.bad), UIStyle.wrapSmall);
                 if (jr.Contains(Event.current.mousePosition)) tooltipText = "<b>Areszt</b>\nCzas wyroku mija także podczas odpoczynku i snu (R). Po odsiadce klucznik otwiera kratę, a rzeczy odbierasz ze skrzyni z depozytem. Wyjście z celi przed czasem to ucieczka – gdy zobaczy cię strażnik albo opuścisz osadę, wystawią list gończy.";
+            }
+            string eventText = game.ScenarioStatus() ?? game.ArenaStatus();
+            if (eventText != null)
+            {
+                if (fest != null) tr.height += 22;
+                if (jailTxt != null) tr.height += 44;
+                DrawLocalEventBanner(eventText, r, tr, leftBottom);
             }
             DrawLog();
             DrawHotbar();

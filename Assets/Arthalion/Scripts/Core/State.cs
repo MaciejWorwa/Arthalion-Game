@@ -321,8 +321,18 @@ namespace Arthalion
         public bool started;               // false – zapisany, czeka na przejście kraty na piasek; true – walka trwa
         public string result;              // null, "win", "lose", "done" – rozstrzygane, gdy przyjdzie kolej gracza
         public int companionStay = -1;     // tryb towarzysza przed walką (−1 – bez towarzysza)
-        public int score, rounds, roundsMax, round, wave, spawnSeq, downThisRound;
+        public int score, rounds, roundsMax, round, wave, spawnSeq;
+        public int[] rivalScores;
+        public List<ArenaSavedTarget> targets;
         public bool heresyNoted;           // trybuny już widziały czary bez Znamienia w tej walce
+    }
+
+    [Serializable]
+    public class ArenaSavedTarget
+    {
+        public string id, role;
+        public int x, y, hp, maxHp, lane, points, dx;
+        public List<StatusInstance> statuses;
     }
 
     /// <summary>Trwający napad na osadę, w której jest gracz (Core/GameRaids.cs).</summary>

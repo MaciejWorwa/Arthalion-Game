@@ -14,6 +14,7 @@ namespace Arthalion
         {
             if (!PlayerCanAct) return false;
             var np = new P2(player.x + dx, player.y + dy);
+            if (ArenaMoveBlocked(np)) return false;
             if (dx != 0) player.flipX = dx < 0;
             var a = level.ActorAt(np.x, np.y);
             if (a == null && IsDummyAt(np)) return StrikeDummy(np);   // wejście w manekin = cios (jak we wroga)
@@ -86,7 +87,6 @@ namespace Arthalion
                 return false;
             }
             if (level.BlocksDiagonalStep(player.x, player.y, np.x, np.y)) return false;
-            if (ArenaMoveBlocked(np)) return false;   // zawody: stanowisko strzeleckie, linia czarowników
             if (WarnKnownTrap(np)) return false;
             if (lava && WarnHazard(np)) return false;
             if (TooHeavyToMove()) return false;

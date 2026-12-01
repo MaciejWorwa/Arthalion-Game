@@ -12,6 +12,7 @@ namespace Arthalion
             if (a == player || a.dead) return false;
             if (a is MonsterActor m)
             {
+                if (ArenaAttackBlocked(player, m)) return false;
                 if (ChampionYielded(m) || (m.summoned && m.faction == Faction.Player)) return false;
                 if (IsJondurCampMember(m)) return !JondurCampTruce;
                 if (m.def.ai == "neutral" || m.def.ai == "critter" || m.def.ai == "passive") return m.provoked;
@@ -163,7 +164,7 @@ namespace Arthalion
         public AttackResult Attack(Actor att, Actor def, AbilityDef ab = null, bool ranged = false, bool bash = false)
         {
             var res = new AttackResult();
-            if (def == null || def.dead) return res;
+            if (def == null || def.dead || ArenaAttackBlocked(att, def)) return res;
             if (def == player && att != null) TrailSpotted(att);
             NoteFought(att, def);
             if (def is MonsterActor tameTarget && (att == player || att is MonsterActor ally0 && ally0.companion)) tameTarget.tameBlocked = true;   // zaatakowanego zwierzęcia nie oswoisz
@@ -334,7 +335,7 @@ namespace Arthalion
 
         int ApplyDamage(Actor def, float dmg, string type, Actor src, float armorPen, bool shieldBlock)
         {
-            if (def.dead || def is NpcActor { npcId: IslandFugitive } && UnseenIslandAmbush) return 0;
+            if (def.dead || ArenaAttackBlocked(src, def) || def is NpcActor { npcId: IslandFugitive } && UnseenIslandAmbush) return 0;
             NoteFought(src, def);
             if (state.raid != null && !RaidFightAllowed(src, def)) return 0;   // napad: żadnych strat z dala od gracza
             if (def is MonsterActor hurt && (src == player || src is MonsterActor ally1 && ally1.companion)) hurt.tameBlocked = true;
@@ -366,7 +367,7 @@ namespace Arthalion
                 if (final <= 0) return 0;
             }
             string col = type == "fire" ? "#ff8a3d" : type == "ice" ? "#9fe8ff" : type == "poison" ? "#8bd450" : type == "air" ? "#fff36b" : type == "water" ? "#4aa3ff" : type == "earth" ? "#c49a5a" : type == "death" ? "#b07cff" : "#ff5050";
-            Fx("dmg", def.Pos, def.Pos, final.ToString(), col);
+            if (def is not MonsterActor { ArenaScoringTarget: true }) Fx("dmg", def.Pos, def.Pos, final.ToString(), col);
             if (def == player)
             {
                 if (ArenaResolved && InArenaLevel) return 0;   // walka na arenie rozstrzygnięta – ciosy już nie padają
@@ -376,7 +377,7 @@ namespace Arthalion
             }
             else
             {
-                if (def is MonsterActor arenaFoe && arenaFoe.arena && ArenaDamageHook(arenaFoe, ref final, src)) return final;   // arena: punkty, poddanie się, fazy
+                if (def is MonsterActor arenaFoe && arenaFoe.arena && ArenaDamageHook(arenaFoe, ref final)) return final;   // arena: punkty, poddanie się, fazy
                 if (def is MonsterActor champion && champion.duelChampion && HandleDuelDamage(champion, final, src)) return final;
                 if (def is MonsterActor campMember && IsJondurCampMember(campMember)
                     && (src == player || src is MonsterActor ally && ally.summoned && ally.faction == Faction.Player))
@@ -410,6 +411,8 @@ namespace Arthalion
             for (int i = 0; i < dist; i++)
             {
                 int nx = def.x + dx, ny = def.y + dy;
+                if (def is MonsterActor { arena: true, arenaRole: "chochol" } puppet
+                    && Math.Abs(nx - ArenaStation(puppet.arenaLane).x) > ArenaStationHalfWidth(puppet.arenaLane)) break;
                 // Odrzut poza wodę odpowiednią dla pływaka kończy się zderzeniem.
                 if (def is MonsterActor swimmer && Swimmer(swimmer.def))
                 {
@@ -823,6 +826,7 @@ namespace Arthalion
             {
                 var a = level.ActorAt(target.x, target.y);
                 if (a == null || a == player) return "Wskaż istotę.";
+                if (ArenaAttackBlocked(player, a)) return "Sędzia: celuj na swoim torze.";
             }
             return null;
         }
@@ -1231,6 +1235,7 @@ namespace Arthalion
 
         void SpellHit(Actor caster, Actor a, AbilityDef ab, float power, string damageType, int throwQuality, bool noEffects = false)
         {
+            if (ArenaAttackBlocked(caster, a)) return;
             if (ab.damage != null && ab.damage.max > 0 && ab.unholyOnly && !IsUnholy(a))
             {
                 // woda święcona: żywym nie szkodzi (i nie budzi ani nie prowokuje – to tylko woda)
@@ -1292,6 +1297,7 @@ namespace Arthalion
             if (ws.range <= 1) return false;
             var t = level.ActorAt(target.x, target.y);
             if (t == null || t == player) return false;
+            if (ArenaAttackBlocked(player, t)) { Msg("Sędzia: celuj na swoim torze.", MsgType.Info); return false; }
             if (ArenaForbids("ranged") is string arenaRule) { Msg(arenaRule, MsgType.Bad); return false; }
             if (P2.Cheb(player.Pos, target) > ws.range) { Msg("Cel poza zasięgiem.", MsgType.Bad); return false; }
             if (!Fov.LineOfSight(level, player.Pos, target)) { Msg("Brak linii strzału.", MsgType.Bad); return false; }

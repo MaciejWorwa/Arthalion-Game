@@ -146,8 +146,9 @@ namespace Arthalion
         // Amfiteatr (Core/GameArena.cs): istoty areny nie dają PD, łupów ani wpisu w bestiariuszu i nie są zapisywane
         public bool arena;
         public int arenaYield;              // człowiek poddaje się przy tylu % zdrowia (0 – walczy do końca)
-        public string arenaRole;            // fighter, target, boar, chochol
-        public int arenaPoints, arenaDx;    // zawody: punkty za strącenie, kierunek ruchu dzika
+        public string arenaRole;            // fighter, rival, target, boar, chochol
+        public int arenaLane, arenaPoints, arenaDx;   // tor (0 = gracz), punkty za strącenie, kierunek ruchu dzika
+        public bool ArenaScoringTarget => arena && arenaRole is ("target" or "boar" or "chochol");
         public bool arenaPhase2, arenaSecondWind, arenaNoted;
         public float abilityMult = 1f;      // wyrównanie mocy zdolności do skalowanego ataku
         public override string Sprite => def.sprite;

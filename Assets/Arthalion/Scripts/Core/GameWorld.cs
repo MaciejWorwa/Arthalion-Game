@@ -508,6 +508,7 @@ namespace Arthalion
         {
             SyncCompanionOnLeave();
             if (level == null || level.isEncounter || level.isDeathRealm) return;
+            SaveArenaTargets();
             var ls = CurrentLevelState();
             foreach (var o in level.objects)
                 if (o.kind == "door" || o.kind == "chest" || o.kind == "plant" || o.kind == "corpse" || o.kind == "lever" || o.kind == "special" || o.kind == "mine" || o.kind == "altar" || o.kind == "trap")

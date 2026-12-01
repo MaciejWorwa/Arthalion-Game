@@ -151,6 +151,9 @@ namespace Arthalion
             lv.entries["start"] = new P2(24, 39);
             lv.entries["edge"] = lv.entries["start"];
             lv.marks["arena_player"] = new P2(24, 23);
+            lv.marks["arena_rival_1"] = new P2(17, 23);
+            lv.marks["arena_rival_2"] = new P2(20, 23);
+            lv.marks["arena_rival_3"] = new P2(30, 23);
             lv.marks["arena_foe"] = new P2(24, 11);
             lv.marks["arena_after"] = new P2(24, 36);
             lv.marks["kennel"] = new P2(18, 37);
