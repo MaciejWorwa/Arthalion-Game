@@ -704,7 +704,11 @@ namespace Arthalion.UnityGame
                 if (d == 0) { game.Interact(o); AfterPlayerAction(); return; }
                 if (game.SetAutoPath(t))
                 {
-                    if (o.blocks) { if (game.autoPath.Count > 0) game.autoPath.RemoveAt(game.autoPath.Count - 1); pendingInteract = t; }
+                    if (o.blocks || (o.kind == "plant" && lv.Blocked(t.x, t.y)))
+                    {
+                        if (game.autoPath.Count > 0) game.autoPath.RemoveAt(game.autoPath.Count - 1);
+                        pendingInteract = t;
+                    }
                     else if (o.kind == "exit" || o.kind == "stairs_down" || o.kind == "stairs_up") pendingInteract = t;
                 }
                 return;

@@ -630,7 +630,8 @@
   "seasonMonths": [],
   "locations": [],
   "dangerStatus": "poison",
-  "underground": false
+  "underground": false,
+  "tree": "tree_oak"
  },
  {
   "id": "resin_pine",
@@ -655,7 +656,8 @@
   "regrowDays": 7,
   "seasonMonths": [],
   "locations": [],
-  "underground": false
+  "underground": false,
+  "tree": "tree_pine"
  },
  {
   "id": "salt_crust",

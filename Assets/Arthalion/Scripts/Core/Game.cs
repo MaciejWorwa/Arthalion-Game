@@ -622,12 +622,13 @@ namespace Arthalion
             {
                 int px = state.px, py = state.py;
                 LoadLevel(state.location, state.depth, null, out bool layoutChanged);
-                if (!layoutChanged && level.map.In(px, py) && !level.Blocked(px, py)
+                bool blocked = level.Blocked(px, py);
+                if (!layoutChanged && level.map.In(px, py) && (!blocked || IsTreePlant(level.ObjectAt(px, py)))
                     && (!ArenaStationsVisible || !ArenaBoutNow.started || AtArenaPlayerStation(new P2(px, py))))
                 {
                     var savedPosition = new P2(px, py);
                     var occupant = level.ActorAt(px, py);
-                    var position = occupant == null || occupant == player ? savedPosition : FindFreeSpotNear(savedPosition);
+                    var position = !blocked && (occupant == null || occupant == player) ? savedPosition : FindFreeSpotNear(savedPosition);
                     if (position is P2 spot)
                     {
                         player.x = spot.x;

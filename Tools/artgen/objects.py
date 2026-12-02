@@ -841,6 +841,13 @@ def mushroom(c, rng, cap, stem=(220, 210, 190, 255), n=4, big=False):
 def plant(pid, used=False):
     rng = R('plant' + pid)
     c = Canvas(32, 32)
+    if pid == 'wild_hive':
+        if not used:
+            hive(c)
+        return c
+    if pid == 'resin_pine':
+        resin(c, used)
+        return c
     if pid == 'date_palm':
         dates(c, ripe=not used)
         c.outline(k=0.4)
@@ -874,8 +881,6 @@ def plant(pid, used=False):
         'noctus': lambda: herb(c, rng, (50, 90, 80, 255), (200, 230, 255, 255), n=3, h=14),
         'sulfur_vent': lambda: sulfur(c, rng),
         'sulfur_vent_cave': lambda: sulfur(c, rng),
-        'wild_hive': lambda: hive(c, rng),
-        'resin_pine': lambda: resin(c, rng),
         'salt_crust': lambda: [c.blob(16 + rng.randint(-8, 8), 24 + rng.randint(-3, 3), 3, 2, ramp((235, 235, 230, 255), 4, 0.2)) for _ in range(6)],
         'berries': lambda: berries(c, rng),
     }
@@ -917,22 +922,34 @@ def sulfur(c, rng):
         c.px(16 + k - 1, 20 - k * 2, (220, 220, 200, 120))
 
 
-def hive(c, rng):
-    w = F.wood_pal('#5a3e26')
-    c.rect(14, 2, 18, 27, w[2]); c.vline(18, 2, 27, w[0])
-    c.blob(17, 15, 5, 6, ramp((200, 160, 70, 255), 4, 0.35))
-    c.ellipse(17, 16, 1.2, 1.2, (40, 30, 20, 255))
-    for _ in range(4):
-        c.px(17 + rng.randint(-8, 8), 15 + rng.randint(-8, 8), (240, 200, 40, 255))
+def hive(c):
+    # Barć zwisa pod koroną dębu. Obie grafiki mają wspólną podstawę kafla.
+    c.vline(20, 12, 16, hx('#634622'))
+    c.blob(20, 19, 4.5, 5, ramp(hx('#c9953c'), 5, 0.4))
+    for y, x0, x1 in ((17, 17, 23), (20, 16, 24), (22, 18, 22)):
+        c.hline(x0, x1, y, hx('#996225'))
+    c.hline(20, 22, 21, hx('#50311b'))
+    c.outline(k=0.4)
+    for x, y in ((25, 16), (27, 21), (14, 23)):
+        c.px(x, y, hx('#e7b448'))
+        c.px(x - 1, y, hx('#473522'))
 
 
-def resin(c, rng):
-    w = F.wood_pal('#5a3e26')
-    c.rect(11, 2, 21, 28, w[2]); c.vline(21, 2, 28, w[0]); c.vline(11, 2, 28, w[3])
-    for y in range(4, 26, 3):
-        c.hline(12, 20, y, w[1])
-    for x, y in ((14, 10), (18, 16)):
-        c.vline(x, y, y + 4, (220, 150, 40, 255)); c.px(x, y + 5, (250, 190, 70, 255)); c.px(x + 1, y + 1, (250, 200, 90, 255))
+def resin(c, used):
+    if used:
+        c.line(15, 22, 17, 23, hx('#593822'))
+        c.line(15, 23, 17, 24, hx('#99704a'))
+        return
+    # Złocisty zaciek zaczyna się przy dolnej gałęzi i spływa po boku pnia.
+    c.poly([(15, 19), (17, 18), (20, 19), (21, 21), (19, 23),
+            (19, 25), (20, 27), (19, 29), (16, 29), (15, 27),
+            (16, 24), (15, 22), (14, 21)], hx('#ad5118'))
+    c.poly([(15, 20), (17, 19), (19, 20), (19, 21), (17, 23),
+            (17, 25), (18, 27), (17, 28), (16, 27), (16, 23)], hx('#f5aa36'))
+    c.hline(16, 18, 20, hx('#ffe498'))
+    c.vline(16, 23, 25, hx('#ffd66a'))
+    c.px(17, 27, hx('#fff0ad'))
+    c.outline(col=hx('#44291c'))
 
 
 def berries(c, rng):

@@ -45,6 +45,7 @@ namespace Arthalion
         List<RectI> walledAreas = new List<RectI>();   // obwody murów i palisad bieżącej mapy (dom na sprzedaż wybiera dom w murach)
         long genSeed;
         readonly HashSet<int> questPlantIds = new HashSet<int>();   // rośliny wymagane przez zadania – nie podlegają przerzedzaniu
+        readonly HashSet<int> roadCells = new HashSet<int>();      // także drogi z kafla używanego na naturalnym podłożu
 
         public MapGenerator(GameDB db) { this.db = db; }
 
@@ -55,6 +56,7 @@ namespace Arthalion
             rng = new Rng(seed);
             genSeed = seed;
             questPlantIds.Clear();
+            roadCells.Clear();
             lv = new Level();
             m = new MapGrid(db, w, h);
             lv.map = m;
@@ -156,7 +158,84 @@ namespace Arthalion
             ThinIngredientPlants(res, seed);
             ClearCrossingVegetation();
             FixTrapPlacement(depth);
+            PlacePlantTrees();
             return res;
+        }
+
+        void PlacePlantTrees()
+        {
+            bool[] reachable = null;
+            var start = lv.entries.TryGetValue("start", out var entry) ? entry : new P2(m.w / 2, m.h / 2);
+
+            bool CanPlantTree(MapObject plant, int x, int y)
+            {
+                var p = new P2(x, y);
+                return m.TileWalkable(x, y) && !m.HasF(x, y) && !m.G(x, y).water
+                    && reachable[m.I(x, y)] && m.zone[m.I(x, y)] == 0
+                    && !roadCells.Contains(m.I(x, y)) && !IsRoadNear(x, y) && !CrossingGround(m.GId(x, y))
+                    && m.GId(x, y) != "farmland" && !lv.entries.ContainsValue(p)
+                    && !lv.objects.Exists(o => o != plant && o.x == x && o.y == y)
+                    && CanWalkAround(p);
+            }
+
+            for (int i = lv.objects.Count - 1; i >= 0; i--)
+            {
+                var plant = lv.objects[i];
+                if (plant.kind != "plant" || !db.plants.TryGetValue(plant.data ?? "", out var def) || def.tree == null) continue;
+
+                reachable ??= ReachableFrom(lv, start, respectCorners: true);
+                // Zachowaj ID z istniejących zapisów. Przenieś drzewo tylko wtedy, gdy koliduje z otoczeniem.
+                if (!CanPlantTree(plant, plant.x, plant.y))
+                {
+                    var origin = plant.Pos();
+                    P2? nearest = null;
+                    int bestDistance = int.MaxValue;
+                    for (int y = 1; y < m.h - 1; y++)
+                        for (int x = 1; x < m.w - 1; x++)
+                        {
+                            int distance = P2.Cheb(origin, new P2(x, y));
+                            if (distance >= bestDistance || !CanPlantTree(plant, x, y)) continue;
+                            nearest = new P2(x, y);
+                            bestDistance = distance;
+                        }
+                    if (!(nearest is P2 spot)) { lv.objects.RemoveAt(i); continue; }
+                    plant.x = spot.x;
+                    plant.y = spot.y;
+                }
+
+                string tree = def.tree;
+                if (tree == "tree_pine" && winter && !lv.snowFree && db.tiles.ContainsKey("tree_snow")) tree = "tree_snow";
+                m.SetF(plant.x, plant.y, tree);
+            }
+        }
+
+        bool CanWalkAround(P2 tree)
+        {
+            // Sąsiednie pola muszą pozostać połączone, gdy środek zajmie drzewo.
+            var adjacent = new HashSet<P2>();
+            var queue = new Queue<P2>();
+            var seen = new HashSet<P2> { tree };
+            foreach (var dir in P2.Dirs8)
+            {
+                var p = tree + dir;
+                if (lv.Blocked(p.x, p.y) || lv.BlocksDiagonalStep(tree.x, tree.y, p.x, p.y)) continue;
+                adjacent.Add(p);
+                if (queue.Count == 0) { queue.Enqueue(p); seen.Add(p); }
+            }
+            while (queue.Count > 0)
+            {
+                var from = queue.Dequeue();
+                adjacent.Remove(from);
+                if (adjacent.Count == 0) return true;
+                foreach (var dir in P2.Dirs8)
+                {
+                    var p = from + dir;
+                    if (P2.Cheb(tree, p) > 2 || lv.Blocked(p.x, p.y)
+                        || lv.BlocksDiagonalStep(from.x, from.y, p.x, p.y) || !seen.Add(p)) continue;
+                    queue.Enqueue(p);
+                }
+            }
+            return false;
         }
 
         /// <summary>
@@ -1301,6 +1380,7 @@ namespace Arthalion
                     {
                         int px = x + ox - width / 2, py = y + oy - width / 2;
                         if (!m.In(px, py)) continue;
+                        roadCells.Add(m.I(px, py));
                         var g = m.G(px, py);
                         if (g.water) m.SetG(px, py, db.tiles.ContainsKey("bridge") ? "bridge" : tile);
                         else m.SetG(px, py, tile);

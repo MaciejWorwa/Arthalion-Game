@@ -1,8 +1,8 @@
 from common import write, clean, OUT
 import os
 P = []
-def plant(id, name, desc, biomes, yields, rarity=1.0, skill=0, regrow=7, months=None, locations=None, danger=None, underground=False, wiki=None):
-    P.append(clean({"id":id,"name":name,"desc":desc,"biomes":biomes,"yields":[{"item":i,"chance":c,"min":a,"max":b} for i,c,a,b in yields],"rarity":rarity,"skill":skill,"regrowDays":regrow,"seasonMonths":months or [],"locations":locations or [],"dangerStatus":danger,"underground":underground,"wiki":wiki}))
+def plant(id, name, desc, biomes, yields, rarity=1.0, skill=0, regrow=7, months=None, locations=None, danger=None, underground=False, wiki=None, tree=None):
+    P.append(clean({"id":id,"name":name,"desc":desc,"biomes":biomes,"yields":[{"item":i,"chance":c,"min":a,"max":b} for i,c,a,b in yields],"rarity":rarity,"skill":skill,"regrowDays":regrow,"seasonMonths":months or [],"locations":locations or [],"dangerStatus":danger,"underground":underground,"wiki":wiki,"tree":tree}))
 plant("mlecznik","Mlecznik","Podstawowe zioło lecznicze.",["plains","forest","hills","blue_hills","golden_forest","heath"],[("milk_root",1,1,2)],3)
 plant("zimnica","Zimnica","Obniża gorączkę i wzmacnia odporność.",["forest","pine_forest","mountains","tundra","highlands","swamp"],[("zimnica_leaf",1,1,2),("zimnica_root",0.4,1,1)],2.5)
 plant("szarzyca","Szarzyca","Miękka, omszała roślina o srebrzystoszarych liściach – rośnie w chłodnych dolinach i u podnóża gór.",["mountains","hills","pine_forest","stone_forest","highlands","eagle_mountains"],[("szarzyca_leaf",1,1,2),("szarzyca_root",0.4,1,1),("szarzyca_oil",0.15,1,1)],2.5,wiki="Szarzyca")
@@ -21,8 +21,8 @@ plant("skalokorzen_surface","Skałokorzeń","Korzenie w szczelinach skalnych.",[
 plant("noctus","Noctus","Kwiat-katalizator magii, którego moc zależy od fazy księżyca.",["swamp","rainforest","ebony_swamp","marsh"],[("noctus_flower",0.8,1,1),("noctus_nectar",0.5,1,1)],0.5,skill=20,regrow=14,wiki="Noctus")
 plant("sulfur_vent","Złoże siarki","Żółty osad przy szczelinie wulkanicznej.",["volcanic","dungeon_volcano","ashfields"],[("sulfur",1,1,3)],2,underground=False)
 plant("sulfur_vent_cave","Złoże siarki","Osad siarki.",["dungeon_volcano","dungeon_mine"],[("sulfur",1,1,3)],1.5,underground=True)
-plant("wild_hive","Dziki ul","Barć dzikich pszczół.",["forest","deep_forest","blue_hills","golden_forest","hills"],[("honey",1,1,2),("wax",0.8,1,1)],0.8,danger="poison")
-plant("resin_pine","Żywiczna sosna","Spływająca żywica.",["pine_forest","forest","mountains","stone_forest"],[("resin",1,1,2)],1.2)
+plant("wild_hive","Dziki ul","Barć dzikich pszczół.",["forest","deep_forest","blue_hills","golden_forest","hills"],[("honey",1,1,2),("wax",0.8,1,1)],0.8,danger="poison",tree="tree_oak")
+plant("resin_pine","Żywiczna sosna","Spływająca żywica.",["pine_forest","forest","mountains","stone_forest"],[("resin",1,1,2)],1.2,tree="tree_pine")
 plant("salt_crust","Solna skorupa","",["desert","coast","bone_valley"],[("salt",1,1,3)],1.5)
 plant("berries","Krzew owocowy","Dzikie owoce.",["forest","plains","hills","golden_forest","jungle"],[("apple",1,1,3)],1.5,months=[3,4,5,6])
 plant("date_palm","Daktylowiec","",["desert","savanna"],[("dates",1,1,3)],0.8)

@@ -95,7 +95,8 @@ def render(L, cx, cy, cols, rows, out, scale=2):
         im = load('objects', spr) or load('objects', o['sprite'])
         flat = o['kind'] in ('plant','trap','stairs_down','stairs_up','exit','portal')
         if o['kind']=='trap': continue
-        seq += 1; draws.append((o['y']*4 + (0 if flat else 1), seq, (im, o['x'], o['y'], 1.0, False)))
+        on_tree = o['kind'] == 'plant' and (L['feature'][o['y']*w + o['x']] or '').startswith('tree_')
+        seq += 1; draws.append((o['y']*4 + (2 if on_tree else 0 if flat else 1), seq, (im, o['x'], o['y'], 1.0, False)))
     # cień pod istotami (jak w WorldView: elipsa 24x8 na ziemi)
     from PIL import ImageDraw
     sh = Image.new('RGBA', (24, 8), (0,0,0,0)); dd = ImageDraw.Draw(sh)

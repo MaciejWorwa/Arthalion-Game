@@ -428,6 +428,9 @@ namespace Arthalion
             return null;
         }
 
+        bool IsTreePlant(MapObject o) => o?.kind == "plant"
+            && db.plants.TryGetValue(o.data ?? "", out var plant) && plant.tree != null;
+
         void ApplyLevelState(LevelState ls)
         {
             bool dragonLootArea = level.locationId == "dolina_kosci" || level.locationId == "smocze_lasy";
@@ -449,7 +452,12 @@ namespace Arthalion
             }
             level.items.Clear();
             for (int i = 0; i < ls.groundItems.Count && i < ls.groundX.Count; i++)
-                level.items.Add(new GroundItem { x = ls.groundX[i], y = ls.groundY[i], stack = ls.groundItems[i].Clone(), day = i < ls.groundDay.Count ? ls.groundDay[i] : state.time.day });
+            {
+                var p = new P2(ls.groundX[i], ls.groundY[i]);
+                if (level.Blocked(p.x, p.y) && IsTreePlant(level.ObjectAt(p.x, p.y)))
+                    p = FindFreeSpotNear(p) ?? p;
+                level.items.Add(new GroundItem { x = p.x, y = p.y, stack = ls.groundItems[i].Clone(), day = i < ls.groundDay.Count ? ls.groundDay[i] : state.time.day });
+            }
             ExpireGroundItems();
             ExpireFeatureRegrow(ls);
             if (!string.IsNullOrEmpty(ls.explored)) DecodeExplored(ls.explored, level.map.explored);

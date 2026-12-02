@@ -581,10 +581,11 @@ namespace Arthalion.UnityGame
                 }
                 sr.color = (o.kind == "plant" || o.kind == "mine") && o.used && !SpriteLib.Has("objects", o.sprite + "_used") ? new Color(0.5f, 0.45f, 0.4f) : (o.kind == "altar" && o.used ? new Color(0.4f, 0.4f, 0.4f) : o.kind == "trap" && o.used ? new Color(0.5f, 0.48f, 0.46f, 0.75f) : Color.white);
                 bool flat = o.kind == "plant" || o.kind == "channel" || o.kind == "stairs_down" || o.kind == "stairs_up" || o.kind == "exit" || o.kind == "portal";
+                bool onTree = o.kind == "plant" && m.FId(o.x, o.y)?.StartsWith("tree_", System.StringComparison.Ordinal) == true;
                 // Środek Wrót zachodzi na monolity. Przy tym samym sortowaniu zmienne granice klatek zamieniały ich kolejność.
                 bool gateCenter = o.sprite == "death_gate" || o.sprite == "death_gate_sealed";
                 // Pułapki leżą nad podłożem, poniżej cieni, dekoracji i przedmiotów.
-                sr.sortingOrder = o.kind == "trap" ? -901 : o.y * 4 + (flat || gateCenter ? 0 : 1);
+                sr.sortingOrder = o.kind == "trap" ? -901 : o.y * 4 + (onTree ? 2 : flat || gateCenter ? 0 : 1);
             }
             // obiekty usunięte z poziomu (np. rozbrojone lub uruchomione pułapki) – sprzątamy ich widoki
             {

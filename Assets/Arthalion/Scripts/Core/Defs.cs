@@ -333,6 +333,7 @@ namespace Arthalion
     public class PlantDef
     {
         public string id, name, desc, sprite, wiki;
+        public string tree;               // kafel drzewa, na którym zbiera się ten surowiec
         public List<string> biomes = new List<string>();
         public List<string> locations = new List<string>();   // jeśli niepuste – rośnie tylko tam
         public List<int> seasonMonths = new List<int>();       // puste = cały rok
