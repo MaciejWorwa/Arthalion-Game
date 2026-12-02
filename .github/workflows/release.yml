@@ -44,7 +44,7 @@ jobs:
   build:
     needs: prepare
     name: Build ${{ matrix.system }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -60,6 +60,14 @@ jobs:
             target: StandaloneLinux64
             package: Arthalion-Linux-x64.tar.gz
     steps:
+      - name: Free disk space for the Unity image
+        run: |
+          df -h "$RUNNER_TEMP"
+          # These preinstalled SDKs are unused by desktop builds inside Docker.
+          sudo rm -rf -- /usr/local/lib/android /usr/share/swift /usr/share/dotnet \
+            /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          docker image prune --all --force
+          df -h "$RUNNER_TEMP"
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
