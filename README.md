@@ -61,16 +61,3 @@ W najnowszym wydaniu wybierz paczkę dla swojego systemu z listy **Assets**.
 Jeśli macOS zablokuje aplikację przy pierwszym uruchomieniu, otwórz **Ustawienia systemowe → Prywatność i ochrona → Otwórz mimo to**.
 
 Poruszasz się klawiszami **WASD** lub strzałkami. **H** otwiera pomoc, **M** mapę, a **J** dziennik. **F5** robi szybki zapis, a **F9** go wczytuje.
-
-## Publikowanie nowej wersji
-
-Dodaj `[RELEASE]` do wiadomości commita i wypchnij go na `main`.
-
-```bash
-git commit -m "[RELEASE] Aktualizacja gry"
-git push origin main
-```
-
-Jeśli jeden push zawiera kilka oznaczonych commitów, workflow buduje ostatni z nich. Wydanie pojawia się po ukończeniu wszystkich trzech buildów, a poprzednie wydania desktopowe są wtedy usuwane z GitHub Releases. Możesz też uruchomić **Desktop release** ręcznie w zakładce **Actions** dla gałęzi `main`.
-
-Przed pierwszym buildem skonfiguruj sekrety repozytorium w **Settings → Secrets and variables → Actions**. GameCI wymaga `UNITY_EMAIL` i `UNITY_PASSWORD` oraz `UNITY_LICENSE` (treść pliku `.ulf` dla Unity Personal) albo `UNITY_SERIAL` (numer seryjny płatnej licencji). [Instrukcja aktywacji Unity w GameCI](https://game.ci/docs/github/activation/)
