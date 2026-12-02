@@ -18,7 +18,7 @@ Wybierz rasę, profesję, pochodzenie i wygląd. Możesz też obrać boskiego pa
 
 ## Odkryj Stary Kontynent
 
-Wędruj przez Ligort, Galithię, Antryian i Mardanię. Odwiedzaj miasta i wioski, szukaj przejść przez niebezpieczne mokradła lub zejdź do ruin dawnych cywilizacji. Historię świata poznasz z ksiąg, opowieści mieszkańców i śladów pozostawionych przez tych, którzy byli tu przed tobą.
+Wędruj przez Ligort, Galithię, Ant-Ryian i Mardanię. Odwiedzaj miasta i wioski, szukaj przejść przez niebezpieczne mokradła lub zejdź do ruin dawnych cywilizacji. Historię świata poznasz z ksiąg, opowieści mieszkańców i śladów pozostawionych przez tych, którzy byli tu przed tobą.
 
 Wybieraj własną drogę przez zadania. Na Hebanowych Moczarach możesz zapolować na torfuny albo znaleźć ścieżkę omijającą ich żerowisko. Główny wątek Piątego Klucza ma trzy zakończenia.
 
