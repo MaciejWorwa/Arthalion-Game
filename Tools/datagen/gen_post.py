@@ -28,7 +28,7 @@ books_data=load("books")
 if not any(b["id"]=="vulture_note" for b in books_data):
     books_data.append({"id":"vulture_note","title":"Pognieciona kartka goblina","text":NOTE_TEXT,"wiki":"Krwawe Pióra"}); save("books",books_data)
 for b in load("books"):
-    add({"id":b["id"],"name":"Księga: "+b["title"],"desc":"Opowieść z Arthalionu. Przeczytaj (użyj).","type":"book","value":25,"weight":0.5,"stack":1,"rarity":"uncommon","use":{"consumed":False},"icon":"lore_book","wiki":b["wiki"]})
+    add({"id":b["id"],"name":"Księga: "+b["title"],"desc":"Opowieść z Arthalionu. Przeczytaj (użyj).","type":"book","value":25,"weight":0.5,"stack":1,"rarity":"uncommon","use":{"consumed":False},"wiki":b["wiki"]})
 save("items",items)
 ab=load("abilities"); aids={a["id"] for a in ab}
 if "throw_knife_item" not in aids:

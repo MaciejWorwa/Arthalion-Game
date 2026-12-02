@@ -328,7 +328,12 @@ namespace Arthalion.UnityGame
             y += 36;
             bool fs = UnityEngine.Screen.fullScreen;
             bool nfs = GUI.Toggle(new Rect(r.x + 20, y, 300, 26), fs, " Pełny ekran", UIStyle.toggle);
-            if (nfs != fs) UnityEngine.Screen.fullScreen = nfs;
+            if (nfs != fs)
+            {
+                PlayerPrefs.SetInt("arth_fullscreen", nfs ? 1 : 0);
+                if (nfs) UnityEngine.Screen.SetResolution(UnityEngine.Screen.currentResolution.width, UnityEngine.Screen.currentResolution.height, UnityEngine.FullScreenMode.FullScreenWindow);
+                else UnityEngine.Screen.fullScreenMode = UnityEngine.FullScreenMode.Windowed;
+            }
             y += 40;
             GUI.Label(new Rect(r.x + 20, y, r.width - 40, 60), UIStyle.Col("Zapisy gry: " + SaveDir, UIStyle.dim), UIStyle.wrapSmall);
             if (GUI.Button(new Rect(r.xMax - 140, r.yMax - 52, 120, 36), "Zamknij", UIStyle.button))

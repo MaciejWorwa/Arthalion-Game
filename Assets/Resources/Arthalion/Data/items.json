@@ -2880,8 +2880,8 @@
  },
  {
   "id": "symbol_vinri",
-  "name": "Symbol Vinriego (krąg z kroplą)",
-  "desc": "Święty symbol. Wierni noszą go na szyi.",
+  "name": "Symbol Vinriego",
+  "desc": "Święty amulet Vinriego przedstawiający krąg z kroplą wody.",
   "type": "armor",
   "value": 40,
   "weight": 0.1,
@@ -2904,8 +2904,8 @@
  },
  {
   "id": "symbol_tigarus",
-  "name": "Symbol Tigarusa (płonące oko)",
-  "desc": "Święty symbol. Wierni noszą go na szyi.",
+  "name": "Symbol Tigarusa",
+  "desc": "Święty amulet Tigarusa w kształcie płonącego oka.",
   "type": "armor",
   "value": 40,
   "weight": 0.1,
@@ -2928,8 +2928,8 @@
  },
  {
   "id": "symbol_pansus",
-  "name": "Symbol Pansusa (runa skały)",
-  "desc": "Święty symbol. Wierni noszą go na szyi.",
+  "name": "Symbol Pansusa",
+  "desc": "Święty amulet Pansusa z runą Złotej Wierzby.",
   "type": "armor",
   "value": 40,
   "weight": 0.1,
@@ -2952,8 +2952,8 @@
  },
  {
   "id": "symbol_buaan",
-  "name": "Symbol Buaana (tornado)",
-  "desc": "Święty symbol. Wierni noszą go na szyi.",
+  "name": "Symbol Buaana",
+  "desc": "Święty amulet Buaana w kształcie wiru tornada.",
   "type": "armor",
   "value": 40,
   "weight": 0.1,
@@ -2976,8 +2976,8 @@
  },
  {
   "id": "symbol_orillan",
-  "name": "Symbol Orillana (lodowy pióropusz)",
-  "desc": "Święty symbol. Wierni noszą go na szyi.",
+  "name": "Symbol Orillana",
+  "desc": "Święty amulet Orillana w kształcie pary lodowych skrzydeł.",
   "type": "armor",
   "value": 40,
   "weight": 0.1,
@@ -3001,7 +3001,7 @@
  {
   "id": "lanar_eye",
   "name": "Oko Lanara",
-  "desc": "Kryształ z trzecim okiem wyrzeźbionym w środku. Pozwala dostrzec przepływy energii.",
+  "desc": "Błękitny kryształ z trzecim okiem wyrzeźbionym w środku. Pozwala dostrzec przepływy energii.",
   "type": "armor",
   "value": 950,
   "weight": 0.1,
@@ -3101,7 +3101,7 @@
  {
   "id": "ancestor_stone",
   "name": "Kamień Przodków",
-  "desc": "Krasnoludzki kamień, w którym ukryto duszę przodka. Szepcze, gdy grozi niebezpieczeństwo.",
+  "desc": "Krasnoludzki kamień o rubinowej barwie, w którym ukryto duszę przodka. Szepcze, gdy grozi niebezpieczeństwo.",
   "type": "armor",
   "value": 300,
   "weight": 0.5,
@@ -8327,8 +8327,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "tome_fire"
+  "light": 0
  },
  {
   "id": "tome_searing_blade",
@@ -8345,8 +8344,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "tome_fire"
+  "light": 0
  },
  {
   "id": "tome_fire_ring",
@@ -8363,8 +8361,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "tome_fire"
+  "light": 0
  },
  {
   "id": "tome_conflagration",
@@ -8381,8 +8378,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "tome_fire"
+  "light": 0
  },
  {
   "id": "tome_sun_wrath",
@@ -8399,8 +8395,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "tome_fire"
+  "light": 0
  },
  {
   "id": "tome_ice_shard",
@@ -8417,8 +8412,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "tome_ice"
+  "light": 0
  },
  {
   "id": "tome_frost_armor",
@@ -8435,8 +8429,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "tome_ice"
+  "light": 0
  },
  {
   "id": "tome_frost_nova",
@@ -8453,8 +8446,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "tome_ice"
+  "light": 0
  },
  {
   "id": "tome_blizzard",
@@ -8471,8 +8463,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "tome_ice"
+  "light": 0
  },
  {
   "id": "tome_orillan_breath",
@@ -8489,8 +8480,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "tome_ice"
+  "light": 0
  },
  {
   "id": "tome_water_whip",
@@ -8507,8 +8497,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "tome_water"
+  "light": 0
  },
  {
   "id": "tome_healing_stream",
@@ -8525,8 +8514,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "tome_water"
+  "light": 0
  },
  {
   "id": "tome_drown",
@@ -8543,8 +8531,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "tome_water"
+  "light": 0
  },
  {
   "id": "tome_mist",
@@ -8561,8 +8548,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "tome_water"
+  "light": 0
  },
  {
   "id": "tome_tidal_wave",
@@ -8579,8 +8565,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "tome_water"
+  "light": 0
  },
  {
   "id": "tome_earth_spike",
@@ -8597,8 +8582,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "tome_earth"
+  "light": 0
  },
  {
   "id": "tome_stone_skin",
@@ -8615,8 +8599,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "tome_earth"
+  "light": 0
  },
  {
   "id": "tome_entangle",
@@ -8633,8 +8616,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "tome_earth"
+  "light": 0
  },
  {
   "id": "tome_boulder",
@@ -8651,8 +8633,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "tome_earth"
+  "light": 0
  },
  {
   "id": "tome_quake",
@@ -8669,8 +8650,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "tome_earth"
+  "light": 0
  },
  {
   "id": "tome_lightning",
@@ -8687,8 +8667,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "tome_air"
+  "light": 0
  },
  {
   "id": "tome_gust",
@@ -8705,8 +8684,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "tome_air"
+  "light": 0
  },
  {
   "id": "tome_tailwind",
@@ -8723,8 +8701,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "tome_air"
+  "light": 0
  },
  {
   "id": "tome_storm",
@@ -8741,8 +8718,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "tome_air"
+  "light": 0
  },
  {
   "id": "tome_cyclone",
@@ -8759,8 +8735,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "tome_air"
+  "light": 0
  },
  {
   "id": "book_healing",
@@ -8777,8 +8752,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "recipe_book"
+  "light": 0
  },
  {
   "id": "book_greater_healing",
@@ -8795,8 +8769,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "recipe_book"
+  "light": 0
  },
  {
   "id": "book_regen",
@@ -8813,8 +8786,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "recipe_book"
+  "light": 0
  },
  {
   "id": "book_awareness",
@@ -8831,8 +8803,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "recipe_book"
+  "light": 0
  },
  {
   "id": "book_fire",
@@ -8849,8 +8820,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "recipe_book"
+  "light": 0
  },
  {
   "id": "book_acid",
@@ -8867,8 +8837,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "recipe_book"
+  "light": 0
  },
  {
   "id": "book_frost",
@@ -8885,8 +8854,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "recipe_book"
+  "light": 0
  },
  {
   "id": "book_luck",
@@ -8903,8 +8871,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "recipe_book"
+  "light": 0
  },
  {
   "id": "book_stone",
@@ -8921,8 +8888,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "recipe_book"
+  "light": 0
  },
  {
   "id": "book_blessed",
@@ -8942,8 +8908,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "recipe_book"
+  "light": 0
  },
  {
   "id": "book_sun",
@@ -8960,8 +8925,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "recipe_book"
+  "light": 0
  },
  {
   "id": "book_capsule",
@@ -8978,8 +8942,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "recipe_book"
+  "light": 0
  },
  {
   "id": "book_hasai",
@@ -8996,8 +8959,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "recipe_book"
+  "light": 0
  },
  {
   "id": "book_alchemy_field_medicine",
@@ -9021,8 +8983,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "recipe_book"
+  "light": 0
  },
  {
   "id": "book_alchemy_expedition",
@@ -9042,8 +9003,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "recipe_book"
+  "light": 0
  },
  {
   "id": "book_alchemy_antidotes",
@@ -9065,8 +9025,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "recipe_book"
+  "light": 0
  },
  {
   "id": "book_alchemy_sedatives",
@@ -9088,8 +9047,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "recipe_book"
+  "light": 0
  },
  {
   "id": "book_alchemy_dreams",
@@ -9110,8 +9068,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "recipe_book"
+  "light": 0
  },
  {
   "id": "book_alchemy_night_work",
@@ -9132,8 +9089,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "recipe_book"
+  "light": 0
  },
  {
   "id": "book_alchemy_illusions",
@@ -9156,8 +9112,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "recipe_book"
+  "light": 0
  },
  {
   "id": "book_alchemy_venoms",
@@ -9178,8 +9133,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "recipe_book"
+  "light": 0
  },
  {
   "id": "book_alchemy_plant_poisons",
@@ -9202,8 +9156,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "recipe_book"
+  "light": 0
  },
  {
   "id": "book_alchemy_mykari",
@@ -9225,8 +9178,7 @@
   "tags": [
    "forbidden"
   ],
-  "light": 0,
-  "icon": "recipe_book"
+  "light": 0
  },
  {
   "id": "book_alchemy_mining",
@@ -9249,8 +9201,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "recipe_book"
+  "light": 0
  },
  {
   "id": "book_alchemy_combustion",
@@ -9270,8 +9221,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "recipe_book"
+  "light": 0
  },
  {
   "id": "book_alchemy_wards",
@@ -9293,8 +9243,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "recipe_book"
+  "light": 0
  },
  {
   "id": "book_alchemy_extremes",
@@ -9314,8 +9263,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "recipe_book"
+  "light": 0
  },
  {
   "id": "book_alchemy_elemental_focus",
@@ -9335,8 +9283,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "recipe_book"
+  "light": 0
  },
  {
   "id": "book_alchemy_dragon_brews",
@@ -9360,8 +9307,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "recipe_book"
+  "light": 0
  },
  {
   "id": "book_alchemy_dragon_essences",
@@ -9384,8 +9330,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "recipe_book"
+  "light": 0
  },
  {
   "id": "ancient_troll_beard",
@@ -9985,8 +9930,7 @@
   "mods": {},
   "categories": [],
   "tags": [],
-  "light": 0,
-  "icon": "recipe_book"
+  "light": 0
  },
  {
   "id": "smith_hammer",
@@ -10609,7 +10553,6 @@
   "use": {
    "consumed": false
   },
-  "icon": "lore_book",
   "wiki": "Legenda o Równych Żywiołom"
  },
  {
@@ -10624,7 +10567,6 @@
   "use": {
    "consumed": false
   },
-  "icon": "lore_book",
   "wiki": "Legenda o Szarym Języku"
  },
  {
@@ -10639,7 +10581,6 @@
   "use": {
    "consumed": false
   },
-  "icon": "lore_book",
   "wiki": "Legenda o Złotej Wierzbie"
  },
  {
@@ -10654,7 +10595,6 @@
   "use": {
    "consumed": false
   },
-  "icon": "lore_book",
   "wiki": "Mit o Rozdarciu Kamiennego Grzbietu"
  },
  {
@@ -10669,7 +10609,6 @@
   "use": {
    "consumed": false
   },
-  "icon": "lore_book",
   "wiki": "Próba"
  },
  {
@@ -10684,7 +10623,6 @@
   "use": {
    "consumed": false
   },
-  "icon": "lore_book",
   "wiki": "Uśmiech w lustrze wody"
  },
  {
@@ -10699,7 +10637,6 @@
   "use": {
    "consumed": false
   },
-  "icon": "lore_book",
   "wiki": "Za Kurtyną Burzy"
  },
   {

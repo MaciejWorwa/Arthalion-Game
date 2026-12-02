@@ -518,20 +518,41 @@ def shelf(name, col):
 
 def barrel(name, col):
     c = new(32, 32)
-    p = wood_pal(col)
-    c.shadow(16, 28, 9, 3, 80)
-    m = np.zeros((32, 32), bool)
-    for y in range(8, 29):
-        hw = 7 + 1.6 * math.sin(math.pi * (y - 8) / 20)
-        for x in range(32):
-            if abs(x + 0.5 - 16) <= hw:
-                m[y, x] = True
-    c.shaded(m, p, 16, 18, 9, 11)
-    for y in (11, 25):
-        for x in range(32):
-            if m[y, x]:
-                c.px(x, y, (70, 70, 75, 255))
-    c.ellipse(16, 8, 8, 2.5, p[3]); c.ellipse(16, 8, 6, 1.5, p[1])
+    wood = wood_pal(col)
+    band = (hx('#38303b'), hx('#57515a'), hx('#817c7c'), hx('#bfb7a8'))
+    c.shadow(16, 28, 10, 2, 75)
+
+    c.poly([(7, 9), (10, 5), (21, 5), (24, 9), (26, 15), (25, 22),
+            (23, 27), (19, 29), (12, 29), (8, 27), (6, 22), (5, 16)], wood[1])
+    c.poly([(8, 10), (11, 8), (17, 9), (19, 14), (19, 23), (17, 28),
+            (11, 27), (8, 23), (7, 16)], wood[3])
+    c.poly([(18, 9), (22, 9), (24, 12), (25, 18), (24, 23), (22, 27),
+            (19, 28), (20, 23), (20, 16)], wood[2])
+    for points in (((10, 11), (9, 17), (10, 24), (12, 27)),
+                   ((14, 12), (13, 17), (14, 27)),
+                   ((19, 11), (20, 17), (19, 27)),
+                   ((23, 11), (24, 17), (23, 23))):
+        for start, end in zip(points, points[1:]):
+            c.line(*start, *end, wood[0])
+
+    for y, left, right in ((12, 6, 25), (22, 6, 25)):
+        c.poly([(left, y), (11, y + 1), (20, y + 1), (right, y),
+                (right, y + 2), (20, y + 4), (11, y + 4), (left, y + 2)], band[0])
+        c.line(left, y + 1, 11, y + 2, band[2])
+        c.line(11, y + 2, 20, y + 2, band[1])
+        c.line(20, y + 2, right - 1, y + 1, band[1])
+        c.px(8, y + 1, band[3])
+        c.px(16, y + 2, band[3])
+        c.px(22, y + 2, band[2])
+
+    c.poly([(7, 8), (9, 6), (13, 5), (19, 5), (23, 6), (24, 8),
+            (22, 11), (18, 12), (12, 12), (8, 10)], wood[4])
+    c.poly([(9, 8), (13, 6), (19, 6), (22, 8), (21, 10), (17, 11),
+            (12, 11), (9, 10)], wood[2])
+    c.line(11, 8, 20, 8, wood[1])
+    c.line(12, 10, 20, 10, wood[1])
+    c.px(17, 8, band[0])
+    c.px(17, 9, wood[4])
     c.outline(k=0.4)
     return c
 

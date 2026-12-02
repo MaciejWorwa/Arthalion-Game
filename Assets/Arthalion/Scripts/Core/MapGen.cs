@@ -155,6 +155,7 @@ namespace Arthalion
             res.objects.RemoveAll(o => o.kind == "plant" && o.data == "date_palm" && U.Noise(palmSeed, o.x, o.y) < 0.2f);
             ThinIngredientPlants(res, seed);
             ClearCrossingVegetation();
+            FixTrapPlacement(depth);
             return res;
         }
 
@@ -332,18 +333,45 @@ namespace Arthalion
             }
         }
 
-        bool TrapSpotOk(int x, int y, P2 start, int minDist)
+        bool TrapFloorOk(int x, int y)
         {
-            if (!m.In(x, y) || x < 1 || y < 1 || x >= m.w - 1 || y >= m.h - 1) return false;
-            if (!m.TileWalkable(x, y) || m.HasF(x, y) || m.G(x, y).water || m.MoveCost(x, y) > 1.3f) return false;
-            if (P2.Cheb(new P2(x, y), start) < minDist) return false;
-            if (m.zone[m.I(x, y)] != 0) return false;
-            for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++)
-                {
-                    var o = lv.ObjectAt(x + dx, y + dy);
-                    if (o != null) return false;          // nie pod drzwiami, schodami, skrzynią ani obok innej pułapki
-                }
-            return true;
+            return x >= 1 && y >= 1 && x < m.w - 1 && y < m.h - 1
+                && m.TileWalkable(x, y) && !m.HasF(x, y) && !m.G(x, y).water
+                && m.MoveCost(x, y) <= 1.3f && m.zone[m.I(x, y)] == 0;
+        }
+
+        bool TrapSpotOk(int x, int y, P2 start, int minDist, MapObject movingTrap = null)
+        {
+            return TrapFloorOk(x, y) && P2.Cheb(new P2(x, y), start) >= minDist
+                && !lv.objects.Exists(o => o != movingTrap && Math.Abs(o.x - x) <= 1 && Math.Abs(o.y - y) <= 1);
+        }
+
+        void FixTrapPlacement(int depth)
+        {
+            var start = lv.entries.TryGetValue("start", out var sp) ? sp : new P2(m.w / 2, m.h / 2);
+            for (int i = lv.objects.Count - 1; i >= 0; i--)
+            {
+                var trap = lv.objects[i];
+                if (trap.kind != "trap") continue;
+                var origin = trap.Pos();
+                if (TrapFloorOk(origin.x, origin.y) && !lv.objects.Exists(o => o != trap && o.Pos() == origin)) continue;
+
+                // Przenieś pułapkę po dodaniu wszystkich dekoracji, zachowując ID używane w zapisach.
+                P2? nearest = null;
+                int bestDist = int.MaxValue;
+                for (int y = 1; y < m.h - 1; y++)
+                    for (int x = 1; x < m.w - 1; x++)
+                    {
+                        var p = new P2(x, y);
+                        int dist = P2.Cheb(p, origin);
+                        if (dist >= bestDist || !TrapSpotOk(x, y, start, depth > 0 ? 6 : 4, trap)) continue;
+                        if (depth == 0 && IsRoadNear(x, y)) continue;
+                        nearest = p;
+                        bestDist = dist;
+                    }
+                if (nearest is P2 spot) { trap.x = spot.x; trap.y = spot.y; }
+                else lv.objects.RemoveAt(i);
+            }
         }
 
         bool Corridorish(int x, int y)

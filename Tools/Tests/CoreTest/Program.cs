@@ -4987,6 +4987,9 @@ class Program {
             Check(t.data != null && Game.Traps.ContainsKey(t.data) && t.sprite == "trap_" + t.data, ld.id + ": pułapka bez rodzaju/grafiki");
             Check(table.ContainsKey(t.data), ld.id + ": pułapka " + t.data + " spoza tabeli lochu");
             Check(!t.open && !t.used, ld.id + ": nowa pułapka powinna być ukryta i uzbrojona");
+            Check(!lv.map.HasF(t.x, t.y) && lv.map.TileWalkable(t.x, t.y) && !lv.map.G(t.x, t.y).water
+              && lv.objects.Count(o => o.Pos() == t.Pos()) == 1,
+              $"{ld.id}, poziom {depth}: pułapka {t.id} na zajętym lub niedostępnym polu {t.x},{t.y}");
           }
           var again = gen25.Generate(ld, depth, 77 + depth, false).objects.Where(o => o.kind == "trap").Select(o => o.id + ":" + o.x + "," + o.y + ":" + o.data);
           Check(again.SequenceEqual(traps.Select(o => o.id + ":" + o.x + "," + o.y + ":" + o.data)), ld.id + ": pułapki nie są powtarzalne dla ziarna");
@@ -5002,6 +5005,8 @@ class Program {
           var lv = gen25.Generate(db.locations[camp], 0, seed, winter);
           var traps = lv.objects.Where(o => o.kind == "trap").ToList();
           Check(traps.Count >= 3 && traps.Count <= 4 && traps.All(t => Game.TrapsByTheme[kind].ContainsKey(t.data)), tag + ": pułapki obozu (" + traps.Count + ")");
+          Check(traps.All(t => !lv.map.HasF(t.x, t.y) && lv.map.TileWalkable(t.x, t.y) && !lv.map.G(t.x, t.y).water
+            && lv.objects.Count(o => o.Pos() == t.Pos()) == 1), tag + ": pułapka na zajętym lub niedostępnym polu");
           var start = lv.entries["start"];
           var fire = lv.objects.Single(o => o.kind == "campfire");
           var gate = lv.labels.Single(l => l.kind == "gate");

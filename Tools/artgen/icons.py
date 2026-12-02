@@ -3,6 +3,7 @@ import math, os
 import numpy as np
 from PIL import Image, ImageFilter, ImageEnhance, ImageDraw
 from core import *
+import player_ability_icons
 
 ELEM = {'fire': '#e0602a', 'ice': '#7ac8e8', 'water': '#3a7ad0', 'earth': '#a07a40', 'air': '#c8c070', 'death': '#7a3ac0'}
 KIND = {'melee': '#8a3a2a', 'ranged': '#4a6a2a', 'throw': '#6a5a2a', 'self': '#3a5a7a', 'passive': '#4a4a4a', 'spell': '#5a3a7a'}
@@ -349,59 +350,9 @@ def g_crack(c, col=(40, 30, 30, 255)):
 
 GOLD = (255, 220, 120, 255)
 GLYPH_RULES = [
-    # Najemnik
-    ('power_strike', lambda c: (g_sword(c), g_burst(c, (255, 220, 120, 255)))), ('shield_bash', lambda c: (g_shield(c), mini(g_burst)(c))),
-    ('charge', lambda c: (g_sword(c), g_speedlines(c))), ('battle_cry', lambda c: (g_horn(c), mini(lambda t: g_wave(t, W))(c))), ('defensive_stance', g_stance),
-    ('whirlwind', lambda c: (g_swirl(c), g_sword(c))), ('second_wind', lambda c: (g_heart(c), g_wind(c))), ('executioner', lambda c: (g_axe(c), mini(g_skull, 0, 0)(c))),
-    ('iron_skin', g_mail), ('weapon_master', g_two_swords),
-    # Tropiciel
-    ('aimed_shot', lambda c: (g_arrow(c), g_ring(c, (255, 80, 80, 255)))), ('double_shot', lambda c: g_arrow(c, 2)), ('pinning_shot', lambda c: (g_arrow(c), c.hline(4, 28, 27, W))),
-    ('poison_arrow', lambda c: g_arrow(c, 1, (150, 240, 100, 255))), ('hunters_mark', lambda c: (g_eye(c), g_ring(c, (255, 80, 80, 255)))), ('volley', lambda c: g_arrow(c, 3)),
-    ('camouflage', g_leaves), ('trailblazer', g_footprints), ('beast_friend', lambda c: (g_footprints(c), mini(g_heart)(c))), ('skinner', lambda c: (g_pelt(c), mini(g_dagger)(c))), ('eagle_eye', g_bird),
-    # Kapłan
-    ('prayer_heal', lambda c: (g_hand(c, (245, 225, 170, 255)), mini(lambda t: g_plus(t, (150, 255, 150, 255)))(c))), ('exorcism', lambda c: (g_sun(c), g_skull(c, (60, 40, 60, 255)))),
-    ('sanctify', lambda c: (g_shield(c, GOLD), mini(g_sun)(c))), ('divine_light', g_sun), ('devotion', lambda c: (g_heart(c, (255, 230, 150, 255)), mini(g_star)(c))),
-    # Guślarz
-    ('wild_surge', g_burst), ('elemental_ward', lambda c: g_ring(c, (200, 160, 255, 255))), ('strain_mastery', lambda c: (g_hand(c, (210, 180, 255, 255)), mini(g_swirl)(c))),
-    ('focus_mind', lambda c: (g_brain(c), mini(g_eye)(c))), ('shadow_caster', lambda c: (g_mask(c, (110, 100, 140, 255)), mini(g_bolt)(c))),
-    # Alchemik
-    ('acid_flask', lambda c: g_flask(c, (180, 240, 60, 255))), ('long_throw', lambda c: (g_speedlines(c), mini(g_flask, 12, 8)(c))),
-    ('potent_brews', lambda c: (g_flask(c, (190, 120, 240, 255)), mini(g_star)(c))), ('venom_tolerance', lambda c: (g_shield(c, (120, 200, 90, 255)), mini(lambda t: g_drop(t, (120, 220, 80, 255)))(c))),
-    ('field_medic', lambda c: g_plus(c, (230, 70, 60, 255))), ('herb_sense', g_mortar),
-    # Przemytnik
-    ('backstab', g_dagger), ('throw_knife', lambda c: (g_dagger(c), g_wind(c))), ('vanish', g_mask), ('poisoned_blade', lambda c: g_dagger(c, (150, 240, 100, 255))),
-    ('dirty_trick', lambda c: (g_fist(c), mini(g_spore)(c))), ('evasion_master', g_feather), ('haggler', g_scales),
-    # ogólne
-    ('tough', g_heart), ('quick_learner', g_book), ('survivalist', g_compass), ('herbal_lore', lambda c: (g_leaf(c, (120, 190, 90, 255)), mini(lambda t: g_plus(t, (230, 70, 60, 255)))(c))),
-    ('iron_will', lambda c: (g_brain(c, (190, 195, 210, 255)), g_ring(c, (150, 155, 170, 255)))), ('mule', g_pack), ('keen_eye', g_eye), ('silver_tongue', g_lips), ('mountain_born', lambda c: (g_shield(c, (175, 160, 140, 255)), mini(g_flame)(c), mini(g_flake, 0, 0)(c))),
-    # Kowal
-    ('hammer_blow', g_hammer), ('sunder', lambda c: (g_shield(c, (175, 175, 185, 255)), g_crack(c))), ('master_smith', g_anvil), ('quick_hands', lambda c: (g_hand(c), g_speedlines(c))),
-    ('tough_gear', g_cog), ('runesmith', g_rune), ('forge_born', lambda c: (g_flame(c, (255, 150, 60, 255)), mini(g_hammer)(c))), ('field_smith', g_tongs),
-    # magia żywiołów
-    ('fire_bolt', g_flame), ('searing_blade', lambda c: g_sword(c, (255, 180, 80, 255))), ('fire_ring', lambda c: g_ring(c, (255, 160, 60, 255))), ('conflagration', lambda c: (g_flame(c), g_burst(c, (255, 150, 60, 255)))),
-    ('sun_wrath', lambda c: (g_burst(c, (255, 120, 50, 255)), g_sun(c, (255, 200, 90, 255)))), ('ice_shard', lambda c: c.poly([(6, 26), (24, 6), (27, 9), (9, 28)], (225, 248, 255, 255))),
-    ('frost_armor', lambda c: g_shield(c, (210, 240, 255, 255))), ('frost_nova', lambda c: (g_flake(c), g_ring(c, (230, 250, 255, 255)))), ('blizzard', g_flake),
-    ('orillan_breath', lambda c: (g_wind(c, (230, 250, 255, 255)), g_flake(c))), ('water_whip', g_wave), ('healing_stream', lambda c: (g_drop(c), g_plus(c, (200, 255, 200, 255)))),
-    ('drown', g_drop), ('mist', lambda c: g_wind(c, (220, 230, 240, 255))), ('tidal_wave', lambda c: (g_wave(c), mini(g_drop)(c))),
-    ('earth_spike', lambda c: c.poly([(8, 27), (16, 4), (24, 27)], (230, 210, 170, 255))), ('stone_skin', lambda c: g_shield(c, (200, 180, 150, 255))),
-    ('entangle', lambda c: (g_leaf(c), g_web(c, (150, 220, 110, 255)))), ('boulder', g_rock), ('quake', lambda c: (g_rock(c), c.line(4, 28, 28, 28, W))),
-    ('lightning', g_bolt), ('gust', g_wind), ('tailwind', lambda c: (g_boot(c), g_wind(c))), ('storm', lambda c: (g_wind(c), g_bolt(c))), ('cyclone', g_swirl),
-    # preparaty rzucane
-    ('throw_fire', lambda c: (g_flask(c, (255, 140, 40, 255)), g_flame(c))), ('throw_flash', lambda c: g_burst(c, (255, 255, 200, 255))), ('throw_paralyze', lambda c: g_flask(c, (160, 220, 160, 255))),
-    ('throw_elemental_core', lambda c: (g_burst(c, hx('#d8954c')),
-        c.poly([(10, 16), (14, 9), (20, 10), (23, 16), (17, 23), (13, 21)], hx('#4daebc')),
-        c.poly([(14, 9), (20, 10), (16, 16), (10, 16)], hx('#b4e6da')),
-        c.line(16, 16, 20, 13, hx('#294b66')), c.line(16, 16, 17, 23, hx('#294b66')))),
-    ('throw_capsule', lambda c: (g_flask(c, (180, 200, 120, 255)), mini(g_bolt)(c))), ('throw_acid', lambda c: (g_flask(c, (210, 230, 70, 255)), mini(lambda t: g_burst(t, (200, 250, 90, 255)))(c))), ('throw_sleep', lambda c: g_flask(c, (140, 140, 240, 255))),
-    ('throw_foam', lambda c: g_flask(c, (240, 240, 220, 255))), ('throw_illusion', lambda c: g_flask(c, (210, 140, 240, 255))), ('throw_dragonfire', lambda c: (g_flame(c, (255, 120, 40, 255)),)),
-    ('throw_poison_gas', lambda c: g_spore(c, (150, 220, 100, 255))), ('throw_holy', lambda c: g_drop(c, (255, 250, 220, 255))), ('throw_knife_item', lambda c: (g_dagger(c), mini(g_dagger)(c))),
-    ('throw_rust', lambda c: g_flask(c, (190, 100, 50, 255))), ('throw_corrode', lambda c: (g_flask(c, (150, 200, 40, 255)), mini(lambda t: g_drop(t, (180, 240, 60, 255)))(c))),
-    ('throw_dragon_acid', lambda c: (g_flask(c, (200, 250, 80, 255)), mini(lambda t: g_flame(t, (180, 240, 60, 255)))(c))),
-    # istoty
     ('m_howl', lambda c: (g_moon(c), mini(g_wave, 14, 14)(c))), ('m_charge', lambda c: (g_horn(c), g_speedlines(c))), ('m_web', g_web),
     ('m_acid_spit', lambda c: g_drop(c, (180, 240, 60, 255))), ('m_scald', lambda c: g_drop(c, (255, 220, 160, 255))), ('m_sandstorm', lambda c: g_swirl(c, (240, 210, 150, 255))),
     ('m_spores', g_spore), ('m_death_bolt', g_skull), ('m_drain_life', lambda c: (g_heart(c, (160, 60, 200, 255)),)),
-    ('kainer_drain', lambda c: (g_heart(c, (160, 60, 200, 255)), g_ring(c, (110, 40, 150, 255)))),
     ('m_frost_breath', lambda c: (g_flake(c), g_speedlines(c, (230, 250, 255, 255)))), ('m_fire_breath', lambda c: (g_flame(c), g_speedlines(c, (255, 200, 120, 255)))),
     ('m_acid_breath', lambda c: (g_drop(c, (190, 250, 75, 255)), g_speedlines(c, (150, 220, 70, 255)))),
     ('m_poison_mist', lambda c: (g_wind(c, (154, 188, 70, 255)), mini(lambda t: g_spore(t, (225, 240, 105, 255)), 14, 12)(c))),
@@ -429,27 +380,9 @@ GLYPH_RULES = [
     ('m_hurl_log', lambda c: (c.thick(7, 23, 24, 10, hx('#6b4f34'), 5), c.line(8, 21, 23, 9, hx('#8c6a46')), c.ellipse(25, 9, 2.5, 3, hx('#c9a36f')),
                               c.line(7, 23, 4, 19, hx('#4a3626')), c.line(7, 23, 3, 26, hx('#4a3626')), c.line(8, 24, 6, 28, hx('#4a3626')),
                               c.ellipse(15, 13, 2.5, 2, hx('#5f8a3a')), g_speedlines(c, (230, 220, 200, 255)))),
-    # część 28: nowe zdolności profesji
-    ('poison_cloud', lambda c: (g_spore(c, (130, 210, 90, 255)), mini(g_skull, 0, 0)(c))), ('acid_coating', lambda c: (g_sword(c, (200, 230, 80, 255)), mini(lambda t: g_drop(t, (200, 240, 60, 255)))(c))),
-    ('master_distiller', lambda c: (g_flask(c, (240, 140, 200, 255)), mini(g_star)(c))),
-    ('hamstring', lambda c: (g_dagger(c), mini(g_boot)(c))), ('smoke_screen', lambda c: (g_swirl(c, (170, 170, 180, 255)), mini(g_mask, 0, 0)(c))),
-    ('sticky_fingers', lambda c: (g_hand(c), mini(g_coin)(c))),
-    ('ward_circle', lambda c: (g_ring(c, (255, 220, 120, 255)), mini(g_sun, 0, 0)(c), mini(g_skull)(c))),
-    ('heated_iron', lambda c: (g_hammer(c, (255, 150, 90, 255)), mini(g_flame)(c))),
-    ('relentless', lambda c: (g_heart(c, (200, 40, 40, 255)), mini(g_sword)(c))), ('heart_shot', lambda c: (g_arrow(c, 1, (255, 120, 120, 255)), mini(g_heart, 0, 0)(c))),
-    ('veteran', lambda c: (g_shield(c, (190, 175, 150, 255)), mini(g_star)(c))),
-    # część 73: talenty z poziomów 13–16
-    ('counterattack', lambda c: (g_shield(c, (175, 180, 195, 255)), mini(g_sword, 14, 10)(c), mini(g_speedlines, 0, 12)(c))),
-    ('piercing_shot', lambda c: (g_arrow(c, 1, (235, 235, 245, 255)), mini(lambda t: g_ring(t, (255, 90, 80, 255)), 0, 0)(c), mini(lambda t: g_ring(t, (255, 90, 80, 255)), 14, 14)(c))),
-    ('divine_wrath', lambda c: (g_burst(c, (255, 225, 140, 255)), g_sun(c, (255, 245, 200, 255)), mini(g_skull, 0, 16)(c))),
-    ('cluster_bomb', lambda c: (g_burst(c, (255, 170, 70, 255)), c.ellipse(16, 17, 6, 6, hx('#575159')), c.ellipse(15, 15, 2, 2, hx('#88808b')), c.line(18, 12, 21, 7, hx('#c6a575')), c.px(22, 6, hx('#ffc873')),
-        c.ellipse(6, 8, 3, 3, hx('#575159')), c.ellipse(26, 9, 3, 3, hx('#575159')), c.ellipse(24, 26, 3, 3, hx('#575159')), c.ellipse(7, 25, 3, 3, hx('#575159')))),
-    ('rune_infusion', lambda c: (g_rune(c, (150, 190, 255, 255)), mini(g_star)(c), mini(g_hammer, 0, 16)(c))),
-    ('blade_dance', lambda c: (g_swirl(c, (200, 215, 255, 255)), g_dagger(c))),
     ('m_ember_feathers', lambda c: (g_feather(c, (255, 120, 60, 255)), mini(g_flame)(c))), ('m_flame_ring', lambda c: (g_ring(c, (255, 110, 40, 255)), mini(g_feather, 0, 0)(c))),
     ('m_tribal_brew', lambda c: (g_flask(c, (190, 60, 50, 255)), mini(g_plus)(c))), ('m_frost_claw', lambda c: (g_claws(c, (210, 245, 255, 255)), mini(g_flake)(c))),
     ('m_pheromone_brew', lambda c: (g_flask(c, (200, 160, 230, 255)), mini(g_web, 0, 0)(c))),
-    # część 79: przeciwnicy Amfiteatru
     ('m_bear_roar', lambda c: (g_lips(c, (175, 105, 85, 255)), g_burst(c, (235, 190, 130, 255)), mini(g_claws, 0, 16)(c))),
     ('m_steel_whirl', lambda c: (g_swirl(c, (215, 222, 235, 255)), mini(g_sword, 8, 8)(c), mini(g_drop, 0, 16)(c))),
     ('m_crippling_shot', lambda c: (g_arrow(c, 1, (235, 225, 200, 255)), mini(g_boot, 0, 16)(c))),
@@ -458,6 +391,10 @@ GLYPH_RULES = [
 
 def ability_icon(ab):
     c = Canvas(32, 32)
+    if not ab['id'].startswith('m_'):
+        c.a[:] = np.asarray(player_ability_icons.render(ab['id']))
+        return c
+
     col = ELEM.get(ab.get('element')) or KIND.get(ab.get('kind'), '#4a4a5a')
     frame(c, col)
     g = Canvas(32, 32)

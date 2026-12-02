@@ -83,6 +83,7 @@ namespace Arthalion.UnityGame
             catch (Exception) { }
             DontDestroyOnLoad(gameObject);
             Application.targetFrameRate = 60;
+            ApplyFullscreenPreference();
             LoadDB();
             SetupCamera();
             audioManager = new AudioManager(gameObject);
@@ -94,6 +95,34 @@ namespace Arthalion.UnityGame
             uiScale = PlayerPrefs.GetFloat("arth_ui", 1f);
             zoom = Mathf.Clamp(Mathf.Round(PlayerPrefs.GetFloat("arth_zoom", 2f)), 1f, 4f);
             HookGame();
+        }
+
+        // Unity zapamiętuje tryb okna w rejestrze (kopie testowe uruchamiane w oknie nadpisywały go).
+        // Domyślnie startujemy na pełnym ekranie, chyba że gracz sam go wyłączył w Ustawieniach.
+        // Unity potrafi zignorować SetResolution wywołane w pierwszej klatce, więc sprawdzamy to jeszcze przez kilka klatek.
+        int fsFramesLeft = 180;
+        static bool WantFullscreen() { return PlayerPrefs.GetInt("arth_fullscreen", 1) == 1; }
+        static void ApplyFullscreenPreference()
+        {
+#if !UNITY_EDITOR
+            try
+            {
+                if (!WantFullscreen()) return;
+                var r = UnityEngine.Screen.currentResolution;
+                UnityEngine.Screen.fullScreenMode = FullScreenMode.FullScreenWindow;
+                UnityEngine.Screen.SetResolution(r.width, r.height, FullScreenMode.FullScreenWindow);
+            }
+            catch (Exception) { }
+#endif
+        }
+
+        void EnsureFullscreen()
+        {
+#if !UNITY_EDITOR
+            if (fsFramesLeft <= 0) return;
+            fsFramesLeft--;
+            if (fsFramesLeft % 20 == 0 && WantFullscreen() && UnityEngine.Screen.fullScreenMode == FullScreenMode.Windowed) ApplyFullscreenPreference();
+#endif
         }
 
         void LoadDB()
@@ -270,6 +299,7 @@ namespace Arthalion.UnityGame
         // ------------------------------------------------------------------ pętla
         void Update()
         {
+            EnsureFullscreen();
             float dt = Time.deltaTime;
             if (audioManager != null) { UpdateAudioContext(dt); audioManager.Tick(Time.unscaledDeltaTime); }
             if (levelUpFlash > 0) levelUpFlash -= dt;

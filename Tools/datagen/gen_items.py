@@ -130,13 +130,19 @@ arm("elven_cloak","Elfi płaszcz","Tkanina mieni się barwami lasu.","cloak",210
 arm("desert_wrap","Pustynna chusta","Strój Pustynnych Elfów – chroni przed żarem.","cloak",50,0.8,A(0,0,0,{"fire":0.15}),tags=["fits_all"])
 # biżuteria
 arm("amber_amulet","Bursztynowy amulet","Ciepły bursztyn zatrzymujący światło.","amulet",80,0.1,A(0),"uncommon",mods={"hp":8})
-for g, n, m in [("vinri","Symbol Vinriego (krąg z kroplą)",{"resist_water":0.1,"energy":5}),("tigarus","Symbol Tigarusa (płonące oko)",{"resist_fire":0.1,"dmg":0.05}),("pansus","Symbol Pansusa (runa skały)",{"armor":1,"resist_poison":0.1}),("buaan","Symbol Buaana (tornado)",{"evasion":3,"resist_air":0.1}),("orillan","Symbol Orillana (lodowy pióropusz)",{"resist_ice":0.15,"hp":5})]:
-    arm("symbol_"+g,n,"Święty symbol. Wierni noszą go na szyi.","amulet",40,0.1,A(0),mods=m)
-arm("lanar_eye","Oko Lanara","Kryształ z trzecim okiem wyrzeźbionym w środku. Pozwala dostrzec przepływy energii.","amulet",950,0.1,A(0),"legendary",mods={"sight":2,"spell":0.12,"darkvision":3})
+for god, name, desc, mods in (
+    ("vinri", "Symbol Vinriego", "Święty amulet Vinriego przedstawiający krąg z kroplą wody.", {"resist_water":0.1,"energy":5}),
+    ("tigarus", "Symbol Tigarusa", "Święty amulet Tigarusa w kształcie płonącego oka.", {"resist_fire":0.1,"dmg":0.05}),
+    ("pansus", "Symbol Pansusa", "Święty amulet Pansusa z runą Złotej Wierzby.", {"armor":1,"resist_poison":0.1}),
+    ("buaan", "Symbol Buaana", "Święty amulet Buaana w kształcie wiru tornada.", {"evasion":3,"resist_air":0.1}),
+    ("orillan", "Symbol Orillana", "Święty amulet Orillana w kształcie pary lodowych skrzydeł.", {"resist_ice":0.15,"hp":5}),
+):
+    arm("symbol_" + god, name, desc, "amulet", 40, 0.1, A(0), mods=mods)
+arm("lanar_eye","Oko Lanara","Błękitny kryształ z trzecim okiem wyrzeźbionym w środku. Pozwala dostrzec przepływy energii.","amulet",950,0.1,A(0),"legendary",mods={"sight":2,"spell":0.12,"darkvision":3})
 arm("ash_feather","Popielne Pióro","Amulet Kurraka: pióro kurhańca zatopione w zastygłym popiele z kości. Ciepłe w dotyku – płomienie ustępują przed tym, kto je nosi, i chętniej go słuchają.","amulet",340,0.1,A(0),"rare",mods={"resist_fire":0.25,"spell_fire":0.1,"wola":1})
 arm("harvest_wreath","Dożynkowy wianuszek","Wieniec z maków, chabrów i kłosów, noszony na głowie. Starościna dożynek uplotła go dla zwycięzcy zawodów.","head",60,0.1,A(0),"uncommon",mods={"oglada":1,"trade":0.05},tags=["fits_all"])
 arm("arenda_amulet","Amulet kręgu Arendy","Krążek z kory zalanej srebrem, przewiązany korzeniem, który nie usycha. Druidzi z kręgu Arendy dają go tym, którzy oddali lasowi to, co do niego należy.","amulet",420,0.1,A(0),"rare",mods={"kondycja":1,"resist_death":0.15})
-arm("ancestor_stone","Kamień Przodków","Krasnoludzki kamień, w którym ukryto duszę przodka. Szepcze, gdy grozi niebezpieczeństwo.","amulet",300,0.5,A(0),"rare",mods={"resist_death":0.3,"wola":1})
+arm("ancestor_stone","Kamień Przodków","Krasnoludzki kamień o rubinowej barwie, w którym ukryto duszę przodka. Szepcze, gdy grozi niebezpieczeństwo.","amulet",300,0.5,A(0),"rare",mods={"resist_death":0.3,"wola":1})
 arm("silver_ring","Srebrny pierścień","","ring",60,0.05,A(0),mods={"oglada":1})
 arm("ring_vigor","Pierścień krzepy","","ring",220,0.05,A(0),"uncommon",mods={"hp":10,"kondycja":1})
 arm("ring_focus","Pierścień skupienia","","ring",240,0.05,A(0),"uncommon",mods={"spell":0.1,"energy":8})
@@ -404,17 +410,17 @@ spell_tome_descriptions = {
     "tailwind": "Wiatr niesie twoje kroki.",
     "cyclone": "Wirujący wiatr rani i odrzuca wszystkich wokół.",
 }
-for el, lst in spells.items():
+for lst in spells.values():
     for sid in lst:
         a = abil[sid]
         desc = spell_tome_descriptions.get(sid, a["desc"])
-        item("tome_"+sid,"Inkantacja: "+a["name"],"Zapis lanarskiej formuły. "+desc+" (Kapłan może nauczyć się tylko zaklęć swojego żywiołu.)","book",max(40,a.get("price",100)),0.3,1,rarity="rare" if sid in rare_spell_tomes else "uncommon",use={"teachAbility":sid},icon="tome_"+el)
+        item("tome_"+sid,"Inkantacja: "+a["name"],"Zapis lanarskiej formuły. "+desc+" (Kapłan może nauczyć się tylko zaklęć swojego żywiołu.)","book",max(40,a.get("price",100)),0.3,1,rarity="rare" if sid in rare_spell_tomes else "uncommon",use={"teachAbility":sid})
 recipes_books = [("book_healing","Zielnik ligortański","healing_potion"),("book_regen","Notatki uzdrowicielki","regen_potion"),("book_awareness","O piórach liściopióra","elixir_awareness"),("book_fire","Receptury Dzielnicy Prochowej","flash_bomb"),("book_acid","Traktat o rdzawniku","acid_all"),("book_frost","Zapiski z Gór Północnych","frost_salve"),("book_luck","Mardańskie przesądy","luck_elixir"),("book_stone","Księga druidów","stoneskin_salve"),("book_blessed","Brewiarz świątynny","magic_incense"),("book_sun","Sekrety Pustynnych Elfów","sun_salve"),("book_capsule","Notatnik Vexry Ningal","paralyzing_capsule"),("book_hasai","O dwugłowych wężach","hasai_antitoxin")]
 recipes_books.append(("book_greater_healing","Notatki o leczeniu ciężkich ran","greater_healing_potion"))
 for bid, bn, rid in recipes_books:
     use = {"teachRecipes":[rid,"blessed_elixir"]} if bid == "book_blessed" else {"teachRecipe":rid}
     desc = "Receptury na kadzidło i eliksir używane w świątyniach." if bid == "book_blessed" else "Uczy receptury alchemicznej."
-    item(bid,"Receptura: "+bn,desc,"book",80,0.3,1,rarity="uncommon",use=use,icon="recipe_book")
+    item(bid,"Receptura: "+bn,desc,"book",80,0.3,1,rarity="uncommon",use=use)
 
 alchemy_books = [
     ("field_medicine", "Zielnik polowego medyka", "Napary i maści do opatrywania ran oraz łagodzenia chorób.", 100,
@@ -454,7 +460,7 @@ alchemy_books = [
 ]
 for suffix, name, desc, value, recipes in alchemy_books:
     item("book_alchemy_" + suffix, name, desc, "book", value, 0.3, 1, rarity="rare" if value >= 160 else "uncommon",
-         use={"teachRecipes": recipes}, tags=["forbidden"] if suffix == "mykari" else None, icon="recipe_book")
+         use={"teachRecipes": recipes}, tags=["forbidden"] if suffix == "mykari" else None)
 # fabularne
 item("ancient_troll_beard","Omszała broda prastarego trolla","Splątana broda z mchu i porostów, a w niej korzonki młodego świerka. Saelor z Zielonej Grani czeka na nią w Kaldornie – zawiśnie w Domu Łowców.","quest",0,3.0,1,rarity="rare")
 item("rolan_head","Głowa Rolana Mertha","Nad lewym uchem widać bliznę opisaną w liście gończym. Edren Vosk z Amalren wypłaci za nią nagrodę.","quest",0,2.0)
@@ -538,7 +544,7 @@ rune("rune_guard","Runa Tarczy","Znak Pansusa – twardy jak skała.",150,"armor
 rune("rune_hearth","Runa Ogniska","Znak domowego ogniska – chroni przed żarem i przed mrozem.",140,"armor",mods={"resist_fire":0.12,"resist_ice":0.12})
 rune("rune_life","Runa Życia","Znak Vinriego – życiodajny jak woda.",180,"armor",mods={"hp":8,"regen":0.1})
 rune("rune_endurance","Runa Trwałości","Znak krasnoludzkich mistrzów – przedmiot z nim służy latami.",120,"any",wear=0.4,durMult=1.5)
-item("book_runes","Księga run lanarskich","Szkice znaków wyrytych na lanarskich ruinach z komentarzem krasnoludzkiego runmistrza. Uczy wykuwania wszystkich run (Kuźnia).","book",260,0.6,1,rarity="rare",use={"script":"recipe:r_rune_ember;recipe:r_rune_frost;recipe:r_rune_storm;recipe:r_rune_edge;recipe:r_rune_blood;recipe:r_rune_guard;recipe:r_rune_hearth;recipe:r_rune_life;recipe:r_rune_endurance"},icon="recipe_book")
+item("book_runes","Księga run lanarskich","Szkice znaków wyrytych na lanarskich ruinach z komentarzem krasnoludzkiego runmistrza. Uczy wykuwania wszystkich run (Kuźnia).","book",260,0.6,1,rarity="rare",use={"script":"recipe:r_rune_ember;recipe:r_rune_frost;recipe:r_rune_storm;recipe:r_rune_edge;recipe:r_rune_blood;recipe:r_rune_guard;recipe:r_rune_hearth;recipe:r_rune_life;recipe:r_rune_endurance"})
 weapon("smith_hammer","Młot kowalski","Ciężki młot z kuźni – narzędzie i broń. Uderzenie potrafi ogłuszyć.",25,1.6,W(3,7,"blunt","mace"),use=ST(("stun",1,0.1,1)))
 arm("smith_apron","Skórzany fartuch kowalski","Gruba, przypalona skóra – chroni przed iskrami i żarem.","body",30,2.5,A(2,0,0,{"fire":0.15}))
 

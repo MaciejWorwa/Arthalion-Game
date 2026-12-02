@@ -2,6 +2,7 @@
 import math
 import numpy as np
 from core import *
+from divine_marks import golden_willow, ice_wings
 import features as F
 import story_props
 
@@ -19,7 +20,7 @@ def stone_block(c, x0, y0, x1, y1, base, top_h=4):
 
 
 def glyph(c, god, cx, cy, col):
-    """Symbole bogów wg wiki: Vinri – krąg z kroplą, Tigarus – płonące oko, Pansus – runa skały, Buaan – tornado, Orillan – lodowy pióropusz."""
+    """Symbole bogów wg wiki: Vinri – krąg z kroplą, Tigarus – płonące oko, Pansus – Złota Wierzba, Buaan – tornado, Orillan – lodowe skrzydła."""
     if god == 'vinri':
         for a in range(16):
             ang = a / 16 * math.tau
@@ -31,14 +32,12 @@ def glyph(c, god, cx, cy, col):
             c.px(cx + dx, cy - 2, col); c.px(cx + dx // 2, cy - 3, col)
         c.px(cx, cy - 4, col)
     elif god == 'pansus':
-        c.line(cx - 3, cy + 3, cx, cy - 3, col); c.line(cx, cy - 3, cx + 3, cy + 3, col); c.hline(cx - 2, cx + 2, cy + 1, col); c.vline(cx, cy - 1, cy + 3, col)
+        golden_willow(c, cx, cy, 0.5, col)
     elif god == 'buaan':
         for i, w in enumerate((4, 3, 2, 1)):
             c.hline(cx - w + (i % 2), cx + w + (i % 2), cy - 3 + i * 2, col)
     elif god == 'orillan':
-        c.vline(cx, cy - 4, cy + 3, col)
-        for k in range(4):
-            c.px(cx - 1 - k // 2, cy - 3 + k, col); c.px(cx + 1 + k // 2, cy - 3 + k, col)
+        ice_wings(c, cx, cy, 0.5, col)
     elif god == 'kainer':
         c.ellipse(cx, cy - 1, 3, 3, col); c.px(cx - 1, cy - 1, (20, 10, 20, 255)); c.px(cx + 1, cy - 1, (20, 10, 20, 255)); c.hline(cx - 1, cx + 1, cy + 3, col)
 
@@ -333,14 +332,31 @@ def bed():
 
 def anvil():
     c = Canvas(32, 32)
-    iron = ramp((90, 90, 98, 255), 5, 0.4)
-    c.shadow(16, 28, 11, 2, 80)
-    w = F.wood_pal('#5a3a20')
-    c.rect(10, 21, 22, 28, w[2]); c.vline(22, 21, 28, w[0])
-    c.rect(12, 16, 20, 20, iron[1])
-    c.poly([(4, 10), (26, 10), (27, 15), (8, 16)], iron[3]); c.hline(5, 26, 10, iron[4])
-    c.poly([(26, 10), (31, 12), (27, 14)], iron[2])
-    c.line(7, 9, 12, 5, (130, 100, 70, 255)); c.rect(11, 3, 15, 6, iron[2])  # młot
+    wood = F.wood_pal('#775031')
+    shadow, side, face, edge = (hx('#32303c'), hx('#515465'), hx('#89909d'), hx('#d0d5d9'))
+    c.shadow(16, 29, 12, 2, 70)
+
+    c.poly([(8, 24), (10, 21), (23, 21), (25, 24), (24, 28), (21, 29),
+            (10, 29), (8, 27)], wood[1])
+    c.poly([(8, 24), (10, 21), (23, 21), (25, 24), (20, 26), (10, 26)], wood[3])
+    c.poly([(10, 26), (14, 26), (20, 26), (19, 28), (10, 28)], wood[2])
+    c.line(11, 26, 11, 28, wood[1])
+    c.line(22, 25, 22, 28, wood[0])
+
+    c.poly([(10, 22), (13, 20), (14, 17), (11, 15), (7, 14), (3, 11),
+            (11, 10), (14, 8), (26, 8), (29, 10), (29, 14), (22, 15),
+            (21, 18), (22, 20), (24, 22), (24, 24), (10, 24)], side)
+    c.poly([(3, 11), (11, 10), (14, 8), (26, 8), (29, 10), (25, 12),
+            (12, 12), (7, 13)], face)
+    c.poly([(7, 13), (13, 13), (24, 13), (29, 10), (29, 14), (23, 15),
+            (12, 15)], shadow)
+    c.line(12, 12, 26, 11, edge)
+    c.line(14, 8, 26, 8, edge)
+    c.line(5, 11, 10, 11, edge)
+    c.line(15, 16, 15, 20, face)
+    c.line(12, 22, 22, 22, face)
+    c.line(11, 23, 23, 23, shadow)
+    c.rect(23, 9, 24, 9, shadow)
     c.outline(k=0.4)
     return c
 
@@ -961,37 +977,90 @@ def dates(c, ripe):
 
 
 def signpost(kind):
-    """Szyld na słupku z wymalowanym znakiem rzemiosła."""
+    """Painted shop and house signs at map scale."""
     c = Canvas(32, 48)
-    p = F.wood_pal('#6a4a2a')
+    wood = F.wood_pal('#6a4a2a')
+    background = hx('#432d27')
+    brass, cream, steel = hx('#dfa962'), hx('#ffefc4'), hx('#b5c6cf')
+    dark, blue, green, red = hx('#22232f'), hx('#6ba9ad'), hx('#83b078'), hx('#c86754')
+
     c.shadow(10, 44, 5, 2, 80)
-    c.rect(8, 8, 10, 45, p[2]); c.vline(10, 8, 45, p[0])
-    c.rect(8, 9, 26, 10, p[1]); c.hline(8, 26, 9, p[3])
-    c.vline(13, 11, 13, (90, 90, 95, 255)); c.vline(24, 11, 13, (90, 90, 95, 255))
-    c.rect(11, 14, 27, 27, p[3]); c.rect(12, 15, 26, 26, p[2]); c.hline(11, 27, 27, p[0])
-    gold, dark, red, white = (230, 190, 70, 255), (50, 40, 35, 255), (170, 50, 40, 255), (235, 230, 215, 255)
-    if kind == 'inn':      # kufel
-        c.rect(15, 18, 21, 24, gold); c.rect(16, 17, 20, 17, white); c.vline(22, 19, 22, gold); c.px(23, 20, gold); c.px(23, 21, gold)
-    elif kind == 'smith':  # młot i kowadło
-        c.rect(14, 22, 23, 23, dark); c.rect(16, 24, 21, 24, dark); c.line(15, 21, 22, 16, (150, 120, 80, 255)); c.rect(20, 15, 23, 17, (160, 160, 170, 255))
-    elif kind in ('alchemist',):  # kolba
-        c.ellipse(19, 22, 4, 3.5, (90, 180, 120, 255)); c.rect(18, 16, 20, 19, (200, 220, 230, 255)); c.hline(17, 21, 16, white)
-    elif kind == 'house':  # domek z dachem
-        c.poly([(13, 20), (19, 15), (25, 20)], red); c.rect(14, 20, 24, 25, white); c.rect(18, 22, 20, 25, (120, 80, 50, 255))
-    elif kind == 'herbalist':  # liść
-        c.poly([(15, 25), (19, 16), (24, 18), (20, 24)], (90, 150, 60, 255)); c.line(15, 25, 22, 18, (50, 90, 40, 255))
-    elif kind == 'shop':   # mieszek z monetą
-        c.ellipse(19, 22, 4.5, 3.5, (150, 110, 60, 255)); c.rect(18, 17, 20, 18, (150, 110, 60, 255)); c.ellipse(23, 24, 1.8, 1.8, gold)
-    elif kind == 'stable':  # podkowa
-        for a in range(0, 181, 15):
-            x = 19 + 4 * math.cos(math.radians(a)); y = 21 - 4 * math.sin(math.radians(a))
-            c.px(x, y, (170, 170, 180, 255))
-        c.vline(15, 21, 24, (170, 170, 180, 255)); c.vline(23, 21, 24, (170, 170, 180, 255))
-    elif kind == 'guild':  # skrzyżowane miecze
-        c.line(14, 25, 24, 16, (200, 200, 210, 255)); c.line(14, 16, 24, 25, (200, 200, 210, 255)); c.hline(16, 18, 23, gold); c.hline(20, 22, 23, gold)
-    else:                  # napis
-        for y in (18, 21, 24):
-            c.hline(14, 24, y, dark)
+    c.rect(8, 8, 10, 45, wood[2])
+    c.vline(8, 9, 44, wood[3])
+    c.vline(10, 8, 45, wood[0])
+    c.rect(8, 8, 26, 10, wood[1])
+    c.hline(8, 26, 8, wood[3])
+    c.vline(13, 11, 14, steel)
+    c.vline(25, 11, 14, steel)
+    c.poly([(11, 13), (27, 13), (29, 15), (29, 28), (27, 30), (11, 30),
+            (9, 28), (9, 15)], wood[0])
+    c.poly([(11, 14), (27, 14), (28, 16), (28, 27), (26, 29), (12, 29),
+            (10, 27), (10, 16)], wood[3])
+    c.rect(12, 16, 26, 27, background)
+    for x, y in ((11, 16), (27, 16), (11, 27), (27, 27)):
+        c.px(x, y, brass)
+
+    if kind == 'inn':
+        c.poly([(15, 19), (22, 19), (22, 26), (20, 27), (16, 27), (15, 25)], brass)
+        c.line(22, 20, 25, 20, brass)
+        c.vline(25, 20, 24, brass)
+        c.line(22, 24, 25, 24, brass)
+        c.poly([(14, 19), (16, 17), (20, 17), (23, 18), (22, 20), (15, 20)], cream)
+        c.vline(16, 21, 25, cream)
+    elif kind == 'smith':
+        c.poly([(12, 22), (16, 20), (24, 20), (26, 21), (23, 23), (20, 23),
+                (20, 25), (22, 26), (22, 27), (16, 27), (16, 26), (18, 24), (17, 23)], steel)
+        c.hline(15, 24, 20, cream)
+        c.line(18, 18, 21, 16, brass)
+        c.px(21, 18, cream)
+    elif kind == 'alchemist':
+        c.poly([(17, 17), (21, 17), (21, 20), (25, 25), (24, 27),
+                (14, 27), (13, 25), (17, 20)], steel)
+        c.poly([(14, 25), (16, 23), (22, 23), (24, 25), (23, 26), (15, 26)], green)
+        c.hline(17, 21, 17, cream)
+        c.line(16, 24, 20, 24, cream)
+        c.px(22, 21, green)
+    elif kind == 'herbalist':
+        c.poly([(13, 26), (15, 21), (19, 18), (25, 17), (24, 22), (21, 25),
+                (17, 26)], green)
+        c.line(14, 26, 23, 18, cream)
+        c.line(17, 23, 17, 21, blue)
+        c.line(19, 22, 22, 22, cream)
+    elif kind == 'shop':
+        c.vline(19, 17, 26, cream)
+        c.hline(14, 24, 19, brass)
+        c.line(14, 20, 12, 24, brass)
+        c.line(14, 20, 16, 24, brass)
+        c.line(24, 20, 22, 24, brass)
+        c.line(24, 20, 26, 24, brass)
+        c.hline(12, 16, 24, cream)
+        c.hline(22, 26, 24, cream)
+        c.hline(16, 22, 27, brass)
+    elif kind == 'stable':
+        c.poly([(13, 17), (16, 17), (16, 22), (18, 24), (20, 24), (22, 22), (22, 17),
+                (25, 17), (25, 23), (23, 26), (20, 27), (17, 27), (14, 24), (13, 22)], steel)
+        c.line(14, 18, 14, 22, cream)
+        c.px(14, 20, dark)
+        c.px(24, 20, dark)
+        c.px(19, 26, dark)
+    elif kind == 'guild':
+        c.line(14, 26, 24, 17, steel)
+        c.line(15, 25, 24, 17, cream)
+        c.line(24, 26, 14, 17, steel)
+        c.line(23, 25, 14, 17, cream)
+        c.line(14, 22, 18, 26, brass)
+        c.line(20, 26, 24, 22, brass)
+    elif kind == 'house':
+        c.rect(14, 21, 24, 27, cream)
+        c.poly([(12, 21), (19, 16), (26, 21), (24, 22), (19, 19), (14, 22)], red)
+        c.line(13, 21, 19, 17, brass)
+        c.rect(18, 23, 20, 27, dark)
+        c.px(23, 23, blue)
+    else:
+        c.poly([(14, 19), (21, 19), (21, 17), (26, 21), (21, 25), (21, 23), (14, 23)], brass)
+        c.hline(14, 22, 20, cream)
+        c.hline(15, 23, 26, steel)
+
     c.outline(k=0.4)
     return c
 
