@@ -92,7 +92,7 @@ arm("pavise","Pawęż","Wysoka tarcza piechoty. Za nią można przeczekać deszc
 arm("linen_shirt","Lniana koszula","Zwykła koszula.","body",3,0.5,A(0))
 arm("gambeson","Przeszywanica","Pikowany kaftan – tani, ale chroni.","body",30,3.0,A(2,0,1))
 arm("leather_jacket","Skórzana kurtka","Utwardzana skóra.","body",28,2.5,A(2,0,0))
-arm("troll_hide_jacket","Kaftan ze skóry trolla","Gruba skóra zachowała ślad trollowej żywotności. Przyspiesza naturalną regenerację zdrowia o 25%.","body",180,3.5,A(3),"uncommon",mods={"regen_pct":0.25})
+arm("troll_hide_jacket","Kaftan ze skóry trolla","Kaftan uszyty z grubej, niezwykle żywotnej skóry trolla. Podobno zachowuje ona część niezwykłych właściwości dawnego właściciela.","body",180,3.5,A(3),"uncommon",mods={"regen_pct":0.25})
 arm("studded_leather","Kurtka nabijana ćwiekami","Skóra wzmocniona metalem.","body",70,4.0,A(3,0,1),"uncommon")
 arm("zmijorosl_armor","Pancerz ze żmijorośli","Skórznia wzmocniona utwardzonymi płatkami żmijorośli – niezwykle lekka i wytrzymała.","body",320,2.5,A(4,0,0,{"poison":0.15}),"rare",wiki="Żmijorośl")
 arm("chainmail","Kolczuga","Plecionka z żelaznych kółek.","body",140,8.0,A(4,0,3),"uncommon")
@@ -387,10 +387,28 @@ rare_spell_tomes = {
     "conflagration", "sun_wrath", "blizzard", "orillan_breath", "tidal_wave",
     "boulder", "quake", "storm", "cyclone",
 }
+spell_tome_descriptions = {
+    "fire_bolt": "Kula ognia Tigarusa. Może podpalić.",
+    "fire_ring": "Pierścień płomieni rani wszystkich wokół.",
+    "conflagration": "Wybuch płomieni w obszarze.",
+    "sun_wrath": "Promień żaru Wymiaru Ognia przebija wszystko na linii.",
+    "ice_shard": "Odłamek lodu spowalnia cel.",
+    "frost_nova": "Fala mrozu zamraża wszystkich wokół.",
+    "blizzard": "Burza śnieżna w obszarze.",
+    "orillan_breath": "Oddech lodowego orła mrozi wszystko na linii.",
+    "water_whip": "Smagnięcie wody odpycha wroga.",
+    "tidal_wave": "Ściana wody miażdży wszystko na linii i odrzuca.",
+    "earth_spike": "Ziemia rozstępuje się pod wrogami w linii.",
+    "entangle": "Korzenie oplatają wroga.",
+    "gust": "Gwałtowny wiatr odrzuca wroga.",
+    "tailwind": "Wiatr niesie twoje kroki.",
+    "cyclone": "Wirujący wiatr rani i odrzuca wszystkich wokół.",
+}
 for el, lst in spells.items():
     for sid in lst:
         a = abil[sid]
-        item("tome_"+sid,"Inkantacja: "+a["name"],"Zapis lanarskiej formuły. "+a["desc"]+" (Kapłan może nauczyć się tylko zaklęć swojego żywiołu.)","book",max(40,a.get("price",100)),0.3,1,rarity="rare" if sid in rare_spell_tomes else "uncommon",use={"teachAbility":sid},icon="tome_"+el)
+        desc = spell_tome_descriptions.get(sid, a["desc"])
+        item("tome_"+sid,"Inkantacja: "+a["name"],"Zapis lanarskiej formuły. "+desc+" (Kapłan może nauczyć się tylko zaklęć swojego żywiołu.)","book",max(40,a.get("price",100)),0.3,1,rarity="rare" if sid in rare_spell_tomes else "uncommon",use={"teachAbility":sid},icon="tome_"+el)
 recipes_books = [("book_healing","Zielnik ligortański","healing_potion"),("book_regen","Notatki uzdrowicielki","regen_potion"),("book_awareness","O piórach liściopióra","elixir_awareness"),("book_fire","Receptury Dzielnicy Prochowej","flash_bomb"),("book_acid","Traktat o rdzawniku","acid_all"),("book_frost","Zapiski z Gór Północnych","frost_salve"),("book_luck","Mardańskie przesądy","luck_elixir"),("book_stone","Księga druidów","stoneskin_salve"),("book_blessed","Brewiarz świątynny","magic_incense"),("book_sun","Sekrety Pustynnych Elfów","sun_salve"),("book_capsule","Notatnik Vexry Ningal","paralyzing_capsule"),("book_hasai","O dwugłowych wężach","hasai_antitoxin")]
 recipes_books.append(("book_greater_healing","Notatki o leczeniu ciężkich ran","greater_healing_potion"))
 for bid, bn, rid in recipes_books:
@@ -515,7 +533,7 @@ rune("rune_frost","Runa Szronu","Znak Orillana – ostrze z nim pokrywa się szr
 rune("rune_storm","Runa Gromu","Znak Buaana – po ostrzu z nim pełzają iskry.",180,"weapon",dmg={"min":1,"max":6,"type":"air"},onHit=[{"status":"shocked","duration":2,"chance":0.12,"power":1}])
 rune("rune_edge","Runa Ostrza","Znak kowali z Durvanu – ostrze z nim szuka szczelin w zbroi.",140,"weapon",mods={"crit":6},pen=0.1)
 rune("rune_blood","Runa Krwi","Zakazany niegdyś znak – broń z nim karmi właściciela krwią wroga.",220,"weapon","rare",lifesteal=0.15)
-rune("rune_end","Runa Kresu","Zakazany znak liczy. Dodaje 12–20 obrażeń od śmierci i przywraca zdrowie w wysokości 30% obrażeń zadanych samą bronią. Gdy runa zrani cel, zwiększa herezję o 5. Od 40 herezji możesz spotkać inkwizytorów na szlaku.",720,"weapon","rare",dmg={"min":12,"max":20,"type":"death"},lifesteal=0.30,heresyOnHit=5)
+rune("rune_end","Runa Kresu","Zakazany znak liczy, który wysysa życie z rannych i przekazuje je właścicielowi broni. Każde użycie pozostawia jednak ślad, który może przyciągnąć uwagę inkwizycji.",720,"weapon","rare",dmg={"min": 9, "max": 15, "type": "death"},lifesteal=0.2,heresyOnHit=3)
 rune("rune_guard","Runa Tarczy","Znak Pansusa – twardy jak skała.",150,"armor",mods={"armor":1})
 rune("rune_hearth","Runa Ogniska","Znak domowego ogniska – chroni przed żarem i przed mrozem.",140,"armor",mods={"resist_fire":0.12,"resist_ice":0.12})
 rune("rune_life","Runa Życia","Znak Vinriego – życiodajny jak woda.",180,"armor",mods={"hp":8,"regen":0.1})

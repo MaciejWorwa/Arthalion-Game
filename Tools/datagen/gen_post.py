@@ -66,3 +66,7 @@ forge_data.apply(load, save)
 # Część 79: Amfiteatr w Kaldornie – przeciwnicy areny, Mistrz Igrzysk i cyrulik, nagrody, kwestie widzów – dane w arena_data.py
 import arena_data
 arena_data.apply(load, save)
+
+# Zachowaj kolejność istniejących danych po złożeniu ich z kilku generatorów.
+import data_order
+data_order.apply(load, save)

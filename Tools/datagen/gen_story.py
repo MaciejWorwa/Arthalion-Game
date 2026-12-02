@@ -175,7 +175,7 @@ dlg("role_refugee",
 
 dlg("role_innkeeper",
     n("start","{greeting} Czego ci trzeba – miski, kufla czy łóżka?||„Siadaj, siadaj! Ogień się pali, piwo się leje.” {greeting}||Wyciera kufel brudną szmatą. „{hello}. Co podać?”",[
-        o("Pokój na noc i ciepła strawa. (10 talorów)","room","gold>=10"),
+        o("Pokój na noc i coś do zjedzenia. (10 talorów)","room","gold>=10"),
         o("Co dziś w kotle?","menu"),
         o("Postaw kolejkę całej sali. (20 talorów)","round","gold>=20","gold:-20",True),
         o("Słychać coś ciekawego?","rumor"),
@@ -187,7 +187,10 @@ dlg("role_innkeeper",
             ("night","{n:Karczmarz|Karczmarka} przeciera oczy. „Kuchnia już zimna, ale łóżko się znajdzie. Wchodź, nie wpuszczaj chłodu.”"),
             ("fullmoon","„Dziś pełnia. Wieczorem lepiej będzie siedzieć przy ogniu niż włóczyć się nad wodą. Co podać?”")], returnText="„Co jeszcze podać?”"),
     n("room","„Pokój na górze, drugie drzwi. Siennik świeży, kołdra bez pcheł – prawie. Kolacja zaraz będzie.”",[
-        o("Dziękuję. (Odpocznij)","end","gold>=10","inn:10"),o("Jednak jeszcze nie teraz.","start")]),
+        o("Dziękuję. (Odpocznij)","end","gold>=10","inn:10"),o("Jednak jeszcze nie teraz.","start")],
+        alts=[
+            ("night", "„Pokój na górze, drugie drzwi. Siennik świeży, kołdra bez pcheł – prawie. Kuchnia już zamknięta, ale dam ci chleb i kawał sera.”"),
+        ]),
     n("menu","„Kapuśniak z boczkiem, chleb wczorajszy, ser twardy jak kamień – ale smaczny.”||„Gulasz z dziczyzny. Nie pytaj, z jakiej.”||„Kasza ze skwarkami i piwo. W tych czasach to i tak luksus.”",[o("Brzmi dobrze.","start")]),
     n("round","Sala ryczy z radości, kufle stukają o stoły. Ktoś klepie cię po plecach i nachyla się z cuchnącym piwem oddechem: „Wiesz, co mówią? {rumor}”\n\nInny, przekrzykując wszystkich, dorzuca: „E tam! Lepsze to: {rumor}”",[o("Na zdrowie!","start",None,"xp:10")]),
     n("olek","„Od tygodnia Olek wraca, zanim wystygnie mu zupa. Mówi, że po zmroku z kładki widać same oczy.”",[o("Zajrzę do niego.","start")],
@@ -324,7 +327,7 @@ dlg("role_alchemist",
         o("Czy da się leczyć Piętno żywiołów?","strain"),
         o("Nad czym teraz pracujesz?","project"),
         RUM, o("Bywaj.","end")], returnText="Z kąta słychać, jak woda dochodzi do wrzenia. „Jeszcze coś?”"),
-    n("table","„Proszę bardzo. Tylko sprzątnij po sobie i nie mieszaj siarki z czymkolwiek, co kocha ogień.”",[o("[Alchemia] Do pracy.","end",None,"alchemy"),o("Później.","start")]),
+    n("table","„Proszę bardzo. Tylko posprzątaj po sobie i trzymaj siarkę z dala od otwartego ognia.”",[o("[Alchemia] Do pracy.","end",None,"alchemy"),o("Później.","start")]),
     n("teach","„Zacznij od odmierzenia składników. Jeśli wywar zmieni kolor przed dodaniem ostatniej porcji, zdejmij go z ognia. Pokażę ci, jak rozpoznać ten moment.”",[
         o(f"Zaczynajmy. ({lesson_preview('alchemy')}, 2 godziny)","start","lesson:alchemy:50","lesson:alchemy:4:50"),
         o("Innym razem.","start")]),
@@ -425,7 +428,7 @@ dlg("role_stablemaster",
             ("race:drimhar","{n:Stajenny|Stajenna} zadziera głowę. „{g:Olbrzymie|Olbrzymko}, żaden koń cię nie uniesie. Popytaj o mamuta w Grodach albo w Durvanie.”"),
             ("horse","„Jak się sprawuje twój wierzchowiec? Daj mu czasem marchew, to ci się odwdzięczy.”")], returnText="{n:Stajenny|Stajenna} prowadzi konia za uzdę. „Mów dalej.”"),
     n("price","„Cena zależy od konia. Pokażę ci, co dziś mam. Konno pojedziesz dwa razy szybciej niż na piechotę. Pamiętaj tylko o obroku – zimą i na pustyni koń nie znajdzie trawy.”",[o("Rozumiem.","start")]),
-    n("care","„Obrok, woda, odpoczynek. Nie goń go po przełęczach zimą, bo straci kopyta. A na pustyni bierz dwa razy więcej wody – dla siebie i dla niego.”",[o("Zapamiętam.","start")]),
+    n("care","„Obrok, woda, odpoczynek. Zimą nie forsuj go na oblodzonych przełęczach. Łatwo wtedy o poślizg i uraz kopyta. A na pustyni bierz dwa razy więcej wody – dla siebie i dla niego.”",[o("Zapamiętam.","start")]),
     RUMN, RUMN2)
 
 dlg("role_captain",
@@ -438,11 +441,13 @@ dlg("role_captain",
         RUM, o("Bywaj.","end")],
       alts=[("loc:czarny_brod","Kapitan sprawdza zanurzenie łodzi przy nabrzeżu. „Jeśli płyniesz do Elonhall, poczekaj chwilę. Garnizon musi jeszcze zajrzeć do beczek.”")],
       returnText="Kapitan trzyma dłoń na mokrej liście. „Co jeszcze chcesz wiedzieć?”"),
-    n("routes","„Sprawdź szlak na mapie podróży. Jeśli jest połączenie, popytam załogi, kto bierze ludzi. Kupcy mają pierwszeństwo, chyba że któryś woli zabrać pasażera niż kolejną beczkę.”",[o("Rozumiem.","start")],
-      alts=[("loc:czarny_brod","„Do Elonhall płyniemy Atherą. Stamtąd można płynąć dalej do Graven. Tylko nie stawiaj pakunków na końcu pomostu. Zabieramy je na pokład dopiero po odprawie.”"),
-            ("loc:walenhall","„Do Durvanu, Atelbornu i Amalren. Jeśli zależy ci na czasie, pytaj, który statek skończył już ładować.”"),
-            ("loc:graven","„W górę rzeki płyniemy do Elonhall. Do Winnej Przystani i Walendornu wyjdziesz morzem. Sprawdź resztę połączeń na mapie, zanim zapłacisz za miejsce.”"),
-            ("loc:wyspa_thadwen","„Stąd pływamy do Xulvanu i do Amalren. Jeśli chcesz się dostać do portów na południowym wybrzeżu, przesiądź się w Xulvanie.”")]),
+    n("routes","„Spytaj o połączenia przy nabrzeżu. Jeśli jest wolne miejsce, pomogę ci znaleźć załogę, która zabiera pasażerów. Kupcy mają pierwszeństwo, chyba że któryś woli zabrać pasażera niż kolejną beczkę.”",[o("Rozumiem.","start")],
+      alts=[
+            ("loc:czarny_brod", "„Do Elonhall płyniemy Atherą. Stamtąd można płynąć dalej do Graven. Tylko nie stawiaj pakunków na końcu pomostu. Zabieramy je na pokład dopiero po odprawie.”"),
+            ("loc:walenhall", "„Do Durvanu, Atelbornu i Amalren. Jeśli zależy ci na czasie, pytaj, który statek skończył już ładować.”"),
+            ("loc:graven", "„W górę rzeki płyniemy do Elonhall. Do Winnej Przystani i Walendornu wyjdziesz morzem. Przed zapłatą upewnij się, dokąd płynie statek.”"),
+            ("loc:wyspa_thadwen", "„Stąd pływamy do Xulvanu i do Amalren. Jeśli chcesz się dostać do portów na południowym wybrzeżu, przesiądź się w Xulvanie.”"),
+        ]),
     n("cursed_islands","Kapitan rozwija mapę wybrzeża. „Za Szarym Językiem leżą Wyspy Przeklętych. Nawet stąd znajdziesz załogę, która zna przesmyk między skałami i wie, gdzie przybić. Patrz, tu zaznaczę, dokąd płynąć.”",[o("Dzięki za wskazówkę.","start")],
       act="discover:wyspy_przekletych;journal:Kapitan w Winnej Przystani zaznaczył Wyspy Przeklętych na mapie. Z portu można popłynąć prosto na archipelag."),
     n("storms","„W porze Buaana zawsze licz dzień zapasu. Jak wiatr obróci, załoga przeczeka w zatoce.”",[o("Dzięki.","start")],
@@ -470,12 +475,13 @@ dlg("role_trainer",
     )
 
 dlg("role_noble",
-    n("start","{greeting}||{n:Szlachcic|Szlachcianka} unosi brew, jakby zobaczył plamę na kaftanie. „Tak? Czego?”||„Ach, podróżnik.” {n:Szlachcic|Szlachcianka} wącha chusteczkę nasączoną perfumą. „Mów, byle krótko.”",[
-        RUM,
-        o("Co sprowadza szlachcica w takie miejsce?","why"),
-        o("Jak sprawy w królestwie?","politics"),
-        o("[Ogłada] Wasza wysokość raczy… żartować z {g:biednego wędrowca|biednej wędrowczyni}?","flatter","oglada>=7",None,True),
-        o("Bywaj.","end")],
+    n("start","{greeting}||{n:Szlachcic|Szlachcianka} unosi brew, jakby {n:zobaczył|zobaczyła} plamę na kaftanie. „Tak? Czego?”||„Ach, podróżnik.” {n:Szlachcic|Szlachcianka} wącha chusteczkę nasączoną perfumą. „Mów, byle krótko.”",[
+            RUM,
+            o("Co sprowadza cię w te strony?", "why"),
+            o("Jak sprawy w królestwie?","politics"),
+            o("[Ogłada] Nawet na tym odludziu od razu można poznać osobę z klasą.", "flatter", cond="oglada>=7", once=True),
+            o("Bywaj.","end"),
+        ],
       alts=[("level>=8","{n:Szlachcic|Szlachcianka} prostuje się na twój widok. „Wieści o tobie dotarły i tutaj. Ludzie mówią o twoich czynach przy stołach. Czym mogę służyć?”")]),
     n("why","„Interesy. Mój ród ma tu ziemię, którą ktoś musi doglądać.”||„Uciekam od {n:żony|męża}, jeśli musisz wiedzieć.”||„Polowanie. A raczej – udawanie, że poluję, podczas gdy służba robi resztę.”",[o("Rozumiem.","start")]),
     n("politics","„Król lawiruje, rody knują, gildie liczą pieniądze. Jak zwykle.”||„Kto ma zboże, ten rządzi. Wojna na wschodzie podniosła ceny – niektórzy się cieszą.”||„Nie rozmawiam o polityce z obcymi. Za dużo uszu.”",[o("Rozumiem.","start")]),
@@ -498,7 +504,7 @@ dlg("role_druid",
         o("Kim są druidzi?","druids"),
         RUM, o("Bywaj.","end")], returnText="{n:Druid|Druidka} przymyka oczy. „Mów.”"),
     n("earth","„Że jest zmęczona. Krew wsiąka w nią szybciej niż deszcz.”||„Że idzie zima dłuższa niż inne. Korzenie chowają się głębiej.”||„Że coś na wschodzie gnije. Nawet tutaj czuję to w korzeniach.”",[o("Rozumiem.","start")]),
-    n("druids","„Czcimy Pansusa nie w świątyniach, lecz żyjąc z ziemią. Nikt nie powinien górować nad przyrodą – tylko w niej współistnieć.”",[o("Rozumiem.","start")]),
+    n("druids","„Czcimy Pansusa nie w świątyniach, lecz żyjąc z ziemią. Nie jesteśmy panami przyrody. Jesteśmy jej częścią i powinniśmy żyć z nią w zgodzie.”",[o("Rozumiem.","start")]),
     RUMN, RUMN2)
 
 dlg("role_king",
@@ -530,10 +536,12 @@ accept_letter = "give:courier_letter;flag:got_letter"
 COURIER_OPEN = "Parobek z karczmy przyciska szmatę do boku krasnoluda. Woda w misce pod ławą dawno zrobiła się czerwona. Ranny trzyma zapieczętowany list pod koszulą. "
 dlg("dlg_courier",
     n("start",COURIER_OPEN + "„Zamknij drzwi. Dopadli mnie na Mglistej Przełęczy. Woźnica z Hondfell wywiózł mnie na południe. Nie wiem, czy dotarli za nami aż tutaj.”",[
-        o("Kto cię napadł?","who"),
-        o("[Przytrzymaj opatrunek] Oddychaj. Jestem tu.","help","!prof:priest"),
-        o("[Kapłan] Odsłoń ranę.","wound","prof:priest"),
-        o("Nie mogę teraz zostać.","end")],
+            o("Kto cię napadł?", "who", cond="!flag:got_letter"),
+            o("[Przytrzymaj opatrunek] Oddychaj. Jestem tu.", "help", cond="!prof:priest;!flag:got_letter"),
+            o("[Kapłan] Odsłoń ranę.", "wound", cond="prof:priest;!flag:got_letter"),
+            o("Nie mogę teraz zostać.", "end", cond="!flag:got_letter"),
+            o("Odejdź.", "end", cond="flag:got_letter"),
+        ],
       alts=[("flag:got_letter","Na ławie leży zwinięty bandaż Hadrika."),
             ("loc:walenhall",COURIER_OPEN + "„Dostałem pod Gravefell. W Durvanie wnieśli mnie na statek. Gdyby ktoś w porcie pytał o list, niczego nie {g:widziałeś|widziałaś}.”"),
             ("loc:cienista_skala",COURIER_OPEN + "„Dopłynąłem do Graven. Dopadli mnie dopiero na trakcie stamtąd. Do miasta dowieźli mnie ludzie z wozu. Zamknij drzwi.”"),
@@ -571,7 +579,9 @@ dlg("dlg_ladrigal",
     n("rowni_wait","„Nie śpiesz się. Czekali trzysta lat, poczekają jeszcze kilka dni.” Król uśmiecha się blado. „Ale nie umieraj – Ligort potrzebuje kogoś, kto skończy, co zaczął.”",[o("Wrócę.","start")]),
     n("rowni_done","Ladrigal słucha twojej relacji do końca. Przy piątym imieniu odkłada pióro i wstaje. „Rodziny proszą o pochówek. Ci, którym Równi Żywiołom zabrali dobytek, proszą, żeby nie bić w dzwony. Pochowam ich tak czy inaczej. Powiedz mi, co mam przy tym powiedzieć.”",[o("Pochowaj ich jawnie. Powiedz ludziom także, za co musieli odejść.","end",None,"flag:rowni_public;complete:sq_rowni"),
         o("Pochowaj ich po cichu. Rodziny dość już przeszły.","end",None,"flag:rowni_quiet;complete:sq_rowni")],
-      alts=[("flag:rowny_testimony_fire","Ladrigal słucha tego, co zapisano w jaskini. „Tamten głos znał imiona ludzi, których zostawili po drodze? Imiona paladynów zna w Ligorcie każde dziecko. Tamtych nikt nie spisał. Kogo wymienić, kiedy będziemy ich chować?”")]))
+      alts=[
+            ("flag:rowny_testimony_fire", "Ladrigal słucha tego, co zapisano w jaskini. „Tamten głos znał imiona ludzi, których zostawili po drodze? Imiona paladynów zna w Ligorcie każde dziecko. Tamtych nikt nie spisał. Mam powiedzieć ludziom także o winach paladynów, czy oszczędzić tego rodzinom?”"),
+        ]))
 
 dlg("dlg_falham",
     n("start","Król Galithii, krasnolud o siwej brodzie zaplecionej w warkocze, stoi nad mapą pełną czarnych znaków. Przy kilku szpilkach leżą złożone meldunki. „Kolejny ochotnik? Mów. Krótko.”",[
@@ -606,7 +616,7 @@ dlg("dlg_eldric",
     n("council","Jeden z doradców chrząka znacząco. Eldric udaje, że nie słyszy. „Zamożną. Tak. Ant-Ryian zawsze lepiej liczył złoto niż żołnierzy.”",[o("Rozumiem.","start")]))
 
 dlg("dlg_keldaros",
-    n("start","Młodo wyglądający półelf o zimnych, zielonych oczach siedzi na tronie z ciemnego drewna. Ani elfi, ani mardański – jak on sam. „Przybywasz z daleka. Czego chcesz od Mardanii?”",[
+    n("start","Młodo wyglądający półelf o zimnych, zielonych oczach siedzi na tronie z ciemnego drewna. Jego strój łączy elfickie i mardańskie zdobienia. „Przybywasz z daleka. Czego chcesz od Mardanii?”",[
         o("Niosę list z Durvanu. Licze szukają piątego klucza.","capital","quest:main=capital;item:courier_letter"),
         o("Jak żyje się elfom i Mardanom?","realm"),
         o("Ty też jesteś półelfem. Jak to jest?","halfelf","race:halfelf;!flag:keldaros_halfelf"),
@@ -628,7 +638,7 @@ dlg("dlg_lenna",
     RUMN, RUMN2)
 
 ILSE_BRIEF = "Ilse zdejmuje okulary i przeciera je rąbkiem szaty. „Więc to prawda, co wyczytali w Gravefell… Lanarowie dostali klucz od Tigarusa i zaginęli z nim pod koniec I Ery. Ich miasta leżą pod piaskami Barin-Amal. Pod Martwymi Kotlinami jest jedno z nich – piaskuny krążą tam od stuleci, a to znak, że magia wciąż żyje. Lanarowie zapisywali ważne miejsca na gwiezdnych mapach – układach Wymiarów. Przynieś mi taką mapę.”"
-ILSE_KEY = "Ilse długo nie może wydobyć głosu. „Piąty Klucz…” Wyciąga rękę, ale nie dotyka. Wreszcie wyjmuje z szuflady zwój. „Lanarskie zapiski o Wrotach Wymiarów. Ludzie mówią na nie Wrota Śmierci – te otwarte na Rubieżach. Bogowie połączyli nimi swoje domeny ze światem – i przez nie odeszli. Klucz to fragment mocy Kirgona – osadzony w pieczęci Wrót mógłby je zamknąć. Na jakiś czas. Albo…” Urywa. „Albo możesz zatrzymać go dla królów. Z pięcioma kluczami Twierdzę Arthal da się otworzyć. Nie wiem, co jest gorsze.” Podsuwa ci kamienną oprawę. „Pieczęć Wrót. Jeśli osadzisz w niej Klucz, żar go stopi i przejście się zamknie. Klucza już nie odzyskasz.”"
+ILSE_KEY = "Ilse długo nie może wydobyć głosu. „Piąty Klucz…” Wyciąga rękę, ale nie dotyka. Wreszcie wyjmuje z szuflady zwój. „Lanarskie zapiski o Wrotach Wymiarów. Ludzie mówią na nie Wrota Śmierci – te otwarte na Rubieżach. Bogowie połączyli nimi swoje domeny ze światem – i przez nie odeszli. Klucz to fragment mocy Tigarusa – osadzony w pieczęci Wrót mógłby je zamknąć. Na jakiś czas. Albo…” Urywa. „Albo możesz zatrzymać go dla królów. Z pięcioma kluczami Twierdzę Arthal da się otworzyć. Nie wiem, co jest gorsze.” Podsuwa ci kamienną oprawę. „Pieczęć Wrót. Jeśli osadzisz w niej Klucz, żar go stopi i przejście się zamknie. Klucza już nie odzyskasz.”"
 dlg("dlg_magistra_ilse",
     n("start","Gnomka w okularach z grubego szkła, otoczona stosami zwojów i kawałkami kamieni z wyrytymi znakami. „Tylko niczego nie dotykaj! Te fragmenty pamiętają I Erę. I nie oddychaj na ten zwój. W ogóle oddychaj w drugą stronę.”",[
         o("Przysłał mnie król. Licze szukają piątego klucza.","brief","quest:main=academy"),
@@ -674,7 +684,7 @@ dlg("dlg_magistra_ilse",
     n("after","Ilse odsuwa pustą szkatułę. „Miałam tu miejsce na Klucz. Chodź. Zróbmy w niej miejsce na listy od tych, którzy przeżyli.”",[o("Bywaj, Ilse.","end")],
       alts=[("var:story_ending=2","Ilse przysuwa krzesło. „Korony będą cztery. Krzesło przy krótszym boku jest dla ciebie.”")]),
     n("lanars","„Niebieskawa, gadzia skóra i trzecie oko pośrodku czoła – widzieli przepływy energii i rozmawiali ze smokami. Władali wszystkimi pięcioma żywiołami naraz, jako jedyni w dziejach. Ich smoczy jeźdźcy powstrzymali armie Kainera w Wojnie Smoków – i zginęli co do jednego.” Poprawia okulary. „Prawie wszystkie zaklęcia, których uczą dziś świątynie, to ich formuły. Kapłani nie lubią, gdy się o tym mówi.”",[o("Fascynujące.","start")]),
-    n("arthal","„Siedziba Kirgona, serce mechanizmu świata. Pogrzebana pod skałami i piaskiem – podobno pod Barin-Amal. Pięć kluczy, po jednym dla każdego boga. Cztery noszą dziś królowie jako insygnia. Piąty… no właśnie.”",[o("Rozumiem.","start")]))
+    n("arthal","„Siedziba Kirgona, serce mechanizmu świata. Pogrzebana pod skałami i piaskiem – podobno pod Barin-Amal. Pięć kluczy, po jednym dla każdego z pięciu bogów żywiołów. Cztery noszą dziś królowie jako insygnia. Piąty… no właśnie.”",[o("Rozumiem.","start")]))
 
 dlg("dlg_bormfar",
     n("start","Bormfar rozplata na stole dwa końce przetartej liny. „Jeśli chodzi ci o tamtą wyprawę, siadaj po tej stronie. Stąd widać drzwi.”",[
@@ -751,7 +761,10 @@ dlg("dlg_archivist_thoren",
     n("lich_orders","Thoren układa pergaminy obok poprzednich i wodzi palcem po wijących się literach. „Znowu Rubieże. Znowu Gravefell i drogi na Vanzir.” Przepisuje trasy na czystą kartę. „Odpis pójdzie do Żelaznego Fortu i do króla. Każdy taki rozkaz to jedna zasadzka, w którą nasi już nie wejdą. Archiwum płaci za każdy.”",[o("Przyniosę więcej, jeśli znajdę.","start")],
       alts=[("var:lich_orders_first=1","Thoren rozwija pergamin pod lampą i nagle przestaje oddychać. „Szyfr kapłanów Kainera. Litery wiją się, bo pisano je krwią na zimno.” Pióro zaczyna biec po kartce. „Rozkazy przemarszu: ile szkieletów, którą drogą, kiedy. Podpisane imieniem Morvatha.” Podnosi na ciebie wzrok znad okularów. „Każdy taki pergamin to jedna zasadzka mniej. Przynoś mi wszystkie, jakie znajdziesz – archiwum zapłaci.”"),
             ("var:lich_orders_read>=6","Thoren rozkłada na stole mapę Galithii, poznaczoną już dziesiątkami kresek – każda z innego rozkazu. „Widzisz? Wszystkie drogi prowadzą od Wrót, przez Gravefell, na Vanzir i Lipowy Gaj. Morvath nie rozprasza sił. Zbiera je.” Dopisuje nowe trasy. „Archiwum płaci za każdy rozkaz. Król dostanie tę mapę jeszcze dziś.”")]),
-    n("news","Pióro zostawia na kartce kleks. Thoren długo milczy. „Zapiski z Gravefell wskazują, że licze szukają klucza w ruinach Lanarów. Hadrik wiózł to, co zdążyliśmy przepisać. Akademia w Elonhall ma resztę wiedzy.”",[o("Zaniosę list królowi.","start",None,"flag:thoren_told")],
+    n("news","Pióro zostawia na kartce kleks. Thoren długo milczy. „Zapiski z Gravefell wskazują, że licze szukają klucza w ruinach Lanarów. Hadrik wiózł to, co zdążyliśmy przepisać. Akademia w Elonhall ma resztę wiedzy.”",[
+            o("Zaniosę list królowi.", "start", cond="!flag:capital_done", act="flag:thoren_told"),
+            o("Król otrzymał list. Teraz udam się do Akademii.", "start", cond="flag:capital_done", act="flag:thoren_told"),
+        ],
       alts=[("flag:capital_done","Pióro zostawia na kartce kleks. Thoren długo milczy. „Zapiski z Gravefell wskazują, że licze szukają klucza w ruinach Lanarów. Hadrik wiózł to, co zdążyliśmy przepisać.” Kiwa głową, gdy mówisz o królu. „Dobrze. Akademia w Elonhall ma resztę wiedzy.”")]),
     n("alive","„Żyje?” Thoren zrywa się od stołu i zaraz siada z powrotem. „Ma przy sobie list z pieczęcią archiwum. Niech oddaje go tylko królowi albo komuś, komu sam zaufa. Wróć do niego, zanim napastnicy znów go znajdą.”",[o("Wracam do niego.","end")]),
     n("glyph","Thoren zatrzymuje rękę nad kałamarzem. „Trzy kreski? Hadrik sam robił ten odpis.” Odtwarza znak na skrawku papieru. „Myślałem, że ten znak przepadł razem z nim.”",[o("Schowaj szkic.","start",None,"flag:thoren_glyph;journal:Thoren rozpoznał znak oka z odpisu Hadrika.")]),
@@ -829,7 +842,7 @@ dlg("dlg_druid_fenwick",
     n("stone","„Skała nie czuje bólu, ale pęka. Młot i obuch zrobią więcej niż ostrze. I nie stój w miejscu – Skamielec jest wolny, ale jak cię złapie, to już nie puści.”",[o("Dzięki.","start")]),
     n("done","Fenwick wyciąga obie dłonie po odłamek. Przez chwilę coś drży pod twoimi stopami. „Ziemia już się uspokaja. Wojsław… niech mu Pansus da spokój.” Otwiera oczy. „Jest tu księga, którą obiecałem komuś, kto przyniesie odłamek.”",[o("Dziękuję.","end","item:menhir_shard","take:menhir_shard:1;complete:sq_menhir")]),
     n("wojslaw","Fenwick obraca trzonek. „Jego siostra rozpozna nacięcia. Co wiosnę zaznaczał tu, ile urosły jej dzieci. W Grassdren znajdziesz ją przy kuźni.”",[o("Powiem jej, co się stało.","end"),o("Zostawmy to na razie.","end")]),
-    n("druids","„Czcimy Pansusa nie w świątyniach, lecz żyjąc z ziemią. Nikt nie powinien górować nad przyrodą – tylko w niej współistnieć. A tych, którzy zdradzą ziemię, czeka los Pokutnika.”",[o("Kim był Pokutnik?","penitent"),o("Rozumiem.","start")]),
+    n("druids","„Czcimy Pansusa nie w świątyniach, lecz żyjąc z ziemią. Nie jesteśmy panami przyrody. Jesteśmy jej częścią i powinniśmy żyć z nią w zgodzie. A tych, którzy zdradzą ziemię, czeka los Pokutnika.”",[o("Kim był Pokutnik?","penitent"),o("Rozumiem.","start")]),
     n("penitent","„Sprzedał przysięgę kręgu za glejt z Kaldornu. Krąg wydał wyrok, a ziemia go wykonała – palce wrosły mu w korzenie, zanim zdążył uciec. Glejt znaleźliśmy pod głazem. Ręka wystawała jeszcze przez tydzień.” Fenwick wskazuje na pochylony głaz przy ścieżce. „Kłaniaj mu się, przechodząc. Na wszelki wypadek.”",[o("Rozumiem.","start")]),
     RUMN, RUMN2)
 
@@ -1038,7 +1051,11 @@ dlg("dlg_priest_uspienie",
         o("Opowiedz o Kulcie Wstrzymanego Oddechu.","cult"),
         o("Czy Uśpieni naprawdę się obudzą?","wake"),
         o("Bywaj.","end")],
-      alts=[("questdone:sq_uspieni","Hostomił kłania się nisko. „Uśpieni śpią spokojnie, a my razem z nimi. Orillan pamięta twoje imię.”")]),
+      alts=[
+            ("questdone:sq_ritual;flag:crypt_ritual_done", "Hostomił patrzy ku schodom do krypt. „Jeden z Uśpionych się przebudził. Pozostali jeszcze śpią, ale nie wiem, na jak długo starczy lodu.”"),
+            ("questdone:sq_ritual;flag:crypt_ritual_stopped", "Hostomił kłania się lekko. „Krąg przerwano, a pozostali Uśpieni śpią spokojnie. Teraz jednak czuwamy u wejścia dzień i noc.”"),
+            ("questdone:sq_uspieni", "Hostomił kłania się nisko. „Uśpieni śpią spokojnie, a my razem z nimi. Orillan pamięta twoje imię.”"),
+        ]),
     n("ritual_q","Hostomił blednie. „Radosz zszedł niżej, niż wolno – do starszej krypty, zamurowanej jeszcze za mojego mistrza. Ktoś ją otworzył. Są tam czarne świece i śpiew.” Zniża głos. „Kultyści wrócili i tym razem chcą przebudzić Uśpionego. Radosz zna drogę, ale walczyć nie umie. Musisz wybrać, czego pilnujesz – jego czy kręgu.”",[
         o("Zejdę z nim.","end",None,"quest:sq_ritual"),o("Nie teraz.","start")]),
     n("ritual_done","„Mów.” Hostomił słucha w milczeniu.",[
@@ -1062,9 +1079,13 @@ dlg("dlg_priest_uspienie",
         o("Niech śpią.","end","quest:sq_uspieni=report","flag:uspieni_closed;stamp:uspieni_done;complete:sq_uspieni"),
         o("Zastanówmy się jeszcze.","crypt_choice")]),
     n("crypt","„Od tamtej pory przy wejściu nie znaleźliśmy nowych śladów.” Hostomił spogląda w dół, ku kryptom.",[o("Dobrze to słyszeć.","start")],
-      alts=[("flag:uspieni_examined;since:uspieni_done<1","„Zejdziemy jutro, ja i brat Radosz. Lampy już napełnione.”"),
-            ("flag:uspieni_examined","„Zeszliśmy we dwóch. Rysa nadal jest, ale tej nocy lód milczał.” Hostomił odkłada lampę. „Radosz chce schodzić co tydzień. Nie zabraniam mu.”"),
-            ("flag:uspieni_closed","„Przy wejściu czuwa brat Radosz. O zmierzchu zmienia go drugi. Nikt nie schodzi bez mojej wiedzy – a od tamtej pory nikt nie próbował.”")]),
+      alts=[
+            ("questdone:sq_ritual;flag:crypt_ritual_done", "„Jeden z Uśpionych opuścił swój sarkofag. Przy pozostałych postawiliśmy straż. Nie wolno nam dopuścić do kolejnego przebudzenia.”"),
+            ("questdone:sq_ritual;flag:crypt_ritual_stopped", "„Po przerwaniu rytuału lód znów jest spokojny. Mimo to wzmocniliśmy straże przy kryptach.”"),
+            ("flag:uspieni_examined;since:uspieni_done<1", "„Zejdziemy jutro, ja i brat Radosz. Lampy już napełnione.”"),
+            ("flag:uspieni_examined", "„Zeszliśmy we dwóch. Rysa nadal jest, ale tej nocy lód milczał.” Hostomił odkłada lampę. „Radosz chce schodzić co tydzień. Nie zabraniam mu.”"),
+            ("flag:uspieni_closed", "„Przy wejściu czuwa brat Radosz. O zmierzchu zmienia go drugi. Nikt nie schodzi bez mojej wiedzy – a od tamtej pory nikt nie próbował.”"),
+        ]),
     n("cult","„Wierzymy, że śmierć nie zawsze jest końcem. Ciało można zachować, aż nadejdzie czas przebudzenia. Kainer twierdzi, że śmierć należy do niego – my twierdzimy, że lód ją wstrzymuje.”",[o("Rozumiem.","start")]),
     n("wake","Hostomił długo milczy. „Wierzę, że tak. Gdy świat będzie ich potrzebował.” Spogląda w dół, ku kryptom. „Czasem w nocy słyszę, jak lód trzeszczy. Mówię sobie, że to tylko mróz.”",[o("Rozumiem.","start")]))
 
@@ -1238,7 +1259,11 @@ dlg("dlg_high_priest_tigarus",
         o("Dlaczego ten ogień nigdy nie gaśnie?","fire"),
         o("Bywaj.","end")],
       alts=[("item:tigarus_key","Iriel zamiera w pół gestu. Ogień za jej plecami unosi się wyżej, choć nikt go nie podsycił. „Ty… niesiesz coś, co płonie jak On. Bądź {g:ostrożny|ostrożna}, {g:wędrowcze|wędrowczyni}. Bardzo {g:ostrożny|ostrożna}.”")]),
-    n("dragons","„Ogniste smoki były jego dziećmi, Lanarowie – jego uczniami. Gdy Wojna Smoków niemal zgładziła jednych i drugich, Tigarus zapłakał ogniem.” Patrzy w płomienie. „Mówią, że ostatni z Burzowych wciąż śpi gdzieś w burzy. Chciałabym w to wierzyć.”",[o("Może to prawda.","start")],
+    n("dragons","„Ogniste smoki były jego dziećmi, Lanarowie – jego uczniami. Gdy Wojna Smoków niemal zgładziła jednych i drugich, Tigarus zapłakał ogniem.” Patrzy w płomienie. „Mówią, że ostatni z Burzowych wciąż śpi gdzieś w burzy. Chciałabym w to wierzyć.”",[
+            o("Może to prawda.", "start", cond="!flag:dragon_slain;!flag:dragon_defeated_wild_blue_dragon;!flag:dragon_peace"),
+            o("Dobrze wiedzieć, że przeżył.", "start", cond="flag:dragon_peace"),
+            o("Przykro mi, że tak się skończyło.", "start", cond="flag:dragon_slain|flag:dragon_defeated_wild_blue_dragon"),
+        ],
       alts=[("flag:dragon_slain|flag:dragon_defeated_wild_blue_dragon","„Ogniste smoki były jego dziećmi, Lanarowie – jego uczniami. Gdy Wojna Smoków niemal zgładziła jednych i drugich, Tigarus zapłakał ogniem.” Długo patrzy w płomienie. „Smok z Wichrowych Grzbietów nie żyje. Dziś o zmierzchu dołożę do ognia dwa polana zamiast jednego.”"),
             ("flag:dragon_peace","„Ogniste smoki były jego dziećmi, Lanarowie – jego uczniami. Gdy Wojna Smoków niemal zgładziła jednych i drugich, Tigarus zapłakał ogniem.” Patrzy w płomienie. „Nad Wichrowymi Grzbietami znów widziano błękit w burzy. Smok wrócił. Tego wieczoru płomień palił się wyżej.”")]),
     n("fire","„Bo pilnujemy go od trzech er. Każda kapłanka dokłada jedno polano o świcie i jedno o zmierzchu. Gdyby zgasł…” Uśmiecha się. „Nie zgaśnie.”",[o("Rozumiem.","start")]))
@@ -1257,7 +1282,7 @@ dlg("dlg_inquisitor_marek",
     n("who","„Guślarzy. Fałszerzy Znamion. Wyznawców Kainera. Magia bez kultu to świętokradztwo – a magia śmierci to wyrok dla całego królestwa.”",[o("Rozumiem.","start")]),
     n("debate","Marek milczy chwilę. „Nie. Ale każdy jest niebezpieczny. Widziałem chłopca, który spalił wieś, bo nikt go nie nauczył, jak przestać.” Odwraca wzrok. „Znamię to nie kaganiec. To nauczyciel. A ja jestem od tych, którzy nie chcą się uczyć.”",[o("Rozumiem.","start")]))
 
-dlg("dlg_thorgar_dummy", n("start","…",[o("…","end")]))
+dlg("dlg_thorgar_dummy", n("start","Thorgar wodzi palcem po mapie podziemnych korytarzy. „Nie teraz. Mam jeszcze szyby do sprawdzenia.”",[o("Bywaj.", "end")]))
 # Ślady i sceny dostępne na mapie.
 dlg("dlg_white_lady",
     n("start","Biały jedwab porusza się na lodzie. „Akademia mówi, że zdradziłam. Spytaj ich kiedyś, ilu Lanarów by przeżyło, gdyby słuchali mnie, a nie swojej dumy.”",[
@@ -1298,7 +1323,7 @@ clue("dlg_uspieni_sarcophagus","Spod oszronionego wieku ciągnie się pęknięci
      "flag:uspieni_observed;journal:W sarkofagu Uśpionego jest rysa biegnąca od wewnątrz.","!flag:uspieni_observed")
 
 dlg("dlg_kurrak_barrow",
-    n("start","Kopiec rozkopano od zachodu – tam, gdzie Valoranie kładą głowy zmarłych. W wyrwie leżą piszczele i żebra, ale ani jednej czaszki. Na ziemi zastygł popiół, a w nim tkwi pióro kurhańca z końcówką umoczoną w czerwieni.",[
+    n("start","Kopiec rozkopano od zachodu – tam, gdzie Valoranie kładą głowy zmarłych. W wyrwie leżą piszczele i żebra, ale ani jednej czaszki. Na ziemi zastygł popiół, a w nim tkwi pióro kurhańca, którego końcówkę zabarwiono na czerwono.",[
         o("[Weź pióro i zapisz w dzienniku]","end","!flag:kurrak_barrow","flag:kurrak_barrow;discover:krwawe_piora;journal:Na Wzgórzach Kurhanów ktoś wykopał czaszki z grobów Valoran. Popiół i czerwone pióro kurhańca prowadzą do obozu Krwawych Piór."),
         LEAVE],
       alts=[("questdone:sq_kurrak","Ktoś zasypał wyrwę i ułożył na kopcu krąg z rzecznych kamieni."),
@@ -1310,7 +1335,7 @@ dlg("dlg_kurrak_skulls",
         o("[Sięgnij po czaszki]","guarded","!flag:kurrak_dead;!status:stealth;!flag:valoran_skulls_taken"),
         LEAVE],
       alts=[("flag:valoran_skulls_taken","Stelaż stoi pusty. Żar pod nim zgasł, zostały tylko czerwone pióra.")]),
-    n("guarded","Ledwie wyciągasz rękę, gobliny przy ognisku podnoszą głowy, a szaman zaczyna zawodzić. Na stelaż patrzy cały obóz. Bez rozprawy z Kurrakiem – albo bez skradania się (X) – czaszek nie zdejmiesz.",[LEAVE]),
+    n("guarded","Ledwie wyciągasz rękę, gobliny przy ognisku podnoszą głowy, a szaman zaczyna zawodzić. Na stelaż patrzy cały obóz. Nie zdejmiesz czaszek, dopóki nie pokonasz Kurraka albo nie podejdziesz niezauważenie.",[LEAVE]),
     n("taken","Owijasz czaszki rzemieniem. Są lżejsze, niż się {g:spodziewałeś|spodziewałaś} – i ciepłe od żaru.",[LEAVE]))
 
 dlg("dlg_poacher_camp",
@@ -1372,17 +1397,19 @@ dlg("dlg_fair_contest",
         o("Jak się wygrywa?","rules"),
         LEAVE],
       alts=[("festival:swieto_plonow","{npc} stoi przy tablicy z kredą, za nią snopy, tarcza z wieńcem i ławka dla śpiewaków. „Wielkie zawody dożynkowe! Wpisowe dziesięć talorów, dla zwycięzcy sto talorów i dożynkowy wianuszek. Każdy startuje raz na jarmark.”")]),
-    n("rules","„Trzech rywali, jeden rzut, jedna strzała, jedna przyśpiewka – zależnie, co wybierzesz. Pierwsze miejsce: sześćdziesiąt talorów, drugie: dwadzieścia pięć, trzecie: zwrot wpisowego. W Święto Plonów płacimy więcej, a zwycięzca dostaje dożynkowy wianuszek.”",[o("Rozumiem.","start")]))
+    n("rules","„Trzech rywali, jeden rzut, jedna strzała, jedna przyśpiewka – zależnie, co wybierzesz. Pierwsze miejsce: sześćdziesiąt talorów, drugie: dwadzieścia pięć, trzecie: zwrot wpisowego. W Święto Plonów płacimy więcej, a zwycięzca otrzymuje wieniec dożynkowy.”",[o("Rozumiem.","start")]))
 dlg("dlg_fair_wilhelm",
     n("start","Wilhelm siedzi na beczce i liczy straty na palcach. „Połowa moich wozów nie dojechała na jarmark. Banda znad Czarnego Lustra.”",[
         o("Opowiedz o bandzie.","q","!queststarted:sq_bell_camp"),
         o("Obóz nad Czarnym Lustrem rozbity.","report","quest:sq_bell_camp=report"),
         o("Obóz rozbity.","thanks","questdone:sq_bell_camp"),
         LEAVE],
-      alts=[("questdone:sq_bell_camp;flag:camp_silent","Wilhelm podnosi kufel. „Wszystkie beczki całe! Na moim jarmarku zawsze masz miejsce przy stole.”"),
-            ("questdone:sq_bell_camp","Wilhelm kiwa głową. „Część towaru spłonęła, ale wozy znów jeżdżą. Dziękuję.”"),
-            ("quest:sq_bell_camp=report","Wilhelm zrywa się z ławy. „No i co? Mów!”"),
-            ("quest:sq_bell_camp=camp","Wilhelm siedzi w Marwen nad stygnącym piwem. „Czekam na wieści znad Czarnego Lustra. Nie spiesz się – ale też się nie ociągaj.”")]),
+      alts=[
+            ("questdone:sq_bell_camp;flag:camp_silent", "Wilhelm podnosi kufel. „Wszystkie beczki całe! Przy moim stole zawsze znajdzie się dla ciebie miejsce.”"),
+            ("questdone:sq_bell_camp", "Wilhelm kiwa głową. „Część towaru spłonęła, ale wozy znów jeżdżą. Dziękuję.”"),
+            ("quest:sq_bell_camp=report", "Wilhelm zrywa się z ławy. „No i co? Mów!”"),
+            ("quest:sq_bell_camp=camp", "Wilhelm siedzi w Marwen nad stygnącym piwem. „Czekam na wieści znad Czarnego Lustra. Nie spiesz się – ale też się nie ociągaj.”"),
+        ]),
     n("report","Wilhelm słucha, nie mrugając.",[
         o("Dzwon nawet nie drgnął. Twoje beczki są całe.","end","flag:camp_silent","complete:sq_bell_camp;gold:250;rep:ligort:5;give:fur_cloak"),
         o("Zadzwonili. Zanim ich dobiłem, podpalili namiot z łupem.","end","!flag:camp_silent","complete:sq_bell_camp;gold:100;rep:ligort:3")],
@@ -1443,7 +1470,7 @@ dlg("dlg_galithia_followup",
 for id,source,text in [
     ("ice","Pod lodem przy porzuconym hełmie słychać głos, jakby ktoś mówił przez zamarzniętą wodę:","„Na wygnanie wziąłem ciepły płaszcz. Handlarz, któremu zabrałem konia, został bez niczego. Nadal pamiętam, na którą nogę kulał.”"),
     ("water","Na płaskim kamieniu nad wodą wyryto rząd słów. Litery wypełnił muł:","„Gdy ludzie Erwina zapytali o przysięgę, jeden z nas umiał ją jeszcze powtórzyć bez wahania. To od niego nauczyłem się, jak brzmi kłamstwo na głos.”"),
-    ("earth","W korzeniach przewróconego dębu tkwi zbutwiała tarcza. Na jej wewnętrznej stronie ktoś wyciął nożem:","„Wyrok przeczytano przy wszystkich. Potem zamknęli drzwi i mieliśmy przejść przez miasto tak, jakby nikt nie wiedział dlaczego.”"),
+    ("earth","W korzeniach przewróconego dębu tkwi zbutwiała tarcza. Na jej wewnętrznej stronie ktoś wyciął nożem:","„Wyrok odczytano publicznie. Potem kazano nam przejść przez miasto w milczeniu, jakby nikt nie znał powodu wygnania.”"),
     ("air","Na suchej gałęzi wisi strzęp chorągwi. Na płótnie wypisano węglem:","„Na dworze układali o nas pieśni. Moi ludzie śpiewali je, zanim otworzyli cudzy spichlerz.”"),
     ("fire","Na okopconej ścianie jaskini, nad dawnym paleniskiem, wydrapano słowa:","„Pierwszy raz w tej jaskini wołaliśmy o ogień. Odezwało się coś, co znało imiona ludzi, których zostawiliśmy po drodze.”")]:
     clue("dlg_rowny_"+id,source+" "+text,"flag:rowny_testimony_"+id+";journal:"+text,"!flag:rowny_testimony_"+id)
@@ -1458,7 +1485,7 @@ dlg("dlg_kucharka_bryn",
         o("Bywaj.","end")],
       alts=[("questdone:sq_flour;flag:flour_osmund_spared","Bryn wyjmuje z pieca bochny, a Osmund nosi wodę od studni, nie podnosząc oczu. „Pracuje za darmo, póki nie odrobi. Siadaj, zjesz z nami.”"),
             ("questdone:sq_flour","Bryn wyjmuje z pieca bochny i rzuca ci jeden przez ladę. „Dla ciebie zawsze znajdzie się kromka. Kolejka sama się nie nakarmi.”")]),
-    n("q","„Statek z Atelborn wyładował sześć worków mąki – dar tamtejszej świątyni dla uchodźców. Do mojej kuchni doszły dwa.” Stuka chochlą o kocioł. „Osmund z magazynu mówi, że tyle było w kwicie. A ja mówię, że w porcie kłamie się szybciej, niż łowi ryby. Znajdź resztę, a kapitanat da ci bilet na rejs – mają u mnie dług za zupę.”",[
+    n("q","„Statek z Atelborn wyładował sześć worków mąki – dar tamtejszej świątyni dla uchodźców. Do mojej kuchni doszły dwa.” Stuka chochlą o kocioł. „Osmund z magazynu mówi, że tyle było w kwicie. A ja mówię, że w porcie kłamie się szybciej, niż łowi ryby. Znajdź resztę, a kapitanat da ci bilet na rejs.”",[
         o("Znajdę tę mąkę.","end",None,"quest:sq_flour;journal:Bryn z kuchni portowej w Walenhall dostała dwa worki mąki z sześciu. Magazynier Osmund twierdzi, że tyle było w kwicie."),
         o("Nie teraz.","start")]),
     n("hint","„Księga wyładunków leży przy przystani. Osmund wpisuje do niej każdy worek, tylko pisze tak, że sam Vinri by się nie doczytał. Zacznij od niej.”",[o("Rozumiem.","end")]),
@@ -1472,14 +1499,19 @@ dlg("dlg_magazynier_osmund",
         o("Bywaj.","end")],
       alts=[("flag:flour_osmund_spared","Osmund dźwiga wiadra od studni do kuchni Bryn. Kiwa ci głową i nic nie mówi."),
             ("flag:flour_osmund_reported","Osmund ma na nadgarstkach czerwone pręgi po dybach. Liczy beczki i nie patrzy w twoją stronę.")]),
-    n("store","„Sól, smołę, liny. I to, co kapitanat każe przechować.” Wzrusza ramionami. „Mąka z Atelborn? Dwa worki. Jak w kwicie.”",[o("Rozumiem.","start")]),
+    n("store","„Sól, smołę, liny. I to, co kapitanat każe przechować.” Wzrusza ramionami. „Mąka z Atelborn? Dwa worki. Jak w kwicie.”",[o("Rozumiem.","start")],
+        alts=[
+            ("flag:flour_osmund_spared", "„Sól, smołę, liny. A o mące powiedziałem ci już wszystko. Słowa dotrzymam i odpracuję to u Bryn.”"),
+            ("flag:flour_osmund_reported", "„Sól, smołę, liny. O mąkę pytaj straż. Nie mam już nic do ukrycia.”"),
+            ("flag:flour_osmund_talked", "„Powiedziałem ci już, gdzie schowałem worki. Nie każ mi powtarzać.”"),
+        ]),
     n("confront","Osmund blednie i zerka na drzwi, jakby liczył, ile do nich kroków. „Żona i dwie córki siedzą w Lipowym Gaju, pod samą palisadą. Kapitan Mewy weźmie je na pokład za cztery worki mąki – u niego na statku głodują gorzej niż tutaj.” Przełyka ślinę. „Schowałem je u siebie w domu, w skrzyni pod sieciami. Jeszcze nie zdążyłem oddać.”",[
         o("Powiem o tym Hrodvarowi.","report",None,"flag:flour_osmund_talked;flag:flour_osmund_reported;flag:flour_shed_known;rep:galithia:3;journal:Osmund schował cztery worki w skrzyni u siebie w domu. {g:Zgłosiłem|Zgłosiłam} to kasztelanowi Hrodvarowi."),
         o("Oddaj mąkę uchodźcom, a ja nic nie {g:widziałem|widziałam}.","spare",None,"flag:flour_osmund_talked;flag:flour_osmund_spared;flag:flour_shed_known;journal:Osmund schował cztery worki w skrzyni u siebie w domu. Obiecał, że odpracuje to w kuchni Bryn.")]),
     n("report","„Rozumiem.” Osmund siada na beczce i zakrywa twarz dłońmi. „Dom nie jest zamknięty. Zabierz worki, zanim przyjdzie straż.”",[LEAVE]),
     n("spare","Osmund kiwa głową tak szybko, że trzęsie mu się broda. „Odpracuję. Będę nosił Bryn wodę, aż odrobię każdy worek. Dom nie jest zamknięty – zabierz je.”",[LEAVE]))
 dlg("dlg_flour_ledger",
-    n("start","Na pulpicie przy przystani leży księga w skórzanej oprawie, przyciśnięta kamieniem przed wiatrem. Ostatni wpis: „Kupiec z Atelborn – mąka dla kuchni portowej, worków 6”. Ktoś przekreślił szóstkę i wpisał dwójkę – innym atramentem.",[
+    n("start","Na pulpicie przy przystani leży księga w skórzanej oprawie, przyciśnięta kamieniem przed wiatrem. Ostatni wpis: „Transport kupiecki z Atelborn – dar świątyni dla kuchni portowej, worków 6”. Ktoś przekreślił szóstkę i wpisał dwójkę – innym atramentem.",[
         o("[Zapamiętaj wpis]","end","quest:sq_flour;!flag:flour_ledger","flag:flour_ledger;journal:W księdze wyładunków ktoś przerobił sześć worków mąki na dwa, innym atramentem. Osmund ma coś do wyjaśnienia."),
         o("[Obejrzyj deski pomostu]","trail","quest:sq_flour;flag:flour_ledger;!flag:flour_found"),
         LEAVE]),
@@ -1546,7 +1578,11 @@ dlg("dlg_pilot_ewald",
             ("flag:thought_thief_slain","Ewald patrzy na wodę. „Wróciły do mnie imiona. Wszystkie. Tylko twarzy nie widzę – jakby ktoś starł je mokrą dłonią. Nawet twarzy brata.” Milknie. „Lepsze to niż nic.”")]),
     n("whistle","Ewald obraca gwizdek w palcach. „Nie wiem. Ale kiedy na niego patrzę, robi mi się ciepło. Jakbym coś komuś obiecał.” Zdejmuje rzemień przez głowę i podaje ci go. „Weź. Może tobie przypomni więcej niż mnie.”",[
         o("[Weź gwizdek]","end",None,"give:pilot_whistle:1;journal:Ewald dał mi swój kościany gwizdek pilota. Może Pamięciożerca rozpozna po nim jego wspomnienia.")]),
-    n("feel","„Dobrze. Chyba. Wiesz, że pół życia prowadziłem statki przez łachy? Tak mówią. Wierzę im.”",[o("Trzymaj się.","start")]))
+    n("feel","„Dobrze. Chyba. Wiesz, że pół życia prowadziłem statki przez łachy? Tak mówią. Wierzę im.”",[o("Trzymaj się.","start")],
+        alts=[
+            ("flag:names_memory", "„Lepiej. Pamiętam brata, dawne rejsy i twarze ludzi, których znałem. Jeszcze niedawno nie wierzyłem, że to możliwe.”"),
+            ("flag:thought_thief_slain", "„Wróciły imiona, ale nie twarze. Nawet twarzy brata nie potrafię sobie przypomnieć. Nie wiem, czy reszta kiedyś wróci.”"),
+        ]))
 dlg("dlg_names_mardan",
     n("start","Niski kopiec z kamieni, zarośnięty szarą trawą. W ziemię wbito rzędem tarcze, tak przerdzewiałe, że kruszą się pod palcami. Na jednej wciąż trzyma się brązowa tabliczka.",[
         o("[Zdejmij tabliczkę]","tag","quest:sq_names;!item:mardan_tag;!flag:names_tag_taken"),LEAVE]),
@@ -1589,7 +1625,7 @@ dlg("dlg_kanalarka_pippa",
         o("Bywaj.","end")],
       alts=[("questdone:sq_cascade;since:cascade_done<1","Pippa siedzi na brzegu koryta i macha nogami nad płynącą wodą. „Woda musi przejść przez wszystkie tarasy. Wróć jutro, zobaczysz, jak się zazieleni.”"),
             ("questdone:sq_cascade","Pippa pokazuje ci zielone tarasy. „Widzisz? Tak to ma wyglądać. Jak będziesz {g:głodny|głodna}, zerwij sobie coś. Ale tylko z dolnego tarasu!”")]),
-    n("q","„Trzy zastawki. Górna przy źródle, środkowa między tarasami, dolna nad wioską. Środkowa jest zatkana mułem, a ja mam metr wzrostu i raz już mnie porwało.” Patrzy na ciebie z dołu, z nadzieją. „Ty jesteś {g:wyższy|wyższa}. Odetkasz?”",[
+    n("q","„Trzy zastawki. Górna przy źródle, środkowa między tarasami, dolna nad wioską. Środkowa jest zatkana mułem, a ja mam metr wzrostu i raz już mnie porwało.” Patrzy na ciebie z dołu, z nadzieją. „Pomożesz mi wybrać muł i odetkać zastawkę?”",[
         o("Odetkam.","rules",None,"quest:sq_cascade;journal:Pippa z Thadwen poprosiła o odetkanie zamulonej kaskady zastawek nad tarasami."),
         o("Nie teraz.","start")]),
     n("rules","„Słuchaj uważnie, bo drugi raz nie wyciągnę cię z koryta.” Pippa liczy na palcach. „Muł da się wybrać tylko wtedy, gdy kanał jest pusty. Woda płynie od źródła w dół: górna zastawka puszcza ją na górny taras, a dalej przez środkową na środkowy. Dolna zastawka jest nad wioską – jeśli będzie otwarta, kiedy ruszy cała woda, zaleje chaty, zanim tarasy się napiją. Dolny taras pije na końcu, przez dolną zastawkę.” Uśmiecha się szeroko. „Proste, nie?”",[o("Spróbuję.","end")]),
@@ -1638,8 +1674,10 @@ dlg("dlg_faktor_brannoc",
         o("[Pieczęć] Mam dwa ślady: rejestr i skrzynię w trzcinach.","twoclues","quest:sq_seal=proof;flag:seal_clue_boat;flag:seal_clue_registry"),
         o("[Pieczęć] Od czego zacząć?","hint","quest:sq_seal=proof"),
         o("Bywaj.","end")],
-      alts=[("questdone:sq_seal","Brannoc liczy skrzynie sam, z rejestrem pod pachą. „Odkąd Lorens siedzi, nie zginął ani jeden worek gwoździ. Jondur pamięta przysługi.”"),
-            ("flag:seal_bribed","Brannoc patrzy na ciebie spode łba. „Podobno Lorens kupił sobie nowe buty. Ciekawe, za co.”")]),
+      alts=[
+            ("questdone:sq_seal", "Brannoc liczy skrzynie sam, z rejestrem pod pachą. „Odkąd straż pilnuje Lorensa przy rejestrach, nie zginął ani jeden worek gwoździ. Jondur pamięta przysługi.”"),
+            ("flag:seal_bribed", "Brannoc patrzy na ciebie spode łba. „Podobno Lorens kupił sobie nowe buty. Ciekawe, za co.”"),
+        ]),
     n("q","„Barka z Jonduru przypłynęła z dwunastoma skrzyniami. W rejestrze na nabrzeżu jest jedenaście, a numeru czterdzieści dwa w ogóle tam nie ma.” Uderza pięścią w wieko. „Wczoraj rybak znalazł w trzcinach na Szepczącym Rozlewisku skrzynię z naszą pieczęcią – nienaruszoną. Numer czterdzieści dwa. Ktoś tu kręci, a ja chcę wiedzieć kto, zanim Jondur każe zapłacić mnie.”",[
         o("Dowiem się.","end",None,"quest:sq_seal;discover:szepczace_rozlewisko;journal:Faktor Brannoc ze Złotej Przystani: z barki z Jonduru zniknęła skrzynia złota XLII. Rejestr na nabrzeżu jej nie zna, a rybak znalazł ją w trzcinach Szepczącego Rozlewiska – z całą pieczęcią."),
         o("Nie teraz.","start")]),
@@ -1663,7 +1701,7 @@ dlg("dlg_pisarz_lorens",
         o("Jeszcze wrócę.","end")]),
     n("confess","Lorens zdejmuje okulary i długo je przeciera. „Przemytnicy z rozlewiska płacili mi za numery. Wymazywałem jedną skrzynię z rejestru, a oni zdejmowali ją z barki nocą, przy trzcinach. Tym razem łódź się wywróciła i musieli ją porzucić.” Wkłada okulary z powrotem. „Powiedz faktorowi. I tak już wie, prawda?”",[
         o("[Odejdź]","end",None,"journal:Pisarz Lorens przyznał, że wymazywał skrzynie z rejestru dla przemytników z rozlewiska. Trzeba to powiedzieć faktorowi Brannocowi.")]),
-    n("bribe","Lorens odlicza monety pod pulpitem, szybko i bez patrzenia. „Faktor dostanie skrzynię. Ty dostałeś swoje. Zapomnijmy o tym.”",[LEAVE]))
+    n("bribe","Lorens odlicza monety pod pulpitem, szybko i bez patrzenia. „Faktor dostanie skrzynię. Ty {g:dostałeś|dostałaś} swoje. Zapomnijmy o tym.”",[LEAVE]))
 dlg("dlg_seal_crate",
     n("start","W trzcinach, na wpół zanurzona w mule, leży okuta skrzynia. Pieczęć Jonduru na wieku jest cała – głęboki odcisk młota i góry. Obok wymalowano numer: XLII.",[
         o("[Percepcja] Przyjrzyj się skrzyni","look","quest:sq_seal;!flag:seal_clue_boat;percepcja>=10"),
@@ -1746,7 +1784,7 @@ dlg("dlg_magister_teodor",
         o("W Twierdzy wyryto znak ostatniego z Burzowych. Kto może pomóc?","bormfar","quest:main=bormfar"),
         o("Mam Klucz Tigarusa.","key","quest:main=return_key;item:tigarus_key"),
         o("Bywaj.","end")]),
-    n("brief","Teodor czyta list, nie siadając. „Notatki Magistry wskazują podpiaskowe miasto Lanarów pod Martwymi Kotlinami. Tam trzymali gwiezdne mapy – kamienne płyty z wyrytymi gwiazdami.” Odkłada list na brzeg stołu. „Ilse wiedziałaby więcej. Ja wiem tyle, ile zdążyła zapisać. Weź wodę. Dużo wody.”",[
+    n("brief","Teodor przegląda królewski glejt i notatki Magistry, nie siadając. „Notatki Magistry wskazują podpiaskowe miasto Lanarów pod Martwymi Kotlinami. Tam trzymali gwiezdne mapy – kamienne płyty z wyrytymi gwiazdami.” Odkłada notatki na brzeg stołu. „Ilse wiedziałaby więcej. Ja wiem tyle, ile zdążyła zapisać. Weź wodę. Dużo wody.”",[
         o("Ruszam do Martwych Kotlin.","end",None,"flag:ilse_briefed;discover:martwe_kotliny;discover:ashdath")]),
     n("map_where","„Pod Martwymi Kotlinami, w najgłębszych salach zasypanego miasta. Tak zapisała Magistra.” Teodor nie podnosi wzroku znad notatek. „Szukaj płyt z gwiazdami.”",[o("Dobrze.","start")]),
     n("map","Teodor kładzie płytę obok odpisu Ilse i długo porównuje rysy. „Strzelisty Wierch. Zachodnia ściana, przy Korytarzu Bogów. Tam szukaj Skrzydlatej Twierdzy.” Zabiera płytę do szafy z kluczem. „Magistra marzyła, żeby ją zobaczyć.”",[
@@ -1756,7 +1794,7 @@ dlg("dlg_magister_teodor",
     n("key","Teodor patrzy na Klucz i nie wyciąga po niego ręki. „Wrota Wymiarów, na Rubieżach Umarłych. Tę pieczęć Magistra przygotowała na dzień, w którym ktoś przyniesie Klucz.” Podaje ci ją przez stół, jakby parzyła. „Zrób z nią to, co trzeba. I nie wracaj tu bez potrzeby.”",[
         o("Ruszam do Wrót Wymiarów.","end",None,"flag:ilse_key;flag:know_gates;discover:wrota_wymiarow;discover:rubieze_umarlych;give:wrota_seal;xp:150")]))
 dlg("dlg_brenna",
-    n("start","Kobieta o twarzy Bormfara – z tą samą blizną nad brwią – składa na stole jego mapy. Na twój widok kładzie dłoń na nożu. „Wiem, kim jesteś. Mów, czego chcesz, i wyjdź.”",[
+    n("start","Uderzająco podobna do Bormfara kobieta z blizną nad brwią rozkłada na stole mapy ojca. Na twój widok kładzie dłoń na nożu. „Wiem, kim jesteś. Mów, czego chcesz, i wyjdź.”",[
         o("Kupię szkic drogi do leża w Wichrowych Grzbietach. (150 talorów)","story","quest:main=bormfar;gold>=150","gold:-150"),
         o("[Ogłada] Licze szukają tej samej drogi. Twój ojciec chciałby, żeby ktoś ich wyprzedził.","story","quest:main=bormfar;oglada>=10"),
         o("Odejdę.","end")]),
