@@ -2,46 +2,44 @@ name: Desktop release
 
 on:
   push:
-    tags: ['v[0-9]*']
+    branches: [main]
   workflow_dispatch:
-    inputs:
-      tag:
-        description: Existing release tag, such as v1.0.0
-        required: true
-        type: string
 
 permissions:
   contents: read
 
-concurrency:
-  group: desktop-release-${{ inputs.tag || github.ref_name }}
+defaults:
+  run:
+    shell: bash
 
 jobs:
   prepare:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(join(github.event.commits.*.message, ' '), '[RELEASE]'))
     runs-on: ubuntu-latest
     outputs:
+      commit: ${{ steps.release.outputs.commit }}
       tag: ${{ steps.release.outputs.tag }}
       version: ${{ steps.release.outputs.version }}
     steps:
-      - name: Check version and Unity activation
+      - name: Select release commit and check Unity activation
         id: release
         env:
-          TAG: ${{ inputs.tag || github.ref_name }}
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         run: |
-          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::Use a tag such as v1.0.0."
-            exit 1
+          commit=$GITHUB_SHA
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            commit=$(jq -er '[.commits[] | select(.message | ascii_upcase | contains("[RELEASE]"))] | last | .id' "$GITHUB_EVENT_PATH")
           fi
           if [[ -z "$UNITY_EMAIL" || -z "$UNITY_PASSWORD" || ( -z "$UNITY_LICENSE" && -z "$UNITY_SERIAL" ) ]]; then
             echo "::error::Set UNITY_EMAIL, UNITY_PASSWORD and either UNITY_LICENSE or UNITY_SERIAL in the repository Actions secrets."
             exit 1
           fi
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "tag=desktop-$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "version=1.0.$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
 
   build:
     needs: prepare
@@ -65,7 +63,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-          ref: refs/tags/${{ needs.prepare.outputs.tag }}
+          ref: ${{ needs.prepare.outputs.commit }}
       - name: Build with Unity
         uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00 # v4.8.2
         env:
@@ -119,10 +117,13 @@ jobs:
           path: packages/${{ matrix.package }}
           if-no-files-found: error
           compression-level: 0
+          retention-days: 7
 
   publish:
     needs: [prepare, build]
     runs-on: ubuntu-latest
+    concurrency:
+      group: desktop-release-publish
     permissions:
       contents: write
     steps:
@@ -134,22 +135,44 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          COMMIT: ${{ needs.prepare.outputs.commit }}
           TAG: ${{ needs.prepare.outputs.tag }}
+          VERSION: ${{ needs.prepare.outputs.version }}
         run: |
           files=(packages/Arthalion-Windows-x64.zip packages/Arthalion-macOS-universal.zip packages/Arthalion-Linux-x64.tar.gz)
           for file in "${files[@]}"; do
             test -s "$file"
           done
 
-          if ! gh release view "$TAG" --json isDraft,assets > release.json; then
-            gh release create "$TAG" "${files[@]}" --verify-tag --title "Arthalion $TAG" --generate-notes
-          elif jq -e '.isDraft' release.json >/dev/null; then
-            gh release upload "$TAG" "${files[@]}" --clobber
-            gh release edit "$TAG" --draft=false
-          else
-            for file in "${files[@]}"; do
-              if ! jq -e --arg name "${file##*/}" '.assets | any(.name == $name)' release.json >/dev/null; then
-                gh release upload "$TAG" "$file"
-              fi
-            done
+          gh api --paginate --slurp "repos/$GH_REPO/releases?per_page=100" > releases.json
+          if jq -e --argjson run "$GITHUB_RUN_NUMBER" '[.[][] | select(.draft == false) | .tag_name | capture("^desktop-(?<run>[0-9]+)$") | .run | tonumber] | any(. > $run)' releases.json >/dev/null; then
+            echo 'A newer desktop release has already been published.'
+            exit 0
           fi
+
+          state=$(jq -r --arg tag "$TAG" '[.[][] | select(.tag_name == $tag) | if .draft then "draft" else "published" end] | first // "missing"' releases.json)
+          case "$state" in
+            missing)
+              gh release create "$TAG" "${files[@]}" --target "$COMMIT" --title "Arthalion $VERSION" --generate-notes --draft
+              gh release edit "$TAG" --draft=false --latest
+              ;;
+            draft)
+              gh release upload "$TAG" "${files[@]}" --clobber
+              gh release edit "$TAG" --draft=false --latest
+              ;;
+          esac
+
+          # Include desktop releases made with the previous version-tag workflow.
+          previous=$(jq -r --arg tag "$TAG" '
+            .[][] | select(.draft == false and .tag_name != $tag)
+            | select((.tag_name | test("^desktop-[0-9]+$")) or (
+                (.tag_name | test("^v[0-9]+\\.[0-9]+\\.[0-9]+$")) and
+                (["Arthalion-Windows-x64.zip", "Arthalion-macOS-universal.zip", "Arthalion-Linux-x64.tar.gz"] - [.assets[].name] | length == 0)
+              ))
+            | .tag_name
+          ' releases.json)
+          while IFS= read -r old_tag; do
+            if [[ -n "$old_tag" ]]; then
+              gh release delete "$old_tag" --yes
+            fi
+          done <<< "$previous"
