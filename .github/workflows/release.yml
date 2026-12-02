@@ -114,8 +114,10 @@ jobs:
               zip -qry "$archive" Arthalion.app
               ;;
             Linux)
-              test -f Arthalion.x86_64 && test -d Arthalion_Data || exit 1
-              chmod +x Arthalion.x86_64
+              if [[ ! -x Arthalion.x86_64 || ! -d Arthalion_Data ]]; then
+                echo '::error::The Linux build is missing its executable launcher or data directory.'
+                exit 1
+              fi
               tar --exclude='*_BackUpThisFolder_ButDontShipItWithYourGame' --exclude='*_DoNotShip' -czf "$archive" .
               ;;
           esac
