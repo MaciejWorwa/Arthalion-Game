@@ -58,6 +58,7 @@ namespace Arthalion
             ls.visited = true; if (!back) ls.visitCount++;
             if (Var("wanted_pass_" + locId) > 0) SetVar("wanted_pass_" + locId, 0);
             LoadLevel(locId, 0, entry);
+            ApplyPendingWristInjury();
             if (first)
             {
                 int xp = 10 + ld.danger * 10;
@@ -1268,6 +1269,7 @@ namespace Arthalion
             tempLevelState = new LevelState();
             state.encounter = encounter;
             PlacePlayer("start");
+            if (!encounter.sea) ApplyPendingWristInjury();
             if (encounter.lootAfterVictory != null)
             {
                 level.items.AddRange(encounter.lootAfterVictory);

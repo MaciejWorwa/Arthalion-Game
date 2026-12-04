@@ -270,7 +270,12 @@ namespace Arthalion
         public string travelMode;
         public float travelKmLeft;
         public float travelCalmDays;       // ile standardowych dni drogi zostało do końca przerwy po zdarzeniu w podróży
-        public float travelWeatherFatigue; // część zmęczenia, którą noclegi w drodze odrabiają stopniowo
+        public float travelWeatherFatigue; // starsze zapisy: zmęczenie pogodowe zawarte już w pc.fatigue
+        public float travelArrivalFatigue;  // doliczane do zwykłego zmęczenia przy końcu podróży
+        public bool pendingWristInjury;
+        public List<string> knownSeaPassages = new List<string>();
+        public Dictionary<string, PortOrder> portOrders = new Dictionary<string, PortOrder>();
+        public TravelMerchantVisit travelMerchant;
         public float travelFoodAcc;
         public List<string> travelPath = new List<string>();
         public List<string> travelLegModes = new List<string>();   // środek transportu na każdym odcinku (wybrany w planie)
@@ -290,6 +295,33 @@ namespace Arthalion
         public int lastRaidDay = -1000;    // dzień ostatniego napadu (dowolnej osady)
         public Dictionary<string, int> raidDays = new Dictionary<string, int>();   // osada → dzień ostatniego napadu
         public ArenaState arena;           // Amfiteatr w Kaldornie (null = jeszcze nie walczył)
+    }
+
+    [Serializable]
+    public class PortOrder
+    {
+        public string item, secondItem;
+        public int remaining, secondRemaining, heardDay;
+        public int expiresAt = -1;  // pierwsze dopłynięcie uruchamia termin
+
+        public bool HasRemaining => remaining > 0 || secondRemaining > 0;
+
+        public int RemainingFor(string itemId)
+            => itemId == item ? remaining : itemId == secondItem ? secondRemaining : 0;
+
+        public void Fulfill(string itemId, int count)
+        {
+            if (itemId == item) remaining = Math.Max(0, remaining - count);
+            else if (itemId == secondItem) secondRemaining = Math.Max(0, secondRemaining - count);
+        }
+    }
+
+    [Serializable]
+    public class TravelMerchantVisit
+    {
+        public string profile, text;
+        public List<ItemStack> stock = new List<ItemStack>();
+        public int gold = 250;
     }
 
     /// <summary>Amfiteatr w Kaldornie (Core/GameArena.cs): postęp w drabince walk, wygrane do odebrania, zawody festiwalowe.</summary>

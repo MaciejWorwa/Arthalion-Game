@@ -197,7 +197,7 @@ ing("viper_tongue_root","Korzeń gadziego języka","",7,["Sen","Uspokojenie"])
 ing("viper_tongue_sap","Sok gadziego języka","Środek zwiotczający używany do Proszku Nasennego i Kapsułki Paraliżującej.",10,["Sen","Uspokojenie","Paraliż"])
 ing("modrzenica_pollen","Pyłek modrzenicy ligortańskiej","Magazynuje światło dzienne i oddaje je po zmroku.",14,["Światło","Magia"])
 ing("modrzenica_petals","Płatki modrzenicy ligortańskiej","Składnik świecących maści i atramentów.",10,["Światło"])
-ing("zastojnica_spores","Zarodniki zastojnicy","Ciężkie zarodniki spowalniające reakcje (Ołowianka).",12,["Paraliż","Percepcja","Trucizna"])
+ing("zastojnica_spores","Zarodniki zastojnicy","Ciężkie zarodniki spowalniające reakcje.",12,["Paraliż","Percepcja","Trucizna"])
 ing("zastojnica_skin","Skórka zastojnicy","Spowalnia uwalnianie substancji.",10,["Paraliż","Trucizna"])
 ing("szelma_extract","Wyciąg z Czarnej Szelmy","Silny narkotyk z brzegów Maury.",25,["Halucynacje","Uspokojenie","Trucizna"])
 ing("szelma_root","Korzeń Czarnej Szelmy","Wzmacniacz środków nasennych.",15,["Sen","Halucynacje","Uspokojenie"])
@@ -359,7 +359,7 @@ for eid, nm, el in [("essence_fire","Esencja Ognia","fire"),("essence_earth","Es
         {"script":"bond:"+el,"strain":{el:-100},"statuses":S(("focused",600,1),("essence_ward_"+el,600,1))},
         "legendary",tags=["fixed_status_duration"])
 pot("holy_water","Woda święcona","Poświęcona w świątyni. Rani nieumarłych – rzuć w cel.",15,{"throwAbility":"throw_holy"})
-pot("bandage","Bandaż","Tamuje krwawienie i leczy drobne rany.",4,{"heal":8,"cure":["bleed"]})
+pot("bandage","Bandaż","Tamuje krwawienie, leczy drobne rany i łagodzi uraz nadgarstka.",4,{"heal":8,"cure":["bleed","wrist_injury"]})
 pot("incense","Kadzidło","Pomaga w modlitwie (+wiara).",10,{"faith":1})
 item("candle","Świeca","Odrobina światła do drugiej ręki – pali się długo, ale słabo.","tool",1,0.1,10,"offhand",light=4)
 

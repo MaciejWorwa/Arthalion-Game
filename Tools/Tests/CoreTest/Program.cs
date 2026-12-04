@@ -185,6 +185,252 @@ class Program {
       "brak opłaty zatrzymuje przejazd zamiast zmieniać wybrany środek transportu");
   }
 
+  static void RoadEventChecks(GameDB db) {
+    var startEvent = typeof(Game).GetMethod("StartTravelEvent", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+    var land = db.routes.First(r => r.a == "atelborn" && r.type == "road" || r.b == "atelborn" && r.type == "road");
+    var sea = db.routes.First(r => r.a == "atelborn" && r.b == "walenhall" && r.type == "sea");
+    Game Traveller() {
+      var g = new Game(db);
+      g.NewGame(new Game.NewGameOptions { name = "Podróżnik", race = "human", profession = "mercenary", homeland = "ligort", seed = 42 });
+      g.EnterLocation("atelborn", "dock");
+      g.LeaveToWorld();
+      g.state.pc.gold = 300;
+      return g;
+    }
+    void Event(Game g, string id, RouteDef route, string mode, string biome = "plains")
+      => startEvent.Invoke(g, new object[] { db.encounters[id], route, mode, biome });
+    void Roll(Game g, bool success)
+      => g.rng = new Rng(Enumerable.Range(1, 1000).First(s => success ? new Rng(s).Next(100) < 5 : new Rng(s).Next(100) >= 95));
+    int Clock(Game g) => g.state.time.day * 1440 + g.state.time.minute;
+    string Option(Game g, int index) => g.TravelOptionLabel(g.pendingEvent, g.pendingEvent.options[index]);
+
+    var tollCases = new[] { (1, 25, 25), (1, 100, 25), (20, 50, 25), (1, 500, 40), (10, 500, 67), (10, 2000, 142) };
+    foreach (var (level, purse, toll) in tollCases) {
+      var victim = Traveller();
+      victim.state.pc.level = level;
+      victim.state.pc.gold = purse;
+      float survivalBeforePayment = victim.stats.Skill("survival");
+      Event(victim, "bandits", land, "foot");
+      string amount = Game.Money(toll);
+      Check(victim.pendingEvent.text.Contains(amount) && Option(victim, 0).Contains(amount)
+        && victim.TravelOptionDetails(victim.pendingEvent, victim.pendingEvent.options[0]).Contains(amount),
+        "zbóje: żądanie, przycisk i dymek pokazują tę samą kwotę okupu");
+      victim.ResolveTravelEvent(0);
+      Check(victim.state.pc.gold == purse - toll && victim.pendingEvent == null && victim.state.encounter == null
+        && victim.stats.Skill("survival") == survivalBeforePayment, "zbóje: zapłata pobiera podaną kwotę i zamyka spotkanie");
+    }
+    foreach (int purse in new[] { 0, 24 }) {
+      var victim = Traveller();
+      victim.state.pc.gold = purse;
+      Event(victim, "bandits", land, "foot");
+      Check(victim.pendingEvent.text.Contains(Game.Money(25)) && victim.state.pc.gold == purse
+        && victim.pendingEvent.options.Count == 3 && victim.pendingEvent.options.All(o => !o.act.StartsWith("pay:")),
+        "zbóje: poniżej 25 talorów nie ma opcji zapłaty");
+    }
+
+    var g = Traveller();
+    int time = Clock(g), gold = g.state.pc.gold;
+    float survival = g.stats.Skill("survival");
+    g.state.pc.attrs["sila"] = 10;
+    Event(g, "sea_storm", sea, "ship");
+    Check(Option(g, 1).Contains("55%") && g.TravelOptionDetails(g.pendingEvent, g.pendingEvent.options[1]) == null,
+      "sztorm: widoczna szansa Siły, bez spoilerów w dymku");
+    Roll(g, true);
+    g.ResolveTravelEvent(1);
+    Check(Clock(g) - time == 360 && g.state.pc.gold == gold, "sztorm: pomoc skraca postój bez zapłaty");
+    float successfulGain = g.stats.Skill("survival") - survival;
+    Check(successfulGain > 0, "sztorm: udana próba Siły rozwija Przetrwanie");
+    survival = g.stats.Skill("survival");
+    g.state.pc.attrs["sila"] = 15;
+    Event(g, "sea_storm", sea, "ship");
+    Check(Option(g, 1).Contains("80%"), "sztorm: Siła 15 daje 80%");
+    Roll(g, false);
+    g.ResolveTravelEvent(1);
+    Check(g.state.pendingWristInjury && !g.player.Has("wrist_injury"), "sztorm: uraz czeka na zejście na ląd");
+    float failedGain = g.stats.Skill("survival") - survival;
+    Check(failedGain > 0 && failedGain < successfulGain, "sztorm: nieudana próba Siły uczy mniej");
+    g.LoadFromJson(g.SaveToJson());
+    g.EnterLocation("walenhall", "dock");
+    Check(g.player.Has("wrist_injury") && g.stats.Mod("acc") <= -10, "sztorm: uraz obniża celność po wczytaniu i zejściu na ląd");
+    g.ApplyUse(db.Item("bandage"), 0);
+    Check(!g.player.Has("wrist_injury"), "sztorm: bandaż usuwa uraz");
+
+    foreach (string mount in new[] { "horse", "mammoth" }) {
+      g = Traveller();
+      g.AddItem("horse_feed", 1);
+      Event(g, "mud", land, mount);
+      Check(Option(g, 0).Contains("3 h"), "roztopy: prowadzenie " + mount + " trwa 3 h");
+      time = Clock(g);
+      g.ResolveTravelEvent(1);
+      Check(Clock(g) - time == 60 && g.CountItem("horse_feed") == 0, "roztopy: obrok i 1 h dla " + mount);
+    }
+
+    g = Traveller();
+    g.AddItem("ration", 5);
+    int rations = g.CountItem("ration");
+    Event(g, "abandoned_camp", land, "foot");
+    time = Clock(g);
+    Roll(g, false);
+    g.ResolveTravelEvent(1);
+    Check(Clock(g) - time == 120 && g.CountItem("ration") == rations, "obóz: porażka kosztuje 2 h bez racji");
+
+    var trip = g.PlanTravel(Game.Other(land, "atelborn"), "foot", "land");
+    Check(g.StartTravel(trip), "zmęczenie: rozpoczęcie podróży");
+    Event(g, "storm", land, "foot");
+    Check(Option(g, 0).Contains("6 h"), "burza: przycisk pokazuje czas przeczekania");
+    time = Clock(g);
+    Roll(g, false);
+    g.ResolveTravelEvent(1);
+    Check(Clock(g) - time == 360, "burza: porażka przy obejściu oznacza sześć godzin postoju");
+    g.state.travelKmLeft = 100;
+    g.state.travelCalmDays = 20;
+    g.LoadFromJson(g.SaveToJson());
+    survival = g.stats.Skill("survival");
+    g.TravelStep();
+    Check(g.state.travelArrivalFatigue == 20 && g.state.pc.fatigue == 25, "zmęczenie: nocleg i zapis zachowują koszt do dotarcia");
+    Check(g.stats.Skill("survival") == survival, "pełna doba marszu bez próby nie rozwija Przetrwania");
+    for (int i = 0; i < 10 && g.Traveling; i++) g.TravelStep();
+    Check(!g.Traveling && g.state.travelArrivalFatigue == 0 && g.state.pc.fatigue == 45, "zmęczenie: doliczone raz po dotarciu");
+
+    g = Traveller();
+    g.state.pc.inventory.RemoveAll(s => g.IsTravelFood(db.Item(s.id)));
+    g.AddItem("bread", 4);
+    Event(g, "refugees", land, "foot");
+    Check(g.pendingEvent.effects.Contains("Chleb ×4"), "rodzina: pomoc z prowiantem innym niż racje");
+    g.ResolveTravelEvent(1);
+    Check(g.pendingEvent?.text.Contains("palisadzie") == true, "rodzina: pytanie pozwala dalej pomóc");
+    g.ResolveTravelEvent(0);
+    Check(g.CountItem("bread") == 0 && g.Var("road_refugees_helped") == 1, "rodzina: oddano zapasy i zakończono spotkanie");
+    survival = g.stats.Skill("survival");
+    Event(g, "snowstorm", land, "foot");
+    time = Clock(g);
+    g.ResolveTravelEvent(0);
+    Check(Clock(g) - time == 360 && g.state.travelArrivalFatigue == 20, "zamieć: bez prowiantu 6 h i zmęczenie po dotarciu");
+    Check(g.stats.Skill("survival") == survival, "przeczekanie zamieci bez próby nie rozwija Przetrwania");
+    g.state.travelCalmDays = 0;
+    Event(g, "herbs", land, "foot");
+    Check(g.pendingEvent == null && g.CountItem("milk_root") > 0 && g.state.travelCalmDays == 0,
+      "zioła: roślina z biomu trafia do plecaka bez przerywania drogi");
+
+    g = Traveller();
+    Event(g, "sea_fog", sea, "ship");
+    time = Clock(g);
+    g.ResolveTravelEvent(0);
+    Check(Clock(g) - time == 180, "płycizna: postój 3 h");
+    Event(g, "sea_fog", sea, "ship");
+    time = Clock(g);
+    Roll(g, false);
+    g.ResolveTravelEvent(1);
+    Check(Clock(g) - time == 360, "płycizna: porażka 6 h");
+    float regular = g.PlanTravel("walenhall", "foot", "fast").days;
+    Event(g, "sea_fog", sea, "ship");
+    Roll(g, true);
+    g.ResolveTravelEvent(1);
+    g.LoadFromJson(g.SaveToJson());
+    Check(g.KnowsSeaPassage(sea) && Math.Abs(regular - g.PlanTravel("walenhall", "foot", "fast").days - 2f / 24) < 0.001f,
+      "płycizna: zapisany skrót przyspiesza plan rejsu o 2 h");
+
+    foreach (var (level, purse, loss) in tollCases.Concat(new[] { (4, 24, 24), (4, 2, 2), (4, 0, 0) })) {
+      var victim = Traveller();
+      victim.state.pc.level = level;
+      victim.state.pc.gold = purse;
+      Event(victim, "passing_sail", sea, "ship");
+      Roll(victim, false);
+      victim.ResolveTravelEvent(0);
+      Check(victim.state.pc.gold == purse - loss && !victim.state.portOrders["walenhall"].HasRemaining,
+        "żagiel: oszustwo skaluje się jak okup i nie przekracza sakiewki");
+    }
+
+    g = Traveller();
+    gold = g.state.pc.gold;
+    survival = g.stats.Skill("survival");
+    Event(g, "passing_sail", sea, "ship");
+    Check(Option(g, 0).Contains("Ogłada"), "żagiel: próba Ogłady");
+    Roll(g, false);
+    g.ResolveTravelEvent(0);
+    Check(g.state.pc.gold == gold - 30 && !g.state.portOrders["walenhall"].HasRemaining, "żagiel: poziom 1 i 300 tal. oznaczają stratę 30 tal.");
+    Check(g.stats.Skill("survival") > survival, "żagiel: próba Ogłady rozwija Przetrwanie");
+    g.state.time.day += 7;
+    g.state.pc.inventory.Clear();
+    g.AddItem("healing_potion", 5);
+    g.AddItem("steel_ingot", 5);
+    Event(g, "passing_sail", sea, "ship");
+    Roll(g, true);
+    g.ResolveTravelEvent(0);
+    var portOrder = g.state.portOrders["walenhall"];
+    Check(new HashSet<string> { portOrder.item, portOrder.secondItem }.SetEquals(new[] { "healing_potion", "steel_ingot" })
+      && portOrder.remaining == 3 && portOrder.secondRemaining == 3,
+      "żagiel: dwa różne posiadane towary z osobnym limitem trzech sztuk");
+    string item = portOrder.item, secondItem = portOrder.secondItem;
+    g.state.time.day += 4;
+    Check(g.PortOrderLabel("general") == null && g.state.portOrders["walenhall"].expiresAt < 0, "żagiel: czas rejsu nie zużywa oferty");
+    trip = g.PlanTravel("walenhall", "foot", "fast");
+    Check(g.StartTravel(trip) && trip.legs[0].mode == "ship", "żagiel: rejs do zamówienia");
+    g.state.travelKmLeft = 0;
+    g.TravelStep();
+    Check(g.state.location == "walenhall" && g.state.portOrders["walenhall"].expiresAt == Clock(g) + 2880, "żagiel: pełne 48 h po dopłynięciu");
+    Check(g.PortOrderLabel("general")?.Contains(db.ItemName(item)) == true
+      && g.PortOrderLabel("general")?.Contains(db.ItemName(secondItem)) == true, "żagiel: sklep pokazuje oba towary");
+    foreach (string requestedItem in new[] { item, secondItem }) {
+      int stackIndex = g.state.pc.inventory.FindIndex(s => s.id == requestedItem && s.count >= 4);
+      var stack = g.state.pc.inventory[stackIndex];
+      int total = g.SellTotal("general", stack, 4);
+      int basePrice = total - g.SellTotal("general", stack, 3);
+      gold = g.state.pc.gold;
+      Check(total == basePrice * 4 + (basePrice * 3 + 1) / 2 && g.Sell("general", stackIndex, 4) && g.state.pc.gold == gold + total,
+        "żagiel: trzy premiowane sztuki każdego towaru przy sprzedaży czterech");
+      if (requestedItem == item) {
+        g.LoadFromJson(g.SaveToJson());
+        Check(g.state.portOrders["walenhall"].RemainingFor(secondItem) == 3 && g.PortOrderLabel("general")?.Contains(db.ItemName(secondItem)) == true,
+          "żagiel: rozliczenie jednego towaru i zapis pozostawiają drugi limit");
+      }
+    }
+    Check(g.PortOrderLabel("general") == null, "żagiel: zamówienie wygasa po sprzedaży obu towarów");
+
+    g.state.portOrders["walenhall"] = new PortOrder { item = item, remaining = 1, expiresAt = Clock(g) + 60 };
+    g.LoadFromJson(g.SaveToJson().Replace(",\"secondItem\":null", "").Replace(",\"secondRemaining\":0", ""));
+    Check(g.PortOrderLabel("general")?.Contains(db.ItemName(item)) == true && g.Sell("general", g.state.pc.inventory.FindIndex(s => s.id == item))
+      && g.PortOrderLabel("general") == null, "żagiel: starsze zamówienie na jeden towar daje się rozliczyć po wczytaniu");
+
+    foreach (bool carryOne in new[] { false, true }) {
+      var traveller = Traveller();
+      traveller.state.pc.inventory.Clear();
+      if (carryOne) traveller.AddItem("antidote", 1);
+      Event(traveller, "passing_sail", sea, "ship");
+      Roll(traveller, true);
+      traveller.ResolveTravelEvent(0);
+      var order = traveller.state.portOrders["walenhall"];
+      Check(order.item != order.secondItem && db.Item(order.item)?.value >= 30 && db.Item(order.secondItem)?.value >= 30
+        && (!carryOne || order.item == "antidote"), "żagiel: dwa wartościowe towary także przy pustym albo ubogim plecaku");
+    }
+
+    g = Traveller();
+    trip = g.PlanTravel(Game.Other(land, "atelborn"), "foot", "land");
+    g.StartTravel(trip);
+    Event(g, "merchant", land, "foot", "desert");
+    var stock = g.ShopStock("travel_merchant");
+    Check(stock.Any(s => s.id == "hydration_gel") && g.RoadMerchantName("travel_merchant") == "Kupiec z karawany", "kupiec: oferta karawany");
+    g.ResolveTravelEvent(0);
+    int water = stock.FindIndex(s => s.id == "water"), count = stock[water].count;
+    Check(g.Buy("travel_merchant", water), "kupiec: zakup podczas spotkania");
+    int till = g.ShopGold("travel_merchant");
+    g.LoadFromJson(g.SaveToJson());
+    Check(g.pendingEvent?.enc.id == "merchant" && g.ShopStock("travel_merchant").Single(s => s.id == "water").count == count - 1
+      && g.ShopGold("travel_merchant") == till, "kupiec: oferta i złoto przetrwały ponowne otwarcie po zapisie");
+    g.ResolveTravelEvent(1);
+    Check(g.pendingEvent == null && g.state.travelMerchant == null && !db.encounters.ContainsKey("river_peace"),
+      "kupiec: można wznowić podróż, Spokojny nurt usunięty");
+    int visitsWithBook = 0;
+    for (int seed = 1; seed <= 64; seed++) {
+      g.rng = new Rng(seed);
+      Event(g, "merchant", land, "foot", "forest");
+      Check(g.RoadMerchantName("travel_merchant") == "Wędrowny zielarz", "kupiec: las ma profil zielarza");
+      if (g.ShopStock("travel_merchant").Any(s => s.id.StartsWith("book_alchemy_"))) visitsWithBook++;
+      g.ResolveTravelEvent(1);
+    }
+    Check(visitsWithBook > 0 && visitsWithBook < 64, "zielarz: okazjonalna księga alchemiczna w ofercie");
+  }
+
   static void TravelBalanceChecks(GameDB db) {
     var game = new Game(db);
     game.NewGame(new Game.NewGameOptions { profession = "mercenary", homeland = "ligort", seed = 1234 });
@@ -1533,7 +1779,7 @@ class Program {
     }
     Check(alchemy.SetEquals(game.KnownRecipes("alchemy").Select(r => r.id)), "każda receptura alchemiczna ma źródło poza eksperymentem");
 
-    foreach (var merchant in new[] { "travel_merchant", "fair", "fair_tobiasz" })
+    foreach (var merchant in new[] { "fair", "fair_tobiasz" })
       Check(db.shops[merchant].stock.Any(s => s.chance > 0 && books.Any(book => book.id == s.item)),
         merchant + ": szansa na księgę alchemiczną w ofercie");
 
@@ -2716,11 +2962,18 @@ class Program {
     var db = LoadDB();
     Console.WriteLine("validate: " + db.Validate().Count);
     TravelBalanceChecks(db);
-    if (args.Contains("--travel-balance")) {
-      TravelVariantChecks(db);
+    if (args.Contains("--road-events")) {
+      RoadEventChecks(db);
       Console.WriteLine(fails == 0 ? "OK" : "BŁĘDY: " + fails);
       return fails == 0 ? 0 : 1;
     }
+    if (args.Contains("--travel-balance")) {
+      TravelVariantChecks(db);
+      RoadEventChecks(db);
+      Console.WriteLine(fails == 0 ? "OK" : "BŁĘDY: " + fails);
+      return fails == 0 ? 0 : 1;
+    }
+    if (args.Length == 0) RoadEventChecks(db);
     AlchemyBalanceChecks(db);
     if (args.Contains("--alchemy-balance")) return fails == 0 ? 0 : 1;
     ActorOccupancyChecks(db);
@@ -3064,7 +3317,9 @@ class Program {
           var st = game.TravelStep();
           if (st == TravelStatus.Event) {
             var ev = game.pendingEvent;
-            game.ResolveTravelEvent(0);
+            // Handel zostawia spotkanie otwarte. W teście kontynuujemy drogę bez zakupów.
+            int choice = ev.enc.id == "merchant" ? ev.options.FindIndex(o => !ev.roadChoices[o].opensShop) : 0;
+            game.ResolveTravelEvent(choice);
             if (game.state.mode == "local") { // walka – wygraj szybko
               foreach (var a in game.level.actors.ToArray()) if (a != game.player) a.dead = true;
               game.level.actors.RemoveAll(a=>a.dead && a!=game.player);
@@ -4559,7 +4814,6 @@ class Program {
         Check(spawned >= 1 + extra && spawned <= 2 + extra && g.state.encounter?.monsters.Count == spawned,
           $"inkwizytorzy na poziomie {level}: {spawned}, oczekiwano {1 + extra}–{2 + extra}");
       }
-      Check(db.encounters["storm"].text.Contains("kilka godzin"), "burza: kilka godzin");
 
       // lore: modrzenica kwitnie tylko w swoich miesiącach
       var mod = db.plants["modrzenica"];
@@ -5073,8 +5327,10 @@ class Program {
       gt = NewT(35); dir = OpenDir(gt).Value; tp = gt.player.Pos + dir;
       var spot = gt.level.AddObject("trap", tp.x, tp.y, "trap_lightning", false, false); spot.data = "lightning";
       gt.state.pc.attrs["percepcja"] = 10; gt.stats.Recalc();
+      float survivalBeforeTrap = gt.stats.Skill("survival");
       for (int i = 0; i < 200 && !spot.open; i++) gt.DetectTraps();
       Check(spot.open && Game.TrapKnown(spot), "bystry gracz dostrzega pułapkę");
+      Check(gt.stats.Skill("survival") == survivalBeforeTrap, "dostrzeżenie pułapki nie rozwija Przetrwania");
       Check(gt.TrapSpotChance(1) > gt.TrapSpotChance(3), "z bliska łatwiej dostrzec pułapkę");
       gt.state.pc.attrs["percepcja"] = 5; gt.state.pc.skills["stealth"] = 0; gt.stats.Recalc();
       float beginnerSpot = gt.TrapSpotChance(1);
@@ -7488,15 +7744,17 @@ class Program {
       novice.LeaveToWorld();
       expert.LeaveToWorld();
       int beforeNovice = Clock(novice), beforeExpert = Clock(expert);
-      var storm = db.encounters["storm"].weather;
+      var storm = new TravelWeatherDef { delay = 360, fatigue = 28, satiety = 8 };
       string effects = novice.ApplyTravelWeather(storm, false);
       expert.ApplyTravelWeather(storm, false);
       Check(Clock(novice) - beforeNovice == 360 && Clock(expert) - beforeExpert == 145
-        && novice.state.pc.fatigue == 53 && expert.state.pc.fatigue == 36
-        && novice.state.pc.food == 72 && expert.state.pc.food == 77 && effects.Contains("wypoczęcie"),
-        "burza skraca wypoczęcie i sytość, a Przetrwanie łagodzi skutki");
+        && novice.state.pc.fatigue == 25 && expert.state.pc.fatigue == 25
+        && novice.state.travelArrivalFatigue == 28 && expert.state.travelArrivalFatigue == 11
+        && novice.state.pc.food == 72 && expert.state.pc.food == 77 && effects.Contains("zmęczenie"),
+        "pogoda obniża sytość i odkłada zmęczenie do końca drogi, a Przetrwanie łagodzi skutki");
+      Check(novice.stats.Skill("survival") == 0, "automatyczne skutki pogody nie rozwijają Przetrwania");
       novice.LoadFromJson(novice.SaveToJson());
-      Check(novice.state.travelWeatherFatigue == 28 && novice.state.pc.fatigue == 53, "zmęczenie po burzy zapisuje się");
+      Check(novice.state.travelArrivalFatigue == 28 && novice.state.pc.fatigue == 25, "zmęczenie do doliczenia zapisuje się");
       var routePlan = novice.PlanTravel("elonhall", "foot", "land");
       var firstLeg = routePlan.legs[0];
       float originalDanger = firstLeg.route.danger;
@@ -7505,8 +7763,14 @@ class Program {
         novice.AddItem("ration", 10);
         novice.state.travelFoodAcc = 0.99f;
         novice.StartTravel(routePlan);
+        novice.state.travelKmLeft = 100;
+        novice.state.travelArrivalFatigue = 0;
+        novice.state.travelWeatherFatigue = 28;
+        novice.state.pc.fatigue = 53;
+        novice.LoadFromJson(novice.SaveToJson());
         novice.TravelStep();
-        Check(novice.state.travelWeatherFatigue == 16 && novice.state.pc.fatigue == 41, "automatyczny nocleg odrabia tylko część zmęczenia po burzy");
+        Check(novice.state.travelArrivalFatigue == 28 && novice.state.pc.fatigue == 25,
+          "starszy zapis i nocleg zachowują zmęczenie pogodowe do końca drogi");
       } finally {
         firstLeg.route.danger = originalDanger;
       }
@@ -8811,10 +9075,12 @@ class Program {
         encounter.options.Add(encounter.enc.options.Single(o => o.act.StartsWith("check:")));
         bandits.pendingEvent = encounter;
         Check(bandits.TravelOptionLabel(encounter, encounter.options[0]) == "Zastrasz ich (Siła, 95%)", "zbóje: napis próby Siły przy limicie");
+        float survivalBeforeIntimidation = bandits.stats.Skill("survival");
         bandits.rng = new Rng(seed);
         bandits.ResolveTravelEvent(0);
         Check(bandits.log.Any(m => m.text == (success ? "Udało się!" : "Nie udało się."))
           && (bandits.state.encounter == null) == success, "zbóje: rzut przy 95% wybiera właściwy wynik próby");
+        Check(bandits.stats.Skill("survival") > survivalBeforeIntimidation, "zbóje: próba zastraszenia rozwija Przetrwanie");
       }
       g = NG(176);
       g.state.pc.attrs["percepcja"] = 30;

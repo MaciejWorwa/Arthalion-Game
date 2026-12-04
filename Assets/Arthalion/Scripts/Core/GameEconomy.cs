@@ -12,6 +12,7 @@ namespace Arthalion
         // ================================================================= sklepy
         public List<ItemStack> ShopStock(string shopId)
         {
+            if (VisitingRoadMerchant(shopId)) return state.travelMerchant.stock;
             if (!db.shops.TryGetValue(shopId ?? "", out var sd)) return new List<ItemStack>();
             string loc = state.location ?? "travel";
             var ls = Loc(loc);
@@ -62,8 +63,15 @@ namespace Arthalion
 
         public int ShopGold(string shopId)
         {
+            if (VisitingRoadMerchant(shopId)) return state.travelMerchant.gold;
             var ls = Loc(state.location ?? "travel");
             return ls.shopGold.TryGetValue(shopId, out var g) ? g : (db.shops.TryGetValue(shopId, out var sd) ? sd.gold : 0);
+        }
+
+        void SetShopGold(string shopId, int gold)
+        {
+            if (VisitingRoadMerchant(shopId)) state.travelMerchant.gold = gold;
+            else Loc(state.location ?? "travel").shopGold[shopId] = gold;
         }
 
         float RepFactor()
@@ -119,8 +127,18 @@ namespace Arthalion
         /// (wcześniej gotowanie mięsa za 2 talory dawało PD bez końca).</summary>
         public static int CraftXp(RecipeDef r, float skill) => (int)Math.Round(r.xp * U.Clamp((r.skill + 40 - skill) / 30f, 0f, 1f));
 
-        /// <summary>Kupiec nigdy nie odkupi rzeczy drożej niż za 75% własnej ceny – kupno i natychmiastowa sprzedaż nie dają zysku.</summary>
-        public int SellPrice(string shopId, ItemStack s)
+        public int SellPrice(string shopId, ItemStack s) => SellTotal(shopId, s, 1);
+
+        public int SellTotal(string shopId, ItemStack s, int count)
+        {
+            int unit = BaseSellPrice(shopId, s);
+            var order = ActivePortOrder(shopId);
+            int requested = Math.Min(count, order?.RemainingFor(s.id) ?? 0);
+            return unit * count + (unit * requested + 1) / 2;
+        }
+
+        /// <summary>Zwykły skup płaci najwyżej 75% ceny zakupu.</summary>
+        int BaseSellPrice(string shopId, ItemStack s)
         {
             int raw = SellPriceRaw(shopId, s);
             if (raw <= 1) return raw;
@@ -333,11 +351,10 @@ namespace Arthalion
             string currency = ShopCurrency(shopId);
             if (ShopFunds(shopId) < price) { Msg(currency == null ? "Nie stać cię." : "Masz za mało: " + db.ItemName(currency) + " (potrzeba " + PriceText(shopId, price) + ").", MsgType.Bad); return false; }
             if (d != null && d.type == "mount") { if (state.pc.race == "drimhar") { Msg("Żaden koń nie uniesie olbrzyma.", MsgType.Bad); return false; } if (state.pc.horse) { Msg("Masz już wierzchowca.", MsgType.Info); return false; } }
-            var ls = Loc(state.location ?? "travel");
             if (currency == null)
             {
                 state.pc.gold -= price;
-                ls.shopGold[shopId] = ShopGold(shopId) + price;
+                SetShopGold(shopId, ShopGold(shopId) + price);
             }
             else RemoveItem(currency, price);
             s.count -= count;
@@ -371,7 +388,7 @@ namespace Arthalion
             count = Math.Min(count, s.count);
             if (count <= 0) return false;
             var stock = ShopStock(shopId);
-            int total = SellPrice(shopId, s) * count;
+            int total = SellTotal(shopId, s, count);
             int sg = ShopGold(shopId);
             int price = Math.Min(total, sg);
             if (price < total && (price <= 0 || acceptedPartialPayment != price))
@@ -379,8 +396,13 @@ namespace Arthalion
                 Msg(price > 0 ? "Kupiec nie ma pełnej kwoty. Może zapłacić " + Money(price) + "." : "Kupiec nie ma pieniędzy na zakup.", MsgType.Bad);
                 return false;
             }
-            var ls = Loc(state.location ?? "travel");
-            ls.shopGold[shopId] = sg - price;
+            SetShopGold(shopId, sg - price);
+            var order = ActivePortOrder(shopId);
+            if (order != null && order.RemainingFor(s.id) > 0)
+            {
+                order.Fulfill(s.id, count);
+                if (!order.HasRemaining) Msg("Zamówienie portowe zrealizowane.", MsgType.Quest);
+            }
             state.pc.gold += price;
             s.count -= count;
             if (s.count <= 0) state.pc.inventory.RemoveAt(invIndex);

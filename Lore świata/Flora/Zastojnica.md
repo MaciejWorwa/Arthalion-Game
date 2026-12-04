@@ -7,7 +7,7 @@
 
 ### Opis
 
-**Zastojnica** (przez pospólstwo zwana potocznie _Ołowianką_) to specyficzny, wysoce toksyczny gatunek grzyba z rodziny purchawkowatych. W przeciwieństwie do zwykłych purchawek, zastojnica rzadko bywa kulista – przybiera kształty bulwiastych, asymetrycznych narośli o barwie matowego, ciemnego ołowiu. Jest gruba, skórzasta i przypomina w dotyku wyprawioną skórę, z wyraźnymi, ciemnogranatowymi żyłkami.
+**Zastojnica** to specyficzny, wysoce toksyczny gatunek grzyba z rodziny purchawkowatych. W przeciwieństwie do zwykłych purchawek, zastojnica rzadko bywa kulista – przybiera kształty bulwiastych, asymetrycznych narośli o barwie matowego, ciemnego ołowiu. Jest gruba, skórzasta i przypomina w dotyku wyprawioną skórę, z wyraźnymi, ciemnogranatowymi żyłkami.
 
 Zarodniki zastojnicy są nienaturalnie ciężkie. Po pęknięciu owocnika nie unoszą się swobodnie z wiatrem, lecz gęstą, szarą chmurą osiadają tuż nad ziemią.
 
@@ -33,6 +33,6 @@ Zjawisko to znalazło szerokie zastosowanie w ciemniejszych zaułkach świata:
 
 ### Wykorzystanie i obróbka
 
-Dla gnomich alchemików i uczonych Ołowianka jest niezwykle cennym surowcem. Zarodniki, po odpowiednim wygotowaniu i zmieszaniu z alkoholami, tracą swoje skrajnie paraliżujące właściwości, stając się jednym z najlepszych środków znieczulających na kontynencie – pozwalają chirurgom na przeprowadzanie amputacji bez ryzyka wstrząsu bólowego u pacjenta.
+Dla gnomich alchemików i uczonych zastojnica jest niezwykle cennym surowcem. Zarodniki, po odpowiednim wygotowaniu i zmieszaniu z alkoholami, tracą swoje skrajnie paraliżujące właściwości, stając się jednym z najlepszych środków znieczulających na kontynencie – pozwalają chirurgom na przeprowadzanie amputacji bez ryzyka wstrząsu bólowego u pacjenta.
 
-Z kolei zabójcy cenią surowy ekstrakt z Ołowianki, którym pokrywa się strzałki. Trafiony strażnik czy przeciwnik nie pada od razu martwy (co mogłoby narobić hałasu), lecz na kilkanaście minut zastyga w koszmarnym spowolnieniu, nie mogąc podnieść alarmu.
+Z kolei zabójcy cenią surowy ekstrakt z zastojnicy, którym pokrywa się strzałki. Trafiony strażnik czy przeciwnik nie pada od razu martwy (co mogłoby narobić hałasu), lecz na kilkanaście minut zastyga w koszmarnym spowolnieniu, nie mogąc podnieść alarmu.

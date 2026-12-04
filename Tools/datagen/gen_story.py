@@ -1465,7 +1465,7 @@ dlg("dlg_galithia_followup",
             ("var:story_ending=3","Straż ostrzega: po zmroku na zachodnią drogę wychodzi się na własną odpowiedzialność. Z Rubieży idą kolumny. Kto może, niech nocuje wewnątrz palisady.")]),
     n("port","Gunnar szuka ludzi, którzy poznają stare nabrzeże po znakach pod wodą. Przy ogłoszeniu przypięto odpis listy załóg.",[LEAVE]),
     n("forest_trail","„Z rozkazu kasztelana Hrodvara: trakt z Walenhall przez Las Ostatniej Pieśni znów jest otwarty dla wozów i pieszych. Druidzi z kręgu Arendy oparli pieczęć na tym, co zostało w Sercu Lasu. Kto zobaczy kamieniejące korzenie, niech zgłosi to straży.” Pod spodem ktoś dopisał węglem: „Nareszcie”.",[LEAVE]),
-    n("refugees","Ktoś woła cię zza wozu. Poznajesz tę samą rodzinę. Dziecko ściska pod pachą worek mąki. „Do portu doszliśmy na tych racjach. Teraz pomagam przy noszeniu, patrz.”",[LEAVE]))
+    n("refugees","Ktoś woła cię zza wozu. Poznajesz tę samą rodzinę. Dziecko ściska pod pachą worek mąki. „Dzięki twoim zapasom dotarliśmy do portu. Teraz pomagam przy noszeniu, patrz.”",[LEAVE]))
 
 for id,source,text in [
     ("ice","Pod lodem przy porzuconym hełmie słychać głos, jakby ktoś mówił przez zamarzniętą wodę:","„Na wygnanie wziąłem ciepły płaszcz. Handlarz, któremu zabrałem konia, został bez niczego. Nadal pamiętam, na którą nogę kulał.”"),

@@ -1079,6 +1079,7 @@ namespace Arthalion
                     elapseOnTravel: e.status == "warmth" && d.type == "food" && !d.tags.Contains("alcohol"),
                     strength: UseStatusStrength(d, e, q));
             foreach (var cu in u.cure) RemoveStatus(player, cu);
+            if (u.cure.Contains("wrist_injury")) state.pendingWristInjury = false;
             foreach (var kv in u.weaken)
             {
                 var st = player.GetStatus(kv.Key);

@@ -145,7 +145,7 @@ namespace Arthalion.UnityGame
                 if (GUI.Button(new Rect(r.x + 212, y, 110, 26), "Wszystko (" + qtyMax + ")", UIStyle.buttonSmall)) qtyVal = qtyMax;
                 y += 36;
             }
-            int total = unit * qtyVal;
+            int total = buy ? unit * qtyVal : game.SellTotal(shopId, qtyStack, qtyVal);
             int have = buy ? game.ShopFunds(shopId) : game.ShopGold(shopId);
             bool shortfall = total > have;
             bool partialSale = !buy && shortfall && have > 0;
@@ -179,7 +179,7 @@ namespace Arthalion.UnityGame
             var c = game.state.pc;
             var r = PanelRect(Mathf.Min(1000, VW - 20), Mathf.Min(640, VH - 40));
             string shopName = shopId == "stable" && game.state.location == "durvan" ? "Stajnia królewska"
-                : shopId == "stable" && game.state.location == "grody_drimharow" ? "Stajnia mamutów" : sd.name;
+                : shopId == "stable" && game.state.location == "grody_drimharow" ? "Stajnia mamutów" : game.RoadMerchantName(shopId) ?? sd.name;
             GUI.Label(new Rect(r.x + 16, r.y + 10, r.width - 80, 28), shopName + (shopNpc != null ? UIStyle.Col("  – " + shopNpc.name, UIStyle.dim) : ""), UIStyle.header);
             if (CloseButton(r)) { qtyMode = null; return; }
             bool modal = qtyMode != null;
@@ -204,6 +204,13 @@ namespace Arthalion.UnityGame
             float half = (r.width - 48) / 2;
             bool stable = shopId == "stable";
             float top = r.y + 66;
+            if (game.PortOrderLabel(shopId) is string orderText)
+            {
+                float orderWidth = r.width - 32;
+                float orderHeight = UIStyle.wrapSmall.CalcHeight(new GUIContent(orderText), orderWidth);
+                GUI.Label(new Rect(r.x + 16, top - 4, orderWidth, orderHeight), UIStyle.Col(orderText, UIStyle.gold), UIStyle.wrapSmall);
+                top += orderHeight + 4;
+            }
             GUI.enabled = !modal;
             if (stable)
             {
@@ -1293,7 +1300,7 @@ namespace Arthalion.UnityGame
             for (int i = 0; i < ev.options.Count; i++)
             {
                 var br = new Rect(r.x + 30, y, w - 60, 34);
-                if (br.Contains(Event.current.mousePosition)) { var eff = game.DescribeEffects(ev.options[i].act); if (eff != null) tooltipText = "Skutki: " + eff + "."; }
+                if (br.Contains(Event.current.mousePosition)) { var eff = game.TravelOptionDetails(ev, ev.options[i]); if (eff != null) tooltipText = eff; }
                 string choice = game.TravelOptionLabel(ev, ev.options[i]);
                 if (GUI.Button(br, (i + 1) + ". " + choice, UIStyle.buttonSmall))
                 {

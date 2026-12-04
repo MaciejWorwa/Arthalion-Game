@@ -202,6 +202,7 @@ namespace Arthalion
             Src("stealth", GOther, "klawisz X (poza walką)");
             Src("blade_dance", GOther, "talent Taniec ostrzy (po uniku ciosu, strzału albo pocisku czaru)");
             Src("weakened", GOther, "powrót z Ostatniej Podróży");
+            Src("wrist_injury", GOther, "nieudana pomoc przy zabezpieczaniu ładunku podczas sztormu");
             Src("confused", GOther, "picie alkoholu po pijanemu");
             Src("pack_call", GOther, "wierny wilk-towarzysz (Zew stada)");
             Src("bear_roar", GOther, "ryk niedźwiedzia-towarzysza");

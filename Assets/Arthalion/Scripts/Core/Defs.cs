@@ -577,7 +577,7 @@ namespace Arthalion
     [Serializable]
     public class TravelWeatherDef
     {
-        public int delay, fatigue, satiety, energy, coldDamage, difficulty;
+        public int delay, fatigue, satiety, energy, coldDamage;
     }
 
     // ---------- NPC, sklepy, dialogi ----------

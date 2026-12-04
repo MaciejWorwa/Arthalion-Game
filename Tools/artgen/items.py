@@ -446,13 +446,6 @@ def special_weapon(c, iid):
         c.thick(10, 17, 16, 23, hx('#8f6944'), 2)
         c.line(10, 17, 15, 22, hx('#e9c185'))
         c.blob(6, 26, 2, 2, ramp(hx('#b08a59'), 3, 0.3))
-    elif iid == 'knuckles':
-        for k in range(4):
-            c.blob(10 + k * 4, 14, 2.2, 2.6, dk)
-            c.px(10 + k * 4, 14, (0, 0, 0, 0))
-        c.rect(8, 18, 24, 20, dk[2]); c.hline(8, 24, 18, dk[4])
-        for k in range(4):
-            c.px(10 + k * 4, 11, st[4])
     elif iid == 'bone_club':
         item_details.bone_club(c)
     elif iid == 'spiked_club':
@@ -596,6 +589,7 @@ def special_weapon(c, iid):
 
 
 REDRAWN_WEAPONS = {
+    'knuckles': item_details.knuckles,
     'battle_axe': item_details.battle_axe,
     'red_steel_axe': item_details.red_steel_axe,
     'knife': item_details.knife,

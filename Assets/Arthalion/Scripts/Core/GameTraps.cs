@@ -137,7 +137,6 @@ namespace Arthalion
                 var t = TrapOf(o);
                 Msg("Dostrzegasz pułapkę: " + t.name + ". (PPM – rozbrój)", MsgType.Info);
                 Fx("text", OPos(o), OPos(o), "!", "#ffb040");
-                TrainSkill("survival", 0.3f, 20 + level.depth * 10);
             }
         }
 

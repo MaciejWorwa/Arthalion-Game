@@ -35,7 +35,7 @@
  {
   "id": "bandits",
   "name": "Zbóje na trakcie",
-  "text": "Kilku obdartych ludzi zagradza drogę. „Widzisz tamten wóz z pękniętą osią? Jego właściciel też nie chciał płacić. Dwadzieścia pięć talorów i jedziesz dalej w jednym kawałku.”",
+  "text": "Kilku obdartych ludzi zagradza drogę. „Widzisz tamten wóz z pękniętą osią? Jego właściciel też nie chciał płacić. Dawaj {bandit_toll} i jedziesz dalej w jednym kawałku.”",
   "type": "toll",
   "must": {
    "bandit_archer": 1
@@ -66,8 +66,8 @@
   "loot": [],
   "options": [
    {
-    "text": "Zapłać 25 talorów okupu",
-    "act": "pay:25"
+    "text": "Zapłać okup ({bandit_toll})",
+    "act": "pay:bandit_toll"
    },
    {
     "text": "Walcz!",
@@ -397,8 +397,7 @@
   "weather": {
    "delay": 120,
    "fatigue": 20,
-   "satiety": 12,
-   "difficulty": 55
+   "satiety": 12
   }
  },
  {
@@ -618,17 +617,8 @@
   "reqFlag": "!flag:road_refugees_helped",
   "options": [
    {
-    "text": "Weźcie dwie racje. W Walenhall pytajcie w porcie o pracę.",
-    "act": "take:ration:2;flag:road_refugees_helped;rep:galithia:3;faith:2;xp:20;msg:Dziecko chowa racje do worka obiema rękami.",
-    "cond": "item:ration>=2"
-   },
-   {
     "text": "Co widzieliście pod Lipowym Gajem?",
     "act": "reply:Kobieta poprawia dziecku chustę. „Zanim wyszliśmy, na palisadzie stali już sami nowi. Starzy nie wytrzymali – po drugiej stronie rozpoznawali sąsiadów.”"
-   },
-   {
-    "text": "Ruszaj dalej.",
-    "act": "continue"
    }
   ],
   "seasonMonths": []
@@ -651,39 +641,14 @@
   "maxCount": 3,
   "weight": 2,
   "minDanger": 0,
-  "loot": [
-   {
-    "item": "milk_root",
-    "chance": 0.7,
-    "min": 1,
-    "max": 3
-   },
-   {
-    "item": "zimnica_leaf",
-    "chance": 0.5,
-    "min": 1,
-    "max": 2
-   },
-   {
-    "item": "szarzyca_leaf",
-    "chance": 0.5,
-    "min": 1,
-    "max": 2
-   },
-   {
-    "item": "wolfflower_petals",
-    "chance": 0.3,
-    "min": 1,
-    "max": 2
-   }
-  ],
+  "loot": [],
   "options": [],
   "seasonMonths": []
  },
  {
   "id": "abandoned_camp",
   "name": "Porzucony obóz",
-  "text": "Zgaszone ognisko, rozprute juki. Ktoś uciekał w pośpiechu.",
+  "text": "W popiele dogasa żar. Pod rozdartą płachtą zostały dwie racje, a od obozu odchodzą świeże ślady.",
   "type": "find",
   "biomes": [],
   "routeTypes": [
@@ -698,45 +663,14 @@
   "maxCount": 3,
   "weight": 1.5,
   "minDanger": 0,
-  "loot": [
-   {
-    "item": "gold",
-    "chance": 0.8,
-    "min": 5,
-    "max": 25
-   },
-   {
-    "item": "ration",
-    "chance": 0.6,
-    "min": 1,
-    "max": 3
-   },
-   {
-    "item": "arrows",
-    "chance": 0.4,
-    "min": 5,
-    "max": 15
-   },
-   {
-    "item": "healing_potion",
-    "chance": 0.2,
-    "min": 1,
-    "max": 1
-   },
-   {
-    "item": "lanar_fragment",
-    "chance": 0.05,
-    "min": 1,
-    "max": 1
-   }
-  ],
+  "loot": [],
   "options": [],
   "seasonMonths": []
  },
  {
   "id": "storm",
   "name": "Burza",
-  "text": "Niebo czernieje, wicher Buaana przewraca drzewa. Przez kilka godzin szukasz miejsca, w którym można przeczekać burzę, a mokre ubranie szybko odbiera ci siły.",
+  "text": "Wiatr Buaana przewraca drzewa na szlaku. Pod skalnym okapem można przeczekać ulewę. Powyżej drogi widać przejście między powalonymi pniami.",
   "type": "weather",
   "biomes": [],
   "routeTypes": [
@@ -756,18 +690,12 @@
   "seasonMonths": [
    6,
    7
-  ],
-  "weather": {
-   "delay": 360,
-   "fatigue": 28,
-   "satiety": 8,
-   "difficulty": 45
-  }
+  ]
  },
  {
   "id": "mud",
   "name": "Roztopy",
-  "text": "Roztopy zamieniły drogę w błoto. Każdy krok wymaga wysiłku, a wozy grzęzną po osie.",
+  "text": "Woda stoi po obu stronach ścieżki. Tam, gdzie szlak znika pod błotem, widać kępę suchych traw.",
   "type": "weather",
   "biomes": [],
   "routeTypes": [
@@ -785,17 +713,12 @@
   "seasonMonths": [
    0,
    1
-  ],
-  "weather": {
-   "delay": 300,
-   "fatigue": 22,
-   "difficulty": 30
-  }
+  ]
  },
  {
   "id": "snowstorm",
   "name": "Zamieć",
-  "text": "Zamieć Orillana zasypuje szlak. Trzeba znaleźć osłonę od wiatru i zachować ciepło do czasu, aż wróci widoczność.",
+  "text": "Śnieg zasypuje ślady szybciej, niż zdążysz je odczytać. W zagłębieniu pod skałami da się osłonić od wiatru.",
   "type": "weather",
   "biomes": [],
   "routeTypes": [
@@ -815,18 +738,12 @@
   "seasonMonths": [
    8,
    9
-  ],
-  "weather": {
-   "delay": 480,
-   "fatigue": 34,
-   "coldDamage": 8,
-   "difficulty": 65
-  }
+  ]
  },
  {
   "id": "sea_storm",
   "name": "Sztorm",
-  "text": "Fale przelewają się przez pokład. Pomagasz załodze zabezpieczyć ładunek, zanim kapitan schroni statek w zatoce.",
+  "text": "Fale przelewają się przez pokład. Kapitan chce przeczekać sztorm w zatoce, ale najpierw trzeba zabezpieczyć ładunek. Bosman woła, że brakuje mu rąk.",
   "type": "weather",
   "biomes": [],
   "routeTypes": [
@@ -843,13 +760,7 @@
   "seasonMonths": [
    6,
    7
-  ],
-  "weather": {
-   "delay": 720,
-   "fatigue": 28,
-   "energy": 12,
-   "difficulty": 60
-  }
+  ]
  },
  {
   "id": "sea_dragon",
@@ -882,7 +793,7 @@
  {
   "id": "passing_sail",
   "name": "Żagiel na horyzoncie",
-  "text": "Mijający statek podnosi banderę i odpowiada na pozdrowienie. Marynarz przy relingu twierdzi, że po samym kroju żagla poznał port, z którego płyną.",
+  "text": "Mijający statek podnosi banderę. Marynarz przy relingu woła, że właśnie wypłynęli z portu {port} i wiedzą, czego brakuje tamtejszym kupcom.",
   "type": "rumor",
   "biomes": [],
   "routeTypes": [
@@ -895,7 +806,6 @@
   "weight": 2,
   "minDanger": 0,
   "loot": [],
-  "script": "lore:{rumor}",
   "options": [],
   "seasonMonths": []
  },
@@ -933,12 +843,16 @@
  },
  {
   "id": "sea_fog",
-  "name": "Mgła na wodzie",
-  "text": "Mgła zakrywa brzegi i horyzont. Kapitan zmniejsza prędkość i każe wsłuchiwać się w dźwięki przed dziobem.",
+  "name": "Płycizna we mgle",
+  "text": "Mgła zakrywa brzeg. Przed dziobem słychać fale bijące o mieliznę. Kapitan pyta, czy widzisz znaki bezpiecznego przejścia.",
   "type": "weather",
   "biomes": [],
   "routeTypes": [
    "sea"
+  ],
+  "routeLinks": [
+   "atelborn|walenhall",
+   "atelborn|amalren"
   ],
   "kingdoms": [],
   "monsters": {},
@@ -948,10 +862,7 @@
   "minDanger": 0,
   "loot": [],
   "options": [],
-  "seasonMonths": [],
-  "weather": {
-   "delay": 120
-  }
+  "seasonMonths": []
  },
  {
   "id": "pirates",
@@ -975,26 +886,6 @@
   "weight": 1,
   "minDanger": 1,
   "loot": [],
-  "options": [],
-  "seasonMonths": []
- },
- {
-  "id": "river_peace",
-  "name": "Spokojny nurt",
-  "text": "Łódź płynie spokojnie. Przewoźnik opowiada stare legendy.",
-  "type": "rumor",
-  "biomes": [],
-  "routeTypes": [
-   "river"
-  ],
-  "kingdoms": [],
-  "monsters": {},
-  "minCount": 1,
-  "maxCount": 3,
-  "weight": 3,
-  "minDanger": 0,
-  "loot": [],
-  "script": "lore:{rumor}",
   "options": [],
   "seasonMonths": []
  },

@@ -774,6 +774,7 @@ namespace Arthalion
             if (player.dead) return;
             if (ArenaSavesPlayer()) return;   // na arenie nikt nie ginie
             player.dead = true;
+            state.pendingWristInjury = false;
             ClearTravelRoute();
             string cause = killer != null ? killer.name : (deathCause ?? "rany");
             Msg("Padasz martwy. Przyczyna: " + cause + ".", MsgType.Bad);

@@ -162,6 +162,18 @@
   "stack": false
  },
  {
+  "id": "wrist_injury",
+  "name": "Uraz nadgarstka",
+  "desc": "Przygnieciony nadgarstek utrudnia celne ataki. Bandaż łagodzi uraz.",
+  "color": "#c18d70",
+  "good": false,
+  "mods": {
+   "acc": -10
+  },
+  "stack": false,
+  "travel": "keep"
+ },
+ {
   "id": "weakened",
   "name": "Osłabienie",
   "desc": "Dusza wróciła z Ostatniej Podróży, ale ciało jest słabe.",

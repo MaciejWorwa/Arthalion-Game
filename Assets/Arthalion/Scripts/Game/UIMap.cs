@@ -667,6 +667,18 @@ namespace Arthalion.UnityGame
             foreach (var pl in planCol) MapLineAdd(pl.a, pl.b, pl.c, pl.w, localView);
             FlushMapLines(clipOff, localView);
             Vector2 MapPoint((float x, float y) p) => new Vector2(mr.x + p.x * sc, mr.y + p.y * sc);
+            foreach (var route in db.routes)
+            {
+                if (!game.KnowsSeaPassage(route)) continue;
+                var path = game.RouteMapPath(route);
+                if (path.Count < 2) continue;
+                int middle = path.Count / 2;
+                var point = (MapPoint(path[middle - 1]) + MapPoint(path[middle])) * 0.5f;
+                if (!localView.Contains(point)) continue;
+                var badge = new Rect(point.x - 7, point.y - 7, 14, 14);
+                UIStyle.Icon(badge, SpriteLib.Get("world", "node_port"), UIStyle.gold);
+                if (badge.Contains(mouse)) tooltipText = "Znane przejście przez zatokę · rejs krótszy o 2 h.";
+            }
             var questsByLocation = new Dictionary<string, List<string>>();
             foreach (var quest in game.state.quests.Values)
             {

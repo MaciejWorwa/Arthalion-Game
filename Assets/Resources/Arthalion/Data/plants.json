@@ -216,7 +216,7 @@
  },
  {
   "id": "zastojnica",
-  "name": "Zastojnica (Ołowianka)",
+  "name": "Zastojnica",
   "desc": "Ołowiany grzyb o ciężkich zarodnikach – cieniste lasy, jaskinie i ruiny.",
   "biomes": [
    "deep_forest",
@@ -248,7 +248,7 @@
  },
  {
   "id": "zastojnica_cave",
-  "name": "Zastojnica (Ołowianka)",
+  "name": "Zastojnica",
   "desc": "Grzyb jaskiniowy o ciężkich, ołowianych zarodnikach.",
   "biomes": [
    "dungeon_cave",

@@ -14,6 +14,7 @@ st("paralyze","Paraliż","Nie może się ruszać ani działać.","#e0e0ff",stun=
 st("sleep","Sen","Śpi głęboko. Obrażenia budzą.","#9090ff",stun=True)
 st("root","Unieruchomienie","Nie może się przemieszczać.","#a07040",root=True)
 st("slow","Spowolnienie","Porusza się wolniej.","#a0a0c0",mods={"speed":-30})
+st("wrist_injury","Uraz nadgarstka","Przygnieciony nadgarstek utrudnia celne ataki. Bandaż łagodzi uraz.","#c18d70",mods={"acc":-10},travel="keep")
 st("weakened","Osłabienie","Dusza wróciła z Ostatniej Podróży, ale ciało jest słabe.","#a090b0",mods={"dmg":-0.25,"acc":-10,"evasion":-5},travel="keep")
 st("fear","Strach","Drży ze strachu.","#c0a0ff",fear=True,mods={"acc":-15,"dmg":-0.15})
 st("pack_call","Zew stada","Wycie wilka-towarzysza dodaje ci zapału.","#c8d0e0",good=True,mods={"dmg":0.1})

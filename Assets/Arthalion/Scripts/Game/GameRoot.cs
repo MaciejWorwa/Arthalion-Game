@@ -408,6 +408,7 @@ namespace Arthalion.UnityGame
             mapUnitsPerPixel = 2f * baseSize / Mathf.Max(1, UnityEngine.Screen.height) * guiScale;
             mapIconScale = 22f * mapUnitsPerPixel * Mathf.Lerp(1f, 1.3f, Mathf.Clamp01((mapZoom - 1f) / 3f));
             // podróż stoi, gdy otwarte jest jakiekolwiek okno (np. handel z kupcem spotkanym w drodze)
+            if (panel == Panel.None && game.pendingEvent != null) panel = Panel.TravelEvent;
             if (game.Traveling && !BlockingPanel() && game.pendingEvent == null)
             {
                 travelTimer -= dt;

@@ -3999,7 +3999,7 @@
  {
   "id": "zastojnica_spores",
   "name": "Zarodniki zastojnicy",
-  "desc": "Ciężkie zarodniki spowalniające reakcje (Ołowianka).",
+  "desc": "Ciężkie zarodniki spowalniające reakcje.",
   "type": "ingredient",
   "value": 12,
   "weight": 0.05,
@@ -7697,7 +7697,7 @@
  {
   "id": "bandage",
   "name": "Bandaż",
-  "desc": "Tamuje krwawienie i leczy drobne rany.",
+  "desc": "Tamuje krwawienie, leczy drobne rany i łagodzi uraz nadgarstka.",
   "type": "consumable",
   "value": 4,
   "weight": 0.3,
@@ -7706,7 +7706,8 @@
   "use": {
    "heal": 8,
    "cure": [
-    "bleed"
+    "bleed",
+    "wrist_injury"
    ]
   },
   "mods": {},
