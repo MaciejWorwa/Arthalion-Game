@@ -1,0 +1,484 @@
+profile,id,station,product,count,skillRequired,craftPower,eligible,known,quality,success,minutes,xpBeforePractice,inputs,vials,returned,baseCost,baseOutput,bestBuyer,unitSell,netExpected,allInputsListed,netVsResale
+neutral,healing_potion,alchemy,healing_potion,1,0,30,True,False,0,0.949999988079071,40,3,milk_root bone_dust water,1,1,7,30,smuggler,13,5.400,True,9.400
+neutral,greater_healing_potion,alchemy,greater_healing_potion,1,20,30,True,False,0,0.6499999761581421,55,14,milk_root bone_dust water szarzyca_oil,1,1,19,65,smuggler,28,-0.450,True,10.550
+neutral,healing_ointment,alchemy,healing_ointment,1,0,30,True,False,0,0.949999988079071,30,3,milk_root animal_fat,0,0,6,15,smuggler,6,-0.300,True,3.700
+neutral,szarzyca_tea,alchemy,szarzyca_tea,1,0,30,True,False,0,0.949999988079071,15,3,szarzyca_leaf water,1,1,5,10,smuggler,4,-1.150,True,1.850
+neutral,szarzyca_ointment,alchemy,szarzyca_ointment,1,0,30,True,False,0,0.949999988079071,30,3,szarzyca_leaf animal_fat,0,0,6,14,smuggler,6,-0.300,True,3.700
+neutral,zimnica_tea,alchemy,zimnica_tea,1,0,30,True,False,0,0.949999988079071,15,3,zimnica_leaf water,1,1,5,10,smuggler,4,-1.150,True,1.850
+neutral,szarzyca_balm,alchemy,szarzyca_balm,1,20,30,True,False,0,0.6499999761581421,40,14,szarzyca_oil animal_fat wax,0,0,16,35,smuggler,15,-6.250,True,2.750
+neutral,regen_potion,alchemy,regen_potion,1,30,30,True,False,0,0.5,60,18,pokutnik_resin milk_root honey water,1,1,49,65,smuggler,28,-34.500,False,-5.500
+neutral,miners_sleep,alchemy,miners_sleep,1,25,30,True,False,0,0.574999988079071,60,16,wargul_milk skalokorzen_powder honey salt,1,0,32,45,smuggler,19,-20.650,False,-1.650
+neutral,hydration_gel,alchemy,hydration_gel,1,15,30,True,False,0,0.7250000238418579,50,11,skalokorzen_fibers honey salt water,0,1,14,25,smuggler,11,-6.025,False,2.975
+neutral,zmijorosl_ointment,alchemy,zmijorosl_ointment,1,5,30,True,False,0,0.875,30,4,zmijorosl_petal animal_fat,0,0,22,25,smuggler,11,-12.375,False,0.625
+neutral,antidote,alchemy,antidote,1,5,30,True,False,0,0.875,45,4,zimnica_leaf milk_root alcohol blood_vial,1,2,13,30,smuggler,13,-1.500,False,8.500
+neutral,hasai_antitoxin,alchemy,hasai_antitoxin,1,30,30,True,False,0,0.5,60,18,hasai_saliva zimnica_root water,1,1,47,60,smuggler,26,-33.500,False,-6.500
+neutral,spider_antitoxin,alchemy,spider_antitoxin,1,15,30,True,False,0,0.7250000238418579,50,11,spider_hemolymph zimnica_leaf water honey,1,1,24,35,smuggler,15,-12.850,False,2.150
+neutral,innkeeper_grace,alchemy,innkeeper_grace,1,15,30,True,False,0,0.7250000238418579,50,11,kurhaniec_bile zimnica_leaf honey water,1,1,21,25,smuggler,11,-12.750,False,0.250
+neutral,last_chance,alchemy,last_chance,1,60,30,False,False,0,0,85,28,green_dragon_bile spider_hemolymph zimnica_root alcohol blood_vial,1,2,176,230,smuggler,101,,False,
+neutral,sleep_elixir,alchemy,sleep_elixir,1,5,30,True,False,0,0.875,45,4,wolfflower_petals viper_tongue_leaf honey water,1,1,15,25,smuggler,11,-5.250,True,3.750
+neutral,sleep_tea,alchemy,sleep_tea,1,0,30,True,False,0,0.949999988079071,15,3,viper_tongue_leaf water,1,1,6,12,smuggler,5,-1.200,True,1.800
+neutral,sleep_powder,alchemy,sleep_powder,1,20,30,True,False,0,0.6499999761581421,75,14,wolfflower_pollen viper_tongue_root ash_powder,0,0,15,35,smuggler,15,-5.250,False,2.750
+neutral,calm_elixir,alchemy,calm_elixir,1,15,30,True,False,0,0.7250000238418579,50,11,viper_tongue_leaf szarzyca_root honey water,1,1,16,30,smuggler,13,-6.300,False,3.700
+neutral,dream_gate,alchemy,dream_gate,1,45,30,False,False,0,0,75,23,thief_wing viper_tongue_leaf honey water,1,1,120,180,smuggler,79,,False,
+neutral,echo_past,alchemy,echo_past,1,50,30,False,False,0,0,80,24,thief_brain noctus_nectar honey water,1,1,190,220,smuggler,96,,False,
+neutral,prophetic_dream,alchemy,prophetic_dream,1,60,30,False,False,0,0,85,28,thief_wing zludokwiat_nectar noctus_nectar honey,1,0,190,260,smuggler,114,,False,
+neutral,elixir_awareness,alchemy,elixir_awareness,1,15,30,True,False,0,0.7250000238418579,50,11,wargul_nose resin alcohol,1,1,26,75,smuggler,33,-1.800,False,14.200
+neutral,night_essence,alchemy,night_essence,1,10,30,True,False,0,0.7999999523162842,50,7,modrzenica_pollen bat_eye honey,1,0,25,45,smuggler,19,-9.600,True,5.400
+neutral,vigilance_elixir,alchemy,vigilance_elixir,1,30,30,True,False,0,0.5,60,18,czerwiec_powder wargul_nose honey water,1,1,47,105,smuggler,46,-23.500,False,4.500
+neutral,glow_paint,alchemy,glow_paint,1,10,30,True,False,0,0.7999999523162842,35,7,mushroom_glow alcohol resin,0,1,13,30,smuggler,13,-2.600,False,6.400
+neutral,glow_ink,alchemy,glow_ink,1,10,30,True,False,0,0.7999999523162842,35,7,mushroom_glow alcohol water,0,2,10,35,smuggler,15,2.000,False,9.000
+neutral,szelma_draught,alchemy,szelma_draught,1,10,30,True,False,0,0.7999999523162842,50,7,szelma_extract honey water,1,1,30,60,smuggler,26,-9.000,True,8.000
+neutral,illusion_smoke,alchemy,illusion_smoke,1,25,30,True,False,0,0.574999988079071,80,16,zludokwiat_stamens ash_powder resin,0,0,39,45,smuggler,19,-28.075,False,-6.075
+neutral,illusion_elixir,alchemy,illusion_elixir,1,35,30,False,False,0,0,65,19,zludokwiat_nectar szelma_extract honey alcohol,1,1,72,90,smuggler,39,,False,
+neutral,masking_ink,alchemy,masking_ink,1,25,30,True,False,0,0.574999988079071,40,16,zludokwiat_petals alcohol resin,0,1,35,80,smuggler,35,-14.875,False,6.125
+neutral,false_memories,alchemy,false_memories,1,55,30,False,False,0,0,80,26,thief_wing zludokwiat_stamens szelma_extract honey,1,0,175,200,smuggler,88,,False,
+neutral,paralyzing_gas,alchemy,paralyzing_gas,1,10,30,True,False,0,0.7999999523162842,70,7,zastojnica_spores ash_powder bone_dust,1,0,16,35,smuggler,15,-3.800,False,4.200
+neutral,paralyzing_capsule,alchemy,paralyzing_capsule,1,30,30,True,False,0,0.5,80,18,zastojnica_spores zastojnica_skin wax resin,0,0,27,60,smuggler,26,-14.000,False,2.000
+neutral,spider_venom,alchemy,spider_venom,1,10,30,True,False,0,0.7999999523162842,50,7,spider_venom_gland resin water,1,1,24,30,smuggler,13,-13.400,False,0.600
+neutral,hasai_venom,alchemy,hasai_venom,1,25,30,True,False,0,0.574999988079071,65,16,hasai_gland resin water,1,1,59,90,smuggler,39,-36.150,False,-3.150
+neutral,scorpion_venom,alchemy,scorpion_venom,1,20,30,True,False,0,0.6499999761581421,60,14,scorpion_gland resin water,1,1,39,60,smuggler,26,-21.750,True,0.250
+neutral,zmijorosl_venom,alchemy,zmijorosl_venom,1,15,30,True,False,0,0.7250000238418579,55,11,zmijorosl_seeds resin water,1,1,19,45,smuggler,19,-4.950,False,6.050
+neutral,wolf_poison,alchemy,wolf_poison,1,5,30,True,False,0,0.875,50,4,wolfflower_petals resin water,1,1,9,25,smuggler,11,0.750,True,5.750
+neutral,last_breath,alchemy,last_breath,1,20,30,True,False,0,0.6499999761581421,60,14,zlamaniec_leaf oak_bark water,1,1,17,70,smuggler,30,2.850,True,11.850
+neutral,blood_salve,alchemy,blood_salve,1,15,30,True,False,0,0.7250000238418579,55,11,zlamaniec_leaf animal_fat,0,0,16,35,smuggler,15,-5.125,True,3.875
+neutral,mycelium_touch,alchemy,mycelium_touch,1,40,30,False,False,0,0,90,21,mykari_mycelium szelma_root alcohol resin,0,1,70,80,smuggler,35,,False,
+neutral,second_life_salve,alchemy,second_life_salve,1,50,30,False,False,0,0,55,24,mykari_spores mykari_mycelium blood_vial wax,0,1,134,300,smuggler,132,,False,
+neutral,acid_all,alchemy,acid_all,1,35,30,False,False,0,0,85,19,wargul_acid zmijorosl_nectar resin,1,0,59,120,smuggler,52,,False,
+neutral,rust_ointment,alchemy,rust_ointment,1,10,30,True,False,0,0.7999999523162842,70,7,rdzawnik_spores animal_fat,0,0,11,20,smuggler,8,-4.600,False,2.400
+neutral,corroding_paste,alchemy,corroding_paste,1,20,30,True,False,0,0.6499999761581421,75,14,rdzawnik_sap wax resin,0,0,17,30,smuggler,13,-8.550,False,1.450
+neutral,dragon_acid,alchemy,dragon_acid,1,70,30,False,False,0,0,110,31,green_dragon_glands zmijorosl_nectar resin,1,0,259,300,smuggler,132,,False,
+neutral,rock_eater,alchemy,rock_eater,1,30,30,True,False,0,0.5,70,18,wargul_acid water resin,1,1,34,60,smuggler,26,-20.500,False,-1.500
+neutral,alchemical_fire,alchemy,alchemical_fire,1,5,30,True,False,0,0.875,65,4,sulfur animal_fat alcohol,1,1,8,25,smuggler,11,1.750,True,6.750
+neutral,flash_bomb,alchemy,flash_bomb,1,20,30,True,False,0,0.6499999761581421,75,14,migotnik_bladder sulfur wax,0,0,19,45,smuggler,19,-6.650,True,4.350
+neutral,wrzatnik_foam,alchemy,wrzatnik_foam,1,20,30,True,False,0,0.6499999761581421,75,14,wrzatnik_glands resin water,0,1,28,40,smuggler,17,-16.950,True,-0.950
+neutral,dragon_fire,alchemy,dragon_fire,1,70,30,False,False,0,0,110,31,red_dragon_glands sulfur alcohol,1,1,236,280,smuggler,123,,False,
+neutral,dragon_frost,alchemy,dragon_frost,1,70,30,False,False,0,0,110,31,white_dragon_glands salt water,1,1,233,290,smuggler,127,,False,
+neutral,dragon_oil,alchemy,dragon_oil,1,70,30,False,False,0,0,100,31,red_dragon_glands animal_fat resin,1,0,236,280,smuggler,123,,False,
+neutral,miners_glue,alchemy,miners_glue,1,15,30,True,False,0,0.7250000238418579,40,11,snail_slime spider_silk_gland resin,0,0,29,40,smuggler,17,-16.675,False,1.325
+neutral,viper_bond,alchemy,viper_bond,1,20,30,True,False,0,0.6499999761581421,40,14,zmijorosl_fibers snail_slime resin,0,0,23,45,smuggler,19,-10.650,False,3.350
+neutral,sun_salve,alchemy,sun_salve,1,10,30,True,False,0,0.7999999523162842,35,7,kurhaniec_fat wax salt,0,0,14,25,smuggler,11,-5.200,False,2.800
+neutral,mirror_salve,alchemy,mirror_salve,1,20,30,True,False,0,0.6499999761581421,40,14,tarczogrzbiet_powder animal_fat wax,0,0,22,40,smuggler,17,-10.950,True,2.050
+neutral,fireproof_salve,alchemy,fireproof_salve,1,25,30,True,False,0,0.574999988079071,40,16,tarczogrzbiet_powder animal_fat wax,0,0,22,60,smuggler,26,-7.050,True,5.950
+neutral,acidproof_salve,alchemy,acidproof_salve,1,50,30,False,False,0,0,55,24,wargul_acid wax animal_fat,0,0,34,95,smuggler,41,,False,
+neutral,insulating_salve,alchemy,insulating_salve,1,50,30,False,False,0,0,55,24,blue_dragon_scale wax animal_fat,0,0,124,160,smuggler,70,,False,
+neutral,frost_salve,alchemy,frost_salve,1,15,30,True,False,0,0.7250000238418579,40,11,szronica_scale animal_fat wax,0,0,16,50,smuggler,22,-0.050,False,8.950
+neutral,hibernation_elixir,alchemy,hibernation_elixir,1,60,30,False,False,0,0,85,28,szronica_scale szronica_heart honey salt,1,0,54,85,smuggler,37,,False,
+neutral,depth_potion,alchemy,depth_potion,1,60,30,False,False,0,0,85,28,sea_dragon_scale sea_dragon_blood salt water,1,1,303,360,smuggler,158,,False,
+neutral,thunder_oil,alchemy,thunder_oil,1,65,30,False,False,0,0,95,29,blue_dragon_organ blue_dragon_blood resin,1,0,484,550,smuggler,242,,False,
+neutral,storm_blood,alchemy,storm_blood,1,60,30,False,False,0,0,85,28,blue_dragon_blood alcohol salt,1,1,185,200,smuggler,88,,False,
+neutral,blessed_elixir,alchemy,blessed_elixir,1,20,30,True,False,0,0.6499999761581421,55,14,noctus_flower ash_powder priest_tears water,1,1,62,80,smuggler,35,-38.900,True,-4.900
+neutral,magic_incense,alchemy,magic_incense,1,25,30,True,False,0,0.574999988079071,60,16,noctus_flower resin priest_tears ash_powder,0,0,64,70,smuggler,30,-46.750,True,-10.750
+neutral,desert_whisper,alchemy,desert_whisper,1,35,30,False,False,0,0,65,19,piaskun_sand noctus_nectar alcohol,1,1,78,120,smuggler,52,,False,
+neutral,earth_weight,alchemy,earth_weight,1,35,30,False,False,0,0,65,19,skamielec_crystal skalokorzen_powder honey water,1,1,60,120,smuggler,52,,False,
+neutral,stoneskin_salve,alchemy,stoneskin_salve,1,30,30,True,False,0,0.5,45,18,skamielec_crystal skalokorzen_powder animal_fat wax,0,0,59,90,smuggler,39,-39.500,False,-5.500
+neutral,luck_elixir,alchemy,luck_elixir,1,50,30,False,False,0,0,80,24,peszak_whisker willow_leaf noctus_nectar honey,1,0,660,625,smuggler,275,,False,
+neutral,essence_fire,alchemy,essence_fire,1,70,30,False,False,0,0,480,38,ruby_heart red_dragon_blood noctus_flower alcohol,1,1,2213,5000,smuggler,2202,,False,
+neutral,essence_earth,alchemy,essence_earth,1,70,30,False,False,0,0,480,38,emerald_heart green_dragon_blood water,1,1,2181,5000,smuggler,2202,,False,
+neutral,essence_storm,alchemy,essence_storm,1,70,30,False,False,0,0,480,38,sapphire_heart blue_dragon_blood noctus_nectar alcohol,1,1,2218,5000,smuggler,2202,,False,
+neutral,essence_frost,alchemy,essence_frost,1,70,30,False,False,0,0,480,38,diamond_heart white_dragon_blood salt water,1,1,2183,5000,smuggler,2202,,False,
+neutral,essence_water,alchemy,essence_water,1,70,30,False,False,0,0,480,38,aquamarine_heart sea_dragon_blood salt water,1,1,2183,5000,smuggler,2202,,False,
+neutral,f_iron_ingot,forge,iron_ingot,1,0,30,True,True,0,1,60,3,iron_ore coal,0,0,9,15,smuggler,6,-3.000,False,3.000
+neutral,f_steel_ingot,forge,steel_ingot,1,10,30,True,True,0,1,90,7,iron_ingot iron_ingot coal,0,0,33,35,smuggler,15,-18.000,True,2.000
+neutral,f_red_steel,forge,red_steel_ingot,1,40,30,False,False,0,0,180,21,red_ore red_ore coal czerwiec_powder,0,0,105,140,smuggler,61,,False,
+neutral,f_steel_sword,forge,steel_sword,1,15,30,True,True,0,1,180,11,steel_ingot steel_ingot leather,0,0,80,95,smuggler,41,-39.000,True,7.000
+neutral,f_warhammer,forge,warhammer,1,20,30,True,True,0,1,180,14,steel_ingot steel_ingot timber leather_scraps,0,0,74,110,smuggler,48,-26.000,True,16.000
+neutral,f_steel_dagger,forge,steel_dagger,1,10,30,True,True,0,1,90,7,steel_ingot leather_scraps,0,0,37,50,smuggler,22,-15.000,True,6.000
+neutral,f_iron_shield,forge,iron_shield,1,10,30,True,True,0,1,150,7,iron_ingot iron_ingot leather,0,0,40,65,smuggler,28,-12.000,True,12.000
+neutral,f_spear,forge,spear,1,5,30,True,True,0,1,90,4,iron_ingot timber,0,0,17,30,smuggler,13,-4.000,True,6.000
+neutral,f_iron_helm,forge,iron_helm,1,10,30,True,True,0,1,120,7,iron_ingot leather,0,0,25,45,smuggler,19,-6.000,True,9.000
+neutral,f_gambeson,forge,gambeson,1,5,30,True,True,0,1,120,4,cloth cloth cloth leather_scraps,0,0,11,30,smuggler,13,2.000,True,9.000
+neutral,f_chainmail,forge,chainmail,1,20,30,True,True,0,1,360,14,iron_ingot iron_ingot iron_ingot leather,0,0,55,140,smuggler,61,6.000,True,39.000
+neutral,f_plate_greaves,forge,plate_greaves,1,30,30,True,False,0,1,240,18,steel_ingot steel_ingot leather,0,0,80,160,smuggler,70,-10.000,True,36.000
+neutral,f_steel_breastplate,forge,steel_breastplate,1,40,30,False,False,0,0,360,21,steel_ingot steel_ingot steel_ingot leather,0,0,115,380,smuggler,167,,True,
+neutral,f_red_sword,forge,red_steel_sword,1,45,30,False,False,0,0,240,23,red_steel_ingot red_steel_ingot leather,0,0,290,420,smuggler,185,,True,
+neutral,f_red_plate,forge,red_steel_plate,1,55,30,False,False,0,0,480,26,red_steel_ingot red_steel_ingot red_steel_ingot red_steel_ingot leather,0,0,570,950,smuggler,418,,True,
+neutral,f_red_dagger,forge,red_steel_dagger,1,40,30,False,False,0,0,120,21,red_steel_ingot leather_scraps,0,0,142,240,smuggler,105,,True,
+neutral,f_red_helm,forge,red_steel_helm,1,45,30,False,False,0,0,210,23,red_steel_ingot red_steel_ingot leather,0,0,290,320,smuggler,140,,True,
+neutral,f_red_shield,forge,red_steel_shield,1,45,30,False,False,0,0,240,23,red_steel_ingot red_steel_ingot timber leather,0,0,292,380,smuggler,167,,True,
+neutral,f_red_axe,forge,red_steel_axe,1,50,30,False,False,0,0,240,24,red_steel_ingot red_steel_ingot timber leather_scraps,0,0,284,460,smuggler,202,,True,
+neutral,f_red_greaves,forge,red_steel_greaves,1,50,30,False,False,0,0,300,24,red_steel_ingot red_steel_ingot red_steel_ingot leather,0,0,430,700,smuggler,308,,True,
+neutral,f_sun_shield,forge,sun_shield,1,35,30,False,False,0,0,180,19,tarczogrzbiet_plate tarczogrzbiet_plate tarczogrzbiet_plate leather,0,0,190,520,smuggler,229,,False,
+neutral,f_sun_armor,forge,sun_armor,1,45,30,False,False,0,0,300,23,tarczogrzbiet_plate tarczogrzbiet_plate tarczogrzbiet_plate tarczogrzbiet_plate tarczogrzbiet_plate leather,0,0,310,780,smuggler,343,,False,
+neutral,f_sun_helm,forge,sun_helm,1,35,30,False,False,0,0,150,19,tarczogrzbiet_plate tarczogrzbiet_plate leather,0,0,130,420,smuggler,185,,False,
+neutral,f_sun_greaves,forge,sun_greaves,1,35,30,False,False,0,0,180,19,tarczogrzbiet_plate tarczogrzbiet_plate leather,0,0,130,520,smuggler,229,,False,
+neutral,f_zmijorosl_armor,forge,zmijorosl_armor,1,35,30,False,False,0,0,240,19,zmijorosl_petal zmijorosl_petal zmijorosl_petal leather_jacket resin,0,0,91,320,smuggler,140,,False,
+neutral,f_leather,forge,leather,1,0,30,True,True,0,1,120,3,leather_scraps leather_scraps salt,0,0,6,10,smuggler,4,-2.000,True,1.000
+neutral,f_fur_cloak,forge,fur_cloak,1,5,30,True,True,0,1,120,4,wolf_pelt wolf_pelt leather,0,0,26,60,smuggler,26,0.000,False,16.000
+neutral,f_arrows,forge,arrows,20,0,30,True,True,0,1,60,3,resin leather_scraps bone_shards,0,0,6,20,smith,1,14.000,False,17.000
+neutral,f_bolts,forge,bolts,15,5,30,True,True,0,1,60,4,resin iron_ingot,0,0,18,30,smith,1,-3.000,True,8.000
+neutral,f_morgras_sword,forge,morgras_sword,1,30,30,True,False,0,1,180,18,obsidian_shard obsidian_shard obsidian_shard drenir_heartwood,0,0,126,170,smuggler,74,-52.000,False,20.000
+neutral,f_lockpick,forge,lockpick,3,5,30,True,True,0,1,45,4,iron_ingot,0,0,15,18,smith,2,-9.000,True,0.000
+neutral,f_crossbow,forge,crossbow,1,30,30,True,True,0,1,180,18,timber steel_ingot leather,0,0,47,125,smuggler,55,8.000,True,35.000
+neutral,f_repair_kit,forge,repair_kit,1,10,30,True,True,0,1,45,7,iron_ingot leather_scraps animal_fat,0,0,19,25,smuggler,11,-8.000,True,3.000
+neutral,r_rune_ember,forge,rune_ember,1,30,30,True,False,0,1,90,18,rune_stone migotnik_bladder sulfur,0,0,47,160,smuggler,70,23.000,True,50.000
+neutral,r_rune_frost,forge,rune_frost,1,30,30,True,False,0,1,90,18,rune_stone szronica_scale salt,0,0,44,160,smuggler,70,26.000,False,51.000
+neutral,r_rune_storm,forge,rune_storm,1,40,30,False,False,0,0,90,21,rune_stone migotnik_bladder iron_ingot,0,0,59,180,smuggler,79,,True,
+neutral,r_rune_edge,forge,rune_edge,1,35,30,False,False,0,0,90,19,rune_stone steel_ingot obsidian_shard,0,0,77,140,smuggler,61,,False,
+neutral,r_rune_blood,forge,rune_blood,1,50,30,False,False,0,0,90,24,rune_stone blood_vial zlamaniec_leaf,0,1,46,220,smuggler,96,,False,
+neutral,r_rune_guard,forge,rune_guard,1,25,30,True,False,0,1,90,16,rune_stone iron_ingot oak_bark,0,0,47,150,smuggler,66,19.000,True,46.000
+neutral,r_rune_hearth,forge,rune_hearth,1,30,30,True,False,0,1,90,18,rune_stone ash_powder animal_fat,0,0,33,140,smuggler,61,28.000,True,46.000
+neutral,r_rune_life,forge,rune_life,1,40,30,False,False,0,0,90,21,rune_stone milk_root szarzyca_oil,0,0,46,180,smuggler,79,,True,
+neutral,r_rune_endurance,forge,rune_endurance,1,20,30,True,False,0,1,90,14,rune_stone iron_ingot resin,0,0,48,120,smuggler,52,4.000,True,32.000
+neutral,c_meat,cooking,cooked_meat,1,0,30,True,True,0,1,20,3,raw_meat,0,0,2,6,inn,2,0.000,False,1.000
+neutral,c_ration,cooking,ration,3,0,30,True,True,0,1,60,3,raw_meat bread salt,0,0,6,9,inn,1,-3.000,False,0.000
+neutral,c_fish,cooking,smoked_szronica,1,35,30,False,True,0,0,35,19,szronica_fin salt,0,0,14,15,smuggler,6,,True,
+neutral,c_fish_soup,cooking,fish_soup,2,40,30,False,True,0,0,35,21,szronica_fin water bread salt,0,1,16,18,inn,3,,True,
+neutral,c_date_sweets,cooking,date_sweets,2,30,30,True,True,0,1,20,18,dates dates honey,0,0,12,12,inn,2,-8.000,True,1.000
+neutral,c_apple_compote,cooking,apple_compote,2,15,30,True,True,0,1,20,11,apple apple water honey,0,1,6,8,inn,1,-4.000,False,-1.000
+neutral,c_lard_toast,cooking,lard_toast,1,0,30,True,True,0,1,10,3,bread animal_fat,0,0,4,4,inn,1,-3.000,True,-1.000
+neutral,c_dried_meat,cooking,dried_meat,2,35,30,False,True,0,0,75,19,raw_meat salt,0,0,4,10,smuggler,2,,False,
+neutral,c_broth,cooking,broth,2,25,30,True,True,0,1,60,16,raw_meat water salt animal_fat,0,1,6,8,inn,1,-4.000,False,-1.000
+neutral,c_morgras_soup,cooking,morgras_soup,2,50,30,False,False,0,0,70,24,wargul_milk water skalokorzen_fibers skalokorzen_fibers,0,1,31,36,smuggler,7,,False,
+neutral,thadwen_sun_balm,alchemy,thadwen_sun_balm,1,15,30,True,False,0,0.7250000238418579,40,11,honey tarczogrzbiet_powder water,0,1,22,45,smuggler,19,-8.225,True,5.775
+neutral,f_silver_dagger,forge,silver_dagger,1,15,30,True,False,0,1,120,11,steel_ingot silver_ore coal leather_scraps,0,0,65,120,smuggler,52,-13.000,False,24.000
+neutral,f_silver_sword,forge,silver_sword,1,20,30,True,False,0,1,120,14,steel_ingot steel_ingot silver_ore coal leather,0,0,108,200,smuggler,88,-20.000,False,42.000
+neutral,f_troll_hide_jacket,forge,troll_hide_jacket,1,20,30,True,True,0,1,120,14,troll_hide troll_hide leather resin,0,0,73,180,smuggler,79,6.000,False,48.000
+neutral,r_rune_end,forge,rune_end,1,40,30,False,False,0,0,90,21,rune_stone lich_phylactery,0,0,530,720,smuggler,317,,False,
+neutral,f_arrows_kurhaniec,forge,arrows_kurhaniec,15,15,30,True,True,0,1,60,11,kurhaniec_feathers timber iron_ingot,0,0,32,45,smith,1,-17.000,False,2.000
+neutral,f_arrows_bodkin,forge,arrows_bodkin,15,20,30,True,True,0,1,60,14,steel_ingot resin leather_scraps,0,0,40,45,smith,1,-25.000,True,-2.000
+neutral,f_arrows_obsidian,forge,arrows_obsidian,15,25,30,True,False,0,1,75,16,obsidian_shard resin leather_scraps,0,0,17,60,smith,1,-2.000,False,8.000
+neutral,f_bolts_kurhaniec,forge,bolts_kurhaniec,12,15,30,True,True,0,1,60,11,kurhaniec_feathers timber iron_ingot,0,0,32,48,smith,1,-20.000,False,-1.000
+neutral,f_bolts_steel,forge,bolts_steel,12,20,30,True,True,0,1,60,14,steel_ingot resin,0,0,38,48,smith,1,-26.000,True,-4.000
+neutral,f_bolts_obsidian,forge,bolts_obsidian,12,25,30,True,False,0,1,75,16,obsidian_shard resin timber,0,0,17,60,smuggler,2,7.000,False,17.000
+neutral,f_throwing_knives,forge,throwing_knives,5,5,30,True,True,0,1,60,4,iron_ingot leather_scraps,0,0,17,20,general,1,-12.000,True,-2.000
+neutral,f_scraps_pelt,forge,leather_scraps,3,0,30,True,True,0,1,30,3,wolf_pelt,0,0,8,6,smith,1,-5.000,False,0.000
+neutral,f_wyvern_jacket,forge,wyvern_scale_jacket,1,45,30,False,False,0,0,300,23,wyvern_scale wyvern_scale wyvern_scale wyvern_scale leather leather leather_scraps,0,0,94,480,smuggler,211,,True,
+neutral,f_red_dragon_armor,forge,red_dragon_armor,1,80,30,False,False,0,0,600,34,red_dragon_scale red_dragon_scale red_dragon_scale red_dragon_blood leather leather,0,0,560,3600,smuggler,1585,,False,
+neutral,f_green_dragon_armor,forge,green_dragon_armor,1,80,30,False,False,0,0,600,34,green_dragon_scale green_dragon_scale green_dragon_scale green_dragon_blood leather leather,0,0,560,3600,smuggler,1585,,False,
+neutral,f_blue_dragon_armor,forge,blue_dragon_armor,1,80,30,False,False,0,0,600,34,blue_dragon_scale blue_dragon_scale blue_dragon_scale blue_dragon_blood leather leather,0,0,560,3600,smuggler,1585,,False,
+neutral,f_white_dragon_armor,forge,white_dragon_armor,1,80,30,False,False,0,0,600,34,white_dragon_scale white_dragon_scale white_dragon_scale white_dragon_blood leather leather,0,0,560,3600,smuggler,1585,,False,
+neutral,f_sea_dragon_armor,forge,sea_dragon_armor,1,80,30,False,False,0,0,600,34,sea_dragon_scale sea_dragon_scale sea_dragon_scale sea_dragon_blood leather leather,0,0,560,3600,smuggler,1585,,False,
+neutral,f_bone_club,forge,bone_club,1,20,30,True,False,0,1,150,14,orox_horn orox_horn timber leather_scraps,0,0,74,130,smuggler,57,-17.000,True,25.000
+neutral,f_bone_dagger,forge,bone_dagger,1,25,30,True,False,0,1,120,16,mammoth_tusk leather_scraps,0,0,152,140,smuggler,61,-91.000,True,-6.000
+neutral,f_bone_spear,forge,bone_spear,1,30,30,True,False,0,1,150,18,mammoth_tusk timber timber leather_scraps,0,0,156,170,smuggler,74,-82.000,True,5.000
+neutral,f_bone_axe,forge,bone_axe,1,30,30,True,False,0,1,180,18,rhino_horn rhino_horn timber leather_scraps,0,0,184,180,smuggler,79,-105.000,True,-1.000
+neutral,f_horn_shield,forge,horn_shield,1,30,30,True,False,0,1,180,18,rhino_horn orox_horn timber leather,0,0,137,160,smuggler,70,-67.000,True,11.000
+neutral,f_horned_helm,forge,horned_helm,1,35,30,False,False,0,0,180,19,rogodziob_horn orox_horn orox_horn leather,0,0,200,300,smuggler,132,,False,
+neutral,f_bone_armor,forge,bone_armor,1,40,30,False,False,0,0,300,21,mammoth_tusk mammoth_tusk mammoth_fur leather leather,0,0,365,440,smuggler,193,,True,
+neutral,r_rune_master_fire,forge,rune_master_fire,1,70,30,False,False,0,0,240,31,rune_stone ruby_heart obsidian_shard,0,0,2042,3200,smuggler,1409,,False,
+neutral,r_rune_master_ice,forge,rune_master_ice,1,70,30,False,False,0,0,240,31,rune_stone diamond_heart szronica_heart,0,0,2065,3200,smuggler,1409,,False,
+neutral,r_rune_master_air,forge,rune_master_air,1,70,30,False,False,0,0,240,31,rune_stone sapphire_heart silk,0,0,2050,3200,smuggler,1409,,False,
+neutral,r_rune_master_water,forge,rune_master_water,1,70,30,False,False,0,0,240,31,rune_stone aquamarine_heart holy_water,0,1,2044,3200,smuggler,1409,,False,
+neutral,r_rune_master_earth,forge,rune_master_earth,1,70,30,False,False,0,0,240,31,rune_stone emerald_heart drenir_heartwood,0,0,2120,3200,smuggler,1409,,False,
+expert,healing_potion,alchemy,healing_potion,1,0,70,True,False,2,0.949999988079071,40,0,milk_root bone_dust water,1,1,7,30,smuggler,18,10.150,True,13.150
+expert,greater_healing_potion,alchemy,greater_healing_potion,1,20,70,True,False,2,0.949999988079071,55,0,milk_root bone_dust water szarzyca_oil,1,1,19,65,smuggler,39,18.100,True,26.100
+expert,healing_ointment,alchemy,healing_ointment,1,0,70,True,False,2,0.949999988079071,30,0,milk_root animal_fat,0,0,6,15,smuggler,9,2.550,True,5.550
+expert,szarzyca_tea,alchemy,szarzyca_tea,1,0,70,True,False,2,0.949999988079071,15,0,szarzyca_leaf water,1,1,5,10,smuggler,6,0.750,True,2.750
+expert,szarzyca_ointment,alchemy,szarzyca_ointment,1,0,70,True,False,2,0.949999988079071,30,0,szarzyca_leaf animal_fat,0,0,6,14,smuggler,8,1.600,True,4.600
+expert,zimnica_tea,alchemy,zimnica_tea,1,0,70,True,False,2,0.949999988079071,15,0,zimnica_leaf water,1,1,5,10,smuggler,6,0.750,True,2.750
+expert,szarzyca_balm,alchemy,szarzyca_balm,1,20,70,True,False,2,0.949999988079071,40,0,szarzyca_oil animal_fat wax,0,0,16,35,smuggler,21,3.950,True,10.950
+expert,regen_potion,alchemy,regen_potion,1,30,70,True,False,2,0.949999988079071,60,0,pokutnik_resin milk_root honey water,1,1,49,65,smuggler,39,-11.900,False,8.100
+expert,miners_sleep,alchemy,miners_sleep,1,25,70,True,False,2,0.949999988079071,60,0,wargul_milk skalokorzen_powder honey salt,1,0,32,45,smuggler,27,-6.300,False,6.700
+expert,hydration_gel,alchemy,hydration_gel,1,15,70,True,False,2,0.949999988079071,50,0,skalokorzen_fibers honey salt water,0,1,14,25,smuggler,15,0.250,False,7.250
+expert,zmijorosl_ointment,alchemy,zmijorosl_ointment,1,5,70,True,False,2,0.949999988079071,30,0,zmijorosl_petal animal_fat,0,0,22,25,smuggler,15,-7.750,False,1.250
+expert,antidote,alchemy,antidote,1,5,70,True,False,2,0.949999988079071,45,0,zimnica_leaf milk_root alcohol blood_vial,1,2,13,30,smuggler,18,4.150,False,12.150
+expert,hasai_antitoxin,alchemy,hasai_antitoxin,1,30,70,True,False,2,0.949999988079071,60,0,hasai_saliva zimnica_root water,1,1,47,60,smuggler,36,-12.750,False,6.250
+expert,spider_antitoxin,alchemy,spider_antitoxin,1,15,70,True,False,2,0.949999988079071,50,0,spider_hemolymph zimnica_leaf water honey,1,1,24,35,smuggler,21,-4.000,False,6.000
+expert,innkeeper_grace,alchemy,innkeeper_grace,1,15,70,True,False,2,0.949999988079071,50,0,kurhaniec_bile zimnica_leaf honey water,1,1,21,25,smuggler,15,-6.700,False,2.300
+expert,last_chance,alchemy,last_chance,1,60,70,True,False,2,0.6499999761581421,85,28,green_dragon_bile spider_hemolymph zimnica_root alcohol blood_vial,1,2,176,230,smuggler,139,-85.300,False,-13.300
+expert,sleep_elixir,alchemy,sleep_elixir,1,5,70,True,False,2,0.949999988079071,45,0,wolfflower_petals viper_tongue_leaf honey water,1,1,15,25,smuggler,15,-0.700,True,5.300
+expert,sleep_tea,alchemy,sleep_tea,1,0,70,True,False,2,0.949999988079071,15,0,viper_tongue_leaf water,1,1,6,12,smuggler,7,0.700,True,2.700
+expert,sleep_powder,alchemy,sleep_powder,1,20,70,True,False,2,0.949999988079071,75,0,wolfflower_pollen viper_tongue_root ash_powder,0,0,15,35,smuggler,21,4.950,False,10.950
+expert,calm_elixir,alchemy,calm_elixir,1,15,70,True,False,2,0.949999988079071,50,0,viper_tongue_leaf szarzyca_root honey water,1,1,16,30,smuggler,18,1.150,False,8.150
+expert,dream_gate,alchemy,dream_gate,1,45,70,True,False,2,0.875,75,12,thief_wing viper_tongue_leaf honey water,1,1,120,180,smuggler,109,-24.500,False,23.500
+expert,echo_past,alchemy,echo_past,1,50,70,True,False,2,0.7999999523162842,80,16,thief_brain noctus_nectar honey water,1,1,190,220,smuggler,133,-83.400,False,-8.400
+expert,prophetic_dream,alchemy,prophetic_dream,1,60,70,True,False,2,0.6499999761581421,85,28,thief_wing zludokwiat_nectar noctus_nectar honey,1,0,190,260,smuggler,158,-86.950,False,-10.950
+expert,elixir_awareness,alchemy,elixir_awareness,1,15,70,True,False,2,0.949999988079071,50,0,wargul_nose resin alcohol,1,1,26,75,smuggler,45,16.800,False,28.800
+expert,night_essence,alchemy,night_essence,1,10,70,True,False,2,0.949999988079071,50,0,modrzenica_pollen bat_eye honey,1,0,25,45,smuggler,27,0.700,True,11.700
+expert,vigilance_elixir,alchemy,vigilance_elixir,1,30,70,True,False,2,0.949999988079071,60,0,czerwiec_powder wargul_nose honey water,1,1,47,105,smuggler,63,12.900,False,31.900
+expert,glow_paint,alchemy,glow_paint,1,10,70,True,False,2,0.949999988079071,35,0,mushroom_glow alcohol resin,0,1,13,30,smuggler,18,4.100,False,12.100
+expert,glow_ink,alchemy,glow_ink,1,10,70,True,False,2,0.949999988079071,35,0,mushroom_glow alcohol water,0,2,10,35,smuggler,21,9.950,False,15.950
+expert,szelma_draught,alchemy,szelma_draught,1,10,70,True,False,2,0.949999988079071,50,0,szelma_extract honey water,1,1,30,60,smuggler,36,4.250,True,16.250
+expert,illusion_smoke,alchemy,illusion_smoke,1,25,70,True,False,2,0.949999988079071,80,0,zludokwiat_stamens ash_powder resin,0,0,39,45,smuggler,27,-13.350,False,2.650
+expert,illusion_elixir,alchemy,illusion_elixir,1,35,70,True,False,2,0.949999988079071,65,3,zludokwiat_nectar szelma_extract honey alcohol,1,1,72,90,smuggler,54,-20.650,False,9.350
+expert,masking_ink,alchemy,masking_ink,1,25,70,True,False,2,0.949999988079071,40,0,zludokwiat_petals alcohol resin,0,1,35,80,smuggler,48,10.600,False,26.600
+expert,false_memories,alchemy,false_memories,1,55,70,True,False,2,0.7250000238418579,80,22,thief_wing zludokwiat_stamens szelma_extract honey,1,0,175,200,smuggler,121,-87.000,False,-17.000
+expert,paralyzing_gas,alchemy,paralyzing_gas,1,10,70,True,False,2,0.949999988079071,70,0,zastojnica_spores ash_powder bone_dust,1,0,16,35,smuggler,21,4.000,False,10.000
+expert,paralyzing_capsule,alchemy,paralyzing_capsule,1,30,70,True,False,2,0.949999988079071,80,0,zastojnica_spores zastojnica_skin wax resin,0,0,27,60,smuggler,36,7.200,False,19.200
+expert,spider_venom,alchemy,spider_venom,1,10,70,True,False,2,0.949999988079071,50,0,spider_venom_gland resin water,1,1,24,30,smuggler,18,-6.850,False,3.150
+expert,hasai_venom,alchemy,hasai_venom,1,25,70,True,False,2,0.949999988079071,65,0,hasai_gland resin water,1,1,59,90,smuggler,54,-7.650,False,16.350
+expert,scorpion_venom,alchemy,scorpion_venom,1,20,70,True,False,2,0.949999988079071,60,0,scorpion_gland resin water,1,1,39,60,smuggler,36,-4.750,True,11.250
+expert,zmijorosl_venom,alchemy,zmijorosl_venom,1,15,70,True,False,2,0.949999988079071,55,0,zmijorosl_seeds resin water,1,1,19,45,smuggler,27,6.700,False,14.700
+expert,wolf_poison,alchemy,wolf_poison,1,5,70,True,False,2,0.949999988079071,50,0,wolfflower_petals resin water,1,1,9,25,smuggler,15,5.300,True,9.300
+expert,last_breath,alchemy,last_breath,1,20,70,True,False,2,0.949999988079071,60,0,zlamaniec_leaf oak_bark water,1,1,17,70,smuggler,42,22.950,True,29.950
+expert,blood_salve,alchemy,blood_salve,1,15,70,True,False,2,0.949999988079071,55,0,zlamaniec_leaf animal_fat,0,0,16,35,smuggler,21,3.950,True,10.950
+expert,mycelium_touch,alchemy,mycelium_touch,1,40,70,True,False,2,0.949999988079071,90,7,mykari_mycelium szelma_root alcohol resin,0,1,70,80,smuggler,48,-24.400,False,5.600
+expert,second_life_salve,alchemy,second_life_salve,1,50,70,True,False,2,0.7999999523162842,55,16,mykari_spores mykari_mycelium blood_vial wax,0,1,134,300,smuggler,182,11.600,False,66.600
+expert,acid_all,alchemy,acid_all,1,35,70,True,False,2,0.949999988079071,85,3,wargul_acid zmijorosl_nectar resin,1,0,59,120,smuggler,72,9.450,False,33.450
+expert,rust_ointment,alchemy,rust_ointment,1,10,70,True,False,2,0.949999988079071,70,0,rdzawnik_spores animal_fat,0,0,11,20,smuggler,12,0.400,False,5.400
+expert,corroding_paste,alchemy,corroding_paste,1,20,70,True,False,2,0.949999988079071,75,0,rdzawnik_sap wax resin,0,0,17,30,smuggler,18,0.100,False,8.100
+expert,dragon_acid,alchemy,dragon_acid,1,70,70,True,False,2,0.5,110,31,green_dragon_glands zmijorosl_nectar resin,1,0,259,300,smuggler,182,-167.500,False,-64.500
+expert,rock_eater,alchemy,rock_eater,1,30,70,True,False,2,0.949999988079071,70,0,wargul_acid water resin,1,1,34,60,smuggler,36,0.250,False,14.250
+expert,alchemical_fire,alchemy,alchemical_fire,1,5,70,True,False,2,0.949999988079071,65,0,sulfur animal_fat alcohol,1,1,8,25,smuggler,15,6.300,True,11.300
+expert,flash_bomb,alchemy,flash_bomb,1,20,70,True,False,2,0.949999988079071,75,0,migotnik_bladder sulfur wax,0,0,19,45,smuggler,27,6.650,True,15.650
+expert,wrzatnik_foam,alchemy,wrzatnik_foam,1,20,70,True,False,2,0.949999988079071,75,0,wrzatnik_glands resin water,0,1,28,40,smuggler,24,-5.200,True,6.800
+expert,dragon_fire,alchemy,dragon_fire,1,70,70,True,False,2,0.5,110,31,red_dragon_glands sulfur alcohol,1,1,236,280,smuggler,170,-150.500,False,-55.500
+expert,dragon_frost,alchemy,dragon_frost,1,70,70,True,False,2,0.5,110,31,white_dragon_glands salt water,1,1,233,290,smuggler,176,-144.500,False,-52.500
+expert,dragon_oil,alchemy,dragon_oil,1,70,70,True,False,2,0.5,100,31,red_dragon_glands animal_fat resin,1,0,236,280,smuggler,170,-150.500,False,-56.500
+expert,miners_glue,alchemy,miners_glue,1,15,70,True,False,2,0.949999988079071,40,0,snail_slime spider_silk_gland resin,0,0,29,40,smuggler,24,-6.200,False,6.800
+expert,viper_bond,alchemy,viper_bond,1,20,70,True,False,2,0.949999988079071,40,0,zmijorosl_fibers snail_slime resin,0,0,23,45,smuggler,27,2.650,False,13.650
+expert,sun_salve,alchemy,sun_salve,1,10,70,True,False,2,0.949999988079071,35,0,kurhaniec_fat wax salt,0,0,14,25,smuggler,15,0.250,False,6.250
+expert,mirror_salve,alchemy,mirror_salve,1,20,70,True,False,2,0.949999988079071,40,0,tarczogrzbiet_powder animal_fat wax,0,0,22,40,smuggler,24,0.800,True,9.800
+expert,fireproof_salve,alchemy,fireproof_salve,1,25,70,True,False,2,0.949999988079071,40,0,tarczogrzbiet_powder animal_fat wax,0,0,22,60,smuggler,36,12.200,True,21.200
+expert,acidproof_salve,alchemy,acidproof_salve,1,50,70,True,False,2,0.7999999523162842,55,16,wargul_acid wax animal_fat,0,0,34,95,smuggler,57,11.600,False,25.600
+expert,insulating_salve,alchemy,insulating_salve,1,50,70,True,False,2,0.7999999523162842,55,16,blue_dragon_scale wax animal_fat,0,0,124,160,smuggler,97,-46.400,False,3.600
+expert,frost_salve,alchemy,frost_salve,1,15,70,True,False,2,0.949999988079071,40,0,szronica_scale animal_fat wax,0,0,16,50,smuggler,30,12.500,False,19.500
+expert,hibernation_elixir,alchemy,hibernation_elixir,1,60,70,True,False,2,0.6499999761581421,85,28,szronica_scale szronica_heart honey salt,1,0,54,85,smuggler,51,-20.500,False,1.500
+expert,depth_potion,alchemy,depth_potion,1,60,70,True,False,2,0.6499999761581421,85,28,sea_dragon_scale sea_dragon_blood salt water,1,1,303,360,smuggler,219,-160.300,False,-40.300
+expert,thunder_oil,alchemy,thunder_oil,1,65,70,True,False,2,0.574999988079071,95,29,blue_dragon_organ blue_dragon_blood resin,1,0,484,550,smuggler,334,-291.525,False,-100.525
+expert,storm_blood,alchemy,storm_blood,1,60,70,True,False,2,0.6499999761581421,85,28,blue_dragon_blood alcohol salt,1,1,185,200,smuggler,121,-106.000,False,-32.000
+expert,blessed_elixir,alchemy,blessed_elixir,1,20,70,True,False,2,0.949999988079071,55,0,noctus_flower ash_powder priest_tears water,1,1,62,80,smuggler,48,-16.350,True,7.650
+expert,magic_incense,alchemy,magic_incense,1,25,70,True,False,2,0.949999988079071,60,0,noctus_flower resin priest_tears ash_powder,0,0,64,70,smuggler,42,-24.100,True,1.900
+expert,desert_whisper,alchemy,desert_whisper,1,35,70,True,False,2,0.949999988079071,65,3,piaskun_sand noctus_nectar alcohol,1,1,78,120,smuggler,72,-9.550,False,22.450
+expert,earth_weight,alchemy,earth_weight,1,35,70,True,False,2,0.949999988079071,65,3,skamielec_crystal skalokorzen_powder honey water,1,1,60,120,smuggler,72,8.450,False,32.450
+expert,stoneskin_salve,alchemy,stoneskin_salve,1,30,70,True,False,2,0.949999988079071,45,0,skamielec_crystal skalokorzen_powder animal_fat wax,0,0,59,90,smuggler,54,-7.700,False,16.300
+expert,luck_elixir,alchemy,luck_elixir,1,50,70,True,False,2,0.7999999523162842,80,16,peszak_whisker willow_leaf noctus_nectar honey,1,0,660,625,smuggler,379,-356.600,False,-96.600
+expert,essence_fire,alchemy,essence_fire,1,70,70,True,False,2,0.5,480,38,ruby_heart red_dragon_blood noctus_flower alcohol,1,1,2213,5000,smuggler,3037,-694.000,False,176.000
+expert,essence_earth,alchemy,essence_earth,1,70,70,True,False,2,0.5,480,38,emerald_heart green_dragon_blood water,1,1,2181,5000,smuggler,3037,-662.000,False,194.000
+expert,essence_storm,alchemy,essence_storm,1,70,70,True,False,2,0.5,480,38,sapphire_heart blue_dragon_blood noctus_nectar alcohol,1,1,2218,5000,smuggler,3037,-699.000,False,173.000
+expert,essence_frost,alchemy,essence_frost,1,70,70,True,False,2,0.5,480,38,diamond_heart white_dragon_blood salt water,1,1,2183,5000,smuggler,3037,-664.000,False,193.000
+expert,essence_water,alchemy,essence_water,1,70,70,True,False,2,0.5,480,38,aquamarine_heart sea_dragon_blood salt water,1,1,2183,5000,smuggler,3037,-664.000,False,193.000
+expert,f_iron_ingot,forge,iron_ingot,1,0,70,True,True,0,1,60,0,iron_ore coal,0,0,9,15,smuggler,9,0.000,False,5.000
+expert,f_steel_ingot,forge,steel_ingot,1,10,70,True,True,0,1,90,0,iron_ingot iron_ingot coal,0,0,33,35,smuggler,21,-12.000,True,2.000
+expert,f_red_steel,forge,red_steel_ingot,1,40,70,True,False,0,1,180,7,red_ore red_ore coal czerwiec_powder,0,0,105,140,smuggler,84,-21.000,False,22.000
+expert,f_steel_sword,forge,steel_sword,1,15,70,True,True,2,1,180,0,steel_ingot steel_ingot leather,0,0,80,95,smuggler,57,-23.000,True,9.000
+expert,f_warhammer,forge,warhammer,1,20,70,True,True,2,1,180,0,steel_ingot steel_ingot timber leather_scraps,0,0,74,110,smuggler,66,-8.000,True,22.000
+expert,f_steel_dagger,forge,steel_dagger,1,10,70,True,True,2,1,90,0,steel_ingot leather_scraps,0,0,37,50,smuggler,30,-7.000,True,8.000
+expert,f_iron_shield,forge,iron_shield,1,10,70,True,True,2,1,150,0,iron_ingot iron_ingot leather,0,0,40,65,smuggler,39,-1.000,True,15.000
+expert,f_spear,forge,spear,1,5,70,True,True,2,1,90,0,iron_ingot timber,0,0,17,30,smuggler,18,1.000,True,8.000
+expert,f_iron_helm,forge,iron_helm,1,10,70,True,True,2,1,120,0,iron_ingot leather,0,0,25,45,smuggler,27,2.000,True,12.000
+expert,f_gambeson,forge,gambeson,1,5,70,True,True,2,1,120,0,cloth cloth cloth leather_scraps,0,0,11,30,smuggler,18,7.000,True,14.000
+expert,f_chainmail,forge,chainmail,1,20,70,True,True,2,1,360,0,iron_ingot iron_ingot iron_ingot leather,0,0,55,140,smuggler,84,29.000,True,51.000
+expert,f_plate_greaves,forge,plate_greaves,1,30,70,True,False,2,1,240,0,steel_ingot steel_ingot leather,0,0,80,160,smuggler,97,17.000,True,49.000
+expert,f_steel_breastplate,forge,steel_breastplate,1,40,70,True,False,2,1,360,7,steel_ingot steel_ingot steel_ingot leather,0,0,115,380,smuggler,231,116.000,True,162.000
+expert,f_red_sword,forge,red_steel_sword,1,45,70,True,False,2,1,240,12,red_steel_ingot red_steel_ingot leather,0,0,290,420,smuggler,255,-35.000,True,81.000
+expert,f_red_plate,forge,red_steel_plate,1,55,70,True,False,2,1,480,22,red_steel_ingot red_steel_ingot red_steel_ingot red_steel_ingot leather,0,0,570,950,smuggler,577,7.000,True,235.000
+expert,f_red_dagger,forge,red_steel_dagger,1,40,70,True,False,2,1,120,7,red_steel_ingot leather_scraps,0,0,142,240,smuggler,145,3.000,True,60.000
+expert,f_red_helm,forge,red_steel_helm,1,45,70,True,False,2,1,210,12,red_steel_ingot red_steel_ingot leather,0,0,290,320,smuggler,194,-96.000,True,20.000
+expert,f_red_shield,forge,red_steel_shield,1,45,70,True,False,2,1,240,12,red_steel_ingot red_steel_ingot timber leather,0,0,292,380,smuggler,231,-61.000,True,56.000
+expert,f_red_axe,forge,red_steel_axe,1,50,70,True,False,2,1,240,16,red_steel_ingot red_steel_ingot timber leather_scraps,0,0,284,460,smuggler,279,-5.000,True,109.000
+expert,f_red_greaves,forge,red_steel_greaves,1,50,70,True,False,2,1,300,16,red_steel_ingot red_steel_ingot red_steel_ingot leather,0,0,430,700,smuggler,425,-5.000,True,167.000
+expert,f_sun_shield,forge,sun_shield,1,35,70,True,False,2,1,180,3,tarczogrzbiet_plate tarczogrzbiet_plate tarczogrzbiet_plate leather,0,0,190,520,smuggler,315,125.000,False,201.000
+expert,f_sun_armor,forge,sun_armor,1,45,70,True,False,2,1,300,12,tarczogrzbiet_plate tarczogrzbiet_plate tarczogrzbiet_plate tarczogrzbiet_plate tarczogrzbiet_plate leather,0,0,310,780,smuggler,474,164.000,False,288.000
+expert,f_sun_helm,forge,sun_helm,1,35,70,True,False,2,1,150,3,tarczogrzbiet_plate tarczogrzbiet_plate leather,0,0,130,420,smuggler,255,125.000,False,177.000
+expert,f_sun_greaves,forge,sun_greaves,1,35,70,True,False,2,1,180,3,tarczogrzbiet_plate tarczogrzbiet_plate leather,0,0,130,520,smuggler,315,185.000,False,237.000
+expert,f_zmijorosl_armor,forge,zmijorosl_armor,1,35,70,True,False,2,1,240,3,zmijorosl_petal zmijorosl_petal zmijorosl_petal leather_jacket resin,0,0,91,320,smuggler,194,103.000,False,140.000
+expert,f_leather,forge,leather,1,0,70,True,True,0,1,120,0,leather_scraps leather_scraps salt,0,0,6,10,smuggler,6,0.000,True,3.000
+expert,f_fur_cloak,forge,fur_cloak,1,5,70,True,True,2,1,120,0,wolf_pelt wolf_pelt leather,0,0,26,60,smuggler,36,10.000,False,22.000
+expert,f_arrows,forge,arrows,20,0,70,True,True,0,1,60,0,resin leather_scraps bone_shards,0,0,6,20,smith,1,14.000,False,17.000
+expert,f_bolts,forge,bolts,15,5,70,True,True,0,1,60,0,resin iron_ingot,0,0,18,30,smith,1,-3.000,True,5.000
+expert,f_morgras_sword,forge,morgras_sword,1,30,70,True,False,2,1,180,0,obsidian_shard obsidian_shard obsidian_shard drenir_heartwood,0,0,126,170,smuggler,103,-23.000,False,28.000
+expert,f_lockpick,forge,lockpick,3,5,70,True,True,0,1,45,0,iron_ingot,0,0,15,18,smith,3,-6.000,True,0.000
+expert,f_crossbow,forge,crossbow,1,30,70,True,True,2,1,180,0,timber steel_ingot leather,0,0,47,125,smuggler,75,28.000,True,47.000
+expert,f_repair_kit,forge,repair_kit,1,10,70,True,True,0,1,45,0,iron_ingot leather_scraps animal_fat,0,0,19,25,smuggler,15,-4.000,True,4.000
+expert,r_rune_ember,forge,rune_ember,1,30,70,True,False,0,1,90,0,rune_stone migotnik_bladder sulfur,0,0,47,160,smuggler,97,50.000,True,70.000
+expert,r_rune_frost,forge,rune_frost,1,30,70,True,False,0,1,90,0,rune_stone szronica_scale salt,0,0,44,160,smuggler,97,53.000,False,71.000
+expert,r_rune_storm,forge,rune_storm,1,40,70,True,False,0,1,90,7,rune_stone migotnik_bladder iron_ingot,0,0,59,180,smuggler,109,50.000,True,74.000
+expert,r_rune_edge,forge,rune_edge,1,35,70,True,False,0,1,90,3,rune_stone steel_ingot obsidian_shard,0,0,77,140,smuggler,84,7.000,False,38.000
+expert,r_rune_blood,forge,rune_blood,1,50,70,True,False,0,1,90,16,rune_stone blood_vial zlamaniec_leaf,0,1,46,220,smuggler,133,87.000,False,107.000
+expert,r_rune_guard,forge,rune_guard,1,25,70,True,False,0,1,90,0,rune_stone iron_ingot oak_bark,0,0,47,150,smuggler,91,44.000,True,63.000
+expert,r_rune_hearth,forge,rune_hearth,1,30,70,True,False,0,1,90,0,rune_stone ash_powder animal_fat,0,0,33,140,smuggler,84,51.000,True,64.000
+expert,r_rune_life,forge,rune_life,1,40,70,True,False,0,1,90,7,rune_stone milk_root szarzyca_oil,0,0,46,180,smuggler,109,63.000,True,82.000
+expert,r_rune_endurance,forge,rune_endurance,1,20,70,True,False,0,1,90,0,rune_stone iron_ingot resin,0,0,48,120,smuggler,72,24.000,True,44.000
+expert,c_meat,cooking,cooked_meat,1,0,70,True,True,0,1,20,0,raw_meat,0,0,2,6,inn,3,1.000,False,2.000
+expert,c_ration,cooking,ration,3,0,70,True,True,0,1,60,0,raw_meat bread salt,0,0,6,9,inn,1,-3.000,False,0.000
+expert,c_fish,cooking,smoked_szronica,1,35,70,True,True,0,1,35,3,szronica_fin salt,0,0,14,15,smuggler,9,-5.000,True,1.000
+expert,c_fish_soup,cooking,fish_soup,2,40,70,True,True,0,1,35,7,szronica_fin water bread salt,0,1,16,18,smuggler,5,-6.000,True,1.000
+expert,c_date_sweets,cooking,date_sweets,2,30,70,True,True,0,1,20,0,dates dates honey,0,0,12,12,inn,3,-6.000,True,0.000
+expert,c_apple_compote,cooking,apple_compote,2,15,70,True,True,0,1,20,0,apple apple water honey,0,1,6,8,wine,2,-2.000,False,0.000
+expert,c_lard_toast,cooking,lard_toast,1,0,70,True,True,0,1,10,0,bread animal_fat,0,0,4,4,wine,2,-2.000,True,0.000
+expert,c_dried_meat,cooking,dried_meat,2,35,70,True,True,0,1,75,3,raw_meat salt,0,0,4,10,smuggler,3,2.000,False,4.000
+expert,c_broth,cooking,broth,2,25,70,True,True,0,1,60,0,raw_meat water salt animal_fat,0,1,6,8,wine,2,-2.000,False,1.000
+expert,c_morgras_soup,cooking,morgras_soup,2,50,70,True,False,0,1,70,16,wargul_milk water skalokorzen_fibers skalokorzen_fibers,0,1,31,36,smuggler,11,-9.000,False,5.000
+expert,thadwen_sun_balm,alchemy,thadwen_sun_balm,1,15,70,True,False,2,0.949999988079071,40,0,honey tarczogrzbiet_powder water,0,1,22,45,smuggler,27,3.650,True,12.650
+expert,f_silver_dagger,forge,silver_dagger,1,15,70,True,False,2,1,120,0,steel_ingot silver_ore coal leather_scraps,0,0,65,120,smuggler,72,7.000,False,34.000
+expert,f_silver_sword,forge,silver_sword,1,20,70,True,False,2,1,120,0,steel_ingot steel_ingot silver_ore coal leather,0,0,108,200,smuggler,121,13.000,False,57.000
+expert,f_troll_hide_jacket,forge,troll_hide_jacket,1,20,70,True,True,2,1,120,0,troll_hide troll_hide leather resin,0,0,73,180,smuggler,109,36.000,False,66.000
+expert,r_rune_end,forge,rune_end,1,40,70,True,False,0,1,90,7,rune_stone lich_phylactery,0,0,530,720,smuggler,437,-93.000,False,116.000
+expert,f_arrows_kurhaniec,forge,arrows_kurhaniec,15,15,70,True,True,0,1,60,0,kurhaniec_feathers timber iron_ingot,0,0,32,45,smith,1,-17.000,False,-4.000
+expert,f_arrows_bodkin,forge,arrows_bodkin,15,20,70,True,True,0,1,60,0,steel_ingot resin leather_scraps,0,0,40,45,smith,1,-25.000,True,-8.000
+expert,f_arrows_obsidian,forge,arrows_obsidian,15,25,70,True,False,0,1,75,0,obsidian_shard resin leather_scraps,0,0,17,60,smith_master,2,13.000,False,21.000
+expert,f_bolts_kurhaniec,forge,bolts_kurhaniec,12,15,70,True,True,0,1,60,0,kurhaniec_feathers timber iron_ingot,0,0,32,48,smith_master,2,-8.000,False,5.000
+expert,f_bolts_steel,forge,bolts_steel,12,20,70,True,True,0,1,60,0,steel_ingot resin,0,0,38,48,smith_master,2,-14.000,True,2.000
+expert,f_bolts_obsidian,forge,bolts_obsidian,12,25,70,True,False,0,1,75,0,obsidian_shard resin timber,0,0,17,60,smuggler,3,19.000,False,27.000
+expert,f_throwing_knives,forge,throwing_knives,5,5,70,True,True,0,1,60,0,iron_ingot leather_scraps,0,0,17,20,alchemist_guild,2,-7.000,True,0.000
+expert,f_scraps_pelt,forge,leather_scraps,3,0,70,True,True,0,1,30,0,wolf_pelt,0,0,8,6,smith,1,-5.000,False,-1.000
+expert,f_wyvern_jacket,forge,wyvern_scale_jacket,1,45,70,True,False,2,1,300,12,wyvern_scale wyvern_scale wyvern_scale wyvern_scale leather leather leather_scraps,0,0,94,480,smuggler,291,197.000,True,234.000
+expert,f_red_dragon_armor,forge,red_dragon_armor,1,80,70,False,False,2,0,600,34,red_dragon_scale red_dragon_scale red_dragon_scale red_dragon_blood leather leather,0,0,560,3600,smuggler,2187,,False,
+expert,f_green_dragon_armor,forge,green_dragon_armor,1,80,70,False,False,2,0,600,34,green_dragon_scale green_dragon_scale green_dragon_scale green_dragon_blood leather leather,0,0,560,3600,smuggler,2187,,False,
+expert,f_blue_dragon_armor,forge,blue_dragon_armor,1,80,70,False,False,2,0,600,34,blue_dragon_scale blue_dragon_scale blue_dragon_scale blue_dragon_blood leather leather,0,0,560,3600,smuggler,2187,,False,
+expert,f_white_dragon_armor,forge,white_dragon_armor,1,80,70,False,False,2,0,600,34,white_dragon_scale white_dragon_scale white_dragon_scale white_dragon_blood leather leather,0,0,560,3600,smuggler,2187,,False,
+expert,f_sea_dragon_armor,forge,sea_dragon_armor,1,80,70,False,False,2,0,600,34,sea_dragon_scale sea_dragon_scale sea_dragon_scale sea_dragon_blood leather leather,0,0,560,3600,smuggler,2187,,False,
+expert,f_bone_club,forge,bone_club,1,20,70,True,False,2,1,150,0,orox_horn orox_horn timber leather_scraps,0,0,74,130,smuggler,78,4.000,True,34.000
+expert,f_bone_dagger,forge,bone_dagger,1,25,70,True,False,2,1,120,0,mammoth_tusk leather_scraps,0,0,152,140,smuggler,84,-68.000,True,-8.000
+expert,f_bone_spear,forge,bone_spear,1,30,70,True,False,2,1,150,0,mammoth_tusk timber timber leather_scraps,0,0,156,170,smuggler,103,-53.000,True,9.000
+expert,f_bone_axe,forge,bone_axe,1,30,70,True,False,2,1,180,0,rhino_horn rhino_horn timber leather_scraps,0,0,184,180,smuggler,109,-75.000,True,-1.000
+expert,f_horn_shield,forge,horn_shield,1,30,70,True,False,2,1,180,0,rhino_horn orox_horn timber leather,0,0,137,160,smuggler,97,-40.000,True,15.000
+expert,f_horned_helm,forge,horned_helm,1,35,70,True,False,2,1,180,3,rogodziob_horn orox_horn orox_horn leather,0,0,200,300,smuggler,182,-18.000,False,62.000
+expert,f_bone_armor,forge,bone_armor,1,40,70,True,False,2,1,300,7,mammoth_tusk mammoth_tusk mammoth_fur leather leather,0,0,365,440,smuggler,267,-98.000,True,46.000
+expert,r_rune_master_fire,forge,rune_master_fire,1,70,70,True,False,0,1,240,31,rune_stone ruby_heart obsidian_shard,0,0,2042,3200,smuggler,1944,-98.000,False,704.000
+expert,r_rune_master_ice,forge,rune_master_ice,1,70,70,True,False,0,1,240,31,rune_stone diamond_heart szronica_heart,0,0,2065,3200,smuggler,1944,-121.000,False,690.000
+expert,r_rune_master_air,forge,rune_master_air,1,70,70,True,False,0,1,240,31,rune_stone sapphire_heart silk,0,0,2050,3200,smuggler,1944,-106.000,False,699.000
+expert,r_rune_master_water,forge,rune_master_water,1,70,70,True,False,0,1,240,31,rune_stone aquamarine_heart holy_water,0,1,2044,3200,smuggler,1944,-100.000,False,703.000
+expert,r_rune_master_earth,forge,rune_master_earth,1,70,70,True,False,0,1,240,31,rune_stone emerald_heart drenir_heartwood,0,0,2120,3200,smuggler,1944,-176.000,False,657.000
+renown,healing_potion,alchemy,healing_potion,1,0,70,True,False,2,0.949999988079071,40,0,milk_root bone_dust water,1,1,7,30,smuggler,15,7.300,True,10.300
+renown,greater_healing_potion,alchemy,greater_healing_potion,1,20,70,True,False,2,0.949999988079071,55,0,milk_root bone_dust water szarzyca_oil,1,1,19,65,smuggler,33,12.400,True,21.400
+renown,healing_ointment,alchemy,healing_ointment,1,0,70,True,False,2,0.949999988079071,30,0,milk_root animal_fat,0,0,6,15,smuggler,7,0.650,True,3.650
+renown,szarzyca_tea,alchemy,szarzyca_tea,1,0,70,True,False,2,0.949999988079071,15,0,szarzyca_leaf water,1,1,5,10,smuggler,5,-0.200,True,1.800
+renown,szarzyca_ointment,alchemy,szarzyca_ointment,1,0,70,True,False,2,0.949999988079071,30,0,szarzyca_leaf animal_fat,0,0,6,14,smuggler,7,0.650,True,3.650
+renown,zimnica_tea,alchemy,zimnica_tea,1,0,70,True,False,2,0.949999988079071,15,0,zimnica_leaf water,1,1,5,10,smuggler,5,-0.200,True,1.800
+renown,szarzyca_balm,alchemy,szarzyca_balm,1,20,70,True,False,2,0.949999988079071,40,0,szarzyca_oil animal_fat wax,0,0,16,35,smuggler,18,1.100,True,9.100
+renown,regen_potion,alchemy,regen_potion,1,30,70,True,False,2,0.949999988079071,60,0,pokutnik_resin milk_root honey water,1,1,49,65,smuggler,33,-17.600,False,5.400
+renown,miners_sleep,alchemy,miners_sleep,1,25,70,True,False,2,0.949999988079071,60,0,wargul_milk skalokorzen_powder honey salt,1,0,32,45,smuggler,23,-10.100,False,5.900
+renown,hydration_gel,alchemy,hydration_gel,1,15,70,True,False,2,0.949999988079071,50,0,skalokorzen_fibers honey salt water,0,1,14,25,smuggler,12,-2.600,False,4.400
+renown,zmijorosl_ointment,alchemy,zmijorosl_ointment,1,5,70,True,False,2,0.949999988079071,30,0,zmijorosl_petal animal_fat,0,0,22,25,smuggler,12,-10.600,False,0.400
+renown,antidote,alchemy,antidote,1,5,70,True,False,2,0.949999988079071,45,0,zimnica_leaf milk_root alcohol blood_vial,1,2,13,30,smuggler,15,1.300,False,9.300
+renown,hasai_antitoxin,alchemy,hasai_antitoxin,1,30,70,True,False,2,0.949999988079071,60,0,hasai_saliva zimnica_root water,1,1,47,60,smuggler,30,-18.450,False,3.550
+renown,spider_antitoxin,alchemy,spider_antitoxin,1,15,70,True,False,2,0.949999988079071,50,0,spider_hemolymph zimnica_leaf water honey,1,1,24,35,smuggler,18,-6.850,False,5.150
+renown,innkeeper_grace,alchemy,innkeeper_grace,1,15,70,True,False,2,0.949999988079071,50,0,kurhaniec_bile zimnica_leaf honey water,1,1,21,25,smuggler,12,-9.550,False,0.450
+renown,last_chance,alchemy,last_chance,1,60,70,True,False,2,0.6499999761581421,85,28,green_dragon_bile spider_hemolymph zimnica_root alcohol blood_vial,1,2,176,230,smuggler,118,-98.950,False,-10.950
+renown,sleep_elixir,alchemy,sleep_elixir,1,5,70,True,False,2,0.949999988079071,45,0,wolfflower_petals viper_tongue_leaf honey water,1,1,15,25,smuggler,12,-3.550,True,4.450
+renown,sleep_tea,alchemy,sleep_tea,1,0,70,True,False,2,0.949999988079071,15,0,viper_tongue_leaf water,1,1,6,12,smuggler,6,-0.250,True,2.750
+renown,sleep_powder,alchemy,sleep_powder,1,20,70,True,False,2,0.949999988079071,75,0,wolfflower_pollen viper_tongue_root ash_powder,0,0,15,35,smuggler,18,2.100,False,10.100
+renown,calm_elixir,alchemy,calm_elixir,1,15,70,True,False,2,0.949999988079071,50,0,viper_tongue_leaf szarzyca_root honey water,1,1,16,30,smuggler,15,-1.700,False,6.300
+renown,dream_gate,alchemy,dream_gate,1,45,70,True,False,2,0.875,75,12,thief_wing viper_tongue_leaf honey water,1,1,120,180,smuggler,93,-38.500,False,19.500
+renown,echo_past,alchemy,echo_past,1,50,70,True,False,2,0.7999999523162842,80,16,thief_brain noctus_nectar honey water,1,1,190,220,smuggler,113,-99.400,False,-7.400
+renown,prophetic_dream,alchemy,prophetic_dream,1,60,70,True,False,2,0.6499999761581421,85,28,thief_wing zludokwiat_nectar noctus_nectar honey,1,0,190,260,smuggler,134,-102.550,False,-11.550
+renown,elixir_awareness,alchemy,elixir_awareness,1,15,70,True,False,2,0.949999988079071,50,0,wargul_nose resin alcohol,1,1,26,75,smuggler,39,11.100,False,25.100
+renown,night_essence,alchemy,night_essence,1,10,70,True,False,2,0.949999988079071,50,0,modrzenica_pollen bat_eye honey,1,0,25,45,smuggler,23,-3.100,True,8.900
+renown,vigilance_elixir,alchemy,vigilance_elixir,1,30,70,True,False,2,0.949999988079071,60,0,czerwiec_powder wargul_nose honey water,1,1,47,105,smuggler,54,4.350,False,27.350
+renown,glow_paint,alchemy,glow_paint,1,10,70,True,False,2,0.949999988079071,35,0,mushroom_glow alcohol resin,0,1,13,30,smuggler,15,1.250,False,9.250
+renown,glow_ink,alchemy,glow_ink,1,10,70,True,False,2,0.949999988079071,35,0,mushroom_glow alcohol water,0,2,10,35,smuggler,18,7.100,False,13.100
+renown,szelma_draught,alchemy,szelma_draught,1,10,70,True,False,2,0.949999988079071,50,0,szelma_extract honey water,1,1,30,60,smuggler,30,-1.450,True,13.550
+renown,illusion_smoke,alchemy,illusion_smoke,1,25,70,True,False,2,0.949999988079071,80,0,zludokwiat_stamens ash_powder resin,0,0,39,45,smuggler,23,-17.150,False,1.850
+renown,illusion_elixir,alchemy,illusion_elixir,1,35,70,True,False,2,0.949999988079071,65,3,zludokwiat_nectar szelma_extract honey alcohol,1,1,72,90,smuggler,46,-28.250,False,7.750
+renown,masking_ink,alchemy,masking_ink,1,25,70,True,False,2,0.949999988079071,40,0,zludokwiat_petals alcohol resin,0,1,35,80,smuggler,41,3.950,False,22.950
+renown,false_memories,alchemy,false_memories,1,55,70,True,False,2,0.7250000238418579,80,22,thief_wing zludokwiat_stamens szelma_extract honey,1,0,175,200,smuggler,103,-100.050,False,-15.050
+renown,paralyzing_gas,alchemy,paralyzing_gas,1,10,70,True,False,2,0.949999988079071,70,0,zastojnica_spores ash_powder bone_dust,1,0,16,35,smuggler,18,1.150,False,8.150
+renown,paralyzing_capsule,alchemy,paralyzing_capsule,1,30,70,True,False,2,0.949999988079071,80,0,zastojnica_spores zastojnica_skin wax resin,0,0,27,60,smuggler,30,1.500,False,15.500
+renown,spider_venom,alchemy,spider_venom,1,10,70,True,False,2,0.949999988079071,50,0,spider_venom_gland resin water,1,1,24,30,smuggler,15,-9.700,False,2.300
+renown,hasai_venom,alchemy,hasai_venom,1,25,70,True,False,2,0.949999988079071,65,0,hasai_gland resin water,1,1,59,90,smuggler,46,-15.250,False,13.750
+renown,scorpion_venom,alchemy,scorpion_venom,1,20,70,True,False,2,0.949999988079071,60,0,scorpion_gland resin water,1,1,39,60,smuggler,30,-10.450,True,8.550
+renown,zmijorosl_venom,alchemy,zmijorosl_venom,1,15,70,True,False,2,0.949999988079071,55,0,zmijorosl_seeds resin water,1,1,19,45,smuggler,23,2.900,False,12.900
+renown,wolf_poison,alchemy,wolf_poison,1,5,70,True,False,2,0.949999988079071,50,0,wolfflower_petals resin water,1,1,9,25,smuggler,12,2.450,True,7.450
+renown,last_breath,alchemy,last_breath,1,20,70,True,False,2,0.949999988079071,60,0,zlamaniec_leaf oak_bark water,1,1,17,70,smuggler,36,17.250,True,25.250
+renown,blood_salve,alchemy,blood_salve,1,15,70,True,False,2,0.949999988079071,55,0,zlamaniec_leaf animal_fat,0,0,16,35,smuggler,18,1.100,True,9.100
+renown,mycelium_touch,alchemy,mycelium_touch,1,40,70,True,False,2,0.949999988079071,90,7,mykari_mycelium szelma_root alcohol resin,0,1,70,80,smuggler,41,-31.050,False,5.950
+renown,second_life_salve,alchemy,second_life_salve,1,50,70,True,False,2,0.7999999523162842,55,16,mykari_spores mykari_mycelium blood_vial wax,0,1,134,300,smuggler,155,-10.000,False,57.000
+renown,acid_all,alchemy,acid_all,1,35,70,True,False,2,0.949999988079071,85,3,wargul_acid zmijorosl_nectar resin,1,0,59,120,smuggler,62,-0.050,False,29.950
+renown,rust_ointment,alchemy,rust_ointment,1,10,70,True,False,2,0.949999988079071,70,0,rdzawnik_spores animal_fat,0,0,11,20,smuggler,10,-1.500,False,4.500
+renown,corroding_paste,alchemy,corroding_paste,1,20,70,True,False,2,0.949999988079071,75,0,rdzawnik_sap wax resin,0,0,17,30,smuggler,15,-2.750,False,6.250
+renown,dragon_acid,alchemy,dragon_acid,1,70,70,True,False,2,0.5,110,31,green_dragon_glands zmijorosl_nectar resin,1,0,259,300,smuggler,155,-181.000,False,-54.000
+renown,rock_eater,alchemy,rock_eater,1,30,70,True,False,2,0.949999988079071,70,0,wargul_acid water resin,1,1,34,60,smuggler,30,-5.450,False,11.550
+renown,alchemical_fire,alchemy,alchemical_fire,1,5,70,True,False,2,0.949999988079071,65,0,sulfur animal_fat alcohol,1,1,8,25,smuggler,12,3.450,True,8.450
+renown,flash_bomb,alchemy,flash_bomb,1,20,70,True,False,2,0.949999988079071,75,0,migotnik_bladder sulfur wax,0,0,19,45,smuggler,23,2.850,True,12.850
+renown,wrzatnik_foam,alchemy,wrzatnik_foam,1,20,70,True,False,2,0.949999988079071,75,0,wrzatnik_glands resin water,0,1,28,40,smuggler,21,-8.050,True,6.950
+renown,dragon_fire,alchemy,dragon_fire,1,70,70,True,False,2,0.5,110,31,red_dragon_glands sulfur alcohol,1,1,236,280,smuggler,144,-163.500,False,-47.500
+renown,dragon_frost,alchemy,dragon_frost,1,70,70,True,False,2,0.5,110,31,white_dragon_glands salt water,1,1,233,290,smuggler,150,-157.500,False,-44.500
+renown,dragon_oil,alchemy,dragon_oil,1,70,70,True,False,2,0.5,100,31,red_dragon_glands animal_fat resin,1,0,236,280,smuggler,144,-163.500,False,-48.500
+renown,miners_glue,alchemy,miners_glue,1,15,70,True,False,2,0.949999988079071,40,0,snail_slime spider_silk_gland resin,0,0,29,40,smuggler,21,-9.050,False,5.950
+renown,viper_bond,alchemy,viper_bond,1,20,70,True,False,2,0.949999988079071,40,0,zmijorosl_fibers snail_slime resin,0,0,23,45,smuggler,23,-1.150,False,10.850
+renown,sun_salve,alchemy,sun_salve,1,10,70,True,False,2,0.949999988079071,35,0,kurhaniec_fat wax salt,0,0,14,25,smuggler,12,-2.600,False,4.400
+renown,mirror_salve,alchemy,mirror_salve,1,20,70,True,False,2,0.949999988079071,40,0,tarczogrzbiet_powder animal_fat wax,0,0,22,40,smuggler,21,-2.050,True,8.950
+renown,fireproof_salve,alchemy,fireproof_salve,1,25,70,True,False,2,0.949999988079071,40,0,tarczogrzbiet_powder animal_fat wax,0,0,22,60,smuggler,30,6.500,True,17.500
+renown,acidproof_salve,alchemy,acidproof_salve,1,50,70,True,False,2,0.7999999523162842,55,16,wargul_acid wax animal_fat,0,0,34,95,smuggler,48,4.400,False,21.400
+renown,insulating_salve,alchemy,insulating_salve,1,50,70,True,False,2,0.7999999523162842,55,16,blue_dragon_scale wax animal_fat,0,0,124,160,smuggler,82,-58.400,False,1.600
+renown,frost_salve,alchemy,frost_salve,1,15,70,True,False,2,0.949999988079071,40,0,szronica_scale animal_fat wax,0,0,16,50,smuggler,25,7.750,False,15.750
+renown,hibernation_elixir,alchemy,hibernation_elixir,1,60,70,True,False,2,0.6499999761581421,85,28,szronica_scale szronica_heart honey salt,1,0,54,85,smuggler,44,-25.050,False,0.950
+renown,depth_potion,alchemy,depth_potion,1,60,70,True,False,2,0.6499999761581421,85,28,sea_dragon_scale sea_dragon_blood salt water,1,1,303,360,smuggler,186,-181.750,False,-35.750
+renown,thunder_oil,alchemy,thunder_oil,1,65,70,True,False,2,0.574999988079071,95,29,blue_dragon_organ blue_dragon_blood resin,1,0,484,550,smuggler,284,-320.275,False,-86.275
+renown,storm_blood,alchemy,storm_blood,1,60,70,True,False,2,0.6499999761581421,85,28,blue_dragon_blood alcohol salt,1,1,185,200,smuggler,103,-117.700,False,-27.700
+renown,blessed_elixir,alchemy,blessed_elixir,1,20,70,True,False,2,0.949999988079071,55,0,noctus_flower ash_powder priest_tears water,1,1,62,80,smuggler,41,-23.000,True,7.000
+renown,magic_incense,alchemy,magic_incense,1,25,70,True,False,2,0.949999988079071,60,0,noctus_flower resin priest_tears ash_powder,0,0,64,70,smuggler,36,-29.800,True,2.200
+renown,desert_whisper,alchemy,desert_whisper,1,35,70,True,False,2,0.949999988079071,65,3,piaskun_sand noctus_nectar alcohol,1,1,78,120,smuggler,62,-19.050,False,18.950
+renown,earth_weight,alchemy,earth_weight,1,35,70,True,False,2,0.949999988079071,65,3,skamielec_crystal skalokorzen_powder honey water,1,1,60,120,smuggler,62,-1.050,False,27.950
+renown,stoneskin_salve,alchemy,stoneskin_salve,1,30,70,True,False,2,0.949999988079071,45,0,skamielec_crystal skalokorzen_powder animal_fat wax,0,0,59,90,smuggler,46,-15.300,False,13.700
+renown,luck_elixir,alchemy,luck_elixir,1,50,70,True,False,2,0.7999999523162842,80,16,peszak_whisker willow_leaf noctus_nectar honey,1,0,660,625,smuggler,322,-402.200,False,-82.200
+renown,essence_fire,alchemy,essence_fire,1,70,70,True,False,2,0.5,480,38,ruby_heart red_dragon_blood noctus_flower alcohol,1,1,2213,5000,smuggler,2582,-921.500,False,150.500
+renown,essence_earth,alchemy,essence_earth,1,70,70,True,False,2,0.5,480,38,emerald_heart green_dragon_blood water,1,1,2181,5000,smuggler,2582,-889.500,False,165.500
+renown,essence_storm,alchemy,essence_storm,1,70,70,True,False,2,0.5,480,38,sapphire_heart blue_dragon_blood noctus_nectar alcohol,1,1,2218,5000,smuggler,2582,-926.500,False,147.500
+renown,essence_frost,alchemy,essence_frost,1,70,70,True,False,2,0.5,480,38,diamond_heart white_dragon_blood salt water,1,1,2183,5000,smuggler,2582,-891.500,False,164.500
+renown,essence_water,alchemy,essence_water,1,70,70,True,False,2,0.5,480,38,aquamarine_heart sea_dragon_blood salt water,1,1,2183,5000,smuggler,2582,-891.500,False,164.500
+renown,f_iron_ingot,forge,iron_ingot,1,0,70,True,True,0,1,60,0,iron_ore coal,0,0,9,15,smuggler,7,-2.000,False,3.000
+renown,f_steel_ingot,forge,steel_ingot,1,10,70,True,True,0,1,90,0,iron_ingot iron_ingot coal,0,0,33,35,smuggler,18,-15.000,True,3.000
+renown,f_red_steel,forge,red_steel_ingot,1,40,70,True,False,0,1,180,7,red_ore red_ore coal czerwiec_powder,0,0,105,140,smuggler,72,-33.000,False,18.000
+renown,f_steel_sword,forge,steel_sword,1,15,70,True,True,2,1,180,0,steel_ingot steel_ingot leather,0,0,80,95,smuggler,48,-32.000,True,7.000
+renown,f_warhammer,forge,warhammer,1,20,70,True,True,2,1,180,0,steel_ingot steel_ingot timber leather_scraps,0,0,74,110,smuggler,57,-17.000,True,19.000
+renown,f_steel_dagger,forge,steel_dagger,1,10,70,True,True,2,1,90,0,steel_ingot leather_scraps,0,0,37,50,smuggler,25,-12.000,True,6.000
+renown,f_iron_shield,forge,iron_shield,1,10,70,True,True,2,1,150,0,iron_ingot iron_ingot leather,0,0,40,65,smuggler,33,-7.000,True,14.000
+renown,f_spear,forge,spear,1,5,70,True,True,2,1,90,0,iron_ingot timber,0,0,17,30,smuggler,15,-2.000,True,7.000
+renown,f_iron_helm,forge,iron_helm,1,10,70,True,True,2,1,120,0,iron_ingot leather,0,0,25,45,smuggler,23,-2.000,True,11.000
+renown,f_gambeson,forge,gambeson,1,5,70,True,True,2,1,120,0,cloth cloth cloth leather_scraps,0,0,11,30,smuggler,15,4.000,True,11.000
+renown,f_chainmail,forge,chainmail,1,20,70,True,True,2,1,360,0,iron_ingot iron_ingot iron_ingot leather,0,0,55,140,smuggler,72,17.000,True,46.000
+renown,f_plate_greaves,forge,plate_greaves,1,30,70,True,False,2,1,240,0,steel_ingot steel_ingot leather,0,0,80,160,smuggler,82,2.000,True,41.000
+renown,f_steel_breastplate,forge,steel_breastplate,1,40,70,True,False,2,1,360,7,steel_ingot steel_ingot steel_ingot leather,0,0,115,380,smuggler,196,81.000,True,137.000
+renown,f_red_sword,forge,red_steel_sword,1,45,70,True,False,2,1,240,12,red_steel_ingot red_steel_ingot leather,0,0,290,420,smuggler,216,-74.000,True,67.000
+renown,f_red_plate,forge,red_steel_plate,1,55,70,True,False,2,1,480,22,red_steel_ingot red_steel_ingot red_steel_ingot red_steel_ingot leather,0,0,570,950,smuggler,490,-80.000,True,197.000
+renown,f_red_dagger,forge,red_steel_dagger,1,40,70,True,False,2,1,120,7,red_steel_ingot leather_scraps,0,0,142,240,smuggler,123,-19.000,True,50.000
+renown,f_red_helm,forge,red_steel_helm,1,45,70,True,False,2,1,210,12,red_steel_ingot red_steel_ingot leather,0,0,290,320,smuggler,165,-125.000,True,16.000
+renown,f_red_shield,forge,red_steel_shield,1,45,70,True,False,2,1,240,12,red_steel_ingot red_steel_ingot timber leather,0,0,292,380,smuggler,196,-96.000,True,46.000
+renown,f_red_axe,forge,red_steel_axe,1,50,70,True,False,2,1,240,16,red_steel_ingot red_steel_ingot timber leather_scraps,0,0,284,460,smuggler,237,-47.000,True,91.000
+renown,f_red_greaves,forge,red_steel_greaves,1,50,70,True,False,2,1,300,16,red_steel_ingot red_steel_ingot red_steel_ingot leather,0,0,430,700,smuggler,361,-69.000,True,140.000
+renown,f_sun_shield,forge,sun_shield,1,35,70,True,False,2,1,180,3,tarczogrzbiet_plate tarczogrzbiet_plate tarczogrzbiet_plate leather,0,0,190,520,smuggler,268,78.000,False,173.000
+renown,f_sun_armor,forge,sun_armor,1,45,70,True,False,2,1,300,12,tarczogrzbiet_plate tarczogrzbiet_plate tarczogrzbiet_plate tarczogrzbiet_plate tarczogrzbiet_plate leather,0,0,310,780,smuggler,402,92.000,False,247.000
+renown,f_sun_helm,forge,sun_helm,1,35,70,True,False,2,1,150,3,tarczogrzbiet_plate tarczogrzbiet_plate leather,0,0,130,420,smuggler,216,86.000,False,151.000
+renown,f_sun_greaves,forge,sun_greaves,1,35,70,True,False,2,1,180,3,tarczogrzbiet_plate tarczogrzbiet_plate leather,0,0,130,520,smuggler,268,138.000,False,203.000
+renown,f_zmijorosl_armor,forge,zmijorosl_armor,1,35,70,True,False,2,1,240,3,zmijorosl_petal zmijorosl_petal zmijorosl_petal leather_jacket resin,0,0,91,320,smuggler,165,74.000,False,120.000
+renown,f_leather,forge,leather,1,0,70,True,True,0,1,120,0,leather_scraps leather_scraps salt,0,0,6,10,smuggler,5,-1.000,True,2.000
+renown,f_fur_cloak,forge,fur_cloak,1,5,70,True,True,2,1,120,0,wolf_pelt wolf_pelt leather,0,0,26,60,smuggler,30,4.000,False,17.000
+renown,f_arrows,forge,arrows,20,0,70,True,True,0,1,60,0,resin leather_scraps bone_shards,0,0,6,20,smith,1,14.000,False,17.000
+renown,f_bolts,forge,bolts,15,5,70,True,True,0,1,60,0,resin iron_ingot,0,0,18,30,smith,1,-3.000,True,7.000
+renown,f_morgras_sword,forge,morgras_sword,1,30,70,True,False,2,1,180,0,obsidian_shard obsidian_shard obsidian_shard drenir_heartwood,0,0,126,170,smuggler,87,-39.000,False,23.000
+renown,f_lockpick,forge,lockpick,3,5,70,True,True,0,1,45,0,iron_ingot,0,0,15,18,smuggler,3,-6.000,True,2.000
+renown,f_crossbow,forge,crossbow,1,30,70,True,True,2,1,180,0,timber steel_ingot leather,0,0,47,125,smuggler,64,17.000,True,40.000
+renown,f_repair_kit,forge,repair_kit,1,10,70,True,True,0,1,45,0,iron_ingot leather_scraps animal_fat,0,0,19,25,smuggler,12,-7.000,True,3.000
+renown,r_rune_ember,forge,rune_ember,1,30,70,True,False,0,1,90,0,rune_stone migotnik_bladder sulfur,0,0,47,160,smuggler,82,35.000,True,59.000
+renown,r_rune_frost,forge,rune_frost,1,30,70,True,False,0,1,90,0,rune_stone szronica_scale salt,0,0,44,160,smuggler,82,38.000,False,60.000
+renown,r_rune_storm,forge,rune_storm,1,40,70,True,False,0,1,90,7,rune_stone migotnik_bladder iron_ingot,0,0,59,180,smuggler,93,34.000,True,64.000
+renown,r_rune_edge,forge,rune_edge,1,35,70,True,False,0,1,90,3,rune_stone steel_ingot obsidian_shard,0,0,77,140,smuggler,72,-5.000,False,33.000
+renown,r_rune_blood,forge,rune_blood,1,50,70,True,False,0,1,90,16,rune_stone blood_vial zlamaniec_leaf,0,1,46,220,smuggler,113,67.000,False,91.000
+renown,r_rune_guard,forge,rune_guard,1,25,70,True,False,0,1,90,0,rune_stone iron_ingot oak_bark,0,0,47,150,smuggler,77,30.000,True,54.000
+renown,r_rune_hearth,forge,rune_hearth,1,30,70,True,False,0,1,90,0,rune_stone ash_powder animal_fat,0,0,33,140,smuggler,72,39.000,True,55.000
+renown,r_rune_life,forge,rune_life,1,40,70,True,False,0,1,90,7,rune_stone milk_root szarzyca_oil,0,0,46,180,smuggler,93,47.000,True,70.000
+renown,r_rune_endurance,forge,rune_endurance,1,20,70,True,False,0,1,90,0,rune_stone iron_ingot resin,0,0,48,120,smuggler,62,14.000,True,39.000
+renown,c_meat,cooking,cooked_meat,1,0,70,True,True,0,1,20,0,raw_meat,0,0,2,6,smuggler,3,1.000,False,2.000
+renown,c_ration,cooking,ration,3,0,70,True,True,0,1,60,0,raw_meat bread salt,0,0,6,9,inn,1,-3.000,False,0.000
+renown,c_fish,cooking,smoked_szronica,1,35,70,True,True,0,1,35,3,szronica_fin salt,0,0,14,15,smuggler,7,-7.000,True,0.000
+renown,c_fish_soup,cooking,fish_soup,2,40,70,True,True,0,1,35,7,szronica_fin water bread salt,0,1,16,18,smuggler,4,-8.000,True,0.000
+renown,c_date_sweets,cooking,date_sweets,2,30,70,True,True,0,1,20,0,dates dates honey,0,0,12,12,smuggler,3,-6.000,True,0.000
+renown,c_apple_compote,cooking,apple_compote,2,15,70,True,True,0,1,20,0,apple apple water honey,0,1,6,8,smuggler,2,-2.000,False,0.000
+renown,c_lard_toast,cooking,lard_toast,1,0,70,True,True,0,1,10,0,bread animal_fat,0,0,4,4,smuggler,2,-2.000,True,0.000
+renown,c_dried_meat,cooking,dried_meat,2,35,70,True,True,0,1,75,3,raw_meat salt,0,0,4,10,inn,2,0.000,False,2.000
+renown,c_broth,cooking,broth,2,25,70,True,True,0,1,60,0,raw_meat water salt animal_fat,0,1,6,8,smuggler,2,-2.000,False,1.000
+renown,c_morgras_soup,cooking,morgras_soup,2,50,70,True,False,0,1,70,16,wargul_milk water skalokorzen_fibers skalokorzen_fibers,0,1,31,36,smuggler,9,-13.000,False,3.000
+renown,thadwen_sun_balm,alchemy,thadwen_sun_balm,1,15,70,True,False,2,0.949999988079071,40,0,honey tarczogrzbiet_powder water,0,1,22,45,smuggler,23,-0.150,True,10.850
+renown,f_silver_dagger,forge,silver_dagger,1,15,70,True,False,2,1,120,0,steel_ingot silver_ore coal leather_scraps,0,0,65,120,smuggler,62,-3.000,False,30.000
+renown,f_silver_sword,forge,silver_sword,1,20,70,True,False,2,1,120,0,steel_ingot steel_ingot silver_ore coal leather,0,0,108,200,smuggler,103,-5.000,False,49.000
+renown,f_troll_hide_jacket,forge,troll_hide_jacket,1,20,70,True,True,2,1,120,0,troll_hide troll_hide leather resin,0,0,73,180,smuggler,93,20.000,False,57.000
+renown,r_rune_end,forge,rune_end,1,40,70,True,False,0,1,90,7,rune_stone lich_phylactery,0,0,530,720,smuggler,372,-158.000,False,99.000
+renown,f_arrows_kurhaniec,forge,arrows_kurhaniec,15,15,70,True,True,0,1,60,0,kurhaniec_feathers timber iron_ingot,0,0,32,45,smith,1,-17.000,False,0.000
+renown,f_arrows_bodkin,forge,arrows_bodkin,15,20,70,True,True,0,1,60,0,steel_ingot resin leather_scraps,0,0,40,45,smith,1,-25.000,True,-5.000
+renown,f_arrows_obsidian,forge,arrows_obsidian,15,25,70,True,False,0,1,75,0,obsidian_shard resin leather_scraps,0,0,17,60,smuggler,2,13.000,False,22.000
+renown,f_bolts_kurhaniec,forge,bolts_kurhaniec,12,15,70,True,True,0,1,60,0,kurhaniec_feathers timber iron_ingot,0,0,32,48,smuggler,2,-8.000,False,9.000
+renown,f_bolts_steel,forge,bolts_steel,12,20,70,True,True,0,1,60,0,steel_ingot resin,0,0,38,48,smuggler,2,-14.000,True,5.000
+renown,f_bolts_obsidian,forge,bolts_obsidian,12,25,70,True,False,0,1,75,0,obsidian_shard resin timber,0,0,17,60,smith,2,7.000,False,16.000
+renown,f_throwing_knives,forge,throwing_knives,5,5,70,True,True,0,1,60,0,iron_ingot leather_scraps,0,0,17,20,smuggler,2,-7.000,True,2.000
+renown,f_scraps_pelt,forge,leather_scraps,3,0,70,True,True,0,1,30,0,wolf_pelt,0,0,8,6,smith,1,-5.000,False,-1.000
+renown,f_wyvern_jacket,forge,wyvern_scale_jacket,1,45,70,True,False,2,1,300,12,wyvern_scale wyvern_scale wyvern_scale wyvern_scale leather leather leather_scraps,0,0,94,480,smuggler,247,153.000,True,200.000
+renown,f_red_dragon_armor,forge,red_dragon_armor,1,80,70,False,False,2,0,600,34,red_dragon_scale red_dragon_scale red_dragon_scale red_dragon_blood leather leather,0,0,560,3600,smuggler,1859,,False,
+renown,f_green_dragon_armor,forge,green_dragon_armor,1,80,70,False,False,2,0,600,34,green_dragon_scale green_dragon_scale green_dragon_scale green_dragon_blood leather leather,0,0,560,3600,smuggler,1859,,False,
+renown,f_blue_dragon_armor,forge,blue_dragon_armor,1,80,70,False,False,2,0,600,34,blue_dragon_scale blue_dragon_scale blue_dragon_scale blue_dragon_blood leather leather,0,0,560,3600,smuggler,1859,,False,
+renown,f_white_dragon_armor,forge,white_dragon_armor,1,80,70,False,False,2,0,600,34,white_dragon_scale white_dragon_scale white_dragon_scale white_dragon_blood leather leather,0,0,560,3600,smuggler,1859,,False,
+renown,f_sea_dragon_armor,forge,sea_dragon_armor,1,80,70,False,False,2,0,600,34,sea_dragon_scale sea_dragon_scale sea_dragon_scale sea_dragon_blood leather leather,0,0,560,3600,smuggler,1859,,False,
+renown,f_bone_club,forge,bone_club,1,20,70,True,False,2,1,150,0,orox_horn orox_horn timber leather_scraps,0,0,74,130,smuggler,67,-7.000,True,29.000
+renown,f_bone_dagger,forge,bone_dagger,1,25,70,True,False,2,1,120,0,mammoth_tusk leather_scraps,0,0,152,140,smuggler,72,-80.000,True,-6.000
+renown,f_bone_spear,forge,bone_spear,1,30,70,True,False,2,1,150,0,mammoth_tusk timber timber leather_scraps,0,0,156,170,smuggler,87,-69.000,True,7.000
+renown,f_bone_axe,forge,bone_axe,1,30,70,True,False,2,1,180,0,rhino_horn rhino_horn timber leather_scraps,0,0,184,180,smuggler,93,-91.000,True,-1.000
+renown,f_horn_shield,forge,horn_shield,1,30,70,True,False,2,1,180,0,rhino_horn orox_horn timber leather,0,0,137,160,smuggler,82,-55.000,True,12.000
+renown,f_horned_helm,forge,horned_helm,1,35,70,True,False,2,1,180,3,rogodziob_horn orox_horn orox_horn leather,0,0,200,300,smuggler,155,-45.000,False,52.000
+renown,f_bone_armor,forge,bone_armor,1,40,70,True,False,2,1,300,7,mammoth_tusk mammoth_tusk mammoth_fur leather leather,0,0,365,440,smuggler,227,-138.000,True,40.000
+renown,r_rune_master_fire,forge,rune_master_fire,1,70,70,True,False,0,1,240,31,rune_stone ruby_heart obsidian_shard,0,0,2042,3200,smuggler,1652,-390.000,False,599.000
+renown,r_rune_master_ice,forge,rune_master_ice,1,70,70,True,False,0,1,240,31,rune_stone diamond_heart szronica_heart,0,0,2065,3200,smuggler,1652,-413.000,False,587.000
+renown,r_rune_master_air,forge,rune_master_air,1,70,70,True,False,0,1,240,31,rune_stone sapphire_heart silk,0,0,2050,3200,smuggler,1652,-398.000,False,595.000
+renown,r_rune_master_water,forge,rune_master_water,1,70,70,True,False,0,1,240,31,rune_stone aquamarine_heart holy_water,0,1,2044,3200,smuggler,1652,-392.000,False,599.000
+renown,r_rune_master_earth,forge,rune_master_earth,1,70,70,True,False,0,1,240,31,rune_stone emerald_heart drenir_heartwood,0,0,2120,3200,smuggler,1652,-468.000,False,559.000

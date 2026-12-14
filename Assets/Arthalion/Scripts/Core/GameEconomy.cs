@@ -45,7 +45,7 @@ namespace Arthalion
                 }
                 ls.shopStock[shopId] = stock;
                 ls.shopRestockDay[shopId] = day + Math.Max(1, sd.restockDays);
-                ls.shopGold[shopId] = sd.gold;
+                ls.shopGold[shopId] = RestockedShopGold(sd);
             }
             if (shopId == "stable" && db.Item(SaddlebagsItem) != null && stock.RemoveAll(s => s.id == "horse") > 0
                 && !stock.Exists(s => s.id == SaddlebagsItem)) stock.Add(new ItemStack(SaddlebagsItem));
@@ -65,7 +65,7 @@ namespace Arthalion
         {
             if (VisitingRoadMerchant(shopId)) return state.travelMerchant.gold;
             var ls = Loc(state.location ?? "travel");
-            return ls.shopGold.TryGetValue(shopId, out var g) ? g : (db.shops.TryGetValue(shopId, out var sd) ? sd.gold : 0);
+            return ls.shopGold.TryGetValue(shopId, out var g) ? g : (db.shops.TryGetValue(shopId, out var sd) ? RestockedShopGold(sd) : 0);
         }
 
         void SetShopGold(string shopId, int gold)
@@ -74,11 +74,19 @@ namespace Arthalion
             else Loc(state.location ?? "travel").shopGold[shopId] = gold;
         }
 
-        float RepFactor()
+        int LocalReputation()
         {
             var ld = db.Location(state.location);
-            if (ld == null || ld.kingdom == null) return 1f;
-            return RepPriceFactor(U.GetOr(state.reputation, ld.kingdom));
+            return ld?.kingdom != null ? U.GetOr(state.reputation, ld.kingdom) : 0;
+        }
+
+        float RepFactor() => RepPriceFactor(LocalReputation());
+
+        int RestockedShopGold(ShopDef shop)
+        {
+            if (!string.IsNullOrEmpty(shop.currency)) return shop.gold;
+            int rep = LocalReputation();
+            return shop.gold + (rep >= 40 ? shop.gold / 5 : rep >= 20 ? shop.gold / 10 : 0);
         }
 
         /// <summary>Mnożnik cen u kupców królestwa wg reputacji w nim (progi: 40, 20, −5, −20).</summary>
@@ -99,12 +107,14 @@ namespace Arthalion
             return "o " + amount + (percent < 0 ? "% taniej" : "% drożej");
         }
 
-        public int BuyPrice(string shopId, string itemId)
+        public int BuyPrice(string shopId, string itemId) => BuyPrice(shopId, itemId, RepFactor());
+
+        int BuyPrice(string shopId, string itemId, float reputationFactor)
         {
             var d = db.Item(itemId);
             if (d == null) return 0;
             if (ShopCurrency(shopId) != null) return CurrencyPrice(db.shops[shopId], itemId);
-            float f = stats.PriceFactor() * RepFactor();
+            float f = stats.PriceFactor() * reputationFactor;
             if (db.shops.TryGetValue(shopId ?? "", out var sd)) f *= sd.priceMod;
             if (state.pc.heresy >= 30) f *= 1.2f;
             var fest = CurrentFestival();
@@ -115,9 +125,11 @@ namespace Arthalion
         }
 
         /// <summary>Cena kupna konkretnego egzemplarza z półki (używany, ulepszony, z runami).</summary>
-        public int BuyPriceOf(string shopId, ItemStack s)
+        public int BuyPriceOf(string shopId, ItemStack s) => BuyPriceOf(shopId, s, RepFactor());
+
+        int BuyPriceOf(string shopId, ItemStack s, float reputationFactor)
         {
-            int p = BuyPrice(shopId, s.id);
+            int p = BuyPrice(shopId, s.id, reputationFactor);
             var d = db.Item(s.id);
             if (s.Plain || d == null || d.value <= 0 || ShopCurrency(shopId) != null) return p;
             return Math.Max(1, (int)Math.Round(p * Gear.Value(db, s) / (float)d.value));
@@ -137,12 +149,14 @@ namespace Arthalion
             return unit * count + (unit * requested + 1) / 2;
         }
 
-        /// <summary>Zwykły skup płaci najwyżej 75% ceny zakupu.</summary>
+        /// <summary>Limit skupu nie zmienia się z reputacją i uwzględnia najniższą możliwą cenę odkupu.</summary>
         int BaseSellPrice(string shopId, ItemStack s)
         {
             int raw = SellPriceRaw(shopId, s);
             if (raw <= 1) return raw;
-            return Math.Max(1, Math.Min(raw, (int)Math.Floor(BuyPriceOf(shopId, s) * 0.75f)));
+            int neutralCap = (int)Math.Floor(BuyPriceOf(shopId, s, 1f) * 0.75f);
+            int cheapestBuy = BuyPriceOf(shopId, s, RepPriceFactor(40));
+            return Math.Max(1, Math.Min(raw, Math.Min(neutralCap, cheapestBuy - 1)));
         }
 
         int SellPriceRaw(string shopId, ItemStack s)
@@ -339,6 +353,7 @@ namespace Arthalion
             if (stockIndex < 0 || stockIndex >= stock.Count) return false;
             var s = stock[stockIndex];
             count = Math.Min(count, s.count);
+            if (count <= 0) return false;
             var d = db.Item(s.id);
             if (d == null || d.type != "mount")
             {
@@ -366,7 +381,7 @@ namespace Arthalion
                 Msg("Kupujesz konia – " + state.pc.horseName + ". Podróże konno są szybsze, ale koń potrzebuje obroku zimą i na pustyni.", MsgType.Good);
             }
             else { var bought = s.Clone(); bought.count = count; AddStack(bought, false); }
-            TrainTrade(currency == null ? price : price * Math.Max(1, db.Item(currency)?.value ?? 1));
+            TrainTradeForGoods(s.id, count, currency == null ? price : price * Math.Max(1, db.Item(currency)?.value ?? 1), buying: true);
             Msg("Kupujesz: " + db.ItemName(s.id) + (count > 1 ? " ×" + count : "") + " za " + PriceText(shopId, price) + ".", MsgType.Info);
             return true;
         }
@@ -377,6 +392,20 @@ namespace Arthalion
         {
             if (price < 2 + U.GetOr(state.pc.skills, "trade") / 4f) return;
             TrainSkill("trade", 0.7f, TradeDifficulty(price));
+        }
+
+        // Liczy się tylko obrót wykraczający poza dotychczasowe saldo sztuk danego towaru.
+        // Wspólna historia dla wszystkich kupców zapobiega trenowaniu przez przenoszenie stosu między sklepami.
+        void TrainTradeForGoods(string itemId, int count, int price, bool buying)
+        {
+            var history = state.pc.tradePractice ??= new Dictionary<string, TradePractice>();
+            if (!history.TryGetValue(itemId, out var practice))
+                history[itemId] = practice = new TradePractice();
+            practice.balance += buying ? count : -count;
+            long newUnits = buying ? practice.balance - practice.highest : practice.lowest - practice.balance;
+            practice.highest = Math.Max(practice.highest, practice.balance);
+            practice.lowest = Math.Min(practice.lowest, practice.balance);
+            if (newUnits > 0) TrainTrade((int)((long)price * newUnits / count));
         }
 
         public bool Sell(string shopId, int invIndex, int count = 1, int? acceptedPartialPayment = null)
@@ -409,7 +438,7 @@ namespace Arthalion
             bool merged = false;
             foreach (var st in stock) if (st.Stacks(s)) { var part = s.Clone(); part.count = count; st.Absorb(part); merged = true; break; }
             if (!merged) { var sold = s.Clone(); sold.count = count; stock.Add(sold); }
-            TrainTrade(price);
+            TrainTradeForGoods(s.id, count, price, buying: false);
             Msg("Sprzedajesz: " + (d?.name ?? s.id) + (count > 1 ? " ×" + count : "") + " za " + price + " " + db.config.currencyShort + ".", MsgType.Info);
             stats.Recalc();
             return true;

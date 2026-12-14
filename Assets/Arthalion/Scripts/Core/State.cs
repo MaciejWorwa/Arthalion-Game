@@ -42,6 +42,12 @@ namespace Arthalion
     }
 
     [Serializable]
+    public class TradePractice
+    {
+        public long balance, lowest, highest;
+    }
+
+    [Serializable]
     public class CharacterData
     {
         public const int HotbarSlots = 10;
@@ -53,6 +59,7 @@ namespace Arthalion
         public int level = 1, xp, attrPoints, talentPoints;
         public Dictionary<string, int> attrs = new Dictionary<string, int>();
         public Dictionary<string, float> skills = new Dictionary<string, float>();
+        public Dictionary<string, TradePractice> tradePractice = new Dictionary<string, TradePractice>();
         public int hp = 30, energy = 20;
         public float food = 80, fatigue = 0;
         public Dictionary<string, float> strain = new Dictionary<string, float>();

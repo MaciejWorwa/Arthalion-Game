@@ -794,6 +794,7 @@ namespace Arthalion
             if (c.energy < SpellEnergy(ab)) return "Za mało energii.";
             if (ArenaForbids(ab.kind, ab) is string arenaRule) return arenaRule;   // zasady zawodów w Amfiteatrze
             if (RequiresRangedWeapon(ab) && !stats.RangedWeapon) return "Wymaga broni dystansowej.";
+            if (abilityId == "power_strike" && stats.RangedWeapon) return "Potężny cios wymaga broni do walki wręcz lub wolnych rąk.";
             if (!string.IsNullOrEmpty(ab.reqWeapon))
             {
                 var ws = stats.WeaponStats;

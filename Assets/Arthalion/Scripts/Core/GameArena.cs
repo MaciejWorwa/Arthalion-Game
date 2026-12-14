@@ -322,8 +322,62 @@ namespace Arthalion
                 var id = t.foes[i];
                 var bd = db.Monster(id);
                 int l = bd != null ? lvl + (bd.level - t.baseLevel) : lvl;   // w składzie zachowane różnice poziomów (basior > wilk)
-                ArenaSpawn(id, foe + offs[i % offs.Length], l, t.yieldPct, "fighter");
+                var fighter = ArenaSpawn(id, foe + offs[i % offs.Length], l, t.yieldPct, "fighter");
+                if (fighter != null) ApplyArenaTierStrength(fighter, ArenaTierStrength(t.n, state.pc.level));
             }
+        }
+
+        // Wiersz odpowiada poziomowi gracza, kolumna stopniowi drabinki.
+        // Korekty uwzględniają skład wrogów i ich zdolności. Poziomy 25–30
+        // kalibrowano z wyposażeniem +3 i runami. Stan ekwipunku nie zmienia mnożnika.
+        static readonly float[,] ArenaStrength =
+        {
+            { 1.84f, .81f, .78f, .66f, .93f, .36f, .53f, .44f, .49f, .25f }, // 1
+            { 2.11f, .86f, .93f, .77f, .99f, .40f, .55f, .48f, .59f, .27f }, // 2
+            { 2.35f, .94f, .99f, .82f, 1.10f, .43f, .51f, .50f, .67f, .33f }, // 3
+            { 2.55f, 1.08f, 1.11f, .91f, 1.20f, .54f, .58f, .53f, .80f, .36f }, // 4
+            { 3.64f, 1.87f, 1.98f, 1.52f, 1.67f, .97f, .95f, .99f, 1.22f, .67f }, // 5
+            { 3.04f, 2.11f, 2.19f, 1.64f, 1.87f, 1.14f, 1.00f, 1.11f, 1.43f, .74f }, // 6
+            { 2.59f, 2.35f, 1.94f, 1.79f, 2.05f, 1.27f, 1.13f, 1.31f, 1.48f, .75f }, // 7
+            { 2.04f, 2.27f, 1.74f, 1.92f, 1.91f, 1.38f, 1.09f, 1.32f, 1.69f, .83f }, // 8
+            { 1.80f, 1.91f, 1.57f, 1.68f, 1.76f, 1.52f, 1.22f, 1.38f, 1.75f, .86f }, // 9
+            { 1.56f, 1.67f, 1.40f, 1.51f, 1.60f, 1.56f, 1.25f, 1.51f, 1.93f, .94f }, // 10
+            { 1.49f, 1.53f, 1.30f, 1.39f, 1.53f, 1.38f, 1.18f, 1.33f, 2.08f, .98f }, // 11
+            { 1.37f, 1.24f, 1.15f, 1.19f, 1.44f, 1.22f, 1.07f, 1.29f, 2.05f, .97f }, // 12
+            { 1.29f, 1.14f, 1.18f, 1.15f, 1.33f, 1.12f, 1.01f, 1.29f, 1.94f, .93f }, // 13
+            { 1.20f, 1.07f, 1.04f, 1.10f, 1.29f, 1.02f, .94f, 1.17f, 1.83f, .90f }, // 14
+            { 1.31f, 1.26f, 1.35f, 1.23f, 1.53f, 1.39f, 1.14f, 1.51f, 1.96f, 1.15f }, // 15
+            { 1.32f, 1.23f, 1.33f, 1.21f, 1.48f, 1.39f, 1.08f, 1.48f, 1.98f, 1.09f }, // 16
+            { 1.17f, 1.09f, 1.26f, 1.12f, 1.49f, 1.31f, 1.03f, 1.43f, 2.03f, 1.07f }, // 17
+            { 1.13f, 1.07f, 1.15f, 1.07f, 1.43f, 1.14f, 1.01f, 1.37f, 1.86f, 1.01f }, // 18
+            { 1.08f, .98f, 1.09f, 1.03f, 1.43f, 1.06f, .92f, 1.33f, 1.79f, 1.02f }, // 19
+            { 1.04f, .90f, 1.07f, .95f, 1.33f, .96f, .91f, 1.31f, 1.76f, .96f }, // 20
+            { 1.03f, .89f, 1.03f, .96f, 1.25f, .88f, .85f, 1.20f, 1.60f, .97f }, // 21
+            { .91f, .80f, .97f, .93f, 1.18f, .88f, .82f, 1.27f, 1.77f, .91f }, // 22
+            { .91f, .81f, .96f, .90f, 1.20f, .82f, .80f, 1.13f, 1.56f, .88f }, // 23
+            { .87f, .73f, .93f, .85f, 1.15f, .65f, .79f, 1.10f, 1.58f, .89f }, // 24
+            { 1.11f, 1.08f, 1.41f, 1.13f, 1.49f, 1.28f, 1.14f, 1.54f, 2.12f, 1.31f }, // 25
+            { 1.10f, 1.04f, 1.33f, 1.13f, 1.42f, 1.17f, 1.11f, 1.53f, 2.03f, 1.31f }, // 26
+            { 1.07f, 1.02f, 1.28f, 1.03f, 1.44f, 1.17f, 1.07f, 1.44f, 2.02f, 1.22f }, // 27
+            { 1.03f, .97f, 1.31f, 1.01f, 1.39f, .99f, 1.05f, 1.41f, 1.97f, 1.24f }, // 28
+            { .95f, .94f, 1.20f, 1.00f, 1.36f, .93f, 1.00f, 1.38f, 1.97f, 1.18f }, // 29
+            { .97f, .91f, 1.20f, .98f, 1.33f, .92f, .95f, 1.34f, 1.84f, 1.11f }, // 30
+        };
+
+        static float ArenaTierStrength(int tier, int playerLevel) =>
+            ArenaStrength[U.Clamp(playerLevel, 1, ArenaStrength.GetLength(0)) - 1, tier - 1];
+
+        internal static void ApplyArenaTierStrength(MonsterActor fighter, float strength)
+        {
+            var def = fighter.def;
+            def.hp = Math.Max(1, R(def.hp * Math.Sqrt(strength)));
+            fighter.hp = fighter.maxHp = def.hp;
+            def.attack.min = Math.Max(1, R(def.attack.min * strength));
+            def.attack.max = Math.Max(def.attack.min, R(def.attack.max * strength));
+            var adjustment = Math.Log(strength, 2);
+            def.acc = Math.Max(30, def.acc + R(12 * adjustment));
+            def.evasion = Math.Max(0, def.evasion + R(6 * adjustment));
+            fighter.abilityMult *= strength;
         }
 
         void BeginArenaBout(ArenaBout bout)

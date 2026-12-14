@@ -1,0 +1,1 @@
+long_throw +2, acid_flask @6: Cel poza zasięgiem (5)., alchemical_fire @6: True

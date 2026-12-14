@@ -111,7 +111,7 @@ namespace Arthalion
             if (d == null || CountItem(GoblinCurrency) < price) { Msg("Nie masz tylu świecidełek (" + TrinketCount(price) + ").", MsgType.Bad); return false; }
             RemoveItem(GoblinCurrency, price);
             AddItem(item, 1, true);
-            TrainTrade(price * Math.Max(1, db.Item(GoblinCurrency)?.value ?? 1));
+            TrainTradeForGoods(item, 1, price * Math.Max(1, db.Item(GoblinCurrency)?.value ?? 1), buying: true);
             return true;
         }
 

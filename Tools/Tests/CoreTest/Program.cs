@@ -2958,9 +2958,95 @@ class Program {
     Console.WriteLine("  balans alchemii: składniki, jakość, podróż i wizja skarbu");
   }
 
+  static void ShopAndPowerStrikeChecks(GameDB db) {
+    const string shop = "smith", item = "arrows";
+    var game = new Game(db);
+    game.NewGame(new Game.NewGameOptions {
+      race = "human", profession = "smuggler", seed = 1,
+      attrs = new Dictionary<string, int> { ["oglada"] = 4, ["sila"] = 4 }
+    });
+    string legacySave = game.SaveToJson().Replace(",\"tradePractice\":{}", "");
+    game.LoadFromJson(legacySave);
+    float Trade() => U.GetOr(game.PC.skills, "trade");
+    bool BuyArrows() => game.Buy(shop, game.ShopStock(shop).FindIndex(s => s.id == item), 30);
+    bool SellArrows() => game.Sell(shop, game.PC.inventory.FindIndex(s => s.id == item), 30);
+    float before = Trade();
+    int playerGold = game.PC.gold;
+    Check(BuyArrows() && SellArrows() && Trade() > before, "handel: pierwszy zakup uczy");
+    float afterFirst = Trade();
+    string tradeSave = game.SaveToJson();
+    for (int i = 0; i < 20; i++)
+      Check(BuyArrows() && SellArrows(), "handel: zwrot strzał nadal dozwolony");
+    Check(Trade() == afterFirst && game.PC.gold == playerGold, "handel: obrót tymi samymi 30 strzałami nie uczy ponownie");
+    game.LoadFromJson(tradeSave);
+    Check(BuyArrows() && SellArrows() && Trade() == afterFirst, "handel: zapis i wczytanie nie zerują historii");
+    game.AddItem(item, 30, false);
+    Check(SellArrows() && Trade() > afterFirst, "handel: nowa sprzedaż netto daje praktykę");
+
+    Check(game.EnterLocation("atelborn", "edge"), "handel: wejście do Atelbornu");
+    string kingdom = db.Location(game.state.location).kingdom;
+    const string buyer = "smuggler";
+    var plate = new ItemStack("red_steel_plate");
+    game.PC.skills["trade"] = 100;
+    game.PC.attrs["oglada"] = 15;
+    game.stats.Recalc();
+    game.state.reputation[kingdom] = 10;
+    int neutralSell = game.SellPrice(buyer, plate), neutralBuy = game.BuyPriceOf(buyer, plate);
+    game.ShopStock(buyer);
+    int baseGold = db.shops[buyer].gold;
+    Check(game.ShopGold(buyer) == baseGold, "kupiec: neutralna reputacja daje zwykły budżet");
+    foreach (int rep in new[] { -30, -5, 20, 40, 100 }) {
+      game.state.reputation[kingdom] = rep;
+      Check(game.SellPrice(buyer, plate) == neutralSell, "reputacja: cena skupu jest niezależna od rabatu " + rep);
+    }
+    Check(game.BuyPriceOf(buyer, plate) < neutralBuy && neutralSell < game.BuyPriceOf(buyer, plate),
+      "reputacja: rabat na zakup działa, odsprzedaż bez zysku");
+    var loc = game.Loc(game.state.location);
+    loc.shopGold[buyer] = 0;
+    game.ShopStock(buyer);
+    Check(game.ShopGold(buyer) == 0, "kupiec: ponowne otwarcie sklepu nie odnawia budżetu");
+    foreach (var (rep, expected) in new[] { (20, 110), (40, 120), (-30, 100) }) {
+      game.state.reputation[kingdom] = rep;
+      game.state.time.day = loc.shopRestockDay[buyer];
+      game.ShopStock(buyer);
+      Check(game.ShopGold(buyer) == baseGold * expected / 100, "kupiec: budżet po dostawie dla reputacji " + rep);
+    }
+
+    var fight = new Game(db);
+    fight.NewGame(new Game.NewGameOptions { profession = "mercenary", seed = 17 });
+    fight.level = new Level { locationId = fight.state.location, map = new MapGrid(db, 10, 8) };
+    for (int y = 0; y < 8; y++)
+      for (int x = 0; x < 10; x++) fight.level.map.SetG(x, y, "grass");
+    fight.player.x = 4; fight.player.y = 4;
+    fight.level.actors.Add(fight.player);
+    var target = fight.SpawnMonster("wolf", 5, 4, false);
+    fight.UpdateVisibility();
+    foreach (string weapon in new[] { "longbow", "heavy_crossbow", "arquebus", "pistol" }) {
+      fight.PC.equip["weapon"] = new ItemStack(weapon);
+      fight.stats.Recalc();
+      int energy = fight.PC.energy, hp = target.hp;
+      long start = fight.now;
+      Check(fight.CanUseAbility("power_strike", target.Pos, out _)?.Contains("walki wręcz") == true
+        && !fight.UseAbility("power_strike", target.Pos) && fight.now == start
+        && fight.PC.energy == energy && target.hp == hp && !fight.PC.cooldowns.ContainsKey("power_strike"),
+        "Potężny cios: odrzucony bez kosztu dla " + weapon);
+    }
+    fight.PC.equip.Remove("weapon");
+    fight.stats.Recalc();
+    Check(fight.CanUseAbility("power_strike", target.Pos, out _) == null, "Potężny cios: walka bez broni nadal działa");
+    fight.PC.equip["weapon"] = new ItemStack("steel_sword");
+    fight.stats.Recalc();
+    Check(fight.UseAbility("power_strike", target.Pos), "Potężny cios: działa z bronią do walki wręcz");
+  }
+
   static int Main(string[] args) {
     var db = LoadDB();
     Console.WriteLine("validate: " + db.Validate().Count);
+    if (args.Length == 0 || args.Contains("--shop-and-power-strike")) ShopAndPowerStrikeChecks(db);
+    if (args.Contains("--shop-and-power-strike")) {
+      Console.WriteLine(fails == 0 ? "OK" : "BŁĘDY: " + fails);
+      return fails == 0 ? 0 : 1;
+    }
     TravelBalanceChecks(db);
     if (args.Contains("--road-events")) {
       RoadEventChecks(db);

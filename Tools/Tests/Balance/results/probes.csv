@@ -1,0 +1,9 @@
+weapon,action,n,hit,damageSum,energySpent,ammoSpent
+red_steel_sword,basic,1000,960,22647,0,0
+red_steel_sword,power_strike,1000,960,37533,6000,0
+heavy_crossbow,basic,1000,960,2670,0,0
+heavy_crossbow,power_strike,1000,960,53894,6000,0
+arquebus,basic,1000,892,2527,0,0
+arquebus,power_strike,1000,892,62418,6000,0
+eye_of_kazalfell,basic,1000,960,2892,0,0
+eye_of_kazalfell,power_strike,1000,960,97048,6000,0
