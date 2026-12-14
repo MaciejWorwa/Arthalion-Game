@@ -33,6 +33,8 @@ namespace Arthalion
             ["acid"] = new TrapDef("acid", "Kwasowa pułapka", "Pęknięty zbiornik pod płytą – żrąca ciecz przeżera buty i pancerz.", "acid", 0.7f, "corroded", 10, 1f),
             ["snare"] = new TrapDef("snare", "Sidła", "Pętla z drutu i kolców ukryta w trawie – łapie za nogę.", "pierce", 0.4f, "root", 3, 1f),
             ["rockfall"] = new TrapDef("rockfall", "Obryw skalny", "Podpiórka puszcza i ze stropu sypią się kamienie.", "blunt", 1.2f, "stun", 1, 0.4f),
+            // tylko w Sztolni Prochmistrza (korytarz rusznic) – nie ma go w tabelach losowych pułapek
+            ["musket"] = new TrapDef("musket", "Samopał", "Linka pod płytą zwalnia kurek rusznicy ukrytej we wnęce ściany – kula leci na wysokości piersi.", "pierce", 2.0f, "bleed", 6, 0.85f),   // celowo dotkliwy: na poziomie 15 to ok. 70 obrażeń i krwawienie
         };
 
         /// <summary>Jakie pułapki zastawia się w podziemiach danego rodzaju (waga).</summary>
@@ -102,6 +104,7 @@ namespace Arthalion
         void RespawnOrHideTrap(MapObject o, LevelState ls)
         {
             if (!o.used) return;
+            if (o.data == "musket" && (Var("powdermaster_dead") > 0 || Var("powdermaster_peace") > 0)) return;   // nikt już nie nabije samopałów
             if (o.regrowDay < 0) { o.regrowDay = TrapRespawnDay(); SaveObjectState(o); }   // dawne zapisy: odliczanie od teraz
             if (state.time.day >= o.regrowDay) { o.used = false; o.open = false; o.data2 = null; o.regrowDay = -1; ls.objects.Remove(o.id); }
         }
@@ -122,6 +125,9 @@ namespace Arthalion
             return U.Clamp(p / difficulty, 0.005f, 0.4f);
         }
 
+        public const int MusketSpotRange = 2;
+        public const float MusketSpotFactor = 0.33f;
+
         /// <summary>Co turę: czy dostrzegasz pułapki do 3 pól (z linią wzroku).</summary>
         internal void DetectTraps()
         {
@@ -131,7 +137,13 @@ namespace Arthalion
                 if (o.kind != "trap" || o.used || o.open) continue;
                 int d = P2.Cheb(OPos(o), player.Pos);
                 if (d > CompanionTrapRange || d == 0 || !Fov.LineOfSight(level, player.Pos, OPos(o))) continue;
-                if (!rng.Chance(TrapSpotChance(d))) continue;
+                float spot = TrapSpotChance(d);
+                if (o.data == "musket")   // samopały Prochmistrza są świetnie zamaskowane: widać je dopiero z bliska i rzadko
+                {
+                    if (d > MusketSpotRange) continue;
+                    spot *= MusketSpotFactor;
+                }
+                if (!rng.Chance(spot)) continue;
                 o.open = true;
                 SaveObjectState(o);
                 var t = TrapOf(o);
@@ -199,6 +211,7 @@ namespace Arthalion
                 if (t.rune && rng.Chance(0.25)) AddItem("rune_stone", 1, true);
                 // ostrożnie zdjęta runa żywiołu czasem daje się zachować w całości
                 if (t.rune && rng.Chance(0.06 + stats.Skill("magic") / 1000f)) AddItem(t.id == "frost" ? "rune_frost" : "rune_storm", 1, true);
+                if (t.id == "musket") AddItem("powder_shot", 2 + rng.Next(3), true);   // ładunek wyjęty z samopału
                 EndPlayerAction(200);
                 return;
             }

@@ -1208,7 +1208,27 @@
   "name": "Ostatni Prochmistrz",
   "desc": "Pod Trzema Gardłami kryje się warsztat wygnanego rusznikarza z Kazalfell.",
   "resolution": "Ostatni Prochmistrz zginął w warsztacie pod Trzema Gardłami. Jego rusznica, Oko Kazalfell, trafiła w twoje ręce.",
+  "resolutionVariants": [
+   {
+    "cond": "flag:powdermaster_peace",
+    "text": "Ostatni Prochmistrz odłożył rusznicę i opuścił warsztat, zabierając Oko Kazalfell do Kazalfell. W skrzyni zostały skradzione szkice zamka."
+   }
+  ],
   "stages": [
+   {
+    "id": "gallery",
+    "text": "Przejdź sztolnię nad warsztatem: korytarz rusznic i kratę zamkniętą mechanizmem skałkowym.",
+    "objectives": [
+     {
+      "type": "flag",
+      "target": "flag:pw_gate_open",
+      "count": 1,
+      "text": "Otwórz bramę-zamek"
+     }
+    ],
+    "next": "meet",
+    "marker": "sztolnia_prochmistrza"
+   },
    {
     "id": "meet",
     "text": "Odszukaj rusznikarza w warsztacie. Uważaj na rusznicę i ładunki prochowe.",
@@ -1237,7 +1257,7 @@
     "marker": "warsztat_prochmistrza"
    }
   ],
-  "xp": 950,
+  "xp": 1050,
   "gold": 0,
   "rewards": [],
   "main": false,

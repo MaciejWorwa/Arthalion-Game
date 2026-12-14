@@ -6,7 +6,7 @@ from divine_marks import golden_willow, ice_wings
 import features as F
 import story_props
 
-TRAP_KINDS = ('spikes', 'darts', 'gas', 'fire', 'lightning', 'frost', 'acid', 'snare', 'rockfall')
+TRAP_KINDS = ('spikes', 'darts', 'gas', 'fire', 'lightning', 'frost', 'acid', 'snare', 'rockfall', 'musket')
 GODS = {'vinri': '#4aa3ff', 'tigarus': '#ff7a2a', 'pansus': '#c49a5a', 'buaan': '#e8e8a0', 'orillan': '#bfefff', 'kainer': '#9a5cff'}
 
 
@@ -751,6 +751,15 @@ def trap_kind(kind):
         c.line(9, 19, 12, 19, rope)
         for (x, y) in ((12, 23), (20, 23), (15, 17)):
             c.px(x, y, (90, 120, 50, 255)); c.px(x, y - 1, (110, 150, 60, 255))
+    elif kind == 'musket':
+        # samopał: płyta z linką i wylot lufy we wnęce ściany (Sztolnia Prochmistrza)
+        _plate(c, (88, 84, 82, 255))
+        wire = (196, 186, 150, 255)
+        c.line(3, 18, 28, 21, wire); c.px(3, 17, wire); c.px(28, 20, wire)
+        brass = ramp((176, 138, 62, 255), 4, 0.35)
+        c.rect(23, 6, 30, 10, (44, 40, 38, 255)); c.hline(24, 30, 6, brass[2]); c.hline(24, 30, 10, brass[0])
+        c.ellipse(23, 8, 1.6, 1.6, (14, 12, 12, 255))
+        c.px(20, 7, (214, 206, 190, 170)); c.px(18, 6, (200, 196, 186, 120)); c.px(17, 8, (190, 186, 178, 90))
     elif kind == 'rockfall':
         c.line(4, 18, 27, 21, (190, 180, 150, 255))
         for x in (4, 27):

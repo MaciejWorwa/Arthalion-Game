@@ -405,6 +405,7 @@ namespace Arthalion
                     EndPlayerAction(100);
                     return;
                 case "chest":
+                    if (PowdermasterGuards(o)) { Msg("Prochmistrz stoi nad skrzynią z rusznicą w ręku. Póki żyje, nie tkniesz jej zawartości.", MsgType.Bad); return; }
                     if (o.data2 == "deposit") { ClaimDeposit(o); SaveObjectState(o); return; }
                     if (o.data2 == "home") { OpenHomeStorage(); return; }
                     if (IsOwnedContainer(o)) { LootOwnedContainer(o); return; }
@@ -430,6 +431,7 @@ namespace Arthalion
                 case "altar": Pray(o); return;
                 case "notice": OnOpenScreen?.Invoke("contracts"); return;
                 case "station":
+                    if (PowdermasterGuards(o)) { Msg("Prochmistrz nie spuszcza cię z oka. Póki żyje, nie tkniesz jego narzędzi.", MsgType.Bad); return; }
                     if (o.data == "alchemy") OnOpenScreen?.Invoke("alchemy");
                     else if (o.data == "forge") OnOpenScreen?.Invoke("forge");
                     else if (o.data == "cooking") OnOpenScreen?.Invoke("cooking");
@@ -486,25 +488,127 @@ namespace Arthalion
             const int requiredAlchemy = 30;
             float alchemy = stats.Skill("alchemy");
             int perception = stats.Attr("percepcja");
-            if (alchemy < requiredAlchemy || perception < 10)
+            // część 80: wyciąg zagęszczony w destylarni sztolni działa bez wprawy i znacznie pewniej
+            bool strong = Var(PowderFumesVar) > 0;
+            if (!strong && (alchemy < requiredAlchemy || perception < 10))
             {
-                Msg($"Bez rozeznania łatwo wypuścić opary w swoją stronę. Potrzebujesz {requiredAlchemy} Alchemii i 10 Percepcji.", MsgType.Info);
+                Msg($"Bez rozeznania łatwo wypuścić opary w swoją stronę. Potrzebujesz {requiredAlchemy} Alchemii i 10 Percepcji – albo mocniejszego wyciągu z destylarni w sztolni.", MsgType.Info);
                 return;
             }
 
             vent.used = true;
             SaveObjectState(vent);
-            float chance = Math.Min(0.30f, 0.10f + (alchemy - requiredAlchemy) * 0.004f + (perception - 10) * 0.015f);
-            var roll = new Rng(state.seed * 7919L + Rng.Hash("powder_exhaust"));
+            float chance = strong
+                ? PowderStrongFumesChance(alchemy, perception)
+                : Math.Min(0.30f, 0.10f + (alchemy - requiredAlchemy) * 0.004f + (perception - 10) * 0.015f);
+            // los zależy od chwili otwarcia zaworu (nie tylko od ziarna gry), żeby ta sama próba nie kończyła się za każdym razem tak samo
+            var roll = new Rng(state.seed * 7919L + Rng.Hash("powder_exhaust") + state.time.day * 1440L + state.time.minute);
             if (roll.Chance(chance))
             {
                 master.pendingAb = null;
-                AddStatus(master, "sleep", 8);
+                AddStatus(master, "sleep", strong ? 12 : 8);
                 Fx("spell", vent.Pos(), master.Pos, null, "#8ac599", 1);
-                Msg("Opary otaczają Prochmistrza. Rusznikarz opiera się o stół i zasypia.", MsgType.Good);
+                Msg(strong ? "Gęste, słodkie opary spowijają Prochmistrza. Rusznica wysuwa mu się z rąk, a rusznikarz osuwa się na stół i chrapie."
+                    : "Opary otaczają Prochmistrza. Rusznikarz opiera się o stół i zasypia.", MsgType.Good);
             }
             else Msg("Prochmistrz zakrywa usta rękawem. Opary uchodzą przez szczeliny w stropie.", MsgType.Bad);
             EndPlayerAction(100);
+        }
+
+        /// <summary>Szansa uśpienia Prochmistrza wyciągiem zagęszczonym w destylarni: 60% + 0,3% za punkt Alchemii + 2% za punkt Percepcji powyżej 5, najwyżej 90%.</summary>
+        public static float PowderStrongFumesChance(float alchemy, int perception)
+            => Math.Min(0.9f, 0.6f + alchemy * 0.003f + Math.Max(0, perception - 5) * 0.02f);
+
+        /// <summary>Warsztat Prochmistrza: póki rusznikarz żyje (i nie odszedł po ugodzie), jego kowadło, stół i skrzynia są zamknięte.</summary>
+        public bool PowdermasterGuards(MapObject o)
+            => o != null && (o.kind == "station" || (o.kind == "chest" && o.data == "powder_chest")) && level != null && level.locationId == "warsztat_prochmistrza"
+               && level.actors.Exists(a => a is MonsterActor m && !m.dead && m.def.id == "last_powdermaster");
+
+        // ------------------------------------------------ Sztolnia Prochmistrza: brama-zamek (część 80)
+        /// <summary>Kolejność wystrzału zamka skałkowego: proch na panewkę, pokrywa z krzesiwem, napięty kurek, spust.</summary>
+        public static readonly string[] PowderLockOrder = { "panewka", "krzesiwo", "kurek", "spust" };
+        public const string PowderGateVar = "pw_gate_open", PowderLockVar = "pw_lock_step", PowderFumesVar = "pw_fumes_strong";
+
+        /// <summary>Krata otwarta: mechanizm wystrzelił albo gracz był już w warsztacie (zapisy sprzed sztolni).</summary>
+        public bool PowderGateOpen => Var(PowderGateVar) > 0 || (state.locations.TryGetValue("warsztat_prochmistrza", out var ws) && ws.visited);
+
+        /// <summary>Dźwignia bramy-zamka (akcja dialogu powder_lock:część). Dobra kolejność przesuwa mechanizm, spust na końcu podnosi kratę.
+        /// Zła kolejność przy pustej panewce nic nie robi; gdy na panewce jest już proch – bucha płomieniem i mechanizm wraca do początku.</summary>
+        void UsePowderLock(string part)
+        {
+            if (level == null || player == null || level.locationId != MapGenerator.PowderGalleryId) return;
+            if (PowderGateOpen) { Msg("Mechanizm już wystrzelił – krata jest podniesiona.", MsgType.Info); return; }
+            int index = Array.IndexOf(PowderLockOrder, part);
+            if (index < 0) return;
+            int step = Var(PowderLockVar);
+            var gate = level.objects.Find(o => o.data == "powder_gate");
+            var gatePos = gate != null ? gate.Pos() : player.Pos;
+            if (index < step) { Msg("Ta dźwignia jest już przestawiona. Mechanizm czeka na następny ruch.", MsgType.Info); return; }
+            if (index == step)
+            {
+                SetVar(PowderLockVar, step + 1);
+                switch (part)
+                {
+                    case "panewka": Msg("Pociągasz dźwignię panewki. Z leja nad kratą sypie się proch i wypełnia mosiężną misę.", MsgType.Info); break;
+                    case "krzesiwo": Msg("Stalowa pokrywa z krzesiwem opada na panewkę i zamyka ją jak szczęka.", MsgType.Info); break;
+                    case "kurek": Msg("Wielki kurek odchyla się do tyłu i zaskakuje na zaczepie. Skałka w jego szczękach celuje w krzesiwo.", MsgType.Info); break;
+                    default:
+                        SetVar(PowderGateVar, 1);
+                        Fx("spell", gatePos, gatePos, null, "#ffb040", 1);
+                        Msg("Kurek spada, skałka krzesze snop iskier i proch na panewce zajmuje się z hukiem. Rygiel wylatuje z gniazda, a krata podnosi się ze zgrzytem łańcuchów.", MsgType.Good);
+                        GainXp(200, "brama-zamek");
+                        OnFlagHook();
+                        break;
+                }
+                UpdatePowderGallery();
+                return;
+            }
+            if (step == 0)
+            {
+                Msg(part switch
+                {
+                    "krzesiwo" => "Pokrywa z krzesiwem zatrzaskuje się nad pustą panewką, a sprężyna zaraz odrzuca ją z powrotem.",
+                    "kurek" => "Kurek odchyla się, ale nic go nie trzyma i z brzękiem wraca na miejsce.",
+                    _ => "Spust klika na próżno. Kurek nie jest napięty, a panewka stoi pusta."
+                }, MsgType.Info);
+                return;
+            }
+            SetVar(PowderLockVar, 0);
+            UpdatePowderGallery();
+            Fx("spell", gatePos, gatePos, null, "#ff7a2a", 1);
+            Msg("Mechanizm zgrzyta i dźwignie wracają na miejsce. Iskra z krzesiwa pada na odsłonięty proch – płomień bucha ci prosto w twarz!", MsgType.Bad);
+            ApplyDamage(player, PowderFlashDamage, "fire", null, 1f);
+            if (player.dead) return;
+            TryApply(player, new EffectRef { status = "burning", duration = 3, chance = 0.9f }, null);
+            Msg("Panewka znów jest pusta. Trzeba zacząć od nowa.", MsgType.Info);
+        }
+
+        /// <summary>Obrażenia od ognia przy złej kolejności dźwigni (przed odpornością): 10 + 3 × poziom postaci, żeby pomyłka bolała.</summary>
+        public int PowderFlashDamage => 10 + 3 * state.pc.level;
+
+        /// <summary>Krata i dźwignie w sztolni wg stanu mechanizmu (po wczytaniu poziomu i każdej zmianie flag).</summary>
+        void UpdatePowderGallery()
+        {
+            if (level == null || state == null || level.locationId != MapGenerator.PowderGalleryId) return;
+            bool open = PowderGateOpen;
+            if (open && Var(PowderGateVar) == 0) SetVar(PowderGateVar, 1);   // zapis sprzed sztolni: gracz był już w warsztacie
+            int step = open ? PowderLockOrder.Length : Var(PowderLockVar);
+            bool changed = false;
+            foreach (var o in level.objects)
+            {
+                if (o.data == "powder_gate")
+                {
+                    if (!open && level.ActorAt(o.x, o.y) != null) continue;   // ktoś stoi w przejściu
+                    string sprite = open ? "door_rock_bars_open" : "door_rock_bars";
+                    if (o.blocks != !open || o.sprite != sprite) { o.blocks = !open; o.open = open; o.sprite = sprite; changed = true; }
+                }
+                else if (o.data == "powder_lock")
+                {
+                    string sprite = Array.IndexOf(PowderLockOrder, o.data2) < step ? "powder_lever_pulled" : "powder_lever";
+                    if (o.sprite != sprite) { o.sprite = sprite; changed = true; }
+                }
+            }
+            if (changed) level.InvalidateLights();
         }
 
         /// <summary>Szansa otwarcia zamka wytrychem (%): Zręczność, Skradanie, trudność zamka.</summary>

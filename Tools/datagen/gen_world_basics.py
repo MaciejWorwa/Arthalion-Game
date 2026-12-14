@@ -94,6 +94,8 @@ f("heliograph","zwierciadło heliurgów","#cab88b")
 f("storm_beacon","Wieża Nocnego Ognia","#d4be97")
 f("garden_fountain","fontanna","#72bcc3")
 f("garden_lamp","szklana latarnia","#b8dfd4")
+# część 80: korytarz rusznic w Sztolni Prochmistrza – bezpieczne płyty, po których chodzi gnom
+g("rivet_plate","płyta z mosiężnymi nitami","#77706a", indoor=True)
 write("tiles", T)
 
 # ---------------- biomy ----------------

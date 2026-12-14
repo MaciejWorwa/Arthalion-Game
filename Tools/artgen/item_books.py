@@ -180,7 +180,21 @@ def vulture_note(c):
     trace(c, [(10, 22), (12, 19), (15, 20), (16, 23), (20, 21), (23, 21)], soot[1])
 
 
+def powder_plans(c):
+    """Skradzione szkice zamka (część 80): arkusze z rysunkiem zamka skałkowego i mosiężną pieczęcią cechu."""
+    ink = COVERS['dark']
+    c.poly([(4, 10), (21, 5), (26, 21), (9, 27)], BONE[1])
+    c.poly([(6, 9), (23, 6), (28, 22), (11, 26)], BONE[2])
+    c.poly([(7, 10), (22, 7), (26, 21), (12, 25)], BONE[3])
+    trace(c, [(10, 19), (15, 18), (20, 16), (24, 15)], ink[1])
+    trace(c, [(14, 16), (12, 12), (15, 10)], ink[1])
+    c.line(17, 12, 18, 15, ink[2])
+    c.px(16, 17, ink[0]); c.px(13, 11, ink[2])
+    c.blob(21, 21, 2.2, 2.2, BRASS)
+
+
 DOCUMENTS = {
+    'powder_lock_plans': powder_plans,
     'lanar_fragment': lanar_fragment,
     'spellbook_random': sealed_scroll,
     'vulture_note': vulture_note,

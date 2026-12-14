@@ -123,6 +123,10 @@ loc("trzy_gardla","Trzy Gardła","wild","antryian","volcanic",2,4,[],monsters={"
 loc("warsztat_prochmistrza","Warsztat pod Trzema Gardłami","wild","antryian","volcanic",1,0,
     desc="Między kamiennymi przegrodami pachnie siarką i olejem do broni. Wzdłuż ściany biegną przewody odciągające opary ze stołów.",
     hidden=True,reqFlag="powder_workshop_found",onEnter="quest:sq_last_powdermaster",warmClimate=True,worldParent="trzy_gardla")
+# część 80: sztolnia nad warsztatem – korytarz rusznic, brama-zamek i destylarnia (MapGen.GeneratePowderGallery)
+loc("sztolnia_prochmistrza","Sztolnia Prochmistrza","wild","antryian","volcanic",1,3,
+    desc="Wąska sztolnia wykuta w bazalcie. Z wnęk w ścianach wystają osmolone lufy, a w powietrzu wisi zapach prochu i rozgrzanego mosiądzu.",
+    hidden=True,reqFlag="powder_workshop_found",onEnter="quest:sq_last_powdermaster",warmClimate=True,worldParent="trzy_gardla")
 loc("bastion_sepow","Bastion Sępów","camp","antryian","desert",2,4,[],monsters={"goblin":3,"goblin_archer":2,"krwawe_piora_rider":1,"goblin_shaman":1},
     dungeon=D("bastion_dungeon","Lochy Bastionu","ruins",1,{"goblin":3,"goblin_archer":1,"goblin_shaman":0.7},boss="goblin_warlord",danger=3,treasure=[T("born_stone",1),T("gold",1,60,140)]),
     tower=D("bastion_tower","Wieża Wielkiego Sępa","ruins",3,{"goblin":3,"goblin_archer":2,"goblin_shaman":0.7},boss="great_vulture",danger=3,floorNames=["Dawne koszary", "Posterunek", "Gniazdo Wielkiego Sępa"],openRoof=True),

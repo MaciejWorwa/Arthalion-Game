@@ -71,6 +71,8 @@ weapon("short_bow","Krótki łuk","Lekki łuk jeźdźców – Krwawe Pióra strz
 weapon("longbow","Długi łuk","Łuk wysoki jak człowiek. Wymaga siły, ale strzała przebija kolczugę.",245,1.3,W(5,11,"pierce","bow",rng=9,two=True,acc=2,crit=4,ammo="arrows",pen=0.15),"uncommon")
 weapon("heavy_crossbow","Ciężka kusza","Naciągana korbą. Powolna, ale bełt przebija płytę.",420,4.5,W(11,19,"pierce","crossbow",rng=8,two=True,acc=2,crit=4,ammo="bolts",pen=0.4),"rare")
 weapon("arquebus","Arkebuz","Rura, proch i ołów z warsztatów Dzielnicy Prochowej w Kazalfell. Huk słychać w trzech wsiach.",755,4.0,W(13,24,"pierce","crossbow",rng=8,two=True,acc=-4,crit=6,ammo="powder_shot",pen=0.5),"rare")
+# część 80: skradzione plany zamka – w skrzyni Prochmistrza; uczą broni prochowej (kuźnia)
+item("powder_lock_plans","Skradzione szkice zamka","Sześć arkuszy z pieczęcią cechu rusznikarzy z Kazalfell: zamek skałkowy, lufa, łoże i miarka prochu. Na marginesach Prochmistrz dopisał własne poprawki. Uczy wykuwania pistoletu, arkebuza i pocisków z prochem (Kuźnia).","book",420,0.3,1,rarity="rare",use={"script":"recipe:f_powder_shot;recipe:f_pistol;recipe:f_arquebus"})
 weapon("eye_of_kazalfell","Oko Kazalfell","Dwuręczna rusznica Ostatniego Prochmistrza. Na długiej lufie osadził mosiężny celownik w kształcie oka. Na kolbie wciąż widać spiłowany znak cechu.",2400,4.6,W(20,33,"pierce","crossbow",rng=10,two=True,acc=5,crit=10,ammo="powder_shot",pen=0.55),"legendary",tags=["unique"])
 weapon("pistol","Pistolet","Krótka broń prochowa – jeden strzał, potem długie ładowanie.",360,1.4,W(9,16,"pierce","crossbow",rng=5,acc=-2,crit=6,ammo="powder_shot",pen=0.4),"rare")
 item("powder_shot","Pocisk i proch","Ołowiana kula z odmierzoną porcją prochu.","ammo",3,0.05,99)

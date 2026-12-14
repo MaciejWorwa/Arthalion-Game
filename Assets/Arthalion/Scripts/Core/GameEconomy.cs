@@ -452,7 +452,7 @@ namespace Arthalion
             if (level == null) return station == "cooking" && state.mode == "world";
             foreach (var o in level.objects)
             {
-                if (P2.Cheb(o.Pos(), player.Pos) > 2) continue;
+                if (P2.Cheb(o.Pos(), player.Pos) > 2 || PowdermasterGuards(o)) continue;
                 if (o.kind == "station" && o.data == station) return true;
                 if (station == "cooking" && (o.kind == "campfire" || (o.kind == "station" && o.data == "forge"))) return true;
             }

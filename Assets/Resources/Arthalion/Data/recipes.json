@@ -2804,6 +2804,93 @@
   "minutes": 180
  },
  {
+  "id": "f_powder_shot",
+  "name": "Pocisk i proch (12)",
+  "product": "powder_shot",
+  "ingredients": [
+   [
+    "sulfur"
+   ],
+   [
+    "coal"
+   ],
+   [
+    "iron_ingot"
+   ]
+  ],
+  "skill": 20,
+  "known": false,
+  "station": "forge",
+  "count": 12,
+  "optional": [],
+  "xp": 14,
+  "forbidden": false,
+  "minutes": 60,
+  "learn": "Skradzione szkice zamka – plany cechu rusznikarzy z Kazalfell, które Ostatni Prochmistrz trzyma w swoim warsztacie pod Trzema Gardłami.",
+  "learnCond": "flag:powder_workshop_hint|flag:powder_workshop_found|item:powder_lock_plans"
+ },
+ {
+  "id": "f_pistol",
+  "name": "Pistolet",
+  "product": "pistol",
+  "ingredients": [
+   [
+    "steel_ingot"
+   ],
+   [
+    "steel_ingot"
+   ],
+   [
+    "timber"
+   ],
+   [
+    "leather_scraps"
+   ]
+  ],
+  "skill": 45,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 23,
+  "forbidden": false,
+  "minutes": 240,
+  "learn": "Skradzione szkice zamka – plany cechu rusznikarzy z Kazalfell, które Ostatni Prochmistrz trzyma w swoim warsztacie pod Trzema Gardłami.",
+  "learnCond": "flag:powder_workshop_hint|flag:powder_workshop_found|item:powder_lock_plans"
+ },
+ {
+  "id": "f_arquebus",
+  "name": "Arkebuz",
+  "product": "arquebus",
+  "ingredients": [
+   [
+    "steel_ingot"
+   ],
+   [
+    "steel_ingot"
+   ],
+   [
+    "steel_ingot"
+   ],
+   [
+    "timber"
+   ],
+   [
+    "leather"
+   ]
+  ],
+  "skill": 55,
+  "known": false,
+  "station": "forge",
+  "count": 1,
+  "optional": [],
+  "xp": 26,
+  "forbidden": false,
+  "minutes": 300,
+  "learn": "Skradzione szkice zamka – plany cechu rusznikarzy z Kazalfell, które Ostatni Prochmistrz trzyma w swoim warsztacie pod Trzema Gardłami.",
+  "learnCond": "flag:powder_workshop_hint|flag:powder_workshop_found|item:powder_lock_plans"
+ },
+ {
   "id": "f_repair_kit",
   "name": "Zestaw naprawczy",
   "product": "repair_kit",

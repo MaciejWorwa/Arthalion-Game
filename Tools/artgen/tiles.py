@@ -382,6 +382,15 @@ def make_ground(t, v, frame=0):
         cracked(c, col, rng, v) if v == 3 else None
     elif tid == 'stone_floor':
         slabs(c, col, rng, v, 16)
+    elif tid == 'rivet_plate':
+        # część 80: żelazne płyty z mosiężnymi nitami w narożach (bezpieczna ścieżka w korytarzu rusznic)
+        slabs(c, col, rng, v, 16, 0.55, cracks=False)
+        brass = (196, 156, 72, 255); glint = (236, 206, 128, 255); shade = (96, 72, 40, 255)
+        for by in (0, 16):
+            for bx in (0, 16):
+                for dx, dy in ((3, 3), (12, 3), (3, 12), (12, 12)):
+                    x, y = bx + dx, by + dy
+                    c.px(x, y, brass); c.px(x + 1, y, shade); c.px(x, y + 1, shade); c.px(x - 1, y - 1, glint)
     elif tid == 'crypt_floor':
         slabs(c, col, rng, v, 16, 0.5)
     elif tid == 'temple_floor':

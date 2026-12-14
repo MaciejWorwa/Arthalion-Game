@@ -275,6 +275,9 @@ namespace Arthalion
                 case "walenhall":
                     SetStorySprite("flour_shed", Var("flour_found") > 0 ? "trunk_open" : "trunk");
                     break;
+                case MapGenerator.PowderGalleryId:
+                    UpdatePowderGallery();
+                    break;
             }
         }
 

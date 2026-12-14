@@ -483,6 +483,7 @@ namespace Arthalion
                 case "lich_orders": TurnInLichOrders(); break;
                 case "npcmark": if (currentNpc != null) SetVar(NpcMarkKey(arg), 1); break;
                 case "dungeon": ChangeDepth(ParseInt(arg, 1), "stairs_up"); break;
+                case "powder_lock": UsePowderLock(arg); break;   // dźwignia bramy-zamka w Sztolni Prochmistrza
                 case "screen": OnOpenScreen?.Invoke(arg); break;
                 default: Msg("Nieznana akcja: " + key, MsgType.System); break;
             }

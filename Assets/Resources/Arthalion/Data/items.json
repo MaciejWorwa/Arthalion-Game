@@ -1470,6 +1470,23 @@
   "durability": 150
  },
  {
+  "id": "powder_lock_plans",
+  "name": "Skradzione szkice zamka",
+  "desc": "Sześć arkuszy z pieczęcią cechu rusznikarzy z Kazalfell: zamek skałkowy, lufa, łoże i miarka prochu. Na marginesach Prochmistrz dopisał własne poprawki. Uczy wykuwania pistoletu, arkebuza i pocisków z prochem (Kuźnia).",
+  "type": "book",
+  "value": 420,
+  "weight": 0.3,
+  "stack": 1,
+  "rarity": "rare",
+  "use": {
+   "script": "recipe:f_powder_shot;recipe:f_pistol;recipe:f_arquebus"
+  },
+  "mods": {},
+  "categories": [],
+  "tags": [],
+  "light": 0
+ },
+ {
   "id": "eye_of_kazalfell",
   "name": "Oko Kazalfell",
   "desc": "Dwuręczna rusznica Ostatniego Prochmistrza. Na długiej lufie osadził mosiężny celownik w kształcie oka. Na kolbie wciąż widać spiłowany znak cechu.",

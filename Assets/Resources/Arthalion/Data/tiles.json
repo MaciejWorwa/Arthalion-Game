@@ -1546,5 +1546,18 @@
   "opaque": false,
   "moveCost": 1.0,
   "feature": true
+ },
+ {
+  "id": "rivet_plate",
+  "name": "płyta z mosiężnymi nitami",
+  "color": "#77706a",
+  "walk": true,
+  "opaque": false,
+  "water": false,
+  "deep": false,
+  "moveCost": 1.0,
+  "seasonal": false,
+  "indoor": true,
+  "feature": false
  }
 ]

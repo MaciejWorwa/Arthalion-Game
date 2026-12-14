@@ -164,6 +164,10 @@ rec("f_bolts","Bełty (15)","bolts",["resin","iron_ingot"],5,True,"forge",count=
 rec("f_morgras_sword","Morgraski miecz","morgras_sword",["obsidian_shard","obsidian_shard","obsidian_shard","drenir_heartwood"],30,False,"forge")
 rec("f_lockpick","Wytrychy (3)","lockpick",["iron_ingot"],5,True,"forge",count=3)
 rec("f_crossbow","Kusza","crossbow",["timber","steel_ingot","leather"],30,True,"forge")
+# część 80: broń prochowa ze skradzionych szkiców zamka (warsztat Prochmistrza)
+rec("f_powder_shot","Pocisk i proch (12)","powder_shot",["sulfur","coal","iron_ingot"],20,False,"forge",count=12)
+rec("f_pistol","Pistolet","pistol",["steel_ingot","steel_ingot","timber","leather_scraps"],45,False,"forge")
+rec("f_arquebus","Arkebuz","arquebus",["steel_ingot","steel_ingot","steel_ingot","timber","leather"],55,False,"forge")
 rec("f_repair_kit","Zestaw naprawczy","repair_kit",["iron_ingot",["leather_scraps","cloth"],["resin","animal_fat","wax"]],10,True,"forge",desc="Nity, dratwa i smar do naprawy sprzętu w drodze.")
 # ---- część 76: lepsza amunicja, noże do rzucania, skrawki skóry z futer (znane od początku – ogranicza je tylko Kowalstwo)
 rec("f_arrows_kurhaniec","Strzały z lotkami z kurhańca (15)","arrows_kurhaniec",["kurhaniec_feathers","timber","iron_ingot"],15,True,"forge",count=15)
@@ -227,7 +231,7 @@ FORGE_MIN = {"f_iron_ingot": 60, "f_steel_ingot": 90, "f_red_steel": 180, "f_lea
              "f_fur_cloak": 120, "f_chainmail": 360, "f_zmijorosl_armor": 240, "f_sun_armor": 300, "f_red_plate": 480,
              "f_red_dagger": 120, "f_red_helm": 210, "f_red_shield": 240, "f_red_axe": 240, "f_red_greaves": 300,
              "f_arrows_kurhaniec": 60, "f_arrows_bodkin": 60, "f_arrows_obsidian": 75, "f_bolts_kurhaniec": 60, "f_bolts_steel": 60, "f_bolts_obsidian": 75,
-             "f_throwing_knives": 60, "f_scraps_pelt": 30, "f_wyvern_jacket": 300,
+             "f_throwing_knives": 60, "f_scraps_pelt": 30, "f_wyvern_jacket": 300, "f_powder_shot": 60, "f_pistol": 240, "f_arquebus": 300,
              "f_red_dragon_armor": 600, "f_green_dragon_armor": 600, "f_blue_dragon_armor": 600, "f_white_dragon_armor": 600, "f_sea_dragon_armor": 600,
              "f_bone_club": 150, "f_bone_dagger": 120, "f_bone_spear": 150, "f_bone_axe": 180, "f_horn_shield": 180, "f_horned_helm": 180, "f_bone_armor": 300,
              "r_rune_master_fire": 240, "r_rune_master_ice": 240, "r_rune_master_air": 240, "r_rune_master_water": 240, "r_rune_master_earth": 240}
@@ -282,6 +286,9 @@ LEARN_MASTER = "Runy mistrzowskie wiążą w kamieniu smocze serce. Ich znaki sp
 LEARN.update({"f_wyvern_jacket": LEARN_WYVERN, **{"f_"+c+"_dragon_armor": LEARN_DRAGON for c in ("red","green","blue","white","sea")},
               **{r: LEARN_BONES for r in ("f_bone_club","f_bone_dagger","f_bone_spear","f_bone_axe","f_horn_shield","f_horned_helm","f_bone_armor")},
               **{"r_rune_master_"+e: LEARN_MASTER for e in ("fire","ice","air","water","earth")}})
+LEARN_POWDER = "Skradzione szkice zamka – plany cechu rusznikarzy z Kazalfell, które Ostatni Prochmistrz trzyma w swoim warsztacie pod Trzema Gardłami."
+LEARN.update({r: LEARN_POWDER for r in ("f_powder_shot", "f_pistol", "f_arquebus")})
+LEARN_COND.update({r: "flag:powder_workshop_hint|flag:powder_workshop_found|item:powder_lock_plans" for r in ("f_powder_shot", "f_pistol", "f_arquebus")})
 LEARN_COND.update({"f_wyvern_jacket": "loc:tharwern|item:wyvern_scale|flag:forgehint_dragon",
                    **{"f_"+c+"_dragon_armor": "flag:forgehint_dragon|item:"+c+"_dragon_scale" for c in ("red","green","blue","white","sea")},
                    **{r: "questdone:sq_skadra|loc:grody_drimharow|flag:forgehint_bones" for r in ("f_bone_club","f_bone_dagger","f_bone_spear","f_bone_axe","f_horn_shield","f_horned_helm","f_bone_armor")},

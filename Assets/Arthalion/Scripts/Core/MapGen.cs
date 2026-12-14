@@ -82,6 +82,7 @@ namespace Arthalion
             int floor = def.TowerFloor(depth);
             bool jondurCamp = def.id == "jondur" && depth == JondurCampDepth;
             if (def.id == "warsztat_prochmistrza") res = GeneratePowderWorkshop(seed);
+            else if (def.id == PowderGalleryId) res = GeneratePowderGallery(seed);
             else if (def.id == "gaj_druidow" && depth == 0) res = GenerateDruidGrove(seed);
             else if (def.id == ArenaLocationId && depth == 0) res = GenerateAmphitheater(seed);
             else if (jondurCamp) res = GenerateJondurCamp(seed);
@@ -1061,22 +1062,147 @@ namespace Arthalion
                     if ((boundary || passageWall || cover) && !(x == 0 && y == entryY)) m.SetF(x, y, "basalt_wall");
                 }
 
-            var exit = lv.AddObject("exit", 0, entryY, "powder_workshop_door");
-            exit.name = "Wyjście na Trzy Gardła";
-            exit.data = "trzy_gardla";
-            exit.data2 = "powder_workshop";
+            // część 80: warsztat leży pod sztolnią – schody prowadzą z powrotem na górę
+            var exit = lv.AddObject("exit", 0, entryY, "stairs_up");
+            exit.name = "Schody do sztolni";
+            exit.data = PowderGalleryId;
+            exit.data2 = "workshop";
             lv.entries["start"] = new P2(2, entryY);
             lv.entries["edge"] = lv.entries["start"];
             lv.spawns.Add(new SpawnPoint { id = 8000, x = 16, y = 8, monster = "last_powdermaster" });
             foreach (var p in new[] { new P2(5, 6), new P2(11, 5), new P2(16, 11), new P2(21, 7) })
                 m.SetF(p.x, p.y, "brazier");
+            m.SetF(23, 7, "forge");
+            m.SetF(23, 10, "weapon_rack");
 
-            lv.AddObject("decoration", 22, 8, "anvil", true).name = "Kowadło rusznikarza";
-            lv.AddObject("decoration", 15, 3, "alchemy_table", true).name = "Stół do mieszania wyciągów";
-            lv.AddObject("decoration", 21, 12, "chest", true).name = "Puste skrzynie po prochu";
+            // Kowadło, stół i skrzynia rusznikarza są czynne (po śmierci Prochmistrza – Game.PowdermasterGuards).
+            // Kolejność obiektów bez zmian, żeby zawór zachował identyfikator z dawnych zapisów.
+            var anvil = lv.AddObject("station", 22, 8, "anvil", true);
+            anvil.name = "Kowadło rusznikarza";
+            anvil.data = "forge";
+            var table = lv.AddObject("station", 15, 3, "alchemy_table", true);
+            table.name = "Stół do mieszania wyciągów";
+            table.data = "alchemy";
+            var chest = lv.AddObject("chest", 21, 12, "chest", true);
+            chest.name = "Skrzynia rusznikarza";
+            chest.data = "powder_chest";   // zamknięta, póki Prochmistrz żyje (Game.PowdermasterGuards)
+            foreach (var (item, count) in new[] { ("powder_lock_plans", 1), ("powder_shot", 24), ("steel_ingot", 3), ("sulfur", 4), ("coal", 4), ("repair_kit", 1) })
+                chest.items.Add(new ItemStack(item, count));
             var vent = lv.AddObject("special", 14, 6, "powder_exhaust_valve", true);
             vent.name = "Zawór wyciągu";
             vent.data = "powder_exhaust";
+            return lv;
+        }
+
+        // ================================================ Sztolnia Prochmistrza (część 80)
+        public const string PowderGalleryId = "sztolnia_prochmistrza";
+        /// <summary>Pierwsza kolumna korytarza rusznic (x = 9..24, wiersze 11–13).</summary>
+        public const int PowderCorridorX0 = 9;
+        /// <summary>Bezpieczna ścieżka gnoma: wiersz płyty z nitami w każdej kolumnie korytarza.</summary>
+        public static readonly int[] PowderRivetRows = { 12, 11, 11, 12, 13, 13, 12, 11, 11, 12, 13, 12, 11, 12, 13, 12 };
+        /// <summary>Samopały pod zwykłymi płytami korytarza – żaden nie leży na płycie z nitami.</summary>
+        public static readonly P2[] PowderMusketCells =
+        {
+            new P2(10, 12), new P2(11, 13), new P2(12, 11), new P2(13, 12), new P2(14, 11), new P2(16, 13),
+            new P2(17, 13), new P2(18, 11), new P2(21, 13), new P2(22, 11), new P2(23, 12),
+        };
+        /// <summary>Dźwignie bramy-zamka od lewej do prawej. Kolejność wystrzału: Game.PowderLockOrder.</summary>
+        public static readonly (string part, int x)[] PowderLevers = { ("kurek", 27), ("spust", 29), ("panewka", 33), ("krzesiwo", 35) };
+        public static readonly P2 PowderGate = new P2(31, 5);
+
+        /// <summary>Sztolnia nad warsztatem: przedsionek ze zwłokami agenta cechu, prochownia, korytarz rusznic (samopały pod zwykłymi
+        /// płytami, bezpieczne tylko płyty z nitami), komora zamka z kratą otwieraną czterema dźwigniami jak zamek skałkowy,
+        /// destylarnia z wyciągiem nasennym i schody do warsztatu.</summary>
+        Level GeneratePowderGallery(long seed)
+        {
+            const int width = 44, height = 18, entryY = 12;
+            Init(width, height, seed, "dungeon_volcano");
+            lv.dark = true;
+            for (int y = 0; y < height; y++)
+                for (int x = 0; x < width; x++)
+                {
+                    m.SetG(x, y, "basalt_floor");
+                    m.variant[m.I(x, y)] = (byte)rng.Next(4);
+                    m.SetF(x, y, "basalt_wall");
+                }
+            void Carve(int x0, int y0, int x1, int y1, string ground)
+            {
+                for (int y = y0; y <= y1; y++)
+                    for (int x = x0; x <= x1; x++) { m.SetF(x, y, null); m.SetG(x, y, ground); }
+            }
+            Carve(0, entryY, 0, entryY, "basalt_floor");   // wyjście na Trzy Gardła
+            Carve(1, 8, 8, 15, "basalt_floor");            // przedsionek
+            Carve(4, 7, 4, 7, "basalt_floor");             // przejście do prochowni
+            Carve(2, 2, 7, 6, "basalt_floor");             // prochownia
+            Carve(PowderCorridorX0, 11, PowderCorridorX0 + PowderRivetRows.Length - 1, 13, "stone_floor");   // korytarz rusznic
+            Carve(25, 6, 36, 16, "stone_floor");           // komora zamka
+            Carve(PowderGate.x, PowderGate.y, PowderGate.x, PowderGate.y, "stone_floor");
+            Carve(28, 1, 34, 4, "stone_floor");            // komora schodów
+            Carve(37, 13, 37, 14, "basalt_floor");         // przejście do destylarni
+            Carve(38, 11, 42, 16, "basalt_floor");         // destylarnia
+            for (int i = 0; i < PowderRivetRows.Length; i++) m.SetG(PowderCorridorX0 + i, PowderRivetRows[i], "rivet_plate");
+
+            foreach (var p in new[] { new P2(1, 9), new P2(1, 15), new P2(25, 6), new P2(36, 6), new P2(25, 16), new P2(36, 16), new P2(28, 1), new P2(34, 1), new P2(38, 11) })
+                m.SetF(p.x, p.y, "brazier");
+            foreach (var p in new[] { new P2(2, 2), new P2(3, 2), new P2(2, 3) }) m.SetF(p.x, p.y, "barrel");
+            foreach (var p in new[] { new P2(7, 3), new P2(7, 4) }) m.SetF(p.x, p.y, "crate");
+            m.SetF(42, 16, "barrel");
+            foreach (var p in new[] { new P2(28, 9), new P2(34, 9), new P2(28, 14), new P2(34, 14) }) m.SetF(p.x, p.y, "pillar");   // komora zamka
+            m.SetF(36, 11, "weapon_rack");
+            m.SetF(26, 15, "crate");
+
+            var exit = lv.AddObject("exit", 0, entryY, "powder_workshop_door");
+            exit.name = "Wyjście na Trzy Gardła";
+            exit.data = "trzy_gardla";
+            exit.data2 = "powder_workshop";
+            var stairs = lv.AddObject("exit", 31, 2, "stairs_down", true);
+            stairs.name = "Schody do warsztatu";
+            stairs.data = "warsztat_prochmistrza";
+            stairs.data2 = "start";
+            var gate = lv.AddObject("special", PowderGate.x, PowderGate.y, "door_rock_bars", true, false);
+            gate.name = "Krata bramy-zamka";
+            gate.data = "powder_gate";
+            gate.script = "dialogue:dlg_powder_gate";
+            foreach (var (part, x) in PowderLevers)
+            {
+                var lever = lv.AddObject("special", x, 6, "powder_lever", true, false);
+                lever.name = part switch { "kurek" => "Dźwignia kurka", "spust" => "Dźwignia spustu", "panewka" => "Dźwignia panewki", _ => "Dźwignia krzesiwa" };
+                lever.data = "powder_lock";
+                lever.data2 = part;
+                lever.script = "dialogue:dlg_powder_lever_" + part;
+            }
+            var agent = lv.AddObject("special", 6, 14, "guild_agent_remains", true, false);
+            agent.name = "Zwłoki agenta cechu";
+            agent.script = "dialogue:dlg_powder_agent";
+            var plaque = lv.AddObject("sign", 8, 10, "powder_plaque", true, false);
+            plaque.name = "Napis przy korytarzu";
+            plaque.data = "Na płycie przy wejściu do korytarza ktoś wyrył równym, drobnym pismem: „Gościom – ołów, który świszczy, gospodarzowi – mosiądz, co błyszczy”. Wokół wydrapano dziesiątki kresek, jakby ktoś liczył kroki.";
+            var still = lv.AddObject("special", 41, 13, "powder_still", true, false);
+            still.name = "Kocioł z wyciągiem nasennym";
+            still.script = "dialogue:dlg_powder_still";
+            var supplies = lv.AddObject("chest", 6, 2, "chest", true, false);
+            supplies.name = "Skrzynia z zapasami prochu";
+            supplies.items.Add(new ItemStack("powder_shot", 12));
+            // jedyny Proszek Nasenny w sztolni: zagęszcza wyciąg w destylarni (dialog kotła)
+            var vials = lv.AddObject("chest", 2, 6, "chest", true, false);
+            vials.name = "Skrzynka z fiolkami";
+            vials.items.Add(new ItemStack("sleep_powder", 1));
+            foreach (var cell in PowderMusketCells)
+            {
+                var trap = lv.AddObject("trap", cell.x, cell.y, "trap_musket", false, false);
+                trap.data = "musket";
+            }
+
+            lv.spawns.Add(new SpawnPoint { id = 1, x = 3, y = 5, monster = "czerwiec_swarm" });
+            lv.spawns.Add(new SpawnPoint { id = 2, x = 6, y = 5, monster = "czerwiec_swarm" });
+            lv.AddLabel("Prochownia", 4, 2, "landmark");
+            lv.AddLabel("Korytarz rusznic", 16, 10, "landmark");
+            lv.AddLabel("Komora zamka", 30, 10, "landmark");
+            lv.AddLabel("Destylarnia", 40, 11, "landmark");
+            lv.AddLabel("Zejście do warsztatu", 31, 1, "landmark");
+            lv.entries["start"] = new P2(2, entryY);
+            lv.entries["edge"] = lv.entries["start"];
+            lv.entries["workshop"] = new P2(31, 3);
             return lv;
         }
 

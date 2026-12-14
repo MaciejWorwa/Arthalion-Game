@@ -907,22 +907,95 @@ dlg("dlg_vexra",
     n("council","„Thorgar? Stary kret. Blokuje każdy nowy wykop, bo boi się, że coś wybuchnie.” Wzrusza ramionami. „A wybuchnie! Ale taki jest postęp.”",[o("Rozumiem.","start")]))
 
 dlg("dlg_powder_workshop",
-    n("start","W bazalcie wycięto wnękę na okute drzwi. Nad nimi drży osmolona rura, a w pyle leżą ołowiane kule i świeże opiłki mosiądzu.",[
-        o("[Wejdź do warsztatu]","end",None,"flag:powder_workshop_found;teleport:warsztat_prochmistrza:start"),
+    n("start","W bazalcie wycięto wnękę na okute drzwi. Nad nimi drży osmolona rura, a w pyle leżą ołowiane kule i świeże opiłki mosiądzu. Za drzwiami w głąb skały schodzi wąska sztolnia.",[
+        o("[Wejdź do sztolni]","end",None,"flag:powder_workshop_found;teleport:sztolnia_prochmistrza:start"),
+        o("Odejdź.","end")]))
+
+# --- część 80: Sztolnia Prochmistrza – zwłoki agenta cechu, brama-zamek (cztery dźwignie), destylarnia z wyciągiem nasennym
+dlg("dlg_powder_agent",
+    n("start","Pod ścianą leży gnom w podróżnym płaszczu z naszywką cechu rusznikarzy z Kazalfell. Kula przeszła mu przez bark, a brwi i grzywkę ma spalone do skóry. Od korytarza ciągnie się za nim smuga zaschniętej krwi. W dłoni wciąż ściska ołówek, a obok leży notes w ceratowej okładce.",[
+        o("Przeczytaj notes.","notes","!flag:pw_agent_read","flag:pw_agent_read;journal:Agent cechu z Kazalfell zapisał, że Prochmistrz chodzi po korytarzu, jakby znał każdą płytę, a wierszyk przy kracie trzeba brać dosłownie. Sam wziął go za żart i oberwał ogniem."),
+        o("Przeczytaj notes jeszcze raz.","notes","flag:pw_agent_read"),
+        o("[Przeszukaj ciało]","loot","!flag:pw_agent_looted","flag:pw_agent_looted;flag:pw_guild_seal;give:lockpick:3;give:healing_potion:1;gold:45;journal:{g:Zabrałem|Zabrałam} z ciała agenta pieczęć cechu rusznikarzy z Kazalfell."),
+        o("Odejdź.","end")]),
+    n("notes","Ostatnie strony zapisano coraz bardziej drżącą ręką.\n\n„Dzień trzeci. Obserwuję Starego z korytarza. Idzie jak po sznurku i w ogóle nie patrzy pod nogi. Dwa razy otarł podeszwę o coś, co zabrzęczało. Ja ruszyłem po swojemu. Pierwsza kula rozdarła mi płaszcz, druga przeszła przez bark.”\n\n„Dzień czwarty. Dowlokłem się do kraty. Wierszyk na tabliczce wziąłem za żart rusznikarzy i pociągnąłem tak, jak podpowiadała mi głowa, a nie tak, jak mówił. Buchnęło mi w twarz. To nie jest zagadka, kolego. To przepis.”\n\n„Dzień piąty. Wracam do Kazalfell po maść. Ręce mi się trzęsą…”\n\nDalej jest już tylko rozmazana plama.",[
+        o("Zamknij notes.","start")]),
+    n("loot","W kieszeniach płaszcza są wytrychy, fiolka mikstury leczniczej i sakiewka. Za podszewką wyczuwasz jeszcze twardy, płaski krążek: mosiężną pieczęć cechu rusznikarzy z Kazalfell.",[
+        o("Wróć.","start")]))
+
+dlg("dlg_powder_gate",
+    n("start","Krata z kutego żelaza tkwi w bazaltowym łuku. Zamiast zamka jest mechanizm wielkości wozu: szeroka misa, stalowa pokrywa z ząbkowaną płytą, wygięty kurek ze skałką i dźwignia zakończona palcem. Każdą część porusza osobna dźwignia pod ścianą.\n\nNa mosiężnej tabliczce nad kratą wybito wierszyk:\n„Dasz jeść bestii, nim pysk jej zamkniesz,\na pysk zamkniesz, nim kark jej wygniesz.\nPalec niech milczy, aż wszystko gotowe –\nkto krzyknie za wcześnie, ten straci głowę.”",[
+        o("[Strzelectwo] Przyjrzyj się mechanizmowi","hint_shot","ranged>=45;!flag:pw_gate_open"),
+        o("[Gnom] Przecież to zwykły zamek skałkowy","hint_gnome","race:gnome;!flag:pw_gate_open"),
+        o("[Wytrych] Spróbuj podważyć rygiel","pick","item:lockpick;!flag:pw_gate_open"),
+        o("Odejdź.","end")],
+      alts=[("flag:pw_gate_open","Krata wisi pod sklepieniem na łańcuchach, a osmalony rygiel leży w pyle. Przejście do schodów stoi otworem.")]),
+    n("hint_shot","Znasz ten mechanizm z każdej rusznicy, tylko tu wszystko jest dziesięć razy większe. Wierszyk mówi o misie na proch, o pokrywie z krzesiwem, o kurku i o spuście, ale każe ruszać je w swojej kolejności, a nie w takiej, w jakiej stoją przed tobą.",[
+        o("Wróć.","start")]),
+    n("hint_gnome","Każde gnomie dziecko z Dzielnicy Prochowej zna wyliczankę, którą matki szepczą przy pierwszej rusznicy:\n„Misę nakarm, paszczę zatrzaśnij,\nkark odchyl, a palec naciśnij.”\nWierszyk nad kratą mówi to samo, tylko złośliwiej.",[
+        o("Wróć.","start")]),
+    n("pick","Rygiel jest gruby jak pięść i siedzi w gnieździe wykutym w bazalcie. Wytrych nic tu nie zdziała. Ten zamek otwiera się tylko wystrzałem.",[
+        o("Wróć.","start")]))
+
+POWDER_LEVERS = [
+    ("panewka", "Dźwignia z mosiężną gałką. Łańcuch biegnie od niej do leja pod sklepieniem, z którego proch może się zsypać do szerokiej misy. Misa jest pusta i wylizana do czysta, jakby czekała na posiłek.",
+     "Misa jest pełna czarnego prochu. Dźwignia stoi przestawiona."),
+    ("krzesiwo", "Dźwignia porusza stalową pokrywę z ząbkowaną płytą. Opuszczona zamyka misę jak pysk bestii.",
+     "Pokrywa leży zatrzaśnięta na misie. Dźwignia stoi przestawiona."),
+    ("kurek", "Dźwignia odciąga do tyłu wielki kurek – wygiętą stalową szyję ze skałką na czubku. Odciągnięta, przypomina kark ptaka gotowego do dziobnięcia.",
+     "Kurek jest odciągnięty i drży na zaczepie. Dźwignia stoi przestawiona."),
+    ("spust", "Ostatnia dźwignia kończy się mosiężnym palcem. Obok wyryto drobnym pismem: „Palec decyduje”.", None),
+]
+for _i, (_part, _text, _set) in enumerate(POWDER_LEVERS):
+    _alts = [("flag:pw_gate_open", "Mechanizm już wystrzelił. Dźwignia zwisa luźno na łańcuchu.")]
+    if _set: _alts.append(("var:pw_lock_step>=%d" % (_i + 1), _set))
+    dlg("dlg_powder_lever_" + _part,
+        n("start", _text, [
+            o("[Pociągnij dźwignię]","end","!flag:pw_gate_open","powder_lock:" + _part),
+            o("Odejdź.","end")], alts=_alts))
+
+dlg("dlg_powder_still",
+    n("start","Miedziany kocioł stoi na trójnogu, a pod nim tli się żar w żelaznym koszu. Z pokrywy wychodzi rura, która znika w posadzce, a po drodze rozgałęzia się na cieńsze przewody. Pachnie słodko i ciężko, jak makowe pole w upale. Tu Prochmistrz warzy swój wyciąg nasenny.",[
+        o("Powąchaj opary.","sniff","!flag:pw_fumes_strong"),
+        o("[Percepcja] Prześledź przewody","pipes","percepcja>=8"),
+        o("[Proszek Nasenny] Wsyp do kotła","strong","item:sleep_powder;!flag:pw_fumes_strong","take:sleep_powder:1;flag:pw_fumes_strong;xp:80;journal:{g:Wsypałem|Wsypałam} Proszek Nasenny do kotła w destylarni sztolni. Zawór przy stole Prochmistrza uśpi go teraz niemal na pewno – byle otworzyć go, gdy rusznikarz stoi blisko."),
+        o("[Eliksir Nasenny] Wlej do kotła","strong","item:sleep_elixir;!flag:pw_fumes_strong","take:sleep_elixir:1;flag:pw_fumes_strong;xp:80;journal:{g:Wlałem|Wlałam} Eliksir Nasenny do kotła w destylarni sztolni. Zawór przy stole Prochmistrza uśpi go teraz niemal na pewno – byle otworzyć go, gdy rusznikarz stoi blisko."),
+        o("Odejdź.","end")],
+      alts=[("flag:pw_fumes_strong","Kocioł bulgocze gęstą, mleczną cieczą. Słodkie opary wsiąkają w przewody i płyną w dół, do warsztatu.")]),
+    n("sniff","Opary są słodkie i ciężkie, ale rzadkie. Rusznikarz warzy tu wyciąg ledwie tak, żeby własne oczy nie pozwoliły mu spać zbyt długo. Wyczuwasz mak i coś z wilczego kwiatu. Gdyby wlać do kotła coś naprawdę usypiającego, wyciąg pewnie zgęstniałby jak mleko.",[
+        o("Wróć.","start")]),
+    n("pipes","Główna rura schodzi pod posadzkę w stronę schodów. Na dole kończy się zaworem przy stole Prochmistrza – tym, którym rusznikarz odwraca ciąg, kiedy miesza wyciąg. Gdyby otworzyć zawór, gdy stoi obok, opary trafiłyby prosto w niego. Na razie są jednak rzadkie. Kogoś, kto wie, czego się spodziewać, raczej nie powalą.",[
+        o("Wróć.","start")],
+      alts=[("flag:pw_fumes_strong","Główna rura schodzi pod posadzkę w stronę schodów. Na dole kończy się zaworem przy stole Prochmistrza. Teraz, gdy wyciąg zgęstniał, wystarczy otworzyć zawór, kiedy rusznikarz stoi obok.")]),
+    n("strong","Podsycasz żar i dolewasz, aż ciecz zgęstnieje i zmętnieje jak mleko. Słodki opar wypełnia przewody. Kiedy na dole ktoś otworzy zawór, Prochmistrz zaśnie głęboko i na długo.",[
         o("Odejdź.","end")]))
 
 dlg("dlg_powdermaster",
     n("start","Stary gnom odrywa oko od celownika. Trzyma palec poza spustem, ale co chwilę zerka na wylot lufy. „Połóż pieczęć na stole, jeśli przysyła cię cech. Oko obejrzy ją z bliska.”",[
-        o("Cech cię wygnał. Co ukradłeś?","plans"),
-        o("Dlaczego mówisz do rusznicy?","voices"),
+        o("Cech cię wygnał. Co ukradłeś?","plans",None,"flag:pm_heard_plans"),
+        o("Dlaczego mówisz do rusznicy?","voices",None,"flag:pm_heard_voices"),
         o("Odłóż broń. Nikt ci tu nie grozi.","threat"),
+        o("[Pieczęć cechu] Mam to, o co prosisz. Opuść lufę, to ci ją pokażę.","peace_seal","flag:pw_guild_seal;flag:pm_heard_plans;flag:pm_heard_voices"),
+        o("[Strzelectwo 60] Pokaż mi ten celownik. Dobrego strzelca poznaje się po oku, nie po lufie.","peace_scope","ranged>=60;flag:pm_heard_voices"),
         o("[Odsuń się od stołu]","end")],speaker="Ostatni Prochmistrz"),
     n("plans","„Plany zamka. W szufladzie trzymali je sześć lat, choć robiłem za nich całą robotę.” Pokazuje spiłowaną pieczęć na kolbie. „Po wygnaniu dorobiłem własny celownik. Nie myli go dym. Ani kłamstwa.”",[
-        o("Co widzisz przez ten celownik?","voices"),o("Wróćmy do początku.","start")],speaker="Ostatni Prochmistrz"),
+        o("Co widzisz przez ten celownik?","voices",None,"flag:pm_heard_voices"),o("Wróćmy do początku.","start")],speaker="Ostatni Prochmistrz"),
     n("voices","Pochyla się do lufy, jakby czekał na odpowiedź. „Słyszę mistrzów. Przechodzą rurą od wyciągu i włazem pod podłogą. Odwracam ciąg, kiedy mieszam usypiający wyciąg. Wtedy na chwilę milkną.” Odciąga kurek. „Oko mówi, że twoja kolej.”",[
-        o("Odłóż rusznicę.","threat"),o("[Wycofaj się, póki jeszcze mierzy w podłogę]","end")],speaker="Ostatni Prochmistrz"),
+        o("Odłóż rusznicę.","threat"),o("Wróćmy do początku.","start"),o("[Wycofaj się, póki jeszcze mierzy w podłogę]","end")],speaker="Ostatni Prochmistrz"),
     n("threat","„Broń na stół” – powtarza z udawaną uprzejmością. „Tak samo mówili, kiedy wyprowadzali mnie za bramę.” Podnosi lufę na wysokość twojej piersi.",[
-        o("[Szukaj osłony]","end",None,"provoke:last_powdermaster;msg:Prochmistrz bierze cię na cel!")],speaker="Ostatni Prochmistrz"))
+        o("[Szukaj osłony]","end",None,"provoke:last_powdermaster;msg:Prochmistrz bierze cię na cel!")],speaker="Ostatni Prochmistrz"),
+    # droga bez walki 1: pieczęć agenta (łup przy zwłokach w sztolni) + Ogłada
+    n("peace_seal","Prochmistrz kładzie palec na pieczęci i obraca ją pod światło. „Mosiądz z Kazalfell, bez rysy.” Kącik ust mu drży. „Agent niósł mi list, prawda? Zawsze piszą to samo: wróć, a wybaczymy. Mnie nie wybaczą. Mów, co jeszcze przyniosłeś, poza mosiądzem.”",[
+        o("[Ogłada 10] Cech cię nie wybacza, tylko potrzebuje. Szkice bez ciebie to papier. Wróć do Kazalfell jako mistrz, nie jako złodziej.","peace_done_seal","oglada>=10"),
+        o("Nic więcej.","start")],speaker="Ostatni Prochmistrz"),
+    n("peace_done_seal","Prochmistrz długo milczy. Potem opuszcza lufę i po raz pierwszy od dawna nie mówi do niej ani słowa. „Mistrz, nie złodziej…” Chowa notes i list do futerału. „Szkice zostają w skrzyni. Zabierz je, mnie już ich nie trzeba. Oko idzie ze mną, z nim się nie rozstaję.” Mija cię, nie patrząc na lufę, i schodzi do sztolni.",[
+        o("Dobrej drogi.","end",None,"flag:powdermaster_peace;despawn:last_powdermaster;complete:sq_last_powdermaster;journal:Prochmistrz uwierzył w pieczęć cechu i odszedł do Kazalfell z Okiem. W skrzyni {g:zostawił|zostawiła} mi skradzione szkice zamka.")],speaker="Ostatni Prochmistrz"),
+    # droga bez walki 2: wprawny strzelec dostrzega rysę w soczewce celownika
+    n("peace_scope","Prochmistrz waha się tak długo, że w sztolni słychać kapanie. W końcu obraca rusznicę lufą w dół i podaje ci ją, nie puszczając kolby. „Patrz. Tylko szybko.” Przez mosiężne oko świat wygląda jak na dnie butelki. Tuż przy brzegu szkła biegnie włosowata rysa i rozszczepia światło w migotliwe smugi.",[
+        o("To nie mistrzowie. To rysa w soczewce.","peace_done_scope"),
+        o("Oddaj mu rusznicę.","start")],speaker="Ostatni Prochmistrz"),
+    n("peace_done_scope","Prochmistrz zabiera rusznicę i długo patrzy w soczewkę pod światło. „Rysa…” Siada na stołku, jakby uszło z niego powietrze. „Sześć lat słuchałem szkła.” Wyciera twarz dłonią. „Idę do Kazalfell. Niech mi je wymienią albo niech mnie zamkną. Szkice zostają. Zabierz je.” Zawija rusznicę w płótno, zabiera notes i schodzi do sztolni.",[
+        o("Dobrej drogi.","end",None,"flag:powdermaster_peace;despawn:last_powdermaster;complete:sq_last_powdermaster;journal:Dostrzegłem rysę w soczewce celownika i Prochmistrz uwierzył, że to ona szeptała mu głosy. Odszedł do Kazalfell z Okiem, a w skrzyni zostały skradzione szkice zamka.")],speaker="Ostatni Prochmistrz"))
 
 dlg("dlg_starszy_orvald",
     n("start","Siwy Valoranin w płaszczu barwy rzecznego mułu. Na rzemieniu na szyi nosi kościane paciorki – po jednym za każde pokolenie przodków. „Valora pamięta wszystkich, którzy z niej pili. My pamiętamy tych, których pochowaliśmy.”",[
@@ -1970,6 +2043,7 @@ QUEST_RESOLUTION_VARIANTS = {
         ("flag:crypt_ritual_done;flag:crypt_guide_dead", "Kultyści zdołali obudzić Uśpionego, a brat Radosz zginął. Hostomił otrzymał wieści o obu stratach."),
     ],
     "sq_dune_caravan": [("flag:dune_guide_dead", "Wóz dostarczył wodę ludziom na skraju Barin-Amal. Nahir poległ podczas obrony karawany, a Ishara przekazała ci jego włócznię.")],
+    "sq_last_powdermaster": [("flag:powdermaster_peace", "Ostatni Prochmistrz odłożył rusznicę i opuścił warsztat, zabierając Oko Kazalfell do Kazalfell. W skrzyni zostały skradzione szkice zamka.")],
     "sq_kurrak": [
         ("flag:kurrak_dead", "Czaszki wróciły do valorańskich kurhanów. Kurrak zginął, a gobliny Krwawych Piór omijają wzgórza."),
         ("flag:kurrak_barrow", "Czaszki wróciły do valorańskich kurhanów. Kurrak przeżył, więc Orvald nadal ma powód, by trzymać straż przy grobach."),
@@ -2074,8 +2148,9 @@ quest("sq_great_hunt","Wielkie łowy","Saelor z Zielonej Grani szuka kogoś, kto
   stage("hunt","Wytrop prastarego trolla leśnego w Bezkresnej Puszczy – szukaj w głębi lasu, z dala od wejścia. Zdobądź jego brodę.",[ob("collect","ancient_troll_beard",1,"Omszała broda prastarego trolla")],"report",marker="bezkresna_puszcza"),
   stage("report","Zanieś brodę Saelorowi do Kaldornu.",[],None,marker="kaldorn")],xp=900,onComplete="rep:ligort:5",level=11,region="ligort")
 quest("sq_last_powdermaster","Ostatni Prochmistrz","Pod Trzema Gardłami kryje się warsztat wygnanego rusznikarza z Kazalfell.",[
+  stage("gallery","Przejdź sztolnię nad warsztatem: korytarz rusznic i kratę zamkniętą mechanizmem skałkowym.",[ob("flag","flag:pw_gate_open",text="Otwórz bramę-zamek")],"meet",marker="sztolnia_prochmistrza"),
   stage("meet","Odszukaj rusznikarza w warsztacie. Uważaj na rusznicę i ładunki prochowe.",[ob("flag","flag:powdermaster_dead",text="Pokonaj Ostatniego Prochmistrza")],"recover",marker="warsztat_prochmistrza"),
-  stage("recover","Podnieś rusznicę pozostawioną przez Prochmistrza.",[ob("collect","eye_of_kazalfell",1,"Zdobądź Oko Kazalfell")],None,marker="warsztat_prochmistrza")],xp=950,level=15,region="antryian")
+  stage("recover","Podnieś rusznicę pozostawioną przez Prochmistrza.",[ob("collect","eye_of_kazalfell",1,"Zdobądź Oko Kazalfell")],None,marker="warsztat_prochmistrza")],xp=1050,level=15,region="antryian")
 quest("sq_kurrak","Czaszki z kurhanów","Starszy Orvald z Graven chce odzyskać czaszki wykopane z valorańskich kurhanów.",[
   stage("barrow","Obejrzyj rozkopany kurhan na Wzgórzach Kurhanów.",[ob("flag","flag:kurrak_barrow",text="Zbadaj rozkopany kurhan")],"skulls",marker="wzgorza_kurhanow"),
   stage("skulls","Ślady prowadzą do obozu Krwawych Piór. Zdejmij czaszki ze stelaża szamana Kurraka – pokonaj go albo zakradnij się do ogniska.",[ob("collect","valoran_skulls",1,"Czaszki z kurhanów")],"report",marker="krwawe_piora"),

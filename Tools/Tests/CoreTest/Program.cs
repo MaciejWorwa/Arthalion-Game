@@ -809,7 +809,14 @@ class Program {
       Check(!game.level.labels.Any(l => l.text == door.name && game.LabelShown(l)), "wejście bez znacznika na niewidzianym terenie");
       game.Interact(door);
       Choose(game, "end", "teleport:");
-      Check(game.state.location == workshop && game.Loc(workshop).discovered && game.state.quests[quest].stage == "meet", "odkrycie warsztatu rozpoczyna zadanie");
+      const string gallery = MapGenerator.PowderGalleryId;
+      Check(game.state.location == gallery && game.Loc(gallery).discovered && !game.Loc(workshop).discovered && game.state.quests[quest].stage == "gallery",
+        "drzwi prowadzą do sztolni, która rozpoczyna zadanie");
+      Check(game.state.worldNode == "trzy_gardla" && game.QuestMapLocation(game.state.quests[quest])?.id == "trzy_gardla"
+        && game.PlanTravel(gallery, "foot").error != null, "na mapie świata sztolnia wskazuje Trzy Gardła i nie jest celem podróży");
+      foreach (var part in Game.PowderLockOrder) game.RunScript("powder_lock:" + part, null);
+      game.Interact(game.level.objects.Single(o => o.kind == "exit" && o.data == workshop));
+      Check(game.state.location == workshop && game.Loc(workshop).discovered && game.state.quests[quest].stage == "meet", "brama-zamek otwiera drogę do warsztatu i kolejny etap");
       Check(game.state.worldNode == "trzy_gardla" && game.QuestMapLocation(game.state.quests[quest])?.id == "trzy_gardla"
         && game.PlanTravel(workshop, "foot").error != null, "na mapie świata warsztat wskazuje Trzy Gardła i nie jest celem podróży");
       game.state.worldNode = workshop; // starszy zapis przechowywał osobny węzeł warsztatu
@@ -835,10 +842,16 @@ class Program {
       Check(level.objects.Any(o => o.kind == "stairs_down"), "warsztat pozostawia osobne wejście do Głębi Trzech Gardeł");
     }
 
-    int successSeed = Enumerable.Range(1, 100).First(seed => new Rng(seed * 7919L + Rng.Hash("powder_exhaust")).Chance(0.1));
-    int failureSeed = Enumerable.Range(1, 100).First(seed => !new Rng(seed * 7919L + Rng.Hash("powder_exhaust")).Chance(0.30));
+    // los zaworu zależy od ziarna gry i od chwili otwarcia: test przesuwa dzień, aż wypadnie potrzebny wynik
+    void ForceVentRoll(Game g, bool success, double chance) {
+      for (int i = 0; i < 4000; i++) {
+        if (new Rng(g.state.seed * 7919L + Rng.Hash("powder_exhaust") + g.state.time.day * 1440L + g.state.time.minute).Chance(chance) == success) return;
+        g.state.time.day++;
+      }
+      throw new InvalidOperationException("Prochmistrz: nie znaleziono chwili o potrzebnym losie zaworu");
+    }
     foreach (bool success in new[] { true, false }) {
-      var game = Arrive(success ? successSeed : failureSeed, askIskra: success);
+      var game = Arrive(success ? 11 : 12, askIskra: success);
       var master = Master(game);
       Stand(game, master.x - 2, master.y);
       game.InteractAt(master.Pos);
@@ -858,6 +871,14 @@ class Program {
       game.MonsterTurn(master);
       Check(game.fx.Any(f => f.kind == "projectile" && f.sprite == "bullet"), "Prochmistrz strzela poza zasięgiem rzutu ładunku");
 
+      var anvil = game.level.objects.Single(o => o.kind == "station" && o.data == "forge");
+      Stand(game, anvil.x - 1, anvil.y);
+      Check(!game.NearStation("forge") && game.PowdermasterGuards(anvil), "kowadło rusznikarza nieczynne, póki Prochmistrz żyje");
+      var strongbox = game.level.objects.Single(o => o.kind == "chest");
+      Stand(game, strongbox.x - 1, strongbox.y);
+      game.Interact(strongbox);
+      Check(!strongbox.open && strongbox.items.Any(s => s.id == "powder_lock_plans") && game.CountItem("powder_lock_plans") == 0, "skrzynia rusznikarza zamknięta, póki Prochmistrz żyje");
+
       var vent = Vent(game);
       Stand(game, vent.x, vent.y + 1);
       game.state.pc.attrs["percepcja"] = 11;
@@ -867,6 +888,7 @@ class Program {
       game.state.pc.skills["alchemy"] = 30;
       master.pendingAb = charge;
       master.pendingTurns = 5;
+      ForceVentRoll(game, success, success ? 0.1 : 0.30);
       game.Interact(vent);
       Check(vent.used && master.Has("sleep") == success && (!success || master.pendingAb == null),
         $"jedna trudna próba uśpienia, udana przerywa zapowiedź ataku (oczekiwany sukces: {success}, zawór: {vent.used})");
@@ -883,9 +905,160 @@ class Program {
       Stand(game, drop.x, drop.y);
       game.PickUp();
       Check(game.CountItem(rifle) == 1 && game.state.quests[quest].done, "rusznica czeka na ziemi i zamyka zadanie po podniesieniu");
+      var forge = game.level.objects.Single(o => o.kind == "station" && o.data == "forge");
+      Stand(game, forge.x - 1, forge.y);
+      Check(game.NearStation("forge") && !game.PowdermasterGuards(forge), "po śmierci Prochmistrza jego kowadło działa");
+      Check(game.level.objects.Single(o => o.kind == "chest").items.Any(s => s.id == "powder_lock_plans"), "skrzynia rusznikarza kryje skradzione szkice zamka");
       game.Interact(game.level.objects.Single(o => o.kind == "exit"));
-      Check(game.state.location == "trzy_gardla" && game.player.Pos == game.level.entries["powder_workshop"], "wyjście z warsztatu prowadzi przed znalezione wejście");
+      Check(game.state.location == MapGenerator.PowderGalleryId && game.player.Pos == game.level.entries["workshop"], "schody z warsztatu prowadzą do sztolni");
+      game.Interact(game.level.objects.Single(o => o.kind == "exit" && o.data == "trzy_gardla"));
+      Check(game.state.location == "trzy_gardla" && game.player.Pos == game.level.entries["powder_workshop"], "wyjście ze sztolni prowadzi przed znalezione wejście");
     }
+
+    // droga bez walki: pieczęć cechu + Ogłada 10 albo Strzelectwo 60; Oko odchodzi razem z Prochmistrzem
+    foreach (bool viaSeal in new[] { true, false }) {
+      var game = Arrive(viaSeal ? 21 : 22, askIskra: false);
+      var master = Master(game);
+      Stand(game, master.x - 2, master.y);
+      game.state.pc.attrs["oglada"] = 9;
+      game.state.pc.skills["ranged"] = 59;
+      if (viaSeal) game.SetVar("pw_guild_seal", 1);
+      bool Has(string node) => game.dialogue.options.Any(o => o.next == node);
+      game.InteractAt(master.Pos);
+      Check(!Has("peace_seal") && !Has("peace_scope"), "ugoda niedostępna bez rozmowy o szkicach i głosach");
+      Choose(game, "plans"); Choose(game, "voices"); Choose(game, "start");
+      if (viaSeal) {
+        Check(Has("peace_seal") && !Has("peace_scope"), "pieczęć cechu otwiera rozmowę o ugodzie");
+        Choose(game, "peace_seal");
+        Check(!Has("peace_done_seal"), "ugoda z pieczęcią: Ogłada 9 nie wystarcza");
+        Choose(game, "start");
+        game.state.pc.attrs["oglada"] = 10;
+        Choose(game, "peace_seal");
+        Check(Has("peace_done_seal"), "ugoda z pieczęcią: Ogłada 10 wystarcza");
+        Choose(game, "peace_done_seal");
+      } else {
+        Check(!Has("peace_seal") && !Has("peace_scope"), "bez pieczęci i bez Strzelectwa 60 nie ma ugody");
+        game.state.pc.skills["ranged"] = 60;
+        Choose(game, "plans"); Choose(game, "start");
+        Check(Has("peace_scope") && !Has("peace_seal"), "Strzelectwo 60 otwiera rozmowę o celowniku");
+        Choose(game, "peace_scope"); Choose(game, "peace_done_scope");
+      }
+      Choose(game, "end", "powdermaster_peace");
+      Check(game.state.quests[quest].done && game.Var("powdermaster_peace") == 1, "ugoda kończy zadanie bez walki");
+      Check(!game.level.actors.OfType<MonsterActor>().Any(m => !m.dead && m.def.id == "last_powdermaster")
+        && game.CountItem(rifle) == 0 && !game.level.items.Any(i => i.stack.id == rifle), "ugoda: Oko odchodzi z Prochmistrzem i nic nie wypada");
+      Check(game.QuestResolution(game.state.quests[quest]).Contains("zabierając Oko"), "ugoda: osobne zakończenie zadania");
+      var box = game.level.objects.Single(o => o.kind == "chest");
+      Stand(game, box.x - 1, box.y);
+      game.Interact(box);
+      Check(game.CountItem("powder_lock_plans") == 1, "po ugodzie skrzynia rusznikarza się otwiera");
+    }
+  }
+
+  // część 80: Sztolnia Prochmistrza – korytarz rusznic, brama-zamek, destylarnia
+  static void PowderGalleryChecks(GameDB db, MapGenerator gen) {
+    const string gallery = MapGenerator.PowderGalleryId, workshop = "warsztat_prochmistrza", quest = "sq_last_powdermaster";
+    var ld = db.Location(gallery);
+    Check(ld != null && ld.hidden && ld.worldParent == "trzy_gardla" && ld.reqFlag == "powder_workshop_found", "sztolnia: ukryte wnętrze Trzech Gardeł");
+    Check(Game.Traps.TryGetValue("musket", out var musket) && Game.TrapsByTheme.Values.All(t => !t.ContainsKey("musket")), "samopał tylko w sztolni, nie w losowych tabelach");
+    for (int seed = 1; seed <= 4; seed++) {
+      var lv = gen.Generate(ld, 0, seed, false);
+      var traps = lv.objects.Where(o => o.kind == "trap").ToList();
+      Check(traps.Count == MapGenerator.PowderMusketCells.Length && traps.All(t => t.data == "musket" && t.sprite == "trap_musket" && !t.open && !t.used),
+        "sztolnia: samopały ukryte i uzbrojone");
+      Check(traps.All(t => lv.map.GId(t.x, t.y) != "rivet_plate"), "sztolnia: żaden samopał nie leży na płycie z nitami");
+      var rivets = Enumerable.Range(0, MapGenerator.PowderRivetRows.Length).Select(i => new P2(MapGenerator.PowderCorridorX0 + i, MapGenerator.PowderRivetRows[i])).ToList();
+      Check(rivets.All(p => lv.map.GId(p.x, p.y) == "rivet_plate" && !lv.Blocked(p.x, p.y)), "sztolnia: płyty z nitami przez cały korytarz");
+      Check(rivets.Zip(rivets.Skip(1), (a, b) => P2.Cheb(a, b) == 1 && !lv.BlocksDiagonalStep(a.x, a.y, b.x, b.y)).All(ok => ok), "sztolnia: po nitach da się przejść krok po kroku");
+      var avoid = traps.Select(t => lv.map.I(t.x, t.y)).ToHashSet();
+      var gate = lv.objects.Single(o => o.data == "powder_gate");
+      Check(PathFinder.Find(lv, lv.entries["start"], new P2(gate.x, gate.y + 1), 8000, true, false, avoid, true) != null, "sztolnia: do kraty dojdzie się, omijając samopały");
+      Check(gate.blocks && PathFinder.Find(lv, lv.entries["start"], lv.entries["workshop"], 8000, true, false) == null, "sztolnia: zamknięta krata odcina schody");
+      Check(lv.objects.Count(o => o.data == "powder_lock") == 4 && Game.PowderLockOrder.All(p => lv.objects.Any(o => o.data == "powder_lock" && o.data2 == p
+        && o.script == "dialogue:dlg_powder_lever_" + p && db.dialogues.ContainsKey("dlg_powder_lever_" + p))), "sztolnia: cztery dźwignie z dialogami");
+      Check(new[] { "dlg_powder_agent", "dlg_powder_still", "dlg_powder_gate" }.All(d => db.dialogues.ContainsKey(d) && lv.objects.Any(o => o.script == "dialogue:" + d)), "sztolnia: agent, kocioł i krata mają dialogi");
+      Check(lv.objects.Single(o => o.kind == "exit" && o.data == "trzy_gardla").data2 == "powder_workshop"
+        && lv.objects.Single(o => o.kind == "exit" && o.data == workshop).blocks, "sztolnia: wyjście do Trzech Gardeł i schody do warsztatu");
+    }
+    void ChooseAct(Game g, string act) {
+      int i = g.dialogue?.options.FindIndex(o => o.act?.Contains(act) == true) ?? -1;
+      Check(i >= 0, "sztolnia: brak opcji " + act);
+      if (i >= 0) g.ChooseOption(i);
+    }
+    // ziarno, przy którym zagęszczony wyciąg usypia Prochmistrza nawet bez Alchemii (60%)
+    const int seed80 = 80;
+    var game = new Game(db);
+    game.NewGame(new Game.NewGameOptions { name="Próba", race="human", profession="alchemist", homeland="ligort", seed=seed80 });
+    game.state.pc.level = 15;
+    game.state.pc.hp = game.stats.MaxHp;
+    game.SetVar("powder_workshop_found", 1);
+    game.EnterLocation(gallery, "start");
+    Check(game.state.quests.TryGetValue(quest, out var qs) && qs.stage == "gallery", "sztolnia zaczyna zadanie od etapu kraty");
+    MapObject Gate() => game.level.objects.Single(o => o.data == "powder_gate");
+    bool GateHint(string node) {
+      game.RunScript("dialogue:dlg_powder_gate", null);
+      bool has = game.dialogue?.options.Any(o => o.next == node) == true;
+      game.EndDialogue();
+      return has;
+    }
+    game.state.pc.skills["ranged"] = 44; game.state.pc.skills["smithing"] = 90;
+    Check(!GateHint("hint_shot") && !GateHint("hint_smith"), "krata: Strzelectwo 44 i Kowalstwo nie dają podpowiedzi");
+    game.state.pc.skills["ranged"] = 45;
+    Check(GateHint("hint_shot") && !GateHint("hint_smith") && !GateHint("hint_gnome"), "krata: podpowiedź od Strzelectwa 45, nie od Kowalstwa; gnomia tylko dla gnoma");
+    game.state.pc.skills["ranged"] = 0;
+    var agentObj = game.level.objects.Single(o => o.script == "dialogue:dlg_powder_agent");
+    int shots0 = game.CountItem("powder_shot"), potions0 = game.CountItem("healing_potion"), picks0 = game.CountItem("lockpick");
+    game.Interact(agentObj); ChooseAct(game, "flag:pw_agent_looted"); game.EndDialogue();
+    Check(game.CountItem("healing_potion") == potions0 + 1 && game.CountItem("lockpick") == picks0 + 3 && game.CountItem("powder_shot") == shots0 && game.Var("pw_guild_seal") == 1,
+      "agent: jedna mikstura, wytrychy i sakiewka, bez prochu; z ciała pieczęć cechu");
+    Check(game.level.objects.Single(o => o.name == "Skrzynia z zapasami prochu").items.All(s => s.id == "powder_shot"), "skrzynia w prochowni kryje sam proch");
+    int hp = game.state.pc.hp;
+    game.RunScript("powder_lock:spust", null);
+    Check(game.Var(Game.PowderLockVar) == 0 && game.state.pc.hp == hp, "pusta panewka: zła dźwignia nic nie robi");
+    game.RunScript("powder_lock:panewka", null);
+    Check(game.Var(Game.PowderLockVar) == 1 && game.level.objects.Single(o => o.data2 == "panewka").sprite == "powder_lever_pulled", "proch na panewce, dźwignia przestawiona");
+    game.RunScript("powder_lock:kurek", null);
+    Check(game.Var(Game.PowderLockVar) == 0 && game.state.pc.hp < hp && Gate().blocks
+      && game.level.objects.Where(o => o.data == "powder_lock").All(o => o.sprite == "powder_lever"), "kurek przed krzesiwem: płomień i mechanizm od początku");
+    game.state.pc.hp = game.stats.MaxHp;
+    foreach (var part in Game.PowderLockOrder) game.RunScript("powder_lock:" + part, null);
+    Check(game.Var(Game.PowderGateVar) == 1 && !Gate().blocks && Gate().sprite == "door_rock_bars_open" && game.state.quests[quest].stage == "meet",
+      "dobra kolejność podnosi kratę i kończy etap");
+    Check(PathFinder.Find(game.level, game.level.entries["start"], game.level.entries["workshop"], 8000, true, false) != null, "podniesiona krata przepuszcza do schodów");
+    game.LoadFromJson(game.SaveToJson());
+    Check(!Gate().blocks && game.level.objects.Where(o => o.data == "powder_lock").All(o => o.sprite == "powder_lever_pulled"), "zapis zachowuje podniesioną kratę");
+
+    // sama Alchemia nie zagęszcza wyciągu: trzeba Proszku lub Eliksiru Nasennego (jeden leży w skrzynce w prochowni)
+    game.state.pc.skills["alchemy"] = 80;
+    var still = game.level.objects.Single(o => o.script == "dialogue:dlg_powder_still");
+    game.Interact(still);
+    Check(game.dialogue != null && !game.dialogue.options.Any(o => o.act?.Contains("flag:" + Game.PowderFumesVar) == true), "kocioł: sama Alchemia nie zagęszcza wyciągu");
+    game.EndDialogue();
+    var vials = game.level.objects.Single(o => o.kind == "chest" && o.items.Any(s => s.id == "sleep_powder"));
+    Check(vials.items.Count == 1 && vials.items[0].count == 1 && vials.name == "Skrzynka z fiolkami", "prochownia: jedna skrzynka z jednym Proszkiem Nasennym");
+    game.AddItem("sleep_powder", 1, false);
+    game.Interact(still);
+    ChooseAct(game, "flag:" + Game.PowderFumesVar);
+    game.EndDialogue();
+    Check(game.Var(Game.PowderFumesVar) == 1 && game.CountItem("sleep_powder") == 0, "Proszek Nasenny zagęszcza wyciąg w destylarni i zostaje zużyty");
+
+    game.Interact(game.level.objects.Single(o => o.kind == "exit" && o.data == workshop));
+    Check(game.state.location == workshop, "schody prowadzą do warsztatu");
+    var master = game.level.actors.OfType<MonsterActor>().Single(m => !m.dead && m.def.id == "last_powdermaster");
+    game.RunScript("provoke:last_powdermaster", null);
+    var vent = game.level.objects.Single(o => o.data == "powder_exhaust");
+    master.x = vent.x + 2; master.y = vent.y + 2;
+    game.player.x = vent.x; game.player.y = vent.y + 1;
+    game.state.pc.skills["alchemy"] = 0;
+    game.state.pc.attrs["percepcja"] = 5;
+    for (int i = 0; i < 4000 && !new Rng(game.state.seed * 7919L + Rng.Hash("powder_exhaust") + game.state.time.day * 1440L + game.state.time.minute).Chance(0.6); i++) game.state.time.day++;
+    game.Interact(vent);
+    Check(vent.used && master.Has("sleep"), "zagęszczony wyciąg usypia Prochmistrza bez wprawy alchemika");
+    Check(Math.Abs(Game.PowderStrongFumesChance(0, 5) - 0.6f) < 0.001f && Game.PowderStrongFumesChance(100, 20) <= 0.9f, "szansa zagęszczonego wyciągu: 60–90%");
+
+    var plans = db.Item("powder_lock_plans");
+    Check(plans != null && plans.type == "book" && new[] { "f_powder_shot", "f_pistol", "f_arquebus" }.All(r => plans.use.script.Contains("recipe:" + r) && db.recipes.ContainsKey(r) && db.recipes[r].station == "forge" && !db.recipes[r].known),
+      "skradzione szkice zamka uczą broni prochowej");
   }
 
   static void PokutnikChecks(GameDB db, MapGenerator gen) {
@@ -1135,6 +1308,7 @@ class Program {
       WorldConnectionsCheck(db);
       BountyChecks(db, gen);
       PowdermasterChecks(db, gen);
+      PowderGalleryChecks(db, gen);
       PokutnikChecks(db, gen);
       foreach (var location in db.locations.Values.Where(l => l.storyObjects.Count > 0))
         foreach (var group in location.storyObjects.GroupBy(o => o.depth == -1 ? location.dungeon.levels : o.depth))
@@ -4958,6 +5132,7 @@ class Program {
       actKeys.Add("bribe");
       condKeys.Add("arena_reward"); condKeys.Add("arena_champion"); condKeys.Add("arena_heal");   // część 79
       actKeys.Add("arena"); actKeys.Add("arena_reward"); actKeys.Add("arena_heal");
+      actKeys.Add("powder_lock");   // część 80: dźwignie bramy-zamka w Sztolni Prochmistrza
       var badDsl = new List<string>();
       void CondOk(string where, string cond) {
         if (string.IsNullOrWhiteSpace(cond)) return;
